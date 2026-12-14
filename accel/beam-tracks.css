@@ -1,0 +1,19 @@
+@media (forced-colors: none) {
+  html[data-window-material="opaque"] body:has([data-screen-label="Null state"]):not(
+    :has([data-screen-label="Settings"])
+  ) {
+    --beam-track-near: color-mix(in srgb, var(--accent) 9%, transparent);
+    --beam-track-far: color-mix(in srgb, var(--accent) 5%, transparent);
+    background-repeat: no-repeat;
+    background-size: 100vw 100vh;
+    background-image:
+      radial-gradient(
+        ellipse 34% 23% at 50% 45%,
+        transparent 98.9%, var(--beam-track-near) 99.4%, transparent 100%
+      ),
+      radial-gradient(
+        ellipse 39% 28% at 50% 45%,
+        transparent 98.9%, var(--beam-track-far) 99.4%, transparent 100%
+      );
+  }
+}

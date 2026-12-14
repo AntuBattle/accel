@@ -1,0 +1,7 @@
+{
+  // Accel's overlay, checked with Infinitary's renderer settings.
+  "extends": "../tsconfig.web.json",
+  "compilerOptions": { "composite": false, "noEmit": true, "types": ["node", "vite/client"] },
+  "include": ["*.ts"],
+  "files": []
+}
