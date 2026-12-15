@@ -1,5 +1,5 @@
 import { sign } from "node:crypto";
-import { writeFile } from "node:fs/promises";
+import { chmod, copyFile, realpath, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { SECRET_CARD_ROWS, SECRETS_WORDS } from "@shared/secrets";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
@@ -29,6 +29,18 @@ import {
 // Custody and the system confirmation are disposable stand-ins that count;
 // every program is a real one this computer runs.
 
+/**
+ * A second shell, distinct from /bin/sh on every system: a copy of it at its
+ * own path. The app binds a program by its real path and digest, and on Arch
+ * Linux /bin/bash is /bin/sh.
+ */
+async function otherShell(w: { cwd: string }): Promise<string> {
+  const path = join(w.cwd, "other-sh");
+  await copyFile(await realpath("/bin/sh"), path);
+  await chmod(path, 0o755);
+  return path;
+}
+
 describe("crew secret uses that wait together share one card", () => {
   it("seven tasks asking at once take one confirmation, and all seven run (lab S1)", async () => {
     const f = fixture();
@@ -51,7 +63,7 @@ describe("crew secret uses that wait together share one card", () => {
     await f.click(SECRETS_WORDS.once, card, boxes(asked.map((one) => one.request)));
     for (const one of asked) await f.ended(one.request);
     expect(f.confirms()).toBe(1);
-    expect(f.reasons).toEqual(["Allow the 7 exact Secrets uses shown in Infinitary once."]);
+    expect(f.reasons).toEqual(["Allow the 7 exact Secrets uses shown in Accel once."]);
     expect(await w.ran()).toEqual(["--n1", "--n2", "--n3", "--n4", "--n5", "--n6", "--n7"]);
   });
 
@@ -60,12 +72,13 @@ describe("crew secret uses that wait together share one card", () => {
     await f.put("release-key");
     await f.put("other-key");
     const w = await scriptFolder();
+    const secondShell = await otherShell(w);
     // The script run as a program of its own, through its #! line: present on Linux and macOS alike.
     const direct = join(w.cwd, "direct.sh");
     await writeFile(direct, `#!/bin/sh\n. "${w.script}"\n`, { mode: 0o755 });
     const plan: [string[], string][] = [
       [["/bin/sh", w.script], "release-key"],
-      [["/bin/bash", w.script], "release-key"],
+      [[secondShell, w.script], "release-key"],
       [["/bin/sh", w.script], "other-key"],
       [[direct], "release-key"],
       [[direct], "other-key"],
@@ -89,13 +102,14 @@ describe("crew secret uses that wait together share one card", () => {
     const f = fixture();
     await f.put("release-key");
     const w = await scriptFolder();
+    const secondShell = await otherShell(w);
     const first = await ask(f, w, "one-task", "a", ["/bin/sh", w.script, "--a"]);
     const again = await ask(f, w, "one-task", "b", ["/bin/sh", w.script, "--b"]);
     expect(await f.state(first.request)).toBe("cancelled");
     expect(f.up()).toHaveLength(1);
     expect(f.up()[0]?.id).toBe(`card-secrets-use-${first.request}`);
     expect(f.up()[0]?.title).not.toContain("programs");
-    const other = await ask(f, w, "one-task", "c", ["/bin/bash", w.script, "--c"]);
+    const other = await ask(f, w, "one-task", "c", [secondShell, w.script, "--c"]);
     expect(await f.state(again.request)).toBe("waiting");
     expect(await f.state(other.request)).toBe("waiting");
     expect(f.up()).toHaveLength(1);
@@ -152,7 +166,7 @@ describe("crew secret uses that wait together share one card", () => {
     await f.ended(a.request);
     await f.ended(c.request);
     expect(await f.state(b.request)).toBe("invalidated");
-    expect(f.reasons).toEqual(["Allow the 2 exact Secrets uses shown in Infinitary once."]);
+    expect(f.reasons).toEqual(["Allow the 2 exact Secrets uses shown in Accel once."]);
     expect(await w.ran()).toEqual(["--a", "--c"]);
   });
 
@@ -197,8 +211,9 @@ describe("crew secret uses that wait together share one card", () => {
     const f = fixture();
     await f.put("release-key");
     const w = await scriptFolder();
+    const secondShell = await otherShell(w);
     const a = await ask(f, w, "task-a", "a", ["/bin/sh", w.script, "--a"]);
-    const b = await ask(f, w, "task-b", "b", ["/bin/bash", w.script, "--b"]);
+    const b = await ask(f, w, "task-b", "b", [secondShell, w.script, "--b"]);
     const card = f.up()[0];
     expect(card?.actions.map((action) => action.label)).toEqual([
       SECRETS_WORDS.once,
@@ -211,9 +226,9 @@ describe("crew secret uses that wait together share one card", () => {
     expect(f.confirms()).toBe(1);
     // Each task's later run of its own program needs no card; another task's still asks.
     const againA = await ask(f, w, "task-a", "a2", ["/bin/sh", w.script, "--a2"]);
-    const againB = await ask(f, w, "task-b", "b2", ["/bin/bash", w.script, "--b2"]);
+    const againB = await ask(f, w, "task-b", "b2", [secondShell, w.script, "--b2"]);
     expect([againA.state, againB.state]).toEqual(["executing", "executing"]);
-    const crossed = await ask(f, w, "task-a", "a3", ["/bin/bash", w.script, "--a3"]);
+    const crossed = await ask(f, w, "task-a", "a3", [secondShell, w.script, "--a3"]);
     expect(crossed.state).toBe("waiting");
     expect(f.confirms()).toBe(1);
   });
