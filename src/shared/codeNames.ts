@@ -153,8 +153,8 @@ export const APP_IDENTITIES: Readonly<
     app: { release: "Firstmate 3000", dev: "Firstmate 3000 Dev" },
   },
   inf: {
-    bundleId: "com.getinfinitary.infinitary",
-    app: { release: "Infinitary", dev: "Infinitary Dev" },
+    bundleId: "io.github.antubattle.accel",
+    app: { release: "Accel", dev: "Accel Dev" },
   },
 };
 

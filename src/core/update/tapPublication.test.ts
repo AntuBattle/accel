@@ -119,9 +119,9 @@ describe("the channel casks", () => {
 
   it("installs the same app, quits it before replacing it, and zaps only on request", () => {
     for (const cask of [stable, alpha]) {
-      expect(cask).toContain('app "Infinitary.app"');
+      expect(cask).toContain('app "Accel.app"');
       expect(readCask(cask).quit).toBe(BUNDLE_ID);
-      expect(cask).toContain('"~/Library/Application Support/infinitary",');
+      expect(cask).toContain('"~/Library/Application Support/accel",');
       expect(cask).not.toContain("infinitary-dev");
       // INF-643 captain-approved replacement: the real Homebrew consumer test executes
       // both hooks and verifies that the ownership receipt leaves quarantine and app bytes intact.
@@ -129,7 +129,7 @@ describe("the channel casks", () => {
   });
 
   it("writes its own channel's marker into the release data root after every install", () => {
-    expect(MARKER_HOME_PATH).toBe("Library/Application Support/infinitary/update-channel.json");
+    expect(MARKER_HOME_PATH).toBe("Library/Application Support/accel/update-channel.json");
     expect(readCask(stable)).toMatchObject({
       markerPath: MARKER_HOME_PATH,
       marker: { schemaVersion: 1, channel: "stable" },
@@ -763,7 +763,7 @@ describe("Firstmate 3000's casks after the old-cask switch", () => {
       markerPath: MARKER_HOME_PATH,
       marker: { schemaVersion: 1, channel: "alpha", cameThroughOldCask: true },
     });
-    expect(switched).toContain('app "Infinitary.app"');
+    expect(switched).toContain('app "Accel.app"');
     expect(caskPathFor("alpha", FIRSTMATE_TAP)).toBe("Casks/firstmate-3000@alpha.rb");
     expect(readCask(switched).caveats).toContain(
       "  brew install --cask kunchenguid/tap/firstmate-3000",

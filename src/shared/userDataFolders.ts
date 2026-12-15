@@ -20,8 +20,8 @@ export type BuildFlavor = "release" | "dev";
  * `codeNames.test.ts` holds the two in step): the release's, and every
  * other run's. Written out, so a script run by plain Node reads this file alone.
  */
-export const RELEASE_USER_DATA_FOLDER = "infinitary";
-export const DEV_USER_DATA_FOLDER = "infinitary-dev";
+export const RELEASE_USER_DATA_FOLDER = "accel";
+export const DEV_USER_DATA_FOLDER = "accel-dev";
 
 /**
  * Each spelling's folders (`@shared/codeNames`): Firstmate 3000's, and

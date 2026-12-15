@@ -1,6 +1,7 @@
 import type { HostCapabilities } from "../host";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
+import { accelUpdateChecker } from "./accelUpdates";
 import { channelPolicyOf } from "./channelLock";
 import { createInstalledUpdateChecker } from "./updateChecker";
 import { crewWorkFor } from "./updateWork";
@@ -22,16 +23,21 @@ export function startHomeUpdateChecker({
   supervisor: Pick<CrewSupervisor, "updates">;
   policy: ManagedPolicyOwner;
 }) {
-  return createInstalledUpdateChecker({
-    app: host.app,
-    ...(host.macUpdates ? { macDriver: host.macUpdates } : {}),
-    openExternal: (url) => host.openExternal(url),
-    ...(host.relaunch ? { relaunch: host.relaunch } : {}),
-    ...(host.endForInstaller ? { endForInstaller: host.endForInstaller } : {}),
-    // This computer's crew saves its running work before an update
-    // replaces the copy (docs/alpha.md, "Saving work before an update").
-    work: crewWorkFor(supervisor.updates),
-    // An update channel the organization locks is the one read (docs/managed-policy.md).
-    policy: channelPolicyOf(policy),
-  });
+  return accelUpdateChecker(
+    host.app,
+    () =>
+      createInstalledUpdateChecker({
+        app: host.app,
+        ...(host.macUpdates ? { macDriver: host.macUpdates } : {}),
+        openExternal: (url) => host.openExternal(url),
+        ...(host.relaunch ? { relaunch: host.relaunch } : {}),
+        ...(host.endForInstaller ? { endForInstaller: host.endForInstaller } : {}),
+        // This computer's crew saves its running work before an update
+        // replaces the copy (docs/alpha.md, "Saving work before an update").
+        work: crewWorkFor(supervisor.updates),
+        // An update channel the organization locks is the one read (docs/managed-policy.md).
+        policy: channelPolicyOf(policy),
+      }),
+    (url) => host.openExternal(url),
+  );
 }

@@ -74,16 +74,16 @@ describe("code names in two spellings", () => {
   it("names each app's background work by its bundle id, and its own label first", () => {
     expect(workLabelOf("fm", "release")).toBe("com.kunchenguid.firstmate3000.work");
     expect(workLabelOf("fm", "dev")).toBe("com.kunchenguid.firstmate3000.dev.work");
-    expect(workLabelOf("inf", "release")).toBe("com.getinfinitary.infinitary.work");
-    expect(workLabelOf("inf", "dev")).toBe("com.getinfinitary.infinitary.dev.work");
+    expect(workLabelOf("inf", "release")).toBe("io.github.antubattle.accel.work");
+    expect(workLabelOf("inf", "dev")).toBe("io.github.antubattle.accel.dev.work");
     // This build is Infinitary (the rename's step 10): its own label first.
     expect(workLabels("release")).toEqual([
-      "com.getinfinitary.infinitary.work",
+      "io.github.antubattle.accel.work",
       "com.kunchenguid.firstmate3000.work",
     ]);
-    expect(spellingOfMacApp("Infinitary.app", "release")).toBe("inf");
+    expect(spellingOfMacApp("Accel.app", "release")).toBe("inf");
     expect(spellingOfMacApp("Firstmate 3000 Dev.app", "dev")).toBe("fm");
-    expect(spellingOfMacApp("Infinitary.app", "dev")).toBeUndefined();
+    expect(spellingOfMacApp("Accel.app", "dev")).toBeUndefined();
     expect(spellingOfMacApp("Other.app", "release")).toBeUndefined();
   });
 

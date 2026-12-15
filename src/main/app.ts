@@ -33,6 +33,7 @@ import {
 import { keepRecordBeforeSourceRun } from "@core/storage/sourceRunCopy";
 import { viewTailscale } from "@core/tailscale/privateNetwork";
 import { computerTrustSettled, trustComputerRootsInBackground } from "@core/trustedRoots";
+import { accelUpdateChecker } from "@core/update/accelUpdates";
 import { channelPolicyOf } from "@core/update/channelLock";
 import { DEV_STARTER_SETTING, markStarted } from "@core/update/devStarter";
 import { createInstalledUpdateChecker } from "@core/update/updateChecker";
@@ -1242,35 +1243,40 @@ export async function startApp(
           : {}),
         // A view runs no core, and still tells this Mac when its own app has an update.
         // Its update channel is kept in the data folder, beside a run too.
-        updates: createInstalledUpdateChecker({
-          app: { ...host.app, userDataDir: dataDir },
-          ...(host.macUpdates ? { macDriver: host.macUpdates } : {}),
-          openExternal: (url) => host.openExternal(url),
-          ...(host.relaunch ? { relaunch: host.relaunch } : {}),
-          // A Windows window follows its home's version by its installer once
-          // the work here keeps its own copy, which the installer never ends
-          // (docs/view.md, "Following the home's version").
-          ...(hostPlatform() === "win32" && host.endForInstaller
-            ? {
-                followWindows: {
-                  end: host.endForInstaller,
-                  keepsOwnCopy: () => workKeepsOwnCopy(work),
-                  workDataDir: work.place.dataDir,
-                  startWork: () => workEntryStart(work),
-                },
-              }
-            : {}),
-          // Beside a command's first mate, an update this window installs waits for
-          // that first mate to save its crew's work, and holds it saved meanwhile.
-          ...(besideRun && host.macUpdates
-            ? {
-                work: crewWorkHeldThere((step) => shell.dispatch("inf:update:hold", [step])),
-              }
-            : {}),
-          // This computer's own policy locks the channel this copy reads
-          // (docs/managed-policy.md, "The update channel").
-          policy: channelPolicyOf(policy),
-        }),
+        updates: accelUpdateChecker(
+          host.app,
+          () =>
+            createInstalledUpdateChecker({
+              app: { ...host.app, userDataDir: dataDir },
+              ...(host.macUpdates ? { macDriver: host.macUpdates } : {}),
+              openExternal: (url) => host.openExternal(url),
+              ...(host.relaunch ? { relaunch: host.relaunch } : {}),
+              // A Windows window follows its home's version by its installer once
+              // the work here keeps its own copy, which the installer never ends
+              // (docs/view.md, "Following the home's version").
+              ...(hostPlatform() === "win32" && host.endForInstaller
+                ? {
+                    followWindows: {
+                      end: host.endForInstaller,
+                      keepsOwnCopy: () => workKeepsOwnCopy(work),
+                      workDataDir: work.place.dataDir,
+                      startWork: () => workEntryStart(work),
+                    },
+                  }
+                : {}),
+              // Beside a command's first mate, an update this window installs waits for
+              // that first mate to save its crew's work, and holds it saved meanwhile.
+              ...(besideRun && host.macUpdates
+                ? {
+                    work: crewWorkHeldThere((step) => shell.dispatch("inf:update:hold", [step])),
+                  }
+                : {}),
+              // This computer's own policy locks the channel this copy reads
+              // (docs/managed-policy.md, "The update channel").
+              policy: channelPolicyOf(policy),
+            }),
+          (url) => host.openExternal(url),
+        ),
       });
       if (besideRun && starter)
         void moveLoginToCommand(starter, host.presence, commandStart ?? Promise.resolve(true));

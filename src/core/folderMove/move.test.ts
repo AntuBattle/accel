@@ -97,7 +97,7 @@ function olderFolder(): World {
   const base = realpathSync(scratchDir("fm-folder-move-"));
   const appData = join(base, "Application Support");
   const from = join(appData, "firstmate-3000");
-  const to = join(appData, "infinitary");
+  const to = join(appData, "accel");
   const outside = repo(join(base, "code", "outside"));
   const claude = join(base, ".claude");
   mkdirSync(from, { recursive: true });
@@ -333,7 +333,7 @@ describe("the one-time move of a data folder", () => {
     const alias = join(realpathSync(scratchDir("fm-folder-move-alias-")), "home");
     symlinkSync(world.base, alias);
     const from = join(alias, "Application Support", "firstmate-3000");
-    const to = join(alias, "Application Support", "infinitary");
+    const to = join(alias, "Application Support", "accel");
     expect(await runMove({ from, to }, world.deps)).toMatchObject({ kind: "moved" });
     expect(rows(to, "SELECT worktree_dir FROM tasks ORDER BY id")).toEqual([
       { worktree_dir: join(to, "worktrees", "one") },
@@ -596,7 +596,7 @@ describe("the one-time move of a data folder", () => {
         },
       });
       expect(stagedFolders(world.to)).toEqual([]);
-      expect(readdirSync(dirname(world.to)).sort()).toEqual(["firstmate-3000", "infinitary"]);
+      expect(readdirSync(dirname(world.to)).sort()).toEqual(["accel", "firstmate-3000"]);
       expect(existsSync(join(world.to, "crewmates", "mine"))).toBe(true);
       expect(isProfileRetired(world.from)).toBe(false);
       expect(moveLockHeld(moveLockPathFor(world.from))).toBe(false);
@@ -846,7 +846,7 @@ describe("the one-time move of a data folder", () => {
       inside.to,
       "work",
       "app",
-      "Infinitary.app",
+      "Accel.app",
       "Contents",
       "MacOS",
       "Infinitary",
@@ -920,13 +920,13 @@ describe("the copy and its check inside Electron", () => {
     const inElectron = await bundleForElectron("tests/helpers/folderMoveProcess.ts");
     const folder = scratchDir("infinitary-asar-from-");
     const staged = scratchDir("infinitary-asar-to-");
-    const app = join(folder, "work/app/Infinitary.app/Contents/Resources");
+    const app = join(folder, "work/app/Accel.app/Contents/Resources");
     mkdirSync(app, { recursive: true });
     writeFileSync(join(app, "app.asar"), asarWithLink());
     const copied = inElectron("copy", folder, staged);
     expect(copied.status, copied.stderr).toBe(0);
     expect(
-      readFileSync(join(staged, "work/app/Infinitary.app/Contents/Resources/app.asar")),
+      readFileSync(join(staged, "work/app/Accel.app/Contents/Resources/app.asar")),
     ).toEqual(asarWithLink());
     const checked = inElectron("compare", folder, staged);
     expect(checked.status, checked.stderr).toBe(0);

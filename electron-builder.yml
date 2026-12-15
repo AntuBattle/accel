@@ -1,6 +1,6 @@
-appId: com.getinfinitary.infinitary
-productName: Infinitary
-copyright: Copyright (c) 2026 Infinitary Labs, Inc.
+appId: io.github.antubattle.accel
+productName: Accel
+copyright: Copyright (c) 2026 Infinitary Labs, Inc. and Accel contributors
 artifactName: ${productName}-${version}-${os}-${arch}.${ext}
 
 directories:
@@ -234,7 +234,7 @@ dmg:
   writeUpdateInfo: false
   # The installer window's title and volume name; without it the universal
   # build appends "-universal" to the version.
-  title: Infinitary
+  title: Accel
   # dmg-builder joins dmg-background@2x.png beside it into one Retina picture
   # (scripts/render-dmg-background.mjs renders both from the svg).
   background: packaging/build/dmg-background.png

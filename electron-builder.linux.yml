@@ -11,16 +11,16 @@ beforePack: ./packaging/linux/prepare-policy.mjs
 # there, and Chromium splits a helper path that contains a space, so the
 # folder takes the package's name. People read "Infinitary": the
 # desktop entry's Name below.
-productName: infinitary
-artifactName: infinitary-${version}-linux-${arch}.${ext}
+productName: accel
+artifactName: accel-${version}-linux-${arch}.${ext}
 # Electron names its window after the desktop entry, so the desktop's top
 # bar and switcher put the running window under the app's own icon. The
 # Ubuntu package's Homepage and the Fedora package's URL are the homepage
 # here, Infinitary's website (HOMEPAGE in src/core/update/tapPublication.ts);
 # without one electron-builder uses the source repository instead of the download origin.
 extraMetadata:
-  desktopName: infinitary.desktop
-  homepage: https://getinfinitary.com/
+  desktopName: accel.desktop
+  homepage: https://github.com/AntuBattle/accel
 # No rebuild of native modules for Electron. The one the app ships with a
 # binding.gyp, better-sqlite3, carries Node-API builds for Linux x64 and arm64
 # that Electron loads as they are, and its binding.gyp builds nothing beside
@@ -31,11 +31,11 @@ extraMetadata:
 npmRebuild: false
 
 linux:
+  # Accel ships the AppImage only: the deb and rpm packages carry a root
+  # updater and polkit policy under Infinitary's names (packaging/linux/).
   target:
-    - deb
-    - rpm
     - AppImage
-  executableName: infinitary
+  executableName: accel
   syncDesktopName: true
   # koffi's Linux addon, beside the shared list's (electron-builder adds a
   # system's own list to it; a top-level list here would replace it).
@@ -50,7 +50,7 @@ linux:
   maintainer: Infinitary Labs, Inc. <help@getinfinitary.com>
   vendor: Infinitary Labs, Inc.
   synopsis: "Your own AI studio: a first mate and crew that work for you"
-  description: Infinitary is a desktop app with a first mate that plans your work and a crew of AI agents that each do one task, on this computer, with your own AI subscriptions.
+  description: Accel, a fork of Infinitary, is a desktop app with a first mate that plans your work and a crew of AI agents that each do one task, on this computer, with your own AI subscriptions.
   # Never --no-sandbox here: Chromium's sandbox stays on wherever it can
   # start, and each launcher, the AppImage's and the packages' command,
   # turns it off only where it cannot (docs/linux-packages.md, "The
@@ -59,9 +59,9 @@ linux:
   executableArgs: []
   desktop:
     entry:
-      Name: Infinitary
+      Name: Accel
       Comment: A calm first mate for your AI subscriptions
-      StartupWMClass: infinitary
+      StartupWMClass: accel
   files:
     # The shared list's app rules first, as electron-builder.yml says why.
     - out/**/*
