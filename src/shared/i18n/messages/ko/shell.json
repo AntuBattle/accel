@@ -154,6 +154,12 @@
   "shellVisualWords": "단어",
   "shellVoiceAskingDesktop": "데스크톱이 Accel의 마이크 사용을 허용할지 묻고 있어요. 말한 내용은 이 컴퓨터에서 텍스트로 바뀌며 저장되지 않아요.",
   "shellVoiceAskingMac": "macOS가 Accel의 마이크 사용을 허용할지 묻고 있어요. 말한 내용은 이 컴퓨터에서 텍스트로 바뀌며 저장되지 않아요.",
+  "shellVoiceBackendBadAnswer": "{backend}의 응답에 글자가 없어 받아쓰지 못했어요.",
+  "shellVoiceBackendExternal": "음성 엔드포인트",
+  "shellVoiceBackendFailed": "{backend}가 받아쓰지 못했어요.",
+  "shellVoiceBackendNotSetUp": "이 컴퓨터에 {backend}가 설정되어 있지 않아 받아쓰지 못했어요.",
+  "shellVoiceBackendRefused": "{backend}가 오류 {status}로 응답해 받아쓰지 못했어요.",
+  "shellVoiceBackendUnreachable": "{backend}에서 응답이 없어 받아쓰지 못했어요.",
   "shellVoiceClose": "닫기",
   "shellVoiceConsent": "음성을 쓰려면 모델을 한 번 내려받아야 해요(약 {size}). 이 컴퓨터에서 실행되며, 오디오는 밖으로 나가지 않아요.",
   "shellVoiceDownload": "내려받기",
@@ -168,5 +174,6 @@
   "shellVoiceModelSize": "1.6 GB",
   "shellVoiceNotNow": "나중에",
   "shellVoiceOpenSettings": "시스템 설정 열기",
-  "shellVoiceOpenWindowsSettings": "Windows 설정 열기"
+  "shellVoiceOpenWindowsSettings": "Windows 설정 열기",
+  "shellVoiceUseBuiltin": "이 클립은 기본 제공으로 받아쓰기"
 }

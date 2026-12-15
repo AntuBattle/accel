@@ -21,6 +21,11 @@ import {
   voiceClipSchema,
   voiceStatusSchema,
 } from "../voice";
+import {
+  openVinoAbilitySchema,
+  voiceTranscribeOptionsSchema,
+  voiceTranscriptSchema,
+} from "../voiceBackend";
 import { type ChannelDeclaration, okSchema } from "./common";
 import { runbookFolderRequestSchema } from "./ownWindow";
 
@@ -461,18 +466,36 @@ export const shellChannels = {
     request: z.tuple([]),
     response: z.object({ where: recognizerPlaceSchema }),
   },
-  // The voice helper's model, loaded and primed while the captain talks.
+  // The selected backend's recognizer, loaded and primed while the captain
+  // talks; `in-window` when Built-in is selected and runs in the window here.
   "inf:voice:warm-up": {
     effect: "change",
     surface: "host",
     request: z.tuple([]),
-    response: okSchema,
+    response: z.object({ where: z.enum(["host", "in-window"]) }),
   },
-  // One recording as 16 kHz mono PCM, held in memory only (D-13), and its words.
+  // One recording as 16 kHz mono PCM, held in memory only (D-13), and its
+  // words from the backend selected now, or from Built-in when the clip asks
+  // for it (docs/architecture.md section 8, "The transcription backend").
   "inf:voice:transcribe": {
     effect: "change",
     surface: "host",
-    request: z.tuple([voiceClipSchema]),
-    response: z.object({ text: z.string() }),
+    request: z.tuple([voiceClipSchema, voiceTranscribeOptionsSchema]),
+    response: voiceTranscriptSchema,
+  },
+  // What the OpenVINO engine can do on this computer, for Settings' backend row.
+  "inf:voice:openvino:ability": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: openVinoAbilitySchema,
+  },
+  // Downloads the OpenVINO engine, telling the asking window its progress
+  // (`inf:voice:openvino:progress`); answers the ability after it.
+  "inf:voice:openvino:download": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([]),
+    response: openVinoAbilitySchema,
   },
 } as const satisfies Record<string, ChannelDeclaration>;

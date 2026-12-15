@@ -32,6 +32,7 @@ import { ROW_GAP, SECTION_GAP, SectionLabel, SettingRow } from "./settingRows";
 import { UpdateChannelRow } from "./UpdateChannelRow";
 import { useSettingSave } from "./useSettingSave";
 import { VersionRow } from "./VersionRow";
+import { VoiceBackendRow } from "./VoiceBackendRow";
 import { useSignInsInSecrets, WebsiteSignInsSection } from "./WebsiteSignInsSection";
 
 // Re-exported for the sections that grew up importing them from here.
@@ -668,6 +669,7 @@ export function GeneralTab() {
         <CrewActionsRow />
         <HooksRow />
         {!remote && <DictationRow />}
+        {!remote && <VoiceBackendRow />}
         {!remote && <YourPanelsRow />}
         <KeptFilesRow remote={remote} purges={purges} />
         <SettingRow

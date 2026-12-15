@@ -26,7 +26,7 @@ import {
 import { isMoveCommand } from "@shared/keyboard";
 import { STAR_PAGE_URL } from "@shared/releaseTracking";
 import type { ResetAnswer } from "@shared/reset";
-import type { RecognizerClient, RecognizerPlace } from "@shared/voiceRecognizer";
+import type { RecognizerPlace } from "@shared/voiceRecognizer";
 import {
   app,
   BrowserWindow,
@@ -54,6 +54,7 @@ import type { ResetAsk } from "../reset/inApp";
 import type { RendererSourceOptions } from "../security/rendererSource";
 import type { Shell } from "../shell";
 import { micAccess, micSettingsUrl } from "../voice/micAccess";
+import type { VoiceBackends } from "../voice/voiceBackends";
 import { controlWindow, windowState } from "../windowControls";
 import { pushWindows } from "../windows";
 import { markDownload } from "./downloadMark";
@@ -101,8 +102,8 @@ export type IpcOptions = {
   frameMounts: FrameMountRegistry;
   /** The file viewer's open views (`../frames/fileViews`). */
   fileViews: FileViews;
-  /** Where this computer transcribes, asked once per run, and the voice helper that does it there. */
-  voice: { place: () => Promise<RecognizerPlace>; helper: RecognizerClient };
+  /** Where Built-in transcribes, asked once per run, and the backends a clip goes to (`VoiceBackends`). */
+  voice: { place: () => Promise<RecognizerPlace>; backends: VoiceBackends };
   /** Reset Infinitary, once the person confirmed it in Settings (./reset/running.ts). */
   reset: (ask?: ResetAsk) => Promise<ResetAnswer>;
   /** The yes of the work this computer runs for another first mate (docs/managed-policy.md, "A yes on this computer"). */
@@ -675,11 +676,21 @@ export function registerIpc(options: IpcOptions): void {
   handleInvoke("inf:voice:recognizer", rendererSource, async () => ({
     where: await voice.place(),
   }));
-  handleInvoke("inf:voice:warm-up", rendererSource, async () => {
-    await voice.helper.warmUp();
-    return { ok: true as const };
-  });
-  handleInvoke("inf:voice:transcribe", rendererSource, async (_event, audio) => ({
-    text: await voice.helper.transcribe(audio),
+  // Each clip goes to the backend selected as it arrives (docs/architecture.md
+  // section 8, "The transcription backend").
+  handleInvoke("inf:voice:warm-up", rendererSource, async () => ({
+    where: await voice.backends.warmUp(),
   }));
+  handleInvoke("inf:voice:transcribe", rendererSource, (_event, audio, options) =>
+    voice.backends.transcribe(audio, options),
+  );
+  handleInvoke("inf:voice:openvino:ability", rendererSource, () =>
+    voice.backends.openVinoAbility(),
+  );
+  handleInvoke("inf:voice:openvino:download", rendererSource, (event) =>
+    voice.backends.downloadOpenVino((fraction) => {
+      if (!event.sender.isDestroyed())
+        event.sender.send("inf:voice:openvino:progress", { fraction });
+    }),
+  );
 }

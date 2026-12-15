@@ -154,6 +154,12 @@
   "shellVisualWords": "単語",
   "shellVoiceAskingDesktop": "デスクトップが、Accel にマイクの使用を許可するか確認しています。話した内容はこのコンピューター上で文字になり、保存されることはありません。",
   "shellVoiceAskingMac": "macOS が、Accel にマイクの使用を許可するか確認しています。話した内容はこのコンピューター上で文字になり、保存されることはありません。",
+  "shellVoiceBackendBadAnswer": "{backend} の応答に文字がなかったため、文字に起こせませんでした。",
+  "shellVoiceBackendExternal": "音声エンドポイント",
+  "shellVoiceBackendFailed": "{backend} で文字に起こせませんでした。",
+  "shellVoiceBackendNotSetUp": "{backend} がこのコンピュータで設定されていないため、文字に起こせませんでした。",
+  "shellVoiceBackendRefused": "{backend} がエラー {status} を返したため、文字に起こせませんでした。",
+  "shellVoiceBackendUnreachable": "{backend} から応答がなかったため、文字に起こせませんでした。",
   "shellVoiceClose": "閉じる",
   "shellVoiceConsent": "音声入力には、一度だけモデルのダウンロード（約 {size}）が必要です。このコンピューター上で動作し、音声が外に出ることはありません。",
   "shellVoiceDownload": "ダウンロード",
@@ -168,5 +174,6 @@
   "shellVoiceModelSize": "1.6 GB",
   "shellVoiceNotNow": "今はしない",
   "shellVoiceOpenSettings": "システム設定を開く",
-  "shellVoiceOpenWindowsSettings": "Windows の設定を開く"
+  "shellVoiceOpenWindowsSettings": "Windows の設定を開く",
+  "shellVoiceUseBuiltin": "このクリップは内蔵で変換"
 }

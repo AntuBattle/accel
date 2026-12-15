@@ -154,6 +154,12 @@
   "shellVisualWords": "字詞",
   "shellVoiceAskingDesktop": "你的桌面環境正在詢問是否允許 Accel 使用麥克風。你說的話會在這台電腦上轉成文字，而且絕不會被儲存。",
   "shellVoiceAskingMac": "macOS 正在詢問是否允許 Accel 使用麥克風。你說的話會在這台電腦上轉成文字，而且絕不會被儲存。",
+  "shellVoiceBackendBadAnswer": "{backend} 的回應裡沒有文字，所以無法轉成文字。",
+  "shellVoiceBackendExternal": "你的語音端點",
+  "shellVoiceBackendFailed": "{backend} 無法轉成文字。",
+  "shellVoiceBackendNotSetUp": "這台電腦上沒有設定 {backend}，所以無法轉成文字。",
+  "shellVoiceBackendRefused": "{backend} 回傳了錯誤 {status}，所以無法轉成文字。",
+  "shellVoiceBackendUnreachable": "{backend} 沒有回應，所以無法轉成文字。",
   "shellVoiceClose": "關閉",
   "shellVoiceConsent": "語音功能需要下載一次模型（約 {size}）。它在這台電腦上執行，音訊絕不會離開這台電腦。",
   "shellVoiceDownload": "下載",
@@ -168,5 +174,6 @@
   "shellVoiceModelSize": "1.6 GB",
   "shellVoiceNotNow": "暫時不要",
   "shellVoiceOpenSettings": "開啟系統設定",
-  "shellVoiceOpenWindowsSettings": "開啟 Windows 設定"
+  "shellVoiceOpenWindowsSettings": "開啟 Windows 設定",
+  "shellVoiceUseBuiltin": "這段改用內建"
 }

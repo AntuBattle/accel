@@ -1,4 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
+import type { VoiceBackendFailure } from "@shared/voiceBackend";
 import { useEffect } from "react";
 import { Button } from "../design";
 import { thisDesktop } from "../design/core/desktop";
@@ -29,6 +30,7 @@ export function VoiceNotice({
   const notice = useShellStore((s) => (s.voiceField === field ? s.voiceNotice : null));
   const startVoiceDownload = useShellStore((s) => s.startVoiceDownload);
   const dismissVoiceNotice = useShellStore((s) => s.dismissVoiceNotice);
+  const retryWithBuiltin = useShellStore((s) => s.retryFailedWithBuiltin);
   const recheckMicAccess = useShellStore((s) => s.recheckMicAccess);
   // Back in the window from System Settings, a line about access that no
   // longer holds comes down.
@@ -148,6 +150,19 @@ export function VoiceNotice({
           </Button>
         </>
       )}
+      {notice.kind === "backend-failed" && (
+        <>
+          <span style={TEXT}>{backendFailureWords(notice.failure)}</span>
+          <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
+            <Button variant="ghost" size="sm" onClick={dismissVoiceNotice}>
+              {m.shellVoiceClose()}
+            </Button>
+            <Button variant="primary" size="sm" onClick={retryWithBuiltin}>
+              {m.shellVoiceUseBuiltin()}
+            </Button>
+          </div>
+        </>
+      )}
       {notice.kind === "error" && (
         <>
           <span style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)" }}>{notice.message}</span>
@@ -158,4 +173,24 @@ export function VoiceNotice({
       )}
     </NoticeStrip>
   );
+}
+
+/** Why the selected backend gave no words, in the person's language. */
+export function backendFailureWords(failure: VoiceBackendFailure): string {
+  const backend =
+    failure.backend === "openvino"
+      ? m.settingsGeneralVoiceBackendOpenVino()
+      : m.shellVoiceBackendExternal();
+  switch (failure.reason) {
+    case "not-set-up":
+      return m.shellVoiceBackendNotSetUp({ backend });
+    case "unreachable":
+      return m.shellVoiceBackendUnreachable({ backend });
+    case "refused":
+      return m.shellVoiceBackendRefused({ backend, status: String(failure.status ?? "") });
+    case "bad-answer":
+      return m.shellVoiceBackendBadAnswer({ backend });
+    case "failed":
+      return m.shellVoiceBackendFailed({ backend });
+  }
 }

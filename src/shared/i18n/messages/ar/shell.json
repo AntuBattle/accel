@@ -164,6 +164,12 @@
   "shellVisualWords": "كلمات",
   "shellVoiceAskingDesktop": "يسأل سطح المكتب هل يمكن لـ Accel استخدام الميكروفون. يتحول ما تقوله إلى نص على هذا الحاسوب ولا يُخزَّن أبدًا.",
   "shellVoiceAskingMac": "يسأل macOS هل يمكن لـ Accel استخدام الميكروفون. يتحول ما تقوله إلى نص على هذا الحاسوب ولا يُخزَّن أبدًا.",
+  "shellVoiceBackendBadAnswer": "أجاب {backend} دون نص، لذا تعذّر تحويل ذلك إلى نص.",
+  "shellVoiceBackendExternal": "خادم الصوت الخاص بك",
+  "shellVoiceBackendFailed": "تعذّر على {backend} تحويل ذلك إلى نص.",
+  "shellVoiceBackendNotSetUp": "لم يُعدّ {backend} على هذا الكمبيوتر، لذا تعذّر تحويل ذلك إلى نص.",
+  "shellVoiceBackendRefused": "أجاب {backend} بالخطأ {status}، لذا تعذّر تحويل ذلك إلى نص.",
+  "shellVoiceBackendUnreachable": "لم يستجب {backend}، لذا تعذّر تحويل ذلك إلى نص.",
   "shellVoiceClose": "إغلاق",
   "shellVoiceConsent": "يحتاج الصوت إلى تنزيل نموذج لمرة واحدة (نحو {size}). يعمل على هذا الحاسوب، والصوت لا يغادره أبدًا.",
   "shellVoiceDownload": "تنزيل",
@@ -178,5 +184,6 @@
   "shellVoiceModelSize": "1.6 غ.ب",
   "shellVoiceNotNow": "ليس الآن",
   "shellVoiceOpenSettings": "فتح إعدادات النظام",
-  "shellVoiceOpenWindowsSettings": "فتح إعدادات Windows"
+  "shellVoiceOpenWindowsSettings": "فتح إعدادات Windows",
+  "shellVoiceUseBuiltin": "استخدم المدمج لهذا المقطع"
 }

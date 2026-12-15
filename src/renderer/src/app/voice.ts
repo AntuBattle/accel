@@ -1,10 +1,12 @@
 import type { DictationSettings } from "@shared/dictation";
 import * as m from "@shared/i18n/messages.generated";
+import { type BackendFailedNotice, transcribeFailedNotice } from "../voice/backendFailure";
 import { type DictationField, focusedDictationField } from "../voice/dictationFields";
 import { type MicLine, readMicAccess, settledMicLine } from "../voice/micAccess";
 import { RECORDING_LIMIT_SECONDS } from "../voice/recordingPieces";
 import { voiceController } from "../voice/voiceController";
-import { insertVoiceTranscript } from "../voice/voiceInput";
+import { insertVoiceTranscript, isLikelyHallucination } from "../voice/voiceInput";
+import { transcribeAudio } from "../voice/whisperClient";
 import { mainInputHeld, transcribeRecording } from "./composer";
 import type { ShellGet, ShellSet, ShellState } from "./store";
 
@@ -41,7 +43,9 @@ export type VoiceSlice = {
     | { kind: "error"; message: string }
     | { kind: "mic"; line: MicLine }
     /** The recording guard ended a recording; its words still land. */
-    | { kind: "limit"; minutes: number };
+    | { kind: "limit"; minutes: number }
+    /** The selected backend could not transcribe these clips; Built-in can. */
+    | BackendFailedNotice;
   transcribing: boolean;
   /**
    * The recording guard ended a tapped recording, so the next press of the
@@ -53,6 +57,11 @@ export type VoiceSlice = {
   endVoiceLimitStop: () => void;
   startVoiceDownload: () => void;
   dismissVoiceNotice: () => void;
+  /**
+   * Transcribes the clips the selected backend failed on with Built-in,
+   * in the order they were spoken, and lets them go.
+   */
+  retryFailedWithBuiltin: () => void;
   /**
    * Reads microphone access again while a line says it is off: access
    * turned on in System Settings takes the line down (docs/composer.md).
@@ -113,6 +122,27 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
         });
     },
     dismissVoiceNotice: () => set({ voiceNotice: null }),
+    retryFailedWithBuiltin: () => {
+      const shown = get().voiceNotice;
+      if (shown?.kind !== "backend-failed") return;
+      const generation = get().voiceGeneration;
+      const current = () => generation === get().voiceGeneration && get().dictation?.enabled;
+      set({ voiceNotice: null, transcribing: true });
+      void (async () => {
+        try {
+          for (const clip of shown.clips) {
+            const text = await transcribeAudio(clip, { backend: "builtin" });
+            if (!current()) return;
+            if (text && !isLikelyHallucination(text)) insertWords(set, get, text);
+          }
+        } catch {
+          if (current())
+            set({ voiceNotice: { kind: "error", message: m.shellTranscribeFailed() } });
+        } finally {
+          if (current()) set({ transcribing: false });
+        }
+      })();
+    },
     recheckMicAccess: () => {
       const shown = get().voiceNotice;
       if (shown?.kind !== "mic" || shown.line === "asking") return;
@@ -174,9 +204,8 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
             onPiece: (text) => {
               if (current()) insertWords(set, get, text);
             },
-            onPieceFailed: () => {
-              if (current())
-                set({ voiceNotice: { kind: "error", message: m.shellTranscribeFailed() } });
+            onPieceFailed: (error) => {
+              if (current()) set({ voiceNotice: transcribeFailedNotice(get().voiceNotice, error) });
             },
             // The guard finishes the capture like a release, and says so.
             onLimit: () => {

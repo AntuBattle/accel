@@ -1,5 +1,6 @@
 import { DEFAULT_DICTATION } from "@shared/dictation";
 import { appearanceSchema } from "@shared/preferences";
+import { DEFAULT_VOICE_BACKEND } from "@shared/voiceBackend";
 import { describe, expect, it } from "vitest";
 import { openInMemoryDatabase } from "./db";
 import { SettingsStore } from "./settingsStore";
@@ -796,6 +797,47 @@ describe("dictation", () => {
     settings.setDictation({ enabled: false, key: "ControlRight" });
     expect(new SettingsStore(db).getDictation()).toEqual({ enabled: false, key: "ControlRight" });
     db.close();
+  });
+});
+
+describe("voice backend", () => {
+  it("defaults to Built-in and keeps an external endpoint exactly as typed", () => {
+    const db = openInMemoryDatabase();
+    try {
+      const settings = new SettingsStore(db);
+      expect(settings.getVoiceBackend()).toEqual(DEFAULT_VOICE_BACKEND);
+      const external = {
+        kind: "external" as const,
+        baseUrl: "http://192.168.1.20:8000/whisper/",
+        model: "Systran/faster-whisper-large-v3",
+      };
+      settings.setVoiceBackend(external);
+      expect(new SettingsStore(db).getVoiceBackend()).toEqual(external);
+      settings.setVoiceBackend({ kind: "openvino" });
+      expect(new SettingsStore(db).getVoiceBackend()).toEqual({ kind: "openvino" });
+    } finally {
+      db.close();
+    }
+  });
+
+  it("refuses an endpoint that is not http or https, and reads an unreadable row as Built-in", () => {
+    const db = openInMemoryDatabase();
+    try {
+      const settings = new SettingsStore(db);
+      expect(() =>
+        settings.setVoiceBackend({ kind: "external", baseUrl: "file:///etc", model: "m" }),
+      ).toThrow();
+      expect(() =>
+        settings.setVoiceBackend({ kind: "external", baseUrl: "http://host", model: "" }),
+      ).toThrow();
+      db.prepare("INSERT INTO settings (key, value) VALUES (?, ?)").run(
+        "voice-backend",
+        JSON.stringify({ kind: "external", baseUrl: "not a url", model: "m" }),
+      );
+      expect(new SettingsStore(db).getVoiceBackend()).toEqual(DEFAULT_VOICE_BACKEND);
+    } finally {
+      db.close();
+    }
   });
 });
 

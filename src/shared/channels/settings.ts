@@ -41,6 +41,7 @@ import {
   usageConnectionSaveSchema,
   usageConnectionViewSchema,
 } from "../usageConnection";
+import { voiceBackendSchema } from "../voiceBackend";
 import {
   searchServiceSchema,
   webSearchAddedSchema,
@@ -317,6 +318,22 @@ export const settingsChannels = {
     reach: "home",
     request: z.tuple([dictationSettingsSchema]),
     response: dictationSettingsSchema,
+  },
+  // Which recognizer transcribes dictation (docs/architecture.md section 8,
+  // "The transcription backend"); the main process reads it on every clip.
+  "inf:settings:voice-backend:get": {
+    effect: "read",
+    surface: "core",
+    reach: "home",
+    request: z.tuple([]),
+    response: voiceBackendSchema,
+  },
+  "inf:settings:voice-backend:set": {
+    effect: "change",
+    surface: "core",
+    reach: "home",
+    request: z.tuple([voiceBackendSchema]),
+    response: voiceBackendSchema,
   },
   "inf:settings:runbooks:get": {
     effect: "read",

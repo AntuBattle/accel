@@ -93,6 +93,7 @@ import {
 import { DEFAULT_SHARING, type Sharing, sharingSchema } from "@shared/sharing";
 import { DEFAULT_SUMMARY_POINT, type SummaryPoint, summaryPointSchema } from "@shared/summaryPoint";
 import { tagCheckReachSchema } from "@shared/tagCheck";
+import { DEFAULT_VOICE_BACKEND, type VoiceBackend, voiceBackendSchema } from "@shared/voiceBackend";
 import {
   isSearchService,
   type SearchService,
@@ -911,6 +912,16 @@ export class SettingsStore {
 
   setDictation(setting: DictationSettings): void {
     this.set("dictation", setting);
+  }
+
+  /** Which recognizer transcribes dictation; Built-in until the person picks another, or when the row is unreadable. */
+  getVoiceBackend(): VoiceBackend {
+    const parsed = voiceBackendSchema.safeParse(this.get("voice-backend"));
+    return parsed.success ? parsed.data : DEFAULT_VOICE_BACKEND;
+  }
+
+  setVoiceBackend(backend: VoiceBackend): void {
+    this.set("voice-backend", voiceBackendSchema.parse(backend));
   }
 
   getRunbookStates(): Record<string, boolean> {

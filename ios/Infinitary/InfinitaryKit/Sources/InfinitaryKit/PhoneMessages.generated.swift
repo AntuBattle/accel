@@ -5450,6 +5450,29 @@ public enum PhoneMessages {
     public static func `settingsGeneralStartAtLogin`() -> String { PhoneWords.format("settingsGeneralStartAtLogin", []) }
     public static func `settingsGeneralStartAtLoginDescription`() -> String { PhoneWords.format("settingsGeneralStartAtLoginDescription", []) }
     public static func `settingsGeneralTasksPurged`(`count`: Int) -> String { PhoneWords.format("settingsGeneralTasksPurged", [`count`]) }
+    public static func `settingsGeneralVoiceBackend`() -> String { PhoneWords.format("settingsGeneralVoiceBackend", []) }
+    public static func `settingsGeneralVoiceBackendBuiltin`() -> String { PhoneWords.format("settingsGeneralVoiceBackendBuiltin", []) }
+    public static func `settingsGeneralVoiceBackendBuiltinLine`() -> String { PhoneWords.format("settingsGeneralVoiceBackendBuiltinLine", []) }
+    public static func `settingsGeneralVoiceBackendDescription`() -> String { PhoneWords.format("settingsGeneralVoiceBackendDescription", []) }
+    public static func `settingsGeneralVoiceBackendExternal`() -> String { PhoneWords.format("settingsGeneralVoiceBackendExternal", []) }
+    public static func `settingsGeneralVoiceBackendExternalLine`() -> String { PhoneWords.format("settingsGeneralVoiceBackendExternalLine", []) }
+    public static func `settingsGeneralVoiceBackendModel`() -> String { PhoneWords.format("settingsGeneralVoiceBackendModel", []) }
+    public static func `settingsGeneralVoiceBackendName`() -> String { PhoneWords.format("settingsGeneralVoiceBackendName", []) }
+    public static func `settingsGeneralVoiceBackendOpenVino`() -> String { PhoneWords.format("settingsGeneralVoiceBackendOpenVino", []) }
+    public static func `settingsGeneralVoiceBackendOpenVinoAbsent`() -> String { PhoneWords.format("settingsGeneralVoiceBackendOpenVinoAbsent", []) }
+    public static func `settingsGeneralVoiceBackendOpenVinoCpu`() -> String { PhoneWords.format("settingsGeneralVoiceBackendOpenVinoCpu", []) }
+    public static func `settingsGeneralVoiceBackendOpenVinoDownload`() -> String { PhoneWords.format("settingsGeneralVoiceBackendOpenVinoDownload", []) }
+    public static func `settingsGeneralVoiceBackendOpenVinoDownloadFailed`() -> String { PhoneWords.format("settingsGeneralVoiceBackendOpenVinoDownloadFailed", []) }
+    public static func `settingsGeneralVoiceBackendOpenVinoDownloading`(`percent`: String) -> String { PhoneWords.format("settingsGeneralVoiceBackendOpenVinoDownloading", [`percent`]) }
+    public static func `settingsGeneralVoiceBackendOpenVinoDownloadingShort`() -> String { PhoneWords.format("settingsGeneralVoiceBackendOpenVinoDownloadingShort", []) }
+    public static func `settingsGeneralVoiceBackendOpenVinoGpu`() -> String { PhoneWords.format("settingsGeneralVoiceBackendOpenVinoGpu", []) }
+    public static func `settingsGeneralVoiceBackendOpenVinoNeedsDownload`(`size`: String) -> String { PhoneWords.format("settingsGeneralVoiceBackendOpenVinoNeedsDownload", [`size`]) }
+    public static func `settingsGeneralVoiceBackendOpenVinoNeedsRuntime`() -> String { PhoneWords.format("settingsGeneralVoiceBackendOpenVinoNeedsRuntime", []) }
+    public static func `settingsGeneralVoiceBackendOpenVinoUnsupported`() -> String { PhoneWords.format("settingsGeneralVoiceBackendOpenVinoUnsupported", []) }
+    public static func `settingsGeneralVoiceBackendRecommended`() -> String { PhoneWords.format("settingsGeneralVoiceBackendRecommended", []) }
+    public static func `settingsGeneralVoiceBackendSave`() -> String { PhoneWords.format("settingsGeneralVoiceBackendSave", []) }
+    public static func `settingsGeneralVoiceBackendUrl`() -> String { PhoneWords.format("settingsGeneralVoiceBackendUrl", []) }
+    public static func `settingsGeneralVoiceBackendUrlInvalid`() -> String { PhoneWords.format("settingsGeneralVoiceBackendUrlInvalid", []) }
     public static func `settingsGeneralYourPanels`() -> String { PhoneWords.format("settingsGeneralYourPanels", []) }
     public static func `settingsGeneralYourPanelsOn`() -> String { PhoneWords.format("settingsGeneralYourPanelsOn", []) }
     public static func `settingsGeneralYourPanelsSafeMode`() -> String { PhoneWords.format("settingsGeneralYourPanelsSafeMode", []) }
@@ -5815,6 +5838,7 @@ public enum PhoneMessages {
     public static func `settingsPlaceWordsStopCommand`() -> String { PhoneWords.format("settingsPlaceWordsStopCommand", []) }
     public static func `settingsPlaceWordsTheme`() -> String { PhoneWords.format("settingsPlaceWordsTheme", []) }
     public static func `settingsPlaceWordsUpdateChannel`() -> String { PhoneWords.format("settingsPlaceWordsUpdateChannel", []) }
+    public static func `settingsPlaceWordsVoiceBackend`() -> String { PhoneWords.format("settingsPlaceWordsVoiceBackend", []) }
     public static func `settingsPolicyAddress`() -> String { PhoneWords.format("settingsPolicyAddress", []) }
     public static func `settingsPolicyAddressAnswered`(`when`: String) -> String { PhoneWords.format("settingsPolicyAddressAnswered", [`when`]) }
     public static func `settingsPolicyAddressApplied`() -> String { PhoneWords.format("settingsPolicyAddressApplied", []) }
@@ -7116,6 +7140,12 @@ public enum PhoneMessages {
     public static func `shellVisualWords`() -> String { PhoneWords.format("shellVisualWords", []) }
     public static func `shellVoiceAskingDesktop`() -> String { PhoneWords.format("shellVoiceAskingDesktop", []) }
     public static func `shellVoiceAskingMac`() -> String { PhoneWords.format("shellVoiceAskingMac", []) }
+    public static func `shellVoiceBackendBadAnswer`(`backend`: String) -> String { PhoneWords.format("shellVoiceBackendBadAnswer", [`backend`]) }
+    public static func `shellVoiceBackendExternal`() -> String { PhoneWords.format("shellVoiceBackendExternal", []) }
+    public static func `shellVoiceBackendFailed`(`backend`: String) -> String { PhoneWords.format("shellVoiceBackendFailed", [`backend`]) }
+    public static func `shellVoiceBackendNotSetUp`(`backend`: String) -> String { PhoneWords.format("shellVoiceBackendNotSetUp", [`backend`]) }
+    public static func `shellVoiceBackendRefused`(`backend`: String, `status`: String) -> String { PhoneWords.format("shellVoiceBackendRefused", [`backend`, `status`]) }
+    public static func `shellVoiceBackendUnreachable`(`backend`: String) -> String { PhoneWords.format("shellVoiceBackendUnreachable", [`backend`]) }
     public static func `shellVoiceClose`() -> String { PhoneWords.format("shellVoiceClose", []) }
     public static func `shellVoiceConsent`(`size`: String) -> String { PhoneWords.format("shellVoiceConsent", [`size`]) }
     public static func `shellVoiceDownload`() -> String { PhoneWords.format("shellVoiceDownload", []) }
@@ -7131,6 +7161,7 @@ public enum PhoneMessages {
     public static func `shellVoiceNotNow`() -> String { PhoneWords.format("shellVoiceNotNow", []) }
     public static func `shellVoiceOpenSettings`() -> String { PhoneWords.format("shellVoiceOpenSettings", []) }
     public static func `shellVoiceOpenWindowsSettings`() -> String { PhoneWords.format("shellVoiceOpenWindowsSettings", []) }
+    public static func `shellVoiceUseBuiltin`() -> String { PhoneWords.format("shellVoiceUseBuiltin", []) }
     public static func `starAskButton`() -> String { PhoneWords.format("starAskButton", []) }
     public static func `starAskLabel`() -> String { PhoneWords.format("starAskLabel", []) }
     public static func `starAskWords`() -> String { PhoneWords.format("starAskWords", []) }
@@ -13061,6 +13092,29 @@ extension PhoneWords {
         "settingsGeneralStartAtLogin": [],
         "settingsGeneralStartAtLoginDescription": [],
         "settingsGeneralTasksPurged": ["count"],
+        "settingsGeneralVoiceBackend": [],
+        "settingsGeneralVoiceBackendBuiltin": [],
+        "settingsGeneralVoiceBackendBuiltinLine": [],
+        "settingsGeneralVoiceBackendDescription": [],
+        "settingsGeneralVoiceBackendExternal": [],
+        "settingsGeneralVoiceBackendExternalLine": [],
+        "settingsGeneralVoiceBackendModel": [],
+        "settingsGeneralVoiceBackendName": [],
+        "settingsGeneralVoiceBackendOpenVino": [],
+        "settingsGeneralVoiceBackendOpenVinoAbsent": [],
+        "settingsGeneralVoiceBackendOpenVinoCpu": [],
+        "settingsGeneralVoiceBackendOpenVinoDownload": [],
+        "settingsGeneralVoiceBackendOpenVinoDownloadFailed": [],
+        "settingsGeneralVoiceBackendOpenVinoDownloading": ["percent"],
+        "settingsGeneralVoiceBackendOpenVinoDownloadingShort": [],
+        "settingsGeneralVoiceBackendOpenVinoGpu": [],
+        "settingsGeneralVoiceBackendOpenVinoNeedsDownload": ["size"],
+        "settingsGeneralVoiceBackendOpenVinoNeedsRuntime": [],
+        "settingsGeneralVoiceBackendOpenVinoUnsupported": [],
+        "settingsGeneralVoiceBackendRecommended": [],
+        "settingsGeneralVoiceBackendSave": [],
+        "settingsGeneralVoiceBackendUrl": [],
+        "settingsGeneralVoiceBackendUrlInvalid": [],
         "settingsGeneralYourPanels": [],
         "settingsGeneralYourPanelsOn": [],
         "settingsGeneralYourPanelsSafeMode": [],
@@ -13426,6 +13480,7 @@ extension PhoneWords {
         "settingsPlaceWordsStopCommand": [],
         "settingsPlaceWordsTheme": [],
         "settingsPlaceWordsUpdateChannel": [],
+        "settingsPlaceWordsVoiceBackend": [],
         "settingsPolicyAddress": [],
         "settingsPolicyAddressAnswered": ["when"],
         "settingsPolicyAddressApplied": [],
@@ -14727,6 +14782,12 @@ extension PhoneWords {
         "shellVisualWords": [],
         "shellVoiceAskingDesktop": [],
         "shellVoiceAskingMac": [],
+        "shellVoiceBackendBadAnswer": ["backend"],
+        "shellVoiceBackendExternal": [],
+        "shellVoiceBackendFailed": ["backend"],
+        "shellVoiceBackendNotSetUp": ["backend"],
+        "shellVoiceBackendRefused": ["backend", "status"],
+        "shellVoiceBackendUnreachable": ["backend"],
         "shellVoiceClose": [],
         "shellVoiceConsent": ["size"],
         "shellVoiceDownload": [],
@@ -14742,6 +14803,7 @@ extension PhoneWords {
         "shellVoiceNotNow": [],
         "shellVoiceOpenSettings": [],
         "shellVoiceOpenWindowsSettings": [],
+        "shellVoiceUseBuiltin": [],
         "starAskButton": [],
         "starAskLabel": [],
         "starAskWords": [],

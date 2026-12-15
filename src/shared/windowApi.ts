@@ -232,6 +232,12 @@ import type {
   UsageConnectionView,
 } from "./usageConnection";
 import type { MicAccess, RecognizerPlace, VoiceDownloadProgress, VoiceStatus } from "./voice";
+import type {
+  OpenVinoAbilityView,
+  VoiceBackend,
+  VoiceTranscribeOptions,
+  VoiceTranscript,
+} from "./voiceBackend";
 import type { SearchService, WebSearchAdded, WebSearchRow, WebSearchView } from "./webSearch";
 
 /** The one frozen API surface the preload exposes as `window.infinitary`. */
@@ -1047,6 +1053,9 @@ export type FirstmateApi = {
     onDictation: (listener: (setting: DictationSettings) => void) => () => void;
     getDictation: () => Promise<DictationSettings>;
     setDictation: (setting: DictationSettings) => Promise<DictationSettings>;
+    onVoiceBackend: (listener: (backend: VoiceBackend) => void) => () => void;
+    getVoiceBackend: () => Promise<VoiceBackend>;
+    setVoiceBackend: (backend: VoiceBackend) => Promise<VoiceBackend>;
     getRunbooks: () => Promise<RunbookView[]>;
     openRunbooksFolder: () => Promise<{ ok: true }>;
     viewRunbook: (id: string) => Promise<{ ok: true }>;
@@ -1247,8 +1256,11 @@ export type FirstmateApi = {
     micAccess: () => Promise<{ access: MicAccess }>;
     openMicSettings: () => Promise<{ ok: true }>;
     recognizer: () => Promise<{ where: RecognizerPlace }>;
-    warmUp: () => Promise<{ ok: true }>;
-    transcribe: (audio: Float32Array) => Promise<{ text: string }>;
+    warmUp: () => Promise<{ where: "host" | "in-window" }>;
+    transcribe: (audio: Float32Array, options: VoiceTranscribeOptions) => Promise<VoiceTranscript>;
+    openVinoAbility: () => Promise<OpenVinoAbilityView>;
+    downloadOpenVino: () => Promise<OpenVinoAbilityView>;
+    onOpenVinoProgress: (listener: (progress: { fraction: number }) => void) => () => void;
     onProgress: (listener: (progress: VoiceDownloadProgress) => void) => () => void;
   };
   auth: {

@@ -62,6 +62,7 @@ import { deviceTailscaleSchema, tailscaleStatusSchema } from "./tailscale";
 import { taskBrowserFrameSchema } from "./taskBrowser";
 import { taskBoardDeltaSchema, taskBoardSchema } from "./tasks";
 import { voiceDownloadProgressSchema } from "./voice";
+import { openVinoProgressSchema, voiceBackendSchema } from "./voiceBackend";
 
 /**
  * The typed IPC contract. Every invoke channel is declared here, in a group
@@ -415,6 +416,8 @@ export const pushContract = {
   "inf:plugins:app-panels": { payload: appPanelsSchema, surface: "core" },
   // Dictation is changed only in Settings; every renderer reads the saved choice.
   "inf:settings:dictation": { payload: dictationSettingsSchema, surface: "core" },
+  // The transcription backend, changed only in Settings, after every write.
+  "inf:settings:voice-backend": { payload: voiceBackendSchema, surface: "core" },
   // The captain's preferences, whole, after every write: the value of the
   // `shell.preferences` read, so the window applies a change the Firstmate
   // made the moment it lands (talk-to-personalize Step 1).
@@ -455,6 +458,8 @@ export const pushContract = {
   "inf:devices:sign-in": { payload: deviceSignInEventSchema, surface: "core" },
   // What this app is on its Mac, whole, after every change (docs/view.md).
   "inf:devices:this-mac": { payload: thisMacSchema, surface: "host" },
+  // The OpenVINO engine's download, to the window that started it.
+  "inf:voice:openvino:progress": { payload: openVinoProgressSchema, surface: "host" },
   // The first mates this computer keeps, whole, after every change and check.
   "inf:devices:first-mates": { payload: firstMatesViewSchema, surface: "host" },
   "inf:devices:local-tailscale": { payload: tailscaleStatusSchema, surface: "host" },

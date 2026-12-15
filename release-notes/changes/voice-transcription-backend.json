@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "voice-transcription-backend",
+      "kind": "feature",
+      "title": "Choose what turns your dictation into words",
+      "body": "Settings → General now has Voice transcription beside Dictation: Built-in, a local engine for Intel graphics, or a speech server you run, with its address and model. The key, the recording and where your words land stay the same, and a change applies to your next clip. If the one you chose cannot transcribe a clip, the line under the message box says why and offers Use Built-in for this clip, which transcribes the same recording on this computer.",
+      "area": "settings",
+      "noPicture": "A release review takes the Voice transcription row if this becomes a highlight.",
+      "noDocsSite": "The docs site's Settings and What leaves your computer pages get the endpoint in every language with the change that connects the local engine, before this ships.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

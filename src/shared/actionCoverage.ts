@@ -474,6 +474,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "consent",
     "The captain's own yes to where the crew's searches go, an outside company among them; a model cannot grant it",
   ],
+  "inf:settings:voice-backend:set": [
+    "consent",
+    "The captain's own yes to where their recordings are transcribed, a server they run outside this computer among them; a model cannot grant it",
+  ],
   "inf:settings:image-generation:set": [
     "consent",
     "The captain's own yes to the crew making pictures on their Codex plan, sent to an outside company; a model cannot grant it",
@@ -884,6 +888,11 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
   "inf:voice:transcribe": [
     "window",
     "One recording of the person's voice and its words, held in memory only",
+  ],
+  "inf:voice:openvino:ability": ["window", "What this computer's OpenVINO speech engine can do"],
+  "inf:voice:openvino:download": [
+    "window",
+    "Downloads the OpenVINO speech engine onto this computer, on the person's click",
   ],
   "inf:frames:mount": [
     "window",

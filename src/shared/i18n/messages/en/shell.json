@@ -156,6 +156,12 @@
   "shellVisualWords": "Words",
   "shellVoiceAskingDesktop": "Your desktop is asking whether Accel may use the microphone. What you say becomes text on this computer and is never stored.",
   "shellVoiceAskingMac": "macOS is asking whether Accel may use the microphone. What you say becomes text on this computer and is never stored.",
+  "shellVoiceBackendBadAnswer": "{backend} answered without words, so it could not transcribe that.",
+  "shellVoiceBackendExternal": "Your speech endpoint",
+  "shellVoiceBackendFailed": "{backend} could not transcribe that.",
+  "shellVoiceBackendNotSetUp": "{backend} is not set up on this computer, so it could not transcribe that.",
+  "shellVoiceBackendRefused": "{backend} answered with error {status}, so it could not transcribe that.",
+  "shellVoiceBackendUnreachable": "{backend} did not answer, so it could not transcribe that.",
   "shellVoiceClose": "Close",
   "shellVoiceConsent": "Voice needs a one-time model download (about {size}). It runs on this machine; audio never leaves it.",
   "shellVoiceDownload": "Download",
@@ -170,5 +176,6 @@
   "shellVoiceModelSize": "1.6 GB",
   "shellVoiceNotNow": "Not now",
   "shellVoiceOpenSettings": "Open System Settings",
-  "shellVoiceOpenWindowsSettings": "Open Windows Settings"
+  "shellVoiceOpenWindowsSettings": "Open Windows Settings",
+  "shellVoiceUseBuiltin": "Use Built-in for this clip"
 }

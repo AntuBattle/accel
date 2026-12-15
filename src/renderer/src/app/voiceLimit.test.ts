@@ -99,7 +99,7 @@ describe("a recording past two minutes", () => {
 
   it("says a piece it could not transcribe could not be, and keeps listening", async () => {
     await tap(0);
-    listening?.onPieceFailed();
+    listening?.onPieceFailed(new Error("The voice helper stopped working."));
     expect(state()).toMatchObject({
       recording: true,
       voiceNotice: { kind: "error" },

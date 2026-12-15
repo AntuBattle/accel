@@ -1,3 +1,4 @@
+import type { VoiceBackendFailure, VoiceTranscribeOptions } from "@shared/voiceBackend";
 import { RecognizerClient, type RecognizerPlace } from "@shared/voiceRecognizer";
 
 /**
@@ -33,19 +34,42 @@ const inWindow = new RecognizerClient((events) => {
   };
 });
 
-/** Loads the model and primes WebGPU once per recognizer. Safe to call repeatedly. */
-export async function warmUpWhisper(): Promise<void> {
-  if ((await recognizerPlace()) === "helper") {
-    await window.infinitary.voice.warmUp();
-    return;
+/**
+ * A selected backend's failure on one clip, with the clip itself, kept in
+ * memory only until Built-in transcribes it or the notice goes away.
+ */
+export class VoiceBackendFailed extends Error {
+  constructor(
+    readonly failure: VoiceBackendFailure,
+    readonly clip: Float32Array,
+  ) {
+    // i18n-exempt: never shown; the notice words the failure (VoiceNotice.tsx)
+    super(`${failure.backend} could not transcribe the clip (${failure.reason}).`);
+    this.name = "VoiceBackendFailed";
   }
-  await inWindow.warmUp();
 }
 
-/** Transcribes 16kHz mono PCM to text. */
-export async function transcribeAudio(audio: Float32Array): Promise<string> {
-  if ((await recognizerPlace()) === "helper") {
-    return (await window.infinitary.voice.transcribe(audio)).text;
-  }
+/**
+ * Loads the selected backend's recognizer while the person talks: the main
+ * process primes it, or says Built-in runs in this window's worker.
+ */
+export async function warmUpWhisper(): Promise<void> {
+  const { where } = await window.infinitary.voice.warmUp();
+  if (where === "in-window") await inWindow.warmUp();
+}
+
+/**
+ * Transcribes 16kHz mono PCM to text with the backend selected now
+ * (docs/architecture.md section 8, "The transcription backend"), or with
+ * Built-in when `backend` says so. A selected backend that fails throws
+ * `VoiceBackendFailed` carrying the clip, so Built-in can take it.
+ */
+export async function transcribeAudio(
+  audio: Float32Array,
+  options: VoiceTranscribeOptions = {},
+): Promise<string> {
+  const answer = await window.infinitary.voice.transcribe(audio, options);
+  if (answer.kind === "text") return answer.text;
+  if (answer.kind === "failed") throw new VoiceBackendFailed(answer.failure, audio);
   return inWindow.transcribe(audio);
 }

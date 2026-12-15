@@ -11,8 +11,8 @@ export type OpenVinoAbility =
   | { kind: "needs-download"; recommended: boolean; bytes: number }
   /** A Linux library the runtime needs is missing; `installHint` is the command that adds it. */
   | { kind: "needs-system-runtime"; installHint: string }
-  /** No OpenVINO binaries for this system and processor. */
-  | { kind: "unsupported"; reason: string };
+  /** No OpenVINO binaries for this system and processor, named as `<platform> <arch>`. */
+  | { kind: "unsupported"; system: string };
 
 /** Where the probes look; each defaults to this computer's own. */
 export type AbilityProbes = {
@@ -119,7 +119,7 @@ export async function openVinoAbility(options: AbilityOptions): Promise<OpenVino
   const arch = options.arch ?? process.arch;
   const archives = runtimeArchivesFor(platform, arch);
   if (!archives) {
-    return { kind: "unsupported", reason: `OpenVINO has no runtime for ${platform} ${arch}.` };
+    return { kind: "unsupported", system: `${platform} ${arch}` };
   }
 
   let intelGpu: boolean;

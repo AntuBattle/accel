@@ -158,6 +158,12 @@
   "shellVisualWords": "Mots",
   "shellVoiceAskingDesktop": "Votre bureau demande si Accel peut utiliser le micro. Ce que vous dites devient du texte sur cet ordinateur et n’est jamais conservé.",
   "shellVoiceAskingMac": "macOS demande si Accel peut utiliser le micro. Ce que vous dites devient du texte sur cet ordinateur et n’est jamais conservé.",
+  "shellVoiceBackendBadAnswer": "{backend} a répondu sans texte et n’a donc pas pu transcrire cela.",
+  "shellVoiceBackendExternal": "Votre point d’accès vocal",
+  "shellVoiceBackendFailed": "{backend} n’a pas pu transcrire cela.",
+  "shellVoiceBackendNotSetUp": "{backend} n’est pas configuré sur cet ordinateur et n’a donc pas pu transcrire cela.",
+  "shellVoiceBackendRefused": "{backend} a répondu avec l’erreur {status} et n’a donc pas pu transcrire cela.",
+  "shellVoiceBackendUnreachable": "{backend} n’a pas répondu et n’a donc pas pu transcrire cela.",
   "shellVoiceClose": "Fermer",
   "shellVoiceConsent": "La voix nécessite de télécharger un modèle une seule fois (environ {size}). Il fonctionne sur cet ordinateur ; le son ne le quitte jamais.",
   "shellVoiceDownload": "Télécharger",
@@ -172,5 +178,6 @@
   "shellVoiceModelSize": "1,6 Go",
   "shellVoiceNotNow": "Pas maintenant",
   "shellVoiceOpenSettings": "Ouvrir Réglages Système",
-  "shellVoiceOpenWindowsSettings": "Ouvrir les Paramètres Windows"
+  "shellVoiceOpenWindowsSettings": "Ouvrir les Paramètres Windows",
+  "shellVoiceUseBuiltin": "Utiliser Intégré pour cet extrait"
 }

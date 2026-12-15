@@ -18,6 +18,7 @@ import {
 import { isPreparing, MAIN_FILES_KEY, whenPrepared } from "../attachments/intake";
 import type { ImageAttachment } from "../design";
 import { changesOff, isView, messagesWhileReading } from "../devices/viewWords";
+import { transcribeFailedNotice } from "../voice/backendFailure";
 import { voiceController } from "../voice/voiceController";
 import { insertVoiceTranscript } from "../voice/voiceInput";
 import { messageProjectFilter } from "./projectFocus";
@@ -260,11 +261,9 @@ export function transcribeRecording(
   void voiceController
     .finish(held)
     .then((text) => (get().dictation?.enabled && current() ? use(text, current) : undefined))
-    .catch(() => {
+    .catch((error: unknown) => {
       if (!get().dictation?.enabled || !current()) return;
-      set({
-        voiceNotice: { kind: "error", message: m.shellTranscribeFailed() },
-      });
+      set({ voiceNotice: transcribeFailedNotice(get().voiceNotice, error) });
     })
     .finally(() => {
       if (current()) set({ transcribing: false });

@@ -401,6 +401,7 @@ The PCM worker hands the piece over and keeps capturing (`cut`), and each piece'
 So the wait after the stop is that of the last piece alone, and a submit from the recording sends every piece's words.
 Each piece is decoded in the language Whisper hears in its first 30 seconds, so a talk that changes language changes with it from the next piece.
 A piece that cannot be transcribed says so under the field, and listening goes on.
+Where the transcription backend chosen in Settings is not Built-in, a piece or recording it cannot transcribe says why under the field, with Use Built-in for this clip, which transcribes every such clip, kept in memory until then, with Built-in in the order they were spoken (docs/architecture.md section 8, "The transcription backend"); Close or a new recording lets them go.
 A recording guard ends a recording left on by mistake after 20 minutes, about the main message's 20,000 characters at 150 words a minute: the last piece's words still land, and a line under the field says it stopped, with Close.
 In tap mode the next press of the key is the stop the person meant, so it opens nothing and drops nothing; a hold that runs into the guard ends at its release, and the press after either starts talking again.
 Abandoning a recording, or a newer one replacing it, drops its pieces still coming back.

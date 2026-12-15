@@ -61,6 +61,7 @@ import { platformArgument } from "@shared/platform";
 import { FRAME_FOCUS_BLINK_FEATURE } from "@shared/plugins/containment";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
 import { remoteAllowed } from "@shared/remoteAccess";
+import { DEFAULT_VOICE_BACKEND } from "@shared/voiceBackend";
 import { app, BrowserWindow, dialog, Menu, nativeTheme, powerMonitor, session } from "electron";
 import { hostDesktop, hostPlatform } from "../core/platform";
 import { relaunchInstalledCopy } from "./appImageRestart";
@@ -144,6 +145,8 @@ import {
   packagedFlavor,
   readPackageJsonAt,
 } from "./userDataDir";
+import { downloadOpenVino, openVinoAbility, startOpenVinoRecognizer } from "./voice/openvino";
+import { VoiceBackends } from "./voice/voiceBackends";
 import { createVoiceHelper, speechPlace } from "./voice/voiceHelper";
 import { VoiceModelService } from "./voice/voiceModelService";
 import { handleVoiceModelProtocol } from "./voice/voiceProtocol";
@@ -942,12 +945,28 @@ export async function startApp(
           join(mainDir, "voiceHelper.js"),
         modelsDir: join(dataDir, "models"),
       };
-      const voiceHelper = createVoiceHelper(voiceHelperOptions);
-      app.once("will-quit", () => voiceHelper.release());
       // Where this computer transcribes, asked now so the answer is ready
       // when the window first asks (docs/architecture.md section 8, "Where
       // speech runs").
       const voicePlace = speechPlace(voiceHelperOptions);
+      // Each clip goes to the backend selected as it arrives ("The
+      // transcription backend"); Built-in is the voice helper above.
+      const voiceBackends = new VoiceBackends({
+        backend: () => shell.core()?.services.settings.getVoiceBackend() ?? DEFAULT_VOICE_BACKEND,
+        place: voicePlace,
+        builtin: createVoiceHelper(voiceHelperOptions),
+        openVino: {
+          ability: () => openVinoAbility({ userDataDir: dataDir }),
+          download: (onProgress, signal) =>
+            downloadOpenVino({ userDataDir: dataDir, onProgress, signal }),
+          start: () =>
+            startOpenVinoRecognizer({
+              userDataDir: dataDir,
+              entryPath: join(mainDir, "openVinoRecognizer.js"),
+            }),
+        },
+      });
+      app.once("will-quit", () => voiceBackends.release());
       // A run has nobody to speak to it.
       if (!windowless) void voicePlace();
       const voiceHost = {
@@ -1416,7 +1435,7 @@ export async function startApp(
         host,
         frameMounts,
         fileViews,
-        voice: { place: voicePlace, helper: voiceHelper },
+        voice: { place: voicePlace, backends: voiceBackends },
         reset: resets.inApp(shell, secrets?.authentication),
       });
       handleVoiceModelProtocol(voiceModel);

@@ -5444,6 +5444,29 @@ settingsGeneralShowInDockDescription
 settingsGeneralStartAtLogin		
 settingsGeneralStartAtLoginDescription		
 settingsGeneralTasksPurged	count	count
+settingsGeneralVoiceBackend		
+settingsGeneralVoiceBackendBuiltin		
+settingsGeneralVoiceBackendBuiltinLine		
+settingsGeneralVoiceBackendDescription		
+settingsGeneralVoiceBackendExternal		
+settingsGeneralVoiceBackendExternalLine		
+settingsGeneralVoiceBackendModel		
+settingsGeneralVoiceBackendName		
+settingsGeneralVoiceBackendOpenVino		
+settingsGeneralVoiceBackendOpenVinoAbsent		
+settingsGeneralVoiceBackendOpenVinoCpu		
+settingsGeneralVoiceBackendOpenVinoDownload		
+settingsGeneralVoiceBackendOpenVinoDownloadFailed		
+settingsGeneralVoiceBackendOpenVinoDownloading	percent	
+settingsGeneralVoiceBackendOpenVinoDownloadingShort		
+settingsGeneralVoiceBackendOpenVinoGpu		
+settingsGeneralVoiceBackendOpenVinoNeedsDownload	size	
+settingsGeneralVoiceBackendOpenVinoNeedsRuntime		
+settingsGeneralVoiceBackendOpenVinoUnsupported		
+settingsGeneralVoiceBackendRecommended		
+settingsGeneralVoiceBackendSave		
+settingsGeneralVoiceBackendUrl		
+settingsGeneralVoiceBackendUrlInvalid		
 settingsGeneralYourPanels		
 settingsGeneralYourPanelsOn		
 settingsGeneralYourPanelsSafeMode		
@@ -5809,6 +5832,7 @@ settingsPlaceWordsStartAtLogin
 settingsPlaceWordsStopCommand		
 settingsPlaceWordsTheme		
 settingsPlaceWordsUpdateChannel		
+settingsPlaceWordsVoiceBackend		
 settingsPolicyAddress		
 settingsPolicyAddressAnswered	when	
 settingsPolicyAddressApplied		
@@ -7110,6 +7134,12 @@ shellVisualWholePart
 shellVisualWords		
 shellVoiceAskingDesktop		
 shellVoiceAskingMac		
+shellVoiceBackendBadAnswer	backend	
+shellVoiceBackendExternal		
+shellVoiceBackendFailed	backend	
+shellVoiceBackendNotSetUp	backend	
+shellVoiceBackendRefused	backend,status	
+shellVoiceBackendUnreachable	backend	
 shellVoiceClose		
 shellVoiceConsent	size	
 shellVoiceDownload		
@@ -7125,6 +7155,7 @@ shellVoiceModelSize
 shellVoiceNotNow		
 shellVoiceOpenSettings		
 shellVoiceOpenWindowsSettings		
+shellVoiceUseBuiltin		
 starAskButton		
 starAskLabel		
 starAskWords		

@@ -15,11 +15,33 @@ class FakeWorker extends EventTarget {
   }
 }
 
-function stubVoiceApi(where: Promise<{ where: "helper" | "window" }>) {
+/**
+ * The main process as the window meets it: where Built-in runs here, and
+ * what the selected backend answers (`VoiceBackends`).
+ */
+function stubVoiceApi(
+  where: Promise<{ where: "helper" | "window" }>,
+  selected: { kind: "builtin" } | { kind: "failed"; reason: "unreachable" } = { kind: "builtin" },
+) {
+  const inWindow = where.then(
+    (answer) => answer.where === "window",
+    () => true,
+  );
   const voice = {
     recognizer: vi.fn(() => where),
-    warmUp: vi.fn(async () => ({ ok: true as const })),
-    transcribe: vi.fn(async (_audio: Float32Array) => ({ text: "from the helper" })),
+    warmUp: vi.fn(async () => ({
+      where: (await inWindow) ? ("in-window" as const) : ("host" as const),
+    })),
+    transcribe: vi.fn(async (_audio: Float32Array, options: { backend?: "builtin" }) => {
+      if (selected.kind === "failed" && options.backend !== "builtin")
+        return {
+          kind: "failed" as const,
+          failure: { backend: "external" as const, reason: selected.reason },
+        };
+      return (await inWindow)
+        ? { kind: "in-window" as const }
+        : { kind: "text" as const, text: "from the helper" };
+    }),
   };
   vi.stubGlobal("window", { infinitary: { voice } });
   return voice;
@@ -44,8 +66,7 @@ describe("where a recording is transcribed", () => {
     const audio = new Float32Array([0.1, 0.2]);
     await expect(transcribeAudio(audio)).resolves.toBe("from the helper");
     expect(voice.warmUp).toHaveBeenCalledOnce();
-    expect(voice.transcribe).toHaveBeenCalledWith(audio);
-    expect(voice.recognizer).toHaveBeenCalledOnce();
+    expect(voice.transcribe).toHaveBeenCalledWith(audio, {});
     expect(FakeWorker.all).toHaveLength(0);
   });
 
@@ -70,7 +91,24 @@ describe("where a recording is transcribed", () => {
     await expect(result).resolves.toBe("from the window");
     vi.advanceTimersByTime(180_000);
     expect(worker.terminate).toHaveBeenCalledOnce();
-    expect(voice.transcribe).not.toHaveBeenCalled();
+    expect(voice.transcribe).toHaveBeenCalledOnce();
+  });
+
+  it("hands a selected backend's failure back with its clip, and sends that clip to Built-in when asked", async () => {
+    const voice = stubVoiceApi(Promise.resolve({ where: "helper" }), {
+      kind: "failed",
+      reason: "unreachable",
+    });
+    const { transcribeAudio, VoiceBackendFailed } = await import("./whisperClient");
+    const audio = new Float32Array([0.1, 0.2]);
+    const failure = await transcribeAudio(audio).catch((error: unknown) => error);
+    expect(failure).toBeInstanceOf(VoiceBackendFailed);
+    expect(failure).toMatchObject({
+      failure: { backend: "external", reason: "unreachable" },
+      clip: audio,
+    });
+    await expect(transcribeAudio(audio, { backend: "builtin" })).resolves.toBe("from the helper");
+    expect(voice.transcribe).toHaveBeenLastCalledWith(audio, { backend: "builtin" });
   });
 
   it("falls back to the window when the question cannot be answered", async () => {

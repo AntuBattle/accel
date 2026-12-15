@@ -1136,6 +1136,12 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       emit("inf:settings:dictation", services.settings.getDictation());
       return services.settings.getDictation();
     },
+    "inf:settings:voice-backend:get": () => services.settings.getVoiceBackend(),
+    "inf:settings:voice-backend:set": (backend) => {
+      services.settings.setVoiceBackend(backend);
+      emit("inf:settings:voice-backend", services.settings.getVoiceBackend());
+      return services.settings.getVoiceBackend();
+    },
     ...plainSettingsChannels(services),
     "inf:settings:notifications:get": () => services.settings.getNotificationsEnabled(),
 

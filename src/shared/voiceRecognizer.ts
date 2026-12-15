@@ -11,6 +11,7 @@
  */
 
 import type { RecognizerPlace } from "./voice";
+import type { VoiceFailureReason } from "./voiceBackend";
 
 /** The model's id, and its folder under the models directory. */
 export const WHISPER_MODEL_ID = "whisper-large-v3-turbo";
@@ -94,7 +95,27 @@ export type RecognizerRequest =
 export type RecognizerResponse =
   | { id: number; type: "ready" }
   | { id: number; type: "result"; text: string }
-  | { id: number; type: "error"; message: string };
+  | {
+      id: number;
+      type: "error";
+      message: string;
+      /** Why, where the recognizer knows (`VoiceFailureReason`); the window words it. */
+      reason?: VoiceFailureReason;
+      /** An endpoint's HTTP status, for `refused`. */
+      status?: number;
+    };
+
+/** A recognizer's failure on one request, with its reason where it gave one. */
+export class RecognizerError extends Error {
+  constructor(
+    message: string,
+    readonly reason?: VoiceFailureReason,
+    readonly status?: number,
+  ) {
+    super(message);
+    this.name = "RecognizerError";
+  }
+}
 
 /** Whisper's special tokens, from the model's `generation_config.json`. */
 export type WhisperTokens = {
@@ -339,7 +360,8 @@ export class RecognizerClient {
         const pending = this.pending.get(response.id);
         if (!pending) return;
         this.pending.delete(response.id);
-        if (response.type === "error") pending.reject(new Error(response.message));
+        if (response.type === "error")
+          pending.reject(new RecognizerError(response.message, response.reason, response.status));
         else if (response.type === "result") pending.resolve(response.text);
         else pending.resolve("");
         this.releaseWhenIdle();

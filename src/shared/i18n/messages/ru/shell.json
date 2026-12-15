@@ -160,6 +160,12 @@
   "shellVisualWords": "Слова",
   "shellVoiceAskingDesktop": "Ваша среда рабочего стола спрашивает, может ли Accel использовать микрофон. Сказанное вами превращается в текст на этом компьютере и никогда не сохраняется.",
   "shellVoiceAskingMac": "macOS спрашивает, может ли Accel использовать микрофон. Сказанное вами превращается в текст на этом компьютере и никогда не сохраняется.",
+  "shellVoiceBackendBadAnswer": "{backend} ответил без текста, поэтому речь не распознана.",
+  "shellVoiceBackendExternal": "Ваш речевой сервер",
+  "shellVoiceBackendFailed": "{backend} не смог распознать речь.",
+  "shellVoiceBackendNotSetUp": "{backend} не настроен на этом компьютере, поэтому не смог распознать речь.",
+  "shellVoiceBackendRefused": "{backend} ответил ошибкой {status}, поэтому речь не распознана.",
+  "shellVoiceBackendUnreachable": "{backend} не ответил, поэтому речь не распознана.",
   "shellVoiceClose": "Закрыть",
   "shellVoiceConsent": "Для голосового ввода нужно один раз скачать модель (около {size}). Она работает на этом компьютере, и звук никогда его не покидает.",
   "shellVoiceDownload": "Скачать",
@@ -174,5 +180,6 @@
   "shellVoiceModelSize": "1,6 ГБ",
   "shellVoiceNotNow": "Не сейчас",
   "shellVoiceOpenSettings": "Открыть Системные настройки",
-  "shellVoiceOpenWindowsSettings": "Открыть Параметры Windows"
+  "shellVoiceOpenWindowsSettings": "Открыть Параметры Windows",
+  "shellVoiceUseBuiltin": "Распознать встроенным"
 }

@@ -110,6 +110,9 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   // section subscribes directly.
   "inf:settings:dictation": (_channel, listener) =>
     window.infinitary.settings.onDictation(listener),
+  // The transcription backend: no read names it; Settings subscribes directly.
+  "inf:settings:voice-backend": (_channel, listener) =>
+    window.infinitary.settings.onVoiceBackend(listener),
   "inf:sharing": (_channel, listener) => window.infinitary.settings.onSharing(listener),
   // The release notes the app showed: no read names it; the shell store subscribes directly.
   "inf:release-notes": (_channel, listener) => window.infinitary.releaseNotes.onChange(listener),

@@ -114,6 +114,32 @@ describe("the core, driven with no Electron in the process", () => {
     detach();
   });
 
+  it("saves the transcription backend through validated dispatch and publishes it", async () => {
+    const pushes: unknown[] = [];
+    const detach = core.events.subscribe((channel, payload) => {
+      if (channel === "inf:settings:voice-backend") pushes.push(payload);
+    });
+    expect(await core.dispatch("inf:settings:voice-backend:get", [])).toEqual({ kind: "builtin" });
+    const external = { kind: "external", baseUrl: "http://10.0.0.5:9000", model: "whisper-1" };
+    expect(await core.dispatch("inf:settings:voice-backend:set", [external])).toEqual(external);
+    expect(await core.dispatch("inf:settings:voice-backend:get", [])).toEqual(external);
+    expect(pushes).toEqual([external]);
+    await expect(
+      core.dispatch("inf:settings:voice-backend:set", [
+        { kind: "external", baseUrl: "", model: "m" },
+      ]),
+    ).rejects.toThrow("malformed request");
+    await expect(
+      core.dispatch("inf:settings:voice-backend:set", [{ kind: "builtin" }], {
+        kind: "firstmate",
+        wake: "captain",
+        evidence: "not catalogued",
+      }),
+    ).rejects.toThrow();
+    await core.dispatch("inf:settings:voice-backend:set", [{ kind: "builtin" }]);
+    detach();
+  });
+
   // INF-6693's plan: Settings saves where long conversations summarize, and
   // the core refuses a point Settings does not offer.
   it("saves the summary point through validated dispatch and refuses one Settings does not offer", async () => {

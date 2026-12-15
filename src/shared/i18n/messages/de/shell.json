@@ -156,6 +156,12 @@
   "shellVisualWords": "Wörter",
   "shellVoiceAskingDesktop": "Dein Desktop fragt, ob Accel das Mikrofon verwenden darf. Was du sagst, wird auf diesem Computer zu Text und nie gespeichert.",
   "shellVoiceAskingMac": "macOS fragt, ob Accel das Mikrofon verwenden darf. Was du sagst, wird auf diesem Computer zu Text und nie gespeichert.",
+  "shellVoiceBackendBadAnswer": "{backend} hat ohne Text geantwortet und konnte das nicht umwandeln.",
+  "shellVoiceBackendExternal": "Dein Sprach-Endpunkt",
+  "shellVoiceBackendFailed": "{backend} konnte das nicht umwandeln.",
+  "shellVoiceBackendNotSetUp": "{backend} ist auf diesem Computer nicht eingerichtet und konnte das nicht umwandeln.",
+  "shellVoiceBackendRefused": "{backend} hat mit Fehler {status} geantwortet und konnte das nicht umwandeln.",
+  "shellVoiceBackendUnreachable": "{backend} hat nicht geantwortet und konnte das nicht umwandeln.",
   "shellVoiceClose": "Schließen",
   "shellVoiceConsent": "Für Sprache muss einmalig ein Modell geladen werden (etwa {size}). Es läuft auf diesem Computer; Audio verlässt ihn nie.",
   "shellVoiceDownload": "Laden",
@@ -170,5 +176,6 @@
   "shellVoiceModelSize": "1,6 GB",
   "shellVoiceNotNow": "Nicht jetzt",
   "shellVoiceOpenSettings": "Systemeinstellungen öffnen",
-  "shellVoiceOpenWindowsSettings": "Windows-Einstellungen öffnen"
+  "shellVoiceOpenWindowsSettings": "Windows-Einstellungen öffnen",
+  "shellVoiceUseBuiltin": "Für diesen Clip Integriert nutzen"
 }

@@ -603,6 +603,12 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:settings:dictation:set", () =>
           invoke("inf:settings:dictation:set", setting),
         ),
+      onVoiceBackend: (listener) => subscribe("inf:settings:voice-backend", listener),
+      getVoiceBackend: () => invoke("inf:settings:voice-backend:get"),
+      setVoiceBackend: (backend) =>
+        readableRequest("inf:settings:voice-backend:set", () =>
+          invoke("inf:settings:voice-backend:set", backend),
+        ),
       getRunbooks: () => invoke("inf:settings:runbooks:get"),
       openRunbooksFolder: () => invoke("inf:app:open-runbook-folder", { kind: "personal" }),
       viewRunbook: (id) => invoke("inf:app:open-runbook-folder", { kind: "builtin", id }),
@@ -795,7 +801,11 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       recognizer: () => invoke("inf:voice:recognizer"),
       warmUp: () => invoke("inf:voice:warm-up"),
       // The window's clips are never backed by shared memory, which IPC cannot carry.
-      transcribe: (audio) => invoke("inf:voice:transcribe", audio as Float32Array<ArrayBuffer>),
+      transcribe: (audio, options) =>
+        invoke("inf:voice:transcribe", audio as Float32Array<ArrayBuffer>, options),
+      openVinoAbility: () => invoke("inf:voice:openvino:ability"),
+      downloadOpenVino: () => invoke("inf:voice:openvino:download"),
+      onOpenVinoProgress: (listener) => subscribe("inf:voice:openvino:progress", listener),
       onProgress: (listener) => subscribe("inf:voice:progress", listener),
     },
     auth: {

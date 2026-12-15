@@ -147048,6 +147048,721 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} tasks purged.`;
     }
   }
+  function settingsGeneralVoiceBackend() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحويل الصوت إلى نص`;
+      case "de":
+        return `Sprachtranskription`;
+      case "es":
+        return `Transcripción de voz`;
+      case "fr":
+        return `Transcription vocale`;
+      case "ja":
+        return `音声の文字起こし`;
+      case "ko":
+        return `음성 받아쓰기 엔진`;
+      case "pt-BR":
+        return `Transcrição de voz`;
+      case "ru":
+        return `Распознавание речи`;
+      case "vi":
+        return `Chuyển giọng nói thành chữ`;
+      case "zh-Hans":
+        return `语音转写`;
+      case "zh-Hant":
+        return `語音轉文字`;
+      case "en-XA":
+        return `[Ṽöîçé ţŕáñšçŕîþţîöñ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Voice transcription‬`;
+    }
+    return `Voice transcription`;
+  }
+  function settingsGeneralVoiceBackendBuiltin() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المدمج`;
+      case "de":
+        return `Integriert`;
+      case "es":
+        return `Integrado`;
+      case "fr":
+        return `Intégré`;
+      case "ja":
+        return `内蔵`;
+      case "ko":
+        return `기본 제공`;
+      case "pt-BR":
+        return `Integrado`;
+      case "ru":
+        return `Встроенный`;
+      case "vi":
+        return `Tích hợp`;
+      case "zh-Hans":
+        return `内置`;
+      case "zh-Hant":
+        return `內建`;
+      case "en-XA":
+        return `[Ɓûîļţ-îñ ~~~]`;
+      case "ar-XB":
+        return `‮Built-in‬`;
+    }
+    return `Built-in`;
+  }
+  function settingsGeneralVoiceBackendBuiltinLine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Whisper، على بطاقة الرسوميات في هذا الكمبيوتر.`;
+      case "de":
+        return `Whisper, auf der Grafikkarte dieses Computers.`;
+      case "es":
+        return `Whisper, en la tarjeta gráfica de esta computadora.`;
+      case "fr":
+        return `Whisper, sur la carte graphique de cet ordinateur.`;
+      case "ja":
+        return `Whisper。このコンピュータのグラフィックスカードで動きます。`;
+      case "ko":
+        return `Whisper, 이 컴퓨터의 그래픽 카드에서 실행돼요.`;
+      case "pt-BR":
+        return `Whisper, na placa de vídeo deste computador.`;
+      case "ru":
+        return `Whisper, на видеокарте этого компьютера.`;
+      case "vi":
+        return `Whisper, trên card đồ họa của máy tính này.`;
+      case "zh-Hans":
+        return `Whisper，在这台电脑的显卡上运行。`;
+      case "zh-Hant":
+        return `Whisper，在這台電腦的顯示卡上執行。`;
+      case "en-XA":
+        return `[Ŵĥîšþéŕ, öñ ţĥîš çöɱþûţéŕ'š ĝŕáþĥîçš çáŕð. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Whisper, on this computer's graphics card.‬`;
+    }
+    return `Whisper, on this computer's graphics card.`;
+  }
+  function settingsGeneralVoiceBackendDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ما يحوّل إملاءك إلى نص. يبقى المفتاح ومكان ظهور النص كما هما.`;
+      case "de":
+        return `Was dein Diktat in Text umwandelt. Die Taste und wo der Text landet, bleiben gleich.`;
+      case "es":
+        return `Lo que convierte tu dictado en texto. La tecla y dónde aparece el texto no cambian.`;
+      case "fr":
+        return `Ce qui transforme votre dictée en texte. La touche et l’endroit où le texte arrive ne changent pas.`;
+      case "ja":
+        return `音声入力を文字にする仕組みです。キーと文字の入る場所は変わりません。`;
+      case "ko":
+        return `받아쓰기를 글자로 바꾸는 엔진이에요. 키와 글자가 들어가는 곳은 그대로예요.`;
+      case "pt-BR":
+        return `O que transforma seu ditado em texto. A tecla e onde o texto aparece continuam iguais.`;
+      case "ru":
+        return `Чем ваша диктовка превращается в текст. Клавиша и место, куда попадает текст, не меняются.`;
+      case "vi":
+        return `Thứ chuyển lời đọc chính tả của bạn thành chữ. Phím và nơi chữ xuất hiện vẫn giữ nguyên.`;
+      case "zh-Hans":
+        return `把你的听写转成文字的方式。按键和文字落在哪里都不变。`;
+      case "zh-Hant":
+        return `把你的聽寫轉成文字的方式。按鍵和文字出現的位置都不變。`;
+      case "en-XA":
+        return `[Ŵĥáţ ţûŕñš ýöûŕ ðîçţáţîöñ îñţö ŵöŕðš. Ţĥé ķéý áñð ŵĥéŕé ţĥé ŵöŕðš ļáñð šţáý ţĥé šáɱé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮What turns your dictation into words. The key and where the words land stay the same.‬`;
+    }
+    return `What turns your dictation into words. The key and where the words land stay the same.`;
+  }
+  function settingsGeneralVoiceBackendExternal() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خادم خارجي`;
+      case "de":
+        return `Externer Endpunkt`;
+      case "es":
+        return `Endpoint externo`;
+      case "fr":
+        return `Point d’accès externe`;
+      case "ja":
+        return `外部エンドポイント`;
+      case "ko":
+        return `외부 엔드포인트`;
+      case "pt-BR":
+        return `Endpoint externo`;
+      case "ru":
+        return `Внешний сервер`;
+      case "vi":
+        return `Máy chủ bên ngoài`;
+      case "zh-Hans":
+        return `外部端点`;
+      case "zh-Hant":
+        return `外部端點`;
+      case "en-XA":
+        return `[Éẋţéŕñáļ éñðþöîñţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮External endpoint‬`;
+    }
+    return `External endpoint`;
+  }
+  function settingsGeneralVoiceBackendExternalLine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خادم صوت تشغّله بنفسك ويجيب على واجهة OpenAI لتحويل الصوت إلى نص. يُرسَل كل مقطع إليه من الذاكرة، لذا يغادر صوتك هذا الكمبيوتر.`;
+      case "de":
+        return `Ein Sprachserver, den du betreibst und der die Transkriptions-API von OpenAI beantwortet. Jeder Clip wird aus dem Speicher dorthin gesendet, deine Stimme verlässt also diesen Computer.`;
+      case "es":
+        return `Un servidor de voz que tú gestionas y que responde a la API de transcripción de OpenAI. Cada clip se envía allí desde la memoria, así que tu voz sale de esta computadora.`;
+      case "fr":
+        return `Un serveur vocal que vous gérez et qui répond à l’API de transcription d’OpenAI. Chaque extrait y est envoyé depuis la mémoire : votre voix quitte donc cet ordinateur.`;
+      case "ja":
+        return `OpenAI の文字起こし API に応答する、ご自身で運用する音声サーバーです。各クリップはメモリからそこへ送られるため、声はこのコンピュータの外に出ます。`;
+      case "ko":
+        return `OpenAI의 받아쓰기 API에 응답하는, 직접 운영하는 음성 서버예요. 각 클립은 메모리에서 그곳으로 보내지므로 목소리가 이 컴퓨터 밖으로 나가요.`;
+      case "pt-BR":
+        return `Um servidor de voz que você mantém e que responde à API de transcrição da OpenAI. Cada trecho é enviado para lá a partir da memória, então sua voz sai deste computador.`;
+      case "ru":
+        return `Ваш собственный речевой сервер, отвечающий на API распознавания OpenAI. Каждый фрагмент отправляется туда из памяти, поэтому ваш голос покидает этот компьютер.`;
+      case "vi":
+        return `Một máy chủ giọng nói do bạn vận hành, trả lời API chuyển giọng nói thành chữ của OpenAI. Mỗi đoạn ghi âm được gửi đến đó từ bộ nhớ, nên giọng nói của bạn rời khỏi máy tính này.`;
+      case "zh-Hans":
+        return `你自己运行的、响应 OpenAI 转写 API 的语音服务器。每段录音都从内存发送过去，所以你的声音会离开这台电脑。`;
+      case "zh-Hant":
+        return `你自己執行、回應 OpenAI 轉錄 API 的語音伺服器。每段錄音都從記憶體傳送過去，所以你的聲音會離開這台電腦。`;
+      case "en-XA":
+        return `[Å šþééçĥ šéŕṽéŕ ýöû ŕûñ ţĥáţ áñšŵéŕš ÖþéñÅÎ'š ţŕáñšçŕîþţîöñ ÅÞÎ. Éáçĥ çļîþ îš šéñţ ţĥéŕé ƒŕöɱ ɱéɱöŕý, šö ýöûŕ ṽöîçé ļéáṽéš ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A speech server you run that answers OpenAI's transcription API. Each clip is sent there from memory, so your voice leaves this computer.‬`;
+    }
+    return `A speech server you run that answers OpenAI's transcription API. Each clip is sent there from memory, so your voice leaves this computer.`;
+  }
+  function settingsGeneralVoiceBackendModel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `النموذج`;
+      case "de":
+        return `Modell`;
+      case "es":
+        return `Modelo`;
+      case "fr":
+        return `Modèle`;
+      case "ja":
+        return `モデル`;
+      case "ko":
+        return `모델`;
+      case "pt-BR":
+        return `Modelo`;
+      case "ru":
+        return `Модель`;
+      case "vi":
+        return `Mô hình`;
+      case "zh-Hans":
+        return `模型`;
+      case "zh-Hant":
+        return `模型`;
+      case "en-XA":
+        return `[Ṁöðéļ ~~]`;
+      case "ar-XB":
+        return `‮Model‬`;
+    }
+    return `Model`;
+  }
+  function settingsGeneralVoiceBackendName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المحرّك`;
+      case "de":
+        return `Engine`;
+      case "es":
+        return `Motor`;
+      case "fr":
+        return `Moteur`;
+      case "ja":
+        return `エンジン`;
+      case "ko":
+        return `엔진`;
+      case "pt-BR":
+        return `Mecanismo`;
+      case "ru":
+        return `Движок`;
+      case "vi":
+        return `Công cụ`;
+      case "zh-Hans":
+        return `引擎`;
+      case "zh-Hant":
+        return `引擎`;
+      case "en-XA":
+        return `[Ɓáçķéñð ~~~]`;
+      case "ar-XB":
+        return `‮Backend‬`;
+    }
+    return `Backend`;
+  }
+  function settingsGeneralVoiceBackendOpenVino() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `OpenVINO`;
+      case "de":
+        return `OpenVINO`;
+      case "es":
+        return `OpenVINO`;
+      case "fr":
+        return `OpenVINO`;
+      case "ja":
+        return `OpenVINO`;
+      case "ko":
+        return `OpenVINO`;
+      case "pt-BR":
+        return `OpenVINO`;
+      case "ru":
+        return `OpenVINO`;
+      case "vi":
+        return `OpenVINO`;
+      case "zh-Hans":
+        return `OpenVINO`;
+      case "zh-Hant":
+        return `OpenVINO`;
+      case "en-XA":
+        return `[ÖþéñṼÎÑÖ ~~~]`;
+      case "ar-XB":
+        return `‮OpenVINO‬`;
+    }
+    return `OpenVINO`;
+  }
+  function settingsGeneralVoiceBackendOpenVinoAbsent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `OpenVINO غير متاح في هذا الإصدار.`;
+      case "de":
+        return `OpenVINO ist in dieser Version nicht verfügbar.`;
+      case "es":
+        return `OpenVINO no está disponible en esta versión.`;
+      case "fr":
+        return `OpenVINO n’est pas disponible dans cette version.`;
+      case "ja":
+        return `このバージョンでは OpenVINO を使えません。`;
+      case "ko":
+        return `이 버전에서는 OpenVINO를 쓸 수 없어요.`;
+      case "pt-BR":
+        return `O OpenVINO não está disponível nesta versão.`;
+      case "ru":
+        return `OpenVINO недоступен в этой версии.`;
+      case "vi":
+        return `OpenVINO không có trong phiên bản này.`;
+      case "zh-Hans":
+        return `此版本不提供 OpenVINO。`;
+      case "zh-Hant":
+        return `此版本不提供 OpenVINO。`;
+      case "en-XA":
+        return `[ÖþéñṼÎÑÖ îš ñöţ áṽáîļáƀļé îñ ţĥîš ṽéŕšîöñ. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮OpenVINO is not available in this version.‬`;
+    }
+    return `OpenVINO is not available in this version.`;
+  }
+  function settingsGeneralVoiceBackendOpenVinoCpu() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `محليًا، على معالج هذا الكمبيوتر.`;
+      case "de":
+        return `Lokal, auf dem Prozessor dieses Computers.`;
+      case "es":
+        return `Local, en el procesador de esta computadora.`;
+      case "fr":
+        return `En local, sur le processeur de cet ordinateur.`;
+      case "ja":
+        return `ローカル。このコンピュータのプロセッサで動きます。`;
+      case "ko":
+        return `로컬, 이 컴퓨터의 프로세서에서 실행돼요.`;
+      case "pt-BR":
+        return `Local, no processador deste computador.`;
+      case "ru":
+        return `Локально, на процессоре этого компьютера.`;
+      case "vi":
+        return `Cục bộ, trên bộ xử lý của máy tính này.`;
+      case "zh-Hans":
+        return `本地，在这台电脑的处理器上运行。`;
+      case "zh-Hant":
+        return `本機，在這台電腦的處理器上執行。`;
+      case "en-XA":
+        return `[Ļöçáļ, öñ ţĥîš çöɱþûţéŕ'š þŕöçéššöŕ. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Local, on this computer's processor.‬`;
+    }
+    return `Local, on this computer's processor.`;
+  }
+  function settingsGeneralVoiceBackendOpenVinoDownload() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تنزيل`;
+      case "de":
+        return `Laden`;
+      case "es":
+        return `Descargar`;
+      case "fr":
+        return `Télécharger`;
+      case "ja":
+        return `ダウンロード`;
+      case "ko":
+        return `내려받기`;
+      case "pt-BR":
+        return `Baixar`;
+      case "ru":
+        return `Скачать`;
+      case "vi":
+        return `Tải xuống`;
+      case "zh-Hans":
+        return `下载`;
+      case "zh-Hant":
+        return `下載`;
+      case "en-XA":
+        return `[Ðöŵñļöáð ~~~]`;
+      case "ar-XB":
+        return `‮Download‬`;
+    }
+    return `Download`;
+  }
+  function settingsGeneralVoiceBackendOpenVinoDownloadFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يكتمل التنزيل. حاول مرة أخرى.`;
+      case "de":
+        return `Das Laden wurde nicht abgeschlossen. Versuch es noch einmal.`;
+      case "es":
+        return `La descarga no terminó. Inténtalo de nuevo.`;
+      case "fr":
+        return `Le téléchargement n’a pas abouti. Réessayez.`;
+      case "ja":
+        return `ダウンロードが完了しませんでした。もう一度お試しください。`;
+      case "ko":
+        return `내려받기를 마치지 못했어요. 다시 시도해 주세요.`;
+      case "pt-BR":
+        return `O download não terminou. Tente de novo.`;
+      case "ru":
+        return `Скачивание не завершилось. Попробуйте снова.`;
+      case "vi":
+        return `Quá trình tải xuống chưa hoàn tất. Hãy thử lại.`;
+      case "zh-Hans":
+        return `下载未完成。请再试一次。`;
+      case "zh-Hant":
+        return `下載未完成。請再試一次。`;
+      case "en-XA":
+        return `[Ţĥé ðöŵñļöáð ðîð ñöţ ƒîñîšĥ. Ţŕý áĝáîñ. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The download did not finish. Try again.‬`;
+    }
+    return `The download did not finish. Try again.`;
+  }
+  function settingsGeneralVoiceBackendOpenVinoDownloading(input2) {
+    const percent = input2.percent;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ التنزيل… ${percent}`;
+      case "de":
+        return `Wird geladen… ${percent}`;
+      case "es":
+        return `Descargando… ${percent}`;
+      case "fr":
+        return `Téléchargement… ${percent}`;
+      case "ja":
+        return `ダウンロード中… ${percent}`;
+      case "ko":
+        return `내려받는 중… ${percent}`;
+      case "pt-BR":
+        return `Baixando… ${percent}`;
+      case "ru":
+        return `Скачивание… ${percent}`;
+      case "vi":
+        return `Đang tải xuống… ${percent}`;
+      case "zh-Hans":
+        return `正在下载… ${percent}`;
+      case "zh-Hant":
+        return `正在下載… ${percent}`;
+      case "en-XA":
+        return `[Ðöŵñļöáðîñĝ… ${percent} ~~~~~]`;
+      case "ar-XB":
+        return `‮Downloading… ‬${percent}`;
+    }
+    return `Downloading… ${percent}`;
+  }
+  function settingsGeneralVoiceBackendOpenVinoDownloadingShort() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ التنزيل…`;
+      case "de":
+        return `Wird geladen…`;
+      case "es":
+        return `Descargando…`;
+      case "fr":
+        return `Téléchargement…`;
+      case "ja":
+        return `ダウンロード中…`;
+      case "ko":
+        return `내려받는 중…`;
+      case "pt-BR":
+        return `Baixando…`;
+      case "ru":
+        return `Скачивание…`;
+      case "vi":
+        return `Đang tải xuống…`;
+      case "zh-Hans":
+        return `正在下载…`;
+      case "zh-Hant":
+        return `正在下載…`;
+      case "en-XA":
+        return `[Ðöŵñļöáðîñĝ… ~~~~]`;
+      case "ar-XB":
+        return `‮Downloading…‬`;
+    }
+    return `Downloading…`;
+  }
+  function settingsGeneralVoiceBackendOpenVinoGpu() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `محليًا، على رسوميات Intel في هذا الكمبيوتر.`;
+      case "de":
+        return `Lokal, auf der Intel-Grafik dieses Computers.`;
+      case "es":
+        return `Local, en los gráficos Intel de esta computadora.`;
+      case "fr":
+        return `En local, sur la puce graphique Intel de cet ordinateur.`;
+      case "ja":
+        return `ローカル。このコンピュータの Intel グラフィックスで動きます。`;
+      case "ko":
+        return `로컬, 이 컴퓨터의 Intel 그래픽에서 실행돼요.`;
+      case "pt-BR":
+        return `Local, nos gráficos Intel deste computador.`;
+      case "ru":
+        return `Локально, на графике Intel этого компьютера.`;
+      case "vi":
+        return `Cục bộ, trên đồ họa Intel của máy tính này.`;
+      case "zh-Hans":
+        return `本地，在这台电脑的 Intel 显卡上运行。`;
+      case "zh-Hant":
+        return `本機，在這台電腦的 Intel 顯示晶片上執行。`;
+      case "en-XA":
+        return `[Ļöçáļ, öñ ţĥîš çöɱþûţéŕ'š Îñţéļ ĝŕáþĥîçš. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Local, on this computer's Intel graphics.‬`;
+    }
+    return `Local, on this computer's Intel graphics.`;
+  }
+  function settingsGeneralVoiceBackendOpenVinoNeedsDownload(input2) {
+    const size = input2.size;
+    switch (currentLanguage()) {
+      case "ar":
+        return `محليًا، على رسوميات Intel. يحتاج إلى تنزيل لمرة واحدة بحجم ${size}.`;
+      case "de":
+        return `Lokal, auf Intel-Grafik. Einmalig müssen ${size} geladen werden.`;
+      case "es":
+        return `Local, en gráficos Intel. Necesita una descarga única de ${size}.`;
+      case "fr":
+        return `En local, sur puce graphique Intel. Un téléchargement unique de ${size} est nécessaire.`;
+      case "ja":
+        return `ローカル、Intel グラフィックスで動きます。最初に一度だけ ${size} のダウンロードが必要です。`;
+      case "ko":
+        return `로컬, Intel 그래픽에서 실행돼요. 한 번만 ${size}를 내려받아야 해요.`;
+      case "pt-BR":
+        return `Local, em gráficos Intel. Precisa de um download único de ${size}.`;
+      case "ru":
+        return `Локально, на графике Intel. Нужно один раз скачать ${size}.`;
+      case "vi":
+        return `Cục bộ, trên đồ họa Intel. Cần tải xuống một lần ${size}.`;
+      case "zh-Hans":
+        return `本地，在 Intel 显卡上运行。需要一次性下载 ${size}。`;
+      case "zh-Hant":
+        return `本機，在 Intel 顯示晶片上執行。需要一次性下載 ${size}。`;
+      case "en-XA":
+        return `[Ļöçáļ, öñ Îñţéļ ĝŕáþĥîçš. Îţ ñééðš á öñé-ţîɱé ðöŵñļöáð öƒ ${size}. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Local, on Intel graphics. It needs a one-time download of ‬${size}‮.‬`;
+    }
+    return `Local, on Intel graphics. It needs a one-time download of ${size}.`;
+  }
+  function settingsGeneralVoiceBackendOpenVinoNeedsRuntime() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتاج OpenVINO إلى بيئة تشغيل نظام يفتقدها هذا الكمبيوتر. لتثبيتها:`;
+      case "de":
+        return `OpenVINO braucht eine Systemlaufzeit, die diesem Computer fehlt. So installierst du sie:`;
+      case "es":
+        return `OpenVINO necesita un runtime del sistema que falta en esta computadora. Para instalarlo:`;
+      case "fr":
+        return `OpenVINO a besoin d’un runtime système absent de cet ordinateur. Pour l’installer :`;
+      case "ja":
+        return `OpenVINO には、このコンピュータにないシステムランタイムが必要です。インストール方法：`;
+      case "ko":
+        return `OpenVINO에는 이 컴퓨터에 없는 시스템 런타임이 필요해요. 설치 방법:`;
+      case "pt-BR":
+        return `O OpenVINO precisa de um runtime do sistema que falta neste computador. Para instalá-lo:`;
+      case "ru":
+        return `OpenVINO нужна системная среда выполнения, которой нет на этом компьютере. Как её установить:`;
+      case "vi":
+        return `OpenVINO cần một runtime hệ thống mà máy tính này chưa có. Cách cài đặt:`;
+      case "zh-Hans":
+        return `OpenVINO 需要这台电脑缺少的系统运行时。安装方法：`;
+      case "zh-Hant":
+        return `OpenVINO 需要這台電腦缺少的系統執行環境。安裝方式：`;
+      case "en-XA":
+        return `[ÖþéñṼÎÑÖ ñééðš á šýšţéɱ ŕûñţîɱé ţĥîš çöɱþûţéŕ ļáçķš. Ţö îñšţáļļ îţ: ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮OpenVINO needs a system runtime this computer lacks. To install it:‬`;
+    }
+    return `OpenVINO needs a system runtime this computer lacks. To install it:`;
+  }
+  function settingsGeneralVoiceBackendOpenVinoUnsupported() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكن تشغيل OpenVINO على هذا الكمبيوتر:`;
+      case "de":
+        return `OpenVINO kann auf diesem Computer nicht laufen:`;
+      case "es":
+        return `OpenVINO no puede ejecutarse en esta computadora:`;
+      case "fr":
+        return `OpenVINO ne peut pas fonctionner sur cet ordinateur :`;
+      case "ja":
+        return `OpenVINO はこのコンピュータでは動きません：`;
+      case "ko":
+        return `OpenVINO는 이 컴퓨터에서 실행할 수 없어요:`;
+      case "pt-BR":
+        return `O OpenVINO não pode rodar neste computador:`;
+      case "ru":
+        return `OpenVINO не может работать на этом компьютере:`;
+      case "vi":
+        return `OpenVINO không thể chạy trên máy tính này:`;
+      case "zh-Hans":
+        return `OpenVINO 无法在这台电脑上运行：`;
+      case "zh-Hant":
+        return `OpenVINO 無法在這台電腦上執行：`;
+      case "en-XA":
+        return `[ÖþéñṼÎÑÖ çáññöţ ŕûñ öñ ţĥîš çöɱþûţéŕ: ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮OpenVINO cannot run on this computer:‬`;
+    }
+    return `OpenVINO cannot run on this computer:`;
+  }
+  function settingsGeneralVoiceBackendRecommended() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `موصى به لعتادك: OpenVINO.`;
+      case "de":
+        return `Empfohlen für deine Hardware: OpenVINO.`;
+      case "es":
+        return `Recomendado para tu hardware: OpenVINO.`;
+      case "fr":
+        return `Recommandé pour votre matériel : OpenVINO.`;
+      case "ja":
+        return `お使いのハードウェアにおすすめ：OpenVINO。`;
+      case "ko":
+        return `이 하드웨어에 추천: OpenVINO.`;
+      case "pt-BR":
+        return `Recomendado para o seu hardware: OpenVINO.`;
+      case "ru":
+        return `Рекомендуется для вашего оборудования: OpenVINO.`;
+      case "vi":
+        return `Đề xuất cho phần cứng của bạn: OpenVINO.`;
+      case "zh-Hans":
+        return `推荐用于你的硬件：OpenVINO。`;
+      case "zh-Hant":
+        return `建議用於你的硬體：OpenVINO。`;
+      case "en-XA":
+        return `[Ŕéçöɱɱéñðéð ƒöŕ ýöûŕ ĥáŕðŵáŕé: ÖþéñṼÎÑÖ. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Recommended for your hardware: OpenVINO.‬`;
+    }
+    return `Recommended for your hardware: OpenVINO.`;
+  }
+  function settingsGeneralVoiceBackendSave() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ`;
+      case "de":
+        return `Sichern`;
+      case "es":
+        return `Guardar`;
+      case "fr":
+        return `Enregistrer`;
+      case "ja":
+        return `保存`;
+      case "ko":
+        return `저장`;
+      case "pt-BR":
+        return `Salvar`;
+      case "ru":
+        return `Сохранить`;
+      case "vi":
+        return `Lưu`;
+      case "zh-Hans":
+        return `保存`;
+      case "zh-Hant":
+        return `儲存`;
+      case "en-XA":
+        return `[Šáṽé ~~]`;
+      case "ar-XB":
+        return `‮Save‬`;
+    }
+    return `Save`;
+  }
+  function settingsGeneralVoiceBackendUrl() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `العنوان الأساسي`;
+      case "de":
+        return `Basisadresse`;
+      case "es":
+        return `Dirección base`;
+      case "fr":
+        return `Adresse de base`;
+      case "ja":
+        return `ベースアドレス`;
+      case "ko":
+        return `기본 주소`;
+      case "pt-BR":
+        return `Endereço base`;
+      case "ru":
+        return `Базовый адрес`;
+      case "vi":
+        return `Địa chỉ gốc`;
+      case "zh-Hans":
+        return `基础地址`;
+      case "zh-Hant":
+        return `基礎位址`;
+      case "en-XA":
+        return `[Ɓášé áððŕéšš ~~~~]`;
+      case "ar-XB":
+        return `‮Base address‬`;
+    }
+    return `Base address`;
+  }
+  function settingsGeneralVoiceBackendUrlInvalid() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اكتب عنوانًا يبدأ بـ http:// أو https://.`;
+      case "de":
+        return `Gib eine Adresse ein, die mit http:// oder https:// beginnt.`;
+      case "es":
+        return `Escribe una dirección que empiece por http:// o https://.`;
+      case "fr":
+        return `Saisissez une adresse qui commence par http:// ou https://.`;
+      case "ja":
+        return `http:// または https:// で始まるアドレスを入力してください。`;
+      case "ko":
+        return `http:// 또는 https://로 시작하는 주소를 입력하세요.`;
+      case "pt-BR":
+        return `Digite um endereço que comece com http:// ou https://.`;
+      case "ru":
+        return `Введите адрес, начинающийся с http:// или https://.`;
+      case "vi":
+        return `Nhập một địa chỉ bắt đầu bằng http:// hoặc https://.`;
+      case "zh-Hans":
+        return `请输入以 http:// 或 https:// 开头的地址。`;
+      case "zh-Hant":
+        return `請輸入以 http:// 或 https:// 開頭的位址。`;
+      case "en-XA":
+        return `[Ţýþé áñ áððŕéšš ţĥáţ šţáŕţš ŵîţĥ ĥţţþ:// öŕ ĥţţþš://. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Type an address that starts with http:// or https://.‬`;
+    }
+    return `Type an address that starts with http:// or https://.`;
+  }
   function settingsGeneralYourPanels() {
     switch (currentLanguage()) {
       case "ar":
@@ -158726,6 +159441,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮alpha, stable, beta, updates‬`;
     }
     return `alpha, stable, beta, updates`;
+  }
+  function settingsPlaceWordsVoiceBackend() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحويل الكلام إلى نص, نسخ, Whisper, OpenVINO, خادم`;
+      case "de":
+        return `Sprache zu Text, Transkription, Whisper, OpenVINO, Endpunkt, Server`;
+      case "es":
+        return `voz a texto, transcripción, Whisper, OpenVINO, endpoint, servidor`;
+      case "fr":
+        return `parole en texte, transcription, Whisper, OpenVINO, point d’accès, serveur`;
+      case "ja":
+        return `音声認識, 文字起こし, Whisper, OpenVINO, エンドポイント, サーバー`;
+      case "ko":
+        return `음성 인식, 받아쓰기, Whisper, OpenVINO, 엔드포인트, 서버`;
+      case "pt-BR":
+        return `voz para texto, transcrição, Whisper, OpenVINO, endpoint, servidor`;
+      case "ru":
+        return `речь в текст, распознавание, Whisper, OpenVINO, сервер`;
+      case "vi":
+        return `giọng nói thành chữ, chuyển văn bản, Whisper, OpenVINO, máy chủ`;
+      case "zh-Hans":
+        return `语音转文字, 转写, Whisper, OpenVINO, 端点, 服务器`;
+      case "zh-Hant":
+        return `語音轉文字, 轉錄, Whisper, OpenVINO, 端點, 伺服器`;
+      case "en-XA":
+        return `[šþééçĥ ţö ţéẋţ, ţŕáñšçŕîþţîöñ, Ŵĥîšþéŕ, ÖþéñṼÎÑÖ, éñðþöîñţ, šéŕṽéŕ ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮speech to text, transcription, Whisper, OpenVINO, endpoint, server‬`;
+    }
+    return `speech to text, transcription, Whisper, OpenVINO, endpoint, server`;
   }
   function settingsPolicyAddress() {
     switch (currentLanguage()) {
@@ -201717,6 +202463,198 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `macOS is asking whether Accel may use the microphone. What you say becomes text on this computer and is never stored.`;
   }
+  function shellVoiceBackendBadAnswer(input2) {
+    const backend = input2.backend;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أجاب ${backend} دون نص، لذا تعذّر تحويل ذلك إلى نص.`;
+      case "de":
+        return `${backend} hat ohne Text geantwortet und konnte das nicht umwandeln.`;
+      case "es":
+        return `${backend} respondió sin texto, así que no pudo transcribirlo.`;
+      case "fr":
+        return `${backend} a répondu sans texte et n’a donc pas pu transcrire cela.`;
+      case "ja":
+        return `${backend} の応答に文字がなかったため、文字に起こせませんでした。`;
+      case "ko":
+        return `${backend}의 응답에 글자가 없어 받아쓰지 못했어요.`;
+      case "pt-BR":
+        return `${backend} respondeu sem texto, então não conseguiu transcrever isso.`;
+      case "ru":
+        return `${backend} ответил без текста, поэтому речь не распознана.`;
+      case "vi":
+        return `${backend} trả lời mà không có chữ nên không thể chuyển thành chữ.`;
+      case "zh-Hans":
+        return `${backend} 的响应里没有文字，所以无法转写这段话。`;
+      case "zh-Hant":
+        return `${backend} 的回應裡沒有文字，所以無法轉成文字。`;
+      case "en-XA":
+        return `[${backend} áñšŵéŕéð ŵîţĥöûţ ŵöŕðš, šö îţ çöûļð ñöţ ţŕáñšçŕîƀé ţĥáţ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${backend}‮ answered without words, so it could not transcribe that.‬`;
+    }
+    return `${backend} answered without words, so it could not transcribe that.`;
+  }
+  function shellVoiceBackendExternal() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خادم الصوت الخاص بك`;
+      case "de":
+        return `Dein Sprach-Endpunkt`;
+      case "es":
+        return `Tu endpoint de voz`;
+      case "fr":
+        return `Votre point d’accès vocal`;
+      case "ja":
+        return `音声エンドポイント`;
+      case "ko":
+        return `음성 엔드포인트`;
+      case "pt-BR":
+        return `Seu endpoint de voz`;
+      case "ru":
+        return `Ваш речевой сервер`;
+      case "vi":
+        return `Máy chủ giọng nói của bạn`;
+      case "zh-Hans":
+        return `你的语音端点`;
+      case "zh-Hant":
+        return `你的語音端點`;
+      case "en-XA":
+        return `[Ýöûŕ šþééçĥ éñðþöîñţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your speech endpoint‬`;
+    }
+    return `Your speech endpoint`;
+  }
+  function shellVoiceBackendFailed(input2) {
+    const backend = input2.backend;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على ${backend} تحويل ذلك إلى نص.`;
+      case "de":
+        return `${backend} konnte das nicht umwandeln.`;
+      case "es":
+        return `${backend} no pudo transcribirlo.`;
+      case "fr":
+        return `${backend} n’a pas pu transcrire cela.`;
+      case "ja":
+        return `${backend} で文字に起こせませんでした。`;
+      case "ko":
+        return `${backend}가 받아쓰지 못했어요.`;
+      case "pt-BR":
+        return `${backend} não conseguiu transcrever isso.`;
+      case "ru":
+        return `${backend} не смог распознать речь.`;
+      case "vi":
+        return `${backend} không thể chuyển thành chữ.`;
+      case "zh-Hans":
+        return `${backend} 无法转写这段话。`;
+      case "zh-Hant":
+        return `${backend} 無法轉成文字。`;
+      case "en-XA":
+        return `[${backend} çöûļð ñöţ ţŕáñšçŕîƀé ţĥáţ. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `${backend}‮ could not transcribe that.‬`;
+    }
+    return `${backend} could not transcribe that.`;
+  }
+  function shellVoiceBackendNotSetUp(input2) {
+    const backend = input2.backend;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُعدّ ${backend} على هذا الكمبيوتر، لذا تعذّر تحويل ذلك إلى نص.`;
+      case "de":
+        return `${backend} ist auf diesem Computer nicht eingerichtet und konnte das nicht umwandeln.`;
+      case "es":
+        return `${backend} no está configurado en esta computadora, así que no pudo transcribirlo.`;
+      case "fr":
+        return `${backend} n’est pas configuré sur cet ordinateur et n’a donc pas pu transcrire cela.`;
+      case "ja":
+        return `${backend} がこのコンピュータで設定されていないため、文字に起こせませんでした。`;
+      case "ko":
+        return `이 컴퓨터에 ${backend}가 설정되어 있지 않아 받아쓰지 못했어요.`;
+      case "pt-BR":
+        return `${backend} não está configurado neste computador, então não conseguiu transcrever isso.`;
+      case "ru":
+        return `${backend} не настроен на этом компьютере, поэтому не смог распознать речь.`;
+      case "vi":
+        return `${backend} chưa được thiết lập trên máy tính này nên không thể chuyển thành chữ.`;
+      case "zh-Hans":
+        return `这台电脑上没有设置 ${backend}，所以无法转写这段话。`;
+      case "zh-Hant":
+        return `這台電腦上沒有設定 ${backend}，所以無法轉成文字。`;
+      case "en-XA":
+        return `[${backend} îš ñöţ šéţ ûþ öñ ţĥîš çöɱþûţéŕ, šö îţ çöûļð ñöţ ţŕáñšçŕîƀé ţĥáţ. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${backend}‮ is not set up on this computer, so it could not transcribe that.‬`;
+    }
+    return `${backend} is not set up on this computer, so it could not transcribe that.`;
+  }
+  function shellVoiceBackendRefused(input2) {
+    const backend = input2.backend;
+    const status = input2.status;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أجاب ${backend} بالخطأ ${status}، لذا تعذّر تحويل ذلك إلى نص.`;
+      case "de":
+        return `${backend} hat mit Fehler ${status} geantwortet und konnte das nicht umwandeln.`;
+      case "es":
+        return `${backend} respondió con el error ${status}, así que no pudo transcribirlo.`;
+      case "fr":
+        return `${backend} a répondu avec l’erreur ${status} et n’a donc pas pu transcrire cela.`;
+      case "ja":
+        return `${backend} がエラー ${status} を返したため、文字に起こせませんでした。`;
+      case "ko":
+        return `${backend}가 오류 ${status}로 응답해 받아쓰지 못했어요.`;
+      case "pt-BR":
+        return `${backend} respondeu com o erro ${status}, então não conseguiu transcrever isso.`;
+      case "ru":
+        return `${backend} ответил ошибкой ${status}, поэтому речь не распознана.`;
+      case "vi":
+        return `${backend} trả về lỗi ${status} nên không thể chuyển thành chữ.`;
+      case "zh-Hans":
+        return `${backend} 返回了错误 ${status}，所以无法转写这段话。`;
+      case "zh-Hant":
+        return `${backend} 回傳了錯誤 ${status}，所以無法轉成文字。`;
+      case "en-XA":
+        return `[${backend} áñšŵéŕéð ŵîţĥ éŕŕöŕ ${status}, šö îţ çöûļð ñöţ ţŕáñšçŕîƀé ţĥáţ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${backend}‮ answered with error ‬${status}‮, so it could not transcribe that.‬`;
+    }
+    return `${backend} answered with error ${status}, so it could not transcribe that.`;
+  }
+  function shellVoiceBackendUnreachable(input2) {
+    const backend = input2.backend;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يستجب ${backend}، لذا تعذّر تحويل ذلك إلى نص.`;
+      case "de":
+        return `${backend} hat nicht geantwortet und konnte das nicht umwandeln.`;
+      case "es":
+        return `${backend} no respondió, así que no pudo transcribirlo.`;
+      case "fr":
+        return `${backend} n’a pas répondu et n’a donc pas pu transcrire cela.`;
+      case "ja":
+        return `${backend} から応答がなかったため、文字に起こせませんでした。`;
+      case "ko":
+        return `${backend}에서 응답이 없어 받아쓰지 못했어요.`;
+      case "pt-BR":
+        return `${backend} não respondeu, então não conseguiu transcrever isso.`;
+      case "ru":
+        return `${backend} не ответил, поэтому речь не распознана.`;
+      case "vi":
+        return `${backend} không phản hồi nên không thể chuyển thành chữ.`;
+      case "zh-Hans":
+        return `${backend} 没有响应，所以无法转写这段话。`;
+      case "zh-Hant":
+        return `${backend} 沒有回應，所以無法轉成文字。`;
+      case "en-XA":
+        return `[${backend} ðîð ñöţ áñšŵéŕ, šö îţ çöûļð ñöţ ţŕáñšçŕîƀé ţĥáţ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${backend}‮ did not answer, so it could not transcribe that.‬`;
+    }
+    return `${backend} did not answer, so it could not transcribe that.`;
+  }
   function shellVoiceClose() {
     switch (currentLanguage()) {
       case "ar":
@@ -202183,6 +203121,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Open Windows Settings‬`;
     }
     return `Open Windows Settings`;
+  }
+  function shellVoiceUseBuiltin() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استخدم المدمج لهذا المقطع`;
+      case "de":
+        return `Für diesen Clip Integriert nutzen`;
+      case "es":
+        return `Usar Integrado para este clip`;
+      case "fr":
+        return `Utiliser Intégré pour cet extrait`;
+      case "ja":
+        return `このクリップは内蔵で変換`;
+      case "ko":
+        return `이 클립은 기본 제공으로 받아쓰기`;
+      case "pt-BR":
+        return `Usar o Integrado neste trecho`;
+      case "ru":
+        return `Распознать встроенным`;
+      case "vi":
+        return `Dùng Tích hợp cho đoạn này`;
+      case "zh-Hans":
+        return `这段改用内置`;
+      case "zh-Hant":
+        return `這段改用內建`;
+      case "en-XA":
+        return `[Ûšé Ɓûîļţ-îñ ƒöŕ ţĥîš çļîþ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Use Built-in for this clip‬`;
+    }
+    return `Use Built-in for this clip`;
   }
   function starAskButton() {
     switch (currentLanguage()) {
@@ -222498,6 +223467,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsGeneralStartAtLogin,
     settingsGeneralStartAtLoginDescription,
     settingsGeneralTasksPurged,
+    settingsGeneralVoiceBackend,
+    settingsGeneralVoiceBackendBuiltin,
+    settingsGeneralVoiceBackendBuiltinLine,
+    settingsGeneralVoiceBackendDescription,
+    settingsGeneralVoiceBackendExternal,
+    settingsGeneralVoiceBackendExternalLine,
+    settingsGeneralVoiceBackendModel,
+    settingsGeneralVoiceBackendName,
+    settingsGeneralVoiceBackendOpenVino,
+    settingsGeneralVoiceBackendOpenVinoAbsent,
+    settingsGeneralVoiceBackendOpenVinoCpu,
+    settingsGeneralVoiceBackendOpenVinoDownload,
+    settingsGeneralVoiceBackendOpenVinoDownloadFailed,
+    settingsGeneralVoiceBackendOpenVinoDownloading,
+    settingsGeneralVoiceBackendOpenVinoDownloadingShort,
+    settingsGeneralVoiceBackendOpenVinoGpu,
+    settingsGeneralVoiceBackendOpenVinoNeedsDownload,
+    settingsGeneralVoiceBackendOpenVinoNeedsRuntime,
+    settingsGeneralVoiceBackendOpenVinoUnsupported,
+    settingsGeneralVoiceBackendRecommended,
+    settingsGeneralVoiceBackendSave,
+    settingsGeneralVoiceBackendUrl,
+    settingsGeneralVoiceBackendUrlInvalid,
     settingsGeneralYourPanels,
     settingsGeneralYourPanelsOn,
     settingsGeneralYourPanelsSafeMode,
@@ -222863,6 +223855,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPlaceWordsStopCommand,
     settingsPlaceWordsTheme,
     settingsPlaceWordsUpdateChannel,
+    settingsPlaceWordsVoiceBackend,
     settingsPolicyAddress,
     settingsPolicyAddressAnswered,
     settingsPolicyAddressApplied,
@@ -224164,6 +225157,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     shellVisualWords,
     shellVoiceAskingDesktop,
     shellVoiceAskingMac,
+    shellVoiceBackendBadAnswer,
+    shellVoiceBackendExternal,
+    shellVoiceBackendFailed,
+    shellVoiceBackendNotSetUp,
+    shellVoiceBackendRefused,
+    shellVoiceBackendUnreachable,
     shellVoiceClose,
     shellVoiceConsent,
     shellVoiceDownload,
@@ -224179,6 +225178,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     shellVoiceNotNow,
     shellVoiceOpenSettings,
     shellVoiceOpenWindowsSettings,
+    shellVoiceUseBuiltin,
     starAskButton,
     starAskLabel,
     starAskWords,
@@ -228789,6 +229789,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsGeneralStartAtLogin": [],
     "settingsGeneralStartAtLoginDescription": [],
     "settingsGeneralTasksPurged": ["count"],
+    "settingsGeneralVoiceBackend": [],
+    "settingsGeneralVoiceBackendBuiltin": [],
+    "settingsGeneralVoiceBackendBuiltinLine": [],
+    "settingsGeneralVoiceBackendDescription": [],
+    "settingsGeneralVoiceBackendExternal": [],
+    "settingsGeneralVoiceBackendExternalLine": [],
+    "settingsGeneralVoiceBackendModel": [],
+    "settingsGeneralVoiceBackendName": [],
+    "settingsGeneralVoiceBackendOpenVino": [],
+    "settingsGeneralVoiceBackendOpenVinoAbsent": [],
+    "settingsGeneralVoiceBackendOpenVinoCpu": [],
+    "settingsGeneralVoiceBackendOpenVinoDownload": [],
+    "settingsGeneralVoiceBackendOpenVinoDownloadFailed": [],
+    "settingsGeneralVoiceBackendOpenVinoDownloading": ["percent"],
+    "settingsGeneralVoiceBackendOpenVinoDownloadingShort": [],
+    "settingsGeneralVoiceBackendOpenVinoGpu": [],
+    "settingsGeneralVoiceBackendOpenVinoNeedsDownload": ["size"],
+    "settingsGeneralVoiceBackendOpenVinoNeedsRuntime": [],
+    "settingsGeneralVoiceBackendOpenVinoUnsupported": [],
+    "settingsGeneralVoiceBackendRecommended": [],
+    "settingsGeneralVoiceBackendSave": [],
+    "settingsGeneralVoiceBackendUrl": [],
+    "settingsGeneralVoiceBackendUrlInvalid": [],
     "settingsGeneralYourPanels": [],
     "settingsGeneralYourPanelsOn": [],
     "settingsGeneralYourPanelsSafeMode": [],
@@ -229154,6 +230177,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPlaceWordsStopCommand": [],
     "settingsPlaceWordsTheme": [],
     "settingsPlaceWordsUpdateChannel": [],
+    "settingsPlaceWordsVoiceBackend": [],
     "settingsPolicyAddress": [],
     "settingsPolicyAddressAnswered": ["when"],
     "settingsPolicyAddressApplied": [],
@@ -230455,6 +231479,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "shellVisualWords": [],
     "shellVoiceAskingDesktop": [],
     "shellVoiceAskingMac": [],
+    "shellVoiceBackendBadAnswer": ["backend"],
+    "shellVoiceBackendExternal": [],
+    "shellVoiceBackendFailed": ["backend"],
+    "shellVoiceBackendNotSetUp": ["backend"],
+    "shellVoiceBackendRefused": ["backend", "status"],
+    "shellVoiceBackendUnreachable": ["backend"],
     "shellVoiceClose": [],
     "shellVoiceConsent": ["size"],
     "shellVoiceDownload": [],
@@ -230470,6 +231500,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "shellVoiceNotNow": [],
     "shellVoiceOpenSettings": [],
     "shellVoiceOpenWindowsSettings": [],
+    "shellVoiceUseBuiltin": [],
     "starAskButton": [],
     "starAskLabel": [],
     "starAskWords": [],

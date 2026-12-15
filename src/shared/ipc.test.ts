@@ -441,6 +441,8 @@ describe("ipc contract", () => {
       "inf:voice:open-mic-settings",
       // This Mac's voice helper and the recordings the window hands it
       // (docs/architecture.md section 8).
+      "inf:voice:openvino:ability",
+      "inf:voice:openvino:download",
       "inf:voice:recognizer",
       "inf:voice:transcribe",
       "inf:voice:warm-up",
@@ -466,6 +468,8 @@ describe("ipc contract", () => {
       // The window told to open the card a click on its notification asked for (docs/view.md, "Notifications").
       "inf:cards:notified",
       "inf:devices:this-mac",
+      // The OpenVINO speech engine's download, to the window that started it.
+      "inf:voice:openvino:progress",
       "inf:devices:first-mates",
       "inf:devices:local-tailscale",
       "inf:keyboard:command",
