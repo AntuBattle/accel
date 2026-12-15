@@ -192,7 +192,7 @@ export class DeviceUpdateNudge {
         if (device.inReach)
           this.options.broadcastEvent({
             type: "firstmate_note",
-            text: `${deviceLabel(device)} runs ${HERE.this}'s version of Infinitary now.`,
+            text: `${deviceLabel(device)} runs ${HERE.this}'s version of Accel now.`,
           });
       }
       this.raised.delete(deviceId);

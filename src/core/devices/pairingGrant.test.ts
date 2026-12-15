@@ -48,8 +48,7 @@ const shown = (from: string) =>
     headers: {},
     socket: {
       remoteAddress: from,
-      getPeerX509Certificate: () =>
-        new X509Certificate(createKeyIdentity("Infinitary device").cert),
+      getPeerX509Certificate: () => new X509Certificate(createKeyIdentity("Accel device").cert),
     },
   }) as unknown as IncomingMessage;
 
@@ -65,7 +64,7 @@ const JOINS: {
   parts: AbilityChoice;
 }[] = [
   {
-    name: "Infinitary at its first launch on another Mac",
+    name: "Accel at its first launch on another Mac",
     body: { kind: "mac", user: BUILDER, window: true },
     from: "192.168.1.30",
     parts: { control: true, work: true },

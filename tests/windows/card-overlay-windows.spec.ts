@@ -140,7 +140,7 @@ test("on Windows the card overlay's key opens the waiting card over a borderless
   test.setTimeout(20 * 60_000);
   const [entry] = removalEntries();
   if (!entry) throw new Error("The app is not installed");
-  const executable = join(dirname(uninstallerOf(entry)), "Infinitary.exe");
+  const executable = join(dirname(uninstallerOf(entry)), "Accel.exe");
   process.env.INFINITARY_INSTALLED_APP = executable;
 
   const app = await launchInstalled({ scenarios: [overlayCards] });

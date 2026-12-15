@@ -79,7 +79,7 @@ function look(env: NodeJS.ProcessEnv, flavor: BuildFlavor = "release"): Record<s
 }
 
 describe("the look a home sends to a computer", () => {
-  it("reads the grant in Firstmate 3000's folder, then in Infinitary's, and never in one that moved", () => {
+  it("reads the grant in Firstmate 3000's folder, then in Accel's, and never in one that moved", () => {
     const { appData, env } = home();
     expect(look(env)).toMatchObject({ joined: "no" });
 
@@ -87,22 +87,18 @@ describe("the look a home sends to a computer", () => {
     expect(look(env)).toMatchObject({ joined: "yes", home: "older-home", device: "device-1" });
 
     // Moved: Infinitary's folder holds the work, and the older one only its recovery copy.
-    joinedIn(appData, "infinitary", "older-home", "device-2");
-    writeRetiredMarker(join(appData, "firstmate-3000"), join(appData, "infinitary"), "x");
+    joinedIn(appData, "accel", "older-home", "device-2");
+    writeRetiredMarker(join(appData, "firstmate-3000"), join(appData, "accel"), "x");
     expect(look(env)).toMatchObject({ joined: "yes", home: "older-home", device: "device-2" });
 
     // A recovery copy's grant is never read as this computer's.
     const moved = home();
     joinedIn(moved.appData, "firstmate-3000", "older-home", "device-1");
-    writeRetiredMarker(
-      join(moved.appData, "firstmate-3000"),
-      join(moved.appData, "infinitary"),
-      "x",
-    );
+    writeRetiredMarker(join(moved.appData, "firstmate-3000"), join(moved.appData, "accel"), "x");
     expect(look(moved.env)).toMatchObject({ joined: "no" });
   });
 
-  it("reads a development stand-in's work folder under either of its names, Infinitary's first", () => {
+  it("reads a development stand-in's work folder under either of its names, Accel's first", () => {
     const { appData, env } = home();
     joinedIn(appData, "older", "older-home", "device-1");
     joinedIn(appData, "newer", "newer-home", "device-2");
@@ -137,15 +133,15 @@ describe("the look at a Mac whose window joined", () => {
 
   it("names a Mac window's home and id while its work keeps no grant, and never one that only controls", () => {
     const { appData, env } = home();
-    windowIn(appData, "infinitary", { homeKey: "the-home", deviceId: "air", kind: "mac" });
+    windowIn(appData, "accel", { homeKey: "the-home", deviceId: "air", kind: "mac" });
     expect(look(env)).toMatchObject({ joined: "no", windowhome: "the-home", windowdevice: "air" });
 
     const view = home();
-    windowIn(view.appData, "infinitary", { homeKey: "the-home", deviceId: "air", kind: "view" });
+    windowIn(view.appData, "accel", { homeKey: "the-home", deviceId: "air", kind: "view" });
     expect(look(view.env)).not.toHaveProperty("windowhome");
 
     // Its work's own grant is what the look reads once it keeps one.
-    joinedIn(appData, "infinitary", "the-home", "mini");
+    joinedIn(appData, "accel", "the-home", "mini");
     const read = look(env);
     expect(read).toMatchObject({ joined: "yes", device: "mini" });
     expect(read).not.toHaveProperty("windowdevice");
@@ -167,8 +163,8 @@ describe("the removal and the controller a home starts on a computer", () => {
     );
 
     // Infinitary's folder keeps the copy after the move; the older one keeps its own, retired.
-    const own = keptIn(appData, "infinitary");
-    writeRetiredMarker(join(appData, "firstmate-3000"), join(appData, "infinitary"), "x");
+    const own = keptIn(appData, "accel");
+    writeRetiredMarker(join(appData, "firstmate-3000"), join(appData, "accel"), "x");
     expect(run(REMOVE, words, env).stdout).toBe(
       `ran: ${own} work remove --from-home --home home-pin --device device-1\n`,
     );
@@ -177,7 +173,7 @@ describe("the removal and the controller a home starts on a computer", () => {
   it("say nothing of this home is there when no folder keeps a copy", () => {
     const { appData, env } = home();
     keptIn(appData, "firstmate-3000");
-    writeRetiredMarker(join(appData, "firstmate-3000"), join(appData, "infinitary"), "x");
+    writeRetiredMarker(join(appData, "firstmate-3000"), join(appData, "accel"), "x");
     expect(run(REMOVE, words, env)).toEqual({
       code: 1,
       stdout: '{"firstmate":"refused","reason":"not-joined"}\n',

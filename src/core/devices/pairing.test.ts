@@ -397,7 +397,7 @@ describe("device pairing", () => {
     expect(again).toMatchObject({ ok: true, grant: { kind: "view" } });
     expect(pairing.list()).toEqual([expect.objectContaining({ kind: "view", system: "ios" })]);
     // A view that never said it is a phone still cannot use a link for a Mac to find it again.
-    const air = createKeyIdentity("Infinitary device");
+    const air = createKeyIdentity("Accel device");
     claimWith(pairing, pairing.invite({ kind: "view" }).link, "view", "Air", air);
     expect(
       pairing.claim(

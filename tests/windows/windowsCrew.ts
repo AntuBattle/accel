@@ -21,11 +21,11 @@ export const WINDOWS_CREW_STEPS = [
   { id: "pnpm-install", command: "pnpm install" },
   { id: "test-file", command: "pnpm exec node --test test/sum.test.mjs" },
   { id: "build", command: "pnpm build" },
-  { id: "task-command", command: "infinitary-stops-axi" },
+  { id: "task-command", command: "accel-stops-axi" },
   {
     id: "powershell-task-command",
     command:
-      "powershell.exe -NoProfile -NonInteractive -Command 'infinitary-stops-axi; if (-not $?) { exit 1 }'",
+      "powershell.exe -NoProfile -NonInteractive -Command 'accel-stops-axi; if (-not $?) { exit 1 }'",
   },
 ] as const;
 

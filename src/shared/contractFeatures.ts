@@ -226,7 +226,7 @@ export const PLACED_SEED_SINCE = "3.1.0";
  * The first contract a computer that runs work keeps its tasks' own
  * browsers on (`browserOrders`, src/shared/workBrowsers.ts; docs/task-browser.md,
  * "On another computer"): its roster says so, its crewmates are given
- * `infinitary-browser-axi`, and it answers the captain's side of each browser. One
+ * `accel-browser-axi`, and it answers the captain's side of each browser. One
  * that speaks an older one gives its tasks no browser.
  */
 export const TASK_BROWSERS_THERE_SINCE = "4.1.0";
@@ -388,7 +388,7 @@ export function speaksResources(deviceVersion: string): boolean {
  * One that speaks an older one knows only Firstmate 3000's names (`refs/fm3000/`),
  * so the home names those to it. The browser command is not
  * swapped: `fm-browser-axi`, Firstmate 3000's command, stays an alias of
- * `infinitary-browser-axi` (src/core/axi/names.ts).
+ * `accel-browser-axi` (src/core/axi/names.ts).
  */
 export const INFINITARY_NAMES_SINCE = "8.4.0";
 

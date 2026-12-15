@@ -31,7 +31,7 @@ const OLDER_LABEL = workLabelOf("fm", "release");
 const HOSTNAME = "builder-mac";
 /** The stand-in older copy runs as Node, named as one of our programs here. */
 const PROGRAMS = [basename(process.execPath)];
-const NAMES = { from: "Firstmate 3000", to: "Infinitary" };
+const NAMES = { from: "Firstmate 3000", to: "Accel" };
 
 const HOLDER = `
 const { mkdirSync, rmSync, symlinkSync, writeFileSync, appendFileSync } = require("node:fs");

@@ -194,7 +194,7 @@ export function watchRefusedLaunch(deps: {
       // One app writes a data folder: pnpm dev says in its terminal why it ended.
       if (sourceOnOwnData && kind === "window")
         console.warn(
-          `[data folder] Infinitary is already open on ${dataDir}; quit it to run this copy on your saved data.`,
+          `[data folder] Accel is already open on ${dataDir}; quit it to run this copy on your saved data.`,
         );
       break;
     }

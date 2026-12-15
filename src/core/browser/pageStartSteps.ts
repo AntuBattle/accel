@@ -28,7 +28,7 @@ export function startRefusal(input: {
   if (!input.starts) return "This computer cannot keep a start command for a page.";
   if (!input.target) {
     // i18n-exempt: a command answer served to the crewmate, not shown to a person
-    return `--start is only for a page a project serves on this computer (localhost, 127.0.0.1, a name ending in .localhost): Infinitary starts nothing for any other address. Open it without --start.`;
+    return `--start is only for a page a project serves on this computer (localhost, 127.0.0.1, a name ending in .localhost): Accel starts nothing for any other address. Open it without --start.`;
   }
   // i18n-exempt: a command answer served to the crewmate, not shown to a person
   if (!input.asked.cwd)
@@ -40,15 +40,15 @@ export function startRefusal(input: {
 // i18n-exempt: command answers served to the crewmate, not shown to a person
 export const startWords = {
   saved: (start: PageStart): string =>
-    `Saved your --start command for ${start.origin}: when the captain opens this page and nothing answers there, Infinitary runs it in ${start.folder} and asks you only if it fails. A program it starts needs no registered stop: it stops with this browser.`,
+    `Saved your --start command for ${start.origin}: when the captain opens this page and nothing answers there, Accel runs it in ${start.folder} and asks you only if it fails. A program it starts needs no registered stop: it stops with this browser.`,
   started: (start: PageStart, log: string): string =>
-    `Nothing answered at ${start.origin}, so Infinitary ran your --start command in ${start.folder} (its output is in ${log}) and opened the page once it answered. It stops when this browser stops, and Infinitary starts it again when the captain opens the page and nothing answers.`,
+    `Nothing answered at ${start.origin}, so Accel ran your --start command in ${start.folder} (its output is in ${log}) and opened the page once it answered. It stops when this browser stops, and Accel starts it again when the captain opens the page and nothing answers.`,
   failed: (start: PageStart, outcome: StartOutcome): string =>
     outcome.kind === "failed"
-      ? `Nothing answered at ${start.origin}, so Infinitary ran your --start command in ${start.folder}, but ${outcome.ranOut ? `nothing answered within ${start.withinMs / 1000} seconds, so it stopped it` : `it exited (code ${outcome.exit ?? "none"}) before anything answered`}. Its output is in ${outcome.log}. The command is still saved; fix it and run ${browserCommand(OPEN_WITH_START)} again.`
+      ? `Nothing answered at ${start.origin}, so Accel ran your --start command in ${start.folder}, but ${outcome.ranOut ? `nothing answered within ${start.withinMs / 1000} seconds, so it stopped it` : `it exited (code ${outcome.exit ?? "none"}) before anything answered`}. Its output is in ${outcome.log}. The command is still saved; fix it and run ${browserCommand(OPEN_WITH_START)} again.`
       : "The start was stopped before its page answered, because this task's browser stopped.",
   missing: (): string =>
-    ` This card's page is served on this computer and you saved no start for it: if its server stops, the captain's press wakes you to start it again. To have Infinitary start it instead, run ${browserCommand(OPEN_WITH_START)}.`,
+    ` This card's page is served on this computer and you saved no start for it: if its server stops, the captain's press wakes you to start it again. To have Accel start it instead, run ${browserCommand(OPEN_WITH_START)}.`,
 };
 
 /**

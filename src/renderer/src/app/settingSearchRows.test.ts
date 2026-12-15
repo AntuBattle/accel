@@ -44,7 +44,7 @@ it("finds a row by the extra words its title lacks, naming its section", () => {
   expect(settingSearchRows("inbox", facts())).toEqual([
     {
       setting: { section: "integrations", item: "inbox" },
-      label: "Infinitary command",
+      label: "Accel command",
       context: "Integrations",
       refusal: null,
     },

@@ -215,7 +215,7 @@ describe("the keys a command may take", () => {
     expect(bindingProblem({ key: "Escape" }, "commands.search")).toMatch(/^Escape closes/);
     expect(bindingProblem({ key: "ArrowUp", meta: true }, "message.recall")).toMatch(/arrow keys/);
     expect(bindingProblem({ key: "Dead", alt: true }, "commands.search")).toMatch(/accent/);
-    expect(bindingProblem({ key: "q", meta: true }, "commands.search")).toBe("⌘Q quits Infinitary");
+    expect(bindingProblem({ key: "q", meta: true }, "commands.search")).toBe("⌘Q quits Accel");
     expect(bindingProblem({ key: "w", meta: true }, "cards.maximize")).toBe("⌘W closes the window");
     expect(bindingProblem({ key: "z", meta: true, shift: true }, "cards.next")).toBe("⇧⌘Z redoes");
     expect(bindingProblem({ key: "a", ctrl: true }, "message.delete-to-line-start")).toBe(
@@ -709,7 +709,7 @@ describe("tmux's prefix", () => {
     expect(prefixProblem(ctrlA)).toBeNull();
     expect(prefixProblem({ key: "a" })).toMatch(/holds ⌘ or ⌃/);
     expect(prefixProblem({ key: "a", alt: true })).toMatch(/holds ⌘ or ⌃/);
-    expect(prefixProblem({ key: "q", meta: true })).toMatch(/quits Infinitary/);
+    expect(prefixProblem({ key: "q", meta: true })).toMatch(/quits Accel/);
     expect(prefixProblem({ key: "1", meta: true })).toMatch(/answers a card/);
     expect(prefixProblem({ key: "b", ctrl: true }, "ctrl")).toBeNull();
     expect(prefixProblem({ key: "c", ctrl: true }, "ctrl")).toMatch(/copies/);

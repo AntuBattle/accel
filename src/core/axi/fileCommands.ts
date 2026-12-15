@@ -5,7 +5,7 @@ import type { AxiArguments, AxiCommand, TaskAxiCli } from "./cli";
 import type { ChannelReply } from "./protocol";
 
 /**
- * `infinitary-files-axi`, the files command (docs/axi-commands.md, "The
+ * `accel-files-axi`, the files command (docs/axi-commands.md, "The
  * files command"; docs/files.md): read a file on another of the captain's
  * computers. The bare command names the computers, `ls` lists a folder on
  * one, and `get` copies one file into the task's hand-over folder. Every

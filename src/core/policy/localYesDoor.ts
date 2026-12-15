@@ -20,10 +20,10 @@ export const LOCAL_YES_KEY_HEADER = "x-infinitary-local-yes";
 
 // i18n-exempt: command output; the window words its own refusals from the catalog.
 export const LOCAL_YES_CREW_REFUSED =
-  "A yes on this computer is for the person here, never for the crew, and a program Infinitary started asked, so nothing changed.";
+  "A yes on this computer is for the person here, never for the crew, and a program Accel started asked, so nothing changed.";
 // i18n-exempt: command output.
 export const LOCAL_YES_CALLER_UNREAD =
-  "Infinitary could not tell which program asked, so nothing changed.";
+  "Accel could not tell which program asked, so nothing changed.";
 
 const BODY_MAX = 4096;
 
@@ -49,7 +49,7 @@ export type LocalYesDoorOptions = {
  * it writes to `local-yes-door.json` in its data folder, readable by this
  * account alone. This computer's window, its notification and `work allow`,
  * `work end` and `work status` answer through it, and the home's update over
- * Remote Login (`work update --from-home`) asks through it. Like `infinitary-axi`'s
+ * Remote Login (`work update --from-home`) asks through it. Like `accel-axi`'s
  * door (docs/axi-commands.md, "Never the crew's"), it reads which program
  * holds the other end of each request from the system's process table, and
  * refuses a program this run started, directly or through programs it

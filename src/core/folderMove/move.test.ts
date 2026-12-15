@@ -828,7 +828,7 @@ describe("the one-time move of a data folder", () => {
    * next page could not find the app's helper programs; the work's background
    * run, kept there too, would stop the same way. Bring refuses instead.
    */
-  it("refuses to set its own folder aside while Infinitary runs from inside it, and changes nothing", async () => {
+  it("refuses to set its own folder aside while Accel runs from inside it, and changes nothing", async () => {
     const own = (world: World) => {
       mkdirSync(join(world.to, "crewmates", "mine"), { recursive: true });
       writeFileSync(join(world.to, "firstmate.db"), "");
@@ -842,15 +842,7 @@ describe("the one-time move of a data folder", () => {
 
     const inside = olderFolder();
     own(inside);
-    const program = join(
-      inside.to,
-      "work",
-      "app",
-      "Accel.app",
-      "Contents",
-      "MacOS",
-      "Infinitary",
-    );
+    const program = join(inside.to, "work", "app", "Accel.app", "Contents", "MacOS", "Accel");
     mkdirSync(dirname(program), { recursive: true });
     writeFileSync(program, "");
     expect(await runMove(inside.move, { ...inside.deps, execPath: program }, "bring")).toEqual({
@@ -925,9 +917,9 @@ describe("the copy and its check inside Electron", () => {
     writeFileSync(join(app, "app.asar"), asarWithLink());
     const copied = inElectron("copy", folder, staged);
     expect(copied.status, copied.stderr).toBe(0);
-    expect(
-      readFileSync(join(staged, "work/app/Accel.app/Contents/Resources/app.asar")),
-    ).toEqual(asarWithLink());
+    expect(readFileSync(join(staged, "work/app/Accel.app/Contents/Resources/app.asar"))).toEqual(
+      asarWithLink(),
+    );
     const checked = inElectron("compare", folder, staged);
     expect(checked.status, checked.stderr).toBe(0);
   });

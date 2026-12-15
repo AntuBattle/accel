@@ -147,7 +147,7 @@ describe("a refused launch's word to the person", () => {
       }),
     ).toEqual({ execPath: "/electron", args: [appPath] });
     // An AppImage the runtime mounted this program from.
-    const appImage = join(scratchDir("person-word-appimage-"), "Infinitary.AppImage");
+    const appImage = join(scratchDir("person-word-appimage-"), "Accel.AppImage");
     writeFileSync(appImage, "");
     const mounted = "/tmp/.mount_Infini";
     expect(

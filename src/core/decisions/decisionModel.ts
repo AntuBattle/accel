@@ -677,9 +677,9 @@ export class DecisionModels {
    */
   setUse(request: DecisionUseRequest): DecisionsView {
     const use = decisionUse(request.id);
-    if (!use) throw new Error(`Infinitary has no decision model use named ${request.id}.`);
+    if (!use) throw new Error(`Accel has no decision model use named ${request.id}.`);
     if (use.kind === "always-on") {
-      if (!request.on) throw new Error(`${use.name} is always on: Infinitary needs it to work.`);
+      if (!request.on) throw new Error(`${use.name} is always on: Accel needs it to work.`);
       return this.view();
     }
     const saved = this.options.settings.getDecisionUses();

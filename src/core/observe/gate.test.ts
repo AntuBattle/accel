@@ -20,7 +20,7 @@ describe("isDevObserveEnabled", () => {
     );
   });
 
-  it("reads the flag under the older FM3000_ name too; Infinitary's wins", () => {
+  it("reads the flag under the older FM3000_ name too; Accel's wins", () => {
     expect(isDevObserveEnabled({ isPackaged: true, env: { FM3000_DEV_OBSERVE: "1" } })).toBe(true);
     expect(
       isDevObserveEnabled({

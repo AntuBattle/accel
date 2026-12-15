@@ -149,8 +149,8 @@ stdenv.mkDerivation {
     ln -s "$out/bin/infinitary" "$out/bin/firstmate-3000"
     # Your own command by its short name, and its old name for one release
     # (docs/linux-packages.md, "Your own command").
-    ln -s "$out/lib/infinitary/resources/axi-bin/infinitary-axi" "$out/bin/infinitary-axi"
-    ln -s "$out/lib/infinitary/resources/axi-bin/infinitary-inbox-axi" "$out/bin/infinitary-inbox-axi"
+    ln -s "$out/lib/infinitary/resources/axi-bin/accel-axi" "$out/bin/accel-axi"
+    ln -s "$out/lib/infinitary/resources/axi-bin/accel-inbox-axi" "$out/bin/accel-inbox-axi"
     substituteInPlace "$out/share/applications/infinitary.desktop" \
       --replace-fail "/opt/infinitary/infinitary" "$out/bin/infinitary"
     # What the app's update notice reads (src/core/update/linuxInstall.ts): a

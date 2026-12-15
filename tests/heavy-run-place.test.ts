@@ -776,7 +776,7 @@ vitest.close();
   // INF-9323's approved plan, part repo-checks-unwrapped: a crewmate who wraps
   // check:changed in a larger declaration sees in its output that the check
   // takes its own, smaller place.
-  it("a check:changed wrapped in infinitary-load-axi run says it takes its own place and names its size", async () => {
+  it("a check:changed wrapped in accel-load-axi run says it takes its own place and names its size", async () => {
     const { line, shell, runs } = await computerLine();
     line.observe(reading, null);
     const repo = checkChangedRepo();
@@ -859,7 +859,7 @@ const pidsOf = (output: string) =>
  * place-keeping program it held was all the cancel stopped.
  * Fixture: the real task channel, native wrappers and supervisor over a
  * disposable line, a runner blocked on a child with a child of its own, and
- * the crewmate's own `infinitary-load-axi cancel`.
+ * the crewmate's own `accel-load-axi cancel`.
  * Failure: a runner, child or grandchild still running when the line finds the
  * place's group ended, a cancel needing the kill, or a place closed by its run
  * stopping the run that closed it.

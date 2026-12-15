@@ -34,7 +34,7 @@ Your own evidence folder’s path names the app’s data folder on this computer
 - a first mate’s record an earlier move set aside (`moved-away`), and a kept copy of the record (`standby`);
 - the jobs the captain asked to keep running (`kept`).
 
-`infinitary-stops-axi left` lists what finished tasks left on this computer; it is a lead, not a measurement, and it never holds everything.
+`accel-stops-axi left` lists what finished tasks left on this computer; it is a lead, not a measurement, and it never holds everything.
 A retired folder keeps its original name with a random suffix, and a task’s temporary folder can read `<task-id>-temp-<suffix>`: treat the task id as a lookup lead and confirm it with {{tool:tasks}}.
 Read each owner’s actual status with {{tool:tasks}}; age and idleness never mean finished.
 
@@ -90,7 +90,7 @@ Never read an unchecked recommendation, Got it, a dismissal or permission to loo
 Read the actual submitted values; never fill in defaults or widen a pick to folders sharing a name.
 Immediately before each deletion, read the owner’s task status again and check that the folder is the one you measured: the same path, a folder and not a link (on macOS `stat -f %HT` reads Directory), and about the same size.
 A changed owner, a link, a missing folder or a very different size invalidates that pick: leave it and report why.
-Prefer the owner’s own remove command, such as `infinitary-stops-axi rerun <task> <stop id>` for a kept stop, or a tool’s own clean command for its cache.
+Prefer the owner’s own remove command, such as `accel-stops-axi rerun <task> <stop id>` for a kept stop, or a tool’s own clean command for its cache.
 Otherwise delete exactly the disclosed path with `rm -rf -- '<path>'`: no wildcard, nothing through a link, nothing as administrator.
 A failed or uncertain deletion is reported, not forced or repeated without new permission.
 

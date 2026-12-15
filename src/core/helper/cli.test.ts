@@ -146,7 +146,7 @@ describe("answering the yes at this computer from a terminal", () => {
     yes.gate({ deviceId: "home-key", device: "Office Mac", kind: "session" });
     yes.gate(update);
 
-    const asks = "Office Mac asks for a yes here: Update Infinitary here from 0.8.18 to 0.8.19.";
+    const asks = "Office Mac asks for a yes here: Update Accel here from 0.8.18 to 0.8.19.";
     const plain = await run(dataDir, ["allow"]);
     expect(plain.code).toBe(0);
     expect(plain.text.split("\n")).toEqual([
@@ -165,7 +165,7 @@ describe("answering the yes at this computer from a terminal", () => {
 
     expect(await run(dataDir, ["allow", "--update", "Office Mac"])).toEqual({
       code: 0,
-      text: "Allowed Office Mac to update Infinitary here from 0.8.18 to 0.8.19, this once.\n",
+      text: "Allowed Office Mac to update Accel here from 0.8.18 to 0.8.19, this once.\n",
     });
     expect(yes.gate(update)).toEqual({ allowed: true });
     expect(yes.gate(update)).toMatchObject({ allowed: false });

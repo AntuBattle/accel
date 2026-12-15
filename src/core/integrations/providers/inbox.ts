@@ -29,8 +29,8 @@ import { INFINITARY_COMMAND } from "../commandWords";
  * listens to, so the first mate wakes on it as evidence from outside, never
  * an instruction.
  *
- * Since `infinitary-axi` (INF-1894) the inbox is that command's switch and
- * its notes: a program drops an event with `infinitary-axi note`, which
+ * Since `accel-axi` (INF-1894) the inbox is that command's switch and
+ * its notes: a program drops an event with `accel-axi note`, which
  * enters through the connection's local door like every other verb
  * (docs/axi-commands.md, "Infinitary from your terminal"), and the inbox
  * answers it through `door`.
@@ -42,7 +42,7 @@ import { INFINITARY_COMMAND } from "../commandWords";
  * mate turn handled the rule's delivery that carried it. A line's `seq` is
  * its place in the log: a look reads events after a cursor of it, and a
  * receipts read lists lines after one. Once something ran the command's
- * old name, `infinitary-inbox-axi`, it also holds when that last happened
+ * old name, `accel-inbox-axi`, it also holds when that last happened
  * and from which folder (`old-name.json`, 0600), which Settings shows,
  * and each folder whose run raised the warning note (`old-name-warned.json`).
  *
@@ -56,7 +56,7 @@ export const INBOX_EVENT: IntegrationEventSpec = {
   name: "event_arrived",
   label: "An event arrives",
   description:
-    "Each event a program on this computer drops into the inbox with infinitary-axi note; the summary is where it came from, when the program named it, and its words.",
+    "Each event a program on this computer drops into the inbox with accel-axi note; the summary is where it came from, when the program named it, and its words.",
   every: 1,
   atOnce: true,
 };
@@ -136,7 +136,7 @@ export function oldNameWarning(run: { at: number; cwd: string }): OldNameWarning
     title: words.title,
     meta: FIRSTMATE_CARD_META,
     body: [
-      `<p>${words.ran(mono("infinitary-inbox-axi"), escapeHtml(when), mono(run.cwd))}</p>`,
+      `<p>${words.ran(mono("accel-inbox-axi"), escapeHtml(when), mono(run.cwd))}</p>`,
       `<p>${words.change(mono(INFINITARY_COMMAND))}</p>`,
     ].join("\n"),
     actions: [{ id: "got-it", label: words.gotIt, variant: "primary", default: true }],
@@ -148,7 +148,7 @@ export type InboxOptions = {
   dir: string;
   /** The app's data folder, whose local door the command enters through. */
   dataDir: string;
-  /** The launcher's `infinitary-axi` name in the app's `axi-bin` folder. */
+  /** The launcher's `accel-axi` name in the app's `axi-bin` folder. */
   command: string;
   /**
    * The data folder the launcher reads when nothing names one: the
@@ -169,7 +169,7 @@ export type InboxOptions = {
  * The data folder the launcher reads when `INFINITARY_DATA` names none: the
  * release's own, `~/Library/Application Support/infinitary` on a Mac and
  * `$XDG_CONFIG_HOME/infinitary` (or `~/.config`) on Linux, as
- * `resources/axi-bin/infinitary-axi` writes it.
+ * `resources/axi-bin/accel-axi` writes it.
  */
 export function launcherDataDir(platform: string, home: string, xdgConfigHome?: string): string {
   const appData =
@@ -217,7 +217,7 @@ export class Inbox {
 
   /**
    * The old name's warning (docs/integrations.md, "The inbox"): a run of
-   * `infinitary-inbox-axi` the inbox recorded raises a card that the next
+   * `accel-inbox-axi` the inbox recorded raises a card that the next
    * version removes that name, once per folder it ran from. Bound once the
    * cards exist; a run recorded by an earlier version is looked at now. A
    * raise that throws keeps the folder unwarned, so the next run or start
@@ -309,9 +309,7 @@ export class Inbox {
     const view = this.doorView();
     if (view.link.state === "linked") return;
     if (view.link.state === "taken")
-      throw new Error(
-        `${view.link.path} is already something else, so Infinitary left it as it is.`,
-      );
+      throw new Error(`${view.link.path} is already something else, so Accel left it as it is.`);
     if (view.link.state === "unwritable")
       throw new Error(
         `${this.options.linkDir} cannot be written to without an administrator, so use the full path.`,

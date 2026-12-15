@@ -32,7 +32,7 @@ export type VoiceHelperOptions = {
 
 const forkUtility = (entryPath: string, args: string[]): VoiceHelperProcess =>
   utilityProcess.fork(entryPath, args, {
-    serviceName: "Infinitary Voice",
+    serviceName: "Accel Voice",
     stdio: "inherit",
   });
 

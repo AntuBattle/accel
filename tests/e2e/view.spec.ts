@@ -165,7 +165,7 @@ function seedHome(dir: string) {
   seedCard(cards, {
     id: "invite",
     title: INVITE_CARD,
-    body: "<p>Make a link here, then paste it into Infinitary on your iMac.</p>",
+    body: "<p>Make a link here, then paste it into Accel on your iMac.</p>",
     actions: [
       {
         id: "open",

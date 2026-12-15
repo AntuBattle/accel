@@ -15,7 +15,7 @@ const messages: Record<CustomApiFailure, string> = {
   destination: "The server address is not allowed in this connection's network mode.",
   credential: "Enter a literal key that can be sent safely as a bearer credential.",
   header:
-    "Enter each extra header once, as a plain name and a one-line value. Names Infinitary sets itself cannot be used.",
+    "Enter each extra header once, as a plain name and a one-line value. Names Accel sets itself cannot be used.",
   redirect: "The server redirected the request. Enter and approve its base address separately.",
   "key-rejected": "The server rejected the key. Review or replace it.",
   "access-refused": "The server refused access. Check the account's permission.",

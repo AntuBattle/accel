@@ -126,7 +126,7 @@ export function anotherUserHere(platform: string): {
       thatUserReads:
         "Windows keeps your user folder from that user, unless it is an administrator, who can open it.",
       readsHere: "Windows keeps your user folder from it, unless it is an administrator.",
-      makeUser: "Make the user in Windows Settings first, and install Infinitary as that user.",
+      makeUser: "Make the user in Windows Settings first, and install Accel as that user.",
     };
   return platform === "darwin"
     ? {

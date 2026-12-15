@@ -315,8 +315,8 @@ export class CrewToolHooks {
 
   /**
    * The task's commands in its crewmate's shell: its integrations, through
-   * `infinitary-integrations-axi` (docs/integrations.md), and the task's own
-   * browser, through `infinitary-browser-axi` (docs/axi-commands.md). They
+   * `accel-integrations-axi` (docs/integrations.md), and the task's own
+   * browser, through `accel-browser-axi` (docs/axi-commands.md). They
    * run on the computer the task runs on, beside that shell: on this Mac
    * through this Mac's task channel, and on a computer that runs work
    * through its roster's `taskCommands` capability (`browsers` only for a

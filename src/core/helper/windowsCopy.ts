@@ -47,7 +47,7 @@ export type WindowsCopies = {
 };
 
 /** The program a Windows zip holds at its top: `electron-builder.win.yml`'s product. */
-export const WINDOWS_COPY_EXE = "Infinitary.exe";
+export const WINDOWS_COPY_EXE = "Accel.exe";
 
 /** The copies' folder under `%LOCALAPPDATA%`, by flavor: a development build keeps its own. */
 const COPIES_FOLDER: Record<BuildFlavor, string> = {
@@ -113,7 +113,7 @@ export async function unpackWindowsCopy(
   const folder = kept[0];
   if (folder?.kind !== "owner-only")
     throw new Error(
-      `Infinitary could not keep its own copy in ${root}, which others may reach, so nothing changed.`,
+      `Accel could not keep its own copy in ${root}, which others may reach, so nothing changed.`,
     );
   const into = mkdtempSync(join(root, `${markOf(dataDir)}-`));
   try {
@@ -128,7 +128,7 @@ export async function unpackWindowsCopy(
     });
     const exe = join(into, WINDOWS_COPY_EXE);
     if (code !== 0 || !existsSync(exe))
-      throw new Error("Infinitary's Windows copy did not unpack whole, so nothing changed.");
+      throw new Error("Accel's Windows copy did not unpack whole, so nothing changed.");
     return exe;
   } catch (error) {
     rmSync(into, { recursive: true, force: true });

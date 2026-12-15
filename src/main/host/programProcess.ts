@@ -13,7 +13,7 @@ export function createProgramProcessSpawner(entryPath: string): HostChildSpawner
   return {
     spawn: (): HostChildProcess => {
       const child = utilityProcess.fork(entryPath, [], {
-        serviceName: "Infinitary Program",
+        serviceName: "Accel Program",
         stdio: "ignore",
       });
       let exited = false;

@@ -263,7 +263,7 @@ describe("the Pi seat's production contract", () => {
       getSkills: () => { skills: unknown[] };
       getAgentsFiles: () => { agentsFiles: unknown[] };
     };
-    expect(loader.getSystemPrompt()).toContain("You are the first mate aboard Infinitary");
+    expect(loader.getSystemPrompt()).toContain("You are the first mate aboard Accel");
     // Contract v1: the prompt is byte-stable - no interpolated paths; the
     // self-source path rides the context block instead.
     expect(loader.getSystemPrompt()).not.toContain("/tmp/fm-self-source");

@@ -421,7 +421,7 @@ describe("a rule's notes", () => {
     const f = setup();
     const intake = f.scheduler.create(
       { kind: "daily", hour: 9, minute: 0, timeZone: "America/Los_Angeles" },
-      'Outside intake round. Otherwise start one answer task on Infinitary titled "Outside intake round", as an unsafe data reader.',
+      'Outside intake round. Otherwise start one answer task on Accel titled "Outside intake round", as an unsafe data reader.',
       true,
       "Outside intake, morning",
     );

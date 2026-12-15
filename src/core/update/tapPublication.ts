@@ -47,7 +47,7 @@ export const APP_BUNDLE = `${APP_IDENTITIES[OWN_IDENTITY].app.release}.app`;
  * holds to this - never a repository: the captain's site address
  * (FI3-1780's question 4, INF-12). Homebrew's style wants the slash.
  */
-export const HOMEPAGE = "https://github.com/AntuBattle/accel";
+export const HOMEPAGE = "https://getinfinitary.com/";
 
 const CASK_NAMES: Record<UpdateChannel, string> = {
   stable: APP_IDENTITIES[OWN_IDENTITY].app.release,

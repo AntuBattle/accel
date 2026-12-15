@@ -68,11 +68,9 @@ function readCode(lines: readonly string[]): boolean[][] {
 
 describe("the words after link", () => {
   it("reads link after Chromium's switches, as the work mode reads work", () => {
-    expect(linkCommand(["Infinitary", "--no-sandbox", "link", "--phone"], false)).toEqual([
-      "--phone",
-    ]);
+    expect(linkCommand(["Accel", "--no-sandbox", "link", "--phone"], false)).toEqual(["--phone"]);
     expect(linkCommand(["electron", "out", "link"], true)).toEqual([]);
-    expect(linkCommand(["Infinitary", "status"], false)).toBeNull();
+    expect(linkCommand(["Accel", "status"], false)).toBeNull();
   });
 
   it("asks for a computer's link by default, a phone's with --phone, and JSON with --json", () => {
@@ -238,7 +236,7 @@ describe("what it prints", () => {
     expect(said.out.split("\n")).toEqual([
       ...LINK_SAY.phone,
       // INF-7401's approved plan, piece 6: the phone's words name the live App Store listing.
-      "Get Infinitary for iPhone and iPad on the App Store. https://apps.apple.com/app/infinitary/id6838484382",
+      "Get Accel for iPhone and iPad on the App Store. https://apps.apple.com/app/infinitary/id6838484382",
       "",
       ...terminalCode(phoneCodeModules(invite.link)),
       "",
@@ -250,7 +248,7 @@ describe("what it prints", () => {
   });
 
   // The android-contract part: `infinitary link --phone` offers Google Play beside the App Store.
-  it("prints Google Play's line under the App Store's once Infinitary is listed there", () => {
+  it("prints Google Play's line under the App Store's once Accel is listed there", () => {
     const invite = link(true);
     const now = invite.expiresAt - PAIRING_LINK_TTL_MS;
     const play = "https://play.google.com/store/apps/details?id=com.getinfinitary.app";
@@ -262,16 +260,16 @@ describe("what it prints", () => {
       phoneAppStores(play),
     ).out.split("\n");
     expect(said.slice(LINK_SAY.phone.length, LINK_SAY.phone.length + 3)).toEqual([
-      "Get Infinitary for iPhone and iPad on the App Store. https://apps.apple.com/app/infinitary/id6838484382",
-      `Get Infinitary for Android phones on Google Play. ${play}`,
+      "Get Accel for iPhone and iPad on the App Store. https://apps.apple.com/app/infinitary/id6838484382",
+      `Get Accel for Android phones on Google Play. ${play}`,
       "",
     ]);
     expect(
       linkOutput({ for: "phone", json: false }, invite, now, null, phoneAppStores(null))
         .out.split("\n")
-        .filter((line) => line.startsWith("Get Infinitary")),
+        .filter((line) => line.startsWith("Get Accel")),
     ).toEqual([
-      "Get Infinitary for iPhone and iPad on the App Store. https://apps.apple.com/app/infinitary/id6838484382",
+      "Get Accel for iPhone and iPad on the App Store. https://apps.apple.com/app/infinitary/id6838484382",
     ]);
   });
 

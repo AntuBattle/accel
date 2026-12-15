@@ -79,9 +79,7 @@ test("built-in Tailscale switch, sign-in, link address, caller label, and first-
 
     // Pairing link carries the built-in Tailscale address while on.
     await page.locator('[data-device-add="mac"]').click();
-    await page
-      .getByRole("button", { name: "Paste a link into Infinitary there", exact: true })
-      .click();
+    await page.getByRole("button", { name: "Paste a link into Accel there", exact: true }).click();
     const link = (await linkInTab(page).textContent()) ?? "";
     const parsed = parsePairingLink(link);
     const offered = [parsed.at, ...(parsed.also ?? [])];
@@ -111,9 +109,7 @@ test("built-in Tailscale switch, sign-in, link address, caller label, and first-
 
     // Verify a new pairing link no longer carries the Tailscale address once off.
     await page.locator('[data-device-add="mac"]').click();
-    await page
-      .getByRole("button", { name: "Paste a link into Infinitary there", exact: true })
-      .click();
+    await page.getByRole("button", { name: "Paste a link into Accel there", exact: true }).click();
     const offLink = (await linkInTab(page).textContent()) ?? "";
     const offParsed = parsePairingLink(offLink);
     const offOffered = [offParsed.at, ...(offParsed.also ?? [])];

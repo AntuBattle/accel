@@ -379,7 +379,7 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding an Ubuntu computer by its address",
     expect(pause).not.toHaveBeenCalled();
     expect(readdirSync(record)).not.toContain("installed.deb");
     joined.join(grant, Date.now());
-    writeInstalled(them.work, { app: join(them.work, "Infinitary.AppImage"), service: null });
+    writeInstalled(them.work, { app: join(them.work, "Accel.AppImage"), service: null });
     await expect(at.remote.update(grant.deviceId, confirmed)).rejects.toMatchObject({
       lines: expect.arrayContaining([expect.stringContaining("does not reach the Ubuntu package")]),
     });

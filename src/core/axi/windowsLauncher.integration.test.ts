@@ -12,19 +12,19 @@ const WIN_LAUNCH = join(AXI_BIN, "infinitary-win-launch");
 const CREW_SHELL = join(AXI_BIN, "infinitary-crew-shell");
 
 const CREW_COMMANDS = [
-  "infinitary-browser-axi",
-  "infinitary-card-axi",
-  "infinitary-change-axi",
-  "infinitary-feedback-axi",
-  "infinitary-files-axi",
-  "infinitary-forge-axi",
-  "infinitary-integrations-axi",
-  "infinitary-knowledge-axi",
-  "infinitary-load-axi",
-  "infinitary-panel-axi",
-  "infinitary-secrets-axi",
-  "infinitary-stops-axi",
-  "infinitary-task-axi",
+  "accel-browser-axi",
+  "accel-card-axi",
+  "accel-change-axi",
+  "accel-feedback-axi",
+  "accel-files-axi",
+  "accel-forge-axi",
+  "accel-integrations-axi",
+  "accel-knowledge-axi",
+  "accel-load-axi",
+  "accel-panel-axi",
+  "accel-secrets-axi",
+  "accel-stops-axi",
+  "accel-task-axi",
 ] as const;
 
 /** Deterministic PRNG (Mulberry32) for seeded property checks. */
@@ -86,7 +86,7 @@ function serializeCommandLineStandard(arg: string): string {
   return out;
 }
 
-function parseWithWinLaunch(cmdline: string, tool = "infinitary-integrations-axi", self?: string) {
+function parseWithWinLaunch(cmdline: string, tool = "accel-integrations-axi", self?: string) {
   const result = spawnSync("/bin/bash", [WIN_LAUNCH, "--parse-only"], {
     env: {
       PATH: process.env.PATH ?? "/usr/bin:/bin",
@@ -117,8 +117,8 @@ describe("Windows task command launchers (INF-9314 part 2)", () => {
       expect(existsSync(cmdPath), `${name}.cmd must exist`).toBe(true);
       expect(readFileSync(cmdPath, "utf8"), `${name}.cmd must match`).toBe(first);
     }
-    expect(existsSync(join(AXI_BIN, "infinitary-axi.cmd"))).toBe(false);
-    expect(existsSync(join(AXI_BIN, "infinitary-inbox-axi.cmd"))).toBe(false);
+    expect(existsSync(join(AXI_BIN, "accel-axi.cmd"))).toBe(false);
+    expect(existsSync(join(AXI_BIN, "accel-inbox-axi.cmd"))).toBe(false);
   });
 
   /**
@@ -128,15 +128,15 @@ describe("Windows task command launchers (INF-9314 part 2)", () => {
   it("refuses captain commands and every tool name outside the crew allowlist", () => {
     const rejected = [
       "",
-      "infinitary-axi",
-      "infinitary-inbox-axi",
+      "accel-axi",
+      "accel-inbox-axi",
       "infinitary-crew-shell",
       "infinitary-load-run",
       "infinitary-win-launch",
-      "infinitary-unknown-axi",
-      "../infinitary-axi",
-      "infinitary-load-axi;infinitary-axi",
-      "infinitary-load-axi && infinitary-axi",
+      "accel-unknown-axi",
+      "../accel-axi",
+      "accel-load-axi;accel-axi",
+      "accel-load-axi && accel-axi",
       "sh",
     ];
     for (const tool of rejected) {
@@ -151,12 +151,12 @@ describe("Windows task command launchers (INF-9314 part 2)", () => {
 
   it("preserves real PowerShell 5.1 and PowerShell 7 invocations with spaces, quotes, and JSON", () => {
     const self =
-      "C:\\Users\\Sam Lee\\AppData\\Local\\Programs\\Infinitary\\resources\\axi-bin\\infinitary-integrations-axi.cmd";
+      "C:\\Users\\Sam Lee\\AppData\\Local\\Programs\\Infinitary\\resources\\axi-bin\\accel-integrations-axi.cmd";
 
     // PowerShell 5.1 / PS 7 Legacy with JSON containing spaces and quotes.
     const jsonObj = '{"max":5,"q":"from:alice \\"urgent\\" & subject:plan","tags":["a b","c"]}';
     const psLegacy = `C:\\Windows\\system32\\cmd.exe /c ""${self}" call gmail list ${serializePowerShellLegacy(jsonObj)} --reason ${serializePowerShellLegacy("read latest inbox items")}"`;
-    expect(parseWithWinLaunch(psLegacy, "infinitary-integrations-axi", self)).toEqual({
+    expect(parseWithWinLaunch(psLegacy, "accel-integrations-axi", self)).toEqual({
       status: 0,
       stderr: "",
       args: ["call", "gmail", "list", jsonObj, "--reason", "read latest inbox items"],
@@ -165,7 +165,7 @@ describe("Windows task command launchers (INF-9314 part 2)", () => {
     // PowerShell 5.1 / PS 7 Legacy with JSON array (ask-ahead) and no spaces.
     const compactArray = '[{"name":"gmail","action":"list","input":{"max":5},"reason":"check"}]';
     const psCompact = `C:\\Windows\\system32\\cmd.exe /c ""${self}" ask-ahead ${serializePowerShellLegacy(compactArray)}"`;
-    expect(parseWithWinLaunch(psCompact, "infinitary-integrations-axi", self)).toEqual({
+    expect(parseWithWinLaunch(psCompact, "accel-integrations-axi", self)).toEqual({
       status: 0,
       stderr: "",
       args: ["ask-ahead", compactArray],
@@ -175,7 +175,7 @@ describe("Windows task command launchers (INF-9314 part 2)", () => {
     const standardJson =
       '{"max":5,"q":"from:alice \\"urgent\\" and subject:plan","tags":["a b","c"]}';
     const psStandard = `C:\\Windows\\system32\\cmd.exe /c ""${self}" call gmail list ${serializeCommandLineStandard(standardJson)} --reason ${serializeCommandLineStandard('say "hi" now')}"`;
-    expect(parseWithWinLaunch(psStandard, "infinitary-integrations-axi", self)).toEqual({
+    expect(parseWithWinLaunch(psStandard, "accel-integrations-axi", self)).toEqual({
       status: 0,
       stderr: "",
       args: ["call", "gmail", "list", standardJson, "--reason", 'say "hi" now'],
@@ -183,16 +183,16 @@ describe("Windows task command launchers (INF-9314 part 2)", () => {
 
     // No arguments (bare command).
     const bare = `C:\\Windows\\system32\\cmd.exe /c ""${self}""`;
-    expect(parseWithWinLaunch(bare, "infinitary-integrations-axi", self)).toEqual({
+    expect(parseWithWinLaunch(bare, "accel-integrations-axi", self)).toEqual({
       status: 0,
       stderr: "",
       args: [],
     });
 
     // Unquoted program path inside cmd /c outer wrapper.
-    const noSpaceSelf = "C:\\axi-bin\\infinitary-load-axi.cmd";
+    const noSpaceSelf = "C:\\axi-bin\\accel-load-axi.cmd";
     const singleWrap = `C:\\Windows\\system32\\cmd.exe /c "${noSpaceSelf} run --processors 2 --memory-mib 1024 -- node -e "console.log('hi world')""`;
-    expect(parseWithWinLaunch(singleWrap, "infinitary-load-axi", noSpaceSelf)).toEqual({
+    expect(parseWithWinLaunch(singleWrap, "accel-load-axi", noSpaceSelf)).toEqual({
       status: 0,
       stderr: "",
       args: [
@@ -217,14 +217,14 @@ describe("Windows task command launchers (INF-9314 part 2)", () => {
       `C:\\Windows\\system32\\cmd.exe`,
     ];
     for (const cmdline of outerCases) {
-      const res = parseWithWinLaunch(cmdline, "infinitary-load-axi");
+      const res = parseWithWinLaunch(cmdline, "accel-load-axi");
       expect(res.status, cmdline).toBe(2);
       expect(res.stderr, cmdline).toContain("code: VALIDATION_ERROR");
     }
   });
 
   it("refuses cmd.exe /c lines whose quote pairing leaves & | < > outside quotes", () => {
-    const self = "C:\\axi-bin\\infinitary-integrations-axi.cmd";
+    const self = "C:\\axi-bin\\accel-integrations-axi.cmd";
     // Raw cmd.exe /c lines where & | < > sit at an even quote count (outside
     // cmd.exe quote pairing), including spaced JSON wrapped by PowerShell and
     // raw cmd.exe lines with unwrapped quotes.
@@ -237,7 +237,7 @@ describe("Windows task command launchers (INF-9314 part 2)", () => {
       `C:\\Windows\\system32\\cmd.exe /c ""${self}" call gmail list {} > out.txt"`,
     ];
     for (const cmdline of unsafe) {
-      const res = parseWithWinLaunch(cmdline, "infinitary-integrations-axi", self);
+      const res = parseWithWinLaunch(cmdline, "accel-integrations-axi", self);
       expect(res.status, cmdline).toBe(2);
       expect(res.stderr, cmdline).toContain("code: VALIDATION_ERROR");
     }

@@ -1062,12 +1062,12 @@ describe("a merge card behind its change (INF-4031)", () => {
     await tick();
     const held = at.cards().find((entry) => entry.id === cardId);
     expect(merges(held)).toEqual([]);
-    expect(held?.body).toContain("An earlier version of Infinitary showed this card.");
+    expect(held?.body).toContain("An earlier version of Accel showed this card.");
     expect(held?.body).not.toContain("Another pull request");
     const said = wakes.map((wake) => renderWake(wake as never));
     expect(said).toHaveLength(1);
     expect(said[0]).toContain(
-      `Your merge card ${cardId} was put up by an earlier version of Infinitary`,
+      `Your merge card ${cardId} was put up by an earlier version of Accel`,
     );
     expect(said[0]).not.toContain("another pull request");
   });

@@ -72,7 +72,7 @@ describe("Antigravity's cards while it keeps one account", () => {
     const card = state.up.get("card-antigravity-agy-sign-in");
     expect(card?.title).toBe("Antigravity now uses Antigravity CLI's own sign-in");
     expect(card?.body).toContain(
-      "Personal now runs on that sign-in, and Infinitary deleted the Antigravity sign-ins it had saved.",
+      "Personal now runs on that sign-in, and Accel deleted the Antigravity sign-ins it had saved.",
     );
     expect(card?.body).toContain("removed the others on this computer");
     expect(state.withdrawn).toContain("card-antigravity-own-folder-acct_work");

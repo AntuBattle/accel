@@ -1165,28 +1165,28 @@
         "filename": "release-notes/pictures/usage-task-sort-light.webp"
       },
       {
-        "filename": "resources/axi-bin/infinitary-browser-axi.cmd"
+        "filename": "resources/axi-bin/accel-browser-axi.cmd"
       },
       {
         "filename": "resources/axi-bin/infinitary-crew-shell"
       },
       {
-        "filename": "resources/axi-bin/infinitary-feedback-axi.cmd"
+        "filename": "resources/axi-bin/accel-feedback-axi.cmd"
       },
       {
-        "filename": "resources/axi-bin/infinitary-files-axi.cmd"
+        "filename": "resources/axi-bin/accel-files-axi.cmd"
       },
       {
-        "filename": "resources/axi-bin/infinitary-integrations-axi.cmd"
+        "filename": "resources/axi-bin/accel-integrations-axi.cmd"
       },
       {
-        "filename": "resources/axi-bin/infinitary-load-axi.cmd"
+        "filename": "resources/axi-bin/accel-load-axi.cmd"
       },
       {
-        "filename": "resources/axi-bin/infinitary-secrets-axi.cmd"
+        "filename": "resources/axi-bin/accel-secrets-axi.cmd"
       },
       {
-        "filename": "resources/axi-bin/infinitary-stops-axi.cmd"
+        "filename": "resources/axi-bin/accel-stops-axi.cmd"
       },
       {
         "filename": "resources/axi-bin/infinitary-win-launch"

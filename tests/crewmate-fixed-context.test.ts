@@ -513,9 +513,9 @@ describe("the crewmate's fixed context (INF-416 piece J)", () => {
       "The captain's computers:",
       "This task has its own browser:",
       "Integrations reach places outside your projects",
-      "infinitary-load-axi",
-      "infinitary-stops-axi",
-      "infinitary-secrets-axi",
+      "accel-load-axi",
+      "accel-stops-axi",
+      "accel-secrets-axi",
       "<infinitary_source>",
     ]) {
       expect(prompt, note).toContain(note);

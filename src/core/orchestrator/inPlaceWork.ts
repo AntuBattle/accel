@@ -144,7 +144,7 @@ export class InPlaceWork {
         if (reading.outcome === "refreshed") {
           this.options.broadcastEvent({
             type: "firstmate_note",
-            text: `The folder of ${repo.name} was behind where the project lives; Infinitary brought its ${reading.branch} up to date.`,
+            text: `The folder of ${repo.name} was behind where the project lives; Accel brought its ${reading.branch} up to date.`,
           });
           continue;
         }

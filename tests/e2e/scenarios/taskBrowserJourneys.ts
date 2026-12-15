@@ -147,7 +147,7 @@ function taskBrowserLongStep(body: string): ScriptedCall[] | undefined {
   if (!ask) return undefined;
   const url = ask[1] as string;
   const answers = toolAnswers(providerMessages(body));
-  const readOn = answers[0]?.match(/`infinitary-browser-axi snapshot --from (\d+)`/)?.[1];
+  const readOn = answers[0]?.match(/`accel-browser-axi snapshot --from (\d+)`/)?.[1];
   switch (answers.length) {
     case 0:
       return [browser("open", url)];

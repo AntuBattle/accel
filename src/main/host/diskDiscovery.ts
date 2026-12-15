@@ -10,7 +10,7 @@ export function diskDiscovery(entry: string): DiskDiscovery {
   const discover = new DiscoveryProbes((paths, message, exited) => {
     const probe = utilityProcess.fork(entry, [], {
       // i18n-exempt: System process name, not app interface text.
-      serviceName: "Infinitary Disk Discovery",
+      serviceName: "Accel Disk Discovery",
       stdio: "ignore",
       env: hostEnv(),
     });

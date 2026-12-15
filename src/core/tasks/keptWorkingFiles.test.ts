@@ -133,7 +133,7 @@ describe("a closed task's working files kept longer", () => {
     expect(about).toContain(`${task.key}: Title of kept-a`);
     expect(about).toContain("They are not the task's record.");
     expect(about).toContain("The task closed on April 11, 1970.");
-    expect(about).toContain("Infinitary keeps these files until May 11, 1970, then deletes them.");
+    expect(about).toContain("Accel keeps these files until May 11, 1970, then deletes them.");
     // Owner-only: the folder and each task's folder in it.
     expect(statSync(paths.keptFilesDir).mode & 0o777).toBe(0o700);
     expect(statSync(dir).mode & 0o777).toBe(0o700);

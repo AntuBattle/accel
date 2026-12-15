@@ -2,7 +2,7 @@ import { DomUtils, parseDocument } from "htmlparser2";
 import { describe, expect, it } from "vitest";
 import { actionOf, HAND_OVER_ADDRESS, type HandOverView, handOverBody } from "./handOverPage";
 
-const names = { from: "Firstmate 3000", to: "Infinitary" };
+const names = { from: "Firstmate 3000", to: "Accel" };
 
 function read(view: HandOverView) {
   const document = parseDocument(handOverBody(view, names));
@@ -29,10 +29,10 @@ describe("the hand-over window's page", () => {
       from: { path: "/a", lastOpened: 0 },
       to: { path: "/b", lastOpened: undefined },
     });
-    expect(page.heading).toBe("Infinitary found saved work in two places");
+    expect(page.heading).toBe("Accel found saved work in two places");
     expect(page.buttons).toEqual([
       { label: "Bring Firstmate 3000's work", asks: "bring" },
-      { label: "Keep Infinitary's work", asks: "keep" },
+      { label: "Keep Accel's work", asks: "keep" },
       { label: "Decide later", asks: "later" },
     ]);
     expect(page.action).toBe(HAND_OVER_ADDRESS);

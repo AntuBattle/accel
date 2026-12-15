@@ -166,7 +166,7 @@ describe("the files command at the home", () => {
           {
             name: "Old iMac",
             role: "runs work",
-            reach: "needs Infinitary updated",
+            reach: "needs Accel updated",
             thisTask: false,
           },
           { name: "Studio", role: "runs work", reach: "out of reach", thisTask: false },
@@ -293,12 +293,12 @@ describe("the files command at the home", () => {
       [
         "task-home",
         "Old iMac:~/x",
-        "Infinitary on Old iMac must be updated before its files can be read.",
+        "Accel on Old iMac must be updated before its files can be read.",
       ],
       [
         "task-home",
         "~/Documents/a.txt",
-        "Name a computer and a path, such as home:~/Documents; run infinitary-files-axi for the computers' names.",
+        "Name a computer and a path, such as home:~/Documents; run accel-files-axi for the computers' names.",
       ],
       [
         "task-closed",

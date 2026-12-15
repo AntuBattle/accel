@@ -507,7 +507,7 @@ it("stops and reaps packing when the receiving input fails early", async () => {
   sink.on("error", () => {});
   try {
     await expect(sendCopy({ form: "bundle", path: bundle }, sink)).rejects.toThrow(
-      "Packing Infinitary stopped",
+      "Packing Accel stopped",
     );
     expect(packed).toHaveBeenCalledOnce();
     const tar = packed.mock.results[0]?.value;

@@ -86,7 +86,7 @@ function refusal(problem: OrganizationHookProblem): string {
     args: "it names arguments apart from its command",
   };
   // i18n-exempt: served to the crewmate's model, never shown
-  return `the organization's policy writes it in a way Infinitary cannot run: ${why[problem]}`;
+  return `the organization's policy writes it in a way Accel cannot run: ${why[problem]}`;
 }
 
 function nameOf(command: string): string {

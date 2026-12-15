@@ -104,14 +104,14 @@ export class OwnWindow {
     if (!this.window) return "no-window";
     if (!this.takesPanelCaptures())
       throw new Error(
-        "Infinitary's window on this computer is older than its first mate and cannot photograph a panel; quit Infinitary and open it again",
+        "Accel's window on this computer is older than its first mate and cannot photograph a panel; quit Accel and open it again",
       );
     const { picture } = await this.ask(
       { kind: "capture-panel", ...input },
       {
         ms: PANEL_CAPTURE_ANSWER_MS,
         // i18n-exempt: served to the crewmate's capture_panel result.
-        words: `Infinitary's window on this computer gave no answer within ${PANEL_CAPTURE_ANSWER_MS / 1000} seconds`,
+        words: `Accel's window on this computer gave no answer within ${PANEL_CAPTURE_ANSWER_MS / 1000} seconds`,
       },
     );
     if (picture === "no-window") return "no-window";

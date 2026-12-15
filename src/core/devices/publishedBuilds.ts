@@ -121,7 +121,7 @@ function keptName(want: PublishedWant): string {
   if (want.kind === "appimage") return LINUX_APP_FILE;
   if (want.kind === "deb") return "infinitary.deb";
   if (want.kind === "exe") return "Infinitary-setup.exe";
-  return "Infinitary.zip";
+  return "Accel.zip";
 }
 
 export class PublishedBuilds {
@@ -153,10 +153,7 @@ export class PublishedBuilds {
     const { version } = this.options;
     const asset = publishedAssetName(version, want);
     if (!asset || !publicTagFor(version))
-      throw new PublishedBuildError(
-        "none",
-        `No Infinitary ${version} is published for that system.`,
-      );
+      throw new PublishedBuildError("none", `No Accel ${version} is published for that system.`);
     const folder = join(this.options.dir, version, `${want.system}-${want.chip}`);
     const path = join(folder, keptName(want));
     const recorded = `${path}.sha256`;
@@ -170,10 +167,7 @@ export class PublishedBuilds {
       throw error;
     }
     if (!published)
-      throw new PublishedBuildError(
-        "none",
-        `No Infinitary ${version} is published for that system.`,
-      );
+      throw new PublishedBuildError("none", `No Accel ${version} is published for that system.`);
     if (readRecorded(recorded) === published.sha256 && (await sha256Of(path)) === published.sha256)
       return { path, sha256: published.sha256 };
     mkdirSync(folder, { recursive: true, mode: 0o700 });

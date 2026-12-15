@@ -243,7 +243,7 @@ async function world() {
               type: "toolCall",
               id: callId,
               name: "bash",
-              arguments: { command: "infinitary-integrations-axi call Google read_message" },
+              arguments: { command: "accel-integrations-axi call Google read_message" },
             },
           ],
         },

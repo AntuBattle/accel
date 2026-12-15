@@ -26,11 +26,11 @@ import type { Schtasks } from "./windowsTask";
  * Windows check's (`updateTrial.windows.integration.test.ts`).
  */
 
-const LABEL = "Infinitary work";
+const LABEL = "Accel work";
 
 /** The work folder with a first copy kept and a second one on trial, as an update leaves it. */
 async function onTrial() {
-  const dataDir = join(scratchDir("work-"), "Infinitary", "work");
+  const dataDir = join(scratchDir("work-"), "Accel", "work");
   mkdirSync(dataDir, { recursive: true });
   const copies: WindowsCopies = {
     localAppData: scratchDir("local-app-data-"),

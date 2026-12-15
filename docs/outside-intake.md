@@ -67,7 +67,7 @@ Outside intake thank-yous has a prompt and notes of its own, and its wake lists 
 > Once it reports, first drop each waiting task its report asks you to drop, with replaced_by naming the task that thanked it, then close it as answered.
 
 The first mate's wake carries only these words, and a thank-yous wake adds each release's typed facts from the event, its tag, name, pre-release flag, time and page, which the maintainer's own release wrote, so a stranger's text never reaches it.
-"Outside intake list" is an ordinary read-only crewmate with a shell, never an unsafe data reader: it reads only metadata, through `infinitary-forge-axi read` with `fields` into files it never prints, so no stranger's words reach it ("The list").
+"Outside intake list" is an ordinary read-only crewmate with a shell, never an unsafe data reader: it reads only metadata, through `accel-forge-axi read` with `fields` into files it never prints, so no stranger's words reach it ("The list").
 "Outside intake read" is a fenced unsafe data reader (`docs/agents-reach.md`, "An unsafe data reader", "Web pages"): it has no shell, no browser and no `tasks` tool, and its digest reaches other agents marked as data ("The read").
 "Outside intake round" and "Outside intake picks" are ordinary read-only crewmates with a shell, never unsafe data readers, so their instructions hold the boundary ("The proposals", "The picks", "Offers", "What a round never does").
 The rule's notes (`docs/automation.md`, "A rule's notes") split "For the round" into "For the read" and "For the proposals": the reader writes no file and reads "For the read" in its brief as data, the proposer and the picks task read "For the proposals", and the send tasks filed from a round, which serve that rule, keep rewriting the rule's notes, as each thank-you send task rewrites the notes of Outside intake thank-yous; what a later round needs to know also lives on GitHub as labels and replies.
@@ -132,7 +132,7 @@ Not now, an unanswered offer, or rewording a waiting reply after `skip`, `welcom
 
 The first step of each round is an ordinary read-only crewmate with a shell titled "Outside intake list" (`internal_step` true, "The rule").
 It decides which items the round owes a look from GitHub's metadata alone, numbers, times, logins, author associations, labels and comment counts, and never reads an item's words.
-It reads only through `infinitary-forge-axi read` in its shell, each read naming its `fields` and saved straight to a file in its temporary folder (`> FILE`), and never prints a saved file; `scripts/intake/owed-items.mjs` reads the files and prints only item numbers and counts.
+It reads only through `accel-forge-axi read` in its shell, each read naming its `fields` and saved straight to a file in its temporary folder (`> FILE`), and never prints a saved file; `scripts/intake/owed-items.mjs` reads the files and prints only item numbers and counts.
 It saves these, each read writing its page's path on this project's own `/repos` path, never the next-page path GitHub gives, which names the repository by its number:
 
 | File | Read | Fields |

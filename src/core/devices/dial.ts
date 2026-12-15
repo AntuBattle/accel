@@ -824,7 +824,7 @@ export async function fetchFromHome(
                   ? new PairRefusedError(refusal.data.refused, refusal.data.reason)
                   : new PairRefusedError(
                       "other",
-                      `${HOME.The} would not send Infinitary (${response.statusCode ?? 0}).`,
+                      `${HOME.The} would not send Accel (${response.statusCode ?? 0}).`,
                     ),
               );
             });
@@ -836,7 +836,7 @@ export async function fetchFromHome(
             if (response.complete) resolve();
             else
               reject(
-                new Error(`Infinitary did not arrive whole from the ${COMPUTER.one} that sent it.`),
+                new Error(`Accel did not arrive whole from the ${COMPUTER.one} that sent it.`),
               );
           });
           const into =
@@ -854,11 +854,11 @@ export async function fetchFromHome(
         },
       );
       quietFor(asked, options, () =>
-        asked.destroy(new Error(`${HOME.The} stopped sending Infinitary.`)),
+        asked.destroy(new Error(`${HOME.The} stopped sending Accel.`)),
       );
       asked.once("error", reject);
       // A run that stops lets the copy go at once, leaving the sink open.
-      const stop = () => asked.destroy(new Error("Infinitary stopped here before all of it came."));
+      const stop = () => asked.destroy(new Error("Accel stopped here before all of it came."));
       stopping.stop = stop;
       if (options.signal?.aborted) stop();
       else options.signal?.addEventListener("abort", stop, { once: true });

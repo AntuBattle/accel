@@ -105,7 +105,7 @@ describe.runIf(SSH_SERVER_AVAILABLE)("a reset's computer reached over Remote Log
     if ("asks" in added) throw new Error(remoteLoginWords.leaveQuestion(added)[0]);
 
     // Reset while it is out of reach: the old first mate is gone.
-    const dataDir = join(scratchDir("infinitary-reset-ssh-"), "Infinitary");
+    const dataDir = join(scratchDir("infinitary-reset-ssh-"), "Accel");
     mkdirSync(dataDir);
     new ResetFarewells({ dataDir, said: () => {} }).add(
       pairing.resetRemoval([added.id], Date.now()),

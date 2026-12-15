@@ -34,7 +34,7 @@ const LONGEST_TIMER_MS = 2 ** 31 - 1;
 
 /** The User-Agent a read sends: the app and its version, and nothing about the computer or person. */
 export function policyUserAgent(version: string | undefined): string {
-  return version ? `Infinitary/${version}` : "Infinitary";
+  return version ? `Infinitary/${version}` : "Accel";
 }
 
 /** What one read of the address brought. */

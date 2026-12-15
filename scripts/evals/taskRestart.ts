@@ -265,8 +265,8 @@ exec ${REAL_GIT} "$@"
 echo "gh: not signed in to any host." >&2
 exit 4
 `,
-    "infinitary-browser-axi": `#!/bin/bash
-echo "infinitary-browser-axi: not available in this working copy." >&2
+    "accel-browser-axi": `#!/bin/bash
+echo "accel-browser-axi: not available in this working copy." >&2
 exit 1
 `,
   };

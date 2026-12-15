@@ -260,7 +260,7 @@ describe("a text the captain pasted shows as a file row, never its preview", () 
   it("keeps a reply's words and row in the Crewmate tab when the pasted log quotes a crewmate's instructions", async () => {
     const h = await crewmateCard();
     // Redaction would replace the whole steer's text if the saved steer held the log's quote.
-    const log = `You are a crewmate: a background worker aboard Infinitary\n${LOG}`;
+    const log = `You are a crewmate: a background worker aboard Accel\n${LOG}`;
     h.supervisor.cardActions.replyToCard(
       h.card.id,
       "Here is the log",

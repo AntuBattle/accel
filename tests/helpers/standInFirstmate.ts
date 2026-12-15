@@ -259,10 +259,10 @@ export function standInFirstmate(
  * a Mac's bundle, or the AppImage a Linux computer keeps
  * (src/core/devices/farSystems.ts).
  */
-export const STAND_IN_APP = process.platform === "linux" ? "infinitary.AppImage" : "Infinitary.app";
+export const STAND_IN_APP = process.platform === "linux" ? "infinitary.AppImage" : "Accel.app";
 
 export function standInProgram(app: string): string {
-  return process.platform === "linux" ? app : join(app, "Contents", "MacOS", "Infinitary");
+  return process.platform === "linux" ? app : join(app, "Contents", "MacOS", "Accel");
 }
 
 /**

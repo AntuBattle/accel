@@ -88,7 +88,7 @@ describe("CrewSupervisor", () => {
 
     supervisor.watch.checkQuietTasks(start + QUIET_CARD_MS + 60_000);
 
-    await expect(reading).rejects.toThrow("Infinitary answered this github_read call for you");
+    await expect(reading).rejects.toThrow("Accel answered this github_read call for you");
     expect(
       tasks
         .timeline(taskId)

@@ -148,7 +148,7 @@ export type CrewmateSpec = CrewmateToolDelegate & {
   appCommands?: true;
   /** This computer supports the declared heavy-run command. */
   load?: boolean;
-  /** Its shell has `infinitary-stops-axi`, here or on the computer it runs on (docs/leftover-programs.md). */
+  /** Its shell has `accel-stops-axi`, here or on the computer it runs on (docs/leftover-programs.md). */
   stops?: boolean;
   /** A local protected owner granted the closed Secrets command; not secret authority. */
   secrets?: true;
@@ -474,7 +474,7 @@ function servedCrewmateSpec(
     (spec.images && spec.onGenerateImage ? `\n\n${CREWMATE_PICTURES_LINE}` : "") +
     (spec.machineId === LOCAL_MACHINE_ID
       ? `\n${sourceContext(spec.source, spec.source && sourceIdentity(spec.source))}`
-      : "\nThe executing computer supplies its own Infinitary source facts separately. If absent, its source is unknown; never reuse a path from another computer.");
+      : "\nThe executing computer supplies its own Accel source facts separately. If absent, its source is unknown; never reuse a path from another computer.");
   return {
     ...(spec.source ? { homeSource: sourceIdentity(spec.source) } : {}),
     machine: spec.machineId,

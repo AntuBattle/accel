@@ -52,7 +52,7 @@ export function shell(
   granted: TaskShell | undefined,
   args: string[],
   extra: NodeJS.ProcessEnv = {},
-  command = "infinitary-browser-axi",
+  command = "accel-browser-axi",
 ): Promise<Run> {
   const env: NodeJS.ProcessEnv = {
     PATH: [...(granted?.path ?? [BIN_DIR]), process.env.PATH ?? ""].join(":"),

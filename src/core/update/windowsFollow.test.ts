@@ -68,12 +68,12 @@ function windowsWindow(keepsOwnCopy: () => boolean) {
  */
 function workOnTrial(workDataDir: string, before: string, copies: string) {
   mkdirSync(join(workDataDir, "app"), { recursive: true });
-  const service = { label: "Infinitary work", file: join(workDataDir, "work-task.xml") };
+  const service = { label: "Accel work", file: join(workDataDir, "work-task.xml") };
   writeFileSync(service.file, `<Command>${before}</Command>\n`);
   writeInstalled(workDataDir, { service, app: before });
   const previous = setAsidePath(workDataDir);
   setAside(previous, [{ path: service.file }, { path: join(workDataDir, "installed.json") }]);
-  const copy = join(copies, "a1b2c3-0.8.19-alpha.3", "Infinitary.exe");
+  const copy = join(copies, "a1b2c3-0.8.19-alpha.3", "Accel.exe");
   writeInstalled(workDataDir, { service, app: copy });
   beginTrial(workDataDir, copy, previous);
 }
@@ -151,7 +151,7 @@ describe("a Windows window that also runs a home's work follows the home's versi
       const f = windowsWindow(() => true);
       workOnTrial(
         f.workDataDir,
-        join(scratchDir("programs-"), "Infinitary", "Infinitary.exe"),
+        join(scratchDir("programs-"), "Accel", "Accel.exe"),
         scratchDir("infinitary-work-"),
       );
       expect(await f.updates.follow?.(HOME_VERSION)).toEqual({ ok: false, reason: "installation" });
@@ -171,7 +171,7 @@ describe("a Windows window that also runs a home's work follows the home's versi
   it("follows while a later copy is on trial, whose way back is the copy before", async () => {
     const f = windowsWindow(() => true);
     const copies = scratchDir("infinitary-work-");
-    workOnTrial(f.workDataDir, join(copies, "a1b2c3-0.8.18", "Infinitary.exe"), copies);
+    workOnTrial(f.workDataDir, join(copies, "a1b2c3-0.8.18", "Accel.exe"), copies);
     expect(await f.updates.follow?.(HOME_VERSION)).toEqual({ ok: true });
   });
 });

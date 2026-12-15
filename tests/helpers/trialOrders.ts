@@ -86,10 +86,10 @@ function midUpdate(watcher: Watcher) {
   const pairs = setAside(previous, [{ path: entry }, { path: record }]);
   const copy = join(dataDir, "copies", "new");
   mkdirSync(copy, { recursive: true });
-  writeFileSync(join(copy, "Infinitary.exe"), "new copy\n");
+  writeFileSync(join(copy, "Accel.exe"), "new copy\n");
   writeFileSync(entry, "new entry\n");
   writeFileSync(record, "new record\n");
-  beginTrial(dataDir, join(copy, "Infinitary.exe"), previous);
+  beginTrial(dataDir, join(copy, "Accel.exe"), previous);
   const claim = claimOf(dataDir);
   const ran = join(dataDir, "registered");
   const runStop = join(dataDir, "run-stop.json");
@@ -157,7 +157,7 @@ export function checkOrder(order: readonly Step[], watcher: Watcher): void {
     expect(readWentBack(at.dataDir)).toBe(false);
     expect(readFileSync(at.entry, "utf8")).toBe("new entry\n");
     expect(readFileSync(at.record, "utf8")).toBe("new record\n");
-    expect(existsSync(join(at.copy, "Infinitary.exe"))).toBe(true);
+    expect(existsSync(join(at.copy, "Accel.exe"))).toBe(true);
     expect(existsSync(at.ran)).toBe(false);
   }
 }

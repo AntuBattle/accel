@@ -315,14 +315,14 @@ export const placedSpecSchema = z.object({
   hooks: z.array(hookRunSchema).max(HOOKS_MAX).optional(),
   /**
    * The task has its own browser on that computer (docs/task-browser.md,
-   * "On another computer"): its crewmate's shell is given `infinitary-browser-axi`
+   * "On another computer"): its crewmate's shell is given `accel-browser-axi`
    * and its `emit_card` the browser's door and handoff. The home sends it
    * only to a computer whose roster says it keeps task browsers.
    */
   browser: z.boolean().optional(),
   /**
    * The task's crewmate reaches the home's integrations through
-   * `infinitary-integrations-axi` in its shell there, each list, show and
+   * `accel-integrations-axi` in its shell there, each list, show and
    * call asked of the home (`inf:work:integrations`,
    * `inf:work:use-integration`; docs/integrations.md, "On a computer that
    * runs work"). The home sends it only to a computer on the current work
@@ -331,7 +331,7 @@ export const placedSpecSchema = z.object({
   integrations: z.boolean().optional(),
   /**
    * The task's crewmate reads files on the captain's other computers through
-   * `infinitary-files-axi` in its shell there, each list and copy asked of
+   * `accel-files-axi` in its shell there, each list and copy asked of
    * the home (`inf:work:files`, `inf:work:copy-file`; docs/files.md). The
    * home sends it only to a computer on the current work major with a task
    * channel.
@@ -339,7 +339,7 @@ export const placedSpecSchema = z.object({
   files: z.boolean().optional(),
   /** The home grants this computer's load command (docs/heavy-runs.md). */
   load: z.boolean().optional(),
-  stops: z.boolean().optional(), // infinitary-stops-axi there (docs/leftover-programs.md)
+  stops: z.boolean().optional(), // accel-stops-axi there (docs/leftover-programs.md)
   /**
    * Its crewmate may keep a job the captain asked for past the close
    * (`kept-jobs.md`; docs/leftover-programs.md, "A job the captain asked to
@@ -351,7 +351,7 @@ export const placedSpecSchema = z.object({
   keeps: z.boolean().optional(),
   /**
    * The task's crewmate lists the captain's secrets through
-   * `infinitary-secrets-axi` in its shell there, each list asked of the home
+   * `accel-secrets-axi` in its shell there, each list asked of the home
    * (`inf:work:secrets`; docs/secrets.md, "Current command seam"): metadata
    * only, with no use, receipt or value. The home sends it only to a
    * computer on the current work major with a task channel.
@@ -489,7 +489,7 @@ export type PlacedEventsAnswer = z.infer<typeof placedEventsAnswerSchema>;
 
 /**
  * One answer of the home's integrations, as a crewmate's
- * `infinitary-integrations-axi` prints it (docs/integrations.md, "On a
+ * `accel-integrations-axi` prints it (docs/integrations.md, "On a
  * computer that runs work"): structured rows, a call's words, or a
  * refusal's. It is what the home's integrations said, never a sign-in.
  */

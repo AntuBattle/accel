@@ -9,7 +9,7 @@ import { boundTool, crewmateTool } from "../session/tools";
  * Claude seat never starts over when an integration comes or goes, and an
  * integration nobody uses costs one name on the context block's roster
  * line. A crewmate reaches the same service through
- * `infinitary-integrations-axi`, and an unsafe data reader, which has no
+ * `accel-integrations-axi`, and an unsafe data reader, which has no
  * shell, through the reader's pair below under the same names.
  */
 
@@ -81,7 +81,7 @@ export const READER_USE_INTEGRATION_TOOL_DESCRIPTION =
 /**
  * An unsafe data reader's integrations (docs/agents-reach.md, "An unsafe
  * data reader"): the first mate's pair under the same names, since a reader
- * has no shell for `infinitary-integrations-axi`. The host serves them only
+ * has no shell for `accel-integrations-axi`. The host serves them only
  * to a reader, under its task's rules (`IntegrationsService.forReader`).
  */
 export const READER_INTEGRATIONS_TOOL = crewmateTool({

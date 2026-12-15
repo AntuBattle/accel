@@ -140,11 +140,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Infinitary usó un restablecimiento guardado de %1$@ para que el trabajo en espera continúe. Queda %2$ld.</string>
+      <string>Accel usó un restablecimiento guardado de %1$@ para que el trabajo en espera continúe. Queda %2$ld.</string>
       <key>many</key>
-      <string>Infinitary usó un restablecimiento guardado de %1$@ para que el trabajo en espera continúe. Quedan %2$ld.</string>
+      <string>Accel usó un restablecimiento guardado de %1$@ para que el trabajo en espera continúe. Quedan %2$ld.</string>
       <key>other</key>
-      <string>Infinitary usó un restablecimiento guardado de %1$@ para que el trabajo en espera continúe. Quedan %2$ld.</string>
+      <string>Accel usó un restablecimiento guardado de %1$@ para que el trabajo en espera continúe. Quedan %2$ld.</string>
     </dict>
   </dict>
   <key>automationPanelActiveCount</key>
@@ -1490,11 +1490,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Google todavía no lo ha activado. Puede tardar unos minutos después de Enable. Infinitary sigue comprobándolo.</string>
+      <string>Google todavía no lo ha activado. Puede tardar unos minutos después de Enable. Accel sigue comprobándolo.</string>
       <key>many</key>
-      <string>Google todavía no los ha activado. Puede tardar unos minutos después de Enable. Infinitary sigue comprobándolo.</string>
+      <string>Google todavía no los ha activado. Puede tardar unos minutos después de Enable. Accel sigue comprobándolo.</string>
       <key>other</key>
-      <string>Google todavía no los ha activado. Puede tardar unos minutos después de Enable. Infinitary sigue comprobándolo.</string>
+      <string>Google todavía no los ha activado. Puede tardar unos minutos después de Enable. Accel sigue comprobándolo.</string>
     </dict>
   </dict>
   <key>integrationsGoogleServiceOffDetail</key>
@@ -3362,11 +3362,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Permitir el %1$ld uso exacto de Secretos que muestra Infinitary ahora y cada vez que se vuelva a pedir.</string>
+      <string>Permitir el %1$ld uso exacto de Secretos que muestra Accel ahora y cada vez que se vuelva a pedir.</string>
       <key>many</key>
-      <string>Permitir los %1$ld usos exactos de Secretos que muestra Infinitary ahora y cada vez que se vuelvan a pedir.</string>
+      <string>Permitir los %1$ld usos exactos de Secretos que muestra Accel ahora y cada vez que se vuelvan a pedir.</string>
       <key>other</key>
-      <string>Permitir los %1$ld usos exactos de Secretos que muestra Infinitary ahora y cada vez que se vuelvan a pedir.</string>
+      <string>Permitir los %1$ld usos exactos de Secretos que muestra Accel ahora y cada vez que se vuelvan a pedir.</string>
     </dict>
   </dict>
   <key>secretsRowsConfirmOnce</key>
@@ -3380,11 +3380,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Permitir una vez el %1$ld uso exacto de Secretos que muestra Infinitary.</string>
+      <string>Permitir una vez el %1$ld uso exacto de Secretos que muestra Accel.</string>
       <key>many</key>
-      <string>Permitir una vez los %1$ld usos exactos de Secretos que muestra Infinitary.</string>
+      <string>Permitir una vez los %1$ld usos exactos de Secretos que muestra Accel.</string>
       <key>other</key>
-      <string>Permitir una vez los %1$ld usos exactos de Secretos que muestra Infinitary.</string>
+      <string>Permitir una vez los %1$ld usos exactos de Secretos que muestra Accel.</string>
     </dict>
   </dict>
   <key>secretsRowsConfirmTask</key>
@@ -3398,11 +3398,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Permitir que el %1$ld programa que muestra Infinitary use sus secretos el resto de su tarea.</string>
+      <string>Permitir que el %1$ld programa que muestra Accel use sus secretos el resto de su tarea.</string>
       <key>many</key>
-      <string>Permitir que los %1$ld programas que muestra Infinitary usen sus secretos el resto de sus tareas.</string>
+      <string>Permitir que los %1$ld programas que muestra Accel usen sus secretos el resto de sus tareas.</string>
       <key>other</key>
-      <string>Permitir que los %1$ld programas que muestra Infinitary usen sus secretos el resto de sus tareas.</string>
+      <string>Permitir que los %1$ld programas que muestra Accel usen sus secretos el resto de sus tareas.</string>
     </dict>
   </dict>
   <key>secretsRowsTitle</key>
@@ -3506,11 +3506,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Cada vez que llegan eventos nuevos. Infinitary revisa cada minuto.</string>
+      <string>Cada vez que llegan eventos nuevos. Accel revisa cada minuto.</string>
       <key>many</key>
-      <string>Cada vez que llegan eventos nuevos. Infinitary revisa cada %1$ld de minutos.</string>
+      <string>Cada vez que llegan eventos nuevos. Accel revisa cada %1$ld de minutos.</string>
       <key>other</key>
-      <string>Cada vez que llegan eventos nuevos. Infinitary revisa cada %1$ld minutos.</string>
+      <string>Cada vez que llegan eventos nuevos. Accel revisa cada %1$ld minutos.</string>
     </dict>
   </dict>
   <key>settingsDecisionsAnswerTagsFit</key>
@@ -3596,11 +3596,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Su tarea se detiene. Después, Infinitary quita lo que configuró allí, junto con sus inicios de sesión.</string>
+      <string>Su tarea se detiene. Después, Accel quita lo que configuró allí, junto con sus inicios de sesión.</string>
       <key>many</key>
-      <string>Sus %1$ld de tareas se detienen. Después, Infinitary quita lo que configuró allí, junto con sus inicios de sesión.</string>
+      <string>Sus %1$ld de tareas se detienen. Después, Accel quita lo que configuró allí, junto con sus inicios de sesión.</string>
       <key>other</key>
-      <string>Sus %1$ld tareas se detienen. Después, Infinitary quita lo que configuró allí, junto con sus inicios de sesión.</string>
+      <string>Sus %1$ld tareas se detienen. Después, Accel quita lo que configuró allí, junto con sus inicios de sesión.</string>
     </dict>
   </dict>
   <key>settingsDevicesRemoveTasksStopOn</key>
@@ -3614,11 +3614,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Su tarea en %2$@ se detiene. Después, Infinitary quita lo que configuró allí, junto con sus inicios de sesión.</string>
+      <string>Su tarea en %2$@ se detiene. Después, Accel quita lo que configuró allí, junto con sus inicios de sesión.</string>
       <key>many</key>
-      <string>Sus %1$ld de tareas en %2$@ se detienen. Después, Infinitary quita lo que configuró allí, junto con sus inicios de sesión.</string>
+      <string>Sus %1$ld de tareas en %2$@ se detienen. Después, Accel quita lo que configuró allí, junto con sus inicios de sesión.</string>
       <key>other</key>
-      <string>Sus %1$ld tareas en %2$@ se detienen. Después, Infinitary quita lo que configuró allí, junto con sus inicios de sesión.</string>
+      <string>Sus %1$ld tareas en %2$@ se detienen. Después, Accel quita lo que configuró allí, junto con sus inicios de sesión.</string>
     </dict>
   </dict>
   <key>settingsDevicesStandbyCatchingUp</key>

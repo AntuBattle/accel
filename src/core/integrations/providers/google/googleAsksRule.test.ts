@@ -132,7 +132,7 @@ async function observed(
   return `unexpected: asked ${asked}, reached ${reached}, ${answer.refused ?? "ran"}: ${answer.text}`;
 }
 
-describe("Infinitary's card before a Google call, over every bounded case", () => {
+describe("Accel's card before a Google call, over every bounded case", () => {
   for (const choice of CHOICES)
     for (const record of RECORDS)
       it(`holds for every caller, effect and reason with the choice ${choice} and the record ${record}`, async () => {

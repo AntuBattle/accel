@@ -108,7 +108,7 @@ describe.runIf(SSH_SERVER_AVAILABLE)("asking a computer for a link by its addres
     expect(await at.remote.linkAt(address)).toEqual({ refused: "unreachable" });
   });
 
-  it("says Infinitary is not open there, and refuses a link this computer made for itself", async () => {
+  it("says Accel is not open there, and refuses a link this computer made for itself", async () => {
     const sshd = await server();
     const empty = join(scratchDir("infinitary-far-home-"), "data");
     const closed = await home({
@@ -142,7 +142,7 @@ describe.runIf(SSH_SERVER_AVAILABLE)("asking a computer for a link by its addres
     });
   });
 
-  it("asks that account's password once when it refuses the key, lets Infinitary's own key in, and keeps none of it", async () => {
+  it("asks that account's password once when it refuses the key, lets Accel's own key in, and keeps none of it", async () => {
     const INVENTED = "invented-pw-77aa";
     const them = otherUser();
     const sshd = await startSshServer({ passwords: true, home: them.home });

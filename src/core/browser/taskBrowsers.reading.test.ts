@@ -747,7 +747,7 @@ describe("a task's own browser", () => {
     for (const action of ["click", "scroll", "press"] as const) {
       const stale = await browser.act({ action, ref: "g2:e1", key: "Enter" });
       expect(stale.text).toBe(
-        `g2:e1 ${REF_FROM_EARLIER_PAGE}, so it is not used on the page now. Use a ref from the latest answer, or run \`infinitary-browser-axi snapshot\` for the page's refs now.`,
+        `g2:e1 ${REF_FROM_EARLIER_PAGE}, so it is not used on the page now. Use a ref from the latest answer, or run \`accel-browser-axi snapshot\` for the page's refs now.`,
       );
     }
     const passage = await browser.inspect({ ref: "g2:e1" });
@@ -813,7 +813,7 @@ describe("a task's own browser", () => {
     page.nodeList = rows(1, 30);
     const top = (await browser.inspect({})).text;
     expect(top).toMatch(/^outline: lines 1-(\d+) of 600$/m);
-    const readOn = Number(/`infinitary-browser-axi snapshot --from (\d+)` reads on/.exec(top)?.[1]);
+    const readOn = Number(/`accel-browser-axi snapshot --from (\d+)` reads on/.exec(top)?.[1]);
     expect(readOn).toBeGreaterThan(1);
     expect(top).not.toContain('text "Row 600 ');
 

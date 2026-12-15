@@ -1,8 +1,8 @@
 import { KEY_FORMATS } from "../keyFormats.ts";
 
 const SYSTEM_PROMPT_MARKERS = [
-  "You are the first mate aboard Infinitary, the user's calm desktop first officer",
-  "You are a crewmate: a background worker aboard Infinitary",
+  "You are the first mate aboard Accel, the user's calm desktop first officer",
+  "You are a crewmate: a background worker aboard Accel",
   "You are Firstmate 3000, the user's calm desktop first officer",
   "You are a crewmate: a background worker aboard Firstmate 3000",
 ];

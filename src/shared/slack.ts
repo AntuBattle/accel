@@ -87,10 +87,10 @@ export function slackManifest(): Record<string, unknown> {
   return {
     _metadata: { major_version: 1, minor_version: 1 },
     display_information: {
-      name: "Infinitary",
+      name: "Accel",
       // i18n-exempt: Slack shows the app's description to the workspace, in the project's language
       description:
-        "Lets Infinitary's first mate and crew read and post in Slack as you, each action asking you first.",
+        "Lets Accel's first mate and crew read and post in Slack as you, each action asking you first.",
     },
     oauth_config: {
       redirect_urls: [mcpOwnAppReturn()],

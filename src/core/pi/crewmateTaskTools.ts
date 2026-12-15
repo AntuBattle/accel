@@ -688,7 +688,7 @@ export function reviseRequiredActionToolFor(mode?: AppToolWordsMode) {
  * live-build checks (only a crewmate on the personal workspace has them),
  * the pair where the project lives, and the integrations pair (only an
  * unsafe data reader has it, having no shell). A task's own browser is no tool:
- * its crewmate runs `infinitary-browser-axi` in its shell (docs/axi-commands.md).
+ * its crewmate runs `accel-browser-axi` in its shell (docs/axi-commands.md).
  * This list is
  * the one spec (primitives P7): the Pi placement, the Claude tool server
  * and the self-source pin all read it, so adding a crewmate tool is one

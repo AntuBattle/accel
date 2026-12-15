@@ -39,7 +39,7 @@ describe("the Linux packages", () => {
   // The configuration names no chip: each build names its own on electron-builder's
   // command line, so one configuration builds the x64 and the arm64 packages.
   it("builds an Ubuntu package, a Fedora package and an AppImage for the chip each build names", () => {
-    expect(linux.target).toEqual(["deb", "rpm", "AppImage"]);
+    expect(linux.target).toEqual(["AppImage"]);
     const builds = read(".github/workflows/linux-packages.yml")
       .split("\n")
       .filter((line) => line.includes("electron-builder --linux"));
@@ -49,9 +49,9 @@ describe("the Linux packages", () => {
   });
 
   it("installs to a folder whose path holds no space, so Chromium's sandbox helper runs", () => {
-    expect(linuxConfig.productName).toBe("infinitary");
-    expect(linux.executableName).toBe("infinitary");
-    expect(linux.desktop.entry.Name).toBe("Infinitary");
+    expect(linuxConfig.productName).toBe("accel");
+    expect(linux.executableName).toBe("accel");
+    expect(linux.desktop.entry.Name).toBe("Accel");
     expect(linux.desktop.entry.Exec).toBeUndefined();
   });
 

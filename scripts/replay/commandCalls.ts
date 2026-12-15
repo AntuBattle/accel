@@ -1,6 +1,6 @@
 /**
  * Translates a crewmate's recorded bridged task-command shell call
- * (`infinitary-task-axi`, `infinitary-card-axi`, etc.) back into the
+ * (`accel-task-axi`, `accel-card-axi`, etc.) back into the
  * underlying app tool name and parsed parameter object using the bridge's own
  * flag and parameter parser (`src/core/axi/appToolCommands.ts`), so the replay
  * harness plays command calls through the same hooks as direct tool calls

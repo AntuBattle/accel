@@ -660,7 +660,7 @@ export const PHONE_TEXT_SIZES = {
 } as const;
 export type PhoneTextSize = keyof typeof PHONE_TEXT_SIZES;
 /** The app's own process, whose reads of the text size are the ones its screen draws with. */
-const PHONE_APP_PROCESS = "Infinitary";
+const PHONE_APP_PROCESS = "Accel";
 type DisplayReading = { value: string; at: number; timestamp: string; line: string };
 /** UIKit's style numbers in SpringBoard's appearance arbiter lines. */
 const ARBITER_STYLES: Record<string, "light" | "dark"> = { "1": "light", "2": "dark" };

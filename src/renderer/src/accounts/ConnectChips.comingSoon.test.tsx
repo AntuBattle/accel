@@ -24,7 +24,7 @@ afterEach(() => {
 const noop = () => {};
 
 const DETAIL =
-  "Infinitary has turned Antigravity off for now. It is coming back soon; until then, use another subscription.";
+  "Accel has turned Antigravity off for now. It is coming back soon; until then, use another subscription.";
 
 /** The Antigravity row a computer sends while Antigravity is off (`buildProviderViews`). */
 const ANTIGRAVITY: ProviderView = {
@@ -69,7 +69,7 @@ describe("the Antigravity chip while Antigravity is off", () => {
     expect(antigravity).toContain('aria-disabled="true"');
     expect(antigravity).toContain("coming soon");
     expect(antigravity).toContain(
-      'aria-description="Infinitary has turned Antigravity off for now. It is coming back soon; until then, use another subscription."',
+      'aria-description="Accel has turned Antigravity off for now. It is coming back soon; until then, use another subscription."',
     );
     expect(html).not.toContain("data-connect-install");
   });

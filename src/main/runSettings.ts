@@ -49,7 +49,7 @@ export function readRunSettings(file: string, cwd: string = process.cwd()): RunS
   }
   const unknown = Object.keys(value).find((key) => !KNOWN.has(key));
   if (unknown !== undefined) {
-    return refuse(`it holds a setting Infinitary does not know, "${unknown}"`);
+    return refuse(`it holds a setting Accel does not know, "${unknown}"`);
   }
   const { path } = value as { path?: unknown };
   if (path === undefined) return refuse(`it names no "path"`);

@@ -49,7 +49,7 @@ The crewmate drafts and asks on its card as from any other start, so nothing is 
 
 ## The command
 
-`infinitary-feedback-axi` (`src/core/axi/feedbackCommands.ts`, `src/core/feedback/`) goes to every task on this computer.
+`accel-feedback-axi` (`src/core/axi/feedbackCommands.ts`, `src/core/feedback/`) goes to every task on this computer.
 
 - `diagnostics [--task <key>]` prints the facts a report carries.
 - `similar <words>` searches the project's issues, open and closed, through the sign-in or GitHub's public search.

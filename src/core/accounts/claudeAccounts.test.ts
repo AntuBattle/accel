@@ -336,7 +336,7 @@ describe("an existing Claude account when Claude Code's settings set up access",
  * shows only after Anthropic refused the saved sign-in, so it runs Claude's
  * own login in that folder whether or not its store reads now (INF-2319).
  */
-describe("signing in over a login Infinitary cannot read, on a computer that runs work", () => {
+describe("signing in over a login Accel cannot read, on a computer that runs work", () => {
   function unreadableVault(options: { clientSignedIn?: boolean } = {}) {
     const paths = appPathsFor(scratchDir("infinitary-claude-vault-"));
     const store = terminalFolder();

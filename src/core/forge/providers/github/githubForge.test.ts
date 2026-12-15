@@ -1549,7 +1549,7 @@ describe("githubApiBaseUrl", () => {
     expect(githubApiBaseUrl({ packaged: false, env: {} })).toBe(GITHUB_API_URL);
   });
 
-  it("reads the override under the older FM3000_ name too; Infinitary's wins", () => {
+  it("reads the override under the older FM3000_ name too; Accel's wins", () => {
     const older = { FM3000_GITHUB_API_URL: "http://127.0.0.1:7777/" };
     expect(githubApiBaseUrl({ packaged: false, env: older })).toBe("http://127.0.0.1:7777");
     const env = { ...older, INFINITARY_GITHUB_API_URL: "http://127.0.0.1:8888/" };

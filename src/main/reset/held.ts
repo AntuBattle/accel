@@ -30,7 +30,7 @@ export async function showResetHeld(): Promise<void> {
     answer = (
       await dialog.showMessageBox({
         type: "warning",
-        title: "Infinitary",
+        title: "Accel",
         message: m.resetHeldMessage(),
         detail: m.resetHeldDetail(),
         buttons: [m.resetHeldTryAgain(), m.resetHeldQuit()],

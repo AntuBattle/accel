@@ -329,7 +329,7 @@ describe("saved change publication", () => {
     const requirement = {
       id: "update-computer",
       target: "The work computer",
-      title: "Update Infinitary",
+      title: "Update Accel",
       consequence: "The new story needs the matching app version.",
       whyOnlyYou: "The work computer is disconnected and the crew cannot reach its updater.",
       instructions: ["Install the matching app."],

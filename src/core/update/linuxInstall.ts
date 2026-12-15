@@ -344,7 +344,7 @@ export function createLinuxInstaller(
       const target = plan.appImage;
       if (!target || !existsSync(target)) {
         throw new UpdateInstallProblem(
-          "Infinitary cannot find the AppImage it runs from, so nothing was installed.",
+          "Accel cannot find the AppImage it runs from, so nothing was installed.",
         );
       }
       // Beside the file it replaces, so the swap is one rename on one disk.
@@ -365,7 +365,7 @@ export function createLinuxInstaller(
       } catch {
         await rm(file, { force: true });
         throw new UpdateInstallProblem(
-          `Infinitary cannot replace ${target}. Move it to a folder you own, such as your home folder, and try again.`,
+          `Accel cannot replace ${target}. Move it to a folder you own, such as your home folder, and try again.`,
         );
       }
       await rememberChannel(plan);

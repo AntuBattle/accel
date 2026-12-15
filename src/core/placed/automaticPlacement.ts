@@ -936,18 +936,18 @@ export class AutomaticPlacement {
       const silent =
         computerId !== null && (!version || speaksSince(version.contract, PLACEMENT_FACTS_SINCE));
       return {
-        text: `Infinitary could not read what ${name} runs.`,
+        text: `Accel could not read what ${name} runs.`,
         ...(silent ? { unanswered: true as const } : {}),
       };
     }
     const { system, chip, tools } = read.facts;
     if (!system || !requirements.systems.includes(system))
       return {
-        text: `${name} runs ${system ? SYSTEM_WORDS[system] : "a system Infinitary cannot read"}, and this task runs on ${requirements.systems.map((each) => SYSTEM_WORDS[each]).join(" or ")}.`,
+        text: `${name} runs ${system ? SYSTEM_WORDS[system] : "a system Accel cannot read"}, and this task runs on ${requirements.systems.map((each) => SYSTEM_WORDS[each]).join(" or ")}.`,
       };
     if (!chip || !requirements.chips.includes(chip))
       return {
-        text: `${name} has ${chip ? chipWords(chip, system) : "a chip Infinitary cannot read"}, and this task runs on ${requirements.chips.map((each) => chipWords(each, system)).join(" or ")}.`,
+        text: `${name} has ${chip ? chipWords(chip, system) : "a chip Accel cannot read"}, and this task runs on ${requirements.chips.map((each) => chipWords(each, system)).join(" or ")}.`,
       };
     const missing = requirements.tools.filter((tool) => tools[tool] !== "available");
     if (missing.length)
@@ -966,7 +966,7 @@ export class AutomaticPlacement {
       computerId === null ? this.options.forgeSignIns?.() : read.signIns?.forges?.signIns;
     const signIn = signIns?.find((each) => each.host === host);
     if (!signIns || signIn?.state === "unknown")
-      return { text: `Infinitary could not read whether ${name} is signed in to ${host}.` };
+      return { text: `Accel could not read whether ${name} is signed in to ${host}.` };
     if (!signIn || signIn.state === "needs_reauth")
       return {
         text: `${name} is not signed in to ${host}, where ${repo?.name ?? "its project"} lives.`,

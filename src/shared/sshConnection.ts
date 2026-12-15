@@ -224,11 +224,11 @@ export const sshConnectionWords = {
         ];
       case "forwarding-refused":
         return [
-          `Remote Login on ${address} does not let Infinitary's connection through.`,
+          `Remote Login on ${address} does not let Accel's connection through.`,
           "Allow forwarding in its SSH settings, then try again.",
         ];
       case "not-set-up":
-        return [`Infinitary is not set up on ${name} any more.`, "Remove it, then add it again."];
+        return [`Accel is not set up on ${name} any more.`, "Remove it, then add it again."];
       // SSH checked it answers as the Mac this Mac reached before, so it is
       // that Mac, which left this Firstmate for another; the words name the
       // address, which holds whichever Mac answers there.
@@ -254,7 +254,7 @@ export const sshConnectionWords = {
    * what Firstmate set up there: it stops trying, and says so once.
    */
   gaveUp: (cleanup: { name: string; address: string }): [string, string] => [
-    `Could not remove what Infinitary set up on ${cleanup.name}: ${HERE.this} has not reached ${cleanup.address} in thirty days.`,
+    `Could not remove what Accel set up on ${cleanup.name}: ${HERE.this} has not reached ${cleanup.address} in thirty days.`,
     "It stays there, with any unmerged work, until it is deleted there by hand.",
   ],
 

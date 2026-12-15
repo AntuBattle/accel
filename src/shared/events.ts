@@ -656,7 +656,7 @@ export const fmEventSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("user_turn"),
     text: z.string(),
-    /** Sent from the captain's own command, `infinitary-axi`, not the window. */
+    /** Sent from the captain's own command, `accel-axi`, not the window. */
     through: throughSchema.optional(),
     /** The message's id, which a take back names (src/shared/lastTurn.ts). Absent from an older core. */
     askId: z.string().optional(),

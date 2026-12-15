@@ -47,8 +47,8 @@ package() {
     "$pkgdir/usr/share/applications/infinitary.desktop"
   # Your own command by its short name, and its old name for one release
   # (docs/linux-packages.md, "Your own command").
-  ln -s /opt/infinitary/resources/axi-bin/infinitary-axi "$pkgdir/usr/bin/infinitary-axi"
-  ln -s /opt/infinitary/resources/axi-bin/infinitary-inbox-axi "$pkgdir/usr/bin/infinitary-inbox-axi"
+  ln -s /opt/infinitary/resources/axi-bin/accel-axi "$pkgdir/usr/bin/accel-axi"
+  ln -s /opt/infinitary/resources/axi-bin/accel-inbox-axi "$pkgdir/usr/bin/accel-inbox-axi"
   # Firstmate 3000's program path, as the Ubuntu package leaves it
   # (docs/linux-packages.md, "The old program path"): what an older app set
   # up to start at login or in the background still starts this one.

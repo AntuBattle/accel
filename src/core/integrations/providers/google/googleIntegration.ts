@@ -427,7 +427,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
       register();
       const used = await options.keys.use({
         id: randomUUID(),
-        reason: "Infinitary renews your Google sign-in so Gmail, Calendar and Drive keep working.",
+        reason: "Accel renews your Google sign-in so Gmail, Calendar and Drive keep working.",
         broker: GOOGLE_BROKER,
         input: { ref },
       });
@@ -820,7 +820,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
         const used = await options.keys
           .use({
             id: randomUUID(),
-            reason: "Infinitary tells Google to forget the Google sign-in you removed.",
+            reason: "Accel tells Google to forget the Google sign-in you removed.",
             broker: GOOGLE_BROKER,
             input: { ref: record.key },
           })

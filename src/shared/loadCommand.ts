@@ -6,4 +6,4 @@
  * config imports, and on a cold cache, as on a fresh check machine, compiling
  * the catalog took most of a listing's time.
  */
-export const LOAD_COMMAND = "infinitary-load-axi";
+export const LOAD_COMMAND = "accel-load-axi";

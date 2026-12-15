@@ -1281,7 +1281,7 @@ describe("runbooks over existing prompt and skill doors", () => {
     const examples = files.flatMap((file) =>
       [
         ...readFileSync(join(skillRoot, file), "utf8").matchAll(
-          /^infinitary-secrets-axi bring --id (\S+) --reason '([^']+)' --from '(.+)'$/gm,
+          /^accel-secrets-axi bring --id (\S+) --reason '([^']+)' --from '(.+)'$/gm,
         ),
       ].map(([, id, reason, from]) => ({
         id: id ?? "",

@@ -45,7 +45,7 @@ function standInBrew(how: { upgradeFails?: boolean; quits?: string; moved?: stri
             `if [ "$1" = upgrade ]; then app="$(cat '${how.quits}')"; kill "$app"`,
             'while kill -0 "$app" 2>/dev/null; do sleep 0.1; done',
             // A write that fails ends it, as Ruby raises on a broken pipe.
-            `echo "==> Moving App 'Infinitary.app'" || exit 1; touch '${how.moved}'; fi`,
+            `echo "==> Moving App 'Accel.app'" || exit 1; touch '${how.moved}'; fi`,
           ]
         : []),
       ...(how.upgradeFails ? ['[ "$1" = upgrade ] && exit 1'] : []),

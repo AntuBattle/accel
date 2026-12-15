@@ -960,7 +960,7 @@ describe("moving the first mate to a computer that runs work", () => {
   it("names a destination that stopped answering once, as its own line, and never a task", async () => {
     const old = oldHome();
     const refusal = (key: string) =>
-      `${key} "Fix the footer" cannot move: Infinitary could not read what Mac mini runs.`;
+      `${key} "Fix the footer" cannot move: Accel could not read what Mac mini runs.`;
     const { outgoing } = move(old, destination(), {
       localTasks: async () => [
         {
@@ -982,7 +982,7 @@ describe("moving the first mate to a computer that runs work", () => {
     const stopped = {
       id: "stopped-answering",
       level: "blocks",
-      text: "Mac mini stopped answering while Infinitary checked it. Try again in a moment.",
+      text: "Mac mini stopped answering while Accel checked it. Try again in a moment.",
     };
     const gaps = (await outgoing.ready("mini")).gaps;
     expect(gaps.filter((gap) => gap.level === "blocks")).toEqual([stopped]);
@@ -1012,7 +1012,7 @@ describe("moving the first mate to a computer that runs work", () => {
       stage: "failed",
       text: HOME_MOVE_WORDS.failed(
         "Mac mini",
-        "Mac mini stopped answering while Infinitary checked it. Try again in a moment.",
+        "Mac mini stopped answering while Accel checked it. Try again in a moment.",
       ),
     });
     expect(held).toEqual([]);

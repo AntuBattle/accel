@@ -67,7 +67,7 @@ vi.mock("electron", async () => {
     app: {
       isPackaged: true,
       getVersion: () => feed.installed,
-      getName: () => "Infinitary",
+      getName: () => "Accel",
       getPath: (name: string) => {
         if (name !== "userData") throw new Error(`no ${name} path in this stand-in`);
         return feed.userData;

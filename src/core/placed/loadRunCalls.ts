@@ -113,7 +113,7 @@ export class LoadRunCalls {
     // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
     if (!held)
       throw new Error(
-        `This task has no run ${hold} in this computer's line; nothing was stopped. Run infinitary-load-axi to list this task's runs.`,
+        `This task has no run ${hold} in this computer's line; nothing was stopped. Run accel-load-axi to list this task's runs.`,
       );
     const rows = await this.host.processes();
     this.host.check();
@@ -152,7 +152,7 @@ export class LoadRunCalls {
             if (!(await this.ended(held.pid, CANCEL_KILL_MS)))
               // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
               throw new Error(
-                `The run ${hold} took a kill signal and its group has not ended yet; run infinitary-load-axi again to see whether it left the line.`,
+                `The run ${hold} took a kill signal and its group has not ended yet; run accel-load-axi again to see whether it left the line.`,
               );
           }
         }

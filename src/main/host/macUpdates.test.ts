@@ -142,7 +142,7 @@ describe("Mac updater native effects", () => {
     if (!offer) throw new Error("fixture must offer the next alpha");
     vi.mocked(app.isInApplicationsFolder).mockReturnValue(false);
     await expect(driver.download(offer, vi.fn(), new AbortController().signal)).rejects.toThrow(
-      "Copy Infinitary into Applications",
+      "Copy Accel into Applications",
     );
     vi.mocked(app.isInApplicationsFolder).mockReturnValue(true);
     vi.mocked(access).mockRejectedValue(new Error("EACCES"));

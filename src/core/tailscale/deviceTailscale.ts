@@ -219,7 +219,7 @@ export class DeviceTailscaleHub {
 
     if (this.options.hasView(deviceId) || this.options.work.inReach(deviceId)) {
       throw new Error(
-        `${device.name} needs an Infinitary update to manage built-in Tailscale from here.`,
+        `${device.name} needs an Accel update to manage built-in Tailscale from here.`,
       );
     }
 

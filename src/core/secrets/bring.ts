@@ -351,7 +351,7 @@ type KeysThere = {
   takenBy?: string;
 };
 
-/** The command a task's shell reaches for brings (`infinitary-secrets-axi bring`). */
+/** The command a task's shell reaches for brings (`accel-secrets-axi bring`). */
 export type SecretBringCommand = {
   bring: (input: SecretBringRequest, cwd?: string) => Promise<SecretBringStarted>;
   /** Answered at once here, or asked of the home from a computer that runs work. */

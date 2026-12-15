@@ -1,5 +1,5 @@
 /**
- * The keys a crewmate can press in its task browser (`infinitary-browser-axi press`),
+ * The keys a crewmate can press in its task browser (`accel-browser-axi press`),
  * one closed list both the command and the host read.
  */
 export const BROWSER_KEYS = [

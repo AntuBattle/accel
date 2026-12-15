@@ -85,7 +85,7 @@ describe("runningComputerVersions", () => {
   // The captain's pick on the review (mark-own-key): where the captain's key
   // was refused at setup and Infinitary let only its own key in, the fact says
   // so, since a task's SSH with the captain's key cannot reach it.
-  it("marks a computer only Infinitary's own key reaches", () => {
+  it("marks a computer only Accel's own key reaches", () => {
     const facts = runningComputerVersions({
       home,
       devices: [mini],
@@ -101,7 +101,7 @@ describe("runningComputerVersions", () => {
 
   // The same pick keeps a crewmate from being told its own SSH reaches such a
   // computer: PlacedSessions reads this to set the computers note's flag.
-  it("says the captain's key reaches only a computer added by its address where Infinitary let no key of its own in", () => {
+  it("says the captain's key reaches only a computer added by its address where Accel let no key of its own in", () => {
     const ownKeyAtMini = (address: string) => address === "kun@mini.local";
     expect(reachedByCaptainKey(mini, () => false)).toBe(true);
     expect(reachedByCaptainKey(mini, ownKeyAtMini)).toBe(false);

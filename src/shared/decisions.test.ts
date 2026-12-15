@@ -49,7 +49,7 @@ describe("decision consent wording", () => {
     if (!gemini) throw new Error("the catalog has no gemini row");
     const [shared, choice, cost] = decisionConsent(gemini);
     expect(shared).toBe(
-      "Gemini Decision 1 (Google) answers Infinitary's decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code. On a free-tier key, Google may use what is sent to improve its products, and people may read it.",
+      "Gemini Decision 1 (Google) answers Accel's decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code. On a free-tier key, Google may use what is sent to improve its products, and people may read it.",
     );
     expect(choice).toBe("Turn off any use in the Decisions list, or remove Gemini Decision 1.");
     expect(cost).toBe(
@@ -65,7 +65,7 @@ describe("decision consent wording", () => {
     const jev = { id: "jev-1.14", name: "Jev 1.14", vendor: "TypeSafe", inputPrice: 0.042 };
     const [shared, , cost] = providerDecisionConsent(jev, "opencode-go");
     expect(shared).toBe(
-      "Jev 1.14 (TypeSafe) answers Infinitary's decision questions through OpenCode Go, like your other models. Questions can include task details, your replies, nearby conversation and code. Turning it on asks it one test question with none of your words.",
+      "Jev 1.14 (TypeSafe) answers Accel's decision questions through OpenCode Go, like your other models. Questions can include task details, your replies, nearby conversation and code. Turning it on asks it one test question with none of your words.",
     );
     expect(cost).toBe(
       "Each call counts against your OpenCode Go allowance at list price, $0.042 per million input tokens; output is free. If Jev 1.14 cannot answer, your own models answer instead.",

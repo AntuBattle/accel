@@ -48,7 +48,7 @@ export function contributionTransport(
 }
 
 export const CONTRIBUTION_MERGE_REFUSAL =
-  "This contribution waits for the project's maintainers. Infinitary cannot merge it or mark their queue.";
+  "This contribution waits for the project's maintainers. Accel cannot merge it or mark their queue.";
 
 export const contributionDestinationSchema = z.enum(["upstream", "fork"]);
 export const contributionRouteSchema = z.strictObject({

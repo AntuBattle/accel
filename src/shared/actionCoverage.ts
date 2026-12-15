@@ -73,7 +73,7 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   ],
   "inf:accounts:allowance-reader": [
     "consent",
-    "Sets the command Infinitary runs every five minutes; only the person's own Save after seeing the whole command sets it, and the first mate may only open the sheet",
+    "Sets the command Accel runs every five minutes; only the person's own Save after seeing the whole command sets it, and the first mate may only open the sheet",
   ],
   "inf:settings:hooks:change": [
     "consent",
@@ -211,7 +211,7 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   ],
   "inf:app:reset-prepare": [
     "destructive",
-    "Reset Infinitary's own undoing before the wipe, asked only by the window's own program after the captain's click and the system's confirmation",
+    "Reset Accel's own undoing before the wipe, asked only by the window's own program after the captain's click and the system's confirmation",
   ],
   "inf:devices:home-at": [
     "credential",
@@ -231,7 +231,7 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   ],
   "inf:devices:update": [
     "credential",
-    `Updates Infinitary on a ${COMPUTER.one} added by its address on the captain's click; device-update only offers the card, and the feed says each step`,
+    `Updates Accel on a ${COMPUTER.one} added by its address on the captain's click; device-update only offers the card, and the feed says each step`,
   ],
   "inf:devices:update-later": [
     "consent",
@@ -797,7 +797,7 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
   ],
   "inf:app:reset": [
     "destructive",
-    "Wipes this computer's Infinitary back to a fresh install; only the captain's click in Settings and the system's own confirmation start it",
+    "Wipes this computer's Accel back to a fresh install; only the captain's click in Settings and the system's own confirmation start it",
   ],
   "inf:app:quit": [
     "destructive",

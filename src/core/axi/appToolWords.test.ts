@@ -59,9 +59,9 @@ describe("appToolWords (INF-9584 part 3)", () => {
     });
 
     expect(seen).toEqual({
-      outer: "infinitary-change-axi check",
+      outer: "accel-change-axi check",
       inner: "check_change",
-      afterInner: "infinitary-change-axi check",
+      afterInner: "accel-change-axi check",
     });
     expect(appTool("check_change")).toBe("check_change");
   });
@@ -70,10 +70,10 @@ describe("appToolWords (INF-9584 part 3)", () => {
     const sample = "Call {{tool:prepare_change}}, then {{tool:open_change}} and {{tool:report}}.";
     expect(renderAppToolMentions(sample)).toBe("Call prepare_change, then open_change and report.");
     expect(renderAppToolMentions(sample, "commands")).toBe(
-      "Call infinitary-change-axi prepare, then infinitary-change-axi open and infinitary-task-axi report.",
+      "Call accel-change-axi prepare, then accel-change-axi open and accel-task-axi report.",
     );
     expect(withAppToolWords("commands", () => renderAppToolMentions(sample))).toBe(
-      "Call infinitary-change-axi prepare, then infinitary-change-axi open and infinitary-task-axi report.",
+      "Call accel-change-axi prepare, then accel-change-axi open and accel-task-axi report.",
     );
     expect(renderAppToolMentions("Plain text without placeholders")).toBe(
       "Plain text without placeholders",
@@ -95,7 +95,7 @@ describe("a kept brief", () => {
     expect(kept).toBe("Show it with {{tool:emit_card}}; then {{tool:report}}.");
     expect(renderKeptAppToolMentions(kept, "tools")).toBe("Show it with emit_card; then report.");
     expect(withAppToolWords("commands", () => renderKeptAppToolMentions(kept))).toBe(
-      "Show it with infinitary-card-axi emit; then infinitary-task-axi report.",
+      "Show it with accel-card-axi emit; then accel-task-axi report.",
     );
   });
 

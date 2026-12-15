@@ -324,12 +324,12 @@ describe("the computer signals", () => {
     const { facts } = computerChoiceState(input, SIGNALS_VERSION);
     expect(facts.task_priority).toBe("urgent (P0)");
     expect(facts.computer_1).toBe(
-      "Kun's MacBook Pro (this computer, the one Infinitary's window runs on)",
+      "Kun's MacBook Pro (this computer, the one Accel's window runs on)",
     );
     const earlier = computerChoiceState(input, COMPUTER_QUESTION_VERSION).facts;
     expect(earlier.task_priority).toBeUndefined();
     expect(earlier.computer_1).toBe(
-      "Kun's MacBook Pro (this computer, the one Infinitary's window runs on); has room for about 3 more tasks like this; best model here anthropic-claude/claude-opus-5-5",
+      "Kun's MacBook Pro (this computer, the one Accel's window runs on); has room for about 3 more tasks like this; best model here anthropic-claude/claude-opus-5-5",
     );
   });
 

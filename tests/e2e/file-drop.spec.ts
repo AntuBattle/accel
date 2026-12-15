@@ -299,7 +299,7 @@ test("dropping a PDF and starting a crewmate delivers the copy into its hand-ove
   expect(readFileSync(deliveredPath).equals(PDF)).toBe(true);
 });
 
-test("dropping a >25 MB file creates a reference chip, copies nothing at send, and briefs the crewmate with sha256 and infinitary-files-axi", async () => {
+test("dropping a >25 MB file creates a reference chip, copies nothing at send, and briefs the crewmate with sha256 and accel-files-axi", async () => {
   const { page } = launched;
   await closeOpenCards(page);
   const input = promptInput(page);
@@ -349,7 +349,7 @@ test("dropping a >25 MB file creates a reference chip, copies nothing at send, a
   expect(briefText).toContain(`Attached file ${bigName}`);
   expect(briefText).toContain(bigPath);
   expect(briefText).toContain(`expected sha256 ${expectedSha}`);
-  expect(briefText).toContain("infinitary-files-axi get");
+  expect(briefText).toContain("accel-files-axi get");
   expect(briefText).toContain("if the file is missing or changed, say so plainly");
 
   // Nothing was copied into userData/attachments for the referenced file.

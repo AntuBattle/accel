@@ -448,7 +448,7 @@ describe("a review bound to the version it read (INF-3141)", () => {
       expect(prompt.indexOf("This work is grounded in ")).toBeLessThan(
         prompt.indexOf(REVIEW_BRIEF_OPENING),
       );
-      expect(prompt.includes("infinitary-task-axi report")).toBe(commands);
+      expect(prompt.includes("accel-task-axi report")).toBe(commands);
     } finally {
       repo.dispose();
     }

@@ -62,7 +62,7 @@ export function integrationsAskedOfHome(
     ahead: async (rows, signal) => {
       if (!homeAsksAhead())
         return {
-          text: `Refused: ${HOME.the} runs an older Infinitary that cannot ask ahead. Call each action when it is needed; nothing was kept.`,
+          text: `Refused: ${HOME.the} runs an older Accel that cannot ask ahead. Call each action when it is needed; nothing was kept.`,
           refused: "refused",
         };
       const answer = await asked("inf:work:ask-integrations-ahead", { rows }, signal);

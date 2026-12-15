@@ -20,7 +20,7 @@ artifactName: accel-${version}-linux-${arch}.${ext}
 # without one electron-builder uses the source repository instead of the download origin.
 extraMetadata:
   desktopName: accel.desktop
-  homepage: https://github.com/AntuBattle/accel
+  homepage: https://getinfinitary.com/
 # No rebuild of native modules for Electron. The one the app ships with a
 # binding.gyp, better-sqlite3, carries Node-API builds for Linux x64 and arm64
 # that Electron loads as they are, and its binding.gyp builds nothing beside

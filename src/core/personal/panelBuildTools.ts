@@ -196,7 +196,7 @@ export class PanelBuildTools {
         return {
           ok: false,
           id,
-          reason: `"${id}" could not be photographed: the capture found no Infinitary window open on this computer, and only an open window draws the panels; capture again once the captain's window is open`,
+          reason: `"${id}" could not be photographed: the capture found no Accel window open on this computer, and only an open window draws the panels; capture again once the captain's window is open`,
         };
       }
       if (!shot) {

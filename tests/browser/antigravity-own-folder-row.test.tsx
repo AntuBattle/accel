@@ -89,7 +89,7 @@ test("Antigravity rows show own-folder vs terminal login and updated Sign in wit
   await userEvent.click(page.getByRole("tab", { name: "Intelligence", exact: true }));
 
   const ownRow = await shown(`[data-account-row="${ownFolderAccount.id}"]`);
-  expect(ownRow.innerText).toContain("signed in for Infinitary only");
+  expect(ownRow.innerText).toContain("signed in for Accel only");
   expect(ownRow.querySelector("button")?.innerText).not.toBe("Sign in");
 
   const termRow = await shown(`[data-account-row="${terminalAccount.id}"]`);

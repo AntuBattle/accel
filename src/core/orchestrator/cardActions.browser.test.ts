@@ -442,7 +442,7 @@ describe('the captain takes a task\'s browser over (docs/task-browser.md, "Takin
     ).toEqual(["captain"]);
     expect(h.events).toContainEqual({
       type: "firstmate_note",
-      text: `The card's browser for "Help me book a flight to Lisbon" had stopped when Infinitary quit, so its crewmate is told to open the site again and ask you anew.`,
+      text: `The card's browser for "Help me book a flight to Lisbon" had stopped when Accel quit, so its crewmate is told to open the site again and ask you anew.`,
       taskId: expect.any(String),
     });
   });
@@ -1087,7 +1087,7 @@ describe("a task's own browser (docs/task-browser.md)", () => {
       const fact = { current: undefined as TaskBrowserFact | undefined };
       const { emitCard, saved } = await crewmateWithBrowser(fact);
       await expect(emitCard.run({ ...DECISION, browser_button: "Try it" })).rejects.toThrow(
-        "Card refused: this task has no browser for browser_button to open. Open one with `infinitary-browser-axi open <url>` first, or emit the card without browser_button.",
+        "Card refused: this task has no browser for browser_button to open. Open one with `accel-browser-axi open <url>` first, or emit the card without browser_button.",
       );
       fact.current = {
         ...OPEN,

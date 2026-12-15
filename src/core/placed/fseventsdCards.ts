@@ -311,7 +311,7 @@ export class FseventsdCards {
     this.options.raise(
       {
         id,
-        meta: "Infinitary",
+        meta: "Accel",
         title,
         body,
         actions:
@@ -365,7 +365,7 @@ export class FseventsdCards {
     // Keep the incident ID so choices after recovery still belong to the affected Mac.
     const card: CardInput = {
       id,
-      meta: "Infinitary",
+      meta: "Accel",
       title,
       body: `<p class="inf-panel">${escapeHtml(result)}</p>${turnedOn}`,
       actions: [],
@@ -397,7 +397,7 @@ export class FseventsdCards {
     this.options.raise(
       {
         id: `file-events-auto:${computerId ?? "home"}:${last.at}`,
-        meta: "Infinitary",
+        meta: "Accel",
         title,
         body: `<p class="inf-panel">${escapeHtml(result)}</p>${offLine(name)}`,
         actions: [],

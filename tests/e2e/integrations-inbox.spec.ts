@@ -25,7 +25,7 @@ import { focusOn, pressKey, runFromSearch } from "./windowKeys";
  * into the inbox and the first mate wakes on it as evidence from outside.
  *
  * INF-1894 (INF-1893's agreed design): the box is now the captain's own
- * command's, `infinitary-axi`, titled "Infinitary command", and a note is
+ * command's, `accel-axi`, titled "Infinitary command", and a note is
  * its `note` verb; the line to copy is the bare command.
  *
  * - Promised result: the inbox's own section, off at first, says what it
@@ -41,7 +41,7 @@ import { focusOn, pressKey, runFromSearch } from "./windowKeys";
  *   Automation, never "told at once" when it is false (their q4); Delete
  *   in the Data section removes the notes and the key. INF-3898 (the
  *   captain's answers: the old name lives until they retire it, and the
- *   box says when it last ran): the old name `infinitary-inbox-axi` still
+ *   box says when it last ran): the old name `accel-inbox-axi` still
  *   answers, with its notice, and the box names the folder it ran from.
  *   INF-3904 (the captain's direction A): that run raises one warning card
  *   naming its folder, and a second run from the same folder raises none.
@@ -159,7 +159,7 @@ test("a program's drop wakes the first mate through the inbox turned on by keys"
     ),
   );
 
-  const receiptsLine = line.replace(/'[^']*infinitary-axi'$/, `${INFINITARY_COMMAND} receipts`);
+  const receiptsLine = line.replace(/'[^']*accel-axi'$/, `${INFINITARY_COMMAND} receipts`);
   await expect
     .poll(
       async () => {
@@ -180,7 +180,7 @@ test("a program's drop wakes the first mate through the inbox turned on by keys"
   // The old name still answers, with its notice, and the box says when and from where it last ran
   // (INF-3898, the captain's answers: the old name lives until they retire it, with one line in the box).
   const scriptDir = scratchDir("infinitary-inbox-script-");
-  const oldLine = line.replace(/infinitary-axi'$/, `${INBOX_COMMAND}'`);
+  const oldLine = line.replace(/accel-axi'$/, `${INBOX_COMMAND}'`);
   const old = await sh(`cd '${scriptDir}' && ${oldLine} receipts`, process.env.PATH ?? "");
   expect(old.exitCode).toBe(0);
   expect(old.stdout.split("\n")[0]).toBe(`notice: ${RENAMED_WORDS}`);

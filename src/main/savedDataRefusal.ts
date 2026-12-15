@@ -43,7 +43,7 @@ export async function showDataRefusal(
 ): Promise<void> {
   const reset = refusal.offersReset ? resetAsked : undefined;
   const win = standaloneWindow({
-    title: "Infinitary",
+    title: "Accel",
     width: 640,
     height: reset ? 420 : 360,
   });
@@ -57,7 +57,7 @@ export async function showDataRefusal(
   }
   win.webContents.on("will-navigate", (event) => event.preventDefault());
   const html = standaloneDocument({
-    title: "Infinitary",
+    title: "Accel",
     body: `<main aria-label="Saved work protection">
     <h1>${refusal.title}</h1><p>${refusal.message}</p>
     <p>${refusal.next}</p></main>`,

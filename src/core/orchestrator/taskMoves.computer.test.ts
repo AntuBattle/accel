@@ -159,7 +159,7 @@ describe("a started task moves to another computer (INF-1713, real git)", {
         kind: "job-exit",
         to: "crewmate",
         jobId: "j1",
-        command: "infinitary-load-axi run --processors 6 --memory-mib 10240 -- pnpm test",
+        command: "accel-load-axi run --processors 6 --memory-mib 10240 -- pnpm test",
         exitCode: 1,
         durationMs: 2000,
       },
@@ -169,7 +169,7 @@ describe("a started task moves to another computer (INF-1713, real git)", {
       expect(h.tasks.get(h.taskId)?.shape?.computer_move).toBeUndefined();
     }, REAL_GIT_WAIT);
     await vi.waitFor(() => expect(h.boot.promptCalls).toHaveLength(1), REAL_GIT_WAIT);
-    expect(h.boot.promptCalls[0]).toContain("infinitary-load-axi run");
+    expect(h.boot.promptCalls[0]).toContain("accel-load-axi run");
     expect(h.crewmate.promptCalls).toHaveLength(1);
     await h.supervisor.disposeAll();
   });

@@ -91,7 +91,7 @@ export function capturePhoneWebStacks({
         if (state.pid) extensions.set(state.pid, { ...state, pid: state.pid });
       }
       const request =
-        / Infinitary\[(\d+):[^\]]+\] \[com\.apple\.runningboard:general\] Sending launch request: <RBSLaunchRequest\| extension<com\.apple\.WebKit\.(?:WebContent|GPU)\[config:[^\]]+\]\(\(null\):(\d+)\)>\[uuid:([^\]]+)\]/.exec(
+        / Accel\[(\d+):[^\]]+\] \[com\.apple\.runningboard:general\] Sending launch request: <RBSLaunchRequest\| extension<com\.apple\.WebKit\.(?:WebContent|GPU)\[config:[^\]]+\]\(\(null\):(\d+)\)>\[uuid:([^\]]+)\]/.exec(
           line,
         );
       const id = request?.[3];
@@ -109,7 +109,7 @@ export function capturePhoneWebStacks({
         );
       }
       const render =
-        / Infinitary\[(\d+):[^\]]+\] \[com\.apple\.WebKit:RemoteLayerBuffers\] WebContent\[(\d+)\] \[renderingBackend=\d+\] RemoteRenderingBackendProxy::didBecomeUnresponsive$/.exec(
+        / Accel\[(\d+):[^\]]+\] \[com\.apple\.WebKit:RemoteLayerBuffers\] WebContent\[(\d+)\] \[renderingBackend=\d+\] RemoteRenderingBackendProxy::didBecomeUnresponsive$/.exec(
           line,
         );
       if (render) {

@@ -107,7 +107,7 @@ describe("the approval card that asks the person's question", () => {
       "Give the Website deployment secret to “Deploy the site”?",
     );
     expect(words.title("the Website deployment secret", null)).toBe(
-      "Give the Website deployment secret to Infinitary?",
+      "Give the Website deployment secret to Accel?",
     );
   });
 
@@ -140,7 +140,7 @@ describe("the approval card that asks the person's question", () => {
     expect(open).not.toContain(SECRET_CHECKED_WORDS.limitValue);
   });
 
-  it("names Infinitary when no task asked, and lists every secret in the open", () => {
+  it("names Accel when no task asked, and lists every secret in the open", () => {
     const three = {
       ...request,
       secrets: [

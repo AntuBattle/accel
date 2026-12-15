@@ -103,15 +103,15 @@ export const HOME_MOVE_WORDS = {
   notWork: (name: string) =>
     `${name} does not run work for your first mate, so your first mate cannot move there. Add it as a computer that runs work first.`,
   outOfReach: (name: string) =>
-    `${name} is out of reach or runs an older Infinitary that cannot take your first mate. Open Infinitary there and update it.`,
+    `${name} is out of reach or runs an older Accel that cannot take your first mate. Open Accel there and update it.`,
   alreadyMoving: "Your first mate is already moving.",
   notMoving: "Your first mate is not moving.",
   version: (name: string, there: string | null, here: string | null) =>
-    `${name} runs Infinitary ${there ?? "of an unknown version"} and ${HERE.this} runs ${here ?? "an unknown version"}. Update both to the same version first.`,
+    `${name} runs Accel ${there ?? "of an unknown version"} and ${HERE.this} runs ${here ?? "an unknown version"}. Update both to the same version first.`,
   firstMateThere: (name: string) =>
-    `A first mate of its own already runs on ${name}. Quit Infinitary there first, or open it there as a window of this one.`,
+    `A first mate of its own already runs on ${name}. Quit Accel there first, or open it there as a window of this one.`,
   noBackground: (name: string) =>
-    `${name} cannot start your first mate in the background. Open Infinitary there once and try again.`,
+    `${name} cannot start your first mate in the background. Open Accel there once and try again.`,
   noAddresses: (name: string) =>
     `${name} has no network address your other devices could reach it at.`,
   /** The destination answered at none of its addresses: the Ready list's line, and its tried addresses and firewall command. */

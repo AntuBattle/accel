@@ -81,7 +81,7 @@ describe.each<Backend>(["pi", "claude", "antigravity"])("a %s crewmate", (backen
     const { spec, granted, brief } = await opened(backend, false);
     expect(spec.appCommands).toBeUndefined();
     expect(served(spec.tools).filter(isBridgedAppTool).length).toBeGreaterThan(0);
-    expect(spec.instructions.base).not.toContain("infinitary-task-axi");
+    expect(spec.instructions.base).not.toContain("accel-task-axi");
     expect(mentions(brief)).toContain("open_change");
     // Its shell still holds the bridged tools it is also served.
     expect(granted[0]?.tools).toEqual(served(spec.tools).filter(isBridgedAppTool));
@@ -109,12 +109,12 @@ describe.each<Backend>(["pi", "claude", "antigravity"])("a %s crewmate", (backen
         expect(spec.instructions.base).toContain(`  - \`${def.command} ${verb}`);
     }
     expect(spec.instructions.base).toContain(
-      '  - `infinitary-task-axi report --text "<text>" --summary "<summary>"`',
+      '  - `accel-task-axi report --text "<text>" --summary "<summary>"`',
     );
     expect(spec.instructions.base).not.toContain("before first use");
     expect(mentions(spec.instructions.base)).toEqual([]);
     expect(mentions(brief)).toEqual([]);
-    expect(brief).toContain("infinitary-change-axi open");
+    expect(brief).toContain("accel-change-axi open");
   });
 });
 
@@ -131,15 +131,15 @@ describe.each<Backend>(["pi", "claude", "antigravity"])(
       expect(served(spec.tools).filter(isBridgedAppTool)).toEqual([]);
       expect(served(spec.appCommands ?? []).length).toBeGreaterThan(0);
       expect(granted[0]?.tools).toEqual(served(spec.appCommands ?? []));
-      expect(spec.instructions.base).toContain("infinitary-task-axi report");
-      expect(brief).toContain("infinitary-change-axi open");
+      expect(spec.instructions.base).toContain("accel-task-axi report");
+      expect(brief).toContain("accel-change-axi open");
     });
 
     it("is served its tools on a release build", async () => {
       const { spec, brief } = await opened(backend, shipped("0.1.30"));
       expect(spec.appCommands).toBeUndefined();
       expect(served(spec.tools)).toEqual(expect.arrayContaining(["report", "emit_card", "tasks"]));
-      expect(spec.instructions.base).not.toContain("infinitary-task-axi");
+      expect(spec.instructions.base).not.toContain("accel-task-axi");
       expect(mentions(brief)).toContain("open_change");
     });
   },
@@ -159,7 +159,7 @@ it("keeps an unsafe data reader on its tools whatever the switch", async () => {
   // A reader has no shell to hold commands, so it keeps its app tools as tools.
   expect(served(on.spec.tools)).toEqual(expect.arrayContaining(["report", "emit_card"]));
   expect(on.spec.appCommands).toBeUndefined();
-  expect(on.spec.instructions.base).not.toContain("infinitary-task-axi");
+  expect(on.spec.instructions.base).not.toContain("accel-task-axi");
 });
 
 // Review finding on part 6: a wake the host sends a crewmate later, outside
@@ -183,6 +183,6 @@ it("names commands in a wake the host sends a crewmate whose switch is on", asyn
   await tick();
   const woke = crewmate.promptCalls.at(-1) ?? "";
   expect(woke).toContain("The first failed check on PR #23");
-  expect(woke).toContain("infinitary-change-axi check");
+  expect(woke).toContain("accel-change-axi check");
   expect(woke).not.toContain("check_change");
 });

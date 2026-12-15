@@ -44,7 +44,7 @@ async function chooseDown(page: Page, rows: Locator, row: Locator): Promise<void
 test("⌘K, Find a setting and Settings' field find a setting by its words and land on it", async () => {
   const { app, page, close } = await launchApp();
   try {
-    await test.step("⌘K lists no setting before words are typed, then finds the Infinitary command by inbox", async () => {
+    await test.step("⌘K lists no setting before words are typed, then finds the Accel command by inbox", async () => {
       const search = commandSearch(page);
       await pressWindowKey(app, "k", ["meta"]);
       await untilFocused(search.field);

@@ -96,11 +96,11 @@ function fetchRun(port: number, headers: Record<string, string>): Promise<string
       },
     );
     request.on("error", fail);
-    request.end("tool=infinitary-browser-axi&arg=snapshot");
+    request.end("tool=accel-browser-axi&arg=snapshot");
   });
 }
 
-describe("the task channel and the infinitary-browser-axi launcher", () => {
+describe("the task channel and the accel-browser-axi launcher", () => {
   it("hands a saved start the folder its command's shell was in", async () => {
     const channel = await openChannel();
     const mine = standIn("Mine");
@@ -110,7 +110,7 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
       granted,
       ["open", "http://127.0.0.1:5555/", "--start", "pnpm dev", "--within", "45"],
       {},
-      `cd ${JSON.stringify(folder)} && infinitary-browser-axi`,
+      `cd ${JSON.stringify(folder)} && accel-browser-axi`,
     );
     expect(opened.exitCode).toBe(0);
     expect(mine.calls).toEqual([
@@ -245,7 +245,7 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
     const clickHelp = await shell(granted, ["click", "--help"]);
     expect(decode(clickHelp.stdout)).toMatchObject({
       command: "click",
-      usage: "infinitary-browser-axi click @ref",
+      usage: "accel-browser-axi click @ref",
     });
     expect(browser.calls).toEqual([]);
   });
@@ -331,7 +331,7 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const running = jobs.run({
       ownerId: "task-a",
-      command: "infinitary-browser-axi wait Ready",
+      command: "accel-browser-axi wait Ready",
       cwd: "/tmp",
       capMs: cap,
       shell: granted,
@@ -382,11 +382,11 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
     const dir = scratchDir("infinitary-axi-transport-timeout-");
     const curl = join(dir, "curl");
     writeFileSync(curl, "#!/bin/sh\nexit 28\n", { mode: 0o700 });
-    const launcher = readFileSync(join(BIN_DIR, "infinitary-axi"), "utf8").replace(
+    const launcher = readFileSync(join(BIN_DIR, "accel-axi"), "utf8").replace(
       "curl=/usr/bin/curl",
       `curl='${curl.replaceAll("'", "'\"'\"'")}'`,
     );
-    for (const name of ["infinitary-load-axi", "infinitary-browser-axi"])
+    for (const name of ["accel-load-axi", "accel-browser-axi"])
       writeFileSync(join(dir, name), launcher, { mode: 0o700 });
     // The bare load command lists through the native wrapper, which asks the launcher beside it.
     copyFileSync(join(BIN_DIR, "infinitary-load-run"), join(dir, "infinitary-load-run"));
@@ -397,7 +397,7 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
       fixture,
       ["claim", "--pid", "1", "--processors", "2", "--memory-mib", "2048"],
       {},
-      "infinitary-load-axi",
+      "accel-load-axi",
     );
     expect(claim.exitCode).toBe(1);
     expect(decode(claim.stdout)).toMatchObject({ code: "CLAIM_UNAVAILABLE" });
@@ -416,13 +416,13 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
         "Tue Oct 27 11:03:36 2026",
       ],
       {},
-      "infinitary-load-axi",
+      "accel-load-axi",
     );
     expect(receipt.exitCode).toBe(1);
     expect(decode(receipt.stdout)).toMatchObject({ code: "RECEIPT_UNAVAILABLE" });
     for (const [name, args] of [
-      ["infinitary-load-axi", []],
-      ["infinitary-browser-axi", ["click", "@g1:e2"]],
+      ["accel-load-axi", []],
+      ["accel-browser-axi", ["click", "@g1:e2"]],
     ] as const) {
       const answer = await shell(fixture, [...args], {}, name);
       expect(answer.exitCode).toBe(1);
@@ -484,7 +484,7 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
         },
       },
     });
-    const load = (args: string[]) => shell(granted, args, {}, "infinitary-load-axi");
+    const load = (args: string[]) => shell(granted, args, {}, "accel-load-axi");
     const claim = await load([
       "claim",
       "--pid",
@@ -647,7 +647,7 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
 });
 
 // INF-775 piece 1, the captain's q1: one command on the task channel, discover then call.
-describe("the infinitary-integrations-axi command", () => {
+describe("the accel-integrations-axi command", () => {
   /** A task's integrations as `IntegrationsService.forTask` answers them; every call recorded. */
   function integrationsStandIn(): TaskIntegrations & { calls: unknown[][] } {
     const calls: unknown[][] = [];
@@ -673,7 +673,7 @@ describe("the infinitary-integrations-axi command", () => {
     };
   }
   const run = (granted: TaskShell | undefined, args: string[]) =>
-    shell(granted, args, {}, "infinitary-integrations-axi");
+    shell(granted, args, {}, "accel-integrations-axi");
 
   it("lists, shows and calls only the integrations its task was granted", async () => {
     const channel = await openChannel();
@@ -747,7 +747,7 @@ describe("the infinitary-integrations-axi command", () => {
 
 // The captain's choice for INF-2468: read any file on another of their
 // computers through one command, with no click, each copy one line on the record.
-describe("the infinitary-files-axi command", () => {
+describe("the accel-files-axi command", () => {
   /** A task's files command as `FileRouter.forTask` answers it; every list and copy recorded. */
   function filesStandIn(copy?: () => Promise<void>): TaskFiles & { calls: string[][] } {
     const calls: string[][] = [];
@@ -796,7 +796,7 @@ describe("the infinitary-files-axi command", () => {
     };
   }
   const run = (granted: TaskShell | undefined, args: string[], extra: NodeJS.ProcessEnv = {}) =>
-    shell(granted, args, extra, "infinitary-files-axi");
+    shell(granted, args, extra, "accel-files-axi");
 
   it("names the computers, lists a folder and copies one file for the task it was granted to", async () => {
     const channel = await openChannel();
@@ -944,42 +944,42 @@ describe("the Secrets command's disposable operation proof", () => {
       expected: Record<string, unknown>;
     }> = [
       {
-        command: "infinitary-task-axi",
+        command: "accel-task-axi",
         verb: "report",
         tool: "report",
         argv: ["--text", "All done", "--summary", "Shipped", "--finished"],
         expected: { text: "All done", summary: "Shipped", finished: true },
       },
       {
-        command: "infinitary-task-axi",
+        command: "accel-task-axi",
         verb: "progress",
         tool: "note_progress",
         argv: ["--text", "Step 1 done"],
         expected: { text: "Step 1 done" },
       },
       {
-        command: "infinitary-task-axi",
+        command: "accel-task-axi",
         verb: "followup",
         tool: "file_followup",
         argv: ["--title", "Fix bug", "--goal", "No crash", "--why", "Seen on main"],
         expected: { title: "Fix bug", goal: "No crash", why: "Seen on main" },
       },
       {
-        command: "infinitary-task-axi",
+        command: "accel-task-axi",
         verb: "program",
         tool: "start_program",
         argv: ["--title", "Fan out", "--bound", "4"],
         expected: { title: "Fan out", bound: 4 },
       },
       {
-        command: "infinitary-task-axi",
+        command: "accel-task-axi",
         verb: "tasks",
         tool: "tasks",
         argv: ["--status", "open", "--limit", "5", "--no-side-effect"],
         expected: { status: "open", limit: 5, side_effect: false },
       },
       {
-        command: "infinitary-card-axi",
+        command: "accel-card-axi",
         verb: "emit",
         tool: "emit_card",
         argv: [
@@ -995,21 +995,21 @@ describe("the Secrets command's disposable operation proof", () => {
         expected: { title: "Choose one", body: "<p>Hi</p>", files: ["a.png", "b.png"] },
       },
       {
-        command: "infinitary-card-axi",
+        command: "accel-card-axi",
         verb: "close",
         tool: "close_card",
         argv: ["--card-id", "card-1", "--reason", "Obsolete"],
         expected: { card_id: "card-1", reason: "Obsolete" },
       },
       {
-        command: "infinitary-card-axi",
+        command: "accel-card-axi",
         verb: "reply",
         tool: "reply",
         argv: ["--card-id", "card-1", "--text", "Updated.", "--answers-message", "7"],
         expected: { card_id: "card-1", text: "Updated.", answers_message: 7 },
       },
       {
-        command: "infinitary-card-axi",
+        command: "accel-card-axi",
         verb: "revise-action",
         tool: "revise_required_action",
         argv: [
@@ -1041,7 +1041,7 @@ describe("the Secrets command's disposable operation proof", () => {
         },
       },
       {
-        command: "infinitary-change-axi",
+        command: "accel-change-axi",
         verb: "prepare",
         tool: "prepare_change",
         argv: [
@@ -1099,63 +1099,63 @@ describe("the Secrets command's disposable operation proof", () => {
         },
       },
       {
-        command: "infinitary-change-axi",
+        command: "accel-change-axi",
         verb: "open",
         tool: "open_change",
         argv: ["--title", "feat: bridge", "--presentation", "1"],
         expected: { title: "feat: bridge", presentation: 1 },
       },
       {
-        command: "infinitary-change-axi",
+        command: "accel-change-axi",
         verb: "check",
         tool: "check_change",
         argv: ["--pull", "42"],
         expected: { pull: 42 },
       },
       {
-        command: "infinitary-change-axi",
+        command: "accel-change-axi",
         verb: "merge-card",
         tool: "show_merge_card",
         argv: ["--id", "merge-bridge", "--after", "close"],
         expected: { id: "merge-bridge", after: "close" },
       },
       {
-        command: "infinitary-forge-axi",
+        command: "accel-forge-axi",
         verb: "read",
         tool: "github_read",
         argv: ["--path", "/repos/o/r", "--method", "GET", "--fields", "id", "--fields", "name"],
         expected: { path: "/repos/o/r", method: "GET", fields: ["id", "name"] },
       },
       {
-        command: "infinitary-forge-axi",
+        command: "accel-forge-axi",
         verb: "write",
         tool: "github_write",
         argv: ["--method", "POST", "--path", "/repos/o/r/issues", "--body", '{"title":"hi"}'],
         expected: { method: "POST", path: "/repos/o/r/issues", body: '{"title":"hi"}' },
       },
       {
-        command: "infinitary-forge-axi",
+        command: "accel-forge-axi",
         verb: "workflow",
         tool: "read_workflow",
         argv: ["--run-id", "123", "--job-id", "456", "--offset", "1", "--limit", "50"],
         expected: { runId: 123, jobId: 456, offset: 1, limit: 50 },
       },
       {
-        command: "infinitary-forge-axi",
+        command: "accel-forge-axi",
         verb: "artifact",
         tool: "download_artifact",
         argv: ["--run-id", "123", "--artifact-id", "789", "--list"],
         expected: { runId: 123, artifactId: 789, list: true },
       },
       {
-        command: "infinitary-knowledge-axi",
+        command: "accel-knowledge-axi",
         verb: "search",
         tool: "knowledge",
         argv: ["--action", "search", "--query", "axi"],
         expected: { action: "search", query: "axi" },
       },
       {
-        command: "infinitary-knowledge-axi",
+        command: "accel-knowledge-axi",
         verb: "record",
         tool: "record_knowledge",
         argv: [
@@ -1171,21 +1171,21 @@ describe("the Secrets command's disposable operation proof", () => {
         expected: { action: "publish", request_id: "req-1", kind: "concept", title: "AXI" },
       },
       {
-        command: "infinitary-panel-axi",
+        command: "accel-panel-axi",
         verb: "lint",
         tool: "lint_panel",
         argv: ["--id", "p1"],
         expected: { id: "p1" },
       },
       {
-        command: "infinitary-panel-axi",
+        command: "accel-panel-axi",
         verb: "place",
         tool: "place_panel",
         argv: ["--id", "p1"],
         expected: { id: "p1" },
       },
       {
-        command: "infinitary-panel-axi",
+        command: "accel-panel-axi",
         verb: "capture",
         tool: "capture_panel",
         argv: ["--id", "p1"],
@@ -1205,21 +1205,16 @@ describe("the Secrets command's disposable operation proof", () => {
     }
 
     // Bare home view returns task state as TOON with help lines.
-    const home = await shell(granted, [], {}, "infinitary-task-axi");
+    const home = await shell(granted, [], {}, "accel-task-axi");
     expect(home.exitCode).toBe(0);
     expect(decode(home.stdout)).toMatchObject({
-      command: "infinitary-task-axi",
+      command: "accel-task-axi",
       task: "INF-9584",
-      from: "infinitary-task-axi",
+      from: "accel-task-axi",
     });
 
     // Refusal from tool owner exits 1.
-    const refused = await shell(
-      granted,
-      ["report", "--text", "REFUSE_ME"],
-      {},
-      "infinitary-task-axi",
-    );
+    const refused = await shell(granted, ["report", "--text", "REFUSE_ME"], {}, "accel-task-axi");
     expect(refused.exitCode).toBe(1);
     expect(refused.stdout).toContain("Report refused by owner.");
     expect(refused.stdout).toContain("code: REFUSED");
@@ -1229,7 +1224,7 @@ describe("the Secrets command's disposable operation proof", () => {
       granted,
       ["report", "--summary", "Missing text"],
       {},
-      "infinitary-task-axi",
+      "accel-task-axi",
     );
     expect(malformed.exitCode).toBe(2);
     expect(malformed.stdout).toContain("code: VALIDATION_ERROR");
@@ -1241,7 +1236,7 @@ describe("the Secrets command's disposable operation proof", () => {
       granted,
       ["artifact", "--run-id", "1", "--artifact-id", "2", "--file", ""],
       {},
-      "infinitary-forge-axi",
+      "accel-forge-axi",
     );
     expect(emptyFile.exitCode).toBe(2);
     expect(emptyFile.stdout).toContain("code: VALIDATION_ERROR");
@@ -1249,7 +1244,7 @@ describe("the Secrets command's disposable operation proof", () => {
       granted,
       ["artifact", "--run-id", "1", "--artifact-id", "2", "--files-json", "[]"],
       {},
-      "infinitary-forge-axi",
+      "accel-forge-axi",
     );
     expect(emptyFiles.exitCode).toBe(2);
     expect(emptyFiles.stdout).toContain("code: VALIDATION_ERROR");
@@ -1263,7 +1258,7 @@ describe("the Secrets command's disposable operation proof", () => {
       { env: { ...granted.env, INFINITARY_AXI_KEY: forged }, path: granted.path },
       ["progress", "--text", "Should not reach"],
       {},
-      "infinitary-task-axi",
+      "accel-task-axi",
     );
     expect(denied.exitCode).toBe(1);
     expect(denied.stdout).toContain("code: NO_CHANNEL");
@@ -1276,7 +1271,7 @@ describe("the Secrets command's disposable operation proof", () => {
       granted,
       ["read", "--path", "/slow"],
       { [SHELL_CAP_ENV]: "900", [SHELL_STARTED_ENV]: started },
-      "infinitary-forge-axi",
+      "accel-forge-axi",
     );
     expect(slow.exitCode).toBe(0);
     expect(decode(slow.stdout)).toMatchObject({ running: "read" });
@@ -1285,24 +1280,24 @@ describe("the Secrets command's disposable operation proof", () => {
       granted,
       [],
       { [SHELL_CAP_ENV]: "900", [SHELL_STARTED_ENV]: String(Date.now()) },
-      "infinitary-forge-axi",
+      "accel-forge-axi",
     );
     expect(busy.exitCode).toBe(1);
     expect(busy.stdout).toContain("code: BUSY");
 
     slowGate.resolve({ text: JSON.stringify({ status: 200, ok: true }) });
-    const earlier = await shell(granted, [], {}, "infinitary-forge-axi");
+    const earlier = await shell(granted, [], {}, "accel-forge-axi");
     expect(earlier.exitCode).toBe(0);
     expect(earlier.stdout).toContain("earlier:");
     expect(earlier.stdout).toContain("status: 200");
     expect(calls).toHaveLength(1);
 
-    // Remote work computer without panel tools: infinitary-panel-axi exits 1 with NO_TOOL.
+    // Remote work computer without panel tools: accel-panel-axi exits 1 with NO_TOOL.
     const remoteGrant = channel.grantAppTools(
       "remote-task",
       boundTools.filter((t) => !t.name.endsWith("_panel")),
     );
-    const noPanel = await shell(remoteGrant, ["lint", "--id", "p1"], {}, "infinitary-panel-axi");
+    const noPanel = await shell(remoteGrant, ["lint", "--id", "p1"], {}, "accel-panel-axi");
     expect(noPanel.exitCode).toBe(1);
     expect(noPanel.stdout).toContain("code: NO_TOOL");
 
@@ -1310,9 +1305,9 @@ describe("the Secrets command's disposable operation proof", () => {
     const commandsGrant = withAppToolWords("commands", () =>
       channel.grant("commands-mode-task", { browser: standIn("Commands") }),
     );
-    const cmdHelp = await shell(commandsGrant, ["click", "--help"], {}, "infinitary-browser-axi");
+    const cmdHelp = await shell(commandsGrant, ["click", "--help"], {}, "accel-browser-axi");
     expect(cmdHelp.exitCode).toBe(0);
-    expect(cmdHelp.stdout).toContain("infinitary-card-axi emit");
+    expect(cmdHelp.stdout).toContain("accel-card-axi emit");
     expect(cmdHelp.stdout).not.toContain("emit_card");
   });
 });
@@ -1336,7 +1331,7 @@ describe("a browser command's words", () => {
     const inTools = await shell(tools, ["stop"]);
     const inCommands = await shell(commands, ["stop"]);
     expect(inTools.stdout).toContain("with close_card if");
-    expect(inCommands.stdout).toContain("with infinitary-card-axi close if");
+    expect(inCommands.stdout).toContain("with accel-card-axi close if");
     expect(inCommands.stdout).not.toContain("close_card");
   });
 });

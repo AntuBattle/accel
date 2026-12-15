@@ -32,6 +32,7 @@ export function accelUpdateChecker(
     openReleasePage: async () => {
       await openExternal(ACCEL_RELEASES_PAGE);
     },
+    // i18n-exempt: never shown, since this checker offers no update to install
     install: async () => ({ ok: false, problem: "Accel publishes no updates yet." }),
   };
 }

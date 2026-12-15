@@ -158,7 +158,7 @@ describe('taking control and handing it back (docs/task-browser.md, "Taking cont
     expect(look).toContain(
       `The captain returned control of this browser: this is a fresh look at the page as it is now, and refs from before are gone.\nThis page is the browser's own refusal of localhost:1455, another server on ${HERE.this} that this task has not opened`,
     );
-    expect(look).toContain("infinitary-browser-axi open http://localhost:1455/");
+    expect(look).toContain("accel-browser-axi open http://localhost:1455/");
     // Its host and port alone: the rest of the address may carry the sign-in's code.
     const told = look.split("\n").find((line) => line.startsWith("This page is the browser's"));
     expect(told).not.toContain("auth/callback");
@@ -236,7 +236,7 @@ describe('taking control and handing it back (docs/task-browser.md, "Taking cont
     });
     expect(await browsers.captainInput("t1", { kind: "open", url: "10.0.0.2/admin" })).toEqual({
       ok: false,
-      text: "Infinitary did not open 10.0.0.2, an address on a private network. A task browser reaches a private site only by its name, once you allow that name in Settings.",
+      text: "Accel did not open 10.0.0.2, an address on a private network. A task browser reaches a private site only by its name, once you allow that name in Settings.",
     });
     expect(page.effects).toHaveLength(loads);
     // Nothing of what the captain typed reaches the task's record.
@@ -295,7 +295,7 @@ describe('taking control and handing it back (docs/task-browser.md, "Taking cont
     // A private network address is never allowed.
     expect(await browsers.captainInput("t1", { kind: "http", url: "192.168.1.1" })).toEqual({
       ok: false,
-      text: "Infinitary did not open 192.168.1.1, an address on a private network. A task browser reaches a private site only by its name, once you allow that name in Settings.",
+      text: "Accel did not open 192.168.1.1, an address on a private network. A task browser reaches a private site only by its name, once you allow that name in Settings.",
     });
     expect(notes).toHaveLength(noted);
     const rechecks = guard?.rechecks ?? 0;
@@ -322,7 +322,7 @@ describe('taking control and handing it back (docs/task-browser.md, "Taking cont
     const { browsers, page, handle, guards } = await opened();
     expect(await browsers.takeControl("t1", handle)).toEqual({ ok: true });
     const PRIVATE_WORDS =
-      "Infinitary did not open intranet.example, an address on a private network. A task browser reaches a private site only by its name, once you allow that name in Settings.";
+      "Accel did not open intranet.example, an address on a private network. A task browser reaches a private site only by its name, once you allow that name in Settings.";
     const refusedWhileLoading = async (input: { kind: "open" | "http"; url: string }) => {
       const load = deferred<{ ok: false; code: string }>();
       page.pendingLoad = load.promise;
@@ -653,7 +653,7 @@ describe('a crewmate asks the captain for help (docs/task-browser.md, "Asking fo
     const { browsers, pages } = harness();
     expect(await browsers.requestHelp("t1", request)).toEqual({
       ok: false,
-      text: "this task has no open browser to hand over. Open one with `infinitary-browser-axi open <url>` first.",
+      text: "this task has no open browser to hand over. Open one with `accel-browser-axi open <url>` first.",
     });
     const browser = browsers.forTask("t1");
     await browser.navigate({ url: "http://localhost:5173/" });
@@ -684,7 +684,7 @@ describe('the crewmate takes back its request (docs/task-browser.md, "Asking for
     await browsers.requestHelp("t1", request);
     expect((await browser.inspect({})).text).toContain("withdraw");
     expect((await browser.close({ withdraw: true })).text).toBe(
-      `Withdrew your request: the browser is yours again at localhost:5173, with its pages, history and sign-ins as they were. Close your request card with close_card if it is still up, and run \`infinitary-browser-axi snapshot\` to read the page.`,
+      `Withdrew your request: the browser is yours again at localhost:5173, with its pages, history and sign-ins as they were. Close your request card with close_card if it is still up, and run \`accel-browser-axi snapshot\` to read the page.`,
     );
     expect(notes).toContain(
       "t1: withdrew its request for you to take over its browser at localhost:5173",

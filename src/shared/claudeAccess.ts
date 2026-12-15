@@ -45,9 +45,9 @@ export const CLAUDE_ACCESS_IN_USE_TEXT: Record<ClaudeAccessSource, string> = {
  * limits, and Infinitary reads none of them. Never a zero.
  */
 export const CLAUDE_ACCESS_ALLOWANCE_TEXT: Record<ClaudeAccessSource, string> = {
-  organization: "Your organization sets this allowance, so Infinitary doesn't measure it.",
+  organization: "Your organization sets this allowance, so Accel doesn't measure it.",
   "claude-settings":
-    "The address in your Claude Code settings sets this allowance, so Infinitary doesn't measure it.",
+    "The address in your Claude Code settings sets this allowance, so Accel doesn't measure it.",
 };
 
 /** Why a Claude account on such access is not measured, as its allowance row's reason. */

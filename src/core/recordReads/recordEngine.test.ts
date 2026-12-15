@@ -121,7 +121,7 @@ describe("finding A: one placement snapshot per batch, matching task rows only",
       const tasks = new TaskService({ db, now: () => AT });
       tasks.create({
         id: "note",
-        title: "What’s new in Infinitary",
+        title: "What’s new in Accel",
         goal: "Review the “Later” group",
         prompt: "Read the release notes",
         repoId: null,

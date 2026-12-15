@@ -268,7 +268,7 @@ describe("formal verification: message attached files", () => {
       expect(brief).toContain(name);
       expect(brief).toContain(path);
       expect(brief).toContain(sha256);
-      expect(brief).toContain("infinitary-files-axi get");
+      expect(brief).toContain("accel-files-axi get");
       if (source.computerId === taskMachine) {
         expect(brief).toContain("stays on this computer");
         expect(brief).toContain("Read it there directly");

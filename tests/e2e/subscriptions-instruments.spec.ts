@@ -145,7 +145,7 @@ function buildQuotaFixture(now: number): QuotaSnapshotView {
         status: "not_measured",
         stale: false,
         reason: "no_window_read",
-        detail: "Infinitary doesn't read usage for this sign-in yet.",
+        detail: "Accel doesn't read usage for this sign-in yet.",
         windows: [],
       },
       {

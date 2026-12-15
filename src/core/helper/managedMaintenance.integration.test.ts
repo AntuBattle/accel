@@ -21,7 +21,7 @@ it.each(["application", "source", "package"] as const)(
   async (kind) => {
     const folder = scratchDir("infinitary-managed-update-");
     const dataDir = join(folder, "work");
-    const current = join(folder, "Infinitary.AppImage");
+    const current = join(folder, "Accel.AppImage");
     writeFileSync(current, "the installed version\n");
     const service = { label: "com.getinfinitary.work.dev", file: join(folder, "work.plist") };
     writeInstalled(dataDir, { app: current, service });

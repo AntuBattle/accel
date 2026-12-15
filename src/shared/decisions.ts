@@ -353,7 +353,7 @@ export function decisionConsent(row: DecisionModelCatalogRow): DecisionConsentTe
     ];
   }
   return [
-    `${row.name} (${row.vendor}) answers Infinitary's decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code.`,
+    `${row.name} (${row.vendor}) answers Accel's decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code.`,
     `Turn off any use in the Decisions list, or remove ${row.name}.`,
     `${row.vendor} charges your key per token. If ${row.name} cannot answer, your own models answer instead.`,
   ];

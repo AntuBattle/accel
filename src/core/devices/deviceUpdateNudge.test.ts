@@ -60,7 +60,7 @@ describe("the card for an app that cannot follow this computer's version by itse
     h.nudge.appsChanged([macBook({ version: "0.8.4", step: "cannot", reason: "package-manager" })]);
     const card = h.raised.get(ID);
     expect(card?.title).toBe("Update the app on MacBook Pro");
-    expect(card?.body).toContain("Infinitary 0.8.3");
+    expect(card?.body).toContain("Accel 0.8.3");
     expect(card?.body).toContain("package manager");
     expect(card?.actions).toEqual([
       expect.objectContaining({ id: "not-now@app:0.8.4>0.8.3:cannot", label: "Got it" }),

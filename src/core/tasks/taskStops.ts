@@ -56,7 +56,7 @@ export type TaskStopsAnswer = {
   refused?: "refused" | "invalid";
 };
 
-/** What a task's shell reaches through `infinitary-stops-axi`. */
+/** What a task's shell reaches through `accel-stops-axi`. */
 export type TaskStopsCommand = {
   list: () => TaskStopsAnswer;
   add: (input: { label: string; command: string; cwd?: string }) => TaskStopsAnswer;

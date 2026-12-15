@@ -80,7 +80,7 @@ export function windowsFirewallWay(firewall: WindowsFirewall): string {
           `Get-NetFirewallApplicationFilter -Program ${program} | Get-NetFirewallRule | Where-Object Action -eq Block | Remove-NetFirewallRule`,
         ]
       : []),
-    `New-NetFirewallRule -DisplayName 'Infinitary' -Direction Inbound -Action Allow -Protocol TCP -LocalPort ${firewall.port} -Program ${program} -Profile ${profiles}`,
+    `New-NetFirewallRule -DisplayName 'Accel' -Direction Inbound -Action Allow -Protocol TCP -LocalPort ${firewall.port} -Program ${program} -Profile ${profiles}`,
   ].join("; ");
 }
 

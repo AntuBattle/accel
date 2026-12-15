@@ -10,7 +10,7 @@ export async function markDownload(path: string): Promise<void> {
     const time = Math.floor(Date.now() / 1000).toString(16);
     await promisify(execFile)(
       "/usr/bin/xattr",
-      ["-w", "com.apple.quarantine", `0081;${time};Infinitary;`, path],
+      ["-w", "com.apple.quarantine", `0081;${time};Accel;`, path],
       { env: hostEnv() },
     );
   } else if (hostPlatform() === "win32") {

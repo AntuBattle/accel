@@ -90,7 +90,7 @@ describe("what each arm serves", () => {
       expect(names).toContain(SHELL_STAND_IN);
       expect(names.filter((name) => isBridgedAppTool(name))).toEqual([]);
       expect(host.spec.instructions.base).toContain(COMMANDS_NOTE);
-      expect(host.spec.instructions.base).toContain("infinitary-task-axi progress");
+      expect(host.spec.instructions.base).toContain("accel-task-axi progress");
       expect(armMismatch("commands", "builder", host.spec.tools)).toBeUndefined();
     } finally {
       await host.close();
@@ -106,7 +106,7 @@ describe("what each arm serves", () => {
       // One call template per served verb (INF-13056, part `call-templates`).
       const verbs = note
         .split("\n")
-        .filter((line) => line.startsWith("  - `infinitary-task-axi "))
+        .filter((line) => line.startsWith("  - `accel-task-axi "))
         .map((line) => line.split(" ")[4]);
       expect(verbs).toContain("report");
       expect(verbs).toContain("progress");
@@ -192,7 +192,7 @@ describe("what each arm serves", () => {
         expect(host.spec.instructions.base).toContain(COMMANDS_NOTE);
         expect(JSON.stringify(host.spec.instructions)).not.toContain("mcp__infinitary__report");
       }
-      expect(pictures.spec.instructions.base).toContain("infinitary-task-axi report");
+      expect(pictures.spec.instructions.base).toContain("accel-task-axi report");
       const readerNames = reader.spec.tools.map((tool) => tool.name);
       expect(readerNames).toEqual(expect.arrayContaining(["github_read", "report"]));
       expect(readerNames).not.toContain(SHELL_STAND_IN);
@@ -275,7 +275,7 @@ describe("what each arm serves", () => {
     applyToolArm("tools", env);
     expect(env).toEqual({});
     applyToolArm("commands", env);
-    expect(env).toEqual({ INFINITARY_APP_TOOL_COMMANDS: "all" });
+    expect(env).toEqual({ ACCEL_APP_TOOL_COMMANDS: "all" });
     expect(armSwitch("commands")("claude")).toBe(true);
     expect(armSwitch("commands")("pi")).toBe(true);
     expect(armSwitch("tools")("claude")).toBe(false);
@@ -295,11 +295,11 @@ describe("the shell stand-in", () => {
 
   it("runs a task command through the bridge to the tool the tools arm serves", async () => {
     await withShell(async (run) => {
-      const answer = await run("infinitary-task-axi progress --text 'Reading the failed job log'");
+      const answer = await run("accel-task-axi progress --text 'Reading the failed job log'");
       expect(shellCallOf(answer)).toMatchObject({
         exitCode: 0,
         kind: "call",
-        command: "infinitary-task-axi",
+        command: "accel-task-axi",
         verb: "progress",
         tool: "note_progress",
         params: { text: "Reading the failed job log" },
@@ -341,8 +341,8 @@ describe("the shell stand-in", () => {
       );
     const shell = commandShell({ appTools });
     const before = process.exitCode;
-    const refused = shell.run({ command: "infinitary-task-axi report --text 'Done'" });
-    const noted = shell.run({ command: "infinitary-task-axi progress --text 'Reading the log'" });
+    const refused = shell.run({ command: "accel-task-axi report --text 'Done'" });
+    const noted = shell.run({ command: "accel-task-axi progress --text 'Reading the log'" });
     open();
     expect(shellCallOf(await refused)).toMatchObject({ kind: "call", exitCode: 1 });
     expect(shellCallOf(await noted)).toMatchObject({ kind: "call", exitCode: 0 });
@@ -351,12 +351,12 @@ describe("the shell stand-in", () => {
 
   it("answers a help read, a malformed call, another program and a pipe without running a tool", async () => {
     await withShell(async (run) => {
-      const help = await run("infinitary-task-axi progress --help");
+      const help = await run("accel-task-axi progress --help");
       expect(shellCallOf(help)).toMatchObject({ exitCode: 0, kind: "help" });
       expect(help.text).toContain("--text");
       expect(reachedToolsOf(help)).toEqual([]);
 
-      const malformed = await run("infinitary-task-axi progress --plan nope");
+      const malformed = await run("accel-task-axi progress --plan nope");
       expect(shellCallOf(malformed)).toMatchObject({ kind: "malformed" });
       expect(shellCallOf(malformed)!.exitCode).not.toBe(0);
       expect(reachedToolsOf(malformed)).toEqual([]);
@@ -364,7 +364,7 @@ describe("the shell stand-in", () => {
       const other = await run("ls -la");
       expect(shellCallOf(other)).toMatchObject({ exitCode: 127, kind: "refused-line" });
 
-      const piped = await run("infinitary-task-axi tasks | head");
+      const piped = await run("accel-task-axi tasks | head");
       expect(shellCallOf(piped)).toMatchObject({ exitCode: 2, kind: "refused-line" });
       expect(reachedToolsOf(piped)).toEqual([]);
     });
@@ -376,7 +376,7 @@ describe("the shell stand-in", () => {
   it("runs task commands joined by ; in order, each reaching its tool", async () => {
     await withShell(async (run) => {
       const answer = await run(
-        "infinitary-task-axi progress --text 'Reading the log'; infinitary-task-axi progress --text 'Fixing the test'",
+        "accel-task-axi progress --text 'Reading the log'; accel-task-axi progress --text 'Fixing the test'",
       );
       expect(shellCallOf(answer)).toMatchObject({
         exitCode: 0,
@@ -396,7 +396,7 @@ describe("the shell stand-in", () => {
   it("runs a command after && only when the one before it succeeded, and after ; either way", async () => {
     await withShell(async (run) => {
       const stopped = await run(
-        "infinitary-task-axi progress --plan nope && infinitary-task-axi progress --text 'Fixing the test'",
+        "accel-task-axi progress --plan nope && accel-task-axi progress --text 'Fixing the test'",
       );
       expect(shellCallOf(stopped)!.steps).toHaveLength(1);
       expect(shellCallOf(stopped)).toMatchObject({ kind: "malformed" });
@@ -405,7 +405,7 @@ describe("the shell stand-in", () => {
       expect(reachedToolsOf(stopped)).toEqual([]);
 
       const went = await run(
-        "infinitary-task-axi progress --plan nope ; infinitary-task-axi progress --text 'Fixing the test'",
+        "accel-task-axi progress --plan nope ; accel-task-axi progress --text 'Fixing the test'",
       );
       expect(shellCallOf(went)).toMatchObject({
         exitCode: 0,
@@ -413,9 +413,7 @@ describe("the shell stand-in", () => {
         steps: [{ kind: "malformed" }, { kind: "call", tool: "note_progress" }],
       });
 
-      const helped = await run(
-        "infinitary-task-axi progress --help && infinitary-task-axi report --help",
-      );
+      const helped = await run("accel-task-axi progress --help && accel-task-axi report --help");
       expect(shellCallOf(helped)).toMatchObject({
         exitCode: 0,
         kind: "help",
@@ -427,9 +425,7 @@ describe("the shell stand-in", () => {
 
   it("answers another program on a line as missing and refuses a line with shell work before running any of it", async () => {
     await withShell(async (run) => {
-      const missing = await run(
-        "infinitary-task-axi progress --text 'Reading the log'; git status",
-      );
+      const missing = await run("accel-task-axi progress --text 'Reading the log'; git status");
       expect(shellCallOf(missing)).toMatchObject({
         exitCode: 127,
         kind: "call",
@@ -438,13 +434,13 @@ describe("the shell stand-in", () => {
       expect(missing.text).toContain("git: command not found");
 
       for (const line of [
-        "infinitary-task-axi progress --text 'A'; infinitary-task-axi tasks | head",
-        "infinitary-task-axi progress --text 'A' || infinitary-task-axi tasks",
-        "infinitary-task-axi progress --text 'A' && infinitary-task-axi tasks > out.txt",
-        'infinitary-task-axi progress --text "$TEXT"; infinitary-task-axi tasks',
-        "infinitary-task-axi progress --text 'A' & infinitary-task-axi tasks",
-        "infinitary-task-axi progress --text 'A' &&",
-        "; infinitary-task-axi tasks",
+        "accel-task-axi progress --text 'A'; accel-task-axi tasks | head",
+        "accel-task-axi progress --text 'A' || accel-task-axi tasks",
+        "accel-task-axi progress --text 'A' && accel-task-axi tasks > out.txt",
+        'accel-task-axi progress --text "$TEXT"; accel-task-axi tasks',
+        "accel-task-axi progress --text 'A' & accel-task-axi tasks",
+        "accel-task-axi progress --text 'A' &&",
+        "; accel-task-axi tasks",
       ]) {
         const refused = await run(line);
         expect(shellCallOf(refused), line).toEqual({ exitCode: 2, kind: "refused-line" });
@@ -488,7 +484,7 @@ describe("the shell stand-in's files", () => {
     await inArm("commands", async (run) => {
       expect(shellCallOf(await run(write(BODY, CARD)))).toMatchObject({ kind: "file" });
       for (const named of [`--body-file ${BODY}`, `--body-file=${BODY}`, "--body-file plan.html"]) {
-        const sent = await run(`infinitary-card-axi emit --title 'The plan' ${named}`);
+        const sent = await run(`accel-card-axi emit --title 'The plan' ${named}`);
         expect(reachedToolsOf(sent)[0], named).toMatchObject({
           tool: "emit_card",
           params: { title: "The plan", body: `${CARD}\n` },
@@ -576,7 +572,7 @@ describe("the tools arm's shell stand-in", () => {
       for (const command of [
         "git status",
         "npm run check",
-        "infinitary-task-axi progress --text 'Reading'",
+        "accel-task-axi progress --text 'Reading'",
       ]) {
         const answer = await shell.run({ command });
         expect(shellCallOf(answer), command).toEqual({ exitCode: 127, kind: "refused-line" });
@@ -618,7 +614,7 @@ describe("a help read in the commands arm", () => {
         }),
       );
     const help = (
-      await commandShell({ appTools }).run({ command: "infinitary-card-axi emit --help --full" })
+      await commandShell({ appTools }).run({ command: "accel-card-axi emit --help --full" })
     ).text;
     const cut = boundedToolText(help, budget);
     expect(Buffer.byteLength(cut)).toBeLessThanOrEqual(budget);
@@ -640,7 +636,7 @@ describe("a help read in the commands arm", () => {
   it("serves no answer past its budget, whole when it fits and marked when cut, up to 400 bytes", () => {
     const texts = [
       "",
-      "infinitary-task-axi progress --text 'Reading the failed run'",
+      "accel-task-axi progress --text 'Reading the failed run'",
       "Groß café, naïve façade: two-byte letters in a line of help.",
       "日本語のヘルプ: three-byte characters in every place.",
       "🙂 four-byte 🧭 characters 🚀 between words 🛠️",
@@ -677,7 +673,7 @@ describe("a help read in the commands arm", () => {
     const api = await scriptedEndpoint((messages) =>
       messages.at(-1)!.role === "tool"
         ? undefined
-        : { name: SHELL_STAND_IN, args: { command: "infinitary-card-axi emit --help --full" } },
+        : { name: SHELL_STAND_IN, args: { command: "accel-card-axi emit --help --full" } },
     );
     closeProvider = api.close;
     const opts = { ...options(scratchDir("eval-arm-help-")), arm: "commands" as const };
@@ -783,7 +779,7 @@ describe("a line of several task commands in a case", () => {
             name: SHELL_STAND_IN,
             args: {
               command:
-                "infinitary-task-axi progress --text 'Reading the log' && infinitary-task-axi progress --text 'Fixing the test'",
+                "accel-task-axi progress --text 'Reading the log' && accel-task-axi progress --text 'Fixing the test'",
             },
           },
     );

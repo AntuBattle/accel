@@ -338,7 +338,7 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding a Mac by its address over Remote Lo
         {
           waiting: `Waiting for a yes on ${deviceLabel(device)}.`,
           refused: `Not now, said the person at ${deviceLabel(device)}.`,
-          "no-run": `Infinitary is not running on ${deviceLabel(device)}, so nothing there can ask its person for a yes. Start Infinitary there, then update again.`,
+          "no-run": `Accel is not running on ${deviceLabel(device)}, so nothing there can ask its person for a yes. Start Accel there, then update again.`,
         }[state],
       );
       expect(refused).toBeInstanceOf(RemoteLoginRefusedError);

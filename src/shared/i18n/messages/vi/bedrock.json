@@ -3,7 +3,7 @@
   "bedrockAddressMoved": "{host} hiện trỏ đến một nơi khác với lúc bạn phê duyệt. Hãy đăng nhập lại vào Amazon Bedrock để phê duyệt.",
   "bedrockAddressNotFound": "Không tìm thấy {host}.",
   "bedrockAddressPlainHttp": "http thường chỉ dùng cho địa chỉ trên máy tính này: hãy dùng địa chỉ https của tổ chức bạn.",
-  "bedrockAddressRefused": "{host} trỏ đến một nơi mà Infinitary không kết nối tới.",
+  "bedrockAddressRefused": "{host} trỏ đến một nơi mà Accel không kết nối tới.",
   "bedrockSecureConnectionFailed": "Không thể thiết lập kết nối bảo mật đến {host}. Hãy kiểm tra xem máy tính này có tin cậy chứng chỉ của máy chủ đó không.",
   "bedrockSignInAddress": "Nhập địa chỉ Amazon Bedrock của tổ chức bạn.",
   "bedrockSignInApproveLocal": "Các yêu cầu sẽ đi đến {host}, trên máy tính này.",

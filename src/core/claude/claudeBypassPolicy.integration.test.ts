@@ -273,7 +273,7 @@ describe("a Claude Code policy that turns permission bypass off and leaves auto 
 
   // INF-10838, the captain: "when we know claude ... is forced to auto review, we
   // should disable ours to avoid double gates".
-  it("asks Infinitary's gate with the client's own review marked, so no second reviewer runs", async () => {
+  it("asks Accel's gate with the client's own review marked, so no second reviewer runs", async () => {
     const b = claudeSeatBox(api, undefined, BYPASS_OFF);
     const gate = standInGate(true);
     const run = await crewRuns(
@@ -561,7 +561,7 @@ describe("the crew's approval mode with no Claude Code policy", () => {
     expect(b.logs.filter((line) => line.includes("permission mode"))).toEqual([]);
   });
 
-  it("runs a command Infinitary's gate allows under Automatic review, with no client reviewer", async () => {
+  it("runs a command Accel's gate allows under Automatic review, with no client reviewer", async () => {
     const b = claudeSeatBox(api);
     const gate = standInGate(true);
     const run = await crewRuns(b, "touch MARKER", ALLOWS, undefined, { mode: "auto" }, gate.ask);

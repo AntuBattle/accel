@@ -718,7 +718,7 @@ describe("AutomaticPlacement's word on a computer a started task cannot move to"
       ],
       [
         { ...mini, signIns: null },
-        "Infinitary could not read whether Mac mini is signed in to github.com.",
+        "Accel could not read whether Mac mini is signed in to github.com.",
       ],
     ] as const) {
       const w = answering(answer);
@@ -765,7 +765,7 @@ describe("AutomaticPlacement's word on a computer a started task cannot move to"
       [signedInTo().forges.signIns, notHere],
       [signedInTo({ host: "github.com", state: "needs_reauth" }).forges.signIns, notHere],
       [signedInTo({ host: "github.com", state: "ok" }).forges.signIns, undefined],
-      [undefined, `Infinitary could not read whether ${HERE.This} is signed in to github.com.`],
+      [undefined, `Accel could not read whether ${HERE.This} is signed in to github.com.`],
     ] as const) {
       const w = world(undefined, listed ? { forgeSignIns: () => [...listed] } : {});
       try {
@@ -805,7 +805,7 @@ describe("AutomaticPlacement's word on a computer a started task cannot move to"
       push: () => {},
     });
     const unread = (name: string) =>
-      `Infinitary could not read whether ${name} is signed in to github.com.`;
+      `Accel could not read whether ${name} is signed in to github.com.`;
     const lapsed = (name: string) => `${name} is not signed in to github.com, where ledger lives.`;
     const read = async (): Promise<[string | undefined, string | undefined]> => {
       const home = world(undefined, { forgeSignIns: () => owner.view().signIns });
@@ -843,7 +843,7 @@ describe("AutomaticPlacement's word on a computer a started task cannot move to"
   // a computer that stops answering while it is read says so as a fact, so
   // the home move's Ready list names that computer, never the task.
   it("says the computer did not answer when its facts ask is lost or its connection is gone, never for a computer on an older version", async () => {
-    const unread = "Infinitary could not read what Mac mini runs.";
+    const unread = "Accel could not read what Mac mini runs.";
     const asked = (version: { contract: string } | undefined) =>
       world(undefined, {
         work: {

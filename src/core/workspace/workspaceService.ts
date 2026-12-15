@@ -677,7 +677,7 @@ export class WorkspaceService {
     await git(dir, ["config", "user.email", APP_GIT_EMAIL]);
     await writeFile(
       join(dir, "README.md"),
-      "# Infinitary workspace\n\nThe app-managed default workspace. Tasks not tied to a registered repo run here, one git worktree per task.\n",
+      "# Accel workspace\n\nThe app-managed default workspace. Tasks not tied to a registered repo run here, one git worktree per task.\n",
     );
     await git(dir, ["add", "-A"]);
     await git(dir, ["commit", "-m", "initialize default workspace"]);

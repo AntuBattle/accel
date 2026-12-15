@@ -7,7 +7,7 @@ import { GATE_HOME_TITLE, gateIntro, gateMoveLater, gateWhere } from "./firstRun
  */
 describe("first-run gate words", () => {
   it("welcomes the captain in the first mate's voice and asks where it lives", () => {
-    expect(GATE_HOME_TITLE).toBe("Welcome aboard Infinitary, Captain");
+    expect(GATE_HOME_TITLE).toBe("Welcome aboard Accel, Captain");
     expect(gateIntro()).toBe("I'm your first mate. I'll help you manage the rest of the crew.");
     expect(gateWhere()).toBe(
       "Where should I live? Pick a computer that stays on as much as possible.",

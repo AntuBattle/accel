@@ -276,7 +276,7 @@ describe("what of a shell command leaves (bounded check)", () => {
       }
   });
 
-  it("names a background job's end under Infinitary's own name, with its code and time", () => {
+  it("names a background job's end under Accel's own name, with its code and time", () => {
     const { text, flat } = sent(
       {
         ...BASE,

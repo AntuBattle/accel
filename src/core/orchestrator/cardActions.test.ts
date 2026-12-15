@@ -415,7 +415,7 @@ describe("a crewmate's integration approval card (INF-2993)", () => {
   });
 
   /**
-   * `infinitary-axi` as the captain runs it, reaching this harness's card
+   * `accel-axi` as the captain runs it, reaching this harness's card
    * actions the way the app's door does: a typed refusal is the press's
    * `refusal`, any other throw the request's refused words.
    */

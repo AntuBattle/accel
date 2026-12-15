@@ -625,7 +625,7 @@ describe("the typed wake envelope (the primitives review, P3)", () => {
 
     it("allows one alpha freeze summary per installed version after ack, dismissal and restart (INF-2205)", () => {
       const { db, inbox, clock, now } = setup();
-      const project = { id: "infinitary", name: "Infinitary" };
+      const project = { id: "infinitary", name: "Accel" };
       const interrupted = {
         incidentId: "native-wait",
         status: "interrupted" as const,

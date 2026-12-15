@@ -55,4 +55,4 @@ export function needsReauthCopy(
 }
 
 export const NEEDS_REAUTH_CONSEQUENCE =
-  "Infinitary cannot use this subscription until you sign in again.";
+  "Accel cannot use this subscription until you sign in again.";

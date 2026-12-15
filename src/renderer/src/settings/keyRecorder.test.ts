@@ -82,7 +82,7 @@ describe("Keyboard settings' recorder", () => {
     expect(recorderVerdict("cards.next", null, DEFAULT_BINDINGS)).toEqual({ kind: "empty" });
     expect(recorderVerdict("cards.next", { key: "q", meta: true }, DEFAULT_BINDINGS)).toEqual({
       kind: "refused",
-      reason: "⌘Q quits Infinitary",
+      reason: "⌘Q quits Accel",
     });
     expect(
       recorderVerdict("cards.next", { key: "]", meta: true, shift: true }, DEFAULT_BINDINGS),

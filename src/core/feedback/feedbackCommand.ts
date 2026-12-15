@@ -14,7 +14,7 @@ import {
 import { guardMatches, guardRefusal, type HeldIdentifier } from "./guard";
 
 /**
- * What `infinitary-feedback-axi` reaches for one task (docs/feedback.md;
+ * What `accel-feedback-axi` reaches for one task (docs/feedback.md;
  * docs/axi-commands.md, "The feedback command"): the diagnostics it would
  * carry, the project's similar issues, and a draft kept for the captain's
  * click. Every decision is the host's: the destination is the build's own

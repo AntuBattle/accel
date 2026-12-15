@@ -76,7 +76,7 @@ export class ManagedPolicyOwner {
     private readonly places: PolicyPlaces,
     private readonly io: PolicyIo,
     first: ManagedPolicy,
-    private readonly addressOptions: PolicyAddressOptions = { userAgent: "Infinitary" },
+    private readonly addressOptions: PolicyAddressOptions = { userAgent: "Accel" },
   ) {
     this.policy = first;
     this.keeping = !addressOptions.loadOnly;

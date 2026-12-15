@@ -810,7 +810,7 @@ describe("automatic fseventsd restart compatibility", () => {
     author: "host",
     priority: 30,
     title: "I found a memory problem on Work Mac",
-    meta: "Infinitary",
+    meta: "Accel",
     body: "<p>75 GB</p>",
     actions: [
       {

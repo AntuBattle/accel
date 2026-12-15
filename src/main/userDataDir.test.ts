@@ -22,9 +22,9 @@ function input(overrides: Partial<UserDataInput> = {}): UserDataInput {
   };
 }
 
-const releasePackageJson = () => JSON.stringify({ name: "infinitary", version: "0.1.1" });
+const releasePackageJson = () => JSON.stringify({ name: "accel", version: "0.1.1" });
 const devBundlePackageJson = () =>
-  JSON.stringify({ name: "infinitary", version: "0.1.1", infinitaryBuildFlavor: "dev" });
+  JSON.stringify({ name: "accel", version: "0.1.1", infinitaryBuildFlavor: "dev" });
 
 describe("chooseUserDataDir", () => {
   // The captain's ask on INF-5635's plan: pnpm dev opens the person's own saved data.
@@ -32,14 +32,14 @@ describe("chooseUserDataDir", () => {
     expect(chooseUserDataDir(input())).toEqual({
       kind: "flavor",
       flavor: "release",
-      dir: `${appData}/infinitary`,
+      dir: `${appData}/accel`,
     });
   });
 
   it("opens the dev folder in the local dev bundle", () => {
     expect(
       chooseUserDataDir(input({ packaged: true, readAppPackageJson: devBundlePackageJson })),
-    ).toEqual({ kind: "flavor", flavor: "dev", dir: `${appData}/infinitary-dev` });
+    ).toEqual({ kind: "flavor", flavor: "dev", dir: `${appData}/accel-dev` });
     // Stamped under Firstmate 3000's older key, it is still the dev bundle.
     const older = () =>
       JSON.stringify({ name: "firstmate-3000", version: "0.1.1", fm3000BuildFlavor: "dev" });
@@ -48,10 +48,10 @@ describe("chooseUserDataDir", () => {
     });
   });
 
-  it("opens the release's own folder, Infinitary's", () => {
+  it("opens the release's own folder, Accel's", () => {
     expect(
       chooseUserDataDir(input({ packaged: true, readAppPackageJson: releasePackageJson })),
-    ).toEqual({ kind: "flavor", flavor: "release", dir: `${appData}/infinitary` });
+    ).toEqual({ kind: "flavor", flavor: "release", dir: `${appData}/accel` });
   });
 
   it("reads an unreadable or foreign package.json as the release", () => {
@@ -64,7 +64,7 @@ describe("chooseUserDataDir", () => {
     ]) {
       expect(chooseUserDataDir(input({ packaged: true, readAppPackageJson }))).toMatchObject({
         flavor: "release",
-        dir: `${appData}/infinitary`,
+        dir: `${appData}/accel`,
       });
     }
   });

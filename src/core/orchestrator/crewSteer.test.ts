@@ -132,7 +132,7 @@ describe("a crewmate's steer, as CrewSteer delivers it", () => {
         response: { mode: "expected" },
       }),
     ).rejects.toThrow(
-      "Update Infinitary on the work computer before requesting a tracked response. Nothing was sent.",
+      "Update Accel on the work computer before requesting a tracked response. Nothing was sent.",
     );
 
     // The two requests written above are the only rows: no refused steer reached the lane.
@@ -533,7 +533,7 @@ describe("a crewmate's steer, as CrewSteer delivers it", () => {
     );
     h.tasks.placement.setDevice(h.taskId, MINI);
     await expect(h.supervisor.sessions.handFiles("t-finder", h.taskId)).rejects.toThrow(
-      `${key(h.taskId)} runs on Studio Mac mini, which needs an update to Infinitary before it can take handed files.`,
+      `${key(h.taskId)} runs on Studio Mac mini, which needs an update to Accel before it can take handed files.`,
     );
     expect(sourceFile).not.toHaveBeenCalled();
 
@@ -562,7 +562,7 @@ describe("a crewmate's steer, as CrewSteer delivers it", () => {
     expect(h.supervisor.sessions.outsideFileRefusal(h.taskId)).toBeUndefined();
     h.tasks.placement.setDevice(h.taskId, MINI);
     const refusal =
-      "update Infinitary on Studio Mac mini before a file from outside can be saved into this task's folder there.";
+      "update Accel on Studio Mac mini before a file from outside can be saved into this task's folder there.";
     expect(h.supervisor.sessions.outsideFileRefusal(h.taskId)).toBe(refusal);
     await expect(
       h.supervisor.sessions.saveOutsideFile(h.taskId, "invoice.pdf", bytes),
@@ -1282,7 +1282,7 @@ describe("a crewmate's steer, as CrewSteer delivers it", () => {
       const h = await placed();
       const line = { files: [{ name: "notes.md", text: notes }] };
       const update =
-        "Update Infinitary on the work computer before it can receive this message’s attachments.";
+        "Update Accel on the work computer before it can receive this message’s attachments.";
       expect(await h.supervisor.steer.steerFromCrewmateTab(h.taskId, "", line)).toEqual({
         ok: false,
         text: update,
@@ -1343,10 +1343,10 @@ describe("a crewmate's steer, as CrewSteer delivers it", () => {
           undefined,
           files,
         ),
-      ).toThrow("Update Infinitary on the work computer");
+      ).toThrow("Update Accel on the work computer");
       // Got it with the same files is refused before it closes the note, which stays up.
       expect(() => h.supervisor.pressNote(cardId, undefined, { answers: [], files })).toThrow(
-        "Update Infinitary on the work computer",
+        "Update Accel on the work computer",
       );
       expect(h.supervisor.cards.shown(cardId)?.id).toBe(cardId);
       expect(captainLines()).toEqual([]);

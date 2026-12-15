@@ -137,7 +137,7 @@ export function agyFieldGuide(tools: readonly BoundTool[]): string {
   }
   if (sections.length === 0) return "";
   // i18n-exempt: served to the model, never shown
-  return `What each field of Infinitary's tools means. Antigravity counts every tool's schema against a budget it shares with skills and cuts tools past it, so the tools reach you with bare schemas and their field notes are here. A path names a field inside a field with a dot, an array's items with [] and the nth shape a field may take with |n.\n<tool_fields>\n${sections.join("\n\n")}\n</tool_fields>`;
+  return `What each field of Accel's tools means. Antigravity counts every tool's schema against a budget it shares with skills and cuts tools past it, so the tools reach you with bare schemas and their field notes are here. A path names a field inside a field with a dot, an array's items with [] and the nth shape a field may take with |n.\n<tool_fields>\n${sections.join("\n\n")}\n</tool_fields>`;
 }
 
 /**

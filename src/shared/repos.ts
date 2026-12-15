@@ -251,7 +251,7 @@ export const repoHostSchema = z
 export type RepoHost = z.infer<typeof repoHostSchema>;
 
 export const BATCH_HOST_REFUSAL =
-  "Batched pull requests need a host where Infinitary can open and merge a batch pull request, and this project's host has none it can use yet. Choose pull requests or a local merge.";
+  "Batched pull requests need a host where Accel can open and merge a batch pull request, and this project's host has none it can use yet. Choose pull requests or a local merge.";
 
 /**
  * Whether a project's host takes a batch pull request, so it may choose

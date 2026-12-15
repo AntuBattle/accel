@@ -28,19 +28,19 @@ export const STANDBY_WORDS = {
   away: (name: string) =>
     `${name} is out of reach, so its copy lacks what your first mate saved since. It catches up once it is back.`,
   needsUpdate: (name: string) =>
-    `${name} runs an older Infinitary that cannot keep a copy. Update it there.`,
+    `${name} runs an older Accel that cannot keep a copy. Update it there.`,
   inSync: (name: string) => `${name}'s copy is in sync with your first mate.`,
   noCopies: "This first mate cannot keep a copy on another computer.",
   // Whether this copy reaches each other copy (docs/devices.md, "Copies that reach each other").
   peerReaches: (name: string, other: string) => `${name} reaches the copy on ${other}.`,
   peerUnreached: (name: string, other: string, bothMacs: boolean) =>
-    `${name} cannot reach the copy on ${other}.${bothMacs ? " macOS lets Infinitary on each of them use your local network only once someone there allows it." : ""}`,
+    `${name} cannot reach the copy on ${other}.${bothMacs ? " macOS lets Accel on each of them use your local network only once someone there allows it." : ""}`,
   peerNoAddress: (name: string, other: string) =>
     `${name} has not heard where the copy on ${other} listens. It hears once ${other} is next in reach of your first mate.`,
   peerOlder: (other: string) =>
-    `${other} runs an older Infinitary that other copies cannot reach. Update it there.`,
+    `${other} runs an older Accel that other copies cannot reach. Update it there.`,
   peersOlder: (name: string) =>
-    `${name} runs an older Infinitary that cannot reach the other copies. Update it there.`,
+    `${name} runs an older Accel that cannot reach the other copies. Update it there.`,
   secretsKept: (name: string) =>
     `${name} keeps your Secrets, sealed with its own lock. They work there if it takes over.`,
   secretsNone: (name: string) =>
@@ -50,7 +50,7 @@ export const STANDBY_WORDS = {
   secretsAway: (name: string) =>
     `${name} keeps none of your Secrets and is out of reach. Keep them there once it is back.`,
   secretsNeedsUpdate: (name: string) =>
-    `${name} runs an older Infinitary that cannot keep your Secrets. Update it there.`,
+    `${name} runs an older Accel that cannot keep your Secrets. Update it there.`,
   secretsCannot: (name: string) =>
     `${name} cannot keep your Secrets: it has no keychain or way to confirm you there.`,
   secretsRefused: (name: string) =>
@@ -95,7 +95,7 @@ export const TAKE_OVER_WORDS = {
     `${name ?? "Your first mate's computer"} answers this computer again, so nothing is taken over.`,
   noCopy: "This computer keeps no whole copy of your first mate's record, so it cannot take over.",
   homeNeverTold:
-    "Your first mate's computer never told this one what taking over needs. Update Infinitary there first.",
+    "Your first mate's computer never told this one what taking over needs. Update Accel there first.",
   notJoined: "This computer does not run work for your first mate, so it cannot take over.",
   get firstMateHere() {
     return m.settingsTakeOverFirstMateHere();
@@ -106,7 +106,7 @@ export const TAKE_OVER_WORDS = {
   otherTookOver: (other: string) =>
     `${other} heard that another computer already took over, so nothing is taken over here.`,
   newerCannotGive: (other: string) =>
-    `${other} keeps a newer copy, and its version cannot hand it over. Update Infinitary there, or take over there instead.`,
+    `${other} keeps a newer copy, and its version cannot hand it over. Update Accel there, or take over there instead.`,
   newerMoved: (other: string) =>
     `${other}'s newer copy kept changing while it was brought in, so your first mate's computer may still be running. Nothing is taken over.`,
   failed: (why: string) => `This computer could not take over, and its copy is as it was. ${why}`,

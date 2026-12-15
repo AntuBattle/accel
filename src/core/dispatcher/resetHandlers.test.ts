@@ -46,7 +46,7 @@ function setup(
   } as unknown as CoreServices;
   const handlers = resetHandlers(services, {
     resetForController: async () => {
-      if (!accepts) throw new Error("Infinitary is still starting.");
+      if (!accepts) throw new Error("Accel is still starting.");
       asked += 1;
     },
   });
@@ -75,7 +75,7 @@ describe("a reset asked by a controlling computer", () => {
     const { handlers, removed } = setup([laptop], false);
     await expect(
       asAView(() => handlers["inf:home-reset:start"](), { view: "laptop" }),
-    ).rejects.toThrow("Infinitary is still starting.");
+    ).rejects.toThrow("Accel is still starting.");
     await handlers["inf:app:reset-prepare"]();
     expect(removed).toEqual(["laptop"]);
   });
@@ -99,7 +99,7 @@ describe("a reset asked by a controlling computer", () => {
     const handlers = resetHandlers(services, {});
     await expect(
       asAView(() => handlers["inf:home-reset:start"](), { view: "laptop" }),
-    ).rejects.toThrow("Infinitary cannot reset this computer from another one.");
+    ).rejects.toThrow("Accel cannot reset this computer from another one.");
   });
 });
 

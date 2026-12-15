@@ -84,8 +84,8 @@ describe("an answer's window", () => {
     expect(map.some((each) => each.includes("heading"))).toBe(false);
     expect(map).toContain(`  … and ${122 - MAP_SHOWN} more parts`);
     expect(window.next).toEqual([
-      `\`infinitary-browser-axi snapshot --from ${lines.length + 1}\` reads on from line ${lines.length + 1}`,
-      "`infinitary-browser-axi snapshot --find <words>` reads the part of the page that holds them",
+      `\`accel-browser-axi snapshot --from ${lines.length + 1}\` reads on from line ${lines.length + 1}`,
+      "`accel-browser-axi snapshot --find <words>` reads the part of the page that holds them",
     ]);
   });
 
@@ -122,7 +122,7 @@ describe("an answer's window", () => {
     // The next line names the first line past this window that holds them.
     const next = all.next
       .map((each) =>
-        /^`infinitary-browser-axi snapshot --find "Release 11" --from (\d+)` reads the next line that holds them$/.exec(
+        /^`accel-browser-axi snapshot --find "Release 11" --from (\d+)` reads the next line that holds them$/.exec(
           each,
         ),
       )
@@ -148,7 +148,7 @@ describe("an answer's window", () => {
     ];
     expect(linesHolding(page, "the tail")).toEqual([0]);
     expect(windowOf(page, { kind: "top" }).next).toContain(
-      "`infinitary-browser-axi snapshot @g1:e1` reads line 1's passage in full",
+      "`accel-browser-axi snapshot @g1:e1` reads line 1's passage in full",
     );
   });
 

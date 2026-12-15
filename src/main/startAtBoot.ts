@@ -57,26 +57,26 @@ import { commandWords } from "./workCommand";
 export const BOOT_WORDS = {
   usage: [
     "Usage: infinitary start-at-boot [--settings <file>] | --off",
-    "Starts Infinitary with no window whenever this computer starts, as this user.",
+    "Starts Accel with no window whenever this computer starts, as this user.",
     "With --settings, that run reads the file (infinitary help run). --off undoes it.",
   ],
   set: (user: string, lingers: boolean) =>
     lingers
-      ? [`Infinitary now starts whenever ${HERE.this} starts, as ${user}, before anyone logs in.`]
+      ? [`Accel now starts whenever ${HERE.this} starts, as ${user}, before anyone logs in.`]
       : [
-          `Infinitary now starts whenever ${user} logs in.`,
+          `Accel now starts whenever ${user} logs in.`,
           `To start it whenever ${HERE.this} starts, before anyone logs in, an administrator runs this once:`,
           `sudo loginctl enable-linger ${user}`,
         ],
   startedNow: "It is starting now.",
   openNow: [
-    "Infinitary is open here now, so it starts the next time instead.",
-    "To start it sooner, quit Infinitary, then run this again.",
+    "Accel is open here now, so it starts the next time instead.",
+    "To start it sooner, quit Accel, then run this again.",
   ],
   log: (label: string) => `What it says: journalctl --user -u ${label}`,
   macLog: (file: string) => `What it says: ${file}`,
-  off: (user: string) => [`Infinitary no longer starts at boot as ${user}.`],
-  wasOff: (user: string) => [`Infinitary was not set to start at boot as ${user}.`],
+  off: (user: string) => [`Accel no longer starts at boot as ${user}.`],
+  wasOff: (user: string) => [`Accel was not set to start at boot as ${user}.`],
   /** Linux's --off: the service and its link are gone, and systemd would not stop the run going now. */
   linuxStopRefused: (user: string, reason: string) => [
     m.bootOffStopRefusedLinux({ user, reason }),
@@ -89,16 +89,16 @@ export const BOOT_WORDS = {
   ],
   /** No systemctl to ask, or systemd does not run here: nothing can start the service. */
   noSystemd: [
-    `${HERE.This} has no systemd for this user, so Infinitary cannot start at boot here.`,
+    `${HERE.This} has no systemd for this user, so Accel cannot start at boot here.`,
     "infinitary help run lists other ways to start it.",
   ],
   /** Whether systemd runs here could not be read, so nothing was set up. */
   systemdUnknown: (user: string) => [
-    `Infinitary could not check whether systemd runs on ${HERE.this}, so it set nothing up.`,
+    `Accel could not check whether systemd runs on ${HERE.this}, so it set nothing up.`,
     `Run this again where ${user} is logged in, such as over SSH, or see infinitary help run for other ways to start it.`,
   ],
   macSet: (user: string) => [
-    `Infinitary now starts whenever ${user} logs in.`,
+    `Accel now starts whenever ${user} logs in.`,
     `It stops when ${user} logs out, and nothing runs while ${HERE.this} waits at its login window.`,
     `To start it whenever ${HERE.this} starts, turn on automatic log in for ${user} in System Settings > Users & Groups.`,
     `macOS offers automatic log in only with FileVault off; with FileVault on, the password typed when ${HERE.this} starts logs ${user} in.`,
@@ -107,36 +107,36 @@ export const BOOT_WORDS = {
   macNextLogIn: (user: string) => `It starts the next time ${user} logs in.`,
   /** The login agent an earlier `infinitary help run` showed how to save by hand, which starts it too. */
   macHandAgent: (file: string) =>
-    `A login agent saved by hand, ${file}, also starts Infinitary; remove that file so only this one does.`,
+    `A login agent saved by hand, ${file}, also starts Accel; remove that file so only this one does.`,
   /** That agent, left after --off, which still starts it. */
   macHandAgentOff: (file: string) =>
-    `A login agent saved by hand, ${file}, still starts Infinitary; remove that file to stop it.`,
+    `A login agent saved by hand, ${file}, still starts Accel; remove that file to stop it.`,
   /** The system job an administrator put in place earlier, which still starts first, and the one line that takes it away. */
   macEarlier: (line: string) => [
-    "An administrator set Infinitary up earlier to start before anyone logs in. That run cannot use the Keychain, and it keeps this one from starting.",
+    "An administrator set Accel up earlier to start before anyone logs in. That run cannot use the Keychain, and it keeps this one from starting.",
     "To take it away, an administrator runs this once:",
     line,
   ],
   /** The system job an administrator put in place earlier, and the one line that takes it away. */
   macOff: (user: string, line: string) => [
-    `To stop Infinitary starting at boot as ${user}, an administrator runs this once:`,
+    `To stop Accel starting at boot as ${user}, an administrator runs this once:`,
     line,
   ],
-  couldNot: (reason: string) => [`Infinitary could not set up its start at boot: ${reason}`],
+  couldNot: (reason: string) => [`Accel could not set up its start at boot: ${reason}`],
   windowsSet: (user: string) => [
-    `Infinitary now starts whenever ${user} signs in to Windows.`,
+    `Accel now starts whenever ${user} signs in to Windows.`,
     `It stops when ${user} signs out, and nothing runs while ${HERE.this} waits at its sign-in screen.`,
-    `If it stops on its own, it starts again the next time ${user} signs in, or when Infinitary's window opens.`,
+    `If it stops on its own, it starts again the next time ${user} signs in, or when Accel's window opens.`,
   ],
   /** Windows' task, not started now: Task Scheduler refused to start it. */
   windowsNextSignIn: (user: string) => `It starts the next time ${user} signs in.`,
   /** Windows' task, taken away while a run it started may still be going. */
   windowsOff: (user: string) => [
-    `Infinitary no longer starts when ${user} signs in.`,
+    `Accel no longer starts when ${user} signs in.`,
     "A run going now keeps going until it is stopped.",
   ],
   noTaskScheduler: [
-    `${HERE.This} has no Task Scheduler for this user, so Infinitary cannot start at sign-in here.`,
+    `${HERE.This} has no Task Scheduler for this user, so Accel cannot start at sign-in here.`,
     "infinitary help run lists other ways to start it.",
   ],
 } as const;
@@ -573,7 +573,7 @@ export function helpWords(
     };
   const usage = [
     "Usage: infinitary <command>",
-    "  run              Starts Infinitary here with no window, until it is stopped.",
+    "  run              Starts Accel here with no window, until it is stopped.",
     "  status           Says whether it runs, and why it last stopped.",
     "  link             Prints a link for another computer, or a code for a phone.",
     "  start-at-boot    Starts it with no window whenever this computer starts.",

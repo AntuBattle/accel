@@ -15,7 +15,7 @@ export type AnsweredRead = { tool: string; since: number };
 /** The answer a read the app gave up on gets: it changed nothing, so asking again is safe. */
 export function answeredReadText(tool: string, waitedMs: number): string {
   const minutes = Math.max(1, Math.round(waitedMs / 60_000));
-  return `Infinitary answered this ${tool} call for you: it had no answer after ${minutes} minute${minutes === 1 ? "" : "s"}, so it may have been lost on the way. It is a read, so nothing was changed. Ask for it again if you still need it.`;
+  return `Accel answered this ${tool} call for you: it had no answer after ${minutes} minute${minutes === 1 ? "" : "s"}, so it may have been lost on the way. It is a read, so nothing was changed. Ask for it again if you still need it.`;
 }
 
 type Open = {

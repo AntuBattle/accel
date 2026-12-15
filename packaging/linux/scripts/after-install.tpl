@@ -40,10 +40,10 @@ done
 
 # Added: your own command on everyone's path, and its old name for one
 # release (docs/linux-packages.md, "Your own command"; docs/axi-commands.md,
-# "Infinitary from your terminal"), so a script runs infinitary-axi by its
+# "Infinitary from your terminal"), so a script runs accel-axi by its
 # short name. A path that already holds something not of this package's is
 # left as it is.
-for NAME in infinitary-axi infinitary-inbox-axi; do
+for NAME in accel-axi accel-inbox-axi; do
     LINK=/usr/bin/$NAME
     case "$(readlink "$LINK" 2>/dev/null)" in
         '/opt/${sanitizedProductName}/'*) ;;

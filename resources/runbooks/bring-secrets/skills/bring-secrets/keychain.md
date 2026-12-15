@@ -16,7 +16,7 @@ Never list the whole keychain.
 One bring per item, read as one value with its line end dropped:
 
 ```sh
-infinitary-secrets-axi bring --id keychain-npm --reason 'Move the npm token the captain keeps in the Keychain into Secrets' --from '{"tool":"macOS Keychain","source":{"run":["/usr/bin/security","find-generic-password","-s","npm","-a","me","-w"]},"reads":"value","trim":"newline","secrets":[{"name":"NPM_TOKEN"}]}'
+accel-secrets-axi bring --id keychain-npm --reason 'Move the npm token the captain keeps in the Keychain into Secrets' --from '{"tool":"macOS Keychain","source":{"run":["/usr/bin/security","find-generic-password","-s","npm","-a","me","-w"]},"reads":"value","trim":"newline","secrets":[{"name":"NPM_TOKEN"}]}'
 ```
 
 The Keychain item has no variable name: choose the name a program reads it by, such as `NPM_TOKEN`, or the one the captain gave, and a project's place where it belongs.

@@ -144,8 +144,8 @@ describe("electron-builder configuration", () => {
   const parsed = loadYamlFile("electron-builder.yml");
 
   it("carries the D-15 naming", () => {
-    expect(parsed.appId).toBe("com.getinfinitary.infinitary");
-    expect(parsed.productName).toBe("Infinitary");
+    expect(parsed.appId).toBe("io.github.antubattle.accel");
+    expect(parsed.productName).toBe("Accel");
   });
 
   it("targets macOS universal only (D-1)", () => {
@@ -454,35 +454,35 @@ describe("electron-builder configuration", () => {
   });
 
   it("ships the task commands' launcher outside the archive, executable, with each command an identical copy of it", () => {
-    // A crewmate's shell runs infinitary-browser-axi by path; a file inside app.asar cannot be run.
+    // A crewmate's shell runs accel-browser-axi by path; a file inside app.asar cannot be run.
     const entries = (parsed.extraResources as Array<{ from?: unknown; to?: unknown }>).map(
       (entry) => ({ from: entry.from, to: entry.to }),
     );
     expect(entries).toContainEqual({ from: "resources/axi-bin", to: "axi-bin" });
     // Copies, not links: a Windows checkout writes a link as a text file, and
     // the build's copy of the source cannot make one there (INF-1238).
-    const launcher = readFileSync(join(root, "resources/axi-bin/infinitary-axi"));
+    const launcher = readFileSync(join(root, "resources/axi-bin/accel-axi"));
     for (const name of [
       // INF-1894's command, which the person runs from any shell of theirs.
-      "infinitary-axi",
-      "infinitary-browser-axi",
-      "infinitary-integrations-axi",
+      "accel-axi",
+      "accel-browser-axi",
+      "accel-integrations-axi",
       // INF-2468's files command, which reads a file on another of the captain's computers.
-      "infinitary-files-axi",
+      "accel-files-axi",
       // INF-6172's feedback command, which drafts a /feedback report for the captain's click.
-      "infinitary-feedback-axi",
-      // INF-1214's inbox command, now infinitary-axi's old name for one release (INF-1894).
-      "infinitary-inbox-axi",
-      "infinitary-secrets-axi",
+      "accel-feedback-axi",
+      // INF-1214's inbox command, now accel-axi's old name for one release (INF-1894).
+      "accel-inbox-axi",
+      "accel-secrets-axi",
       // INF-3447 piece 1's stops command, which registers how to stop what a task leaves running.
-      "infinitary-stops-axi",
+      "accel-stops-axi",
       // INF-9584 part 1's six bridged crewmate app-tool commands.
-      "infinitary-task-axi",
-      "infinitary-card-axi",
-      "infinitary-change-axi",
-      "infinitary-forge-axi",
-      "infinitary-knowledge-axi",
-      "infinitary-panel-axi",
+      "accel-task-axi",
+      "accel-card-axi",
+      "accel-change-axi",
+      "accel-forge-axi",
+      "accel-knowledge-axi",
+      "accel-panel-axi",
       // Firstmate 3000's name for the command stays, for a crewmate told it before the rename.
       "fm-browser-axi",
     ]) {
@@ -492,32 +492,32 @@ describe("electron-builder configuration", () => {
       expect(readFileSync(path).equals(launcher), name).toBe(true);
     }
     // INF-9314 part 2: Windows PowerShell launchers beside every crew task command,
-    // never beside the captain's own infinitary-axi or infinitary-inbox-axi.
+    // never beside the captain's own accel-axi or accel-inbox-axi.
     const winLaunch = join(root, "resources/axi-bin/infinitary-win-launch");
     expect(lstatSync(winLaunch).isFile(), "infinitary-win-launch").toBe(true);
     expect(statSync(winLaunch).mode & 0o111, "infinitary-win-launch").toBe(0o111);
-    const cmdLauncher = readFileSync(join(root, "resources/axi-bin/infinitary-load-axi.cmd"));
+    const cmdLauncher = readFileSync(join(root, "resources/axi-bin/accel-load-axi.cmd"));
     for (const name of [
-      "infinitary-browser-axi",
-      "infinitary-card-axi",
-      "infinitary-change-axi",
-      "infinitary-feedback-axi",
-      "infinitary-files-axi",
-      "infinitary-forge-axi",
-      "infinitary-integrations-axi",
-      "infinitary-knowledge-axi",
-      "infinitary-load-axi",
-      "infinitary-panel-axi",
-      "infinitary-secrets-axi",
-      "infinitary-stops-axi",
-      "infinitary-task-axi",
+      "accel-browser-axi",
+      "accel-card-axi",
+      "accel-change-axi",
+      "accel-feedback-axi",
+      "accel-files-axi",
+      "accel-forge-axi",
+      "accel-integrations-axi",
+      "accel-knowledge-axi",
+      "accel-load-axi",
+      "accel-panel-axi",
+      "accel-secrets-axi",
+      "accel-stops-axi",
+      "accel-task-axi",
     ]) {
       const cmdPath = join(root, "resources/axi-bin", `${name}.cmd`);
       expect(lstatSync(cmdPath).isFile(), `${name}.cmd`).toBe(true);
       expect(readFileSync(cmdPath).equals(cmdLauncher), `${name}.cmd`).toBe(true);
     }
-    expect(existsSync(join(root, "resources/axi-bin/infinitary-axi.cmd"))).toBe(false);
-    expect(existsSync(join(root, "resources/axi-bin/infinitary-inbox-axi.cmd"))).toBe(false);
+    expect(existsSync(join(root, "resources/axi-bin/accel-axi.cmd"))).toBe(false);
+    expect(existsSync(join(root, "resources/axi-bin/accel-inbox-axi.cmd"))).toBe(false);
   });
 
   it("ships the app's own git helper outside the archive, executable", () => {
@@ -536,9 +536,9 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
 
   it("keeps the distinct local app identity so it cannot collide with the cask app", () => {
     expect(dev.extends).toBe("./electron-builder.yml");
-    expect(dev.appId).toBe("com.getinfinitary.infinitary.dev");
-    expect(dev.productName).toBe("Infinitary Dev");
-    expect((mac.extendInfo as Record<string, unknown>).CFBundleDisplayName).toBe("Infinitary Dev");
+    expect(dev.appId).toBe("io.github.antubattle.accel.dev");
+    expect(dev.productName).toBe("Accel Dev");
+    expect((mac.extendInfo as Record<string, unknown>).CFBundleDisplayName).toBe("Accel Dev");
   });
 
   /**
@@ -1203,8 +1203,8 @@ describe("homebrew cask", () => {
   it("carries the D-15 naming and the release artifact", () => {
     expect(cask).toContain('cask "infinitary" do');
     expect(cask).toContain('version "1.2.3"');
-    expect(cask).toContain('app "Infinitary.app"');
-    expect(cask).toContain('uninstall quit: "com.getinfinitary.infinitary"');
+    expect(cask).toContain('app "Accel.app"');
+    expect(cask).toContain('uninstall quit: "io.github.antubattle.accel"');
     expect(cask).toContain("depends_on macos:");
     expect(cask).toContain('conflicts_with cask: "infinitary@alpha"');
   });
@@ -1217,9 +1217,9 @@ describe("homebrew cask", () => {
     // Electron's userData is the package.json name, not the productName
     // (src/shared/userDataFolders.ts); the dev flavor's folder is not the
     // cask's to remove.
-    expect(cask).toContain('"~/Library/Application Support/infinitary"');
+    expect(cask).toContain('"~/Library/Application Support/accel"');
     expect(cask).not.toContain("infinitary-dev");
-    expect(cask).toContain('"~/Library/Preferences/com.getinfinitary.infinitary.plist"');
+    expect(cask).toContain('"~/Library/Preferences/io.github.antubattle.accel.plist"');
   });
 });
 

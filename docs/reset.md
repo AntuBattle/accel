@@ -13,7 +13,7 @@ Cancelling it, or a confirmation that fails, changes nothing and gives focus bac
 Once confirmed, the app quits and starts again.
 
 No agent can start a reset.
-`inf:app:reset` is a host channel only the window's page reaches, and the first mate's side, `inf:app:reset-prepare`, and a controlling computer's ask, `inf:home-reset:start`, are program-only channels (`PROGRAM_ONLY_CHANNELS`) that neither the page nor `infinitary-axi` reaches; all three are destructive exceptions in the app actions coverage (`src/shared/actionCoverage.ts`).
+`inf:app:reset` is a host channel only the window's page reaches, and the first mate's side, `inf:app:reset-prepare`, and a controlling computer's ask, `inf:home-reset:start`, are program-only channels (`PROGRAM_ONLY_CHANNELS`) that neither the page nor `accel-axi` reaches; all three are destructive exceptions in the app actions coverage (`src/shared/actionCoverage.ts`).
 The reset command and the screens below ask the system's own confirmation the same way, and the command refuses where there is none to ask.
 
 ## From a computer that controls the first mate
@@ -145,7 +145,7 @@ Only a run on the person's own folder of a flavor reaches any of these, each by 
 - **Start entries**: the command's starter, let go for good; the start-at-boot entry, as `start-at-boot --off` removes it; the start-at-login item; and the background agent of work this computer runs for another home.
   The next start retries only the start-at-boot entry, since the rest needs the old folder's records.
 - **Phone keys**: the key lines phones placed in this account's `authorized_keys` to reach this computer, each ending in the phone's own comment; every other line stays.
-- **The command's link and skill**: the `infinitary-axi` link Settings made, only while it still leads to this copy's own command, and the agent skill `setup skill` wrote, only while it still reads as the app wrote it.
+- **The command's link and skill**: the `accel-axi` link Settings made, only while it still leads to this copy's own command, and the agent skill `setup skill` wrote, only while it still reads as the app wrote it.
 - **The app's own files**, cleared at the next start, once the old app no longer writes them: on a Mac its preferences, caches, the updater's downloads, its saved window state and the logs of its run and its work.
   Other systems keep these inside the data folder.
 - **The window's saved-data key**, cleared at the next start before the window opens: the key Chromium keeps in the password store to encrypt the window's cookies, on a Mac the keychain item `<name> Safe Storage` and on Linux the item of Chromium's own schema, each under the app's name.

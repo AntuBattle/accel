@@ -1125,12 +1125,12 @@ describe("a Windows copy opened on a data folder of its own", () => {
   // The hand-over reopens such a copy on that folder, so the copy reads the
   // switch as Chromium does, or an update opens the person's own folder instead.
   it.each([
-    [["Infinitary.exe", "--user-data-dir=C:\\data"], true],
-    [["Infinitary.exe", "-user-data-dir=C:\\data"], true],
-    [["Infinitary.exe", "/USER-DATA-DIR=C:\\data"], true],
-    [["Infinitary.exe", "--user-data-dir"], false],
-    [["Infinitary.exe", "--", "--user-data-dir=C:\\data"], false],
-    [["Infinitary.exe", "run"], false],
+    [["Accel.exe", "--user-data-dir=C:\\data"], true],
+    [["Accel.exe", "-user-data-dir=C:\\data"], true],
+    [["Accel.exe", "/USER-DATA-DIR=C:\\data"], true],
+    [["Accel.exe", "--user-data-dir"], false],
+    [["Accel.exe", "--", "--user-data-dir=C:\\data"], false],
+    [["Accel.exe", "run"], false],
   ])("reads %j as %s", (argv, opened) => {
     expect(openedOnSwitch(argv)).toBe(opened);
   });
@@ -1290,7 +1290,7 @@ describe("choosing Stable or Alpha outside a Mac", () => {
       },
     });
     await updates.getStatus();
-    const refusal = "The update is installing. Change channels after Infinitary restarts.";
+    const refusal = "The update is installing. Change channels after Accel restarts.";
     const installing = updates.install();
     // Before the installer starts, while the install still reads the builds file.
     await expect(updates.setChannel?.("stable")).rejects.toThrow(refusal);
@@ -1353,7 +1353,7 @@ describe("choosing Stable or Alpha outside a Mac", () => {
     releaseSecondRead();
     await vi.waitFor(() => expect(finishSecond).toBeDefined());
     await expect(updates.setChannel?.("stable")).rejects.toThrow(
-      "The update is installing. Change channels after Infinitary restarts.",
+      "The update is installing. Change channels after Accel restarts.",
     );
     finishSecond();
     expect(await second).toEqual({ ok: true });

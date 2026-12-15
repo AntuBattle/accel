@@ -4,7 +4,7 @@ import { loadDemandSchema } from "./load";
 /**
  * What a task leaves running after it closes, and how its close stops it
  * (docs/leftover-programs.md): the stops a crewmate registers with
- * `infinitary-stops-axi`, and the report the close keeps on the task's
+ * `accel-stops-axi`, and the report the close keeps on the task's
  * timeline once it ran them and ended the programs still holding the task's
  * folders. The report is a typed fact other work reads (`leftoversOf`),
  * never words to parse.
@@ -30,7 +30,7 @@ export function keepsAtClose(reason: string | null | undefined): "keep" | "remov
 }
 
 /** The command in a crewmate's shell (docs/axi-commands.md, "The stops command"). */
-export const STOPS_COMMAND = "infinitary-stops-axi";
+export const STOPS_COMMAND = "accel-stops-axi";
 
 /** A stop's label: what it stops, in the crewmate's words, as the timeline names it. */
 export const stopLabelSchema = z.string().trim().min(1).max(120);

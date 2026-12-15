@@ -59,7 +59,7 @@ describe("a terminal step's card", () => {
       `<pre class="inf-mono">cd ~/nix-config\nsudo darwin-rebuild switch --flake '.#my-mac' &amp;&amp; echo &lt;done&gt;</pre>`,
     );
     expect(body).toMatch(/<button type="button" data-inf-copy [^>]*>Copy<\/button>/);
-    expect(body).toContain("Press Run in Terminal in Infinitary's window on Studio, Build box.");
+    expect(body).toContain("Press Run in Terminal in Accel's window on Studio, Build box.");
     expect(body).toContain("In the folder /Users/sam/nix-config");
     expect(body).toContain(`At version ${VERSION}, with nothing uncommitted`);
     expect(body).toContain("The step completes when the command exits with status 0.");

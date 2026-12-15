@@ -110,13 +110,13 @@ export function personWordBox(word: PersonWord, preferred: readonly string[], pa
     word === "dock"
       ? {
           type: "info",
-          title: "Infinitary",
+          title: "Accel",
           message: m.dialogOpenInDock(),
           detail: m.dialogOpenInDockDetail(),
         }
       : {
           type: "info",
-          title: "Infinitary",
+          title: "Accel",
           message: m.dialogOpenInDock(),
           detail: m.dialogOnceClosedDetail(),
           buttons: [m.dialogLeaveIt(), m.dialogOpenOnceClosed()],

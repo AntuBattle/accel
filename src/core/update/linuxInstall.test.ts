@@ -24,7 +24,7 @@ function installer(spawnImpl = vi.fn()) {
   const appFolder = join(root, "apps");
   mkdirSync(dataRoot, { recursive: true });
   mkdirSync(appFolder, { recursive: true });
-  const target = join(appFolder, "Infinitary.AppImage");
+  const target = join(appFolder, "Accel.AppImage");
   writeFileSync(target, "the old build's bytes");
   const relaunch = vi.fn();
   const install = createLinuxInstaller({
@@ -69,7 +69,7 @@ describe("the in-app Linux update saves the crew's work before replacing the cop
       }),
     ).rejects.toThrow("Update later");
     expect(readFileSync(f.target, "utf8")).toBe("the old build's bytes");
-    expect(readdirSync(f.appFolder)).toEqual(["Infinitary.AppImage"]);
+    expect(readdirSync(f.appFolder)).toEqual(["Accel.AppImage"]);
     expect(f.relaunch).not.toHaveBeenCalled();
   });
 

@@ -135,7 +135,7 @@ describe("an outside pull request in a batch", () => {
       });
 
       expect(run(at.home, "log", "-1", "--format=%an <%ae>|%cn <%ce>", result.head ?? "")).toBe(
-        "Infinitary <infinitary@localhost>|Infinitary <infinitary@localhost>",
+        "Accel <infinitary@localhost>|Accel <infinitary@localhost>",
       );
     } finally {
       vi.unstubAllEnvs();

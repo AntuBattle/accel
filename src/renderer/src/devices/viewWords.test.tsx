@@ -122,17 +122,17 @@ describe("controlling another Mac", () => {
       "Changes are off until MacBook Pro is back. It may be asleep, or on another network.",
     );
     expect(pillWords({ ...AWAY, contact: "closed" })).toBe(
-      "Infinitary is closed on MacBook Pro. Changes are off until it opens again.",
+      "Accel is closed on MacBook Pro. Changes are off until it opens again.",
     );
     expect(pillWords({ ...PRO, readOnly: "newer-there" })).toBe(
-      "MacBook Pro has a newer Infinitary. Update Infinitary on this computer to make changes.",
+      "MacBook Pro has a newer Accel. Update Accel on this computer to make changes.",
     );
     // INF-4012 piece 2: a first mate there that still hears plain words says so, naming the side to update.
     expect(pillWords({ ...PRO, readOnly: "older-there", messagesWhileReading: true })).toBe(
-      "MacBook Pro has an older Infinitary. Your first mate still hears your messages, and buttons come back once Infinitary there is updated.",
+      "MacBook Pro has an older Accel. Your first mate still hears your messages, and buttons come back once Accel there is updated.",
     );
     expect(pillWords({ ...PRO, readOnly: "newer-there", messagesWhileReading: true })).toBe(
-      "MacBook Pro has a newer Infinitary. Your first mate still hears your messages, and buttons come back once Infinitary on this computer is updated.",
+      "MacBook Pro has a newer Accel. Your first mate still hears your messages, and buttons come back once Accel on this computer is updated.",
     );
     expect(changesOffWords(AWAY)).toBe("Changes are off until MacBook Pro is back");
     expect(notSentWords(AWAY)).toBe("Not sent. Your words stay here until MacBook Pro is back.");
@@ -157,7 +157,7 @@ describe("controlling another Mac", () => {
   // words before anything is asked of it, and a card that would need it is never sent.
   it("says the other computer needs an update when its first mate is too old", () => {
     const older: ViewMac = { ...PRO, needsUpdateThere: true };
-    const words = "Update Infinitary on MacBook Pro to do this from here.";
+    const words = "Update Accel on MacBook Pro to do this from here.";
     for (const target of ["subscriptions", "projects", "settings"] as const)
       expect(doneThereWords(older, { effect: { kind: "open", target } })).toBe(words);
     expect(
@@ -176,7 +176,7 @@ describe("controlling another Mac", () => {
   // INF-3454's plan, the captain's answer direction=catch-here: a first mate too old to take
   // Google's return from here is named, before any page opens, and so is the paste.
   it("names the first mate's computer to update for Google, and the address to paste", () => {
-    expect(googleUpdateThereWords(PRO)).toContain("Update Infinitary on MacBook Pro");
+    expect(googleUpdateThereWords(PRO)).toContain("Update Accel on MacBook Pro");
     for (const words of [
       googleUpdateThereWords(PRO),
       RETURN_PASTE_WORDS.lead("Google"),
@@ -204,12 +204,12 @@ describe("controlling another Mac", () => {
     expect(doneThereWords(PRO, browser)).toBeNull();
     const older: ViewMac = { ...PRO, browserNeedsUpdateThere: true };
     expect(doneThereWords(older, browser)).toBe(
-      "Update Infinitary on MacBook Pro to show this task's browser here.",
+      "Update Accel on MacBook Pro to show this task's browser here.",
     );
     expect(browserWaitsForUpdate(PRO)).toBe(false);
     expect(browserWaitsForUpdate(older)).toBe(true);
     expect(browserShownThereWords(older)).toEqual({
-      lead: "Update Infinitary on MacBook Pro to show this task's browser here.",
+      lead: "Update Accel on MacBook Pro to show this task's browser here.",
       detail: "Until then, only a window on MacBook Pro can show it.",
     });
     expect(firstMatePlace(PRO)).toEqual({ this: "MacBook Pro", This: "MacBook Pro" });
@@ -323,11 +323,11 @@ describe("joining another Mac at first launch", () => {
       /<button type="button"[^>]*data-join-address-chip=""[^>]*>.*Join by its address/,
     );
     const paste = render({ step: "paste", notALink: false });
-    expect(paste).toContain("Paste the link from Infinitary on your other computer");
+    expect(paste).toContain("Paste the link from Accel on your other computer");
     expect(paste).toContain('placeholder="infinitary://join?…"');
     expect(paste).toMatch(/<button[^>]*disabled=""[^>]*>Continue/);
     expect(render({ step: "paste", notALink: true }, "hello")).toContain(
-      "That is not a link from Infinitary. Copy it again on your other computer.",
+      "That is not a link from Accel. Copy it again on your other computer.",
     );
   });
 

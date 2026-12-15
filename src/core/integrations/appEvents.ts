@@ -38,7 +38,7 @@ export const TASK_TAGGED_EVENT: IntegrationEventSpec = {
   label: "Work reaches a tag",
   // i18n-exempt: served to the agents, never shown to a person
   description:
-    "One of the project's tags holds every merged part of the named tasks: each merge commit is in that tag's history, which Infinitary reads with git. Name the tasks by their keys in the tasks filter, separated by commas; a parent stands for its merged parts. The optional tag filter is a regular expression the tag's name must match, such as ^v[0-9] for one kind of tag: name a kind of tag, never a predicted tag name. The rule runs once, naming the earliest such tag. Work that closed with nothing merged never reaches a tag.",
+    "One of the project's tags holds every merged part of the named tasks: each merge commit is in that tag's history, which Accel reads with git. Name the tasks by their keys in the tasks filter, separated by commas; a parent stands for its merged parts. The optional tag filter is a regular expression the tag's name must match, such as ^v[0-9] for one kind of tag: name a kind of tag, never a predicted tag name. The rule runs once, naming the earliest such tag. Work that closed with nothing merged never reaches a tag.",
   every: TAG_LOOK_MINUTES,
   // i18n-exempt: the agents' names for the filters; Settings shows the catalog's words
   filters: [

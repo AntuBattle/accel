@@ -235,10 +235,10 @@ describe("owed-items.mjs, what a round lists", () => {
     expect(() => owedItems({ ...saved, since: null })).toThrow(/maintainer-1/);
   });
 
-  it("reads the answers infinitary-forge-axi read saves, and prints batches from the command line", () => {
+  it("reads the answers accel-forge-axi read saves, and prints batches from the command line", () => {
     const dir = mkdtempSync(join(tmpdir(), "owed-items-"));
     dirs.push(dir);
-    // The shape infinitary-forge-axi read prints, with fields picked: status lines, the items, the next page.
+    // The shape accel-forge-axi read prints, with fields picked: status lines, the items, the next page.
     writeFileSync(
       join(dir, "open-1"),
       [
@@ -266,7 +266,7 @@ describe("owed-items.mjs, what a round lists", () => {
         "    comments: 0",
         '    created_at: "2026-11-25T18:25:53Z"',
         "    author_association: CONTRIBUTOR",
-        'help[1]: "Run `infinitary-forge-axi read` for the next page"',
+        'help[1]: "Run `accel-forge-axi read` for the next page"',
       ].join("\n"),
     );
     writeFileSync(
@@ -321,7 +321,7 @@ describe("owed-items.mjs, what a round lists", () => {
   it("reads a saved workflow runs answer's nested list, and refuses one whose fields matched nothing", () => {
     const dir = mkdtempSync(join(tmpdir(), "owed-items-runs-"));
     dirs.push(dir);
-    // As infinitary-forge-axi read printed check-file-flag.yml's runs with workflow_runs.head_sha and .created_at.
+    // As accel-forge-axi read printed check-file-flag.yml's runs with workflow_runs.head_sha and .created_at.
     writeFileSync(
       join(dir, "pushes-1"),
       [

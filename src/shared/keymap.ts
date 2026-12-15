@@ -391,9 +391,9 @@ type ReservedKey = { chord: KeyChord; job: string; field?: true };
 
 /** The Mac's own keys and the app's native ones: a recording never takes them. */
 const PLATFORM_KEYS: readonly ReservedKey[] = [
-  { chord: { key: "q", meta: true }, job: "quits Infinitary" },
+  { chord: { key: "q", meta: true }, job: "quits Accel" },
   { chord: { key: "w", meta: true }, job: "closes the window" },
-  { chord: { key: "h", meta: true }, job: "hides Infinitary" },
+  { chord: { key: "h", meta: true }, job: "hides Accel" },
   { chord: { key: "h", meta: true, alt: true }, job: "hides the other apps" },
   { chord: { key: "m", meta: true }, job: "minimizes the window" },
   { chord: { key: "c", meta: true }, job: "copies" },
@@ -431,7 +431,7 @@ const PLATFORM_KEYS: readonly ReservedKey[] = [
  * the Super key belongs to the desktop too (`keyProblem`).
  */
 const CTRL_SYSTEM_KEYS: readonly ReservedKey[] = [
-  { chord: { key: "q", ctrl: true }, job: "quits Infinitary" },
+  { chord: { key: "q", ctrl: true }, job: "quits Accel" },
   { chord: { key: "w", ctrl: true }, job: "closes the window" },
   { chord: { key: "F4", alt: true }, job: "closes the window" },
   { chord: { key: "c", ctrl: true }, job: "copies" },
@@ -652,7 +652,7 @@ export function bindingWarning(
   typed?: string,
 ): string | null {
   if (commandEntry(id, panels, system)?.risk === "close" && !holdsCommandOrControl(binding, system))
-    return "One press of this key can answer or close a card. This can also happen while typing inside a card if Infinitary does not recognize its text field.";
+    return "One press of this key can answer or close a card. This can also happen while typing inside a card if Accel does not recognize its text field.";
   if (binding.when !== "not-typing" && !binding.second && holdsOptionAlone(binding, system))
     return typed &&
       [...typed].length === 1 &&

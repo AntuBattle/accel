@@ -168,7 +168,7 @@ describe("taking over from the older copy that holds the saved work", () => {
     const at = olderFolder();
     const holder = await started(at.from, ["work", "run"]);
     expect(
-      await takeOverOlderCopy(at.from, { ...at.deps, programs: ["Infinitary", "infinitary"] }),
+      await takeOverOlderCopy(at.from, { ...at.deps, programs: ["Accel", "infinitary"] }),
     ).toEqual({ kind: "left", why: "not-ours" });
     expect(stillRunning(holder)).toBe(true);
     expect(holder.said()).toEqual(["holding"]);
@@ -373,7 +373,7 @@ describe("taking over from the older copy that holds the saved work", () => {
   });
 
   // The captain's choice on the review: after the window's move the background goes to the new label, as the work run's does.
-  it("hands the older background to Infinitary's label after the window's take-over and move", async () => {
+  it("hands the older background to Accel's label after the window's take-over and move", async () => {
     const at = olderFolder();
     writeFileSync(join(at.work, "home.json"), '{"grant":"the home it joined"}\n', { mode: 0o600 });
     mkdirSync(join(at.homeDir, "Library", "LaunchAgents"), { recursive: true });

@@ -242,7 +242,7 @@ const FINDING = {
   ],
 };
 const refusal =
-  "Update Infinitary on the work computer before it can receive this message’s attachments.";
+  "Update Accel on the work computer before it can receive this message’s attachments.";
 
 describe("a card send on a computer that cannot take the extra pictures", () => {
   it("is refused before the reply, the choice or the note's press is recorded", async () => {

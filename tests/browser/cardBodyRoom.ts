@@ -10,7 +10,7 @@ export const TITLE = "Eight outside ideas wait for your pick on a plan step";
 export const TASK_TITLE = "Outside intake round";
 export const BODY = `<p>Eight outside ideas need your pick on a plan step. Their first replies already wait with the send task, so only the plan step is yours to choose.</p>
 
-<p class="inf-muted">Each plan would be an app change, exposed to everyone who uses Infinitary.</p>
+<p class="inf-muted">Each plan would be an app change, exposed to everyone who uses Accel.</p>
 
 <section>
 <h3><span class="inf-mono">#380</span> Outside events to the task that needs them</h3>

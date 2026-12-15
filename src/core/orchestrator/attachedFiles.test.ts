@@ -543,7 +543,7 @@ describe("any file attached to a message (INF-8893 part 1)", () => {
     });
   });
 
-  it("CrewSteer.steerCrewmate delivers infinitary-files-axi get across computers and direct-read on the same computer", async () => {
+  it("CrewSteer.steerCrewmate delivers accel-files-axi get across computers and direct-read on the same computer", async () => {
     const sha256 = "b".repeat(64);
     const ref = {
       kind: "reference" as const,
@@ -571,7 +571,7 @@ describe("any file attached to a message (INF-8893 part 1)", () => {
     });
     expect(remoteCrewmate.steer).toHaveBeenCalledTimes(1);
     const remoteMsg = remoteCrewmate.steer.mock.calls[0]?.[0] ?? "";
-    expect(remoteMsg).toContain("infinitary-files-axi get home:/Users/me/dataset.tar");
+    expect(remoteMsg).toContain("accel-files-axi get home:/Users/me/dataset.tar");
     expect(remoteMsg).toContain(`expected sha256 ${sha256}`);
     expect(remoteMsg).toContain("out of reach");
 

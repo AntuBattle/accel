@@ -650,7 +650,7 @@ describe("SettingsStore preferences", () => {
   // The approved plan (INF-3982, direction B): any installed font for the
   // app, reading and code, kept across a restart, while an older build,
   // which reads the appearance row strictly, still reads the rest of the look.
-  it("keeps the font choice in its own row, and a look without one takes Infinitary's own", () => {
+  it("keeps the font choice in its own row, and a look without one takes Accel's own", () => {
     const db = openInMemoryDatabase();
     const settings = new SettingsStore(db);
     settings.setAppearance({ theme: "light", fonts: { app: "Inter", code: "ui-monospace" } });

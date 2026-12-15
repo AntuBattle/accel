@@ -1,6 +1,6 @@
 /**
  * Which outside items an intake round owes a look, in batches (docs/outside-intake.md, "The list").
- * It reads only metadata the list step saved with `infinitary-forge-axi read --fields ... > file`:
+ * It reads only metadata the list step saved with `accel-forge-axi read --fields ... > file`:
  * numbers, times, logins, author associations, labels and comment counts, never an item's words.
  */
 
@@ -125,7 +125,7 @@ export function owedItems({
   return { since, listed: listed.length, noReply: fresh.length, batches, skipped };
 }
 
-/** One saved answer, as `infinitary-forge-axi read` prints it (TOON) or as JSON. */
+/** One saved answer, as `accel-forge-axi read` prints it (TOON) or as JSON. */
 export function parseSaved(text, file = "answer") {
   const trimmed = text.trim();
   let value;

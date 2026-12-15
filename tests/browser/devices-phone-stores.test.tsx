@@ -36,7 +36,7 @@ test("with a Google Play listing, Get the app shows both stores' codes side by s
   const { mount, close } = draw(phoneAppStores(PLAY));
   try {
     expect(mount.textContent).toContain(
-      "Scan a code with your phone’s camera to get Infinitary: the App Store for an iPhone or iPad, Google Play for an Android phone.",
+      "Scan a code with your phone’s camera to get Accel: the App Store for an iPhone or iPad, Google Play for an Android phone.",
     );
     const stores = [...mount.querySelectorAll<HTMLElement>("[data-phone-store]")];
     expect(

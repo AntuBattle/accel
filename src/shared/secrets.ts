@@ -974,7 +974,7 @@ export const SECRETS_RECOVERY_WORDS = {
   needed: (there?: string | null) =>
     there
       ? m.settingsSecretsRecoveryNeededThere({ mac: there })
-      : "Infinitary can no longer read the secrets and saved decisions kept on this computer, so no use is allowed. Restore them from a backup, or start over with an empty list.",
+      : "Accel can no longer read the secrets and saved decisions kept on this computer, so no use is allowed. Restore them from a backup, or start over with an empty list.",
   /**
    * The notice where storage needs recovery that the computer cannot confirm
    * (`secretsRecoveryCannotConfirm`); Settings follows it with the way out.
@@ -1051,7 +1051,7 @@ export const SECRET_DEVICE_WORDS = {
   approves: "Approves secret uses",
   on: (code: string) =>
     `Each Allow there asks for its own Windows Hello, Face ID, Touch ID, passcode or password. Code ${code}.`,
-  waiting: (name: string) => `Waiting for ${name}. Open Infinitary there to show its code.`,
+  waiting: (name: string) => `Waiting for ${name}. Open Accel there to show its code.`,
   /** A Windows PC asked to approve whose Windows Hello is not set up, so it keeps no key. */
   needsWindowsHello: (name: string) => m.secretsDevicesNeedsWindowsHello({ name }),
   comparing: (name: string) =>
@@ -1065,7 +1065,7 @@ export const SECRET_DEVICE_WORDS = {
   /** Why a code card an earlier run of Infinitary raised comes down as Secrets starts. */
   restarted:
     // i18n-exempt: the card's withdrawal record, which the first mate reads and no window shows
-    "Infinitary restarted before this device was confirmed. Turn on Approves secret uses on its row in Settings, Devices to ask it again.",
+    "Accel restarted before this device was confirmed. Turn on Approves secret uses on its row in Settings, Devices to ask it again.",
 } as const;
 
 /** What a Mac that approves Secrets uses for another computer says in its own window. */
@@ -1446,7 +1446,7 @@ export const SECRET_CHECKED_WORDS = {
   /** A program a service starts and keeps talking to (docs/secrets.md, "Programs that keep running"). */
   startsInPlace: "runs where it is, checked again right before it starts",
   readInPlace: "read where it is; what it holds is not checked",
-  keepsRunningOutput: "Goes to Infinitary, which keeps talking to the program until it stops.",
+  keepsRunningOutput: "Goes to Accel, which keeps talking to the program until it stops.",
   keepsRunningLimit:
     "The rest of the program's environment, what the files it names hold, other files it reads while it runs, programs it starts, and what it does with the secrets.",
 } as const;
@@ -1458,7 +1458,7 @@ export const SECRET_QUESTION_WORDS = {
   forgetLines: (home?: string) => [
     home
       ? m.settingsSecretsForgetRemovesThere({ mac: home })
-      : "Infinitary removes it from this computer, and no task can use it after this.",
+      : "Accel removes it from this computer, and no task can use it after this.",
     "This does not turn it off where it was made, and it cannot take back a copy a program already received.",
   ],
   forget: "Forget secret",
@@ -1468,7 +1468,7 @@ export const SECRET_QUESTION_WORDS = {
   notForgotten: "This secret changed or storage is locked. Nothing was forgotten.",
   historyTitle: "Delete Secrets history?",
   historyLines: [
-    "Infinitary forgets which tasks asked for your secrets, and when. It never kept the secrets themselves there.",
+    "Accel forgets which tasks asked for your secrets, and when. It never kept the secrets themselves there.",
     "Uses still waiting or running keep their record until they end. Export the history first if you want a copy; backups and copies you exported stay as they are.",
   ],
   deleteHistory: "Delete history",

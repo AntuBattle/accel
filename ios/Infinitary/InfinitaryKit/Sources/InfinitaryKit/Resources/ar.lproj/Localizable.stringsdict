@@ -182,17 +182,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>استخدم Infinitary إعادة تعيين محفوظة لـ %1$@ كي يستمر العمل المنتظر. لم يتبقَّ أي منها.</string>
+      <string>استخدم Accel إعادة تعيين محفوظة لـ %1$@ كي يستمر العمل المنتظر. لم يتبقَّ أي منها.</string>
       <key>one</key>
-      <string>استخدم Infinitary إعادة تعيين محفوظة لـ %1$@ كي يستمر العمل المنتظر. تبقّت واحدة.</string>
+      <string>استخدم Accel إعادة تعيين محفوظة لـ %1$@ كي يستمر العمل المنتظر. تبقّت واحدة.</string>
       <key>two</key>
-      <string>استخدم Infinitary إعادة تعيين محفوظة لـ %1$@ كي يستمر العمل المنتظر. تبقّت اثنتان.</string>
+      <string>استخدم Accel إعادة تعيين محفوظة لـ %1$@ كي يستمر العمل المنتظر. تبقّت اثنتان.</string>
       <key>few</key>
-      <string>استخدم Infinitary إعادة تعيين محفوظة لـ %1$@ كي يستمر العمل المنتظر. تبقّت %2$ld.</string>
+      <string>استخدم Accel إعادة تعيين محفوظة لـ %1$@ كي يستمر العمل المنتظر. تبقّت %2$ld.</string>
       <key>many</key>
-      <string>استخدم Infinitary إعادة تعيين محفوظة لـ %1$@ كي يستمر العمل المنتظر. تبقّت %2$ld.</string>
+      <string>استخدم Accel إعادة تعيين محفوظة لـ %1$@ كي يستمر العمل المنتظر. تبقّت %2$ld.</string>
       <key>other</key>
-      <string>استخدم Infinitary إعادة تعيين محفوظة لـ %1$@ كي يستمر العمل المنتظر. تبقّت %2$ld.</string>
+      <string>استخدم Accel إعادة تعيين محفوظة لـ %1$@ كي يستمر العمل المنتظر. تبقّت %2$ld.</string>
     </dict>
   </dict>
   <key>automationPanelActiveCount</key>
@@ -1982,17 +1982,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>لم تفعّلها Google بعد. قد يستغرق ذلك بضع دقائق بعد Enable. يواصل Infinitary التحقق.</string>
+      <string>لم تفعّلها Google بعد. قد يستغرق ذلك بضع دقائق بعد Enable. يواصل Accel التحقق.</string>
       <key>one</key>
-      <string>لم تفعّله Google بعد. قد يستغرق ذلك بضع دقائق بعد Enable. يواصل Infinitary التحقق.</string>
+      <string>لم تفعّله Google بعد. قد يستغرق ذلك بضع دقائق بعد Enable. يواصل Accel التحقق.</string>
       <key>two</key>
-      <string>لم تفعّلهما Google بعد. قد يستغرق ذلك بضع دقائق بعد Enable. يواصل Infinitary التحقق.</string>
+      <string>لم تفعّلهما Google بعد. قد يستغرق ذلك بضع دقائق بعد Enable. يواصل Accel التحقق.</string>
       <key>few</key>
-      <string>لم تفعّلها Google بعد. قد يستغرق ذلك بضع دقائق بعد Enable. يواصل Infinitary التحقق.</string>
+      <string>لم تفعّلها Google بعد. قد يستغرق ذلك بضع دقائق بعد Enable. يواصل Accel التحقق.</string>
       <key>many</key>
-      <string>لم تفعّلها Google بعد. قد يستغرق ذلك بضع دقائق بعد Enable. يواصل Infinitary التحقق.</string>
+      <string>لم تفعّلها Google بعد. قد يستغرق ذلك بضع دقائق بعد Enable. يواصل Accel التحقق.</string>
       <key>other</key>
-      <string>لم تفعّلها Google بعد. قد يستغرق ذلك بضع دقائق بعد Enable. يواصل Infinitary التحقق.</string>
+      <string>لم تفعّلها Google بعد. قد يستغرق ذلك بضع دقائق بعد Enable. يواصل Accel التحقق.</string>
     </dict>
   </dict>
   <key>integrationsGoogleServiceOffDetail</key>
@@ -4478,17 +4478,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>السماح بـ %1$ld استخدام للأسرار كما يعرضها Infinitary الآن وفي كل مرة يُطلب فيها مجددًا.</string>
+      <string>السماح بـ %1$ld استخدام للأسرار كما يعرضها Accel الآن وفي كل مرة يُطلب فيها مجددًا.</string>
       <key>one</key>
-      <string>السماح باستخدام الأسرار المعروض في Infinitary الآن وفي كل مرة يُطلب فيها مجددًا.</string>
+      <string>السماح باستخدام الأسرار المعروض في Accel الآن وفي كل مرة يُطلب فيها مجددًا.</string>
       <key>two</key>
-      <string>السماح باستخدامي الأسرار المعروضين في Infinitary الآن وفي كل مرة يُطلب فيها أي منهما مجددًا.</string>
+      <string>السماح باستخدامي الأسرار المعروضين في Accel الآن وفي كل مرة يُطلب فيها أي منهما مجددًا.</string>
       <key>few</key>
-      <string>السماح بـ %1$ld استخدامات للأسرار كما يعرضها Infinitary الآن وفي كل مرة يُطلب فيها أي منها مجددًا.</string>
+      <string>السماح بـ %1$ld استخدامات للأسرار كما يعرضها Accel الآن وفي كل مرة يُطلب فيها أي منها مجددًا.</string>
       <key>many</key>
-      <string>السماح بـ %1$ld استخدامًا للأسرار كما يعرضها Infinitary الآن وفي كل مرة يُطلب فيها أي منها مجددًا.</string>
+      <string>السماح بـ %1$ld استخدامًا للأسرار كما يعرضها Accel الآن وفي كل مرة يُطلب فيها أي منها مجددًا.</string>
       <key>other</key>
-      <string>السماح بـ %1$ld استخدام للأسرار كما يعرضها Infinitary الآن وفي كل مرة يُطلب فيها أي منها مجددًا.</string>
+      <string>السماح بـ %1$ld استخدام للأسرار كما يعرضها Accel الآن وفي كل مرة يُطلب فيها أي منها مجددًا.</string>
     </dict>
   </dict>
   <key>secretsRowsConfirmOnce</key>
@@ -4502,17 +4502,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>السماح مرة واحدة بـ %1$ld استخدام للأسرار كما يعرضها Infinitary.</string>
+      <string>السماح مرة واحدة بـ %1$ld استخدام للأسرار كما يعرضها Accel.</string>
       <key>one</key>
-      <string>السماح مرة واحدة باستخدام واحد للأسرار كما يعرضه Infinitary.</string>
+      <string>السماح مرة واحدة باستخدام واحد للأسرار كما يعرضه Accel.</string>
       <key>two</key>
-      <string>السماح مرة واحدة باستخدامين للأسرار كما يعرضهما Infinitary.</string>
+      <string>السماح مرة واحدة باستخدامين للأسرار كما يعرضهما Accel.</string>
       <key>few</key>
-      <string>السماح مرة واحدة بـ %1$ld استخدامات للأسرار كما يعرضها Infinitary.</string>
+      <string>السماح مرة واحدة بـ %1$ld استخدامات للأسرار كما يعرضها Accel.</string>
       <key>many</key>
-      <string>السماح مرة واحدة بـ %1$ld استخدامًا للأسرار كما يعرضها Infinitary.</string>
+      <string>السماح مرة واحدة بـ %1$ld استخدامًا للأسرار كما يعرضها Accel.</string>
       <key>other</key>
-      <string>السماح مرة واحدة بـ %1$ld استخدام للأسرار كما يعرضها Infinitary.</string>
+      <string>السماح مرة واحدة بـ %1$ld استخدام للأسرار كما يعرضها Accel.</string>
     </dict>
   </dict>
   <key>secretsRowsConfirmTask</key>
@@ -4526,17 +4526,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>السماح لـ %1$ld برنامج معروض في Infinitary باستخدام أسراره حتى نهاية مهمته.</string>
+      <string>السماح لـ %1$ld برنامج معروض في Accel باستخدام أسراره حتى نهاية مهمته.</string>
       <key>one</key>
-      <string>السماح للبرنامج المعروض في Infinitary باستخدام أسراره حتى نهاية مهمته.</string>
+      <string>السماح للبرنامج المعروض في Accel باستخدام أسراره حتى نهاية مهمته.</string>
       <key>two</key>
-      <string>السماح للبرنامجين المعروضين في Infinitary باستخدام أسرارهما حتى نهاية مهمتيهما.</string>
+      <string>السماح للبرنامجين المعروضين في Accel باستخدام أسرارهما حتى نهاية مهمتيهما.</string>
       <key>few</key>
-      <string>السماح لـ %1$ld برامج معروضة في Infinitary باستخدام أسرارها حتى نهاية مهامها.</string>
+      <string>السماح لـ %1$ld برامج معروضة في Accel باستخدام أسرارها حتى نهاية مهامها.</string>
       <key>many</key>
-      <string>السماح لـ %1$ld برنامجًا معروضًا في Infinitary باستخدام أسرارها حتى نهاية مهامها.</string>
+      <string>السماح لـ %1$ld برنامجًا معروضًا في Accel باستخدام أسرارها حتى نهاية مهامها.</string>
       <key>other</key>
-      <string>السماح لـ %1$ld برنامج معروض في Infinitary باستخدام أسرارها حتى نهاية مهامها.</string>
+      <string>السماح لـ %1$ld برنامج معروض في Accel باستخدام أسرارها حتى نهاية مهامها.</string>
     </dict>
   </dict>
   <key>secretsRowsTitle</key>
@@ -4670,17 +4670,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>في كل مرة تصل فيها أحداث جديدة. يتحقق Infinitary كل %1$ld دقيقة.</string>
+      <string>في كل مرة تصل فيها أحداث جديدة. يتحقق Accel كل %1$ld دقيقة.</string>
       <key>one</key>
-      <string>في كل مرة تصل فيها أحداث جديدة. يتحقق Infinitary كل دقيقة.</string>
+      <string>في كل مرة تصل فيها أحداث جديدة. يتحقق Accel كل دقيقة.</string>
       <key>two</key>
-      <string>في كل مرة تصل فيها أحداث جديدة. يتحقق Infinitary كل %1$ld دقيقتين.</string>
+      <string>في كل مرة تصل فيها أحداث جديدة. يتحقق Accel كل %1$ld دقيقتين.</string>
       <key>few</key>
-      <string>في كل مرة تصل فيها أحداث جديدة. يتحقق Infinitary كل %1$ld دقائق.</string>
+      <string>في كل مرة تصل فيها أحداث جديدة. يتحقق Accel كل %1$ld دقائق.</string>
       <key>many</key>
-      <string>في كل مرة تصل فيها أحداث جديدة. يتحقق Infinitary كل %1$ld دقيقة.</string>
+      <string>في كل مرة تصل فيها أحداث جديدة. يتحقق Accel كل %1$ld دقيقة.</string>
       <key>other</key>
-      <string>في كل مرة تصل فيها أحداث جديدة. يتحقق Infinitary كل %1$ld دقيقة.</string>
+      <string>في كل مرة تصل فيها أحداث جديدة. يتحقق Accel كل %1$ld دقيقة.</string>
     </dict>
   </dict>
   <key>settingsDecisionsAnswerTagsFit</key>
@@ -4790,17 +4790,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>تتوقف مهامه الـ%1$ld. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.</string>
+      <string>تتوقف مهامه الـ%1$ld. ثم يزيل Accel ما أعدّه هناك، مع تسجيلات الدخول.</string>
       <key>one</key>
-      <string>تتوقف مهمته. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.</string>
+      <string>تتوقف مهمته. ثم يزيل Accel ما أعدّه هناك، مع تسجيلات الدخول.</string>
       <key>two</key>
-      <string>تتوقف مهمتاه. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.</string>
+      <string>تتوقف مهمتاه. ثم يزيل Accel ما أعدّه هناك، مع تسجيلات الدخول.</string>
       <key>few</key>
-      <string>تتوقف مهامه الـ%1$ld. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.</string>
+      <string>تتوقف مهامه الـ%1$ld. ثم يزيل Accel ما أعدّه هناك، مع تسجيلات الدخول.</string>
       <key>many</key>
-      <string>تتوقف مهامه الـ%1$ld. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.</string>
+      <string>تتوقف مهامه الـ%1$ld. ثم يزيل Accel ما أعدّه هناك، مع تسجيلات الدخول.</string>
       <key>other</key>
-      <string>تتوقف مهامه الـ%1$ld. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.</string>
+      <string>تتوقف مهامه الـ%1$ld. ثم يزيل Accel ما أعدّه هناك، مع تسجيلات الدخول.</string>
     </dict>
   </dict>
   <key>settingsDevicesRemoveTasksStopOn</key>
@@ -4814,17 +4814,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>تتوقف مهامه الـ%1$ld في %2$@. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.</string>
+      <string>تتوقف مهامه الـ%1$ld في %2$@. ثم يزيل Accel ما أعدّه هناك، مع تسجيلات الدخول.</string>
       <key>one</key>
-      <string>تتوقف مهمته في %2$@. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.</string>
+      <string>تتوقف مهمته في %2$@. ثم يزيل Accel ما أعدّه هناك، مع تسجيلات الدخول.</string>
       <key>two</key>
-      <string>تتوقف مهمتاه في %2$@. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.</string>
+      <string>تتوقف مهمتاه في %2$@. ثم يزيل Accel ما أعدّه هناك، مع تسجيلات الدخول.</string>
       <key>few</key>
-      <string>تتوقف مهامه الـ%1$ld في %2$@. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.</string>
+      <string>تتوقف مهامه الـ%1$ld في %2$@. ثم يزيل Accel ما أعدّه هناك، مع تسجيلات الدخول.</string>
       <key>many</key>
-      <string>تتوقف مهامه الـ%1$ld في %2$@. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.</string>
+      <string>تتوقف مهامه الـ%1$ld في %2$@. ثم يزيل Accel ما أعدّه هناك، مع تسجيلات الدخول.</string>
       <key>other</key>
-      <string>تتوقف مهامه الـ%1$ld في %2$@. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.</string>
+      <string>تتوقف مهامه الـ%1$ld في %2$@. ثم يزيل Accel ما أعدّه هناك، مع تسجيلات الدخول.</string>
     </dict>
   </dict>
   <key>settingsDevicesStandbyCatchingUp</key>

@@ -149,12 +149,12 @@ describe("redactObserveText", () => {
     ).toBe("[system prompt redacted]");
     expect(
       redactObserveText(
-        "You are the first mate aboard Infinitary, the user's calm desktop first officer. Extra.",
+        "You are the first mate aboard Accel, the user's calm desktop first officer. Extra.",
       ),
     ).toBe("[system prompt redacted]");
     expect(
       redactObserveText(
-        "You are a crewmate: a background worker aboard Infinitary, working for the first mate.",
+        "You are a crewmate: a background worker aboard Accel, working for the first mate.",
       ),
     ).toBe("[system prompt redacted]");
   });

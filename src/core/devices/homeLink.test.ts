@@ -1333,7 +1333,7 @@ describe("a computer that runs work, on its side of the connection", () => {
  * either as its own. The update order keeps its one name. A home and a
  * device stand in Infinitary's side with `speaks`.
  */
-describe("a home and a device on two sides of the Infinitary rename", () => {
+describe("a home and a device on two sides of the Accel rename", () => {
   it("reads a Firstmate 3000 home's pushes and orders as its own, and the update order keeps its one name", async () => {
     // A home that writes Firstmate 3000's names and reads both, as the bridge does.
     const at = await home({ speaks: "fm" });
@@ -1365,7 +1365,7 @@ describe("a home and a device on two sides of the Infinitary rename", () => {
     expect(channelsOf(mini.wire.sent, "invoke")).toEqual(["inf:work:progress"]);
   });
 
-  it("writes its pushes in Infinitary's names, and Firstmate 3000's to a device from before the rename", async () => {
+  it("writes its pushes in Accel's names, and Firstmate 3000's to a device from before the rename", async () => {
     const at = await home();
     const air = follow(await at.join());
     air.link.start();

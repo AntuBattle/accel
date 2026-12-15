@@ -12,7 +12,7 @@ import { runReset } from "./running";
 // and never partway through its own reset, whose clearer ends the run.
 
 function folder(): string {
-  const dataDir = join(scratchDir("inf-reset-watch-"), "Infinitary");
+  const dataDir = join(scratchDir("inf-reset-watch-"), "Accel");
   mkdirSync(dataDir);
   return dataDir;
 }

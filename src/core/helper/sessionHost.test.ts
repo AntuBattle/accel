@@ -1123,7 +1123,7 @@ describe("a conversation held on a computer that runs work", () => {
     );
     expect(ends.map((record) => record.event)).toMatchObject([{ isError: true }, {}]);
     expect(JSON.stringify(api.requests.at(-1)?.body?.messages)).toContain(
-      "runs an older Infinitary that cannot change the words around a story; nothing was sent",
+      "runs an older Accel that cannot change the words around a story; nothing was sent",
     );
   });
 

@@ -238,7 +238,7 @@ export class CrewmateCards {
       machine !== LOCAL_MACHINE_ID &&
       !this.options.machines?.takesSharedCards?.(machine)
     ) {
-      const why = `card ${target.id} is not this task's, and ${this.options.machines?.placeOf(machine).who ?? "the computer this task runs on"} runs an older Infinitary that cannot write on someone else's card. Nothing was written; reply on it or report the gap to the first mate.`;
+      const why = `card ${target.id} is not this task's, and ${this.options.machines?.placeOf(machine).who ?? "the computer this task runs on"} runs an older Accel that cannot write on someone else's card. Nothing was written; reply on it or report the gap to the first mate.`;
       throw new CardRefusedError(`Card refused: ${why}`, "other", why);
     }
     if (target.kind === "new" || target.kind === "own") {
@@ -758,7 +758,7 @@ export class CrewmateCards {
     }
     if (this.host.worksInPlace(task.id) && settles(input.actions)) {
       throw new Error(
-        "Card refused: this task works in place in the project's folder - there is no merge, land, or discard, and a merge card is never emitted. Report what you did with report; Infinitary closes the task once what it was for is done. A card is only for a question the captain must answer.",
+        "Card refused: this task works in place in the project's folder - there is no merge, land, or discard, and a merge card is never emitted. Report what you did with report; Accel closes the task once what it was for is done. A card is only for a question the captain must answer.",
       );
     }
     if (deliverableOf(this.options.tasks.get(task.id)) === "operation" && settles(input.actions))

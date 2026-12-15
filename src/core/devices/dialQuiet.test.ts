@@ -109,7 +109,7 @@ describe("a request to a home that goes quiet ends after its quiet stretch", () 
     });
 
     await expect(fetchFirstmate(grant, sink, { timeoutMs: QUIET })).rejects.toThrow(
-      `${HOME.The} stopped sending Infinitary.`,
+      `${HOME.The} stopped sending Accel.`,
     );
     expect(heard).toHaveLength(1);
     expect(heard[0]).toMatch(new RegExp(`^POST ${FETCH_APP_PATH} HTTP/1\\.1\\r\\n`));
@@ -155,7 +155,7 @@ describe("a Firstmate fetch the computer stops", () => {
     await expect.poll(() => Buffer.concat(came)).toEqual(part);
     stopping.abort();
 
-    await expect(fetched).rejects.toThrow("Infinitary stopped here before all of it came.");
+    await expect(fetched).rejects.toThrow("Accel stopped here before all of it came.");
     expect(sink.writableEnded).toBe(false);
   });
 });
@@ -195,7 +195,7 @@ describe("a Linux work computer's update the computer stops", () => {
       .toBe(true);
     stopping.abort();
 
-    await expect(updating).rejects.toThrow("Infinitary stopped here before all of it came.");
+    await expect(updating).rejects.toThrow("Accel stopped here before all of it came.");
     expect(readdirSync(dataDir).filter((name) => name.startsWith("update-"))).toEqual([]);
   });
 });

@@ -610,13 +610,9 @@ export class CrewWatch {
       this.core.restarts.recordRestartOutcome(
         taskId,
         "stopped",
-        "it ran on a subscription Infinitary does not offer now",
+        "it ran on a subscription Accel does not offer now",
       );
-      this.orphanTaskGuidance(
-        taskId,
-        record,
-        "it ran on a subscription Infinitary does not offer now",
-      );
+      this.orphanTaskGuidance(taskId, record, "it ran on a subscription Accel does not offer now");
       return;
     }
     // A task a previous process left idle or interrupted: resume and

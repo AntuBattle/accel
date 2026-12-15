@@ -85,11 +85,11 @@ describe("the line a check leaves under its row", () => {
   });
 
   it("tells a refused request in its own words, and in the failure's words when it has none", async () => {
-    check.mockRejectedValueOnce(new Error("Update Infinitary on the MacBook before checking."));
+    check.mockRejectedValueOnce(new Error("Update Accel on the MacBook before checking."));
     await checkModels(CLAUDE);
     expect(useModelChecks.getState().lines[CLAUDE.id]).toMatchObject({
       outcome: "refused",
-      text: "Update Infinitary on the MacBook before checking.",
+      text: "Update Accel on the MacBook before checking.",
     });
 
     useModelChecks.setState({ lines: {} });

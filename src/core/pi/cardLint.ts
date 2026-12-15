@@ -175,7 +175,7 @@ function escapedBodyRefusal(body: string): string | undefined {
  * the ask. A markup field and a script that makes one are both read.
  */
 export const PASSWORD_FIELD_REFUSAL =
-  "the body holds a password field, whose answer would reach you and the card's record; never ask for a secret on a card: ask to keep it in Secrets instead (ask_secret for the first mate, infinitary-secrets-axi ask for a crewmate), and the app draws its own masked field.";
+  "the body holds a password field, whose answer would reach you and the card's record; never ask for a secret on a card: ask to keep it in Secrets instead (ask_secret for the first mate, accel-secrets-axi ask for a crewmate), and the app draws its own masked field.";
 
 const SCRIPTED_PASSWORD =
   /\btype\s*=\s*["'`]password["'`]|["'`]type["'`]\s*,\s*["'`]password["'`]/i;

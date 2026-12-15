@@ -17,7 +17,7 @@ test("a panel refused across versions says only that the versions must match", a
   await openWindow(bridge);
   await expect.poll(notesFailedText).not.toBe("");
   expect(notesFailedText()).toBe(
-    "This panel opens once Infinitary here and on the computer where your first mate lives are on the same version.",
+    "This panel opens once Accel here and on the computer where your first mate lives are on the same version.",
   );
   for (const raw of RAW_MOUNT_WORDS) expect(notesFailedText()).not.toContain(raw);
   // A new version on either side comes with a link that returns, which mounts it again.

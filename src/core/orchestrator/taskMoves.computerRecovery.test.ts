@@ -223,7 +223,7 @@ describe("a started task moves to another computer (INF-1713, real git)", {
     expect(h.tasks.get(h.taskId)).toMatchObject({ deviceId: null, worktreeDir: h.cwd });
     expect(readFileSync(join(h.cwd, "meter.ts"), "utf8")).toBe("export const unit = 'mWh';\n");
     expect(h.tasks.timeline(h.taskId).map((event) => event.text)).toContain(
-      `its move to Kun's Mac mini did not finish: Infinitary stopped while its work moved. It stays on ${HERE.this}`,
+      `its move to Kun's Mac mini did not finish: Accel stopped while its work moved. It stays on ${HERE.this}`,
     );
     await fresh.disposeAll();
   });

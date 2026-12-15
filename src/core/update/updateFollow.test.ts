@@ -23,7 +23,7 @@ const sha256Of = (text: string) => createHash("sha256").update(text).digest("hex
 
 function appImageCopy(published: { sha256: string } | null) {
   const root = scratchDir("inf-appimage-follow-");
-  const appImage = join(root, "Infinitary.AppImage");
+  const appImage = join(root, "Accel.AppImage");
   writeFileSync(appImage, OLD_BUILD);
   const userDataDir = join(root, "data");
   mkdirSync(userDataDir);
@@ -85,7 +85,7 @@ describe("an AppImage open on another computer follows the home's version", () =
     expect(result?.ok).toBe(false);
     expect(readFileSync(f.appImage, "utf8")).toBe(OLD_BUILD);
     expect(readdirSync(dirname(f.appImage)).filter((name) => name.endsWith(".AppImage"))).toEqual([
-      "Infinitary.AppImage",
+      "Accel.AppImage",
     ]);
     expect(f.relaunch).not.toHaveBeenCalled();
   });

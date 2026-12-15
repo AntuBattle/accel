@@ -20,7 +20,7 @@ import { type AxiChannel, CaptainInvalid, type CaptainTool } from "./channel";
 import type { CaptainOpInput } from "./protocol";
 
 /**
- * The door `infinitary-axi` enters through (docs/axi-commands.md,
+ * The door `accel-axi` enters through (docs/axi-commands.md,
  * "Infinitary from your terminal"; INF-1894, from INF-1880's and INF-1893's
  * agreed plans): a request the connection's local door admitted by its key
  * runs as the captain, the actor the window on this computer has, in a
@@ -53,16 +53,16 @@ import type { CaptainOpInput } from "./protocol";
  * with `reloaded`.
  */
 
-export const CREW_REFUSED = `${INFINITARY_COMMAND} is for you, never for the crew, and a program Infinitary started asked, so nothing was sent.`;
+export const CREW_REFUSED = `${INFINITARY_COMMAND} is for you, never for the crew, and a program Accel started asked, so nothing was sent.`;
 
-const CALLER_UNREAD = `Infinitary could not tell which program asked, so nothing was sent.`;
+const CALLER_UNREAD = `Accel could not tell which program asked, so nothing was sent.`;
 
 /** A refusal `person` answers: its words, and a help line when there is a next step. */
 type Refusal = { refused: string; help?: string };
 
 const UNREAD: Refusal = { refused: CALLER_UNREAD, help: `Run ${INFINITARY_COMMAND} again` };
 
-/** Whether `infinitary-axi` reaches a core request at all, read or change. */
+/** Whether `accel-axi` reaches a core request at all, read or change. */
 export function commandReaches(channel: CoreInvokeChannel): boolean {
   return (
     invokeContract[channel].reach !== "work" &&

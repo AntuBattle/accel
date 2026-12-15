@@ -309,7 +309,7 @@ describe("nowGroupsOf", () => {
     const reviews = [1, 2].map((n) =>
       task({ id: `review-${n}`, parentId: "fix", title: "Review: Fix: browser command", ...done }),
     );
-    const app = task({ id: "ios", title: "Infinitary iOS app", startPolicy: "on-request" });
+    const app = task({ id: "ios", title: "Accel iOS app", startPolicy: "on-request" });
     const plan = task({ id: "plan", parentId: "ios", title: "Plan: split the iOS app", ...done });
     const join = task({
       id: "join",

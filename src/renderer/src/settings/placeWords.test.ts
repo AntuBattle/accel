@@ -13,7 +13,7 @@ describe("a card's Settings button names its place", () => {
         settingsPlaceWords({
           effect: { kind: "open", target: "settings", section: "integrations", item: "inbox" },
         }),
-      ).toBe("Settings › Integrations › Infinitary command");
+      ).toBe("Settings › Integrations › Accel command");
       expect(
         settingsPlaceWords({
           effect: { kind: "open", target: "settings", section: "general", item: "show-in-dock" },

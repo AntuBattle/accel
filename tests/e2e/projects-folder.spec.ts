@@ -227,7 +227,7 @@ test("a cancelled pick changes nothing, and a folder the app cannot use is refus
     await row.getByRole("button", { name: "Choose folder" }).click();
     await assertReadableSettingsFeedback(
       row.getByRole("alert"),
-      "is inside Infinitary's own data. Choose a folder outside it.",
+      "is inside Accel's own data. Choose a folder outside it.",
     );
     await expect(row.locator("[data-projects-folder-path]")).toHaveText(fleet);
     expect(await page.evaluate(() => window.infinitary.repos.folder())).toEqual({

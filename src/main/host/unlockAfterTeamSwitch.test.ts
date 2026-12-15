@@ -73,7 +73,7 @@ function standInKeychain() {
 }
 
 type Raised = Omit<Card, "author" | "priority" | "status" | "createdAt">;
-const SERVICE = "Infinitary Secrets";
+const SERVICE = "Accel Secrets";
 const KEYCHAIN = "/Users/someone/Library/Keychains/login.keychain-db";
 const MAC = process.platform === "darwin";
 const LOCKED = SECRET_ASK_CARD_WORDS.lock(false, MAC);

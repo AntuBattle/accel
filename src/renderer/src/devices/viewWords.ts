@@ -91,7 +91,7 @@ export function fromHomeWords(mac: ViewMac): string {
 
 /** What this app says of something the first mate there is too old to answer. */
 export function updateThereWords(mac: ViewMac): string {
-  return `Update Infinitary on ${mac.name} to do this from here.`;
+  return `Update Accel on ${mac.name} to do this from here.`;
 }
 
 /** Whether the first mate there is too old to answer what this version asks of it. */
@@ -140,7 +140,7 @@ export const RETURN_PASTE_WORDS = {
  * when the first mate there is too old to show it here.
  */
 export function browserNotHereWords(mac: ViewMac): string {
-  return `Update Infinitary on ${mac.name} to show this task's browser here.`;
+  return `Update Accel on ${mac.name} to show this task's browser here.`;
 }
 
 /** Whether the first mate there is too old to show its task's browsers here. */
@@ -188,10 +188,8 @@ export function browserShownThereWords(mac: ViewMac): { lead: string; detail: st
 
 /** What the input says when sending was refused; the words stay in it. */
 export function notSentWords(mac: ViewMac): string {
-  if (mac.readOnly === "newer-there")
-    return `Not sent. Update Infinitary on ${HERE.this} to send it.`;
-  if (mac.readOnly === "older-there")
-    return `Not sent. Update Infinitary on ${mac.name} to send it.`;
+  if (mac.readOnly === "newer-there") return `Not sent. Update Accel on ${HERE.this} to send it.`;
+  if (mac.readOnly === "older-there") return `Not sent. Update Accel on ${mac.name} to send it.`;
   return `Not sent. Your words stay here until ${mac.name} is back.`;
 }
 
@@ -309,7 +307,7 @@ export function pillWords(mac: ViewMac): string | null {
   if (mac.contact === "lost")
     return `Changes are off until ${mac.name} is back. It may be asleep, or on another network.`;
   if (mac.contact === "closed")
-    return `Infinitary is closed on ${mac.name}. Changes are off until it opens again.`;
+    return `Accel is closed on ${mac.name}. Changes are off until it opens again.`;
   if (mac.contact !== "in-reach") return null;
   if (mac.readOnly !== null && mac.messagesWhileReading)
     return mac.readOnly === "newer-there"
@@ -317,7 +315,7 @@ export function pillWords(mac: ViewMac): string | null {
       : m.viewPillOlderHears({ name: mac.name });
   if (mac.readOnly === "newer-there") return m.viewPillNewer({ name: mac.name });
   if (mac.readOnly === "older-there")
-    return `${mac.name} has an older Infinitary. Update Infinitary there to make changes.`;
+    return `${mac.name} has an older Accel. Update Accel there to make changes.`;
   return null;
 }
 
@@ -350,7 +348,7 @@ export function joinRefusalWords(
   const at = address ?? "that address";
   switch (refused) {
     case "not-a-link":
-      return `That is not a link from Infinitary. Copy it again on your other ${COMPUTER.one}.`;
+      return `That is not a link from Accel. Copy it again on your other ${COMPUTER.one}.`;
     case "kind":
       return `That link is for another user on your other ${COMPUTER.one}. Make a link for ${HERE.this} there.`;
     case "used":

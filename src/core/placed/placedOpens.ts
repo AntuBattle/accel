@@ -124,7 +124,7 @@ export class PlacedOpens {
       );
     if (spec.runbookSkills?.length && !this.options.devices.takesCurrentWork(deviceId))
       throw new Error(
-        `Update Infinitary on ${this.reach.nameOf(deviceId)} before it can receive this task's runbook skills.`,
+        `Update Accel on ${this.reach.nameOf(deviceId)} before it can receive this task's runbook skills.`,
       );
     const resume = crewmateResumeToken(spec.shape.record.resume);
     const supportsSpeed = takesSpeed(this.options.devices.version(deviceId)?.contract);

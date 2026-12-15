@@ -91,7 +91,7 @@ import {
  * (docs/integrations.md): Settings -> Integrations and the first mate's
  * `app_change` change it through the action catalog, and the first mate's
  * `integrations` and `use_integration` and a crewmate's
- * `infinitary-integrations-axi` read and call through it. A row is a
+ * `accel-integrations-axi` read and call through it. A row is a
  * connection a kind's binding has now; its settings - name, paused, which
  * actions are off - are this service's, in `IntegrationSettingsStore`.
  */

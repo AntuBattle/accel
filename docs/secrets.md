@@ -30,7 +30,7 @@ The disposable adapters under `tests/helpers/` are fixtures, not a fallback for 
 
 ## Current command seam
 
-`infinitary-secrets-axi` is shipped through the shared launcher and isolated command process.
+`accel-secrets-axi` is shipped through the shared launcher and isolated command process.
 It runs only where the host explicitly supplies a Secrets capability; the supervisor then grants its closed facade to local tasks and to a task on a computer that runs work whose app takes such uses, and the catalog alone to a task on any other computer.
 The app supplies one on macOS, Linux and Windows ("In the app"), an isolated run supplies none, and a computer that runs work receives a use grant only when its app lists the change that takes such uses ("On a computer that runs work").
 Discovery is global: every task's command lists the same secrets the captain added, whatever its project or computer, and the task's name selects nothing.
@@ -328,7 +328,7 @@ The first mate's card for a page or a row of Secrets opens it in the window it w
 ### Asking to keep a secret
 
 An agent that needs a secret the captain has not kept asks for it by name, place and reason, never a value, and Infinitary draws its own masked field for the captain to type it (INF-4239, the captain's direction A).
-A crewmate runs `infinitary-secrets-axi ask --name '<name>' [--place '<place>'] [--how '<HTML>'] --reason '<why>' --id <ask>`; `--replace <reference>` names a kept secret that stopped working, and `--secrets '<JSON list>'` asks for several on one card.
+A crewmate runs `accel-secrets-axi ask --name '<name>' [--place '<place>'] [--how '<HTML>'] --reason '<why>' --id <ask>`; `--replace <reference>` names a kept secret that stopped working, and `--secrets '<JSON list>'` asks for several on one card.
 The name is short, and a place is only a label that tells two secrets of one name apart, such as staging, never where to get it.
 When the captain must make or find the secret, `--how` says how ("How to get it" below).
 A crewmate on a computer that runs work asks the same way (INF-4239's piece 2): its command sends the ask, or the withdrawal of a waiting one, to the home with one work request, `inf:work:secret-ask`, which carries names, places, references, a reason, the ask's id and its how-to, and never a value (`placedSecretAskInputSchema`, `workSecrets.ts`).
@@ -378,7 +378,7 @@ The card lint refuses an agent's own card that holds a password field and points
 ### Bringing secrets from another tool
 
 A captain who keeps secrets in another tool, such as Automic Vault, a `.env` file or the macOS Keychain, brings them into Secrets without any agent holding a value (INF-4718's plan): the reverse of `inject`.
-A crewmate runs `infinitary-secrets-axi bring --from '<JSON>' --reason '<why>' --id <bring>`, where `--from` names the tool in its own word, the source, how its output holds secrets and the names it wants (`SecretBringRequest`, `bring.ts`).
+A crewmate runs `accel-secrets-axi bring --from '<JSON>' --reason '<why>' --id <bring>`, where `--from` names the tool in its own word, the source, how its output holds secrets and the names it wants (`SecretBringRequest`, `bring.ts`).
 The source is a program to run, `{"run": [argv], "folder"?}`, or a file to read, `{"file": "<absolute path>"}`.
 `reads` says how the output holds them: `value` is one secret (exactly one named), `lines` is `NAME=value` lines as a `.env` file writes them, and `env0` is entries ended by a zero byte, as `/usr/bin/env -0` prints; `trim: "newline"` drops one line end from a `value`.
 `json` reads exact, case-sensitive field names in one top-level object; it never discovers names from the output, follows paths or coerces non-string fields.
@@ -814,7 +814,7 @@ The home answers `ask-phone` and `cancel-phone` from a window only then, and onl
 The asked device offers its key as before, and the home raises the same code card, whose last line says the first mate's computer cannot confirm the person and names the computer to confirm on; on the home and every other surface the card offers only Not now.
 The home keeps the card's one-time pass for the window that turned the switch on (`SecretEnrollments`), and `inf:secrets:approvals` answers it to that window alone, as `confirmHere` with the card and the label of the device it sets up.
 That window's program (`MacApprover`, in its main process) adds Confirm and allow to the card there; a press asks that computer's own confirmation, naming the device and the first mate's computer, and only once the person confirms does it send the pass with `inf:secrets:enroll-confirm`.
-That channel is program-only (`PROGRAM_ONLY_CHANNELS`): neither the page nor `infinitary-axi` reaches it, and a phone has no program that sends it.
+That channel is program-only (`PROGRAM_ONLY_CHANNELS`): neither the page nor `accel-axi` reaches it, and a phone has no program that sends it.
 The home checks through `askingView` that the window it kept the pass for sends it, that its computer still controls the first mate, and that the first mate's computer still cannot confirm the person; it spends the pass once, and `ProtectedSecrets.saveEnrollmentConfirmedOn` saves only a revision that adds or replaces that one device at its next generation with every rule and every other device unchanged (`ProtectedAuthority.enrollment`).
 The saved device records the paired id of the computer that confirmed it (`confirmedOn`), and the feed adds one line naming that computer and the device (`secretsWindowApprover`), worded on every surface.
 Once the pass is spent the home takes the card down on every surface with the line the save gave, saved or unchanged.

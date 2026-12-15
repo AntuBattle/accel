@@ -687,7 +687,7 @@ describe("KnowledgeService", () => {
 describe("a standing direction changes through the app action catalog", () => {
   // d:d-9yi5fx, the direction he finally typed.
   const RULE =
-    "In Infinitary, a fix for a broken main or a failed alpha merges on its own once all checks pass: set that task's autonomy on and cite this direction.";
+    "In Accel, a fix for a broken main or a failed alpha merges on its own once all checks pass: set that task's autonomy on and cite this direction.";
   let clock = 1_792_512_100_000;
   const service = () =>
     new KnowledgeService({

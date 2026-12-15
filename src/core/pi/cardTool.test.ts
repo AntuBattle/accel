@@ -988,7 +988,7 @@ it("opens a crewmate's reader in its account's allowance reader sheet, and refus
 // and its Open Settings button opened Settings on General with nothing to say where.
 it("carries a Settings row on a crewmate's and the first mate's open effect, and refuses a place Settings lacks naming the ones it has", async () => {
   const card = (effect: Record<string, unknown>) => ({
-    title: "Turn on the Infinitary Inbox",
+    title: "Turn on the Accel Inbox",
     body: "<p>I need the Inbox switch on so your scripts can send me notes.</p>",
     actions: [
       { id: "open", label: "Open Settings", default: true, effect },

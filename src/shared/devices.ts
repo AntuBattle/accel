@@ -144,7 +144,7 @@ export function installedThere(
 
 /** What a home says of a computer it cannot update, on another version. */
 export function installItThereWords(label: string): string {
-  return `Infinitary cannot update ${label} from here yet. Install the newer Infinitary on ${label}, and it carries on with the new version.`;
+  return `Accel cannot update ${label} from here yet. Install the newer Accel on ${label}, and it carries on with the new version.`;
 }
 
 /**
@@ -335,13 +335,13 @@ export function buildPairingLink(link: PairingLink): string {
 export function parsePairingLink(text: string): PairingLink {
   const trimmed = text.trim();
   const prefix = PAIRING_LINK_PREFIXES.find((known) => trimmed.startsWith(known));
-  if (!prefix) throw new Error(`This is not a link to join Infinitary on another ${COMPUTER.one}.`);
+  if (!prefix) throw new Error(`This is not a link to join Accel on another ${COMPUTER.one}.`);
   const query = new URLSearchParams(trimmed.slice(prefix.length));
   const parts: Record<string, string> = {};
   for (const [name, value] of query) {
     const part = LINK_PARTS[name as keyof typeof LINK_PARTS];
     if (!part || part in parts)
-      throw new Error(`This link to join Infinitary on another ${COMPUTER.one} is damaged.`);
+      throw new Error(`This link to join Accel on another ${COMPUTER.one} is damaged.`);
     parts[part] = value;
   }
   const parsed = pairingLinkSchema.safeParse({
@@ -349,7 +349,7 @@ export function parsePairingLink(text: string): PairingLink {
     ...(parts.also ? { also: parts.also.split(",").filter((at) => at.length > 0) } : {}),
   });
   if (!parsed.success)
-    throw new Error(`This link to join Infinitary on another ${COMPUTER.one} is damaged.`);
+    throw new Error(`This link to join Accel on another ${COMPUTER.one} is damaged.`);
   return parsed.data;
 }
 
@@ -1201,11 +1201,10 @@ export function deviceNamed(
 function appVersionLine(device: { system?: DeviceSystem | undefined }, version: DeviceAppVersion) {
   if (isPhone(device))
     return version.app ? `Its app has version ${version.app}.` : "Its app did not say its version.";
-  if (!version.app) return "Its app has an older Infinitary, too old to say its version.";
-  if (version.same) return `Its app has Infinitary ${version.app}, as ${HERE.this} does.`;
-  if (version.than)
-    return `Its app has Infinitary ${version.app}, ${version.than} than ${HERE.this}'s.`;
-  return `Its app has Infinitary ${version.app}.`;
+  if (!version.app) return "Its app has an older Accel, too old to say its version.";
+  if (version.same) return `Its app has Accel ${version.app}, as ${HERE.this} does.`;
+  if (version.than) return `Its app has Accel ${version.app}, ${version.than} than ${HERE.this}'s.`;
+  return `Its app has Accel ${version.app}.`;
 }
 
 /**
@@ -1248,15 +1247,15 @@ export const deviceWords = {
     }
     const has =
       other.app && other.than
-        ? `Has Infinitary ${other.app}, ${other.than} than ${HERE.this}'s.`
+        ? `Has Accel ${other.app}, ${other.than} than ${HERE.this}'s.`
         : other.app
-          ? `Has Infinitary ${other.app}, another version than ${HERE.this}'s.`
+          ? `Has Accel ${other.app}, another version than ${HERE.this}'s.`
           : other.than
-            ? `Has ${other.than === "older" ? "an older" : "a newer"} Infinitary than ${HERE.this}.`
-            : `Has another version of Infinitary than ${HERE.this}.`;
+            ? `Has ${other.than === "older" ? "an older" : "a newer"} Accel than ${HERE.this}.`
+            : `Has another version of Accel than ${HERE.this}.`;
     const said = other.takesWork ? has : `${has} It takes no new work until it is updated.`;
     // One no home can update is updated by an install there.
-    if (itself) return `${said} Install the newer Infinitary on that computer.`;
+    if (itself) return `${said} Install the newer Accel on that computer.`;
     // Match on one too old for the update order makes the command to run
     // there instead, whatever installed it: the routes below are the order's.
     if (other.updateBy !== "connection") return said;
@@ -1279,7 +1278,7 @@ export const deviceWords = {
     const work = device.workVersion;
     const lines: string[] = [];
     if (app) lines.push(appVersionLine(device, app));
-    if (work) lines.push(`Its work runs Infinitary ${work}, as ${HERE.this} does.`);
+    if (work) lines.push(`Its work runs Accel ${work}, as ${HERE.this} does.`);
     return lines.length > 0 ? lines.join(" ") : null;
   },
 
@@ -1317,11 +1316,11 @@ export const deviceWords = {
 export const LINK_SAY = {
   computer: [
     `Your first mate stays on ${HERE.this}. Your other ${COMPUTER.one} will show it and can run work for it.`,
-    `Paste this link into Infinitary on your other ${COMPUTER.one}, at its first launch.`,
+    `Paste this link into Accel on your other ${COMPUTER.one}, at its first launch.`,
   ],
   phone: [
     `Your first mate stays on ${HERE.this}. Your phone shows its cards and Activity.`,
-    "Scan the code inside Infinitary on your phone, or paste this link there.",
+    "Scan the code inside Accel on your phone, or paste this link there.",
   ],
 } as const;
 
@@ -1349,5 +1348,5 @@ export const automaticStartupWords = {
   unavailable: "automatic startup not set up",
   unknown: "automatic startup not checked",
   guidance: "This setup does not start work at login.",
-  unchecked: "Infinitary could not check automatic startup here.",
+  unchecked: "Accel could not check automatic startup here.",
 };

@@ -86,7 +86,7 @@ describe("the credit on a batch's commit", () => {
       { "src/deps.ts": "// deps\n" },
     );
     // A crew commit under the app's own name, and the default branch merged in by a person.
-    commitAs(at, { name: "Infinitary", email: "infinitary@localhost" }, "chore: crew note", {
+    commitAs(at, { name: "Accel", email: "infinitary@localhost" }, "chore: crew note", {
       "src/note.ts": "// note\n",
     });
     run(at.work, "checkout", "--quiet", "main");
@@ -139,7 +139,7 @@ describe("the credit on a batch's commit", () => {
   it("keeps the head's author and credits nobody when no commit has anyone to credit", async () => {
     const at = host();
     run(at.work, "checkout", "--quiet", "-B", "fm/task-parser", "origin/main");
-    commitAs(at, { name: "Infinitary", email: "infinitary@localhost" }, "fix: crew", {
+    commitAs(at, { name: "Accel", email: "infinitary@localhost" }, "fix: crew", {
       "src/parser.ts": "// crew\n",
     });
     commitAs(at, { name: "Sam", email: "sam@Studio-iMac.local" }, "fix: guessed", {

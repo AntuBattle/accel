@@ -99,7 +99,7 @@ export const APPROVAL_CHOICES = [
 ] as const;
 
 /** Google's question line for a tool, in the shape of the guide's example. */
-export const approvalQuestion = (tool: string) => `Allow Infinitary to use ${tool}?`;
+export const approvalQuestion = (tool: string) => `Allow Accel to use ${tool}?`;
 
 const approvalSchema = (tool: string) => ({
   type: "object" as const,

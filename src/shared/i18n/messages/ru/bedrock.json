@@ -3,7 +3,7 @@
   "bedrockAddressMoved": "Адрес {host} теперь указывает не туда, куда указывал, когда вы его одобрили. Снова войдите в Amazon Bedrock, чтобы одобрить его.",
   "bedrockAddressNotFound": "Адрес {host} не найден.",
   "bedrockAddressPlainHttp": "Обычный http подходит только для адреса на этом компьютере: используйте https-адрес вашей организации.",
-  "bedrockAddressRefused": "Адрес {host} указывает туда, куда Infinitary не подключается.",
+  "bedrockAddressRefused": "Адрес {host} указывает туда, куда Accel не подключается.",
   "bedrockSecureConnectionFailed": "Не удалось установить защищённое подключение к адресу {host}. Проверьте, доверяет ли этот компьютер его сертификату.",
   "bedrockSignInAddress": "Введите адрес Amazon Bedrock вашей организации.",
   "bedrockSignInApproveLocal": "Запросы будут отправляться на адрес {host} на этом компьютере.",

@@ -3,7 +3,7 @@
   "bedrockAddressMoved": "{host} 现在指向的地方与你批准时不同。请重新登录 Amazon Bedrock 来批准它。",
   "bedrockAddressNotFound": "找不到 {host}。",
   "bedrockAddressPlainHttp": "普通 http 只能用于这台电脑上的地址：请使用你所在组织的 https 地址。",
-  "bedrockAddressRefused": "{host} 指向 Infinitary 不会连接的地方。",
+  "bedrockAddressRefused": "{host} 指向 Accel 不会连接的地方。",
   "bedrockSecureConnectionFailed": "无法与 {host} 建立安全连接。请确认这台电脑信任它的证书。",
   "bedrockSignInAddress": "输入你所在组织的 Amazon Bedrock 地址。",
   "bedrockSignInApproveLocal": "请求将发送到 {host}，位于这台电脑上。",

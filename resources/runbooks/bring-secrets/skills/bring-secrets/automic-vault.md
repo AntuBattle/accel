@@ -27,13 +27,13 @@ Automic Vault never hands out its hardened sign-ins, SSH keys or GPG keys: they 
 One bring for the value used everywhere, run in `/`, with no place:
 
 ```sh
-infinitary-secrets-axi bring --id av-global --reason 'Move the secrets the captain keeps in Automic Vault into Secrets' --from '{"tool":"Automic Vault","source":{"run":["av","inject","--allow-missing-keys","+API_TOKEN","+DATABASE_URL","--","/usr/bin/env","-0"],"folder":"/"},"reads":"env0","secrets":[{"name":"API_TOKEN"},{"name":"DATABASE_URL"}]}'
+accel-secrets-axi bring --id av-global --reason 'Move the secrets the captain keeps in Automic Vault into Secrets' --from '{"tool":"Automic Vault","source":{"run":["av","inject","--allow-missing-keys","+API_TOKEN","+DATABASE_URL","--","/usr/bin/env","-0"],"folder":"/"},"reads":"env0","secrets":[{"name":"API_TOKEN"},{"name":"DATABASE_URL"}]}'
 ```
 
 One bring per project with project values, run in that project's folder, each secret with the project's name as its place:
 
 ```sh
-infinitary-secrets-axi bring --id av-shop --reason 'Move the Automic Vault values of the shop project into Secrets' --from '{"tool":"Automic Vault","source":{"run":["av","inject","--allow-missing-keys","+API_TOKEN","--","/usr/bin/env","-0"],"folder":"/Users/me/code/shop"},"reads":"env0","secrets":[{"name":"API_TOKEN","place":"shop"}]}'
+accel-secrets-axi bring --id av-shop --reason 'Move the Automic Vault values of the shop project into Secrets' --from '{"tool":"Automic Vault","source":{"run":["av","inject","--allow-missing-keys","+API_TOKEN","--","/usr/bin/env","-0"],"folder":"/Users/me/code/shop"},"reads":"env0","secrets":[{"name":"API_TOKEN","place":"shop"}]}'
 ```
 
 Every name of one bring goes in one `av inject`, so one approval in Automic Vault covers them all.
@@ -47,7 +47,7 @@ The program Infinitary starts keeps a few of its own variables (`PATH`, `HOME`, 
 A secret with one of those names goes on its own through Automic Vault's descriptor mode, read as one exact value:
 
 ```sh
-infinitary-secrets-axi bring --id av-global-tmpdir --reason 'Move the Automic Vault secret named TMPDIR into Secrets' --from '{"tool":"Automic Vault","source":{"run":["av","inject","--mode=fd","+TMPDIR:3","--","/bin/cat","/dev/fd/3"],"folder":"/"},"reads":"value","secrets":[{"name":"TMPDIR"}]}'
+accel-secrets-axi bring --id av-global-tmpdir --reason 'Move the Automic Vault secret named TMPDIR into Secrets' --from '{"tool":"Automic Vault","source":{"run":["av","inject","--mode=fd","+TMPDIR:3","--","/bin/cat","/dev/fd/3"],"folder":"/"},"reads":"value","secrets":[{"name":"TMPDIR"}]}'
 ```
 
 Descriptor mode needs a fresh approval in Automic Vault each time, accepts no `--allow-missing-keys`, and each value must fit a pipe's buffer.
@@ -61,7 +61,7 @@ An older version (such as 2.7) keeps only values used everywhere, so there are n
 Its `av list` prints the saved names; bring them all in one bring with no place, run in `/`, as the value used everywhere:
 
 ```sh
-infinitary-secrets-axi bring --id av-global --reason 'Move the secrets the captain keeps in Automic Vault into Secrets' --from '{"tool":"Automic Vault","source":{"run":["av","inject","+API_TOKEN","+DATABASE_URL","--","/usr/bin/env","-0"],"folder":"/"},"reads":"env0","secrets":[{"name":"API_TOKEN"},{"name":"DATABASE_URL"}]}'
+accel-secrets-axi bring --id av-global --reason 'Move the secrets the captain keeps in Automic Vault into Secrets' --from '{"tool":"Automic Vault","source":{"run":["av","inject","+API_TOKEN","+DATABASE_URL","--","/usr/bin/env","-0"],"folder":"/"},"reads":"env0","secrets":[{"name":"API_TOKEN"},{"name":"DATABASE_URL"}]}'
 ```
 
 Leave out `--allow-missing-keys`: the names come straight from `av list`, and this recipe has not confirmed an older version takes the flag.

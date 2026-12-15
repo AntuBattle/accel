@@ -55,7 +55,7 @@ export function desktopEntry(exec: readonly string[]): string {
   return [
     "[Desktop Entry]",
     "Type=Application",
-    "Name=Infinitary",
+    "Name=Accel",
     `Exec=${exec.map(execArgument).join(" ").replace(/\\/g, "\\\\")}`,
     "Terminal=false",
     "X-GNOME-Autostart-enabled=true",

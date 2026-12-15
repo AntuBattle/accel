@@ -28,6 +28,6 @@ describe("the first mate's words", () => {
     const woke = session.prompts.join("\n");
     expect(woke).toContain("The first failed check on PR #23");
     expect(woke).toContain("check_change");
-    expect(woke).not.toContain("infinitary-change-axi");
+    expect(woke).not.toContain("accel-change-axi");
   });
 });

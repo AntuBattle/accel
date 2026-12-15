@@ -650,9 +650,7 @@ describe("CrewSupervisor", () => {
         .timeline(taskId)
         .filter((event) => event.kind === "note" && event.text?.startsWith("paused while"))
         .map((event) => event.text);
-      expect(notes).toEqual([
-        expect.stringMatching(/^paused while Infinitary on .+ is restarted$/),
-      ]);
+      expect(notes).toEqual([expect.stringMatching(/^paused while Accel on .+ is restarted$/)]);
       await h.supervisor.disposeAll();
     });
 
@@ -811,9 +809,9 @@ describe("CrewSupervisor", () => {
         // One turn carries it on, with why it stopped before the words that waited.
         expect(resumed.promptCalls).toHaveLength(1);
         const served = resumed.promptCalls[0] ?? "";
-        expect(served).toContain("while Infinitary was updated");
+        expect(served).toContain("while Accel was updated");
         expect(served).toContain("Mention the new keys too");
-        expect(served.indexOf("while Infinitary was updated")).toBeLessThan(
+        expect(served.indexOf("while Accel was updated")).toBeLessThan(
           served.indexOf("Mention the new keys too"),
         );
         await fresh.disposeAll();

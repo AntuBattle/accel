@@ -29,8 +29,8 @@ import {
 
 export const GIT_SETUP_WORDS = {
   ask: {
-    message: "Infinitary needs Git for Windows.",
-    detail: `Infinitary keeps each task's work apart with Git, and the crew runs its commands in Git Bash. This PC has neither. Infinitary can download Git for Windows ${GIT_FOR_WINDOWS.version} from its makers, check it, and install it for you alone. It needs no administrator rights.`,
+    message: "Accel needs Git for Windows.",
+    detail: `Accel keeps each task's work apart with Git, and the crew runs its commands in Git Bash. This PC has neither. Accel can download Git for Windows ${GIT_FOR_WINDOWS.version} from its makers, check it, and install it for you alone. It needs no administrator rights.`,
     buttons: ["Install Git for Windows", "Quit"],
   },
   downloading: {
@@ -39,7 +39,7 @@ export const GIT_SETUP_WORDS = {
     buttons: ["Cancel"],
   },
   failed: {
-    message: "Infinitary could not install Git for Windows.",
+    message: "Accel could not install Git for Windows.",
     buttons: ["Try again", "Quit"],
   },
 } as const;
@@ -111,7 +111,7 @@ async function installOnce(
     const code = await deps.install(file);
     if (code !== 0) return { failed: `Git for Windows' installer ended with code ${code}.` };
     const git = await deps.find();
-    if (!git) return { failed: "Git for Windows installed, but Infinitary cannot find it." };
+    if (!git) return { failed: "Git for Windows installed, but Accel cannot find it." };
     if (!isOfferedVersion(git.version))
       return { failed: `The installed Git answered "${git.version}".` };
     return { git };

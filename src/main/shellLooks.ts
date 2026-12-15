@@ -31,7 +31,7 @@ export class SwitchablePreferences implements PreferenceSource {
   }
 
   setKeymap(keymap: SavedKeymap): void {
-    if (!this.source) throw new Error("Infinitary has not started yet.");
+    if (!this.source) throw new Error("Accel has not started yet.");
     this.source.setKeymap(keymap);
   }
 

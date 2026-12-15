@@ -3,7 +3,7 @@
   "bedrockAddressMoved": "{host} zeigt jetzt an einen anderen Ort als bei deiner Freigabe. Melde dich erneut bei Amazon Bedrock an, um sie freizugeben.",
   "bedrockAddressNotFound": "{host} wurde nicht gefunden.",
   "bedrockAddressPlainHttp": "Einfaches http gibt es nur für eine Adresse auf diesem Computer: Verwende die https-Adresse deiner Organisation.",
-  "bedrockAddressRefused": "{host} zeigt an einen Ort, mit dem sich Infinitary nicht verbindet.",
+  "bedrockAddressRefused": "{host} zeigt an einen Ort, mit dem sich Accel nicht verbindet.",
   "bedrockSecureConnectionFailed": "Die Verbindung zu {host} ließ sich nicht sichern. Prüfe, ob dieser Computer seinem Zertifikat vertraut.",
   "bedrockSignInAddress": "Gib die Amazon-Bedrock-Adresse deiner Organisation ein.",
   "bedrockSignInApproveLocal": "Anfragen gehen an {host}, auf diesem Computer.",

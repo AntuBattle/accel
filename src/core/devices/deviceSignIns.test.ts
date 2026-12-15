@@ -254,7 +254,7 @@ describe("a computer's sign-ins view", () => {
       await signIns.refresh(MINI.id);
       expect(signIns.view()[0]?.keepGoing).toBe(false);
       await expect(signIns.keepGoing(MINI.id, "acct-codex", true)).rejects.toThrow(
-        "Update Infinitary on Mac mini to keep going on credits there.",
+        "Update Accel on Mac mini to keep going on credits there.",
       );
       changes.push("computer-keep-going");
       expect(signIns.view()[0]?.keepGoing).toBe(true);
@@ -315,10 +315,10 @@ describe("a computer's sign-ins view", () => {
       await signIns.refresh(MINI.id);
       expect(signIns.view()[0]?.allowanceReader).toBe(false);
       await expect(signIns.setAllowanceReader(MINI.id, "acct-hub", "hub-usage")).rejects.toThrow(
-        "Update Infinitary on Mac mini to read an allowance there.",
+        "Update Accel on Mac mini to read an allowance there.",
       );
       await expect(signIns.checkAllowanceReader(MINI.id, "hub-usage")).rejects.toThrow(
-        "Update Infinitary on Mac mini to read an allowance there.",
+        "Update Accel on Mac mini to read an allowance there.",
       );
       expect(sent()).toEqual([]);
       changes.push("allowance-reader");
@@ -393,7 +393,7 @@ describe("a computer's sign-ins view", () => {
       await signIns.refresh(MINI.id);
       expect(signIns.view()[0]?.savedReset).toBeUndefined();
       await expect(signIns.redeemSavedReset(MINI.id, "acct-codex", true)).rejects.toThrow(
-        "Update Infinitary on Mac mini to use a saved reset there.",
+        "Update Accel on Mac mini to use a saved reset there.",
       );
       expect(ask.mock.calls.map(([, channel]) => channel)).not.toContain(
         "inf:sign-ins:use-saved-reset",
@@ -404,7 +404,7 @@ describe("a computer's sign-ins view", () => {
           accountId: "acct-codex",
           ended: expect.objectContaining({
             outcome: "failed",
-            error: "Update Infinitary on Mac mini to use a saved reset there.",
+            error: "Update Accel on Mac mini to use a saved reset there.",
           }),
         }),
       ]);
@@ -629,7 +629,7 @@ describe("a computer's sign-ins view", () => {
       await signIns.refresh(MINI.id);
       expect(signIns.view()[0]?.accountSettings).toBe(false);
       await expect(signIns.setAccount(MINI.id, pause)).rejects.toThrow(
-        "Update Infinitary on Mac mini to change its accounts from here.",
+        "Update Accel on Mac mini to change its accounts from here.",
       );
       // An older computer is only asked for its sign-ins again.
       const listed = sent("inf:sign-ins:list").length;

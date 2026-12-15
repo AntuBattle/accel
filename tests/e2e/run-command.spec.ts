@@ -76,7 +76,7 @@ test("a command starts the whole app with no window, and a stop signal stops it 
   ).toEqual({ n: 0 });
 });
 
-test("a second command while one runs says Infinitary is already open and exits 1", async () => {
+test("a second command while one runs says Accel is already open and exits 1", async () => {
   const userDataDir = scratchDir("infinitary-run-command-");
   const first = run(await runEnv(userDataDir));
   await first.started();
@@ -96,7 +96,7 @@ test("a second command while one runs says Infinitary is already open and exits 
  */
 test("once the installed app is replaced, the run stops and ends for its starter to start the new version", async () => {
   const userDataDir = scratchDir("infinitary-run-command-");
-  const program = join(scratchDir("infinitary-run-command-program-"), "Infinitary");
+  const program = join(scratchDir("infinitary-run-command-program-"), "Accel");
   writeFileSync(program, "this version\n");
   const ran = run(
     await runEnv(userDataDir, {

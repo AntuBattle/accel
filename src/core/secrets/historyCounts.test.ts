@@ -26,14 +26,14 @@ const KINDS = {
   search: {
     program: "Web search",
     secrets: ["exa-search-key"],
-    reason: "Infinitary searches the web with Exa for a crewmate, as your Web search list allows.",
+    reason: "Accel searches the web with Exa for a crewmate, as your Web search list allows.",
     signIn: true,
   },
   decision: {
     program: "Decisions",
     secrets: ["jev-decision-key"],
     reason:
-      "Infinitary asks Jev a decision question with your key, as you turned it on in Settings → Intelligence.",
+      "Accel asks Jev a decision question with your key, as you turned it on in Settings → Intelligence.",
     signIn: true,
   },
   crew: {

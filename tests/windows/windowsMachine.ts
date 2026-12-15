@@ -69,7 +69,7 @@ export function removalEntries(): RemovalEntry[] {
     foreach ($hive in 'HKCU','HKLM') {
       Get-ChildItem "$($hive):\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall" -ErrorAction SilentlyContinue |
         ForEach-Object { Get-ItemProperty $_.PSPath } |
-        Where-Object { $_.DisplayName -like 'Infinitary*' } |
+        Where-Object { $_.DisplayName -like 'Accel*' } |
         ForEach-Object { [pscustomobject]@{ hive = $hive; DisplayName = $_.DisplayName; UninstallString = $_.UninstallString } }
     }`);
 }
@@ -83,7 +83,7 @@ export function startMenuEntry(): { readonly link: string; readonly appId: strin
   return ps(`
     $link = Join-Path $env:APPDATA 'Microsoft\\Windows\\Start Menu\\Programs\\Infinitary.lnk'
     if (-not (Test-Path -LiteralPath $link)) { $null } else {
-      $app = Get-StartApps | Where-Object { $_.Name -eq 'Infinitary' } | Select-Object -First 1
+      $app = Get-StartApps | Where-Object { $_.Name -eq 'Accel' } | Select-Object -First 1
       [pscustomobject]@{ link = $link; appId = $app.AppID }
     }`);
 }
@@ -95,8 +95,8 @@ export function startMenuEntry(): { readonly link: string; readonly appId: strin
 function appRows(): ProcessRow[] {
   return psList<ProcessRow>(`
     $all = @(Get-CimInstance Win32_Process)
-    $parents = @($all | Where-Object { $_.Name -eq 'Infinitary.exe' } | ForEach-Object { [int]$_.ParentProcessId })
-    $all | Where-Object { $_.Name -eq 'Infinitary.exe' -or $parents -contains [int]$_.ProcessId } | ForEach-Object {
+    $parents = @($all | Where-Object { $_.Name -eq 'Accel.exe' } | ForEach-Object { [int]$_.ParentProcessId })
+    $all | Where-Object { $_.Name -eq 'Accel.exe' -or $parents -contains [int]$_.ProcessId } | ForEach-Object {
       [pscustomobject]@{
         pid = [int]$_.ProcessId
         parentPid = [int]$_.ParentProcessId
@@ -593,7 +593,7 @@ export function childApps(
   parentPid: number,
 ): { readonly pid: number; readonly commandLine: string }[] {
   return psList(
-    `Get-CimInstance Win32_Process -Filter "Name = 'Infinitary.exe'" |
+    `Get-CimInstance Win32_Process -Filter "Name = 'Accel.exe'" |
       Where-Object { [int]$_.ParentProcessId -eq [int]$env:PARENT_PID } |
       ForEach-Object { [pscustomobject]@{ pid = [int]$_.ProcessId; commandLine = [string]$_.CommandLine } }`,
     { PARENT_PID: String(parentPid) },

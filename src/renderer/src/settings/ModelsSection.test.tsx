@@ -258,7 +258,7 @@ describe("ModelsSection - where a control sits says how far it reaches", () => {
       ],
     });
     const banner = html.match(/data-models-banner[\s\S]*?<\/button>/)?.[0] ?? "";
-    expect(banner).toContain("Infinitary tries");
+    expect(banner).toContain("Accel tries");
     expect(banner.indexOf("GPT-6 Luna")).toBeLessThan(banner.indexOf("GPT-6.1 Sol"));
     expect(banner).toContain("unless you name a model for the task");
     expect(html).toContain("2 pinned ✱");

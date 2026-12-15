@@ -28,5 +28,5 @@ it("names the tool in a kept passkey refusal in the reading call's words", () =>
     return withAppToolWords(mode, () => notices.drain(false)).join("\n");
   };
   expect(read("tools")).toContain("(emit_card browser_handoff)");
-  expect(read("commands")).toContain("(infinitary-card-axi emit browser_handoff)");
+  expect(read("commands")).toContain("(accel-card-axi emit browser_handoff)");
 });

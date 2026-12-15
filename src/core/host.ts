@@ -857,7 +857,7 @@ export type HostCapabilities = {
   readonly recordProcess?: HostChildSpawner;
   readonly diskDiscovery?: import("./placed/diskVolumes").DiskDiscovery;
   /**
-   * Starts the process that runs one task command (`infinitary-browser-axi`,
+   * Starts the process that runs one task command (`accel-browser-axi`,
    * src/core/axi/axiProcess.ts): axi-sdk-js writes `process.exitCode`, so
    * each command runs in a process of its own. Electron spawns a utility
    * process; a test forks the same entry with Node. Absent, no task is

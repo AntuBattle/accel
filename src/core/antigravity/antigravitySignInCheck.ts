@@ -94,7 +94,7 @@ export async function checkSignIn(options: SignInCheckOptions): Promise<SignInCh
     },
     // The check answers no question the program asks: it runs nothing.
     async () => {
-      throw new AcpError(-32601, "Infinitary only checks the sign-in here.");
+      throw new AcpError(-32601, "Accel only checks the sign-in here.");
     },
   );
   let timedOut = false;
@@ -109,7 +109,7 @@ export async function checkSignIn(options: SignInCheckOptions): Promise<SignInCh
     await acp.request("initialize", {
       protocolVersion: ACP_PROTOCOL_VERSION,
       clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false },
-      clientInfo: { name: "infinitary", title: "Infinitary", version: options.clientVersion },
+      clientInfo: { name: "infinitary", title: "Accel", version: options.clientVersion },
     });
     const opened = await acp.request("session/new", { cwd: folder, mcpServers: [] });
     if (!isRecord(opened) || typeof opened.sessionId !== "string" || !opened.sessionId) {

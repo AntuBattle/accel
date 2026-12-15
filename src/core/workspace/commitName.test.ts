@@ -141,9 +141,9 @@ describe("a crewmate session's commit name", () => {
     });
   });
 
-  it("commits as Infinitary on a computer with no saved name", async () => {
+  it("commits as Accel on a computer with no saved name", async () => {
     expect(await commitWithStandIn()).toBe(
-      "Infinitary <infinitary@localhost> | Infinitary <infinitary@localhost>",
+      "Accel <infinitary@localhost> | Accel <infinitary@localhost>",
     );
   });
 });

@@ -64,7 +64,7 @@ export async function showCouldNotStart(input: {
   restart: () => Promise<void>;
 }): Promise<void> {
   await app.whenReady();
-  const win = standaloneWindow({ title: "Infinitary", width: 640, height: 420 });
+  const win = standaloneWindow({ title: "Accel", width: 640, height: 420 });
   if (!input.hidden) markRefusalWindow(win);
   win.on("closed", () => app.quit());
   await followResetScreen({

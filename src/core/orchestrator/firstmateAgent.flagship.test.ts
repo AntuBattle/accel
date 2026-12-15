@@ -1211,7 +1211,7 @@ describe("a first mate saved on Antigravity", () => {
     expect(moved).toHaveLength(1);
     expect(moved[0]?.title).toBe("Your first mate moved to gpt-5.5");
     expect(moved[0]?.body).toBe(
-      "<p>Antigravity now runs only your crew, so Infinitary moved your first mate to gpt-5.5, on another of your subscriptions. It carries on from your recent conversation.</p>" +
+      "<p>Antigravity now runs only your crew, so Accel moved your first mate to gpt-5.5, on another of your subscriptions. It carries on from your recent conversation.</p>" +
         "<p>To choose another model for your first mate, open Settings → Intelligence.</p>",
     );
     expect(t.db.prepare("SELECT COUNT(*) AS n FROM inbox WHERE ref = 'seat-moved'").get()).toEqual({

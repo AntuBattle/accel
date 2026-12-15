@@ -1283,12 +1283,12 @@ describe("Chromium's lock on Windows", () => {
 describe("following the installed app", () => {
   it("sees the program's file replaced, as an update replaces the app", () => {
     const dir = scratchDir("infinitary-run-program-");
-    const program = join(dir, "Infinitary");
+    const program = join(dir, "Accel");
     writeFileSync(program, "this version\n");
     const before = programIdentity(program);
     expect(programIdentity(program)).toBe(before);
-    writeFileSync(join(dir, "Infinitary.new"), "the new version\n");
-    renameSync(join(dir, "Infinitary.new"), program);
+    writeFileSync(join(dir, "Accel.new"), "the new version\n");
+    renameSync(join(dir, "Accel.new"), program);
     expect(programIdentity(program)).not.toBe(before);
     expect(programIdentity(join(dir, "gone"))).toBeNull();
   });

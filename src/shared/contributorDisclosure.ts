@@ -8,7 +8,7 @@ import { z } from "zod";
  */
 // i18n-exempt: posted where the project lives in its own language, never shown as the app's words
 export const DEFAULT_CONTRIBUTOR_DISCLOSURE =
-  "_Written by an Infinitary crewmate, an AI agent working for this project's maintainer._";
+  "_Written by an Accel crewmate, an AI agent working for this project's maintainer._";
 
 /**
  * A project's own disclosure (`RepoView.contributorDisclosure`): an empty

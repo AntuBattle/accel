@@ -143,14 +143,14 @@ export const settingsActs = {
     current: "inf:integrations:list",
     value: z.strictObject({}),
     // i18n-exempt: served to the first mate, a model, never shown
-    line: "Make the Infinitary command's short name, as Settings → Integrations' link button does, when asked: only while its link is offered.",
+    line: "Make the Accel command's short name, as Settings → Integrations' link button does, when asked: only while its link is offered.",
     toRequest: () => [],
     readValue: (current) => ({
       link:
         (current as IntegrationsView).integrations.find((entry) => entry.door)?.door?.link.state ??
         null,
     }),
-    done: (v) => `Infinitary command link ${v.link ?? "not offered"}`,
+    done: (v) => `Accel command link ${v.link ?? "not offered"}`,
   },
   "panel-retry": {
     area: "panels",
@@ -414,7 +414,7 @@ export const settingsActs = {
     current: "inf:devices:list",
     value: z.strictObject({ deviceId: idSchema }),
     // i18n-exempt: served to the first mate, a model, never shown
-    line: "Restart Infinitary on a computer that runs work, as its Restart Infinitary does, when asked: its crew's work is saved first for at most a minute, then it restarts over this computer's SSH (restartBy ssh) or by an order over its connection (restartBy connection), and the answer comes once it is back or three minutes pass. restartNot says why one cannot be restarted now: busy (an update, a move, a removal or a restart settles it), other-firstmate, out-of-reach, or no-work (it runs no work). An Infinitary too old to restart this way is refused as update-instead: updating starts it again.",
+    line: "Restart Accel on a computer that runs work, as its Restart Accel does, when asked: its crew's work is saved first for at most a minute, then it restarts over this computer's SSH (restartBy ssh) or by an order over its connection (restartBy connection), and the answer comes once it is back or three minutes pass. restartNot says why one cannot be restarted now: busy (an update, a move, a removal or a restart settles it), other-firstmate, out-of-reach, or no-work (it runs no work). An Accel too old to restart this way is refused as update-instead: updating starts it again.",
     toRequest: (v) => [v.deviceId],
     readValue: (current) => ({
       devices: (current as DeviceView[]).map((device) => {

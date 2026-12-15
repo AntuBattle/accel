@@ -1445,7 +1445,7 @@ describe("a task that runs on a computer that runs work", () => {
     await expect
       .poll(() => feed(home))
       .toContain(
-        "website waits for Infinitary on Mac mini to be updated. It carries on once Mac mini is.",
+        "website waits for Accel on Mac mini to be updated. It carries on once Mac mini is.",
       );
     expect(home.tasks.get("t-behind")).toMatchObject({ status: "active", activity: "idle" });
     expect(api.requests.length).toBe(requests);
@@ -1492,7 +1492,7 @@ describe("a task that runs on a computer that runs work", () => {
     await at.inReach("t-underway");
     const wakes = home.wakes.length;
     const waits =
-      "website waits for Infinitary on Mac mini to be updated. It carries on once Mac mini is.";
+      "website waits for Accel on Mac mini to be updated. It carries on once Mac mini is.";
     await home.supervisor.steer.steerCrewmate("t-underway", "Make it blue.");
     await expect.poll(() => feed(home).filter((line) => line === waits)).toHaveLength(1);
     expect(home.tasks.get("t-underway")).toMatchObject({ status: "active", activity: "idle" });

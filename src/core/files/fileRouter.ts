@@ -146,9 +146,7 @@ export class FileRouter {
         `${computer.name} keeps this file and is out of reach now; save it again once it is back.`,
       );
     if (!computer.answers)
-      throw new Refused(
-        `Infinitary on ${computer.name} must be updated before this file can be saved.`,
-      );
+      throw new Refused(`Accel on ${computer.name} must be updated before this file can be saved.`);
     return fileSnapshotSchema.parse(
       await this.options.ask(machine, "inf:files:snapshot", [{ path }]),
     );
@@ -194,7 +192,7 @@ export class FileRouter {
           ? "out of reach"
           : computer.answers
             ? "in reach"
-            : "needs Infinitary updated",
+            : "needs Accel updated",
         thisTask: runsOn === computer.id,
       })),
     ];
@@ -383,9 +381,7 @@ export class FileRouter {
     if (computer && !computer.inReach)
       throw new Refused(`${computer.name} is out of reach now; ask again once it is back.`);
     if (computer && !computer.answers)
-      throw new Refused(
-        `Infinitary on ${computer.name} must be updated before its files can be read.`,
-      );
+      throw new Refused(`Accel on ${computer.name} must be updated before its files can be read.`);
     return match;
   }
 }

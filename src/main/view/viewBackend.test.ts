@@ -1266,7 +1266,7 @@ it("says to update an older home before sending further times, and sends one tim
       ["inf:automation:save", [save(several)]],
     ] as const)
       await expect(view.dispatch(channel, [...args] as never)).rejects.toThrow(
-        "Update Infinitary on the computer where your first mate lives before giving an automation several times a day.",
+        "Update Accel on the computer where your first mate lives before giving an automation several times a day.",
       );
   }
   expect(invoke).not.toHaveBeenCalled();
@@ -1304,7 +1304,7 @@ it("says to update an older home before a typed address goes there, and sends it
     const answer = await view.dispatch("inf:browser:input", [...typed] as never);
     expect(answer).toMatchObject({ ok: false });
     expect((answer as { text: string }).text).toMatch(
-      /^Update Infinitary on .+ before typing an address here\.$/,
+      /^Update Accel on .+ before typing an address here\.$/,
     );
   }
   expect(invoke).not.toHaveBeenCalled();
@@ -1346,7 +1346,7 @@ it("says to update an older home before Open over http goes there, and sends it 
     const answer = await view.dispatch("inf:browser:input", [...overHttp] as never);
     expect(answer).toMatchObject({ ok: false });
     expect((answer as { text: string }).text).toMatch(
-      /^Update Infinitary on .+ before opening a site over http here\.$/,
+      /^Update Accel on .+ before opening a site over http here\.$/,
     );
   }
   expect(invoke).not.toHaveBeenCalled();
@@ -1717,7 +1717,7 @@ it("says to update an older home before a work computer signs in with another ac
   );
   const another = ["acct-agy", { another: true, deviceId: "mini" }] as const;
   await expect(view.dispatch("inf:accounts:sign-in", [...another] as never)).rejects.toThrow(
-    /^Update Infinitary on .+ to switch another computer's Google account from here\.$/,
+    /^Update Accel on .+ to switch another computer's Google account from here\.$/,
   );
   expect(invoke).not.toHaveBeenCalled();
   changes = ["computer-sign-in-channels", "computer-sign-in-another"];

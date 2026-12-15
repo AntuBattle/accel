@@ -69,7 +69,7 @@ export class CrewHandover {
     if (machine === LOCAL_MACHINE_ID) return undefined;
     const machines = this.core.options.machines;
     if (machines?.sourceFile && machines.takesOutsideFiles?.(machine)) return undefined;
-    return `update Infinitary on ${machines?.nameOf(machine) ?? `the other ${COMPUTER.one}`} before a file from outside can be saved into this task's folder there.`;
+    return `update Accel on ${machines?.nameOf(machine) ?? `the other ${COMPUTER.one}`} before a file from outside can be saved into this task's folder there.`;
   }
 
   /**
@@ -118,7 +118,7 @@ export class CrewHandover {
     const machines = this.core.options.machines;
     if (machine && !machines?.takesHandover?.(machine))
       throw new Error(
-        `${handle(to)} runs on ${machines?.nameOf(machine) ?? `another ${COMPUTER.one}`}, which needs an update to Infinitary before it can take handed files.`,
+        `${handle(to)} runs on ${machines?.nameOf(machine) ?? `another ${COMPUTER.one}`}, which needs an update to Accel before it can take handed files.`,
       );
     return {
       files: kept.length,

@@ -109,9 +109,9 @@ describe("the first mate's Settings actions, driven through the whole core", () 
     // INF-6406: on true and on false turn the same switch the sound button turns.
     expect(await appearance()).toEqual({ ...off, ambientMusic: true, ambientVolume: 40 });
     // INF-10333: the default style is named Infinitary, as the captain renamed it (INF-8184).
-    expect(played.lines).toEqual(["ambient music on, volume 40%, style Infinitary"]);
+    expect(played.lines).toEqual(["ambient music on, volume 40%, style Accel"]);
     expect((await asked("ambient-music", { on: false })).lines).toEqual([
-      "ambient music off, volume 40%, style Infinitary",
+      "ambient music off, volume 40%, style Accel",
     ]);
     expect((await appearance()).ambientMusic).toBe(false);
 
@@ -196,7 +196,7 @@ describe("the first mate's Settings actions, driven through the whole core", () 
       const late = await asked("ambient-music", { on: false, style: ownStyleId(own.name) });
       expect(late.lines).toEqual(["ambient music off, volume 40%, style Late shift"]);
       expect(lines).toEqual([
-        "Erster Offizier · Ambient-Musik an, Lautstärke 40 %, Stil Infinitary",
+        "Erster Offizier · Ambient-Musik an, Lautstärke 40 %, Stil Accel",
         "Erster Offizier · Ambient-Musik an, Lautstärke 40 %, Stil Sternenfahrt",
         "Erster Offizier · Ambient-Musik aus, Lautstärke 40 %, Stil Late shift",
       ]);
@@ -678,7 +678,7 @@ describe("the first mate's Settings actions, driven through the whole core", () 
     }
   });
 
-  it("makes the Infinitary command's link while it is offered", async () => {
+  it("makes the Accel command's link while it is offered", async () => {
     let state: "offered" | "linked" = "offered";
     const real = core.services.integrations.view();
     const view = vi.spyOn(core.services.integrations, "view").mockImplementation(
@@ -711,7 +711,7 @@ describe("the first mate's Settings actions, driven through the whole core", () 
     try {
       const made = await asked("inbox-link", {});
       expect(link).toHaveBeenCalledTimes(1);
-      expect(made.lines).toEqual(["Infinitary command link linked"]);
+      expect(made.lines).toEqual(["Accel command link linked"]);
     } finally {
       view.mockRestore();
       link.mockRestore();
@@ -888,7 +888,7 @@ describe("the first mate's Settings actions, driven through the whole core", () 
   });
 
   // Restart Infinitary, run by the first mate as the captain asks (INF-7554).
-  it("restarts Infinitary on a computer when asked, reads how each one restarts, and leaves no line for a refusal", async () => {
+  it("restarts Accel on a computer when asked, reads how each one restarts, and leaves no line for a refusal", async () => {
     const list = vi
       .spyOn(core.services.computers, "list")
       .mockImplementation(() => [
@@ -904,7 +904,7 @@ describe("the first mate's Settings actions, driven through the whole core", () 
       expect(restart).toHaveBeenCalledWith("mini");
       expect(done.reply.answer).toEqual({ restarted: true, back: true });
       // The restart notes its own started-again line in Activity; the act's trail never repeats it.
-      expect(done.lines).toEqual(["restarted Infinitary on Mac mini"]);
+      expect(done.lines).toEqual(["restarted Accel on Mac mini"]);
       expect(done.reply.current).toEqual({
         devices: [
           { id: "mini", name: "Mac mini", restartBy: "ssh" },

@@ -47,11 +47,11 @@ import { keepsThere, taskStopsCommand } from "../tasks/taskStops";
  * every address from here, and its pictures land in the task's evidence
  * folder here. `TaskBrowsers` owns them here as it owns the home's own, with
  * every rule it keeps; the crewmate reaches its browser through this
- * computer's own task channel (`infinitary-browser-axi`, docs/axi-commands.md).
- * The same channel carries `infinitary-integrations-axi` to the home's
+ * computer's own task channel (`accel-browser-axi`, docs/axi-commands.md).
+ * The same channel carries `accel-integrations-axi` to the home's
  * integrations, which the home answers (docs/integrations.md, "On a
  * computer that runs work"); none of them is here. It carries
- * `infinitary-secrets-axi` to the home's Secrets catalog too, which lists
+ * `accel-secrets-axi` to the home's Secrets catalog too, which lists
  * metadata only: no use, value or custody is here (docs/secrets.md).
  *
  * The captain's side is the home's: it asks the orders in
@@ -617,7 +617,7 @@ export class ComputerBrowsers {
       case "inf:task-browser:grant":
         return {
           ok: false,
-          text: "That computer keeps its own sign-ins now. Update Infinitary on this computer to use them.",
+          text: "That computer keeps its own sign-ins now. Update Accel on this computer to use them.",
         } satisfies TaskBrowserCommandResult;
       case "inf:task-browser:sign-out":
         return { ok: true };

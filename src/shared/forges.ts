@@ -242,7 +242,7 @@ export function forgeStartProblemText(
 
 export const FORGE_BROWSER_WORDS = {
   applicationId: "Application ID",
-  register: "Register Infinitary once per server",
+  register: "Register Accel once per server",
   start: "Get a sign-in code",
   useKey: "Use a key instead",
   useBrowser: "Use browser sign-in",
@@ -337,7 +337,7 @@ export const FORGE_CLI_WORDS = {
  * is asked (docs/forge.md, "A computer's own sign-in").
  */
 export function forgeCliOffer(where = `on ${HERE.this}`): string {
-  return `If your organization blocks apps like Infinitary, use the GitHub sign-in that GitHub CLI already holds ${where}.`;
+  return `If your organization blocks apps like Accel, use the GitHub sign-in that GitHub CLI already holds ${where}.`;
 }
 
 /**

@@ -46,7 +46,7 @@ const busy: ResourceObservation = {
 const MIB = 1024 ** 2;
 const stillClock = () => 0;
 const bin = resolve(__dirname, "../../../resources/axi-bin");
-const launcher = join(bin, "infinitary-load-axi");
+const launcher = join(bin, "accel-load-axi");
 let entry: string;
 const stops: (() => unknown)[] = [];
 beforeAll(async () => {

@@ -25,7 +25,7 @@ const enabled =
 
 /** The throwaway keychain's password: invented, and gone with the file. */
 const SCRATCH_PASSWORD = "infinitary-secrets-scratch";
-const SERVICE = "Infinitary Secrets (scratch probe)";
+const SERVICE = "Accel Secrets (scratch probe)";
 
 let home = "";
 let keychainPath = "";

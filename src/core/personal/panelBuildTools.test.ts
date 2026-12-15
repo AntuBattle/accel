@@ -53,7 +53,7 @@ describe("capture_panel's words when the capture finds no picture", () => {
   }
 
   const noWindow =
-    '"tokyo-clock" could not be photographed: the capture found no Infinitary window open on this computer, and only an open window draws the panels; capture again once the captain\'s window is open';
+    '"tokyo-clock" could not be photographed: the capture found no Accel window open on this computer, and only an open window draws the panels; capture again once the captain\'s window is open';
 
   it("says no window was found for a docked panel the window said was drawn", async () => {
     const result = await tools(async () => "no-window", "docked").capture("tokyo-clock", "t-1");
@@ -84,10 +84,10 @@ describe("capture_panel's words when the capture finds no picture", () => {
       ok: false,
       id: "tokyo-clock",
       reason:
-        '"tokyo-clock" could not be photographed: Infinitary\'s window on this computer closed before it answered. Open it, then try again',
+        '"tokyo-clock" could not be photographed: Accel\'s window on this computer closed before it answered. Open it, then try again',
     });
     expect(renderCaptureText(result)).toBe(
-      'Could not capture "tokyo-clock": "tokyo-clock" could not be photographed: Infinitary\'s window on this computer closed before it answered. Open it, then try again.',
+      'Could not capture "tokyo-clock": "tokyo-clock" could not be photographed: Accel\'s window on this computer closed before it answered. Open it, then try again.',
     );
   });
 });

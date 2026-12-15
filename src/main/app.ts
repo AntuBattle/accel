@@ -604,7 +604,7 @@ export async function startApp(
       // One app writes a data folder: pnpm dev says in its terminal why it ended.
       if (sourceOnOwnData)
         console.warn(
-          `[data folder] Infinitary is already open on ${dataDir}; quit it to run this copy on your saved data.`,
+          `[data folder] Accel is already open on ${dataDir}; quit it to run this copy on your saved data.`,
         );
       app.quit();
     }
@@ -751,7 +751,7 @@ export async function startApp(
           }
           const { response } = await dialog.showMessageBox({
             type: "warning",
-            title: "Infinitary",
+            title: "Accel",
             message: question.message,
             detail: question.detail,
             buttons: [STARTUP_ASK_BUTTONS.quit, STARTUP_ASK_BUTTONS.open],
@@ -779,7 +779,7 @@ export async function startApp(
             }
             const { response } = await dialog.showMessageBox({
               type: "question",
-              title: "Infinitary",
+              title: "Accel",
               message: words.message,
               detail: words.detail,
               buttons: [...words.buttons],
@@ -1307,7 +1307,7 @@ export async function startApp(
           const kept = keepRecordBeforeSourceRun(dataDir);
           if (kept)
             console.warn(
-              `[data folder] Kept a copy of your saved record from before this source run in ${kept}. To go back, quit Infinitary and copy its files back into ${dataDir}.`,
+              `[data folder] Kept a copy of your saved record from before this source run in ${kept}. To go back, quit Accel and copy its files back into ${dataDir}.`,
             );
         } catch (error) {
           console.warn(

@@ -122,7 +122,7 @@ test("the command for another Mac gets Firstmate from the home, and the copy it 
   expect(await ran.exited).toBe(0);
   expect(ran.lines()).toEqual([
     ...macAsk("MacBook Pro", ME.name),
-    "Type yes to agree: Getting Infinitary from MacBook Pro… done.",
+    "Type yes to agree: Getting Accel from MacBook Pro… done.",
     ...helperWords.joined(THIS_MAC, "MacBook Pro", ME.name, "running"),
   ]);
   expect(at.pairing.list()).toEqual([
@@ -179,7 +179,7 @@ test("on Linux with no screen, the window says to use Run a command there and ex
  * program, the display unset, a home with nothing to send. Completion: the
  * command exits. Linux only: the command joins this way only there.
  */
-test("on Linux with no screen, the command joins with the Infinitary installed there and names the line that keeps it on after logout", async () => {
+test("on Linux with no screen, the command joins with the Accel installed there and names the line that keeps it on after logout", async () => {
   test.skip(process.platform !== "linux", "the command joins with an installed copy on Linux");
   const at = await home(ME.uid + 1);
   const me = user();
@@ -266,7 +266,7 @@ test("the command for another Mac downloads the published version, and the copy 
     const shown = ran.lines().map((line) => line.split("\r").at(-1)?.replace("\x1b[K", "") ?? "");
     expect(shown).toEqual([
       ...macAsk("MacBook Pro", ME.name),
-      expect.stringMatching(/^Downloading Infinitary… \S+ [KMG]?B of \S+ [KMG]?B, done\.$/),
+      expect.stringMatching(/^Downloading Accel… \S+ [KMG]?B of \S+ [KMG]?B, done\.$/),
       ...helperWords.joined(THIS_MAC, "MacBook Pro", ME.name, "running"),
     ]);
     expect(at.pairing.list()).toEqual([

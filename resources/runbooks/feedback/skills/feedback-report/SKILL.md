@@ -7,14 +7,14 @@ description: Draft a /feedback report as an issue for Infinitary's maker, with t
 
 Your task turns the captain's `/feedback` words into one issue, or one comment on a matching issue, on Infinitary's own public project.
 Nothing is published before the captain presses the button on your card, and the issue goes under their own GitHub account.
-Your shell's `infinitary-feedback-axi` reads diagnostics, looks for similar issues and keeps the draft; it knows which project, so never name one or send it another way.
+Your shell's `accel-feedback-axi` reads diagnostics, looks for similar issues and keeps the draft; it knows which project, so never name one or send it another way.
 
 ## Gather
 
 1. Read your brief for the captain's words and where they typed them.
    When it names a task or card, read that task's record with `{{tool:tasks}}` for what happened: the kinds of steps, failures and check states.
-2. Run `infinitary-feedback-axi diagnostics`, adding `--task <key>` for the task the report is about, to see the facts the draft will carry.
-3. Run `infinitary-feedback-axi similar <a few words>` with words describing the problem, never the captain's project names.
+2. Run `accel-feedback-axi diagnostics`, adding `--task <key>` for the task the report is about, to see the facts the draft will carry.
+3. Run `accel-feedback-axi similar <a few words>` with words describing the problem, never the captain's project names.
    A close match that is still open makes your draft a comment on it.
 
 ## Write
@@ -28,7 +28,7 @@ Never paste the diagnostics yourself: the draft adds them and a hidden mark.
 
 Put the body in a Markdown file in your temporary folder, then run:
 
-`infinitary-feedback-axi draft --kind bug|idea --title "<title>" --body-file <file> [--comment-on <issue number>]`
+`accel-feedback-axi draft --kind bug|idea --title "<title>" --body-file <file> [--comment-on <issue number>]`
 
 A refusal names each personal detail it found and its kind: rewrite those sentences and draft again.
 Without the captain's words to go on, write a one-line draft that says so and ask on the card what went wrong.

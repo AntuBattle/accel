@@ -68,7 +68,7 @@ function run(
   dir: string,
   argv: string[],
   demand = { processors: "4", memoryMiB: "4096" },
-  launcher = join(bin, "infinitary-load-axi"),
+  launcher = join(bin, "accel-load-axi"),
 ): {
   child: ChildProcessWithoutNullStreams;
   output: () => string;
@@ -968,7 +968,7 @@ describe("the declared heavy-run line through its native command", () => {
       expect(hold).toBeDefined();
       // The words are loadLineOrder.test.ts's; here the wrapper prints them to its crewmate.
       await expect.poll(b.errors).toMatch(/\nwarning: .*6 of the 8 processors.*\n/);
-      expect(b.errors()).toContain(`infinitary-load-axi cancel ${hold}`);
+      expect(b.errors()).toContain(`accel-load-axi cancel ${hold}`);
       expect(c.errors()).not.toContain("warning");
       expect(a.errors()).toBe("");
       // The warning only informs: B still starts once A ends.
@@ -1314,7 +1314,7 @@ describe("the declared heavy-run line through its native command", () => {
         dir,
         [process.execPath, "-e", program],
         undefined,
-        join(packagedBin, "infinitary-load-axi"),
+        join(packagedBin, "accel-load-axi"),
       );
       try {
         const identity = await verified.promise;
@@ -1349,7 +1349,7 @@ describe("the declared heavy-run line through its native command", () => {
       keysDir: join(dir, "keys"),
     });
     channels.push(channel);
-    const nested = join(bin, "infinitary-load-axi");
+    const nested = join(bin, "accel-load-axi");
     const program = `const {spawnSync}=require('node:child_process');const run=n=>spawnSync(${JSON.stringify(nested)},['run','--processors',n,'--memory-mib','4096','--',process.execPath,'-e','console.log("nested admitted")'],{encoding:'utf8'});const same=run('4'),larger=run('5');console.log(JSON.stringify({same:{status:same.status,stdout:same.stdout},larger:{status:larger.status,stderr:larger.stderr}}));process.stdin.resume();process.stdin.on('data',()=>process.stdin.pause());`;
     const first = run(channel.grant("nested", { load: line.forTask("nested") }), dir, [
       process.execPath,
@@ -1367,7 +1367,7 @@ describe("the declared heavy-run line through its native command", () => {
       expect(result.larger.status).not.toBe(0);
       // INF-8949 fix 5: the refusal names both declarations and what the outer run must declare.
       expect(result.larger.stderr).toContain(
-        "The outer run declared less than this run needs: it declared 4 processors and 4096 MiB, and this run declares 5 processors and 4096 MiB. Declare at least 5 processors and 4096 MiB on the outer infinitary-load-axi run",
+        "The outer run declared less than this run needs: it declared 4 processors and 4096 MiB, and this run declares 5 processors and 4096 MiB. Declare at least 5 processors and 4096 MiB on the outer accel-load-axi run",
       );
       expect(line.snapshot().runs.map((run) => [run.taskId, run.state])).toEqual([
         ["nested", "running"],
@@ -1405,7 +1405,7 @@ describe("the declared heavy-run line through its native command", () => {
     const began = performance.now();
     const before = await readProcesses();
     line.observe(reading, before, began);
-    const nested = join(bin, "infinitary-load-axi");
+    const nested = join(bin, "accel-load-axi");
     const program = `const {spawnSync}=require('node:child_process');let seen='',asked=false;process.stdin.setEncoding('utf8');process.stdin.on('data',data=>{seen+=data;if(!asked&&seen.includes('go\\n')){asked=true;const r=spawnSync(${JSON.stringify(nested)},['run','--processors','2','--memory-mib','1024','--',process.execPath,'-e','console.log("nested admitted")'],{encoding:'utf8'});console.log(JSON.stringify({nested:{status:r.status,stdout:r.stdout,stderr:r.stderr}}))}if(seen.includes('finish'))process.stdin.pause()});`;
     const outer = run(
       channel.grant("late-reading", { load: line.forTask("late-reading") }),
@@ -1444,7 +1444,7 @@ function standInWrapper(dir: string, claim: string): string {
   mkdirSync(packagedBin, { recursive: true });
   cpSync(join(bin, "infinitary-load-run"), join(packagedBin, "infinitary-load-run"));
   writeFileSync(
-    join(packagedBin, "infinitary-load-axi"),
+    join(packagedBin, "accel-load-axi"),
     `#!/bin/sh\ncase $1 in claim) ${claim} ;; esac\n`,
     { mode: 0o755 },
   );

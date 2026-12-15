@@ -65,7 +65,7 @@ function askOnLinux(asked: AskedNotification): { close: () => void } | null {
   const child = execFile(
     "notify-send",
     [
-      "--app-name=Infinitary",
+      "--app-name=Accel",
       "--wait",
       ...asked.actions.map((text, index) => `--action=${names[index]}=${text}`),
       asked.title,

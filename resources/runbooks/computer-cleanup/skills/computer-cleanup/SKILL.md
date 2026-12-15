@@ -32,10 +32,10 @@ Separate private/reclaimable memory from shared or unattributed memory where the
 Name the reading’s scope, units and uncertainty.
 A configured virtual machine size is not measured use, and memory freed can differ from an estimate.
 
-Start from the app’s record: `infinitary-stops-axi left` lists what finished tasks left on this computer - the stops their closes could not finish, with each one’s command, the programs that survived a close and still run with the same start time, and their runs still in the heavy-run line.
+Start from the app’s record: `accel-stops-axi left` lists what finished tasks left on this computer - the stops their closes could not finish, with each one’s command, the programs that survived a close and still run with the same start time, and their runs still in the heavy-run line.
 The record is a lead, not a measurement, and it never holds everything.
 Read each kept stop’s command to learn what it stops or deletes and how to check its target with a read-only listing; never show the command on a card.
-When a kept stop’s target is already gone, drop it yourself with `infinitary-stops-axi drop <task> <stop id>`, without asking, and name it on your card or report as dropped because its target was gone.
+When a kept stop’s target is already gone, drop it yourself with `accel-stops-axi drop <task> <stop id>`, without asking, and name it on your card or report as dropped because its target was gone.
 If you cannot establish whether its target is gone, keep it and say so.
 Inspect virtual machines, simulators, containers and stray shells, not just the app’s recorded processes.
 Check that a runtime’s service or host process is already running before asking it for a list.
@@ -87,7 +87,7 @@ Read the program again with the one-program read above and compare its start tim
 A reused process number, changed identity, newly active owner or new dependent invalidates that pick: leave it running and report why.
 If a tool cannot establish identity safely, do not stop it; report the gap rather than acting on a name alone.
 
-For a picked item the record holds, act through the app: `infinitary-stops-axi rerun <task> <stop id>` runs a kept stop again as the close did, and `infinitary-stops-axi end <task> <pid>` ends a kept program only while it still has the start time its close kept.
+For a picked item the record holds, act through the app: `accel-stops-axi rerun <task> <stop id>` runs a kept stop again as the close did, and `accel-stops-axi end <task> <pid>` ends a kept program only while it still has the start time its close kept.
 A rerun that fails again, or an end that answers survived, is reported, not retried by hand without new permission.
 For anything else, use the program’s graceful stop or shutdown command scoped to that exact identity; never broad pkill, killall, a wildcard, or a runtime-wide shutdown for a single selected guest.
 If the command fails or the result is unknown, re-read status and report it; do not escalate to a force stop or repeat an uncertain effect without new permission.

@@ -99,9 +99,9 @@ async function pointAt(page: Page, section: string, item: string, opens = true):
 
 /** The crewmate's card of outside request #385, which asked its author for the Infinitary command's switch. */
 const INBOX_ASK = {
-  title: "Turn on the Infinitary Inbox",
+  title: "Turn on the Accel Inbox",
   label: "Open Settings",
-  place: "Settings › Integrations › Infinitary command",
+  place: "Settings › Integrations › Accel command",
 };
 
 function seedInboxAsk(userDataDir: string): void {
@@ -143,7 +143,7 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
     const { page } = launched;
     const inbox = () => settingsSection(page, "integrations").locator('[data-setting="inbox"]');
 
-    await test.step("#385: a crewmate's card names the Infinitary command's place, then lands on its switch, marked and still off", async () => {
+    await test.step("#385: a crewmate's card names the Accel command's place, then lands on its switch, marked and still off", async () => {
       const card = shownCard(page, INBOX_ASK.title);
       const open = card.getByRole("button", { name: INBOX_ASK.label, exact: true });
       await focusOn(open);
@@ -157,7 +157,7 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
       await leaveSettings(page);
     });
 
-    await test.step("INF-5348: the Inbox card focuses the Infinitary command's switch, with no key form or sign-in", async () => {
+    await test.step("INF-5348: the Inbox card focuses the Accel command's switch, with no key form or sign-in", async () => {
       await ask(page, "integration-add", { kind: "inbox" });
       const offer = offeredCard(
         "integration-add",
@@ -193,7 +193,7 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
         ).not.toHaveAttribute("open", "");
     };
 
-    await test.step("show-settings lands on the Infinitary command's switch by its row", async () => {
+    await test.step("show-settings lands on the Accel command's switch by its row", async () => {
       await ask(page, "show-settings", { section: "integrations", item: "inbox" });
       await expect(inbox().getByRole("switch", { name: INBOX_WORDS.toggle })).toBeFocused();
       await expect(inbox()).toHaveAttribute("data-setting-landed", "on");

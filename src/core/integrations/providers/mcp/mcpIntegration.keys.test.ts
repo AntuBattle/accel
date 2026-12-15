@@ -433,7 +433,7 @@ describe("an MCP server's key", () => {
         runs: `${NOTES_KEY_VARIABLE}={secret:${entry?.ref}} ${program}`,
       }),
     ).rejects.toThrow(
-      "Runs names a key kept in Secrets: write the key itself, and Infinitary keeps it in Secrets for this server.",
+      "Runs names a key kept in Secrets: write the key itself, and Accel keeps it in Secrets for this server.",
     );
     expect(service.view().integrations.map((one) => one.name)).toEqual(["Notes"]);
     expect((await secrets.keys.view()).history.map((use) => use.secrets)).toEqual([[entry?.ref]]);

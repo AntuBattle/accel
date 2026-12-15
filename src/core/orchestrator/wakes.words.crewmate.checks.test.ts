@@ -495,7 +495,7 @@ const CASES: WordsCases<CrewmateChecksWakeKind> = {
         },
       },
       words:
-        '[job] background job j-12 did not finish: "pnpm vitest run" was stopped after 1m 1s, when Infinitary stopped on the computer running it. No exit will come; run it again if you still need its result.',
+        '[job] background job j-12 did not finish: "pnpm vitest run" was stopped after 1m 1s, when Accel stopped on the computer running it. No exit will come; run it again if you still need its result.',
     },
     {
       name: "cut by a crash",
@@ -511,7 +511,7 @@ const CASES: WordsCases<CrewmateChecksWakeKind> = {
         },
       },
       words:
-        '[job] background job j-13 did not finish there: "pnpm vitest run" was still running when Infinitary ended unexpectedly on the computer running it, and it may have kept running, even to the end. No exit will come; check what it left before you run it again.',
+        '[job] background job j-13 did not finish there: "pnpm vitest run" was still running when Accel ended unexpectedly on the computer running it, and it may have kept running, even to the end. No exit will come; check what it left before you run it again.',
     },
     {
       name: "stopped with its client",

@@ -941,7 +941,7 @@ function renderMergeCardBehind(facts: Extract<WakeFacts, { kind: "merge-card-beh
   if (facts.why === "earlier") {
     const shows = facts.shown ? ` at ${facts.shown.slice(0, 7)}` : "";
     // i18n-exempt: served to the card's author, not shown to a person
-    const why = `was put up by an earlier version of Infinitary${shows}, which did not record where its change lives, so the app took its Merge button off. Nothing in the pull request moved.`;
+    const why = `was put up by an earlier version of Accel${shows}, which did not record where its change lives, so the app took its Merge button off. Nothing in the pull request moved.`;
     if (facts.lane === "firstmate")
       // i18n-exempt: served to the first mate, not shown to a person
       return `[fm-op] Your merge card ${facts.card} for task ${facts.task.id} "${facts.task.title}" ${why} Revise that card with emit_card under the same id to show the same version again.`;

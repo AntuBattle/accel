@@ -474,7 +474,7 @@ describe.skipIf(!runsHere)("a log its holders share", { timeout: 30_000 }, () =>
       env: hostEnv({
         ...shell.env,
         SHARED_COMMAND,
-        SHARED_LAUNCHER: join(bin, "infinitary-load-axi"),
+        SHARED_LAUNCHER: join(bin, "accel-load-axi"),
         SHARED_NODE: process.execPath,
         SHARED_WRITER,
         SHARED_LOG: log,

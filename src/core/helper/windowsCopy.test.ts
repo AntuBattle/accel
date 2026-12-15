@@ -35,7 +35,7 @@ function copiesAt(access: AccessRun = accessLists()): WindowsCopies {
 describe("a Windows PC's own copy", () => {
   it("unpacks each version into a new folder of its own, in an owner-only folder under its local app data", async () => {
     const copies = copiesAt();
-    const work = join(scratchDir("work-"), "Infinitary", "work");
+    const work = join(scratchDir("work-"), "Accel", "work");
     const first = await unpackWindowsCopy(copies, "release", work, windowsZip("0.1.20"));
     const second = await unpackWindowsCopy(copies, "release", work, windowsZip("0.1.29"));
 
@@ -43,8 +43,8 @@ describe("a Windows PC's own copy", () => {
     expect(windowsCopiesRoot(copies, "release")).toBe(root);
     expect(dirname(dirname(first))).toBe(root);
     expect(dirname(second)).not.toBe(dirname(first));
-    expect(readFileSync(first, "utf8")).toBe("Infinitary 0.1.20\n");
-    expect(readFileSync(second, "utf8")).toBe("Infinitary 0.1.29\n");
+    expect(readFileSync(first, "utf8")).toBe("Accel 0.1.20\n");
+    expect(readFileSync(second, "utf8")).toBe("Accel 0.1.29\n");
     expect(existsSync(join(dirname(second), "resources", "app.asar"))).toBe(true);
     expect(isWindowsCopy(copies, "release", work, first)).toBe(true);
     expect(isWindowsCopy(copies, "release", work, second)).toBe(true);
@@ -55,7 +55,7 @@ describe("a Windows PC's own copy", () => {
         copies,
         "release",
         work,
-        join(copies.localAppData, "Programs", "Infinitary", WINDOWS_COPY_EXE),
+        join(copies.localAppData, "Programs", "Accel", WINDOWS_COPY_EXE),
       ),
     ).toBe(false);
     // A development build keeps its copies apart.

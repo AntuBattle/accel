@@ -34,7 +34,7 @@ describe("the Google row's client state", () => {
     expect(googleClientState({ kept: true, endsAt }, "needs_reauth")).toBeUndefined();
   });
 
-  it("draws no state from the retiring fact a home from before Infinitary's own client retired still sends", () => {
+  it("draws no state from the retiring fact a home from before Accel's own client retired still sends", () => {
     expect(googleClientState({ kept: false, retiring: true }, "ok")).toBeUndefined();
     expect(googleClientState({ kept: true, retiring: true }, "ok")).toBeUndefined();
   });
@@ -66,7 +66,7 @@ describe("the Google row's client state", () => {
       words: "Turn on Drive, Docs and Sheets",
       tone: "warn",
       detail:
-        "Gmail and Calendar work. Drive, Docs and Sheets are switched off in your Google Cloud project. Press Turn on in Google Cloud, then Next and Enable on Google's page. Infinitary checks again when you come back.",
+        "Gmail and Calendar work. Drive, Docs and Sheets are switched off in your Google Cloud project. Press Turn on in Google Cloud, then Next and Enable on Google's page. Accel checks again when you come back.",
       next: "turn-on",
       link,
       off: { count: 3, services: "Drive, Docs and Sheets" },

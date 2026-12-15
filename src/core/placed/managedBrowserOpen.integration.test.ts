@@ -255,7 +255,7 @@ it("routes a cold resume to a new shell before delivering its first prompt", asy
         {
           name: "bash",
           args: {
-            command: "infinitary-stops-axi add --label 'Close header preview' true",
+            command: "accel-stops-axi add --label 'Close header preview' true",
             description: "Register the preview stop",
           },
         },
@@ -374,7 +374,7 @@ it("starts a prepared copy on a restricted legacy worker and replaces a key clos
           {
             name: "bash",
             args: {
-              command: "infinitary-stops-axi add --label 'Close footer preview' true",
+              command: "accel-stops-axi add --label 'Close footer preview' true",
               description: "Register the preview stop",
             },
           },

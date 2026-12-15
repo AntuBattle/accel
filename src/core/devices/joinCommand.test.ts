@@ -259,13 +259,10 @@ function linuxTools(has: LinuxStandIns): string {
       ...(has.installs ? [`cp ${record("program")} ${shellWord(has.installs.program)}`] : []),
       // dpkg's own rows: a package half configured, or only one the package needs.
       ...(has.apt.fails === "part"
-        ? [`echo "iF  infinitary 1.0 amd64 Infinitary" >> ${record("dpkg")}`, "exit 100"]
+        ? [`echo "iF  infinitary 1.0 amd64 Accel" >> ${record("dpkg")}`, "exit 100"]
         : []),
       ...(has.apt.fails === "needs"
-        ? [
-            `echo "ii  libneeds 1.0 amd64 A package Infinitary needs" >> ${record("dpkg")}`,
-            "exit 100",
-          ]
+        ? [`echo "ii  libneeds 1.0 amd64 A package Accel needs" >> ${record("dpkg")}`, "exit 100"]
         : []),
     ]);
     // `dpkg -l`: every package's row, or the named one's, refused where dpkg knows none.
@@ -336,7 +333,7 @@ function linuxTools(has: LinuxStandIns): string {
 function packageProgram(version: string, record: string, background = "running", exit = 0): string {
   return [
     "#!/bin/sh",
-    `if [ "$1 $2" = "work version" ]; then echo "Infinitary ${version} · contract 11.0.0"; exit 0; fi`,
+    `if [ "$1 $2" = "work version" ]; then echo "Accel ${version} · contract 11.0.0"; exit 0; fi`,
     recordWords(record, background),
     exit === 0 ? 'echo "Joined (stand-in)."' : `echo "Did not join (stand-in)."; exit ${exit}`,
     "",
@@ -420,7 +417,7 @@ describe("the command that adds another Mac", () => {
     expect(out).toBe(
       [
         ...macAsk("MacBook Pro", ME),
-        "Type yes to agree: Getting Infinitary from MacBook Pro… done.",
+        "Type yes to agree: Getting Accel from MacBook Pro… done.",
         "Joined (stand-in).",
         "",
       ].join("\n"),
@@ -538,7 +535,7 @@ describe("the command that adds another Mac", () => {
     expect(out).toBe(
       [
         ...macAsk(LONGEST_NAME, ME),
-        `Type yes to agree: Getting Infinitary from ${LONGEST_NAME}… done.`,
+        `Type yes to agree: Getting Accel from ${LONGEST_NAME}… done.`,
         "Joined (stand-in).",
         "",
       ].join("\n"),
@@ -587,7 +584,7 @@ describe("the command that adds another Mac", () => {
     const command = (link: string) => joinCommand({ ...MAC, link });
     const tail = (lines: readonly string[]) => [
       ...macAsk("MacBook Pro", ME),
-      "Type yes to agree: Getting Infinitary from MacBook Pro… ",
+      "Type yes to agree: Getting Accel from MacBook Pro… ",
       ...lines,
       "",
     ];
@@ -751,7 +748,7 @@ describe.runIf(process.platform === "darwin")(
       const lines = shown(out).split("\n");
       expect(lines.slice(-4)).toEqual([
         commandDownloadFallback("MacBook Pro", mismatch),
-        "Getting Infinitary from MacBook Pro… done.",
+        "Getting Accel from MacBook Pro… done.",
         "Joined (stand-in).",
         "",
       ]);
@@ -786,7 +783,7 @@ describe.runIf(process.platform === "darwin")(
         expect(shown(out)).toContain(
           [
             commandDownloadFallback("MacBook Pro", false),
-            "Getting Infinitary from MacBook Pro… done.",
+            "Getting Accel from MacBook Pro… done.",
           ].join("\n"),
         );
         // The stalled transfer went with the command's downloader.
@@ -960,7 +957,7 @@ describe("the command run on a Linux computer", () => {
     ["keeps its work on after logout where systemd lets it", "allowed", true],
     ["names the one sudo line where systemd does not let it", "refused", false],
   ] as const)(
-    "joins with an Infinitary installed there, gets nothing, and %s",
+    "joins with an Accel installed there, gets nothing, and %s",
     async (_, linger, on) => {
       const at = await home({
         bundle: standInBundle(join(scratchDir("infinitary-command-x-"), "x")),
@@ -1014,7 +1011,7 @@ describe("the command run on a Linux computer", () => {
     ["the line that updates its Ubuntu package", true],
     ["the version alone where no Ubuntu package installed it", false],
   ] as const)(
-    "stops when the Infinitary installed there is another version, naming %s",
+    "stops when the Accel installed there is another version, naming %s",
     async (_, dpkg) => {
       const at = await home({
         bundle: standInBundle(join(scratchDir("infinitary-command-x-"), "x")),
@@ -1041,7 +1038,7 @@ describe("the command run on a Linux computer", () => {
     },
   );
 
-  describe("on Ubuntu 24.04 with no Infinitary", () => {
+  describe("on Ubuntu 24.04 with no Accel", () => {
     /** A home that sends the Ubuntu package it was asked for, and an Ubuntu computer that lacks it. */
     async function ubuntu(
       sudo: "free" | "password" | "no",
@@ -1094,7 +1091,7 @@ describe("the command run on a Linux computer", () => {
       expect(out).toBe(
         [
           ...macAsk("MacBook Pro", ME),
-          "Type yes to agree: Getting Infinitary from MacBook Pro… done.",
+          "Type yes to agree: Getting Accel from MacBook Pro… done.",
           COMMAND_INSTALLING,
           "Joined (stand-in).",
           // The install turned linger on in the same sudo step.
@@ -1218,7 +1215,7 @@ describe("the command run on a Linux computer", () => {
       expect(out).toBe(
         [
           ...macAsk("MacBook Pro", ME),
-          "Type yes to agree: Getting Infinitary from MacBook Pro… done.",
+          "Type yes to agree: Getting Accel from MacBook Pro… done.",
           COMMAND_INSTALLING,
           "Joined (stand-in).",
           ...afterLogout(ME, false),
@@ -1280,7 +1277,7 @@ describe("the command run on a Linux computer", () => {
       expect(out).toBe(
         [
           ...macAsk("MacBook Pro", ME),
-          "Type yes to agree: Getting Infinitary from MacBook Pro… done.",
+          "Type yes to agree: Getting Accel from MacBook Pro… done.",
           COMMAND_INSTALLING,
           "Did not join (stand-in).",
           ...lingerStays(ME),

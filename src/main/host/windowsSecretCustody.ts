@@ -172,7 +172,7 @@ function bindCredentialManager(): WindowsCustodyApi {
           AttributeCount: 0,
           Attributes: null,
           TargetAlias: null,
-          UserName: "Infinitary",
+          UserName: "Accel",
         },
         0,
       );

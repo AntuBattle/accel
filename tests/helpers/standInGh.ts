@@ -209,7 +209,7 @@ if (verb === "view") {
           PATH: `${bin}:${process.env.PATH}`,
           WORK: work,
           GITHUB_OUTPUT: output,
-          TITLE: "Infinitary",
+          TITLE: "Accel",
           NOTES_FILE: notes,
           TARGET: COMMIT,
           SOURCE_COMMIT: COMMIT,

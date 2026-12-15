@@ -585,7 +585,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
   ): Promise<string> {
     if (statSync(file).size === 0 && !this.options.devices.takesCurrentWork(machine))
       throw new Error(
-        "Update Infinitary on the work computer before it can receive an empty attached file.",
+        "Update Accel on the work computer before it can receive an empty attached file.",
       );
     return sendSourceFile(
       this.options.devices,

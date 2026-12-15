@@ -168,7 +168,7 @@ export const COMPUTER_QUESTION_VERSION = "cc13";
 const WHICH_KIND =
   "Read task_delivers and task_title to tell what kind of work this task is; reviewing code headed for a pull request is code work.";
 const OWN_WORDS =
-  'A task whose task_title or task_goal says it must run on one particular computer, because it works with files, settings, logs or programs on that computer or says "on this MacBook" or "on the Mac mini", belongs on that computer whatever the directions say. "This computer", "this Mac", "my Downloads" or "my desktop" mean the computer Infinitary\'s window runs on. A name may be shortened.';
+  'A task whose task_title or task_goal says it must run on one particular computer, because it works with files, settings, logs or programs on that computer or says "on this MacBook" or "on the Mac mini", belongs on that computer whatever the directions say. "This computer", "this Mac", "my Downloads" or "my desktop" mean the computer Accel\'s window runs on. A name may be shortened.';
 
 /** What the second question's answers do once the first named a computer. */
 const IF_NOT_NOW = { anyway: "anyway", wait: "wait", other: "other" } as const;
@@ -360,7 +360,7 @@ export function readSignalPick(
 // i18n-exempt: served only to the decision model, never shown to a person
 function computerLine(computer: ComputerChoiceComputer, version: QuestionVersion): string {
   const where = computer.here
-    ? "this computer, the one Infinitary's window runs on"
+    ? "this computer, the one Accel's window runs on"
     : "another computer of the person's";
   // The signals read room themselves, so their questions see no room or load.
   if (version === SIGNALS_VERSION) return `${computer.name} (${where})`;

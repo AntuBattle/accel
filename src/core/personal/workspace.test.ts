@@ -21,9 +21,7 @@ describe("seedPersonalWorkspace", () => {
       expect(readFileSync(join(dir, file.path), "utf8")).toBe(file.content);
     }
     expect(await git(dir, ["rev-parse", "--abbrev-ref", "HEAD"])).toBe("main");
-    expect(await git(dir, ["log", "--format=%s %an"])).toBe(
-      "seed the personal workspace Infinitary",
-    );
+    expect(await git(dir, ["log", "--format=%s %an"])).toBe("seed the personal workspace Accel");
     expect(await git(dir, ["status", "--porcelain"])).toBe("");
   });
 
@@ -60,9 +58,7 @@ describe("seedPersonalWorkspace", () => {
     expect(readFileSync(join(dir, "infinitary-env.d.ts"), "utf8")).toContain(
       'declare module "@infinitary/contracts"',
     );
-    expect(await git(dir, ["log", "-1", "--format=%s %an"])).toBe(
-      "refresh managed files Infinitary",
-    );
+    expect(await git(dir, ["log", "-1", "--format=%s %an"])).toBe("refresh managed files Accel");
     expect(await git(dir, ["status", "--porcelain"])).toBe("");
   });
 
@@ -82,9 +78,7 @@ describe("seedPersonalWorkspace", () => {
     );
     expect(await git(dir, ["log", "-1", "--format=%s"])).toBe("older");
     await handed[0]?.();
-    expect(await git(dir, ["log", "-1", "--format=%s %an"])).toBe(
-      "refresh managed files Infinitary",
-    );
+    expect(await git(dir, ["log", "-1", "--format=%s %an"])).toBe("refresh managed files Accel");
     expect(await git(dir, ["status", "--porcelain"])).toBe("");
   });
 

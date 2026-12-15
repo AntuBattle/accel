@@ -14,7 +14,7 @@ import { runTaskAxiCli } from "./cli";
 import type { BrowserReply } from "./protocol";
 
 /**
- * infinitary-browser-axi's command table against a stand-in for the task's
+ * accel-browser-axi's command table against a stand-in for the task's
  * channel: which browser operation each command asks for, which arguments
  * it refuses before asking anything, and what it prints - the page's
  * aggregates first, the outline as the browser wrote it, explicit empty
@@ -37,7 +37,7 @@ const PAGE: BrowserAnswer = {
     did: 'Clicked button "Send" [g3:e2]. The page did not move.',
   },
   body: 'The page logged errors:\n- boom\n\noutline: lines 1-2 of 2\nheading "Sign up" (level 1)\n  textbox "Name" [g3:e1]',
-  next: ["`infinitary-browser-axi snapshot --from 3` reads on from line 3"],
+  next: ["`accel-browser-axi snapshot --from 3` reads on from line 3"],
 };
 
 function connection(
@@ -69,7 +69,7 @@ async function run(argv: string[], reply?: (op: string) => BrowserReply) {
   return { stdout, exitCode: process.exitCode ?? 0, calls };
 }
 
-describe("infinitary-browser-axi's commands", () => {
+describe("accel-browser-axi's commands", () => {
   it.for([
     [["open", "http://127.0.0.1:5555/"], "navigate", { url: "http://127.0.0.1:5555/" }],
     [
@@ -231,7 +231,7 @@ describe("infinitary-browser-axi's commands", () => {
       'outline: lines 1-2 of 2\nheading "Sign up" (level 1)\n  textbox "Name" [g3:e1]',
     );
     expect(answer.stdout.trimEnd().split("\n").at(-1)).toBe(
-      "help[1]: `infinitary-browser-axi snapshot --from 3` reads on from line 3",
+      "help[1]: `accel-browser-axi snapshot --from 3` reads on from line 3",
     );
   });
 
@@ -420,13 +420,13 @@ describe("infinitary-browser-axi's commands", () => {
     const none = await run([], () => ({
       kind: "answer",
       answer: {
-        text: "No browser is open for this task. Run `infinitary-browser-axi open <url>` to open one.",
+        text: "No browser is open for this task. Run `accel-browser-axi open <url>` to open one.",
         refused: "refused",
       },
     }));
     expect(none.exitCode).toBe(0);
     expect(none.stdout).toContain("browser: No browser is open for this task.");
-    expect(none.stdout).toContain("`infinitary-browser-axi open <url>` opens a page");
+    expect(none.stdout).toContain("`accel-browser-axi open <url>` opens a page");
     expect(none.stdout).toContain(BROWSER_RULES.document);
   });
 

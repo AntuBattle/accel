@@ -279,7 +279,7 @@ export const LOCAL_DOOR_FILES = { address: "address", pin: "pin", key: "key", ru
 /** The header the local door's key travels in on the WebSocket upgrade. */
 export const LOCAL_DOOR_KEY_HEADER = "x-infinitary-local-key";
 /**
- * Where `infinitary-axi` posts on the local door's own listener, carrying
+ * Where `accel-axi` posts on the local door's own listener, carrying
  * the door's key in the same header (docs/axi-commands.md, "Infinitary from
  * your terminal"). Only the door's listener answers it.
  */
@@ -299,7 +299,7 @@ export const CONNECTION_MAX_FRAME_BYTES = 64 * 1024 * 1024;
  */
 // i18n-exempt: a connection refusal, as every other refusal the link answers is English
 export const FRAME_REFUSAL =
-  "This message is too long to send to the other computer at once, so nothing was sent. Send fewer pictures or shorter files with it, or update Infinitary there.";
+  "This message is too long to send to the other computer at once, so nothing was sent. Send fewer pictures or shorter files with it, or update Accel there.";
 
 const versionSchema = z.string().regex(/^\d+\.\d+\.\d+$/);
 

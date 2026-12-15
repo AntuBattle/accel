@@ -274,7 +274,7 @@ test("the Google row moves a sign-in to the person's own client by keys", async 
     app.evaluate(() => (globalThis as { googleOpened?: string[] }).googleOpened ?? []);
   let custody: Map<CustodySlot, Buffer> = new Map();
 
-  await test.step("an earlier sign-in made with Infinitary's client", async () => {
+  await test.step("an earlier sign-in made with Accel's client", async () => {
     stand.knobs.lasts = undefined;
     launched = await launchSecrets({
       userDataDir,
@@ -327,7 +327,7 @@ test("the Google row moves a sign-in to the person's own client by keys", async 
     exact: true,
   });
 
-  await test.step("the sign-in on Infinitary's retired client asks to sign in again", async () => {
+  await test.step("the sign-in on Accel's retired client asks to sign in again", async () => {
     await expect(row).toHaveAttribute("data-integration-state", "needs_reauth");
     await expect(state).toHaveCount(0);
     await expect(signInAgain).toBeVisible();

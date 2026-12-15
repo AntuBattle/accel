@@ -50,11 +50,11 @@ function render(
 }
 
 describe("a round of the last turn above the input", () => {
-  // INF-3898 piece 2, the captain's answer: "From infinitary-axi" beside his line in the conversation.
-  it("names infinitary-axi beside words the captain's command sent, and nothing beside the window's", () => {
+  // INF-3898 piece 2, the captain's answer: "From accel-axi" beside his line in the conversation.
+  it("names accel-axi beside words the captain's command sent, and nothing beside the window's", () => {
     const fromTheCommand = render({ you: "What is waiting?", reply: null, through: "command" });
     expect(fromTheCommand.you?.words).toBe("What is waiting?");
-    expect(fromTheCommand.html).toMatch(/data-last-turn-through="">From infinitary-axi</);
+    expect(fromTheCommand.html).toMatch(/data-last-turn-through="">From accel-axi</);
     expect(render({ you: "What is waiting?", reply: null }).html).not.toContain(
       "data-last-turn-through",
     );

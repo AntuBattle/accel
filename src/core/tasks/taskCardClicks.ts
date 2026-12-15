@@ -16,7 +16,7 @@ export type TaskCardClick = {
   /** A lifecycle button, or the record's Close as done (INF-3169's plan, piece 3). */
   op: TaskLifecycleOp | "close-done";
   panel?: string;
-  /** The click came from the captain's own command, `infinitary-axi` (INF-3898 piece 2). */
+  /** The click came from the captain's own command, `accel-axi` (INF-3898 piece 2). */
   through?: Through;
 };
 

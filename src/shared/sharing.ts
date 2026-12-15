@@ -225,7 +225,7 @@ export const DIAGNOSTICS_SUMMARY =
 
 /** The first-launch notice's words, under the input. */
 export const DIAGNOSTICS_NOTICE_TEXT =
-  "Infinitary sends anonymous usage events, from this computer and any phone you pair, with a random install ID, reset when you turn them off and on - never what you type. Turn off here or in Settings.";
+  "Accel sends anonymous usage events, from this computer and any phone you pair, with a random install ID, reset when you turn them off and on - never what you type. Turn off here or in Settings.";
 
 /** The viewer's empty waiting list, by whether Diagnostics is on. */
 export const DIAGNOSTICS_NOTHING_WAITING = {

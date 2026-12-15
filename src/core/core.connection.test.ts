@@ -674,7 +674,7 @@ describe("the connection serves the core to paired devices", () => {
           title: "Connect your MacBook Air",
           paragraphs: [
             "Your first mate stays on this computer. Your MacBook Air will show it and can run work for it.",
-            "Make a link here, then paste it into Infinitary on your MacBook Air.",
+            "Make a link here, then paste it into Accel on your MacBook Air.",
             "It works once, for ten minutes. Only your click can make it, so I never see it.",
           ],
           label: "Make a link",

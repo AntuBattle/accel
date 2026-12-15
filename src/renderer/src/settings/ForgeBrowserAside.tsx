@@ -115,7 +115,7 @@ export function ForgeBrowserAside({
           <li>
             {withCode(m.settingsForgeBrowserStepName, {
               // i18n-exempt: the application's name, a product name
-              name: <code>Infinitary</code>,
+              name: <code>Accel</code>,
               field: <code>{m.settingsForgeBrowserGitlabRedirect()}</code>,
               redirect: (
                 <code>

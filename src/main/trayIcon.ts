@@ -22,7 +22,7 @@ let shown: Tray | null = null;
 export function showTrayIcon(open: () => void): void {
   if (shown) return;
   const tray = new Tray(nativeImage.createFromPath(trayIconPath));
-  tray.setToolTip("Infinitary");
+  tray.setToolTip("Accel");
   const worded = () =>
     tray.setContextMenu(
       Menu.buildFromTemplate([

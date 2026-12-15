@@ -11,7 +11,7 @@ import {
 // Windows Hello keeps no key, with no Windows password fallback", and the key
 // is the one Windows Hello holds. Windows Hello is a stand-in holding real
 // keys; the PC's Credential Manager item is a disposable custody.
-const NAME = "Infinitary Secret Approvals";
+const NAME = "Accel Secret Approvals";
 const spki = (key: KeyObject) =>
   createPublicKey(key).export({ format: "der", type: "spki" }) as Buffer;
 

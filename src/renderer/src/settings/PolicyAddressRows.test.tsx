@@ -68,7 +68,7 @@ describe("the policy address row", () => {
         answeredAt: null,
       }),
     );
-    expect(text).toContain("Infinitary has no signed copy of it yet.");
+    expect(text).toContain("Accel has no signed copy of it yet.");
     expect(text).toContain("Not answered yet.");
     expect(text).not.toContain("Serial");
   });

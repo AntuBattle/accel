@@ -153,7 +153,7 @@ test("pictures and files given to the Crewmate tab's box every way leave as a li
   expect(fileChips()).toBe(1);
   await expect.element(field).toHaveValue("Match this picture");
   // A reason the view or its home throws, such as an update it needs, is said as given.
-  thrown = "Update Infinitary on the other Mac before pictures or files go from the Crewmate tab.";
+  thrown = "Update Accel on the other Mac before pictures or files go from the Crewmate tab.";
   await userEvent.click(field);
   await userEvent.keyboard("{Enter}");
   await expect.poll(() => steers().length).toBe(5);

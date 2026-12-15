@@ -128,7 +128,7 @@ export type CaptainFacts =
        * had stopped, or it ended when the app quit.
        */
       browserGone?: "stopped" | "quit";
-      /** The choice came from the captain's own command, `infinitary-axi` (INF-3898 piece 2). */
+      /** The choice came from the captain's own command, `accel-axi` (INF-3898 piece 2). */
       through?: Through;
       /**
        * The app already carried out the choice - a merge, a discard, an app
@@ -740,7 +740,7 @@ function renderAutomaticChoice(
 }
 
 function renderBrowserGone(facts: Extract<WakeFacts, { kind: "card-choice" }>): string {
-  const ended = facts.browserGone === "quit" ? "stopped when Infinitary quit" : "had stopped";
+  const ended = facts.browserGone === "quit" ? "stopped when Accel quit" : "had stopped";
   return `${BROWSER_GONE_OPENING} "${facts.card.title}", but the browser that card named ${ended}, so the captain got no page and nothing the card asked for was done there. Nothing from that browser was kept, and any browser you have now is a newer one. If you still need the captain on the page, open the site again with ${browserCommand("open <url>")} and ask again on a new card with browser_handoff. If the card was about something whose outcome is unknown, such as a payment the site never confirmed, it still is: never submit, reload or resend it, and check where the site lists it, such as its bookings, before you ask. ${UNKNOWN_OUTCOME_WORDS}${answersText(facts.choice, facts.source)}`;
 }
 

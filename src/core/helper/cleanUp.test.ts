@@ -195,7 +195,7 @@ describe("removing what Firstmate set up on a computer that runs work", () => {
     const running = await unpackWindowsCopy(copies, "release", dataDir, windowsZip("0.1.29"));
     const otherDataDir = join(scratchDir("infinitary-cleanup-other-"), "work");
     const other = await unpackWindowsCopy(copies, "release", otherDataDir, windowsZip("0.1.29"));
-    const service = { label: "Infinitary work", file: join(dataDir, "work-task.xml") };
+    const service = { label: "Accel work", file: join(dataDir, "work-task.xml") };
     writeFileSync(service.file, "<Task/>\n");
     writeInstalled(dataDir, { service, app: running });
     const asked: string[][] = [];

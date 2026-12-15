@@ -58,7 +58,7 @@ describe("the Antigravity chip without Antigravity CLI", () => {
 
   it("says Google's Antigravity app or IDE is there without Antigravity CLI", () => {
     expect(chips(true)).toContain(
-      'aria-description="Google&#x27;s Antigravity app or IDE is on Mac mini, but Antigravity CLI (agy), which Infinitary runs, isn&#x27;t. Install it to use your Google AI plan here."',
+      'aria-description="Google&#x27;s Antigravity app or IDE is on Mac mini, but Antigravity CLI (agy), which Accel runs, isn&#x27;t. Install it to use your Google AI plan here."',
     );
   });
 });

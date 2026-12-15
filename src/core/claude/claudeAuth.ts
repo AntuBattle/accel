@@ -183,7 +183,7 @@ export function claudeLoginUnreadableText(platform: string = hostPlatform()): st
  * the captain reads it on.
  */
 export const CLAUDE_LOGIN_UNREADABLE_THERE_TEXT =
-  "Infinitary couldn't read the Claude login there, so it didn't start a new sign-in over it. Try again.";
+  "Accel couldn't read the Claude login there, so it didn't start a new sign-in over it. Try again.";
 
 /**
  * A sign-in that ended without Claude saying why, as its client's bare

@@ -349,7 +349,7 @@ describe("a hold an app update ends (INF-5578 finding 4)", () => {
     expect(h.crewmate.promptCalls.at(-1)).toContain(
       `The event this task was waiting for came (${reason}):`,
     );
-    expect(h.crewmate.promptCalls.at(-1)).toContain("Infinitary 0.8.5-alpha.7 is installed");
+    expect(h.crewmate.promptCalls.at(-1)).toContain("Accel 0.8.5-alpha.7 is installed");
     expect(h.tasks.get(h.taskId)?.gate).toBeNull();
     await endTurn(h.crewmate, h.taskId, "The refusal is gone; showing the merge card.");
     h.supervisor.holdRules.appRan(null, "0.8.5-alpha.8");

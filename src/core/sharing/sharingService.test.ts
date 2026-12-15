@@ -445,7 +445,7 @@ describe("SharingService - a phone's events", () => {
         payload: {
           website: "site-1",
           hostname: "ios",
-          title: "Infinitary",
+          title: "Accel",
           url: "app://infinitary-ios/ios_launch",
           name: "ios_launch",
           data: { device: "iphone", version: "0.1.0" },

@@ -22,10 +22,10 @@ function fixture() {
     refs: 0,
     errors: 0,
     args,
-    help: ["infinitary-browser-axi snapshot --full"],
+    help: ["accel-browser-axi snapshot --full"],
   }));
   const tool: TaskAxiCli<{ page: string }> = {
-    name: "infinitary-browser-axi",
+    name: "accel-browser-axi",
     description: "This task's browser",
     version: "1.0.0",
     connect,
@@ -33,7 +33,7 @@ function fixture() {
     home: async (context) => ({
       title: context.page,
       refs: 0,
-      help: ["infinitary-browser-axi open <url>"],
+      help: ["accel-browser-axi open <url>"],
     }),
     commands: {
       snapshot: {
@@ -63,7 +63,7 @@ describe("the isolated task AXI runtime", () => {
     const answer = await invoke([]);
     expect(answer.exitCode).toBe(0);
     expect(answer.text).toContain("title: Example");
-    expect(answer.text).toContain("help[1]: infinitary-browser-axi open <url>");
+    expect(answer.text).toContain("help[1]: accel-browser-axi open <url>");
     expect(connect).toHaveBeenCalledOnce();
   });
 
@@ -134,13 +134,13 @@ describe("the isolated task AXI runtime", () => {
     });
   });
 
-  // INF-9559 piece E (captain approved): infinitary-stops-axi help carries the
+  // INF-9559 piece E (captain approved): accel-stops-axi help carries the
   // keep-a-job rules verbatim alongside its existing description, and CREWMATE_STOPS_LINE points to it.
   it("carries the moved keep-a-job sentences verbatim in stops command help", async () => {
     const movedSentences = [
       "A job the captain's words ask to keep running after the task, such as a scheduled backup, is theirs, not scaffolding: register no stop for it.",
       "Set it up with the system's own scheduler as the account your shell runs as - a systemd user unit or timer on Linux, a launchd agent on a Mac, where cron cannot read protected folders such as Documents - never as a plain background program.",
-      `Before you set it up, record a keep with \`infinitary-stops-axi keep --label "<the job>" --check '<command that checks it runs>' '<command that removes it>'\`; it answers a kept folder outside your working copy and temporary folder, which no close removes, so keep the job's script and files there and point the job at them.`,
+      `Before you set it up, record a keep with \`accel-stops-axi keep --label "<the job>" --check '<command that checks it runs>' '<command that removes it>'\`; it answers a kept folder outside your working copy and temporary folder, which no close removes, so keep the job's script and files there and point the job at them.`,
       "A merge or an answer leaves the job running; a discard, cancel or failure runs its remove once.",
       "Keep a job only when the captain's words asked for it to keep running; otherwise ask on a card first.",
       "Your outcome card names the job, the computer it runs on, when it runs, how to check it and how to remove it.",
@@ -173,17 +173,17 @@ describe("the isolated task AXI runtime", () => {
         "A merge or an answer leaves it running; a discard, cancel or failure runs its remove once, after the stops.",
       );
     }
-    expect(CREWMATE_STOPS_LINE).toContain("`infinitary-stops-axi keep --help`");
+    expect(CREWMATE_STOPS_LINE).toContain("`accel-stops-axi keep --help`");
     for (const sentence of movedSentences) {
       expect(CREWMATE_STOPS_LINE).not.toContain(sentence);
     }
   });
 
-  // INF-9559 piece E (captain approved): infinitary-secrets-axi help carries the
+  // INF-9559 piece E (captain approved): accel-secrets-axi help carries the
   // ask, place and --how details verbatim alongside its existing description, and CREWMATE_SECRETS_LINE points to it.
   it("carries the moved secrets ask, place and --how sentences verbatim in secrets command help", async () => {
     const movedSentences = [
-      "When the work needs a secret the captain has not kept, run `ask` with a short name and your reason, or `--replace` with the reference of one that stopped working: Infinitary draws its own field for the captain, and you hear once which reference was kept, never the value.",
+      "When the work needs a secret the captain has not kept, run `ask` with a short name and your reason, or `--replace` with the reference of one that stopped working: Accel draws its own field for the captain, and you hear once which reference was kept, never the value.",
       "A place is only a short label such as staging that tells two secrets of one name apart.",
       "When the captain must make or find the secret themselves, give `--how`: the clearest layout of how to get it, which its help describes.",
     ];
@@ -211,10 +211,10 @@ describe("the isolated task AXI runtime", () => {
         expect(description, `${argv.join(" ")} missing: ${sentence}`).toContain(sentence);
       }
       expect(description).toContain(
-        "Ask the captain to keep a secret, by name and reason, never a value: Infinitary draws its own field for them.",
+        "Ask the captain to keep a secret, by name and reason, never a value: Accel draws its own field for them.",
       );
     }
-    expect(CREWMATE_SECRETS_LINE).toContain("`infinitary-secrets-axi ask --help`");
+    expect(CREWMATE_SECRETS_LINE).toContain("`accel-secrets-axi ask --help`");
     for (const sentence of movedSentences) {
       expect(CREWMATE_SECRETS_LINE).not.toContain(sentence);
     }
@@ -248,15 +248,15 @@ describe("the isolated task AXI runtime", () => {
       "Processors stay reserved until a complete reading covers verified launch, then measured load counts instead; memory growth stays reserved until the group exits.",
     );
     expect(CREWMATE_LOAD_LINE).toContain(
-      "`infinitary-load-axi --help` says how a run waits and what stays reserved.",
+      "`accel-load-axi --help` says how a run waits and what stays reserved.",
     );
     expect(CREWMATE_LOAD_LINE).not.toContain("measured processor load");
   });
 
-  // INF-10718 finding 6: crewmates ran `infinitary-stops-axi list` 51 times
+  // INF-10718 finding 6: crewmates ran `accel-stops-axi list` 51 times
   // and 49 were refused with only "Run `--help`". An unknown command names the
   // real commands, the closest one and what the bare command shows; `list`
-  // answers as the bare command does, as `infinitary-secrets-axi list` does.
+  // answers as the bare command does, as `accel-secrets-axi list` does.
   describe("the stops command's list and unknown commands", () => {
     function stopsTool() {
       const folder = scratchDir("infinitary-stops-axi-");
@@ -309,9 +309,9 @@ describe("the isolated task AXI runtime", () => {
         code: "VALIDATION_ERROR",
         help: [
           "Commands: list, add, keep, drop, left, rerun, end",
-          "Closest command: `infinitary-stops-axi list`",
-          "`infinitary-stops-axi` alone shows this task's stops and keeps, with their ids",
-          "`infinitary-stops-axi --help` describes each command",
+          "Closest command: `accel-stops-axi list`",
+          "`accel-stops-axi` alone shows this task's stops and keeps, with their ids",
+          "`accel-stops-axi --help` describes each command",
         ],
       });
     });
@@ -323,7 +323,7 @@ describe("the isolated task AXI runtime", () => {
     ])("names %s's closest command as %s", async ([typed, closest]) => {
       const { invoke } = stopsTool();
       expect((await invoke([typed ?? ""])).text).toContain(
-        `Closest command: \`infinitary-stops-axi ${closest}\``,
+        `Closest command: \`accel-stops-axi ${closest}\``,
       );
     });
   });

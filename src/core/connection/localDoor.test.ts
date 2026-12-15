@@ -273,12 +273,12 @@ describe("the local door's yes at this computer", () => {
   }
 
   it("refuses an answer from a program the crew started, before it reaches the yes", async () => {
-    const at = await withCaller("A program Infinitary started asked.");
+    const at = await withCaller("A program Accel started asked.");
     await expect(
       at.local.invoke("inf:local-yes:answer", ["0b5d1c38-7a0e-4e8b-9f61-2a3c4d5e6f70", "allow"]),
-    ).rejects.toThrow("A program Infinitary started asked.");
+    ).rejects.toThrow("A program Accel started asked.");
     await expect(at.local.invoke("inf:local-yes:end", [])).rejects.toThrow(
-      "A program Infinitary started asked.",
+      "A program Accel started asked.",
     );
     expect(at.asked.map((each) => each.channel)).not.toContain("inf:local-yes:answer");
     expect(at.asked.map((each) => each.channel)).not.toContain("inf:local-yes:end");

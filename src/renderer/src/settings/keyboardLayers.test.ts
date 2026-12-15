@@ -68,7 +68,7 @@ describe("keys used when not typing", () => {
       for (const binding of [bare, { ...bare, shift: true }, { key: "F13" }]) {
         expect(bindingProblem(binding, id)).toBeNull();
         expect(bindingWarning(binding, id)).toBe(
-          "One press of this key can answer or close a card. This can also happen while typing inside a card if Infinitary does not recognize its text field.",
+          "One press of this key can answer or close a card. This can also happen while typing inside a card if Accel does not recognize its text field.",
         );
         expect(recorderVerdict(id, binding, bindings).kind).toBe("free");
         const saved = savedAfterRecording(DEFAULT_SAVED_KEYMAP, bindings, id, binding, "replace");

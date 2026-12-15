@@ -52,10 +52,10 @@ No check installs a package over Firstmate 3000's yet: each installs on a clean 
 
 ## Your own command
 
-Each package puts the person's own command on everyone's search path, so a script runs `infinitary-axi` by its short name (`docs/axi-commands.md`, "Infinitary from your terminal"), and its old name `infinitary-inbox-axi` until the captain retires it.
-The Ubuntu and Fedora install script links `/usr/bin/infinitary-axi` and `/usr/bin/infinitary-inbox-axi` to the same names in `/opt/infinitary/resources/axi-bin`, leaving a path alone while it holds something not of this package's, and the removal script takes each link away on a removal alone while it still leads into `/opt/infinitary`.
+Each package puts the person's own command on everyone's search path, so a script runs `accel-axi` by its short name (`docs/axi-commands.md`, "Infinitary from your terminal"), and its old name `accel-inbox-axi` until the captain retires it.
+The Ubuntu and Fedora install script links `/usr/bin/accel-axi` and `/usr/bin/accel-inbox-axi` to the same names in `/opt/infinitary/resources/axi-bin`, leaving a path alone while it holds something not of this package's, and the removal script takes each link away on a removal alone while it still leads into `/opt/infinitary`.
 The Arch package owns the same links, and the Nix package links them in its `bin` to the commands in its `lib/infinitary/resources/axi-bin`.
-Settings reads the `/usr/bin/infinitary-axi` link as linked; the Nix link is on the person's path but Settings does not look for it, so it offers the full path.
+Settings reads the `/usr/bin/accel-axi` link as linked; the Nix link is on the person's path but Settings does not look for it, so it offers the full path.
 
 ## Arch, Omarchy and NixOS
 
@@ -70,7 +70,7 @@ Each Arch package provides `infinitary` and `firstmate-3000`, conflicts with `in
 Firstmate 3000's Arch packages provided `firstmate-3000`, so pacman asks to remove the installed one when the Infinitary package is installed; `replaces` acts only on a repository's upgrade, and these recipes install from a file.
 The Arch package also owns links at the old program path, `/opt/firstmate-3000/firstmate-3000` and `/usr/bin/firstmate-3000`, to its program ("The old program path").
 The Nix package's main program is `infinitary`, and its `bin` links `firstmate-3000` to it.
-NixOS has no `/bin/bash`, so a crewmate's commands (`posixBash` in `src/core/jobs/jobManager.ts`) and `infinitary-load-axi run` (`resources/axi-bin/infinitary-axi` and `scripts/load-supervisor.c`) run in `/bin/bash` where there is one and otherwise in the bash on the search path, which the person's login shell gives with the system profile; with none, a command answers that bash is needed without running.
+NixOS has no `/bin/bash`, so a crewmate's commands (`posixBash` in `src/core/jobs/jobManager.ts`) and `accel-load-axi run` (`resources/axi-bin/accel-axi` and `scripts/load-supervisor.c`) run in `/bin/bash` where there is one and otherwise in the bash on the search path, which the person's login shell gives with the system profile; with none, a command answers that bash is needed without running.
 A Claude crewmate's crew shell also looks in NixOS's system profile and on the search path, in its own order (`docs/claude-client.md`, "A crewmate's shell").
 Nix has no way to say that one package replaces another: `nix-env` refuses to install the Infinitary package beside Firstmate 3000's, whose `firstmate-3000` command it shares, until `nix-env -e` takes the older one away.
 Omarchy is Arch with its own desktop, so it takes the Arch recipe.

@@ -6,7 +6,7 @@ import type { AxiArguments, TaskAxiCli } from "./cli";
 import type { ChannelReply } from "./protocol";
 
 /**
- * `infinitary-stops-axi`, the stops command (docs/axi-commands.md, "The
+ * `accel-stops-axi`, the stops command (docs/axi-commands.md, "The
  * stops command"; docs/leftover-programs.md): a crewmate registers how to stop
  * each thing it starts that outlives the command that started it, lists
  * them, and drops one it ran itself. The app runs what is left, newest

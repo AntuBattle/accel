@@ -54,7 +54,7 @@ function seededDataDir(provider: MockProviderServer): string {
       author: "host",
       priority: HOST_CARD_PRIORITY,
       title: RUN_CARD_TITLE,
-      meta: "Infinitary",
+      meta: "Accel",
       body: "<p>Shown by the first mate a command started.</p>",
       actions: [],
       status: "ready",
@@ -103,7 +103,7 @@ const ended = (opened: LaunchedApp) =>
  * the window's process ending when Start it here starts the app again,
  * which an isolated launch leaves to whoever started it.
  */
-test("Infinitary's window opened while a command runs joins it, and offers Start it here once the command is stopped", async () => {
+test("Accel's window opened while a command runs joins it, and offers Start it here once the command is stopped", async () => {
   // A command and a window of it, each a launch of the built app.
   test.setTimeout(120_000);
   const provider = await startMockProvider();
@@ -220,7 +220,7 @@ test("under a start entry, the window waits for a command that ended for its upd
   const provider = await startMockProvider();
   try {
     const userDataDir = seededDataDir(provider);
-    const program = join(scratchDir("infinitary-run-window-program-"), "Infinitary");
+    const program = join(scratchDir("infinitary-run-window-program-"), "Accel");
     writeFileSync(program, "this version\n");
     const commandEnv = {
       INFINITARY_RUN_PROGRAM: program,

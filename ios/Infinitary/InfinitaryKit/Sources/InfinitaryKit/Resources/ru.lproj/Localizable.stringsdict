@@ -154,13 +154,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Infinitary использовал сохранённый сброс аккаунта %1$@, чтобы ожидающая работа могла продолжиться. Остался %2$ld сброс.</string>
+      <string>Accel использовал сохранённый сброс аккаунта %1$@, чтобы ожидающая работа могла продолжиться. Остался %2$ld сброс.</string>
       <key>few</key>
-      <string>Infinitary использовал сохранённый сброс аккаунта %1$@, чтобы ожидающая работа могла продолжиться. Осталось %2$ld сброса.</string>
+      <string>Accel использовал сохранённый сброс аккаунта %1$@, чтобы ожидающая работа могла продолжиться. Осталось %2$ld сброса.</string>
       <key>many</key>
-      <string>Infinitary использовал сохранённый сброс аккаунта %1$@, чтобы ожидающая работа могла продолжиться. Осталось %2$ld сбросов.</string>
+      <string>Accel использовал сохранённый сброс аккаунта %1$@, чтобы ожидающая работа могла продолжиться. Осталось %2$ld сбросов.</string>
       <key>other</key>
-      <string>Infinitary использовал сохранённый сброс аккаунта %1$@, чтобы ожидающая работа могла продолжиться. Осталось %2$ld сброса.</string>
+      <string>Accel использовал сохранённый сброс аккаунта %1$@, чтобы ожидающая работа могла продолжиться. Осталось %2$ld сброса.</string>
     </dict>
   </dict>
   <key>automationPanelActiveCount</key>
@@ -1654,13 +1654,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Google ещё не включил её. После нажатия «Включить» это может занять несколько минут. Infinitary продолжает проверять.</string>
+      <string>Google ещё не включил её. После нажатия «Включить» это может занять несколько минут. Accel продолжает проверять.</string>
       <key>few</key>
-      <string>Google ещё не включил их. После нажатия «Включить» это может занять несколько минут. Infinitary продолжает проверять.</string>
+      <string>Google ещё не включил их. После нажатия «Включить» это может занять несколько минут. Accel продолжает проверять.</string>
       <key>many</key>
-      <string>Google ещё не включил их. После нажатия «Включить» это может занять несколько минут. Infinitary продолжает проверять.</string>
+      <string>Google ещё не включил их. После нажатия «Включить» это может занять несколько минут. Accel продолжает проверять.</string>
       <key>other</key>
-      <string>Google ещё не включил их. После нажатия «Включить» это может занять несколько минут. Infinitary продолжает проверять.</string>
+      <string>Google ещё не включил их. После нажатия «Включить» это может занять несколько минут. Accel продолжает проверять.</string>
     </dict>
   </dict>
   <key>integrationsGoogleServiceOffDetail</key>
@@ -3734,13 +3734,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Разрешать %1$ld показанное в Infinitary использование Секретов сейчас и при каждом новом запросе.</string>
+      <string>Разрешать %1$ld показанное в Accel использование Секретов сейчас и при каждом новом запросе.</string>
       <key>few</key>
-      <string>Разрешать %1$ld показанных в Infinitary использования Секретов сейчас и при каждом новом запросе.</string>
+      <string>Разрешать %1$ld показанных в Accel использования Секретов сейчас и при каждом новом запросе.</string>
       <key>many</key>
-      <string>Разрешать %1$ld показанных в Infinitary использований Секретов сейчас и при каждом новом запросе.</string>
+      <string>Разрешать %1$ld показанных в Accel использований Секретов сейчас и при каждом новом запросе.</string>
       <key>other</key>
-      <string>Разрешать %1$ld показанного в Infinitary использования Секретов сейчас и при каждом новом запросе.</string>
+      <string>Разрешать %1$ld показанного в Accel использования Секретов сейчас и при каждом новом запросе.</string>
     </dict>
   </dict>
   <key>secretsRowsConfirmOnce</key>
@@ -3754,13 +3754,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Разрешить один раз %1$ld показанное в Infinitary использование Секретов.</string>
+      <string>Разрешить один раз %1$ld показанное в Accel использование Секретов.</string>
       <key>few</key>
-      <string>Разрешить один раз %1$ld показанных в Infinitary использования Секретов.</string>
+      <string>Разрешить один раз %1$ld показанных в Accel использования Секретов.</string>
       <key>many</key>
-      <string>Разрешить один раз %1$ld показанных в Infinitary использований Секретов.</string>
+      <string>Разрешить один раз %1$ld показанных в Accel использований Секретов.</string>
       <key>other</key>
-      <string>Разрешить один раз %1$ld показанного в Infinitary использования Секретов.</string>
+      <string>Разрешить один раз %1$ld показанного в Accel использования Секретов.</string>
     </dict>
   </dict>
   <key>secretsRowsConfirmTask</key>
@@ -3774,13 +3774,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Разрешить %1$ld показанной в Infinitary программе использовать свои секреты до конца её задачи.</string>
+      <string>Разрешить %1$ld показанной в Accel программе использовать свои секреты до конца её задачи.</string>
       <key>few</key>
-      <string>Разрешить %1$ld показанным в Infinitary программам использовать свои секреты до конца их задач.</string>
+      <string>Разрешить %1$ld показанным в Accel программам использовать свои секреты до конца их задач.</string>
       <key>many</key>
-      <string>Разрешить %1$ld показанным в Infinitary программам использовать свои секреты до конца их задач.</string>
+      <string>Разрешить %1$ld показанным в Accel программам использовать свои секреты до конца их задач.</string>
       <key>other</key>
-      <string>Разрешить %1$ld показанной в Infinitary программы использовать свои секреты до конца их задач.</string>
+      <string>Разрешить %1$ld показанной в Accel программы использовать свои секреты до конца их задач.</string>
     </dict>
   </dict>
   <key>secretsRowsTitle</key>
@@ -3894,13 +3894,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Каждый раз, когда приходят новые события. Infinitary проверяет их раз в %1$ld минуту.</string>
+      <string>Каждый раз, когда приходят новые события. Accel проверяет их раз в %1$ld минуту.</string>
       <key>few</key>
-      <string>Каждый раз, когда приходят новые события. Infinitary проверяет их раз в %1$ld минуты.</string>
+      <string>Каждый раз, когда приходят новые события. Accel проверяет их раз в %1$ld минуты.</string>
       <key>many</key>
-      <string>Каждый раз, когда приходят новые события. Infinitary проверяет их раз в %1$ld минут.</string>
+      <string>Каждый раз, когда приходят новые события. Accel проверяет их раз в %1$ld минут.</string>
       <key>other</key>
-      <string>Каждый раз, когда приходят новые события. Infinitary проверяет их раз в %1$ld минуты.</string>
+      <string>Каждый раз, когда приходят новые события. Accel проверяет их раз в %1$ld минуты.</string>
     </dict>
   </dict>
   <key>settingsDecisionsAnswerTagsFit</key>
@@ -3994,13 +3994,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Его %1$ld задача остановится. Затем Infinitary удалит всё, что было там настроено, вместе со входами.</string>
+      <string>Его %1$ld задача остановится. Затем Accel удалит всё, что было там настроено, вместе со входами.</string>
       <key>few</key>
-      <string>Его %1$ld задачи остановятся. Затем Infinitary удалит всё, что было там настроено, вместе со входами.</string>
+      <string>Его %1$ld задачи остановятся. Затем Accel удалит всё, что было там настроено, вместе со входами.</string>
       <key>many</key>
-      <string>Его %1$ld задач остановятся. Затем Infinitary удалит всё, что было там настроено, вместе со входами.</string>
+      <string>Его %1$ld задач остановятся. Затем Accel удалит всё, что было там настроено, вместе со входами.</string>
       <key>other</key>
-      <string>Его %1$ld задачи остановятся. Затем Infinitary удалит всё, что было там настроено, вместе со входами.</string>
+      <string>Его %1$ld задачи остановятся. Затем Accel удалит всё, что было там настроено, вместе со входами.</string>
     </dict>
   </dict>
   <key>settingsDevicesRemoveTasksStopOn</key>
@@ -4014,13 +4014,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Его %1$ld задача (%2$@) остановится. Затем Infinitary удалит всё, что было там настроено, вместе со входами.</string>
+      <string>Его %1$ld задача (%2$@) остановится. Затем Accel удалит всё, что было там настроено, вместе со входами.</string>
       <key>few</key>
-      <string>Его %1$ld задачи (%2$@) остановятся. Затем Infinitary удалит всё, что было там настроено, вместе со входами.</string>
+      <string>Его %1$ld задачи (%2$@) остановятся. Затем Accel удалит всё, что было там настроено, вместе со входами.</string>
       <key>many</key>
-      <string>Его %1$ld задач (%2$@) остановятся. Затем Infinitary удалит всё, что было там настроено, вместе со входами.</string>
+      <string>Его %1$ld задач (%2$@) остановятся. Затем Accel удалит всё, что было там настроено, вместе со входами.</string>
       <key>other</key>
-      <string>Его %1$ld задачи (%2$@) остановятся. Затем Infinitary удалит всё, что было там настроено, вместе со входами.</string>
+      <string>Его %1$ld задачи (%2$@) остановятся. Затем Accel удалит всё, что было там настроено, вместе со входами.</string>
     </dict>
   </dict>
   <key>settingsDevicesStandbyCatchingUp</key>

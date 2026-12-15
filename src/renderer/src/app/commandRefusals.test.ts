@@ -194,7 +194,7 @@ describe("why a window command cannot run now", () => {
     for (const command of ["usage.unit", "allowance.recheck"] as const)
       expect(
         commandRefusal(command, { ...HOME, thisMac: { ...view, needsUpdateThere: true } }, CLEAR),
-      ).toBe("Update Infinitary on Mac mini to do this from here.");
+      ).toBe("Update Accel on Mac mini to do this from here.");
   });
 
   // The captain's answer on INF-1358's review: "Mark them off with the

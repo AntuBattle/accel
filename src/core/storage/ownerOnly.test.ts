@@ -250,7 +250,7 @@ describe("a folder the app made inside its private data folder", () => {
 
 describe("keeping folders owner-only", () => {
   it("makes a folder outside the profile owner-only, and leaves it alone the next time", async () => {
-    const folder = join(scratchDir("fm-owner-only-"), "Infinitary");
+    const folder = join(scratchDir("fm-owner-only-"), "Accel");
     const pc = windows({ [folder]: AT_DRIVE_TOP });
     const first = await keepOwnerOnly([folder], pc.run);
     expect(first.kept).toEqual([{ kind: "owner-only", path: folder, changed: true }]);
@@ -301,7 +301,7 @@ describe("keeping folders owner-only", () => {
   });
 
   it("refuses a folder another account owns, without changing it", async () => {
-    const folder = join(scratchDir("fm-owner-only-"), "Infinitary");
+    const folder = join(scratchDir("fm-owner-only-"), "Accel");
     const pc = windows({ [folder]: OTHERS_FOLDER });
     const { kept } = await keepOwnerOnly([folder], pc.run);
     expect(kept).toEqual([{ kind: "unsafe", path: folder, why: "other-owner" }]);
@@ -309,7 +309,7 @@ describe("keeping folders owner-only", () => {
   });
 
   it("refuses a folder on a drive that takes no access list", async () => {
-    const folder = join(scratchDir("fm-owner-only-"), "Infinitary");
+    const folder = join(scratchDir("fm-owner-only-"), "Accel");
     const pc = windows({ [folder]: NO_LIST }, [folder]);
     const { kept } = await keepOwnerOnly([folder], pc.run);
     expect(kept[0]).toMatchObject({ kind: "unsafe", why: "no-list" });
@@ -318,7 +318,7 @@ describe("keeping folders owner-only", () => {
   it("keeps a folder whose path has letters outside English, however the path is printed back", async () => {
     // Windows PowerShell 5.1 prints in the console's old code page, so a
     // profile such as C:\Users\José came back with its letters replaced.
-    const folder = join(scratchDir("fm-owner-only-"), "José", "Infinitary");
+    const folder = join(scratchDir("fm-owner-only-"), "José", "Accel");
     const pc = windows({ [folder]: AT_DRIVE_TOP }, [], {
       printed: (path) => path.replace(/é/g, "\uFFFD"),
     });
@@ -327,7 +327,7 @@ describe("keeping folders owner-only", () => {
   });
 
   it("refuses a folder whose new list Windows handed down to only some of its files, and sets it again next time", async () => {
-    const folder = join(scratchDir("fm-owner-only-"), "Infinitary");
+    const folder = join(scratchDir("fm-owner-only-"), "Accel");
     const failing = windows({ [folder]: AT_DRIVE_TOP }, [], { failsPartWay: [folder] });
     const { kept } = await keepOwnerOnly([folder], failing.run);
     expect(kept[0]).toMatchObject({ kind: "unsafe", why: "unfinished" });
@@ -343,7 +343,7 @@ describe("keeping folders owner-only", () => {
   });
 
   it("sets the list again when an earlier launch ended before the hand-down finished", async () => {
-    const folder = join(scratchDir("fm-owner-only-"), "Infinitary");
+    const folder = join(scratchDir("fm-owner-only-"), "Accel");
     const pc = windows({ [folder]: AT_DRIVE_TOP });
     const ended = async () => {
       throw new Error("PowerShell ended with null");
@@ -359,7 +359,7 @@ describe("keeping folders owner-only", () => {
   });
 
   it("refuses every folder when Windows cannot be asked", async () => {
-    const folder = join(scratchDir("fm-owner-only-"), "Infinitary");
+    const folder = join(scratchDir("fm-owner-only-"), "Accel");
     const { kept } = await keepOwnerOnly([folder], async () => {
       throw new Error("PowerShell ended with 1");
     });

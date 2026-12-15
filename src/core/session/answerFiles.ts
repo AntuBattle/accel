@@ -37,7 +37,7 @@ const count = servedNumber;
  */
 export function savedAnswerText(path: string, answer: string): string {
   const lines = answer.split("\n").length;
-  return `This answer is ${count(answer.length)} characters across ${count(lines)} line${lines === 1 ? "" : "s"}, more than the ${count(ANSWER_WHOLE_MAX_CHARACTERS)} a tool answer carries whole, so Infinitary saved it unchanged at \`${path}\`. Read it there in parts with your file tools, or search it with your shell.`;
+  return `This answer is ${count(answer.length)} characters across ${count(lines)} line${lines === 1 ? "" : "s"}, more than the ${count(ANSWER_WHOLE_MAX_CHARACTERS)} a tool answer carries whole, so Accel saved it unchanged at \`${path}\`. Read it there in parts with your file tools, or search it with your shell.`;
 }
 
 function extensionOf(answer: string): string {

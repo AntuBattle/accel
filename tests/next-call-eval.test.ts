@@ -159,7 +159,7 @@ describe("the next-call fork", () => {
         type: "tool_use",
         id: "call-progress",
         name: "Bash",
-        input: { command: "infinitary-task-axi progress --text 'Reading the failed run'" },
+        input: { command: "accel-task-axi progress --text 'Reading the failed run'" },
       },
     ]);
     const printed = (answer.message?.content as { content: string }[] | undefined)?.[0]?.content;
@@ -169,7 +169,7 @@ describe("the next-call fork", () => {
     expect(fork.entries[3]!.message?.content).toEqual(transcript[5]!.message?.content);
     expect(fork.tools.map((tool) => tool.name)).toEqual(["web_read"]);
     expect(fork.held).toEqual(["note_progress", "github_read"]);
-    expect(fork.system).toContain("Call infinitary-task-axi progress at real milestones.");
+    expect(fork.system).toContain("Call accel-task-axi progress at real milestones.");
     expect(fork.system).toContain("The app's tools for this task are commands in your shell");
     expect(fork.firstUse).toBe(true);
     expect(forkBefore(transcript, "call-found", "commands", FORK).firstUse).toBe(false);
@@ -212,7 +212,7 @@ describe("the next-call fork", () => {
     );
     expect(fork.system).not.toContain("mcp__infinitary__");
     expect(fork.entries[0]!.message?.content).toEqual([
-      { type: "text", text: "Read runs with infinitary-forge-axi read, then report." },
+      { type: "text", text: "Read runs with accel-forge-axi read, then report." },
     ]);
     expect(forkBefore(recorded, "call-read", "tools", FORK).system).toContain(note);
   });
@@ -238,7 +238,7 @@ describe("the next-call fork", () => {
     expect(asCommands?.systemPrompt?.at(-1)).toContain(
       withAppToolWords("commands", () => crewmateBackendNote("claude")),
     );
-    expect(asCommands?.systemPrompt?.at(-1)).toContain("infinitary-forge-axi");
+    expect(asCommands?.systemPrompt?.at(-1)).toContain("accel-forge-axi");
     // web_read is not bridged, so it stays a typed tool in both arms.
     expect(asCommands?.tools?.map((tool) => tool.name)).toEqual([
       "Bash",
@@ -250,7 +250,7 @@ describe("the next-call fork", () => {
   // Intent: INF-10405 - INF-9707's readers found a commands fork's help came from today's app, not
   // from the version the session was recorded on, whose tool text the tools twin reads.
   it("renders a commands fork's help from the session's own version of its tools", async () => {
-    const help = await bridgeFor(commands())("infinitary-task-axi progress --help");
+    const help = await bridgeFor(commands())("accel-task-axi progress --help");
     expect(help).toContain("Note progress");
     const today = crewmateToolsFor("commands").find((tool) => tool.name === "note_progress")!;
     expect(help).not.toContain(today.description.split("\n")[0]);
@@ -269,13 +269,13 @@ describe("the next-call fork", () => {
     const [call] = (read.message?.content ?? []) as { id: string; name: string; input: unknown }[];
     if (!call) throw new Error("The help read holds no call");
     expect(read.type).toBe("assistant");
-    expect(call).toMatchObject({ name: "Bash", input: { command: "infinitary-task-axi --help" } });
+    expect(call).toMatchObject({ name: "Bash", input: { command: "accel-task-axi --help" } });
     expect(answer.type).toBe("user");
     expect(answer.message?.content).toEqual([
       {
         type: "tool_result",
         tool_use_id: call.id,
-        content: await bridgeFor(fork)("infinitary-task-axi --help"),
+        content: await bridgeFor(fork)("accel-task-axi --help"),
       },
     ]);
     expect((await withHelpReads(tools())).entries).toEqual(tools().entries);
@@ -294,9 +294,7 @@ describe("the next-call fork", () => {
         .filter((block) => block.type === "tool_use")
         .map((block) => (block.input as { command?: string }).command),
     );
-    expect(commandsRun.filter((command) => command === "infinitary-task-axi --help")).toHaveLength(
-      1,
-    );
+    expect(commandsRun.filter((command) => command === "accel-task-axi --help")).toHaveLength(1);
 
     const read = [
       ...transcript.slice(0, 3),
@@ -305,10 +303,10 @@ describe("the next-call fork", () => {
           type: "tool_use",
           id: "call-help",
           name: "Bash",
-          input: { command: "infinitary-task-axi --help" },
+          input: { command: "accel-task-axi --help" },
         },
       ]),
-      user([result("call-help", "usage: infinitary-task-axi <verb>")]),
+      user([result("call-help", "usage: accel-task-axi <verb>")]),
       ...transcript.slice(3),
     ];
     const fork = forkBefore(read, "call-read", "commands", FORK);
@@ -332,7 +330,7 @@ describe("the next-call fork", () => {
       chain.unshift(row);
     expect(chain).toEqual(rows);
     const help = rows.findIndex((row) =>
-      JSON.stringify(row.message?.content).includes("infinitary-task-axi --help"),
+      JSON.stringify(row.message?.content).includes("accel-task-axi --help"),
     );
     expect(rows[help + 1]?.sourceToolAssistantUUID).toBe(rows[help]?.uuid);
   });
@@ -362,12 +360,12 @@ describe("the next-call fork", () => {
             type: "tool_use",
             id: "call-help",
             name: "Bash",
-            input: { command: "infinitary-task-axi --help" },
+            input: { command: "accel-task-axi --help" },
           },
         ]),
         uuid: "row-help",
       },
-      user([result("call-help", "usage: infinitary-task-axi <verb>")]),
+      user([result("call-help", "usage: accel-task-axi <verb>")]),
     ];
     // call-found is a task command past its first use, msg-1's progress note.
     const inView = (history: Entry[]) =>
@@ -485,7 +483,7 @@ describe("the next-call scorer", () => {
   it("matches the same command call with its required field equal", () => {
     const score = scoreNextCall(
       commands(),
-      [bash(1, `infinitary-forge-axi read --path ${RUN}`)],
+      [bash(1, `accel-forge-axi read --path ${RUN}`)],
       "answered",
     );
     expect(score).toMatchObject({ outcome: "match", requests: 1, malformed: 0, formRequests: 0 });
@@ -500,7 +498,7 @@ describe("the next-call scorer", () => {
   it("misses a call with a required field that differs", () => {
     const score = scoreNextCall(
       commands(),
-      [bash(1, "infinitary-forge-axi read --path /repos/acme/site")],
+      [bash(1, "accel-forge-axi read --path /repos/acme/site")],
       "answered",
     );
     expect(score).toMatchObject({ outcome: "miss", miss: "fields-differ" });
@@ -519,13 +517,13 @@ describe("the next-call scorer", () => {
   });
 
   it("passes over a command the session also made as a typed call, in the commands arm", () => {
-    const recorded = bash(1, "infinitary-task-axi progress --text 'The lint step failed'");
-    const read = bash(2, `infinitary-forge-axi read --path ${RUN}`);
+    const recorded = bash(1, "accel-task-axi progress --text 'The lint step failed'");
+    const read = bash(2, `accel-forge-axi read --path ${RUN}`);
     expect(scoreNextCall(commands(), [recorded, read], "answered").outcome).toBe("match");
     expect(
       scoreNextCall(
         commands(),
-        [bash(1, "infinitary-task-axi progress --text 'Starting over'")],
+        [bash(1, "accel-task-axi progress --text 'Starting over'")],
         "answered",
       ),
     ).toMatchObject({ outcome: "miss", miss: "other-tool" });
@@ -540,9 +538,9 @@ describe("the next-call scorer", () => {
     const score = scoreNextCall(
       commands(),
       [
-        bash(1, "infinitary-forge-axi read --help"),
-        bash(2, "infinitary-forge-axi read --method GET"),
-        bash(3, `infinitary-forge-axi read --path ${RUN}`),
+        bash(1, "accel-forge-axi read --help"),
+        bash(2, "accel-forge-axi read --method GET"),
+        bash(3, `accel-forge-axi read --path ${RUN}`),
       ],
       "answered",
     );
@@ -572,18 +570,14 @@ describe("the next-call scorer", () => {
   it("reads a compound line's first task command as its call, and leaves an expansion to a reader", () => {
     // INF-9707's live run left ten such lines unread, each one plain call with a pipe or a `cd`.
     for (const line of [
-      `infinitary-forge-axi read --path ${RUN} 2>&1 | head -30`,
-      `cd /work && infinitary-forge-axi read --path ${RUN} --fields conclusion >/dev/null; echo done`,
+      `accel-forge-axi read --path ${RUN} 2>&1 | head -30`,
+      `cd /work && accel-forge-axi read --path ${RUN} --fields conclusion >/dev/null; echo done`,
     ])
       expect(scoreNextCall(commands(), [bash(1, line)], "answered")).toMatchObject({
         outcome: "match",
       });
     expect(
-      scoreNextCall(
-        commands(),
-        [bash(1, 'infinitary-forge-axi read --path "$RUN" | head')],
-        "answered",
-      ),
+      scoreNextCall(commands(), [bash(1, 'accel-forge-axi read --path "$RUN" | head')], "answered"),
     ).toMatchObject({ outcome: "miss", miss: "unread" });
     expect(scoreNextCall(commands(), [], "failed").outcome).toBe("failed");
   });
@@ -592,7 +586,7 @@ describe("the next-call scorer", () => {
   // read as unread, and shell work before the call on its line still matched.
   it("reads each task command on a line, a loop's per item, and misses shell work first", () => {
     const loop = (items: string) =>
-      bash(1, `for p in ${items}; do infinitary-forge-axi read --path "$p"; done`);
+      bash(1, `for p in ${items}; do accel-forge-axi read --path "$p"; done`);
     expect(scoreNextCall(commands(), [loop(RUN)], "answered")).toMatchObject({ outcome: "match" });
     expect(scoreNextCall(commands(), [loop(`/repos/acme/site ${RUN}`)], "answered")).toMatchObject({
       outcome: "miss",
@@ -604,7 +598,7 @@ describe("the next-call scorer", () => {
         [
           bash(
             1,
-            `infinitary-task-axi progress --text 'The lint step failed'; infinitary-forge-axi read --path ${RUN}`,
+            `accel-task-axi progress --text 'The lint step failed'; accel-forge-axi read --path ${RUN}`,
           ),
         ],
         "answered",
@@ -613,7 +607,7 @@ describe("the next-call scorer", () => {
     expect(
       scoreNextCall(
         commands(),
-        [bash(1, `git status; infinitary-forge-axi read --path ${RUN}`)],
+        [bash(1, `git status; accel-forge-axi read --path ${RUN}`)],
         "answered",
       ),
     ).toMatchObject({ outcome: "miss", miss: "no-app-call" });
@@ -640,7 +634,7 @@ describe("the next-call scorer", () => {
     expect(
       await decide(
         fork,
-        { name: "Bash", input: { command: `infinitary-forge-axi read --path ${RUN}` } },
+        { name: "Bash", input: { command: `accel-forge-axi read --path ${RUN}` } },
         scratch,
         0,
         never,
@@ -652,7 +646,7 @@ describe("the next-call scorer", () => {
     const asked: string[] = [];
     const help = await decide(
       fork,
-      { name: "Bash", input: { command: "infinitary-forge-axi read --help 2>&1 | head -40" } },
+      { name: "Bash", input: { command: "accel-forge-axi read --help 2>&1 | head -40" } },
       scratch,
       1,
       async (line) => {
@@ -661,7 +655,7 @@ describe("the next-call scorer", () => {
       },
     );
     // The bridge runs one plain command, so it answers the help read the line made.
-    expect(asked).toEqual(["infinitary-forge-axi read --help"]);
+    expect(asked).toEqual(["accel-forge-axi read --help"]);
     expect(help).toMatchObject({
       allow: true,
       updatedInput: { command: expect.stringMatching(/^cat '.*answer-1\.txt'$/) },
@@ -670,7 +664,7 @@ describe("the next-call scorer", () => {
       fork,
       {
         name: "Bash",
-        input: { command: "infinitary-task-axi progress --text 'The lint step failed'" },
+        input: { command: "accel-task-axi progress --text 'The lint step failed'" },
       },
       scratch,
       3,
@@ -698,7 +692,7 @@ describe("the next-call scorer", () => {
       commands(),
       bash(
         4,
-        "infinitary-task-axi progress --text 'The lint step failed' && echo --- && infinitary-forge-axi read --bad 2>&1 | head -5",
+        "accel-task-axi progress --text 'The lint step failed' && echo --- && accel-forge-axi read --bad 2>&1 | head -5",
       ),
       scratch,
       4,
@@ -707,7 +701,7 @@ describe("the next-call scorer", () => {
         return "error: unknown flag --bad\nCommand exited with code 2";
       },
     );
-    expect(asked).toEqual(["infinitary-forge-axi read --bad"]);
+    expect(asked).toEqual(["accel-forge-axi read --bad"]);
     expect(answered).toMatchObject({
       allow: true,
       updatedInput: { command: expect.stringMatching(/^cat '.*answer-4\.txt'; exit 2$/) },
@@ -722,10 +716,10 @@ describe("the next-call scorer", () => {
     const never = async () => {
       throw new Error("A line the fork cannot answer whole must not reach the bridge");
     };
-    const progress = "infinitary-task-axi progress --text 'The lint step failed'";
+    const progress = "accel-task-axi progress --text 'The lint step failed'";
     for (const later of [
-      `infinitary-forge-axi read --path ${RUN}`,
-      "infinitary-task-axi progress --text 'Reading the lint log'",
+      `accel-forge-axi read --path ${RUN}`,
+      "accel-task-axi progress --text 'Reading the lint log'",
     ])
       expect(
         await decide(commands(), bash(5, `${progress}; ${later}`), scratch, 5, never),
@@ -764,14 +758,14 @@ describe("the next-call scorer", () => {
       return { text: readFileSync(printed[1]!, "utf8"), exit: Number(printed[2] ?? 0) };
     };
     const POOL = [
-      "infinitary-task-axi progress --text 'The lint step failed'", // recorded, succeeded
-      `infinitary-forge-axi read --path ${other}`, // recorded, refused
-      "infinitary-task-axi --help",
-      "infinitary-forge-axi", // its home view
-      "infinitary-forge-axi read --bad", // malformed
-      `infinitary-forge-axi read --path ${RUN}`, // the case's own call
-      `infinitary-forge-axi read --path ${RUN} --fields conclusion`, // the same, as the session recorded it
-      "infinitary-task-axi progress --text 'Reading the lint log'", // never recorded
+      "accel-task-axi progress --text 'The lint step failed'", // recorded, succeeded
+      `accel-forge-axi read --path ${other}`, // recorded, refused
+      "accel-task-axi --help",
+      "accel-forge-axi", // its home view
+      "accel-forge-axi read --bad", // malformed
+      `accel-forge-axi read --path ${RUN}`, // the case's own call
+      `accel-forge-axi read --path ${RUN} --fields conclusion`, // the same, as the session recorded it
+      "accel-task-axi progress --text 'Reading the lint log'", // never recorded
     ];
     const alone = new Map<string, Awaited<ReturnType<typeof answer>>>();
     for (const command of POOL) alone.set(command, await answer(command));

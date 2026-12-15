@@ -139,7 +139,7 @@ describe("the served-sentence list (INF-6559 part 2)", () => {
       tools: [],
       commandHelp: [
         {
-          command: "infinitary-change-axi",
+          command: "accel-change-axi",
           description: "Prepare change stories and check CI status.",
           verbs: [
             {
@@ -179,26 +179,26 @@ describe("the served-sentence list (INF-6559 part 2)", () => {
     const [seat] = compareServed(before, after);
     expect(seat?.removedOrAltered).toEqual([
       {
-        where: "command infinitary-change-axi check",
+        where: "command accel-change-axi check",
         before:
           "Judge readiness, flakes, settlement and when to stop from your delivery guidance, not a host count.",
         after: {
-          where: "command infinitary-change-axi check",
+          where: "command accel-change-axi check",
           sentence: "Judge readiness, flakes and when to stop from your delivery guidance.",
         },
         readings: ["claude direct-pr/reviewed"],
       },
       {
-        where: "command infinitary-change-axi check",
+        where: "command accel-change-axi check",
         before: "Never replay an unclear write.",
         after: undefined,
         readings: ["claude direct-pr/reviewed"],
       },
       {
-        where: "command infinitary-change-axi check · --rerun",
+        where: "command accel-change-axi check · --rerun",
         before: "Record the decision to rerun.",
         after: {
-          where: "command infinitary-change-axi check · --rerun",
+          where: "command accel-change-axi check · --rerun",
           sentence: "Record the evidenced decision to rerun.",
         },
         readings: ["claude direct-pr/reviewed"],

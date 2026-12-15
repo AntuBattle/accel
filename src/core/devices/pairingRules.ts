@@ -18,7 +18,7 @@ export const REASONS: Record<PairRefusal, string> = {
   kind: "This link is for another kind of device.",
   paired: "This device is paired with this home already.",
   removed: "This home removed this device. Use the link again to join anew.",
-  "same-user": `This is the user Infinitary already runs as. Log in as another user on ${HERE.this}, and run it there.`,
+  "same-user": `This is the user Accel already runs as. Log in as another user on ${HERE.this}, and run it there.`,
   used: "This link was used already. Ask for a new one.",
   expired: "This link has expired. Ask for a new one.",
 };

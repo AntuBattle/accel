@@ -913,7 +913,7 @@ export class PlacedBrowsers implements PlacedBrowserSink {
     if (!this.keeps(taskId)) {
       return Promise.resolve({
         ok: false,
-        text: `${this.where(taskId)} keeps no sign-ins until Infinitary there is updated.`,
+        text: `${this.where(taskId)} keeps no sign-ins until Accel there is updated.`,
       });
     }
     return this.command(taskId, "inf:task-browser:use-sign-in", { handle });

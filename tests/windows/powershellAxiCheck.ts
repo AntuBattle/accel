@@ -40,19 +40,19 @@ export type PowerShellAxiReport = {
 };
 
 const CREW_COMMANDS = [
-  "infinitary-browser-axi",
-  "infinitary-card-axi",
-  "infinitary-change-axi",
-  "infinitary-feedback-axi",
-  "infinitary-files-axi",
-  "infinitary-forge-axi",
-  "infinitary-integrations-axi",
-  "infinitary-knowledge-axi",
-  "infinitary-load-axi",
-  "infinitary-panel-axi",
-  "infinitary-secrets-axi",
-  "infinitary-stops-axi",
-  "infinitary-task-axi",
+  "accel-browser-axi",
+  "accel-card-axi",
+  "accel-change-axi",
+  "accel-feedback-axi",
+  "accel-files-axi",
+  "accel-forge-axi",
+  "accel-integrations-axi",
+  "accel-knowledge-axi",
+  "accel-load-axi",
+  "accel-panel-axi",
+  "accel-secrets-axi",
+  "accel-stops-axi",
+  "accel-task-axi",
 ] as const;
 
 // Ordinary-use reading used to drive LoadLine admission in Windows checks.
@@ -138,7 +138,7 @@ async function pollUntil<T>(
 
 /**
  * INF-10198 finding 2, the captain's pick to build it: a task stops its own heavy run only
- * with `infinitary-load-axi cancel`, which on Windows ends the run's job, the bare command
+ * with `accel-load-axi cancel`, which on Windows ends the run's job, the bare command
  * lists the run's command and folder from its Windows process, and the wrapper says a signal
  * ended the run after its program started. Fails when the listing misses the run, the cancel
  * is refused, the run outlives it, or the wrapper ends without its ended line and then its
@@ -158,7 +158,7 @@ async function cancelOwnRun(
       "-NoProfile",
       "-NonInteractive",
       "-Command",
-      `infinitary-load-axi run --processors 2 --memory-mib 1024 -- "${process.execPath}" "${payload}"; $ok = $?; if ($null -eq $LASTEXITCODE) { if ($ok) { exit 0 } else { exit 1 } }; exit $LASTEXITCODE`,
+      `accel-load-axi run --processors 2 --memory-mib 1024 -- "${process.execPath}" "${payload}"; $ok = $?; if ($null -eq $LASTEXITCODE) { if ($ok) { exit 0 } else { exit 1 } }; exit $LASTEXITCODE`,
     ],
     { cwd: dir, env, stdio: ["pipe", "pipe", "pipe"], windowsHide: true },
   );
@@ -181,7 +181,7 @@ async function cancelOwnRun(
     );
     const hold = line.snapshot().runs.find((run) => run.state === "running")?.id;
     if (!hold) throw new Error(`${ps.name} run to cancel was not admitted`);
-    const listing = await runPsNative(ps.exe, "infinitary-load-axi", env, dir);
+    const listing = await runPsNative(ps.exe, "accel-load-axi", env, dir);
     if (
       listing.status !== 0 ||
       !listing.stdout.includes(`id: ${hold}`) ||
@@ -190,7 +190,7 @@ async function cancelOwnRun(
       throw new Error(
         `${ps.name} bare listing expected the run ${hold} and its command: status=${listing.status} stdout=${listing.stdout} stderr=${listing.stderr}`,
       );
-    const cancel = await runPsNative(ps.exe, `infinitary-load-axi cancel ${hold}`, env, dir);
+    const cancel = await runPsNative(ps.exe, `accel-load-axi cancel ${hold}`, env, dir);
     if (cancel.status !== 0 || !cancel.stdout.includes(`cancelled: ${hold}`))
       throw new Error(
         `${ps.name} cancel expected to stop ${hold}: status=${cancel.status} stdout=${cancel.stdout} stderr=${cancel.stderr}`,
@@ -230,8 +230,8 @@ async function cancelOwnRun(
 /**
  * Shared Windows PowerShell 5.1 + PowerShell 7 verification for INF-9314 part 2:
  * runs every crew `.cmd` launcher by name via `PATHEXT`, checks quotes/spaces/JSON,
- * checks that `infinitary-axi` has no launcher and is refused at the local door
- * even with `INFINITARY_AXI_KEY` cleared, and verifies `infinitary-load-axi run`
+ * checks that `accel-axi` has no launcher and is refused at the local door
+ * even with `INFINITARY_AXI_KEY` cleared, and verifies `accel-load-axi run`
  * claims its crew-shell Windows job and admits/releases its heavy run.
  */
 export async function verifyPowerShellTaskCommands(options: {
@@ -386,10 +386,10 @@ export async function verifyPowerShellTaskCommands(options: {
         }
         crewCommands[cmd] = ver.stdout.trim();
       }
-      const stops = await runPsNative(ps.exe, "infinitary-stops-axi", env, dir);
+      const stops = await runPsNative(ps.exe, "accel-stops-axi", env, dir);
       if (stops.status !== 0) {
         throw new Error(
-          `${ps.name} infinitary-stops-axi failed (status=${stops.status}): ${stops.stdout} ${stops.stderr}`,
+          `${ps.name} accel-stops-axi failed (status=${stops.status}): ${stops.stdout} ${stops.stderr}`,
         );
       }
 
@@ -399,7 +399,7 @@ export async function verifyPowerShellTaskCommands(options: {
       receivedAppCalls.length = 0;
       const appCall = await runPsNative(
         ps.exe,
-        `infinitary-task-axi progress --text 'Checked single quotes & plan' --plan '[{"label":"Build bridge","short":"Bridge","state":"done"}]'`,
+        `accel-task-axi progress --text 'Checked single quotes & plan' --plan '[{"label":"Build bridge","short":"Bridge","state":"done"}]'`,
         env,
         dir,
       );
@@ -416,7 +416,7 @@ export async function verifyPowerShellTaskCommands(options: {
           })
       ) {
         throw new Error(
-          `${ps.name} infinitary-task-axi progress failed (status=${appCall.status}): calls=${JSON.stringify(receivedAppCalls)} stdout=${appCall.stdout} stderr=${appCall.stderr}`,
+          `${ps.name} accel-task-axi progress failed (status=${appCall.status}): calls=${JSON.stringify(receivedAppCalls)} stdout=${appCall.stdout} stderr=${appCall.stderr}`,
         );
       }
       receivedAppCalls.length = 0;
@@ -424,7 +424,7 @@ export async function verifyPowerShellTaskCommands(options: {
       writeFileSync(noteFile, 'Checked "quotes" & plan');
       const appFileCall = await runPsNative(
         ps.exe,
-        `infinitary-task-axi progress --text-file '${noteFile}'`,
+        `accel-task-axi progress --text-file '${noteFile}'`,
         env,
         dir,
       );
@@ -438,33 +438,33 @@ export async function verifyPowerShellTaskCommands(options: {
           })
       ) {
         throw new Error(
-          `${ps.name} infinitary-task-axi progress --text-file failed (status=${appFileCall.status}): calls=${JSON.stringify(receivedAppCalls)} stdout=${appFileCall.stdout} stderr=${appFileCall.stderr}`,
+          `${ps.name} accel-task-axi progress --text-file failed (status=${appFileCall.status}): calls=${JSON.stringify(receivedAppCalls)} stdout=${appFileCall.stdout} stderr=${appFileCall.stderr}`,
         );
       }
 
-      // 2. infinitary-axi has no Windows launcher in PowerShell (Get-Command still
+      // 2. accel-axi has no Windows launcher in PowerShell (Get-Command still
       // lists the extensionless POSIX script in PATH as Application, so check that
       // no PATHEXT launcher resolves and no .cmd file ships), and running the POSIX
       // script directly via Git Bash with INFINITARY_AXI_KEY cleared is refused by
       // the local door.
       if (
-        existsSync(join(axiBinDir, "infinitary-axi.cmd")) ||
-        existsSync(join(axiBinDir, "infinitary-inbox-axi.cmd"))
+        existsSync(join(axiBinDir, "accel-axi.cmd")) ||
+        existsSync(join(axiBinDir, "accel-inbox-axi.cmd"))
       ) {
         throw new Error(`${ps.name} unexpected captain .cmd launcher present in ${axiBinDir}`);
       }
       const capCmd = await runPs(
         ps.exe,
-        "Get-Command infinitary-axi -All -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.cmd','.bat','.exe','.ps1','.com' }",
+        "Get-Command accel-axi -All -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.cmd','.bat','.exe','.ps1','.com' }",
         env,
         dir,
       );
       if (capCmd.stdout.trim() !== "") {
         throw new Error(
-          `${ps.name} unexpectedly resolved a Windows launcher for infinitary-axi: ${capCmd.stdout}`,
+          `${ps.name} unexpectedly resolved a Windows launcher for accel-axi: ${capCmd.stdout}`,
         );
       }
-      const posixCaptain = join(axiBinDir, "infinitary-axi").replace(/\\/g, "/");
+      const posixCaptain = join(axiBinDir, "accel-axi").replace(/\\/g, "/");
       const doorAttempt = await runPsNative(
         ps.exe,
         `$env:INFINITARY_AXI_KEY=''; $env:INFINITARY_DATA='${dataDir}'; & '${bashPath}' '${posixCaptain}'`,
@@ -487,7 +487,7 @@ export async function verifyPowerShellTaskCommands(options: {
       const expectedReason = "read Alice's latest inbox items";
       const callRes = await runPsNative(
         ps.exe,
-        `infinitary-integrations-axi call gmail list '{"max":5,"q":"from:alice \\"urgent\\" & plan","tags":["a b","c"]}' --reason 'read Alice''s latest inbox items'`,
+        `accel-integrations-axi call gmail list '{"max":5,"q":"from:alice \\"urgent\\" & plan","tags":["a b","c"]}' --reason 'read Alice''s latest inbox items'`,
         env,
         dir,
       );
@@ -513,7 +513,7 @@ export async function verifyPowerShellTaskCommands(options: {
       ];
       const askRes = await runPsNative(
         ps.exe,
-        `infinitary-integrations-axi ask-ahead '[{"name":"gmail","action":"list","input":{"max":5},"reason":"check mail"}]'`,
+        `accel-integrations-axi ask-ahead '[{"name":"gmail","action":"list","input":{"max":5},"reason":"check mail"}]'`,
         env,
         dir,
       );
@@ -529,7 +529,7 @@ export async function verifyPowerShellTaskCommands(options: {
 
       const badJson = await runPsNative(
         ps.exe,
-        `infinitary-integrations-axi call gmail list '{bad' --reason 'test'`,
+        `accel-integrations-axi call gmail list '{bad' --reason 'test'`,
         env,
         dir,
       );
@@ -546,7 +546,7 @@ export async function verifyPowerShellTaskCommands(options: {
       const chainMarker = join(dir, chainMarkerName);
       const chained = await runPsNative(
         ps.exe,
-        `infinitary-integrations-axi call gmail list '{"q": "a & echo x > ${chainMarkerName} & b"}' --reason 'test'`,
+        `accel-integrations-axi call gmail list '{"q": "a & echo x > ${chainMarkerName} & b"}' --reason 'test'`,
         env,
         dir,
       );
@@ -556,7 +556,7 @@ export async function verifyPowerShellTaskCommands(options: {
         );
       }
 
-      // 4. Heavy run via infinitary-load-axi lands in its claimed crew-shell
+      // 4. Heavy run via accel-load-axi lands in its claimed crew-shell
       // Windows job and its nested load job, then releases cleanly on exit.
       const payload = join(dir, `payload-${ps.name.replace(/\W+/g, "")}.js`);
       writeFileSync(
@@ -569,7 +569,7 @@ export async function verifyPowerShellTaskCommands(options: {
           "-NoProfile",
           "-NonInteractive",
           "-Command",
-          `infinitary-load-axi run --processors 2 --memory-mib 1024 -- "${process.execPath}" "${payload}"; $ok = $?; if ($null -eq $LASTEXITCODE) { if ($ok) { exit 0 } else { exit 1 } }; exit $LASTEXITCODE`,
+          `accel-load-axi run --processors 2 --memory-mib 1024 -- "${process.execPath}" "${payload}"; $ok = $?; if ($null -eq $LASTEXITCODE) { if ($ok) { exit 0 } else { exit 1 } }; exit $LASTEXITCODE`,
         ],
         { cwd: dir, env, stdio: ["pipe", "pipe", "pipe"], windowsHide: true },
       );

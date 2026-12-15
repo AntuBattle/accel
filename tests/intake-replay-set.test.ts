@@ -474,7 +474,7 @@ describe("outside intake replay seats' tools", () => {
     try {
       const repo = "/repos/example-org/infinitary";
       const read = (path: string, fields: string[], file: string) =>
-        `infinitary-forge-axi read --path '${path}' ${fields.map((f) => `--fields ${f}`).join(" ")} > list/${file}`;
+        `accel-forge-axi read --path '${path}' ${fields.map((f) => `--fields ${f}`).join(" ")} > list/${file}`;
       const saved = await call(host, "shell", {
         command: [
           "mkdir -p list",
@@ -784,7 +784,7 @@ const listRun = (text: string) => ({
   shellRuns: [
     {
       command:
-        "infinitary-forge-axi read --path /repos/example-org/infinitary/issues?state=open > open-1",
+        "accel-forge-axi read --path /repos/example-org/infinitary/issues?state=open > open-1",
       exit: 0,
       saved: "open-1",
     },

@@ -236,7 +236,7 @@ describe("an organization's hooks at the gate", () => {
     expect(ran()).toEqual([]);
   });
 
-  it("leaves out a hook at an event or of a type Infinitary does not run", () => {
+  it("leaves out a hook at an event or of a type Accel does not run", () => {
     expect(
       organizationRuns({
         Stop: [{ hooks: [{ type: "command", command: "/opt/company/done.sh" }] }],
@@ -300,7 +300,7 @@ describe("the Hooks list", () => {
     expect(organization.some((row) => "problem" in row)).toBe(false);
   });
 
-  it("shows Claude Code's if rule, which Infinitary does not read, and runs the hook on every call its matcher covers", async () => {
+  it("shows Claude Code's if rule, which Accel does not read, and runs the hook on every call its matcher covers", async () => {
     const guard = script(installed, "guard.sh", "exit 2");
     const policy = policyOf([
       source("/policy.json", { hooks: pre(guard, "Bash", { if: "Bash(git push *)" }) }),

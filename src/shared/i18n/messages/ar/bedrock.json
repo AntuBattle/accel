@@ -3,7 +3,7 @@
   "bedrockAddressMoved": "يشير {host} الآن إلى مكان غير الذي وافقت عليه. سجّل الدخول إلى Amazon Bedrock مجددًا للموافقة عليه.",
   "bedrockAddressNotFound": "تعذّر العثور على {host}.",
   "bedrockAddressPlainHttp": "http العادي مخصّص لعنوان على هذا الحاسوب فقط: استخدم عنوان https الخاص بمؤسستك.",
-  "bedrockAddressRefused": "يشير {host} إلى مكان لا يتصل به Infinitary.",
+  "bedrockAddressRefused": "يشير {host} إلى مكان لا يتصل به Accel.",
   "bedrockSecureConnectionFailed": "تعذّر تأمين الاتصال بـ {host}. تأكد من أن هذا الحاسوب يثق بشهادته.",
   "bedrockSignInAddress": "أدخل عنوان Amazon Bedrock الخاص بمؤسستك.",
   "bedrockSignInApproveLocal": "ستذهب الطلبات إلى {host}، على هذا الحاسوب.",

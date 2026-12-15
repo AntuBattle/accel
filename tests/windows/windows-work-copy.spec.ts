@@ -107,7 +107,7 @@ function runAside(program: string, args: string[], timeoutMs: number): Promise<n
 function installedVersion(): string | null {
   return ps<string | null>(`
     $entry = Get-ChildItem 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall' -ErrorAction SilentlyContinue |
-      ForEach-Object { Get-ItemProperty $_.PSPath } | Where-Object { $_.DisplayName -like 'Infinitary*' } | Select-Object -First 1
+      ForEach-Object { Get-ItemProperty $_.PSPath } | Where-Object { $_.DisplayName -like 'Accel*' } | Select-Object -First 1
     if ($entry) { [string]$entry.DisplayVersion } else { $null }`);
 }
 
@@ -250,7 +250,7 @@ test("a Windows PC's work keeps its own copy of the home's version, goes back fr
     await test.step("the installed app and its zip, served over HTTPS this person trusts, before the work starts", async () => {
       const [entry] = removalEntries();
       if (!entry) throw new Error("no removal entry");
-      executable = join(dirname(uninstallerOf(entry)), "Infinitary.exe");
+      executable = join(dirname(uninstallerOf(entry)), "Accel.exe");
       process.env.INFINITARY_INSTALLED_APP = executable;
       version = installedVersion() ?? "";
       expect(version).not.toBe("");
@@ -261,7 +261,7 @@ test("a Windows PC's work keeps its own copy of the home's version, goes back fr
       const broken = scratchDir("windows-broken-copy-");
       copyFileSync(
         join(process.env.SystemRoot ?? "C:\\Windows", "System32", "whoami.exe"),
-        join(broken, "Infinitary.exe"),
+        join(broken, "Accel.exe"),
       );
       brokenZip = join(scratchDir("windows-broken-zip-"), "broken.zip");
       execFileSync(join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe"), [
@@ -271,7 +271,7 @@ test("a Windows PC's work keeps its own copy of the home's version, goes back fr
         brokenZip,
         "-C",
         broken,
-        "Infinitary.exe",
+        "Accel.exe",
       ]);
       const work = scratchDir("infinitary-work-copy-feed-");
       const passphrase = randomUUID();

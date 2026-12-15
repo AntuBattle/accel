@@ -25,7 +25,7 @@ export function debFile(at: string, extra = 0): Buffer {
     join(control, "control"),
     "Package: infinitary-test\nVersion: 0.1.29\nArchitecture: amd64\nMaintainer: Test <test@example.invalid>\nDescription: Package install order fixture\n",
   );
-  writeFileSync(join(data, "payload"), "Infinitary package install order fixture\n");
+  writeFileSync(join(data, "payload"), "Accel package install order fixture\n");
   if (extra) writeFileSync(join(data, "extra"), randomBytes(extra));
   writeFileSync(join(at, "debian-binary"), "2.0\n");
   const options = { cwd: at, env: hostEnv() };

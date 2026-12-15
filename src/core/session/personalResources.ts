@@ -86,7 +86,7 @@ export function personalResources(
   }
   const folders = skillFolders([join(home, ".agents", "skills"), join(home, ".claude", "skills")]);
   const skills = folders
-    // The skill `infinitary-axi setup` writes is the person's own: it points
+    // The skill `accel-axi setup` writes is the person's own: it points
     // their agents at a command that reads Infinitary as them, so it stays in
     // their folder and is never handed to a crewmate.
     .filter((skill) => skill.name !== INFINITARY_COMMAND && !excluded.has(skill.name))

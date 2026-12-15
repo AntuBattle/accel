@@ -911,7 +911,7 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
   it("tells the crewmate what its large ask costs and how to ask less", () => {
     const hold = "3f6c1d2e-8a4b-4c5d-9e7f-1a2b3c4d5e6f";
     expect(loadLargeWords(hold, { cpu: 10, memoryBytes: gib }, { cpu: 11.2 })).toBe(
-      "This run asks for 10 of the 11.2 processors this computer gives one run with nothing else running. That is more than half, so it starts only when the line is nearly empty, and once it has been first in line for 5 minutes no run behind it starts. If the program can do its work with less, cancel it with infinitary-load-axi cancel 3f6c1d2e-8a4b-4c5d-9e7f-1a2b3c4d5e6f and run it again asking for less; it joins the end of the line.",
+      "This run asks for 10 of the 11.2 processors this computer gives one run with nothing else running. That is more than half, so it starts only when the line is nearly empty, and once it has been first in line for 5 minutes no run behind it starts. If the program can do its work with less, cancel it with accel-load-axi cancel 3f6c1d2e-8a4b-4c5d-9e7f-1a2b3c4d5e6f and run it again asking for less; it joins the end of the line.",
     );
     expect(
       loadLargeWords(

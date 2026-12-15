@@ -82,9 +82,8 @@ export const dockPresenceSchema = z.strictObject({ showInDock: z.boolean() });
 
 export const OWN_WINDOW_WORDS = {
   /** Something asked of the window while none is open beside a first mate a command started. */
-  noWindow: "Infinitary's window is not open on this computer. Open it, then try again.",
+  noWindow: "Accel's window is not open on this computer. Open it, then try again.",
   noWindowForLogin:
-    "Start at login is this computer's own setting, and only Infinitary's window can read or change it. Open Infinitary on this computer, then ask again.",
-  windowLeft:
-    "Infinitary's window on this computer closed before it answered. Open it, then try again.",
+    "Start at login is this computer's own setting, and only Accel's window can read or change it. Open Accel on this computer, then ask again.",
+  windowLeft: "Accel's window on this computer closed before it answered. Open it, then try again.",
 } as const;

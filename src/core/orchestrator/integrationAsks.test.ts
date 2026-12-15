@@ -1079,7 +1079,7 @@ describe("a place's own question on its confirmation card", () => {
   // message, its question line and its four choices in Google's order.
   const question = {
     message: "**Send an email** to lena@ortiz-studio.com?\n\nSubject: Paid <invoice 2214>",
-    question: "Allow Infinitary to use send_message for these recipients?",
+    question: "Allow Accel to use send_message for these recipients?",
     options: [
       { value: "ALLOW_ONCE", label: "Allow once" },
       { value: "ALLOW_AUDIENCE_ALWAYS", label: "Always allow for these recipients" },
@@ -1424,7 +1424,7 @@ describe("a place's own question on its confirmation card", () => {
     const step = {
       ...question,
       message: "**Read** this email?",
-      question: "Allow Infinitary to use get_message for this email?",
+      question: "Allow Accel to use get_message for this email?",
       step: "get_message",
     };
     const card = integrationApprovalCard(

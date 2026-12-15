@@ -52,7 +52,7 @@ export const SIGN_IN_RETURN_WORDS = {
   unanswered: "The sign-in did not answer. Start it again.",
   /** The home's refusal to a computer without this change, shown on that computer. */
   updateHere:
-    "Update Infinitary on this computer to sign in from it. The first mate's computer already can.",
+    "Update Accel on this computer to sign in from it. The first mate's computer already can.",
 } as const;
 
 /** The waiting sign-ins another computer may hand a return to, by return id. */

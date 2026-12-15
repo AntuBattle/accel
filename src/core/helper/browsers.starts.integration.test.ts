@@ -140,7 +140,7 @@ describe("a page's saved start on a computer that runs work", () => {
       url,
       start: { command: buildCommand(port), withinSeconds: 15, cwd: project },
     });
-    expect(open.next?.[0]).toContain(`Infinitary ran your --start command in ${project}`);
+    expect(open.next?.[0]).toContain(`Accel ran your --start command in ${project}`);
     expect(await answers()).toBe("answered");
     expect(home.fact("t1")).toMatchObject({ state: "open", url });
     await expect.poll(() => home.unstarted("t1"), { timeout: 5_000 }).toBe(false);

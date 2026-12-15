@@ -24,7 +24,7 @@ import {
 
 function place() {
   const parent = scratchDir("inf-reset-finish-");
-  const dataDir = join(parent, "Infinitary");
+  const dataDir = join(parent, "Accel");
   mkdirSync(join(dataDir, "crewmates"), { recursive: true });
   writeFileSync(join(dataDir, "crewmates", "work.txt"), "saved\n");
   return { parent, dataDir };
@@ -152,7 +152,7 @@ describe("finishing a reset at the next start", () => {
     expect(readResetMark(dataDir)).toMatchObject({ stage: "moved", asideTries: 2 });
     expect(await finishReset(dataDir, seams())).toEqual({ kind: "done", left: [] });
     expect(existsSync(resetMarkPath(dataDir))).toBe(false);
-    expect(readdirSync(parent)).toEqual(["Infinitary"]);
+    expect(readdirSync(parent)).toEqual(["Accel"]);
     expect(existsSync(join(dataDir, "fresh.txt"))).toBe(true);
   });
 

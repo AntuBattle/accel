@@ -20,7 +20,7 @@ export function createPanelProcessSpawner(entryPath: string): HostChildSpawner {
   return {
     spawn: (): HostChildProcess => {
       const child = utilityProcess.fork(entryPath, [], {
-        serviceName: "Infinitary Panel",
+        serviceName: "Accel Panel",
         stdio: "pipe",
       });
       let exited = false;

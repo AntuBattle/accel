@@ -165,7 +165,7 @@ export function blockedText(
   hook?: { answer: "deny" | "ask"; words: string },
 ): string {
   // i18n-exempt: served to the crewmate's model, never shown
-  const head = "Infinitary's action gate stopped this call; it did not run.";
+  const head = "Accel's action gate stopped this call; it did not run.";
   switch (outcome.step) {
     case "hook":
       return hook?.answer === "ask"

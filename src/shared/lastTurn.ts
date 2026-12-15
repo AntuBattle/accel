@@ -60,7 +60,7 @@ export const lastRoundSchema = z.object({
   words: z.string().optional(),
   /** The Firstmate's reply line, or null while none has been given. */
   reply: lastTurnReplySchema.nullable(),
-  /** The message came from the captain's own command, `infinitary-axi`, not the window. */
+  /** The message came from the captain's own command, `accel-axi`, not the window. */
   through: throughSchema.optional(),
   /** The message's id, which a take back names; absent from an older core. */
   askId: z.string().optional(),

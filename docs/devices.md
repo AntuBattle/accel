@@ -832,7 +832,7 @@ Its reasons are the phone's - no app open, one too old to have a door, or a Linu
 A door that answers 404 is an Infinitary from before `/link`, read as too old; one that made no link answers its 503, read as refused.
 `RemoteLogin.linkAt` runs it with no feed line, and refuses a link that carries this app's own pin.
 The link stays in the main process (`ShellJoins.joinAt`, `src/main/shellJoin.ts`, `inf:devices:join-at`): the window reads only the paste path's question, and `inf:devices:join-held` joins with the held link as a pasted one joins, dialing first the host SSH reached (`linkDialingFirst`).
-Beside a command the window started, the command's first mate runs `RemoteLogin.linkAt` and answers the link over the local door with `inf:devices:link-at`, which only the window's program asks: the window's page is served no such request, and `infinitary-axi` reaches none (`PROGRAM_ONLY_CHANNELS`, `src/shared/ipc.ts`; `docs/run.md`, "Joining another computer").
+Beside a command the window started, the command's first mate runs `RemoteLogin.linkAt` and answers the link over the local door with `inf:devices:link-at`, which only the window's program asks: the window's page is served no such request, and `accel-axi` reaches none (`PROGRAM_ONLY_CHANNELS`, `src/shared/ipc.ts`; `docs/run.md`, "Joining another computer").
 No log, feed line, record entry or file carries it.
 
 ## Setting the first mate up from a first launch

@@ -112,11 +112,11 @@ export type SessionHostOptions = {
   /**
    * This computer's task channel and its task browsers (docs/task-browser.md,
    * "On another computer"): a conversation whose task the home says has a
-   * browser is given it, through `infinitary-browser-axi` in its shell, and
+   * browser is given it, through `accel-browser-axi` in its shell, and
    * one the home says reaches its integrations is given
-   * `infinitary-integrations-axi`, each call asked of the home
+   * `accel-integrations-axi`, each call asked of the home
    * (docs/integrations.md, "On a computer that runs work"), and one the
-   * home says lists its secrets is given `infinitary-secrets-axi` with the
+   * home says lists its secrets is given `accel-secrets-axi` with the
    * catalog alone, each list asked of the home (docs/secrets.md); all go
    * when the conversation closes for good. Absent, this computer keeps no
    * browsers, and its roster says so.

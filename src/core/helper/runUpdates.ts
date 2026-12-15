@@ -222,7 +222,7 @@ export function startHelperUpdates({
     } catch (error) {
       updating = undefined;
       progress = { received: 0, state: "idle" };
-      log(`could not update Infinitary here: ${String(error)}`);
+      log(`could not update Accel here: ${String(error)}`);
       throw error;
     }
     if (answer.needsPackage) {
@@ -301,7 +301,7 @@ export function startHelperUpdates({
       got = await getting;
     } catch (error) {
       progress = { received: 0, state: "idle" };
-      log(`could not update Infinitary here: ${String(error)}`);
+      log(`could not update Accel here: ${String(error)}`);
       throw error;
     } finally {
       downloading = undefined;

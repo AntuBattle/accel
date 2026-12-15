@@ -166,7 +166,7 @@ it.each([
       said: "Failed to activate virtual core keyboard: 2",
     } as const,
     says: [
-      "Xvfb is installed on this computer, but it would not start, and Infinitary needs it to run with no screen.",
+      "Xvfb is installed on this computer, but it would not start, and Accel needs it to run with no screen.",
       "Xvfb said: Failed to activate virtual core keyboard: 2",
       "Fix what keeps Xvfb from starting, then run this again.",
     ],
@@ -174,7 +174,7 @@ it.each([
   {
     start: { kind: "no-xvfb" } as const,
     says: [
-      "Infinitary needs Xvfb to run work on a computer with no screen.",
+      "Accel needs Xvfb to run work on a computer with no screen.",
       "Install Xvfb with your system's software, then run this again.",
     ],
   },

@@ -111,7 +111,7 @@ describe("the Briefing of an upgrade", () => {
     expect(all(body, "p").slice(-3)).toEqual([
       "Notes carried in this version · available offline",
       "You can read this again from What’s New in the Help menu.",
-      "Infinitary is on X: follow @getinfinitary for news between releases.",
+      "Accel is on X: follow @getinfinitary for news between releases.",
     ]);
   });
 
@@ -315,7 +315,7 @@ describe("the star ask", () => {
     const panel =
       /<div class="inf-panel" data-star-ask=""[^>]*>.*?<\/a><\/div>/.exec(body)?.[0] ?? "";
     expect(text(panel)).toBe(
-      "Open sourceInfinitary is open source. If you find it useful, a star on GitHub helps more people discover it.Star on GitHub",
+      "Open sourceAccel is open source. If you find it useful, a star on GitHub helps more people discover it.Star on GitHub",
     );
     expect(panel).toContain('<a href="https://github.com/infinitary-labs/infinitary-apps"');
     const at = body.indexOf(panel);
@@ -342,7 +342,7 @@ describe("the line about the account on X", () => {
     expect(line?.[3]).toBe("@getinfinitary");
     const german = inLanguage("de", () => wordSaidMarks(line?.[0] ?? ""));
     expect(text(german)).toBe(
-      "Infinitary ist auf X: Folge @getinfinitary für Neuigkeiten zwischen den Releases.",
+      "Accel ist auf X: Folge @getinfinitary für Neuigkeiten zwischen den Releases.",
     );
   });
 

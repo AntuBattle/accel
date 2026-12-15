@@ -94,7 +94,7 @@ describe("RepoRegistry.setup initial history", () => {
     const reload = () =>
       new RepoRegistry(db, scratchDir("infinitary-reloaded-fleet-")).get(repo.id);
     expect(contributorDisclosureLine(reload())).toBe(
-      "_Written by an Infinitary crewmate, an AI agent working for this project's maintainer._",
+      "_Written by an Accel crewmate, an AI agent working for this project's maintainer._",
     );
     registry.configure(repo.id, { contributorDisclosure: "Posted by our club's AI crew." });
     expect(contributorDisclosureLine(reload())).toBe("Posted by our club's AI crew.");
@@ -104,7 +104,7 @@ describe("RepoRegistry.setup initial history", () => {
     expect(contributorDisclosureLine(reload())).toBeUndefined();
     registry.configure(repo.id, { contributorDisclosure: null });
     expect(reload()?.contributorDisclosure).toBeUndefined();
-    expect(contributorDisclosureLine(reload())).toContain("Infinitary crewmate");
+    expect(contributorDisclosureLine(reload())).toContain("Accel crewmate");
   });
 
   it("adopts an unborn repo without committing or changing its staged files", async () => {
@@ -804,9 +804,9 @@ describe("RepoRegistry projects folder", () => {
       `No folder exists at ${join(chosen, "missing")}.`,
     );
     expect(() => registry.setProjectsFolder(join(appData, "worktrees"))).toThrow(
-      "inside Infinitary's own data",
+      "inside Accel's own data",
     );
-    expect(() => registry.setProjectsFolder(appData)).toThrow("inside Infinitary's own data");
+    expect(() => registry.setProjectsFolder(appData)).toThrow("inside Accel's own data");
     const inside = join(project.repo.path, "nested");
     mkdirSync(inside);
     expect(() => registry.setProjectsFolder(inside)).toThrow(

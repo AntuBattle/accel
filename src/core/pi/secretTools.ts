@@ -4,7 +4,7 @@ import { boundTool } from "../session/tools";
 
 /**
  * The first mate's ask to keep a secret (docs/secrets.md, "Asking to keep a
- * secret"): the same ask a crewmate makes with `infinitary-secrets-axi ask`.
+ * secret"): the same ask a crewmate makes with `accel-secrets-axi ask`.
  * The first mate names each secret and why, never a value; Infinitary raises
  * its own card with a masked field per secret, and the first mate hears
  * once, as a wake, the references kept or that the captain did not keep them.

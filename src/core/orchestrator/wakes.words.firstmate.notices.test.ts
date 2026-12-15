@@ -644,7 +644,7 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
         },
       },
       words:
-        "[fm-op] the team queue's files are still in project \"meter\" (repo_id p-7a21): .github/workflows/infinitary-queue.yml, .github/infinitary-queue/compose.sh. Infinitary no longer uses a queue workflow in the project: it combines the captain's approved changes into batches of their own, and nothing reads those files. Offer the captain once, on one decision card, a task in that project that removes them with a pull request: the files named here, any line of the project's own CI that includes or runs them, and the queue's labels and key where the project lives. Not now leaves them where they are; the app offers this once.",
+        "[fm-op] the team queue's files are still in project \"meter\" (repo_id p-7a21): .github/workflows/infinitary-queue.yml, .github/infinitary-queue/compose.sh. Accel no longer uses a queue workflow in the project: it combines the captain's approved changes into batches of their own, and nothing reads those files. Offer the captain once, on one decision card, a task in that project that removes them with a pull request: the files named here, any line of the project's own CI that includes or runs them, and the queue's labels and key where the project lives. Not now leaves them where they are; the app offers this once.",
     },
     {
       name: "with a rule on the main branch that still requires the queue's status",
@@ -657,7 +657,7 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
         },
       },
       words:
-        "[fm-op] the team queue's files are still in project \"meter\" (repo_id p-7a21): .gitlab/infinitary-queue.yml. Infinitary no longer uses a queue workflow in the project: it combines the captain's approved changes into batches of their own, and nothing reads those files. Its rule set \"main checks\" still requires the status infinitary/queue, which nothing writes now, so no pull request there can pass that rule: name the rule on the card and in the task's brief, and say that someone who may change the project's rules has to drop that requirement. Offer the captain once, on one decision card, a task in that project that removes them with a pull request: the files named here, any line of the project's own CI that includes or runs them, and the queue's labels and key where the project lives. Not now leaves them where they are; the app offers this once.",
+        "[fm-op] the team queue's files are still in project \"meter\" (repo_id p-7a21): .gitlab/infinitary-queue.yml. Accel no longer uses a queue workflow in the project: it combines the captain's approved changes into batches of their own, and nothing reads those files. Its rule set \"main checks\" still requires the status infinitary/queue, which nothing writes now, so no pull request there can pass that rule: name the rule on the card and in the task's brief, and say that someone who may change the project's rules has to drop that requirement. Offer the captain once, on one decision card, a task in that project that removes them with a pull request: the files named here, any line of the project's own CI that includes or runs them, and the queue's labels and key where the project lives. Not now leaves them where they are; the app offers this once.",
     },
   ],
   "automation-looks-failing": [
@@ -743,7 +743,7 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
         },
       },
       words:
-        '[fm-op] scheduled by automation 3c4d "Weekly review" (catch-up - missed while Infinitary was closed or busy; 2 more occurrences folded in): Weekly review of open pull requests.',
+        '[fm-op] scheduled by automation 3c4d "Weekly review" (catch-up - missed while Accel was closed or busy; 2 more occurrences folded in): Weekly review of open pull requests.',
     },
     {
       name: "a catch-up with one missed",
@@ -751,7 +751,7 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
         facts: { kind: "scheduled", prompt: "Weekly review.", catchUp: true, missed: 1 },
       },
       words:
-        "[fm-op] scheduled (catch-up - missed while Infinitary was closed; 1 more occurrence folded in): Weekly review.",
+        "[fm-op] scheduled (catch-up - missed while Accel was closed; 1 more occurrence folded in): Weekly review.",
     },
     {
       name: "on time",
@@ -918,7 +918,7 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
         facts: { kind: "directions-to-confirm", directions: ["d:release-review", "d:quiet-hours"] },
       },
       words:
-        "[fm-op] These standing directions were saved before Infinitary recorded where it heard the captain's own words for each: d:release-review, d:quiet-hours. Until the captain is heard, each stays an instruction, and no check approval or visible validation effect rests on it. Raise one card now listing each with its exact wording and project as a checkbox whose value is its d: id, none ticked, asking which are the captain's own. When they answer, revise each ticked direction with its exact current text and expectedRevision, citing from that card's id; leave the rest as they are. This is asked once: if they decline or put the card away, do not ask again.",
+        "[fm-op] These standing directions were saved before Accel recorded where it heard the captain's own words for each: d:release-review, d:quiet-hours. Until the captain is heard, each stays an instruction, and no check approval or visible validation effect rests on it. Raise one card now listing each with its exact wording and project as a checkbox whose value is its d: id, none ticked, asking which are the captain's own. When they answer, revise each ticked direction with its exact current text and expectedRevision, citing from that card's id; leave the rest as they are. This is asked once: if they decline or put the card away, do not ask again.",
     },
   ],
   "direction-until-unmet": [

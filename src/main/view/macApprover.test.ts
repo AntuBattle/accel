@@ -678,7 +678,7 @@ function windowsHello() {
 
 describe("a Windows PC that approves Secrets uses for another computer", () => {
   const PC = "Studio PC";
-  const NAME = "Infinitary Secret Approvals";
+  const NAME = "Accel Secret Approvals";
   /** The PC's window, reaching the home as the view's link does, with signed removals listed. */
   const pcApprover = (w: ReturnType<typeof world>, hello: WindowsHelloApi) => {
     const custody = disposableCustody();

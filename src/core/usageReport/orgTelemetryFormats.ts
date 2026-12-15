@@ -152,7 +152,7 @@ export function orgHeartbeatBodies(options: {
                   name: "infinitary.heartbeat",
                   unit: "1",
                   // i18n-exempt: a metric description, stored by a collector
-                  description: "Infinitary is running on this computer",
+                  description: "Accel is running on this computer",
                   gauge: {
                     dataPoints: [
                       point(1, {

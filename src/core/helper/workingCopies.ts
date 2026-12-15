@@ -966,7 +966,7 @@ export class WorkingCopies {
     if (!workspace && (await this.workspace.removeEmptyWorktreeDir(checked(task)))) return null;
     if (!workspace)
       throw new Error(
-        `Infinitary cannot read the work history in ${this.dir(task)}. The working copy stays here until its history can be read.`,
+        `Accel cannot read the work history in ${this.dir(task)}. The working copy stays here until its history can be read.`,
       );
     // Every working copy here was made on its task's branch, which stays the
     // task's wherever its checkout points now, as a reviewer's checks out the

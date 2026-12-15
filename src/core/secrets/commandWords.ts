@@ -1,9 +1,9 @@
 import type { UseCheck, UseCheckProblem } from "./requests";
 
 /** The one command name, shared by its launcher, help and a granted task's instructions. */
-export const SECRETS_COMMAND = "infinitary-secrets-axi";
+export const SECRETS_COMMAND = "accel-secrets-axi";
 
-const SECRETS_USE_START = `Your task can request protected secret access: run \`${SECRETS_COMMAND}\` to list the secrets the captain added, and its help for exact requests, status and cancellation. Before asking, \`check\` the exact run: it says which check fails, or whether asking raises the captain's card. Values and raw recipient output never return to you. Infinitary raises its own approval card; never ask for a value in a card or conversation. `;
+const SECRETS_USE_START = `Your task can request protected secret access: run \`${SECRETS_COMMAND}\` to list the secrets the captain added, and its help for exact requests, status and cancellation. Before asking, \`check\` the exact run: it says which check fails, or whether asking raises the captain's card. Values and raw recipient output never return to you. Accel raises its own approval card; never ask for a value in a card or conversation. `;
 const SECRETS_USE_END = `A waiting request releases your shell: end the turn, and its result resumes this task through its inbox. After an app restart, read its status before continuing; never repeat an unknown outcome. Listing or naming a reference grants no access, and approval to use a secret does not authorize an external action.`;
 
 /** Served only with the closed command facade, never because a task names a project or secret. */
@@ -85,11 +85,11 @@ export function checkWords(check: UseCheck): string {
  */
 export const SECRET_ASK_WORDS = {
   waiting:
-    "Infinitary's own card asks the captain to type it. End the turn: whether it was kept, and its reference, reach this task once through its inbox.",
+    "Accel's own card asks the captain to type it. End the turn: whether it was kept, and its reference, reach this task once through its inbox.",
   /** The home is on an older version that takes no how-to (no `secret-ask-how`): the card went up without it. */
   // i18n-exempt: served to the asking agent, which reads English
   waitingWithoutHow:
-    "Infinitary's own card asks the captain to type it, without your how-to: the computer that keeps Secrets is on an older version that does not draw one. If the captain must make or find the secret, say how in your report. End the turn: whether it was kept, and its reference, reach this task once through its inbox.",
+    "Accel's own card asks the captain to type it, without your how-to: the computer that keeps Secrets is on an older version that does not draw one. If the captain must make or find the secret, say how in your report. End the turn: whether it was kept, and its reference, reach this task once through its inbox.",
   kept: "Already kept under that name and place: use its reference. Nothing was asked.",
   notOffered:
     "Secrets is not offered on this computer, so nothing was asked. Say so in your report.",
@@ -127,7 +127,7 @@ export const SECRETS_STATUS_WORDS = {
  */
 export const SECRET_BRING_WORDS = {
   waiting:
-    "Infinitary's own card asks the captain to bring them. End the turn: what was kept, by name and reference, reaches this task once through its inbox. You never receive a value.",
+    "Accel's own card asks the captain to bring them. End the turn: what was kept, by name and reference, reaches this task once through its inbox. You never receive a value.",
   notOffered:
     "Secrets is not offered on this computer, so nothing was asked. Say so in your report.",
   /** No crewmate could use what a bring keeps (docs/secrets.md, "On a computer that cannot confirm you"). */
@@ -165,7 +165,7 @@ export const SECRET_BRING_WORDS = {
   /** A bring with kept keys from a computer that runs work whose home does not list `secret-bring-uses-elsewhere`. */
   // i18n-exempt: served to the asking agent, which reads English
   usesNotThere:
-    "The computer that keeps Secrets runs an older Infinitary that cannot hand unlock keys (uses) to a program on this computer, so nothing was asked. Bring without uses, or name the tool and the secrets in your report so the first mate can start a task on the computer that keeps Secrets.",
+    "The computer that keeps Secrets runs an older Accel that cannot hand unlock keys (uses) to a program on this computer, so nothing was asked. Bring without uses, or name the tool and the secrets in your report so the first mate can start a task on the computer that keeps Secrets.",
   /** The computer that runs work did not run the source and send what it read within the bring's lifetime. */
   // i18n-exempt: served to the asking agent, which reads English
   unreached:

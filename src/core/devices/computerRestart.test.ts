@@ -28,7 +28,7 @@ afterEach(async () => {
 const builder = { name: "Mac mini", user: "builder", onThisMac: true };
 const label = deviceLabel(builder);
 
-describe("restarting Infinitary on a computer that runs work", () => {
+describe("restarting Accel on a computer that runs work", () => {
   it("saves its crew's work, asks its run to restart over the connection, reads restarting, and is done once it says hello again", async () => {
     const save = deferred<"saved">();
     const at = await world({ pauseTasks: () => save.promise });
@@ -50,13 +50,13 @@ describe("restarting Infinitary on a computer that runs work", () => {
     expect(at.view()?.restarting).toBeUndefined();
     expect(at.view()?.updating).toBeUndefined();
     expect(at.notes()).toEqual([
-      `Restarting Infinitary on ${label}.`,
-      `Infinitary on ${label} started again.`,
+      `Restarting Accel on ${label}.`,
+      `Accel on ${label} started again.`,
     ]);
     // Asked for: the lines name another user on this Mac in the reader's language.
     expect(inLanguage("de", () => at.noteFacts().map((line) => wordSaid(line)))).toEqual([
-      "Infinitary auf Läuft als Builder wird neu gestartet.",
-      "Infinitary auf Läuft als Builder wurde neu gestartet.",
+      "Accel auf Läuft als Builder wird neu gestartet.",
+      "Accel auf Läuft als Builder wurde neu gestartet.",
     ]);
     // Nothing of an update is said: the update card follows those lines alone.
     expect(at.said).toEqual([]);
@@ -100,15 +100,15 @@ describe("restarting Infinitary on a computer that runs work", () => {
     expect(at.computers.updateLater(at.deviceId)).toBe(true);
     expect(await restarting).toEqual({ letGo: true });
     expect(at.notes()).toEqual([
-      `Restarting Infinitary on ${label}.`,
-      `Infinitary on ${label} was not restarted, since you chose Restart later. Its work carries on.`,
+      `Restarting Accel on ${label}.`,
+      `Accel on ${label} was not restarted, since you chose Restart later. Its work carries on.`,
     ]);
     expect(at.view()?.restarting).toBeUndefined();
     await before.stop();
     expect(await before.ended).toBe("stopped");
   });
 
-  it("refuses one whose Infinitary has no restart order, as one to update instead, and asks nothing there", async () => {
+  it("refuses one whose Accel has no restart order, as one to update instead, and asks nothing there", async () => {
     const at = await world();
     const before = at.start({
       appVersion: HOME_APP,
@@ -119,7 +119,7 @@ describe("restarting Infinitary on a computer that runs work", () => {
     const answer = await at.computers.restart(at.deviceId);
     expect(answer).toMatchObject({ refused: "update-instead" });
     expect(at.notes()).toEqual([
-      `Infinitary on ${label} is too old to restart from here.`,
+      `Accel on ${label} is too old to restart from here.`,
       "Update it instead: updating starts it again.",
     ]);
     expect(at.crew).toEqual([]);
@@ -136,9 +136,9 @@ describe("restarting Infinitary on a computer that runs work", () => {
 
     expect(await at.computers.restart(at.deviceId)).toMatchObject({ refused: "failed" });
     expect(at.notes()).toEqual([
-      `Restarting Infinitary on ${label}.`,
-      `Could not restart Infinitary on ${label}.`,
-      "Nothing changed there. Try again, or quit and open Infinitary there.",
+      `Restarting Accel on ${label}.`,
+      `Could not restart Accel on ${label}.`,
+      "Nothing changed there. Try again, or quit and open Accel there.",
     ]);
     expect(at.crew).toEqual([`paused ${at.deviceId}`, `resumed ${at.deviceId}`]);
     expect(at.view()?.inReach).toBe(true);
@@ -176,8 +176,8 @@ describe("restarting Infinitary on a computer that runs work", () => {
     expect(at.crew).toEqual([`paused ${at.deviceId}`, `resumed ${at.deviceId}`]);
     expect(at.view()?.restarting).toBeUndefined();
     expect(at.notes()).toEqual([
-      `Restarting Infinitary on ${label}.`,
-      `Infinitary on ${label} started again.`,
+      `Restarting Accel on ${label}.`,
+      `Accel on ${label} started again.`,
     ]);
   });
 
@@ -192,8 +192,8 @@ describe("restarting Infinitary on a computer that runs work", () => {
     expect(await at.computers.restart(at.deviceId)).toMatchObject({
       refused: "not-logged-in",
       lines: [
-        `Nobody is logged in on ${label} as the user Infinitary runs as.`,
-        "Log in there, and Infinitary starts by itself.",
+        `Nobody is logged in on ${label} as the user Accel runs as.`,
+        "Log in there, and Accel starts by itself.",
       ],
     });
     expect(at.crew).toEqual([`paused ${at.deviceId}`, `resumed ${at.deviceId}`]);

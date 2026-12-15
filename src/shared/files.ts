@@ -8,7 +8,7 @@ import { z } from "zod";
  */
 
 /** The command in every crewmate's shell (docs/axi-commands.md, "The files command"). */
-export const FILES_COMMAND = "infinitary-files-axi";
+export const FILES_COMMAND = "accel-files-axi";
 
 /** One piece of a file the home reads from another computer, as the other copies read theirs. */
 export const FILE_PIECE_BYTES = 4 * 1024 * 1024;

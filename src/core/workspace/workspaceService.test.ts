@@ -460,7 +460,7 @@ describe("WorkspaceService", () => {
     const repo = paths.defaultWorkspaceDir;
     mkdirSync(repo, { recursive: true });
     await git(repo, ["init", "--initial-branch=main"]);
-    writeFileSync(join(repo, "README.md"), "# Infinitary workspace\n");
+    writeFileSync(join(repo, "README.md"), "# Accel workspace\n");
     const ws = await workspace.createTaskWorktree("cccc3333");
     expect(await git(ws.cwd, ["rev-parse", "--abbrev-ref", "HEAD"])).toBe("fm/task-cccc3333");
     expect(await git(repo, ["log", "--oneline"])).toContain("initialize default workspace");

@@ -316,11 +316,11 @@ describe("INF-640 Mac update consent and channel ownership", () => {
   it("reports permission failure and never calls native installation", async () => {
     const f = fixture();
     f.driver.download.mockRejectedValue(
-      new MacUpdateProblem("Copy Infinitary into Applications and open that copy before updating."),
+      new MacUpdateProblem("Copy Accel into Applications and open that copy before updating."),
     );
     expect(await f.checker.install()).toEqual({
       ok: false,
-      problem: "Copy Infinitary into Applications and open that copy before updating.",
+      problem: "Copy Accel into Applications and open that copy before updating.",
     });
     expect((await f.checker.getStatus()).phase).toBe("error");
     expect(f.driver.install).not.toHaveBeenCalled();
@@ -353,7 +353,7 @@ describe("INF-640 Mac update consent and channel ownership", () => {
     });
     const installing = f.checker.install();
     await started.promise;
-    await expect(f.checker.setChannel?.("stable")).rejects.toThrow("after Infinitary restarts");
+    await expect(f.checker.setChannel?.("stable")).rejects.toThrow("after Accel restarts");
     expect(readUpdateChannelMarker(f.dataRoot)).toBe("alpha");
     staged.resolve();
     await installing;
@@ -377,7 +377,7 @@ describe("INF-640 Mac update consent and channel ownership", () => {
     );
     expect((await f.checker.install()).ok).toBe(false);
     expect((await f.checker.getStatus()).phase).toBe("ready");
-    await expect(f.checker.setChannel?.("stable")).rejects.toThrow("after Infinitary restarts");
+    await expect(f.checker.setChannel?.("stable")).rejects.toThrow("after Accel restarts");
     expect(await f.checker.install()).toEqual({ ok: true });
     expect(f.driver.download).toHaveBeenCalledTimes(1);
     expect(f.driver.install).toHaveBeenCalledTimes(2);
@@ -823,12 +823,12 @@ describe("following the version of the computer this copy controls", () => {
   it("answers that its installation cannot be replaced when the download says so", async () => {
     const f = following("0.8.3");
     f.driver.download.mockRejectedValueOnce(
-      new MacUpdateProblem("Copy Infinitary into Applications and open that copy before updating."),
+      new MacUpdateProblem("Copy Accel into Applications and open that copy before updating."),
     );
     expect(await f.follow("0.8.4")).toEqual({
       ok: false,
       reason: "installation",
-      problem: "Copy Infinitary into Applications and open that copy before updating.",
+      problem: "Copy Accel into Applications and open that copy before updating.",
     });
     expect(f.driver.install).not.toHaveBeenCalled();
   });

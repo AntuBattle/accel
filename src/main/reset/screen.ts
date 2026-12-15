@@ -98,7 +98,7 @@ const SCREEN_CSS = `${HAND_OVER_CSS}
 `;
 
 export function screenDocument(view: ScreenView): string {
-  return standaloneDocument({ title: "Infinitary", body: screenBody(view), css: SCREEN_CSS });
+  return standaloneDocument({ title: "Accel", body: screenBody(view), css: SCREEN_CSS });
 }
 
 /**

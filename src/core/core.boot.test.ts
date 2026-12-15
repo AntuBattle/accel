@@ -375,11 +375,11 @@ describe("the dev-only local orchestrator (roadmap 1.7)", () => {
       // first, so it is not asked here, where it would reach the network.
       if (!packaged) {
         await expect(booted.dispatch("inf:devices:add", ["sam@mini.local"])).rejects.toThrow(
-          "This copy of Infinitary cannot send itself to another computer.",
+          "This copy of Accel cannot send itself to another computer.",
         );
         await expect(
           booted.dispatch("inf:devices:add", ["sam@mini.local", { leave: true }]),
-        ).rejects.toThrow("This copy of Infinitary cannot send itself to another computer.");
+        ).rejects.toThrow("This copy of Accel cannot send itself to another computer.");
       }
       await expect(booted.dispatch("inf:devices:update", ["mini"])).rejects.toThrow(
         "No device with that id",

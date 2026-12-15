@@ -82,7 +82,7 @@ async function openGeneral(page: Page) {
   await expect(settingRow(page, "reset-infinitary")).toBeVisible();
 }
 
-test("Reset Infinitary keeps everything until the person confirms, then opens fresh on the welcome screen", async () => {
+test("Reset Accel keeps everything until the person confirms, then opens fresh on the welcome screen", async () => {
   test.setTimeout(3 * 60_000);
   const repo = ownProject();
   const git = gitIn(repo);
@@ -203,7 +203,7 @@ test("Reset Infinitary keeps everything until the person confirms, then opens fr
     });
     await launched.close();
 
-    await test.step("the project keeps its files and branches, and only Infinitary's settings go", async () => {
+    await test.step("the project keeps its files and branches, and only Accel's settings go", async () => {
       expect(git("rev-parse", "main", "my-notes")).toBe(ownCommits);
       expect(existsSync(join(repo, "README.md"))).toBe(true);
       // Discarding the open task kept its unmerged commit under refs/infinitary/kept/.

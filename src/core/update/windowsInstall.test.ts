@@ -167,7 +167,7 @@ describe("the in-app Windows update", () => {
     const SCHTASKS = "C:\\Windows\\System32\\schtasks.exe";
     let start: string[] | null = null;
     const f = installer({ afterInstall: () => start });
-    start = [SCHTASKS, "/Run", "/TN", "Infinitary work"];
+    start = [SCHTASKS, "/Run", "/TN", "Accel work"];
     await f.install(f.plan, f.saved);
     const [, , spawned] = f.spawnImpl.mock.calls[0] as [
       string,
@@ -187,7 +187,7 @@ describe("the in-app Windows update", () => {
         result: { from: RUNNING, to: VERSION },
         marker: { file: join(f.dataRoot, UPDATE_CHANNEL_MARKER), earlier: null },
         page: PAGE,
-        afterInstall: [SCHTASKS, "/Run", "/TN", "Infinitary work"],
+        afterInstall: [SCHTASKS, "/Run", "/TN", "Accel work"],
       }),
     );
     // Review INF-12312's F16: the start runs right after the installer ends,
@@ -196,7 +196,7 @@ describe("the in-app Windows update", () => {
     const installed = lines.findIndex((line) => line.includes("$installer.WaitForExit()"));
     expect(installed).toBeGreaterThan(-1);
     expect(lines[installed + 1]).toBe(
-      "try { & 'C:\\Windows\\System32\\schtasks.exe' '/Run' '/TN' 'Infinitary work' *> $null } catch {}",
+      "try { & 'C:\\Windows\\System32\\schtasks.exe' '/Run' '/TN' 'Accel work' *> $null } catch {}",
     );
   });
 
@@ -244,7 +244,7 @@ describe("the in-app Windows update", () => {
     // A folder where the marker goes: the marker can be neither read nor written.
     mkdirSync(join(f.dataRoot, UPDATE_CHANNEL_MARKER, "held"), { recursive: true });
     await expect(f.install(f.plan, f.saved)).rejects.toThrow(
-      "Infinitary could not record the update's channel, so nothing was installed.",
+      "Accel could not record the update's channel, so nothing was installed.",
     );
     expect(f.spawnImpl).not.toHaveBeenCalled();
     expect(f.end).not.toHaveBeenCalled();

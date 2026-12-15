@@ -143,7 +143,7 @@ function expectTranscript(box: ReturnType<typeof boxed>, entrypoint: string, tur
   );
 }
 
-describe("Infinitary's Claude launch identity on the real client", () => {
+describe("Accel's Claude launch identity on the real client", () => {
   for (const shape of ["crewmate", "seat", "question"] as const) {
     it(`identifies the ${shape}'s requests and persisted messages as infinitary`, async () => {
       const box = boxed(shape);

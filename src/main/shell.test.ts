@@ -799,7 +799,7 @@ describe("a Mac that controls another and runs its work", () => {
   });
 
   // INF-5468's plan, piece 2: a home from before the newer-work reason hears what it can read.
-  it("names work a newer Infinitary saved, and tells a home from before that reason only that its work is not reached", async () => {
+  it("names work a newer Accel saved, and tells a home from before that reason only that its work is not reached", async () => {
     const pro = await otherMac(
       { changes: CONTRACT_CHANGES.names.filter((name) => name !== "work-setup-newer-work") },
       { joinsFromAnotherMac: true },

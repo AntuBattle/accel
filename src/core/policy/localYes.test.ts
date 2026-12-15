@@ -202,7 +202,7 @@ describe("the yes at a computer", () => {
       },
       {
         title: "Work laptop asks to use this computer",
-        body: "Update Infinitary here from 0.8.18 to 0.8.19",
+        body: "Update Accel here from 0.8.18 to 0.8.19",
         actions: ["Allow", "Not now"],
       },
     ]);

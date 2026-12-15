@@ -35,7 +35,7 @@ const busy: ResourceObservation = {
 };
 const stillClock = () => 0;
 const bin = resolve(__dirname, "../../../resources/axi-bin");
-const launcher = join(bin, "infinitary-load-axi");
+const launcher = join(bin, "accel-load-axi");
 let entry: string;
 const channels: AxiChannel[] = [];
 const lines: LoadLine[] = [];
@@ -135,7 +135,7 @@ describe.skipIf(process.platform === "win32")("stopping a task's own background 
     const text = (receipt.content[0] as { text: string }).text;
     const jobId = /background job ([0-9a-f]{8});/.exec(text)?.[1];
     if (!jobId) throw new Error(`the command did not become a job: ${text}`);
-    expect(text).toContain(`To stop it early, run \`infinitary-load-axi cancel ${jobId}\`.`);
+    expect(text).toContain(`To stop it early, run \`accel-load-axi cancel ${jobId}\`.`);
     await expect
       .poll(() => line.snapshot().runs.map((run) => [run.taskId, run.state]), { timeout: 15_000 })
       .toEqual([["owner", "running"]]);

@@ -36,6 +36,6 @@ it("words a card refusal for a crewmate there in its task's words", async () => 
     refused: { message: "Call emit_card again with the same id." },
   });
   expect(await refusalIn("commands")).toMatchObject({
-    refused: { message: "Call infinitary-card-axi emit again with the same id." },
+    refused: { message: "Call accel-card-axi emit again with the same id." },
   });
 });

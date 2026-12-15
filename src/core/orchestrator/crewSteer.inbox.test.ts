@@ -95,7 +95,7 @@ describe("the durable inbox (design A)", () => {
 
     expect(bootCrewmate.promptCalls).toEqual([
       expect.stringContaining(
-        '[job] background job bybac1mss did not finish: "Run the long suite" was stopped after 12m 0s, when Infinitary stopped on the computer running it.',
+        '[job] background job bybac1mss did not finish: "Run the long suite" was stopped after 12m 0s, when Accel stopped on the computer running it.',
       ),
     ]);
     bootCrewmate.finishPrompt();

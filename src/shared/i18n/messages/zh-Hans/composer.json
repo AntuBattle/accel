@@ -4,7 +4,7 @@
   "composerFilesBudget": "一条消息的文件合计最多 {max} MB。",
   "composerFolderNotProject": "无法将该文件夹添加为项目。",
   "composerFolderProject": "该文件夹已经是你的项目了。",
-  "composerHintFeedback": "{command}：向 Infinitary 的开发者报告问题或提出想法",
+  "composerHintFeedback": "{command}：向 Accel 的开发者报告问题或提出想法",
   "composerHintReplaces": "替换 ·",
   "composerHintSendsAsNew": "作为新消息发送",
   "composerLines": {
@@ -15,7 +15,7 @@
   "composerPicturesBudget": "一条消息的图片合计最多 {max} MB。",
   "composerReplacesLast": "替换你的上一条消息",
   "composerTextTooBig": "该文本太大，未添加。粘贴的文本最大 {max} MB。",
-  "composerTooLargeForHome": "这条消息太长，无法一次发送到另一台电脑。请少附一些图片或缩短文件，或者更新那边的 Infinitary。",
+  "composerTooLargeForHome": "这条消息太长，无法一次发送到另一台电脑。请少附一些图片或缩短文件，或者更新那边的 Accel。",
   "composerTooLongShorten": "太长了，无法发送。请先缩短。",
-  "composerWordsOnly": "在 Infinitary 更新之前只能发送文字。请移除图片和文件后再发送。"
+  "composerWordsOnly": "在 Accel 更新之前只能发送文字。请移除图片和文件后再发送。"
 }

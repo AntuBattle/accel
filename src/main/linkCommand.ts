@@ -40,23 +40,23 @@ import { commandWords } from "./workCommand";
 export const LINK_WORDS = {
   usage: [
     "Usage: infinitary link [--phone] [--json]",
-    `Prints a one-use link for another ${COMPUTER.one}, or with --phone a code for a phone, from Infinitary running here.`,
+    `Prints a one-use link for another ${COMPUTER.one}, or with --phone a code for a phone, from Accel running here.`,
   ],
   /** How long the link works, from when it expires. */
   lasts: (ms: number) => `It works once, for ${minutesWords(ms)}.`,
   notRunning: [
-    "Infinitary is not running here, as this user.",
+    "Accel is not running here, as this user.",
     "Start it with infinitary run, or open it, then run this again.",
   ],
   noAnswer: [
-    "Infinitary is open here, but it did not answer this command.",
+    "Accel is open here, but it did not answer this command.",
     "Quit it and start it again, then run this again.",
   ],
   controls: [
-    `Infinitary here controls your first mate on another ${COMPUTER.one}.`,
+    `Accel here controls your first mate on another ${COMPUTER.one}.`,
     `Make the link on that ${COMPUTER.one} instead.`,
   ],
-  refused: (reason: string) => [`Infinitary here could not make a link: ${reason}`],
+  refused: (reason: string) => [`Accel here could not make a link: ${reason}`],
 } as const;
 
 export function linkCommand(argv: readonly string[], defaultApp: boolean): string[] | null {

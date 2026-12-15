@@ -4,7 +4,7 @@
   "composerFilesBudget": "Eine Nachricht nimmt Dateien bis zu {max} MB zusammen auf.",
   "composerFolderNotProject": "Dieser Ordner konnte nicht als Projekt hinzugefügt werden.",
   "composerFolderProject": "Dieser Ordner ist schon eines deiner Projekte.",
-  "composerHintFeedback": "{command}: dem Macher von Infinitary ein Problem oder eine Idee mitteilen",
+  "composerHintFeedback": "{command}: dem Macher von Accel ein Problem oder eine Idee mitteilen",
   "composerHintReplaces": "ersetzt ·",
   "composerHintSendsAsNew": "sendet als neue",
   "composerLines": {
@@ -16,7 +16,7 @@
   "composerPicturesBudget": "Eine Nachricht nimmt Bilder bis zu {max} MB zusammen auf.",
   "composerReplacesLast": "Ersetzt deine letzte Nachricht",
   "composerTextTooBig": "Dieser Text ist zu groß und wurde nicht hinzugefügt. Eingefügter Text darf höchstens {max} MB groß sein.",
-  "composerTooLargeForHome": "Diese Nachricht ist zu lang, um sie auf einmal an den anderen Computer zu senden. Sende weniger Bilder oder kürzere Dateien mit, oder aktualisiere Infinitary dort.",
+  "composerTooLargeForHome": "Diese Nachricht ist zu lang, um sie auf einmal an den anderen Computer zu senden. Sende weniger Bilder oder kürzere Dateien mit, oder aktualisiere Accel dort.",
   "composerTooLongShorten": "Zu lang zum Senden. Kürze es zuerst.",
-  "composerWordsOnly": "Bis Infinitary aktualisiert ist, können nur Worte gesendet werden. Entferne die Bilder und Dateien, um dies zu senden."
+  "composerWordsOnly": "Bis Accel aktualisiert ist, können nur Worte gesendet werden. Entferne die Bilder und Dateien, um dies zu senden."
 }

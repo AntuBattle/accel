@@ -1185,7 +1185,7 @@ function IntegrationActions({
 }
 
 /**
- * The box of the captain's own command, `infinitary-axi`, in the inbox's
+ * The box of the captain's own command, `accel-axi`, in the inbox's
  * place (docs/axi-commands.md, "Infinitary from your terminal"; INF-1894),
  * kept as the inbox's box was (docs/integrations.md, "The inbox"; the
  * captain's reply on INF-1214: "it should be its own section, and default

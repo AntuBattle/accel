@@ -680,39 +680,38 @@ export const remoteLoginWords = {
    */
   passwordQuestion: (address: string): [string, string] => [
     `${address} did not let your SSH key in.`,
-    "Infinitary can let its own key in with that user's password. It uses the password once and keeps none of it.",
+    "Accel can let its own key in with that user's password. It uses the password once and keeps none of it.",
   ],
   /** The same aside, when the password installs Firstmate on an Ubuntu computer. */
   passwordInstallQuestion: (address: string): [string, string] => [
-    `Infinitary will install itself on ${address}.`,
+    `Accel will install itself on ${address}.`,
     "It uses that account's password once, and keeps none of it.",
   ],
   /** The same aside, when Update installs a newer package there. */
   passwordUpdateQuestion: (address: string): [string, string] => [
-    `Infinitary will update itself on ${address}.`,
+    `Accel will update itself on ${address}.`,
     "It uses that account's password once, and keeps none of it.",
   ],
   /** The password field's name, which its placeholder says too. */
   passwordField: (user: string | undefined) =>
     user ? `${user}'s password on that ${COMPUTER.one}` : `The password on that ${COMPUTER.one}`,
-  lettingIn: (address: string) => `Letting Infinitary's own key in on ${address}.`,
-  settingUp: (name: string) => `Preparing Infinitary for ${name}.`,
+  lettingIn: (address: string) => `Letting Accel's own key in on ${address}.`,
+  settingUp: (name: string) => `Preparing Accel for ${name}.`,
   /**
    * Getting the Firstmate published for a computer of another system, at this
    * computer's version, before the copy goes (docs/devices.md, "Firstmate for
    * another system").
    */
   gettingBuild: (name: string) =>
-    `Getting Infinitary for ${name}'s system from its published release, and checking it.`,
+    `Getting Accel for ${name}'s system from its published release, and checking it.`,
   /** The copy's line, which says the bytes sent so far and never a share of a total. */
-  sending: (name: string, sent: number) =>
-    `Sending Infinitary to ${name}: ${fileSizeWords(sent)} sent.`,
+  sending: (name: string, sent: number) => `Sending Accel to ${name}: ${fileSizeWords(sent)} sent.`,
   downloading: (name: string, received: number, total?: number) =>
-    `${name} is downloading Infinitary… ${fileSizeWords(received)}${total === undefined ? " so far" : ` of ${fileSizeWords(total)}`}`,
+    `${name} is downloading Accel… ${fileSizeWords(received)}${total === undefined ? " so far" : ` of ${fileSizeWords(total)}`}`,
   downloadFallback: (name: string, mismatch: boolean) =>
     mismatch
       ? `${name}'s download did not match, so ${HERE.this} is sending its copy.`
-      : `${name} could not download Infinitary, so ${HERE.this} is sending its copy.`,
+      : `${name} could not download Accel, so ${HERE.this} is sending its copy.`,
   /**
    * What stopped an add or update before Infinitary started there: two
    * minutes with nothing moving (`inactive`), or its time limit (`timeout`),
@@ -723,7 +722,7 @@ export const remoteLoginWords = {
     doing: RemoteLoginDoing,
     why: "inactive" | "timeout",
   ): readonly [string, string] => [
-    `${doing === "update" ? "Updating Infinitary on" : "Preparing Infinitary for"} ${name} ${
+    `${doing === "update" ? "Updating Accel on" : "Preparing Accel for"} ${name} ${
       why === "inactive"
         ? "stopped after two minutes with nothing moving"
         : `stopped at its ${REMOTE_LOGIN_TIME_LIMIT_MS / 60_000}-minute time limit`
@@ -731,56 +730,56 @@ export const remoteLoginWords = {
     "Nothing changed there. Ask again.",
   ],
   uncertain: (name: string): readonly [string, string] => [
-    `${name} may already have updated Infinitary.`,
+    `${name} may already have updated Accel.`,
     "Check Devices for its version. Do not start another update while it may still be running.",
   ],
-  starting: (name: string) => `Starting Infinitary on ${name}.`,
+  starting: (name: string) => `Starting Accel on ${name}.`,
   /** The Ubuntu package is being installed there, after the copy was checked. */
-  installing: (name: string) => `Installing Infinitary on ${name}.`,
+  installing: (name: string) => `Installing Accel on ${name}.`,
   /** A computer on the list, out of reach since this Mac's address changed (docs/devices.md, "Finding the home again"). */
   finding: (device: Named) => `Telling ${deviceLabel(device)} where ${HERE.this} is now.`,
   updateLocalCopyOffer: () =>
-    `${HERE.This} copies its own Infinitary there over Remote Login, with your own SSH key, and starts it again.`,
+    `${HERE.This} copies its own Accel there over Remote Login, with your own SSH key, and starts it again.`,
   updateDownloadOffer: () =>
-    `It downloads ${HERE.this}'s version of Infinitary, or ${HERE.this} sends its own copy, with a count. Remote Login uses your own SSH key.`,
+    `It downloads ${HERE.this}'s version of Accel, or ${HERE.this} sends its own copy, with a count. Remote Login uses your own SSH key.`,
   /** A Mac a command added, which downloads its update itself over its own connection (docs/devices.md, "Downloading over the connection"). */
   updateConnectionDownloadOffer: () =>
-    `It downloads ${HERE.this}'s version of Infinitary, or ${HERE.this} sends its own copy over your network, with a count.`,
-  updating: (device: Named) => `Updating Infinitary on ${deviceLabel(device)}.`,
+    `It downloads ${HERE.this}'s version of Accel, or ${HERE.this} sends its own copy over your network, with a count.`,
+  updating: (device: Named) => `Updating Accel on ${deviceLabel(device)}.`,
   removing: (device: Named) =>
-    `Removing what Infinitary set up on ${deviceLabel(device)}, ${overSsh(device)}.`,
+    `Removing what Accel set up on ${deviceLabel(device)}, ${overSsh(device)}.`,
 
   /** Settings -> Devices' row while it works. */
   reachingRow: (address: string) => `Reaching ${address} with your SSH key…`,
-  lettingInRow: (address: string) => `Letting Infinitary's own key in on ${address}…`,
-  settingUpRow: (name: string) => `Preparing Infinitary for ${name}…`,
+  lettingInRow: (address: string) => `Letting Accel's own key in on ${address}…`,
+  settingUpRow: (name: string) => `Preparing Accel for ${name}…`,
   sendingRow: (name: string, sent: number) =>
-    `Sending Infinitary to ${name}… ${fileSizeWords(sent)} sent`,
-  startingRow: (name: string) => `Starting Infinitary on ${name}…`,
+    `Sending Accel to ${name}… ${fileSizeWords(sent)} sent`,
+  startingRow: (name: string) => `Starting Accel on ${name}…`,
   findingRow: (device: Named) => `Telling ${deviceLabel(device)} where ${HERE.this} is now…`,
-  updatingRow: (device: Named) => `Updating Infinitary on ${deviceLabel(device)}…`,
+  updatingRow: (device: Named) => `Updating Accel on ${deviceLabel(device)}…`,
 
   startup: (device: Named, state: "unavailable" | "unknown") =>
     state === "unavailable"
-      ? `Infinitary could not set up automatic startup on ${deviceLabel(device)}.`
-      : `Infinitary could not check automatic startup on ${deviceLabel(device)}.`,
+      ? `Accel could not set up automatic startup on ${deviceLabel(device)}.`
+      : `Accel could not check automatic startup on ${deviceLabel(device)}.`,
 
   /** Said after the joined line when nobody is logged in there as that user. */
   atLogin: (device: Named) => `${deviceLabel(device)} starts running work ${nextLogin(device)}.`,
 
   updated: (device: Named, background: BackgroundState) =>
     background === "at-login"
-      ? `${deviceLabel(device)} has ${HERE.this}'s version of Infinitary now, and starts it ${nextLogin(device)}.`
+      ? `${deviceLabel(device)} has ${HERE.this}'s version of Accel now, and starts it ${nextLogin(device)}.`
       : background === "failed" || background === "unavailable" || background === "unknown"
-        ? `${deviceLabel(device)} has ${HERE.this}'s version of Infinitary now.`
-        : `${deviceLabel(device)} runs ${HERE.this}'s version of Infinitary now.`,
+        ? `${deviceLabel(device)} has ${HERE.this}'s version of Accel now.`
+        : `${deviceLabel(device)} runs ${HERE.this}'s version of Accel now.`,
 
   /**
    * Updated over the connection, a computer with no background set up to
    * start it again runs this Mac's version only once it is started there.
    */
   updatedByHand: (device: Named) =>
-    `${deviceLabel(device)} has ${HERE.this}'s version of Infinitary now, and runs it once it is started there again.`,
+    `${deviceLabel(device)} has ${HERE.this}'s version of Accel now, and runs it once it is started there again.`,
 
   /**
    * The copy an update brought did not reach this computer, so that
@@ -788,13 +787,13 @@ export const remoteLoginWords = {
    * does not start"); said once.
    */
   wentBack: (device: Named, version: string): [string, string] => [
-    `${deviceLabel(device)} could not start Infinitary ${version}, so it went back to the version it ran before.`,
-    `${HERE.This} does not send Infinitary ${version} there again.`,
+    `${deviceLabel(device)} could not start Accel ${version}, so it went back to the version it ran before.`,
+    `${HERE.This} does not send Accel ${version} there again.`,
   ],
 
   /** Update asked for the version that did not start there before. */
   failedHere: (device: Named, version: string): [string, string] => [
-    `${deviceLabel(device)} could not start Infinitary ${version} before, so ${HERE.this} does not send it there again.`,
+    `${deviceLabel(device)} could not start Accel ${version} before, so ${HERE.this} does not send it there again.`,
     "It can be updated once a newer version is here.",
   ],
 
@@ -819,12 +818,12 @@ export const remoteLoginWords = {
   ],
   packageAddressRefused: (name: string): [string, string] => [
     `That address does not reach the Ubuntu package for ${name}.`,
-    "Check the address and account, or update Infinitary on that computer.",
+    "Check the address and account, or update Accel on that computer.",
   ],
   packageUpdateAddress: (device: Named) =>
     `To install the Ubuntu package on ${deviceLabel(device)}, enter the address you use for Remote Login there.`,
   packageUpdateThere: (device: Named) =>
-    `If Remote Login is not available, update Infinitary on ${deviceLabel(device)} and restart it there. You do not need to add it again.`,
+    `If Remote Login is not available, update Accel on ${deviceLabel(device)} and restart it there. You do not need to add it again.`,
   /**
    * A Linux computer with no copy of its own for the update order to
    * replace: the package route where the package is Ubuntu's, with its
@@ -842,8 +841,8 @@ export const remoteLoginWords = {
 
   stillOnVersion: (device: Named, app?: string) =>
     app
-      ? `${deviceLabel(device)} still runs Infinitary ${app} after the update.`
-      : `${deviceLabel(device)} is back, but does not run ${HERE.this}'s version of Infinitary.`,
+      ? `${deviceLabel(device)} still runs Accel ${app} after the update.`
+      : `${deviceLabel(device)} is back, but does not run ${HERE.this}'s version of Accel.`,
 
   /** Asked to update, it has not come back within the wait. */
   notBack: (device: Named): [string, string] => [
@@ -882,7 +881,7 @@ export const remoteLoginWords = {
     name?: string | undefined;
   }): [string, string, string] => [
     `${asked.address} runs work for another first mate.`,
-    `If that first mate is gone for good, adding ${asked.name ?? "it"} leaves it: Infinitary removes what it set up there for that one, with its sign-ins.`,
+    `If that first mate is gone for good, adding ${asked.name ?? "it"} leaves it: Accel removes what it set up there for that one, with its sign-ins.`,
     "Work that never merged stays there. If that first mate still answers, nothing changes.",
   ],
 
@@ -892,14 +891,14 @@ export const remoteLoginWords = {
       ? `${deviceLabel(device)} left the other first mate it ran work for.`
       : `${deviceLabel(device)} left the other first mate it ran work for. Its unmerged work stays there.`,
     ...(left.unremoved > 0
-      ? [`Infinitary could not remove all it set up on ${deviceLabel(device)} for the other one.`]
+      ? [`Accel could not remove all it set up on ${deviceLabel(device)} for the other one.`]
       : []),
   ],
 
   removedThere: (device: Named, kept: number) =>
     kept === 0
-      ? `Removed what Infinitary set up on ${deviceLabel(device)}.`
-      : `Removed what Infinitary set up on ${deviceLabel(device)}. Its unmerged work stays there.`,
+      ? `Removed what Accel set up on ${deviceLabel(device)}.`
+      : `Removed what Accel set up on ${deviceLabel(device)}. Its unmerged work stays there.`,
 
   /**
    * Said in place of `removedThere` when what is there is another
@@ -914,8 +913,8 @@ export const remoteLoginWords = {
    */
   notAllRemovedThere: (device: Named, kept: number): [string, string] => [
     kept === 0
-      ? `Could not remove all that Infinitary set up on ${deviceLabel(device)} yet.`
-      : `Could not remove all that Infinitary set up on ${deviceLabel(device)} yet. Its unmerged work stays there.`,
+      ? `Could not remove all that Accel set up on ${deviceLabel(device)} yet.`
+      : `Could not remove all that Accel set up on ${deviceLabel(device)} yet. Its unmerged work stays there.`,
     `${deviceLabel(device)} tries again ${nextLogin(device)}.`,
   ],
 
@@ -974,7 +973,7 @@ export const remoteLoginWords = {
         ];
       case "key-not-taken":
         return [
-          `${address} did not let Infinitary's own key in, after it was placed there.`,
+          `${address} did not let Accel's own key in, after it was placed there.`,
           "Its Remote Login may read keys from another file. Add it with a command instead.",
         ];
       case "remote-login-off":
@@ -996,7 +995,7 @@ export const remoteLoginWords = {
         ];
       case "other-system":
         return [
-          `Infinitary cannot run on ${address}'s system.`,
+          `Accel cannot run on ${address}'s system.`,
           "It runs work on Macs, and on Linux computers with an x64 or ARM64 chip. Nothing changed there.",
         ];
       case "needs-tools": {
@@ -1008,22 +1007,22 @@ export const remoteLoginWords = {
       }
       case "sandbox-off":
         return [
-          `${name} would run Infinitary without its sandbox: its system keeps apps from making one.`,
-          "Install the Infinitary package for its system there, then add it with Run a command there instead. Nothing changed there.",
+          `${name} would run Accel without its sandbox: its system keeps apps from making one.`,
+          "Install the Accel package for its system there, then add it with Run a command there instead. Nothing changed there.",
         ];
       case "cannot-install":
         return [
           `${name} cannot install software there.`,
-          "Use an account that can, or install Infinitary there and add it with Run a command there. Nothing changed there.",
+          "Use an account that can, or install Accel there and add it with Run a command there. Nothing changed there.",
         ];
       case "no-build":
         return [
-          `Could not get Infinitary for ${name}'s system from its published release.`,
+          `Could not get Accel for ${name}'s system from its published release.`,
           `Check that ${HERE.this} is online, then ask again. Nothing changed there.`,
         ];
       case "build-unverified":
         return [
-          `The copy of Infinitary published for ${name}'s system did not match its checksum, so nothing was sent.`,
+          `The copy of Accel published for ${name}'s system did not match its checksum, so nothing was sent.`,
           "Ask again later. Nothing changed there.",
         ];
       case "already-joined":
@@ -1043,26 +1042,26 @@ export const remoteLoginWords = {
         ];
       case "same-user":
         return [
-          `${address} is the user Infinitary already runs as, on ${HERE.this}.`,
+          `${address} is the user Accel already runs as, on ${HERE.this}.`,
           `Add another user on ${HERE.this}, or another ${COMPUTER.one}.`,
         ];
       case "cannot-send":
         return [
-          `This copy of Infinitary cannot send itself to another ${COMPUTER.one}.`,
+          `This copy of Accel cannot send itself to another ${COMPUTER.one}.`,
           at.doing === "update"
-            ? `Only an installed Infinitary can update another ${COMPUTER.one}.`
-            : `Only an installed Infinitary can add a ${COMPUTER.one}.`,
+            ? `Only an installed Accel can update another ${COMPUTER.one}.`
+            : `Only an installed Accel can add a ${COMPUTER.one}.`,
         ];
       case "not-set-up":
-        return [`Infinitary is not set up on ${name} any more.`, "Nothing changed there."];
+        return [`Accel is not set up on ${name} any more.`, "Nothing changed there."];
       case "busy":
         return [
-          `Someone is running Infinitary's work by hand on ${name}.`,
+          `Someone is running Accel's work by hand on ${name}.`,
           "Stop it there, then ask again.",
         ];
       case "forwarding-refused":
         return [
-          `Remote Login on ${address} does not let Infinitary's connection through.`,
+          `Remote Login on ${address} does not let Accel's connection through.`,
           "Allow forwarding in its SSH settings, then ask again.",
         ];
       case "another-computer":
@@ -1077,24 +1076,21 @@ export const remoteLoginWords = {
         ];
       case "not-updatable":
         return [
-          `${name} has a version of Infinitary too old to update from here.`,
+          `${name} has a version of Accel too old to update from here.`,
           "Make a new command for it in Devices, and run it there once.",
         ];
       case "current":
-        return [
-          `${name} already runs ${HERE.this}'s version of Infinitary.`,
-          "Nothing changed there.",
-        ];
+        return [`${name} already runs ${HERE.this}'s version of Accel.`, "Nothing changed there."];
       case "failed":
         if (at.doing === "address")
           return [`Could not reach ${name} at ${address}.`, "Nothing changed. Ask again."];
         return at.doing === "remove"
           ? [
-              `Could not remove what Infinitary set up on ${name}, over Remote Login.`,
+              `Could not remove what Accel set up on ${name}, over Remote Login.`,
               "It removes it itself the next time it is back.",
             ]
           : [
-              `Could not ${at.doing === "update" ? "update" : "set up"} Infinitary on ${name}.`,
+              `Could not ${at.doing === "update" ? "update" : "set up"} Accel on ${name}.`,
               "Nothing changed there. Ask again.",
             ];
     }

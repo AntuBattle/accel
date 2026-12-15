@@ -97,7 +97,7 @@ describe("hearing where a home announces itself", () => {
     expect(found).toHaveLength(ANNOUNCED_HOMES_MAX);
   });
 
-  it("reads Avahi's resolved lines for Infinitary's service alone", async () => {
+  it("reads Avahi's resolved lines for Accel's service alone", async () => {
     const { run, asked } = standIn(() => [
       "+;eth0;IPv4;studio;_infinitary._tcp;local",
       "=;eth0;IPv4;studio;_infinitary._tcp;local;studio.local;192.168.1.20;47623;",

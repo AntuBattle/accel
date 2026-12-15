@@ -5,9 +5,9 @@
   "dialogChoose": "Choose",
   "dialogExport": "Export",
   "dialogLeaveIt": "Leave it",
-  "dialogOnceClosedDetail": "Use its window. If no window came forward, it may still be finishing its work, and you can open Infinitary here once it closes.",
-  "dialogOpenInDock": "Infinitary is already open.",
-  "dialogOpenInDockDetail": "Click Infinitary in the Dock to show its window.",
+  "dialogOnceClosedDetail": "Use its window. If no window came forward, it may still be finishing its work, and you can open Accel here once it closes.",
+  "dialogOpenInDock": "Accel is already open.",
+  "dialogOpenInDockDetail": "Click Accel in the Dock to show its window.",
   "dialogOpenOnceClosed": "Open here once it closes",
-  "dialogSandboxOffPackageDetail": "The sandbox keeps web pages and cards apart from the rest of your computer. This system does not let Infinitary make it, as in a container, so Infinitary runs without it."
+  "dialogSandboxOffPackageDetail": "The sandbox keeps web pages and cards apart from the rest of your computer. This system does not let Accel make it, as in a container, so Accel runs without it."
 }

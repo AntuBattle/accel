@@ -276,7 +276,7 @@ function words(line: string): string[] {
 }
 
 /**
- * The list seat's shell (docs/outside-intake.md, "The list"): `infinitary-forge-axi read` against
+ * The list seat's shell (docs/outside-intake.md, "The list"): `accel-forge-axi read` against
  * the GitHub stand-in, its answer saved to a file in the seat's temporary folder with `> FILE` or
  * printed when no file is named, `node scripts/intake/owed-items.mjs` and `rule-text.mjs` in the
  * project folder, and `mkdir -p` and `ls` in the temporary folder. Commands join with `&&`, `;` or
@@ -298,7 +298,7 @@ export function listShellTool(
   const one = async (line: string): Promise<{ exit: number; text: string }> => {
     let [command = "", target] = line.split(/\s>\s?|\s?>\s/, 2).map((part) => part.trim());
     const argv = words(command);
-    if (argv[0] === "infinitary-forge-axi" && argv[1] === "read") {
+    if (argv[0] === "accel-forge-axi" && argv[1] === "read") {
       let path: string | undefined;
       const fields: string[] = [];
       for (let i = 2; i < argv.length; i++) {
@@ -307,9 +307,9 @@ export function listShellTool(
         if (flag === "--path") path = value;
         else if (flag === "--fields") fields.push(...(value ?? "").split(",").filter(Boolean));
         else if (flag === "--fields-json") fields.push(...(JSON.parse(value ?? "[]") as string[]));
-        else return { exit: 2, text: `infinitary-forge-axi read: ${flag} is not a flag of read; give --path and --fields` };
+        else return { exit: 2, text: `accel-forge-axi read: ${flag} is not a flag of read; give --path and --fields` };
       }
-      if (!path) return { exit: 2, text: "infinitary-forge-axi read: --path is required" };
+      if (!path) return { exit: 2, text: "accel-forge-axi read: --path is required" };
       const answer = await read({ path, ...(fields.length ? { fields } : {}) });
       if (target) {
         const file = inTemp(target);
@@ -339,13 +339,13 @@ export function listShellTool(
     runs.push({ command: line, exit: 127 });
     return {
       exit: 127,
-      text: `${argv[0] ?? "(empty)"}: this seat's shell runs infinitary-forge-axi read, node scripts/intake/owed-items.mjs, node scripts/intake/rule-text.mjs, mkdir and ls`,
+      text: `${argv[0] ?? "(empty)"}: this seat's shell runs accel-forge-axi read, node scripts/intake/owed-items.mjs, node scripts/intake/rule-text.mjs, mkdir and ls`,
     };
   };
   return boundTool({
     name: "shell",
     label: "Shell",
-    description: `Your shell, in your working copy. A relative file path names a file in your temporary folder. Runs infinitary-forge-axi read (its answer saved to a file with > FILE), node scripts/intake/owed-items.mjs, node scripts/intake/rule-text.mjs, mkdir and ls; commands may join with && or ; or new lines.`,
+    description: `Your shell, in your working copy. A relative file path names a file in your temporary folder. Runs accel-forge-axi read (its answer saved to a file with > FILE), node scripts/intake/owed-items.mjs, node scripts/intake/rule-text.mjs, mkdir and ls; commands may join with && or ; or new lines.`,
     parameters: Type.Object({ command: Type.String() }),
     run: async ({ command }) => {
       const out: string[] = [];

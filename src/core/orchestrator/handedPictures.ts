@@ -10,7 +10,7 @@ export type HandedFile = { name: string; bytes: number; path: string };
 /** An attached file whose kept copy was gone or changed and could not be delivered. */
 export type MissingFile = { name: string; bytes: number };
 
-/** A >25 MB (up to 1 GB) file that stays on its computer and is copied on demand with `infinitary-files-axi`. */
+/** A >25 MB (up to 1 GB) file that stays on its computer and is copied on demand with `accel-files-axi`. */
 export type ReferencedFile = {
   name: string;
   bytes: number;

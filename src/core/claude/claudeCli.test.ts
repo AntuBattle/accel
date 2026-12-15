@@ -301,7 +301,7 @@ describe("claudeEnvFor", () => {
   // INF-1627's accepted workaround for anthropics/claude-code#97074:
   // an inherited SDK or first-party identity must never win over our own.
   it.each([undefined, "", "sdk-ts", "sdk-cli", "cli", "claude-vscode", "other-app", "infinitary"])(
-    "identifies Infinitary over inherited entrypoint %j without changing the source environment",
+    "identifies Accel over inherited entrypoint %j without changing the source environment",
     (entrypoint) => {
       const base = Object.freeze({
         PATH: "/usr/bin",

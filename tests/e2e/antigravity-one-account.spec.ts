@@ -155,7 +155,7 @@ test("connecting Antigravity runs agy's own sign-in, and the chip and row offer 
     const chip = list.locator(`[data-connect-provider="${ANTIGRAVITY_PROVIDER_ID}"]`);
     const warning = list.locator(`[data-sign-in-warning="${ANTIGRAVITY_PROVIDER_ID}"]`);
 
-    await test.step("the terms say Infinitary uses agy's sign-in, and Sign in with Google runs agy's own", async () => {
+    await test.step("the terms say Accel uses agy's sign-in, and Sign in with Google runs agy's own", async () => {
       await expect(chip).toBeVisible({ timeout: 20_000 });
       await pressKey(chip, "Enter");
       await expect(warning).toContainText(m.accountsAntigravityWarningSignIn());

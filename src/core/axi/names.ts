@@ -1,11 +1,12 @@
 /**
  * A task command's name (docs/axi-commands.md, "The launcher"): every
- * `infinitary-<tool>-axi` in `resources/axi-bin` is a copy of the one
+ * `accel-<tool>-axi` in `resources/axi-bin` is a copy of the one
  * launcher, and so is the `fm-<tool>-axi` name Firstmate 3000 gave it,
- * kept for a crewmate whose instructions predate the Infinitary rename. The
- * name it ran as says which command it is.
+ * kept for a crewmate whose instructions predate the Infinitary rename. Accel
+ * names them `accel-<tool>-axi` and still reads Infinitary's names. The name
+ * it ran as says which command it is.
  */
-export const TASK_COMMAND_NAME = /^(infinitary|fm)-[a-z][a-z0-9-]*-axi$/;
+export const TASK_COMMAND_NAME = /^(accel|infinitary|fm)-[a-z][a-z0-9-]*-axi$/;
 
 /**
  * The program Claude's client and the Windows `.cmd` task command launchers
@@ -16,7 +17,8 @@ export const TASK_COMMAND_NAME = /^(infinitary|fm)-[a-z][a-z0-9-]*-axi$/;
 export const CREW_SHELL_PROGRAM = "infinitary-crew-shell";
 
 export function ownTaskCommand(name: string): string {
-  return name.startsWith("fm-") ? `infinitary-${name.slice("fm-".length)}` : name;
+  const older = /^(?:fm|infinitary)-(?=(?:[a-z][a-z0-9-]*-)?axi$)/.exec(name);
+  return older ? `accel-${name.slice(older[0].length)}` : name;
 }
 
 /**
@@ -32,7 +34,7 @@ export function runsTaskCommand(commandLine: string): boolean {
 
 /**
  * A task command line as a transcript names it: the command and what it was
- * asked to do (`infinitary-browser-axi fill`), never its other words, which may
+ * asked to do (`accel-browser-axi fill`), never its other words, which may
  * hold what a crewmate types into a page.
  */
 export function taskCommandShown(commandLine: string): string {

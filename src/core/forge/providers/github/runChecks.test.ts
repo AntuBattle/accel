@@ -124,7 +124,7 @@ function setup(run: () => typeof RUN) {
   });
   seedTask(tasks, {
     id: "alpha",
-    title: "Cut the next Infinitary alpha",
+    title: "Cut the next Accel alpha",
     repoId: "r1",
     status: "running",
     worktreeDir: "/fleet/wt/alpha",

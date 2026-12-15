@@ -21,7 +21,7 @@ import {
  */
 
 function dataDir(): string {
-  const dir = join(scratchDir("infinitary-reset-removals-"), "Infinitary");
+  const dir = join(scratchDir("infinitary-reset-removals-"), "Accel");
   mkdirSync(dir);
   return dir;
 }

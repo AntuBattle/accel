@@ -131,7 +131,7 @@ extraResources:
   - from: vendor/tailscale
     to: tailscale
   # The task commands' launcher (docs/axi-commands.md): one shell script and
-  # its infinitary-<tool>-axi links, put first on the search path of a task's shell
+  # its accel-<tool>-axi links, put first on the search path of a task's shell
   # that has the tool (src/core/axi/channel.ts). A shell runs it by path, so
   # it ships here, outside the archive, with its links and executable mode.
   - from: resources/axi-bin

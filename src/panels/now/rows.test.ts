@@ -572,7 +572,7 @@ describe("a pinned task's parts in Pinned (INF-3512)", () => {
   const beside = task({
     id: "c3",
     key: "FI3-1360",
-    title: "Opening Infinitary beside a window",
+    title: "Opening Accel beside a window",
     parentId: "p",
     priority: 1,
     createdAt: 13,

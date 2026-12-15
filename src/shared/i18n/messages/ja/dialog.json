@@ -5,9 +5,9 @@
   "dialogChoose": "選択",
   "dialogExport": "書き出す",
   "dialogLeaveIt": "そのままにする",
-  "dialogOnceClosedDetail": "そのウインドウを使ってください。ウインドウが前面に出てこない場合は、まだ作業を終えている途中かもしれません。閉じたあとに、ここで Infinitary を開けます。",
-  "dialogOpenInDock": "Infinitary はすでに開いています。",
-  "dialogOpenInDockDetail": "Dock の Infinitary をクリックすると、ウインドウが表示されます。",
+  "dialogOnceClosedDetail": "そのウインドウを使ってください。ウインドウが前面に出てこない場合は、まだ作業を終えている途中かもしれません。閉じたあとに、ここで Accel を開けます。",
+  "dialogOpenInDock": "Accel はすでに開いています。",
+  "dialogOpenInDockDetail": "Dock の Accel をクリックすると、ウインドウが表示されます。",
   "dialogOpenOnceClosed": "閉じたらここで開く",
-  "dialogSandboxOffPackageDetail": "サンドボックスは、Web ページとカードをコンピューターのほかの部分から切り離します。このシステムでは、コンテナーの中のように Infinitary がサンドボックスを作れないため、Infinitary はサンドボックスなしで動きます。"
+  "dialogSandboxOffPackageDetail": "サンドボックスは、Web ページとカードをコンピューターのほかの部分から切り離します。このシステムでは、コンテナーの中のように Accel がサンドボックスを作れないため、Accel はサンドボックスなしで動きます。"
 }

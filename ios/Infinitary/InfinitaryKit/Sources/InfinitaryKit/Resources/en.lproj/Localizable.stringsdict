@@ -126,9 +126,9 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Infinitary used a saved reset on %1$@ so waiting work could continue. It has %2$ld left.</string>
+      <string>Accel used a saved reset on %1$@ so waiting work could continue. It has %2$ld left.</string>
       <key>other</key>
-      <string>Infinitary used a saved reset on %1$@ so waiting work could continue. It has %2$ld left.</string>
+      <string>Accel used a saved reset on %1$@ so waiting work could continue. It has %2$ld left.</string>
     </dict>
   </dict>
   <key>automationPanelActiveCount</key>
@@ -1326,9 +1326,9 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Google has not switched it on yet. This can take a few minutes after Enable. Infinitary keeps checking.</string>
+      <string>Google has not switched it on yet. This can take a few minutes after Enable. Accel keeps checking.</string>
       <key>other</key>
-      <string>Google has not switched them on yet. This can take a few minutes after Enable. Infinitary keeps checking.</string>
+      <string>Google has not switched them on yet. This can take a few minutes after Enable. Accel keeps checking.</string>
     </dict>
   </dict>
   <key>integrationsGoogleServiceOffDetail</key>
@@ -2990,9 +2990,9 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Allow the %1$ld exact Secrets use shown in Infinitary now and every time it is asked again.</string>
+      <string>Allow the %1$ld exact Secrets use shown in Accel now and every time it is asked again.</string>
       <key>other</key>
-      <string>Allow the %1$ld exact Secrets uses shown in Infinitary now and every time each is asked again.</string>
+      <string>Allow the %1$ld exact Secrets uses shown in Accel now and every time each is asked again.</string>
     </dict>
   </dict>
   <key>secretsRowsConfirmOnce</key>
@@ -3006,9 +3006,9 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Allow the %1$ld exact Secrets use shown in Infinitary once.</string>
+      <string>Allow the %1$ld exact Secrets use shown in Accel once.</string>
       <key>other</key>
-      <string>Allow the %1$ld exact Secrets uses shown in Infinitary once.</string>
+      <string>Allow the %1$ld exact Secrets uses shown in Accel once.</string>
     </dict>
   </dict>
   <key>secretsRowsConfirmTask</key>
@@ -3022,9 +3022,9 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Allow the %1$ld program shown in Infinitary to use its secrets for the rest of its task.</string>
+      <string>Allow the %1$ld program shown in Accel to use its secrets for the rest of its task.</string>
       <key>other</key>
-      <string>Allow the %1$ld programs shown in Infinitary to use their secrets for the rest of their tasks.</string>
+      <string>Allow the %1$ld programs shown in Accel to use their secrets for the rest of their tasks.</string>
     </dict>
   </dict>
   <key>secretsRowsTitle</key>
@@ -3118,9 +3118,9 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Each time new events arrive. Infinitary looks every minute.</string>
+      <string>Each time new events arrive. Accel looks every minute.</string>
       <key>other</key>
-      <string>Each time new events arrive. Infinitary looks every %1$ld minutes.</string>
+      <string>Each time new events arrive. Accel looks every %1$ld minutes.</string>
     </dict>
   </dict>
   <key>settingsDecisionsAnswerTagsFit</key>
@@ -3198,9 +3198,9 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Its task stops. Infinitary then removes what it set up there, with its sign-ins.</string>
+      <string>Its task stops. Accel then removes what it set up there, with its sign-ins.</string>
       <key>other</key>
-      <string>Its %1$ld tasks stop. Infinitary then removes what it set up there, with its sign-ins.</string>
+      <string>Its %1$ld tasks stop. Accel then removes what it set up there, with its sign-ins.</string>
     </dict>
   </dict>
   <key>settingsDevicesRemoveTasksStopOn</key>
@@ -3214,9 +3214,9 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Its task on %2$@ stops. Infinitary then removes what it set up there, with its sign-ins.</string>
+      <string>Its task on %2$@ stops. Accel then removes what it set up there, with its sign-ins.</string>
       <key>other</key>
-      <string>Its %1$ld tasks on %2$@ stop. Infinitary then removes what it set up there, with its sign-ins.</string>
+      <string>Its %1$ld tasks on %2$@ stop. Accel then removes what it set up there, with its sign-ins.</string>
     </dict>
   </dict>
   <key>settingsDevicesStandbyCatchingUp</key>

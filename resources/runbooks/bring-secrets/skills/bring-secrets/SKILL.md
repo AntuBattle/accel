@@ -6,9 +6,9 @@ description: Move secrets the captain keeps in another tool (Automic Vault, a .e
 # Moving secrets into Secrets
 
 The captain keeps secrets in another tool and wants them in Infinitary's Secrets.
-You never see, hold or pass on a value: you find the names, and `infinitary-secrets-axi bring` asks Infinitary to run the other tool's command or read the named file itself.
+You never see, hold or pass on a value: you find the names, and `accel-secrets-axi bring` asks Infinitary to run the other tool's command or read the named file itself.
 Infinitary raises its own card with the exact command or file, your reason and one tick box per secret; on the captain's press it reads the output inside Infinitary, keeps each ticked value in Secrets, and tells you names, references and outcomes only.
-Run `infinitary-secrets-axi bring --help` for the exact `--from` shape before your first bring.
+Run `accel-secrets-axi bring --help` for the exact `--from` shape before your first bring.
 
 ## The rules
 
@@ -40,7 +40,7 @@ List Infinitary's projects and their folders with the `{{tool:tasks}}` tool (`pr
 
 A bring answers `waiting` at once while its card waits for the captain: end your turn.
 Its result reaches your inbox once: each secret's name, place and outcome (kept with its reference and version, skipped, not-found, empty, too-large, not-text, changed), or that nothing was brought.
-`infinitary-secrets-axi status <id>` reads it again, and `cancel <id>` withdraws a waiting bring.
+`accel-secrets-axi status <id>` reads it again, and `cancel <id>` withdraws a waiting bring.
 Your report lists the names kept, with their places and references, the names skipped or not found and why, and says the source was left as it was.
 
 ## Each tool
@@ -58,4 +58,4 @@ Use it only from that tool's official documents, and say in your report that no 
 
 Use `reads: "json"` only for one top-level object. Name exact, case-sensitive fields in `secrets`; you may rename them with `as`. Do not inspect an export to discover fields: use the tool's official documentation or names the captain supplied. Nested paths, arrays and non-string values are not imported.
 
-If a trusted tool's documented command needs an unlock key and can read it from a named environment variable, list just the reference from Secrets. Add `"uses":{"VAULT_SESSION":"vault-session"}` to the `--from` object, substituting the documented variable and the actual kept reference. Never put the value in `--from`, arguments, a file, a shell wrapper or the reason. If the key is not kept, ask the captain to keep it through `infinitary-secrets-axi ask`; never request a value in chat or run an unlock command that prints the key. Use the tool’s installed executable directly, with no file arguments, list exactly what to keep, and explain why the key is needed. The card names the key and the receiving program; the captain confirms the handover separately in the system prompt. Do not retry without asking. No additional tool recipe has been verified for these two options.
+If a trusted tool's documented command needs an unlock key and can read it from a named environment variable, list just the reference from Secrets. Add `"uses":{"VAULT_SESSION":"vault-session"}` to the `--from` object, substituting the documented variable and the actual kept reference. Never put the value in `--from`, arguments, a file, a shell wrapper or the reason. If the key is not kept, ask the captain to keep it through `accel-secrets-axi ask`; never request a value in chat or run an unlock command that prints the key. Use the tool’s installed executable directly, with no file arguments, list exactly what to keep, and explain why the key is needed. The card names the key and the receiving program; the captain confirms the handover separately in the system prompt. Do not retry without asking. No additional tool recipe has been verified for these two options.

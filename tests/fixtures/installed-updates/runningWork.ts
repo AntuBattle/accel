@@ -8,7 +8,7 @@ import {
   sendCustomStream,
 } from "../../helpers/customApiDialect";
 
-const prompt = "Keep working on the installation guide while I update Infinitary.";
+const prompt = "Keep working on the installation guide while I update Accel.";
 const modelId = "installer-verification";
 
 /** The phase the fixture reaches once the app has taken its active-work message. */

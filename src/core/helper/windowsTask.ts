@@ -138,7 +138,7 @@ export function runTaskXml(options: {
       ...(options.settings ? ["--settings", options.settings] : []),
       ...(options.agent ? ["--agent", options.agent] : []),
     ],
-    description: "Starts Infinitary with no window (docs/run.md).",
+    description: "Starts Accel with no window (docs/run.md).",
     again: false,
   });
 }
@@ -166,7 +166,7 @@ export function workTaskXml(options: { launcher: Launcher; account: string }): s
     account: options.account,
     atLogin: true,
     words: ["work", "run", "--background"],
-    description: "Runs Infinitary's work for its home (docs/helper.md).",
+    description: "Runs Accel's work for its home (docs/helper.md).",
     again: true,
   });
 }
@@ -394,11 +394,11 @@ export async function removeRunTask(
       );
   if (record === "there")
     throw new Error(
-      `Task Scheduler did not take Infinitary's task away, so it is still registered: ${out.output}`,
+      `Task Scheduler did not take Accel's task away, so it is still registered: ${out.output}`,
     );
   if (record === "unknown")
     throw new Error(
-      `Task Scheduler did not take Infinitary's task away, and could not say whether it is still registered: ${out.output}`,
+      `Task Scheduler did not take Accel's task away, and could not say whether it is still registered: ${out.output}`,
     );
   rmSync(options.file, { force: true });
   return was;

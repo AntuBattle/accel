@@ -114,7 +114,7 @@ describe("Chromium's window key a reset clears", () => {
   function folders(...beside: string[]) {
     const parent = scratchDir("inf-reset-safe-storage-");
     for (const name of beside) mkdirSync(join(parent, name));
-    return join(parent, "infinitary");
+    return join(parent, "accel");
   }
 
   it("deletes the Mac keychain item Chromium names after the app", async () => {
@@ -122,10 +122,10 @@ describe("Chromium's window key a reset clears", () => {
     const place = {
       platform: "darwin" as const,
       flavor: "release" as const,
-      appName: "infinitary",
+      appName: "accel",
     };
     expect(await clearSafeStorage({ ...place, dataDir: folders() }, mac)).toBe(true);
-    expect(mac.removed).toEqual([["infinitary Safe Storage", "infinitary"]]);
+    expect(mac.removed).toEqual([["accel Safe Storage", "accel"]]);
     // errSecItemNotFound: never there is cleared too.
     expect(await clearSafeStorage({ ...place, dataDir: folders() }, keychain(-25300))).toBe(true);
     // errSecInteractionNotAllowed: a locked keychain is left.
@@ -134,10 +134,10 @@ describe("Chromium's window key a reset clears", () => {
 
   it("leaves the key every flavor shares while another flavor's folder is beside", async () => {
     const mac = keychain(0);
-    const dataDir = folders("infinitary-dev");
+    const dataDir = folders("accel-dev");
     expect(
       await clearSafeStorage(
-        { platform: "darwin", flavor: "release", dataDir, appName: "infinitary" },
+        { platform: "darwin", flavor: "release", dataDir, appName: "accel" },
         mac,
       ),
     ).toBe(true);
@@ -155,7 +155,7 @@ describe("Chromium's window key a reset clears", () => {
           },
         }) as unknown as LibsecretApi,
     });
-    const place = { platform: "linux" as const, flavor: "dev" as const, appName: "infinitary" };
+    const place = { platform: "linux" as const, flavor: "dev" as const, appName: "accel" };
     expect(await clearSafeStorage({ ...place, dataDir: folders() }, linux("absent"))).toBe(true);
     expect(
       await clearSafeStorage(
@@ -163,7 +163,7 @@ describe("Chromium's window key a reset clears", () => {
         linux({ kind: "error", locked: true }),
       ),
     ).toBe(false);
-    expect(asked).toEqual(["infinitary", "infinitary"]);
+    expect(asked).toEqual(["accel", "accel"]);
   });
 });
 
@@ -179,7 +179,7 @@ describe("the phone keys a reset clears", () => {
     mkdirSync(join(homeDir, ".ssh"), { mode: 0o700 });
     const file = join(homeDir, ".ssh", "authorized_keys");
     writeFileSync(file, `${lines.join("\n")}\n`, { mode: 0o600 });
-    return { file, homeDir, dataDir: join(parent, "infinitary") };
+    return { file, homeDir, dataDir: join(parent, "accel") };
   }
 
   it("removes the phones' lines and keeps every other line and the file's permissions", () => {
@@ -201,7 +201,7 @@ describe("the phone keys a reset clears", () => {
   });
 
   it("leaves the lines while another flavor's folder is beside, and finds nothing to do without the file", () => {
-    const at = account([PERSON, PHONE], ["infinitary-dev"]);
+    const at = account([PERSON, PHONE], ["accel-dev"]);
     expect(clearPhoneKeys({ platform: "linux", flavor: "release", ...at })).toBe(true);
     expect(readFileSync(at.file, "utf8")).toContain(PHONE);
     const none = scratchDir("inf-reset-phone-none-");
@@ -210,7 +210,7 @@ describe("the phone keys a reset clears", () => {
         platform: "darwin",
         flavor: "release",
         homeDir: none,
-        dataDir: join(none, "infinitary"),
+        dataDir: join(none, "accel"),
       }),
     ).toBe(true);
   });
@@ -222,32 +222,32 @@ describe("the command's link and skill a reset clears", () => {
     for (const name of beside) mkdirSync(join(parent, name));
     const linkDir = scratchDir("inf-reset-command-bin-");
     const homeDir = scratchDir("inf-reset-command-home-");
-    const skillDir = join(homeDir, ".claude", "skills", "infinitary-axi");
+    const skillDir = join(homeDir, ".claude", "skills", "accel-axi");
     mkdirSync(skillDir, { recursive: true });
     writeFileSync(join(skillDir, "SKILL.md"), SKILL_TEXT);
-    const command = join(parent, "Infinitary.app", "axi-bin", "infinitary-axi");
-    return { linkDir, homeDir, skillDir, command, dataDir: join(parent, "infinitary") };
+    const command = join(parent, "Accel.app", "axi-bin", "accel-axi");
+    return { linkDir, homeDir, skillDir, command, dataDir: join(parent, "accel") };
   }
 
   it("removes this copy's own link and the skill as the app wrote it", () => {
     const at = place();
-    symlinkSync(at.command, join(at.linkDir, "infinitary-axi"));
+    symlinkSync(at.command, join(at.linkDir, "accel-axi"));
     expect(clearCommandLink({ flavor: "release", ...at })).toBe(true);
-    expect(() => lstatSync(join(at.linkDir, "infinitary-axi"))).toThrow();
+    expect(() => lstatSync(join(at.linkDir, "accel-axi"))).toThrow();
     expect(existsSync(at.skillDir)).toBe(false);
   });
 
   it("keeps a link to another copy, a skill the person changed, and the shared skill beside another flavor", () => {
     const other = place();
     symlinkSync(
-      "/Applications/Infinitary Dev.app/axi-bin/infinitary-axi",
-      join(other.linkDir, "infinitary-axi"),
+      "/Applications/Infinitary Dev.app/axi-bin/accel-axi",
+      join(other.linkDir, "accel-axi"),
     );
     writeFileSync(join(other.skillDir, "SKILL.md"), `${SKILL_TEXT}\nMy own note.\n`);
     expect(clearCommandLink({ flavor: "release", ...other })).toBe(true);
-    expect(lstatSync(join(other.linkDir, "infinitary-axi")).isSymbolicLink()).toBe(true);
+    expect(lstatSync(join(other.linkDir, "accel-axi")).isSymbolicLink()).toBe(true);
     expect(existsSync(join(other.skillDir, "SKILL.md"))).toBe(true);
-    const beside = place(["infinitary-dev"]);
+    const beside = place(["accel-dev"]);
     expect(clearCommandLink({ flavor: "release", ...beside })).toBe(true);
     expect(existsSync(join(beside.skillDir, "SKILL.md"))).toBe(true);
   });

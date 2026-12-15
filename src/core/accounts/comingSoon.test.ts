@@ -29,7 +29,7 @@ afterEach(() => {
 const COMING_SOON = {
   note: "coming soon",
   detail:
-    "Infinitary has turned Antigravity off for now. It is coming back soon; until then, use another subscription.",
+    "Accel has turned Antigravity off for now. It is coming back soon; until then, use another subscription.",
   comingSoon: true,
 };
 
@@ -336,7 +336,7 @@ describe("the card asking to move off Antigravity", () => {
     expect(raised[0]?.id).toBe(`card-coming-soon-${ANTIGRAVITY_PROVIDER_ID}`);
     expect(raised[0]?.title).toBe("Antigravity is off for now");
     expect(raised[0]?.body).toBe(
-      "<p>Infinitary has turned Antigravity off for now, so your Antigravity sign-in no longer runs your first mate or crew.</p>" +
+      "<p>Accel has turned Antigravity off for now, so your Antigravity sign-in no longer runs your first mate or crew.</p>" +
         "<p>Connect another subscription in Settings → Intelligence to keep working. Your Antigravity sign-in stays saved for when it comes back.</p>",
     );
     expect(raised[0]?.actions).toEqual([

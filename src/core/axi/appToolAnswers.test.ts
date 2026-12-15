@@ -141,7 +141,7 @@ describe("appToolAnswers AXI output shaping", () => {
     const rawText = renderTaskOverview({ rows: [row], total: 1 });
 
     const { decoded } = renderAndDecode(
-      "infinitary-task-axi",
+      "accel-task-axi",
       "tasks",
       "tasks",
       { key: "INF-9584" },
@@ -198,7 +198,7 @@ describe("appToolAnswers AXI output shaping", () => {
     });
     const rawText = renderTaskOverview({ rows: [row], total: 1 });
     const { decoded } = renderAndDecode(
-      "infinitary-task-axi",
+      "accel-task-axi",
       "tasks",
       "tasks",
       { key: "INF-9901" },
@@ -219,8 +219,8 @@ describe("appToolAnswers AXI output shaping", () => {
     });
     const rawText = renderTaskOverview({ rows: [row], total: 1 });
     const rendered = renderAppToolReply(
-      "infinitary-task-axi",
-      "infinitary-task-axi",
+      "accel-task-axi",
+      "accel-task-axi",
       { kind: "earlier", command: "tasks", answer: { text: rawText } },
       [],
     );
@@ -245,7 +245,7 @@ describe("appToolAnswers AXI output shaping", () => {
     ];
     const rawList = `${renderTasksList({ rows: listRows, total: 12 })}\nMore: read with next "cur-2" for the next page.`;
 
-    const { decoded } = renderAndDecode("infinitary-task-axi", "tasks", "tasks", {}, rawList);
+    const { decoded } = renderAndDecode("accel-task-axi", "tasks", "tasks", {}, rawList);
     expect(decoded.shown).toBe(4);
     expect(decoded.total).toBe(12);
     expect(decoded.next).toBe("cur-2");
@@ -261,7 +261,7 @@ describe("appToolAnswers AXI output shaping", () => {
     expect((decoded.help as string[]).some((line) => line.includes("--next cur-2"))).toBe(true);
 
     const empty = renderAndDecode(
-      "infinitary-task-axi",
+      "accel-task-axi",
       "tasks",
       "tasks",
       {},
@@ -277,7 +277,7 @@ describe("appToolAnswers AXI output shaping", () => {
     });
     const jsonField = renderTasksFieldPage(row, "reports", 1);
     const { decoded: fieldDecoded } = renderAndDecode(
-      "infinitary-task-axi",
+      "accel-task-axi",
       "tasks",
       "tasks",
       { key: "INF-1", field: "reports" },
@@ -288,7 +288,7 @@ describe("appToolAnswers AXI output shaping", () => {
     expect(fieldDecoded.value).toEqual(row.reports);
 
     const emptyProjects = renderAndDecode(
-      "infinitary-task-axi",
+      "accel-task-axi",
       "tasks",
       "tasks",
       { projects: true },
@@ -313,7 +313,7 @@ describe("appToolAnswers AXI output shaping", () => {
     ].join("\n");
 
     const { decoded } = renderAndDecode(
-      "infinitary-forge-axi",
+      "accel-forge-axi",
       "workflow",
       "read_workflow",
       { runId: 46965 },
@@ -347,7 +347,7 @@ describe("appToolAnswers AXI output shaping", () => {
       "The app watches this run.",
     ].join("\n");
     const emptyDecoded = renderAndDecode(
-      "infinitary-forge-axi",
+      "accel-forge-axi",
       "workflow",
       "read_workflow",
       { runId: 9 },
@@ -399,7 +399,7 @@ describe("appToolAnswers AXI output shaping", () => {
     );
 
     const { output, decoded } = renderAndDecode(
-      "infinitary-forge-axi",
+      "accel-forge-axi",
       "workflow",
       "read_workflow",
       { runId: 47563, jobId: 145809 },
@@ -481,7 +481,7 @@ describe("appToolAnswers AXI output shaping", () => {
     ].join("\n");
 
     const { output, decoded } = renderAndDecode(
-      "infinitary-change-axi",
+      "accel-change-axi",
       "check",
       "check_change",
       {},
@@ -504,9 +504,7 @@ describe("appToolAnswers AXI output shaping", () => {
     ]);
     expect(decoded.note).toBe("The app is watching these checks.");
     expect(
-      (decoded.help as string[]).some((l) =>
-        l.includes("infinitary-forge-axi workflow --run-id 46964"),
-      ),
+      (decoded.help as string[]).some((l) => l.includes("accel-forge-axi workflow --run-id 46964")),
     ).toBe(true);
 
     const emptyCheck = [
@@ -528,7 +526,7 @@ describe("appToolAnswers AXI output shaping", () => {
       "No check has started at this version.",
     ].join("\n");
     const emptyDecoded = renderAndDecode(
-      "infinitary-change-axi",
+      "accel-change-axi",
       "check",
       "check_change",
       {},
@@ -552,7 +550,7 @@ describe("appToolAnswers AXI output shaping", () => {
       STUB_FORGE_API,
     );
     const read404 = renderAndDecode(
-      "infinitary-forge-axi",
+      "accel-forge-axi",
       "read",
       "github_read",
       { path: "/repos/o/private" },
@@ -579,7 +577,7 @@ describe("appToolAnswers AXI output shaping", () => {
       ["nonexistent.field"],
     );
     const readUnmatched = renderAndDecode(
-      "infinitary-forge-axi",
+      "accel-forge-axi",
       "read",
       "github_read",
       { path: "/repos/o/r/issues", fields: ["nonexistent.field"] },
@@ -603,7 +601,7 @@ describe("appToolAnswers AXI output shaping", () => {
       STUB_FORGE_API,
     );
     const readEmpty = renderAndDecode(
-      "infinitary-forge-axi",
+      "accel-forge-axi",
       "read",
       "github_read",
       { path: "/repos/o/r/issues" },
@@ -628,7 +626,7 @@ describe("appToolAnswers AXI output shaping", () => {
     const noWakeText =
       "No run number came back and no new run was found yet, so nothing is watched. Find the run with github_read and call read_workflow.";
     const writeDecoded = renderAndDecode(
-      "infinitary-forge-axi",
+      "accel-forge-axi",
       "write",
       "github_write",
       { method: "POST", path: "/repos/o/r/actions/workflows/ci.yml/dispatches" },
@@ -653,7 +651,7 @@ describe("appToolAnswers AXI output shaping", () => {
       "312 800 dir/b.log",
     ].join("\n");
     const artDecoded = renderAndDecode(
-      "infinitary-forge-axi",
+      "accel-forge-axi",
       "artifact",
       "download_artifact",
       { runId: 12, artifactId: 55, list: true },
@@ -666,7 +664,7 @@ describe("appToolAnswers AXI output shaping", () => {
     ]);
 
     const emptyKnowledge = renderAndDecode(
-      "infinitary-knowledge-axi",
+      "accel-knowledge-axi",
       "search",
       "knowledge",
       { action: "search", query: "nope" },
@@ -676,7 +674,7 @@ describe("appToolAnswers AXI output shaping", () => {
     expect(emptyKnowledge.entries).toBe("0 matching entries");
 
     const plainProgress = renderAndDecode(
-      "infinitary-task-axi",
+      "accel-task-axi",
       "progress",
       "note_progress",
       { text: "Done" },
@@ -699,7 +697,7 @@ describe("appToolAnswers AXI output shaping", () => {
     );
     const rawProgress = `Noted on your task's timeline; your ${planLine}. If an item has moved, send the whole list with your next note.`;
     const planDecoded = renderAndDecode(
-      "infinitary-task-axi",
+      "accel-task-axi",
       "progress",
       "note_progress",
       { text: "Step 2" },
@@ -767,7 +765,7 @@ describe("appToolAnswers AXI output shaping", () => {
           return { kind: "answer", answer: { text: out.text } };
         },
       });
-      const cli = appToolAxi("infinitary-task-axi", [spec], "0.0.0-test", connect);
+      const cli = appToolAxi("accel-task-axi", [spec], "0.0.0-test", connect);
 
       const overview = await runCli(cli, ["tasks", "--key", record.key]);
       expect(overview.exitCode).toBe(0);

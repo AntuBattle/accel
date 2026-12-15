@@ -76,7 +76,7 @@ test("Policy address: a signed policy applies as a source Settings names, and a 
       );
       const effective = (await page.evaluate(() => window.infinitary.policy.get())).effective;
       expect(effective).toEqual({ ...NO_POLICY, disableBrowser: true });
-      expect(server.seen[0]?.headers["user-agent"]).toMatch(/^Infinitary\/\S+$/);
+      expect(server.seen[0]?.headers["user-agent"]).toMatch(/^Accel\/\S+$/);
       expect(server.seen[0]?.headers.cookie).toBeUndefined();
       const evidence = process.env.INFINITARY_TASK_EVIDENCE_DIR;
       if (evidence) {

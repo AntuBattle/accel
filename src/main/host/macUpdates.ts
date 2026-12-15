@@ -172,14 +172,14 @@ export function createMacUpdateDriver(prepareRestart: () => Promise<void>): MacU
       serial(async () => {
         if (!app.isPackaged || Number(release().split(".")[0]) < 21)
           throw new MacUpdateProblem(
-            "Install Infinitary on macOS Monterey or later to use in-app updates.",
+            "Install Accel on macOS Monterey or later to use in-app updates.",
           );
         const bundle = dirname(dirname(dirname(process.execPath)));
         // A translocated or mounted app is not a writable installation. Do not ask Squirrel to
         // move it, or quietly choose another copy; the person installs from the disk image first.
         if (!app.isInApplicationsFolder())
           throw new MacUpdateProblem(
-            "Copy Infinitary into Applications and open that copy before updating.",
+            "Copy Accel into Applications and open that copy before updating.",
           );
         try {
           await access(bundle, constants.W_OK);

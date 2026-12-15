@@ -518,7 +518,7 @@ export async function startHomeDevices(options: {
       !(packaged && host.app.platform !== "darwin")
     )
       throw new Error(
-        `This copy of Infinitary cannot send itself to another ${COMPUTER.one}; only an installed one can.`,
+        `This copy of Accel cannot send itself to another ${COMPUTER.one}; only an installed one can.`,
       );
     // A command for another Mac downloads this computer's published version
     // there first, looked up without downloading it here, and its link lasts

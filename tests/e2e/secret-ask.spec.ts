@@ -39,7 +39,7 @@ const HOW = `<ol><li>Open <a href="${DASHBOARD}">dashboard.stripe.com/test/apike
 // folder finds neither value outside the sealed values.
 // Prerequisites: Electron and the built renderer; no account, native store or
 // network. Shared resources: none beyond its own scratch folders.
-test("a crewmate's ask is kept from Infinitary's own card by keys alone", async () => {
+test("a crewmate's ask is kept from Accel's own card by keys alone", async () => {
   const launched = await launchSecrets();
   const { app, page, userDataDir } = launched;
   try {

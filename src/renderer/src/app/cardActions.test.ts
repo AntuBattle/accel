@@ -401,7 +401,7 @@ describe("card action receipts", () => {
       cards: [paused, link],
       pendingCardActions: {},
       cardActionErrors: {
-        link: "Update Infinitary on MacBook Pro to do this from here.",
+        link: "Update Accel on MacBook Pro to do this from here.",
       },
       view: "home",
       settingsSection: null,
@@ -485,7 +485,7 @@ describe("card action receipts", () => {
       cards: [asked],
       pendingCardActions: {},
       cardActionErrors: {
-        asked: "Update Infinitary on MacBook Pro to show this task's browser here.",
+        asked: "Update Accel on MacBook Pro to show this task's browser here.",
       },
       records: [],
     });

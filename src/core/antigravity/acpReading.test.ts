@@ -65,7 +65,7 @@ describe("the model a session runs on", () => {
       name: gemini.id,
     });
     expect(chooseGeminiModel({ current: other.id, offered: [] }, undefined)).toBe(
-      `Infinitary runs Antigravity on Gemini models only, and ${other.id} is not one.`,
+      `Accel runs Antigravity on Gemini models only, and ${other.id} is not one.`,
     );
   });
 
@@ -114,16 +114,16 @@ describe("the model a session runs on", () => {
     const orch = { id: "gemini-pro-orchestrator-neon", name: "Orchestrator (Neon)" };
     const neon = { id: "gemini-4-neon", name: "Gemini 4 Neon" };
     expect(chooseGeminiModel({ current: orch.id, offered: recordedOffer }, orch.id)).toBe(
-      "Orchestrator (Neon) works only inside Antigravity, so Infinitary cannot run it.",
+      "Orchestrator (Neon) works only inside Antigravity, so Accel cannot run it.",
     );
     expect(
       chooseGeminiModel({ current: neon.id, offered: recordedOffer.slice(0, 3) }, orch.id),
-    ).toBe(`${orch.id} works only inside Antigravity, so Infinitary cannot run it.`);
+    ).toBe(`${orch.id} works only inside Antigravity, so Accel cannot run it.`);
     expect(chooseGeminiModel({ current: orch.id, offered: recordedOffer }, undefined)).toEqual(
       neon,
     );
     expect(chooseGeminiModel({ current: orch.id, offered: [] }, undefined)).toBe(
-      `${orch.id} works only inside Antigravity, so Infinitary cannot run it.`,
+      `${orch.id} works only inside Antigravity, so Accel cannot run it.`,
     );
   });
 

@@ -461,7 +461,7 @@ describe("InstalledKeymap", () => {
         ...DEFAULT_SAVED_KEYMAP,
         keys: { "commands.search": [{ key: "q", meta: true }] },
       }),
-    ).toThrow("Search commands: ⌘Q quits Infinitary");
+    ).toThrow("Search commands: ⌘Q quits Accel");
     expect(kept.setKeymap).not.toHaveBeenCalled();
     expect(keymap.current().version).toBe(1);
   });

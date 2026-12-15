@@ -5,7 +5,7 @@ import { createDarwinSecretCustody, type DarwinCustodyApi } from "./darwinSecret
 // what the Keychain answers is what the owner hears, and a locked store is
 // never opened with a dialog the person did not ask for (docs/secrets.md,
 // "Native custody"). The real Keychain is the opt-in scratch probe's.
-const SERVICE = "Infinitary Secrets (development)";
+const SERVICE = "Accel Secrets (development)";
 
 function keychain(status?: number) {
   const items = new Map<string, Buffer>();

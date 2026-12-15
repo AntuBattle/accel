@@ -114,7 +114,7 @@ describe("contributor review stories", () => {
       // Infinitary crewmate made it. The line opens the crew's story, above its title.
       const { start } = presentationRegionMarkers(TASK);
       expect(c.comments[0]?.body).toContain(
-        `${start}\n\n_Written by an Infinitary crewmate, an AI agent working for this project's maintainer._\n\n` +
+        `${start}\n\n_Written by an Accel crewmate, an AI agent working for this project's maintainer._\n\n` +
           `# ${presentationMarkdownText(c.at.draft.title)}`,
       );
       expect(c.at.change).toEqual(c.original);
@@ -122,7 +122,7 @@ describe("contributor review stories", () => {
       expect(c.at.open).not.toHaveBeenCalled();
       const verified = await c.at.service.assertPublished(TASK, published, c.forge);
       expect(verified.squashMessage).toContain(c.at.draft.whatChanged[0]);
-      expect(verified.squashMessage).not.toContain("Infinitary crewmate");
+      expect(verified.squashMessage).not.toContain("Accel crewmate");
       expect(verified.title).toBe(c.at.draft.title);
       // Re-publication is a read, never a duplicate comment.
       await c.publish();
@@ -156,7 +156,7 @@ describe("contributor review stories", () => {
       expect(c.comments[0]?.body).toContain(
         shown ? `${start}\n\n${shown}\n\n${title}` : `${start}\n\n${title}`,
       );
-      expect(c.comments[0]?.body).not.toContain("Infinitary crewmate");
+      expect(c.comments[0]?.body).not.toContain("Accel crewmate");
     },
   );
   it.each(["github", "gitlab"] as const)(

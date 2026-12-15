@@ -3,7 +3,7 @@
 # file in `resources/axi-bin/` (docs/axi-commands.md, "The launcher").
 #
 # Validates the tool name against the closed crew command allowlist (never
-# `infinitary-axi` or `infinitary-inbox-axi`), refuses outer `/c` lines that do
+# `accel-axi` or `accel-inbox-axi`), refuses outer `/c` lines that do
 # not start with this tool or leave `& | < >` outside `cmd.exe` quotes,
 # reconstructs argv from `INFINITARY_WIN_CMDLINE`, and runs the target script.
 # Each `.cmd` launcher starts Git Bash directly on `infinitary-crew-shell --exec`
@@ -18,7 +18,7 @@ win_cmdline=${INFINITARY_WIN_CMDLINE:-}
 unset INFINITARY_WIN_TOOL INFINITARY_WIN_DIR INFINITARY_WIN_SELF INFINITARY_WIN_CMDLINE
 
 case $tool in
-  infinitary-browser-axi | infinitary-card-axi | infinitary-change-axi | infinitary-feedback-axi | infinitary-files-axi | infinitary-forge-axi | infinitary-integrations-axi | infinitary-knowledge-axi | infinitary-load-axi | infinitary-panel-axi | infinitary-secrets-axi | infinitary-stops-axi | infinitary-task-axi) ;;
+  accel-browser-axi | accel-card-axi | accel-change-axi | accel-feedback-axi | accel-files-axi | accel-forge-axi | accel-integrations-axi | accel-knowledge-axi | accel-load-axi | accel-panel-axi | accel-secrets-axi | accel-stops-axi | accel-task-axi) ;;
   *)
     printf 'error: %s is not a Windows crew task command\ncode: REFUSED\n' "${tool:-unknown}" >&2
     exit 1

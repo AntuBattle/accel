@@ -89,7 +89,7 @@ const NO_LEFT_BEHIND: TaskStopsAnswer = {
 
 /**
  * The task channel (docs/axi-commands.md, "The channel"): how a crewmate's
- * `infinitary-<tool>-axi` command reaches its own task's tools in the app.
+ * `accel-<tool>-axi` command reaches its own task's tools in the app.
  *
  * The app listens on a port of this Mac's loopback for the run. Each task
  * that is granted a tool gets its own key, written to a file only its owner
@@ -135,8 +135,8 @@ export type { TaskShell } from "../session/session";
 
 /**
  * The tools a task was granted: its browser, the integrations its crewmate
- * reaches (`infinitary-integrations-axi`, docs/integrations.md), and the
- * files on the captain's other computers (`infinitary-files-axi`,
+ * reaches (`accel-integrations-axi`, docs/integrations.md), and the
+ * files on the captain's other computers (`accel-files-axi`,
  * docs/files.md).
  */
 export type TaskTools = {
@@ -146,12 +146,12 @@ export type TaskTools = {
   secrets?: SecretsCommand;
   load?: TaskLoad;
   /**
-   * The task's registered stops (`infinitary-stops-axi`,
+   * The task's registered stops (`accel-stops-axi`,
    * docs/leftover-programs.md), kept on the computer that runs the task.
    */
   stops?: TaskStopsCommand;
   /**
-   * A /feedback report's command (`infinitary-feedback-axi`,
+   * A /feedback report's command (`accel-feedback-axi`,
    * docs/feedback.md), for a task on this Mac.
    */
   feedback?: TaskFeedback;
@@ -166,7 +166,7 @@ export type TaskTools = {
    */
   inbox?: InboxDoor;
   /**
-   * What `infinitary-axi` asks as the captain (`CommandDoor`,
+   * What `accel-axi` asks as the captain (`CommandDoor`,
    * docs/axi-commands.md, "Infinitary from your terminal"): only a request
    * the connection's local door admitted reaches it (`person`).
    */
@@ -202,7 +202,7 @@ export type AxiChannelOptions = {
   browserDisabled?: (taskId: string) => boolean;
   /** Starts the process that runs one command: a utility process in the app, a fork in tests. */
   spawner: HostChildSpawner;
-  /** The folder holding the launcher and its `infinitary-<tool>-axi` names (`resources/axi-bin`). */
+  /** The folder holding the launcher and its `accel-<tool>-axi` names (`resources/axi-bin`). */
   binDir: string;
   /** The app's version, which `-v` prints. */
   version: string;
@@ -225,7 +225,7 @@ export type AxiChannelOptions = {
   platform?: NodeJS.Platform;
 };
 
-/** The variables a task's shell carries (`resources/axi-bin/infinitary-axi` and its Windows `.cmd` launchers read them). */
+/** The variables a task's shell carries (`resources/axi-bin/accel-axi` and its Windows `.cmd` launchers read them). */
 export const AXI_ADDRESS_ENV = "INFINITARY_AXI_ADDRESS";
 export const AXI_KEY_ENV = "INFINITARY_AXI_KEY";
 export const AXI_VERSION_ENV = "INFINITARY_AXI_VERSION";
@@ -474,7 +474,7 @@ export class AxiChannel {
   }
 
   /**
-   * One request of the captain's own command, `infinitary-axi` or its old
+   * One request of the captain's own command, `accel-axi` or its old
    * name, which the connection's local door admitted by its key
    * (docs/axi-commands.md, "Infinitary from your terminal"). It reaches the
    * tools it is given and no task's. A request that also carries a task's
@@ -495,7 +495,7 @@ export class AxiChannel {
     };
     if (this.closed) {
       request.resume();
-      answer(failed("Infinitary is quitting.", "NO_CHANNEL"));
+      answer(failed("Accel is quitting.", "NO_CHANNEL"));
       return;
     }
     if (request.headers[KEY_HEADER] !== undefined) {
@@ -1171,7 +1171,7 @@ export class AxiChannel {
     const captain = grant.tools.captain;
     const op = message.op as CaptainOp;
     if (!captain || !Object.hasOwn(captain, op))
-      return { text: "That is not an infinitary-axi operation.", refused: "invalid" };
+      return { text: "That is not an accel-axi operation.", refused: "invalid" };
     try {
       return { data: await captain[op]((message.input ?? {}) as never) };
     } catch (error) {

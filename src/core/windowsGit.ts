@@ -149,7 +149,7 @@ export function refuseDownloadedGit(
   signature: InstallerSignature | undefined,
 ): string | undefined {
   if (sha256.toLowerCase() !== GIT_FOR_WINDOWS.sha256)
-    return "The download is not the Git for Windows release Infinitary expects.";
+    return "The download is not the Git for Windows release Accel expects.";
   if (!signature || signature.status !== "Valid")
     return "Windows could not confirm the download's signature.";
   const commonName = /(?:^|,\s*)CN=([^,]+)/.exec(signature.subject)?.[1]?.trim();

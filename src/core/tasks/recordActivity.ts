@@ -145,7 +145,7 @@ export type ActivityContext = {
  *   reads as its first sentence under the card's title;
  * - a move a panel made on the captain's click says which panel
  *   (`data.panel`, docs/ui-plugins.md "A panel's cards"), and a change the
- *   captain made through `infinitary-axi` says so (`data.through`,
+ *   captain made through `accel-axi` says so (`data.through`,
  *   docs/axi-commands.md, "Infinitary from your terminal");
  * - another task's event that concerns this one (FI3-1189's rule 1) is a
  *   row naming that task (`from`), in its time: what happened to it, by how

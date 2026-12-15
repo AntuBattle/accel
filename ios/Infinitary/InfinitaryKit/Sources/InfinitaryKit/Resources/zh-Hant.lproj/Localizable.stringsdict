@@ -112,7 +112,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>為讓等待中的工作繼續，Infinitary 使用了 %1$@ 的一次已儲存的重設，還剩 %2$ld 次。</string>
+      <string>為讓等待中的工作繼續，Accel 使用了 %1$@ 的一次已儲存的重設，還剩 %2$ld 次。</string>
     </dict>
   </dict>
   <key>automationPanelActiveCount</key>
@@ -1162,7 +1162,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>Google 還沒有開啟。按 Enable 後可能需要幾分鐘。Infinitary 會繼續檢查。</string>
+      <string>Google 還沒有開啟。按 Enable 後可能需要幾分鐘。Accel 會繼續檢查。</string>
     </dict>
   </dict>
   <key>integrationsGoogleServiceOffDetail</key>
@@ -2618,7 +2618,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>現在以及每次再次請求時，都允許 Infinitary 中顯示的這 %1$ld 次機密使用。</string>
+      <string>現在以及每次再次請求時，都允許 Accel 中顯示的這 %1$ld 次機密使用。</string>
     </dict>
   </dict>
   <key>secretsRowsConfirmOnce</key>
@@ -2632,7 +2632,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>允許一次 Infinitary 中顯示的這 %1$ld 次機密使用。</string>
+      <string>允許一次 Accel 中顯示的這 %1$ld 次機密使用。</string>
     </dict>
   </dict>
   <key>secretsRowsConfirmTask</key>
@@ -2646,7 +2646,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>允許 Infinitary 中顯示的 %1$ld 個程式在各自任務的剩餘時間裡使用其機密。</string>
+      <string>允許 Accel 中顯示的 %1$ld 個程式在各自任務的剩餘時間裡使用其機密。</string>
     </dict>
   </dict>
   <key>secretsRowsTitle</key>
@@ -2730,7 +2730,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>每次有新事件到達時。Infinitary 每 %1$ld 分鐘查看一次。</string>
+      <string>每次有新事件到達時。Accel 每 %1$ld 分鐘查看一次。</string>
     </dict>
   </dict>
   <key>settingsDecisionsAnswerTagsFit</key>
@@ -2800,7 +2800,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>它的 %1$ld 項任務會停止。接著 Infinitary 會移除它在那裡設定的內容，連同它的登入。</string>
+      <string>它的 %1$ld 項任務會停止。接著 Accel 會移除它在那裡設定的內容，連同它的登入。</string>
     </dict>
   </dict>
   <key>settingsDevicesRemoveTasksStopOn</key>
@@ -2814,7 +2814,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>它在 %2$@ 上的 %1$ld 項任務會停止。接著 Infinitary 會移除它在那裡設定的內容，連同它的登入。</string>
+      <string>它在 %2$@ 上的 %1$ld 項任務會停止。接著 Accel 會移除它在那裡設定的內容，連同它的登入。</string>
     </dict>
   </dict>
   <key>settingsDevicesStandbyCatchingUp</key>

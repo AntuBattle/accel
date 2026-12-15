@@ -66,7 +66,7 @@ describe("a run's settings file", () => {
     expect(reasons).toEqual({
       "not JSON": expect.stringMatching(/^it is not JSON \(.+\)$/),
       "a list": 'it must hold one object, such as { "path": ["/usr/bin", "/bin"] }',
-      "a misspelled setting": 'it holds a setting Infinitary does not know, "paths"',
+      "a misspelled setting": 'it holds a setting Accel does not know, "paths"',
       "no path": 'it names no "path"',
       "one string": '"path" must be a list of folders',
       "a folder from home":

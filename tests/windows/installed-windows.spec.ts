@@ -308,7 +308,7 @@ test("the Windows installer installs for this person, offers Git, starts the com
     expect(location.toLowerCase().startsWith(join(localAppData, "Programs").toLowerCase())).toBe(
       true,
     );
-    executable = join(location, "Infinitary.exe");
+    executable = join(location, "Accel.exe");
     expect(existsSync(executable)).toBe(true);
     process.env.INFINITARY_INSTALLED_APP = executable;
     const start = startMenuEntry();
@@ -324,7 +324,7 @@ test("the Windows installer installs for this person, offers Git, starts the com
     expect(top.map((process) => process.parent.toLowerCase())).toEqual(["explorer.exe"]);
   });
 
-  await test.step("while the Git offer holds the data folder with no door open yet, the link command says Infinitary is open here but did not answer", async () => {
+  await test.step("while the Git offer holds the data folder with no door open yet, the link command says Accel is open here but did not answer", async () => {
     // The window takes the folder's lock, a file Chromium holds open that names no process, before
     // it offers Git, and opens the door the command asks at only once the offer is answered.
     let said = "";
@@ -887,7 +887,7 @@ test("the Windows installer installs for this person, offers Git, starts the com
     }
   });
 
-  await test.step("crew task commands answer from Windows PowerShell 5.1 and PowerShell 7, preserve quotes and JSON, claim the shell job for heavy runs, and keep infinitary-axi refused", async () => {
+  await test.step("crew task commands answer from Windows PowerShell 5.1 and PowerShell 7, preserve quotes and JSON, claim the shell job for heavy runs, and keep accel-axi refused", async () => {
     const pwsh7 = process.env.INFINITARY_WINDOWS_PWSH7;
     if (!pwsh7 || !existsSync(pwsh7)) {
       throw new Error(

@@ -219,8 +219,8 @@ export function serviceUnit(options: {
   env: Readonly<Record<string, string>>;
 }): string {
   return agentUnit({
-    title: 'Infinitary\'s work for this user (docs/helper.md, "In the background").',
-    description: "Infinitary work",
+    title: 'Accel\'s work for this user (docs/helper.md, "In the background").',
+    description: "Accel work",
     launcher: options.launcher,
     command: ["work", "run", "--background"],
     keepAlive: {
@@ -266,8 +266,8 @@ export function bootUnit(options: {
   env: Readonly<Record<string, string>>;
 }): string {
   return agentUnit({
-    title: 'Infinitary started at boot for this user (docs/run.md, "Starting at boot").',
-    description: "Infinitary",
+    title: 'Accel started at boot for this user (docs/run.md, "Starting at boot").',
+    description: "Accel",
     launcher: options.launcher,
     command: ["run", ...(options.settings ? ["--settings", options.settings] : [])],
     keepAlive: { afterFailure: { preventExits: BOOT_UNIT_KEEPS_STOPPED } },

@@ -25,7 +25,7 @@ const ROWS: PanelKnowledgeDirectionRow[] = [
   {
     id: "secrets-storage",
     kind: "direction",
-    text: "Keep new secrets in Infinitary's Secrets.",
+    text: "Keep new secrets in Accel's Secrets.",
     scope: "everywhere",
     // What the core names the scope for the first mate and crew, in English.
     scopeName: "Everywhere",
@@ -125,7 +125,7 @@ test("an Everywhere direction carries no tag in the panel, while the others keep
   expect(tagOf(host, "harbor-release")).toBe("harbor");
   expect(
     host.querySelector('[data-knowledge-direction="secrets-storage"]')?.getAttribute("aria-label"),
-  ).toBe("Keep new secrets in Infinitary's Secrets. · Open Knowledge");
+  ).toBe("Keep new secrets in Accel's Secrets. · Open Knowledge");
 });
 
 test("the Project filter lists Everywhere, First mate only, then the projects, in the window's language", async () => {

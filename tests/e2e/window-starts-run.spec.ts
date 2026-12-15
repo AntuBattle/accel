@@ -97,7 +97,7 @@ function seededDataDir(port: number): string {
       author: "host",
       priority: HOST_CARD_PRIORITY,
       title: CARD_TITLE,
-      meta: "Infinitary",
+      meta: "Accel",
       body: "<p>Shown by the first mate the window started in a program of its own.</p>",
       actions: [],
       status: "ready",
@@ -170,7 +170,7 @@ test("the window starts the command in the background, quits alone, and stops it
     const userDataDir = seededDataDir(provider.port);
     const homeDir = scratchDir("infinitary-window-starts-run-home-");
     standIn = serviceManagerStandIn(homeDir);
-    const program = join(scratchDir("infinitary-window-starts-run-program-"), "Infinitary");
+    const program = join(scratchDir("infinitary-window-starts-run-program-"), "Accel");
     writeFileSync(program, "this version\n");
     const env = {
       ...standIn.env,

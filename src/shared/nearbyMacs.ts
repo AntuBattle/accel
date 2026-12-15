@@ -94,7 +94,7 @@ export const nearbyMacsWords = {
   lookingSsh: `Looking for ${COMPUTER.many} on this network that announce SSH…`,
   onList: "on your list",
   notAllowed: [
-    `macOS has not let Infinitary look for ${COMPUTER.many} on this network.`,
+    `macOS has not let Accel look for ${COMPUTER.many} on this network.`,
     "Allow it in System Settings, under Privacy & Security, Local Network. You can still type an address.",
   ] as const,
   failed: `Could not look for ${COMPUTER.many} on this network. You can still type an address.`,

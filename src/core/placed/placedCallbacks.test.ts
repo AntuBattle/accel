@@ -416,7 +416,7 @@ describe("a task that runs on a computer that runs work", () => {
       },
     });
     expect(answer).toMatchObject({
-      refused: { reason: "other", why: expect.stringContaining("runs an older Infinitary") },
+      refused: { reason: "other", why: expect.stringContaining("runs an older Accel") },
     });
     expect(home.supervisor.cards.thread(id).messages).toEqual([]);
     const cards = home.supervisor.cards.snapshot();

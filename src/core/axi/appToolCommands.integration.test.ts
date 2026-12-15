@@ -456,7 +456,7 @@ describe("schema-driven AXI bridge (INF-9584 part 1, Layer 1)", () => {
       JSON.stringify({ observation: "CI running", cheapestWay: "Wait for completion" }),
     );
     const res1 = await runCli(
-      "infinitary-task-axi",
+      "accel-task-axi",
       [reportSpec, followupSpec],
       [
         "report",
@@ -494,7 +494,7 @@ describe("schema-driven AXI bridge (INF-9584 part 1, Layer 1)", () => {
       }),
     );
     const res2 = await runCli(
-      "infinitary-task-axi",
+      "accel-task-axi",
       [reportSpec, followupSpec],
       ["followup", "--input", "call.json"],
       connect,
@@ -514,7 +514,7 @@ describe("schema-driven AXI bridge (INF-9584 part 1, Layer 1)", () => {
 
     // Malformed call: missing required field exits 2 and names the field + its help.
     const missing = await runCli(
-      "infinitary-task-axi",
+      "accel-task-axi",
       [reportSpec],
       ["report", "--summary", "No text"],
       connect,
@@ -527,7 +527,7 @@ describe("schema-driven AXI bridge (INF-9584 part 1, Layer 1)", () => {
 
     // Refusal from tool owner exits 1.
     const refused = await runCli(
-      "infinitary-task-axi",
+      "accel-task-axi",
       [reportSpec],
       ["report", "--text", "Done"],
       async () => ({
@@ -561,7 +561,7 @@ describe("schema-driven AXI bridge (INF-9584 part 1, Layer 1)", () => {
         return { kind: "answer", answer: { text: JSON.stringify({ ok: true }) } };
       },
     });
-    const run = (argv: string[]) => runCli("infinitary-task-axi", specs, argv, connect, dir);
+    const run = (argv: string[]) => runCli("accel-task-axi", specs, argv, connect, dir);
 
     for (const [argv, sideEffect] of [
       [["tasks", "--side-effect", "true", "--status", "open"], true],
@@ -593,26 +593,24 @@ describe("schema-driven AXI bridge (INF-9584 part 1, Layer 1)", () => {
   });
 
   it("attributes bridged command+verb bash calls to their tool in repetition tracking and transcript view", () => {
-    expect(bridgedToolFromShellCommand("infinitary-forge-axi read --path /repos/o/r")).toEqual({
-      command: "infinitary-forge-axi",
+    expect(bridgedToolFromShellCommand("accel-forge-axi read --path /repos/o/r")).toEqual({
+      command: "accel-forge-axi",
       verb: "read",
       tool: "github_read",
     });
-    expect(
-      bridgedToolFromShellCommand("C:\\bin\\infinitary-task-axi.cmd progress --text hi"),
-    ).toEqual({
-      command: "infinitary-task-axi",
+    expect(bridgedToolFromShellCommand("C:\\bin\\accel-task-axi.cmd progress --text hi")).toEqual({
+      command: "accel-task-axi",
       verb: "progress",
       tool: "note_progress",
     });
-    expect(bridgedToolFromShellCommand("infinitary-task-axi")).toEqual({
-      command: "infinitary-task-axi",
+    expect(bridgedToolFromShellCommand("accel-task-axi")).toEqual({
+      command: "accel-task-axi",
     });
 
     // SessionCompletionStore -> TaskRepetitionStore attributes 3 failed repeats to `github_read`.
     const dir = scratchDir("infinitary-bridge-rep-");
     const sessionFile = join(dir, "session.jsonl");
-    const cmd = "infinitary-forge-axi read --path /repos/o/r/issues";
+    const cmd = "accel-forge-axi read --path /repos/o/r/issues";
     const lines = [1, 2, 3].flatMap((n) => [
       JSON.stringify({
         type: "message",
@@ -664,7 +662,7 @@ describe("schema-driven AXI bridge (INF-9584 part 1, Layer 1)", () => {
     expect(toolLines[0]).toMatchObject({
       kind: "tool",
       name: "github_read",
-      target: "infinitary-forge-axi read",
+      target: "accel-forge-axi read",
     });
   });
 });

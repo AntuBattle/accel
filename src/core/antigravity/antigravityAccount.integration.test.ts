@@ -257,7 +257,7 @@ describe("signing in to Antigravity", () => {
     expect(backend.unavailable()).toMatchObject({
       appFound: true,
       detail:
-        "Google's Antigravity app or IDE is on this computer, but Antigravity CLI (agy), which Infinitary runs, isn't. Install it to use your Google AI plan here.",
+        "Google's Antigravity app or IDE is on this computer, but Antigravity CLI (agy), which Accel runs, isn't. Install it to use your Google AI plan here.",
     });
     expect(await backend.health({ ...ACCOUNT })).toMatchObject({
       state: "degraded",

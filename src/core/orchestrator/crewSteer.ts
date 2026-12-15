@@ -331,7 +331,7 @@ export class CrewSteer {
       !this.core.options.machines?.takesResponses?.(record.deviceId)
     )
       throw new Error(
-        "Update Infinitary on the work computer before requesting a tracked response. Nothing was sent.",
+        "Update Accel on the work computer before requesting a tracked response. Nothing was sent.",
       );
     for (const id of source.response?.cancel ?? []) {
       const request = this.core.options.inbox.responseRequest(id);
@@ -1391,7 +1391,7 @@ export class CrewSteer {
     return machines?.sourceFile && machines.takesHandover?.(machine)
       ? undefined
       : new Error(
-          "Update Infinitary on the work computer before it can receive this message’s attachments.",
+          "Update Accel on the work computer before it can receive this message’s attachments.",
         );
   }
 

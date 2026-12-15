@@ -511,7 +511,7 @@ test("the captain's words pass a soft hold once on the record, a fixed limit ref
     const project = (await page.evaluate(() => window.infinitary.tasks.board())).projects.find(
       (entry) => entry.repo?.name === REACH_AUDIT_PROJECT,
     );
-    if (!project) throw new Error("the board lists the Infinitary project");
+    if (!project) throw new Error("the board lists the Accel project");
     // Saved as a draft first, so it waits in Settings for its picture; only
     // turning it on afterwards lets it run, so the order decides, not a clock.
     const rule = {

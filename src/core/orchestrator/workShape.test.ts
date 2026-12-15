@@ -222,7 +222,7 @@ describe("the deliverable axis (Task B)", () => {
     const { taskId } = await supervisor.intake.commission({
       title: "Build the agreed iOS app card, Activity and tab fixes",
       intent: {
-        goal: "Build the approved INF-944 plan for the Infinitary iOS app as one change. Before deciding the action buttons, first show the captain a playable preview comparing the Mac's row buttons with glass buttons on its own card, and build the buttons only after he picks.",
+        goal: "Build the approved INF-944 plan for the Accel iOS app as one change. Before deciding the action buttons, first show the captain a playable preview comparing the Mac's row buttons with glass buttons on its own card, and build the buttons only after he picks.",
         userWords: "the action buttons are WAY too big... looking very odd on the phone.",
         constraints: [
           {

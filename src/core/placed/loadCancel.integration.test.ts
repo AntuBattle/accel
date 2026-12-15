@@ -34,7 +34,7 @@ const busy: ResourceObservation = {
 };
 const stillClock = () => 0;
 const bin = resolve(__dirname, "../../../resources/axi-bin");
-const launcher = join(bin, "infinitary-load-axi");
+const launcher = join(bin, "accel-load-axi");
 let entry: string;
 const channels: AxiChannel[] = [];
 const lines: LoadLine[] = [];
@@ -359,7 +359,7 @@ print "moved\n"; sleep 600;`;
     program.child.stdin.end();
     expect(await program.ended).toBe(0);
     expect(program.errors()).toContain(
-      `processes its program left still run in its group, so its peak may still rise and the run stays in this computer's line until they end; infinitary-load-axi cancel ${id} stops them`,
+      `processes its program left still run in its group, so its peak may still rise and the run stays in this computer's line until they end; accel-load-axi cancel ${id} stops them`,
     );
     await expect
       .poll(() => f.line.snapshot().runs.map((run) => [run.id, run.processesLeft]))

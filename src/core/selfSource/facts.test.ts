@@ -272,7 +272,7 @@ describe("each computer's installed source", () => {
         binding: { backend },
         thinking: { level: "off" },
         tools: [],
-        instructions: "Investigate Infinitary's source.",
+        instructions: "Investigate Accel's source.",
         homeSource: sourceIdentity(readSelfSource(home.location)),
       });
       const open = () =>

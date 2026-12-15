@@ -6,7 +6,7 @@ import { ownPlaceCommandsOf, PROJECT_SETTINGS_PATH, settingsOf } from "../src/sh
 type WrappedKind = Parameters<typeof heavyRunWords.wrapped>[0];
 
 // docs/testing.md, "A local heavy run's place": this repository lists every command that takes its own
-// place in the load line, so infinitary-load-axi run starts it with no hold of its own (INF-11058 fix 4).
+// place in the load line, so accel-load-axi run starts it with no hold of its own (INF-11058 fix 4).
 it("lists each self-placing check, test and journey in a settings file that sets nothing else", () => {
   const text = readFileSync(new URL(`../${PROJECT_SETTINGS_PATH}`, import.meta.url), "utf8");
   const listed = ownPlaceCommandsOf(text);

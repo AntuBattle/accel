@@ -394,7 +394,7 @@ function requestIds(logs: unknown): string[] {
 }
 
 describe("a company's Claude Code setup in the person's settings file", () => {
-  it("receives Claude's own logs and metrics through Infinitary over OTLP/HTTP JSON, while each call is still priced live", async () => {
+  it("receives Claude's own logs and metrics through Accel over OTLP/HTTP JSON, while each call is still priced live", async () => {
     const collector = await httpCollector();
     const from = api.requests.length;
     const { notes, priced, fromClient } = await turnWithSettings(
@@ -442,7 +442,7 @@ describe("a company's Claude Code setup in the person's settings file", () => {
     for (const request of [...logs, ...metrics]) {
       expect(
         request.headers["user-agent"],
-        "Infinitary sent it, not Claude's OpenTelemetry exporter",
+        "Accel sent it, not Claude's OpenTelemetry exporter",
       ).not.toMatch(/OTel|OpenTelemetry/i);
       expect(request.headers.authorization).toBe(`Bearer ${COMPANY_TOKEN}`);
       expect(request.headers["x-helper-token"]).toBe(HELPER_TOKEN);
@@ -532,7 +532,7 @@ describe("a company's Claude Code setup in the person's settings file", () => {
     },
   );
 
-  it("gets nothing from Infinitary where an administrator's managed setup reports for Claude's client", async () => {
+  it("gets nothing from Accel where an administrator's managed setup reports for Claude's client", async () => {
     const collector = await httpCollector();
     await turnWithSettings(setup("http/json", collector.url), { managed: true });
     expect(collector.received).toEqual([]);

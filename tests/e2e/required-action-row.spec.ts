@@ -54,7 +54,7 @@ function seed(userDataDir: string): { key: string; id: string } {
             target: "the Mac mini",
             title: ACTION_TITLE,
             consequence: "Until then the Mac mini keeps the old link.",
-            instructions: ["Open Infinitary on the Mac mini.", "Choose Update now."],
+            instructions: ["Open Accel on the Mac mini.", "Choose Update now."],
             criterion: "The Mac mini reports the new version.",
             prerequisites: [],
             completion: { kind: "manual", label: "I installed it" },

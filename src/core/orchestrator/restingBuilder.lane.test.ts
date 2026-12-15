@@ -93,8 +93,8 @@ describe("a resting builder's lane (INF-10951)", () => {
   // last run can leave a job of the builder's own: stopped by the app's quit, or still running
   // at a crash.
   const lastRun = {
-    quit: { stopped: true, words: "when Infinitary stopped on the computer running it" },
-    crash: { stopped: false, words: "when Infinitary ended unexpectedly" },
+    quit: { stopped: true, words: "when Accel stopped on the computer running it" },
+    crash: { stopped: false, words: "when Accel ended unexpectedly" },
   } as const;
   for (const [how, { stopped, words }] of Object.entries(lastRun))
     it(`opens the saved conversation for its own job a ${how} cut off, told at the next start`, async () => {

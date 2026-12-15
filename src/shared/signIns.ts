@@ -685,7 +685,7 @@ export const signInWorkRequests = {
 
 /** A view never starts a sign-in whose older home cannot publish its current state. */
 export const REMOTE_SIGN_IN_UPDATE_NOTE =
-  "Update Infinitary where your first mate lives to sign in here.";
+  "Update Accel where your first mate lives to sign in here.";
 
 /** A remote sign-in's complete public state, owned by the home, never a typed answer. */
 export const deviceSignInFlowSchema = z
@@ -958,17 +958,17 @@ export function deviceSignedOutLine(event: {
     case "signed-out":
       return {
         kind: "info",
-        text: `Infinitary signed ${who} out of the ${provider} login it made.`,
+        text: `Accel signed ${who} out of the ${provider} login it made.`,
       };
     case "kept":
       return {
         kind: "info",
-        text: `Infinitary stopped using ${who}'s ${provider} login. It stays, since Infinitary did not make it.`,
+        text: `Accel stopped using ${who}'s ${provider} login. It stays, since Accel did not make it.`,
       };
     case "not-signed-out":
       return {
         kind: "warn",
-        text: `Infinitary stopped using ${who}'s ${provider} login, but could not sign it out.`,
+        text: `Accel stopped using ${who}'s ${provider} login, but could not sign it out.`,
       };
     default:
       return { kind: "info", text: `${who} is signed out of ${provider}.` };

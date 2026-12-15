@@ -358,7 +358,7 @@ describe("an Antigravity crewmate", () => {
     const init = run.log().find((entry) => entry.method === "initialize");
     expect((init?.params as { clientInfo: unknown } | undefined)?.clientInfo).toEqual({
       name: "infinitary",
-      title: "Infinitary",
+      title: "Accel",
       version: "9.9.9-test",
     });
     expect(run.log()).toContainEqual({
@@ -499,7 +499,7 @@ describe("an Antigravity crewmate", () => {
   it("refuses a model that is not Gemini, and a program that offers none", async () => {
     await expect(
       setUp({ models: [OTHER, GEMINI], turns: [] }, { model: OTHER.id }).start(),
-    ).rejects.toThrow("Infinitary runs Antigravity on Gemini models only");
+    ).rejects.toThrow("Accel runs Antigravity on Gemini models only");
     await expect(setUp({ models: [OTHER], turns: [] }).start()).rejects.toThrow(
       "Antigravity offers no Gemini model on this sign-in.",
     );
@@ -510,9 +510,7 @@ describe("an Antigravity crewmate", () => {
     const ORCH = { id: "gemini-pro-orchestrator-neon", name: "Orchestrator (Neon)" };
     await expect(
       setUp({ models: [ORCH, GEMINI], turns: [] }, { model: ORCH.id }).start(),
-    ).rejects.toThrow(
-      "Orchestrator (Neon) works only inside Antigravity, so Infinitary cannot run it.",
-    );
+    ).rejects.toThrow("Orchestrator (Neon) works only inside Antigravity, so Accel cannot run it.");
     const run = setUp({
       models: [GEMINI, ORCH],
       resume: true,
@@ -523,7 +521,7 @@ describe("an Antigravity crewmate", () => {
     expect(run.events).toContainEqual({
       type: "turn_failed",
       taskId: "task-1",
-      error: "Orchestrator (Neon) works only inside Antigravity, so Infinitary cannot run it.",
+      error: "Orchestrator (Neon) works only inside Antigravity, so Accel cannot run it.",
     });
     expect(run.events).not.toContainEqual({
       type: "model_served",
@@ -544,7 +542,7 @@ describe("an Antigravity crewmate", () => {
     expect(run.events).toContainEqual({
       type: "turn_failed",
       taskId: "task-1",
-      error: `Infinitary runs Antigravity on Gemini models only, and ${OTHER.name} is not one.`,
+      error: `Accel runs Antigravity on Gemini models only, and ${OTHER.name} is not one.`,
     });
     expect(run.events).not.toContainEqual({
       type: "model_served",
@@ -566,7 +564,7 @@ describe("an Antigravity crewmate", () => {
       turns: [[{ say: "Never." }]],
     });
     await expect(run.start()).rejects.toThrow(
-      `Infinitary runs Antigravity on Gemini models only, and ${OTHER.name} is not one.`,
+      `Accel runs Antigravity on Gemini models only, and ${OTHER.name} is not one.`,
     );
     expect(run.log()).toContainEqual({ ignoredModelSet: GEMINI.id });
     expect(run.prompts()).toEqual([]);
@@ -722,7 +720,7 @@ describe("an Antigravity crewmate", () => {
       turns: [[{ say: "Never." }]],
     });
     await expect(bare.start()).rejects.toThrow(
-      "Antigravity did not confirm the Gemini model, so Infinitary sent it no work.",
+      "Antigravity did not confirm the Gemini model, so Accel sent it no work.",
     );
     expect(bare.prompts()).toEqual([]);
 
@@ -734,7 +732,7 @@ describe("an Antigravity crewmate", () => {
       turns: [[{ say: "Never." }]],
     });
     await expect(moved.start()).rejects.toThrow(
-      `Infinitary runs Antigravity on Gemini models only, and ${OTHER.name} is not one.`,
+      `Accel runs Antigravity on Gemini models only, and ${OTHER.name} is not one.`,
     );
     expect(moved.prompts()).toEqual([]);
   });
@@ -749,7 +747,7 @@ describe("an Antigravity crewmate", () => {
       turns: [[{ say: "Never." }]],
     });
     await expect(run.start()).rejects.toThrow(
-      `Infinitary runs Antigravity on Gemini models only, and ${OTHER.name} is not one.`,
+      `Accel runs Antigravity on Gemini models only, and ${OTHER.name} is not one.`,
     );
     expect(run.prompts()).toEqual([]);
   });
@@ -769,7 +767,7 @@ describe("an Antigravity crewmate", () => {
       { resume: { backend: "antigravity", sessionId: "standin-forgotten" } },
     );
     await expect(failedReopen.start()).rejects.toThrow(
-      "Antigravity did not confirm the Gemini model, so Infinitary sent it no work.",
+      "Antigravity did not confirm the Gemini model, so Accel sent it no work.",
     );
     expect(failedReopen.log()).toContainEqual(
       expect.objectContaining({ method: "session/resume" }),
@@ -784,7 +782,7 @@ describe("an Antigravity crewmate", () => {
       turns: [[{ say: "Never." }]],
     });
     await expect(another.start()).rejects.toThrow(
-      "Antigravity did not confirm the Gemini model, so Infinitary sent it no work.",
+      "Antigravity did not confirm the Gemini model, so Accel sent it no work.",
     );
     expect(another.prompts()).toEqual([]);
   });

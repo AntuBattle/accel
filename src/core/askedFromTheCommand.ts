@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { THROUGH_THE_COMMAND, type Through } from "@shared/through";
 
 /**
- * Work the captain's own command, `infinitary-axi`, asked for
+ * Work the captain's own command, `accel-axi`, asked for
  * (docs/axi-commands.md, "Infinitary from your terminal"; INF-1895): the
  * command acts as the captain, and what it changes is recorded as the
  * captain's from the command, so the record and the first mate can tell it

@@ -31,7 +31,7 @@ export const FEEDBACK_WORDS = [
   "",
   "The card shows the checks as passed once they finish.",
 ].join("\n");
-const GOAL = "Draft a problem report for Infinitary's maker and ask the captain before it goes.";
+const GOAL = "Draft a problem report for Accel's maker and ask the captain before it goes.";
 const BODY_FILE = "feedback-report.md";
 
 const call = (scripted: ScriptedCall): ScenarioAnswer => ({ calls: [scripted] });
@@ -82,7 +82,7 @@ export const feedbackReport: Scenario =
         args: {
           id: "feedback-review",
           title: FEEDBACK_CARD_TITLE,
-          body: "<p>This is the report as it would appear on Infinitary's public project.</p>",
+          body: "<p>This is the report as it would appear on Accel's public project.</p>",
           actions: [
             { id: "publish", effect: { kind: "request_write", ask } },
             { id: "not-now", label: "Not now", declines: true },

@@ -208,21 +208,21 @@ it("resumes each fork on its own arm's words", async () => {
   const asCommands = served(commandsAt);
   // INF-10453: the client follows each row's link back from the last, so the help read written
   // before the progress note's message reaches the model ahead of it, with the bridge's answer.
-  const help = await bridgeFor(commandsFork)("infinitary-task-axi --help");
+  const help = await bridgeFor(commandsFork)("accel-task-axi --help");
   const blocks = asCommands.messages.flatMap((message) =>
     Array.isArray(message.content) ? (message.content as ServedBlock[]) : [],
   );
   const ran = (command: string) =>
     blocks.findIndex((block) => block.type === "tool_use" && block.input?.command === command);
-  const helpAt = ran("infinitary-task-axi --help");
+  const helpAt = ran("accel-task-axi --help");
   expect(helpAt).toBeGreaterThanOrEqual(0);
-  expect(helpAt).toBeLessThan(ran("infinitary-task-axi progress --text 'Reading the failed run'"));
+  expect(helpAt).toBeLessThan(ran("accel-task-axi progress --text 'Reading the failed run'"));
   const answered = blocks.find(
     (block) => block.type === "tool_result" && block.tool_use_id === blocks[helpAt]!.id,
   );
   expect(resultWords(answered)).toBe(help.trim());
   expect(asCommands.system).not.toContain("mcp__infinitary__");
-  expect(asCommands.system).toContain("infinitary-forge-axi");
+  expect(asCommands.system).toContain("accel-forge-axi");
   expect(asCommands.system).toContain(
     withAppToolWords("commands", () => crewmateBackendNote("claude")),
   );

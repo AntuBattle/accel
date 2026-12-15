@@ -77,11 +77,11 @@ export const WINDOW_ANSWER_WAIT_MS = 30_000;
 // i18n-exempt: the first mate's tool answers, served to a model, never shown
 export const WINDOW_ASK_WORDS = {
   noWindow: (name: string) =>
-    `Infinitary's window on ${name} is not connected now, or is from before it could be asked this. Open it there, then ask again.`,
+    `Accel's window on ${name} is not connected now, or is from before it could be asked this. Open it there, then ask again.`,
   noAnswer: (name: string) =>
-    `Infinitary's window on ${name} was asked but did not answer in time, so it may or may not have made the change. Look at its Settings before asking again.`,
+    `Accel's window on ${name} was asked but did not answer in time, so it may or may not have made the change. Look at its Settings before asking again.`,
   badAnswer: (name: string) =>
-    `Infinitary's window on ${name} answered in a way this computer does not read, so it may or may not have made the change. Look at its Settings before asking again.`,
+    `Accel's window on ${name} answered in a way this computer does not read, so it may or may not have made the change. Look at its Settings before asking again.`,
   notAsked: "That is not something the first mate asks of a window.",
   changedThere: (fields: readonly string[]) =>
     `This changed in this computer's own Settings since the first mate read it (${fields.join(", ")}), so nothing was changed. Read it again, then ask again.`,

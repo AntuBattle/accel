@@ -14,11 +14,11 @@ const here = { thisMac: true, host: "127.0.0.1" };
 describe("what a person reads in Terminal", () => {
   it("asks to add another Mac by its address, and another user on this Mac by its user", () => {
     expect(helperWords.ask(another, "sam")).toEqual([
-      "Infinitary on the computer at 192.168.1.20 asks to add this computer, as the user sam.",
+      "Accel on the computer at 192.168.1.20 asks to add this computer, as the user sam.",
       "It runs only the projects you give it, with sign-ins of its own.",
     ]);
     expect(helperWords.ask(here, "builder")).toEqual([
-      "Infinitary on this computer asks the user builder to run its work.",
+      "Accel on this computer asks the user builder to run its work.",
       "Builder only runs work and cannot control your first mate.",
       "Like every user on this computer, it can read files in your home folder, outside private folders such as Desktop and Documents.",
     ]);
@@ -35,7 +35,7 @@ describe("what a person reads in Terminal", () => {
       "MacBook Pro is out of reach. This computer keeps trying.",
     ]);
     expect(helperWords.quit(another, "MacBook Pro")).toEqual([
-      "Infinitary on MacBook Pro quit. This computer keeps trying.",
+      "Accel on MacBook Pro quit. This computer keeps trying.",
     ]);
     expect(helperWords.removed(another, "MacBook Pro")).toEqual([
       "MacBook Pro removed this computer.",
@@ -45,11 +45,11 @@ describe("what a person reads in Terminal", () => {
 
   it("says its home updated it, and whether it starts again by itself", () => {
     expect(helperWords.updated(another, "MacBook Pro", true)).toEqual([
-      "MacBook Pro updated Infinitary on this computer to its version.",
+      "MacBook Pro updated Accel on this computer to its version.",
       "It starts again now.",
     ]);
     expect(helperWords.updated(here, null, false)).toEqual([
-      "Infinitary on this computer updated this user to its version.",
+      "Accel on this computer updated this user to its version.",
       "Start it again to run its work.",
     ]);
   });
@@ -62,20 +62,20 @@ describe("what a person reads in Terminal", () => {
       "Joined. This computer runs work for MacBook Pro whenever sam is logged in, from the next time sam logs in.",
     ]);
     expect(helperWords.joined(here, null, "builder", "running")).toEqual([
-      "Joined. Builder runs work for Infinitary on this computer now.",
+      "Joined. Builder runs work for Accel on this computer now.",
       "It runs whenever Builder is logged in, even in the background. You can switch back.",
     ]);
     expect(helperWords.joined(here, null, "builder", "failed")).toEqual([
-      "Joined. Builder runs work for Infinitary on this computer now.",
+      "Joined. Builder runs work for Accel on this computer now.",
       "It could not set itself to start in the background.",
-      "Remove it in Infinitary on this computer, then run a new command to try again.",
+      "Remove it in Accel on this computer, then run a new command to try again.",
     ]);
   });
 
   it("says a Mac joined may open Firstmate to control its home, with no new link", () => {
     expect(helperWords.joined(another, "MacBook Pro", "sam", "running", true)).toEqual([
       "Joined. This computer runs work for MacBook Pro now, whenever sam is logged in.",
-      "Open Infinitary here any time to control it from this computer, with no new link.",
+      "Open Accel here any time to control it from this computer, with no new link.",
     ]);
     // Another user on the home's own Mac only runs work.
     expect(helperWords.joined(here, null, "builder", "running", true)).toEqual(
@@ -97,20 +97,20 @@ describe("what a person reads in Terminal", () => {
       "Remove it on MacBook Pro, then run a new command to try again.",
     ]);
     expect(helperWords.foundAgain(here, "MacBook Pro", "builder", "running")).toEqual([
-      "Found Infinitary on this computer again. Builder runs its work as before.",
+      "Found Accel on this computer again. Builder runs its work as before.",
       "It runs whenever Builder is logged in, even in the background. You can switch back.",
     ]);
     expect(helperWords.removedEarlier(moved, "MacBook Pro")).toEqual([
       "MacBook Pro removed this computer earlier.",
     ]);
     expect(helperWords.removedEarlier(here, null)).toEqual([
-      "Infinitary on this computer removed this user earlier.",
+      "Accel on this computer removed this user earlier.",
     ]);
   });
 
   it("says what removing it took away, and where unmerged work stays", () => {
     expect(helperWords.cleanedUp([])).toEqual([
-      "Infinitary removed what it set up here, with its sign-ins.",
+      "Accel removed what it set up here, with its sign-ins.",
     ]);
     expect(helperWords.cleanedUp(["/Users/sam/work/worktrees/t1"])[1]).toBe(
       "Unmerged work it could not bring home stays here, in /Users/sam/work/worktrees/t1.",
@@ -119,77 +119,77 @@ describe("what a person reads in Terminal", () => {
 
   it("reports unreadable history without claiming the work is known to be unmerged", () => {
     expect(helperWords.cleanedUp(["/work/t1"], ["/work/t1"])).toEqual([
-      "Infinitary removed what it set up here, with its sign-ins.",
-      "Infinitary could not read the work history in /work/t1, so it kept that folder and the projects it needs here.",
+      "Accel removed what it set up here, with its sign-ins.",
+      "Accel could not read the work history in /work/t1, so it kept that folder and the projects it needs here.",
     ]);
   });
 
   it("says what it could not remove yet, and when it tries again, instead of claiming it removed it", () => {
     expect(helperWords.cleanedUp([], [], ["/work/worktrees/t2"])).toEqual([
-      "Infinitary could not remove all it set up here yet, in /work/worktrees/t2.",
+      "Accel could not remove all it set up here yet, in /work/worktrees/t2.",
       "It tries again the next time this user logs in.",
     ]);
     expect(helperWords.left("MacBook Pro", ["/work/worktrees/t2"])).toEqual([
       "MacBook Pro removed this user.",
-      "This user has not joined Infinitary since.",
-      "Infinitary could not remove all it set up here yet, in /work/worktrees/t2.",
+      "This user has not joined Accel since.",
+      "Accel could not remove all it set up here yet, in /work/worktrees/t2.",
       "It tries again the next time this user logs in.",
     ]);
     // A removal cut off before it could say what it could not remove.
     expect(helperWords.left("MacBook Pro", []).slice(2)).toEqual([
-      "Infinitary has not finished removing what it set up here.",
+      "Accel has not finished removing what it set up here.",
       "It tries again the next time this user logs in.",
     ]);
     expect(helperWords.left("MacBook Pro")).toEqual([
       "MacBook Pro removed this user.",
-      "This user has not joined Infinitary since.",
+      "This user has not joined Accel since.",
     ]);
     // A join that follows clears the note, so it promises no second try.
     expect(helperWords.cleanedUp([], [], ["/work/worktrees/t2"], { triesAgain: false })).toEqual([
-      "Infinitary could not remove all it set up here, in /work/worktrees/t2.",
+      "Accel could not remove all it set up here, in /work/worktrees/t2.",
     ]);
   });
 
   it("says what became of this user's Claude login, made by Firstmate or there before it", () => {
     expect(helperWords.cleanedUp([], [], [], { claude: "signed-out" })).toEqual([
-      "Infinitary removed what it set up here, with its sign-ins.",
-      "Infinitary signed this user out of the Claude login it made.",
+      "Accel removed what it set up here, with its sign-ins.",
+      "Accel signed this user out of the Claude login it made.",
     ]);
     expect(helperWords.cleanedUp([], [], [], { claude: "kept" })).toEqual([
-      "Infinitary removed what it set up here, with its sign-ins.",
-      "This user's own Claude login stays, since Infinitary did not make it.",
+      "Accel removed what it set up here, with its sign-ins.",
+      "This user's own Claude login stays, since Accel did not make it.",
     ]);
     expect(helperWords.cleanedUp([], [], [], { claude: "not-signed-out" }).slice(1)).toEqual([
-      "Infinitary could not sign this user out of the Claude login it made.",
+      "Accel could not sign this user out of the Claude login it made.",
       "To end it, sign out in Claude Code.",
     ]);
     // Begun outside this user's login session: the work's own run signs it out.
     expect(helperWords.cleanedUp([], [], [], { triesAgain: false, claude: "later" })).toEqual([
-      "Infinitary removed what it set up here, with its sign-ins.",
-      "Infinitary signs this user out of the Claude login it made the next time it runs as this user.",
+      "Accel removed what it set up here, with its sign-ins.",
+      "Accel signs this user out of the Claude login it made the next time it runs as this user.",
     ]);
     // `status` says the sign-out that waits, never the record's path.
     expect(helperWords.left("MacBook Pro", [], "removed", true)).toEqual([
       "MacBook Pro removed this user.",
-      "This user has not joined Infinitary since.",
-      "Infinitary signs this user out of the Claude login it made the next time it runs as this user.",
+      "This user has not joined Accel since.",
+      "Accel signs this user out of the Claude login it made the next time it runs as this user.",
     ]);
     // The run that signs out a login a join left says it alone.
     expect(helperWords.claudeLogin("signed-out")).toEqual([
-      "Infinitary signed this user out of the Claude login it made.",
+      "Accel signed this user out of the Claude login it made.",
     ]);
   });
 
   it("asks before it leaves a home that does not answer, and says it left rather than that it was removed", () => {
     expect(helperWords.askLeave("MacBook Pro")).toEqual([
       "This user runs work for MacBook Pro, which does not answer.",
-      "Joining leaves it: Infinitary removes what it set up here for MacBook Pro, with its sign-ins.",
+      "Joining leaves it: Accel removes what it set up here for MacBook Pro, with its sign-ins.",
       "Work that never merged stays on this computer.",
     ]);
     expect(helperWords.leftHome("MacBook Pro")).toEqual(["This user left MacBook Pro."]);
     expect(helperWords.left("MacBook Pro", null, "left")).toEqual([
       "This user left MacBook Pro.",
-      "This user has not joined Infinitary since.",
+      "This user has not joined Accel since.",
     ]);
   });
 

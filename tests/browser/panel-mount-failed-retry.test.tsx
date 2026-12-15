@@ -10,7 +10,7 @@ import { openSize, openWindow } from "./window";
  * panel before the reason was typed (INF-7112's reproduction).
  */
 const ELECTRON_REJECTION =
-  "Error invoking remote method 'inf:frames:mount': PanelMountError: This panel shows once Infinitary here and on the computer where your first mate lives are on the same version.";
+  "Error invoking remote method 'inf:frames:mount': PanelMountError: This panel shows once Accel here and on the computer where your first mate lives are on the same version.";
 
 test("a mount that fails for no typed reason shows one plain line, and Retry asks again", async () => {
   // The window may mount a panel more than once as it settles; each fails until Retry.

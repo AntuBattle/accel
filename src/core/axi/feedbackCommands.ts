@@ -6,7 +6,7 @@ import type { AxiArguments, TaskAxiCli } from "./cli";
 import type { ChannelReply } from "./protocol";
 
 /**
- * `infinitary-feedback-axi`, the feedback command (docs/axi-commands.md,
+ * `accel-feedback-axi`, the feedback command (docs/axi-commands.md,
  * "The feedback command"; docs/feedback.md): a crewmate drafting a /feedback
  * report reads the diagnostics the issue carries, looks for similar issues
  * on Infinitary's own public project and keeps its draft for the captain's
@@ -39,7 +39,7 @@ export type FeedbackConnection = {
 
 // i18n-exempt: the feedback command's answers are read by a crewmate, in English
 const DESCRIPTION =
-  "A /feedback report for Infinitary's maker: the diagnostics it carries, similar issues on Infinitary's own public project, and a draft kept for the captain's click. Nothing is published before that click.";
+  "A /feedback report for Accel's maker: the diagnostics it carries, similar issues on Accel's own public project, and a draft kept for the captain's click. Nothing is published before that click.";
 
 // i18n-exempt: the feedback command's answers are read by a crewmate, in English
 const HELP = [
@@ -107,7 +107,7 @@ export function feedbackAxi(
       similar: {
         usage: "similar <words>",
         description:
-          "Search Infinitary's own public project for issues, open and closed, matching the words: number, title, state, comments and reactions.",
+          "Search Accel's own public project for issues, open and closed, matching the words: number, title, state, comments and reactions.",
         run: async (args, connection) => {
           const words = args.positional.join(" ").trim();
           if (!words)

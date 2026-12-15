@@ -78,7 +78,7 @@ test("the isolated source work entry reports its version", async () => {
     },
   );
   const version = JSON.parse(readFileSync("package.json", "utf8")).version;
-  expect(result.stdout.trim()).toBe(`Infinitary ${version} · contract ${PROTOCOL_VERSION}`);
+  expect(result.stdout.trim()).toBe(`Accel ${version} · contract ${PROTOCOL_VERSION}`);
   await test.info().attach("source-work-version", {
     body: result.stdout,
     contentType: "text/plain",

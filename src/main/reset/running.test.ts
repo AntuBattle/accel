@@ -13,7 +13,7 @@ import { type RunningResetSeams, runReset } from "./running";
  */
 
 function seams(overrides: Partial<RunningResetSeams> = {}) {
-  const dataDir = join(scratchDir("inf-reset-running-"), "Infinitary");
+  const dataDir = join(scratchDir("inf-reset-running-"), "Accel");
   mkdirSync(dataDir);
   const steps: string[] = [];
   const base: RunningResetSeams = {

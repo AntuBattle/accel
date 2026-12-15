@@ -288,7 +288,7 @@ const prompts = (run: Run) => run.sessions.flatMap((session) => session.prompts)
 const refusals = (run: Run) =>
   run.homeQuota.pushed.windowsFor(ACCOUNT).filter((window) => window.status === "rejected");
 
-describe("a spent allowance on a login Infinitary does not read", () => {
+describe("a spent allowance on a login Accel does not read", () => {
   let home: string;
   let savedHome: string | undefined;
   let savedConfigDir: string | undefined;

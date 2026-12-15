@@ -12,7 +12,7 @@ export function createSqlProcessSpawner(entryPath: string): HostChildSpawner {
   return {
     spawn: (): HostChildProcess => {
       const child = utilityProcess.fork(entryPath, [], {
-        serviceName: "Infinitary Records",
+        serviceName: "Accel Records",
         stdio: "inherit",
       });
       let exited = false;

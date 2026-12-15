@@ -36,7 +36,7 @@ export type Loopback = {
 
 /** The browser's page after the sign-in; its words name the place, which may hold markup, so they are escaped. */
 function page(words: string): string {
-  return `<!doctype html><meta charset="utf-8"><title>Infinitary</title><body style="font:15px system-ui;margin:3em">${escapeHtml(words)}</body>`;
+  return `<!doctype html><meta charset="utf-8"><title>Accel</title><body style="font:15px system-ui;margin:3em">${escapeHtml(words)}</body>`;
 }
 
 /**

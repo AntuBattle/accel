@@ -123,7 +123,7 @@ function fixture(
 const STRIPE = { name: "Stripe test key", place: "Test" };
 
 describe("asking to keep a secret", () => {
-  it("raises Infinitary's own card with one masked field per secret and keeps both with one click", async () => {
+  it("raises Accel's own card with one masked field per secret and keeps both with one click", async () => {
     const f = fixture();
     const answer = await f.settings.askToKeep("task-a", {
       id: "checkout",

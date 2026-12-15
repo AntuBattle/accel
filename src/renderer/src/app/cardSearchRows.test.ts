@@ -78,7 +78,7 @@ it("explains why a put-aside card cannot return in a read-only view", () => {
     },
   };
   expect(cardSearchRows(remote, "rollback", () => ({}))[0]?.refusal).toBe(
-    "Update Infinitary on Studio to make changes",
+    "Update Accel on Studio to make changes",
   );
   expect(cardSearchRows(remote, "pricing", () => ({}))[0]?.refusal).toBeNull();
 });

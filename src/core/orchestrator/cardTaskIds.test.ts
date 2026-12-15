@@ -28,7 +28,7 @@ describe("the app's own cards about a task", () => {
               target: "the Mac mini",
               title: "Install the new version",
               consequence: "Until then it keeps the old one.",
-              instructions: ["Open Infinitary there."],
+              instructions: ["Open Accel there."],
               criterion: "It reports the new version.",
               prerequisites: [],
               completion: { kind: "manual", label: "I installed it" },

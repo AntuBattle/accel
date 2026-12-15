@@ -118,7 +118,7 @@ export class FarBuilds {
     } catch (error) {
       if (error instanceof PublishedBuildError && error.reason === "mismatch")
         return { refusal: "build-unverified" };
-      console.warn("[devices] could not get the published Windows Infinitary:", error);
+      console.warn("[devices] could not get the published Windows Accel:", error);
       return { refusal: "no-build" };
     }
   }
@@ -158,7 +158,7 @@ export class FarBuilds {
     } catch (error) {
       if (error instanceof PublishedBuildError && error.reason === "mismatch")
         return { refusal: "build-unverified" };
-      console.warn("[devices] could not get a published Infinitary:", error);
+      console.warn("[devices] could not get a published Accel:", error);
       return { refusal: "no-build" };
     }
   }
@@ -189,7 +189,7 @@ export function copyStream(build: FarBuild): {
     const ended = new Promise<void>((resolve, reject) => {
       tar.once("error", reject);
       tar.once("close", (code) =>
-        code === 0 ? resolve() : reject(new Error(`Packing Infinitary stopped (${code}).`)),
+        code === 0 ? resolve() : reject(new Error(`Packing Accel stopped (${code}).`)),
       );
     });
     return {

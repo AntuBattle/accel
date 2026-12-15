@@ -43,7 +43,7 @@ function computer(
   const appData = scratchDir("infinitary-move-work-");
   const homeDir = scratchDir("infinitary-move-work-home-");
   const older = join(appData, "firstmate-3000");
-  const own = join(appData, "infinitary");
+  const own = join(appData, "accel");
   const work = join(older, "work");
   mkdirSync(join(work, "tasks", "t1"), { recursive: true });
   mkdirSync(join(work, "app"), { recursive: true });
@@ -129,8 +129,8 @@ function computer(
   return { older, own, work, app, place, asked, agentFile, notes, run };
 }
 
-describe("Infinitary's run that finds its work in Firstmate 3000's folder", () => {
-  it("moves the folder into its own, then hands its background to Infinitary's label there", async () => {
+describe("Accel's run that finds its work in Firstmate 3000's folder", () => {
+  it("moves the folder into its own, then hands its background to Accel's label there", async () => {
     const at = computer();
     expect(at.place.dataDir).toBe(at.work);
     expect(await at.run()).toEqual({ kind: "handed-over" });
@@ -176,7 +176,7 @@ describe("Infinitary's run that finds its work in Firstmate 3000's folder", () =
     );
   });
 
-  it("goes on from the new folder when the service manager refuses Infinitary's agent, and points the old one there for its next load", async () => {
+  it("goes on from the new folder when the service manager refuses Accel's agent, and points the old one there for its next load", async () => {
     const at = computer({ refuses: OWN_LABEL });
     expect(await at.run()).toEqual({ kind: "here", dataDir: join(at.own, "work") });
     const work = join(at.own, "work");
@@ -246,7 +246,7 @@ describe("Infinitary's run that finds its work in Firstmate 3000's folder", () =
     expect(at.asked).toEqual([]);
   });
 
-  it("leaves the work where it is when its agent is under Infinitary's label already", async () => {
+  it("leaves the work where it is when its agent is under Accel's label already", async () => {
     const at = computer({ agent: "own" });
     expect(await at.run()).toEqual({ kind: "stayed", dataDir: at.work });
     expect(existsSync(at.own)).toBe(false);

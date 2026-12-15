@@ -319,15 +319,14 @@ export const KEYCHAIN_VALUE_FAILURE_DETAIL: Record<KeychainValueFailure, string>
   keychain_needs_grant:
     "macOS needs your permission to read your sign-in. Retry, then choose Always Allow so it only asks once.",
   keychain_no_interactive_session:
-    "Infinitary was started where macOS can't ask for your saved passwords. Relaunch it from the Dock, then Retry and allow the read.",
+    "Accel was started where macOS can't ask for your saved passwords. Relaunch it from the Dock, then Retry and allow the read.",
   keychain_read_incomplete:
-    "Reading your sign-in didn't finish this time. Infinitary tries again on the next refresh.",
+    "Reading your sign-in didn't finish this time. Accel tries again on the next refresh.",
 };
 
 const ASKS_THERE =
-  "Infinitary can't read this allowance there: macOS asks before it may read your sign-in, and nobody may be at that screen to answer.";
-const UNREADABLE_THERE =
-  "Your sign-in there couldn't be read. Infinitary tries again in a few minutes.";
+  "Accel can't read this allowance there: macOS asks before it may read your sign-in, and nobody may be at that screen to answer.";
+const UNREADABLE_THERE = "Your sign-in there couldn't be read. Accel tries again in a few minutes.";
 
 /**
  * The same failures on a computer that runs work, drawn at the home in that
@@ -338,9 +337,9 @@ const UNREADABLE_THERE =
  */
 export const KEYCHAIN_VALUE_FAILURE_THERE: Record<KeychainValueFailure, string> = {
   keychain_locked:
-    "macOS has locked the saved passwords there. Infinitary reads this allowance again once they are unlocked.",
+    "macOS has locked the saved passwords there. Accel reads this allowance again once they are unlocked.",
   keychain_access_denied:
-    "macOS there didn't let Infinitary read your sign-in, so this allowance isn't read.",
+    "macOS there didn't let Accel read your sign-in, so this allowance isn't read.",
   keychain_prompt_timeout: ASKS_THERE,
   keychain_unavailable: UNREADABLE_THERE,
   keychain_unreadable: UNREADABLE_THERE,

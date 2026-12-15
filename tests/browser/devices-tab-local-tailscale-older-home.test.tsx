@@ -31,7 +31,7 @@ const OLDER_HOME: ThisMac = {
   devicesNeedUpdateThere: true,
 };
 
-test("while the first mate's computer runs an older Infinitary, its update line replaces this computer's Tailscale", async () => {
+test("while the first mate's computer runs an older Accel, its update line replaces this computer's Tailscale", async () => {
   const bridge = fakeBridge(freshHome());
   bridge.answer("inf:devices:this-mac", OLDER_HOME);
   bridge.answer("inf:devices:local-tailscale:get", DEFAULT_TAILSCALE_STATUS);

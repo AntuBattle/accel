@@ -101,7 +101,7 @@ describe("a phone's usage events reach Diagnostics through its computer", () => 
     expect(launch?.payload).toMatchObject({
       website: "site-1",
       hostname: "ios",
-      title: "Infinitary",
+      title: "Accel",
       name: "ios_launch",
       data: { device: "iphone", version: "0.1.0" },
     });

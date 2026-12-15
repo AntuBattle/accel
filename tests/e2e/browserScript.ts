@@ -18,7 +18,7 @@ export const MOCK_LEAVE_WAITING = "Leave waiting";
 
 /**
  * A crewmate's browser command, as it runs it in its shell
- * (docs/axi-commands.md): `infinitary-browser-axi` and its arguments, each one
+ * (docs/axi-commands.md): `accel-browser-axi` and its arguments, each one
  * shell word. Pi serves the shell as `bash` and Claude's client as `Bash`
  * (`servedToolName`), so one script drives both.
  */

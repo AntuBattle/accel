@@ -29,7 +29,7 @@ describe("the work notice", () => {
       workSetup: { state: "blocked", reason: "local-network" },
     });
     expect(text).toBe(
-      "The work this computer runs for MacBook Pro in the background has not reached it: macOS has not let Infinitary use your local network. Allow it in System Settings › Privacy & Security › Local Network, then try again.",
+      "The work this computer runs for MacBook Pro in the background has not reached it: macOS has not let Accel use your local network. Allow it in System Settings › Privacy & Security › Local Network, then try again.",
     );
     const html = renderToStaticMarkup(
       <WorkSetupNoticeView

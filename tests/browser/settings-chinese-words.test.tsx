@@ -67,7 +67,7 @@ const ENGLISH_LEFT: Record<Tab, readonly string[]> = {
     "Connections",
     "Nothing connected yet.",
     "MCP server",
-    "Infinitary command",
+    "Accel command",
     "Programs on this computer",
     "Turn it on to see the line to run.",
     "Private sites",

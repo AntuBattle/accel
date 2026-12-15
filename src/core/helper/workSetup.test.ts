@@ -90,7 +90,7 @@ describe("a Mac's window checking its work", () => {
     expect(background).not.toHaveBeenCalled();
   });
 
-  it("never writes over work a newer Infinitary saved, and names it", async () => {
+  it("never writes over work a newer Accel saved, and names it", async () => {
     const dataDir = workDir();
     const grant = grantFor("studio");
     new JoinedHome(dataDir).join(grant, 1_000);
@@ -200,7 +200,7 @@ describe("a Mac a command or its address added, opened later as a window", () =>
     });
     expect(found).toEqual({ state: "running" });
     expect(background).toHaveBeenCalledWith({
-      launcher: { executable: join(kept, "Contents", "MacOS", "Infinitary"), args: [] },
+      launcher: { executable: join(kept, "Contents", "MacOS", "Accel"), args: [] },
       app: kept,
     });
   });
@@ -211,7 +211,7 @@ describe("a Mac a command or its address added, opened later as a window", () =>
     // The record names a copy that was deleted since.
     writeInstalled(dataDir, {
       service: { label: "com.infinitary.work", file: join(dataDir, "agent.plist") },
-      app: join(dataDir, "app", "Infinitary.app"),
+      app: join(dataDir, "app", "Accel.app"),
     });
     const background = takesTheFolder(dataDir);
     const found = await setUpWork({ dataDir, grant, name: null, joinedAt: 2_000, background });
@@ -223,14 +223,14 @@ describe("a Mac a command or its address added, opened later as a window", () =>
 
 /** A copy of the app kept beside the work, as a command's join keeps one. */
 function keptCopy(dataDir: string): string {
-  const kept = join(dataDir, "app", "Infinitary.app");
+  const kept = join(dataDir, "app", "Accel.app");
   mkdirSync(join(kept, "Contents", "MacOS"), { recursive: true });
-  writeFileSync(join(kept, "Contents", "MacOS", "Infinitary"), "#!/bin/sh\n", { mode: 0o755 });
+  writeFileSync(join(kept, "Contents", "MacOS", "Accel"), "#!/bin/sh\n", { mode: 0o755 });
   return kept;
 }
 
 describe("where an app runs from", () => {
-  const app = "Infinitary.app/Contents/MacOS/Infinitary";
+  const app = "Accel.app/Contents/MacOS/Infinitary";
   it("does not last on a disk image or in a moved-aside copy, on a Mac only", () => {
     const readOnly = () => false;
     expect(placeDoesNotLast(`/Volumes/Infinitary/${app}`, "darwin", readOnly)).toBe(true);

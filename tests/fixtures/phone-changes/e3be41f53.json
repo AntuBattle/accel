@@ -17,7 +17,7 @@
     "release-notes/changes/integrations-tab.json",
     "release-notes/pictures/integrations-tab-dark.webp",
     "release-notes/pictures/integrations-tab-light.webp",
-    "resources/axi-bin/infinitary-integrations-axi",
+    "resources/axi-bin/accel-integrations-axi",
     "scripts/extract-dispatch-corpus.ts",
     "scripts/replay/engine.ts",
     "src/core/axi/axiProcess.ts",

@@ -764,7 +764,7 @@ describe("FirstmateAgent", () => {
     await tick();
   });
 
-  it("names infinitary-axi beside the captain's words, choices, clicks and thread lines it sent, and never beside the window's (INF-3898 piece 2)", async () => {
+  it("names accel-axi beside the captain's words, choices, clicks and thread lines it sent, and never beside the window's (INF-3898 piece 2)", async () => {
     const start = Date.parse("2026-11-12T09:00:00Z");
     vi.setSystemTime(start);
     const { agent, db, session, supervisor, tasks } = setup({
@@ -789,20 +789,18 @@ describe("FirstmateAgent", () => {
     asTheCommand(() => supervisor.cardActions.act(courseId, "change"));
     await tick();
     const served = session.prompts[1] as string;
-    expect(served).toContain(`Choice on card "Pick a course" (${courseId}), from infinitary-axi.`);
+    expect(served).toContain(`Choice on card "Pick a course" (${courseId}), from accel-axi.`);
     const context = decodeContext(served);
     expect((context.captain_resolutions as string[]).slice(1)).toEqual([
-      `- card ${courseId} (decision) "Pick a course" no task: chose "Plot new course", from infinitary-axi, just now`,
+      `- card ${courseId} (decision) "Pick a course" no task: chose "Plot new course", from accel-axi, just now`,
       expect.stringMatching(
         new RegExp(
-          `^- task ${key("t1")} \\(task_id: t1\\) "Write the ADR": the captain started it from infinitary-axi, [^;]+; a crewmate is on it$`,
+          `^- task ${key("t1")} \\(task_id: t1\\) "Write the ADR": the captain started it from accel-axi, [^;]+; a crewmate is on it$`,
         ),
       ),
     ]);
     expect(context.thread_activity as string[]).toContainEqual(
-      expect.stringContaining(
-        'last from captain from infinitary-axi just now - "Which checks ran?"',
-      ),
+      expect.stringContaining('last from captain from accel-axi just now - "Which checks ran?"'),
     );
     session.emitTurnEnd("Noted.");
     session.resolveNextPrompt();
@@ -810,14 +808,14 @@ describe("FirstmateAgent", () => {
 
     // Words the command sent say so in the captain's own part; the window's never do.
     await asTheCommand(() => agent.converse("What is waiting on me?"));
-    expect(session.prompts[2]).toContain("What is waiting on me?\n\n(Sent from infinitary-axi.)");
+    expect(session.prompts[2]).toContain("What is waiting on me?\n\n(Sent from accel-axi.)");
     session.emitTurnEnd("Two cards.");
     session.resolveNextPrompt();
     await tick();
     thread.appendMessage({ cardId: "card-t2-1", who: "captain", text: "And the lint?" });
     await agent.converse("Thanks.");
     expect(session.prompts[3]).toContain("Thanks.");
-    expect(session.prompts[3]).not.toContain("infinitary-axi");
+    expect(session.prompts[3]).not.toContain("accel-axi");
     session.resolveNextPrompt();
     await tick();
   });

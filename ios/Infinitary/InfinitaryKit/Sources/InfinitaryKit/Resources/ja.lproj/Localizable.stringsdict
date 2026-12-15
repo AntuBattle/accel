@@ -112,7 +112,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>待っている作業を続けるため、Infinitary が %1$@ の保存済みのリセットを使いました。残りは %2$ld 回分です。</string>
+      <string>待っている作業を続けるため、Accel が %1$@ の保存済みのリセットを使いました。残りは %2$ld 回分です。</string>
     </dict>
   </dict>
   <key>automationPanelActiveCount</key>
@@ -1162,7 +1162,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>Google はまだオンにしていません。Enable のあと数分かかることがあります。Infinitary は確認を続けます。</string>
+      <string>Google はまだオンにしていません。Enable のあと数分かかることがあります。Accel は確認を続けます。</string>
     </dict>
   </dict>
   <key>integrationsGoogleServiceOffDetail</key>
@@ -2618,7 +2618,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>Infinitary に表示された %1$ld 件のシークレットの使い方を、今回も、次に尋ねられたときも許可します。</string>
+      <string>Accel に表示された %1$ld 件のシークレットの使い方を、今回も、次に尋ねられたときも許可します。</string>
     </dict>
   </dict>
   <key>secretsRowsConfirmOnce</key>
@@ -2632,7 +2632,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>Infinitary に表示された %1$ld 件のシークレットの使い方を、そのまま1回だけ許可します。</string>
+      <string>Accel に表示された %1$ld 件のシークレットの使い方を、そのまま1回だけ許可します。</string>
     </dict>
   </dict>
   <key>secretsRowsConfirmTask</key>
@@ -2646,7 +2646,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>Infinitary に表示された %1$ld 個のプログラムが、それぞれのタスクが終わるまでそのシークレットを使えるようにします。</string>
+      <string>Accel に表示された %1$ld 個のプログラムが、それぞれのタスクが終わるまでそのシークレットを使えるようにします。</string>
     </dict>
   </dict>
   <key>secretsRowsTitle</key>
@@ -2730,7 +2730,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>新しいイベントが届くたびに実行します。Infinitary は%1$ld分ごとに確認します。</string>
+      <string>新しいイベントが届くたびに実行します。Accel は%1$ld分ごとに確認します。</string>
     </dict>
   </dict>
   <key>settingsDecisionsAnswerTagsFit</key>
@@ -2800,7 +2800,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%1$ld件のタスクが停止します。そのあと Infinitary が、そちらで準備したものをサインインとともに削除します。</string>
+      <string>%1$ld件のタスクが停止します。そのあと Accel が、そちらで準備したものをサインインとともに削除します。</string>
     </dict>
   </dict>
   <key>settingsDevicesRemoveTasksStopOn</key>
@@ -2814,7 +2814,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%2$@ の%1$ld件のタスクが停止します。そのあと Infinitary が、そちらで準備したものをサインインとともに削除します。</string>
+      <string>%2$@ の%1$ld件のタスクが停止します。そのあと Accel が、そちらで準備したものをサインインとともに削除します。</string>
     </dict>
   </dict>
   <key>settingsDevicesStandbyCatchingUp</key>

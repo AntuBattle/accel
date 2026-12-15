@@ -44,7 +44,7 @@ export function handoverHost(
 /** The words a task whose computer cannot take its pictures refuses them with, before anything is sent. */
 // i18n-exempt: thrown as an Error, as the brief's refusal always was
 export const HANDOVER_UPDATE_REFUSAL =
-  "Update Infinitary on the work computer before it can receive this message’s attachments.";
+  "Update Accel on the work computer before it can receive this message’s attachments.";
 
 /** The same refusal for a message refused whole, before any of it is recorded or sent. */
 // i18n-exempt: thrown as an Error, as the brief's refusal always was

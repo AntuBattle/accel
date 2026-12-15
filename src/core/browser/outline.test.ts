@@ -451,7 +451,7 @@ describe("the page outline", () => {
       "There is no g2:e9 on the page now.",
     );
     expect(refusedRefWords("g1:e3", { kind: "other-page", page: 1, current: 2 })).toBe(
-      "g1:e3 is a ref on page 1, and your commands act on page 2 now. Use this page's refs, or switch with `infinitary-browser-axi selectpage 1`.",
+      "g1:e3 is a ref on page 1, and your commands act on page 2 now. Use this page's refs, or switch with `accel-browser-axi selectpage 1`.",
     );
     expect(refusedRefWords("g1:e44", { kind: "earlier-page" })).toContain(
       `g1:e44 ${REF_FROM_EARLIER_PAGE}, so it is not used on the page now.`,
@@ -467,7 +467,7 @@ describe("the page outline", () => {
     );
     // Each one but the other page's sends the crewmate to the refs it has now.
     expect(refusedRefWords("g1:e44", { kind: "earlier-page" })).toContain(
-      "Use a ref from the latest answer, or run `infinitary-browser-axi snapshot` for the page's refs now.",
+      "Use a ref from the latest answer, or run `accel-browser-axi snapshot` for the page's refs now.",
     );
   });
 

@@ -92,16 +92,16 @@ describe("appCommandLines", () => {
       appCommandLines(holding("report", "note_progress", "start_program", "tasks", "emit_card")),
     ).toEqual([
       [
-        "- `infinitary-task-axi`: Report finished work, note timeline progress, start programs, and query the task record.",
-        '  - `infinitary-task-axi report --text "<text>" --summary "<summary>"`',
-        "  - `infinitary-task-axi progress --text \"<text>\" --plan-json <{label: string; short: string; state: 'done'|'current'|'next'|'skipped'}[]>`",
+        "- `accel-task-axi`: Report finished work, note timeline progress, start programs, and query the task record.",
+        '  - `accel-task-axi report --text "<text>" --summary "<summary>"`',
+        "  - `accel-task-axi progress --text \"<text>\" --plan-json <{label: string; short: string; state: 'done'|'current'|'next'|'skipped'}[]>`",
         `    ${NOTE_PROGRESS_TOOL_DESCRIPTION}`,
-        "  - `infinitary-task-axi program`",
-        '  - `infinitary-task-axi tasks --key "<key>"`',
+        "  - `accel-task-axi program`",
+        '  - `accel-task-axi tasks --key "<key>"`',
       ].join("\n"),
       [
-        "- `infinitary-card-axi`: Show cards to the captain.",
-        '  - `infinitary-card-axi emit --title "<title>"`',
+        "- `accel-card-axi`: Show cards to the captain.",
+        '  - `accel-card-axi emit --title "<title>"`',
       ].join("\n"),
     ]);
   });
@@ -111,14 +111,14 @@ describe("appCommandLines", () => {
       appCommandLines(holding("github_read", "github_write", "read_workflow", "prepare_change")),
     ).toEqual([
       [
-        "- `infinitary-change-axi`: Prepare change stories.",
-        "  - `infinitary-change-axi prepare --story <json|@file>`",
+        "- `accel-change-axi`: Prepare change stories.",
+        "  - `accel-change-axi prepare --story <json|@file>`",
       ].join("\n"),
       [
-        "- `infinitary-forge-axi`: Read where your project lives, write where your project lives, and inspect CI workflow runs and logs.",
-        '  - `infinitary-forge-axi read --path "<path>" --fields "<fields>" --fields "<fields>"`',
-        '  - `infinitary-forge-axi write --method <POST|PATCH|PUT|DELETE> --path "<path>"`',
-        "  - `infinitary-forge-axi workflow --run-id <runId>`",
+        "- `accel-forge-axi`: Read where your project lives, write where your project lives, and inspect CI workflow runs and logs.",
+        '  - `accel-forge-axi read --path "<path>" --fields "<fields>" --fields "<fields>"`',
+        '  - `accel-forge-axi write --method <POST|PATCH|PUT|DELETE> --path "<path>"`',
+        "  - `accel-forge-axi workflow --run-id <runId>`",
       ].join("\n"),
     ]);
   });

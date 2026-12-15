@@ -11,9 +11,9 @@ import type { AccessAsk, AccessRun } from "../../src/core/storage/ownerOnly";
 import { scratchDir } from "./scratchDirs";
 
 /** A zip as a release publishes for Windows: `program` at its top, beside its resources. */
-export function windowsZip(version: string, program = "Infinitary.exe"): string {
+export function windowsZip(version: string, program = "Accel.exe"): string {
   const from = scratchDir("windows-zip-");
-  writeFileSync(join(from, program), `Infinitary ${version}\n`);
+  writeFileSync(join(from, program), `Accel ${version}\n`);
   mkdirSync(join(from, "resources"));
   writeFileSync(join(from, "resources", "app.asar"), "app\n");
   const zip = join(scratchDir("windows-zip-out-"), `Infinitary-${version}-windows-x64.zip`);

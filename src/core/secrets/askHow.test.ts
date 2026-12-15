@@ -15,7 +15,7 @@ import type { WaitingSecretAsk } from "./asks";
 const BITBUCKET = [
   "<ol>",
   '<li>Open <a href="https://bitbucket.org/account/settings/api-tokens/">bitbucket.org/account/settings/api-tokens</a> and choose <strong>Create API token with scopes</strong>.</li>',
-  "<li>Name it <code>Infinitary</code> and pick an expiry.</li>",
+  "<li>Name it <code>Accel</code> and pick an expiry.</li>",
   '<li>Tick these scopes:<ul class="inf-grid"><li><code>read:repository:bitbucket</code></li><li><code>read:pullrequest:bitbucket</code></li><li><code>write:pullrequest:bitbucket</code></li></ul></li>',
   "<li>Copy the token: Bitbucket shows it only once.</li>",
   "</ol>",

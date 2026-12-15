@@ -11,7 +11,7 @@ import { fencedSpans, fenceReminder } from "@shared/outsideData";
  *
  * Words read before the fence existed carry no mark. A conversation still
  * shows the call that fetched them - the first mate's `use_integration`,
- * or a crewmate's `infinitary-integrations-axi call` - so the result of
+ * or a crewmate's `accel-integrations-axi call` - so the result of
  * such a call goes whole (`LegacyCalls`), dated by its own line.
  */
 
@@ -55,7 +55,7 @@ const CLOSING = /\[\[\/([a-z][a-z0-9-]*) fence=([0-9a-f]{16})\]\]/g;
 const ANSWERED_CALL = /"(?:toolCallId|tool_use_id)"\s*:\s*("(?:[^"\\]|\\.)*")/g;
 
 /** The integrations command a crewmate calls an action through (`src/core/axi/integrationCommands.ts`). */
-const COMMAND_CALL = /infinitary-integrations-axi\s+call\s+(?:'([^']*)'|"([^"]*)"|([^\s'"]+))/g;
+const COMMAND_CALL = /accel-integrations-axi\s+call\s+(?:'([^']*)'|"([^"]*)"|([^\s'"]+))/g;
 
 /** What one rewrite did: the text after it, and how many spans and results it replaced. */
 export type Scrubbed<T> = { value: T; replaced: number };
@@ -253,10 +253,7 @@ const NEWLINE = 0x0a;
 
 /** What every fenced span holds, and every call that fetched words before the fence, as bytes. */
 export const FENCE_HINT = Buffer.from("[[");
-export const CALL_HINTS = [
-  Buffer.from("use_integration"),
-  Buffer.from("infinitary-integrations-axi"),
-];
+export const CALL_HINTS = [Buffer.from("use_integration"), Buffer.from("accel-integrations-axi")];
 
 /**
  * About how many bytes of a saved JSONL record one step decodes and reads:
@@ -335,8 +332,7 @@ export class JsonLineScrub {
     // A call that fetched a label's words names `use_integration` or the
     // integrations command; a result is read only once such a call was collected.
     const calling =
-      watchesCalls &&
-      (line.includes("use_integration") || line.includes("infinitary-integrations-axi"));
+      watchesCalls && (line.includes("use_integration") || line.includes("accel-integrations-axi"));
     const callish =
       calling ||
       (this.collected &&

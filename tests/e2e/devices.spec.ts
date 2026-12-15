@@ -65,10 +65,10 @@ for (const operation of ["download", "fallback"] as const) {
       test.setTimeout(120_000);
       process.env.PI_OFFLINE = "1";
       const standIn = (marker: string) => {
-        const bundle = join(scratchDir("infinitary-e2e-command-app-"), "Infinitary.app");
+        const bundle = join(scratchDir("infinitary-e2e-command-app-"), "Accel.app");
         mkdirSync(join(bundle, "Contents", "MacOS"), { recursive: true });
         mkdirSync(join(bundle, "Contents", "Resources"), { recursive: true });
-        writeFileSync(join(bundle, "Contents", "MacOS", "Infinitary"), "#!/bin/sh\n", {
+        writeFileSync(join(bundle, "Contents", "MacOS", "Accel"), "#!/bin/sh\n", {
           mode: 0o755,
         });
         writeFileSync(join(bundle, "Contents", "Resources", "marker"), `${marker}\n`);

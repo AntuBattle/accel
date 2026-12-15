@@ -97,7 +97,7 @@ export function resetsFor(input: {
      */
     forController: async (): Promise<void> => {
       const reset = here;
-      if (!reset) throw new Error("Infinitary is still starting.");
+      if (!reset) throw new Error("Accel is still starting.");
       setImmediate(() => {
         reset({ kind: "for-controller" }).catch((error: unknown) =>
           console.warn(`[reset] the reset another computer asked failed: ${String(error)}`),

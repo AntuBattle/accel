@@ -71,17 +71,17 @@ describe("a lone required text given without its flag", () => {
   it("fills the one required string field of progress, report, close and read", async () => {
     for (const [command, argv, expected] of [
       [
-        "infinitary-task-axi",
+        "accel-task-axi",
         ["progress", "Tests pass on the branch"],
         { text: "Tests pass on the branch" },
       ],
       [
-        "infinitary-task-axi",
+        "accel-task-axi",
         ["report", "Done", "--summary", "Shipped"],
         { text: "Done", summary: "Shipped" },
       ],
-      ["infinitary-card-axi", ["close", "card-plan-1"], { card_id: "card-plan-1" }],
-      ["infinitary-forge-axi", ["read", "/repos/o/r/pulls/12"], { path: "/repos/o/r/pulls/12" }],
+      ["accel-card-axi", ["close", "card-plan-1"], { card_id: "card-plan-1" }],
+      ["accel-forge-axi", ["read", "/repos/o/r/pulls/12"], { path: "/repos/o/r/pulls/12" }],
     ] as const) {
       const res = await run(command, [...argv]);
       expect(res.exitCode, argv.join(" ")).toBe(0);
@@ -93,7 +93,7 @@ describe("a lone required text given without its flag", () => {
   });
 
   it("still refuses two arguments, a verb with other required fields, one with none, and the value given twice", async () => {
-    const twice = await run("infinitary-task-axi", ["progress", "One", "Two"]);
+    const twice = await run("accel-task-axi", ["progress", "One", "Two"]);
     expect(twice.exitCode).toBe(2);
     expect(twice.out.error).toBe(
       'progress takes at most one argument, its --text: unexpected "Two"',
@@ -101,9 +101,9 @@ describe("a lone required text given without its flag", () => {
 
     // reply needs card_id and text; file_followup title, goal and why.
     for (const argv of [
-      ["infinitary-card-axi", "reply", "Looks good"],
-      ["infinitary-task-axi", "followup", "Flaky test"],
-      ["infinitary-task-axi", "tasks", "intake"],
+      ["accel-card-axi", "reply", "Looks good"],
+      ["accel-task-axi", "followup", "Flaky test"],
+      ["accel-task-axi", "tasks", "intake"],
     ]) {
       const [command = "", ...rest] = argv;
       const res = await run(command, rest);
@@ -114,7 +114,7 @@ describe("a lone required text given without its flag", () => {
       expect(res.calls, argv.join(" ")).toEqual([]);
     }
 
-    const both = await run("infinitary-task-axi", ["progress", "One", "--text", "Two"]);
+    const both = await run("accel-task-axi", ["progress", "One", "--text", "Two"]);
     expect(both.exitCode).toBe(2);
     expect(both.out.error).toBe("Give --text once: as a flag or as the one argument, not both");
     expect(both.calls).toEqual([]);
@@ -123,17 +123,11 @@ describe("a lone required text given without its flag", () => {
 
 describe("a flag written with underscores", () => {
   it("resolves to the dashed flag of the same field, with a value after a space or =", async () => {
-    const spaced = await run("infinitary-card-axi", [
-      "reply",
-      "--card_id",
-      "card-1",
-      "--text",
-      "Yes",
-    ]);
+    const spaced = await run("accel-card-axi", ["reply", "--card_id", "card-1", "--text", "Yes"]);
     expect(spaced.exitCode).toBe(0);
     expect(spaced.calls[0]?.params).toEqual({ card_id: "card-1", text: "Yes" });
 
-    const joined = await run("infinitary-task-axi", ["tasks", "--side_effect=false"]);
+    const joined = await run("accel-task-axi", ["tasks", "--side_effect=false"]);
     expect(joined.exitCode).toBe(0);
     expect(joined.calls[0]?.params).toEqual({ side_effect: false });
   });
@@ -147,7 +141,7 @@ describe("a flag written with underscores", () => {
 
 describe("a refused call", () => {
   it("lists the verb's flags with their types, required first, in place of a help read", async () => {
-    const res = await run("infinitary-card-axi", ["reply", "--card", "card-1", "--text", "Yes"]);
+    const res = await run("accel-card-axi", ["reply", "--card", "card-1", "--text", "Yes"]);
     expect(res.exitCode).toBe(2);
     expect(res.out.error).toBe("Unknown flag: --card");
     const help = res.out.help as string[];
@@ -158,17 +152,17 @@ describe("a refused call", () => {
   });
 
   it("lists them on a positional refusal and on a refusal of the tool's own schema, never on the tool's own refusal", async () => {
-    const positional = await run("infinitary-task-axi", ["tasks", "intake"]);
+    const positional = await run("accel-task-axi", ["tasks", "intake"]);
     expect(positional.out.help).toContain("--key string");
 
-    const schema = await run("infinitary-task-axi", ["progress", "--text", "x"], {
+    const schema = await run("accel-task-axi", ["progress", "--text", "x"], {
       text: "note_progress refused: plan[0].state: expected one of done, current, next, skipped",
       refused: "invalid",
     });
     expect(schema.exitCode).toBe(2);
     expect((schema.out.help as string[])[0]).toBe("--text string (required)");
 
-    const owner = await run("infinitary-change-axi", ["open", "--title", "fix: x"], {
+    const owner = await run("accel-change-axi", ["open", "--title", "fix: x"], {
       text: "Push first.",
       refused: "refused",
     });
@@ -177,14 +171,14 @@ describe("a refused call", () => {
   });
 
   it("quotes at most the first 80 characters of an argument", async () => {
-    const res = await run("infinitary-task-axi", ["tasks", LONG_REPORT]);
+    const res = await run("accel-task-axi", ["tasks", LONG_REPORT]);
     expect(res.exitCode).toBe(2);
     expect(res.out.error).toBe(
       `tasks takes flags rather than positional arguments: unexpected ${JSON.stringify(LONG_REPORT.slice(0, 80))}... (1569 characters)`,
     );
     expect(res.stdout).not.toContain(LONG_REPORT.slice(0, 81));
 
-    const number = await run("infinitary-forge-axi", ["workflow", "--run-id", LONG_REPORT]);
+    const number = await run("accel-forge-axi", ["workflow", "--run-id", LONG_REPORT]);
     expect(number.out.error).toBe(
       `Invalid integer for --run-id: ${JSON.stringify(LONG_REPORT.slice(0, 80))}... (1569 characters)`,
     );
@@ -193,13 +187,13 @@ describe("a refused call", () => {
 
 describe("a success that answers the call", () => {
   it("ends without a line pointing at help", async () => {
-    const progress = await run("infinitary-task-axi", ["progress", "Tests pass"], {
+    const progress = await run("accel-task-axi", ["progress", "Tests pass"], {
       text: "Noted on your task's timeline.",
     });
     expect(progress.exitCode).toBe(0);
     expect(progress.out).toEqual({ noted: true });
 
-    const closed = await run("infinitary-card-axi", ["close", "card-1"], {
+    const closed = await run("accel-card-axi", ["close", "card-1"], {
       text: "Closed card-1.",
     });
     expect(closed.out).toEqual({ result: "Closed card-1." });

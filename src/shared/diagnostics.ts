@@ -167,7 +167,7 @@ export const DIAGNOSTIC_EVENTS = {
     },
   },
   ios_launch: {
-    description: "Phone: the Infinitary app started on a phone joined to this computer.",
+    description: "Phone: the Accel app started on a phone joined to this computer.",
     fields: { device },
   },
   ios_opened: {

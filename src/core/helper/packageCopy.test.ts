@@ -81,7 +81,7 @@ it("keeps no copy where a unit of the user's systemd cannot make a user namespac
   expect(await canKeepPackageCopy(context, service, (line) => said.push(line))).toBe(false);
   expect(units()).toBe(1);
   expect(said).toEqual([
-    "keeps no copy of Infinitary of its own: a unit of the user's systemd cannot make a user namespace (unshare -Ur true), so the copy could not start its sandbox",
+    "keeps no copy of Accel of its own: a unit of the user's systemd cannot make a user namespace (unshare -Ur true), so the copy could not start its sandbox",
   ]);
 });
 
@@ -97,7 +97,7 @@ it("keeps no copy again on a computer whose kept copy lost its sandbox there", a
   expect(await canKeepPackageCopy(context, service, (line) => said.push(line))).toBe(false);
   expect(units()).toBe(1);
   expect(said).toEqual([
-    "can keep a copy of Infinitary of its own: a unit of the user's systemd can make a user namespace and FUSE 2 can mount an AppImage",
-    "keeps no copy of Infinitary of its own: a copy kept here before could not start its sandbox",
+    "can keep a copy of Accel of its own: a unit of the user's systemd can make a user namespace and FUSE 2 can mount an AppImage",
+    "keeps no copy of Accel of its own: a copy kept here before could not start its sandbox",
   ]);
 });

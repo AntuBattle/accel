@@ -29,7 +29,7 @@ import type { FeedbackHost, SimilarIssue } from "./feedbackCommand";
 import type { HeldIdentifier } from "./guard";
 
 /**
- * The home's readings behind `infinitary-feedback-axi` (docs/feedback.md):
+ * The home's readings behind `accel-feedback-axi` (docs/feedback.md):
  * each a typed fact or an identifier list read from its owner when asked,
  * and the one effect, keeping a write for the captain's click.
  */

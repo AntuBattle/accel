@@ -189,7 +189,7 @@ describe("setting up the person's own Google client", () => {
     });
   });
 
-  it("reads a sign-in made with Infinitary's retired client as needing a sign-in, and never sends it to Google", async () => {
+  it("reads a sign-in made with Accel's retired client as needing a sign-in, and never sends it to Google", async () => {
     // INF-6344: Infinitary's own client is gone, so nothing can renew such a sign-in.
     const { google, clock, integrations } = await released(signedInEarlier);
     allowIntegrationReads(integrations);

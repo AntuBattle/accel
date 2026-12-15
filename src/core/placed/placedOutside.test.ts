@@ -119,7 +119,7 @@ function onlyFixtureTools(): void {
 }
 
 // INF-795: "A crewmate on a computer that runs work gets
-// infinitary-integrations-axi, whose list, show and call are forwarded to the
+// accel-integrations-axi, whose list, show and call are forwarded to the
 // home ... so no sign-in leaves the home." The command runs in the
 // crewmate's shell there through the real launcher, command process and
 // task channel, and each call crosses the real connection to this Mac's
@@ -288,7 +288,7 @@ describe("the integrations command on a computer that runs work", () => {
     // computer, even on CI runners that have no task commands of their own.
     const installed = scratchDir("infinitary-installed-task-command-");
     writeFileSync(
-      join(installed, "infinitary-integrations-axi"),
+      join(installed, "accel-integrations-axi"),
       "#!/bin/sh\nprintf 'runner-installed command reached\\n'\nexit 0\n",
       { mode: 0o700 },
     );
@@ -339,7 +339,7 @@ describe("a kept job on a computer that runs work", () => {
     entry = await bundleAxiProcess();
   }, 60_000);
 
-  const KEEP = `infinitary-stops-axi keep --label "nightly photo backup" --check 'true' 'echo removed'`;
+  const KEEP = `accel-stops-axi keep --label "nightly photo backup" --check 'true' 'echo removed'`;
 
   it("keeps the job there past a merged close, and records it here by that computer", async () => {
     const at = await world(undefined, { jobs: true, taskChannel: entry, leftovers: true });
@@ -349,7 +349,7 @@ describe("a kept job on a computer that runs work", () => {
     const home = at.home();
     model([
       { tools: [shellCommand(KEEP)] },
-      { tools: [shellCommand("infinitary-stops-axi")] },
+      { tools: [shellCommand("accel-stops-axi")] },
       { text: "The backup keeps running." },
     ]);
     const requests = api.requests.length;
@@ -744,7 +744,7 @@ describe("asking to keep a secret from a computer that runs work", () => {
 
   beforeEach(onlyFixtureTools);
 
-  const ASK = `infinitary-secrets-axi ask --name 'Stripe test key' --place 'Test' --reason 'Charge the test card in the checkout tests' --id checkout`;
+  const ASK = `accel-secrets-axi ask --name 'Stripe test key' --place 'Test' --reason 'Charge the test card in the checkout tests' --id checkout`;
 
   /** This Mac's Secrets, a computer joined to it that lists `changes`, and a crewmate there that asks once. */
   async function askThere(changes?: readonly string[]) {
@@ -940,7 +940,7 @@ describe("bringing secrets from a tool on a computer that runs work", () => {
       {
         tools: [
           shellCommand(
-            `infinitary-secrets-axi bring --from '${from}' --reason 'Move the deploy key' --id deploy`,
+            `accel-secrets-axi bring --from '${from}' --reason 'Move the deploy key' --id deploy`,
           ),
         ],
       },

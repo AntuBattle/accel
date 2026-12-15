@@ -45,7 +45,7 @@ const ruleOf = (world: GoogleWorld, name: string) =>
   google(world).actions.find((action) => action.name === name)?.rule;
 
 describe("Google asks alone before its reads and changes", () => {
-  it("runs a read and a change with the agent's reason and no card of Infinitary's, and keeps the card before a send", async () => {
+  it("runs a read and a change with the agent's reason and no card of Accel's, and keeps the card before a send", async () => {
     const world = await signedIn();
     const id = world.google.deliver(ARRIVING);
     const task = world.integrations.forTask("task-1");

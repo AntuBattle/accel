@@ -97,7 +97,7 @@ export const SAVED_OUTSIDE_DATA_WORDS = {
       ...elsewhere.map((entry) => ({
         count: entry.conversations,
         where: ` on ${entry.computer}`,
-        once: entry.until === "reach" ? "it is back in reach" : "Infinitary there is updated",
+        once: entry.until === "reach" ? "it is back in reach" : "Accel there is updated",
       })),
     ];
     if (conversations === 0 && later.length === 0) return "Nothing left to delete.";

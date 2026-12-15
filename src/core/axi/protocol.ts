@@ -16,7 +16,7 @@ import type { StopsOp, StopsReply } from "./stopCommands";
 
 /**
  * What passes between the app and the command process that runs one
- * `infinitary-<tool>-axi` command (docs/axi-commands.md, "The channel"). The app
+ * `accel-<tool>-axi` command (docs/axi-commands.md, "The channel"). The app
  * starts the process for one command and sends `run`; the command's table
  * reaches the task's own tool only through `call`, which the app answers
  * for that one task; the process ends with `done`, carrying what the shell
@@ -27,7 +27,7 @@ import type { StopsOp, StopsReply } from "./stopCommands";
 /**
  * The header a request carries its key in: a task's key file is that one
  * header line, which the launcher's curl sends as it is. A request to
- * `infinitary-axi` that carries it comes from a crewmate's shell and is
+ * `accel-axi` that carries it comes from a crewmate's shell and is
  * refused (docs/axi-commands.md, "Infinitary from your terminal").
  */
 export const AXI_KEY_HEADER = "x-infinitary-axi-key";
@@ -79,7 +79,7 @@ export type InboxOpInput = {
 };
 
 /**
- * What `infinitary-axi` may ask of the app as the captain
+ * What `accel-axi` may ask of the app as the captain
  * (docs/axi-commands.md, "Infinitary from your terminal"): one read of the
  * published contract, a channel's argument list, and the changes pushed
  * after a cursor - `CommandDoor`'s, nothing more.
@@ -119,7 +119,7 @@ export type CaptainReply = ChannelReply<IntegrationChannelAnswer>;
 /** The app's first and only instruction to a command process. */
 export type AxiRunMessage = {
   type: "run";
-  /** The command's name as the shell ran it: `infinitary-browser-axi`. */
+  /** The command's name as the shell ran it: `accel-browser-axi`. */
   tool: string;
   argv: string[];
   /** Where the shell found it, for the home view's path. */
@@ -128,7 +128,7 @@ export type AxiRunMessage = {
   cwd: string;
   /** The app's version, which every command answers to `-v`. */
   version: string;
-  /** Bound tool specs for bridged app-tool commands (`infinitary-task-axi`, etc.). */
+  /** Bound tool specs for bridged app-tool commands (`accel-task-axi`, etc.). */
   toolSpecs?: readonly BridgeToolSpec[];
   /** How served app-tool mentions render inside the command process (`"tools"` when omitted). */
   appToolWords?: AppToolWordsMode;

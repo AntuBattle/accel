@@ -99,7 +99,7 @@ const until = async (check: () => boolean) => {
  * and the old first mate stops listening, as the wipe ends it.
  */
 async function resetWhileAway() {
-  const dataDir = join(scratchDir("infinitary-reset-farewell-"), "Infinitary");
+  const dataDir = join(scratchDir("infinitary-reset-farewell-"), "Accel");
   mkdirSync(dataDir);
   const port = await claimedPort();
   const old = await firstMate(join(scratchDir("infinitary-old-home-"), "devices"), port);

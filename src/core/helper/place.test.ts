@@ -19,17 +19,17 @@ describe("where the app keeps its data when it runs work", () => {
       packaged: true,
       flavor: "release",
       spelling: "inf",
-      dataDir: `${APP_DATA}/infinitary/work`,
+      dataDir: `${APP_DATA}/accel/work`,
       folderSpelling: "inf",
       move: null,
       retired: false,
     });
     expect(helperPlace({ packaged: true, flavor: "dev", appData: APP_DATA, env: {} }).dataDir).toBe(
-      `${APP_DATA}/infinitary-dev/work`,
+      `${APP_DATA}/accel-dev/work`,
     );
     expect(
       helperPlace({ packaged: false, flavor: "dev", appData: APP_DATA, env: {} }).dataDir,
-    ).toBe(`${APP_DATA}/infinitary-dev/work`);
+    ).toBe(`${APP_DATA}/accel-dev/work`);
   });
 
   it("lets only a development run take its folder from the environment", () => {
@@ -38,7 +38,7 @@ describe("where the app keeps its data when it runs work", () => {
       "/tmp/run-1",
     );
     expect(helperPlace({ packaged: true, flavor: "release", appData: APP_DATA, env }).dataDir).toBe(
-      `${APP_DATA}/infinitary/work`,
+      `${APP_DATA}/accel/work`,
     );
   });
 });
@@ -49,9 +49,9 @@ describe("where the app keeps its data when it runs work", () => {
  * the one-time move brings that folder over, and a folder that moved is never
  * opened again.
  */
-describe("where the work is across the Infinitary rename", () => {
+describe("where the work is across the Accel rename", () => {
   const OLDER = "firstmate-3000";
-  const OWN = "infinitary";
+  const OWN = "accel";
 
   function appData(): string {
     return scratchDir("infinitary-place-");
@@ -117,7 +117,7 @@ describe("where the work is across the Infinitary rename", () => {
     expect(infinitary(at)).toMatchObject({ dataDir: join(at, OWN, "work"), move: null });
   });
 
-  it("reads the older folder's work, never moving it, when the person kept Infinitary's own", () => {
+  it("reads the older folder's work, never moving it, when the person kept Accel's own", () => {
     const at = appData();
     joined(join(at, OLDER, "work"));
     mkdirSync(join(at, OWN), { recursive: true });

@@ -63,7 +63,7 @@ describe("the voice helper process", () => {
     const audio = new Float32Array([0.25, -0.25]);
     const words = helper.transcribe(audio);
     expect(fixture.fork).toHaveBeenCalledWith(options.entryPath, [options.modelsDir], {
-      serviceName: "Infinitary Voice",
+      serviceName: "Accel Voice",
       stdio: "inherit",
     });
     const child = forked(0);

@@ -595,8 +595,8 @@ describe("the core, driven with no Electron in the process", () => {
     detachFonts();
     expect(fontLines.slice(0, 3)).toEqual([
       expect.stringMatching(/code ui-monospace/),
-      expect.stringMatching(/Infinitary's own/),
-      expect.stringMatching(/app font Infinitary's own → Avenir Next/),
+      expect.stringMatching(/Accel's own/),
+      expect.stringMatching(/app font Accel's own → Avenir Next/),
     ]);
     for (const line of fontLines) expect(line).not.toMatch(/undefined/);
     await change.run({

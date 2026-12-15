@@ -338,7 +338,7 @@ function textsOf(parts: unknown[]): string[] {
   );
 }
 
-/** A shell call that runs one of the app's own task commands, such as `infinitary-browser-axi`. */
+/** A shell call that runs one of the app's own task commands, such as `accel-browser-axi`. */
 function isAppCommand(call: SessionToolCall): boolean {
   const command = call.arguments.command;
   return (

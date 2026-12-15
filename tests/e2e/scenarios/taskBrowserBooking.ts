@@ -125,7 +125,7 @@ function reviewCard(
         ).join("") +
         "</table>" +
         changed +
-        "<p>You enter the card details on Aurora Air's page. Infinitary records none of them.</p>",
+        "<p>You enter the card details on Aurora Air's page. Accel records none of them.</p>",
       browser_handoff: {
         site,
         reason: "The final payment is yours to make",

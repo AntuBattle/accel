@@ -1383,7 +1383,7 @@ describe("the Crewmate tab's transcript", () => {
           type: "tool_use",
           id: "fill1",
           name: "Bash",
-          input: { command: "infinitary-browser-axi fill @g1:e2 'Sam Lee, 12 Mar 1988'" },
+          input: { command: "accel-browser-axi fill @g1:e2 'Sam Lee, 12 Mar 1988'" },
         }),
         claude.result(3, "fill1", [{ type: "text", text: "page:\n  title: Passenger" }]),
         claude.block(4, "m2", {
@@ -1396,7 +1396,7 @@ describe("the Crewmate tab's transcript", () => {
     );
     const calls = ofKind(transcripts.of(task(), [], false).lines, "tool");
     expect(calls.map(({ name, target }) => ({ name, target }))).toEqual([
-      { name: "Bash", target: "infinitary-browser-axi fill" },
+      { name: "Bash", target: "accel-browser-axi fill" },
       { name: "Bash", target: "ls -la src" },
     ]);
     expect(JSON.stringify(calls)).not.toContain("Sam Lee");

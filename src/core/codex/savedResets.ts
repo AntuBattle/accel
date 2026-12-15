@@ -245,7 +245,7 @@ export class SavedResets {
 export function lateSavedResetCalls(current: () => SavedResets | undefined) {
   const started = (): SavedResets => {
     const resets = current();
-    if (!resets) throw new Error("Infinitary is still starting.");
+    if (!resets) throw new Error("Accel is still starting.");
     return resets;
   };
   return {

@@ -48,9 +48,7 @@ const AT_FIRST_LAUNCH = {
 async function addMacByLink(page: Page) {
   await scrollToAdd(page);
   await page.locator('[data-device-add="mac"]').click();
-  await page
-    .getByRole("button", { name: "Paste a link into Infinitary there", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Paste a link into Accel there", exact: true }).click();
   await expectPanelRevealed(
     page,
     page.getByRole("button", { name: PANEL_WORDS.link.copy, exact: true }),

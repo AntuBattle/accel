@@ -268,7 +268,7 @@ export function sourceContext(local: SelfSourceFacts | undefined, home?: SourceI
     "<infinitary_source>",
     `Executing computer's source: ${JSON.stringify(local ?? { availability: "unknown" })}`,
     `First mate's build identity (not a local path): ${JSON.stringify(home ?? null)}`,
-    "Read the executing computer's source only at the root above, starting with its index, which holds the steps for comparing another computer's build. These facts describe Infinitary, not your project's working copy. Missing facts mean unknown, never a guessed Applications path. Unavailable source does not block unrelated work.",
+    "Read the executing computer's source only at the root above, starting with its index, which holds the steps for comparing another computer's build. These facts describe Accel, not your project's working copy. Missing facts mean unknown, never a guessed Applications path. Unavailable source does not block unrelated work.",
     "</infinitary_source>",
   ].join("\n");
 }

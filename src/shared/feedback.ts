@@ -12,7 +12,7 @@ export const FEEDBACK_WORD = "/feedback";
 export const FEEDBACK_DRAFT = `${FEEDBACK_WORD} `;
 
 /** The crewmate's command for a feedback report (docs/axi-commands.md, "The feedback command"). */
-export const FEEDBACK_COMMAND = "infinitary-feedback-axi";
+export const FEEDBACK_COMMAND = "accel-feedback-axi";
 
 /** The kinds of report an issue can be. */
 export const FEEDBACK_KINDS = ["bug", "idea"] as const;

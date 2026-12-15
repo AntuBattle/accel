@@ -820,7 +820,7 @@ export class LoadLine {
         const declared = (cpu: number, bytes: number) =>
           `${cpu} processors and ${Math.ceil(bytes / MIB)} MiB`;
         throw new Error(
-          `The outer run declared less than this run needs: it declared ${declared(parent.demand.cpu, parent.demand.memoryBytes)}, and this run declares ${declared(demand.cpu, demand.memoryBytes)}. Declare at least ${declared(Math.max(demand.cpu, parent.demand.cpu), Math.max(demand.memoryBytes, parent.demand.memoryBytes))} on the outer infinitary-load-axi run, the whole run's needs; nothing started.`,
+          `The outer run declared less than this run needs: it declared ${declared(parent.demand.cpu, parent.demand.memoryBytes)}, and this run declares ${declared(demand.cpu, demand.memoryBytes)}. Declare at least ${declared(Math.max(demand.cpu, parent.demand.cpu), Math.max(demand.memoryBytes, parent.demand.memoryBytes))} on the outer accel-load-axi run, the whole run's needs; nothing started.`,
         );
       }
       return this.runOf(parent.id);
@@ -836,7 +836,7 @@ export class LoadLine {
       row.group = row.pid;
     if (row.group !== row.pid)
       throw new Error(
-        "The run must ask from its own process group through infinitary-load-axi run. Run the command again through it; on Windows a run that asked that way may have taken a number whose earlier group is still running, and its next start gets another.",
+        "The run must ask from its own process group through accel-load-axi run. Run the command again through it; on Windows a run that asked that way may have taken a number whose earlier group is still running, and its next start gets another.",
       );
     const gone = this.left.get(`${row.pid}:${row.started}`);
     if (gone) throw new Error(gone);

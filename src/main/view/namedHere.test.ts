@@ -86,7 +86,7 @@ describe("the first mate's own record, cards and places on a computer that contr
     const cards = ownCards();
     const [update, pause, soundings] = there("inf:cards:list", cards) as Card[];
     expect(update?.body).toContain("MacBook Pro has alpha 0.7.1-alpha.557.");
-    expect(update?.body).toContain("Update it sends MacBook Pro's Infinitary to it");
+    expect(update?.body).toContain("Update it sends MacBook Pro's Accel to it");
     expect(update?.body).not.toMatch(/this computer/i);
     const mark = update?.changes?.marks[0] ?? -1;
     expect(update?.body.slice(mark)).toMatch(/^<p>Update it sends MacBook Pro/);

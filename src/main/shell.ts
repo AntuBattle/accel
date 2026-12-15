@@ -459,7 +459,7 @@ export class Shell {
     viewer?: BrowserViewer,
   ): Promise<InvokeResponse<C>> {
     const mode = this.mode;
-    if (!mode) throw new Error("Infinitary is still starting.");
+    if (!mode) throw new Error("Accel is still starting.");
     // Another first mate shown: its requests go over its link, but for this
     // computer's one look and the own list it shows, which its own first mate keeps.
     const shown = mode.kind === "view" ? null : mode.shown;

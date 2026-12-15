@@ -99,7 +99,7 @@ export type AskRecord = {
   answeredAt: number | null;
   /** When the crewmate whose task ended its work was asked once for the answering card. */
   crewmateAskedAt: number | null;
-  /** Sent from the captain's own command, `infinitary-axi`; absent is the window or an older row. */
+  /** Sent from the captain's own command, `accel-axi`; absent is the window or an older row. */
   through?: Through;
   /**
    * The card the message was typed under and its line there (INF-6115

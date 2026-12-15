@@ -55,7 +55,7 @@ describe("Windows Defender Firewall on a Windows home", () => {
       blockAll: false,
     });
     expect(found && firewallWords(found).way).toBe(
-      `New-NetFirewallRule -DisplayName 'Infinitary' -Direction Inbound -Action Allow -Protocol TCP -LocalPort ${PORT} -Program '${PROGRAM}' -Profile Private`,
+      `New-NetFirewallRule -DisplayName 'Accel' -Direction Inbound -Action Allow -Protocol TCP -LocalPort ${PORT} -Program '${PROGRAM}' -Profile Private`,
     );
   });
 
@@ -63,7 +63,7 @@ describe("Windows Defender Firewall on a Windows home", () => {
     const found = await look(printed([DECLINED, LET_IN]));
     expect(found).toMatchObject({ profiles: ["private"], blockRule: true, blockAll: false });
     expect(found && firewallWords(found).way).toBe(
-      `Get-NetFirewallApplicationFilter -Program '${PROGRAM}' | Get-NetFirewallRule | Where-Object Action -eq Block | Remove-NetFirewallRule; New-NetFirewallRule -DisplayName 'Infinitary' -Direction Inbound -Action Allow -Protocol TCP -LocalPort ${PORT} -Program '${PROGRAM}' -Profile Private`,
+      `Get-NetFirewallApplicationFilter -Program '${PROGRAM}' | Get-NetFirewallRule | Where-Object Action -eq Block | Remove-NetFirewallRule; New-NetFirewallRule -DisplayName 'Accel' -Direction Inbound -Action Allow -Protocol TCP -LocalPort ${PORT} -Program '${PROGRAM}' -Profile Private`,
     );
   });
 

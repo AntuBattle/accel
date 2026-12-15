@@ -323,14 +323,14 @@ describe("joining a home as a computer that runs work", () => {
     const other = await home();
     const again = person();
     expect(await join_(await other.link(), first, again.io)).toMatchObject({ reason: "joined" });
-    expect(again.said).toEqual(helperWords.alreadyJoined("Infinitary on this computer"));
+    expect(again.said).toEqual(helperWords.alreadyJoined("Accel on this computer"));
     expect(again.asked).toEqual([]);
     expect(other.pairing.list()).toEqual([]);
     // Said so even while its run works from the folder.
     writeFileSync(join(first, "running.lock"), `${process.ppid}\n`);
     const running = person();
     expect(await join_(await other.link(), first, running.io)).toMatchObject({ reason: "joined" });
-    expect(running.said).toEqual(helperWords.alreadyJoined("Infinitary on this computer"));
+    expect(running.said).toEqual(helperWords.alreadyJoined("Accel on this computer"));
 
     const used = person();
     expect(await join_(link, scratchDir("infinitary-helper-"), used.io)).toMatchObject({
@@ -349,7 +349,7 @@ describe("joining a home as a computer that runs work", () => {
 
   // Review INF-1241 R3: after the command installed the Ubuntu package, a stop leaves it
   // installed, whichever way the join stops; INF-1194's live run stopped it as unreachable.
-  it("says Infinitary stays installed where a join the command installed it for stops", async () => {
+  it("says Accel stays installed where a join the command installed it for stops", async () => {
     const at = await home();
     const link = await at.link();
     expect(await join_(link, scratchDir("infinitary-helper-"), person().io)).toMatchObject({
@@ -395,7 +395,7 @@ describe("joining a home as a computer that runs work", () => {
         at.pairing.list()[0]?.id,
       );
       expect(at.pairing.list()[0]).toMatchObject({ automaticStartup: startup });
-      expect(said.join(" ")).not.toContain("runs work for Infinitary on this computer now");
+      expect(said.join(" ")).not.toContain("runs work for Accel on this computer now");
       expect(said.join(" ")).not.toContain("the next time");
       expect(said.join(" ")).toContain("The join remains.");
     });
@@ -899,7 +899,7 @@ describe("leaving a home that is gone for a new one", () => {
   }
 
   /** Both homes listen on this Mac, so the one it leaves is named as an earlier Firstmate here. */
-  const from = "an earlier Infinitary on this computer";
+  const from = "an earlier Accel on this computer";
 
   it("asks first, and on its yes leaves the old home as a removal would, keeping unmerged work, then joins the new one", async () => {
     const { gone, dataDir } = await joinedToGone();
@@ -1198,9 +1198,9 @@ describe("running work for a home", () => {
 
   // The Mac Studio report (INF-5468): an older copy started on a folder a
   // newer one wrote read its grant as none and was started again forever.
-  it("names work a newer Infinitary saved, never as not joined, and leaves it as it is", () => {
+  it("names work a newer Accel saved, never as not joined, and leaves it as it is", () => {
     const dataDir = scratchDir("infinitary-helper-");
-    const own = createKeyIdentity("Infinitary device");
+    const own = createKeyIdentity("Accel device");
     new JoinedHome(dataDir).join(
       {
         at: "192.168.1.20:47623",
@@ -1271,7 +1271,7 @@ describe("running work for a home", () => {
     expect(await started.run.ended).toBe("removed");
     expect(said.slice(-2)).toEqual(helperWords.removed(thisMac, "MacBook Pro"));
     expect(new JoinedHome(at.dataDir).read()).toBeNull();
-    expect(helperStatus(at.dataDir)).toEqual(helperWords.left("Infinitary on this computer"));
+    expect(helperStatus(at.dataDir)).toEqual(helperWords.left("Accel on this computer"));
     expect(existsSync(join(at.dataDir, "running.lock"))).toBe(false);
   });
 
@@ -1571,9 +1571,9 @@ describe("a home that reaches this computer through its own SSH connection", () 
         uid: 502,
         launchctl: async () => ({ ok: true, output: "" }),
       };
-      const sent = join(scratchDir("infinitary-helper-sent-"), "Infinitary.app");
+      const sent = join(scratchDir("infinitary-helper-sent-"), "Accel.app");
       mkdirSync(join(sent, "Contents", "MacOS"), { recursive: true });
-      writeFileSync(join(sent, "Contents", "MacOS", "Infinitary"), "#!/bin/sh\n", { mode: 0o755 });
+      writeFileSync(join(sent, "Contents", "MacOS", "Accel"), "#!/bin/sh\n", { mode: 0o755 });
       // What the home's list found of where it joined from, which its Update names.
       const onThisMac = at.pairing.list().find(({ id }) => id === grant.deviceId)?.onThisMac;
       expect(onThisMac, locality).toBe(!separate);

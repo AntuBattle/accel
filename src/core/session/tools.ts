@@ -585,7 +585,7 @@ export type CrewmateToolDelegate = {
   onGithubWrite?: (input: GithubWriteInput, signal?: AbortSignal) => Promise<string>;
   /**
    * The integrations as typed tools, handed only to an unsafe data reader,
-   * which has no shell for `infinitary-integrations-axi`
+   * which has no shell for `accel-integrations-axi`
    * (docs/agents-reach.md, "An unsafe data reader"): list or show, and call.
    */
   onIntegrations?: (input: { name?: string }, signal?: AbortSignal) => Promise<string>;
@@ -640,14 +640,14 @@ export type CrewmateToolDelegate = {
   browser?: CrewmateBrowser;
   /**
    * The integrations this task's crewmate reaches through
-   * `infinitary-integrations-axi` (docs/integrations.md): on this Mac
+   * `accel-integrations-axi` (docs/integrations.md): on this Mac
    * through its task channel; on a computer that runs work, through that
    * computer's own, which asks the home each time.
    */
   integrations?: TaskIntegrations;
   /**
    * The files on the captain's other computers this task's crewmate reads
-   * through `infinitary-files-axi` (docs/files.md): on this Mac through its
+   * through `accel-files-axi` (docs/files.md): on this Mac through its
    * task channel; on a computer that runs work, through that computer's
    * own, which asks the home each time.
    */

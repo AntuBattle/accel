@@ -66,7 +66,7 @@ export class OwnKeyPlaced {
     } catch {
       this.unreadable = true;
       // i18n-exempt: a line in the app's log, never shown
-      onProblem("Where Infinitary's own SSH key is let in cannot be read.");
+      onProblem("Where Accel's own SSH key is let in cannot be read.");
     }
   }
 
@@ -119,7 +119,7 @@ export async function makeOwnKey(dir: string): Promise<OwnKey> {
   try {
     chmodSync(fresh, 0o700);
     const made = await keygen(join(fresh, PRIVATE_FILE));
-    if (made !== 0) throw new Error("Infinitary could not make its own SSH key.");
+    if (made !== 0) throw new Error("Accel could not make its own SSH key.");
     chmodSync(join(fresh, PRIVATE_FILE), 0o600);
     chmodSync(join(fresh, PUBLIC_FILE), 0o600);
     const folder = join(dir, OWN_KEY_FOLDER);
@@ -129,7 +129,7 @@ export async function makeOwnKey(dir: string): Promise<OwnKey> {
     rmSync(folder, { recursive: true, force: true });
     renameSync(fresh, folder);
     const key = readOwnKey(dir);
-    if (!key) throw new Error("Infinitary could not make its own SSH key.");
+    if (!key) throw new Error("Accel could not make its own SSH key.");
     return key;
   } finally {
     rmSync(fresh, { recursive: true, force: true });

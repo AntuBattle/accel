@@ -71,7 +71,7 @@ function setup(afterMerge?: ChangePresentation["afterMerge"]) {
     path: "/fleet/dotfiles",
     key: "DOP",
   });
-  seedProject(db, { id: "infinitary", name: "Infinitary", path: "/fleet/infinitary", key: "INF" });
+  seedProject(db, { id: "infinitary", name: "Accel", path: "/fleet/infinitary", key: "INF" });
   const app = tasks.projects.forRepo("infinitary") as ProjectRecord;
   const origin = seedTask(tasks, {
     id: "dop29900",
@@ -382,10 +382,10 @@ describe("after-merge steps at the merge", () => {
     });
     const refusal = (one: AfterMergeStep) => tasks.delivery.afterMergeRefusal(origin.id, [one]);
     expect(refusal(step)).toBe(
-      "afterMerge step 1 is filed in Infinitary, which holds several repositories (Infinitary, infinitary-infra): name the one it works in with repository.",
+      "afterMerge step 1 is filed in Accel, which holds several repositories (Accel, infinitary-infra): name the one it works in with repository.",
     );
     expect(refusal({ ...step, repository: "website" })).toBe(
-      'afterMerge step 1 names no repository "website" in Infinitary; its repositories are Infinitary, infinitary-infra.',
+      'afterMerge step 1 names no repository "website" in Accel; its repositories are Accel, infinitary-infra.',
     );
     expect(refusal({ ...step, repository: "infinitary-infra" })).toBeUndefined();
     // In the origin's own project, the origin's repository, as before.
@@ -636,7 +636,7 @@ describe("after-merge steps that hold the rest's waiters", () => {
     now?: () => number,
   ) {
     const tasks = new TaskService({ db: freshDatabase(), strict: true, ...(now ? { now } : {}) });
-    tasks.projects.ensureForRepo({ id: "infinitary", name: "Infinitary" }, "INF");
+    tasks.projects.ensureForRepo({ id: "infinitary", name: "Accel" }, "INF");
     const slice = seedTask(tasks, {
       id: "inf11090",
       title: "Add the secrets settings and secret manager",

@@ -34,7 +34,7 @@ export function resetHandlers(
       const from = controllingComputer(services);
       if (!from) throw new Error("Only a computer that controls this first mate can reset it.");
       if (!host.resetForController)
-        throw new Error("Infinitary cannot reset this computer from another one.");
+        throw new Error("Accel cannot reset this computer from another one.");
       await host.resetForController();
       // Only an accepted ask is kept; its reset starts on a later tick, after this.
       asker = from;

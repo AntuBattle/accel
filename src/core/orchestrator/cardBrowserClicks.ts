@@ -85,7 +85,7 @@ export class CardBrowserClicks {
   ): void {
     this.core.options.broadcastEvent({
       type: "firstmate_note",
-      text: `The card's browser for "${this.host.taskTitle(taskId)}" had stopped${gone === "quit" ? " when Infinitary quit" : ""}, so its crewmate is told to open the site again and ask you anew.`,
+      text: `The card's browser for "${this.host.taskTitle(taskId)}" had stopped${gone === "quit" ? " when Accel quit" : ""}, so its crewmate is told to open the site again and ask you anew.`,
       taskId,
     });
     this.host.steerChoice(taskId, card, "chrome", told, gone);

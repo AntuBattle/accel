@@ -57,7 +57,7 @@ describe("the reset command", () => {
     }
   });
 
-  it("asks nothing of the system while Infinitary runs on the folder", async () => {
+  it("asks nothing of the system while Accel runs on the folder", async () => {
     let asked = false;
     const { seams: s } = seams({
       holdFolder: () => false,
@@ -72,7 +72,7 @@ describe("the reset command", () => {
     expect(asked).toBe(false);
   });
 
-  it("wipes nothing while Infinitary runs on the folder", async () => {
+  it("wipes nothing while Accel runs on the folder", async () => {
     const { steps, seams: s } = seams({ holdFolder: () => false });
     expect(await answerResetCommand([], s)).toMatchObject({
       error: `${m.resetCommandRunning()}\n`,

@@ -131,7 +131,7 @@ it("refuses to approve a home's connection on a computer that does not list the 
   const args = [{ label: "Team gateway", home: HOME_ACCOUNT }];
   try {
     await expect(signIns.custom(MINI.id, "inf:sign-ins:custom-connect", args)).rejects.toThrow(
-      "Update Infinitary on Mac mini to use this connection there.",
+      "Update Accel on Mac mini to use this connection there.",
     );
     expect(ask).not.toHaveBeenCalled();
     changes.push("custom-connection-from-home");

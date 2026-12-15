@@ -142,9 +142,9 @@ describe("a crewmate's actions, read from its kept session", () => {
       "2026-10-07T11-00-00-000Z_pi.jsonl",
       jsonl([
         { type: "session", version: 3, id: "pi-3", timestamp: iso(0), cwd: WORKTREE },
-        piCall(1, "bash", { command: "infinitary-browser-axi open http://127.0.0.1:5173/" }),
+        piCall(1, "bash", { command: "accel-browser-axi open http://127.0.0.1:5173/" }),
         piCall(2, "bash", {
-          command: "infinitary-browser-axi fill @g1:e2 'Sam Lee'",
+          command: "accel-browser-axi fill @g1:e2 'Sam Lee'",
           description: "Type the passenger's name",
         }),
         piCall(3, "bash", { command: "pnpm dev --port 5173" }),
@@ -156,15 +156,15 @@ describe("a crewmate's actions, read from its kept session", () => {
       jsonl([
         CLAUDE_HEAD,
         claudeCall(4, "Bash", {
-          command: "infinitary-browser-axi click @g1:e3",
+          command: "accel-browser-axi click @g1:e3",
           description: "Click Send",
         }),
-        claudeCall(5, "Bash", { command: "echo infinitary-browser-axi" }),
+        claudeCall(5, "Bash", { command: "echo accel-browser-axi" }),
       ]),
     );
     expect(reader.of(task("t3")).map((action) => action.text)).toEqual([
       "Ran pnpm dev --port 5173",
-      "Ran echo infinitary-browser-axi",
+      "Ran echo accel-browser-axi",
     ]);
   });
 

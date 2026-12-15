@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "id": "npm-12-plugin-add",
+      "kind": "fix",
+      "area": "settings",
+      "title": "Adding a plugin from npm works with npm 12",
+      "body": "npm 12 changed how it reports a package it fetched, so adding any plugin from npm was refused with \"Could not read what npm fetched\". Both npm's old and new reports are read now.",
+      "noPicture": "No screen changes: the add that was refused now goes ahead.",
+      "noDocsSite": "The plugins page already says how to add a plugin from npm; this fix makes that work again with npm 12.",
+      "provenance": { "origin": "change", "covers": ["e905d842bd5bb7ac7d7c9c54ef2f72895696df7f"] }
+    }
+  ],
+  "exclusions": [
+    {
+      "id": "accel-rename",
+      "reason": "Accel's own fork renames Infinitary's visible brand, data folder, settings prefix and task commands; it is the fork's identity, not a change Infinitary publishes."
+    }
+  ]
+}

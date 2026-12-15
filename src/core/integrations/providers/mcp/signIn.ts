@@ -192,7 +192,7 @@ export async function signInToServer(options: {
         client = await registerClient(info.authorizationServerUrl, {
           metadata,
           clientMetadata: {
-            client_name: "Infinitary",
+            client_name: "Accel",
             redirect_uris: [redirectUri],
             grant_types: ["authorization_code", "refresh_token"],
             response_types: ["code"],
@@ -289,7 +289,7 @@ function resourceOf(server: string, named: string | undefined, name: string): UR
     })
   )
     throw new McpSignInError(
-      `${name}'s documents say its sign-in is for another address (${clipAddress(named)}), so Infinitary does not sign in.`,
+      `${name}'s documents say its sign-in is for another address (${clipAddress(named)}), so Accel does not sign in.`,
     );
   return new URL(named);
 }

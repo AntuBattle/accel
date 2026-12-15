@@ -5,7 +5,7 @@ import { join } from "node:path";
 export const PERSISTED_FORMAT_REVISION = 1;
 export const SAVED_DATA_REFUSAL_TITLE = "This version cannot open your saved work";
 export const SAVED_DATA_REFUSAL_MESSAGE =
-  "Your saved work was opened by a newer version of Infinitary. Keep or reinstall a compatible alpha version, or wait for a compatible stable version. Your saved work has not been changed.";
+  "Your saved work was opened by a newer version of Accel. Keep or reinstall a compatible alpha version, or wait for a compatible stable version. Your saved work has not been changed.";
 
 export class UnsupportedSavedDataError extends Error {
   readonly code = "unsupported-saved-data";

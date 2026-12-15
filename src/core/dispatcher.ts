@@ -158,7 +158,7 @@ export type CoreDispatch = <C extends CoreInvokeChannel>(
 
 /**
  * The requests that need to know who watches: the pictures go to it alone.
- * Only a window asks them, so `infinitary-axi` reaches none (`commandReaches`).
+ * Only a window asks them, so `accel-axi` reaches none (`commandReaches`).
  */
 export const VIEWER_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvokeChannel>([
   "inf:browser:watch",

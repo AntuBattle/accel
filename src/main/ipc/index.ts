@@ -371,7 +371,7 @@ export function registerIpc(options: IpcOptions): void {
     const here = shell.thisMac();
     if (shell.controlsAnother() && here.role === "view")
       return reset({ kind: "of-home", home: here.name });
-    throw new Error("Infinitary is still starting.");
+    throw new Error("Accel is still starting.");
   });
   handleInvoke("inf:app:quit", rendererSource, () => {
     // After this answer, so the window is not torn down under its own request.

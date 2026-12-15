@@ -329,7 +329,7 @@ It may answer the closed variants `preparation-failed` and `preparation-unknown`
 
 The `inf:session:source-file` and `inf:working-copy:source-ref` orders carry verified source cards, media and starting work to the destination computer (`docs/helper.md`, "Starting from a source task"), and the home names destination paths and refs only after that computer acknowledges them.
 `inf:working-copy:source-ref` fetches into `refs/infinitary/sources/` from a kept ref under `refs/infinitary/kept/`, and accepts Firstmate 3000's `refs/fm3000/` names too, which the home names to a computer older than `INFINITARY_NAMES_SINCE`.
-A computer that runs work gives its crewmates the browser command as `infinitary-browser-axi`, and placed instructions keep the home's words unchanged.
+A computer that runs work gives its crewmates the browser command as `accel-browser-axi`, and placed instructions keep the home's words unchanged.
 It recovers saved conversations once, before any opens (`docs/helper.md`, "After the one-time move").
 
 `inf:session:clean-files` removes only a closed placed task's leftover files, after the home checks its retention age and live dependencies, and answers the removed names (`removedFiles`) and byte count (`bytes`).

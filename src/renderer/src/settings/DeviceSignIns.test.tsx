@@ -222,7 +222,7 @@ describe("a sign-in on a computer that runs work", () => {
   it("says where to log in to Claude Code when there is no login there to use", () => {
     const html = render({ ended: { kind: "ended", outcome: "signs-in-there" } }, MINI, "Claude");
     expect(html).toContain(
-      "Claude Code signs in on Mac mini itself. Log in to it there once, and Infinitary uses that login.",
+      "Claude Code signs in on Mac mini itself. Log in to it there once, and Accel uses that login.",
     );
   });
 
@@ -303,7 +303,7 @@ describe("a computer's Claude account row", () => {
   it("says why its allowance is not read there, and offers no Retry it could not do", () => {
     const html = row(refused(KEYCHAIN_VALUE_FAILURE_THERE.keychain_needs_grant));
     expect(html).toContain(
-      "Infinitary can&#x27;t read this allowance there: macOS asks before it may read your sign-in, and nobody may be at that screen to answer.",
+      "Accel can&#x27;t read this allowance there: macOS asks before it may read your sign-in, and nobody may be at that screen to answer.",
     );
     expect(html).not.toContain("reading…");
     expect(html).not.toContain(">Retry<");
@@ -338,7 +338,7 @@ describe("a computer's Claude account row", () => {
     );
     expect(chips).toContain("one sign-in per computer");
     expect(chips).toContain(
-      'aria-description="Claude uses the Claude sign-in there: alex@example.com. To use another Claude account, sign in to it in a terminal there, and Infinitary follows."',
+      'aria-description="Claude uses the Claude sign-in there: alex@example.com. To use another Claude account, sign in to it in a terminal there, and Accel follows."',
     );
   });
 
@@ -353,7 +353,7 @@ describe("a computer's Claude account row", () => {
       claudeLogin: "own-folder" as const,
     };
     const ownRow = row(undefined, undefined, own, "Mac mini");
-    expect(ownRow).toContain("alex@example.com · signed in for Infinitary only");
+    expect(ownRow).toContain("alex@example.com · signed in for Accel only");
     expect(ownRow).not.toContain("Claude sign-in on Mac mini");
     const legacy = row(
       undefined,
@@ -397,7 +397,7 @@ describe("a computer's Claude account row", () => {
     };
     const signedOutRow = row(undefined, undefined, signedOut, "Mac mini");
     expect(signedOutRow).not.toContain("Claude sign-in on Mac mini");
-    expect(signedOutRow).not.toContain("signed in for Infinitary only");
+    expect(signedOutRow).not.toContain("signed in for Accel only");
     const chips = renderToStaticMarkup(
       <ProviderChips
         providers={[

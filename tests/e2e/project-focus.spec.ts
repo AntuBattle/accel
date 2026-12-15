@@ -171,7 +171,7 @@ function seed(
             target: "the Mac mini",
             title: "Install the new version on the Mac mini",
             consequence: "Until then the Mac mini keeps the old version.",
-            instructions: ["Open Infinitary on the Mac mini."],
+            instructions: ["Open Accel on the Mac mini."],
             criterion: "The Mac mini reports the new version.",
             prerequisites: [],
             completion: { kind: "manual", label: "I installed it" },

@@ -451,7 +451,7 @@ async function runCommand(
   switch (command) {
     case "--version":
     case "version":
-      io.say([`Infinitary ${context.version} · contract ${PROTOCOL_VERSION}`]);
+      io.say([`Accel ${context.version} · contract ${PROTOCOL_VERSION}`]);
       return 0;
     case "status":
       if (rest.length > 0) break;

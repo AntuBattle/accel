@@ -101,7 +101,7 @@ describe("a crewmate's open with --start", () => {
     const done = await answer;
     expect(done.refused).toBeUndefined();
     expect(pages[0]?.effects).toContain("load http://localhost:5173/settings");
-    expect(done.next?.[0]).toContain("Infinitary ran your --start command in /work/copy");
+    expect(done.next?.[0]).toContain("Accel ran your --start command in /work/copy");
     expect(done.next?.[0]).toContain(LOG);
   });
 
@@ -119,7 +119,7 @@ describe("a crewmate's open with --start", () => {
     await expect(browsers.reopen("t1")).resolves.toMatchObject({ ok: true });
     reading = "answered";
     starts.runs[0]?.settle({ kind: "answered", log: LOG });
-    expect((await open).next?.[0]).toContain("Infinitary ran your --start command");
+    expect((await open).next?.[0]).toContain("Accel ran your --start command");
   });
 
   it("only keeps the start when something already answers there", async () => {

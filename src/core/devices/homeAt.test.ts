@@ -121,7 +121,7 @@ describe.runIf(SSH_SERVER_AVAILABLE && SYSTEMD)(
       expect(existsSync(record)).toBe(false);
     });
 
-    it("offers to connect where Infinitary already runs for that account, sending nothing", async () => {
+    it("offers to connect where Accel already runs for that account, sending nothing", async () => {
       const sshd = await server();
       const data = join(scratchDir("infinitary-far-home-"), "data");
       const pairing = new DevicePairing({ dir: join(data, "devices"), interfaces: () => ({}) });

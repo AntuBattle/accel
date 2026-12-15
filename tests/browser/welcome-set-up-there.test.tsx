@@ -93,7 +93,7 @@ test("Another computer sets the first mate up there over SSH, step by step, from
       doing: "add",
       stage: "setting-up",
       name: "studio",
-      text: "Sending Infinitary to studio: 42 MB sent.",
+      text: "Sending Accel to studio: 42 MB sent.",
       tone: "info",
       copy: { state: "sending", sent: 42_000_000 },
     },

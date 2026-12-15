@@ -86,7 +86,7 @@ function invalid(message: string, suggestions: string[]): never {
   throw new AxiError(message, "VALIDATION_ERROR", suggestions);
 }
 
-/** Shared flag parsing for infinitary-<tool>-axi command tables. No inferred page actions. */
+/** Shared flag parsing for accel-<tool>-axi command tables. No inferred page actions. */
 export function parseAxiArguments(
   args: string[],
   flags: Record<string, AxiFlagKind> = {},

@@ -193,7 +193,7 @@ async function answerInWords(
     case "inf:work:check-change": {
       if (!reach.takesCheckDeclarations(placed.deviceId))
         return {
-          text: "Update Infinitary on the work computer before it reads check facts and records check or repair declarations. No declaration was recorded.",
+          text: "Update Accel on the work computer before it reads check facts and records check or repair declarations. No declaration was recorded.",
         };
       break;
     }

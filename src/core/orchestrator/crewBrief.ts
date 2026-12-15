@@ -355,7 +355,7 @@ export class CrewBrief {
         continue;
       }
       if (!machines?.sourceRef)
-        throw new Error("Update Infinitary on the work computer to carry starting work.");
+        throw new Error("Update Accel on the work computer to carry starting work.");
       const carried = await machines.sourceRef(
         machine,
         taskId,
@@ -425,7 +425,7 @@ export class CrewBrief {
     if (!repoDir || !(await resolveCommit(repoDir, kept))) return brief;
     const machines = this.options.machines;
     if (!machines?.sourceRef)
-      throw new Error("Update Infinitary on the work computer to carry starting work.");
+      throw new Error("Update Accel on the work computer to carry starting work.");
     const carried = await machines.sourceRef(
       machine,
       taskId,
@@ -543,7 +543,7 @@ export class CrewBrief {
       if (machine === LOCAL_MACHINE_ID) sections.push([renderBranchFromLine(source)]);
       else {
         if (!machines?.sourceRef)
-          throw new Error("Update Infinitary on the work computer to carry starting work.");
+          throw new Error("Update Accel on the work computer to carry starting work.");
         const carried = await machines.sourceRef(
           machine,
           taskId,
@@ -799,7 +799,7 @@ export class CrewBrief {
     if (machine !== LOCAL_MACHINE_ID) {
       if (!machines?.sourceFile || !machines.sourceRef)
         throw new Error(
-          "Update Infinitary on the work computer to carry source files and starting work.",
+          "Update Accel on the work computer to carry source files and starting work.",
         );
       const { branch, keptRef, startingRef: home, ...rest } = facts;
       facts = rest;

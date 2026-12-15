@@ -784,7 +784,7 @@ export function crewCard(id: string, taskId: string, title: string, body: string
 
 /** d:d-9yi5fx, the rule the captain had to type three times (INF-626, INF-638). */
 export const FIX_MERGE_RULE =
-  "In Infinitary, a fix for a broken main or a failed alpha merges on its own once all checks pass: set that task's autonomy on and cite this direction.";
+  "In Accel, a fix for a broken main or a failed alpha merges on its own once all checks pass: set that task's autonomy on and cite this direction.";
 
 /**
  * The core's catalog path for the `direction` line, as the dispatcher runs

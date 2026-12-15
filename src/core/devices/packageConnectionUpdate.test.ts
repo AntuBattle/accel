@@ -328,7 +328,7 @@ describe("a joined Ubuntu package computer with no SSH server", () => {
     expect(there.asked()).toBe("");
   });
 
-  it("names the line for an rpm package on a computer that runs Infinitary from one, and sends it no order", async () => {
+  it("names the line for an rpm package on a computer that runs Accel from one, and sends it no order", async () => {
     const { at, there } = await ubuntuComputer("password", { packageKind: "rpm" });
     expect(at.view()?.packageOrder).toBeUndefined();
     await expect.poll(() => at.view()?.packageLine).toBe(RPM_LINE);

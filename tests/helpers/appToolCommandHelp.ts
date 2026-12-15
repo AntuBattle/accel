@@ -11,9 +11,9 @@ import { CREWMATE_TOOLS } from "../../src/core/pi/crewmateTaskTools";
 
 /**
  * Shared helpers for measuring and inspecting the six bridged crewmate
- * app-tool commands (`infinitary-task-axi`, `infinitary-card-axi`,
- * `infinitary-change-axi`, `infinitary-forge-axi`, `infinitary-knowledge-axi`,
- * `infinitary-panel-axi`) in budget tests, served-sentences checks, and
+ * app-tool commands (`accel-task-axi`, `accel-card-axi`,
+ * `accel-change-axi`, `accel-forge-axi`, `accel-knowledge-axi`,
+ * `accel-panel-axi`) in budget tests, served-sentences checks, and
  * per-command help-rule tests (INF-9584 part 4, `replay-and-checks`).
  */
 

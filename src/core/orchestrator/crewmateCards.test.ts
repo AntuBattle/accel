@@ -393,7 +393,7 @@ describe("a crewmate's write on a card", () => {
     expect(h.supervisor.cards.cardRead(theirs)).toEqual(before);
   });
 
-  it("refuses a write on another writer's card from a computer on an older Infinitary, writing nothing", async () => {
+  it("refuses a write on another writer's card from a computer on an older Accel, writing nothing", async () => {
     const machines = {
       computers: () => ["mini"],
       ready: () => true,
@@ -418,7 +418,7 @@ describe("a crewmate's write on a card", () => {
     await expect(
       h.emitCard.run({ id: theirs, title: "Which level", body: "<p>The sea.</p>", actions: [] }),
     ).rejects.toThrow(
-      `Card refused: card ${theirs} is not this task's, and Mac mini runs an older Infinitary that cannot write on someone else's card. Nothing was written; reply on it or report the gap to the first mate.`,
+      `Card refused: card ${theirs} is not this task's, and Mac mini runs an older Accel that cannot write on someone else's card. Nothing was written; reply on it or report the gap to the first mate.`,
     );
     expect(h.supervisor.cards.cardRead(theirs)).toEqual(before);
   });

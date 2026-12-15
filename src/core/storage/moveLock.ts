@@ -22,9 +22,9 @@ export const moveLockSchema = z.strictObject({
 });
 export type MoveLock = z.infer<typeof moveLockSchema>;
 
-export const MOVE_LOCK_TITLE = "Infinitary is moving your saved work";
+export const MOVE_LOCK_TITLE = "Accel is moving your saved work";
 export const MOVE_LOCK_MESSAGE =
-  "Open Infinitary again when the move finishes. Nothing here has been changed.";
+  "Open Accel again when the move finishes. Nothing here has been changed.";
 
 export function moveLockPathFor(dataRoot: string): string {
   return join(dirname(dataRoot), `${basename(dataRoot)}${MOVE_LOCK_SUFFIX}`);

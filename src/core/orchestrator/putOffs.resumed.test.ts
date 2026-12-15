@@ -33,7 +33,7 @@ import { Ticker } from "./ticker";
 
 fakeCrewTimersEachTest();
 
-const HEAVY = "infinitary-load-axi run --processors 8 --memory-mib 12000 -- pnpm test:unit";
+const HEAVY = "accel-load-axi run --processors 8 --memory-mib 12000 -- pnpm test:unit";
 
 /**
  * How the job's failure reaches the task: `timer` never reaches its lane,

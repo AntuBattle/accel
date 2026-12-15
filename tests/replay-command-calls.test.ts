@@ -130,7 +130,7 @@ function buildRecording(mode: "tools" | "commands"): string {
       : [
           user(at(0, 5), "Build the replay parity check."),
           call(at(0, 6), "c1", "bash", {
-            command: `infinitary-task-axi progress --text ${shellQuote("Started checking command parity.")}`,
+            command: `accel-task-axi progress --text ${shellQuote("Started checking command parity.")}`,
           }),
           result(
             at(0, 7),
@@ -138,11 +138,11 @@ function buildRecording(mode: "tools" | "commands"): string {
             "bash",
             encode({
               result: "Noted on your task's timeline.",
-              help: ["Run `infinitary-task-axi`"],
+              help: ["Run `accel-task-axi`"],
             }),
           ),
           call(at(0, 8), "c2", "bash", {
-            command: `infinitary-card-axi emit --id draft-check --title ${shellQuote("Draft check")} --body ${shellQuote("<p>Checking a draft note.</p>")}`,
+            command: `accel-card-axi emit --id draft-check --title ${shellQuote("Draft check")} --body ${shellQuote("<p>Checking a draft note.</p>")}`,
           }),
           result(
             at(0, 9),
@@ -150,11 +150,11 @@ function buildRecording(mode: "tools" | "commands"): string {
             "bash",
             encode({
               result: `Card shown: Draft check (${draftCardId})`,
-              help: ["Run `infinitary-card-axi`"],
+              help: ["Run `accel-card-axi`"],
             }),
           ),
           call(at(0, 10), "c3", "bash", {
-            command: `infinitary-card-axi close --card-id ${shellQuote(draftCardId)} --reason replaced-by-decision`,
+            command: `accel-card-axi close --card-id ${shellQuote(draftCardId)} --reason replaced-by-decision`,
           }),
           result(
             at(0, 11),
@@ -162,11 +162,11 @@ function buildRecording(mode: "tools" | "commands"): string {
             "bash",
             encode({
               result: `Closed card "Draft check" (${draftCardId}).`,
-              help: ["Run `infinitary-card-axi`"],
+              help: ["Run `accel-card-axi`"],
             }),
           ),
           call(at(0, 12), "c4", "bash", {
-            command: `infinitary-card-axi emit --id choose-mode --title ${shellQuote("Choose mode")} --body ${shellQuote(cardBody)} --actions ${shellQuote(JSON.stringify(cardActions))}`,
+            command: `accel-card-axi emit --id choose-mode --title ${shellQuote("Choose mode")} --body ${shellQuote(cardBody)} --actions ${shellQuote(JSON.stringify(cardActions))}`,
           }),
           result(
             at(0, 13),
@@ -174,37 +174,37 @@ function buildRecording(mode: "tools" | "commands"): string {
             "bash",
             encode({
               result: `Card shown: Choose mode (${mainCardId})`,
-              help: ["Run `infinitary-card-axi`"],
+              help: ["Run `accel-card-axi`"],
             }),
           ),
           call(at(0, 14), "c5", "bash", {
-            command: `infinitary-task-axi followup --title ${shellQuote(followupArgs.title)} --goal ${shellQuote(followupArgs.goal)} --why ${shellQuote(followupArgs.why)} --no-blocks-me`,
+            command: `accel-task-axi followup --title ${shellQuote(followupArgs.title)} --goal ${shellQuote(followupArgs.goal)} --why ${shellQuote(followupArgs.why)} --no-blocks-me`,
           }),
           result(
             at(0, 15),
             "c5",
             "bash",
-            encode({ result: "Filed follow-up.", help: ["Run `infinitary-task-axi`"] }),
+            encode({ result: "Filed follow-up.", help: ["Run `accel-task-axi`"] }),
           ),
           said(at(0, 16), "Waiting on your choice."),
           user(at(0, 25), "Thread reply from captain: Which is safer?"),
           call(at(0, 26), "c6", "bash", {
-            command: `infinitary-card-axi reply --card-id ${shellQuote(mainCardId)} --text ${shellQuote("Safe mode validates every token before dispatch.")}`,
+            command: `accel-card-axi reply --card-id ${shellQuote(mainCardId)} --text ${shellQuote("Safe mode validates every token before dispatch.")}`,
           }),
           result(
             at(0, 27),
             "c6",
             "bash",
-            encode({ result: "Replied in thread.", help: ["Run `infinitary-card-axi`"] }),
+            encode({ result: "Replied in thread.", help: ["Run `accel-card-axi`"] }),
           ),
           call(at(0, 28), "c7", "bash", {
-            command: `infinitary-task-axi report --text ${shellQuote(reportText)} --summary ${shellQuote("Answered mode question and finished.")} --finished`,
+            command: `accel-task-axi report --text ${shellQuote(reportText)} --summary ${shellQuote("Answered mode question and finished.")} --finished`,
           }),
           result(
             at(0, 29),
             "c7",
             "bash",
-            encode({ result: "Reported to first mate.", help: ["Run `infinitary-task-axi`"] }),
+            encode({ result: "Reported to first mate.", help: ["Run `accel-task-axi`"] }),
           ),
           said(at(0, 30), "Done."),
         ];
@@ -305,31 +305,34 @@ describe("replay harness bridged command calls (INF-9584 part 4)", () => {
   });
 
   it("parses POSIX quoting, paths, Windows .cmd launchers, and ignores non-calls", () => {
-    expect(tokenizeShellCommand(`infinitary-task-axi progress --text "hello \\"world\\""`)).toEqual(
-      ["infinitary-task-axi", "progress", "--text", 'hello "world"'],
-    );
-    expect(tokenizeShellCommand("infinitary-task-axi progress --text 'unterminated")).toBeNull();
+    expect(tokenizeShellCommand(`accel-task-axi progress --text "hello \\"world\\""`)).toEqual([
+      "accel-task-axi",
+      "progress",
+      "--text",
+      'hello "world"',
+    ]);
+    expect(tokenizeShellCommand("accel-task-axi progress --text 'unterminated")).toBeNull();
 
     expect(
       resolveCrewCommandCall("Bash", {
-        command: `/usr/local/bin/infinitary-task-axi progress --text 'Step one'`,
+        command: `/usr/local/bin/accel-task-axi progress --text 'Step one'`,
       }),
     ).toEqual({ name: "note_progress", args: { text: "Step one" } });
 
     expect(
       resolveCrewCommandCall("bash", {
-        command: `C:\\bin\\infinitary-card-axi.cmd close --card-id card-1 --reason obsolete`,
+        command: `C:\\bin\\accel-card-axi.cmd close --card-id card-1 --reason obsolete`,
       }),
     ).toEqual({ name: "close_card", args: { card_id: "card-1", reason: "obsolete" } });
 
     // Help, bare commands, non-bridged shell commands, and non-bash tools are ignored.
     expect(
-      resolveCrewCommandCall("bash", { command: "infinitary-task-axi report --help" }),
+      resolveCrewCommandCall("bash", { command: "accel-task-axi report --help" }),
     ).toBeUndefined();
-    expect(resolveCrewCommandCall("bash", { command: "infinitary-task-axi" })).toBeUndefined();
+    expect(resolveCrewCommandCall("bash", { command: "accel-task-axi" })).toBeUndefined();
     expect(resolveCrewCommandCall("bash", { command: "git status" })).toBeUndefined();
     expect(
-      resolveCrewCommandCall("read_file", { command: "infinitary-task-axi progress --text hi" }),
+      resolveCrewCommandCall("read_file", { command: "accel-task-axi progress --text hi" }),
     ).toBeUndefined();
 
     // TOON result unwrapping and error handling.

@@ -97,7 +97,7 @@ test("a saved start brings a card's build back on Try it, with no turn of its cr
   try {
     await resizeWindow(app, page, { width: 1280, height: 900 });
     const task =
-      await test.step("the crewmate opens its page with --start while nothing answers, and Infinitary starts it", async () => {
+      await test.step("the crewmate opens its page with --start while nothing answers, and Accel starts it", async () => {
         expect(await answers(url)).toBe(false);
         await promptInput(page).fill(`${SPAWN_PROMPT_MARKER} ${title}`);
         await promptInput(page).press("Enter");
@@ -105,14 +105,14 @@ test("a saved start brings a card's build back on Try it, with no turn of its cr
           .poll(async () => (await detail())?.outcome ?? "", { timeout: 60_000 })
           .toContain(MOCK_START_CARD_REPORT);
         // The open's answer, which the report carries, says Infinitary ran the command.
-        expect((await detail())?.outcome).toContain("Infinitary ran your --start command");
+        expect((await detail())?.outcome).toContain("Accel ran your --start command");
         expect((await detail())?.browser).toMatchObject({ state: "open", url });
         expect(await answers(url)).toBe(true);
         return (await detail()) as TaskDetail;
       });
 
     const strip = page.locator(`${SHOWN_ENTRY} [data-card-attachment="browser"]`);
-    await test.step("the captain's Stop browser stops the build Infinitary started with it", async () => {
+    await test.step("the captain's Stop browser stops the build Accel started with it", async () => {
       await showCard(page, MOCK_START_CARD_TITLE);
       await strip.getByRole("button", { name: MOCK_BROWSER_BUTTON }).click();
       await view(page, task.id).locator('[aria-haspopup="menu"]').click();

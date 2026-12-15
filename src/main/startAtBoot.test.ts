@@ -201,7 +201,7 @@ describe("starting at boot on Linux", () => {
     expect(calls).not.toContain("loginctl enable-linger --no-ask-password fm");
   });
 
-  it("leaves an Infinitary open here alone, and restarts its own run with a new file", async () => {
+  it("leaves an Accel open here alone, and restarts its own run with a new file", async () => {
     const open = context("on", { mainPid: 4242 });
     mkdirSync(open.context.dataDir, { recursive: true });
     symlinkSync("host-777", join(open.context.dataDir, "SingletonLock"));
@@ -229,7 +229,7 @@ describe("starting at boot on Linux", () => {
     writeFileSync(join(fresh.root, "bad.json"), '{ "paths": [] }');
     const refused = await runStartAtBoot({ off: false, settings: "bad.json" }, fresh.context);
     expect(refused.code).toBe(RUN_SETTINGS_EXIT);
-    expect(lines(refused.error)[0]).toMatch(/^Infinitary could not use the settings file /);
+    expect(lines(refused.error)[0]).toMatch(/^Accel could not use the settings file /);
     expect(existsSync(fresh.unit)).toBe(false);
   });
 
@@ -473,7 +473,7 @@ describe("starting at boot on a Mac", () => {
     expect(words).not.toContain(BOOT_WORDS.startedNow);
   });
 
-  it("leaves an Infinitary open here alone, and starts its own run again with the new file", async () => {
+  it("leaves an Accel open here alone, and starts its own run again with the new file", async () => {
     const open = mac();
     mkdirSync(open.context.dataDir, { recursive: true });
     symlinkSync("host-777", join(open.context.dataDir, "SingletonLock"));
@@ -556,7 +556,7 @@ describe("starting at boot on a Mac", () => {
     writeFileSync(join(fresh.root, "bad.json"), '{ "paths": [] }');
     const refused = await runStartAtBoot({ off: false, settings: "bad.json" }, fresh.context);
     expect(refused.code).toBe(RUN_SETTINGS_EXIT);
-    expect(lines(refused.error)[0]).toMatch(/^Infinitary could not use the settings file /);
+    expect(lines(refused.error)[0]).toMatch(/^Accel could not use the settings file /);
     expect(existsSync(fresh.agent)).toBe(false);
     expect(fresh.launchd).toEqual([]);
   });
@@ -704,7 +704,7 @@ describe("starting at sign-in on Windows", () => {
     expect(readRunTask(file)).toEqual({ atLogin: true, settings: join(root, "my settings.json") });
   });
 
-  it("leaves an Infinitary open on the same data folder alone", async () => {
+  it("leaves an Accel open on the same data folder alone", async () => {
     const { calls, context: c, file } = windows();
     mkdirSync(c.dataDir, { recursive: true });
     // Chromium holds the lock file for writing; a file this test may not write stands in for it.
@@ -725,7 +725,7 @@ describe("starting at sign-in on Windows", () => {
     const { context: c, file } = windows({ creates: false });
     const result = await runStartAtBoot({ off: false }, c);
     expect(result.code).toBe(1);
-    expect(lines(result.error)[0]).toMatch(/^Infinitary could not set up its start at boot: /);
+    expect(lines(result.error)[0]).toMatch(/^Accel could not set up its start at boot: /);
     expect(existsSync(file)).toBe(false);
   });
 
@@ -747,7 +747,7 @@ describe("starting at sign-in on Windows", () => {
     const off = await runStartAtBoot({ off: true }, c);
     expect(off.code).toBe(1);
     expect(lines(off.error)).toEqual([
-      "Task Scheduler did not take Infinitary's task away, so it is still registered: ERROR: Access is denied.",
+      "Task Scheduler did not take Accel's task away, so it is still registered: ERROR: Access is denied.",
     ]);
     expect(existsSync(file)).toBe(true);
   });

@@ -854,7 +854,7 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
     // install() tracks only its first caller: a second call left installing
     // after the first ended is seen through `installing` alone.
     if (installing || inFlight)
-      throw new Error("The update is installing. Change channels after Infinitary restarts.");
+      throw new Error("The update is installing. Change channels after Accel restarts.");
     if (!saveChannel) throw new Error("This installation's channel belongs to its installer.");
     await options.policy?.ready;
     if (locked()) throw new PolicyLocked("updateChannel");

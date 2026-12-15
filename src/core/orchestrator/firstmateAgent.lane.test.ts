@@ -224,7 +224,7 @@ describe("FirstmateAgent", () => {
           kind: "project-setup",
           outcome: "failed",
           name: "private",
-          reason: "GitHub needs your sign-in before Infinitary can clone octo/private.",
+          reason: "GitHub needs your sign-in before Accel can clone octo/private.",
         },
       },
       "agent",

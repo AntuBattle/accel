@@ -84,7 +84,7 @@ describe("refusals", () => {
     ).toHaveLength(4);
   });
 
-  it("refuses the host bridge under Infinitary's name for it as well", () => {
+  it("refuses the host bridge under Accel's name for it as well", () => {
     const findings = lintPanelSources([
       {
         path: "panel.tsx",

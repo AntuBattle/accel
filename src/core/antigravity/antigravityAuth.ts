@@ -652,7 +652,7 @@ async function programServed(
       {
         protocolVersion: 1,
         clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false },
-        clientInfo: { name: "infinitary", title: "Infinitary", version: clientVersion },
+        clientInfo: { name: "infinitary", title: "Accel", version: clientVersion },
       },
       waitMs,
     );
@@ -689,7 +689,7 @@ async function acpLogoutFolder(
       {
         protocolVersion: 1,
         clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false },
-        clientInfo: { name: "infinitary", title: "Infinitary", version: clientVersion },
+        clientInfo: { name: "infinitary", title: "Accel", version: clientVersion },
       },
       5_000,
     );

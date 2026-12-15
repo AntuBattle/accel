@@ -319,7 +319,7 @@ describe("the command the window starts, on a Mac", () => {
     const settings = "/Users/kai/run & co.json";
     const log = "/Users/kai/Library/Logs/run <1>.log";
     const moved = {
-      executable: "/Users/kai/Old Infinitary.app/Contents/MacOS/Infinitary",
+      executable: "/Users/kai/Old Accel.app/Contents/MacOS/Infinitary",
       args: [],
     };
     mkdirSync(dirname(file), { recursive: true });
@@ -681,9 +681,9 @@ describe("the command the window starts, on Linux", () => {
     writeFileSync(
       unit,
       [
-        '# Infinitary started at boot for this user (docs/run.md, "Starting at boot").',
+        '# Accel started at boot for this user (docs/run.md, "Starting at boot").',
         "[Unit]",
-        "Description=Infinitary",
+        "Description=Accel",
         "StartLimitIntervalSec=0",
         "",
         "[Service]",

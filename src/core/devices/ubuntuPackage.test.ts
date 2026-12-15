@@ -36,7 +36,7 @@ function packageFile(at: string): string {
     join(control, "control"),
     "Package: infinitary-test\nVersion: 1.0\nArchitecture: all\nMaintainer: Test <test@example.invalid>\nDescription: Installer boundary fixture\n",
   );
-  writeFileSync(join(data, "payload"), "Infinitary installer boundary fixture\n");
+  writeFileSync(join(data, "payload"), "Accel installer boundary fixture\n");
   writeFileSync(join(at, "debian-binary"), "2.0\n");
   const options = { cwd: at, env: hostEnv() };
   execFileSync("tar", ["-czf", "control.tar.gz", "-C", control, "."], options);

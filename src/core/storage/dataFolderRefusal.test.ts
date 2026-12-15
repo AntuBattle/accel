@@ -18,7 +18,7 @@ describe("refusing a data folder before it opens", () => {
     expect(dataFolderRefusal(folderBeside().data)).toBeNull();
   });
 
-  it("refuses a folder that moved to Infinitary, whatever the marker holds", () => {
+  it("refuses a folder that moved to Accel, whatever the marker holds", () => {
     const { data } = folderBeside();
     writeFileSync(join(data, RETIRED_PROFILE_MARKER), "not even json");
     expect(dataFolderRefusal(data)?.title).toBe(RETIRED_PROFILE_TITLE);

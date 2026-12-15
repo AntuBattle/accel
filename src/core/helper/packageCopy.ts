@@ -164,7 +164,7 @@ export async function canKeepPackageCopy(
   if (!("systemctl" in context)) return false;
   const no = (why: string) => {
     // i18n-exempt: a line in the service's own log, never shown.
-    log(`keeps no copy of Infinitary of its own: ${why}`);
+    log(`keeps no copy of Accel of its own: ${why}`);
     return false;
   };
   const systemdRun = trialWatchOf(context, service)?.wrap[0];
@@ -181,7 +181,7 @@ export async function canKeepPackageCopy(
   if (why) return no(why);
   // i18n-exempt: a line in the service's own log, never shown.
   log(
-    "can keep a copy of Infinitary of its own: a unit of the user's systemd can make a user namespace and FUSE 2 can mount an AppImage",
+    "can keep a copy of Accel of its own: a unit of the user's systemd can make a user namespace and FUSE 2 can mount an AppImage",
   );
   return true;
 }

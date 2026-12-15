@@ -18,7 +18,7 @@ A step only the captain can finish on a website, such as a purchase, can name it
 
 ## What a crewmate has
 
-One command in its shell, `infinitary-browser-axi`, on Pi and the Claude client alike, and one line in its instructions that says to run it (`docs/axi-commands.md` has the command, its channel and its table):
+One command in its shell, `accel-browser-axi`, on Pi and the Claude client alike, and one line in its instructions that says to run it (`docs/axi-commands.md` has the command, its channel and its table):
 
 - `open`, `back`, `forward` and `reload` open the task's browser at an address or move it, and `selectpage` switches to its other page ("A second page").
 - `snapshot` reads the page again: from its top, from a line with `--from`, around some words with `--find`, or every line with `--full`; with a ref it reads a cut passage in full, and `wait` waits up to ten seconds for some words to appear first ("Reading a long page").
@@ -33,7 +33,7 @@ Beside it, that crewmate's `emit_card` takes `browser_button`, the label of a ca
 The command is granted where the browser binds (`CrewSupervisor.browserHooks`): on this Mac when the host has a browser, and on a computer that runs work when that computer keeps task browsers ("On another computer").
 
 The browser stays open across the crewmate's turns.
-It stops on `infinitary-browser-axi stop`, on the captain's Stop browser, when its task closes done or dropped (except a browser the captain's own click on a page from the project started, which is the captain's, below), after half an hour with no command while nobody watches it and the captain does not hold it, when its page stops working, or when the app quits.
+It stops on `accel-browser-axi stop`, on the captain's Stop browser, when its task closes done or dropped (except a browser the captain's own click on a page from the project started, which is the captain's, below), after half an hour with no command while nobody watches it and the captain does not hold it, when its page stops working, or when the app quits.
 Whatever stopped it is told to the crewmate once, and the next open is a fresh browser, signed in only where the task may still use a kept sign-in ("What a task keeps").
 Each computer runs at most its own number of task browsers at once, which it works out from itself as the app starts (`taskBrowserLimit`, `src/core/browser/browserLimit.ts`): one per 4 GB of memory, the installed memory rounded to the nearest whole GB (a Linux container's memory cap where one is set), at most one per logical processor, and from 1 to 16.
 A 16 GB computer runs four, an 8 GB one two and a 64 GB, 14-processor one fourteen; the 4 GB step keeps four on the common 16 GB computer, and beside a browser's own memory, under 2 GB on ordinary pages with a second page open, it leaves room for the crewmate that drives it.
@@ -107,7 +107,7 @@ The one exception is the open of an installed browser under the organization's p
 The browser never answers a sign-in challenge for a page's cross-origin picture, so the host signs the session in once before the page loads, by asking the guard for `GUARD_SIGN_IN_HOST`, which it answers at once and never resolves; every connection after carries the sign-in.
 An unpackaged run may stand in its own resolver with `INFINITARY_TASK_BROWSER_HOSTS`, a JSON map of names to addresses (`hostsLookup`); the guard still checks every answer, so the map can only narrow what a page reaches, and the end-to-end launcher gives every run an empty one, so no page reaches a real network.
 
-The next answer names what was refused, by host and by why: a private network, plain http, another server on this Mac (open it with `infinitary-browser-axi open` to let the page reach it), or not a web address.
+The next answer names what was refused, by host and by why: a private network, plain http, another server on this Mac (open it with `accel-browser-axi open` to let the page reach it), or not a web address.
 A name the guard could not find, or whose server did not answer, is named too, with a line saying the page itself loaded and only these parts it asked for are missing, since a page often works without them.
 A name this computer's network has no route to - every address it dialed answered at once that there is no way there, as when a name has only IPv6 addresses and the network has no IPv6 - is named apart (`GuardRefusal.noRoute`), saying no server was asked.
 A load of the crewmate's own that the guard refused says why in its lead (`guardRefusalLead`, `src/core/browser/pageNotices.ts`): the name was not found, did not answer, had no route from this computer's network, or leads to the addresses it names, each with its kind.
@@ -154,7 +154,7 @@ The error page takes the whole address as its title, so the view's tab names onl
 Whether the page is on one is read off its address as it is now (`pageBlock`, `src/core/browser/destinations.ts`), never off what the page said, so it holds whoever drives and goes once the page moves on.
 The browser's open fact carries it as `blocked`: `local` for another server on its computer, `private` for a private network, `insecure` for a website over plain http.
 The view says so in Infinitary's words in the line under its row (`blockedWords`, `src/shared/taskBrowser.ts`), after a line that nothing answers and before a stale card's words: for a program on the browser's computer, while the captain holds the page, `Infinitary blocked <site>, a program on the browser's computer. Return control, and the crewmate can let the page reach it.` When the captain returns control on such a page, the crewmate's first look names it after the line saying control came back (`blockedPageWords`, `src/core/browser/pageNotices.ts`): its host and port alone, since the rest of the address may carry a sign-in's code, why it is refused, and what to do.
-For a program on this computer that is to open the program's address with `infinitary-browser-axi open`, which lets the task's pages reach it, then go `back`, which loads the refused page again with its whole address; if that does not finish, the crewmate asks the captain to sign in again.
+For a program on this computer that is to open the program's address with `accel-browser-axi open`, which lets the task's pages reach it, then go `back`, which loads the refused page again with its whole address; if that does not finish, the crewmate asks the captain to sign in again.
 What the page asked for while the captain held it stays his ("Taking control"); only the page it rests on is told.
 While the captain holds a page that rests on a website over plain http, the line reads `Infinitary blocked <site>, a website over plain http, which anyone on the network between can read or change.` and offers Open over http ("Open over http" below).
 
@@ -211,7 +211,7 @@ A ref is used only on the page whose book gave it, so an old ref never lands on 
 One from a page that moved or closed, from the other page, from before the captain handed the browser back, or from a browser the task had before is refused in words saying which, and so is a bare `e5` (`refusedRefWords`); nothing reaches the page.
 A label read just before its control folds into the control's line, a field's value is shown, and a password field's value never is; once the captain has handed the page back, neither is text the crewmate did not type, nor a key in a format a service issues ("A signed-in page").
 A line shows up to 2,000 characters.
-A longer passage is marked cut short and names a ref, and `infinitary-browser-axi snapshot` with that ref reads it in full, up to 80,000 characters, still hiding a password and, once the captain has held the page, text the crewmate did not type and a key in a known format.
+A longer passage is marked cut short and names a ref, and `accel-browser-axi snapshot` with that ref reads it in full, up to 80,000 characters, still hiding a password and, once the captain has held the page, text the crewmate did not type and a key in a known format.
 A wait for words, and a search, read the whole passage, not only the cut line.
 A `time` or `relative-time` element shows its machine-readable `datetime`, and a title tooltip is named on its line.
 
@@ -312,7 +312,7 @@ A load that found nothing listening says to start the project's server first, an
 
 ## Console and network lists
 
-`infinitary-browser-axi console` and `infinitary-browser-axi network` read diagnostics alone, without an outline or an action suggestion, as compact rows with their totals (`PageDiagnostics.list`).
+`accel-browser-axi console` and `accel-browser-axi network` read diagnostics alone, without an outline or an action suggestion, as compact rows with their totals (`PageDiagnostics.list`).
 The browser refuses a combined request for a list and an outline read.
 Each page keeps its own history from opening or the last control handoff, across navigation; switching pages reads only the current page's list.
 The lists are in-memory and bounded to the latest 100 console messages and 100 network requests, with total counts and omitted counts.
@@ -367,7 +367,7 @@ A task's page never appears on the desktop, so no picker of the Mac's ever opens
 The host takes every request a page makes for a file over the page's protocol (`Page.setInterceptFileChooserDialog`), so the page's own file button or field opens no picker, and the core is told which file field asked and whether it takes several files (`HostPageEvents.onFileChooser`).
 While the captain holds the page, the app's own picker opens as a sheet over the app's window (`HostTaskBrowser.chooseFiles`), and the page gets the files the captain picks there, as it would from its own picker; cancelling gives it nothing.
 While the crewmate drives, its answers say the page asks for a file until it attaches one or the page moves to a new document.
-`infinitary-browser-axi upload <path>...` then gives the page files from the task's working copy, by their paths there (`action: "upload"`), which is the captain's choice on INF-1454, a change to rev-10's design: each must be a regular file inside the working copy, never through a link out of it and never under `.git`, and a field that takes one file takes one.
+`accel-browser-axi upload <path>...` then gives the page files from the task's working copy, by their paths there (`action: "upload"`), which is the captain's choice on INF-1454, a change to rev-10's design: each must be a regular file inside the working copy, never through a link out of it and never under `.git`, and a field that takes one file takes one.
 Without the page's request, `upload` is refused in words that say to click the page's file button first.
 A file the crewmate does not have is the captain's to give, on a card that hands the browser over.
 A browser on another computer has no picker of the app's: a request there while the captain holds it waits for the crewmate, and the task's record says so.
@@ -396,8 +396,8 @@ On a computer that runs work, the file lands in the task's evidence folder there
 A page may open another window - a sign-in, a bank's check - and it opens inside the same browser as its second page, with the same site data, so its opener and a sign-in carry between them.
 A browser holds at most two pages (`TASK_BROWSER_PAGES_MAX`); a window a page opens past that, or at an address a page may not reach, is refused and named in the next answer.
 The new page becomes the current one: the crewmate's next answer says the page opened a second page and at which site, and its commands act on it.
-With two pages every answer says which page it reads (`page: 2 of 2`) and names the other; `infinitary-browser-axi selectpage` switches, and each page keeps its own refs, refused on the other page with words saying to switch.
-A second page that closes itself, as a bank's check does once answered, or stops working, goes, and the crewmate's commands return to the first; `infinitary-browser-axi closepage 2` closes it, and the first page goes only with the browser.
+With two pages every answer says which page it reads (`page: 2 of 2`) and names the other; `accel-browser-axi selectpage` switches, and each page keeps its own refs, refused on the other page with words saying to switch.
+A second page that closes itself, as a bank's check does once answered, or stops working, goes, and the crewmate's commands return to the first; `accel-browser-axi closepage 2` closes it, and the first page goes only with the browser.
 A page another page opened is its own hidden window, made the same way as the first (`drivePage`, `src/main/host/taskBrowser.ts`).
 
 The captain's view watches the current page, and the card's tab strip names each page Browser and its title ("The view").
@@ -418,7 +418,7 @@ The host reads that from typed facts - the captain returned control, the browser
   A link's address is hidden once it is read without its query, so an address that only looks like it holds a key still loses its query.
   A search or a wait for words never finds it, and an answer that hid one says what reads `[key hidden]` and to ask the captain on a card when the task needs that key.
   The formats are an explicit list of issuers' own prefixes and frames, shared with the diagnostics redaction (`KEY_FORMATS`): a key in another format still reads, so the list is a floor, never a claim that nothing else is a key (`docs/secrets.md`), and adding a format is a decision of its own.
-- A picture is taken only for a reason the crewmate gives: `infinitary-browser-axi screenshot` without `--reason` is refused in words, and with one the task's timeline gets one line naming the site and the reason.
+- A picture is taken only for a reason the crewmate gives: `accel-browser-axi screenshot` without `--reason` is refused in words, and with one the task's timeline gets one line naming the site and the reason.
   A page that holds hidden typed text is not photographed at all, since the picture would show it: the refusal names each such field, and the crewmate reads the page instead.
   Nor is a page that shows a hidden key, element pictures included.
 - What the page logged is counted, never quoted.
@@ -698,7 +698,7 @@ A browser in the kept profile asks the site's rule for later tasks beside it, an
 `BrowserControl.returnControl` waits, at most ten seconds, for a load the captain started to finish, so a return during a reload hands back the loaded page; then every page starts a new book, so every older ref is refused, nothing from the captain's time is kept, the crewmate's next answer leads with a line saying control came back, followed by why when the page rests on a refused address ("A page on a refused address"), and its fact carries `returned`, which the view's caption reads as `temporary · keeps what you signed in to until it stops`, or, in the kept profile, `what you signed in to here stays on this computer` until a listed site names it (`signInCaption`).
 While the captain holds a browser in the kept profile, the caption reads `what you sign in to here stays on this computer`.
 The crewmate is woken once through its task's durable lane: `CardActions.browserReturned` steers the typed `browser-returned` wake (`docs/inbox.md`), named by the run, the browser and its count of returns, so the inbox queues each return once.
-The wake names the site, says the old refs are gone and to take a fresh look with `infinitary-browser-axi`, the command's home view, repeats what the crewmate said it would do next, says returning gives the task the signed-in site, never permission to buy, pay or submit anything that matters, and says a browser outside the kept profile keeps nothing past its stop, so the crewmate tells the captain a sign-in stays only when its browser said it opened the site in the kept profile.
+The wake names the site, says the old refs are gone and to take a fresh look with `accel-browser-axi`, the command's home view, repeats what the crewmate said it would do next, says returning gives the task the signed-in site, never permission to buy, pay or submit anything that matters, and says a browser outside the kept profile keeps nothing past its stop, so the crewmate tells the captain a sign-in stays only when its browser said it opened the site in the kept profile.
 It carries none of the page itself, so nothing the captain signed in to is written to the inbox or the timeline; the crewmate reads the page in its own turn.
 Until its first command after the return, and through its first read, the view's row reads `fresh look at the page`.
 
@@ -721,7 +721,7 @@ The card's live attachment carries `handoff`, and its strip is drawn as attentio
 Its open-browser action is the card's one way into the browser, since a door beside it would show the page without answering the card.
 The record's Browser line reads `paused for your help`, and the view's row tints ember with the crewmate's reason and Take control.
 Waiting on the captain, the browser never stops for being unused.
-The crewmate may take its request back with `infinitary-browser-axi withdraw`, which keeps the browser, its pages, history and sign-ins as they were, writes one timeline line, `withdrew its request for you to take over its browser at <site>`, and tells the crewmate to close its request card; `infinitary-browser-axi stop` takes it back and stops the browser.
+The crewmate may take its request back with `accel-browser-axi withdraw`, which keeps the browser, its pages, history and sign-ins as they were, writes one timeline line, `withdrew its request for you to take over its browser at <site>`, and tells the crewmate to close its request card; `accel-browser-axi stop` takes it back and stops the browser.
 Once the captain has taken control, both are refused like every other command.
 
 The open-browser action is the captain's own click on the card's chrome: `CardActions.act` refuses it from a body's frame, takes control of the browser the card's attachment names - a newer or older one is never taken - and hands the shell an effect that opens the view, where the row reads `finishing the crewmate's current action…` and then the captain's control.
@@ -882,7 +882,7 @@ The host page knows whether its document is the answer to a form that was sent -
 Tracking starts in the session's first document-request callback, before the request continues: a second page without an opener can commit its document before its window reaches `drivePage`.
 The same refusal reaches every caller:
 
-- the crewmate's `infinitary-browser-axi reload` answers in words that it did not reload, and its line in the view reads `did not resend a form`;
+- the crewmate's `accel-browser-axi reload` answers in words that it did not reload, and its line in the view reads `did not resend a form`;
 - the captain's Reload says why in one line under the view's foot line;
 - a signed-in site's grant on a page already in the kept profile leaves a form's answer as it is, and the crewmate's next answer says so.
 

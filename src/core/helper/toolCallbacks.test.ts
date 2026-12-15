@@ -92,7 +92,7 @@ describe("toolCallbacks", () => {
     } as unknown as Parameters<NonNullable<ReturnType<typeof toolCallbacks>["onPrepareChange"]>>[0];
     const older = toolCallbacks(asks, folders, { tasks, homeChanges: () => ["merge-card-files"] });
     expect(await older.onPrepareChange?.(story)).toBe(
-      "Refused: the computer where your first mate lives runs an older Infinitary whose story cannot carry sections. Nothing was sent; say what each section would show in checked facts instead, or report the gap to the first mate.",
+      "Refused: the computer where your first mate lives runs an older Accel whose story cannot carry sections. Nothing was sent; say what each section would show in checked facts instead, or report the gap to the first mate.",
     );
     expect(asked).toEqual([]);
 
@@ -165,7 +165,7 @@ describe("toolCallbacks", () => {
     const input = { path: "/repos/octo/meter/issues/11", fields: ["state", "user.login"] };
     const older = toolCallbacks(asks, folders, { tasks, homeChanges: () => ["card-sound-clips"] });
     expect(await older.onGithubRead?.(input)).toBe(
-      "Refused: the computer where your first mate lives runs an older Infinitary that would send the whole answer, not only fields. Nothing was read.",
+      "Refused: the computer where your first mate lives runs an older Accel that would send the whole answer, not only fields. Nothing was read.",
     );
     expect(await older.onGithubRead?.({ path: input.path })).toBe("read");
     expect(asked.map(({ fields }) => fields.input)).toEqual([{ path: input.path }]);

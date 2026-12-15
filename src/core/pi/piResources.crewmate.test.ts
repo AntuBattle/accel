@@ -363,7 +363,7 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
       );
     const reaching = prompt(true);
     expect(reaching).toContain(
-      "To read a file on another of these computers, copy it with infinitary-files-axi in your shell: `ls <computer>:<folder>` lists a folder, `get <computer>:<path>` copies one file into your hand-over folder and prints its path, and the bare command names each computer.",
+      "To read a file on another of these computers, copy it with accel-files-axi in your shell: `ls <computer>:<folder>` lists a folder, `get <computer>:<path>` copies one file into your hand-over folder and prints its path, and the bare command names each computer.",
     );
     expect(reaching).toContain(
       "A program or action on another of these computers, or a file that command refuses, is out of your reach: report it with needs_firstmate",
@@ -377,7 +377,7 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
     expect(reaching).not.toContain(
       "A file, folder, program or action on another of these computers",
     );
-    expect(prompt(false)).not.toContain("infinitary-files-axi");
+    expect(prompt(false)).not.toContain("accel-files-axi");
     expect(prompt(false)).toContain(
       "A file, folder, program or action on another of these computers is out of your reach",
     );
@@ -825,7 +825,7 @@ describe("an Antigravity crewmate's opening", () => {
     const prompt = buildCrewmateSystemPrompt("antigravity");
     const opening = prompt.slice(0, prompt.indexOf("\n"));
     expect(opening).toBe(
-      "Here is a task to carry out in the background for the first mate, the calm desktop first officer of Infinitary's captain, the person you work for. You report to the first mate through the app's tools.",
+      "Here is a task to carry out in the background for the first mate, the calm desktop first officer of Accel's captain, the person you work for. You report to the first mate through the app's tools.",
     );
     expect(prompt).not.toMatch(/\bYou are\b/);
   });
@@ -833,7 +833,7 @@ describe("an Antigravity crewmate's opening", () => {
   it("keeps the identity line on the backends whose system prompt is the app's", () => {
     for (const backend of [undefined, "pi", "claude"] as const) {
       expect(buildCrewmateSystemPrompt(backend)).toMatch(
-        /^You are a crewmate: a background worker aboard Infinitary/,
+        /^You are a crewmate: a background worker aboard Accel/,
       );
     }
   });

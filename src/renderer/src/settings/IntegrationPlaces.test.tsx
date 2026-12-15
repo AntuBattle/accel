@@ -34,7 +34,7 @@ function text(action: IntegrationActionView, asker?: string): string {
 }
 
 describe("the Always choice a place keeps, under its action in Settings", () => {
-  it("says Gmail stopped asking and Infinitary still asks while the action is Asks you, and that sends go unasked once it is Always allowed", () => {
+  it("says Gmail stopped asking and Accel still asks while the action is Asks you, and that sends go unasked once it is Always allowed", () => {
     const date = formatDate(KEPT.at, { dateStyle: "medium" });
     const asks = text({ ...SEND, placeKept: KEPT });
     expect(asks).toContain(settingsIntegrationsPlaceKept({ asker: "Gmail" }));

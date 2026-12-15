@@ -47,7 +47,7 @@ function tool() {
 }
 
 describe("the first mate's ask_secret", () => {
-  it("raises Infinitary's card for the first mate and counts it as the turn's answer", async () => {
+  it("raises Accel's card for the first mate and counts it as the turn's answer", async () => {
     const t = tool();
     const out = await t.ask.run({
       id: "stripe",

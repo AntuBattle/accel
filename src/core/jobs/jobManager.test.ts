@@ -592,10 +592,10 @@ describe("a job's exit wake", () => {
       tail: "",
     };
     expect(served({ ...cutOff, interrupted: "quit" }, "crewmate")).toBe(
-      '[job] background job 45d291d9 did not finish: "pnpm test:ios" was stopped after 12m 3s, when Infinitary stopped on the computer running it. No exit will come; run it again if you still need its result.',
+      '[job] background job 45d291d9 did not finish: "pnpm test:ios" was stopped after 12m 3s, when Accel stopped on the computer running it. No exit will come; run it again if you still need its result.',
     );
     expect(served({ ...cutOff, durationMs: 0, interrupted: "crash" }, "crewmate")).toBe(
-      '[job] background job 45d291d9 did not finish there: "pnpm test:ios" was still running when Infinitary ended unexpectedly on the computer running it, and it may have kept running, even to the end. No exit will come; check what it left before you run it again.',
+      '[job] background job 45d291d9 did not finish there: "pnpm test:ios" was still running when Accel ended unexpectedly on the computer running it, and it may have kept running, even to the end. No exit will come; check what it left before you run it again.',
     );
   });
 

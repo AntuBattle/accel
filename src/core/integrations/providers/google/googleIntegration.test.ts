@@ -635,13 +635,13 @@ describe("Google as an integration", () => {
     expect(firstmate.text).toContain("only a crewmate can call it");
     expect(firstmate.card).toBeUndefined();
 
-    refusals.set("task-1", "update Infinitary on Kun's Mac mini first.");
+    refusals.set("task-1", "update Accel on Kun's Mac mini first.");
     const older = await integrations
       .forTask("task-1")
       .call("Google", "save_attachment", { id, part: "1" }, undefined, reason);
     expect(older).toMatchObject({
       refused: "refused",
-      text: "Not run: update Infinitary on Kun's Mac mini first.",
+      text: "Not run: update Accel on Kun's Mac mini first.",
     });
     expect(tasks.get("task-1")?.delivery?.writeAsks ?? []).toEqual([]);
     expect(google.calls()).toHaveLength(asked);

@@ -126,7 +126,7 @@ describe("signInRequestForHome", () => {
         ["github-copilot", "oauth", { deviceId: "mini", enterpriseHost: "acme.ghe.com" }],
         [],
       ),
-    ).rejects.toThrow("Update Infinitary");
+    ).rejects.toThrow("Update Accel");
     await expect(
       signInRequestForHome(
         "inf:accounts:sign-in",
@@ -136,7 +136,7 @@ describe("signInRequestForHome", () => {
       ),
     ).rejects.toThrow("Mac mini has no account with that id");
     await expect(signInRequestForHome("inf:forges:cancel", ["mini"], [])).rejects.toThrow(
-      "Update Infinitary",
+      "Update Accel",
     );
   });
 });

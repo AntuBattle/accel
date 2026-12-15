@@ -327,7 +327,7 @@ describe("Scheduler (R3)", () => {
     const later = record.nextFire + 3 * 30 * 60_000;
     scheduler.tick(later, { catchUp: true });
     expect(fired).toEqual([
-      `[fm-op] scheduled by automation ${record.id} (catch-up - missed while Infinitary was closed; 3 more occurrences folded in): recurring check`,
+      `[fm-op] scheduled by automation ${record.id} (catch-up - missed while Accel was closed; 3 more occurrences folded in): recurring check`,
     ]);
     // The next fire is a full interval from now, not from the missed past.
     expect(store.get(record.id)?.nextFire).toBe(later + 30 * 60_000);
@@ -636,7 +636,7 @@ describe("Scheduler (R3)", () => {
     scheduler.start(ticker);
     scheduler.start(ticker);
     expect(fired).toEqual([
-      `[fm-op] scheduled by automation ${record.id} (catch-up - missed while Infinitary was closed): ticker check`,
+      `[fm-op] scheduled by automation ${record.id} (catch-up - missed while Accel was closed): ticker check`,
     ]);
 
     clock += 30 * 60_000;

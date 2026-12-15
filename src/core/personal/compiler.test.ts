@@ -76,7 +76,7 @@ describe("compilePersonalModule", () => {
     expect(readFileSync(join(compiled.outputDir, "lib", "index.mjs"), "utf8")).toContain("deep");
   });
 
-  it("compiles a panel written with Infinitary's names for the host modules as the same modules", async () => {
+  it("compiles a panel written with Accel's names for the host modules as the same modules", async () => {
     const { root, cache } = workspace({
       "clock/panel.tsx": [
         'import { Badge } from "@infinitary/ui";',

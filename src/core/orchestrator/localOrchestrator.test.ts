@@ -65,7 +65,7 @@ describe("resolveLocalOrchestrator", () => {
     ).toBe("sk-dev");
   });
 
-  it("reads the settings under Firstmate 3000's older names too; Infinitary's win", () => {
+  it("reads the settings under Firstmate 3000's older names too; Accel's win", () => {
     const older = {
       FM3000_LOCAL_ORCHESTRATOR_URL: ENV.INFINITARY_LOCAL_ORCHESTRATOR_URL,
       FM3000_LOCAL_ORCHESTRATOR_MODEL: "qwen3:8b",

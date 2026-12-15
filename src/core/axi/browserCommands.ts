@@ -10,7 +10,7 @@ import type { AxiArguments, AxiCommand, TaskAxiCli } from "./cli";
 import type { BrowserOp, BrowserOpInput, BrowserReply, ChannelAnswer } from "./protocol";
 
 /**
- * `infinitary-browser-axi`, the task browser's command (docs/axi-commands.md, "The
+ * `accel-browser-axi`, the task browser's command (docs/axi-commands.md, "The
  * browser command"; after chrome-devtools-axi): every way a crewmate opens,
  * reads, uses, photographs and closes its task's own browser, as commands
  * in its shell. The table only turns arguments into the task browser's own
@@ -258,7 +258,7 @@ export function browserCommands(
   return {
     open: command(
       OPEN_SPEC,
-      `Open a public website over https, a private site the captain allowed (over https or http, by its name), or a page a project serves on ${HERE.this} (localhost, 127.0.0.1, a name ending in .localhost), and show its outline. A fresh browser is signed in only where the captain let this task use a kept sign-in. A private-network address, an unlisted private site, other plain http, a certificate error and a site's sign-in box are refused. For a page a project serves on ${HERE.this}, --start saves the command that starts its server and --within how many seconds it may take to answer: when the captain opens the page and nothing answers there, Infinitary runs it in this folder, with the person's login environment rather than this shell's, and asks you only if it fails, and if nothing answers now it runs it at once. A program it starts stops with this browser, after your turn if you are working, and needs no registered stop.`,
+      `Open a public website over https, a private site the captain allowed (over https or http, by its name), or a page a project serves on ${HERE.this} (localhost, 127.0.0.1, a name ending in .localhost), and show its outline. A fresh browser is signed in only where the captain let this task use a kept sign-in. A private-network address, an unlisted private site, other plain http, a certificate error and a site's sign-in box are refused. For a page a project serves on ${HERE.this}, --start saves the command that starts its server and --within how many seconds it may take to answer: when the captain opens the page and nothing answers there, Accel runs it in this folder, with the person's login environment rather than this shell's, and asks you only if it fails, and if nothing answers now it runs it at once. A program it starts stops with this browser, after your turn if you are working, and needs no registered stop.`,
       async (args, browser) => {
         const url = args.positional[0];
         if (!url || args.positional.length > 1)

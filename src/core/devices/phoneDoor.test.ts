@@ -226,7 +226,7 @@ describe("the phone's link command", () => {
     expect(await post(door.address, { [PHONE_DOOR_KEY_HEADER]: key })).toBe(200);
   });
 
-  it("says Infinitary is not open when no app holds the account's data folder", async () => {
+  it("says Accel is not open when no app holds the account's data folder", async () => {
     const home = scratchDir("infinitary-phone-door-home-");
     const data = join(home, "data");
     mkdirSync(data, { recursive: true });
@@ -239,7 +239,7 @@ describe("the phone's link command", () => {
     ).toEqual(["1", "none", "not-open"]);
   });
 
-  it("says Infinitary is not open when its door stays from an app that stopped", async () => {
+  it("says Accel is not open when its door stays from an app that stopped", async () => {
     const home = scratchDir("infinitary-phone-door-home-");
     const data = join(home, "data");
     const { door } = await openHome(data);
@@ -257,7 +257,7 @@ describe("the phone's link command", () => {
     ).toEqual(["1", "none", "not-open"]);
   });
 
-  it("says an open Infinitary with no door is too old", async () => {
+  it("says an open Accel with no door is too old", async () => {
     const home = scratchDir("infinitary-phone-door-home-");
     const data = join(home, "Library", "Application Support", "infinitary");
     mkdirSync(data, { recursive: true });
@@ -318,7 +318,7 @@ describe("the computer link command", () => {
     expect("link" in again && parsePairingLink(again.link).code).not.toBe(link.code);
   });
 
-  it("says Infinitary is not open, too old, or controlling another computer when no door answers", async () => {
+  it("says Accel is not open, too old, or controlling another computer when no door answers", async () => {
     const home = scratchDir("infinitary-computer-door-home-");
     expect(readComputerLinkAnswer(await run("/bin/sh", LINE, { HOME: home }))).toEqual({
       none: "not-open",

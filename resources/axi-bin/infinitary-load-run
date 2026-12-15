@@ -1,5 +1,5 @@
 #!/bin/bash
-# The native half of infinitary-load-axi. No program or environment crosses
+# The native half of accel-load-axi. No program or environment crosses
 # the task channel: the admitted group execs the caller's original argv here.
 # Bash's job-control group works without a terminal on macOS and Linux.
 
@@ -7,7 +7,7 @@
 # that payload finishes, including a pending request or cadence wait.
 if [ "${1:-}" = _receipt ]; then
   hold=$2; leader=$3; payload=$4
-  launcher=${0%/*}/infinitary-load-axi
+  launcher=${0%/*}/accel-load-axi
   request=
   answerFile=
   canceled=
@@ -68,7 +68,7 @@ fi
 # command and folder as this computer shows its group leader. Only groups the
 # app names as this task's are read, so another task's command never shows.
 if [ "${1:-}" = _list ]; then
-  launcher=${0%/*}/infinitary-load-axi
+  launcher=${0%/*}/accel-load-axi
   home=$(INFINITARY_LOAD_LISTING=1 /bin/sh "$launcher" 2>&1)
   code=$?
   printf '%s\n' "$home"
@@ -140,7 +140,7 @@ invalid() {
   exit 2
 }
 usage() {
-  printf 'infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]\n'
+  printf 'accel-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]\n'
   printf 'Declare the whole run’s needs. It waits in this computer’s line, then runs unchanged.\n'
 }
 
@@ -223,7 +223,7 @@ done
 # An app that answers no list, or a failed request, leaves the wait as it was.
 if [ -z "$group" ]; then
   listed=$(INFINITARY_SHELL_CAP_MS= FM3000_SHELL_CAP_MS= INFINITARY_SHELL_ID= \
-    /bin/sh "${0%/*}/infinitary-load-axi" own 2>/dev/null) || listed=
+    /bin/sh "${0%/*}/accel-load-axi" own 2>/dev/null) || listed=
   while IFS= read -r line; do
     words=()
     read -r -a words <<< "$line"
@@ -298,14 +298,14 @@ if [ -z "$group" ] && [ -z "${INFINITARY_LOAD_HOLD:-}" ]; then
       asker=$$
       if [ -r "/proc/$$/winpid" ]; then read -r asker < "/proc/$$/winpid"; fi
       peak=$(INFINITARY_SHELL_CAP_MS= FM3000_SHELL_CAP_MS= INFINITARY_SHELL_ID= \
-        /bin/sh "${0%/*}/infinitary-load-axi" peak --caller "$asker" 2>/dev/null) && [ -n "$peak" ] &&
+        /bin/sh "${0%/*}/accel-load-axi" peak --caller "$asker" 2>/dev/null) && [ -n "$peak" ] &&
         printf '%s\n' "$peak" >&2
     fi
     exit "$code"
   done
 fi
 
-launcher=${0%/*}/infinitary-load-axi
+launcher=${0%/*}/accel-load-axi
 # Git Bash numbers its programs itself; the app reads Windows' own number, and
 # makes this program lead a Windows job in place of the group above.
 # Windows also reads no parent for this program, so it names its caller: the

@@ -58,7 +58,7 @@ Its JSON Schemas for editors are rendered from it into `docs-site/public/schemas
   The file itself is still read from the default branch, and the name is not checked against where the project lives until work starts from it, which a missing branch refuses.
 
 It may also list `ownPlaceCommands`: the commands that take their own place in a computer's load line, each the program and its leading arguments.
-The list is no setting the app lays over its own, so Settings shows nothing for it and no Apply waits on it: only `infinitary-load-axi run` reads it, from the working copy it runs in, and starts a listed command at once, with no hold (`docs/heavy-runs.md`, "A listed command").
+The list is no setting the app lays over its own, so Settings shows nothing for it and no Apply waits on it: only `accel-load-axi run` reads it, from the working copy it runs in, and starts a listed command at once, with no hold (`docs/heavy-runs.md`, "A listed command").
 An app from before the list reads a file naming it as faulty and keeps the settings it last applied.
 
 The settings stay with their repository, as in the app: in a project of two repositories, one file sets only its own.

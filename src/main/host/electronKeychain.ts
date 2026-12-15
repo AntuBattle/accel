@@ -11,7 +11,7 @@ import {
 
 const fork: ForkKeychainProcess = (modulePath, args) =>
   utilityProcess.fork(modulePath, args, {
-    serviceName: "Infinitary Saved Passwords",
+    serviceName: "Accel Saved Passwords",
     stdio: "ignore",
     env: hostEnv(),
   });

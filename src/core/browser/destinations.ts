@@ -9,7 +9,7 @@ import { isPublicAddress, literalAddress } from "./addresses";
  * A task's browser reaches public websites over https, and the pages a
  * project serves on this Mac: an address on loopback (`localhost`,
  * `*.localhost`, `127.0.0.0/8`, `[::1]`) that the crewmate itself opened
- * with `infinitary-browser-axi open`. Opening one registers its origin for the task,
+ * with `accel-browser-axi open`. Opening one registers its origin for the task,
  * so the page's own requests to it go through. A page's own top-level move to
  * another local service also goes through, and then only a page at that
  * service reaches it (`decidePageRequest`). Everything else is refused before

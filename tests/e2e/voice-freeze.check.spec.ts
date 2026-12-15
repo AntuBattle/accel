@@ -166,7 +166,7 @@ test("starting and ending voice input leaves the window thread free", {
     // Where the model's memory went instead: the helper process, while it is loaded.
     const helperPid = await app.evaluate(
       ({ app: a }) =>
-        a.getAppMetrics().find((m) => m.type === "Utility" && m.name === "Infinitary Voice")?.pid,
+        a.getAppMetrics().find((m) => m.type === "Utility" && m.name === "Accel Voice")?.pid,
     );
     const helperMB = helperPid ? Math.round(footprintMB(helperPid)) : null;
 

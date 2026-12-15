@@ -104,7 +104,7 @@ describe("a Windows PC whose work keeps its own copy", () => {
     const { app, service } = readInstalled(at.dataDir);
     if (!app || !service) throw new Error("The update recorded no copy or entry.");
     expect(isWindowsCopy(pc.copies, "dev", at.dataDir, app)).toBe(true);
-    expect(readFileSync(app, "utf8")).toBe(`Infinitary ${HOME_APP}\n`);
+    expect(readFileSync(app, "utf8")).toBe(`Accel ${HOME_APP}\n`);
     // The entry's file names the copy, and Task Scheduler took it anew.
     expect(readFileSync(service.file, "utf16le")).toContain(app);
     expect(pc.asked).toContainEqual(["/Create", "/TN", service.label, "/XML", service.file, "/F"]);
@@ -134,7 +134,7 @@ describe("a Windows PC whose work keeps its own copy", () => {
     expect(await before.ended).toBe("updated");
     const { app } = readInstalled(at.dataDir);
     expect(app && isWindowsCopy(pc.copies, "dev", at.dataDir, app)).toBe(true);
-    expect(app && readFileSync(app, "utf8")).toBe(`Infinitary ${HOME_APP}\n`);
+    expect(app && readFileSync(app, "utf8")).toBe(`Accel ${HOME_APP}\n`);
     at.start({ appVersion: HOME_APP, system: WINDOWS }, pc.context);
     await updating;
     expect(at.feed()).toContain(remoteLoginWords.downloadFallback("Mac mini", true));
@@ -166,7 +166,7 @@ describe("a Windows PC whose work keeps its own copy", () => {
     expect(readInstalled(at.dataDir).app).toBeNull();
   });
 
-  it("from before the change, is not offered an update: a newer Infinitary is installed there", async () => {
+  it("from before the change, is not offered an update: a newer Accel is installed there", async () => {
     const at = await world({
       fromAnotherMac: true,
       download: { url: downloadSite(Buffer.from("")).url, sha256: "0".repeat(64) },

@@ -14,12 +14,12 @@ import type { SourceAnswerSeams } from "./homeSource";
 
 /** What each refusal at `FETCH_APP_PATH` says; none echoes the code. */
 const FETCH_APP_REASONS: Record<FetchAppRefusal, string> = {
-  malformed: "The request for Infinitary is not one this home reads.",
+  malformed: "The request for Accel is not one this home reads.",
   unknown: "This home has no open link with that code.",
   kind: `This link is for the app on another ${COMPUTER.one}.`,
   used: "This link was used already.",
   expired: "This link has expired.",
-  none: `This copy of Infinitary cannot send itself to another ${COMPUTER.one}.`,
+  none: `This copy of Accel cannot send itself to another ${COMPUTER.one}.`,
 };
 
 /** What answering `FETCH_APP_PATH` reaches of the connection. */
@@ -94,7 +94,7 @@ export async function answerApp(
     try {
       build = await options.build(want.system, want.chip, want.package);
     } catch (error) {
-      onProblem(`could not get Infinitary for another system: ${String(error)}`);
+      onProblem(`could not get Accel for another system: ${String(error)}`);
       build = null;
     }
   } else build = ownBundle;
@@ -102,9 +102,7 @@ export async function answerApp(
   if (response.destroyed) return;
   const { stream, ended, stop } = copyStream(build);
   ended.catch((error: unknown) => {
-    onProblem(
-      `could not send Infinitary: ${error instanceof Error ? error.message : String(error)}`,
-    );
+    onProblem(`could not send Accel: ${error instanceof Error ? error.message : String(error)}`);
     // A copy that fails part way cuts the answer short, so the computer
     // never unpacks half an app.
     response.destroy();

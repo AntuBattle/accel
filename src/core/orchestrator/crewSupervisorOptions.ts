@@ -845,7 +845,7 @@ export type CrewSupervisorOptions = {
   };
   /**
    * The task channel (docs/axi-commands.md): a task granted its browser gets
-   * `infinitary-browser-axi` in its shell. Absent, no crewmate has a browser.
+   * `accel-browser-axi` in its shell. Absent, no crewmate has a browser.
    */
   taskCommands?: {
     grant: (
@@ -868,24 +868,24 @@ export type CrewSupervisorOptions = {
   };
   /**
    * A /feedback report's command (docs/feedback.md): every crewmate on this
-   * Mac with a task channel gets `infinitary-feedback-axi`, which the
+   * Mac with a task channel gets `accel-feedback-axi`, which the
    * Feedback runbook's skill tells it how to use. Absent, none does.
    */
   feedback?: { forTask: (taskId: string) => import("../feedback/feedbackCommand").TaskFeedback };
   /**
    * Each task's registered stops (docs/leftover-programs.md): every crewmate
-   * on this Mac with a task channel gets `infinitary-stops-axi`. Absent, none does.
+   * on this Mac with a task channel gets `accel-stops-axi`. Absent, none does.
    */
   stops?: { forTask: (taskId: string) => import("../tasks/taskStops").TaskStopsCommand };
   /**
    * The files on the captain's other computers (docs/files.md): every
-   * crewmate reads them through `infinitary-files-axi`, the home answering
+   * crewmate reads them through `accel-files-axi`, the home answering
    * each list and copy. Absent, no crewmate has the command.
    */
   files?: { forTask: (taskId: string) => TaskFiles };
   /**
    * Integrations (docs/integrations.md): a crewmate on this Mac reaches them
-   * through `infinitary-integrations-axi` on its task channel. Absent, it has none.
+   * through `accel-integrations-axi` on its task channel. Absent, it has none.
    */
   integrations?: {
     forTask: (taskId: string) => TaskIntegrations;

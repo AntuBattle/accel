@@ -141,7 +141,7 @@ export type BedrockClaudeSetup = {
  */
 export const CLAUDE_BYPASS_WITHHELD_TEXT =
   // i18n-exempt: served to the first mate, which words it for the captain.
-  "A Claude Code policy on this computer or in its Claude organization turns permission bypass off, and the client would not run in its auto mode either, so each of this crewmate's commands and edits would wait for a yes Infinitary cannot give. Its turn stopped. It can go on once an administrator of that policy allows permission bypass or auto mode, or on a model that is not Claude";
+  "A Claude Code policy on this computer or in its Claude organization turns permission bypass off, and the client would not run in its auto mode either, so each of this crewmate's commands and edits would wait for a yes Accel cannot give. Its turn stopped. It can go on once an administrator of that policy allows permission bypass or auto mode, or on a model that is not Claude";
 
 /**
  * Why a Claude crewmate's turn stopped when a policy the read before its
@@ -184,14 +184,14 @@ export async function readClaudeWorkSettings(
   }).catch(() => undefined);
   if (!settings || !Array.isArray(settings.sources) || settings.effective.policyHelper)
     throw new Error(
-      "Infinitary could not confirm this computer’s Claude settings. Claude work did not start.",
+      "Accel could not confirm this computer’s Claude settings. Claude work did not start.",
     );
   for (const source of settings.sources) {
     if (source.source !== "managed") continue;
     const enabled = source.settings?.env?.CLAUDE_CODE_USE_BEDROCK;
     if (BEDROCK_ON.test(String(enabled).trim()))
       throw new Error(
-        "This computer’s Claude settings send work to Amazon Bedrock. Connect Amazon Bedrock in Infinitary to use it here.",
+        "This computer’s Claude settings send work to Amazon Bedrock. Connect Amazon Bedrock in Accel to use it here.",
       );
   }
   return claudeModePolicy(settings.effective);

@@ -14,8 +14,8 @@ import {
  * mention renders the exact tool name (`emit_card`, `check_change`, `report`,
  * ...), leaving served sentences unchanged. When a runtime's switch is on
  * (`withAppToolWords("commands", ...)` or explicit `"commands"`), every
- * mention renders the bridged command and verb (`infinitary-card-axi emit`,
- * `infinitary-change-axi check`, `infinitary-task-axi report`, ...).
+ * mention renders the bridged command and verb (`accel-card-axi emit`,
+ * `accel-change-axi check`, `accel-task-axi report`, ...).
  */
 
 export type { BridgedAppToolName };

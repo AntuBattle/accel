@@ -20,7 +20,7 @@ export function phoneGuestLaunches(manager: number) {
   return {
     receive(line: string) {
       const header =
-        /^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d+)\s+\w+\s+(Infinitary|runningboardd)\[(\d+):[^\]]+\] /.exec(
+        /^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d+)\s+\w+\s+(Accel|runningboardd)\[(\d+):[^\]]+\] /.exec(
           line,
         );
       const extension =
@@ -31,7 +31,7 @@ export function phoneGuestLaunches(manager: number) {
       const app = Number(extension[1]);
       let kind: "request" | "creation" | "response";
       if (
-        header[2] === "Infinitary" &&
+        header[2] === "Accel" &&
         Number(header[3]) === app &&
         line.includes("[com.apple.runningboard:general] Sending launch request:")
       )

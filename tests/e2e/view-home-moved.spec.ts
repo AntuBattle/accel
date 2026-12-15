@@ -72,7 +72,7 @@ test("a Mac controlling another finds it at its new address by its announcement,
     const keptBefore = kept();
     expect(keptBefore?.at).toBeTruthy();
 
-    await test.step("another computer announcing Infinitary is dialed and refused while the home is away", async () => {
+    await test.step("another computer announcing Accel is dialed and refused while the home is away", async () => {
       await pro.close();
       announcements.announce([{ name: "MacBook Pro", at: stranger.at }]);
       await expect(contact).not.toHaveAttribute("data-remote-control", "in-reach");

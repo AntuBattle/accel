@@ -19,7 +19,7 @@ import { INBOX_ID, Inbox, type OldNameWarning } from "./inbox";
  * recommended answers): a program on this computer drops a freeform event
  * into the inbox, gets a receipt at once, and the first mate wakes on it as
  * evidence from outside. Since INF-1894 a program drops it with
- * `infinitary-axi note`, whose way in through the local door
+ * `accel-axi note`, whose way in through the local door
  * `src/core/axi/captainCommands.test.ts` runs for real; these drive the
  * inbox's door as that command does, with the integrations service and the
  * Scheduler delivering into the durable inbox.

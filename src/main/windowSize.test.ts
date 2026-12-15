@@ -84,7 +84,7 @@ describe("the size keys, View menu and command search", () => {
     size["size.reset"]();
     await settled();
     expect(at.dispatch).not.toHaveBeenCalled();
-    at.dispatch.mockRejectedValueOnce(new Error("Infinitary is still starting."));
+    at.dispatch.mockRejectedValueOnce(new Error("Accel is still starting."));
     size["size.larger"]();
     size["size.larger"]();
     await settled();

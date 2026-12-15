@@ -24,9 +24,7 @@ test("unsupported startup keeps the join while explicit work starts and stops in
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await page.getByRole("tab", { name: "Devices", exact: true }).click();
     await page.locator('[data-device-add="mac"]').click();
-    await page
-      .getByRole("button", { name: "Paste a link into Infinitary there", exact: true })
-      .click();
+    await page.getByRole("button", { name: "Paste a link into Accel there", exact: true }).click();
     const link = await page.locator('[data-panel-state="open"] [data-device-link]').textContent();
     const dataDir = scratchDir("infinitary-unsupported-startup-");
     const said: string[] = [];

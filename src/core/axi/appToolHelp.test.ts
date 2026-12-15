@@ -382,14 +382,12 @@ describe("task command help gives back what each typed tool's schema gives", () 
   });
 
   it("shows progress's plan states and the story's fields, the shapes the evaluation saw refused", async () => {
-    const progress = decode(
-      await helpText("infinitary-task-axi", ["progress", "--help"]),
-    ) as VerbHelp;
+    const progress = decode(await helpText("accel-task-axi", ["progress", "--help"])) as VerbHelp;
     expect(rows(progress).find((row) => row.flag === "--plan")?.type).toBe(
       "{label: string; short: string; state: 'done'|'current'|'next'|'skipped'}[]",
     );
     for (const verb of ["prepare", "merge-card"]) {
-      const help = decode(await helpText("infinitary-change-axi", [verb, "--help"])) as VerbHelp;
+      const help = decode(await helpText("accel-change-axi", [verb, "--help"])) as VerbHelp;
       const story = rows(help).find((row) => row.flag === "--story")?.type ?? "";
       for (const field of [
         "why: string[]",
@@ -404,7 +402,7 @@ describe("task command help gives back what each typed tool's schema gives", () 
 
   it("gives merge-card's story the same shape as prepare's story", async () => {
     const shape = async (verb: string): Promise<string | undefined> =>
-      rows(decode(await helpText("infinitary-change-axi", [verb, "--help"])) as VerbHelp).find(
+      rows(decode(await helpText("accel-change-axi", [verb, "--help"])) as VerbHelp).find(
         (row) => row.flag === "--story",
       )?.type;
     expect(await shape("merge-card")).toBe(await shape("prepare"));
@@ -603,7 +601,7 @@ describe("task command help gives back what each typed tool's schema gives", () 
     process.exitCode = 0;
     try {
       await runTaskAxiCli(
-        appToolAxi("infinitary-task-axi", COMMAND_SPECS, "0.0.0-test", async () => connection),
+        appToolAxi("accel-task-axi", COMMAND_SPECS, "0.0.0-test", async () => connection),
         ["progress", "--text", "Plan-json accepted", "--plan-json", JSON.stringify(plan)],
         { write: () => {} },
       );

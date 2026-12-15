@@ -3,7 +3,7 @@
   "bedrockAddressMoved": "{host} mène maintenant ailleurs qu’au moment où vous l’avez approuvée. Reconnectez-vous à Amazon Bedrock pour l’approuver.",
   "bedrockAddressNotFound": "{host} est introuvable.",
   "bedrockAddressPlainHttp": "Le http simple est réservé à une adresse sur cet ordinateur : utilisez l’adresse https de votre organisation.",
-  "bedrockAddressRefused": "{host} mène à un endroit auquel Infinitary ne se connecte pas.",
+  "bedrockAddressRefused": "{host} mène à un endroit auquel Accel ne se connecte pas.",
   "bedrockSecureConnectionFailed": "La connexion à {host} n’a pas pu être sécurisée. Vérifiez que cet ordinateur fait confiance à son certificat.",
   "bedrockSignInAddress": "Saisissez l’adresse Amazon Bedrock de votre organisation.",
   "bedrockSignInApproveLocal": "Les requêtes iront à {host}, sur cet ordinateur.",

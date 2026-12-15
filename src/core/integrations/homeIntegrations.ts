@@ -113,7 +113,7 @@ export function startHomeIntegrations(options: {
   // A binding's own change reaches the service once it exists.
   let integrationsChanged: () => void = () => {};
   const outsideReads = new OutsideReads(paths.integrationsDir);
-  // The inbox (docs/integrations.md, "The inbox"): infinitary-axi's switch
+  // The inbox (docs/integrations.md, "The inbox"): accel-axi's switch
   // and the notes the person's own programs drop with it. The command's
   // link goes into /usr/local/bin, or where an unpackaged run names; a Linux
   // package installs its own in /usr/bin.

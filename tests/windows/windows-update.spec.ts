@@ -108,7 +108,7 @@ test.skip(!channel, "windows.yml's update check names the channel it checks");
 function installedVersion(): string | null {
   return ps<string | null>(`
     $entry = Get-ChildItem 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall' -ErrorAction SilentlyContinue |
-      ForEach-Object { Get-ItemProperty $_.PSPath } | Where-Object { $_.DisplayName -like 'Infinitary*' } | Select-Object -First 1
+      ForEach-Object { Get-ItemProperty $_.PSPath } | Where-Object { $_.DisplayName -like 'Accel*' } | Select-Object -First 1
     if ($entry) { [string]$entry.DisplayVersion } else { $null }`);
 }
 
@@ -119,7 +119,7 @@ const within = async (done: () => boolean) => {
 /** The version the window's first mate says this copy is, with its update. */
 const updateStatus = (page: Page) => page.evaluate(() => window.infinitary.update.status());
 
-test("Infinitary on Windows updates itself from its channel, refusing a wrong checksum and a broken download", async () => {
+test("Accel on Windows updates itself from its channel, refusing a wrong checksum and a broken download", async () => {
   test.setTimeout(50 * 60_000);
   if (!channel) return;
   const [older, newer] = UPDATE_VERSIONS[channel];
@@ -147,7 +147,7 @@ test("Infinitary on Windows updates itself from its channel, refusing a wrong ch
       expect(entries.map((entry) => entry.hive)).toEqual(["HKCU"]);
       const [entry] = entries;
       if (!entry) throw new Error("no removal entry");
-      executable = join(dirname(uninstallerOf(entry)), "Infinitary.exe");
+      executable = join(dirname(uninstallerOf(entry)), "Accel.exe");
       process.env.INFINITARY_INSTALLED_APP = executable;
       expect(installedVersion()).toBe(older);
       await expect.poll(() => topAppProcesses().length, { timeout: 60_000 }).toBeGreaterThan(0);
@@ -501,7 +501,7 @@ test("Infinitary on Windows updates itself from its channel, refusing a wrong ch
           Name: string;
           CommandLine: string | null;
         }>(
-          "Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(Infinitary|powershell|taskkill|Un_A|Un_B)' -or $_.Name -match 'setup' } | Select-Object ProcessId, ParentProcessId, Name, CommandLine",
+          "Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(Accel|powershell|taskkill|Un_A|Un_B)' -or $_.Name -match 'setup' } | Select-Object ProcessId, ParentProcessId, Name, CommandLine",
         )) {
           const was = seen.get(p.ProcessId);
           if (was) was.last = now;
@@ -673,7 +673,7 @@ test("the Windows hand-over keeps a copy still saving, reopens a copy on its own
   test.setTimeout(15 * 60_000);
   const [entry] = removalEntries();
   if (!entry) throw new Error("no removal entry");
-  const executable = join(dirname(uninstallerOf(entry)), "Infinitary.exe");
+  const executable = join(dirname(uninstallerOf(entry)), "Accel.exe");
   const root = scratchDir("inf-windows-hand-over-");
   const profile = join(root, "a person's other folder");
   const sibling = join(root, "a sibling folder");
@@ -883,7 +883,7 @@ test("the Windows hand-over keeps a copy still saving, reopens a copy on its own
     };
 
     await test.step("a copy that starts but never shows a window is said in a message, and its download page opens next", async () => {
-      const copy = standIn("a copy that never shows a window", "Infinitary.exe", {
+      const copy = standIn("a copy that never shows a window", "Accel.exe", {
         stay: true,
         app: true,
       });
@@ -899,7 +899,7 @@ test("the Windows hand-over keeps a copy still saving, reopens a copy on its own
     await test.step("a finished update of the person's own folder whose installer opens no window is said in a message, and its download page opens next", async () => {
       // The person's own folder, so the hand-over leaves the restart to the
       // installer: one that exits 0 and opens nothing leaves no new window.
-      const copy = standIn("a copy the installer does not open", "Infinitary.exe", { app: true });
+      const copy = standIn("a copy the installer does not open", "Accel.exe", { app: true });
       rmSync(opened, { force: true });
       rmSync(join(dirname(finishes.file), "ran.txt"), { force: true });
       rmSync(resultFile, { force: true });
@@ -927,7 +927,7 @@ test("the Windows hand-over keeps a copy still saving, reopens a copy on its own
     });
 
     await test.step("a copy without its app is said in a message, in French with its typographic apostrophes, without being started, and its download page opens next", async () => {
-      const copy = standIn("a copy without its app", "Infinitary.exe");
+      const copy = standIn("a copy without its app", "Accel.exe");
       // French words hold typographic apostrophes, which PowerShell reads as
       // quotes: the message showing at all shows the script still parsed.
       expect(inLanguage("fr", () => WINDOWS_HAND_OVER_WORDS.noCopy(page))).toContain("’");

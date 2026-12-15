@@ -24,7 +24,7 @@ import type { AxiArguments, AxiCommand, TaskAxiCli } from "./cli";
 import type { CaptainOp, CaptainOpInput, CaptainReply, InboxOp, InboxOpInput } from "./protocol";
 
 /**
- * `infinitary-axi`, Infinitary from your terminal (docs/axi-commands.md,
+ * `accel-axi`, Infinitary from your terminal (docs/axi-commands.md,
  * "Infinitary from your terminal"; INF-1894 from INF-1893's agreed design,
  * the captain's picks: nouns with verbs as gh-axi, the raw verb `api`, the
  * six daily nouns with automation and knowledge, and setup as a thin skill
@@ -56,7 +56,7 @@ export type CaptainConnection = {
 
 const C = INFINITARY_COMMAND;
 
-const DESCRIPTION = "Infinitary from your terminal, as you: your cards, your tasks and your crew.";
+const DESCRIPTION = "Accel from your terminal, as you: your cards, your tasks and your crew.";
 
 /** Rows a list prints unless `--limit` asks for others. */
 const ROWS = 50;
@@ -69,7 +69,7 @@ function invalid(message: string, help: string[] = []): never {
 
 function answerOf(reply: CaptainReply): Record<string, unknown> {
   if (reply.kind !== "answer")
-    throw new AxiError("Infinitary is still answering an earlier command; run this again", "BUSY");
+    throw new AxiError("Accel is still answering an earlier command; run this again", "BUSY");
   const { answer } = reply;
   if (answer.refused)
     throw new AxiError(
@@ -389,7 +389,7 @@ function checkboxAnswer(card: string, question: Question, values: string[]): Car
 /** What a card's button did that only Infinitary's window shows, in words. */
 function effectWords(effect: { target?: string } | undefined): Record<string, unknown> {
   return effect?.target
-    ? { window: `This button opens ${effect.target} in Infinitary's window; open it there.` }
+    ? { window: `This button opens ${effect.target} in Accel's window; open it there.` }
     : {};
 }
 
@@ -1236,7 +1236,7 @@ async function api(
 /** The skill `setup` writes: a pointer at the command, nothing more (the captain's pick). */
 export const SKILL_TEXT = `---
 name: ${C}
-description: Use Infinitary from the terminal as the person - what waits on them, their cards, tasks, crew, allowance, projects, automation and knowledge; their words to their first mate, a card's buttons and a task's own buttons; and notes. Use when asked about Infinitary, its tasks or its cards.
+description: Use Accel from the terminal as the person - what waits on them, their cards, tasks, crew, allowance, projects, automation and knowledge; their words to their first mate, a card's buttons and a task's own buttons; and notes. Use when asked about Accel, its tasks or its cards.
 ---
 Run \`${C}\` first: it shows what waits on the person and the next commands. \`${C} --help\` lists every command, and \`${C} <command> --help\` explains one.
 `;
@@ -1284,7 +1284,7 @@ async function setup(
   );
 }
 
-/** The inbox's two verbs, kept word for word from `infinitary-inbox-axi`. */
+/** The inbox's two verbs, kept word for word from `accel-inbox-axi`. */
 async function note(args: AxiArguments, connection: CaptainConnection): Promise<string> {
   const text = args.positional.join(" ").trim();
   if (!text) invalid("note takes the event's words", [`Usage: ${C} ${NOTE_USAGE}`]);
@@ -1299,7 +1299,7 @@ async function note(args: AxiArguments, connection: CaptainConnection): Promise<
   );
   return printed(args, data, [
     `Run \`${C} receipts\` to see when your first mate handled it`,
-    "listening 0 means no turned-on rule listens, so nothing wakes your first mate: turn on the Infinitary Inbox events rule in Settings → Automation",
+    "listening 0 means no turned-on rule listens, so nothing wakes your first mate: turn on the Accel Inbox events rule in Settings → Automation",
   ]);
 }
 

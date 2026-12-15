@@ -102,7 +102,7 @@ export class CodexAppServer {
       await server.request(
         "initialize",
         {
-          clientInfo: { name: "infinitary", title: "Infinitary", version: input.version },
+          clientInfo: { name: "infinitary", title: "Accel", version: input.version },
           capabilities: null,
         },
         input.answerWithinMs,

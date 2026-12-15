@@ -44,31 +44,28 @@ async function added(restarted: WorkOutcome | "usage" | undefined, keepCopy = tr
   return { at, device, started };
 }
 
-describe.runIf(SSH_SERVER_AVAILABLE)(
-  "restarting Infinitary on a computer added by its address",
-  () => {
-    it("asks the copy kept there to restart as this home's computer, and reads restarted", async () => {
-      const { at, device, started } = await added({ firstmate: "restarted" });
-      expect(await at.remote.restartThere(device)).toBe("restarted");
-      const expected = `--home ${at.pairing.identity().pin} --device ${device.id}`;
-      expect(started()).toMatch(
-        new RegExp(`^started: work restart --from-home ${escapeRegExp(expected)}$`, "m"),
-      );
-    });
+describe.runIf(SSH_SERVER_AVAILABLE)("restarting Accel on a computer added by its address", () => {
+  it("asks the copy kept there to restart as this home's computer, and reads restarted", async () => {
+    const { at, device, started } = await added({ firstmate: "restarted" });
+    expect(await at.remote.restartThere(device)).toBe("restarted");
+    const expected = `--home ${at.pairing.identity().pin} --device ${device.id}`;
+    expect(started()).toMatch(
+      new RegExp(`^started: work restart --from-home ${escapeRegExp(expected)}$`, "m"),
+    );
+  });
 
-    it("reads a copy from before the restart, which answers its usage, as one to update instead", async () => {
-      const { at, device } = await added("usage");
-      expect(await at.remote.restartThere(device)).toBe("update-instead");
-    });
+  it("reads a copy from before the restart, which answers its usage, as one to update instead", async () => {
+    const { at, device } = await added("usage");
+    expect(await at.remote.restartThere(device)).toBe("update-instead");
+  });
 
-    it("reads a computer that runs work for another home now as out of reach", async () => {
-      const { at, device } = await added({ firstmate: "refused", reason: "other-home" });
-      expect(await at.remote.restartThere(device)).toBe("out-of-reach");
-    });
+  it("reads a computer that runs work for another home now as out of reach", async () => {
+    const { at, device } = await added({ firstmate: "refused", reason: "other-home" });
+    expect(await at.remote.restartThere(device)).toBe("out-of-reach");
+  });
 
-    it("reads a computer whose account there is not logged in as not logged in", async () => {
-      const { at, device } = await added({ firstmate: "refused", reason: "not-logged-in" });
-      expect(await at.remote.restartThere(device)).toBe("not-logged-in");
-    });
-  },
-);
+  it("reads a computer whose account there is not logged in as not logged in", async () => {
+    const { at, device } = await added({ firstmate: "refused", reason: "not-logged-in" });
+    expect(await at.remote.restartThere(device)).toBe("not-logged-in");
+  });
+});

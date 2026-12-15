@@ -33,7 +33,7 @@ describe("the crewmate's event-driven bash", () => {
     {
       shell: "has the load command",
       stoppable: true,
-      text: "Still running as background job 30d411a0; you will receive the result when it exits. To stop it early, run `infinitary-load-axi cancel 30d411a0`. Output so far:\nRUN v4.1.12",
+      text: "Still running as background job 30d411a0; you will receive the result when it exits. To stop it early, run `accel-load-axi cancel 30d411a0`. Output so far:\nRUN v4.1.12",
     },
     {
       shell: "lacks the load command",

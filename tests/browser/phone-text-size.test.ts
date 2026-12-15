@@ -22,7 +22,7 @@ const BODY = `
       <text id="label" x="20" y="40">A card's body</text>
       <text id="micro" x="20" y="80" style="font-family: var(--font-mono); font-size: var(--text-xs)">14 → 17</text>
     </svg>
-    <figcaption id="caption">Today only Infinitary's own words grow.</figcaption>
+    <figcaption id="caption">Today only Accel's own words grow.</figcaption>
   </figure>`;
 
 const FRAME = "phone-text-size";

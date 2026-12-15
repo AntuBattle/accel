@@ -634,7 +634,7 @@ describe("CrewSupervisor", () => {
       tasks.updateFields(
         "captain-action",
         {
-          goal: "Prepare Infinitary for the App Store; ask the captain before signing or submission.",
+          goal: "Prepare Accel for the App Store; ask the captain before signing or submission.",
         },
         "host",
       );
@@ -694,8 +694,8 @@ describe("CrewSupervisor", () => {
         expect(tasks.get("captain-action")?.gate).toBeNull();
         const crew = specs.find((spec) => spec.taskId === "captain-action")!;
         const answer = await bindTool(EMIT_CARD_TOOL, crew).run({
-          title: "Infinitary needs your signing decision",
-          body: "<p>Infinitary needs your signing decision.</p><p>The approved plan reserves signing and submission for you; nothing has been signed or submitted.</p>",
+          title: "Accel needs your signing decision",
+          body: "<p>Accel needs your signing decision.</p><p>The approved plan reserves signing and submission for you; nothing has been signed or submitted.</p>",
           asking: true,
           actions: [
             { id: "review", label: "Review signing", default: true },

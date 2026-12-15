@@ -372,7 +372,7 @@ const MAC_SCRIPT = [
   // from this computer; one of another version stops with the line that
   // updates it (captain's picks on INF-1181).
   'I=""; if [ "$W" = linux ]; then if [ -x "$O" ]; then I="$O"; else I="$(command -v infinitary 2>/dev/null)"; fi; fi',
-  `if [ -n "$I" ]; then v="$("$I" work version 2>/dev/null | head -n 1)"; v="\${v#Infinitary }"; v="\${v%% *}"; if [ "$v" != "$V" ]; then ${say(OTHER_VERSION.slice(0, 1))}; if [ -n "$Q" ] && command -v dpkg-query >/dev/null 2>&1 && dpkg-query -W infinitary >/dev/null 2>&1; then Z="$Q"; ${say(OTHER_VERSION.slice(1, -1))}; else ${say(otherVersion(NAME, VERSION, null).slice(1, -1))}; fi; ${say(OTHER_VERSION.slice(-1))}; exit 1; fi; j "$I" work join; exit "$r"; fi`,
+  `if [ -n "$I" ]; then v="$("$I" work version 2>/dev/null | head -n 1)"; v="\${v#Accel }"; v="\${v%% *}"; if [ "$v" != "$V" ]; then ${say(OTHER_VERSION.slice(0, 1))}; if [ -n "$Q" ] && command -v dpkg-query >/dev/null 2>&1 && dpkg-query -W infinitary >/dev/null 2>&1; then Z="$Q"; ${say(OTHER_VERSION.slice(1, -1))}; else ${say(otherVersion(NAME, VERSION, null).slice(1, -1))}; fi; ${say(OTHER_VERSION.slice(-1))}; exit 1; fi; j "$I" work join; exit "$r"; fi`,
   // Ubuntu 24.04 and 26.04 with none get the Ubuntu package, which keeps the
   // sandbox on and brings git and Xvfb, and install it with sudo, as adding
   // the computer by its address does; an account that may not stops here.
@@ -409,13 +409,13 @@ const MAC_SCRIPT = [
   // Stopped part way, as by Control-C, it leaves nothing it fetched.
   `trap 'rm -rf "$T"; exit 1' HUP INT TERM`,
   // What the home answered for a code it would not take, said as words, with nothing kept.
-  `refused() { if grep -q "\\"used\\"" "$T/f" 2>/dev/null; then ${say(commandUsed(NAME))}; elif grep -q "\\"expired\\"" "$T/f" 2>/dev/null; then if [ -n "$D" ]; then ${say(commandExpired(NAME, DOWNLOAD_COMMAND_LINK_TTL_MS))}; else ${say(commandExpired(NAME))}; fi; elif [ "$1" = 404 ]; then ${say(commandNothingToSend(NAME))}; elif [ "$1" = 401 ]; then ${say(commandClosed(NAME))}; else ${say([`Could not get Infinitary from ${NAME}.`, NOTHING_CHANGED])}; fi; rm -rf "$T"; exit 1; }`,
+  `refused() { if grep -q "\\"used\\"" "$T/f" 2>/dev/null; then ${say(commandUsed(NAME))}; elif grep -q "\\"expired\\"" "$T/f" 2>/dev/null; then if [ -n "$D" ]; then ${say(commandExpired(NAME, DOWNLOAD_COMMAND_LINK_TTL_MS))}; else ${say(commandExpired(NAME))}; fi; elif [ "$1" = 404 ]; then ${say(commandNothingToSend(NAME))}; elif [ "$1" = 401 ]; then ${say(commandClosed(NAME))}; else ${say([`Could not get Accel from ${NAME}.`, NOTHING_CHANGED])}; fi; rm -rf "$T"; exit 1; }`,
   // A size in the words a file's chip uses, as fileSizeWords says it.
   `z() { awk -v n="$1" 'BEGIN { if (n < 1024) printf "%d B", n; else if (n < 1048576) { k = int(n / 1024 + 0.5); if (k < 1) k = 1; printf "%d KB", k } else if (n < 1073741824) printf "%.1f MB", n / 1048576; else printf "%.1f GB", n / 1073741824 }'; }`,
   // Ubuntu gets the package from this computer, checks it again as root,
   // installs it, which turns linger on too, and joins with its program,
   // which asks nothing: the person said yes above.
-  `if [ -n "$Y" ]; then printf "%s" ${line(`Getting Infinitary from ${NAME}… `)}`,
+  `if [ -n "$Y" ]; then printf "%s" ${line(`Getting Accel from ${NAME}… `)}`,
   `s="$(printf "{\\"code\\":\\"%s\\",\\"system\\":\\"linux\\",\\"chip\\":\\"%s\\",\\"package\\":\\"deb\\"}" "$C" "$M" | k -o "$T/f" -w "%{http_code} %header{${FETCH_APP_SHA256_HEADER}}" -H "Content-Type: application/json" --data-binary @- "https://$A${FETCH_APP_PATH}")"; h="\${s#* }"; s="\${s%% *}"`,
   'if [ "$s" != 200 ]; then echo; refused "$s"; fi',
   'F="$T/infinitary.deb"; mv "$T/f" "$F" || { echo; rm -rf "$T"; exit 1; }',
@@ -437,11 +437,11 @@ const MAC_SCRIPT = [
   'e="$(cat "$T/e" 2>/dev/null)"',
   `if [ "$e" = 0 ]; then echo ", done."; B="$(ls -d "$T"/*.app | head -n 1)"; elif [ "$e" = 7 ]; then echo; ${say([commandDownloadFallback(NAME, true)])}; else echo; ${say([commandDownloadFallback(NAME, false)])}; fi`,
   "fi",
-  `if [ -z "$B" ]; then printf "%s" ${line(`Getting Infinitary from ${NAME}… `)}`,
+  `if [ -z "$B" ]; then printf "%s" ${line(`Getting Accel from ${NAME}… `)}`,
   `s="$(printf "{\\"code\\":\\"%s\\",\\"system\\":\\"%s\\",\\"chip\\":\\"%s\\"}" "$C" "$W" "$M" | k -o "$T/f" -w "%{http_code}" -H "Content-Type: application/json" --data-binary @- "https://$A${FETCH_APP_PATH}")"`,
   'if [ "$s" != 200 ]; then echo; refused "$s"; fi',
-  `if [ "$W" = linux ]; then B="$T/${LINUX_APP_FILE}"; mv "$T/f" "$B" && chmod 0700 "$B" || { echo; ${say([`Could not get Infinitary from ${NAME}.`, NOTHING_CHANGED])}; rm -rf "$T"; exit 1; }; echo "done."`,
-  `else if [ "$(head -c 2 "$T/f")" = PK ]; then /usr/bin/ditto -x -k "$T/f" "$T"; else tar -xzf "$T/f" -C "$T"; fi || { echo; ${say([`Could not get Infinitary from ${NAME}.`, NOTHING_CHANGED])}; rm -rf "$T"; exit 1; }`,
+  `if [ "$W" = linux ]; then B="$T/${LINUX_APP_FILE}"; mv "$T/f" "$B" && chmod 0700 "$B" || { echo; ${say([`Could not get Accel from ${NAME}.`, NOTHING_CHANGED])}; rm -rf "$T"; exit 1; }; echo "done."`,
+  `else if [ "$(head -c 2 "$T/f")" = PK ]; then /usr/bin/ditto -x -k "$T/f" "$T"; else tar -xzf "$T/f" -C "$T"; fi || { echo; ${say([`Could not get Accel from ${NAME}.`, NOTHING_CHANGED])}; rm -rf "$T"; exit 1; }`,
   'rm -f "$T/f"; echo "done."',
   'B="$(ls -d "$T"/*.app | head -n 1)"; fi',
   "fi",

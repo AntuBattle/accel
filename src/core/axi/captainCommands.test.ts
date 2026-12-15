@@ -46,7 +46,7 @@ vi.setConfig({ testTimeout: 30_000 });
 /**
  * INF-1894, from INF-1880's plan and INF-1893's agreed design (the captain's
  * picks: nouns with verbs, the raw verb `api`, the daily nouns with
- * automation and knowledge, setup as a thin skill): `infinitary-axi` runs
+ * automation and knowledge, setup as a thin skill): `accel-axi` runs
  * from any shell of the person's, reaches the running app through the
  * connection's local door with the door's key, and reads as the captain.
  * These run it for real: the shell launcher in `resources/axi-bin` by `sh`
@@ -294,7 +294,7 @@ function answer(stdout: string): Record<string, unknown> {
   return decode(stdout.split(/\nhelp\[/)[0] ?? "") as Record<string, unknown>;
 }
 
-describe("infinitary-axi", () => {
+describe("accel-axi", () => {
   it("reads your cards, a task and the published contract as you", async () => {
     const cardId = "card-stall-axi-read";
     const key = core.services.tasks.get("axi-read")?.key;

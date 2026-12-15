@@ -566,7 +566,7 @@ describe.skipIf(!windows)("a heavy run on Windows through its command", () => {
       });
       const shell = channel.grant("heavy", { load: line.forTask("heavy") });
       // Git Bash names a program by its last `/` part, as a crewmate's PATH gives it.
-      const launcher = resolve(__dirname, "../../../resources/axi-bin/infinitary-load-axi").replace(
+      const launcher = resolve(__dirname, "../../../resources/axi-bin/accel-load-axi").replace(
         /\\/g,
         "/",
       );
@@ -664,7 +664,7 @@ describe.skipIf(!windows)("a heavy run on Windows through its command", () => {
       keysDir: join(dir, "keys"),
     });
     const shell = channel.grant("heavy", { load: line.forTask("heavy") });
-    const launcher = join(AXI_BIN, "infinitary-load-axi").replace(/\\/g, "/");
+    const launcher = join(AXI_BIN, "accel-load-axi").replace(/\\/g, "/");
     const program = join(dir, "payload.js").replace(/\\/g, "/");
     const ran = join(dir, "ran");
     writeFileSync(program, `require('node:fs').writeFileSync(${JSON.stringify(ran)}, '')`);
@@ -741,7 +741,7 @@ describe.skipIf(!windows)("a heavy run on Windows through its command", () => {
 });
 
 describe.skipIf(!windows)("Windows PowerShell task command launchers (INF-9314 part 2)", () => {
-  it("runs every crew command by name, preserves quotes and JSON, refuses infinitary-axi at the door, and claims the shell job for heavy runs", async () => {
+  it("runs every crew command by name, preserves quotes and JSON, refuses accel-axi at the door, and claims the shell job for heavy runs", async () => {
     const bash = windowsBash();
     expect(bash).toBeDefined();
     const shells = [{ name: "Windows PowerShell 5.1", exe: "powershell.exe" }];

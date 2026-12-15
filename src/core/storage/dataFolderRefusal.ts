@@ -19,21 +19,21 @@ export type DataRefusal = {
   forGood?: true;
 };
 
-export const UNSAFE_FOLDER_TITLE = "Infinitary could not keep this folder private";
+export const UNSAFE_FOLDER_TITLE = "Accel could not keep this folder private";
 export const UNSAFE_FOLDER_MESSAGE =
-  "Other accounts on this PC could read your saved work here, and Infinitary could not change that. Nothing here has been changed.";
+  "Other accounts on this PC could read your saved work here, and Accel could not change that. Nothing here has been changed.";
 export const UNSAFE_FOLDER_NEXT =
-  "Move the folder to a drive formatted for Windows (NTFS) that your account owns, then open Infinitary again.";
-export const UNCHECKED_FOLDER_TITLE = "Infinitary could not check this folder";
+  "Move the folder to a drive formatted for Windows (NTFS) that your account owns, then open Accel again.";
+export const UNCHECKED_FOLDER_TITLE = "Accel could not check this folder";
 export const UNCHECKED_FOLDER_MESSAGE =
-  "Windows did not let Infinitary check who can read your saved work here, so Infinitary did not open it. Nothing here has been changed.";
+  "Windows did not let Accel check who can read your saved work here, so Accel did not open it. Nothing here has been changed.";
 export const UNCHECKED_FOLDER_NEXT =
-  "Open Infinitary again. If this keeps happening, ask whoever manages this PC whether Windows PowerShell is blocked: Infinitary uses it for this check.";
-export const UNFINISHED_FOLDER_TITLE = "Infinitary could not finish keeping this folder private";
+  "Open Accel again. If this keeps happening, ask whoever manages this PC whether Windows PowerShell is blocked: Accel uses it for this check.";
+export const UNFINISHED_FOLDER_TITLE = "Accel could not finish keeping this folder private";
 export const UNFINISHED_FOLDER_MESSAGE =
-  "Infinitary started making your saved work here readable by your account alone, but Windows stopped before every file was done. Infinitary tries again each time it opens.";
+  "Accel started making your saved work here readable by your account alone, but Windows stopped before every file was done. Accel tries again each time it opens.";
 export const UNFINISHED_FOLDER_NEXT =
-  "Close any other program using files in this folder, then open Infinitary again.";
+  "Close any other program using files in this folder, then open Accel again.";
 
 /**
  * Why this data folder is not opened, or null when it is. A folder that moved

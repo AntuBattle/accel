@@ -62,7 +62,7 @@ describe("whether a combined batch runs the Windows installer check", () => {
     // The task commands ship in the installer and run in Git Bash.
     [
       "a change to the task commands",
-      ["resources/axi-bin/infinitary-stops-axi", "src/core/axi/channel.ts"],
+      ["resources/axi-bin/accel-stops-axi", "src/core/axi/channel.ts"],
     ],
     // The Windows check's own files, though they are tests and workflows.
     ["a change to the Windows check's journey", ["tests/windows/installed-windows.spec.ts"]],

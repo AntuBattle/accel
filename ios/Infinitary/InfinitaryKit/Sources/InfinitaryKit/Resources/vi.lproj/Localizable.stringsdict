@@ -112,7 +112,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>Infinitary đã dùng một lượt đặt lại đã lưu trên %1$@ để công việc đang chờ có thể tiếp tục. Tài khoản còn %2$ld lượt.</string>
+      <string>Accel đã dùng một lượt đặt lại đã lưu trên %1$@ để công việc đang chờ có thể tiếp tục. Tài khoản còn %2$ld lượt.</string>
     </dict>
   </dict>
   <key>automationPanelActiveCount</key>
@@ -1162,7 +1162,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>Google chưa bật xong. Việc này có thể mất vài phút sau khi nhấn Enable. Infinitary vẫn đang tiếp tục kiểm tra.</string>
+      <string>Google chưa bật xong. Việc này có thể mất vài phút sau khi nhấn Enable. Accel vẫn đang tiếp tục kiểm tra.</string>
     </dict>
   </dict>
   <key>integrationsGoogleServiceOffDetail</key>
@@ -2618,7 +2618,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>Cho phép đúng %1$ld lần dùng Bí mật đang hiển thị trong Infinitary, ngay bây giờ và mỗi khi được hỏi lại.</string>
+      <string>Cho phép đúng %1$ld lần dùng Bí mật đang hiển thị trong Accel, ngay bây giờ và mỗi khi được hỏi lại.</string>
     </dict>
   </dict>
   <key>secretsRowsConfirmOnce</key>
@@ -2632,7 +2632,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>Cho phép đúng %1$ld lần dùng Bí mật đang hiển thị trong Infinitary, mỗi lần một lần.</string>
+      <string>Cho phép đúng %1$ld lần dùng Bí mật đang hiển thị trong Accel, mỗi lần một lần.</string>
     </dict>
   </dict>
   <key>secretsRowsConfirmTask</key>
@@ -2646,7 +2646,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>Cho phép %1$ld chương trình đang hiển thị trong Infinitary dùng bí mật của chúng cho đến hết tác vụ của mỗi chương trình.</string>
+      <string>Cho phép %1$ld chương trình đang hiển thị trong Accel dùng bí mật của chúng cho đến hết tác vụ của mỗi chương trình.</string>
     </dict>
   </dict>
   <key>secretsRowsTitle</key>
@@ -2730,7 +2730,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>Mỗi khi có sự kiện mới đến. Infinitary kiểm tra mỗi %1$ld phút.</string>
+      <string>Mỗi khi có sự kiện mới đến. Accel kiểm tra mỗi %1$ld phút.</string>
     </dict>
   </dict>
   <key>settingsDecisionsAnswerTagsFit</key>
@@ -2800,7 +2800,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%1$ld tác vụ của máy sẽ dừng. Sau đó Infinitary sẽ gỡ bỏ những gì đã thiết lập ở đó, cùng các đăng nhập của máy đó.</string>
+      <string>%1$ld tác vụ của máy sẽ dừng. Sau đó Accel sẽ gỡ bỏ những gì đã thiết lập ở đó, cùng các đăng nhập của máy đó.</string>
     </dict>
   </dict>
   <key>settingsDevicesRemoveTasksStopOn</key>
@@ -2814,7 +2814,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%1$ld tác vụ của máy trong %2$@ sẽ dừng. Sau đó Infinitary sẽ gỡ bỏ những gì đã thiết lập ở đó, cùng các đăng nhập của máy đó.</string>
+      <string>%1$ld tác vụ của máy trong %2$@ sẽ dừng. Sau đó Accel sẽ gỡ bỏ những gì đã thiết lập ở đó, cùng các đăng nhập của máy đó.</string>
     </dict>
   </dict>
   <key>settingsDevicesStandbyCatchingUp</key>

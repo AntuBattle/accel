@@ -4,7 +4,7 @@ import { CAPTAIN_COMMAND } from "@shared/through";
  * The integrations' command on a crewmate's search path (docs/axi-commands.md,
  * docs/integrations.md): every answer and the prompt line name it from here.
  */
-export const INTEGRATIONS_COMMAND = "infinitary-integrations-axi";
+export const INTEGRATIONS_COMMAND = "accel-integrations-axi";
 
 /**
  * The crewmate's one prompt line for it: a crewmate's standing context
@@ -30,8 +30,8 @@ export const INFINITARY_COMMAND = CAPTAIN_COMMAND;
 export const FROM_THE_COMMAND = `from ${INFINITARY_COMMAND}`;
 
 /**
- * The inbox's own command before `infinitary-axi`, kept as a second name of
+ * The inbox's own command before `accel-axi`, kept as a second name of
  * it that adds a notice until the captain retires it (INF-1880's answer on
  * the old name, INF-3898's on how long it lives).
  */
-export const INBOX_COMMAND = "infinitary-inbox-axi";
+export const INBOX_COMMAND = "accel-inbox-axi";

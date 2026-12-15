@@ -202,7 +202,7 @@ describe("running in the background", () => {
 
   it("carries a development run's stand-ins, and the copy a command fetched", async () => {
     const { ctx } = context();
-    const app = join(ctx.dataDir, "app", "Infinitary.app");
+    const app = join(ctx.dataDir, "app", "Accel.app");
     await startInBackground(ctx, {
       launcher: { executable: "/x/Electron", args: ["/x/checkout & co"] },
       env: { INFINITARY_HELPER_DATA_DIR: ctx.dataDir },
@@ -230,7 +230,7 @@ describe("running in the background", () => {
 
   // Work a newer Infinitary saved (INF-5468's plan, piece 2): its run pauses
   // the agent, so launchd does not start this version on it again and again.
-  it("pauses the agent on work a newer Infinitary saved, keeping its file, unless a live run holds the folder or an update's trial is open", async () => {
+  it("pauses the agent on work a newer Accel saved, keeping its file, unless a live run holds the folder or an update's trial is open", async () => {
     const { ctx, asked } = context();
     await startInBackground(ctx, { launcher: LAUNCHER, env: {}, app: null });
     const { service } = readInstalled(ctx.dataDir);
@@ -259,8 +259,8 @@ describe("running in the background", () => {
   });
 
   it("names one agent per flavor", () => {
-    expect(serviceLabel("release")).toBe("com.getinfinitary.infinitary.work");
-    expect(serviceLabel("dev")).toBe("com.getinfinitary.infinitary.dev.work");
+    expect(serviceLabel("release")).toBe("io.github.antubattle.accel.work");
+    expect(serviceLabel("dev")).toBe("io.github.antubattle.accel.dev.work");
     expect(
       servicePlist({ label: "x", launcher: LAUNCHER, dataDir: "/d", env: {} }).startsWith(
         '<?xml version="1.0" encoding="UTF-8"?>',
@@ -397,7 +397,7 @@ describe("moving the background between the app's two names", () => {
 
   it("takes away what a move left: another label's agent for this folder, and another kept copy", async () => {
     const { ctx, asked } = context();
-    const app = join(ctx.dataDir, "app", "Infinitary Dev.app");
+    const app = join(ctx.dataDir, "app", "Accel Dev.app");
     const left = join(ctx.dataDir, "app", "Firstmate 3000 Dev.app");
     mkdirSync(app, { recursive: true });
     mkdirSync(left, { recursive: true });

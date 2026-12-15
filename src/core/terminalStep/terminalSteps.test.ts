@@ -95,7 +95,7 @@ describe("Run in Terminal", () => {
     expect(f.steps.check(f.press, "task-1")).toEqual({
       refused: "words",
       words:
-        "Press Run in Terminal in Infinitary's window on Build box. Your terminal shows this command again and runs it only when you press Return.",
+        "Press Run in Terminal in Accel's window on Build box. Your terminal shows this command again and runs it only when you press Return.",
     });
   });
 
@@ -119,7 +119,7 @@ describe("Run in Terminal", () => {
     expect(f.steps.check(f.press, "task-1")).toEqual({
       refused: "words",
       words:
-        "Build box runs an older Infinitary that cannot open this step. Update it, or copy the command and run it there.",
+        "Build box runs an older Accel that cannot open this step. Update it, or copy the command and run it there.",
     });
   });
 

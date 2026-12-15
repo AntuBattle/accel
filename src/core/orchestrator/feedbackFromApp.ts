@@ -85,7 +85,7 @@ const STUCK_WORDS: Record<FirstmateStuck, string> = {
 /** The goal of the feedback task the app starts, served to its crewmate. */
 // i18n-exempt: served to the crewmate's model, never shown to a person
 export const FEEDBACK_TASK_GOAL =
-  "Turn the captain's /feedback message into one report for Infinitary's maker with the feedback-report skill, and ask on your card before anything is published.";
+  "Turn the captain's /feedback message into one report for Accel's maker with the feedback-report skill, and ask on your card before anything is published.";
 
 /**
  * The feedback task as the guide has the first mate start it: on this

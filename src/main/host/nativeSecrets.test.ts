@@ -69,7 +69,7 @@ describe("nativeSecrets", () => {
     expect(SECRETS_CUSTODY_NAMES.dev).not.toBe(SECRETS_CUSTODY_NAMES.release);
     // Installed apps keep their root under this name: renaming it would leave
     // every kept secret's sealed file beside no root.
-    expect(SECRETS_CUSTODY_NAMES.release).toBe("Infinitary Secrets");
+    expect(SECRETS_CUSTODY_NAMES.release).toBe("Accel Secrets");
     // The Mac's custody opens the account's own login keychain, not one a caller names.
     expect(hosts).toEqual([{ keychainFile: noFile }, { keychainFile: noFile }]);
   });

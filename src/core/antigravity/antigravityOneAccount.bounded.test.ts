@@ -73,7 +73,7 @@ function seedFolder(accountDir: string, folder: Folder): void {
   }
 }
 
-describe("rule (a): no agy run carries Infinitary's own sign-in", () => {
+describe("rule (a): no agy run carries Accel's own sign-in", () => {
   it("binds every saved setup to agy's own sign-in (3 folder states)", () => {
     const backend = new AntigravityAuthBackend({});
     for (const folder of FOLDERS) {

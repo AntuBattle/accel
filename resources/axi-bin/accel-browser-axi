@@ -2,12 +2,12 @@
 # Infinitary's task commands on a crewmate's search path
 # (docs/axi-commands.md, "The launcher").
 #
-# Every infinitary-<tool>-axi name in this directory is an identical copy of
+# Every accel-<tool>-axi name in this directory is an identical copy of
 # this one file, and so is the fm-<tool>-axi name Firstmate 3000 gave it, kept
 # for a crewmate whose instructions predate the Infinitary rename: copies,
 # because a Windows checkout cannot make links. The name it ran
-# as says which command it is; infinitary-axi is the person's own, run from
-# any shell of theirs, and infinitary-inbox-axi its old name, kept until
+# as says which command it is; accel-axi is the person's own, run from
+# any shell of theirs, and accel-inbox-axi its old name, kept until
 # the person retires it (below). The
 # app puts this directory
 # first on the search path of a task's shell only when that task has the
@@ -24,9 +24,9 @@ nl='
 '
 tool=${0##*/}
 case $tool in
-  infinitary-axi | infinitary-*-axi | fm-*-axi) ;;
+  accel-axi | accel-*-axi | infinitary-*-axi | fm-*-axi) ;;
   *)
-    printf 'error: run this as one of its infinitary-<tool>-axi names, such as infinitary-browser-axi\ncode: VALIDATION_ERROR\n'
+    printf 'error: run this as one of its accel-<tool>-axi names, such as accel-browser-axi\ncode: VALIDATION_ERROR\n'
     exit 2
     ;;
 esac
@@ -48,11 +48,11 @@ fi
 # environment, and exec its program in its own group after admission. It runs
 # in /bin/bash where there is one, and otherwise in the bash on the search
 # path: NixOS keeps its bash in the system profile, never at /bin/bash.
-if [ "$tool" = infinitary-load-axi ] && [ "${1:-}" = run ]; then
+if [ "$tool" = accel-load-axi ] && [ "${1:-}" = run ]; then
   bash=/bin/bash
   [ -x "$bash" ] || bash=$(command -v bash) || bash=
   if [ -z "$bash" ]; then
-    printf 'error: nothing started: infinitary-load-axi run needs bash, and this computer has none at /bin/bash or on its search path\ncode: NO_BASH\n' >&2
+    printf 'error: nothing started: accel-load-axi run needs bash, and this computer has none at /bin/bash or on its search path\ncode: NO_BASH\n' >&2
     exit 127
   fi
   exec "$bash" "${0%/*}/infinitary-load-run" "$@"
@@ -61,7 +61,7 @@ fi
 # this task's own run groups, so no program or argument crosses the channel.
 # The wrapper sets INFINITARY_LOAD_LISTING for its own requests to the app.
 # Without any bash the app's own listing answers, without commands and folders.
-if [ "$tool" = infinitary-load-axi ] && [ "$#" -eq 0 ] && [ -z "${INFINITARY_LOAD_LISTING:-}" ]; then
+if [ "$tool" = accel-load-axi ] && [ "$#" -eq 0 ] && [ -z "${INFINITARY_LOAD_LISTING:-}" ]; then
   bash=/bin/bash
   [ -x "$bash" ] || bash=$(command -v bash) || bash=
   [ -z "$bash" ] || exec "$bash" "${0%/*}/infinitary-load-run" _list
@@ -75,7 +75,7 @@ shell=${INFINITARY_SHELL_ID:-}
 # The system's curl, which every command below sends its request with.
 curl=/usr/bin/curl
 [ -x "$curl" ] || curl=curl
-# infinitary-axi is the person's own command, not a task's
+# accel-axi is the person's own command, not a task's
 # (docs/axi-commands.md, "Infinitary from your terminal"): any program of
 # this user runs it, from any shell, through the app's local door - the
 # folder the running app writes its loopback address, its certificate's pin
@@ -86,7 +86,7 @@ curl=/usr/bin/curl
 # this user can read, never on a command line. No shell's limit applies.
 person=
 case $tool in
-  infinitary-axi | infinitary-inbox-axi) person=1 ;;
+  accel-axi | accel-inbox-axi) person=1 ;;
 esac
 if [ -n "$person" ]; then
   if [ -n "${INFINITARY_AXI_KEY:-}" ]; then
@@ -101,9 +101,9 @@ if [ -n "$person" ]; then
   fi
   if [ -z "$data" ]; then
     if [ -d "$HOME/Library/Application Support" ]; then
-      data="$HOME/Library/Application Support/infinitary"
+      data="$HOME/Library/Application Support/accel"
     else
-      data="${XDG_CONFIG_HOME:-$HOME/.config}/infinitary"
+      data="${XDG_CONFIG_HOME:-$HOME/.config}/accel"
     fi
   fi
   door=$data/local-door
@@ -184,7 +184,7 @@ fi
 # Admission claims and launch receipts are separate idempotent operations.
 # Remember its identity before replacing argv with curl's form fields.
 load_operation=
-if [ "$tool" = infinitary-load-axi ]; then
+if [ "$tool" = accel-load-axi ]; then
   case ${1:-} in claim|receipt) load_operation=$1 ;; esac
 fi
 

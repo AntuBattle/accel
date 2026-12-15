@@ -28,7 +28,7 @@ describe("scriptOrder", () => {
 });
 
 describe("fontDeclarations", () => {
-  it("sets each chosen face with Infinitary's own after it, and leaves the rest to the tokens", () => {
+  it("sets each chosen face with Accel's own after it, and leaves the rest to the tokens", () => {
     expect(fontDeclarations({ app: "Inter", code: "ui-monospace" }, [])).toEqual({
       "--font-ui-face": '"Inter", "Space Grotesk"',
       "--font-mono-face": 'ui-monospace, "JetBrains Mono"',

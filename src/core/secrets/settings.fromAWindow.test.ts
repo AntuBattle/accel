@@ -169,7 +169,7 @@ describe("Secrets from a window on another computer", () => {
     expect(asked?.title).toBe("Forget the Planning calendar secret?");
     // The secret is kept on the first mate's computer, not the one the window is on.
     expect(asked?.lines[0]).toBe(
-      "Infinitary removes it from MacBook Pro, and no task can use it after this.",
+      "Accel removes it from MacBook Pro, and no task can use it after this.",
     );
     expect(asked?.keep.label).toBe(SECRET_QUESTION_WORDS.keepSecret);
     expect((await f.settings.view()).question).toBeNull();

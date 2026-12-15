@@ -222,7 +222,7 @@ describe("a refused destination says what DNS answered", () => {
       }),
     ).toEqual({
       at: "address",
-      text: `Infinitary can't send to this address. DNS answered 198.18.0.42 (reserved) and 2606:4700:10::6814:2011 (${customNetworkLabel("public").toLowerCase()}). A reserved answer often comes from a proxy app or a DNS filter that answers for every name.`,
+      text: `Accel can't send to this address. DNS answered 198.18.0.42 (reserved) and 2606:4700:10::6814:2011 (${customNetworkLabel("public").toLowerCase()}). A reserved answer often comes from a proxy app or a DNS filter that answers for every name.`,
     });
   });
 
@@ -238,7 +238,7 @@ describe("a refused destination says what DNS answered", () => {
       ],
     });
     expect(placed.text).toBe(
-      "Infinitary can't send to this address. DNS answered 104.20.32.17 (public internet), 10.0.0.5 (your organization's network) and 127.0.0.1 (on Mac mini). They point to more than one kind of network. Infinitary makes no exception for an answer that points to Mac mini, a link-local or a cloud metadata address.",
+      "Accel can't send to this address. DNS answered 104.20.32.17 (public internet), 10.0.0.5 (your organization's network) and 127.0.0.1 (on Mac mini). They point to more than one kind of network. Accel makes no exception for an answer that points to Mac mini, a link-local or a cloud metadata address.",
     );
   });
 
@@ -249,7 +249,7 @@ describe("a refused destination says what DNS answered", () => {
         stage: "address",
       }).text,
     ).toBe(
-      "Infinitary can't send to this address: it points to a reserved address, or to more than one kind of network.",
+      "Accel can't send to this address: it points to a reserved address, or to more than one kind of network.",
     );
   });
 });

@@ -358,7 +358,7 @@ describe("file change service restart card", () => {
       const { cards, requests, notices } = cardsFor(false);
       notices.observe(view(off));
       await expect(notices.start(cards[0]?.id, true)).rejects.toThrow(
-        "Press Restart and keep it in check in Infinitary on that Mac",
+        "Press Restart and keep it in check in Accel on that Mac",
       );
       expect(requests).toEqual([]);
     });

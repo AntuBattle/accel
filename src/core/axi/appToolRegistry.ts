@@ -11,12 +11,12 @@ import { ownTaskCommand } from "./names";
  * tool repetition, and the transcript view).
  */
 
-export const TASK_AXI_COMMAND = "infinitary-task-axi";
-export const CARD_AXI_COMMAND = "infinitary-card-axi";
-export const CHANGE_AXI_COMMAND = "infinitary-change-axi";
-export const FORGE_AXI_COMMAND = "infinitary-forge-axi";
-export const KNOWLEDGE_AXI_COMMAND = "infinitary-knowledge-axi";
-export const PANEL_AXI_COMMAND = "infinitary-panel-axi";
+export const TASK_AXI_COMMAND = "accel-task-axi";
+export const CARD_AXI_COMMAND = "accel-card-axi";
+export const CHANGE_AXI_COMMAND = "accel-change-axi";
+export const FORGE_AXI_COMMAND = "accel-forge-axi";
+export const KNOWLEDGE_AXI_COMMAND = "accel-knowledge-axi";
+export const PANEL_AXI_COMMAND = "accel-panel-axi";
 
 export type AppToolVerbDef = {
   readonly verb: string;

@@ -132,7 +132,7 @@ test("status observes a live command, its clean stop and its forced stop without
 
 test("status keeps the update reason and startup refusal, and refuses bad arguments or an unreadable record", async () => {
   const data = scratchDir("status-command-data-");
-  const program = join(scratchDir("status-command-program-"), "Infinitary");
+  const program = join(scratchDir("status-command-program-"), "Accel");
   writeFileSync(program, "old program");
   const env = {
     ...(await environment(data)),

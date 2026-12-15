@@ -48,7 +48,7 @@ export function renderFolderRepairBrief(
     return [
       `Goal: bring back the folder of ${facts.project} at ${facts.folder}: there again, checked out on the branch work goes into, with no uncommitted edits, and level with where the project lives.`,
       "",
-      `Infinitary filed this task itself. ${found}, the project's folder was not there: ${folderRefreshWords(facts.cause)}. Work that needs the folder cannot run until it is back.`,
+      `Accel filed this task itself. ${found}, the project's folder was not there: ${folderRefreshWords(facts.cause)}. Work that needs the folder cannot run until it is back.`,
       "",
       ...factLines,
       "",
@@ -56,7 +56,7 @@ export function renderFolderRepairBrief(
       "Find out why the folder is missing first: whether it was deleted, moved or renamed elsewhere, sits on a drive that is not connected, or was kept only on this computer.",
       `Only if it was deleted, and the project has an address where it lives, clone it again from there into exactly ${facts.folder}. A fresh clone cannot bring back branches or edits that were only in the deleted folder: say so in your report.`,
       "In every other case change nothing and ask the captain on a card what to do. Never move, rename or delete another folder, and never clone into any other path.",
-      `Once the folder is back, clean, on the branch work goes into and level with where the project lives, report what you did and why it was missing in a few sentences. Infinitary sees the folder back and closes this task itself; show a card only when you must ask the captain.`,
+      `Once the folder is back, clean, on the branch work goes into and level with where the project lives, report what you did and why it was missing in a few sentences. Accel sees the folder back and closes this task itself; show a card only when you must ask the captain.`,
     ].join("\n");
   }
   // With no default branch read, the folder is up to date only once origin's
@@ -72,14 +72,14 @@ export function renderFolderRepairBrief(
                 `The folder has no remote called origin: add it at ${facts.origin}, where the project lives. Rename or remove no other remote without the captain's word on a card.`,
               ]
             : [
-                "The folder has no remote called origin, and Infinitary has no address where the project lives: ask the captain on a card where it lives before you add one.",
+                "The folder has no remote called origin, and Accel has no address where the project lives: ask the captain on a card where it lives before you add one.",
               ]),
-        "Infinitary reads the folder's default branch from origin's HEAD (refs/remotes/origin/HEAD), after every merge and to see that this task is done, and it read none this time. Make sure origin's HEAD names the default branch: `git remote set-head origin --auto` sets it from where the project lives, while a pull or fetch of one branch leaves it unset.",
+        "Accel reads the folder's default branch from origin's HEAD (refs/remotes/origin/HEAD), after every merge and to see that this task is done, and it read none this time. Make sure origin's HEAD names the default branch: `git remote set-head origin --auto` sets it from where the project lives, while a pull or fetch of one branch leaves it unset.",
       ];
   return [
     `Goal: bring the folder of ${facts.project} at ${facts.folder} up to date: checked out on the branch work goes into${facts.branch ? ` ${facts.branch}` : ""}, with no uncommitted edits, ${facts.branch ? "and " : ""}at or past ${reach}${facts.branch ? "" : ", and with origin's HEAD naming that branch"}.`,
     "",
-    `Infinitary filed this task itself. ${found}, it could not bring the project's folder up to date: ${folderRefreshWords(facts.cause)}. It only ever fast-forwards a clean folder on the branch work goes into, so the rest is yours to judge.`,
+    `Accel filed this task itself. ${found}, it could not bring the project's folder up to date: ${folderRefreshWords(facts.cause)}. It only ever fast-forwards a clean folder on the branch work goes into, so the rest is yours to judge.`,
     "",
     ...factLines,
     "",
@@ -91,7 +91,7 @@ export function renderFolderRepairBrief(
     "Never do any of these without the captain's word on a card: discard or overwrite uncommitted edits or unpushed commits, switch the folder off the branch work goes into, push, or open a pull request. Setting edits aside on a backup branch or a stash is allowed.",
     "When something of the captain's would have to go, or you cannot tell whether it is safe, ask them on a card before you change anything.",
     "If you can tell, say what put the folder in that state.",
-    `Once ${facts.branch ? `the folder is clean, on ${branch}` : "origin's HEAD names the default branch and the folder is clean, on that branch"} and at or past the merged version, report what you did in a few sentences. Infinitary sees the folder up to date and closes this task itself; show a card only when you must ask the captain.`,
+    `Once ${facts.branch ? `the folder is clean, on ${branch}` : "origin's HEAD names the default branch and the folder is clean, on that branch"} and at or past the merged version, report what you did in a few sentences. Accel sees the folder up to date and closes this task itself; show a card only when you must ask the captain.`,
   ].join("\n");
 }
 
@@ -131,7 +131,7 @@ export function renderPullRepairBrief(
   return [
     `Goal: close the pull request ${which} of ${facts.project} where the project lives, or report why it cannot be closed.`,
     "",
-    `Infinitary filed this task itself. ${facts.after ? `It closed ${facts.after}` : "It closed a task"} without merging its work, and tried to close that task's pull request, but it could not, so the pull request is still open with nobody working on it.`,
+    `Accel filed this task itself. ${facts.after ? `It closed ${facts.after}` : "It closed a task"} without merging its work, and tried to close that task's pull request, but it could not, so the pull request is still open with nobody working on it.`,
     "",
     "Facts:",
     `- Project: ${facts.project}`,
@@ -146,6 +146,6 @@ export function renderPullRepairBrief(
     `If it is open, close it with ${appTool("github_write")}: on GitHub PATCH /repos/{owner}/{repo}/pulls/${pull.number} with {"state":"closed"}, on GitLab PUT /projects/{url-encoded path}/merge_requests/${pull.number} with {"state_event":"close"}. Then read it again to see it closed.`,
     "Never merge it, push, delete a branch, or open a pull request. Leave its branch where the project lives as it is.",
     "If you cannot close it, report why not in a few sentences: what the host answered, and what would let it close, such as a sign-in only the captain can give. Do not try another way in.",
-    "Once it is closed, report what you did in a few sentences. Infinitary reads it closed and closes this task itself; show a card only when you must ask the captain.",
+    "Once it is closed, report what you did in a few sentences. Accel reads it closed and closes this task itself; show a card only when you must ask the captain.",
   ].join("\n");
 }

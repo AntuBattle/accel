@@ -22,7 +22,7 @@ import {
  * provisioned before the update is still the app's to remove at the close.
  */
 describe("a task's temporary folder across the rename", () => {
-  it("removes a folder Firstmate 3000 provisioned under its own marker, and marks new ones Infinitary's", async () => {
+  it("removes a folder Firstmate 3000 provisioned under its own marker, and marks new ones Accel's", async () => {
     const root = scratchDir("infinitary-task-temp-");
     const older = join(root, "older");
     mkdirSync(join(older, TEMP_DIR_NAME), { recursive: true });

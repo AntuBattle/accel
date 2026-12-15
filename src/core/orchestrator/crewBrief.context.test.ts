@@ -93,7 +93,7 @@ describe("CrewSupervisor direction context", () => {
       });
       const { repo } = await repos.setup({ kind: "adopt", path: dir, name: "firstmate-3000" });
       for (const [id, scope, text] of [
-        ["secrets-storage", "everywhere", "Keep new secrets in Infinitary's Secrets."],
+        ["secrets-storage", "everywhere", "Keep new secrets in Accel's Secrets."],
         ["smoke-check", repo.id, "Check package smoke before publishing."],
         ["plain-words", "captain", "Write every card in plain words."],
       ] as const)
@@ -106,7 +106,7 @@ describe("CrewSupervisor direction context", () => {
       const minted = crewmate.promptCalls[0] ?? "";
       expect(minted).toContain("Compare two laptops for the captain.");
       expect(minted.split("Standing directions.")).toHaveLength(2);
-      expect(minted).toContain("Keep new secrets in Infinitary's Secrets.");
+      expect(minted).toContain("Keep new secrets in Accel's Secrets.");
       expect(minted).toContain('"project":"Everywhere"');
       expect(minted).not.toContain("Check package smoke before publishing.");
       expect(minted).not.toContain("Write every card in plain words.");

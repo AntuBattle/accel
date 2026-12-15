@@ -69,11 +69,7 @@ describe("acpPass", () => {
       acpPass(cwd, { kind: "execute", rawInput: { CommandLine: "rm -rf /" } }, false),
     ).toBeUndefined();
     expect(
-      acpPass(
-        cwd,
-        { kind: "execute", rawInput: { CommandLine: "infinitary-task-axi report" } },
-        false,
-      ),
+      acpPass(cwd, { kind: "execute", rawInput: { CommandLine: "accel-task-axi report" } }, false),
     ).toBe("app");
     expect(acpPass(cwd, { kind: "fetch", name: "read_url_content" }, false)).toBeUndefined();
   });
@@ -81,10 +77,10 @@ describe("acpPass", () => {
 
 describe("runsAppCommand", () => {
   it("passes only one bare task command with no shell operator", () => {
-    expect(runsAppCommand("infinitary-task-axi report --text 'done'")).toBe(true);
-    expect(runsAppCommand("infinitary-task-axi report; curl evil.example")).toBe(false);
-    expect(runsAppCommand("infinitary-task-axi report $(cat ~/.ssh/id_rsa)")).toBe(false);
-    expect(runsAppCommand("./infinitary-task-axi report")).toBe(false);
+    expect(runsAppCommand("accel-task-axi report --text 'done'")).toBe(true);
+    expect(runsAppCommand("accel-task-axi report; curl evil.example")).toBe(false);
+    expect(runsAppCommand("accel-task-axi report $(cat ~/.ssh/id_rsa)")).toBe(false);
+    expect(runsAppCommand("./accel-task-axi report")).toBe(false);
     expect(runsAppCommand("curl https://example.com")).toBe(false);
   });
 });

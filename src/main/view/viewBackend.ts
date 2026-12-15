@@ -969,21 +969,19 @@ export class ViewBackend {
       "tokenCommand" in commandInput &&
       !this.homeHas("custom-token-command")
     )
-      throw new Error(`Update Infinitary on ${HOME.the} before saving a token command.`);
+      throw new Error(`Update Accel on ${HOME.the} before saving a token command.`);
     if (
       commandInput &&
       typeof commandInput === "object" &&
       "allowanceReader" in commandInput &&
       !listsChange(this.link.state().homeChanges, CUSTOM_ALLOWANCE_READER)
     )
-      throw new Error(`Update Infinitary on ${HOME.the} before saving an allowance reader.`);
+      throw new Error(`Update Accel on ${HOME.the} before saving an allowance reader.`);
     if (
       (channel === "inf:projects:rename" || channel === "inf:projects:tags") &&
       !listsChange(this.link.state().homeChanges, PAIRED_PROJECT_EDITS)
     )
-      throw new Error(
-        `Update Infinitary on ${HOME.the} before changing a project's name or tags here.`,
-      );
+      throw new Error(`Update Accel on ${HOME.the} before changing a project's name or tags here.`);
     // An older home reads a schedule strictly, and would refuse further times in its own words.
     if (
       timesSent(channel, rawArgs) &&
@@ -1029,11 +1027,11 @@ export class ViewBackend {
       throw new Error(m.viewSignInAnotherUpdateThere({ mac: this.homeName() }));
     if (noteWordsUnheard(channel, rawArgs, this.link.state().homeChanges))
       throw new Error(
-        `Update Infinitary on ${HOME.the} before words go with this button. Send them with Chat first.`,
+        `Update Accel on ${HOME.the} before words go with this button. Send them with Chat first.`,
       );
     if (crewmateFilesUnheard(channel, rawArgs, this.link.state().homeChanges))
       throw new Error(
-        `Update Infinitary on ${HOME.the} before pictures or files go from the Crewmate tab.`,
+        `Update Accel on ${HOME.the} before pictures or files go from the Crewmate tab.`,
       );
     if (crewmateLineTooLong(channel, rawArgs, this.link.state().homeChanges))
       throw new Error(
@@ -1734,9 +1732,9 @@ export async function answerOwnApp(
  * mate's computer: what happened, and the way through Settings.
  */
 function returnLostPage(why: string): string {
-  const words = `${why} If Infinitary is still waiting, copy this page's address and paste it in Settings, Integrations.`;
+  const words = `${why} If Accel is still waiting, copy this page's address and paste it in Settings, Integrations.`;
   const escaped = words.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-  return `<!doctype html><meta charset="utf-8"><title>Infinitary</title><body style="font:15px system-ui;margin:3em">${escaped}</body>`;
+  return `<!doctype html><meta charset="utf-8"><title>Accel</title><body style="font:15px system-ui;margin:3em">${escaped}</body>`;
 }
 
 /** Whether the two Firstmates are too far apart for this Mac to make changes, and which is newer. */

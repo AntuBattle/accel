@@ -122,16 +122,16 @@ describe.runIf(process.platform === "win32")("a Windows PC's own copy under Wind
     const copies = windowsCopiesOf({ ...process.env, LOCALAPPDATA: localAppData });
     if (!copies) throw new Error("No local app data folder.");
     const from = scratchDir("windows-zip-");
-    writeFileSync(join(from, "Infinitary.exe"), "Infinitary 0.1.29\n");
+    writeFileSync(join(from, "Accel.exe"), "Accel 0.1.29\n");
     mkdirSync(join(from, "resources"));
     writeFileSync(join(from, "resources", "app.asar"), "app\n");
-    const zip = join(scratchDir("windows-zip-out-"), "Infinitary.zip");
-    execFileSync(copies.tar, ["-a", "-c", "-f", zip, "-C", from, "Infinitary.exe", "resources"]);
+    const zip = join(scratchDir("windows-zip-out-"), "Accel.zip");
+    execFileSync(copies.tar, ["-a", "-c", "-f", zip, "-C", from, "Accel.exe", "resources"]);
 
     const exe = await unpackWindowsCopy(copies, "dev", join(scratchDir("work-"), "work"), zip);
 
     expect(dirname(dirname(exe))).toBe(join(localAppData, "InfinitaryWorkDev"));
-    expect(readFileSync(exe, "utf8")).toBe("Infinitary 0.1.29\n");
+    expect(readFileSync(exe, "utf8")).toBe("Accel 0.1.29\n");
     expect(existsSync(join(dirname(exe), "resources", "app.asar"))).toBe(true);
   }, 60_000);
 

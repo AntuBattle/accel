@@ -196,7 +196,7 @@ function orderRequests<C extends string>(
 /** The whole published contract, as the object docs/contract.json holds. */
 export function publishedContract() {
   return {
-    title: "Infinitary client contract",
+    title: "Accel client contract",
     generated: `Generated from src/shared/ipc.ts, src/shared/work.ts and src/shared/connection.ts by scripts/generate-contract.ts. Do not edit; run pnpm generate:contract.`,
     jsonSchemaDialect: JSON_SCHEMA_DIALECT,
     protocolVersion: PROTOCOL_VERSION,
@@ -222,8 +222,8 @@ export function publishedContract() {
       fetchApp: {
         path: FETCH_APP_PATH,
         maxBodyBytes: PAIR_BODY_MAX_BYTES,
-        request: sent("The request for Infinitary", fetchAppRequestSchema),
-        refusal: received("The refusal of Infinitary", fetchAppRefusalSchema),
+        request: sent("The request for Accel", fetchAppRequestSchema),
+        refusal: received("The refusal of Accel", fetchAppRefusalSchema),
         refusalStatus: FETCH_APP_REFUSAL_STATUS,
       },
     },

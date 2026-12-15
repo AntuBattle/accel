@@ -8,7 +8,7 @@ export function phoneWebContentStartup() {
   return {
     receive(line: string) {
       const app =
-        /^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d+)\s+\w+\s+Infinitary\[(\d+):[^\]]+\] (.*)$/.exec(
+        /^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d+)\s+\w+\s+Accel\[(\d+):[^\]]+\] (.*)$/.exec(
           line,
         );
       if (!app) return;
@@ -25,9 +25,9 @@ export function phoneWebContentStartup() {
         );
       let reading: string | undefined;
       if (requested && requested[1] === pid)
-        reading = `Simulator WebContent launch requested at ${at} by Infinitary PID ${pid} (request ${requested[2]}).`;
+        reading = `Simulator WebContent launch requested at ${at} by Accel PID ${pid} (request ${requested[2]}).`;
       if (launched)
-        reading = `Simulator WebContent startup: WebKit reported ${launched[1]} seconds to launch at ${at} for Infinitary PID ${pid}.`;
+        reading = `Simulator WebContent startup: WebKit reported ${launched[1]} seconds to launch at ${at} for Accel PID ${pid}.`;
       if (reading) witnesses.set(line, reading);
     },
     report() {

@@ -131,21 +131,21 @@ export function joinAtRefusalWords(
     case "not-an-address":
       return `That is not an address to reach a ${COMPUTER.one} at, such as kun@studio, with a port from 1 to 65535 or none.`;
     case "not-open":
-      return `Infinitary is not open on ${address}. Open it there, then try again.`;
+      return `Accel is not open on ${address}. Open it there, then try again.`;
     case "too-old":
-      return `Infinitary on ${address} is too old to make a link this way. Update it there, or paste a link from it instead.`;
+      return `Accel on ${address} is too old to make a link this way. Update it there, or paste a link from it instead.`;
     case "no-curl":
-      return `${address} has no curl, which ${HERE.this} asks Infinitary there for a link with. Install curl there, then try again.`;
+      return `${address} has no curl, which ${HERE.this} asks Accel there for a link with. Install curl there, then try again.`;
     case "controls":
-      return `Infinitary on ${address} controls your first mate on another ${COMPUTER.one}. Join that ${COMPUTER.one} instead.`;
+      return `Accel on ${address} controls your first mate on another ${COMPUTER.one}. Join that ${COMPUTER.one} instead.`;
     case "no-link":
-      return `Infinitary on ${address} made no link. Make one there, in Settings → Devices, and paste it instead.`;
+      return `Accel on ${address} made no link. Make one there, in Settings → Devices, and paste it instead.`;
     case "self":
       return `${address} is ${HERE.this}. Type the address of the ${COMPUTER.one} your first mate is on.`;
     case "password-off":
       return `${address} did not accept your SSH key, and does not take a password. Let your SSH key in there, then try again.`;
     case "key-not-taken":
-      return `${address} did not let Infinitary's own key in after it was placed there. Paste a link from that ${COMPUTER.one} instead.`;
+      return `${address} did not let Accel's own key in after it was placed there. Paste a link from that ${COMPUTER.one} instead.`;
     case "failed":
       return `Could not ask ${address} for a link. Try again.`;
     default:
