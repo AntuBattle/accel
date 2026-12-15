@@ -43,9 +43,20 @@ const forkUtility = (entryPath: string, args: string[]): VoiceHelperProcess =>
  * in memory only (D-13).
  */
 export function voiceHelperStarter(options: VoiceHelperOptions): StartRecognizer {
-  const fork = options.fork ?? forkUtility;
+  return recognizerProcessStarter(options.entryPath, [options.modelsDir], options.fork);
+}
+
+/**
+ * Starts a recognizer entry (this helper's or another speech engine's) in a
+ * utility process with `args`, speaking the recognizer protocol.
+ */
+export function recognizerProcessStarter(
+  entryPath: string,
+  args: string[],
+  fork: (entryPath: string, args: string[]) => VoiceHelperProcess = forkUtility,
+): StartRecognizer {
   return (events) => {
-    const child = fork(options.entryPath, [options.modelsDir]);
+    const child = fork(entryPath, args);
     let exited = false;
     child.on("message", (message) => {
       if (message.type !== "ability") events.message(message);

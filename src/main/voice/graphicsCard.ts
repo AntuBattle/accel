@@ -14,27 +14,33 @@ import { hostPlatform } from "../../core/platform";
 const LINUX_GRAPHICS_DRIVERS = new Set(["i915", "xe", "amdgpu", "nvidia", "nouveau"]);
 
 /**
- * Whether a Linux computer has a graphics card for speech: a render node the
- * kernel made for one of those cards (`/sys/class/drm/renderD*`, whose
- * device names its driver).
+ * The kernel drivers of a Linux computer's graphics render nodes
+ * (`/sys/class/drm/renderD*`, whose device names its driver), such as
+ * `i915`, `xe` or `amdgpu`; empty where none can be read.
  */
-export function linuxGraphicsCard(sysfs = "/sys"): boolean {
+export function linuxRenderDrivers(sysfs = "/sys"): string[] {
   const drm = join(sysfs, "class", "drm");
   let nodes: string[];
   try {
     nodes = readdirSync(drm).filter((entry) => entry.startsWith("renderD"));
   } catch {
-    return false;
+    return [];
   }
-  return nodes.some((node) => {
+  return nodes.flatMap((node) => {
     try {
-      return LINUX_GRAPHICS_DRIVERS.has(
-        basename(readlinkSync(join(drm, node, "device", "driver"))),
-      );
+      return [basename(readlinkSync(join(drm, node, "device", "driver")))];
     } catch {
-      return false;
+      return [];
     }
   });
+}
+
+/**
+ * Whether a Linux computer has a graphics card for speech: a render node the
+ * kernel made for one of those cards.
+ */
+export function linuxGraphicsCard(sysfs = "/sys"): boolean {
+  return linuxRenderDrivers(sysfs).some((driver) => LINUX_GRAPHICS_DRIVERS.has(driver));
 }
 
 /**

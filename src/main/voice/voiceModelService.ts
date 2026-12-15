@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdir, open, rename, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, resolve, sep } from "node:path";
 import type { VoiceDownloadProgress } from "@shared/voice";
@@ -30,7 +31,7 @@ export const VOICE_MODEL_FILES = [
   "onnx/decoder_model_merged_q4.onnx",
 ] as const;
 
-type FetchImpl = (url: string) => Promise<Response>;
+export type FetchImpl = (url: string, signal?: AbortSignal) => Promise<Response>;
 
 type VoiceModelDeps = {
   fetchImpl?: FetchImpl;
@@ -55,7 +56,7 @@ export class VoiceModelService {
     private readonly modelsDir: string,
     deps: VoiceModelDeps = {},
   ) {
-    this.fetchImpl = deps.fetchImpl ?? ((url) => fetch(url));
+    this.fetchImpl = deps.fetchImpl ?? ((url, signal) => fetch(url, { signal }));
   }
 
   modelDir(): string {
@@ -146,43 +147,80 @@ export class VoiceModelService {
     file: string,
     onFileProgress: (fraction: number) => void,
   ): Promise<void> {
-    const url = `https://huggingface.co/${VOICE_MODEL_REPO}/resolve/${VOICE_MODEL_REVISION}/${file}`;
-    const response = await this.fetchImpl(url);
-    if (!response.ok) {
-      throw new Error(`Could not download ${file} (HTTP ${response.status}).`);
-    }
-
-    const target = join(this.modelDir(), file);
-    const partial = `${target}.partial`;
-    await mkdir(dirname(target), { recursive: true });
-
-    try {
-      const total = Number(response.headers.get("content-length")) || 0;
-      const reader = response.body?.getReader();
-      if (reader) {
-        const handle = await open(partial, "w");
-        try {
-          let received = 0;
-          for (;;) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            if (value) {
-              await handle.write(value);
-              received += value.byteLength;
-              if (total > 0) onFileProgress(Math.min(1, received / total));
-            }
-          }
-        } finally {
-          await handle.close();
-        }
-      } else {
-        await writeFile(partial, Buffer.from(await response.arrayBuffer()));
-      }
-      await rename(partial, target);
-    } catch (error) {
-      await rm(partial, { force: true });
-      throw error;
-    }
-    onFileProgress(1);
+    await downloadToFile({
+      fetchImpl: this.fetchImpl,
+      url: `https://huggingface.co/${VOICE_MODEL_REPO}/resolve/${VOICE_MODEL_REVISION}/${file}`,
+      target: join(this.modelDir(), file),
+      name: file,
+      onProgress: onFileProgress,
+    });
   }
+}
+
+/**
+ * Streams one download to a `.partial` sibling of `target` and renames it
+ * into place only when it is whole and, given `sha256`, its digest matches,
+ * so an interrupted or tampered download never leaves a file that a
+ * presence check would accept. The partial file is removed on any failure.
+ */
+export async function downloadToFile(request: {
+  fetchImpl: FetchImpl;
+  url: string;
+  target: string;
+  /** How errors name the file. */
+  name: string;
+  /** The file's expected SHA-256, lowercase hex; checked before the rename. */
+  sha256?: string;
+  onProgress?: (fraction: number) => void;
+  signal?: AbortSignal;
+}): Promise<void> {
+  const { target, name, onProgress } = request;
+  request.signal?.throwIfAborted();
+  const response = await request.fetchImpl(request.url, request.signal);
+  if (!response.ok) {
+    throw new Error(`Could not download ${name} (HTTP ${response.status}).`);
+  }
+  const partial = `${target}.partial`;
+  await mkdir(dirname(target), { recursive: true });
+  const digest = createHash("sha256");
+  try {
+    const total = Number(response.headers.get("content-length")) || 0;
+    const reader = response.body?.getReader();
+    if (reader) {
+      const handle = await open(partial, "w");
+      try {
+        let received = 0;
+        for (;;) {
+          request.signal?.throwIfAborted();
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (value) {
+            await handle.write(value);
+            digest.update(value);
+            received += value.byteLength;
+            if (total > 0) onProgress?.(Math.min(1, received / total));
+          }
+        }
+      } finally {
+        await handle.close();
+      }
+    } else {
+      const bytes = Buffer.from(await response.arrayBuffer());
+      digest.update(bytes);
+      await writeFile(partial, bytes);
+    }
+    if (request.sha256 !== undefined) {
+      const actual = digest.digest("hex");
+      if (actual !== request.sha256) {
+        throw new Error(
+          `${name} did not match its pinned checksum (expected ${request.sha256}, got ${actual}).`,
+        );
+      }
+    }
+    await rename(partial, target);
+  } catch (error) {
+    await rm(partial, { force: true });
+    throw error;
+  }
+  onProgress?.(1);
 }

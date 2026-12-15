@@ -88,6 +88,9 @@ export default defineConfig({
           // The voice helper, a utility process that holds the Whisper model
           // (src/main/voice/voiceHelper.ts, docs/architecture.md section 8).
           voiceHelper: resolve(__dirname, "src/main/voice/voiceHelperEntry.ts"),
+          // The OpenVINO recognizer, the same protocol on another engine
+          // (src/main/voice/openvino/index.ts).
+          openVinoRecognizer: resolve(__dirname, "src/main/voice/openvino/openVinoEntry.ts"),
           // The process that runs one task command, also a utility process:
           // axi-sdk-js writes process.exitCode (src/core/axi/axiProcess.ts).
           axiProcess: resolve(__dirname, "src/core/axi/axiProcess.ts"),

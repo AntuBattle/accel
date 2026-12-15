@@ -184,24 +184,35 @@ async function recognize(asr: Transcriber, audio: Float32Array): Promise<unknown
 }
 
 /**
- * A recognizer's request handler. `load` builds the pipeline, or resolves
- * null when no weights are on disk: the voice controls can be ready without
- * them in development and in the end-to-end suite, and then `init` answers
- * ready and `transcribe` answers nothing, without opening a GPU device.
- * A miss is not kept, so weights downloaded later load on the next request.
- * Requests run one at a time, so a transcription waits for the warm-up pass
- * instead of sharing the device with it.
+ * A recognizer's request handler, for transformers.js's Whisper: the
+ * language Whisper hears, then the words (`createSpeechHandler`).
  */
 export function createRecognizerHandler(
   load: () => Promise<Transcriber | null>,
 ): (request: RecognizerRequest) => Promise<RecognizerResponse> {
-  let loading: Promise<Transcriber | null> | null = null;
+  return createSpeechHandler(load, async (asr, audio) => outputText(await recognize(asr, audio)));
+}
+
+/**
+ * A recognizer's request handler over any speech engine. `load` builds the
+ * engine, or resolves null when no weights are on disk: the voice controls
+ * can be ready without them in development and in the end-to-end suite, and
+ * then `init` answers ready and `transcribe` answers nothing, without
+ * opening a GPU device. A miss is not kept, so weights downloaded later load
+ * on the next request. Requests run one at a time, so a transcription waits
+ * for the warm-up pass instead of sharing the device with it.
+ */
+export function createSpeechHandler<Engine>(
+  load: () => Promise<Engine | null>,
+  transcribe: (engine: Engine, audio: Float32Array) => Promise<string>,
+): (request: RecognizerRequest) => Promise<RecognizerResponse> {
+  let loading: Promise<Engine | null> | null = null;
   // The shader-compiling warm-up pass runs once per recognizer; init is
   // sent on every key press.
   let warmedUp = false;
   let queue: Promise<unknown> = Promise.resolve();
 
-  const transcriber = () => {
+  const engine = () => {
     loading ??= load().then(
       (loaded) => {
         if (!loaded) loading = null;
@@ -217,14 +228,13 @@ export function createRecognizerHandler(
 
   const handle = async (request: RecognizerRequest): Promise<RecognizerResponse> => {
     try {
-      const asr = await transcriber();
+      const loaded = await engine();
       if (request.type === "init") {
-        // One pass on 0.5 s of silence, language detection included,
-        // compiles the shaders now, so the first real transcription is not
-        // several times slower.
-        if (asr && !warmedUp) {
+        // One pass on 0.5 s of silence compiles the shaders now, so the
+        // first real transcription is not several times slower.
+        if (loaded && !warmedUp) {
           try {
-            await recognize(asr, new Float32Array(WHISPER_SAMPLE_RATE / 2));
+            await transcribe(loaded, new Float32Array(WHISPER_SAMPLE_RATE / 2));
           } catch {
             // Priming failed; the real call will surface any genuine problem.
           }
@@ -232,9 +242,8 @@ export function createRecognizerHandler(
         }
         return { id: request.id, type: "ready" };
       }
-      if (!asr) return { id: request.id, type: "result", text: "" };
-      const output = await recognize(asr, request.audio);
-      return { id: request.id, type: "result", text: outputText(output) };
+      if (!loaded) return { id: request.id, type: "result", text: "" };
+      return { id: request.id, type: "result", text: await transcribe(loaded, request.audio) };
     } catch (error) {
       return {
         id: request.id,

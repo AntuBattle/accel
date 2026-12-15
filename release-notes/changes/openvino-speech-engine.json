@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "openvino-speech-engine",
+      "reason": "Adds the OpenVINO speech engine's runtime and model download, its ability check and its recognizer process; nothing reaches it until the voice settings offer it, and that change carries the note."
+    }
+  ]
+}
