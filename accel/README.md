@@ -1,7 +1,7 @@
 # Accel
 
 Accel is Infinitary with its own mascot. Everything outside this folder is
-Infinitary's tree, unchanged (pinned at upstream `6fbe74cf`), and builds and
+Infinitary's tree, unchanged (pinned at upstream `903f1e0a`), and builds and
 runs as Infinitary's Electron app does.
 
 ## What this folder changes
