@@ -189,6 +189,9 @@ test("a window opened beside a command sends its clips to the backend the first 
       expect(endpoint.uploads).toHaveLength(1);
     } finally {
       await a.close();
+      // The command ends before its folder is taken away, so it writes nothing there after.
+      ran.child.kill("SIGTERM");
+      await ran.exited;
     }
   } finally {
     endpoint.server.close();
