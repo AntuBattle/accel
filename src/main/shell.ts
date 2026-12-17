@@ -14,6 +14,7 @@ import type { JoinAtAnswer, JoinAtOptions } from "@shared/joinByAddress";
 import { REMOTE_ACCESS_DISABLED, remoteRefusal } from "@shared/managedPolicy";
 import type { PanelFiles, PanelFilesRequest, PanelLibrary } from "@shared/personal/panelFiles";
 import { remoteAllowed } from "@shared/remoteAccess";
+import { DEFAULT_VOICE_BACKEND, type VoiceBackend } from "@shared/voiceBackend";
 import type { WorkSetupReport } from "@shared/workSetup";
 import { Attendance } from "./attendance";
 import { type BesideOptions, BesideWindow } from "./besideWindow";
@@ -809,6 +810,16 @@ export class Shell {
     if (this.mode?.kind === "beside") return this.mode.beside.dictationEnabled();
     const core = this.core();
     return core ? core.services.settings.getDictation().enabled : false;
+  }
+
+  /**
+   * What transcribes this window's clips: the backend the first mate on this
+   * computer keeps, in this program or beside it in a command's
+   * (docs/architecture.md section 8, "The transcription backend").
+   */
+  voiceBackend(): VoiceBackend {
+    if (this.mode?.kind === "beside") return this.mode.beside.voiceBackend();
+    return this.core()?.services.settings.getVoiceBackend() ?? DEFAULT_VOICE_BACKEND;
   }
 
   /**
