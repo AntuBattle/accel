@@ -321,7 +321,7 @@ The first mate stores each setting once and tells the window, the window applies
 - **Panels.**
   The captain's panels draw in this window as in every window (`docs/view.md`, "Panels in every window").
 - **Pictures and dictation.**
-  Card pictures are read from the first mate's folder on this computer, and dictation follows the first mate's switch, wherever it is turned, with the voice models in the data folder.
+  Card pictures are read from the first mate's folder on this computer, and dictation follows the first mate's switch and its transcription backend, wherever each is set, with the voice models in the data folder; this window's program transcribes the clips.
 - **Pages it opens.**
   A first mate started by a command opens no page itself and sends each to the computers that control it, so the window opens each one here, a sign-in's included, whose browser comes back to the command's own port on this computer.
 - **Before the door opens.**

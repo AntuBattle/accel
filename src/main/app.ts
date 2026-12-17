@@ -61,7 +61,6 @@ import { platformArgument } from "@shared/platform";
 import { FRAME_FOCUS_BLINK_FEATURE } from "@shared/plugins/containment";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
 import { remoteAllowed } from "@shared/remoteAccess";
-import { DEFAULT_VOICE_BACKEND } from "@shared/voiceBackend";
 import { app, BrowserWindow, dialog, Menu, nativeTheme, powerMonitor, session } from "electron";
 import { hostDesktop, hostPlatform } from "../core/platform";
 import { relaunchInstalledCopy } from "./appImageRestart";
@@ -952,7 +951,7 @@ export async function startApp(
       // Each clip goes to the backend selected as it arrives ("The
       // transcription backend"); Built-in is the voice helper above.
       const voiceBackends = new VoiceBackends({
-        backend: () => shell.core()?.services.settings.getVoiceBackend() ?? DEFAULT_VOICE_BACKEND,
+        backend: () => shell.voiceBackend(),
         place: voicePlace,
         builtin: createVoiceHelper(voiceHelperOptions),
         openVino: {

@@ -2,8 +2,13 @@ import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { expect, type Page, test } from "@playwright/test";
 import * as m from "../../src/shared/i18n/messages.generated";
+import { scratchDir } from "../helpers/scratchDirs";
+import { seedMockModelCatalog } from "./accountFixtures";
+import { endCommands, run, runEnv } from "./commandRun";
 import { DICTATION_KEY, holdPastTheHold, voiceSettled } from "./dictation";
 import { launchApp } from "./launch";
+import { mockModelsJson } from "./mockModels";
+import { startMockProvider } from "./mockProvider";
 import { promptInput } from "./prompt";
 import { provideSpeech, waitForSpeechCapture } from "./speech";
 import { focusOn } from "./windowKeys";
@@ -13,9 +18,12 @@ import { focusOn } from "./windowKeys";
  * transcription backend"): Settings → General's Voice transcription row
  * points dictation at an OpenAI-compatible endpoint, the next clip goes
  * there with no restart, an endpoint that stops answering offers Use
- * Built-in for this clip, and Built-in again takes the next clip. Real keys,
- * supplied PCM (`speech.ts`), the stand-in voice helper as Built-in, and a
- * stand-in endpoint in this process.
+ * Built-in for this clip, and Built-in again takes the next clip. A window
+ * opened beside a command's first mate (docs/run.md) transcribes its clips
+ * by the backend that first mate keeps. Real keys, supplied PCM
+ * (`speech.ts`), the stand-in voice helper as Built-in, and a stand-in
+ * endpoint in this process; the command is the built app started as
+ * `<app> run` (tests/e2e/commandRun.ts).
  */
 const BUILTIN_WORDS = "words from built in";
 const ENDPOINT_WORDS = "words from the endpoint";
@@ -71,6 +79,21 @@ async function openBackendRow(page: Page) {
   return page.getByRole("radiogroup", { name: m.settingsGeneralVoiceBackendName(), exact: true });
 }
 
+/** Saves an endpoint in Settings → General and closes Settings. */
+async function chooseEndpoint(page: Page, url: string): Promise<void> {
+  const row = await openBackendRow(page);
+  await row.getByRole("radio", { name: m.settingsGeneralVoiceBackendExternal() }).check();
+  await page.getByLabel(m.settingsGeneralVoiceBackendUrl(), { exact: true }).fill(url);
+  await page.getByLabel(m.settingsGeneralVoiceBackendModel(), { exact: true }).fill(MODEL);
+  await page.getByRole("button", { name: m.settingsGeneralVoiceBackendSave() }).click();
+  await expect(
+    page.getByRole("button", { name: m.settingsGeneralVoiceBackendSave() }),
+  ).toBeDisabled();
+  await page.keyboard.press("Escape");
+}
+
+test.afterEach(endCommands);
+
 test("dictation goes to the chosen endpoint, falls back to Built-in per clip, and switches with no restart", async () => {
   const endpoint = await speechEndpoint();
   const a = await launchApp({ withMockProvider: true, voiceTranscript: BUILTIN_WORDS });
@@ -81,15 +104,7 @@ test("dictation goes to the chosen endpoint, falls back to Built-in per clip, an
     const prompt = promptInput(page);
 
     await test.step("an endpoint saved in Settings takes the next clip", async () => {
-      const row = await openBackendRow(page);
-      await row.getByRole("radio", { name: m.settingsGeneralVoiceBackendExternal() }).check();
-      await page.getByLabel(m.settingsGeneralVoiceBackendUrl(), { exact: true }).fill(endpoint.url);
-      await page.getByLabel(m.settingsGeneralVoiceBackendModel(), { exact: true }).fill(MODEL);
-      await page.getByRole("button", { name: m.settingsGeneralVoiceBackendSave() }).click();
-      await expect(
-        page.getByRole("button", { name: m.settingsGeneralVoiceBackendSave() }),
-      ).toBeDisabled();
-      await page.keyboard.press("Escape");
+      await chooseEndpoint(page, endpoint.url);
       await focusOn(prompt);
       await dictate(page);
       await expect(prompt).toHaveValue(new RegExp(ENDPOINT_WORDS));
@@ -137,5 +152,46 @@ test("dictation goes to the chosen endpoint, falls back to Built-in per clip, an
   } finally {
     await a.close();
     endpoint.server.close();
+  }
+});
+
+/**
+ * The window opened beside a command keeps no settings of its own, yet
+ * transcribes its clips in its own program: it took no backend from the
+ * command's first mate, and every clip went to Built-in whatever was chosen.
+ * Promised result: the backend chosen in that window's Settings, which the
+ * command's first mate keeps, takes the next clip. Completion: the
+ * endpoint's words in the prompt and its one upload.
+ */
+test("a window opened beside a command sends its clips to the backend the first mate keeps", async () => {
+  test.setTimeout(120_000);
+  const endpoint = await speechEndpoint();
+  const provider = await startMockProvider();
+  try {
+    const userDataDir = scratchDir("infinitary-voice-beside-");
+    seedMockModelCatalog(userDataDir, mockModelsJson(provider.port));
+    // The command's first mate answers for the voice model in its folder, which launches stand in.
+    const ran = run(await runEnv(userDataDir, { INFINITARY_VOICE_MODEL_READY: "1" }));
+    await ran.started();
+    const a = await launchApp({ userDataDir, voiceTranscript: BUILTIN_WORDS });
+    try {
+      const { page } = a;
+      expect(await page.evaluate(() => window.infinitary.devices.thisMac())).toMatchObject({
+        byCommand: true,
+      });
+      await provideSpeech(page);
+      await voiceSettled(page);
+      const prompt = promptInput(page);
+      await chooseEndpoint(page, endpoint.url);
+      await focusOn(prompt);
+      await dictate(page);
+      await expect(prompt).toHaveValue(new RegExp(ENDPOINT_WORDS));
+      expect(endpoint.uploads).toHaveLength(1);
+    } finally {
+      await a.close();
+    }
+  } finally {
+    endpoint.server.close();
+    await provider.close();
   }
 });
