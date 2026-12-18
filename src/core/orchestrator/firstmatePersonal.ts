@@ -108,6 +108,7 @@ export class FirstmatePersonal {
       // i18n-exempt: served to the first mate, a model, never shown
       `The user's personal skills. A crewmate is served them as it works; you have no file read, so read one whole with app_state read ${PERSONAL_SKILL_READ}, args {"name": "<skill>"}, when its line fits the work, and put what a crewmate needs from it in its brief.`,
       ...lines,
+      // i18n-exempt: served to the first mate, a model, never shown
       ...(more > 0 ? [`- ${more} more, read by name through ${PERSONAL_SKILL_READ}.`] : []),
     ].join("\n");
   }
@@ -123,8 +124,10 @@ function describe(skill: Skill): string {
       .exec(front)?.[1]
       ?.trim()
       .replace(/^["']|["']$/g, "");
+    // i18n-exempt: served to the first mate, a model, never shown
     return line ? line.slice(0, DESCRIPTION_CHARS) : "(no description)";
   } catch {
+    // i18n-exempt: served to the first mate, a model, never shown
     return "(no description)";
   }
 }
@@ -133,7 +136,8 @@ function instructionsText(instructions: { path: string; content: string }): stri
   const over = Buffer.byteLength(instructions.content) - FIRSTMATE_PERSONAL_BYTES;
   const content =
     over > 0
-      ? `${Buffer.from(instructions.content).subarray(0, FIRSTMATE_PERSONAL_BYTES).toString("utf8")}\n[${over} more bytes of this file are not served to you]`
+      ? // i18n-exempt: served to the first mate, a model, never shown
+        `${Buffer.from(instructions.content).subarray(0, FIRSTMATE_PERSONAL_BYTES).toString("utf8")}\n[${over} more bytes of this file are not served to you]`
       : instructions.content;
   return [
     // i18n-exempt: served to the first mate, a model, never shown

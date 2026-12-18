@@ -1195,11 +1195,13 @@ export async function createServices(
     homeComputerName: homeName,
     host,
     runbooks,
+    // The home's own policy, read through the port when each conversation opens.
     globalPersonal: new FirstmatePersonal({
       enabled: () =>
-        !policy.current().effective.disablePersonalResources &&
+        computerPort.at(null).policy()?.effective.disablePersonalResources !== true &&
         settings.getPersonalResourcesEnabled(),
-      noPluginSkills: () => policy.current().effective.disableClaudePluginSkills === true,
+      noPluginSkills: () =>
+        computerPort.at(null).policy()?.effective.disableClaudePluginSkills === true,
     }),
     paths,
     inbox,
