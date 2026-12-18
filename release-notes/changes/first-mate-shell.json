@@ -5,10 +5,14 @@
       "kind": "feature",
       "area": "firstmate",
       "title": "The first mate can run your command-line tools itself",
-      "body": "The first mate can now run commands on this computer, so it can use the tools you already signed in to, such as GitLab's or GitHub's command-line tool, to look something up before it gives work to a crewmate. Ask for your open merge requests and it lists them itself. It can also make a small change you asked for in your own words, such as a comment on a merge request. A command that takes longer than a few seconds keeps running and tells the first mate when it ends. Your hooks, your administrator's rules and your crew's approval mode apply to each command, and a command Infinitary itself would not allow a crewmate stays blocked.",
+      "body": "The first mate can now run commands on this computer, so it can use tools you already signed in to, such as GitLab's or GitHub's command-line tool, to look something up before it hands work to a crewmate. It can also make a small change you asked for in your own words, such as a comment on a merge request. A command that runs longer than a few seconds keeps going: your message waits for it, then gets one answer, and the first mate can stop its own jobs. Your hooks, your administrator's rules and your Crew actions mode apply to each command. On Ask first, every first mate command is refused.",
       "noPicture": "No screen changes: the first mate's answers and its activity show what it ran.",
-      "noDocsSite": "The docs site does not describe what tools the first mate can use; the project's own pages cover this shell.",
-      "provenance": { "origin": "change" }
+      "provenance": {
+        "origin": "change"
+      },
+      "docsSite": [
+        "settings"
+      ]
     }
   ],
   "exclusions": []

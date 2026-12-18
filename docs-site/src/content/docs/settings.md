@@ -47,7 +47,7 @@ See [Your other computers](/your-other-computers/).
 - **Show in dock**, on a Mac, hides the dock icon when it is off, while the window stays.
 - **Notify me when my first mate needs me** sends a quiet notification for decisions and reports while the window is in the background.
   It covers only your computers: phones and tablets follow their own notification settings.
-- **Hooks** runs your own Claude Code hooks before and after each crewmate call, on Claude, Pi and Antigravity models alike.
+- **Hooks** runs your own Claude Code hooks before and after each crewmate call and each command the first mate runs, on Claude, Pi and Antigravity models alike.
   It is off at first; turned on, it lists each hook from your Claude Code user settings, your projects' `.claude` settings and the ones you add there, with its exact command and the files it runs.
   None runs until you press its **Turn on**, and a hook can stop a call or fail its result.
   If a hook's command or files change later, it shows **Changed**, and the version you turned on keeps running until you press **Turn on again**.

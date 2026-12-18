@@ -877,7 +877,14 @@ export function buildFirstmateTools(
     // notes none; an answer-only retry refuses it (ANSWER_ONLY_REFUSED_TOOLS)
     // so a retried turn never repeats a change the captain asked for.
     ...(host.options.shell
-      ? [createShellTool(host.options.shell(() => host.asks.current()?.text ?? ""))]
+      ? [
+          createShellTool(
+            host.options.shell(
+              () => host.asks.current()?.text ?? "",
+              () => host.asks.current()?.id,
+            ),
+          ),
+        ]
       : []),
     createCorrectionTool(async (request) =>
       host.options.correctionCase

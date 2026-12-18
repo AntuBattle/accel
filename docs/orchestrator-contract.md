@@ -360,6 +360,11 @@ There is no setting: the tool is always served, on Pi and Claude seats alike, fr
 When to run a command is stated once, in the tool's own description: a look or query the first mate can answer in the turn, and a small change the captain asked for in their own words, such as a comment on a merge request; an unasked change to a file, repository or service, a wide survey and a long run go to a crewmate.
 A command runs through `JobManager` with `hostEnv()` in a folder of its own, `cache/firstmate-shell` in the data folder, outside every record root so standby computers and a home move never carry what a command writes there, and carries no task channel key and no commit name.
 It answers within 3 s with `exit N` and its output; later it becomes a background job, and its end wakes the first mate like a crewmate's job end.
+While such a job runs for the message the turn serves, `AskEnding` reads that message as working (`FirstmateJobWaits`), so the answer-delivery check sends no answer-missing retry and raises no notice; the end wake gives the one answer.
+The wait is memory only, so a quit or crash ends it, and it ends by itself after 10 minutes (`FIRSTMATE_JOB_WAIT_MS`), after which the message gets the usual one retry.
+The first mate stops one of its own jobs with `shell`'s `stop_job` (`JobManager.stopOwned`, owner `firstmate`), and an output-only retry refuses `shell` (`ANSWER_ONLY_REFUSED_TOOLS`) so it never repeats a command.
 Every call passes the crewmates' action gate: the person's hooks, the administrator's policy and the approval mode (`ActionGate.decideFirstmate`, with no task, no record and no timeline line), and each call reaches the audit stream.
-A refusal says the command did not run and tells the first mate to give the work to a crewmate, because no consent card exists for it.
+A stop a crewmate's consent could lift (Ask first, a reviewer's block, a held call) says the command did not run and tells the first mate to give the work to a crewmate, because no consent card exists for it; with Ask first every command is refused that way.
+A final stop (an administrator's rule, a hook's deny or failure, the reviewer's hard deny) keeps the gate's own words, which end in report-it-blocked, decided from the verdict's step and review and the hook's own answer.
+A hook that fails a result after the command ran makes the tool answer an error, as for a crewmate.
 Accel's own actions stay with typed tools, and `accel-axi` refuses this shell and anything it leaves running until Accel quits (`docs/axi-commands.md`, "Never the crew's").

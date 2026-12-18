@@ -10,6 +10,7 @@ import {
   beforeCall,
   beforeWords,
   type CrewHooks,
+  type HookStop,
   hookAction,
 } from "../hooks/hookStep";
 import type { BashOutcome } from "../jobs/jobManager";
@@ -18,6 +19,7 @@ import type { ShellInput, ShellRun } from "../pi/shellTool";
 import { gateAction, piPass } from "../policy/actionKinds";
 import { gateCall } from "../policy/gateCall";
 import { ShellCalls } from "../session/shellCalls";
+import type { FirstmateJobWaits } from "./firstmateJobWaits";
 
 /**
  * The first mate's shell (docs/orchestrator-contract.md, "The first mate's
@@ -50,17 +52,21 @@ export type FirstmateShellOptions = {
   /** The scratch folder every command runs in, made at the first call. */
   folder: string;
   approval: () => CrewApproval;
-  /** The home's gate for the first mate; absent, only Full access runs a call. */
-  gate?: (
+  /** The home's gate for the first mate. */
+  gate: (
     action: GateAction,
     captain: string,
     signal?: AbortSignal,
     approval?: CrewApproval,
   ) => Promise<GateVerdict>;
   /** The person's hooks and the organization's, as a crewmate's calls meet them. */
-  hooks?: Omit<CrewHooks, "sessionId" | "transcriptPath">;
+  hooks: Omit<CrewHooks, "sessionId" | "transcriptPath">;
   /** The audit stream's ear (`OrgTelemetry.audit`). */
-  audit?: (body: ShellAuditBody) => void;
+  audit: (body: ShellAuditBody) => void;
+  /** `JobManager.stopOwned`: the first mate stops one of its own jobs by its id. */
+  stop: (jobId: string) => Promise<{ already: boolean } | undefined>;
+  /** Where a background job's message waits for its end. */
+  waits: FirstmateJobWaits;
 };
 
 /**
@@ -73,32 +79,65 @@ export const SHELL_REFUSED_LEAD =
   "This command did not run, and no yes of the captain's can lift it for you: do not retry it or look for another way to the same effect; give the work to a crewmate.";
 
 /**
- * A refusal's words for the first mate. A final stop (a hook's deny, an
- * administrator's rule, a hard deny) binds a crewmate too, so it keeps
- * `blockedText`'s own words and its "report that it is blocked". Any other
- * stop loses the consent card it names, which the first mate cannot raise,
- * and leads to a crewmate.
+ * Whether a stop binds a crewmate too: an administrator's rule, a hook's
+ * deny or failure, or the reviewer's hard deny. No yes lifts it, so the
+ * first mate must not route the same effect through a crewmate.
  */
-export function refusalWords(text: string, notes: string | undefined): string {
-  // i18n-exempt: served to the model, never shown
-  const final = text.includes(" No yes lets it run");
-  const words = final
+function finalStop(verdict: GateVerdict, hook: HookStop | undefined): boolean {
+  if (verdict.step === "admin" || verdict.review === "hard-deny") return true;
+  return verdict.step === "hook" && hook?.answer !== "ask";
+}
+
+/**
+ * A refusal's words for the first mate. A final stop keeps `blockedText`'s
+ * own words and its "report that it is blocked". Any other stop loses the
+ * consent card it names, which the first mate cannot raise, and leads to a
+ * crewmate.
+ */
+export function refusalWords(
+  verdict: GateVerdict,
+  hook: HookStop | undefined,
+  notes: string | undefined,
+): string {
+  const text = verdict.text ?? "";
+  // i18n-exempt: matches the gate's own served words (`blockedText`), never shown
+  const words = finalStop(verdict, hook)
     ? text
     : [text.split(" Try a safer way")[0] ?? text, SHELL_REFUSED_LEAD].join("\n");
   return [words, notes].filter(Boolean).join("\n");
 }
 
-/** The shell for one tool set; `captain` reads the captain's words in the turn running now, which the reviewer reads. */
-export function firstmateShell(options: FirstmateShellOptions, captain: () => string): ShellRun {
+/**
+ * The shell for one tool set; `captain` reads the captain's words in the turn
+ * running now, which the reviewer reads, and `askId` the message that turn
+ * answers, which waits for a job the call leaves running.
+ */
+export function firstmateShell(
+  options: FirstmateShellOptions,
+  captain: () => string,
+  askId: () => string | undefined,
+): ShellRun {
   const calls = new ShellCalls({ workingCopy: options.folder });
-  if (options.audit) calls.listen(options.audit);
-  const hooks: CrewHooks | undefined = options.hooks
-    ? { ...options.hooks, sessionId: () => FIRSTMATE_SHELL_OWNER }
-    : undefined;
+  calls.listen(options.audit);
+  const hooks: CrewHooks = { ...options.hooks, sessionId: () => FIRSTMATE_SHELL_OWNER };
   return async (input: ShellInput, signal?: AbortSignal) => {
+    if (input.stopJob) {
+      // Only its own jobs: `stopOwned` answers none for another owner's.
+      const stopped = await options.stop(input.stopJob);
+      // i18n-exempt: served to the model, never shown
+      if (!stopped) return `No background job ${input.stopJob} of yours is running.`;
+      // i18n-exempt: served to the model, never shown
+      // i18n-exempt: served to the model, never shown
+      if (stopped.already) return `Background job ${input.stopJob} is already stopping.`;
+      // i18n-exempt: served to the model, never shown
+      return `Stopping background job ${input.stopJob}.`;
+    }
+    const command = input.command;
+    // i18n-exempt: served to the model, never shown
+    if (!command) throw new Error("Give a command to run, or stop_job to stop a background job.");
     const callId = randomUUID();
     const call = {
-      command: input.command,
+      command,
       ...(input.description ? { description: input.description } : {}),
     };
     calls.started(callId, { ...call, cwd: options.folder });
@@ -107,27 +146,31 @@ export function firstmateShell(options: FirstmateShellOptions, captain: () => st
       throw new Error(words);
     };
     await mkdir(options.folder, { recursive: true });
-    const args = { command: input.command };
+    const args = { command };
     const ran = await beforeCall(hooks, "pi", options.folder, "bash", args, {
       appTools: new Set(),
       ...(signal ? { signal } : {}),
     });
     const action = gateAction("pi", "bash", args, piPass(options.folder, "bash", args, new Set()));
-    const { gate } = options;
     const verdict = await gateCall(
       options.approval(),
-      gate ? (asked, aborted, approval) => gate(asked, captain(), aborted, approval) : undefined,
+      (asked, aborted, approval) => options.gate(asked, captain(), aborted, approval),
       ran.stop ? { ...action, hook: hookAction(ran.stop.answer, ran.stop) } : action,
       signal,
     );
-    if (!verdict.run) return refuse(refusalWords(verdict.text ?? "", beforeWords(ran.notes)));
+    if (!verdict.run) return refuse(refusalWords(verdict, ran.stop, beforeWords(ran.notes)));
+    const asked = askId();
     const outcome = await options.run({
       ownerId: FIRSTMATE_SHELL_OWNER,
-      command: input.command,
+      command,
       cwd: options.folder,
       ...(input.background !== undefined ? { background: input.background } : {}),
-      jobEnded: (end) => calls.jobEnded(callId, end),
+      jobEnded: (end) => {
+        options.waits.ended(end.jobId);
+        calls.jobEnded(callId, end);
+      },
     });
+    if (outcome.kind !== "done" && asked) options.waits.started(asked, outcome.jobId);
     calls.answered(
       callId,
       outcome.kind === "done" ? { exitCode: outcome.exitCode } : { jobId: outcome.jobId },
@@ -148,6 +191,7 @@ export function firstmateShell(options: FirstmateShellOptions, captain: () => st
       signal ? { appTools: new Set(), signal } : { appTools: new Set() },
     );
     const words = afterWords(after, ran.notes);
+    if (after.fail) throw new Error(`${body}\n${words}`);
     return words ? `${body}\n${words}` : body;
   };
 }

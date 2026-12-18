@@ -56,6 +56,7 @@ import { startHomeObserve } from "./observe/homeObserve";
 import { CardDrafts } from "./orchestrator/cardDrafts";
 import type { CrewSupervisor } from "./orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "./orchestrator/firstmateAgent";
+import { FirstmateJobWaits } from "./orchestrator/firstmateJobWaits";
 import { firstmateShell } from "./orchestrator/firstmateShell";
 import { Flagship } from "./orchestrator/flagship";
 import { startHomeAutomation } from "./orchestrator/homeAutomation";
@@ -1188,7 +1189,9 @@ export async function createServices(
   const tagging = startTaskTagger({ ...decisionUses, broadcastEvent });
   // The first mate's allowance line names every computer's accounts; the port is built after it.
   const firstmateGate = actionGateAtHome(tasks, crewApproval, crewRecords, decisions);
-  const firstmateShellFor = (captain: () => string) =>
+  const firstmateJobWaits = new FirstmateJobWaits();
+  supervisor.askEnding.waitOnJobs((askId) => firstmateJobWaits.waiting(askId));
+  const firstmateShellFor = (captain: () => string, askId: () => string | undefined) =>
     firstmateShell(
       {
         run: (input) => jobs.run(input),
@@ -1201,8 +1204,11 @@ export async function createServices(
           context: { copies: homeOwn.homeHooks.copies(), owner: FIRSTMATE_SESSION_ID },
         },
         audit: (body) => org.telemetry.audit(FIRSTMATE_SESSION_ID, body),
+        stop: (jobId) => jobs.stopOwned(FIRSTMATE_SESSION_ID, jobId),
+        waits: firstmateJobWaits,
       },
       captain,
+      askId,
     );
   const firstmate = startHomeFirstmate({
     shell: firstmateShellFor,

@@ -1,5 +1,6 @@
 import { chmodSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import type { GateVerdict } from "@shared/actionGate";
 import type { CrewApproval } from "@shared/approvalMode";
 import type { ShellAuditBody } from "@shared/auditEvents";
 import type { HookRun } from "@shared/hooks";
@@ -13,6 +14,7 @@ import { initOverflowDir } from "../overflow";
 import { ActionGate } from "../policy/actionGateService";
 import { blockedText } from "../policy/actionOrder";
 import { openInMemoryDatabase } from "../storage/db";
+import { FirstmateJobWaits } from "./firstmateJobWaits";
 import { firstmateShell, refusalWords } from "./firstmateShell";
 import type { TypedWake } from "./wakes";
 
@@ -33,7 +35,6 @@ function harness(
     approval?: CrewApproval;
     hooks?: HookRun[];
     review?: "allow" | "block-rule" | "throws";
-    withGate?: boolean;
   } = {},
 ) {
   const root = scratchDir("infinitary-first-mate-shell-");
@@ -42,6 +43,7 @@ function harness(
   const audits: ShellAuditBody[] = [];
   const wakes: TypedWake[] = [];
   const notes: unknown[] = [];
+  const waits = new FirstmateJobWaits();
   const jobs = new JobManager({
     db: openInMemoryDatabase(),
     onExit: (exit) => {
@@ -83,21 +85,20 @@ function harness(
       run: (input) => jobs.run(input),
       folder,
       approval: () => approval,
-      ...(options.withGate === false
-        ? {}
-        : {
-            gate: (action, words, signal, there) =>
-              gate.decideFirstmate("local", action, words, signal, there),
-          }),
+      gate: (action, words, signal, there) =>
+        gate.decideFirstmate("local", action, words, signal, there),
       hooks: {
         runs: () => options.hooks ?? [],
         context: { copies: undefined, owner: "firstmate" },
       },
       audit: (body) => audits.push(body),
+      stop: (jobId) => jobs.stopOwned("firstmate", jobId),
+      waits,
     },
     () => "list the open merge requests",
+    () => "ask-1",
   );
-  return { run, root, folder, exits, audits, wakes, notes };
+  return { run, root, folder, exits, audits, wakes, notes, waits };
 }
 
 function stubProgram(root: string, name: string, body: string): string {
@@ -139,14 +140,17 @@ describe("the first mate's shell", () => {
   });
 
   it("turns a command past three seconds into a job whose end is the first mate's", async () => {
-    const { run, exits, wakes, audits } = harness();
+    const { run, exits, wakes, audits, waits } = harness();
     const started = Date.now();
     const answer = await run({ command: "sleep 3.5; echo finished" });
     expect(Date.now() - started).toBeLessThan(3_400);
     expect(answer).toMatch(
       /^Still running as background job \w+; you will receive the result when it exits\./,
     );
+    expect(waits.waiting("ask-1")).toBe(true);
+    expect(waits.waiting("ask-2")).toBe(false);
     await vi.waitFor(() => expect(exits).toHaveLength(1), { timeout: 8_000 });
+    expect(waits.waiting("ask-1")).toBe(false);
     expect(exits[0]).toMatchObject({ ownerId: "firstmate", exitCode: 0 });
     expect(exits[0]?.tail).toContain("finished");
     expect(wakes).toHaveLength(1);
@@ -245,9 +249,10 @@ describe("a call meets the person's hooks and the gate before it runs", () => {
       parts: [`echo "secret in output" >&2; exit 2`],
     };
     const { run } = harness({ hooks: [FAIL] });
-    expect(await run({ command: "echo hi" })).toContain(
-      "treat the call as failed: secret in output",
-    );
+    const failure = await run({ command: "echo hi" }).catch((error: Error) => error.message);
+    expect(failure).toContain("exit 0\nhi");
+    expect(failure).toContain("treat the call as failed");
+    expect(failure).toContain("secret in output");
   });
 
   it("refuses under Ask first with no way to a yes, and sends the work to a crewmate", async () => {
@@ -270,29 +275,44 @@ describe("a call meets the person's hooks and the gate before it runs", () => {
     const down = harness({ approval: { mode: "auto" }, review: "throws" });
     await expect(down.run({ command: "echo reviewed" })).rejects.toThrow(/did not run/);
   });
-
-  it("does not run when a mode other than Full access has no gate to ask", async () => {
-    const { run } = harness({ approval: { mode: "ask" }, withGate: false });
-    await expect(run({ command: "echo hi" })).rejects.toThrow(/did not run/);
-  });
 });
 
 describe("the words of a stop", () => {
-  const CONSENTABLE = ["held", "ask", "reviewer"] as const;
-  const FINAL = ["hook-deny", "admin", "hard-deny"] as const;
-  const stopText = (kind: (typeof CONSENTABLE)[number] | (typeof FINAL)[number]) => {
-    const step = kind === "hook-deny" ? "hook" : kind === "hard-deny" ? "reviewer" : kind;
-    return blockedText(
-      { step, review: kind === "hard-deny" ? "hard-deny" : "block-rule" },
+  type Kind = "held" | "ask" | "reviewer" | "hook-ask" | "hook-deny" | "admin" | "hard-deny";
+  const CONSENTABLE: Kind[] = ["held", "ask", "reviewer", "hook-ask"];
+  const FINAL: Kind[] = ["hook-deny", "admin", "hard-deny"];
+  const stop = (kind: Kind) => {
+    const steps: Record<Kind, GateVerdict["step"]> = {
+      held: "held",
+      ask: "ask",
+      reviewer: "reviewer",
+      "hook-ask": "hook",
+      "hook-deny": "hook",
+      admin: "admin",
+      "hard-deny": "reviewer",
+    };
+    const step = steps[kind];
+    const review = kind === "hard-deny" ? ("hard-deny" as const) : ("block-rule" as const);
+    const hook = kind.startsWith("hook")
+      ? {
+          answer: kind === "hook-ask" ? ("ask" as const) : ("deny" as const),
+          words: "w",
+          hook: "h",
+        }
+      : undefined;
+    const text = blockedText(
+      { step, review },
       "act-0123456789ab",
       "an administrator's words",
-      { answer: kind === "hook-deny" ? "deny" : "ask", words: "the hook's words" },
+      hook && { answer: hook.answer, words: hook.words },
     );
+    return { verdict: { run: false, step, key: "act-0123456789ab", review, text }, hook };
   };
 
   it("drops the consent card a crewmate would raise and leads to a crewmate", () => {
     for (const kind of CONSENTABLE) {
-      const words = refusalWords(stopText(kind), undefined);
+      const { verdict, hook } = stop(kind);
+      const words = refusalWords(verdict, hook, undefined);
       expect(words, kind).toContain("Accel's action gate stopped this call");
       expect(words, kind).not.toContain("consent card");
       expect(words, kind).not.toContain("allows.gate");
@@ -302,9 +322,41 @@ describe("the words of a stop", () => {
 
   it("keeps a final stop's own words, which end in report-it-blocked, never in a crewmate", () => {
     for (const kind of FINAL) {
-      const words = refusalWords(stopText(kind), undefined);
+      const { verdict, hook } = stop(kind);
+      const words = refusalWords(verdict, hook, undefined);
       expect(words, kind).toContain("report that it is blocked");
       expect(words, kind).not.toContain("give the work to a crewmate");
     }
+  });
+});
+
+describe("a job of the first mate's own", () => {
+  it("stops by its id, and answers none for a job that is not its own", async () => {
+    const { run, exits, waits } = harness();
+    const receipt = await run({ command: "sleep 30", background: true });
+    const id = /background job (\w+)/.exec(receipt)?.[1] ?? "";
+    expect(waits.waiting("ask-1")).toBe(true);
+    expect(await run({ stopJob: id })).toBe(`Stopping background job ${id}.`);
+    await vi.waitFor(() => expect(exits).toHaveLength(1), { timeout: 8_000 });
+    expect(exits[0]).toMatchObject({ stopped: "owner" });
+    expect(waits.waiting("ask-1")).toBe(false);
+    expect(await run({ stopJob: "nojob" })).toBe("No background job nojob of yours is running.");
+  }, 15_000);
+
+  it("holds its message only up to the bound", () => {
+    let clock = 0;
+    const waits = new FirstmateJobWaits(() => clock, 1_000);
+    waits.started("ask-1", "job-1");
+    clock = 999;
+    expect(waits.waiting("ask-1")).toBe(true);
+    clock = 1_000;
+    expect(waits.waiting("ask-1")).toBe(false);
+  });
+
+  it("never holds a message for a job that ended before its start was told", () => {
+    const waits = new FirstmateJobWaits();
+    waits.ended("job-1");
+    waits.started("ask-1", "job-1");
+    expect(waits.waiting("ask-1")).toBe(false);
   });
 });

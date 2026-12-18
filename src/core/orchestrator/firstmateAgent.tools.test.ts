@@ -46,6 +46,20 @@ async function startedBehind(
 }
 
 describe("the Firstmate's served tool surface", () => {
+  it("binds the shell tool's parameters to the first mate's shell, command or stop alike", async () => {
+    const seen: unknown[] = [];
+    const { tools } = await firstmateSeat(undefined, () => async (input) => {
+      seen.push(input);
+      return "ran";
+    });
+    const shell = tools.find((tool) => tool.name === "shell");
+    expect(await shell?.run({ command: "glab mr list", description: "List" })).toEqual({
+      text: "ran",
+    });
+    await shell?.run({ stop_job: "job-1" });
+    expect(seen).toEqual([{ command: "glab mr list", description: "List" }, { stopJob: "job-1" }]);
+  });
+
   it("serves the Pi seat the whole tool set", async () => {
     const served = piToolsOf(await firstmateTools());
     expect(served.map((tool) => tool.name)).toEqual(FIRSTMATE_TOOLS.map((tool) => tool.name));

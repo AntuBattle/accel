@@ -11,7 +11,7 @@ The collector forwards them to the organization's SIEM by event name.
 | The log records and what of an event leaves | `orgAuditBodies`, `auditSite`, `auditAddress`, `auditInput` (`src/core/usageReport/auditFormats.ts`) |
 | A page and a download, on every engine | `TaskBrowsers`' page policy and `onDownload` (`src/core/browser/taskBrowsers.ts`), `auditDownload` (`src/core/browser/browserAudit.ts`), a refused open in `CrewmateCommands` (`src/core/browser/crewmateCommands.ts`) |
 | An integration call | `IntegrationsService.call` and `sendTaken` (`src/core/integrations/service.ts`), `callAudit` (`src/core/integrations/callAudit.ts`) |
-| A shell command, on every harness | `ShellCalls` (`src/core/session/shellCalls.ts`), fed by the Pi session's tool events and bash runner (`src/core/pi/session.ts`) and the Antigravity session's execute calls (`src/core/antigravity/antigravitySession.ts`), heard through `ModelSession.shellCommands`; a background job's end from `JobManager.run`'s `jobEnded` (`src/core/jobs/jobManager.ts`) |
+| A shell command, on every harness, and the first mate's own shell | `ShellCalls` (`src/core/session/shellCalls.ts`), fed by the Pi session's tool events and bash runner (`src/core/pi/session.ts`) and the Antigravity session's execute calls (`src/core/antigravity/antigravitySession.ts`), heard through `ModelSession.shellCommands`; a background job's end from `JobManager.run`'s `jobEnded` (`src/core/jobs/jobManager.ts`) |
 | From a computer that runs work to the home | `ComputerBrowsers` (`src/core/helper/browsers.ts`), `inf:work:browser-event`'s `audit` kind (`src/shared/work.ts`, `src/shared/contract-changes/audit-events.md`), `PlacedBrowsers.heardEvent` (`src/core/placed/placedBrowsers.ts`) |
 
 ## The events
@@ -46,6 +46,7 @@ On Pi, `success` is `true` only for a call answered without error whose command 
 On Pi it also carries, for a command that became a background job (one the agent sent to the background, or still running when the tool stops waiting, `SYNC_CAP_MS` in `src/core/jobs/jobManager.ts`), the job as `infinitary.shell.job_id` and no exit code: the job's own `infinitary.shell.job_end` follows when it exits on its own, with its `exit_code`, `success` and `duration_ms`, a job its crewmate stopped by its id sends one too, and a job stopped by its task's end or the app's quit sends none.
 
 A Claude session sends none: Claude's own client sends each of its commands to the same managed setup as `claude_code.tool_result`, so the app never repeats one, and what that record holds is the client's own choice.
+The first mate's own `shell` tool is the one exception on a Claude seat: the app runs that command, so `firstmateShell`'s `ShellCalls` sends the same two bodies on either seat.
 
 The stream records the commands the agent asked for, not every process they start: a script's own children, a command a program runs for itself and a process a background job starts are not on it.
 

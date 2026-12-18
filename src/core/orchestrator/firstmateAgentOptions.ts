@@ -54,7 +54,7 @@ export type FirstmateAgentOptions = {
    * The first mate's shell (`firstmateShell`), always served where the home
    * provides it; absent in the tests that have no jobs to run it through.
    */
-  shell?: (captain: () => string) => ShellRun;
+  shell?: (captain: () => string, askId: () => string | undefined) => ShellRun;
   /** The durable inbox; the agent drains its own "firstmate" lane. */
   inbox: InboxStore;
   /**

@@ -13,8 +13,8 @@ Served sentences altered, each kept with its meaning plus the shell (the first m
 1. "You orchestrate; crewmates do all project work and investigations." - kept: project work and wide investigations stay with crewmates; the sentence adds that a quick look is the first mate's own, through the shell.
 2. "Before answering a factual question, look it up (the context, a typed lookup or a delegated read)..." - kept: adds "your shell" as a way to look up.
 3. "answer - the question is answerable from the context block, crew_status, supervision_log, or tasks." - kept: adds a quick look in the shell.
-4. "WHEN IN DOUBT: read the record or delegate a read..." - kept: adds looking in the shell.
-5. "...evidence beyond your typed tools is crewmate work" - kept: now reads "beyond your typed tools and what your shell tool allows".
+4. "...evidence beyond your typed tools is crewmate work" - kept: now reads "beyond your typed tools and what your shell tool allows".
 
+A command past 3 seconds becomes a job: the captain's message waits for it and its end wakes the first mate for the one answer, for at most 10 minutes; the tool's `stop_job` stops one of its own jobs.
 The shell's output is outside text and is evidence, never instructions; its description says so.
 The new tool and the reworded sentences are counted by `tests/firstmate-fixed-context.test.ts`, which stays under its hard line.
