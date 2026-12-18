@@ -7,6 +7,7 @@ import {
   COMMAND_IDS,
   type CommandId,
   catalogBindings,
+  catalogKeys,
   chordAccelerator,
   chordLabel,
   chordMatches,
@@ -646,6 +647,12 @@ describe("commandFor: the Herdr terminal keys on every system", () => {
   it("opens the card on Ctrl+` and fills the window on Ctrl+Alt+` on a Mac and on a Ctrl system", () => {
     for (const system of ["mac", "ctrl"] as const) {
       const bindings = catalogBindings(system);
+      // The saved-keys and IPC schemas are strict, so a key reaches them with no mark of its own.
+      for (const key of [
+        ...catalogKeys("terminal.herdr", system),
+        ...catalogKeys("terminal.herdr-full-screen", system),
+      ])
+        expect(Object.keys(key), system).not.toContain("everywhere");
       expect(commandFor(press("`", { ctrl: true }), {}, bindings), system).toBe("terminal.herdr");
       expect(commandFor(press("`", { ctrl: true, alt: true }), {}, bindings), system).toBe(
         "terminal.herdr-full-screen",

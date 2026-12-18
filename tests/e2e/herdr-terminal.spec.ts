@@ -1,10 +1,12 @@
 import { execFile, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { promisify } from "node:util";
 import { expect, test } from "@playwright/test";
 import * as m from "@shared/i18n/messages.generated";
+import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
-import { pressWindowKey } from "./windowKeys";
+import { commandSearch, pressWindowKey, typeInto } from "./windowKeys";
 
 /**
  * The Herdr terminal card and the mirror of Accel's agents in Herdr
@@ -27,6 +29,15 @@ import { pressWindowKey } from "./windowKeys";
  */
 
 const run = promisify(execFile);
+
+/** Herdr's socket lives under the config folder, so the journey's Herdr takes the app's own throwaway ones. */
+const herdrEnv = (home: string): NodeJS.ProcessEnv => ({
+  ...process.env,
+  HOME: home,
+  XDG_CONFIG_HOME: join(home, ".config"),
+  XDG_CACHE_HOME: join(home, ".cache"),
+  XDG_DATA_HOME: join(home, ".local", "share"),
+});
 const SESSION = "accel-test";
 
 async function herdrPath(): Promise<string | undefined> {
@@ -46,20 +57,31 @@ test("opens Herdr in a card, mirrors the first mate into it, and closes only the
   let launched: Awaited<ReturnType<typeof launchApp>> | undefined;
   let home = "";
   const herdr = (...args: string[]) =>
-    run(program, ["--session", SESSION, ...args], { env: { ...process.env, HOME: home } });
+    run(program, ["--session", SESSION, ...args], { env: herdrEnv(home) });
   try {
     // The journey's own Herdr server, under the journey's own home.
     const started = await launchApp({
+      // A short home: Herdr's client socket path must fit a Unix socket's 108 bytes.
+      homeDir: scratchDir("h-"),
       env: { INFINITARY_HERDR: program, INFINITARY_HERDR_SESSION: SESSION },
     });
     launched = started;
     home = started.homeDir;
     spawn(program, ["--session", SESSION, "server"], {
-      env: { ...process.env, HOME: home },
+      env: herdrEnv(home),
       detached: true,
       stdio: "ignore",
     }).unref();
     const { app, page } = started;
+    // A client that finds no server starts one of its own, so the card opens only once this one answers.
+    await expect
+      .poll(() =>
+        herdr("workspace", "list").then(
+          () => true,
+          () => false,
+        ),
+      )
+      .toBe(true);
 
     await pressWindowKey(app, "`", ["control"]);
     const card = page.locator("[data-herdr-terminal]");
@@ -80,8 +102,19 @@ test("opens Herdr in a card, mirrors the first mate into it, and closes only the
         { timeout: 60_000 },
       )
       .toBe(1);
-    const tabs = JSON.parse((await herdr("tab", "list")).stdout).result.tabs as { label: string }[];
+    // Herdr's own client opens a workspace of its own beside Accel's, which the mirror leaves alone.
+    const workspaces = JSON.parse((await herdr("workspace", "list")).stdout).result.workspaces as {
+      label: string;
+      workspace_id: string;
+    }[];
+    const accel = workspaces.filter((workspace) => workspace.label === "Accel");
+    expect(accel).toHaveLength(1);
+    const tabs = JSON.parse(
+      (await herdr("tab", "list", "--workspace", accel[0]?.workspace_id ?? "")).stdout,
+    ).result.tabs as { label: string }[];
     expect(tabs.map((tab) => tab.label)).toEqual(["first mate"]);
+    const others = workspaces.filter((workspace) => workspace.label !== "Accel");
+    expect(others.length).toBeGreaterThan(0);
 
     // The terminal draws Herdr itself: its sidebar names the Accel workspace.
     await expect(card).toContainText("Accel", { timeout: 30_000 });
@@ -98,6 +131,11 @@ test("opens Herdr in a card, mirrors the first mate into it, and closes only the
       agent?: string;
     }[];
     expect(after.filter((pane) => pane.agent === "accel")).toHaveLength(1);
+    const kept = JSON.parse((await herdr("workspace", "list")).stdout).result.workspaces as {
+      workspace_id: string;
+    }[];
+    for (const other of others)
+      expect(kept.map((workspace) => workspace.workspace_id)).toContain(other.workspace_id);
 
     // The toggle opens it again, and a second press puts it away.
     await pressWindowKey(app, "`", ["control"]);
@@ -118,7 +156,12 @@ test("hides the terminal button and refuses the command when Herdr is not instal
     await expect(page.getByRole("button", { name: m.herdrTerminalOpen() })).toHaveCount(0);
     await pressWindowKey(app, "`", ["control"]);
     await expect(page.locator("[data-herdr-terminal]")).toHaveCount(0);
-    await expect(page.getByText(m.refuseHerdrNotInstalled())).toBeVisible();
+    const search = commandSearch(page);
+    await pressWindowKey(app, "k", ["meta"]);
+    await typeInto(search.field, m.commandTerminalHerdr());
+    const row = search.row("terminal.herdr");
+    await expect(row).toHaveAttribute("aria-disabled", "true");
+    await expect(row).toContainText(m.refuseHerdrNotInstalled());
   } finally {
     await launched.close();
   }
