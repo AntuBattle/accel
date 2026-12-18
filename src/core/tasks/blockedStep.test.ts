@@ -79,7 +79,7 @@ describe("a step blocked by its prerequisites", () => {
   });
 
   it("moves to Waiting on you once its prerequisite task is done and the host marks it ready", () => {
-    const { f, first, second, view } = setup();
+    const { f, second, view } = setup();
     try {
       f.tasks.close("blocker", { status: "done", reason: "finished", actor: "host" });
       // The host raises the step's card, and so marks it ready, once its waits clear.
