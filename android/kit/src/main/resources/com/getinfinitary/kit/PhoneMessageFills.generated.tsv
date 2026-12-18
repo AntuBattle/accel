@@ -2840,6 +2840,7 @@ nowPanelBoardEmptyEarlier
 nowPanelBoardEmptyLanded		
 nowPanelBoardEmptyQueued		
 nowPanelBoardEmptyWaiting		
+nowPanelBoardEmptyWaitingOnWork		
 nowPanelBoardEmptyWorking		
 nowPanelBoardFindLabel		
 nowPanelBoardFindPlaceholder		
@@ -2874,6 +2875,7 @@ nowPanelBoardMoveClosed
 nowPanelBoardMoveHeld		
 nowPanelBoardMoveNoMergeCard		
 nowPanelBoardMoveNotWaiting		
+nowPanelBoardMoveNotWaitingOnWork		
 nowPanelBoardMoveParentStart		
 nowPanelBoardMoveParentToBacklog		
 nowPanelBoardMoveParentToQueue		
@@ -2884,6 +2886,7 @@ nowPanelBoardMoveStartedInBacklog
 nowPanelBoardMoveStarting		
 nowPanelBoardMoveToBacklog		
 nowPanelBoardMoveWaitsForYou		
+nowPanelBoardMoveWaitsOnWork		
 nowPanelBoardMovedQueuedBlocked	key,waitsOn	
 nowPanelBoardMovedQueuedHeld	key	
 nowPanelBoardMovedStartedToBacklog	key	
@@ -3594,7 +3597,9 @@ phoneRowMoveStartedBacklogDone	key
 phoneRowMoveStopDetail		
 phoneRowMoveUnqueueDetail		
 phoneRowMoveWaitingNeedsDecision		
+phoneRowMoveWaitingOnWorkNotTarget		
 phoneRowMoveWaitsForYou		
+phoneRowMoveWaitsOnWork		
 phoneSSHKeyStorageFailed		
 phoneSampleBand		
 phoneSampleCardFridayBody		
@@ -7232,6 +7237,7 @@ taskGroupPutOffByYou
 taskGroupQueued		
 taskGroupWaiting		
 taskGroupWaitingOnOthers		
+taskGroupWaitingOnWork		
 taskGroupWorking		
 taskHandedToFirstmate	task	
 taskHoldAsksFirst		

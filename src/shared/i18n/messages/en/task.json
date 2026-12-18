@@ -28,6 +28,7 @@
   "taskGroupQueued": "queued",
   "taskGroupWaiting": "waiting on you",
   "taskGroupWaitingOnOthers": "waiting on others",
+  "taskGroupWaitingOnWork": "waiting on other work",
   "taskGroupWorking": "working",
   "taskHandedToFirstmate": "Handed {task} to your first mate.",
   "taskHoldAsksFirst": "asking first",

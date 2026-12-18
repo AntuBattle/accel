@@ -834,7 +834,7 @@ Command-Return sends from either message field; native controls retain hardware-
 Send, and Command-Return through its shortcut, sends only what the button would, so a press that arrives before the emptied box draws, as a repeated key can, sends nothing (INF-7097).
 
 The Tasks tab is the Mac's Tasks panel in a phone's hands (INF-2928, the captain's direction A): its groups, order, rows, search and tap are the Mac's (`src/panels/now/rows.ts`), ported in `PhoneTaskList`.
-Its five groups come from `src/shared/nowPanel.ts`, generated as a finite native lookup with eight inputs, so the phone does not own another grouping rule.
+Its six groups, Waiting on other work among them for a step whose recorded state is blocked, come from `src/shared/nowPanel.ts`, generated as a finite native lookup with nine inputs, so the phone does not own another grouping rule.
 A task handed to the first mate lists under Working, reads Working · With your first mate, offers no Start or Queue and counts as working in the Filter and the widget, as on the Mac (INF-8452); one only assigned to the first mate waits in Backlog and says your first mate does it when you press Start.
 The phone keeps a working parent and its live parts together, hides dropped rows and closed ordinary operations from the groups, and keeps them searchable.
 Only the groups with tasks show.

@@ -316,7 +316,7 @@ See [Tasks and crewmates](/tasks-and-crewmates/).
 
 ### Task board
 
-A fuller view of your tasks: **Waiting on you** at the top, then the Backlog, Queued and Working columns.
+A fuller view of your tasks: **Waiting on you** at the top, then the Backlog, Queued, Working and Waiting on other work columns.
 Press **Open task board** in the Tasks header.
 See [Tasks and crewmates](/tasks-and-crewmates/#the-task-board).
 

@@ -28,6 +28,7 @@
   "taskGroupQueued": "eingereiht",
   "taskGroupWaiting": "wartet auf dich",
   "taskGroupWaitingOnOthers": "wartet auf andere",
+  "taskGroupWaitingOnWork": "wartet auf andere Arbeit",
   "taskGroupWorking": "in Arbeit",
   "taskHandedToFirstmate": "{task} an deinen ersten Offizier übergeben.",
   "taskHoldAsksFirst": "das Fragen vorher",

@@ -28,6 +28,7 @@
   "taskGroupQueued": "en cola",
   "taskGroupWaiting": "esperándote",
   "taskGroupWaitingOnOthers": "esperando a otros",
+  "taskGroupWaitingOnWork": "esperando otro trabajo",
   "taskGroupWorking": "trabajando",
   "taskHandedToFirstmate": "{task} pasó a tu primer oficial.",
   "taskHoldAsksFirst": "la consulta previa",

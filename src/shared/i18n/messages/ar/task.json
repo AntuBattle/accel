@@ -28,6 +28,7 @@
   "taskGroupQueued": "في قائمة الانتظار",
   "taskGroupWaiting": "بانتظارك",
   "taskGroupWaitingOnOthers": "بانتظار الآخرين",
+  "taskGroupWaitingOnWork": "بانتظار عمل آخر",
   "taskGroupWorking": "قيد العمل",
   "taskHandedToFirstmate": "سُلّمت {task} إلى نائب القبطان.",
   "taskHoldAsksFirst": "السؤال أولًا",

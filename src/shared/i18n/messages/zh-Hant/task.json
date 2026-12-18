@@ -28,6 +28,7 @@
   "taskGroupQueued": "排入佇列",
   "taskGroupWaiting": "等你處理",
   "taskGroupWaitingOnOthers": "等待他人",
+  "taskGroupWaitingOnWork": "等待其他工作",
   "taskGroupWorking": "進行中",
   "taskHandedToFirstmate": "已把 {task} 交給你的大副。",
   "taskHoldAsksFirst": "先問過你",

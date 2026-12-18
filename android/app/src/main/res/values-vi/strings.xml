@@ -3054,6 +3054,7 @@
     <string name="nowPanelBoardEmptyLanded">Không có gì xong trong tuần này</string>
     <string name="nowPanelBoardEmptyQueued">Không có gì đang xếp hàng</string>
     <string name="nowPanelBoardEmptyWaiting">Không có gì đang chờ bạn</string>
+    <string name="nowPanelBoardEmptyWaitingOnWork">Không có gì đang chờ công việc khác</string>
     <string name="nowPanelBoardEmptyWorking">Không có gì đang làm</string>
     <string name="nowPanelBoardFindLabel">Tìm trên bảng tác vụ</string>
     <string name="nowPanelBoardFindPlaceholder">Tìm một tác vụ</string>
@@ -3090,6 +3091,7 @@
     <string name="nowPanelBoardMoveHeld">Tác vụ đang tạm giữ nên kéo thả không thể khởi chạy. Bạn có thể dùng nút Bắt đầu trong hồ sơ.</string>
     <string name="nowPanelBoardMoveNoMergeCard">Chưa có thẻ gộp cho tác vụ này nên không thể hoàn tất từ đây.</string>
     <string name="nowPanelBoardMoveNotWaiting">Chỉ quyết định đã sẵn sàng mới đưa tác vụ vào mục Đang chờ bạn.</string>
+    <string name="nowPanelBoardMoveNotWaitingOnWork">Chỉ các điều kiện chờ của chính bước mới đưa nó vào \"Đang chờ công việc khác\".</string>
     <string name="nowPanelBoardMoveParentStart">Các phần của tác vụ đã được lập kế hoạch. Hãy khởi chạy một phần, không phải tác vụ gốc.</string>
     <string name="nowPanelBoardMoveParentToBacklog">Các phần mới là công việc cần làm. Hãy di chuyển một phần, không phải tác vụ gốc.</string>
     <string name="nowPanelBoardMoveParentToQueue">Các phần mới là công việc cần làm. Hãy xếp hàng một phần, không phải tác vụ gốc.</string>
@@ -3100,6 +3102,7 @@
     <string name="nowPanelBoardMoveStarting">Tác vụ đang khởi chạy.</string>
     <string name="nowPanelBoardMoveToBacklog">Tác vụ hiện chờ lệnh của bạn. Các mục chặn và tạm giữ vẫn còn nguyên.</string>
     <string name="nowPanelBoardMoveWaitsForYou">Tác vụ đang chờ bạn. Hãy mở hồ sơ của tác vụ; di chuyển không trả lời yêu cầu chờ đó.</string>
+    <string name="nowPanelBoardMoveWaitsOnWork">Bước này chờ công việc khác hoàn tất trước.</string>
     <string name="nowPanelBoardMovedQueuedBlocked">Đã chuyển %1$s sang Đang xếp hàng. Tác vụ sẽ tự bắt đầu khi %2$s xong.</string>
     <string name="nowPanelBoardMovedQueuedHeld">Đã chuyển %1$s sang Đang xếp hàng. Tác vụ sẽ tự bắt đầu khi hết tạm giữ.</string>
     <string name="nowPanelBoardMovedStartedToBacklog">Đã chuyển %1$s về Kho chờ. Công việc vẫn được giữ lại; nhấn Bắt đầu để làm tiếp.</string>
@@ -3870,7 +3873,9 @@
     <string name="phoneRowMoveStopDetail">Dừng lượt làm việc, giữ nguyên công việc · ngay lập tức</string>
     <string name="phoneRowMoveUnqueueDetail">Chờ lệnh của bạn trở lại · ngay lập tức</string>
     <string name="phoneRowMoveWaitingNeedsDecision">Chỉ khi có quyết định sẵn sàng thì tác vụ mới nằm trong mục Đang chờ bạn.</string>
+    <string name="phoneRowMoveWaitingOnWorkNotTarget">Chỉ các điều kiện chờ của chính bước mới đưa nó vào \"Đang chờ công việc khác\".</string>
     <string name="phoneRowMoveWaitsForYou">Tác vụ đang chờ bạn. Hãy mở hồ sơ tác vụ; di chuyển tác vụ không thể trả lời yêu cầu chờ đó.</string>
+    <string name="phoneRowMoveWaitsOnWork">Bước này chờ công việc khác hoàn tất trước.</string>
     <string name="phoneSSHKeyStorageFailed">Không thể đọc hoặc lưu khóa của điện thoại này. Hãy mở khóa điện thoại và thử lại.</string>
     <string name="phoneSampleBand">Đây là bản mẫu với công việc giả định.</string>
     <string name="phoneSampleCardFridayBody">Thành viên mở bản tin nhiều nhất vào cuối tuần. Thủy thủ đoàn có nên gửi bản tin vào thứ Sáu từ nay về sau không?</string>
@@ -7722,6 +7727,7 @@
     <string name="taskGroupQueued">đang xếp hàng</string>
     <string name="taskGroupWaiting">đang chờ bạn</string>
     <string name="taskGroupWaitingOnOthers">đang chờ người khác</string>
+    <string name="taskGroupWaitingOnWork">đang chờ công việc khác</string>
     <string name="taskGroupWorking">đang làm</string>
     <string name="taskHandedToFirstmate">Đã giao %1$s cho thuyền phó của bạn.</string>
     <string name="taskHoldAsksFirst">hỏi trước</string>

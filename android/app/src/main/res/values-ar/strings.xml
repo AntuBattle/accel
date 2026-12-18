@@ -3579,6 +3579,7 @@
     <string name="nowPanelBoardEmptyLanded">لم يكتمل شيء هذا الأسبوع</string>
     <string name="nowPanelBoardEmptyQueued">لا شيء في قائمة الانتظار</string>
     <string name="nowPanelBoardEmptyWaiting">لا شيء بانتظارك</string>
+    <string name="nowPanelBoardEmptyWaitingOnWork">لا شيء ينتظر عملًا آخر</string>
     <string name="nowPanelBoardEmptyWorking">لا شيء قيد العمل</string>
     <string name="nowPanelBoardFindLabel">البحث في لوح المهام</string>
     <string name="nowPanelBoardFindPlaceholder">البحث عن مهمة</string>
@@ -3620,6 +3621,7 @@
     <string name="nowPanelBoardMoveHeld">إنها معلّقة، لذا لا يمكن للسحب أن يبدأها. يمكن ذلك بزر «بدء» في سجلها.</string>
     <string name="nowPanelBoardMoveNoMergeCard">لا توجد بطاقة دمج معروضة لها، لذا لا يمكن إنهاؤها من هنا.</string>
     <string name="nowPanelBoardMoveNotWaiting">وحده قرار جاهز يضع مهمة في «بانتظارك».</string>
+    <string name="nowPanelBoardMoveNotWaitingOnWork">فقط انتظارات الخطوة نفسها تضعها في «بانتظار عمل آخر».</string>
     <string name="nowPanelBoardMoveParentStart">أجزاؤها مخطط لها بالفعل. ابدأ جزءًا، لا المهمة الحاوية.</string>
     <string name="nowPanelBoardMoveParentToBacklog">أجزاؤها هي العمل. انقل جزءًا، لا المهمة الحاوية.</string>
     <string name="nowPanelBoardMoveParentToQueue">أجزاؤها هي العمل. أضف جزءًا إلى قائمة الانتظار، لا المهمة الحاوية.</string>
@@ -3630,6 +3632,7 @@
     <string name="nowPanelBoardMoveStarting">إنها تبدأ.</string>
     <string name="nowPanelBoardMoveToBacklog">إنها الآن بانتظار كلمتك. يبقى ما يعيقها وما يعلّقها.</string>
     <string name="nowPanelBoardMoveWaitsForYou">إنها بانتظارك. افتح سجلها؛ نقلها لا يجيب عن هذا الانتظار.</string>
+    <string name="nowPanelBoardMoveWaitsOnWork">تنتظر هذه الخطوة انتهاء عمل آخر أولًا.</string>
     <string name="nowPanelBoardMovedQueuedBlocked">نُقلت %1$s إلى قائمة الانتظار. ستبدأ تلقائيًا بعد انتهاء %2$s.</string>
     <string name="nowPanelBoardMovedQueuedHeld">نُقلت %1$s إلى قائمة الانتظار. ستبدأ تلقائيًا بعد رفع تعليقها.</string>
     <string name="nowPanelBoardMovedStartedToBacklog">نُقلت %1$s إلى المهام المؤجلة. عملها محفوظ؛ ويستأنفه «بدء».</string>
@@ -4550,7 +4553,9 @@
     <string name="phoneRowMoveStopDetail">يوقف دورها ويحتفظ بعملها · فورًا</string>
     <string name="phoneRowMoveUnqueueDetail">تنتظر كلمتك مجددًا · فورًا</string>
     <string name="phoneRowMoveWaitingNeedsDecision">وحده قرار جاهز يضع مهمة في «بانتظارك».</string>
+    <string name="phoneRowMoveWaitingOnWorkNotTarget">فقط انتظارات الخطوة نفسها تضعها في «بانتظار عمل آخر».</string>
     <string name="phoneRowMoveWaitsForYou">إنها بانتظارك. افتح سجلها؛ نقلها لا يجيب عن هذا الانتظار.</string>
+    <string name="phoneRowMoveWaitsOnWork">تنتظر هذه الخطوة انتهاء عمل آخر أولًا.</string>
     <string name="phoneSSHKeyStorageFailed">تعذّرت قراءة مفتاح هذا الهاتف أو حفظه. افتح قفل هاتفك وحاول مجددًا.</string>
     <string name="phoneSampleBand">هذا نموذج فيه عمل مختلَق.</string>
     <string name="phoneSampleCardFridayBody">يفتحها الأعضاء أكثر في آخر الأسبوع. هل يرسلها الطاقم يوم الجمعة من الآن؟</string>
@@ -8937,6 +8942,7 @@
     <string name="taskGroupQueued">في قائمة الانتظار</string>
     <string name="taskGroupWaiting">بانتظارك</string>
     <string name="taskGroupWaitingOnOthers">بانتظار الآخرين</string>
+    <string name="taskGroupWaitingOnWork">بانتظار عمل آخر</string>
     <string name="taskGroupWorking">قيد العمل</string>
     <string name="taskHandedToFirstmate">سُلّمت %1$s إلى نائب القبطان.</string>
     <string name="taskHoldAsksFirst">السؤال أولًا</string>

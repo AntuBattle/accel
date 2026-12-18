@@ -156,6 +156,7 @@ const LANES: readonly BoardLane[] = [
   "backlog",
   "queued",
   "working",
+  "waitingOnWork",
   "landed",
   "dropped",
   "earlier",

@@ -90,7 +90,7 @@ public struct PhoneTaskList: Sendable {
         }
         /// The home's dated wait line, under a Queued row only, and under a pinned one that would list there, as on the Mac.
         public func waitLine(of task: PhoneTask) -> String? {
-            home(of: task) == .queued && task.status == "open" ? task.queueWait?.line : nil
+            (home(of: task) == .queued || home(of: task) == .waitingOnWork) && task.status == "open" ? task.queueWait?.line : nil
         }
     }
 

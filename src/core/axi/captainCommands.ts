@@ -262,8 +262,15 @@ async function taskIdOf(connection: CaptainConnection, key: string): Promise<str
 }
 
 /** A lane as the command names it: the board's, with done for done this week. */
-type Lane = "waiting" | "working" | "queued" | "backlog" | "done";
-const LANES: readonly Lane[] = ["waiting", "working", "queued", "backlog", "done"];
+type Lane = "waiting" | "waiting-on-work" | "working" | "queued" | "backlog" | "done";
+const LANES: readonly Lane[] = [
+  "waiting",
+  "waiting-on-work",
+  "working",
+  "queued",
+  "backlog",
+  "done",
+];
 
 /**
  * A board row's lane, `at` being when the board was read: work closed before
@@ -272,6 +279,7 @@ const LANES: readonly Lane[] = ["waiting", "working", "queued", "backlog", "done
  */
 function laneOf(task: TaskRow, at?: number): Lane | null {
   const group: NowGroup | null = nowGroupOf(task);
+  if (group === "waitingOnWork") return "waiting-on-work";
   if (group !== "landed") return group;
   return at !== undefined &&
     closedPastWeek({ status: task.status, closedAt: task.closedAt ?? null }, at)
@@ -478,7 +486,7 @@ async function card(args: AxiArguments, connection: CaptainConnection): Promise<
 }
 
 const TASK_USAGE =
-  "task [list [--lane waiting|working|queued|backlog|done] [--project <key>] | show <key> | search <words> | crewmate <key> | steer <key> <words> | interrupt <key> | start|stop|continue|drop|queue|unqueue <key>] [--limit <n>] [--fields a,b] [--full] [--json]";
+  "task [list [--lane waiting|waiting-on-work|working|queued|backlog|done] [--project <key>] | show <key> | search <words> | crewmate <key> | steer <key> <words> | interrupt <key> | start|stop|continue|drop|queue|unqueue <key>] [--limit <n>] [--fields a,b] [--full] [--json]";
 
 /** The task record's own buttons, by the word the command gives each. */
 const TASK_BUTTONS = {
@@ -1355,7 +1363,7 @@ async function home(connection: CaptainConnection): Promise<Record<string, unkno
             title: one.title,
             from: cardFrom(one, keys),
           })),
-    tasks: `${count("waiting")} ${NOW_GROUP_LABELS.waiting} · ${moving.length} working · ${idle.length} idle${rests} · ${count("queued")} queued · ${count("backlog")} in the backlog · ${count("done")} done this week`,
+    tasks: `${count("waiting")} ${NOW_GROUP_LABELS.waiting} · ${count("waiting-on-work")} ${NOW_GROUP_LABELS.waitingOnWork} · ${moving.length} working · ${idle.length} idle${rests} · ${count("queued")} queued · ${count("backlog")} in the backlog · ${count("done")} done this week`,
     working:
       working.length === 0
         ? "0 tasks working"

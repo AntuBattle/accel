@@ -28,6 +28,7 @@
   "taskGroupQueued": "待機中",
   "taskGroupWaiting": "あなた待ち",
   "taskGroupWaitingOnOthers": "他の人待ち",
+  "taskGroupWaitingOnWork": "他の作業待ち",
   "taskGroupWorking": "作業中",
   "taskHandedToFirstmate": "{task} を一等航海士に渡しました。",
   "taskHoldAsksFirst": "先に確認",

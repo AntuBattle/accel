@@ -38,8 +38,11 @@ import {
  * reaches. Nothing draws more than a page at once.
  */
 
-/** The four columns, left to right: the order work moves through. */
-export const BOARD_COLUMNS = ["backlog", "queued", "working", "landed"] as const;
+/**
+ * The columns, left to right: the order work moves through, then the steps
+ * that wait on that work before they come to the captain.
+ */
+export const BOARD_COLUMNS = ["backlog", "queued", "working", "waitingOnWork", "landed"] as const;
 export type BoardColumn = (typeof BOARD_COLUMNS)[number];
 
 /**
@@ -59,7 +62,7 @@ export const BOARD_LANE_LABELS: Readonly<Record<BoardLane, string>> = {
 };
 
 /** The Board view's columns, left to right: the work not yet done. Done · 7d is a list. */
-export const BOARD_FOCUS_COLUMNS = ["backlog", "queued", "working"] as const;
+export const BOARD_FOCUS_COLUMNS = ["backlog", "queued", "working", "waitingOnWork"] as const;
 
 /**
  * What the board shows under Waiting on you: the Board view's columns, or
@@ -92,6 +95,9 @@ export const BOARD_EMPTY_WORDS: Readonly<Record<BoardLane, string>> = {
   },
   get working() {
     return m.nowPanelBoardEmptyWorking();
+  },
+  get waitingOnWork() {
+    return m.nowPanelBoardEmptyWaitingOnWork();
   },
   get landed() {
     return m.nowPanelBoardEmptyLanded();
@@ -328,7 +334,14 @@ export function newInBacklog(tiles: ReadonlyMap<BoardLane, readonly BoardTile[]>
 }
 
 /** The lanes a tag's count and the By tag view count: Waiting on you and the four of work. */
-export const BOARD_TAG_LANES = ["waiting", "backlog", "queued", "working", "landed"] as const;
+export const BOARD_TAG_LANES = [
+  "waiting",
+  "backlog",
+  "queued",
+  "working",
+  "waitingOnWork",
+  "landed",
+] as const;
 export type BoardTagLane = (typeof BOARD_TAG_LANES)[number];
 
 /** A chip of the board's tag row: All tags (`id` null, no count), a tag, or No tag. */

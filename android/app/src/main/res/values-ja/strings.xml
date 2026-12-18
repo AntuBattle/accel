@@ -3054,6 +3054,7 @@
     <string name="nowPanelBoardEmptyLanded">今週完了したものはありません</string>
     <string name="nowPanelBoardEmptyQueued">待機中のものはありません</string>
     <string name="nowPanelBoardEmptyWaiting">あなたを待っているものはありません</string>
+    <string name="nowPanelBoardEmptyWaitingOnWork">他の作業待ちはありません</string>
     <string name="nowPanelBoardEmptyWorking">作業中のものはありません</string>
     <string name="nowPanelBoardFindLabel">タスクボードで検索</string>
     <string name="nowPanelBoardFindPlaceholder">タスクを検索</string>
@@ -3090,6 +3091,7 @@
     <string name="nowPanelBoardMoveHeld">保留中のため、ドラッグでは開始できません。記録の「開始」なら開始できます。</string>
     <string name="nowPanelBoardMoveNoMergeCard">マージカードが表示されていないため、ここから完了させることはできません。</string>
     <string name="nowPanelBoardMoveNotWaiting">タスクが「あなた待ち」に入るのは、判断の準備ができたときだけです。</string>
+    <string name="nowPanelBoardMoveNotWaitingOnWork">ステップが自分で待つ内容だけが「他の作業待ち」に入ります。</string>
     <string name="nowPanelBoardMoveParentStart">パートはすでに計画されています。親タスクではなく、パートを開始してください。</string>
     <string name="nowPanelBoardMoveParentToBacklog">作業の実体はパートです。親タスクではなく、パートを移動してください。</string>
     <string name="nowPanelBoardMoveParentToQueue">作業の実体はパートです。親タスクではなく、パートを待機させてください。</string>
@@ -3100,6 +3102,7 @@
     <string name="nowPanelBoardMoveStarting">開始しています。</string>
     <string name="nowPanelBoardMoveToBacklog">これであなたの指示を待ちます。依存関係と保留はそのまま残ります。</string>
     <string name="nowPanelBoardMoveWaitsForYou">あなたを待っています。記録を開いてください。移動しても、その待ちには答えられません。</string>
+    <string name="nowPanelBoardMoveWaitsOnWork">このステップは先に他の作業の完了を待っています。</string>
     <string name="nowPanelBoardMovedQueuedBlocked">%1$s を「待機中」に移動しました。%2$s が終わると自動で開始します。</string>
     <string name="nowPanelBoardMovedQueuedHeld">%1$s を「待機中」に移動しました。保留が解けると自動で開始します。</string>
     <string name="nowPanelBoardMovedStartedToBacklog">%1$s をバックログに移動しました。作業は保持され、「開始」で再開します。</string>
@@ -3870,7 +3873,9 @@
     <string name="phoneRowMoveStopDetail">ターンを止め、作業は残す · すぐに反映</string>
     <string name="phoneRowMoveUnqueueDetail">再びあなたの指示を待つ · すぐに反映</string>
     <string name="phoneRowMoveWaitingNeedsDecision">タスクが「あなた待ち」に入るのは、判断の準備ができたときだけです。</string>
+    <string name="phoneRowMoveWaitingOnWorkNotTarget">ステップが自分で待つ内容だけが「他の作業待ち」に入ります。</string>
     <string name="phoneRowMoveWaitsForYou">あなたを待っています。記録を開いてください。移動しても、その待ちには答えられません。</string>
+    <string name="phoneRowMoveWaitsOnWork">このステップは先に他の作業の完了を待っています。</string>
     <string name="phoneSSHKeyStorageFailed">このスマートフォンのキーを読み込むか保存することができませんでした。スマートフォンのロックを解除して、もう一度お試しください。</string>
     <string name="phoneSampleBand">架空の作業を載せたサンプルです。</string>
     <string name="phoneSampleCardFridayBody">会員は週末近くによく開きます。今後は乗組員が金曜日に送りましょうか？</string>
@@ -7722,6 +7727,7 @@
     <string name="taskGroupQueued">待機中</string>
     <string name="taskGroupWaiting">あなた待ち</string>
     <string name="taskGroupWaitingOnOthers">他の人待ち</string>
+    <string name="taskGroupWaitingOnWork">他の作業待ち</string>
     <string name="taskGroupWorking">作業中</string>
     <string name="taskHandedToFirstmate">%1$s を一等航海士に渡しました。</string>
     <string name="taskHoldAsksFirst">先に確認</string>

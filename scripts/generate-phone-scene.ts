@@ -973,6 +973,8 @@ try {
       ["the first mate's question", { kind: "decision", startedAt: null, activity: null, workPosture: undefined, waitingCardId: "card-q" }, null],
       ["an answer ready for Done", { activity: "idle", workPosture: { state: "idle", reason: "inactive" }, answerNoteId: "note-3001", answerSince: now - 95 * min }, null],
       ["a required step ready", { ...unstarted, requiredAction: { cardId: "card-r", state: "ready" } }, null],
+      ["a required step blocked", { ...unstarted, requiredAction: { cardId: "card-r", state: "blocked" },
+        queueWait: { line: "Waiting for INF-3010 · since Dec 18, 5:58 PM", since: now - 20 * min } }, null],
       ["paused by its report", { activity: "idle", workPosture: { state: "idle", reason: "captain" }, captainWait: true, outcomeSummary: "It needs the old harbour chart." }, null],
       ["paused with no report", { activity: "idle", workPosture: { state: "idle", reason: "captain" }, flags: { blocked: false, held: false, needsYou: true, ready: false } }, null],
       ["held by a gate after starting", { activity: "idle", workPosture: { state: "idle", reason: "inactive" }, hold: { title: "Held for the tide", text: "It goes on at high tide." } }, null],
@@ -1133,6 +1135,7 @@ try {
         workPosture: { state: "idle", reason: "inactive" }, answerNoteId: "note-3119", answerSince: now - 20 * min })],
       ["the first mate's question", row(3120, "Which harbour first?", { kind: "decision", waitingCardId: "card-3120" })],
       ["a required step ready", row(3121, "Sign the harbour permit", { requiredAction: { cardId: "card-3121", state: "ready" } })],
+      ["a required step blocked", row(3130, "Pay the harbour fee", { requiredAction: { cardId: "card-3130", state: "blocked" } })],
       ["done", row(3122, "Log the tides", { status: "done", closedReason: "landed", startedAt: now - 60 * min, closedAt: now - 10 * min })],
       ["dropped", row(3123, "Mark the old wreck", { status: "dropped", closedReason: "cancelled", closedAt: now - 5 * min })],
       ["an earlier search match", row(3124, "Paint the harbour wall", { status: "done", closedReason: "landed",
@@ -1143,7 +1146,7 @@ try {
       ["pinned, dropped", row(3127, "Mark the new wreck", { status: "dropped", closedReason: "cancelled", closedAt: now - 6 * min,
         pinnedAt: now - min })],
     ];
-    const targets = ["waiting", "backlog", "queued", "working", "landed", "drop"] as const;
+    const targets = ["waiting", "waitingOnWork", "backlog", "queued", "working", "landed", "drop"] as const;
     const readings = rows.map(([name, task, earlier]) => {
       const lane = earlier ?? boardLaneOf(task);
       if (lane === null) throw new Error(`${name} has no lane`);

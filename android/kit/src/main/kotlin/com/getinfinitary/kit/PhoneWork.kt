@@ -555,6 +555,7 @@ data class PhoneTask(
             starting = startAttempt?.phase == "preparing" || startAttempt?.phase == "checking" || (status == "active" && activity == "starting"),
             onRequest = startPolicy == "on-request", minimized = minimizedCardId != null || answerNoteId != null,
             backlog = backlogSince != null, handed = firstmate == "handed",
+            stepWaits = requiredAction?.state == "blocked",
         )
 
     val state: String
@@ -873,7 +874,7 @@ data class PhoneBoard(
         for (task in tasks) {
             val group = task.group ?: continue
             if (group == PhoneTaskGroup.landed && weekStart != null && (task.closedAt ?: 0.0) < weekStart) continue
-            groups[task.id] = if (task.id in working && group != PhoneTaskGroup.waiting) PhoneTaskGroup.working else group
+            groups[task.id] = if (task.id in working && group != PhoneTaskGroup.waiting && group != PhoneTaskGroup.waitingOnWork) PhoneTaskGroup.working else group
         }
         groups
     }

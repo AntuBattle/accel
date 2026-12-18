@@ -3,11 +3,11 @@ source:
   start:
     "806201a37b5f0720"
   "#where-a-task-stands":
-    "efaed21c967abc09"
+    "c2bcf12b98df140d"
   "#the-mark-beside-each-task":
     "ebf508fa38b04a21"
   "#the-task-board":
-    "3e251e34b174a872"
+    "7778bf029be1e112"
   "#a-tasks-card":
     "4364e2928c2d27d5"
   "#a-task-split-into-parts":
@@ -46,6 +46,8 @@ Bằng chứng và các tệp làm việc khác của thủy thủ được gi�
 Tác vụ, ở bên phải cửa sổ, liệt kê các tác vụ của bạn theo chỗ chúng đang đứng:
 
 - **Đang chờ bạn**: một thẻ trên tác vụ cần bạn quyết định.
+- **Đang chờ công việc khác**: một bước của bạn chưa thể bắt đầu cho đến khi các tác vụ khác xong.
+  Nó chuyển sang **Đang chờ bạn** khi thẻ của nó xuất hiện.
 - **Đang làm**: một thủy thủ đang làm nó lúc này.
   Một tác vụ mà chỉ người khác mới đẩy tiếp được, chẳng hạn những người bảo trì của một dự án khác, được liệt kê cuối cùng dưới **đang chờ người khác**, và một tác vụ bạn đã hoãn cho đến khi bạn lên tiếng được liệt kê dưới **bạn đã hoãn**; cả hai đều không được tính là đang làm.
   Một tác vụ bạn đã hoãn sẽ rời khỏi **bạn đã hoãn** ngay khi nó tự quay lại làm việc.
@@ -108,7 +110,7 @@ Trong mỗi nhóm của Tác vụ, tác vụ khẩn hơn được liệt kê tr�
 ## Bảng tác vụ {#the-task-board}
 
 Để có cái nhìn đầy đủ hơn, hãy nhấn **Mở bảng tác vụ** ở đầu mục Tác vụ.
-Bảng hiển thị Đang chờ bạn ở trên cùng, rồi ba cột: Kho chờ, Đang xếp hàng và Đang làm.
+Bảng hiển thị Đang chờ bạn ở trên cùng, rồi bốn cột: Kho chờ, Đang xếp hàng, Đang làm và Đang chờ công việc khác.
 
 <img class="picture-dark" src="/pictures/task-board-dark.webp" alt="Bảng tác vụ: một hàng nhãn của dự án, một tác vụ đang chờ bạn ở trên cùng, rồi các cột Kho chờ, Đang xếp hàng và Đang làm." width="876" height="493" />
 <img class="picture-light" src="/pictures/task-board-light.webp" alt="Bảng tác vụ: một hàng nhãn của dự án, một tác vụ đang chờ bạn ở trên cùng, rồi các cột Kho chờ, Đang xếp hàng và Đang làm." width="876" height="493" />

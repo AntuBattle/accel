@@ -2736,6 +2736,7 @@
 "nowPanelBoardEmptyLanded" = "이번 주에 완료한 것이 없어요";
 "nowPanelBoardEmptyQueued" = "대기열이 비어 있어요";
 "nowPanelBoardEmptyWaiting" = "선장님을 기다리는 것이 없어요";
+"nowPanelBoardEmptyWaitingOnWork" = "다른 작업을 기다리는 항목 없음";
 "nowPanelBoardEmptyWorking" = "작업 중인 것이 없어요";
 "nowPanelBoardFindLabel" = "작업 보드에서 찾기";
 "nowPanelBoardFindPlaceholder" = "작업 찾기";
@@ -2769,6 +2770,7 @@
 "nowPanelBoardMoveHeld" = "보류 중이라 끌어다 놓아서는 시작할 수 없어요. 작업 기록의 시작으로는 할 수 있어요.";
 "nowPanelBoardMoveNoMergeCard" = "이 작업에 올라온 병합 카드가 없어서 여기에서 끝낼 수 없어요.";
 "nowPanelBoardMoveNotWaiting" = "결정이 준비되어야만 작업이 선장님을 기다림에 들어가요.";
+"nowPanelBoardMoveNotWaitingOnWork" = "단계 자체의 대기만 그 단계를 \"다른 작업을 기다림\"에 둡니다.";
 "nowPanelBoardMoveParentStart" = "부분들이 이미 계획되어 있어요. 상위 작업이 아니라 부분을 시작하세요.";
 "nowPanelBoardMoveParentToBacklog" = "실제 작업은 부분들이에요. 상위 작업이 아니라 부분을 옮기세요.";
 "nowPanelBoardMoveParentToQueue" = "실제 작업은 부분들이에요. 상위 작업이 아니라 부분을 대기열에 넣으세요.";
@@ -2779,6 +2781,7 @@
 "nowPanelBoardMoveStarting" = "시작하는 중이에요.";
 "nowPanelBoardMoveToBacklog" = "이제 선장님의 말을 기다려요. 막고 있는 작업과 보류는 그대로예요.";
 "nowPanelBoardMoveWaitsForYou" = "선장님을 기다리고 있어요. 작업 기록을 여세요. 옮겨도 그 기다림에 답할 수 없어요.";
+"nowPanelBoardMoveWaitsOnWork" = "이 단계는 다른 작업이 끝나기를 먼저 기다립니다.";
 "nowPanelBoardMovedQueuedBlocked" = "%1$@을(를) 대기열로 옮겼어요. %2$@이(가) 끝나면 알아서 시작해요.";
 "nowPanelBoardMovedQueuedHeld" = "%1$@을(를) 대기열로 옮겼어요. 보류가 풀리면 알아서 시작해요.";
 "nowPanelBoardMovedStartedToBacklog" = "%1$@을(를) 백로그로 옮겼어요. 작업 내용은 그대로이고, 시작을 누르면 이어서 해요.";
@@ -3459,7 +3462,9 @@
 "phoneRowMoveStopDetail" = "이번 차례를 멈추고 작업 내용은 유지 · 바로";
 "phoneRowMoveUnqueueDetail" = "다시 선장님의 말을 기다림 · 바로";
 "phoneRowMoveWaitingNeedsDecision" = "결정이 준비되어야만 작업이 선장님을 기다림에 들어가요.";
+"phoneRowMoveWaitingOnWorkNotTarget" = "단계 자체의 대기만 그 단계를 \"다른 작업을 기다림\"에 둡니다.";
 "phoneRowMoveWaitsForYou" = "선장님을 기다리고 있어요. 작업 기록을 여세요. 옮겨도 그 기다림에 답할 수 없어요.";
+"phoneRowMoveWaitsOnWork" = "이 단계는 다른 작업이 끝나기를 먼저 기다립니다.";
 "phoneSSHKeyStorageFailed" = "이 휴대폰의 키를 읽거나 보관할 수 없어요. 휴대폰 잠금을 해제하고 다시 시도하세요.";
 "phoneSampleBand" = "가상의 작업이 담긴 샘플이에요.";
 "phoneSampleCardFridayBody" = "회원들은 주말 무렵에 가장 많이 열어 봐요. 앞으로 선원들이 금요일에 보낼까요?";
@@ -6992,6 +6997,7 @@
 "taskGroupQueued" = "대기열";
 "taskGroupWaiting" = "선장님을 기다림";
 "taskGroupWaitingOnOthers" = "다른 사람을 기다림";
+"taskGroupWaitingOnWork" = "다른 작업을 기다림";
 "taskGroupWorking" = "작업 중";
 "taskHandedToFirstmate" = "%1$@을(를) 일등항해사에게 넘겼어요.";
 "taskHoldAsksFirst" = "먼저 묻기";

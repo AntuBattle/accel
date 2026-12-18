@@ -206,7 +206,7 @@
 /* The Board's three columns of work not yet done: Backlog, Queued and Working. */
 .fm-board-columns {
   display: grid;
-  grid-template-columns: repeat(3, minmax(min-content, 1fr));
+  grid-template-columns: repeat(4, minmax(min-content, 1fr));
   gap: var(--space-3);
 }
 

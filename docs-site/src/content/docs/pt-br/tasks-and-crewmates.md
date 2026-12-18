@@ -3,11 +3,11 @@ source:
   start:
     "806201a37b5f0720"
   "#where-a-task-stands":
-    "efaed21c967abc09"
+    "c2bcf12b98df140d"
   "#the-mark-beside-each-task":
     "ebf508fa38b04a21"
   "#the-task-board":
-    "3e251e34b174a872"
+    "7778bf029be1e112"
   "#a-tasks-card":
     "4364e2928c2d27d5"
   "#a-task-split-into-parts":
@@ -46,6 +46,8 @@ As evidências e outros arquivos de trabalho de um tripulante ficam uma semana d
 Tarefas, à direita da janela, lista suas tarefas conforme onde cada uma está:
 
 - **Aguardando você**: um cartão da tarefa precisa da sua decisão.
+- **Aguardando outro trabalho**: uma etapa sua que não pode começar até que outras tarefas terminem.
+  Ela passa para **Aguardando você** quando o cartão dela aparece.
 - **Trabalhando**: um tripulante está nela agora.
   Uma tarefa que só outra pessoa pode mover, como os mantenedores de outro projeto, aparece por último em **aguardando outras pessoas**, e uma que você adiou até dizer aparece em **adiado por você**; nenhuma conta como trabalhando.
   Uma tarefa que você adiou sai de **adiado por você** assim que volta a trabalhar por conta própria.
@@ -108,7 +110,7 @@ Para ler em palavras o status de uma tarefa e o motivo dele, deixe o ponteiro so
 ## O quadro de tarefas {#the-task-board}
 
 Para uma visão mais completa, pressione **Abrir o quadro de tarefas** no topo de Tarefas.
-O quadro mostra Aguardando você no alto e depois três colunas: Backlog, Na fila e Trabalhando.
+O quadro mostra Aguardando você no alto e depois quatro colunas: Backlog, Na fila, Trabalhando e Aguardando outro trabalho.
 
 <img class="picture-dark" src="/pictures/task-board-dark.webp" alt="O quadro de tarefas: uma fileira com as etiquetas do projeto, uma tarefa aguardando você no alto e depois as colunas Backlog, Na fila e Trabalhando." width="876" height="493" />
 <img class="picture-light" src="/pictures/task-board-light.webp" alt="O quadro de tarefas: uma fileira com as etiquetas do projeto, uma tarefa aguardando você no alto e depois as colunas Backlog, Na fila e Trabalhando." width="876" height="493" />

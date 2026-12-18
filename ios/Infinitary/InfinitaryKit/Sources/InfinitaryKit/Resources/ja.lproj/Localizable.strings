@@ -2736,6 +2736,7 @@
 "nowPanelBoardEmptyLanded" = "今週完了したものはありません";
 "nowPanelBoardEmptyQueued" = "待機中のものはありません";
 "nowPanelBoardEmptyWaiting" = "あなたを待っているものはありません";
+"nowPanelBoardEmptyWaitingOnWork" = "他の作業待ちはありません";
 "nowPanelBoardEmptyWorking" = "作業中のものはありません";
 "nowPanelBoardFindLabel" = "タスクボードで検索";
 "nowPanelBoardFindPlaceholder" = "タスクを検索";
@@ -2769,6 +2770,7 @@
 "nowPanelBoardMoveHeld" = "保留中のため、ドラッグでは開始できません。記録の「開始」なら開始できます。";
 "nowPanelBoardMoveNoMergeCard" = "マージカードが表示されていないため、ここから完了させることはできません。";
 "nowPanelBoardMoveNotWaiting" = "タスクが「あなた待ち」に入るのは、判断の準備ができたときだけです。";
+"nowPanelBoardMoveNotWaitingOnWork" = "ステップが自分で待つ内容だけが「他の作業待ち」に入ります。";
 "nowPanelBoardMoveParentStart" = "パートはすでに計画されています。親タスクではなく、パートを開始してください。";
 "nowPanelBoardMoveParentToBacklog" = "作業の実体はパートです。親タスクではなく、パートを移動してください。";
 "nowPanelBoardMoveParentToQueue" = "作業の実体はパートです。親タスクではなく、パートを待機させてください。";
@@ -2779,6 +2781,7 @@
 "nowPanelBoardMoveStarting" = "開始しています。";
 "nowPanelBoardMoveToBacklog" = "これであなたの指示を待ちます。依存関係と保留はそのまま残ります。";
 "nowPanelBoardMoveWaitsForYou" = "あなたを待っています。記録を開いてください。移動しても、その待ちには答えられません。";
+"nowPanelBoardMoveWaitsOnWork" = "このステップは先に他の作業の完了を待っています。";
 "nowPanelBoardMovedQueuedBlocked" = "%1$@ を「待機中」に移動しました。%2$@ が終わると自動で開始します。";
 "nowPanelBoardMovedQueuedHeld" = "%1$@ を「待機中」に移動しました。保留が解けると自動で開始します。";
 "nowPanelBoardMovedStartedToBacklog" = "%1$@ をバックログに移動しました。作業は保持され、「開始」で再開します。";
@@ -3459,7 +3462,9 @@
 "phoneRowMoveStopDetail" = "ターンを止め、作業は残す · すぐに反映";
 "phoneRowMoveUnqueueDetail" = "再びあなたの指示を待つ · すぐに反映";
 "phoneRowMoveWaitingNeedsDecision" = "タスクが「あなた待ち」に入るのは、判断の準備ができたときだけです。";
+"phoneRowMoveWaitingOnWorkNotTarget" = "ステップが自分で待つ内容だけが「他の作業待ち」に入ります。";
 "phoneRowMoveWaitsForYou" = "あなたを待っています。記録を開いてください。移動しても、その待ちには答えられません。";
+"phoneRowMoveWaitsOnWork" = "このステップは先に他の作業の完了を待っています。";
 "phoneSSHKeyStorageFailed" = "このスマートフォンのキーを読み込むか保存することができませんでした。スマートフォンのロックを解除して、もう一度お試しください。";
 "phoneSampleBand" = "架空の作業を載せたサンプルです。";
 "phoneSampleCardFridayBody" = "会員は週末近くによく開きます。今後は乗組員が金曜日に送りましょうか？";
@@ -6990,6 +6995,7 @@
 "taskGroupQueued" = "待機中";
 "taskGroupWaiting" = "あなた待ち";
 "taskGroupWaitingOnOthers" = "他の人待ち";
+"taskGroupWaitingOnWork" = "他の作業待ち";
 "taskGroupWorking" = "作業中";
 "taskHandedToFirstmate" = "%1$@ を一等航海士に渡しました。";
 "taskHoldAsksFirst" = "先に確認";

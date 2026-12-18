@@ -48,7 +48,7 @@ export { NOW_GROUPS, type NowGroup };
  * board does not list, found only by typed words. `pinned` is the panel's
  * own group at its top (INF-3127): every task the captain pinned, whatever
  * its state, with its parts under it. Neither is a board group, so the
- * shared rule the board and the phone read (`nowGroupOf`) keeps its five.
+ * shared rule the board and the phone read (`nowGroupOf`) keeps its six.
  */
 export type PanelGroup = "pinned" | NowGroup | "earlier";
 
@@ -60,6 +60,9 @@ export const PANEL_GROUP_LABELS: Readonly<Record<PanelGroup, string>> = {
   },
   get waiting() {
     return NOW_GROUP_TITLES.waiting;
+  },
+  get waitingOnWork() {
+    return NOW_GROUP_TITLES.waitingOnWork;
   },
   get working() {
     return NOW_GROUP_TITLES.working;
@@ -81,6 +84,7 @@ export const PANEL_GROUP_LABELS: Readonly<Record<PanelGroup, string>> = {
 export const OPEN_BY_DEFAULT: ReadonlySet<PanelGroup> = new Set([
   "pinned",
   "waiting",
+  "waitingOnWork",
   "working",
   "queued",
   "earlier",
@@ -671,11 +675,18 @@ export type TagGroup = GatheredGroup<TagGroupKey>;
 export type PriorityGroup = GatheredGroup<PriorityGroupKey>;
 
 /** The status groups a gathered group takes its rows from, in the order it lists them. */
-const GATHERED_SOURCES: readonly NowGroup[] = ["waiting", "working", "queued", "backlog"];
+const GATHERED_SOURCES: readonly NowGroup[] = [
+  "waiting",
+  "waitingOnWork",
+  "working",
+  "queued",
+  "backlog",
+];
 
 /**
- * Every task waiting on you, working, queued or in the backlog, once, flat,
- * nearest first - waiting on you, working, queued, then backlog, each in its
+ * Every task waiting on you, waiting on other work, working, queued or in the
+ * backlog, once, flat, nearest first - waiting on you, waiting on other work,
+ * working, queued, then backlog, each in its
  * status group's own order - each row keeping the group it would list in by
  * status, so it reads as it does there. Pinned and Done keep their rows, so
  * a pinned task lists there alone.

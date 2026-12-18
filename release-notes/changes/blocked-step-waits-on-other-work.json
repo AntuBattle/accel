@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "blocked-step-waits-on-other-work",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "A step you cannot act on yet no longer counts as waiting on you",
+      "body": "A step for you that waits on other tasks to finish now lists under its own group, Waiting on other work, with what it waits for, on your computer, the task board and your iPhone, iPad and Android phone. It moves to Waiting on you, and into its counts, once its card goes up. Before, it sat under Waiting on you although there was nothing to confirm yet.",
+      "noPicture": "The Tasks pictures need a seeded blocked step, retaken with the change's live proof.",
+      "docsSite": ["tasks-and-crewmates", "glossary"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

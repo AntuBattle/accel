@@ -7,9 +7,9 @@ import Foundation
 /// reason. PhoneRowMovesTests replays the Mac's own readings, recorded by scripts/generate-phone-scene.ts.
 public enum PhoneRowMoves {
     /// The board's lane a task's tile sits in: its Tasks group, Dropped for dropped work, or an earlier search match.
-    public enum Lane: String, Sendable { case waiting, working, queued, backlog, landed, dropped, earlier }
+    public enum Lane: String, Sendable { case waiting, waitingOnWork, working, queued, backlog, landed, dropped, earlier }
     /// Where a move sends the task: a lane, or the Drop task tray.
-    public enum Target: String, Sendable { case waiting, working, queued, backlog, landed, drop }
+    public enum Target: String, Sendable { case waiting, waitingOnWork, working, queued, backlog, landed, drop }
 
     /// What a move does: nothing, a refusal with its reason, a move written at once, a move that asks once, or the
     /// completion card brought forward.
@@ -80,6 +80,7 @@ public enum PhoneRowMoves {
             return .none(PhoneMessages.phoneRowMoveAlreadyHere())
         }
         if target == .waiting { return .refused(PhoneMessages.phoneRowMoveWaitingNeedsDecision()) }
+        if target == .waitingOnWork { return .refused(PhoneMessages.phoneRowMoveWaitingOnWorkNotTarget()) }
         if target == .drop { return dropMove(task) }
         if target == .landed {
             if let card = completionCard(task) {
@@ -87,6 +88,7 @@ public enum PhoneRowMoves {
             }
             return .refused(PhoneMessages.phoneRowMoveNoMergeCard())
         }
+        if from == .waitingOnWork { return .refused(PhoneMessages.phoneRowMoveWaitsOnWork()) }
         if from == .waiting {
             return .refused(task.waitingCardId != nil ? PhoneMessages.phoneRowMoveAnswerCardFirst()
                 : PhoneMessages.phoneRowMoveWaitsForYou())

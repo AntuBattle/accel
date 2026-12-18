@@ -3054,6 +3054,7 @@
     <string name="nowPanelBoardEmptyLanded">이번 주에 완료한 것이 없어요</string>
     <string name="nowPanelBoardEmptyQueued">대기열이 비어 있어요</string>
     <string name="nowPanelBoardEmptyWaiting">선장님을 기다리는 것이 없어요</string>
+    <string name="nowPanelBoardEmptyWaitingOnWork">다른 작업을 기다리는 항목 없음</string>
     <string name="nowPanelBoardEmptyWorking">작업 중인 것이 없어요</string>
     <string name="nowPanelBoardFindLabel">작업 보드에서 찾기</string>
     <string name="nowPanelBoardFindPlaceholder">작업 찾기</string>
@@ -3090,6 +3091,7 @@
     <string name="nowPanelBoardMoveHeld">보류 중이라 끌어다 놓아서는 시작할 수 없어요. 작업 기록의 시작으로는 할 수 있어요.</string>
     <string name="nowPanelBoardMoveNoMergeCard">이 작업에 올라온 병합 카드가 없어서 여기에서 끝낼 수 없어요.</string>
     <string name="nowPanelBoardMoveNotWaiting">결정이 준비되어야만 작업이 선장님을 기다림에 들어가요.</string>
+    <string name="nowPanelBoardMoveNotWaitingOnWork">단계 자체의 대기만 그 단계를 \"다른 작업을 기다림\"에 둡니다.</string>
     <string name="nowPanelBoardMoveParentStart">부분들이 이미 계획되어 있어요. 상위 작업이 아니라 부분을 시작하세요.</string>
     <string name="nowPanelBoardMoveParentToBacklog">실제 작업은 부분들이에요. 상위 작업이 아니라 부분을 옮기세요.</string>
     <string name="nowPanelBoardMoveParentToQueue">실제 작업은 부분들이에요. 상위 작업이 아니라 부분을 대기열에 넣으세요.</string>
@@ -3100,6 +3102,7 @@
     <string name="nowPanelBoardMoveStarting">시작하는 중이에요.</string>
     <string name="nowPanelBoardMoveToBacklog">이제 선장님의 말을 기다려요. 막고 있는 작업과 보류는 그대로예요.</string>
     <string name="nowPanelBoardMoveWaitsForYou">선장님을 기다리고 있어요. 작업 기록을 여세요. 옮겨도 그 기다림에 답할 수 없어요.</string>
+    <string name="nowPanelBoardMoveWaitsOnWork">이 단계는 다른 작업이 끝나기를 먼저 기다립니다.</string>
     <string name="nowPanelBoardMovedQueuedBlocked">%1$s을(를) 대기열로 옮겼어요. %2$s이(가) 끝나면 알아서 시작해요.</string>
     <string name="nowPanelBoardMovedQueuedHeld">%1$s을(를) 대기열로 옮겼어요. 보류가 풀리면 알아서 시작해요.</string>
     <string name="nowPanelBoardMovedStartedToBacklog">%1$s을(를) 백로그로 옮겼어요. 작업 내용은 그대로이고, 시작을 누르면 이어서 해요.</string>
@@ -3870,7 +3873,9 @@
     <string name="phoneRowMoveStopDetail">이번 차례를 멈추고 작업 내용은 유지 · 바로</string>
     <string name="phoneRowMoveUnqueueDetail">다시 선장님의 말을 기다림 · 바로</string>
     <string name="phoneRowMoveWaitingNeedsDecision">결정이 준비되어야만 작업이 선장님을 기다림에 들어가요.</string>
+    <string name="phoneRowMoveWaitingOnWorkNotTarget">단계 자체의 대기만 그 단계를 \"다른 작업을 기다림\"에 둡니다.</string>
     <string name="phoneRowMoveWaitsForYou">선장님을 기다리고 있어요. 작업 기록을 여세요. 옮겨도 그 기다림에 답할 수 없어요.</string>
+    <string name="phoneRowMoveWaitsOnWork">이 단계는 다른 작업이 끝나기를 먼저 기다립니다.</string>
     <string name="phoneSSHKeyStorageFailed">이 휴대폰의 키를 읽거나 보관할 수 없어요. 휴대폰 잠금을 해제하고 다시 시도하세요.</string>
     <string name="phoneSampleBand">가상의 작업이 담긴 샘플이에요.</string>
     <string name="phoneSampleCardFridayBody">회원들은 주말 무렵에 가장 많이 열어 봐요. 앞으로 선원들이 금요일에 보낼까요?</string>
@@ -7722,6 +7727,7 @@
     <string name="taskGroupQueued">대기열</string>
     <string name="taskGroupWaiting">선장님을 기다림</string>
     <string name="taskGroupWaitingOnOthers">다른 사람을 기다림</string>
+    <string name="taskGroupWaitingOnWork">다른 작업을 기다림</string>
     <string name="taskGroupWorking">작업 중</string>
     <string name="taskHandedToFirstmate">%1$s을(를) 일등항해사에게 넘겼어요.</string>
     <string name="taskHoldAsksFirst">먼저 묻기</string>

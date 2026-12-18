@@ -2736,6 +2736,7 @@
 "nowPanelBoardEmptyLanded" = "Nothing done this week";
 "nowPanelBoardEmptyQueued" = "Nothing queued";
 "nowPanelBoardEmptyWaiting" = "Nothing waits on you";
+"nowPanelBoardEmptyWaitingOnWork" = "Nothing waits on other work";
 "nowPanelBoardEmptyWorking" = "Nothing working";
 "nowPanelBoardFindLabel" = "Find on task board";
 "nowPanelBoardFindPlaceholder" = "Find a task";
@@ -2769,6 +2770,7 @@
 "nowPanelBoardMoveHeld" = "It is held, so a drag cannot start it. Its record's Start can.";
 "nowPanelBoardMoveNoMergeCard" = "No merge card is up for it, so nothing can finish it from here.";
 "nowPanelBoardMoveNotWaiting" = "Only a ready decision puts a task in Waiting on you.";
+"nowPanelBoardMoveNotWaitingOnWork" = "Only a step's own waits put it in Waiting on other work.";
 "nowPanelBoardMoveParentStart" = "Its parts are already planned. Start a part, not the container.";
 "nowPanelBoardMoveParentToBacklog" = "Its parts are the work. Move a part, not the container.";
 "nowPanelBoardMoveParentToQueue" = "Its parts are the work. Queue a part, not the container.";
@@ -2779,6 +2781,7 @@
 "nowPanelBoardMoveStarting" = "It is starting.";
 "nowPanelBoardMoveToBacklog" = "It now waits for your word. Its blockers and holds stay.";
 "nowPanelBoardMoveWaitsForYou" = "It waits for you. Open its record; moving it cannot answer that wait.";
+"nowPanelBoardMoveWaitsOnWork" = "This step waits for other work to finish first.";
 "nowPanelBoardMovedQueuedBlocked" = "%1$@ moved to Queued. It starts on its own once %2$@ is done.";
 "nowPanelBoardMovedQueuedHeld" = "%1$@ moved to Queued. It starts on its own once its hold ends.";
 "nowPanelBoardMovedStartedToBacklog" = "%1$@ moved to Backlog. Its work is kept; Start picks it up.";
@@ -3459,7 +3462,9 @@
 "phoneRowMoveStopDetail" = "Stops its turn, keeps its work · at once";
 "phoneRowMoveUnqueueDetail" = "Waits for your word again · at once";
 "phoneRowMoveWaitingNeedsDecision" = "Only a ready decision puts a task in Waiting on you.";
+"phoneRowMoveWaitingOnWorkNotTarget" = "Only a step's own waits put it in Waiting on other work.";
 "phoneRowMoveWaitsForYou" = "It waits for you. Open its record; moving it cannot answer that wait.";
+"phoneRowMoveWaitsOnWork" = "This step waits for other work to finish first.";
 "phoneSSHKeyStorageFailed" = "Could not read or keep this phone’s key. Unlock your phone and try again.";
 "phoneSampleBand" = "This is a sample with made-up work.";
 "phoneSampleCardFridayBody" = "Members open it most at the end of the week. Should the crew send it on Fridays from now on?";
@@ -6990,6 +6995,7 @@
 "taskGroupQueued" = "queued";
 "taskGroupWaiting" = "waiting on you";
 "taskGroupWaitingOnOthers" = "waiting on others";
+"taskGroupWaitingOnWork" = "waiting on other work";
 "taskGroupWorking" = "working";
 "taskHandedToFirstmate" = "Handed %1$@ to your first mate.";
 "taskHoldAsksFirst" = "asking first";

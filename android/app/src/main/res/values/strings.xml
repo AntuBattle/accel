@@ -3159,6 +3159,7 @@
     <string name="nowPanelBoardEmptyLanded">Nothing done this week</string>
     <string name="nowPanelBoardEmptyQueued">Nothing queued</string>
     <string name="nowPanelBoardEmptyWaiting">Nothing waits on you</string>
+    <string name="nowPanelBoardEmptyWaitingOnWork">Nothing waits on other work</string>
     <string name="nowPanelBoardEmptyWorking">Nothing working</string>
     <string name="nowPanelBoardFindLabel">Find on task board</string>
     <string name="nowPanelBoardFindPlaceholder">Find a task</string>
@@ -3196,6 +3197,7 @@
     <string name="nowPanelBoardMoveHeld">It is held, so a drag cannot start it. Its record\'s Start can.</string>
     <string name="nowPanelBoardMoveNoMergeCard">No merge card is up for it, so nothing can finish it from here.</string>
     <string name="nowPanelBoardMoveNotWaiting">Only a ready decision puts a task in Waiting on you.</string>
+    <string name="nowPanelBoardMoveNotWaitingOnWork">Only a step\'s own waits put it in Waiting on other work.</string>
     <string name="nowPanelBoardMoveParentStart">Its parts are already planned. Start a part, not the container.</string>
     <string name="nowPanelBoardMoveParentToBacklog">Its parts are the work. Move a part, not the container.</string>
     <string name="nowPanelBoardMoveParentToQueue">Its parts are the work. Queue a part, not the container.</string>
@@ -3206,6 +3208,7 @@
     <string name="nowPanelBoardMoveStarting">It is starting.</string>
     <string name="nowPanelBoardMoveToBacklog">It now waits for your word. Its blockers and holds stay.</string>
     <string name="nowPanelBoardMoveWaitsForYou">It waits for you. Open its record; moving it cannot answer that wait.</string>
+    <string name="nowPanelBoardMoveWaitsOnWork">This step waits for other work to finish first.</string>
     <string name="nowPanelBoardMovedQueuedBlocked">%1$s moved to Queued. It starts on its own once %2$s is done.</string>
     <string name="nowPanelBoardMovedQueuedHeld">%1$s moved to Queued. It starts on its own once its hold ends.</string>
     <string name="nowPanelBoardMovedStartedToBacklog">%1$s moved to Backlog. Its work is kept; Start picks it up.</string>
@@ -4006,7 +4009,9 @@
     <string name="phoneRowMoveStopDetail">Stops its turn, keeps its work · at once</string>
     <string name="phoneRowMoveUnqueueDetail">Waits for your word again · at once</string>
     <string name="phoneRowMoveWaitingNeedsDecision">Only a ready decision puts a task in Waiting on you.</string>
+    <string name="phoneRowMoveWaitingOnWorkNotTarget">Only a step\'s own waits put it in Waiting on other work.</string>
     <string name="phoneRowMoveWaitsForYou">It waits for you. Open its record; moving it cannot answer that wait.</string>
+    <string name="phoneRowMoveWaitsOnWork">This step waits for other work to finish first.</string>
     <string name="phoneSSHKeyStorageFailed">Could not read or keep this phone’s key. Unlock your phone and try again.</string>
     <string name="phoneSampleBand">This is a sample with made-up work.</string>
     <string name="phoneSampleCardFridayBody">Members open it most at the end of the week. Should the crew send it on Fridays from now on?</string>
@@ -7965,6 +7970,7 @@
     <string name="taskGroupQueued">queued</string>
     <string name="taskGroupWaiting">waiting on you</string>
     <string name="taskGroupWaitingOnOthers">waiting on others</string>
+    <string name="taskGroupWaitingOnWork">waiting on other work</string>
     <string name="taskGroupWorking">working</string>
     <string name="taskHandedToFirstmate">Handed %1$s to your first mate.</string>
     <string name="taskHoldAsksFirst">asking first</string>

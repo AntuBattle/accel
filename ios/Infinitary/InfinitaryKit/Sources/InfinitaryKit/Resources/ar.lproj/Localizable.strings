@@ -2736,6 +2736,7 @@
 "nowPanelBoardEmptyLanded" = "لم يكتمل شيء هذا الأسبوع";
 "nowPanelBoardEmptyQueued" = "لا شيء في قائمة الانتظار";
 "nowPanelBoardEmptyWaiting" = "لا شيء بانتظارك";
+"nowPanelBoardEmptyWaitingOnWork" = "لا شيء ينتظر عملًا آخر";
 "nowPanelBoardEmptyWorking" = "لا شيء قيد العمل";
 "nowPanelBoardFindLabel" = "البحث في لوح المهام";
 "nowPanelBoardFindPlaceholder" = "البحث عن مهمة";
@@ -2769,6 +2770,7 @@
 "nowPanelBoardMoveHeld" = "إنها معلّقة، لذا لا يمكن للسحب أن يبدأها. يمكن ذلك بزر «بدء» في سجلها.";
 "nowPanelBoardMoveNoMergeCard" = "لا توجد بطاقة دمج معروضة لها، لذا لا يمكن إنهاؤها من هنا.";
 "nowPanelBoardMoveNotWaiting" = "وحده قرار جاهز يضع مهمة في «بانتظارك».";
+"nowPanelBoardMoveNotWaitingOnWork" = "فقط انتظارات الخطوة نفسها تضعها في «بانتظار عمل آخر».";
 "nowPanelBoardMoveParentStart" = "أجزاؤها مخطط لها بالفعل. ابدأ جزءًا، لا المهمة الحاوية.";
 "nowPanelBoardMoveParentToBacklog" = "أجزاؤها هي العمل. انقل جزءًا، لا المهمة الحاوية.";
 "nowPanelBoardMoveParentToQueue" = "أجزاؤها هي العمل. أضف جزءًا إلى قائمة الانتظار، لا المهمة الحاوية.";
@@ -2779,6 +2781,7 @@
 "nowPanelBoardMoveStarting" = "إنها تبدأ.";
 "nowPanelBoardMoveToBacklog" = "إنها الآن بانتظار كلمتك. يبقى ما يعيقها وما يعلّقها.";
 "nowPanelBoardMoveWaitsForYou" = "إنها بانتظارك. افتح سجلها؛ نقلها لا يجيب عن هذا الانتظار.";
+"nowPanelBoardMoveWaitsOnWork" = "تنتظر هذه الخطوة انتهاء عمل آخر أولًا.";
 "nowPanelBoardMovedQueuedBlocked" = "نُقلت %1$@ إلى قائمة الانتظار. ستبدأ تلقائيًا بعد انتهاء %2$@.";
 "nowPanelBoardMovedQueuedHeld" = "نُقلت %1$@ إلى قائمة الانتظار. ستبدأ تلقائيًا بعد رفع تعليقها.";
 "nowPanelBoardMovedStartedToBacklog" = "نُقلت %1$@ إلى المهام المؤجلة. عملها محفوظ؛ ويستأنفه «بدء».";
@@ -3459,7 +3462,9 @@
 "phoneRowMoveStopDetail" = "يوقف دورها ويحتفظ بعملها · فورًا";
 "phoneRowMoveUnqueueDetail" = "تنتظر كلمتك مجددًا · فورًا";
 "phoneRowMoveWaitingNeedsDecision" = "وحده قرار جاهز يضع مهمة في «بانتظارك».";
+"phoneRowMoveWaitingOnWorkNotTarget" = "فقط انتظارات الخطوة نفسها تضعها في «بانتظار عمل آخر».";
 "phoneRowMoveWaitsForYou" = "إنها بانتظارك. افتح سجلها؛ نقلها لا يجيب عن هذا الانتظار.";
+"phoneRowMoveWaitsOnWork" = "تنتظر هذه الخطوة انتهاء عمل آخر أولًا.";
 "phoneSSHKeyStorageFailed" = "تعذّرت قراءة مفتاح هذا الهاتف أو حفظه. افتح قفل هاتفك وحاول مجددًا.";
 "phoneSampleBand" = "هذا نموذج فيه عمل مختلَق.";
 "phoneSampleCardFridayBody" = "يفتحها الأعضاء أكثر في آخر الأسبوع. هل يرسلها الطاقم يوم الجمعة من الآن؟";
@@ -6990,6 +6995,7 @@
 "taskGroupQueued" = "في قائمة الانتظار";
 "taskGroupWaiting" = "بانتظارك";
 "taskGroupWaitingOnOthers" = "بانتظار الآخرين";
+"taskGroupWaitingOnWork" = "بانتظار عمل آخر";
 "taskGroupWorking" = "قيد العمل";
 "taskHandedToFirstmate" = "سُلّمت %1$@ إلى نائب القبطان.";
 "taskHoldAsksFirst" = "السؤال أولًا";

@@ -2736,6 +2736,7 @@
 "nowPanelBoardEmptyLanded" = "Nada terminado esta semana";
 "nowPanelBoardEmptyQueued" = "Nada en cola";
 "nowPanelBoardEmptyWaiting" = "Nada te espera";
+"nowPanelBoardEmptyWaitingOnWork" = "Nada espera a otro trabajo";
 "nowPanelBoardEmptyWorking" = "Nada en marcha";
 "nowPanelBoardFindLabel" = "Buscar en el tablero de tareas";
 "nowPanelBoardFindPlaceholder" = "Buscar una tarea";
@@ -2769,6 +2770,7 @@
 "nowPanelBoardMoveHeld" = "Está retenida, así que arrastrarla no puede iniciarla. Iniciar en su registro sí puede.";
 "nowPanelBoardMoveNoMergeCard" = "No tiene ninguna tarjeta de fusión a la vista, así que nada puede terminarla desde aquí.";
 "nowPanelBoardMoveNotWaiting" = "Solo una decisión lista pone una tarea en Esperándote.";
+"nowPanelBoardMoveNotWaitingOnWork" = "Solo las esperas propias de un paso lo ponen en «Esperando otro trabajo».";
 "nowPanelBoardMoveParentStart" = "Sus partes ya están planificadas. Inicia una parte, no el contenedor.";
 "nowPanelBoardMoveParentToBacklog" = "Sus partes son el trabajo. Mueve una parte, no el contenedor.";
 "nowPanelBoardMoveParentToQueue" = "Sus partes son el trabajo. Pon en cola una parte, no el contenedor.";
@@ -2779,6 +2781,7 @@
 "nowPanelBoardMoveStarting" = "Se está iniciando.";
 "nowPanelBoardMoveToBacklog" = "Ahora espera tu palabra. Sus bloqueos y retenciones se mantienen.";
 "nowPanelBoardMoveWaitsForYou" = "Te está esperando. Abre su registro; moverla no puede responder a esa espera.";
+"nowPanelBoardMoveWaitsOnWork" = "Este paso espera primero a que termine otro trabajo.";
 "nowPanelBoardMovedQueuedBlocked" = "%1$@ se movió a En cola. Se inicia por su cuenta cuando %2$@ termine.";
 "nowPanelBoardMovedQueuedHeld" = "%1$@ se movió a En cola. Se inicia por su cuenta cuando termine su retención.";
 "nowPanelBoardMovedStartedToBacklog" = "%1$@ se movió a Pendientes. Su trabajo se conserva; Iniciar lo retoma.";
@@ -3459,7 +3462,9 @@
 "phoneRowMoveStopDetail" = "Detiene su turno, conserva su trabajo · al instante";
 "phoneRowMoveUnqueueDetail" = "Vuelve a esperar tu palabra · al instante";
 "phoneRowMoveWaitingNeedsDecision" = "Solo una decisión lista pone una tarea en Esperándote.";
+"phoneRowMoveWaitingOnWorkNotTarget" = "Solo las esperas propias de un paso lo ponen en «Esperando otro trabajo».";
 "phoneRowMoveWaitsForYou" = "Te está esperando. Abre su registro; moverla no puede responder a esa espera.";
+"phoneRowMoveWaitsOnWork" = "Este paso espera primero a que termine otro trabajo.";
 "phoneSSHKeyStorageFailed" = "No se pudo leer ni guardar la clave de este teléfono. Desbloquea tu teléfono y vuelve a intentarlo.";
 "phoneSampleBand" = "Esto es un ejemplo con trabajo inventado.";
 "phoneSampleCardFridayBody" = "Los socios lo abren más al final de la semana. ¿Debería la tripulación enviarlo los viernes a partir de ahora?";
@@ -6990,6 +6995,7 @@
 "taskGroupQueued" = "en cola";
 "taskGroupWaiting" = "esperándote";
 "taskGroupWaitingOnOthers" = "esperando a otros";
+"taskGroupWaitingOnWork" = "esperando otro trabajo";
 "taskGroupWorking" = "trabajando";
 "taskHandedToFirstmate" = "%1$@ pasó a tu primer oficial.";
 "taskHoldAsksFirst" = "la consulta previa";

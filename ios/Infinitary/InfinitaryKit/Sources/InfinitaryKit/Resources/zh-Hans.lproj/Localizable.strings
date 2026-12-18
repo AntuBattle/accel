@@ -2736,6 +2736,7 @@
 "nowPanelBoardEmptyLanded" = "本周没有完成的任务";
 "nowPanelBoardEmptyQueued" = "没有排队的任务";
 "nowPanelBoardEmptyWaiting" = "没有等你处理的事";
+"nowPanelBoardEmptyWaitingOnWork" = "没有等待其他工作的项目";
 "nowPanelBoardEmptyWorking" = "没有进行中的任务";
 "nowPanelBoardFindLabel" = "在任务看板中查找";
 "nowPanelBoardFindPlaceholder" = "查找任务";
@@ -2769,6 +2770,7 @@
 "nowPanelBoardMoveHeld" = "它处于暂缓状态，所以拖动无法开始它。它记录中的“开始”可以。";
 "nowPanelBoardMoveNoMergeCard" = "它没有显示合并卡片，所以无法从这里完成它。";
 "nowPanelBoardMoveNotWaiting" = "只有准备好的决定才会让任务进入“等你处理”。";
+"nowPanelBoardMoveNotWaitingOnWork" = "只有步骤自身的等待才会让它进入“等待其他工作”。";
 "nowPanelBoardMoveParentStart" = "它的各个部分已经计划好了。请开始某个部分，而不是上层任务。";
 "nowPanelBoardMoveParentToBacklog" = "真正的工作在各个部分里。请移动某个部分，而不是上层任务。";
 "nowPanelBoardMoveParentToQueue" = "真正的工作在各个部分里。请把某个部分加入排队，而不是上层任务。";
@@ -2779,6 +2781,7 @@
 "nowPanelBoardMoveStarting" = "它正在开始。";
 "nowPanelBoardMoveToBacklog" = "现在它会等你的指示。它的前置任务和暂缓保持不变。";
 "nowPanelBoardMoveWaitsForYou" = "它在等你。请打开它的记录；移动它无法回应这个等待。";
+"nowPanelBoardMoveWaitsOnWork" = "此步骤要先等其他工作完成。";
 "nowPanelBoardMovedQueuedBlocked" = "%1$@ 已移到“排队中”。%2$@ 完成后它会自动开始。";
 "nowPanelBoardMovedQueuedHeld" = "%1$@ 已移到“排队中”。暂缓结束后它会自动开始。";
 "nowPanelBoardMovedStartedToBacklog" = "%1$@ 已移到待办列表。它的工作已保留；“开始”会接着做。";
@@ -3459,7 +3462,9 @@
 "phoneRowMoveStopDetail" = "停止这一轮，保留工作 · 立即生效";
 "phoneRowMoveUnqueueDetail" = "再次等你的指示 · 立即生效";
 "phoneRowMoveWaitingNeedsDecision" = "只有准备好的决定才会让任务进入“等你处理”。";
+"phoneRowMoveWaitingOnWorkNotTarget" = "只有步骤自身的等待才会让它进入“等待其他工作”。";
 "phoneRowMoveWaitsForYou" = "它在等你。请打开它的记录；移动它无法回应这个等待。";
+"phoneRowMoveWaitsOnWork" = "此步骤要先等其他工作完成。";
 "phoneSSHKeyStorageFailed" = "无法读取或保存这台手机的密钥。请解锁手机后再试一次。";
 "phoneSampleBand" = "这是一个包含虚构工作的示例。";
 "phoneSampleCardFridayBody" = "会员大多在周末前后打开。以后让船员们每周五发送吗？";
@@ -6990,6 +6995,7 @@
 "taskGroupQueued" = "排队中";
 "taskGroupWaiting" = "等你处理";
 "taskGroupWaitingOnOthers" = "等待他人";
+"taskGroupWaitingOnWork" = "等待其他工作";
 "taskGroupWorking" = "处理中";
 "taskHandedToFirstmate" = "已把 %1$@ 交给你的大副。";
 "taskHoldAsksFirst" = "先询问";

@@ -125,7 +125,7 @@ class PhoneTaskList(
 
         /** The home's dated wait line, under a Queued row only, and under a pinned one that would list there, as on the Mac. */
         fun waitLine(of: PhoneTask): String? =
-            if (home(of) == PhoneTaskGroup.queued && of.status == "open") of.queueWait?.line else null
+            if ((home(of) == PhoneTaskGroup.queued || home(of) == PhoneTaskGroup.waitingOnWork) && of.status == "open") of.queueWait?.line else null
     }
 
     /**

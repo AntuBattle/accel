@@ -84,6 +84,27 @@ export type TaskStatusInput = Pick<
   };
 
 /**
+ * Whether an open step for the captain waits on work, not on the captain: its
+ * recorded state is blocked, so the host holds its card down and there is
+ * nothing to confirm yet (docs/required-actions.md, "A step's waits"). A
+ * ready decision, an answer note or a minimized card of the same task still
+ * wait on the captain. Every surface that says "waiting on you" reads this, so
+ * they agree.
+ */
+export function stepWaitsOnWork(
+  task: Pick<TaskView, "status" | "requiredAction" | "waitingCardId"> &
+    Partial<Pick<TaskView, "answerNoteId" | "minimizedCardId">>,
+): boolean {
+  return (
+    task.status === "open" &&
+    task.requiredAction?.state === "blocked" &&
+    !task.waitingCardId &&
+    !task.answerNoteId &&
+    !task.minimizedCardId
+  );
+}
+
+/**
  * Open work's status words, most pressing first: the order a parent's
  * sentence counts its open parts in, and the word it reads from them
  * (INF-6805's plan, items 2 and piece 2).
@@ -181,6 +202,8 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
       task.requiredAction?.result ?? (task.closedReason === "failed" ? "Failed" : ""),
     );
   }
+  if (stepWaitsOnWork(task))
+    return reading("queued", task.queueWait?.line ?? "Waiting for prerequisites");
   if (task.requiredAction)
     return reading(
       "waiting",

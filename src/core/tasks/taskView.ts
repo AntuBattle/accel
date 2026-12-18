@@ -5,6 +5,7 @@ import { captainActionResult } from "@shared/requiredActions";
 import { assignedToFirstmate } from "@shared/routingPolicy";
 import type { ProjectTagView } from "@shared/tags";
 import { cardMerges, taskMovesOf } from "@shared/taskMoves";
+import { stepWaitsOnWork } from "@shared/taskPresentation";
 import {
   BOARD_RECENT_MS,
   type CrewStop,
@@ -21,7 +22,7 @@ import type { PartCounts, TaskRecord } from "../storage/taskRecords";
 import { deliveryViewOf } from "./deliveryView";
 import { standingDependencyWaits } from "./dependencyWaits";
 import { holdingWaits, waitsSince } from "./holdingWaits";
-import { crewFilingStateOf, queueWaitOf } from "./queueWait";
+import { blockedStep, crewFilingStateOf, queueWaitOf } from "./queueWait";
 import { reportHeadline } from "./recordActivity";
 import type { TaskProtocolOptions } from "./taskProtocolOptions";
 import { TaskService } from "./taskService";
@@ -302,14 +303,16 @@ export function viewOf(
   // A declaration remains an operational hold, not proof that a ready
   // decision is available to the captain (FI3-702).
   const captainWait = record.status === "active" && Boolean(record.delivery?.captainWait);
+  // A blocked step's captain gate is held down with its card: nothing waits
+  // on the captain until a prerequisite is dropped and can never clear.
+  const waitsOnWork = blockedStep(record) && !deadBlocker;
   const needsYou =
     !TaskService.isClosed(record) &&
     (answerNote !== undefined ||
       waitingCardId !== null ||
       captainWait ||
       graph.durableDecisions.has(record.id) ||
-      gateCard !== null ||
-      (open && record.gate?.kind === "captain") ||
+      (!waitsOnWork && (gateCard !== null || (open && record.gate?.kind === "captain"))) ||
       deadBlocker);
   const filing = crewFilingStateOf(record, crewFilingOrigin(record, graph) !== undefined, () =>
     options.tasks.starts.stoppedByCaptain(record),
@@ -462,7 +465,11 @@ export function projectViews(
     if (TaskService.isClosed(record)) continue;
     const view = viewed(record);
     if (view.flags.needsYou) entry.needsYou += 1;
-    if (view.answerNoteId || view.waitingCardId || (view.requiredAction && view.status === "open"))
+    if (
+      view.answerNoteId ||
+      view.waitingCardId ||
+      (view.requiredAction && view.status === "open" && !stepWaitsOnWork(view))
+    )
       entry.waitingOnYou += 1;
   }
   // Scratch first, then repo projects oldest first: a stable order a

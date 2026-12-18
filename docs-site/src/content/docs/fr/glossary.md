@@ -129,7 +129,7 @@ source:
   "#task":
     "bc882632075774be"
   "#task-board":
-    "b4b120a22e0f5ee7"
+    "44d02264f3f5853a"
   "#thread":
     "8c87d9a34ac8bb94"
   "#w":
@@ -455,7 +455,7 @@ Voir [Tâches et équipiers](/fr/tasks-and-crewmates/).
 
 ### Tableau des tâches {#task-board}
 
-Une vue plus complète de vos tâches : **En attente de vous** en haut, puis les colonnes Réserve, En attente et En cours.
+Une vue plus complète de vos tâches : **En attente de vous** en haut, puis les colonnes Réserve, En attente, En cours et En attente d’autres travaux.
 Appuyez sur **Ouvrir le tableau des tâches** dans l’en-tête de Tâches.
 Voir [Tâches et équipiers](/fr/tasks-and-crewmates/#the-task-board).
 

@@ -6420,6 +6420,7 @@
   {"said":{"m":"taskGroupQueued"},"words":"queued"},
   {"said":{"m":"taskGroupWaiting"},"words":"waiting on you"},
   {"said":{"m":"taskGroupWaitingOnOthers"},"words":"waiting on others"},
+  {"said":{"m":"taskGroupWaitingOnWork"},"words":"waiting on other work"},
   {"said":{"m":"taskGroupWorking"},"words":"working"},
   {"said":{"m":"taskHandedToFirstmate","a":{"task":"‹task›"}},"words":"Handed ‹task› to your first mate."},
   {"said":{"m":"taskHoldAsksFirst"},"words":"asking first"},

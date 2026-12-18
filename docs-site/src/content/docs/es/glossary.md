@@ -129,7 +129,7 @@ source:
   "#task":
     "bc882632075774be"
   "#task-board":
-    "b4b120a22e0f5ee7"
+    "44d02264f3f5853a"
   "#thread":
     "8c87d9a34ac8bb94"
   "#w":
@@ -455,7 +455,7 @@ Consulta [Tareas y tripulantes](/es/tasks-and-crewmates/).
 
 ### Tablero de tareas {#task-board}
 
-Una vista más completa de tus tareas: **Esperándote** arriba, y luego las columnas Pendientes, En cola y Trabajando.
+Una vista más completa de tus tareas: **Esperándote** arriba, y luego las columnas Pendientes, En cola, Trabajando y Esperando otro trabajo.
 Presiona **Abrir el tablero de tareas** en el encabezado de Tareas.
 Consulta [Tareas y tripulantes](/es/tasks-and-crewmates/#the-task-board).
 

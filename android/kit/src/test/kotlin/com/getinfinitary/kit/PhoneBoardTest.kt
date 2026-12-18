@@ -39,6 +39,34 @@ class PhoneBoardTest {
         return PhoneCard.read(json(value))
     }
 
+    private fun step(state: String): MutableMap<String, Any?> = task("t-step-$state", "INA-12", "Install the new build", "open").also {
+        it["kind"] = "operation"
+        it["startPolicy"] = "on-request"
+        it["requiredAction"] = mapOf("cardId" to "c-step", "state" to state, "result" to "Waiting on you")
+        if (state == "blocked") it["queueWait"] = mapOf("line" to "Waiting for INA-11, INA-9, INA-14 · since Dec 18, 5:58 PM")
+    }
+
+    /**
+     * INA-16's plan, part blocked-step-state, with the captain's pick of a group of its own: a step whose recorded state
+     * is blocked waits on work, so it lists under Waiting on other work and counts nowhere as waiting on the captain,
+     * while a ready or put-off step stays under Waiting on you (`stepWaitsOnWork`, src/shared/taskPresentation.ts).
+     */
+    @Test fun aBlockedStepListsUnderWaitingOnOtherWorkAndIsNotCounted() {
+        val raw = board(listOf(step("blocked"), step("ready"), step("deferred")))
+        assertEquals(PhoneTaskGroup.waitingOnWork, raw.groups["t-step-blocked"])
+        assertEquals(PhoneTaskGroup.waiting, raw.groups["t-step-ready"])
+        assertEquals(PhoneTaskGroup.waiting, raw.groups["t-step-deferred"])
+        assertEquals(2, PhoneProjectFocus.pills(raw).waiting)
+        val blocked = raw.tasks.first { it.id == "t-step-blocked" }
+        val facts = PhoneTaskFacts(blocked, { it })
+        assertEquals("queued", facts.status.mark)
+        assertEquals("Waiting for INA-11, INA-9, INA-14 · since Dec 18, 5:58 PM", facts.status.reason)
+        val list = PhoneTaskList(raw, emptyList())
+        val section = list.parts.first { it.section == PhoneTaskList.Section.group(PhoneTaskGroup.waitingOnWork) }
+        assertEquals(listOf("t-step-blocked"), section.rows.map { it.id })
+        assertEquals(blocked.queueWait?.line, section.waitLine(of = blocked))
+    }
+
     @Test fun aCardPutAsideListsItsTaskUnderWaitingOnYou() {
         val raw = board(listOf(
             task("t-chart", "INF-12", "Chart the northern entrance", "active", "idle"),
