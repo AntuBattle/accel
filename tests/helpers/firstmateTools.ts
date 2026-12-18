@@ -117,6 +117,7 @@ export async function firstmateSeat(crew = toolsCrew()): Promise<{
       gates: () => ({ knowledge: true }),
     },
     installPlugin: async () => "not called",
+    shell: () => async () => "not called",
     broadcastEvent: () => {},
     selfSourceDir: join(paths.userData, "self-source"),
     seats: { pi: seat },

@@ -160,6 +160,8 @@ export type AppPaths = {
   defaultWorkspaceDir: string;
   /** The Firstmate agent's neutral cwd - never a project or worktree. */
   firstmateHomeDir: string;
+  /** The scratch folder the first mate's shell runs in, kept beside its session. */
+  firstmateShellDir: string;
   /** The Firstmate agent's rolling session dir (captain decision Q4). */
   firstmateSessionsDir: string;
   /** The Claude-served seat's own transcript copies and sidecars (W1 S6). */
@@ -221,6 +223,7 @@ export function appPathsFor(userData: string): AppPaths {
     installedCacheDir: join(userData, "cache", "installed"),
     defaultWorkspaceDir: join(userData, "default-workspace"),
     firstmateHomeDir: join(userData, "firstmate", "home"),
+    firstmateShellDir: join(userData, "firstmate", "shell"),
     firstmateSessionsDir: join(userData, "firstmate", "sessions"),
     firstmateClaudeDir: join(userData, "firstmate", "claude"),
     firstmateAntigravityDir: join(userData, "firstmate", "antigravity"),

@@ -29,6 +29,7 @@ import { createPersonalizeTool } from "../pi/personalizeTool";
 import { createInstallPluginTool } from "../pi/pluginTools";
 import { createScheduleTools } from "../pi/scheduleTools";
 import { createSecretTools } from "../pi/secretTools";
+import { createShellTool } from "../pi/shellTool";
 import {
   createFlagDuplicateTool,
   createFlagMissedEscalationTool,
@@ -871,6 +872,11 @@ export function buildFirstmateTools(
             ref: secretAskCardId(null, askId),
           }),
         )
+      : []),
+    // The shell is not a card, a task or a change of the captain's, so it
+    // notes no delivery: a turn that only looked still ends with its sentence.
+    ...(host.options.shell
+      ? [createShellTool(host.options.shell(() => host.asks.current()?.text ?? ""))]
       : []),
     createCorrectionTool(async (request) =>
       host.options.correctionCase

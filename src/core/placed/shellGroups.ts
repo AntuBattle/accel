@@ -1,3 +1,4 @@
+import { FIRSTMATE_SESSION_ID } from "@shared/observe";
 import { hostPlatform } from "../platform";
 import { TaskService } from "../tasks/taskService";
 import { descendsFrom, type ProcessReading, readProcesses } from "./processResources";
@@ -60,10 +61,14 @@ export class ShellGroups {
 
 /**
  * The home's shell groups, each the crew's while its task is open and
- * forgotten once it closes or is removed.
+ * forgotten once it closes or is removed; the first mate's are kept for as
+ * long as the app runs.
  */
 export function shellGroupsOf(tasks: Pick<TaskService, "get" | "onChange">): ShellGroups {
   const groups = new ShellGroups((owner) => {
+    // The first mate's shell has no task to close, so its groups are the
+    // crew's until Accel quits (docs/axi-commands.md, "Never the crew's").
+    if (owner === FIRSTMATE_SESSION_ID) return true;
     const record = tasks.get(owner);
     return record !== undefined && !TaskService.isClosed(record);
   });

@@ -915,7 +915,9 @@ export function toolContent(output: ToolOutput) {
  * its test pins it against the live agent's tools on both runtimes, so a
  * change to the set stays deliberate.
  *
- * Contract v2: no bash or direct filesystem reads; locate_project
+ * Contract v2: no client bash or direct filesystem reads; `shell` is the
+ * app's own, one tool for both runtimes (`docs/orchestrator-contract.md`,
+ * "The first mate's shell"); locate_project
  * remains a typed operation; CI state rides crew_status. flag_missed_escalation (PoC-2
  * C3) is the confirmed missed-escalation label. The task graph
  * (task-system P2) adds four: create_task, update_task, link_tasks, and the
@@ -952,6 +954,7 @@ export const FIRSTMATE_TOOLS: readonly { name: string; module: string }[] = [
   { name: "integrations", module: "src/core/pi/integrationTools.ts" },
   { name: "use_integration", module: "src/core/pi/integrationTools.ts" },
   { name: "ask_secret", module: "src/core/pi/secretTools.ts" },
+  { name: "shell", module: "src/core/pi/shellTool.ts" },
   { name: "correction_case", module: "src/core/pi/correctionTool.ts" },
   { name: "app_state", module: "src/core/pi/appTools.ts" },
   { name: "app_change", module: "src/core/pi/appTools.ts" },

@@ -13,6 +13,7 @@ import type { AppPaths } from "../paths";
 import type { AppToolsDelegate } from "../pi/appTools";
 import type { PersonalizeDelegate } from "../pi/personalizeTool";
 import type { SecretAskReach } from "../pi/secretTools";
+import type { ShellRun } from "../pi/shellTool";
 import type { ModelRuntime } from "../pi/types";
 import type { PluginInstallRequest } from "../plugins/pluginInstaller";
 import type { ShellPreferencesService } from "../preferences/shellPreferences";
@@ -49,6 +50,11 @@ export type FirstmateAgentOptions = {
    * retry or a notice it did not record.
    */
   answerDelivery?: "observe";
+  /**
+   * The first mate's shell (`firstmateShell`), always served where the home
+   * provides it; absent in the tests that have no jobs to run it through.
+   */
+  shell?: (captain: () => string) => ShellRun;
   /** The durable inbox; the agent drains its own "firstmate" lane. */
   inbox: InboxStore;
   /**
