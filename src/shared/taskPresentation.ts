@@ -14,6 +14,8 @@ export type TaskStatus =
   | "waiting"
   | "done"
   | "dropped";
+const WAITING_FOR_PREREQUISITES = "Waiting for prerequisites";
+
 export type TaskStatusReading = {
   mark: TaskStatus;
   word: string;
@@ -203,11 +205,11 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
     );
   }
   if (stepWaitsOnWork(task))
-    return reading("queued", task.queueWait?.line ?? "Waiting for prerequisites");
+    return reading("queued", task.queueWait?.line ?? WAITING_FOR_PREREQUISITES);
   if (task.requiredAction)
     return reading(
       "waiting",
-      task.requiredAction.state === "blocked" ? "Waiting for prerequisites" : "",
+      task.requiredAction.state === "blocked" ? WAITING_FOR_PREREQUISITES : "",
     );
   if (task.answerNoteId)
     return {

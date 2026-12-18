@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { countedAs, type NowGroupInput, nowGroupOf } from "./nowPanel";
-import type { ProjectView, TaskView } from "./tasks";
 import { stepWaitsOnWork, taskStatusOf } from "./taskPresentation";
+import type { ProjectView, TaskView } from "./tasks";
 import { presentProjects } from "./taskWaiting";
 
 // INA-16's plan, part blocked-step-state, the rule the captain asked for:

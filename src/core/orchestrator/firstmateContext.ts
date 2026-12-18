@@ -1398,6 +1398,7 @@ function scheduleTextOf(record: ScheduleRecord): string {
 function indexStatus(record: TaskRecord): string {
   if (record.status === "active") return record.activity ?? "active";
   if (record.status === "open") {
+    // i18n-exempt: index text served to the model, which stays English.
     if (blockedStep(record)) return "waiting on its prerequisites";
     if (record.kind === "decision") return "waiting on you";
     if (record.gate?.kind === "captain") return "waiting on you";

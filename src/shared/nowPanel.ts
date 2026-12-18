@@ -54,6 +54,7 @@ export type NowGroup = (typeof NOW_GROUPS)[number];
 /** The group's label as the panel prints it. */
 export const NOW_GROUP_LABELS: Record<NowGroup, string> = {
   waiting: "waiting on you",
+  // i18n-exempt: the English the app's own commands answer, as the line above says.
   waitingOnWork: "waiting on other work",
   working: "working",
   queued: "queued",
