@@ -169,7 +169,8 @@ export function firstmateShell(
       ran.stop ? { ...action, hook: hookAction(ran.stop.answer, ran.stop) } : action,
       signal,
     );
-    if (!verdict.run) return refuse(refusalWords(verdict, ran.stop, beforeWords(ran.notes), action.cut === true));
+    if (!verdict.run)
+      return refuse(refusalWords(verdict, ran.stop, beforeWords(ran.notes), action.cut === true));
     const asked = askId();
     let endedAlready = false;
     const outcome = await options.run({
@@ -183,7 +184,8 @@ export function firstmateShell(
         calls.jobEnded(callId, end);
       },
     });
-    if (outcome.kind !== "done" && asked && !endedAlready) options.waits.started(asked, outcome.jobId);
+    if (outcome.kind !== "done" && asked && !endedAlready)
+      options.waits.started(asked, outcome.jobId);
     calls.answered(
       callId,
       outcome.kind === "done" ? { exitCode: outcome.exitCode } : { jobId: outcome.jobId },
