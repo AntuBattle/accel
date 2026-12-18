@@ -7023,7 +7023,7 @@
     <string name="settingsSubscriptionsOneAtATime">mỗi lần một</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">mỗi lần một · chưa có cái nào đang dùng</string>
     <string name="settingsSubscriptionsPaused">tạm dừng</string>
-    <string name="settingsSubscriptionsPersonalResourcesDescription">Các cuộc trò chuyện mới của thủy thủ dùng chỉ dẫn và kỹ năng chung của máy tính nơi thuyền phó ở, cùng kỹ năng của các plugin tác nhân bạn đã bật ở đó. Các máy tính khác chạy việc sẽ giữ một bản sao, chỉ gửi lại khi có thay đổi. Quy tắc thủy thủ đoàn điều phối việc bàn giao; tệp của bạn định hướng phong cách và đánh giá.</string>
+    <string name="settingsSubscriptionsPersonalResourcesDescription">Các cuộc trò chuyện mới của thủy thủ và cuộc trò chuyện kế tiếp của thuyền phó dùng chỉ dẫn và kỹ năng chung của máy tính nơi thuyền phó ở, cùng kỹ năng của các plugin tác nhân bạn đã bật ở đó. AGENTS.md và CLAUDE.md của Claude được đọc cùng nhau. Các máy tính khác chạy việc sẽ giữ một bản sao, chỉ gửi lại khi có thay đổi. Quy tắc thủy thủ đoàn điều phối việc bàn giao; các tệp của bạn định hướng phong cách và đánh giá.</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">Chỉ dẫn và kỹ năng chung</string>
     <string name="settingsSubscriptionsReaderEmpty">Trình đọc hạn mức của bạn không thấy hạn mức nào để hiển thị, nên Accel không đo mục này.</string>
     <string name="settingsSubscriptionsReaderFailed">Trình đọc hạn mức của bạn dừng vì gặp sự cố, nên lần này chưa đọc được hạn mức.</string>

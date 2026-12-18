@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFileSync, statSync } from "node:fs";
+import { readFileSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { HERE } from "@shared/deviceNames";
@@ -22,7 +22,10 @@ export const PERSONAL_INSTRUCTION_FILES = [
 export const PERSONAL_FILE_BYTES = 128 * 1024;
 export type PersonalResourceDigests = { instructions: string | null; skills: string };
 export type PersonalResources = {
+  /** The instruction files read as one text: a single file as it is, several with each one's path above it. */
   instructions?: ProjectInstructions;
+  /** Each file `instructions` joins, in the order read; the set that travels to a computer carries each by its own path. */
+  instructionFiles: ProjectInstructions[];
   skills: { name: string; dir: string }[];
   /** The skills of the person's turned-on Claude Code plugins, each plugin's own (`claudePlugins.ts`). */
   plugins: ClaudePlugin[];
@@ -67,6 +70,44 @@ function read(path: string): string | undefined {
 }
 
 /**
+ * The person's own agent folders each keep a global instruction file, and a
+ * person who uses two agents keeps both: `AGENTS.md` and Claude Code's
+ * `CLAUDE.md` are read together. Codex's file is the fallback for a person
+ * who keeps neither. A link, or a copy, of a file already read adds nothing.
+ */
+function readInstructionFiles(home: string): ProjectInstructions[] {
+  const [shared, claude, codex] = PERSONAL_INSTRUCTION_FILES;
+  const files: ProjectInstructions[] = [];
+  const seen = new Set<string>();
+  for (const name of [shared, claude]) {
+    const path = join(home, name);
+    const content = read(path);
+    if (content === undefined) continue;
+    let real = path;
+    try {
+      real = realpathSync(path);
+    } catch {}
+    if (seen.has(real) || files.some((file) => file.content === content)) continue;
+    seen.add(real);
+    files.push({ path, content });
+  }
+  if (files.length > 0) return files;
+  const path = join(home, codex);
+  const content = read(path);
+  return content === undefined ? [] : [{ path, content }];
+}
+
+function joinInstructions(files: readonly ProjectInstructions[]): ProjectInstructions | undefined {
+  const [only, ...more] = files;
+  if (!only) return undefined;
+  if (more.length === 0) return only;
+  return {
+    path: files.map((file) => file.path).join(", "),
+    content: files.map((file) => `<!-- ${file.path} -->\n${file.content}`).join("\n\n"),
+  };
+}
+
+/**
  * Read only this running user's home. Of settings, only which Claude Code
  * plugins are on; never hooks, MCP configuration or any other plugin part.
  */
@@ -76,14 +117,8 @@ export function personalResources(
   // Unknown is never on: a caller that read no setting serves no plugin.
   source: PersonalPluginSource = { enabled: undefined },
 ): PersonalResources {
-  let instructions: ProjectInstructions | undefined;
-  for (const name of PERSONAL_INSTRUCTION_FILES) {
-    const path = join(home, name);
-    const content = read(path);
-    if (content === undefined) continue;
-    instructions = { path, content };
-    break;
-  }
+  const instructionFiles = readInstructionFiles(home);
+  const instructions = joinInstructions(instructionFiles);
   const folders = skillFolders([join(home, ".agents", "skills"), join(home, ".claude", "skills")]);
   const skills = folders
     // The skill `accel-axi setup` writes is the person's own: it points
@@ -123,6 +158,7 @@ export function personalResources(
   }));
   return {
     ...(instructions ? { instructions } : {}),
+    instructionFiles,
     skills: skills.map(({ name, dir }) => ({ name, dir })),
     plugins: plugins.map((plugin) => ({
       ...plugin,

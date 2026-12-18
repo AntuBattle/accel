@@ -6330,7 +6330,7 @@
 "settingsSubscriptionsOneAtATime" = "mỗi lần một";
 "settingsSubscriptionsOneAtATimeNoneActive" = "mỗi lần một · chưa có cái nào đang dùng";
 "settingsSubscriptionsPaused" = "tạm dừng";
-"settingsSubscriptionsPersonalResourcesDescription" = "Các cuộc trò chuyện mới của thủy thủ dùng chỉ dẫn và kỹ năng chung của máy tính nơi thuyền phó ở, cùng kỹ năng của các plugin tác nhân bạn đã bật ở đó. Các máy tính khác chạy việc sẽ giữ một bản sao, chỉ gửi lại khi có thay đổi. Quy tắc thủy thủ đoàn điều phối việc bàn giao; tệp của bạn định hướng phong cách và đánh giá.";
+"settingsSubscriptionsPersonalResourcesDescription" = "Các cuộc trò chuyện mới của thủy thủ và cuộc trò chuyện kế tiếp của thuyền phó dùng chỉ dẫn và kỹ năng chung của máy tính nơi thuyền phó ở, cùng kỹ năng của các plugin tác nhân bạn đã bật ở đó. AGENTS.md và CLAUDE.md của Claude được đọc cùng nhau. Các máy tính khác chạy việc sẽ giữ một bản sao, chỉ gửi lại khi có thay đổi. Quy tắc thủy thủ đoàn điều phối việc bàn giao; các tệp của bạn định hướng phong cách và đánh giá.";
 "settingsSubscriptionsPersonalResourcesTitle" = "Chỉ dẫn và kỹ năng chung";
 "settingsSubscriptionsReaderEmpty" = "Trình đọc hạn mức của bạn không thấy hạn mức nào để hiển thị, nên Accel không đo mục này.";
 "settingsSubscriptionsReaderFailed" = "Trình đọc hạn mức của bạn dừng vì gặp sự cố, nên lần này chưa đọc được hạn mức.";

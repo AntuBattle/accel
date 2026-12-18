@@ -6330,7 +6330,7 @@
 "settingsSubscriptionsOneAtATime" = "uma por vez";
 "settingsSubscriptionsOneAtATimeNoneActive" = "uma por vez · nenhuma ativa";
 "settingsSubscriptionsPaused" = "pausada";
-"settingsSubscriptionsPersonalResourcesDescription" = "As novas conversas dos tripulantes usam as instruções e habilidades globais do computador onde mora seu imediato, junto com as habilidades dos plugins de agente que você ativou lá. Os outros computadores que executam trabalho guardam uma cópia, enviada de novo só quando ela muda. As regras da tripulação regem a entrega; seu arquivo orienta o estilo e o julgamento.";
+"settingsSubscriptionsPersonalResourcesDescription" = "As novas conversas dos tripulantes e a próxima conversa do seu imediato usam as instruções e habilidades globais do computador onde mora seu imediato, junto com as habilidades dos plugins de agente que você ativou lá. Seu AGENTS.md e o CLAUDE.md do Claude são lidos juntos. Os outros computadores que executam trabalho guardam uma cópia, enviada de novo só quando ela muda. As regras da tripulação regem a entrega; seus arquivos orientam o estilo e o julgamento.";
 "settingsSubscriptionsPersonalResourcesTitle" = "Instruções e habilidades globais";
 "settingsSubscriptionsReaderEmpty" = "Seu leitor de franquia não encontrou franquia para mostrar, então o Accel não a mede.";
 "settingsSubscriptionsReaderFailed" = "Seu leitor de franquia parou com um erro, então a franquia não foi lida desta vez.";

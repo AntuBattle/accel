@@ -7483,7 +7483,7 @@
     <string name="settingsSubscriptionsOneAtATime">uma por vez</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">uma por vez · nenhuma ativa</string>
     <string name="settingsSubscriptionsPaused">pausada</string>
-    <string name="settingsSubscriptionsPersonalResourcesDescription">As novas conversas dos tripulantes usam as instruções e habilidades globais do computador onde mora seu imediato, junto com as habilidades dos plugins de agente que você ativou lá. Os outros computadores que executam trabalho guardam uma cópia, enviada de novo só quando ela muda. As regras da tripulação regem a entrega; seu arquivo orienta o estilo e o julgamento.</string>
+    <string name="settingsSubscriptionsPersonalResourcesDescription">As novas conversas dos tripulantes e a próxima conversa do seu imediato usam as instruções e habilidades globais do computador onde mora seu imediato, junto com as habilidades dos plugins de agente que você ativou lá. Seu AGENTS.md e o CLAUDE.md do Claude são lidos juntos. Os outros computadores que executam trabalho guardam uma cópia, enviada de novo só quando ela muda. As regras da tripulação regem a entrega; seus arquivos orientam o estilo e o julgamento.</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">Instruções e habilidades globais</string>
     <string name="settingsSubscriptionsReaderEmpty">Seu leitor de franquia não encontrou franquia para mostrar, então o Accel não a mede.</string>
     <string name="settingsSubscriptionsReaderFailed">Seu leitor de franquia parou com um erro, então a franquia não foi lida desta vez.</string>
