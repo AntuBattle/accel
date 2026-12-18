@@ -5,9 +5,27 @@ source:
   "#what-your-first-mate-does":
     "445bb8c333154838"
   "#what-it-leaves-to-the-crew":
-    "b5449effe754d86b"
+    "06c7f343fceb85db"
   "#talking-to-your-first-mate":
     "112ae9108f936249"
+  "#take-back-a-message":
+    "582900af3a0f234f"
+  "#add-pictures-and-files":
+    "db34374a8b8bda8c"
+  "#talk-instead-of-typing":
+    "3adc744187b46873"
+  "#answer-it-on-a-card":
+    "677d2fa50dbf1d37"
+  "#the-whole-conversation":
+    "4b139bdd46dd4da0"
+  "#choosing-its-model":
+    "72df05391e84e110"
+  "#keep-its-computer-on":
+    "08c683de7b7b2fe4"
+你的大副不会编辑你的文件，也不会阅读你的代码。
+它可以运行你已登录的命令行工具，例如 GitLab 或 GitHub 的，用来查找信息；也可以做你用自己的话要求的小改动，例如在合并请求下留一条评论。
+你的钩子、管理员的规则和“**船员操作**”适用于它运行的每条命令，在“**先询问**”下，每条命令都会被拒绝。
+凡是需要你项目的文件、需要构建或需要查看哪里出了问题的事，都会交给船员。
   "#take-back-a-message":
     "582900af3a0f234f"
   "#add-pictures-and-files":

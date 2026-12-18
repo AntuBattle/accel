@@ -5,9 +5,27 @@ source:
   "#what-your-first-mate-does":
     "445bb8c333154838"
   "#what-it-leaves-to-the-crew":
-    "b5449effe754d86b"
+    "06c7f343fceb85db"
   "#talking-to-your-first-mate":
     "112ae9108f936249"
+  "#take-back-a-message":
+    "582900af3a0f234f"
+  "#add-pictures-and-files":
+    "db34374a8b8bda8c"
+  "#talk-instead-of-typing":
+    "3adc744187b46873"
+  "#answer-it-on-a-card":
+    "677d2fa50dbf1d37"
+  "#the-whole-conversation":
+    "4b139bdd46dd4da0"
+  "#choosing-its-model":
+    "72df05391e84e110"
+  "#keep-its-computer-on":
+    "08c683de7b7b2fe4"
+Thuyền phó của bạn không sửa tệp và không đọc mã nguồn của bạn.
+Nó có thể chạy một công cụ dòng lệnh mà bạn đã đăng nhập sẵn, như của GitLab hay GitHub, để tra cứu điều gì đó, và thực hiện một thay đổi nhỏ bạn đã nhờ bằng lời của chính bạn, như một bình luận trên yêu cầu hợp nhất.
+Hook của bạn, quy tắc của quản trị viên và **Thao tác của thủy thủ đoàn** áp dụng cho từng lệnh nó chạy, và với **Hỏi trước** thì mọi lệnh đều bị từ chối.
+Mọi việc cần đến tệp của dự án, một lần build hay việc xem xét điều gì đã trục trặc đều được giao cho một thủy thủ.
   "#take-back-a-message":
     "582900af3a0f234f"
   "#add-pictures-and-files":

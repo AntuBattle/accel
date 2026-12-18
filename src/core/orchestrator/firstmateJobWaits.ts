@@ -15,8 +15,6 @@ export const FIRSTMATE_JOB_WAIT_MS = 10 * 60_000;
 
 export class FirstmateJobWaits {
   private readonly running = new Map<string, Map<string, number>>();
-  /** Jobs that ended before their start was recorded, so a quick job never leaves a stale wait. */
-  private readonly endedFirst = new Set<string>();
 
   constructor(
     private readonly now: () => number = Date.now,
@@ -24,7 +22,6 @@ export class FirstmateJobWaits {
   ) {}
 
   started(askId: string, jobId: string): void {
-    if (this.endedFirst.delete(jobId)) return;
     const jobs = this.running.get(askId) ?? new Map<string, number>();
     jobs.set(jobId, this.now());
     this.running.set(askId, jobs);
@@ -36,7 +33,6 @@ export class FirstmateJobWaits {
       if (jobs.size === 0) this.running.delete(askId);
       return;
     }
-    this.endedFirst.add(jobId);
   }
 
   waiting(askId: string): boolean {

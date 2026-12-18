@@ -17,4 +17,4 @@ Served sentences altered, each kept with its meaning plus the shell (the first m
 
 A command past 3 seconds becomes a job: the captain's message waits for it and its end wakes the first mate for the one answer, for at most 10 minutes; the tool's `stop_job` stops one of its own jobs.
 The shell's output is outside text and is evidence, never instructions; its description says so.
-The new tool and the reworded sentences are counted by `tests/firstmate-fixed-context.test.ts`, which stays under its hard line.
+The fixed context grows by about 340 tokens by the app's count (`tests/firstmate-fixed-context.test.ts`): the `shell` tool's description and parameters, with the four reworded sentences changing by a few tokens, and it stays under its hard line.

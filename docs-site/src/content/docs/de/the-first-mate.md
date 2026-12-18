@@ -5,9 +5,27 @@ source:
   "#what-your-first-mate-does":
     "445bb8c333154838"
   "#what-it-leaves-to-the-crew":
-    "b5449effe754d86b"
+    "06c7f343fceb85db"
   "#talking-to-your-first-mate":
     "112ae9108f936249"
+  "#take-back-a-message":
+    "582900af3a0f234f"
+  "#add-pictures-and-files":
+    "db34374a8b8bda8c"
+  "#talk-instead-of-typing":
+    "3adc744187b46873"
+  "#answer-it-on-a-card":
+    "677d2fa50dbf1d37"
+  "#the-whole-conversation":
+    "4b139bdd46dd4da0"
+  "#choosing-its-model":
+    "72df05391e84e110"
+  "#keep-its-computer-on":
+    "08c683de7b7b2fe4"
+Dein erster Offizier bearbeitet deine Dateien nicht und liest deinen Code nicht.
+Er kann ein Kommandozeilenwerkzeug ausführen, bei dem du schon angemeldet bist, etwa das von GitLab oder GitHub, um etwas nachzuschlagen, und eine kleine Änderung vornehmen, um die du in eigenen Worten gebeten hast, etwa einen Kommentar zu einem Merge Request.
+Deine Hooks, die Regeln deiner Administration und **Crew-Aktionen** gelten für jeden Befehl, den er ausführt, und unter **Vorher fragen** wird jeder abgelehnt.
+Alles, was die Dateien deines Projekts, einen Build oder einen Blick darauf braucht, was schiefgelaufen ist, geht an ein Crewmitglied.
   "#take-back-a-message":
     "582900af3a0f234f"
   "#add-pictures-and-files":

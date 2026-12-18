@@ -16,7 +16,9 @@ It is drawn in the middle of the window, and it runs your crew.
 
 ## What it leaves to the crew
 
-Your first mate does not edit your files, read your code, or run anything in your project.
+Your first mate does not edit your files or read your code.
+It can run a command-line tool you already signed in to, such as GitLab's or GitHub's, to look something up, and make a small change you asked for in your own words, such as a comment on a merge request.
+Your hooks, your administrator's rules and **Crew actions** apply to each command it runs, and under **Ask first** every one is refused.
 Anything that needs your project's files, a build or a look at what went wrong goes to a crewmate.
 Each crewmate works in its own working copy of your project, so your own files stay as they are.
 See [Tasks and crewmates](/tasks-and-crewmates/).

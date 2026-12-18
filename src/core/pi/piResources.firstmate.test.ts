@@ -204,10 +204,11 @@ describe("FIRSTMATE_PROMPT_CORE (contract v1)", () => {
     );
     expect(core).not.toContain("ask, escalate, or delegate");
     // INF-3926 finding 4: two first mate answers given as fact with nothing
+    // (the shell joins the ways to look it up with the first mate's own shell)
     // read first were both wrong; a factual answer is looked up first, or
     // says plainly that it was not checked.
     expect(core).toContain(
-      "Before answering a factual question, look it up (the context, a typed lookup or a delegated read), or say plainly that you have not checked.",
+      "Before answering a factual question, look it up (the context, a typed lookup, your shell or a delegated read), or say plainly that you have not checked.",
     );
     // INF-7759: the captain read "I haven't checked this myself, so I
     // started a read-only crewmate" as redundant; a started read is told as

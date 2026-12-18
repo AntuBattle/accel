@@ -5,9 +5,27 @@ source:
   "#what-your-first-mate-does":
     "445bb8c333154838"
   "#what-it-leaves-to-the-crew":
-    "b5449effe754d86b"
+    "06c7f343fceb85db"
   "#talking-to-your-first-mate":
     "112ae9108f936249"
+  "#take-back-a-message":
+    "582900af3a0f234f"
+  "#add-pictures-and-files":
+    "db34374a8b8bda8c"
+  "#talk-instead-of-typing":
+    "3adc744187b46873"
+  "#answer-it-on-a-card":
+    "677d2fa50dbf1d37"
+  "#the-whole-conversation":
+    "4b139bdd46dd4da0"
+  "#choosing-its-model":
+    "72df05391e84e110"
+  "#keep-its-computer-on":
+    "08c683de7b7b2fe4"
+你的大副不會編輯你的檔案，也不會讀你的程式碼。
+它可以執行你已登入的命令列工具，例如 GitLab 或 GitHub 的，用來查找資訊；也可以做你用自己的話要求的小改動，例如在合併請求下留一則留言。
+你的 hook、管理員的規則和 **船員操作** 適用於它執行的每個指令，在 **先問過你** 之下，每個指令都會被拒絕。
+凡是需要你專案的檔案、需要建置，或需要查看哪裡出錯的事，都會交給船員。
   "#take-back-a-message":
     "582900af3a0f234f"
   "#add-pictures-and-files":

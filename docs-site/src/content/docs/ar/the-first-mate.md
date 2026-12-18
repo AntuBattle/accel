@@ -5,9 +5,27 @@ source:
   "#what-your-first-mate-does":
     "445bb8c333154838"
   "#what-it-leaves-to-the-crew":
-    "b5449effe754d86b"
+    "06c7f343fceb85db"
   "#talking-to-your-first-mate":
     "112ae9108f936249"
+  "#take-back-a-message":
+    "582900af3a0f234f"
+  "#add-pictures-and-files":
+    "db34374a8b8bda8c"
+  "#talk-instead-of-typing":
+    "3adc744187b46873"
+  "#answer-it-on-a-card":
+    "677d2fa50dbf1d37"
+  "#the-whole-conversation":
+    "4b139bdd46dd4da0"
+  "#choosing-its-model":
+    "72df05391e84e110"
+  "#keep-its-computer-on":
+    "08c683de7b7b2fe4"
+لا يعدّل نائب القبطان ملفاتك ولا يقرأ شيفرتك.
+يمكنه تشغيل أداة سطر أوامر سجّلت الدخول إليها بالفعل، مثل أداة GitLab أو GitHub، ليبحث عن معلومة، وإجراء تغيير صغير طلبته بكلماتك، مثل تعليق على طلب دمج.
+تسري خطافاتك (Hooks) وقواعد مسؤولك و**إجراءات الطاقم** على كل أمر يشغّله، وتحت **السؤال أولًا** يُرفض كل أمر منها.
+كل ما يحتاج إلى ملفات مشروعك، أو إلى بناء، أو إلى نظرة في سبب الخلل، يذهب إلى فرد من الطاقم.
   "#take-back-a-message":
     "582900af3a0f234f"
   "#add-pictures-and-files":

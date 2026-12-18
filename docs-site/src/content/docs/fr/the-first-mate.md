@@ -5,9 +5,27 @@ source:
   "#what-your-first-mate-does":
     "445bb8c333154838"
   "#what-it-leaves-to-the-crew":
-    "b5449effe754d86b"
+    "06c7f343fceb85db"
   "#talking-to-your-first-mate":
     "112ae9108f936249"
+  "#take-back-a-message":
+    "582900af3a0f234f"
+  "#add-pictures-and-files":
+    "db34374a8b8bda8c"
+  "#talk-instead-of-typing":
+    "3adc744187b46873"
+  "#answer-it-on-a-card":
+    "677d2fa50dbf1d37"
+  "#the-whole-conversation":
+    "4b139bdd46dd4da0"
+  "#choosing-its-model":
+    "72df05391e84e110"
+  "#keep-its-computer-on":
+    "08c683de7b7b2fe4"
+Votre second ne modifie pas vos fichiers et ne lit pas votre code.
+Il peut exécuter un outil en ligne de commande auquel vous êtes déjà connecté, comme celui de GitLab ou de GitHub, pour chercher une information, et faire un petit changement que vous avez demandé avec vos propres mots, comme un commentaire sur une demande de fusion.
+Vos hooks, les règles de votre administrateur et **Actions de l’équipage** s’appliquent à chaque commande qu’il exécute, et avec **Demander d’abord**, elles sont toutes refusées.
+Tout ce qui demande les fichiers de votre projet, une compilation ou un examen de ce qui n’a pas marché revient à un équipier.
   "#take-back-a-message":
     "582900af3a0f234f"
   "#add-pictures-and-files":

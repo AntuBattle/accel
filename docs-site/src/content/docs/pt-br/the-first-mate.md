@@ -5,9 +5,27 @@ source:
   "#what-your-first-mate-does":
     "445bb8c333154838"
   "#what-it-leaves-to-the-crew":
-    "b5449effe754d86b"
+    "06c7f343fceb85db"
   "#talking-to-your-first-mate":
     "112ae9108f936249"
+  "#take-back-a-message":
+    "582900af3a0f234f"
+  "#add-pictures-and-files":
+    "db34374a8b8bda8c"
+  "#talk-instead-of-typing":
+    "3adc744187b46873"
+  "#answer-it-on-a-card":
+    "677d2fa50dbf1d37"
+  "#the-whole-conversation":
+    "4b139bdd46dd4da0"
+  "#choosing-its-model":
+    "72df05391e84e110"
+  "#keep-its-computer-on":
+    "08c683de7b7b2fe4"
+Seu imediato não edita seus arquivos nem lê seu código.
+Ele pode executar uma ferramenta de linha de comando em que você já entrou, como a do GitLab ou a do GitHub, para consultar algo, e fazer uma pequena mudança que você pediu com as suas próprias palavras, como um comentário em um pedido de mesclagem.
+Seus hooks, as regras do seu administrador e **Ações da tripulação** valem para cada comando que ele executa, e em **Perguntar antes** todos são recusados.
+Tudo o que precisa dos arquivos do seu projeto, de um build ou de uma olhada no que deu errado vai para um tripulante.
   "#take-back-a-message":
     "582900af3a0f234f"
   "#add-pictures-and-files":

@@ -5,9 +5,27 @@ source:
   "#what-your-first-mate-does":
     "445bb8c333154838"
   "#what-it-leaves-to-the-crew":
-    "b5449effe754d86b"
+    "06c7f343fceb85db"
   "#talking-to-your-first-mate":
     "112ae9108f936249"
+  "#take-back-a-message":
+    "582900af3a0f234f"
+  "#add-pictures-and-files":
+    "db34374a8b8bda8c"
+  "#talk-instead-of-typing":
+    "3adc744187b46873"
+  "#answer-it-on-a-card":
+    "677d2fa50dbf1d37"
+  "#the-whole-conversation":
+    "4b139bdd46dd4da0"
+  "#choosing-its-model":
+    "72df05391e84e110"
+  "#keep-its-computer-on":
+    "08c683de7b7b2fe4"
+Tu primer oficial no edita tus archivos ni lee tu código.
+Puede ejecutar una herramienta de línea de comandos en la que ya iniciaste sesión, como la de GitLab o la de GitHub, para consultar algo, y hacer un cambio pequeño que pediste con tus propias palabras, como un comentario en una solicitud de fusión.
+Tus hooks, las reglas de tu administrador y **Acciones de la tripulación** se aplican a cada comando que ejecuta, y con **Preguntar antes** se rechazan todos.
+Todo lo que necesite los archivos de tu proyecto, una compilación o mirar qué salió mal va a un tripulante.
   "#take-back-a-message":
     "582900af3a0f234f"
   "#add-pictures-and-files":

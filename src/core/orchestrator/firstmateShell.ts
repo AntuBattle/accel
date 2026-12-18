@@ -1,9 +1,10 @@
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import type { GateAction, GateVerdict } from "@shared/actionGate";
 import type { CrewApproval } from "@shared/approvalMode";
 import type { ShellAuditBody } from "@shared/auditEvents";
 import { FIRSTMATE_SESSION_ID } from "@shared/observe";
+import { fencedAnswer } from "@shared/outsideData";
 import {
   afterCall,
   afterWords,
@@ -17,6 +18,7 @@ import type { BashOutcome } from "../jobs/jobManager";
 import { backgroundJobReceipt } from "../pi/bashWords";
 import type { ShellInput, ShellRun } from "../pi/shellTool";
 import { gateAction, piPass } from "../policy/actionKinds";
+import { finalStop, STOPPED_HEAD, stopWhy } from "../policy/actionOrder";
 import { gateCall } from "../policy/gateCall";
 import { ShellCalls } from "../session/shellCalls";
 import type { FirstmateJobWaits } from "./firstmateJobWaits";
@@ -36,6 +38,23 @@ import type { FirstmateJobWaits } from "./firstmateJobWaits";
  * call the gate stops is refused with words that send the work to a
  * crewmate, and none is ever lifted.
  */
+
+/**
+ * The label a command's output carries when it reaches the first mate: what
+ * a command prints, such as a merge request's text, is words anyone can
+ * write (docs/integrations.md, "Data from outside").
+ */
+export const SHELL_OUTPUT_LABEL = "shell-output";
+
+const FENCE_BYTES = 8;
+
+function fence() {
+  return {
+    label: SHELL_OUTPUT_LABEL,
+    value: randomBytes(FENCE_BYTES).toString("hex"),
+    at: Date.now(),
+  };
+}
 
 /** The owner a job and a shell group carry for the first mate, as `JobEnds` tells its end. */
 export const FIRSTMATE_SHELL_OWNER = FIRSTMATE_SESSION_ID;
@@ -79,31 +98,23 @@ export const SHELL_REFUSED_LEAD =
   "This command did not run, and no yes of the captain's can lift it for you: do not retry it or look for another way to the same effect; give the work to a crewmate.";
 
 /**
- * Whether a stop binds a crewmate too: an administrator's rule, a hook's
- * deny or failure, or the reviewer's hard deny. No yes lifts it, so the
- * first mate must not route the same effect through a crewmate.
- */
-function finalStop(verdict: GateVerdict, hook: HookStop | undefined): boolean {
-  if (verdict.step === "admin" || verdict.review === "hard-deny") return true;
-  return verdict.step === "hook" && hook?.answer !== "ask";
-}
-
-/**
- * A refusal's words for the first mate. A final stop keeps `blockedText`'s
- * own words and its "report that it is blocked". Any other stop loses the
- * consent card it names, which the first mate cannot raise, and leads to a
- * crewmate.
+ * A refusal's words for the first mate. A final stop keeps the gate's own
+ * words and its "report that it is blocked". Any other stop is composed
+ * from why the gate stopped it, with the consent card it would name left
+ * out, which the first mate cannot raise, and leads to a crewmate.
  */
 export function refusalWords(
   verdict: GateVerdict,
   hook: HookStop | undefined,
   notes: string | undefined,
+  cut = false,
 ): string {
-  const text = verdict.text ?? "";
-  // i18n-exempt: matches the gate's own served words (`blockedText`), never shown
-  const words = finalStop(verdict, hook)
-    ? text
-    : [text.split(" Try a safer way")[0] ?? text, SHELL_REFUSED_LEAD].join("\n");
+  const words = finalStop(verdict, hook?.answer)
+    ? (verdict.text ?? "")
+    : [
+        `${STOPPED_HEAD} ${stopWhy({ step: verdict.step, ...(verdict.review ? { review: verdict.review } : {}), ...(cut ? { cut: true as const } : {}) }, undefined, hook ? { answer: hook.answer, words: hook.words } : undefined)}.`,
+        SHELL_REFUSED_LEAD,
+      ].join("\n");
   return [words, notes].filter(Boolean).join("\n");
 }
 
@@ -158,29 +169,33 @@ export function firstmateShell(
       ran.stop ? { ...action, hook: hookAction(ran.stop.answer, ran.stop) } : action,
       signal,
     );
-    if (!verdict.run) return refuse(refusalWords(verdict, ran.stop, beforeWords(ran.notes)));
+    if (!verdict.run) return refuse(refusalWords(verdict, ran.stop, beforeWords(ran.notes), action.cut === true));
     const asked = askId();
+    let endedAlready = false;
     const outcome = await options.run({
       ownerId: FIRSTMATE_SHELL_OWNER,
       command,
       cwd: options.folder,
       ...(input.background !== undefined ? { background: input.background } : {}),
       jobEnded: (end) => {
+        endedAlready = true;
         options.waits.ended(end.jobId);
         calls.jobEnded(callId, end);
       },
     });
-    if (outcome.kind !== "done" && asked) options.waits.started(asked, outcome.jobId);
+    if (outcome.kind !== "done" && asked && !endedAlready) options.waits.started(asked, outcome.jobId);
     calls.answered(
       callId,
       outcome.kind === "done" ? { exitCode: outcome.exitCode } : { jobId: outcome.jobId },
     );
-    calls.ended(callId, false);
     const body =
       outcome.kind === "done"
         ? // i18n-exempt: served to the model, never shown
-          `exit ${outcome.exitCode ?? "by signal"}\n${outcome.output || "(no output)"}`
-        : backgroundJobReceipt(outcome.jobId, outcome.tail);
+          `exit ${outcome.exitCode ?? "by signal"}\n${fencedAnswer(outcome.output || "(no output)", fence())}`
+        : backgroundJobReceipt(
+            outcome.jobId,
+            outcome.tail ? fencedAnswer(outcome.tail, fence()) : undefined,
+          );
     const after = await afterCall(
       hooks,
       "pi",
@@ -190,6 +205,7 @@ export function firstmateShell(
       { content: [{ type: "text", text: body }] },
       signal ? { appTools: new Set(), signal } : { appTools: new Set() },
     );
+    calls.ended(callId, after.fail !== undefined);
     const words = afterWords(after, ran.notes);
     if (after.fail) throw new Error(`${body}\n${words}`);
     return words ? `${body}\n${words}` : body;

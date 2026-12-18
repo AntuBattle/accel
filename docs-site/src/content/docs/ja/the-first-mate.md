@@ -5,9 +5,27 @@ source:
   "#what-your-first-mate-does":
     "445bb8c333154838"
   "#what-it-leaves-to-the-crew":
-    "b5449effe754d86b"
+    "06c7f343fceb85db"
   "#talking-to-your-first-mate":
     "112ae9108f936249"
+  "#take-back-a-message":
+    "582900af3a0f234f"
+  "#add-pictures-and-files":
+    "db34374a8b8bda8c"
+  "#talk-instead-of-typing":
+    "3adc744187b46873"
+  "#answer-it-on-a-card":
+    "677d2fa50dbf1d37"
+  "#the-whole-conversation":
+    "4b139bdd46dd4da0"
+  "#choosing-its-model":
+    "72df05391e84e110"
+  "#keep-its-computer-on":
+    "08c683de7b7b2fe4"
+一等航海士は、あなたのファイルを編集したり、コードを読んだりしません。
+すでにサインインしているコマンドラインツール（GitLab や GitHub のものなど）を実行して調べものをしたり、あなたが自分の言葉で頼んだ小さな変更（マージリクエストへのコメントなど）を行ったりできます。
+あなたのフック、管理者のルール、**乗組員の操作**は、一等航海士が実行するすべてのコマンドに適用され、**先に確認**ではそのすべてが拒否されます。
+プロジェクトのファイルが必要なこと、ビルド、問題の原因の調査は、すべて乗組員に任されます。
   "#take-back-a-message":
     "582900af3a0f234f"
   "#add-pictures-and-files":

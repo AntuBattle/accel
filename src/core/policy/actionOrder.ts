@@ -157,6 +157,65 @@ function consentWay(key: string): string {
   return `Try a safer way that does what the task needs without it. If the task needs this exact call, ask the captain on a consent card: set emit_card's allows.gate to ${key} and say why; the app shows the captain this exact call, and their yes lets it run once.`;
 }
 
+/**
+ * Whether a stop binds whoever asks: an administrator's rule, a hook's deny
+ * or failure, or the reviewer's hard deny. No yes lifts it, so the work must
+ * not be routed another way.
+ */
+export function finalStop(
+  outcome: Pick<OrderOutcome, "step" | "review">,
+  hookAnswer: "deny" | "ask" | "fail-result" | undefined,
+): boolean {
+  if (outcome.step === "admin" || outcome.review === "hard-deny") return true;
+  return outcome.step === "hook" && hookAnswer !== "ask";
+}
+
+export const STOPPED_HEAD =
+  // i18n-exempt: served to the crewmate's model, never shown
+  "Accel's action gate stopped this call; it did not run.";
+
+/**
+ * Why the gate stopped a call, as one clause with no ending: the part of
+ * `blockedText` that holds the same whoever reads it, apart from the way to
+ * a consent card that only a crewmate has.
+ */
+export function stopWhy(
+  outcome: Pick<OrderOutcome, "step" | "review" | "cut">,
+  adminRefusal?: string,
+  hook?: { answer: "deny" | "ask"; words: string },
+): string {
+  switch (outcome.step) {
+    case "hook":
+      return hook?.answer === "ask"
+        ? // i18n-exempt: served to the crewmate's model, never shown
+          `A hook the captain turned on holds it for their yes: ${hook.words}`
+        : // i18n-exempt: served to the crewmate's model, never shown
+          `A hook the captain turned on refuses it, and its stop is final: ${hook?.words ?? "no reason given"}`;
+    case "admin":
+      // i18n-exempt: served to the crewmate's model, never shown
+      return `An administrator's rule on this computer refuses it: ${adminRefusal ?? "no reason given"}`;
+    case "held":
+      // i18n-exempt: served to the crewmate's model, never shown
+      return "This model's own program held it for a person's yes";
+    case "ask":
+      // i18n-exempt: served to the crewmate's model, never shown
+      return "Crew actions is Ask first: a command, a web request or an edit outside the working copy runs only with the captain's yes";
+    default: {
+      const review = outcome.review ?? "failed";
+      if (review === "hard-deny")
+        // i18n-exempt: served to the crewmate's model, never shown
+        return `Crew actions is Automatic review, and ${REVIEW_WHY[review]}`;
+      const why = outcome.cut
+        ? CUT_WHY
+        : review === "allow"
+          ? REVIEW_WHY.failed
+          : REVIEW_WHY[review];
+      // i18n-exempt: served to the crewmate's model, never shown
+      return `Crew actions is Automatic review, and ${why}`;
+    }
+  }
+}
+
 /** The tool result a crewmate's model reads for a call the gate stopped. */
 export function blockedText(
   outcome: Pick<OrderOutcome, "step" | "review" | "cut">,
@@ -164,38 +223,12 @@ export function blockedText(
   adminRefusal?: string,
   hook?: { answer: "deny" | "ask"; words: string },
 ): string {
+  const why = `${STOPPED_HEAD} ${stopWhy(outcome, adminRefusal, hook)}. ${NO_WORKAROUND}`;
+  if (!finalStop(outcome, hook?.answer)) return `${why} ${consentWay(key)}`;
   // i18n-exempt: served to the crewmate's model, never shown
-  const head = "Accel's action gate stopped this call; it did not run.";
-  switch (outcome.step) {
-    case "hook":
-      return hook?.answer === "ask"
-        ? // i18n-exempt: served to the crewmate's model, never shown
-          `${head} A hook the captain turned on holds it for their yes: ${hook.words}. ${NO_WORKAROUND} ${consentWay(key)}`
-        : // i18n-exempt: served to the crewmate's model, never shown
-          `${head} A hook the captain turned on refuses it, and its stop is final: ${hook?.words ?? "no reason given"}. ${NO_WORKAROUND} No yes lets it run: change the work so the hook allows it, or report that it is blocked if the task needs it.`;
-    case "admin":
-      // i18n-exempt: served to the crewmate's model, never shown
-      return `${head} An administrator's rule on this computer refuses it: ${adminRefusal ?? "no reason given"}. ${NO_WORKAROUND} No yes lets it run: report that it is blocked if the task needs it.`;
-    case "held":
-      // i18n-exempt: served to the crewmate's model, never shown
-      return `${head} This model's own program held it for a person's yes. ${NO_WORKAROUND} ${consentWay(key)}`;
-    case "ask":
-      // i18n-exempt: served to the crewmate's model, never shown
-      return `${head} Crew actions is Ask first: a command, a web request or an edit outside the working copy runs only with the captain's yes. ${NO_WORKAROUND} ${consentWay(key)}`;
-    default: {
-      const review = outcome.review ?? "failed";
-      if (review === "hard-deny")
-        // i18n-exempt: served to the crewmate's model, never shown
-        return `${head} Crew actions is Automatic review, and ${REVIEW_WHY[review]}. ${NO_WORKAROUND} No yes lets it run: report that it is blocked if the task needs it.`;
-      const why = outcome.cut
-        ? CUT_WHY
-        : review === "allow"
-          ? REVIEW_WHY.failed
-          : REVIEW_WHY[review];
-      // i18n-exempt: served to the crewmate's model, never shown
-      return `${head} Crew actions is Automatic review, and ${why}. ${NO_WORKAROUND} ${consentWay(key)}`;
-    }
-  }
+  return outcome.step === "hook"
+    ? `${why} No yes lets it run: change the work so the hook allows it, or report that it is blocked if the task needs it.`
+    : `${why} No yes lets it run: report that it is blocked if the task needs it.`;
 }
 
 /** A whole verdict from an outcome. */

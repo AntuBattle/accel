@@ -5,9 +5,27 @@ source:
   "#what-your-first-mate-does":
     "445bb8c333154838"
   "#what-it-leaves-to-the-crew":
-    "b5449effe754d86b"
+    "06c7f343fceb85db"
   "#talking-to-your-first-mate":
     "112ae9108f936249"
+  "#take-back-a-message":
+    "582900af3a0f234f"
+  "#add-pictures-and-files":
+    "db34374a8b8bda8c"
+  "#talk-instead-of-typing":
+    "3adc744187b46873"
+  "#answer-it-on-a-card":
+    "677d2fa50dbf1d37"
+  "#the-whole-conversation":
+    "4b139bdd46dd4da0"
+  "#choosing-its-model":
+    "72df05391e84e110"
+  "#keep-its-computer-on":
+    "08c683de7b7b2fe4"
+일등항해사는 파일을 고치거나 코드를 읽지 않아요.
+이미 로그인해 둔 명령줄 도구, 예를 들어 GitLab이나 GitHub의 도구를 실행해 무언가를 찾아볼 수 있고, 선장님이 직접 한 말로 부탁한 작은 변경, 예를 들어 머지 리퀘스트에 댓글을 다는 일도 할 수 있어요.
+선장님의 훅, 관리자의 규칙, **선원들의 동작**은 일등항해사가 실행하는 모든 명령에 적용되고, **먼저 묻기**에서는 그 명령이 모두 거절돼요.
+프로젝트의 파일, 빌드, 또는 무엇이 잘못됐는지 살펴보는 일이 필요하면 선원에게 가요.
   "#take-back-a-message":
     "582900af3a0f234f"
   "#add-pictures-and-files":
