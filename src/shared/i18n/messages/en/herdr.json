@@ -1,7 +1,9 @@
 {
   "herdrPaneAgentEnded": "This agent has ended.",
+  "herdrPaneCallerUnread": "Accel could not tell which program asked, so nothing was sent.",
   "herdrPaneClosed": "Accel ended this pane.",
   "herdrPaneCouldNotAnswer": "Accel could not answer.",
+  "herdrPaneCrewRefused": "Accel's agents cannot use this pane: it is for you, so nothing was sent.",
   "herdrPaneLineTooLong": "That line is too long: this agent takes at most {max} characters.",
   "herdrPaneNoPane": "Accel does not know this pane.",
   "herdrPaneNothingToSend": "There is nothing to send.",

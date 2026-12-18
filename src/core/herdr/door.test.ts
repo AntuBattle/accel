@@ -156,6 +156,66 @@ describe("PaneDoor", () => {
     ).toBe(403);
   });
 
+  it("refuses a request from a program Accel started before it reads the key, as the task command's door does", async () => {
+    const own = join(dir, "..", "crew-keys");
+    const asked: number[] = [];
+    const guarded = new PaneDoor(
+      own,
+      {
+        read: async () => ({ title: "t", text: "secret" }),
+        lineMax: () => 40,
+        send: async () => ({ ok: true }),
+      },
+      async (ends) => {
+        asked.push(ends.serverPort);
+        return "Accel's agents cannot use this pane: it is for you, so nothing was sent.";
+      },
+    );
+    await guarded.open();
+    try {
+      const grant = guarded.grant("INA-4");
+      const refused = await call(grant.address, {
+        path: "/read?fresh=1",
+        headers: { [PANE_KEY_HEADER]: keyOf(grant.keyFile) },
+      });
+      expect(refused).toEqual({
+        status: 403,
+        text: "Accel's agents cannot use this pane: it is for you, so nothing was sent.\n",
+      });
+      expect(asked).toEqual([Number(grant.address.split(":")[1])]);
+    } finally {
+      guarded.close();
+    }
+  });
+
+  it("refuses a request whose caller could not be read", async () => {
+    const guarded = new PaneDoor(
+      join(dir, "..", "unread-keys"),
+      {
+        read: async () => ({ title: "t", text: "secret" }),
+        lineMax: () => 40,
+        send: async () => ({ ok: true }),
+      },
+      async () => {
+        throw new Error("lsof failed");
+      },
+    );
+    await guarded.open();
+    try {
+      const grant = guarded.grant("INA-4");
+      const refused = await call(grant.address, {
+        path: "/read",
+        headers: { [PANE_KEY_HEADER]: keyOf(grant.keyFile) },
+      });
+      expect(refused).toEqual({
+        status: 403,
+        text: "Accel could not tell which program asked, so nothing was sent.\n",
+      });
+    } finally {
+      guarded.close();
+    }
+  });
+
   it("refuses an unknown key, and a key after its agent's pane is gone", async () => {
     const grant = door.grant("INA-4");
     const headers = { [PANE_KEY_HEADER]: keyOf(grant.keyFile) };

@@ -2084,8 +2084,10 @@
 "handoverWontStopText" = "%1$@ lui a demandé d’enregistrer et de s’arrêter, et il garde encore votre travail enregistré ouvert. L’arrêter maintenant le ferme sans attendre. Rien n’a été modifié.";
 "handoverWontStopTitle" = "%1$@ ne s’est pas arrêté";
 "herdrPaneAgentEnded" = "Cet agent est terminé.";
+"herdrPaneCallerUnread" = "Accel n'a pas pu savoir quel programme l'a demandé, donc rien n'a été envoyé.";
 "herdrPaneClosed" = "Accel a terminé ce volet.";
 "herdrPaneCouldNotAnswer" = "Accel n'a pas pu répondre.";
+"herdrPaneCrewRefused" = "Les agents d'Accel ne peuvent pas utiliser ce volet : il est pour vous, donc rien n'a été envoyé.";
 "herdrPaneLineTooLong" = "Cette ligne est trop longue : cet agent accepte au plus %1$@ caractères.";
 "herdrPaneNoPane" = "Accel ne connaît pas ce volet.";
 "herdrPaneNothingToSend" = "Il n'y a rien à envoyer.";

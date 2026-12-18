@@ -2333,8 +2333,10 @@
     <string name="handoverWontStopText">%1$s đã yêu cầu lưu và dừng, nhưng nó vẫn đang giữ công việc đã lưu của bạn. Dừng ngay sẽ kết thúc mà không chờ đợi. Chưa có gì thay đổi.</string>
     <string name="handoverWontStopTitle">%1$s chưa dừng</string>
     <string name="herdrPaneAgentEnded">Tác tử này đã kết thúc.</string>
+    <string name="herdrPaneCallerUnread">Accel không xác định được chương trình nào đã yêu cầu nên không có gì được gửi.</string>
     <string name="herdrPaneClosed">Accel đã kết thúc ngăn này.</string>
     <string name="herdrPaneCouldNotAnswer">Accel không thể trả lời.</string>
+    <string name="herdrPaneCrewRefused">Các tác nhân của Accel không thể dùng ngăn này: nó dành cho bạn nên không có gì được gửi.</string>
     <string name="herdrPaneLineTooLong">Dòng này quá dài: tác tử này nhận tối đa %1$s ký tự.</string>
     <string name="herdrPaneNoPane">Accel không biết ngăn này.</string>
     <string name="herdrPaneNothingToSend">Không có gì để gửi.</string>

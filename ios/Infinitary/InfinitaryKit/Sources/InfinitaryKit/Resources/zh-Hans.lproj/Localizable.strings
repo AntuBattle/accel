@@ -2084,8 +2084,10 @@
 "handoverWontStopText" = "%1$@ 已请它保存并停止，但它仍占用着你保存的工作。“立即停止”会直接结束它，不再等待。没有做任何更改。";
 "handoverWontStopTitle" = "%1$@ 没有停止";
 "herdrPaneAgentEnded" = "这个智能体已结束。";
+"herdrPaneCallerUnread" = "Accel 无法判断是哪个程序发出的请求，因此没有发送任何内容。";
 "herdrPaneClosed" = "Accel 已结束这个窗格。";
 "herdrPaneCouldNotAnswer" = "Accel 无法响应。";
+"herdrPaneCrewRefused" = "Accel 的智能体不能使用此窗格：它只供你使用，因此没有发送任何内容。";
 "herdrPaneLineTooLong" = "这一行太长：这个智能体最多接受 %1$@ 个字符。";
 "herdrPaneNoPane" = "Accel 不认识这个窗格。";
 "herdrPaneNothingToSend" = "没有可发送的内容。";

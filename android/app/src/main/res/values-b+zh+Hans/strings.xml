@@ -2333,8 +2333,10 @@
     <string name="handoverWontStopText">%1$s 已请它保存并停止，但它仍占用着你保存的工作。“立即停止”会直接结束它，不再等待。没有做任何更改。</string>
     <string name="handoverWontStopTitle">%1$s 没有停止</string>
     <string name="herdrPaneAgentEnded">这个智能体已结束。</string>
+    <string name="herdrPaneCallerUnread">Accel 无法判断是哪个程序发出的请求，因此没有发送任何内容。</string>
     <string name="herdrPaneClosed">Accel 已结束这个窗格。</string>
     <string name="herdrPaneCouldNotAnswer">Accel 无法响应。</string>
+    <string name="herdrPaneCrewRefused">Accel 的智能体不能使用此窗格：它只供你使用，因此没有发送任何内容。</string>
     <string name="herdrPaneLineTooLong">这一行太长：这个智能体最多接受 %1$s 个字符。</string>
     <string name="herdrPaneNoPane">Accel 不认识这个窗格。</string>
     <string name="herdrPaneNothingToSend">没有可发送的内容。</string>

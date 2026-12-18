@@ -1,7 +1,9 @@
 {
   "herdrPaneAgentEnded": "انتهى هذا الوكيل.",
+  "herdrPaneCallerUnread": "تعذّر على Accel معرفة أي برنامج أرسل الطلب، لذلك لم يُرسَل شيء.",
   "herdrPaneClosed": "أنهى Accel هذه اللوحة.",
   "herdrPaneCouldNotAnswer": "تعذّر على Accel الرد.",
+  "herdrPaneCrewRefused": "لا يمكن لوكلاء Accel استخدام هذه اللوحة: فهي لك، لذلك لم يُرسَل شيء.",
   "herdrPaneLineTooLong": "هذا السطر طويل جدًا: يقبل هذا الوكيل {max} حرفًا على الأكثر.",
   "herdrPaneNoPane": "لا يعرف Accel هذه اللوحة.",
   "herdrPaneNothingToSend": "لا يوجد شيء لإرساله.",

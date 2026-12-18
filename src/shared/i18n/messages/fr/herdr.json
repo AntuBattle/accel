@@ -1,7 +1,9 @@
 {
   "herdrPaneAgentEnded": "Cet agent est terminé.",
+  "herdrPaneCallerUnread": "Accel n'a pas pu savoir quel programme l'a demandé, donc rien n'a été envoyé.",
   "herdrPaneClosed": "Accel a terminé ce volet.",
   "herdrPaneCouldNotAnswer": "Accel n'a pas pu répondre.",
+  "herdrPaneCrewRefused": "Les agents d'Accel ne peuvent pas utiliser ce volet : il est pour vous, donc rien n'a été envoyé.",
   "herdrPaneLineTooLong": "Cette ligne est trop longue : cet agent accepte au plus {max} caractères.",
   "herdrPaneNoPane": "Accel ne connaît pas ce volet.",
   "herdrPaneNothingToSend": "Il n'y a rien à envoyer.",

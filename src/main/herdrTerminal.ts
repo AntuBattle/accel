@@ -1,3 +1,4 @@
+import { execFile, spawn } from "node:child_process";
 import { homedir } from "node:os";
 import * as pty from "@lydell/node-pty";
 import type { HerdrSize } from "@shared/herdrTerminal";
@@ -29,6 +30,45 @@ export function clientEnv(base: NodeJS.ProcessEnv): Record<string, string> {
 }
 
 /**
+ * Starts Herdr's server where this app is not its parent. A client that starts
+ * the server itself leaves it a child of the card's client and so of this app,
+ * and the door the panes' commands ask (docs/herdr.md, "The pane's view")
+ * refuses a program the app started, which every pane would be until the card
+ * closed. A shell that puts the server in the background and ends leaves it to
+ * the system; a server already running is left alone.
+ */
+async function serverApart(found: HerdrTerminalProgram): Promise<void> {
+  const session = found.session ? ["--session", found.session] : [];
+  const running = await new Promise<boolean>((resolve) =>
+    execFile(
+      found.program,
+      [...session, "status", "server", "--json"],
+      { env: found.env, timeout: 10_000 },
+      (_error, out) => {
+        try {
+          resolve((JSON.parse(String(out)) as { running?: unknown }).running === true);
+        } catch {
+          resolve(false);
+        }
+      },
+    ),
+  );
+  if (running) return;
+  await new Promise<void>((resolve) => {
+    const shell = spawn(
+      "sh",
+      ["-c", 'nohup "$@" >/dev/null 2>&1 &', "sh", found.program, ...session, "server"],
+      {
+        env: found.env,
+        stdio: "ignore",
+      },
+    );
+    shell.once("error", () => resolve());
+    shell.once("exit", () => setTimeout(resolve, 800));
+  });
+}
+
+/**
  * The Herdr terminals the windows opened (docs/herdr.md, "The card"): each a
  * pseudo-terminal running the `herdr` client, owned by the window that asked.
  * Closing one ends only that client; Herdr's server and its agents run on.
@@ -42,16 +82,18 @@ export class HerdrTerminals {
     return this.program() !== null;
   }
 
-  start(
+  async start(
     owner: WebContents,
     id: string,
     size: HerdrSize,
-  ): { ok: true } | { ok: false; text: string } {
+  ): Promise<{ ok: true } | { ok: false; text: string }> {
     // i18n-exempt: a refusal never reached: the page names each terminal itself
     if (this.open.has(id)) return { ok: false, text: "That terminal is already open." };
     const found = this.program();
     if (!found) return { ok: false, text: m.refuseHerdrNotInstalled() };
     const args = found.session ? ["--session", found.session] : [];
+    await serverApart(found);
+    if (this.open.has(id)) return { ok: false, text: "That terminal is already open." };
     let child: pty.IPty;
     try {
       child = pty.spawn(found.program, args, {

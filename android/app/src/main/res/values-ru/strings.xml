@@ -2579,8 +2579,10 @@
     <string name="handoverWontStopText">Приложение %1$s попросило его сохраниться и остановиться, но оно всё ещё держит вашу сохранённую работу. «Остановить сейчас» завершает его, не дожидаясь сохранения. Ничего не изменено.</string>
     <string name="handoverWontStopTitle">Приложение %1$s не остановилось</string>
     <string name="herdrPaneAgentEnded">Этот агент завершил работу.</string>
+    <string name="herdrPaneCallerUnread">Accel не смог определить, какая программа сделала запрос, поэтому ничего не отправлено.</string>
     <string name="herdrPaneClosed">Accel завершил эту панель.</string>
     <string name="herdrPaneCouldNotAnswer">Accel не смог ответить.</string>
+    <string name="herdrPaneCrewRefused">Агенты Accel не могут пользоваться этой панелью: она для вас, поэтому ничего не отправлено.</string>
     <string name="herdrPaneLineTooLong">Строка слишком длинная: этот агент принимает не больше %1$s символов.</string>
     <string name="herdrPaneNoPane">Accel не знает эту панель.</string>
     <string name="herdrPaneNothingToSend">Нечего отправлять.</string>

@@ -2165,8 +2165,10 @@ handoverStoppingTitle	from
 handoverWontStopText	to	
 handoverWontStopTitle	from	
 herdrPaneAgentEnded		
+herdrPaneCallerUnread		
 herdrPaneClosed		
 herdrPaneCouldNotAnswer		
+herdrPaneCrewRefused		
 herdrPaneLineTooLong	max	
 herdrPaneNoPane		
 herdrPaneNothingToSend		

@@ -1,10 +1,12 @@
 import { execFile } from "node:child_process";
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import * as m from "@shared/i18n/messages.generated";
 import { z } from "zod";
 import type { CoreServices } from "../coreServices";
 import type { CoreDispatch } from "../dispatcher";
 import type { CoreEventBus } from "../events";
+import { loopbackCaller } from "../placed/loopbackCaller";
 import { type AgentRow, agentsOf, paneAgents } from "./agents";
 import { HerdrCli, type HerdrRun } from "./cli";
 import { PaneDoor } from "./door";
@@ -106,6 +108,15 @@ export async function startHerdr(input: {
   const door = new PaneDoor(
     join(services.paths.userData, "herdr-panes"),
     paneAgents(dispatch, () => agents),
+    async (ends) => {
+      const groups = services.shellGroups;
+      const reading = await loopbackCaller(ends, {
+        appPid: process.pid,
+        ...(groups ? { shells: (group: number) => groups.of(group) } : {}),
+      });
+      if (reading.status === "checked") return reading.crew ? m.herdrPaneCrewRefused() : undefined;
+      return reading.status === "unreadable" ? m.herdrPaneCallerUnread() : undefined;
+    },
   );
   await door.open();
   const mirror = new HerdrMirror({

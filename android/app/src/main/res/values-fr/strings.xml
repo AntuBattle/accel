@@ -2497,8 +2497,10 @@
     <string name="handoverWontStopText">%1$s lui a demandé d’enregistrer et de s’arrêter, et il garde encore votre travail enregistré ouvert. L’arrêter maintenant le ferme sans attendre. Rien n’a été modifié.</string>
     <string name="handoverWontStopTitle">%1$s ne s’est pas arrêté</string>
     <string name="herdrPaneAgentEnded">Cet agent est terminé.</string>
+    <string name="herdrPaneCallerUnread">Accel n\'a pas pu savoir quel programme l\'a demandé, donc rien n\'a été envoyé.</string>
     <string name="herdrPaneClosed">Accel a terminé ce volet.</string>
     <string name="herdrPaneCouldNotAnswer">Accel n\'a pas pu répondre.</string>
+    <string name="herdrPaneCrewRefused">Les agents d\'Accel ne peuvent pas utiliser ce volet : il est pour vous, donc rien n\'a été envoyé.</string>
     <string name="herdrPaneLineTooLong">Cette ligne est trop longue : cet agent accepte au plus %1$s caractères.</string>
     <string name="herdrPaneNoPane">Accel ne connaît pas ce volet.</string>
     <string name="herdrPaneNothingToSend">Il n\'y a rien à envoyer.</string>

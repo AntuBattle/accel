@@ -1,7 +1,9 @@
 {
   "herdrPaneAgentEnded": "Tác tử này đã kết thúc.",
+  "herdrPaneCallerUnread": "Accel không xác định được chương trình nào đã yêu cầu nên không có gì được gửi.",
   "herdrPaneClosed": "Accel đã kết thúc ngăn này.",
   "herdrPaneCouldNotAnswer": "Accel không thể trả lời.",
+  "herdrPaneCrewRefused": "Các tác nhân của Accel không thể dùng ngăn này: nó dành cho bạn nên không có gì được gửi.",
   "herdrPaneLineTooLong": "Dòng này quá dài: tác tử này nhận tối đa {max} ký tự.",
   "herdrPaneNoPane": "Accel không biết ngăn này.",
   "herdrPaneNothingToSend": "Không có gì để gửi.",

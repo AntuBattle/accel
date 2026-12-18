@@ -44,6 +44,8 @@ Herdr's own safety net also clears a report when the pane returns to an idle she
 Each pane runs `resources/axi-bin/accel-herdr-pane`, a POSIX `sh` and `curl` command shipped beside the task commands.
 It streams the transcript from a loopback endpoint (`PaneDoor`, `door.ts`) and sends each line typed to the agent: a crewmate's as the Crewmate tab's prompt does (`inf:task:steer`), the first mate's as the message box does (`inf:converse`).
 The endpoint follows the task-command channel's rules (`docs/axi-commands.md`): loopback only, a 256-bit key in a `0600` file in a `0700` folder emptied on open and close, a request with another `Host` or any `Origin` refused before the key is read, and the key naming the agent.
+As `accel-axi` is never the crew's (`docs/axi-commands.md`, "Never the crew's"), a request from a program Accel started, or one left running in a crewmate's shell group, is refused before its key is read, by the same reading of the system's process table (`loopbackCaller`); a request whose caller cannot be read is refused too.
+The card therefore starts Herdr's server apart from Accel when none runs (`serverApart`, `src/main/herdrTerminal.ts`): a client that started it would leave it, and every pane under it, a program Accel started until the card closed.
 The folder is `herdr-panes` in the app's data folder, one key file per agent, removed with its agent.
 A pane polls every two seconds and asks only for what the transcript gained since it last read, so a quiet agent costs a few bytes (`inf:tasks:crewmate` with the held revision).
 Everything it prints, and the pane's title, has its control characters removed first, so text a crewmate read cannot drive the person's terminal.

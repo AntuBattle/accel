@@ -2084,8 +2084,10 @@
 "handoverWontStopText" = "%1$@ đã yêu cầu lưu và dừng, nhưng nó vẫn đang giữ công việc đã lưu của bạn. Dừng ngay sẽ kết thúc mà không chờ đợi. Chưa có gì thay đổi.";
 "handoverWontStopTitle" = "%1$@ chưa dừng";
 "herdrPaneAgentEnded" = "Tác tử này đã kết thúc.";
+"herdrPaneCallerUnread" = "Accel không xác định được chương trình nào đã yêu cầu nên không có gì được gửi.";
 "herdrPaneClosed" = "Accel đã kết thúc ngăn này.";
 "herdrPaneCouldNotAnswer" = "Accel không thể trả lời.";
+"herdrPaneCrewRefused" = "Các tác nhân của Accel không thể dùng ngăn này: nó dành cho bạn nên không có gì được gửi.";
 "herdrPaneLineTooLong" = "Dòng này quá dài: tác tử này nhận tối đa %1$@ ký tự.";
 "herdrPaneNoPane" = "Accel không biết ngăn này.";
 "herdrPaneNothingToSend" = "Không có gì để gửi.";

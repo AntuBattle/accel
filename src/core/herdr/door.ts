@@ -20,6 +20,16 @@ export type PaneAgents = {
   send: (name: string, text: string) => Promise<{ ok: true } | { ok: false; text: string }>;
 };
 
+/** The two ends of a loopback connection the door accepted. */
+export type DoorEnds = { clientPort: number; serverPort: number };
+
+/**
+ * Why a request's caller may not use the door, in the person's words, or
+ * undefined when it may: a program Accel started is the crew's and is
+ * refused, as the task command's door refuses it (`CommandDoor`).
+ */
+export type CallerCheck = (ends: DoorEnds) => Promise<string | undefined>;
+
 const digest = (key: string): string => createHash("sha256").update(key).digest("hex");
 
 /**
@@ -30,7 +40,10 @@ const digest = (key: string): string => createHash("sha256").update(key).digest(
  * its owner can read, in a folder only its owner can open, the folder is
  * emptied when the door opens and closes, a request that names another host
  * or carries an origin is refused before its key is read, and the key names
- * the agent, so a pane reaches only its own.
+ * the agent, so a pane reaches only its own. As `accel-axi` is never the
+ * crew's (docs/axi-commands.md, "Never the crew's"), a request from a
+ * program Accel started, which a crewmate could use to read a pane's key
+ * file, is refused before the key is read.
  */
 export class PaneDoor {
   private server: Server | undefined;
@@ -42,6 +55,7 @@ export class PaneDoor {
   constructor(
     private readonly dir: string,
     private readonly agents: PaneAgents,
+    private readonly caller: CallerCheck = async () => undefined,
   ) {}
 
   /** Opens the door on a port of the loopback and empties the keys folder. */
@@ -109,6 +123,15 @@ export class PaneDoor {
     // sends another host, and a page's own request carries an origin.
     if (request.headers.host !== `127.0.0.1:${this.port}` || request.headers.origin !== undefined)
       return refuse(403, m.herdrPaneCouldNotAnswer());
+    const { remotePort, localPort } = request.socket;
+    const crew = await this.caller({
+      clientPort: Number(remotePort),
+      serverPort: Number(localPort),
+    }).catch(() => m.herdrPaneCallerUnread());
+    if (crew !== undefined) {
+      request.resume();
+      return refuse(403, crew);
+    }
     const key = request.headers[PANE_KEY_HEADER];
     const name = typeof key === "string" ? this.byDigest.get(digest(key)) : undefined;
     if (name === undefined) return refuse(401, m.herdrPaneNoPane());

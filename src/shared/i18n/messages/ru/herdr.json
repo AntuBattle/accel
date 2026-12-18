@@ -1,7 +1,9 @@
 {
   "herdrPaneAgentEnded": "Этот агент завершил работу.",
+  "herdrPaneCallerUnread": "Accel не смог определить, какая программа сделала запрос, поэтому ничего не отправлено.",
   "herdrPaneClosed": "Accel завершил эту панель.",
   "herdrPaneCouldNotAnswer": "Accel не смог ответить.",
+  "herdrPaneCrewRefused": "Агенты Accel не могут пользоваться этой панелью: она для вас, поэтому ничего не отправлено.",
   "herdrPaneLineTooLong": "Строка слишком длинная: этот агент принимает не больше {max} символов.",
   "herdrPaneNoPane": "Accel не знает эту панель.",
   "herdrPaneNothingToSend": "Нечего отправлять.",

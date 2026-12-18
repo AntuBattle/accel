@@ -2084,8 +2084,10 @@
 "handoverWontStopText" = "طلب %1$@ منه أن يحفظ ويتوقف، ولا يزال يُبقي عملك المحفوظ مفتوحًا. يُنهيه «إيقافه الآن» دون انتظار. لم يتغير شيء.";
 "handoverWontStopTitle" = "لم يتوقف %1$@";
 "herdrPaneAgentEnded" = "انتهى هذا الوكيل.";
+"herdrPaneCallerUnread" = "تعذّر على Accel معرفة أي برنامج أرسل الطلب، لذلك لم يُرسَل شيء.";
 "herdrPaneClosed" = "أنهى Accel هذه اللوحة.";
 "herdrPaneCouldNotAnswer" = "تعذّر على Accel الرد.";
+"herdrPaneCrewRefused" = "لا يمكن لوكلاء Accel استخدام هذه اللوحة: فهي لك، لذلك لم يُرسَل شيء.";
 "herdrPaneLineTooLong" = "هذا السطر طويل جدًا: يقبل هذا الوكيل %1$@ حرفًا على الأكثر.";
 "herdrPaneNoPane" = "لا يعرف Accel هذه اللوحة.";
 "herdrPaneNothingToSend" = "لا يوجد شيء لإرساله.";

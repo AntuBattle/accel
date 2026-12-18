@@ -2084,8 +2084,10 @@
 "handoverWontStopText" = "%1$@ は保存して停止するよう求めましたが、保存した作業をまだ開いたままです。「今すぐ停止」を選ぶと、待たずに終了させます。何も変更していません。";
 "handoverWontStopTitle" = "%1$@ が停止していません";
 "herdrPaneAgentEnded" = "このエージェントは終了しました。";
+"herdrPaneCallerUnread" = "どのプログラムが要求したか Accel が判別できなかったため、何も送信しませんでした。";
 "herdrPaneClosed" = "Accel がこのペインを終了しました。";
 "herdrPaneCouldNotAnswer" = "Accel は応答できませんでした。";
+"herdrPaneCrewRefused" = "Accel のエージェントはこのペインを使えません。これはあなた用なので、何も送信しませんでした。";
 "herdrPaneLineTooLong" = "この行は長すぎます。このエージェントは最大 %1$@ 文字までです。";
 "herdrPaneNoPane" = "Accel はこのペインを知りません。";
 "herdrPaneNothingToSend" = "送信する内容がありません。";

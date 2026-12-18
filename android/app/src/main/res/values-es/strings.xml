@@ -2497,8 +2497,10 @@
     <string name="handoverWontStopText">%1$s le pidió que guardara y se detuviera, y todavía tiene abierto tu trabajo guardado. Detenerlo ahora lo cierra sin esperar. No se ha cambiado nada.</string>
     <string name="handoverWontStopTitle">%1$s no se ha detenido</string>
     <string name="herdrPaneAgentEnded">Este agente ha terminado.</string>
+    <string name="herdrPaneCallerUnread">Accel no pudo saber qué programa lo pidió, así que no se envió nada.</string>
     <string name="herdrPaneClosed">Accel cerró este panel.</string>
     <string name="herdrPaneCouldNotAnswer">Accel no pudo responder.</string>
+    <string name="herdrPaneCrewRefused">Los agentes de Accel no pueden usar este panel: es para ti, así que no se envió nada.</string>
     <string name="herdrPaneLineTooLong">Esa línea es demasiado larga: este agente admite como máximo %1$s caracteres.</string>
     <string name="herdrPaneNoPane">Accel no conoce este panel.</string>
     <string name="herdrPaneNothingToSend">No hay nada que enviar.</string>

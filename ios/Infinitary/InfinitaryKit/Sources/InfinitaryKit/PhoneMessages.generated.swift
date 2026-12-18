@@ -2171,8 +2171,10 @@ public enum PhoneMessages {
     public static func `handoverWontStopText`(`to`: String) -> String { PhoneWords.format("handoverWontStopText", [`to`]) }
     public static func `handoverWontStopTitle`(`from`: String) -> String { PhoneWords.format("handoverWontStopTitle", [`from`]) }
     public static func `herdrPaneAgentEnded`() -> String { PhoneWords.format("herdrPaneAgentEnded", []) }
+    public static func `herdrPaneCallerUnread`() -> String { PhoneWords.format("herdrPaneCallerUnread", []) }
     public static func `herdrPaneClosed`() -> String { PhoneWords.format("herdrPaneClosed", []) }
     public static func `herdrPaneCouldNotAnswer`() -> String { PhoneWords.format("herdrPaneCouldNotAnswer", []) }
+    public static func `herdrPaneCrewRefused`() -> String { PhoneWords.format("herdrPaneCrewRefused", []) }
     public static func `herdrPaneLineTooLong`(`max`: String) -> String { PhoneWords.format("herdrPaneLineTooLong", [`max`]) }
     public static func `herdrPaneNoPane`() -> String { PhoneWords.format("herdrPaneNoPane", []) }
     public static func `herdrPaneNothingToSend`() -> String { PhoneWords.format("herdrPaneNothingToSend", []) }
@@ -9842,8 +9844,10 @@ extension PhoneWords {
         "handoverWontStopText": ["to"],
         "handoverWontStopTitle": ["from"],
         "herdrPaneAgentEnded": [],
+        "herdrPaneCallerUnread": [],
         "herdrPaneClosed": [],
         "herdrPaneCouldNotAnswer": [],
+        "herdrPaneCrewRefused": [],
         "herdrPaneLineTooLong": ["max"],
         "herdrPaneNoPane": [],
         "herdrPaneNothingToSend": [],

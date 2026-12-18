@@ -2084,8 +2084,10 @@
 "handoverWontStopText" = "%1$@이(가) 저장하고 중지하도록 요청했지만 저장된 작업을 아직 열어 두고 있어요. 지금 중지를 누르면 기다리지 않고 종료해요. 아무것도 바뀌지 않았어요.";
 "handoverWontStopTitle" = "%1$@이(가) 중지되지 않았어요";
 "herdrPaneAgentEnded" = "이 에이전트는 종료되었습니다.";
+"herdrPaneCallerUnread" = "어떤 프로그램이 요청했는지 Accel이 알 수 없어 아무것도 보내지 않았습니다.";
 "herdrPaneClosed" = "Accel이 이 창을 종료했습니다.";
 "herdrPaneCouldNotAnswer" = "Accel이 응답하지 못했습니다.";
+"herdrPaneCrewRefused" = "Accel의 에이전트는 이 창을 사용할 수 없습니다. 사용자용이므로 아무것도 보내지 않았습니다.";
 "herdrPaneLineTooLong" = "줄이 너무 깁니다. 이 에이전트는 최대 %1$@자까지 받습니다.";
 "herdrPaneNoPane" = "Accel이 이 창을 알지 못합니다.";
 "herdrPaneNothingToSend" = "보낼 내용이 없습니다.";

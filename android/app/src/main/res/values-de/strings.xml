@@ -2415,8 +2415,10 @@
     <string name="handoverWontStopText">%1$s hat es gebeten, zu speichern und zu stoppen, und es hält deine gespeicherte Arbeit noch. Jetzt stoppen beendet es, ohne zu warten. Es wurde nichts geändert.</string>
     <string name="handoverWontStopTitle">%1$s hat nicht gestoppt</string>
     <string name="herdrPaneAgentEnded">Dieser Agent ist beendet.</string>
+    <string name="herdrPaneCallerUnread">Accel konnte nicht feststellen, welches Programm angefragt hat, deshalb wurde nichts gesendet.</string>
     <string name="herdrPaneClosed">Accel hat diesen Bereich beendet.</string>
     <string name="herdrPaneCouldNotAnswer">Accel konnte nicht antworten.</string>
+    <string name="herdrPaneCrewRefused">Die Agenten von Accel können diesen Bereich nicht nutzen: Er ist für dich, deshalb wurde nichts gesendet.</string>
     <string name="herdrPaneLineTooLong">Diese Zeile ist zu lang: Dieser Agent nimmt höchstens %1$s Zeichen an.</string>
     <string name="herdrPaneNoPane">Accel kennt diesen Bereich nicht.</string>
     <string name="herdrPaneNothingToSend">Es gibt nichts zu senden.</string>
