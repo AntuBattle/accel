@@ -4,7 +4,14 @@ import type { GateAction, GateVerdict } from "@shared/actionGate";
 import type { CrewApproval } from "@shared/approvalMode";
 import type { ShellAuditBody } from "@shared/auditEvents";
 import { FIRSTMATE_SESSION_ID } from "@shared/observe";
-import { beforeCall, beforeWords, type CrewHooks, hookAction } from "../hooks/hookStep";
+import {
+  afterCall,
+  afterWords,
+  beforeCall,
+  beforeWords,
+  type CrewHooks,
+  hookAction,
+} from "../hooks/hookStep";
 import type { BashOutcome } from "../jobs/jobManager";
 import { backgroundJobReceipt } from "../pi/bashWords";
 import type { ShellInput, ShellRun } from "../pi/shellTool";
@@ -56,19 +63,29 @@ export type FirstmateShellOptions = {
   audit?: (body: ShellAuditBody) => void;
 };
 
-/** Said after every refusal: no yes of the captain's reaches a call of the first mate's. */
+/**
+ * Said after a stop a crewmate's consent could lift (Ask first, a reviewer's
+ * block, a held call): the first mate has no yes to ask for, so the work
+ * goes to a crewmate.
+ */
 // i18n-exempt: a tool answer served to the first mate's model, which stays English
 export const SHELL_REFUSED_LEAD =
   "This command did not run, and no yes of the captain's can lift it for you: do not retry it or look for another way to the same effect; give the work to a crewmate.";
 
 /**
- * A stop's words without the way a crewmate takes out of it: the consent
- * card it names and the sentence that says no yes lifts it, since the
- * first mate has no task to keep a yes on (`blockedText`).
+ * A refusal's words for the first mate. A final stop (a hook's deny, an
+ * administrator's rule, a hard deny) binds a crewmate too, so it keeps
+ * `blockedText`'s own words and its "report that it is blocked". Any other
+ * stop loses the consent card it names, which the first mate cannot raise,
+ * and leads to a crewmate.
  */
-export function withoutConsentWay(text: string): string {
+export function refusalWords(text: string, notes: string | undefined): string {
   // i18n-exempt: served to the model, never shown
-  return (text.split(" Try a safer way")[0] ?? text).split(" No yes lets it run")[0] ?? text;
+  const final = text.includes(" No yes lets it run");
+  const words = final
+    ? text
+    : [text.split(" Try a safer way")[0] ?? text, SHELL_REFUSED_LEAD].join("\n");
+  return [words, notes].filter(Boolean).join("\n");
 }
 
 /** The shell for one tool set; `captain` reads the captain's words in the turn running now, which the reviewer reads. */
@@ -103,12 +120,7 @@ export function firstmateShell(options: FirstmateShellOptions, captain: () => st
       ran.stop ? { ...action, hook: hookAction(ran.stop.answer, ran.stop) } : action,
       signal,
     );
-    if (!verdict.run)
-      return refuse(
-        [withoutConsentWay(verdict.text ?? ""), SHELL_REFUSED_LEAD, beforeWords(ran.notes) ?? ""]
-          .filter(Boolean)
-          .join("\n"),
-      );
+    if (!verdict.run) return refuse(refusalWords(verdict.text ?? "", beforeWords(ran.notes)));
     const outcome = await options.run({
       ownerId: FIRSTMATE_SHELL_OWNER,
       command: input.command,
@@ -121,12 +133,21 @@ export function firstmateShell(options: FirstmateShellOptions, captain: () => st
       outcome.kind === "done" ? { exitCode: outcome.exitCode } : { jobId: outcome.jobId },
     );
     calls.ended(callId, false);
-    const notes = beforeWords(ran.notes);
     const body =
       outcome.kind === "done"
         ? // i18n-exempt: served to the model, never shown
           `exit ${outcome.exitCode ?? "by signal"}\n${outcome.output || "(no output)"}`
         : backgroundJobReceipt(outcome.jobId, outcome.tail);
-    return notes ? `${body}\n${notes}` : body;
+    const after = await afterCall(
+      hooks,
+      "pi",
+      options.folder,
+      "bash",
+      args,
+      { content: [{ type: "text", text: body }] },
+      signal ? { appTools: new Set(), signal } : { appTools: new Set() },
+    );
+    const words = afterWords(after, ran.notes);
+    return words ? `${body}\n${words}` : body;
   };
 }

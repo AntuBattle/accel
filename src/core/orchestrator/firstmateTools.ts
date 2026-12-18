@@ -873,8 +873,9 @@ export function buildFirstmateTools(
           }),
         )
       : []),
-    // The shell is not a card, a task or a change of the captain's, so it
-    // notes no delivery: a turn that only looked still ends with its sentence.
+    // A command's effect is not a delivery the host can name, so the shell
+    // notes none; an answer-only retry refuses it (ANSWER_ONLY_REFUSED_TOOLS)
+    // so a retried turn never repeats a change the captain asked for.
     ...(host.options.shell
       ? [createShellTool(host.options.shell(() => host.asks.current()?.text ?? ""))]
       : []),

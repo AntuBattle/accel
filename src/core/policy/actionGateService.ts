@@ -260,7 +260,7 @@ export class ActionGate {
               tool: action.tool,
               input: action.input,
               // i18n-exempt: served to the reviewer model, never shown
-              goal: "The first mate's own research in the captain's current turn.",
+              goal: "The first mate's own research in the captain's current turn, or a small change the captain asked for in their current words.",
               captain,
               transcript: "",
               trusted: [],

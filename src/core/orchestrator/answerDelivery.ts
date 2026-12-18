@@ -149,12 +149,13 @@ export function refusalOf(entries: readonly DeliveryEntry[]): DeliveryEntry | un
 
 /**
  * The tools an output-only retry refuses (as tool text): everything that
- * starts, steers, stops or closes work, or changes a setting. The lookups,
+ * starts, steers, stops or closes work, runs a command, or changes a setting. The lookups,
  * emit_card and close_card stay, and so does link_tasks, which
  * names the task that took ended work over: the retry may only show an
  * answer or say where the work went.
  */
 export const ANSWER_ONLY_REFUSED_TOOLS: ReadonlySet<string> = new Set([
+  "shell",
   "spawn_crewmate",
   "steer_crewmate",
   "interrupt_crewmate",

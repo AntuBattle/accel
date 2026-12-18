@@ -358,7 +358,7 @@ Work that waits on such a plan stays unstarted at the plan's answer, and the cal
 The first mate runs a command itself with `shell` (`src/core/pi/shellTool.ts`, run by `src/core/orchestrator/firstmateShell.ts`), so a person's command-line tools, such as GitLab's or GitHub's, work for research before a crewmate is spawned.
 There is no setting: the tool is always served, on Pi and Claude seats alike, from the one tool spec.
 When to run a command is stated once, in the tool's own description: a look or query the first mate can answer in the turn, and a small change the captain asked for in their own words, such as a comment on a merge request; an unasked change to a file, repository or service, a wide survey and a long run go to a crewmate.
-A command runs through `JobManager` with `hostEnv()` in a folder of its own, `firstmate/shell` in the data folder, and carries no task channel key and no commit name.
+A command runs through `JobManager` with `hostEnv()` in a folder of its own, `cache/firstmate-shell` in the data folder, outside every record root so standby computers and a home move never carry what a command writes there, and carries no task channel key and no commit name.
 It answers within 3 s with `exit N` and its output; later it becomes a background job, and its end wakes the first mate like a crewmate's job end.
 Every call passes the crewmates' action gate: the person's hooks, the administrator's policy and the approval mode (`ActionGate.decideFirstmate`, with no task, no record and no timeline line), and each call reaches the audit stream.
 A refusal says the command did not run and tells the first mate to give the work to a crewmate, because no consent card exists for it.

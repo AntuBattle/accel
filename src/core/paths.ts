@@ -223,7 +223,7 @@ export function appPathsFor(userData: string): AppPaths {
     installedCacheDir: join(userData, "cache", "installed"),
     defaultWorkspaceDir: join(userData, "default-workspace"),
     firstmateHomeDir: join(userData, "firstmate", "home"),
-    firstmateShellDir: join(userData, "firstmate", "shell"),
+    firstmateShellDir: join(userData, "cache", "firstmate-shell"),
     firstmateSessionsDir: join(userData, "firstmate", "sessions"),
     firstmateClaudeDir: join(userData, "firstmate", "claude"),
     firstmateAntigravityDir: join(userData, "firstmate", "antigravity"),

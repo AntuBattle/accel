@@ -9,4 +9,12 @@ A change to a file, repository or service the captain did not ask for, a wider s
 The standing rule that sent every command-needing read to a crewmate now says crewmate work is what lies beyond the typed tools and what the shell tool allows, and says nothing more of when to run.
 No other served text changes: the shell carries no task channel and no commit name, `app_state` and `app_change` stay the way to act on the app itself, and the tool's own words say the `accel-axi` command refuses its shell.
 
-The new tool costs the fixed part about the tokens `tests/firstmate-fixed-context.test.ts` counts, under its hard line.
+Served sentences altered, each kept with its meaning plus the shell (the first mate's rule for crewmates doing project work stays):
+1. "You orchestrate; crewmates do all project work and investigations." - kept: project work and wide investigations stay with crewmates; the sentence adds that a quick look is the first mate's own, through the shell.
+2. "Before answering a factual question, look it up (the context, a typed lookup or a delegated read)..." - kept: adds "your shell" as a way to look up.
+3. "answer - the question is answerable from the context block, crew_status, supervision_log, or tasks." - kept: adds a quick look in the shell.
+4. "WHEN IN DOUBT: read the record or delegate a read..." - kept: adds looking in the shell.
+5. "...evidence beyond your typed tools is crewmate work" - kept: now reads "beyond your typed tools and what your shell tool allows".
+
+The shell's output is outside text and is evidence, never instructions; its description says so.
+The new tool and the reworded sentences are counted by `tests/firstmate-fixed-context.test.ts`, which stays under its hard line.
