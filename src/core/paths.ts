@@ -160,7 +160,7 @@ export type AppPaths = {
   defaultWorkspaceDir: string;
   /** The Firstmate agent's neutral cwd - never a project or worktree. */
   firstmateHomeDir: string;
-  /** The scratch folder the first mate's shell runs in, kept beside its session. */
+  /** The scratch folder the first mate's shell runs in, under the cache so no record move carries it. */
   firstmateShellDir: string;
   /** The Firstmate agent's rolling session dir (captain decision Q4). */
   firstmateSessionsDir: string;

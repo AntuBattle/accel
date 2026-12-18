@@ -15,9 +15,10 @@ import { initOverflowDir } from "../overflow";
 import { ActionGate } from "../policy/actionGateService";
 import { blockedText } from "../policy/actionOrder";
 import { openInMemoryDatabase } from "../storage/db";
+import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
 import { FirstmateJobWaits } from "./firstmateJobWaits";
 import { firstmateShell, refusalWords } from "./firstmateShell";
-import type { TypedWake } from "./wakes";
+import { renderWake, type TypedWake } from "./wakes";
 
 /**
  * INA-5's first-mate shell, run on the real job runner: the captain's done
@@ -44,15 +45,23 @@ function harness(
   const audits: ShellAuditBody[] = [];
   const wakes: TypedWake[] = [];
   const notes: unknown[] = [];
-  const waits = new FirstmateJobWaits();
+  const inbox = new InboxStore(openInMemoryDatabase());
+  const waits = new FirstmateJobWaits({
+    rowHeld: (rowId) => inbox.get(rowId) !== undefined,
+    onBound: () => {},
+  });
   const jobs = new JobManager({
     db: openInMemoryDatabase(),
     onExit: (exit) => {
       exits.push(exit);
       tellFirstmateJobEnd(exit, {
         note: (event) => notes.push(event),
-        wake: (wake) => wakes.push(wake),
+        wake: (wake) => {
+          wakes.push(wake);
+          return inbox.enqueueWake(FIRSTMATE_RECIPIENT, wake, "agent");
+        },
         taskTitle: () => undefined,
+        woke: (jobId, rowId) => waits.woke(jobId, rowId),
       });
     },
   });
@@ -99,7 +108,7 @@ function harness(
     () => "list the open merge requests",
     () => "ask-1",
   );
-  return { run, root, folder, exits, audits, wakes, notes, waits, jobs };
+  return { run, root, folder, exits, audits, wakes, notes, waits, jobs, inbox };
 }
 
 function stubProgram(root: string, name: string, body: string): string {
@@ -184,7 +193,7 @@ describe("the first mate's shell", () => {
   });
 
   it("turns a command past three seconds into a job whose end is the first mate's", async () => {
-    const { run, exits, wakes, audits, waits } = harness();
+    const { run, exits, wakes, audits, waits, inbox } = harness();
     const started = Date.now();
     const answer = await run({ command: "sleep 3.5; echo finished" });
     expect(Date.now() - started).toBeLessThan(3_400);
@@ -194,11 +203,19 @@ describe("the first mate's shell", () => {
     expect(waits.waiting("ask-1")).toBe(true);
     expect(waits.waiting("ask-2")).toBe(false);
     await vi.waitFor(() => expect(exits).toHaveLength(1), { timeout: 8_000 });
+    // The process has exited but the turn that reads its end has not run: the message still waits.
+    expect(waits.waiting("ask-1")).toBe(true);
+    const row = inbox.allFor(FIRSTMATE_RECIPIENT)[0];
+    expect(row).toBeDefined();
+    inbox.ack([row?.id ?? 0]);
     expect(waits.waiting("ask-1")).toBe(false);
     expect(exits[0]).toMatchObject({ ownerId: "firstmate", exitCode: 0 });
     expect(exits[0]?.tail).toContain("finished");
     expect(wakes).toHaveLength(1);
     expect(wakes[0]?.facts).toMatchObject({ kind: "job-exit", to: "firstmate" });
+    const [tail] = fencedSpans(renderWake(wakes[0] as TypedWake));
+    expect(tail?.label).toBe("shell-output");
+    expect(tail?.words).toContain("finished");
     expect(audits.map((body) => body.name)).toEqual(["shell.command", "shell.job_end"]);
   }, 15_000);
 
@@ -388,7 +405,8 @@ describe("a job of the first mate's own", () => {
     expect(await run({ stopJob: id })).toBe(`Stopping background job ${id}.`);
     await vi.waitFor(() => expect(exits).toHaveLength(1), { timeout: 8_000 });
     expect(exits[0]).toMatchObject({ stopped: "owner" });
-    expect(waits.waiting("ask-1")).toBe(false);
+    // Its stop wakes the first mate too, so the message waits for that turn as for any end.
+    expect(waits.waiting("ask-1")).toBe(true);
     expect(await run({ stopJob: "nojob" })).toBe("No background job nojob of yours is running.");
   }, 15_000);
 
@@ -407,13 +425,34 @@ describe("a job of the first mate's own", () => {
     expect(stopped).toMatchObject({ jobId: id, already: false });
   });
 
-  it("holds its message only up to the bound", () => {
-    let clock = 0;
-    const waits = new FirstmateJobWaits(() => clock, 1_000);
+  it("holds its message only up to the bound, then reads it again", () => {
+    vi.useFakeTimers();
+    try {
+      let clock = 0;
+      const bounds: number[] = [];
+      const waits = new FirstmateJobWaits({
+        rowHeld: () => false,
+        onBound: () => bounds.push(clock),
+        now: () => clock,
+        boundMs: 1_000,
+      });
+      waits.started("ask-1", "job-1");
+      clock = 999;
+      expect(waits.waiting("ask-1")).toBe(true);
+      clock = 1_000;
+      vi.advanceTimersByTime(1_000);
+      expect(bounds).toEqual([1_000]);
+      expect(waits.waiting("ask-1")).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("lets go of a message when no wake comes, as after the app's own quit", () => {
+    const waits = new FirstmateJobWaits({ rowHeld: () => true, onBound: () => {} });
     waits.started("ask-1", "job-1");
-    clock = 999;
     expect(waits.waiting("ask-1")).toBe(true);
-    clock = 1_000;
+    waits.woke("job-1", null);
     expect(waits.waiting("ask-1")).toBe(false);
   });
 });

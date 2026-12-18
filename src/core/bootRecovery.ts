@@ -20,13 +20,17 @@ export function tellFirstmateJobEnd(
   end: JobExit,
   to: {
     note: (event: FmEvent) => void;
-    wake: (wake: TypedWake) => void;
+    /** Queues the wake and answers its inbox row, or none when it was not queued. */
+    wake: (wake: TypedWake) => number | null | void;
     taskTitle: (taskId: string) => string | undefined;
+    /** Told which row carries the job's end, so a message waiting on the job holds until that row's turn ends. */
+    woke?: (jobId: string, rowId: number | null) => void;
   },
 ): Told {
-  if (end.interrupted === "quit" || end.interrupted === "crash")
+  if (end.interrupted === "quit" || end.interrupted === "crash") {
     to.note(interruptedJobNote(end, to.taskTitle));
-  else to.wake(jobExitWake(end, "firstmate"));
+    to.woke?.(end.jobId, null);
+  } else to.woke?.(end.jobId, to.wake(jobExitWake(end, "firstmate")) ?? null);
   return "kept";
 }
 

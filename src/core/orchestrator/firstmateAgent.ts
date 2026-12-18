@@ -376,9 +376,7 @@ export class FirstmateAgent {
     options.supervisor.setFirstmateHooks({
       notifyOp: (wake, origin, ref) => this.notifyOp(wake, origin, ref),
       // Mid-turn, the turn's own end reads every message (`endTurn`).
-      asksMoved: () => {
-        if (!this.running) this.delivery.sweep();
-      },
+      asksMoved: () => this.sweepAnswers(),
       cardPlaced: () => this.delivery.withdrawNotices(),
       firstmateCannotAnswer: () => this.cannotAnswerNow(),
       notifyCaptainChoice: (wake, ref) => this.notifyCaptainChoice(wake, ref),
@@ -919,6 +917,11 @@ export class FirstmateAgent {
     if (id === null) return null;
     void this.drainInbox();
     return id;
+  }
+
+  /** Reads every open message again for an answer, unless a turn is running: its own end reads them. */
+  sweepAnswers(): void {
+    if (!this.running) this.delivery.sweep();
   }
 
   /**

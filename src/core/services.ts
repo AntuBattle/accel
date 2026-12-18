@@ -1189,7 +1189,10 @@ export async function createServices(
   const tagging = startTaskTagger({ ...decisionUses, broadcastEvent });
   // The first mate's allowance line names every computer's accounts; the port is built after it.
   const firstmateGate = actionGateAtHome(tasks, crewApproval, crewRecords, decisions);
-  const firstmateJobWaits = new FirstmateJobWaits();
+  const firstmateJobWaits = new FirstmateJobWaits({
+    rowHeld: (rowId) => inbox.get(rowId) !== undefined,
+    onBound: () => firstmate.sweepAnswers(),
+  });
   supervisor.askEnding.waitOnJobs((askId) => firstmateJobWaits.waiting(askId));
   const firstmateShellFor = (captain: () => string, askId: () => string | undefined) =>
     firstmateShell(
@@ -1354,6 +1357,7 @@ export async function createServices(
           note: broadcastEvent,
           wake: (wake) => firstmate.notifyOp(wake, "agent"),
           taskTitle: (id) => tasks.get(id)?.title,
+          woke: (jobId, rowId) => firstmateJobWaits.woke(jobId, rowId),
         })
       : supervisor.watch.deliverJobEnd(end);
   // Boot recovery (bootRecovery.ts): safe mode once, each job end the last run left, then the

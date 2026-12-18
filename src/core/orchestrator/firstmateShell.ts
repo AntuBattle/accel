@@ -1,10 +1,9 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import type { GateAction, GateVerdict } from "@shared/actionGate";
 import type { CrewApproval } from "@shared/approvalMode";
 import type { ShellAuditBody } from "@shared/auditEvents";
 import { FIRSTMATE_SESSION_ID } from "@shared/observe";
-import { fencedAnswer } from "@shared/outsideData";
 import {
   afterCall,
   afterWords,
@@ -22,6 +21,7 @@ import { finalStop, STOPPED_HEAD, stopWhy } from "../policy/actionOrder";
 import { gateCall } from "../policy/gateCall";
 import { ShellCalls } from "../session/shellCalls";
 import type { FirstmateJobWaits } from "./firstmateJobWaits";
+import { shellOutputAnswer } from "./shellOutputFence";
 
 /**
  * The first mate's shell (docs/orchestrator-contract.md, "The first mate's
@@ -38,23 +38,6 @@ import type { FirstmateJobWaits } from "./firstmateJobWaits";
  * call the gate stops is refused with words that send the work to a
  * crewmate, and none is ever lifted.
  */
-
-/**
- * The label a command's output carries when it reaches the first mate: what
- * a command prints, such as a merge request's text, is words anyone can
- * write (docs/integrations.md, "Data from outside").
- */
-export const SHELL_OUTPUT_LABEL = "shell-output";
-
-const FENCE_BYTES = 8;
-
-function fence() {
-  return {
-    label: SHELL_OUTPUT_LABEL,
-    value: randomBytes(FENCE_BYTES).toString("hex"),
-    at: Date.now(),
-  };
-}
 
 /** The owner a job and a shell group carry for the first mate, as `JobEnds` tells its end. */
 export const FIRSTMATE_SHELL_OWNER = FIRSTMATE_SESSION_ID;
@@ -138,7 +121,6 @@ export function firstmateShell(
       // i18n-exempt: served to the model, never shown
       if (!stopped) return `No background job ${input.stopJob} of yours is running.`;
       // i18n-exempt: served to the model, never shown
-      // i18n-exempt: served to the model, never shown
       if (stopped.already) return `Background job ${input.stopJob} is already stopping.`;
       // i18n-exempt: served to the model, never shown
       return `Stopping background job ${input.stopJob}.`;
@@ -152,64 +134,76 @@ export function firstmateShell(
       ...(input.description ? { description: input.description } : {}),
     };
     calls.started(callId, { ...call, cwd: options.folder });
-    const refuse = (words: string): never => {
-      calls.ended(callId, true);
-      throw new Error(words);
+    // Whatever stops the call after it started, a throw included, ends its audit entry once.
+    let ended = false;
+    const end = (failed: boolean) => {
+      if (ended) return;
+      ended = true;
+      calls.ended(callId, failed);
     };
-    await mkdir(options.folder, { recursive: true });
-    const args = { command };
-    const ran = await beforeCall(hooks, "pi", options.folder, "bash", args, {
-      appTools: new Set(),
-      ...(signal ? { signal } : {}),
-    });
-    const action = gateAction("pi", "bash", args, piPass(options.folder, "bash", args, new Set()));
-    const verdict = await gateCall(
-      options.approval(),
-      (asked, aborted, approval) => options.gate(asked, captain(), aborted, approval),
-      ran.stop ? { ...action, hook: hookAction(ran.stop.answer, ran.stop) } : action,
-      signal,
-    );
-    if (!verdict.run)
-      return refuse(refusalWords(verdict, ran.stop, beforeWords(ran.notes), action.cut === true));
-    const asked = askId();
-    let endedAlready = false;
-    const outcome = await options.run({
-      ownerId: FIRSTMATE_SHELL_OWNER,
-      command,
-      cwd: options.folder,
-      ...(input.background !== undefined ? { background: input.background } : {}),
-      jobEnded: (end) => {
-        endedAlready = true;
-        options.waits.ended(end.jobId);
-        calls.jobEnded(callId, end);
-      },
-    });
-    if (outcome.kind !== "done" && asked && !endedAlready)
-      options.waits.started(asked, outcome.jobId);
-    calls.answered(
-      callId,
-      outcome.kind === "done" ? { exitCode: outcome.exitCode } : { jobId: outcome.jobId },
-    );
-    const body =
-      outcome.kind === "done"
-        ? // i18n-exempt: served to the model, never shown
-          `exit ${outcome.exitCode ?? "by signal"}\n${fencedAnswer(outcome.output || "(no output)", fence())}`
-        : backgroundJobReceipt(
-            outcome.jobId,
-            outcome.tail ? fencedAnswer(outcome.tail, fence()) : undefined,
-          );
-    const after = await afterCall(
-      hooks,
-      "pi",
-      options.folder,
-      "bash",
-      args,
-      { content: [{ type: "text", text: body }] },
-      signal ? { appTools: new Set(), signal } : { appTools: new Set() },
-    );
-    calls.ended(callId, after.fail !== undefined);
-    const words = afterWords(after, ran.notes);
-    if (after.fail) throw new Error(`${body}\n${words}`);
-    return words ? `${body}\n${words}` : body;
+    try {
+      await mkdir(options.folder, { recursive: true });
+      const args = { command };
+      const ran = await beforeCall(hooks, "pi", options.folder, "bash", args, {
+        appTools: new Set(),
+        ...(signal ? { signal } : {}),
+      });
+      const action = gateAction(
+        "pi",
+        "bash",
+        args,
+        piPass(options.folder, "bash", args, new Set()),
+      );
+      const verdict = await gateCall(
+        options.approval(),
+        (asked, aborted, approval) => options.gate(asked, captain(), aborted, approval),
+        ran.stop ? { ...action, hook: hookAction(ran.stop.answer, ran.stop) } : action,
+        signal,
+      );
+      if (!verdict.run)
+        throw new Error(
+          refusalWords(verdict, ran.stop, beforeWords(ran.notes), action.cut === true),
+        );
+      const asked = askId();
+      const outcome = await options.run({
+        ownerId: FIRSTMATE_SHELL_OWNER,
+        command,
+        cwd: options.folder,
+        ...(input.background !== undefined ? { background: input.background } : {}),
+        jobEnded: (end) => {
+          options.waits.ended(end.jobId);
+          calls.jobEnded(callId, end);
+        },
+      });
+      if (outcome.kind !== "done" && asked) options.waits.started(asked, outcome.jobId);
+      calls.answered(
+        callId,
+        outcome.kind === "done" ? { exitCode: outcome.exitCode } : { jobId: outcome.jobId },
+      );
+      const body =
+        outcome.kind === "done"
+          ? // i18n-exempt: served to the model, never shown
+            `exit ${outcome.exitCode ?? "by signal"}\n${shellOutputAnswer(outcome.output || "(no output)", callId)}`
+          : backgroundJobReceipt(
+              outcome.jobId,
+              outcome.tail ? shellOutputAnswer(outcome.tail, outcome.jobId) : undefined,
+            );
+      const after = await afterCall(
+        hooks,
+        "pi",
+        options.folder,
+        "bash",
+        args,
+        { content: [{ type: "text", text: body }] },
+        signal ? { appTools: new Set(), signal } : { appTools: new Set() },
+      );
+      end(after.fail !== undefined);
+      const words = afterWords(after, ran.notes);
+      if (after.fail) throw new Error(`${body}\n${words}`);
+      return words ? `${body}\n${words}` : body;
+    } catch (caught) {
+      end(true);
+      throw caught;
+    }
   };
 }
