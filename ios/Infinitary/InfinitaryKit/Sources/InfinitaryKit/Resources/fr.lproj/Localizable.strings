@@ -6330,7 +6330,7 @@
 "settingsSubscriptionsOneAtATime" = "un à la fois";
 "settingsSubscriptionsOneAtATimeNoneActive" = "un à la fois · aucun actif";
 "settingsSubscriptionsPaused" = "en pause";
-"settingsSubscriptionsPersonalResourcesDescription" = "Les nouvelles conversations des équipiers utilisent les instructions et compétences globales du ordinateur où vit votre second, avec les compétences des plugins d’agent que vous y avez activés. Les autres ordinateurs qui exécutent du travail en gardent une copie, renvoyée seulement quand elle change. Les règles de l’équipage régissent la livraison ; votre fichier guide le style et le jugement.";
+"settingsSubscriptionsPersonalResourcesDescription" = "Les nouvelles conversations des équipiers et la prochaine conversation de votre second utilisent les instructions et compétences globales du ordinateur où vit votre second, avec les compétences des plugins d’agent que vous y avez activés. Votre AGENTS.md et le CLAUDE.md de Claude sont lus ensemble. Les autres ordinateurs qui exécutent du travail en gardent une copie, renvoyée seulement quand elle change. Les règles de l’équipage régissent la livraison ; vos fichiers guident le style et le jugement.";
 "settingsSubscriptionsPersonalResourcesTitle" = "Instructions et compétences globales";
 "settingsSubscriptionsReaderEmpty" = "Votre lecteur d’allocation n’a trouvé aucune allocation à afficher, donc Accel ne la mesure pas.";
 "settingsSubscriptionsReaderFailed" = "Votre lecteur d’allocation s’est arrêté sur une erreur, donc l’allocation n’a pas été lue cette fois.";

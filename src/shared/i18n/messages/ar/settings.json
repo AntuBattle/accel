@@ -2386,7 +2386,7 @@
   "settingsSubscriptionsOneAtATime": "واحد في كل مرة",
   "settingsSubscriptionsOneAtATimeNoneActive": "واحد في كل مرة · لا يوجد نشط",
   "settingsSubscriptionsPaused": "متوقف مؤقتًا",
-  "settingsSubscriptionsPersonalResourcesDescription": "تستخدم محادثات أفراد الطاقم الجديدة التعليمات والمهارات العامة على الحاسوب الذي يقيم عليه نائب القبطان، ومعها مهارات إضافات الوكلاء التي شغّلتها هناك. تحتفظ الحواسيب الأخرى التي تشغّل العمل بنسخة، لا تُرسل من جديد إلا عند تغيّرها. قواعد الطاقم تحكم التسليم؛ وملفك يوجّه الأسلوب والتقدير.",
+  "settingsSubscriptionsPersonalResourcesDescription": "تستخدم محادثات أفراد الطاقم الجديدة ومحادثة نائب القبطان التالية التعليمات والمهارات العامة على الحاسوب الذي يقيم عليه نائب القبطان، ومعها مهارات إضافات الوكلاء التي شغّلتها هناك. يُقرأ ملفا AGENTS.md وClaude CLAUDE.md معًا. تحتفظ الحواسيب الأخرى التي تشغّل العمل بنسخة، لا تُرسل من جديد إلا عند تغيّرها. قواعد الطاقم تحكم التسليم؛ وملفاتك توجّه الأسلوب والتقدير.",
   "settingsSubscriptionsPersonalResourcesTitle": "التعليمات والمهارات العامة",
   "settingsSubscriptionsReaderEmpty": "لم يجد قارئ الرصيد رصيدًا لعرضه، لذا لا يقيسه Accel.",
   "settingsSubscriptionsReaderFailed": "توقف قارئ الرصيد بخطأ، لذا لم يُقرأ الرصيد هذه المرة.",

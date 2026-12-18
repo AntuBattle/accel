@@ -8173,7 +8173,7 @@
     <string name="settingsSubscriptionsOneAtATime">واحد في كل مرة</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">واحد في كل مرة · لا يوجد نشط</string>
     <string name="settingsSubscriptionsPaused">متوقف مؤقتًا</string>
-    <string name="settingsSubscriptionsPersonalResourcesDescription">تستخدم محادثات أفراد الطاقم الجديدة التعليمات والمهارات العامة على الحاسوب الذي يقيم عليه نائب القبطان، ومعها مهارات إضافات الوكلاء التي شغّلتها هناك. تحتفظ الحواسيب الأخرى التي تشغّل العمل بنسخة، لا تُرسل من جديد إلا عند تغيّرها. قواعد الطاقم تحكم التسليم؛ وملفك يوجّه الأسلوب والتقدير.</string>
+    <string name="settingsSubscriptionsPersonalResourcesDescription">تستخدم محادثات أفراد الطاقم الجديدة ومحادثة نائب القبطان التالية التعليمات والمهارات العامة على الحاسوب الذي يقيم عليه نائب القبطان، ومعها مهارات إضافات الوكلاء التي شغّلتها هناك. يُقرأ ملفا AGENTS.md وClaude CLAUDE.md معًا. تحتفظ الحواسيب الأخرى التي تشغّل العمل بنسخة، لا تُرسل من جديد إلا عند تغيّرها. قواعد الطاقم تحكم التسليم؛ وملفاتك توجّه الأسلوب والتقدير.</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">التعليمات والمهارات العامة</string>
     <string name="settingsSubscriptionsReaderEmpty">لم يجد قارئ الرصيد رصيدًا لعرضه، لذا لا يقيسه Accel.</string>
     <string name="settingsSubscriptionsReaderFailed">توقف قارئ الرصيد بخطأ، لذا لم يُقرأ الرصيد هذه المرة.</string>

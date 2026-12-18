@@ -7713,7 +7713,7 @@
     <string name="settingsSubscriptionsOneAtATime">по одному за раз</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">по одному за раз · ни один не активен</string>
     <string name="settingsSubscriptionsPaused">на паузе</string>
-    <string name="settingsSubscriptionsPersonalResourcesDescription">Новые разговоры членов экипажа используют глобальные инструкции и навыки компьютера, где живёт ваш старпом, а также навыки плагинов агента, которые вы там включили. Другие компьютеры, выполняющие работу, хранят копию и получают её заново, только когда она меняется. Правила экипажа определяют доставку, а ваш файл задаёт стиль и подход к решениям.</string>
+    <string name="settingsSubscriptionsPersonalResourcesDescription">Новые разговоры членов экипажа и следующий разговор вашего старпома используют глобальные инструкции и навыки компьютера, где живёт ваш старпом, а также навыки плагинов агента, которые вы там включили. Ваши AGENTS.md и CLAUDE.md от Claude читаются вместе. Другие компьютеры, выполняющие работу, хранят копию и получают её заново, только когда она меняется. Правила экипажа определяют доставку, а ваши файлы задают стиль и подход к решениям.</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">Глобальные инструкции и навыки</string>
     <string name="settingsSubscriptionsReaderEmpty">Чтение лимита не нашло лимита, который можно показать, поэтому Accel его не измеряет.</string>
     <string name="settingsSubscriptionsReaderFailed">Чтение лимита остановилось с ошибкой, поэтому на этот раз лимит не прочитан.</string>

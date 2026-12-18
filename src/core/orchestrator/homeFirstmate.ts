@@ -43,6 +43,7 @@ import { askToConfirmDirections } from "./directionsToConfirm";
 import { DirectionsUntilTask } from "./directionsUntilTask";
 import { FirstmateAgent, type FirstmateAgentOptions } from "./firstmateAgent";
 import { readFirstmateEffort } from "./firstmateEffort";
+import type { FirstmatePersonal } from "./firstmatePersonal";
 import type { Flagship } from "./flagship";
 import type { Scheduler } from "./scheduler";
 import type { Ticker } from "./ticker";
@@ -63,6 +64,7 @@ export function startHomeFirstmate({
   homeComputerName,
   host,
   runbooks,
+  globalPersonal,
   paths,
   inbox,
   ticker,
@@ -117,6 +119,8 @@ export function startHomeFirstmate({
   homeComputerName: () => string;
   host: HostCapabilities;
   runbooks: Runbooks;
+  /** The person's global instructions and skills for the first mate's conversation. */
+  globalPersonal: FirstmatePersonal;
   paths: AppPaths;
   inbox: InboxStore;
   ticker: Pick<Ticker, "now">;
@@ -187,6 +191,7 @@ export function startHomeFirstmate({
         ownKeyAt,
       }),
     runbooks,
+    globalPersonal,
     paths,
     platform: host.app.platform,
     ...(host.installedKeys ? { installedKeys: host.installedKeys } : {}),

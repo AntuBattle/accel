@@ -6330,7 +6330,7 @@
 "settingsSubscriptionsOneAtATime" = "一次一个";
 "settingsSubscriptionsOneAtATimeNoneActive" = "一次一个 · 无当前账户";
 "settingsSubscriptionsPaused" = "已暂停";
-"settingsSubscriptionsPersonalResourcesDescription" = "新的船员对话使用你的大副所在电脑上的全局说明和技能，以及你在那里开启的智能体插件的技能。运行工作的其他电脑会保留一份副本，只在内容变化时重新发送。船员规则决定交付方式；你的文件引导风格和判断。";
+"settingsSubscriptionsPersonalResourcesDescription" = "新的船员对话和你的大副的下一次对话，使用你的大副所在电脑上的全局说明和技能，以及你在那里开启的智能体插件的技能。AGENTS.md 和 Claude 的 CLAUDE.md 会一起读取。运行工作的其他电脑会保留一份副本，只在内容变化时重新发送。船员规则决定交付方式；你的文件引导风格和判断。";
 "settingsSubscriptionsPersonalResourcesTitle" = "全局说明和技能";
 "settingsSubscriptionsReaderEmpty" = "你的额度读取器没有找到可显示的额度，因此 Accel 不测量它。";
 "settingsSubscriptionsReaderFailed" = "你的额度读取器因出错而停止，因此这次没有读取额度。";

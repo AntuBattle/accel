@@ -6330,7 +6330,7 @@
 "settingsSubscriptionsOneAtATime" = "one at a time";
 "settingsSubscriptionsOneAtATimeNoneActive" = "one at a time · none active";
 "settingsSubscriptionsPaused" = "paused";
-"settingsSubscriptionsPersonalResourcesDescription" = "New crewmate sessions use the global instructions and skills of the computer where your first mate lives, with the skills of the agent plugins you turned on there. Other computers that run work keep a copy, sent again only when it changes. Crew rules govern delivery; your file guides style and judgment.";
+"settingsSubscriptionsPersonalResourcesDescription" = "New crewmate sessions and your first mate's next conversation use the global instructions and skills of the computer where your first mate lives, with the skills of the agent plugins you turned on there. Your AGENTS.md and Claude CLAUDE.md are read together. Other computers that run work keep a copy, sent again only when it changes. Crew rules govern delivery; your files guide style and judgment.";
 "settingsSubscriptionsPersonalResourcesTitle" = "Global instructions and skills";
 "settingsSubscriptionsReaderEmpty" = "Your allowance reader found no allowance to show, so Accel doesn't measure it.";
 "settingsSubscriptionsReaderFailed" = "Your allowance reader stopped with an error, so the allowance wasn't read this time.";

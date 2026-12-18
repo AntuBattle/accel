@@ -55,6 +55,7 @@ import { startHomeObserve } from "./observe/homeObserve";
 import { CardDrafts } from "./orchestrator/cardDrafts";
 import type { CrewSupervisor } from "./orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "./orchestrator/firstmateAgent";
+import { FirstmatePersonal } from "./orchestrator/firstmatePersonal";
 import { Flagship } from "./orchestrator/flagship";
 import { startHomeAutomation } from "./orchestrator/homeAutomation";
 import { startHomeChangeDelivery } from "./orchestrator/homeChangeDelivery";
@@ -1194,6 +1195,12 @@ export async function createServices(
     homeComputerName: homeName,
     host,
     runbooks,
+    globalPersonal: new FirstmatePersonal({
+      enabled: () =>
+        !policy.current().effective.disablePersonalResources &&
+        settings.getPersonalResourcesEnabled(),
+      noPluginSkills: () => policy.current().effective.disableClaudePluginSkills === true,
+    }),
     paths,
     inbox,
     ticker,

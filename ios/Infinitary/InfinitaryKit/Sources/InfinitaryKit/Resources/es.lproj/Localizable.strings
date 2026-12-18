@@ -6330,7 +6330,7 @@
 "settingsSubscriptionsOneAtATime" = "una a la vez";
 "settingsSubscriptionsOneAtATimeNoneActive" = "una a la vez · ninguna activa";
 "settingsSubscriptionsPaused" = "en pausa";
-"settingsSubscriptionsPersonalResourcesDescription" = "Las nuevas conversaciones de los tripulantes usan las instrucciones y habilidades globales de la computadora donde vive tu primer oficial, junto con las habilidades de los plugins de agente que activaste allí. Otras computadoras que ejecutan trabajo guardan una copia, que se vuelve a enviar solo cuando cambia. Las reglas de la tripulación rigen la entrega; tu archivo orienta el estilo y el criterio.";
+"settingsSubscriptionsPersonalResourcesDescription" = "Las nuevas conversaciones de los tripulantes y la próxima conversación de tu primer oficial usan las instrucciones y habilidades globales de la computadora donde vive tu primer oficial, junto con las habilidades de los plugins de agente que activaste allí. Tu AGENTS.md y el CLAUDE.md de Claude se leen juntos. Otras computadoras que ejecutan trabajo guardan una copia, que se vuelve a enviar solo cuando cambia. Las reglas de la tripulación rigen la entrega; tus archivos orientan el estilo y el criterio.";
 "settingsSubscriptionsPersonalResourcesTitle" = "Instrucciones y habilidades globales";
 "settingsSubscriptionsReaderEmpty" = "Tu lector de asignación no encontró ninguna asignación que mostrar, así que Accel no la mide.";
 "settingsSubscriptionsReaderFailed" = "Tu lector de asignación terminó con un error, así que esta vez no se leyó la asignación.";

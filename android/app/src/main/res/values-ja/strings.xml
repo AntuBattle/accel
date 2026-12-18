@@ -7023,7 +7023,7 @@
     <string name="settingsSubscriptionsOneAtATime">一度に1つ</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">一度に1つ · アクティブなし</string>
     <string name="settingsSubscriptionsPaused">一時停止中</string>
-    <string name="settingsSubscriptionsPersonalResourcesDescription">新しい乗組員の会話では、一等航海士がいるコンピューターの全体の指示とスキルと、そこでオンにしたエージェントプラグインのスキルを使います。作業を実行するほかのコンピューターはその写しを持ち、変更されたときだけ送り直されます。届け方は乗組員のルールが決め、あなたのファイルは書き方と判断の指針になります。</string>
+    <string name="settingsSubscriptionsPersonalResourcesDescription">新しい乗組員の会話と、一等航海士の次の会話では、一等航海士がいるコンピューターの全体の指示とスキルと、そこでオンにしたエージェントプラグインのスキルを使います。AGENTS.md と Claude の CLAUDE.md は一緒に読まれます。作業を実行するほかのコンピューターはその写しを持ち、変更されたときだけ送り直されます。届け方は乗組員のルールが決め、あなたのファイルは書き方と判断の指針になります。</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">全体の指示とスキル</string>
     <string name="settingsSubscriptionsReaderEmpty">利用枠リーダーが表示できる利用枠を見つけなかったため、Accel はこの利用枠を測りません。</string>
     <string name="settingsSubscriptionsReaderFailed">利用枠リーダーがエラーで終了したため、今回は利用枠を読み取れませんでした。</string>

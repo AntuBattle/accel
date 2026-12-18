@@ -25,6 +25,7 @@ import { DEFAULT_USAGE_QUERY, USAGE_TASK_PAGE } from "@shared/usage";
 import { DEFAULT_USAGE_WRAPPED_QUERY } from "@shared/usageWrapped";
 import { z } from "zod";
 import type { CoreDispatch } from "../dispatcher";
+import { PERSONAL_SKILL_READ } from "../orchestrator/firstmatePersonal";
 import { AUTOMATION_RULE_READ } from "../orchestrator/rulePointer";
 import { FIRSTMATE_GUIDES, type FirstmateGuideName, GUIDE_READ } from "../prompts/firstmateGuides";
 import type { Runbooks } from "../runbooks/runbooks";
@@ -56,6 +57,8 @@ export type ReadHost = {
   installedKeys?: () => KeymapSnapshot | null;
   /** The runbooks, which `runbooks.crew` and a runbook's `firstmate.guide` read; absent with none connected. */
   runbooks?: Pick<Runbooks, "crewPart" | "firstmateGuide">;
+  /** The person's personal skills, which `personal.skill` reads; absent with none served. */
+  personal?: { skill(name: string): { skill: string; text: string } };
 };
 
 /**
@@ -279,6 +282,18 @@ export const APP_READS = {
           `${error instanceof Error ? error.message : String(error)} Your own guides: ${Object.keys(FIRSTMATE_GUIDES).join(", ")}.`,
         );
       }
+    },
+  },
+  [PERSONAL_SKILL_READ]: {
+    // i18n-exempt: served to the first mate, a model, never shown
+    about:
+      "One of the user's personal skills, whole, by the name your instructions' skill list gives. It answers only while Global instructions and skills is on.",
+    args: guideArgs,
+    run: async (_dispatch, args, host) => {
+      const { name } = guideArgs.parse(args);
+      if (!host.personal)
+        throw new Error("Personal skills are not served: Global instructions and skills is off.");
+      return host.personal.skill(name);
     },
   },
   "keyboard.keys": {
