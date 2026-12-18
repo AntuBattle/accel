@@ -1,0 +1,70 @@
+#!/bin/sh
+# The command an Accel pane in Herdr runs (docs/herdr.md, "The pane's
+# command"): it prints its agent's transcript as it grows and sends each
+# line typed here to the agent, the way the Crewmate tab's prompt (or, for
+# the first mate, the message box) does.
+#
+# Accel starts it with the address of its loopback door and the file that
+# holds this agent's key, as one header line only the owner can read; the
+# key never appears on a command line or in the environment. Only shell
+# builtins and the system's curl run here: the packaged app has no Node a
+# shell could run. It is not one of the task commands (accel-<tool>-axi):
+# it is the captain's, run in Herdr, never a crewmate's.
+
+address=${ACCEL_HERDR_ADDRESS:-}
+key=${ACCEL_HERDR_KEY:-}
+if [ -z "$address" ] || [ ! -f "$key" ]; then
+  printf 'accel-herdr-pane: Accel starts this in a Herdr pane it made; it has nothing to show here.\n'
+  exit 2
+fi
+nl='
+'
+curl=/usr/bin/curl
+[ -x "$curl" ] || curl=curl
+# -q first: no ~/.curlrc may add options to this request.
+ask() {
+  "$curl" -q --silent --show-error --noproxy '*' --max-time 20 -H @"$key" "$@"
+}
+
+parent=$$
+poll() {
+  fresh=1
+  misses=0
+  shown=
+  while :; do
+    if answer=$(ask --fail "http://$address/read?fresh=$fresh" 2>/dev/null); then
+      misses=0
+      fresh=0
+      title=${answer%%"$nl"*}
+      case $answer in
+        *"$nl"*) text=${answer#*"$nl"} ;;
+        *) text= ;;
+      esac
+      if [ "$title" != "$shown" ]; then
+        printf '\033]0;%s\007' "$title"
+        shown=$title
+      fi
+      [ -z "$text" ] || printf '%s\n' "$text"
+    else
+      misses=$((misses + 1))
+      if [ "$misses" -ge 5 ]; then
+        printf 'Accel ended this pane.\n'
+        kill -TERM "$parent"
+        exit 0
+      fi
+    fi
+    sleep 1
+  done
+}
+
+poll &
+poller=$!
+trap 'exit 0' TERM INT HUP
+trap 'kill "$poller" 2>/dev/null' EXIT
+
+printf 'Type a line and press Enter to send it to this agent.\n'
+while IFS= read -r line; do
+  [ -n "$line" ] || continue
+  reply=$(printf '%s' "$line" | ask --data-binary @- -H 'content-type: text/plain' "http://$address/send" 2>&1)
+  [ "$reply" = sent ] || printf '%s\n' "$reply"
+done

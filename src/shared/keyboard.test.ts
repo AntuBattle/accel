@@ -242,6 +242,8 @@ describe("the command catalog", () => {
       "cards.show-browser",
       "cards.next-tab",
       "cards.previous-tab",
+      "terminal.herdr",
+      "terminal.herdr-full-screen",
       "settings.open",
       "settings.keyboard",
       "settings.panels", // INF-2344: the shell opens Settings → Panels.

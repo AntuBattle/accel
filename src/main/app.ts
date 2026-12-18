@@ -83,6 +83,8 @@ import { FrameMountRegistry } from "./frames/frameMounts";
 import { handleFrameProtocol } from "./frames/frameProtocol";
 import { handOverProfileDir, runHandOver } from "./handOver";
 import { handOverNames, handOverReach } from "./handOverReach";
+import { herdrProgram, herdrStart } from "./herdr";
+import { HerdrTerminals } from "./herdrTerminal";
 import { openHomeConnection } from "./homeConnection";
 import {
   createElectronHost,
@@ -1185,6 +1187,8 @@ export async function startApp(
                 }
               : {}),
             computerLanguage: systemLanguage,
+            // Only a window's own core mirrors its agents into the person's Herdr (docs/herdr.md).
+            ...(windowless || !herdrStart() ? {} : { herdr: herdrStart() }),
             ...(hooks?.onHomeMoved ? { onHomeMoved: hooks.onHomeMoved } : {}),
             joinWork: {
               version: app.getVersion(),
@@ -1419,12 +1423,16 @@ export async function startApp(
       });
       cardOverlay.controller.subscribe((value) => broadcast("inf:overlay:settings", value));
       // The yes of the work this computer runs for another first mate, read and answered here.
+      // The Herdr terminal card's clients, ended with the app (docs/herdr.md, "The card").
+      const herdrTerminals = new HerdrTerminals(herdrProgram);
+      app.once("will-quit", () => herdrTerminals.closeAll());
       const workLocalYes = new WorkLocalYes({
         workDir: work.place.dataDir,
         broadcast: (state) => broadcast("inf:local-yes:work", state),
       });
       workLocalYes.start();
       registerIpc({
+        herdrTerminals,
         workLocalYes,
         rendererSource,
         dataDir,

@@ -151,6 +151,10 @@
     {
       "name": "search services you add",
       "about": "Brave Search and Exa, reached with the person's own API key once they add them to Web search"
+    },
+    {
+      "name": "Herdr",
+      "about": "The person's own terminal workspace for coding agents, when installed"
     }
   ],
   "links": [
@@ -383,6 +387,16 @@
       "from": "runbooks",
       "to": "renderer",
       "why": "the batches panel draws with the design library"
+    },
+    {
+      "from": "core",
+      "to": "Herdr",
+      "why": "mirrors each live agent as a pane it reports on"
+    },
+    {
+      "from": "main",
+      "to": "Herdr",
+      "why": "runs its client in the terminal card"
     }
   ]
 }

@@ -11,6 +11,8 @@
   "refuseEveryProjectIsShown": "Todos os projetos estão sendo mostrados",
   "refuseFirstMateCannotControl": "Este computador não pode controlá-lo",
   "refuseFirstMateShownNow": "Ele já está sendo exibido",
+  "refuseHerdrNotInstalled": "O Herdr não está instalado",
+  "refuseHerdrTerminalNotShown": "O terminal do Herdr não está à vista",
   "refuseInfinitaryCouldNotConfirmHowThisCopy": "O Accel não conseguiu confirmar como esta cópia foi instalada",
   "refuseNoCardIsShown": "Nenhum cartão está sendo mostrado",
   "refuseNoCardIsShownOrPutAside": "Nenhum cartão está sendo mostrado nem foi deixado de lado",

@@ -207,6 +207,8 @@ export type StackSlice = {
   openCrewmateView: (taskId: string, from?: EntryFrom) => void;
   /** Closes one task's Crewmate tab wherever it sits; its crewmate is never told. */
   closeCrewmateView: (taskId: string) => void;
+  /** Brings the Herdr terminal card (docs/herdr.md, "The card") to the front, opening it if needed. */
+  openHerdrTerminal: () => void;
   /**
    * Puts one of a panel's cards up, or revises the open one with its id
    * (docs/ui-plugins.md, "A panel's cards"), and answers its id. From the
@@ -755,6 +757,8 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       set((s) =>
         closeHeld(s, (record) => "crewmateTaskId" in record && record.crewmateTaskId === taskId),
       ),
+    openHerdrTerminal: () =>
+      set((s) => toFront(s, { herdrTerminal: true }, (record) => "herdrTerminal" in record)),
     emitPanelCard: (panel, card, front) => {
       const before = get();
       const open = before.records.filter((held) => isPanelCard(held, panel));

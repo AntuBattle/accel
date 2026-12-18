@@ -7,6 +7,7 @@ import {
   savedCardOverlaySchema,
 } from "../cardOverlay";
 import { crewWordSchema, firstRunViewSchema } from "../firstRun";
+import { HERDR_INPUT_MAX, herdrSizeSchema } from "../herdrTerminal";
 import { MAIN_COMMAND_IDS, type MainCommandId } from "../keyboard";
 import { offeredKeySchema } from "../keyboardOffer";
 import { keymapSnapshotSchema, panelCommandsSchema, savedKeymapSchema } from "../keymap";
@@ -336,6 +337,52 @@ export const shellChannels = {
     effect: "change",
     surface: "host",
     request: z.tuple([]),
+    response: okSchema,
+  },
+  // The Herdr terminal card (docs/herdr.md, "The card"): whether Herdr is
+  // installed on this computer, and the card's one real terminal, which the
+  // main process keeps (a pseudo-terminal running `herdr`) and this window
+  // draws. Closing it ends only that client; Herdr's server and agents run on.
+  "inf:herdr:available": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: z.strictObject({ installed: z.boolean() }),
+  },
+  "inf:herdr:open": {
+    effect: "change",
+    surface: "host",
+    // The window names the terminal, so it hears its output from the first byte.
+    request: z.tuple([z.string().min(1).max(64), herdrSizeSchema]),
+    response: z.union([
+      z.strictObject({ ok: z.literal(true) }),
+      z.strictObject({ ok: z.literal(false), text: z.string() }),
+    ]),
+  },
+  "inf:herdr:input": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.string().min(1).max(64), z.string().max(HERDR_INPUT_MAX)]),
+    response: okSchema,
+  },
+  "inf:herdr:resize": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.string().min(1).max(64), herdrSizeSchema]),
+    response: okSchema,
+  },
+  "inf:herdr:close": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.string().min(1).max(64)]),
+    response: okSchema,
+  },
+  // Whether the terminal holds the keyboard: while it does, the window's own
+  // key commands but the one that toggles it leave every key to the terminal.
+  "inf:herdr:focus": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.boolean()]),
     response: okSchema,
   },
   "inf:window:state": {

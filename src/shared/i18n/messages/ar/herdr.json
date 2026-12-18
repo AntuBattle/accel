@@ -1,0 +1,8 @@
+{
+  "herdrTerminalClose": "إغلاق",
+  "herdrTerminalCloseWords": "ينهي هذه الطرفية فقط؛ يستمر Herdr ووكلاؤه في العمل",
+  "herdrTerminalExitFullScreen": "الخروج من ملء الشاشة",
+  "herdrTerminalFullScreen": "ملء الشاشة",
+  "herdrTerminalOpen": "فتح طرفية Herdr",
+  "herdrTerminalTitle": "Herdr"
+}

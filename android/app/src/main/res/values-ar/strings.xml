@@ -1830,6 +1830,10 @@
     <string name="commandTaskMoveComputerWords">حاسوب, جهاز, نقل, سجل</string>
     <string name="commandTaskSwitchModel">تبديل نموذج المهمة</string>
     <string name="commandTaskSwitchModelWords">نموذج, تبديل, تغيير, مستوى, صعوبة, سجل</string>
+    <string name="commandTerminalHerdr">فتح طرفية Herdr</string>
+    <string name="commandTerminalHerdrFullScreen">طرفية Herdr بملء الشاشة</string>
+    <string name="commandTerminalHerdrFullScreenWords">طرفية, herdr, تكبير, توسيع</string>
+    <string name="commandTerminalHerdrWords">طرفية, صدفة, herdr, وكلاء, وحدة تحكم</string>
     <string name="commandUpdatesCheck">التحقق من وجود تحديثات</string>
     <string name="commandUpdatesCheckWords">تحديث, نسخة, إصدار, جديد</string>
     <string name="commandUpdatesLater">التحديث لاحقًا</string>
@@ -2738,6 +2742,12 @@
     <string name="handoverStoppingTitle">جارٍ إيقاف العمل في الخلفية لـ %1$s</string>
     <string name="handoverWontStopText">طلب %1$s منه أن يحفظ ويتوقف، ولا يزال يُبقي عملك المحفوظ مفتوحًا. يُنهيه «إيقافه الآن» دون انتظار. لم يتغير شيء.</string>
     <string name="handoverWontStopTitle">لم يتوقف %1$s</string>
+    <string name="herdrTerminalClose">إغلاق</string>
+    <string name="herdrTerminalCloseWords">ينهي هذه الطرفية فقط؛ يستمر Herdr ووكلاؤه في العمل</string>
+    <string name="herdrTerminalExitFullScreen">الخروج من ملء الشاشة</string>
+    <string name="herdrTerminalFullScreen">ملء الشاشة</string>
+    <string name="herdrTerminalOpen">فتح طرفية Herdr</string>
+    <string name="herdrTerminalTitle">Herdr</string>
     <string name="integrationsAheadAllow">سماح</string>
     <string name="integrationsAheadExact">النوع نفسه من الطلبات إلى %1$s</string>
     <string name="integrationsAheadExample">الطلب المثال</string>
@@ -5472,6 +5482,8 @@
     <string name="refuseEveryProjectIsShown">كل المشاريع معروضة</string>
     <string name="refuseFirstMateCannotControl">لا يمكن لهذا الكمبيوتر التحكم فيه</string>
     <string name="refuseFirstMateShownNow">إنه معروض الآن</string>
+    <string name="refuseHerdrNotInstalled">Herdr غير مثبّت</string>
+    <string name="refuseHerdrTerminalNotShown">طرفية Herdr غير معروضة</string>
     <string name="refuseInfinitaryCouldNotConfirmHowThisCopy">تعذّر على Accel التأكد من طريقة تثبيت هذه النسخة</string>
     <string name="refuseNoCardIsShown">لا توجد بطاقة معروضة</string>
     <string name="refuseNoCardIsShownOrPutAside">لا توجد بطاقة معروضة أو موضوعة جانبًا</string>

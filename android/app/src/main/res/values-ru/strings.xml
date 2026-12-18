@@ -1702,6 +1702,10 @@
     <string name="commandTaskMoveComputerWords">компьютер, mac, машина, перенести, устройство, журнал</string>
     <string name="commandTaskSwitchModel">Сменить модель задачи</string>
     <string name="commandTaskSwitchModelWords">модель, сменить, переключить, уровень, сложность, журнал</string>
+    <string name="commandTerminalHerdr">Открыть терминал Herdr</string>
+    <string name="commandTerminalHerdrFullScreen">Терминал Herdr на весь экран</string>
+    <string name="commandTerminalHerdrFullScreenWords">терминал, herdr, развернуть, увеличить</string>
+    <string name="commandTerminalHerdrWords">терминал, оболочка, herdr, агенты, консоль</string>
     <string name="commandUpdatesCheck">Проверить обновления</string>
     <string name="commandUpdatesCheckWords">обновление, версия, выпуск, новое</string>
     <string name="commandUpdatesLater">Обновить позже</string>
@@ -2574,6 +2578,12 @@
     <string name="handoverStoppingTitle">Остановка фоновой работы приложения %1$s</string>
     <string name="handoverWontStopText">Приложение %1$s попросило его сохраниться и остановиться, но оно всё ещё держит вашу сохранённую работу. «Остановить сейчас» завершает его, не дожидаясь сохранения. Ничего не изменено.</string>
     <string name="handoverWontStopTitle">Приложение %1$s не остановилось</string>
+    <string name="herdrTerminalClose">Закрыть</string>
+    <string name="herdrTerminalCloseWords">Закрывает только этот терминал; Herdr и его агенты продолжают работать</string>
+    <string name="herdrTerminalExitFullScreen">Выйти из полноэкранного режима</string>
+    <string name="herdrTerminalFullScreen">На весь экран</string>
+    <string name="herdrTerminalOpen">Открыть терминал Herdr</string>
+    <string name="herdrTerminalTitle">Herdr</string>
     <string name="integrationsAheadAllow">Разрешить</string>
     <string name="integrationsAheadExact">Такой же запрос по адресу %1$s</string>
     <string name="integrationsAheadExample">Пример запроса</string>
@@ -5116,6 +5126,8 @@
     <string name="refuseEveryProjectIsShown">Показаны все проекты</string>
     <string name="refuseFirstMateCannotControl">Этот компьютер не может им управлять</string>
     <string name="refuseFirstMateShownNow">Он показан сейчас</string>
+    <string name="refuseHerdrNotInstalled">Herdr не установлен</string>
+    <string name="refuseHerdrTerminalNotShown">Терминал Herdr не показан</string>
     <string name="refuseInfinitaryCouldNotConfirmHowThisCopy">Accel не удалось определить, как была установлена эта копия</string>
     <string name="refuseNoCardIsShown">Ни одна карточка не показана</string>
     <string name="refuseNoCardIsShownOrPutAside">Нет показанных или убранных в сторону карточек</string>

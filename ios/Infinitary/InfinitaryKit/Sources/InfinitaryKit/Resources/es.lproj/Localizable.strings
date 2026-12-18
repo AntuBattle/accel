@@ -1315,6 +1315,10 @@
 "commandTaskMoveComputerWords" = "computadora, equipo, mover, dispositivo, registro";
 "commandTaskSwitchModel" = "Cambiar el modelo de la tarea";
 "commandTaskSwitchModelWords" = "modelo, cambiar, nivel, dificultad, registro";
+"commandTerminalHerdr" = "Abrir el terminal de Herdr";
+"commandTerminalHerdrFullScreen" = "Terminal de Herdr a pantalla completa";
+"commandTerminalHerdrFullScreenWords" = "terminal, herdr, maximizar, ampliar";
+"commandTerminalHerdrWords" = "terminal, shell, herdr, agentes, consola";
 "commandUpdatesCheck" = "Buscar actualizaciones";
 "commandUpdatesCheckWords" = "actualizar, versión, lanzamiento, nueva";
 "commandUpdatesLater" = "Actualizar más tarde";
@@ -2079,6 +2083,12 @@
 "handoverStoppingTitle" = "Deteniendo el trabajo en segundo plano de %1$@";
 "handoverWontStopText" = "%1$@ le pidió que guardara y se detuviera, y todavía tiene abierto tu trabajo guardado. Detenerlo ahora lo cierra sin esperar. No se ha cambiado nada.";
 "handoverWontStopTitle" = "%1$@ no se ha detenido";
+"herdrTerminalClose" = "Cerrar";
+"herdrTerminalCloseWords" = "Solo cierra este terminal; Herdr y sus agentes siguen en marcha";
+"herdrTerminalExitFullScreen" = "Salir de pantalla completa";
+"herdrTerminalFullScreen" = "Pantalla completa";
+"herdrTerminalOpen" = "Abrir el terminal de Herdr";
+"herdrTerminalTitle" = "Herdr";
 "integrationsAheadAllow" = "Permitir";
 "integrationsAheadExact" = "El mismo tipo de solicitud a %1$@";
 "integrationsAheadExample" = "La solicitud de ejemplo";
@@ -4045,6 +4055,8 @@
 "refuseEveryProjectIsShown" = "Ya se muestran todos los proyectos";
 "refuseFirstMateCannotControl" = "Este ordenador no puede controlarlo";
 "refuseFirstMateShownNow" = "Ya se muestra";
+"refuseHerdrNotInstalled" = "Herdr no está instalado";
+"refuseHerdrTerminalNotShown" = "El terminal de Herdr no está a la vista";
 "refuseInfinitaryCouldNotConfirmHowThisCopy" = "Accel no pudo confirmar cómo se instaló esta copia";
 "refuseNoCardIsShown" = "No se muestra ninguna tarjeta";
 "refuseNoCardIsShownOrPutAside" = "No se muestra ni está apartada ninguna tarjeta";

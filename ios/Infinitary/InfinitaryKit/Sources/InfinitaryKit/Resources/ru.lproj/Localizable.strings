@@ -1315,6 +1315,10 @@
 "commandTaskMoveComputerWords" = "компьютер, mac, машина, перенести, устройство, журнал";
 "commandTaskSwitchModel" = "Сменить модель задачи";
 "commandTaskSwitchModelWords" = "модель, сменить, переключить, уровень, сложность, журнал";
+"commandTerminalHerdr" = "Открыть терминал Herdr";
+"commandTerminalHerdrFullScreen" = "Терминал Herdr на весь экран";
+"commandTerminalHerdrFullScreenWords" = "терминал, herdr, развернуть, увеличить";
+"commandTerminalHerdrWords" = "терминал, оболочка, herdr, агенты, консоль";
 "commandUpdatesCheck" = "Проверить обновления";
 "commandUpdatesCheckWords" = "обновление, версия, выпуск, новое";
 "commandUpdatesLater" = "Обновить позже";
@@ -2079,6 +2083,12 @@
 "handoverStoppingTitle" = "Остановка фоновой работы приложения %1$@";
 "handoverWontStopText" = "Приложение %1$@ попросило его сохраниться и остановиться, но оно всё ещё держит вашу сохранённую работу. «Остановить сейчас» завершает его, не дожидаясь сохранения. Ничего не изменено.";
 "handoverWontStopTitle" = "Приложение %1$@ не остановилось";
+"herdrTerminalClose" = "Закрыть";
+"herdrTerminalCloseWords" = "Закрывает только этот терминал; Herdr и его агенты продолжают работать";
+"herdrTerminalExitFullScreen" = "Выйти из полноэкранного режима";
+"herdrTerminalFullScreen" = "На весь экран";
+"herdrTerminalOpen" = "Открыть терминал Herdr";
+"herdrTerminalTitle" = "Herdr";
 "integrationsAheadAllow" = "Разрешить";
 "integrationsAheadExact" = "Такой же запрос по адресу %1$@";
 "integrationsAheadExample" = "Пример запроса";
@@ -4045,6 +4055,8 @@
 "refuseEveryProjectIsShown" = "Показаны все проекты";
 "refuseFirstMateCannotControl" = "Этот компьютер не может им управлять";
 "refuseFirstMateShownNow" = "Он показан сейчас";
+"refuseHerdrNotInstalled" = "Herdr не установлен";
+"refuseHerdrTerminalNotShown" = "Терминал Herdr не показан";
 "refuseInfinitaryCouldNotConfirmHowThisCopy" = "Accel не удалось определить, как была установлена эта копия";
 "refuseNoCardIsShown" = "Ни одна карточка не показана";
 "refuseNoCardIsShownOrPutAside" = "Нет показанных или убранных в сторону карточек";

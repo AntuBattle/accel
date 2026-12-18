@@ -1315,6 +1315,10 @@
 "commandTaskMoveComputerWords" = "Computer, Mac, Rechner, verschieben, Gerät, Protokoll";
 "commandTaskSwitchModel" = "Modell der Aufgabe wechseln";
 "commandTaskSwitchModelWords" = "Modell, wechseln, ändern, Stufe, Schwierigkeit, Protokoll";
+"commandTerminalHerdr" = "Herdr-Terminal öffnen";
+"commandTerminalHerdrFullScreen" = "Herdr-Terminal im Vollbild";
+"commandTerminalHerdrFullScreenWords" = "Terminal, Herdr, maximieren, vergrößern";
+"commandTerminalHerdrWords" = "Terminal, Shell, Herdr, Agenten, Konsole";
 "commandUpdatesCheck" = "Nach Updates suchen";
 "commandUpdatesCheckWords" = "Update, Aktualisierung, Version, neu";
 "commandUpdatesLater" = "Später aktualisieren";
@@ -2079,6 +2083,12 @@
 "handoverStoppingTitle" = "Die Hintergrundarbeit von %1$@ wird gestoppt";
 "handoverWontStopText" = "%1$@ hat es gebeten, zu speichern und zu stoppen, und es hält deine gespeicherte Arbeit noch. Jetzt stoppen beendet es, ohne zu warten. Es wurde nichts geändert.";
 "handoverWontStopTitle" = "%1$@ hat nicht gestoppt";
+"herdrTerminalClose" = "Schließen";
+"herdrTerminalCloseWords" = "Beendet nur dieses Terminal; Herdr und seine Agenten laufen weiter";
+"herdrTerminalExitFullScreen" = "Vollbild beenden";
+"herdrTerminalFullScreen" = "Vollbild";
+"herdrTerminalOpen" = "Herdr-Terminal öffnen";
+"herdrTerminalTitle" = "Herdr";
 "integrationsAheadAllow" = "Erlauben";
 "integrationsAheadExact" = "Dieselbe Art von Anfrage an %1$@";
 "integrationsAheadExample" = "Die Beispielanfrage";
@@ -4045,6 +4055,8 @@
 "refuseEveryProjectIsShown" = "Alle Projekte werden angezeigt";
 "refuseFirstMateCannotControl" = "Dieser Computer kann ihn nicht steuern";
 "refuseFirstMateShownNow" = "Er wird gerade gezeigt";
+"refuseHerdrNotInstalled" = "Herdr ist nicht installiert";
+"refuseHerdrTerminalNotShown" = "Das Herdr-Terminal wird nicht angezeigt";
 "refuseInfinitaryCouldNotConfirmHowThisCopy" = "Accel konnte nicht bestätigen, wie diese Kopie installiert wurde";
 "refuseNoCardIsShown" = "Es wird keine Karte angezeigt";
 "refuseNoCardIsShownOrPutAside" = "Keine Karte wird angezeigt oder liegt beiseite";

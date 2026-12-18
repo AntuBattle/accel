@@ -1315,6 +1315,10 @@
 "commandTaskMoveComputerWords" = "حاسوب, جهاز, نقل, سجل";
 "commandTaskSwitchModel" = "تبديل نموذج المهمة";
 "commandTaskSwitchModelWords" = "نموذج, تبديل, تغيير, مستوى, صعوبة, سجل";
+"commandTerminalHerdr" = "فتح طرفية Herdr";
+"commandTerminalHerdrFullScreen" = "طرفية Herdr بملء الشاشة";
+"commandTerminalHerdrFullScreenWords" = "طرفية, herdr, تكبير, توسيع";
+"commandTerminalHerdrWords" = "طرفية, صدفة, herdr, وكلاء, وحدة تحكم";
 "commandUpdatesCheck" = "التحقق من وجود تحديثات";
 "commandUpdatesCheckWords" = "تحديث, نسخة, إصدار, جديد";
 "commandUpdatesLater" = "التحديث لاحقًا";
@@ -2079,6 +2083,12 @@
 "handoverStoppingTitle" = "جارٍ إيقاف العمل في الخلفية لـ %1$@";
 "handoverWontStopText" = "طلب %1$@ منه أن يحفظ ويتوقف، ولا يزال يُبقي عملك المحفوظ مفتوحًا. يُنهيه «إيقافه الآن» دون انتظار. لم يتغير شيء.";
 "handoverWontStopTitle" = "لم يتوقف %1$@";
+"herdrTerminalClose" = "إغلاق";
+"herdrTerminalCloseWords" = "ينهي هذه الطرفية فقط؛ يستمر Herdr ووكلاؤه في العمل";
+"herdrTerminalExitFullScreen" = "الخروج من ملء الشاشة";
+"herdrTerminalFullScreen" = "ملء الشاشة";
+"herdrTerminalOpen" = "فتح طرفية Herdr";
+"herdrTerminalTitle" = "Herdr";
 "integrationsAheadAllow" = "سماح";
 "integrationsAheadExact" = "النوع نفسه من الطلبات إلى %1$@";
 "integrationsAheadExample" = "الطلب المثال";
@@ -4045,6 +4055,8 @@
 "refuseEveryProjectIsShown" = "كل المشاريع معروضة";
 "refuseFirstMateCannotControl" = "لا يمكن لهذا الكمبيوتر التحكم فيه";
 "refuseFirstMateShownNow" = "إنه معروض الآن";
+"refuseHerdrNotInstalled" = "Herdr غير مثبّت";
+"refuseHerdrTerminalNotShown" = "طرفية Herdr غير معروضة";
 "refuseInfinitaryCouldNotConfirmHowThisCopy" = "تعذّر على Accel التأكد من طريقة تثبيت هذه النسخة";
 "refuseNoCardIsShown" = "لا توجد بطاقة معروضة";
 "refuseNoCardIsShownOrPutAside" = "لا توجد بطاقة معروضة أو موضوعة جانبًا";

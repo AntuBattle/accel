@@ -1315,6 +1315,10 @@
 "commandTaskMoveComputerWords" = "コンピューター, マック, マシン, 移動, デバイス, 記録";
 "commandTaskSwitchModel" = "タスクのモデルを切り替える";
 "commandTaskSwitchModelWords" = "モデル, 切り替え, 変更, レベル, 難易度, 記録";
+"commandTerminalHerdr" = "Herdr ターミナルを開く";
+"commandTerminalHerdrFullScreen" = "Herdr ターミナルを全画面にする";
+"commandTerminalHerdrFullScreenWords" = "ターミナル, herdr, 最大化, 拡大";
+"commandTerminalHerdrWords" = "ターミナル, シェル, herdr, エージェント, コンソール";
 "commandUpdatesCheck" = "アップデートを確認";
 "commandUpdatesCheckWords" = "アップデート, バージョン, リリース, 新しい";
 "commandUpdatesLater" = "後でアップデート";
@@ -2079,6 +2083,12 @@
 "handoverStoppingTitle" = "%1$@ のバックグラウンドの作業を停止しています";
 "handoverWontStopText" = "%1$@ は保存して停止するよう求めましたが、保存した作業をまだ開いたままです。「今すぐ停止」を選ぶと、待たずに終了させます。何も変更していません。";
 "handoverWontStopTitle" = "%1$@ が停止していません";
+"herdrTerminalClose" = "閉じる";
+"herdrTerminalCloseWords" = "このターミナルだけを終了します。Herdr とエージェントは動き続けます";
+"herdrTerminalExitFullScreen" = "全画面を終了";
+"herdrTerminalFullScreen" = "全画面";
+"herdrTerminalOpen" = "Herdr ターミナルを開く";
+"herdrTerminalTitle" = "Herdr";
 "integrationsAheadAllow" = "許可";
 "integrationsAheadExact" = "%1$@ への同じ種類のリクエスト";
 "integrationsAheadExample" = "例のリクエスト";
@@ -4045,6 +4055,8 @@
 "refuseEveryProjectIsShown" = "すべてのプロジェクトが表示されています";
 "refuseFirstMateCannotControl" = "このコンピュータからは操作できません";
 "refuseFirstMateShownNow" = "すでに表示中です";
+"refuseHerdrNotInstalled" = "Herdr がインストールされていません";
+"refuseHerdrTerminalNotShown" = "Herdr ターミナルは表示されていません";
 "refuseInfinitaryCouldNotConfirmHowThisCopy" = "Accel はこのコピーのインストール方法を確認できませんでした";
 "refuseNoCardIsShown" = "カードが表示されていません";
 "refuseNoCardIsShownOrPutAside" = "表示中のカードも脇に置いたカードもありません";

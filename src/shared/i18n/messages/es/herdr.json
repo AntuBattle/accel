@@ -1,0 +1,8 @@
+{
+  "herdrTerminalClose": "Cerrar",
+  "herdrTerminalCloseWords": "Solo cierra este terminal; Herdr y sus agentes siguen en marcha",
+  "herdrTerminalExitFullScreen": "Salir de pantalla completa",
+  "herdrTerminalFullScreen": "Pantalla completa",
+  "herdrTerminalOpen": "Abrir el terminal de Herdr",
+  "herdrTerminalTitle": "Herdr"
+}

@@ -128,6 +128,8 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `task.switch-model`, Switch the task's model | window, run by the shell page | none: chosen by name (model, switch, Difficulty and level find it too); presses the shown record's Model value, which opens its model menu |
 | `task.close-done`, Close the task as done | window, run by the shell page | none: chosen by name (done, finish, complete, close and record find it too); presses the shown record's Close as done, which opens its one confirm with focus on Cancel |
 | `task.edit-tags`, Edit the task's tags | window, run by the shell page | none: chosen by name (tags, label, category and record find it too); on the shown card or any of a task's tabs, opens its record's Info tab and presses Edit tags there, which opens the menu of its project's tags with focus on the first |
+| `terminal.herdr`, Open Herdr terminal | window, run by the shell page | Ctrl+` |
+| `terminal.herdr-full-screen`, Herdr terminal full screen | window, run by the shell page | Ctrl+Alt+` |
 | `settings.open`, Open Settings | window, run by the shell page | ⌘, |
 | `settings.keyboard`, Open Keyboard settings | window, run by the shell page | none: chosen by name, or Keyboard Settings… in the app menu |
 | `updates.later`, Update later | window, run by the shell page | none: chosen by name (update, later, cancel, saving and work find it too) |

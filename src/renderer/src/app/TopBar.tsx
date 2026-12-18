@@ -8,10 +8,11 @@ import { IconButton } from "../design";
 import { thisDesktop, WINDOW_CONTROLS, WINDOW_CONTROLS_CLEARANCE } from "../design/core/desktop";
 import { fixedKeys } from "../design/core/fixedKeys";
 import { FirstMateLine } from "../devices/FirstMateSwitcher";
+import { useHerdrInstalled } from "./herdrAvailable";
 import { useCommandKeys } from "./keyHints";
 import { type BarRoom, ProjectFocusControl } from "./ProjectFocusControl";
 import { ReducedMotionIndicator } from "./ReducedMotionIndicator";
-import type { ShellView } from "./store";
+import { type ShellView, useShellStore } from "./store";
 import { UpdateIndicator } from "./UpdateIndicator";
 import { WorkSetupLine } from "./WorkSetupNotice";
 import { WrappedDoor } from "./WrappedDoor";
@@ -25,6 +26,14 @@ const icoS = {
 } as const;
 
 const Ico = {
+  // Lucide square-terminal.
+  terminal: (
+    <svg width="16" height="16" viewBox="0 0 24 24" {...icoS} aria-hidden="true">
+      <path d="m7 11 2-2-2-2" />
+      <path d="M11 13h4" />
+      <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+    </svg>
+  ),
   gear: (
     <svg width="16" height="16" viewBox="0 0 24 24" {...icoS} aria-hidden="true">
       <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
@@ -198,6 +207,9 @@ function WindowControls() {
 export function TopBar({ view, onSettings, onBack, backButtonRef }: TopBarProps) {
   const noDrag = { WebkitAppRegion: "no-drag" } as React.CSSProperties;
   const settingsKeys = useCommandKeys("settings.open");
+  const terminalKeys = useCommandKeys("terminal.herdr");
+  const herdrInstalled = useHerdrInstalled() === true;
+  const onTerminal = () => useShellStore.getState().openHerdrTerminal();
   // A Mac's own buttons sit inset at the left; where the app draws them,
   // they take the right (design skill readme, "Linux desktop conventions").
   const appControls = thisDesktop().windowControls === "app";
@@ -281,6 +293,16 @@ export function TopBar({ view, onSettings, onBack, backButtonRef }: TopBarProps)
         <UpdateIndicator />
         {view !== "settings" && <ReducedMotionIndicator />}
         {view !== "settings" && <AmbientSoundControl />}
+        {view !== "settings" && herdrInstalled && (
+          <IconButton
+            label={m.herdrTerminalOpen()}
+            onClick={onTerminal}
+            style={noDrag}
+            {...terminalKeys}
+          >
+            {Ico.terminal}
+          </IconButton>
+        )}
         {view !== "settings" && (
           <IconButton
             label={m.shellTopBarSettings()}

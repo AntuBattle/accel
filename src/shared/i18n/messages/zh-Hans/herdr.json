@@ -1,0 +1,8 @@
+{
+  "herdrTerminalClose": "关闭",
+  "herdrTerminalCloseWords": "只结束此终端；Herdr 及其代理继续运行",
+  "herdrTerminalExitFullScreen": "退出全屏",
+  "herdrTerminalFullScreen": "全屏",
+  "herdrTerminalOpen": "打开 Herdr 终端",
+  "herdrTerminalTitle": "Herdr"
+}

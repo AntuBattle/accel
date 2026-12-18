@@ -1114,6 +1114,36 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandCardsPreviousTabWords());
     },
   },
+  // Opens Herdr in a card, or puts the card away when it is up, from the key
+  // the terminal itself leaves to the window (docs/herdr.md, "The card").
+  "terminal.herdr": {
+    get label() {
+      return m.commandTerminalHerdr();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [{ key: "`", ctrl: true }],
+    get searchWords() {
+      return searchWords(m.commandTerminalHerdrWords());
+    },
+  },
+  // Fills the window with the Herdr card, or gives it back: the terminal
+  // leaves this key to the window too, so Full screen works from the keyboard.
+  "terminal.herdr-full-screen": {
+    get label() {
+      return m.commandTerminalHerdrFullScreen();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [{ key: "`", ctrl: true, alt: true }],
+    get searchWords() {
+      return searchWords(m.commandTerminalHerdrFullScreenWords());
+    },
+  },
   "settings.open": {
     get label() {
       return m.commandSettingsOpen();

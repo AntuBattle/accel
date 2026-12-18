@@ -1510,6 +1510,10 @@
     <string name="commandTaskMoveComputerWords">電腦, 機器, 移動, 裝置, 紀錄</string>
     <string name="commandTaskSwitchModel">切換任務的模型</string>
     <string name="commandTaskSwitchModelWords">模型, 切換, 更改, 等級, 難度, 紀錄</string>
+    <string name="commandTerminalHerdr">開啟 Herdr 終端機</string>
+    <string name="commandTerminalHerdrFullScreen">Herdr 終端機全螢幕</string>
+    <string name="commandTerminalHerdrFullScreenWords">終端機, herdr, 最大化, 放大</string>
+    <string name="commandTerminalHerdrWords">終端機, shell, herdr, 代理, 主控台</string>
     <string name="commandUpdatesCheck">檢查更新</string>
     <string name="commandUpdatesCheckWords">更新, 版本, 發布, 新版</string>
     <string name="commandUpdatesLater">稍後更新</string>
@@ -2328,6 +2332,12 @@
     <string name="handoverStoppingTitle">正在停止 %1$s 的背景工作</string>
     <string name="handoverWontStopText">%1$s 已請它儲存並停止，但它仍佔用著你儲存的工作。「立即停止」會直接結束它，不再等待。沒有做任何變更。</string>
     <string name="handoverWontStopTitle">%1$s 沒有停止</string>
+    <string name="herdrTerminalClose">關閉</string>
+    <string name="herdrTerminalCloseWords">只結束此終端機；Herdr 及其代理繼續執行</string>
+    <string name="herdrTerminalExitFullScreen">結束全螢幕</string>
+    <string name="herdrTerminalFullScreen">全螢幕</string>
+    <string name="herdrTerminalOpen">開啟 Herdr 終端機</string>
+    <string name="herdrTerminalTitle">Herdr</string>
     <string name="integrationsAheadAllow">允許</string>
     <string name="integrationsAheadExact">對 %1$s 的同類請求</string>
     <string name="integrationsAheadExample">範例請求</string>
@@ -4582,6 +4592,8 @@
     <string name="refuseEveryProjectIsShown">所有專案都已顯示</string>
     <string name="refuseFirstMateCannotControl">這台電腦無法控制它</string>
     <string name="refuseFirstMateShownNow">已在顯示</string>
+    <string name="refuseHerdrNotInstalled">未安裝 Herdr</string>
+    <string name="refuseHerdrTerminalNotShown">未顯示 Herdr 終端機</string>
     <string name="refuseInfinitaryCouldNotConfirmHowThisCopy">Accel 無法確認這份程式的安裝方式</string>
     <string name="refuseNoCardIsShown">目前沒有顯示卡片</string>
     <string name="refuseNoCardIsShownOrPutAside">目前沒有顯示或放到一旁的卡片</string>

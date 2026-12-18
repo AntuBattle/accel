@@ -32,8 +32,10 @@ import { secretsMoveRefusal } from "../settings/secretsMove";
 import { searchableCard } from "./cardSearchRows";
 import { cardStage } from "./cardStage";
 import { mainMessageRefusal } from "./composer";
+import { herdrInstalled } from "./herdrAvailable";
 import {
   cardFindable,
+  HERDR_TERMINAL_ENTRY_ID,
   isHeldEntry,
   newCardIndex,
   type StackEntry,
@@ -514,6 +516,9 @@ const REFUSALS: Readonly<
   },
   "cards.sound": (s, facts) =>
     cardRefusal(s) ?? (facts.soundStrip ? null : m.refuseThisCardIsPlayingNoSound()),
+  "terminal.herdr-full-screen": (s) =>
+    shownEntry(s)?.id === HERDR_TERMINAL_ENTRY_ID ? null : m.refuseHerdrTerminalNotShown(),
+  "terminal.herdr": () => (herdrInstalled() === false ? m.refuseHerdrNotInstalled() : null),
   "settings.open": (s) => (s.view === "settings" ? m.refuseSettingsIsAlreadyOpen() : null),
   // From anywhere, Settings included: it goes to the Keyboard tab.
   "settings.keyboard": () => null,

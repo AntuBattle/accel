@@ -1378,6 +1378,10 @@ commandTaskMoveComputer
 commandTaskMoveComputerWords		
 commandTaskSwitchModel		
 commandTaskSwitchModelWords		
+commandTerminalHerdr		
+commandTerminalHerdrFullScreen		
+commandTerminalHerdrFullScreenWords		
+commandTerminalHerdrWords		
 commandUpdatesCheck		
 commandUpdatesCheckWords		
 commandUpdatesLater		
@@ -2160,6 +2164,12 @@ handoverStoppingText	from,to
 handoverStoppingTitle	from	
 handoverWontStopText	to	
 handoverWontStopTitle	from	
+herdrTerminalClose		
+herdrTerminalCloseWords		
+herdrTerminalExitFullScreen		
+herdrTerminalFullScreen		
+herdrTerminalOpen		
+herdrTerminalTitle		
 integrationsAheadAllow		
 integrationsAheadExact	path	
 integrationsAheadExample		
@@ -4222,6 +4232,8 @@ refuseEachNewCardWasAlreadyShown
 refuseEveryProjectIsShown		
 refuseFirstMateCannotControl		
 refuseFirstMateShownNow		
+refuseHerdrNotInstalled		
+refuseHerdrTerminalNotShown		
 refuseInfinitaryCouldNotConfirmHowThisCopy		
 refuseNoCardIsShown		
 refuseNoCardIsShownOrPutAside		

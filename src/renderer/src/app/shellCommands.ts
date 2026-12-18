@@ -53,6 +53,7 @@ import { projectFocus } from "./projectFocus";
 import { enterCard, moveToRegion, moveToRegionToward } from "./regions";
 import {
   centerView,
+  HERDR_TERMINAL_ENTRY_ID,
   isHeldEntry,
   offeredViews,
   shownEntry,
@@ -565,6 +566,14 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "cards.show-browser": () => toTab("cards.show-browser"),
   "cards.next-tab": () => toTab("cards.next-tab"),
   "cards.previous-tab": () => toTab("cards.previous-tab"),
+  // The card toggles: a second press puts it away, which ends only Herdr's client.
+  "terminal.herdr": () => {
+    const shell = useShellStore.getState();
+    if (shownEntry(shell)?.id === HERDR_TERMINAL_ENTRY_ID)
+      shell.closeHeldEntry(HERDR_TERMINAL_ENTRY_ID);
+    else shell.openHerdrTerminal();
+  },
+  "terminal.herdr-full-screen": () => onShownCard((stage) => stage.toggleSize()),
   "settings.open": () => useShellStore.getState().setView("settings"),
   "settings.keyboard": () =>
     openSettingsAt("keyboard", KEYBOARD_SEARCH, (search) => search.focus({ preventScroll: true })),

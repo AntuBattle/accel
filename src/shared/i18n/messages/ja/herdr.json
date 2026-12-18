@@ -1,0 +1,8 @@
+{
+  "herdrTerminalClose": "閉じる",
+  "herdrTerminalCloseWords": "このターミナルだけを終了します。Herdr とエージェントは動き続けます",
+  "herdrTerminalExitFullScreen": "全画面を終了",
+  "herdrTerminalFullScreen": "全画面",
+  "herdrTerminalOpen": "Herdr ターミナルを開く",
+  "herdrTerminalTitle": "Herdr"
+}

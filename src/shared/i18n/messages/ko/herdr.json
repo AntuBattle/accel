@@ -1,0 +1,8 @@
+{
+  "herdrTerminalClose": "닫기",
+  "herdrTerminalCloseWords": "이 터미널만 종료합니다. Herdr와 에이전트는 계속 실행됩니다",
+  "herdrTerminalExitFullScreen": "전체 화면 종료",
+  "herdrTerminalFullScreen": "전체 화면",
+  "herdrTerminalOpen": "Herdr 터미널 열기",
+  "herdrTerminalTitle": "Herdr"
+}

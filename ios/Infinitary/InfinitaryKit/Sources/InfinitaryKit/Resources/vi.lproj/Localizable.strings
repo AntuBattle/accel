@@ -1315,6 +1315,10 @@
 "commandTaskMoveComputerWords" = "máy tính, mac, di chuyển, thiết bị, hồ sơ";
 "commandTaskSwitchModel" = "Chuyển mô hình của tác vụ";
 "commandTaskSwitchModelWords" = "mô hình, chuyển, đổi, mức, độ khó, hồ sơ";
+"commandTerminalHerdr" = "Mở terminal Herdr";
+"commandTerminalHerdrFullScreen" = "Terminal Herdr toàn màn hình";
+"commandTerminalHerdrFullScreenWords" = "terminal, herdr, phóng to, mở rộng";
+"commandTerminalHerdrWords" = "terminal, shell, herdr, tác tử, bảng điều khiển";
 "commandUpdatesCheck" = "Kiểm tra bản cập nhật";
 "commandUpdatesCheckWords" = "cập nhật, phiên bản, phát hành, mới";
 "commandUpdatesLater" = "Cập nhật sau";
@@ -2079,6 +2083,12 @@
 "handoverStoppingTitle" = "Đang dừng công việc nền của %1$@";
 "handoverWontStopText" = "%1$@ đã yêu cầu lưu và dừng, nhưng nó vẫn đang giữ công việc đã lưu của bạn. Dừng ngay sẽ kết thúc mà không chờ đợi. Chưa có gì thay đổi.";
 "handoverWontStopTitle" = "%1$@ chưa dừng";
+"herdrTerminalClose" = "Đóng";
+"herdrTerminalCloseWords" = "Chỉ đóng terminal này; Herdr và các tác tử vẫn chạy";
+"herdrTerminalExitFullScreen" = "Thoát toàn màn hình";
+"herdrTerminalFullScreen" = "Toàn màn hình";
+"herdrTerminalOpen" = "Mở terminal Herdr";
+"herdrTerminalTitle" = "Herdr";
 "integrationsAheadAllow" = "Cho phép";
 "integrationsAheadExact" = "Cùng loại yêu cầu tới %1$@";
 "integrationsAheadExample" = "Yêu cầu mẫu";
@@ -4045,6 +4055,8 @@
 "refuseEveryProjectIsShown" = "Tất cả các dự án đều đang hiển thị";
 "refuseFirstMateCannotControl" = "Máy tính này không thể điều khiển nó";
 "refuseFirstMateShownNow" = "Thuyền phó này đang được hiện";
+"refuseHerdrNotInstalled" = "Herdr chưa được cài đặt";
+"refuseHerdrTerminalNotShown" = "Terminal Herdr không đang hiển thị";
 "refuseInfinitaryCouldNotConfirmHowThisCopy" = "Accel không thể xác nhận bản sao này đã được cài đặt theo cách nào";
 "refuseNoCardIsShown" = "Không có thẻ nào đang hiển thị";
 "refuseNoCardIsShownOrPutAside" = "Không có thẻ nào đang hiển thị hoặc được gác lại";

@@ -1315,6 +1315,10 @@
 "commandTaskMoveComputerWords" = "컴퓨터, 맥, 옮기기, 기기, 기록";
 "commandTaskSwitchModel" = "작업의 모델 전환";
 "commandTaskSwitchModelWords" = "모델, 전환, 변경, 수준, 난이도, 기록";
+"commandTerminalHerdr" = "Herdr 터미널 열기";
+"commandTerminalHerdrFullScreen" = "Herdr 터미널 전체 화면";
+"commandTerminalHerdrFullScreenWords" = "터미널, herdr, 최대화, 확대";
+"commandTerminalHerdrWords" = "터미널, 셸, herdr, 에이전트, 콘솔";
 "commandUpdatesCheck" = "업데이트 확인";
 "commandUpdatesCheckWords" = "업데이트, 버전, 릴리스, 새로운";
 "commandUpdatesLater" = "나중에 업데이트";
@@ -2079,6 +2083,12 @@
 "handoverStoppingTitle" = "%1$@의 백그라운드 작업을 중지하는 중";
 "handoverWontStopText" = "%1$@이(가) 저장하고 중지하도록 요청했지만 저장된 작업을 아직 열어 두고 있어요. 지금 중지를 누르면 기다리지 않고 종료해요. 아무것도 바뀌지 않았어요.";
 "handoverWontStopTitle" = "%1$@이(가) 중지되지 않았어요";
+"herdrTerminalClose" = "닫기";
+"herdrTerminalCloseWords" = "이 터미널만 종료합니다. Herdr와 에이전트는 계속 실행됩니다";
+"herdrTerminalExitFullScreen" = "전체 화면 종료";
+"herdrTerminalFullScreen" = "전체 화면";
+"herdrTerminalOpen" = "Herdr 터미널 열기";
+"herdrTerminalTitle" = "Herdr";
 "integrationsAheadAllow" = "허용";
 "integrationsAheadExact" = "%1$@에 대한 같은 종류의 요청";
 "integrationsAheadExample" = "예시 요청";
@@ -4045,6 +4055,8 @@
 "refuseEveryProjectIsShown" = "모든 프로젝트가 표시되어 있어요";
 "refuseFirstMateCannotControl" = "이 컴퓨터에서는 제어할 수 없어요";
 "refuseFirstMateShownNow" = "지금 표시 중이에요";
+"refuseHerdrNotInstalled" = "Herdr가 설치되어 있지 않습니다";
+"refuseHerdrTerminalNotShown" = "Herdr 터미널이 표시되어 있지 않습니다";
 "refuseInfinitaryCouldNotConfirmHowThisCopy" = "Accel가 이 사본의 설치 방식을 확인하지 못했어요";
 "refuseNoCardIsShown" = "표시된 카드가 없어요";
 "refuseNoCardIsShownOrPutAside" = "표시된 카드도 치워 둔 카드도 없어요";

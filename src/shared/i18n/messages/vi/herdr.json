@@ -1,0 +1,8 @@
+{
+  "herdrTerminalClose": "Đóng",
+  "herdrTerminalCloseWords": "Chỉ đóng terminal này; Herdr và các tác tử vẫn chạy",
+  "herdrTerminalExitFullScreen": "Thoát toàn màn hình",
+  "herdrTerminalFullScreen": "Toàn màn hình",
+  "herdrTerminalOpen": "Mở terminal Herdr",
+  "herdrTerminalTitle": "Herdr"
+}

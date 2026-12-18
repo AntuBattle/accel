@@ -402,6 +402,13 @@ describe("ipc contract", () => {
       "inf:frames:focused",
       "inf:frames:mount",
       "inf:frames:unmount",
+      // The Herdr terminal card's terminal, kept by the main process (docs/herdr.md, "The card").
+      "inf:herdr:available",
+      "inf:herdr:close",
+      "inf:herdr:focus",
+      "inf:herdr:input",
+      "inf:herdr:open",
+      "inf:herdr:resize",
       "inf:keyboard:keymap",
       "inf:keyboard:letter-ran",
       "inf:keyboard:offer",
@@ -467,6 +474,9 @@ describe("ipc contract", () => {
       "inf:events",
       // The window told to open the card a click on its notification asked for (docs/view.md, "Notifications").
       "inf:cards:notified",
+      // The Herdr terminal's output and its end, to the window that opened it (docs/herdr.md, "The card").
+      "inf:herdr:data",
+      "inf:herdr:exit",
       "inf:devices:this-mac",
       // The OpenVINO speech engine's download, to the window that started it.
       "inf:voice:openvino:progress",

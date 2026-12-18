@@ -11,6 +11,8 @@
   "refuseEveryProjectIsShown": "Показаны все проекты",
   "refuseFirstMateCannotControl": "Этот компьютер не может им управлять",
   "refuseFirstMateShownNow": "Он показан сейчас",
+  "refuseHerdrNotInstalled": "Herdr не установлен",
+  "refuseHerdrTerminalNotShown": "Терминал Herdr не показан",
   "refuseInfinitaryCouldNotConfirmHowThisCopy": "Accel не удалось определить, как была установлена эта копия",
   "refuseNoCardIsShown": "Ни одна карточка не показана",
   "refuseNoCardIsShownOrPutAside": "Нет показанных или убранных в сторону карточек",

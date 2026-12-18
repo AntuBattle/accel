@@ -1510,6 +1510,10 @@
     <string name="commandTaskMoveComputerWords">コンピューター, マック, マシン, 移動, デバイス, 記録</string>
     <string name="commandTaskSwitchModel">タスクのモデルを切り替える</string>
     <string name="commandTaskSwitchModelWords">モデル, 切り替え, 変更, レベル, 難易度, 記録</string>
+    <string name="commandTerminalHerdr">Herdr ターミナルを開く</string>
+    <string name="commandTerminalHerdrFullScreen">Herdr ターミナルを全画面にする</string>
+    <string name="commandTerminalHerdrFullScreenWords">ターミナル, herdr, 最大化, 拡大</string>
+    <string name="commandTerminalHerdrWords">ターミナル, シェル, herdr, エージェント, コンソール</string>
     <string name="commandUpdatesCheck">アップデートを確認</string>
     <string name="commandUpdatesCheckWords">アップデート, バージョン, リリース, 新しい</string>
     <string name="commandUpdatesLater">後でアップデート</string>
@@ -2328,6 +2332,12 @@
     <string name="handoverStoppingTitle">%1$s のバックグラウンドの作業を停止しています</string>
     <string name="handoverWontStopText">%1$s は保存して停止するよう求めましたが、保存した作業をまだ開いたままです。「今すぐ停止」を選ぶと、待たずに終了させます。何も変更していません。</string>
     <string name="handoverWontStopTitle">%1$s が停止していません</string>
+    <string name="herdrTerminalClose">閉じる</string>
+    <string name="herdrTerminalCloseWords">このターミナルだけを終了します。Herdr とエージェントは動き続けます</string>
+    <string name="herdrTerminalExitFullScreen">全画面を終了</string>
+    <string name="herdrTerminalFullScreen">全画面</string>
+    <string name="herdrTerminalOpen">Herdr ターミナルを開く</string>
+    <string name="herdrTerminalTitle">Herdr</string>
     <string name="integrationsAheadAllow">許可</string>
     <string name="integrationsAheadExact">%1$s への同じ種類のリクエスト</string>
     <string name="integrationsAheadExample">例のリクエスト</string>
@@ -4582,6 +4592,8 @@
     <string name="refuseEveryProjectIsShown">すべてのプロジェクトが表示されています</string>
     <string name="refuseFirstMateCannotControl">このコンピュータからは操作できません</string>
     <string name="refuseFirstMateShownNow">すでに表示中です</string>
+    <string name="refuseHerdrNotInstalled">Herdr がインストールされていません</string>
+    <string name="refuseHerdrTerminalNotShown">Herdr ターミナルは表示されていません</string>
     <string name="refuseInfinitaryCouldNotConfirmHowThisCopy">Accel はこのコピーのインストール方法を確認できませんでした</string>
     <string name="refuseNoCardIsShown">カードが表示されていません</string>
     <string name="refuseNoCardIsShownOrPutAside">表示中のカードも脇に置いたカードもありません</string>

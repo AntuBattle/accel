@@ -1510,6 +1510,10 @@
     <string name="commandTaskMoveComputerWords">电脑, 计算机, 设备, 移动, 迁移, 记录</string>
     <string name="commandTaskSwitchModel">切换任务的模型</string>
     <string name="commandTaskSwitchModelWords">模型, 切换, 更改, 级别, 难度, 记录</string>
+    <string name="commandTerminalHerdr">打开 Herdr 终端</string>
+    <string name="commandTerminalHerdrFullScreen">Herdr 终端全屏</string>
+    <string name="commandTerminalHerdrFullScreenWords">终端, herdr, 最大化, 放大</string>
+    <string name="commandTerminalHerdrWords">终端, shell, herdr, 代理, 控制台</string>
     <string name="commandUpdatesCheck">检查更新</string>
     <string name="commandUpdatesCheckWords">更新, 版本, 发布, 新版</string>
     <string name="commandUpdatesLater">稍后更新</string>
@@ -2328,6 +2332,12 @@
     <string name="handoverStoppingTitle">正在停止 %1$s 的后台工作</string>
     <string name="handoverWontStopText">%1$s 已请它保存并停止，但它仍占用着你保存的工作。“立即停止”会直接结束它，不再等待。没有做任何更改。</string>
     <string name="handoverWontStopTitle">%1$s 没有停止</string>
+    <string name="herdrTerminalClose">关闭</string>
+    <string name="herdrTerminalCloseWords">只结束此终端；Herdr 及其代理继续运行</string>
+    <string name="herdrTerminalExitFullScreen">退出全屏</string>
+    <string name="herdrTerminalFullScreen">全屏</string>
+    <string name="herdrTerminalOpen">打开 Herdr 终端</string>
+    <string name="herdrTerminalTitle">Herdr</string>
     <string name="integrationsAheadAllow">允许</string>
     <string name="integrationsAheadExact">对 %1$s 的同类请求</string>
     <string name="integrationsAheadExample">示例请求</string>
@@ -4582,6 +4592,8 @@
     <string name="refuseEveryProjectIsShown">所有项目都已显示</string>
     <string name="refuseFirstMateCannotControl">这台电脑无法控制它</string>
     <string name="refuseFirstMateShownNow">已在显示</string>
+    <string name="refuseHerdrNotInstalled">未安装 Herdr</string>
+    <string name="refuseHerdrTerminalNotShown">未显示 Herdr 终端</string>
     <string name="refuseInfinitaryCouldNotConfirmHowThisCopy">Accel 无法确认这份副本的安装方式</string>
     <string name="refuseNoCardIsShown">没有显示任何卡片</string>
     <string name="refuseNoCardIsShownOrPutAside">没有显示或放到一边的卡片</string>

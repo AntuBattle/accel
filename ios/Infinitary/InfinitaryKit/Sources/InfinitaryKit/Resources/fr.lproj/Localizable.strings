@@ -1315,6 +1315,10 @@
 "commandTaskMoveComputerWords" = "ordinateur, déplacer, appareil, fiche";
 "commandTaskSwitchModel" = "Changer le modèle de la tâche";
 "commandTaskSwitchModelWords" = "modèle, changer, passer, niveau, difficulté, fiche";
+"commandTerminalHerdr" = "Ouvrir le terminal Herdr";
+"commandTerminalHerdrFullScreen" = "Terminal Herdr en plein écran";
+"commandTerminalHerdrFullScreenWords" = "terminal, herdr, agrandir, maximiser";
+"commandTerminalHerdrWords" = "terminal, shell, herdr, agents, console";
 "commandUpdatesCheck" = "Rechercher les mises à jour";
 "commandUpdatesCheckWords" = "mise à jour, version, publication, nouveau";
 "commandUpdatesLater" = "Mettre à jour plus tard";
@@ -2079,6 +2083,12 @@
 "handoverStoppingTitle" = "Arrêt du travail en arrière-plan de %1$@";
 "handoverWontStopText" = "%1$@ lui a demandé d’enregistrer et de s’arrêter, et il garde encore votre travail enregistré ouvert. L’arrêter maintenant le ferme sans attendre. Rien n’a été modifié.";
 "handoverWontStopTitle" = "%1$@ ne s’est pas arrêté";
+"herdrTerminalClose" = "Fermer";
+"herdrTerminalCloseWords" = "Ferme seulement ce terminal ; Herdr et ses agents continuent";
+"herdrTerminalExitFullScreen" = "Quitter le plein écran";
+"herdrTerminalFullScreen" = "Plein écran";
+"herdrTerminalOpen" = "Ouvrir le terminal Herdr";
+"herdrTerminalTitle" = "Herdr";
 "integrationsAheadAllow" = "Autoriser";
 "integrationsAheadExact" = "Le même type de requête à %1$@";
 "integrationsAheadExample" = "La requête d’exemple";
@@ -4045,6 +4055,8 @@
 "refuseEveryProjectIsShown" = "Tous les projets sont affichés";
 "refuseFirstMateCannotControl" = "Cet ordinateur ne peut pas le contrôler";
 "refuseFirstMateShownNow" = "Il est déjà affiché";
+"refuseHerdrNotInstalled" = "Herdr n’est pas installé";
+"refuseHerdrTerminalNotShown" = "Le terminal Herdr n’est pas affiché";
 "refuseInfinitaryCouldNotConfirmHowThisCopy" = "Accel n’a pas pu confirmer comment cette copie a été installée";
 "refuseNoCardIsShown" = "Aucune carte n’est affichée";
 "refuseNoCardIsShownOrPutAside" = "Aucune carte n’est affichée ni mise de côté";

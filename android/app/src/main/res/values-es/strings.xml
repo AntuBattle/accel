@@ -1638,6 +1638,10 @@
     <string name="commandTaskMoveComputerWords">computadora, equipo, mover, dispositivo, registro</string>
     <string name="commandTaskSwitchModel">Cambiar el modelo de la tarea</string>
     <string name="commandTaskSwitchModelWords">modelo, cambiar, nivel, dificultad, registro</string>
+    <string name="commandTerminalHerdr">Abrir el terminal de Herdr</string>
+    <string name="commandTerminalHerdrFullScreen">Terminal de Herdr a pantalla completa</string>
+    <string name="commandTerminalHerdrFullScreenWords">terminal, herdr, maximizar, ampliar</string>
+    <string name="commandTerminalHerdrWords">terminal, shell, herdr, agentes, consola</string>
     <string name="commandUpdatesCheck">Buscar actualizaciones</string>
     <string name="commandUpdatesCheckWords">actualizar, versión, lanzamiento, nueva</string>
     <string name="commandUpdatesLater">Actualizar más tarde</string>
@@ -2492,6 +2496,12 @@
     <string name="handoverStoppingTitle">Deteniendo el trabajo en segundo plano de %1$s</string>
     <string name="handoverWontStopText">%1$s le pidió que guardara y se detuviera, y todavía tiene abierto tu trabajo guardado. Detenerlo ahora lo cierra sin esperar. No se ha cambiado nada.</string>
     <string name="handoverWontStopTitle">%1$s no se ha detenido</string>
+    <string name="herdrTerminalClose">Cerrar</string>
+    <string name="herdrTerminalCloseWords">Solo cierra este terminal; Herdr y sus agentes siguen en marcha</string>
+    <string name="herdrTerminalExitFullScreen">Salir de pantalla completa</string>
+    <string name="herdrTerminalFullScreen">Pantalla completa</string>
+    <string name="herdrTerminalOpen">Abrir el terminal de Herdr</string>
+    <string name="herdrTerminalTitle">Herdr</string>
     <string name="integrationsAheadAllow">Permitir</string>
     <string name="integrationsAheadExact">El mismo tipo de solicitud a %1$s</string>
     <string name="integrationsAheadExample">La solicitud de ejemplo</string>
@@ -4938,6 +4948,8 @@
     <string name="refuseEveryProjectIsShown">Ya se muestran todos los proyectos</string>
     <string name="refuseFirstMateCannotControl">Este ordenador no puede controlarlo</string>
     <string name="refuseFirstMateShownNow">Ya se muestra</string>
+    <string name="refuseHerdrNotInstalled">Herdr no está instalado</string>
+    <string name="refuseHerdrTerminalNotShown">El terminal de Herdr no está a la vista</string>
     <string name="refuseInfinitaryCouldNotConfirmHowThisCopy">Accel no pudo confirmar cómo se instaló esta copia</string>
     <string name="refuseNoCardIsShown">No se muestra ninguna tarjeta</string>
     <string name="refuseNoCardIsShownOrPutAside">No se muestra ni está apartada ninguna tarjeta</string>

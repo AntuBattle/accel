@@ -1,0 +1,8 @@
+{
+  "herdrTerminalClose": "關閉",
+  "herdrTerminalCloseWords": "只結束此終端機；Herdr 及其代理繼續執行",
+  "herdrTerminalExitFullScreen": "結束全螢幕",
+  "herdrTerminalFullScreen": "全螢幕",
+  "herdrTerminalOpen": "開啟 Herdr 終端機",
+  "herdrTerminalTitle": "Herdr"
+}

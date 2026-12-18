@@ -1,0 +1,8 @@
+{
+  "herdrTerminalClose": "Закрыть",
+  "herdrTerminalCloseWords": "Закрывает только этот терминал; Herdr и его агенты продолжают работать",
+  "herdrTerminalExitFullScreen": "Выйти из полноэкранного режима",
+  "herdrTerminalFullScreen": "На весь экран",
+  "herdrTerminalOpen": "Открыть терминал Herdr",
+  "herdrTerminalTitle": "Herdr"
+}

@@ -1384,6 +1384,10 @@ public enum PhoneMessages {
     public static func `commandTaskMoveComputerWords`() -> String { PhoneWords.format("commandTaskMoveComputerWords", []) }
     public static func `commandTaskSwitchModel`() -> String { PhoneWords.format("commandTaskSwitchModel", []) }
     public static func `commandTaskSwitchModelWords`() -> String { PhoneWords.format("commandTaskSwitchModelWords", []) }
+    public static func `commandTerminalHerdr`() -> String { PhoneWords.format("commandTerminalHerdr", []) }
+    public static func `commandTerminalHerdrFullScreen`() -> String { PhoneWords.format("commandTerminalHerdrFullScreen", []) }
+    public static func `commandTerminalHerdrFullScreenWords`() -> String { PhoneWords.format("commandTerminalHerdrFullScreenWords", []) }
+    public static func `commandTerminalHerdrWords`() -> String { PhoneWords.format("commandTerminalHerdrWords", []) }
     public static func `commandUpdatesCheck`() -> String { PhoneWords.format("commandUpdatesCheck", []) }
     public static func `commandUpdatesCheckWords`() -> String { PhoneWords.format("commandUpdatesCheckWords", []) }
     public static func `commandUpdatesLater`() -> String { PhoneWords.format("commandUpdatesLater", []) }
@@ -2166,6 +2170,12 @@ public enum PhoneMessages {
     public static func `handoverStoppingTitle`(`from`: String) -> String { PhoneWords.format("handoverStoppingTitle", [`from`]) }
     public static func `handoverWontStopText`(`to`: String) -> String { PhoneWords.format("handoverWontStopText", [`to`]) }
     public static func `handoverWontStopTitle`(`from`: String) -> String { PhoneWords.format("handoverWontStopTitle", [`from`]) }
+    public static func `herdrTerminalClose`() -> String { PhoneWords.format("herdrTerminalClose", []) }
+    public static func `herdrTerminalCloseWords`() -> String { PhoneWords.format("herdrTerminalCloseWords", []) }
+    public static func `herdrTerminalExitFullScreen`() -> String { PhoneWords.format("herdrTerminalExitFullScreen", []) }
+    public static func `herdrTerminalFullScreen`() -> String { PhoneWords.format("herdrTerminalFullScreen", []) }
+    public static func `herdrTerminalOpen`() -> String { PhoneWords.format("herdrTerminalOpen", []) }
+    public static func `herdrTerminalTitle`() -> String { PhoneWords.format("herdrTerminalTitle", []) }
     public static func `integrationsAheadAllow`() -> String { PhoneWords.format("integrationsAheadAllow", []) }
     public static func `integrationsAheadExact`(`path`: String) -> String { PhoneWords.format("integrationsAheadExact", [`path`]) }
     public static func `integrationsAheadExample`() -> String { PhoneWords.format("integrationsAheadExample", []) }
@@ -4228,6 +4238,8 @@ public enum PhoneMessages {
     public static func `refuseEveryProjectIsShown`() -> String { PhoneWords.format("refuseEveryProjectIsShown", []) }
     public static func `refuseFirstMateCannotControl`() -> String { PhoneWords.format("refuseFirstMateCannotControl", []) }
     public static func `refuseFirstMateShownNow`() -> String { PhoneWords.format("refuseFirstMateShownNow", []) }
+    public static func `refuseHerdrNotInstalled`() -> String { PhoneWords.format("refuseHerdrNotInstalled", []) }
+    public static func `refuseHerdrTerminalNotShown`() -> String { PhoneWords.format("refuseHerdrTerminalNotShown", []) }
     public static func `refuseInfinitaryCouldNotConfirmHowThisCopy`() -> String { PhoneWords.format("refuseInfinitaryCouldNotConfirmHowThisCopy", []) }
     public static func `refuseNoCardIsShown`() -> String { PhoneWords.format("refuseNoCardIsShown", []) }
     public static func `refuseNoCardIsShownOrPutAside`() -> String { PhoneWords.format("refuseNoCardIsShownOrPutAside", []) }
@@ -9026,6 +9038,10 @@ extension PhoneWords {
         "commandTaskMoveComputerWords": [],
         "commandTaskSwitchModel": [],
         "commandTaskSwitchModelWords": [],
+        "commandTerminalHerdr": [],
+        "commandTerminalHerdrFullScreen": [],
+        "commandTerminalHerdrFullScreenWords": [],
+        "commandTerminalHerdrWords": [],
         "commandUpdatesCheck": [],
         "commandUpdatesCheckWords": [],
         "commandUpdatesLater": [],
@@ -9808,6 +9824,12 @@ extension PhoneWords {
         "handoverStoppingTitle": ["from"],
         "handoverWontStopText": ["to"],
         "handoverWontStopTitle": ["from"],
+        "herdrTerminalClose": [],
+        "herdrTerminalCloseWords": [],
+        "herdrTerminalExitFullScreen": [],
+        "herdrTerminalFullScreen": [],
+        "herdrTerminalOpen": [],
+        "herdrTerminalTitle": [],
         "integrationsAheadAllow": [],
         "integrationsAheadExact": ["path"],
         "integrationsAheadExample": [],
@@ -11870,6 +11892,8 @@ extension PhoneWords {
         "refuseEveryProjectIsShown": [],
         "refuseFirstMateCannotControl": [],
         "refuseFirstMateShownNow": [],
+        "refuseHerdrNotInstalled": [],
+        "refuseHerdrTerminalNotShown": [],
         "refuseInfinitaryCouldNotConfirmHowThisCopy": [],
         "refuseNoCardIsShown": [],
         "refuseNoCardIsShownOrPutAside": [],
