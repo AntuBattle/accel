@@ -21,5 +21,11 @@ export const TAB_CREATED = `{"id":"cli:tab:create","result":{"root_pane":{"agent
 
 export const TAB_CLOSED = `{"id":"cli:tab:close","result":{"type":"ok"}}`;
 
+/** What `tab close` said on stderr, exit 1, for a tab that was already gone. */
+export const TAB_NOT_FOUND = `{"error":{"code":"tab_not_found","message":"tab w2:t99 not found"},"id":"cli:tab:close"}`;
+
+/** `pane run`, `pane report-agent`, `pane report-metadata` and `pane release-agent` each printed nothing and exited 0. */
+export const PANE_COMMAND_SILENT = "";
+
 /** What `pane close` said on stderr, exit 1, for a pane that was already gone. */
 export const PANE_NOT_FOUND = `{"error":{"code":"pane_not_found","message":"pane w1:p3 not found"},"id":"cli:pane:close"}`;

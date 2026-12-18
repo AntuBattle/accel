@@ -16,7 +16,7 @@ import { CARD_MAX_HEIGHT, ResponseCard } from "../design/cards/ResponseCard";
  * client: Herdr's server and every agent run on.
  *
  * While the terminal holds focus the main process leaves every key to it but
- * the one that toggles the card (`inf:herdr:focus`).
+ * the two that toggle the card and fill the window with it (`inf:herdr:focus`).
  */
 export function HerdrTerminalView({
   active,

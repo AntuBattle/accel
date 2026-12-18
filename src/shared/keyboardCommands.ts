@@ -16,6 +16,11 @@ export type KeyChord = {
   ctrl?: boolean;
   alt?: boolean;
   shift?: boolean;
+  /**
+   * A ⌃ chord that is Ctrl on every system, not only on a Mac, because ⌘ on a
+   * Mac is taken by the system for the same key (`systemChord`).
+   */
+  everywhere?: boolean;
 };
 
 /**
@@ -1124,7 +1129,7 @@ export const KEYBOARD_COMMANDS = {
     runs: "shell",
     repeat: false,
     risk: "navigate",
-    keys: [{ key: "`", ctrl: true }],
+    keys: [{ key: "`", ctrl: true, everywhere: true }],
     get searchWords() {
       return searchWords(m.commandTerminalHerdrWords());
     },
@@ -1139,7 +1144,7 @@ export const KEYBOARD_COMMANDS = {
     runs: "shell",
     repeat: false,
     risk: "navigate",
-    keys: [{ key: "`", ctrl: true, alt: true }],
+    keys: [{ key: "`", ctrl: true, alt: true, everywhere: true }],
     get searchWords() {
       return searchWords(m.commandTerminalHerdrFullScreenWords());
     },

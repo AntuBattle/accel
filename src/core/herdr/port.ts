@@ -6,6 +6,16 @@ export type HerdrTab = { id: string; label: string };
 /** A pane of the Accel workspace; `agent` is the label a report gave it, null when none holds it. */
 export type HerdrPane = { id: string; tabId: string; agent: string | null };
 
+/**
+ * What the mirror made in Herdr: the workspace and the tabs, by the ids Herdr
+ * gave them. Only these are ever read, typed into or closed, so a workspace or
+ * tab a person made, even one labelled Accel, is never touched.
+ */
+export type HerdrOwned = { workspaceId: string | null; tabs: HerdrTab[] };
+
+/** Where the mirror keeps what it made, so a later run of Accel finds it again. */
+export type HerdrOwnedStore = { load(): HerdrOwned; save(owned: HerdrOwned): void };
+
 /** The Accel workspace as Herdr holds it now. */
 export type HerdrWorkspace = { id: string; tabs: HerdrTab[]; panes: HerdrPane[] };
 
@@ -15,8 +25,8 @@ export type HerdrWorkspace = { id: string; tabs: HerdrTab[]; panes: HerdrPane[] 
  * does not answer, and the mirror tries again on its next pass.
  */
 export interface HerdrPort {
-  /** The workspace labelled Accel, or null when Herdr holds none. */
-  read(): Promise<HerdrWorkspace | null>;
+  /** The workspace with this id, or null when Herdr holds none by it that is still labelled Accel. */
+  read(workspaceId: string): Promise<HerdrWorkspace | null>;
   /** Makes the workspace with one tab, which an agent then uses. */
   createWorkspace(
     tabLabel: string,

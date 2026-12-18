@@ -12,7 +12,7 @@ export type HerdrTerminalProgram = {
   env: NodeJS.ProcessEnv;
 };
 
-type Terminal = { id: string; owner: WebContents; child: pty.IPty };
+type Terminal = { id: string; owner: WebContents; child: pty.IPty; unwatch: () => void };
 
 /**
  * The environment a Herdr client starts in: the host's own, without the
@@ -64,15 +64,17 @@ export class HerdrTerminals {
     } catch (error) {
       return { ok: false, text: error instanceof Error ? error.message : String(error) };
     }
-    this.open.set(id, { id, owner, child });
+    const ownerGone = () => this.close(id);
+    owner.once("destroyed", ownerGone);
+    this.open.set(id, { id, owner, child, unwatch: () => owner.off("destroyed", ownerGone) });
     child.onData((data) => {
       if (!owner.isDestroyed()) owner.send("inf:herdr:data", { id, data });
     });
     child.onExit(({ exitCode }) => {
+      this.open.get(id)?.unwatch();
       this.open.delete(id);
       if (!owner.isDestroyed()) owner.send("inf:herdr:exit", { id, code: exitCode });
     });
-    owner.once("destroyed", () => this.close(id));
     return { ok: true };
   }
 
@@ -92,6 +94,7 @@ export class HerdrTerminals {
     const terminal = this.open.get(id);
     if (!terminal) return;
     this.open.delete(id);
+    terminal.unwatch();
     setHerdrTerminalFocus(terminal.owner, false);
     try {
       terminal.child.kill();

@@ -581,7 +581,7 @@ export function followWindowCommands(
       return;
     }
     // The Herdr terminal holds the keyboard: Herdr hears every key but the
-    // one that closes the card (docs/herdr.md, "The card").
+    // two that toggle the card and fill the window with it (docs/herdr.md, "The card").
     if (herdrTerminalFocused(contents) && !herdrKeepsKey(press, keys.bindings())) return;
     const bindings = keys.bindings();
     const frame = contents.focusedFrame;

@@ -2170,12 +2170,29 @@ public enum PhoneMessages {
     public static func `handoverStoppingTitle`(`from`: String) -> String { PhoneWords.format("handoverStoppingTitle", [`from`]) }
     public static func `handoverWontStopText`(`to`: String) -> String { PhoneWords.format("handoverWontStopText", [`to`]) }
     public static func `handoverWontStopTitle`(`from`: String) -> String { PhoneWords.format("handoverWontStopTitle", [`from`]) }
+    public static func `herdrPaneAgentEnded`() -> String { PhoneWords.format("herdrPaneAgentEnded", []) }
+    public static func `herdrPaneClosed`() -> String { PhoneWords.format("herdrPaneClosed", []) }
+    public static func `herdrPaneCouldNotAnswer`() -> String { PhoneWords.format("herdrPaneCouldNotAnswer", []) }
+    public static func `herdrPaneLineTooLong`(`max`: String) -> String { PhoneWords.format("herdrPaneLineTooLong", [`max`]) }
+    public static func `herdrPaneNoPane`() -> String { PhoneWords.format("herdrPaneNoPane", []) }
+    public static func `herdrPaneNothingToSend`() -> String { PhoneWords.format("herdrPaneNothingToSend", []) }
+    public static func `herdrPanePrompt`() -> String { PhoneWords.format("herdrPanePrompt", []) }
     public static func `herdrTerminalClose`() -> String { PhoneWords.format("herdrTerminalClose", []) }
     public static func `herdrTerminalCloseWords`() -> String { PhoneWords.format("herdrTerminalCloseWords", []) }
     public static func `herdrTerminalExitFullScreen`() -> String { PhoneWords.format("herdrTerminalExitFullScreen", []) }
     public static func `herdrTerminalFullScreen`() -> String { PhoneWords.format("herdrTerminalFullScreen", []) }
     public static func `herdrTerminalOpen`() -> String { PhoneWords.format("herdrTerminalOpen", []) }
     public static func `herdrTerminalTitle`() -> String { PhoneWords.format("herdrTerminalTitle", []) }
+    public static func `herdrTranscriptCard`(`title`: String) -> String { PhoneWords.format("herdrTranscriptCard", [`title`]) }
+    public static func `herdrTranscriptFailed`(`text`: String) -> String { PhoneWords.format("herdrTranscriptFailed", [`text`]) }
+    public static func `herdrTranscriptFolded`() -> String { PhoneWords.format("herdrTranscriptFolded", []) }
+    public static func `herdrTranscriptPlan`(`text`: String) -> String { PhoneWords.format("herdrTranscriptPlan", [`text`]) }
+    public static func `herdrTranscriptPullRequest`(`title`: String) -> String { PhoneWords.format("herdrTranscriptPullRequest", [`title`]) }
+    public static func `herdrTranscriptQueued`(`text`: String) -> String { PhoneWords.format("herdrTranscriptQueued", [`text`]) }
+    public static func `herdrTranscriptReport`(`summary`: String) -> String { PhoneWords.format("herdrTranscriptReport", [`summary`]) }
+    public static func `herdrTranscriptResult`(`lines`: String, `preview`: String) -> String { PhoneWords.format("herdrTranscriptResult", [`lines`, `preview`]) }
+    public static func `herdrTranscriptResultFailed`(`lines`: String, `preview`: String) -> String { PhoneWords.format("herdrTranscriptResultFailed", [`lines`, `preview`]) }
+    public static func `herdrTranscriptStopped`(`by`: String) -> String { PhoneWords.format("herdrTranscriptStopped", [`by`]) }
     public static func `integrationsAheadAllow`() -> String { PhoneWords.format("integrationsAheadAllow", []) }
     public static func `integrationsAheadExact`(`path`: String) -> String { PhoneWords.format("integrationsAheadExact", [`path`]) }
     public static func `integrationsAheadExample`() -> String { PhoneWords.format("integrationsAheadExample", []) }
@@ -9824,12 +9841,29 @@ extension PhoneWords {
         "handoverStoppingTitle": ["from"],
         "handoverWontStopText": ["to"],
         "handoverWontStopTitle": ["from"],
+        "herdrPaneAgentEnded": [],
+        "herdrPaneClosed": [],
+        "herdrPaneCouldNotAnswer": [],
+        "herdrPaneLineTooLong": ["max"],
+        "herdrPaneNoPane": [],
+        "herdrPaneNothingToSend": [],
+        "herdrPanePrompt": [],
         "herdrTerminalClose": [],
         "herdrTerminalCloseWords": [],
         "herdrTerminalExitFullScreen": [],
         "herdrTerminalFullScreen": [],
         "herdrTerminalOpen": [],
         "herdrTerminalTitle": [],
+        "herdrTranscriptCard": ["title"],
+        "herdrTranscriptFailed": ["text"],
+        "herdrTranscriptFolded": [],
+        "herdrTranscriptPlan": ["text"],
+        "herdrTranscriptPullRequest": ["title"],
+        "herdrTranscriptQueued": ["text"],
+        "herdrTranscriptReport": ["summary"],
+        "herdrTranscriptResult": ["lines", "preview"],
+        "herdrTranscriptResultFailed": ["lines", "preview"],
+        "herdrTranscriptStopped": ["by"],
         "integrationsAheadAllow": [],
         "integrationsAheadExact": ["path"],
         "integrationsAheadExample": [],

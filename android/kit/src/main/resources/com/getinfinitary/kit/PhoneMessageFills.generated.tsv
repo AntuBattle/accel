@@ -2164,12 +2164,29 @@ handoverStoppingText	from,to
 handoverStoppingTitle	from	
 handoverWontStopText	to	
 handoverWontStopTitle	from	
+herdrPaneAgentEnded		
+herdrPaneClosed		
+herdrPaneCouldNotAnswer		
+herdrPaneLineTooLong	max	
+herdrPaneNoPane		
+herdrPaneNothingToSend		
+herdrPanePrompt		
 herdrTerminalClose		
 herdrTerminalCloseWords		
 herdrTerminalExitFullScreen		
 herdrTerminalFullScreen		
 herdrTerminalOpen		
 herdrTerminalTitle		
+herdrTranscriptCard	title	
+herdrTranscriptFailed	text	
+herdrTranscriptFolded		
+herdrTranscriptPlan	text	
+herdrTranscriptPullRequest	title	
+herdrTranscriptQueued	text	
+herdrTranscriptReport	summary	
+herdrTranscriptResult	lines,preview	
+herdrTranscriptResultFailed	lines,preview	
+herdrTranscriptStopped	by	
 integrationsAheadAllow		
 integrationsAheadExact	path	
 integrationsAheadExample		

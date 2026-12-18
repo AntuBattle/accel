@@ -378,7 +378,8 @@ export const shellChannels = {
     response: okSchema,
   },
   // Whether the terminal holds the keyboard: while it does, the window's own
-  // key commands but the one that toggles it leave every key to the terminal.
+  // key commands but the two that toggle it and fill the window with it leave
+  // every key to the terminal.
   "inf:herdr:focus": {
     effect: "change",
     surface: "host",

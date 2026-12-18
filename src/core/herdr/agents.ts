@@ -1,5 +1,18 @@
-import type { Card } from "@shared/cards";
-import { HERDR_FIRST_MATE_TAB, herdrStateOf, type MirrorAgent } from "@shared/herdr";
+import { CARD_REPLY_MAX_CHARS } from "@shared/cardAnswers";
+import { type Card, CONVERSE_TEXT_MAX_CHARS } from "@shared/cards";
+import {
+  type CrewTranscript,
+  transcriptAfter,
+  transcriptHeld,
+  transcriptTail,
+} from "@shared/crewTranscript";
+import {
+  HERDR_FIRST_MATE_TAB,
+  herdrPaneTitle,
+  herdrStateOf,
+  type MirrorAgent,
+} from "@shared/herdr";
+import * as m from "@shared/i18n/messages.generated";
 import type { TaskView } from "@shared/tasks";
 import type { CoreServices } from "../coreServices";
 import type { CoreDispatch } from "../dispatcher";
@@ -74,30 +87,47 @@ export function agentsOf(services: CoreServices): AgentRow[] {
  * box does (`inf:converse`).
  */
 export function paneAgents(dispatch: CoreDispatch, agents: () => readonly AgentRow[]): PaneAgents {
-  const crew = new Map<string, TranscriptPrinter>();
+  const crew = new Map<string, { printer: TranscriptPrinter; held: CrewTranscript | null }>();
   const firstMate = new ConversationPrinter();
   const find = (name: string) => agents().find((agent) => agent.name === name);
   return {
     async read(name, fresh) {
       const agent = find(name);
-      if (!agent) return null;
-      const title = `Accel · ${agent.name}${agent.title ? ` · ${agent.title}` : ""}`;
+      if (!agent) {
+        crew.delete(name);
+        return null;
+      }
+      const title = herdrPaneTitle(agent);
       if (agent.taskId === null) {
         const page = await dispatch("inf:conversation:thread", [{ limit: 30 }]);
         return { title, text: firstMate.next(page.rounds, fresh) };
       }
-      const read = await dispatch("inf:tasks:crewmate", [agent.taskId]);
-      const printer = crew.get(name) ?? new TranscriptPrinter();
-      crew.set(name, printer);
-      return { title, text: "lines" in read ? printer.next(read.lines, fresh) : "" };
+      const seen = crew.get(name) ?? { printer: new TranscriptPrinter(), held: null };
+      crew.set(name, seen);
+      // A read that names the revision this pane holds answers in a few bytes
+      // while the transcript has not moved, which is nearly every poll.
+      const held = fresh ? null : seen.held;
+      const read = await dispatch("inf:tasks:crewmate", [agent.taskId, held?.revision]);
+      const next = held
+        ? transcriptAfter(held, read)
+        : transcriptHeld(read) || transcriptTail(read)
+          ? null
+          : read;
+      if (next === null) seen.held = null;
+      if (next === null || next === held) return { title, text: "" };
+      seen.held = next;
+      return { title, text: seen.printer.next(next.lines, fresh) };
+    },
+    lineMax(name) {
+      const agent = find(name);
+      if (!agent) return null;
+      return agent.taskId === null ? CONVERSE_TEXT_MAX_CHARS : CARD_REPLY_MAX_CHARS;
     },
     async send(name, text) {
       const agent = find(name);
-      // i18n-exempt: a refusal the pane's command prints in its terminal, in the English the task commands print
-      if (!agent) return { ok: false, text: "This agent has ended." };
+      if (!agent) return { ok: false, text: m.herdrPaneAgentEnded() };
       const line = text.trim();
-      // i18n-exempt: a refusal the pane's command prints in its terminal, in the English the task commands print
-      if (line === "") return { ok: false, text: "There is nothing to send." };
+      if (line === "") return { ok: false, text: m.herdrPaneNothingToSend() };
       if (agent.taskId === null) {
         await dispatch("inf:converse", [line]);
         return { ok: true };

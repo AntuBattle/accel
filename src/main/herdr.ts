@@ -43,3 +43,9 @@ export function herdrStart(): HerdrStart | undefined {
     env: found.env,
   };
 }
+
+/** The core option that shows Accel's agents in Herdr: set only where Herdr is installed. */
+export function herdrOption(): { herdr?: HerdrStart } {
+  const start = herdrStart();
+  return start ? { herdr: start } : {};
+}

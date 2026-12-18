@@ -1,5 +1,8 @@
+import { CARD_REPLY_MAX_CHARS } from "@shared/cardAnswers";
+import { CONVERSE_TEXT_MAX_CHARS } from "@shared/cards";
 import { describe, expect, it } from "vitest";
-import { type LiveFacts, liveAgents } from "./agents";
+import type { CoreDispatch } from "../dispatcher";
+import { type AgentRow, type LiveFacts, liveAgents, paneAgents } from "./agents";
 
 // Which agents the mirror shows (the captain's brief: "all the agents that
 // are running inside Axel and the crewmates"): the first mate, and each
@@ -51,5 +54,49 @@ describe("liveAgents", () => {
       firstMateBusy: false,
     });
     expect(rows[1]).toMatchObject({ name: "INA-4", state: "blocked", message: "Plan ready" });
+  });
+});
+
+describe("paneAgents", () => {
+  const rows: AgentRow[] = [
+    { name: "first mate", title: "", taskId: null, state: "idle" },
+    { name: "INA-4", title: "Plan", taskId: "t1", state: "working" },
+  ];
+  const line = (id: string, text: string) => ({ id, kind: "said", text }) as never;
+
+  it("holds a crewmate's line to the Crewmate tab's limit and the first mate's to the message box's", () => {
+    const agents = paneAgents((async () => undefined) as unknown as CoreDispatch, () => rows);
+    expect(agents.lineMax("INA-4")).toBe(CARD_REPLY_MAX_CHARS);
+    expect(agents.lineMax("first mate")).toBe(CONVERSE_TEXT_MAX_CHARS);
+    expect(agents.lineMax("INA-9")).toBeNull();
+  });
+
+  it("asks the transcript again with the revision it holds and prints only what is new", async () => {
+    const asked: unknown[] = [];
+    const dispatch = (async (channel: string, args: unknown[]) => {
+      asked.push([channel, ...args]);
+      if (args[1] === undefined)
+        return { taskId: "t1", earlier: 0, lines: [line("a", "first")], revision: "r1" };
+      return { taskId: "t1", revision: "r1", unchanged: true };
+    }) as unknown as CoreDispatch;
+    const agents = paneAgents(dispatch, () => rows);
+    expect((await agents.read("INA-4", true))?.text).toBe("● first");
+    expect((await agents.read("INA-4", false))?.text).toBe("");
+    expect(asked).toEqual([
+      ["inf:tasks:crewmate", "t1", undefined],
+      ["inf:tasks:crewmate", "t1", "r1"],
+    ]);
+  });
+
+  it("gives its title as the pane's mirrored title", async () => {
+    const dispatch = (async () => ({
+      taskId: "t1",
+      earlier: 0,
+      lines: [],
+      revision: "r1",
+    })) as unknown as CoreDispatch;
+    expect((await paneAgents(dispatch, () => rows).read("INA-4", true))?.title).toBe(
+      "Accel · INA-4 · Plan",
+    );
   });
 });

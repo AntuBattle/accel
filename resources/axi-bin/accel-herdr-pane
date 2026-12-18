@@ -1,6 +1,6 @@
 #!/bin/sh
 # The command an Accel pane in Herdr runs (docs/herdr.md, "The pane's
-# command"): it prints its agent's transcript as it grows and sends each
+# view"): it prints its agent's transcript as it grows and sends each
 # line typed here to the agent, the way the Crewmate tab's prompt (or, for
 # the first mate, the message box) does.
 #
@@ -26,6 +26,16 @@ ask() {
   "$curl" -q --silent --show-error --noproxy '*' --max-time 20 -H @"$key" "$@"
 }
 
+# The words this pane says come from Accel, in the person's language: a line
+# to type with, and a line for when Accel ends the pane.
+words=$(ask --fail "http://$address/words" 2>/dev/null) || words=
+prompt=${words%%"$nl"*}
+case $words in
+  *"$nl"*) closed=${words#*"$nl"} ;;
+  *) closed= ;;
+esac
+closed=${closed%%"$nl"*}
+
 parent=$$
 poll() {
   fresh=1
@@ -48,12 +58,12 @@ poll() {
     else
       misses=$((misses + 1))
       if [ "$misses" -ge 5 ]; then
-        printf 'Accel ended this pane.\n'
+        [ -z "$closed" ] || printf '%s\n' "$closed"
         kill -TERM "$parent"
         exit 0
       fi
     fi
-    sleep 1
+    sleep 2
   done
 }
 
@@ -62,7 +72,7 @@ poller=$!
 trap 'exit 0' TERM INT HUP
 trap 'kill "$poller" 2>/dev/null' EXIT
 
-printf 'Type a line and press Enter to send it to this agent.\n'
+[ -z "$prompt" ] || printf '%s\n' "$prompt"
 while IFS= read -r line; do
   [ -n "$line" ] || continue
   reply=$(printf '%s' "$line" | ask --data-binary @- -H 'content-type: text/plain' "http://$address/send" 2>&1)

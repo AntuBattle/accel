@@ -63,7 +63,8 @@ export function herdrFailure(
  * the three Herdr's own guide names for a program that reports an agent
  * itself: `pane report-agent`, `pane report-metadata` and
  * `pane release-agent`; `src/core/herdr/herdrAnswers.fixture.ts` holds the answers
- * Herdr 0.9.5 gave to every call here.
+ * Herdr 0.9.5 gave to each call here, which the three pane writes and `pane run` answer
+ * with nothing at all.
  */
 export class HerdrCli implements HerdrPort {
   /** `session` names a Herdr session by `--session`; absent, the person's default one. */
@@ -83,9 +84,11 @@ export class HerdrCli implements HerdrPort {
     return schema.parse(JSON.parse(await this.call(args)));
   }
 
-  async read(): Promise<HerdrWorkspace | null> {
+  async read(workspaceId: string): Promise<HerdrWorkspace | null> {
     const list = await this.json(["workspace", "list"], workspaceListSchema);
-    const found = list.result.workspaces.find((workspace) => workspace.label === HERDR_WORKSPACE);
+    const found = list.result.workspaces.find(
+      (workspace) => workspace.workspace_id === workspaceId && workspace.label === HERDR_WORKSPACE,
+    );
     if (!found) return null;
     const [tabs, panes] = await Promise.all([
       this.json(["tab", "list", "--workspace", found.workspace_id], tabListSchema),

@@ -1,11 +1,13 @@
 import { HERDR_AGENT, herdrPaneTitle, type MirrorAgent } from "@shared/herdr";
-import type { HerdrPane, HerdrPort, HerdrTab } from "./port";
+import type { HerdrOwned, HerdrOwnedStore, HerdrPane, HerdrPort, HerdrTab } from "./port";
 
 /** How long a pane that was just given its view is left alone before it is given it again. */
 const VIEW_GRACE_MS = 8_000;
 
 export type HerdrMirrorOptions = {
   port: HerdrPort;
+  /** What this mirror made in Herdr, kept between runs of Accel. */
+  store: HerdrOwnedStore;
   /**
    * The command a pane types to show this agent, which grants the agent its
    * key; null when none can be made, and the pane is left a bare shell.
@@ -23,9 +25,13 @@ type Shown = { paneId: string; state: string; message: string; title: string; st
  * One Herdr tab with one pane for each live Accel agent, in the workspace
  * labelled Accel (docs/herdr.md).
  *
- * Every pass reads the workspace as Herdr holds it now and makes it match
- * the agents wanted: a missing tab is made, a tab no agent owns or a second
- * tab of one agent is closed, and a pane whose view is not running, because
+ * The mirror touches only what it made, known by the ids Herdr gave and kept
+ * in `store`: a workspace or tab a person made, whatever its label, is never
+ * read, typed into or closed.
+ *
+ * Every pass reads that workspace as Herdr holds it now and makes it match
+ * the agents wanted: a missing tab is made, a tab of its own that no agent
+ * wants or a second tab of one agent is closed, and a pane whose view is not running, because
  * it is new or Herdr restarted and brought it back as a bare shell, is given
  * its view and its report again. A pass leaves a workspace that already
  * matches untouched, so a pass repeated is harmless, and the passes run one
@@ -37,8 +43,16 @@ export class HerdrMirror {
   private chain: Promise<void> = Promise.resolve();
   private seq = 0;
   private ended = false;
+  private owned: HerdrOwned;
 
-  constructor(private readonly options: HerdrMirrorOptions) {}
+  constructor(private readonly options: HerdrMirrorOptions) {
+    this.owned = options.store.load();
+  }
+
+  private own(owned: HerdrOwned): void {
+    this.owned = owned;
+    this.options.store.save(owned);
+  }
 
   private now(): number {
     return (this.options.now ?? Date.now)();
@@ -81,19 +95,32 @@ export class HerdrMirror {
 
   private async sync(): Promise<void> {
     const { port } = this.options;
-    const workspace = await port.read().catch((error) => {
-      // i18n-exempt: a line of the app's own log, never shown
-      this.log(`herdr: not read (${error})`);
-      return undefined;
-    });
+    const known = this.owned.workspaceId;
+    const workspace =
+      known === null
+        ? null
+        : await port.read(known).catch((error) => {
+            // i18n-exempt: a line of the app's own log, never shown
+            this.log(`herdr: not read (${error})`);
+            return undefined;
+          });
     if (workspace === undefined) return;
-    let workspaceId = workspace?.id;
-    const tabs: HerdrTab[] = [...(workspace?.tabs ?? [])];
+    if (workspace === null && (known !== null || this.owned.tabs.length > 0))
+      this.own({ workspaceId: null, tabs: [] });
     const panes: HerdrPane[] = [...(workspace?.panes ?? [])];
     const paneOf = (tabId: string) => panes.find((pane) => pane.tabId === tabId);
+    let workspaceId = workspace?.id;
+    const present = workspace?.tabs ?? [];
+    // A tab counts as ours only while its id still carries the label we gave it.
+    const mine = present.filter((tab) =>
+      this.owned.tabs.some((made) => made.id === tab.id && made.label === tab.label),
+    );
+    if (workspace && mine.length !== this.owned.tabs.length)
+      this.own({ workspaceId: workspace.id, tabs: mine });
 
     const claimed = new Map<string, HerdrTab>();
-    for (const tab of tabs) {
+    let closed = 0;
+    for (const tab of mine) {
       // A pane that reports Accel's agent which this run never started is a
       // leftover of an earlier run, whose view is gone or about to go: its
       // tab is made again rather than typed into.
@@ -102,10 +129,10 @@ export class HerdrMirror {
         claimed.set(tab.label, tab);
         continue;
       }
-      await this.closeTab(tab, paneOf(tab.id));
+      if (await this.closeTab(tab, paneOf(tab.id))) closed += 1;
     }
     // Herdr removes a workspace with its last tab.
-    if (claimed.size === 0) workspaceId = undefined;
+    if (claimed.size === 0 && present.length - closed === 0) workspaceId = undefined;
     for (const name of this.shown.keys()) {
       if (!this.wanted.has(name)) {
         this.shown.delete(name);
@@ -118,16 +145,20 @@ export class HerdrMirror {
         let tab = claimed.get(agent.name);
         let pane: HerdrPane | undefined = tab ? paneOf(tab.id) : undefined;
         if (!tab) {
+          let paneId: string;
           if (workspaceId === undefined) {
             const made = await port.createWorkspace(agent.name);
             workspaceId = made.workspaceId;
             tab = { id: made.tabId, label: agent.name };
-            pane = { id: made.paneId, tabId: made.tabId, agent: null };
+            paneId = made.paneId;
+            this.own({ workspaceId, tabs: [tab] });
           } else {
             const made = await port.createTab(workspaceId, agent.name);
             tab = { id: made.tabId, label: agent.name };
-            pane = { id: made.paneId, tabId: made.tabId, agent: null };
+            paneId = made.paneId;
+            this.own({ workspaceId, tabs: [...this.owned.tabs, tab] });
           }
+          pane = { id: paneId, tabId: tab.id, agent: null };
           claimed.set(agent.name, tab);
         }
         if (!pane) continue;
@@ -139,14 +170,20 @@ export class HerdrMirror {
     }
   }
 
-  private async closeTab(tab: HerdrTab, pane: HerdrPane | undefined): Promise<void> {
+  private async closeTab(tab: HerdrTab, pane: HerdrPane | undefined): Promise<boolean> {
     const { port } = this.options;
     try {
       if (pane?.agent === HERDR_AGENT) await port.release(pane.id, this.nextSeq()).catch(() => {});
       await port.closeTab(tab.id);
+      this.own({
+        workspaceId: this.owned.workspaceId,
+        tabs: this.owned.tabs.filter((made) => made.id !== tab.id),
+      });
+      return true;
     } catch (error) {
       // i18n-exempt: a line of the app's own log, never shown
       this.log(`herdr: tab ${tab.label} not closed (${error})`);
+      return false;
     }
   }
 

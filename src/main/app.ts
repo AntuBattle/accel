@@ -83,7 +83,7 @@ import { FrameMountRegistry } from "./frames/frameMounts";
 import { handleFrameProtocol } from "./frames/frameProtocol";
 import { handOverProfileDir, runHandOver } from "./handOver";
 import { handOverNames, handOverReach } from "./handOverReach";
-import { herdrProgram, herdrStart } from "./herdr";
+import { herdrOption, herdrProgram } from "./herdr";
 import { HerdrTerminals } from "./herdrTerminal";
 import { openHomeConnection } from "./homeConnection";
 import {
@@ -1188,7 +1188,7 @@ export async function startApp(
               : {}),
             computerLanguage: systemLanguage,
             // Only a window's own core mirrors its agents into the person's Herdr (docs/herdr.md).
-            ...(windowless || !herdrStart() ? {} : { herdr: herdrStart() }),
+            ...(windowless ? {} : herdrOption()),
             ...(hooks?.onHomeMoved ? { onHomeMoved: hooks.onHomeMoved } : {}),
             joinWork: {
               version: app.getVersion(),

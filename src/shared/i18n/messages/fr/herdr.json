@@ -1,8 +1,25 @@
 {
+  "herdrPaneAgentEnded": "Cet agent est terminé.",
+  "herdrPaneClosed": "Accel a terminé ce volet.",
+  "herdrPaneCouldNotAnswer": "Accel n'a pas pu répondre.",
+  "herdrPaneLineTooLong": "Cette ligne est trop longue : cet agent accepte au plus {max} caractères.",
+  "herdrPaneNoPane": "Accel ne connaît pas ce volet.",
+  "herdrPaneNothingToSend": "Il n'y a rien à envoyer.",
+  "herdrPanePrompt": "Saisissez une ligne et appuyez sur Entrée pour l'envoyer à cet agent.",
   "herdrTerminalClose": "Fermer",
   "herdrTerminalCloseWords": "Ferme seulement ce terminal ; Herdr et ses agents continuent",
   "herdrTerminalExitFullScreen": "Quitter le plein écran",
   "herdrTerminalFullScreen": "Plein écran",
   "herdrTerminalOpen": "Ouvrir le terminal Herdr",
-  "herdrTerminalTitle": "Herdr"
+  "herdrTerminalTitle": "Herdr",
+  "herdrTranscriptCard": "carte : {title}",
+  "herdrTranscriptFailed": "échec : {text}",
+  "herdrTranscriptFolded": "lignes précédentes repliées",
+  "herdrTranscriptPlan": "plan : {text}",
+  "herdrTranscriptPullRequest": "pull request : {title}",
+  "herdrTranscriptQueued": "{text} (en attente)",
+  "herdrTranscriptReport": "rapport : {summary}",
+  "herdrTranscriptResult": "{preview} ({lines} lignes)",
+  "herdrTranscriptResultFailed": "échec : {preview} ({lines} lignes)",
+  "herdrTranscriptStopped": "arrêté par {by}"
 }

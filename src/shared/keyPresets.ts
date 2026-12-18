@@ -192,7 +192,7 @@ const VSCODE: PresetTable = {
   "cards.maximize": [cmdK({ key: "z" })],
   "cards.minimize": [cmdK({ key: "w" }), cmd("m", true)],
   "cards.show-crewmate": [ctrl("`")],
-  "terminal.herdr": [ctrl("`", true)],
+  "terminal.herdr": [{ key: "t", ctrl: true, alt: true }],
   "project-focus.open": [ctrl("r")],
   "focus.main-message": [{ key: "i", meta: true, ctrl: true }, cmd("l")],
   "regions.left": [cmdK(cmd("ArrowLeft"))],

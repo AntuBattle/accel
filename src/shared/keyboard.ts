@@ -272,13 +272,14 @@ export function keysOf(bindings: Bindings, id: AnyCommandId): readonly KeyBindin
  * Mac writes them: on a Ctrl system Ctrl takes ⌘'s place, and a chord a Mac
  * holds ⌃ for has no place there, since Ctrl already holds ⌘'s - so the
  * message box's Mac-style Control keys have none, and the size keys keep
- * their ⌘ chords as Ctrl ones. A ⌥⌘ arrow, with ⇧ or without, has none
+ * their ⌘ chords as Ctrl ones, except a ⌃ chord marked `everywhere`, which
+ * stays Ctrl. A ⌥⌘ arrow, with ⇧ or without, has none
  * either: as Ctrl+Alt and an arrow it is a desktop's own key
  * (`DESKTOP_ARROW_CHORDS`).
  */
 export function systemChord(chord: KeyChord, system: KeySystem): KeyChord | null {
   if (system === "mac" || (!chord.meta && !chord.ctrl)) return chord;
-  if (chord.ctrl) return null;
+  if (chord.ctrl) return chord.everywhere ? chord : null;
   if (chord.alt && DESKTOP_ARROWS.has(chord.key)) return null;
   return {
     key: chord.key,

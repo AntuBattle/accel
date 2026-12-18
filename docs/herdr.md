@@ -28,10 +28,11 @@ With no `herdr` on the person's search path the button is hidden and the command
 While Accel runs, the core (`src/core/herdr/`) keeps one Herdr pane per live agent on this computer: the first mate, and each crewmate with a live session (`liveAgents`, `agents.ts`).
 Only a window's own core mirrors, and only when Herdr is installed (`CoreOptions.herdr`); a command-started run and every test start leave the person's Herdr alone.
 
-Herdr has no source on its agent list, so Accel's panes are told apart by place: a workspace labelled `Accel`, one tab per agent labelled by task key, or `first mate`.
-A pass (`HerdrMirror.sync`, `mirror.ts`) reads that workspace and makes it hold exactly the wanted tabs: it creates a missing workspace or tab, closes a tab that is not wanted, a duplicate, or a leftover whose pane reports `accel` though this run never started it, and starts the pane's view where the pane does not report `accel`.
-Herdr removes a workspace with its last tab, so a pass with no tab to keep forgets the workspace id and makes it again when an agent returns.
-A Herdr restart brings the workspace and tabs back as bare shells with their reports cleared; the next pass, within the 3 s heartbeat, starts each view again with no resume command.
+Herdr has no source on its agent list, so the mirror knows its panes by the ids Herdr gave them: a workspace labelled `Accel`, one tab per agent labelled by task key, or `first mate`.
+It keeps those ids in `herdr-mirror.json` in the app's data folder, so a later run of Accel finds what an earlier one made, and it never reads, types into or closes any other workspace or tab: a workspace the person opened that Herdr also labels `Accel`, or a tab of their own inside Accel's workspace, stays as it is.
+A pass (`HerdrMirror.sync`, `mirror.ts`) reads that workspace and makes it hold exactly the wanted tabs of its own: it creates a missing workspace or tab, closes a tab of its own that is not wanted, a duplicate, or a leftover whose pane reports `accel` though this run never started it, and starts the pane's view where the pane does not report `accel`.
+Herdr removes a workspace with its last tab, so a pass that leaves the workspace with no tab forgets its id and makes it again when an agent returns.
+A Herdr restart brings the workspace and tabs back as bare shells with their reports cleared; the next pass, within the 15 s heartbeat, starts each view again with no resume command.
 The mirror closes a pane when its agent ends and every Accel tab when Accel quits.
 
 Each pane reports `--source accel --agent accel` with a rising sequence (`max(last + 1, now)`; Herdr ignores a stale one) and a state from the agent's facts (`herdrStateOf`): working while it runs, blocked, with the card's title as the message, while a card waits on the person, idle otherwise.
@@ -44,10 +45,14 @@ Each pane runs `resources/axi-bin/accel-herdr-pane`, a POSIX `sh` and `curl` com
 It streams the transcript from a loopback endpoint (`PaneDoor`, `door.ts`) and sends each line typed to the agent: a crewmate's as the Crewmate tab's prompt does (`inf:task:steer`), the first mate's as the message box does (`inf:converse`).
 The endpoint follows the task-command channel's rules (`docs/axi-commands.md`): loopback only, a 256-bit key in a `0600` file in a `0700` folder emptied on open and close, a request with another `Host` or any `Origin` refused before the key is read, and the key naming the agent.
 The folder is `herdr-panes` in the app's data folder, one key file per agent, removed with its agent.
+A pane polls every two seconds and asks only for what the transcript gained since it last read, so a quiet agent costs a few bytes (`inf:tasks:crewmate` with the held revision).
+Everything it prints, and the pane's title, has its control characters removed first, so text a crewmate read cannot drive the person's terminal.
+A line to a crewmate is held to the Crewmate tab's limit (`CARD_REPLY_MAX_CHARS`), a line to the first mate to the message box's (`CONVERSE_TEXT_MAX_CHARS`), and a longer one is refused in the pane's words.
+The words the pane prints come from Accel in the person's language (`GET /words`, `GET /read`).
 A pane whose agent ended prints that and exits.
 
 ## Testing
 
 `src/core/herdr/herdrAnswers.fixture.ts` holds answers recorded from Herdr 0.9.5; the unit tests parse them through the same schemas the client uses.
 Live checks run only in a session of their own (`herdr --session accel-test`), never the person's default one.
-The rule the mirror must keep, one pane per live agent and none outliving it, is checked over every order of start, end, Herdr restart and quit in `src/core/herdr/mirror.rules.test.ts`.
+The rule the mirror must keep, one pane per live agent and none outliving it, is checked over every order of up to five events (a start, an end, a restart of Herdr or of Accel, and the person opening a workspace or tab of their own labelled like Accel's), so the rule that the mirror touches nothing it did not make holds too, in `src/core/herdr/mirror.rules.test.ts`.

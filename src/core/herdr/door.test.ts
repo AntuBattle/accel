@@ -11,14 +11,24 @@ import { PANE_KEY_HEADER, PaneDoor } from "./door";
 
 let dir: string;
 let door: PaneDoor;
+const LINE_MAX = 40;
 const sent: { name: string; text: string }[] = [];
 
 beforeEach(async () => {
   dir = join(mkdtempSync(join(tmpdir(), "herdr-door-")), "keys");
   sent.length = 0;
   door = new PaneDoor(dir, {
-    read: async (name, fresh) =>
-      name === "INA-4" ? { title: "Accel · INA-4 · Plan", text: fresh ? "● hello\n" : "" } : null,
+    read: async (name, fresh) => {
+      if (name === "INA-5")
+        return {
+          title: "Accel · INA-5 · \u001b]52;c;eA==\u0007Plan\nsecond",
+          text: "● \u001b[2Jhi\u009b0m\u007f\tthere\r\n",
+        };
+      return name === "INA-4"
+        ? { title: "Accel · INA-4 · Plan", text: fresh ? "● hello\n" : "" }
+        : null;
+    },
+    lineMax: (name) => (name === "INA-4" ? LINE_MAX : null),
     send: async (name, text) => {
       sent.push({ name, text });
       return text === "stop" ? { ok: false, text: "Not now." } : { ok: true };
@@ -87,6 +97,52 @@ describe("PaneDoor", () => {
     expect(sent).toEqual([{ name: "INA-4", text: "what are you doing?" }]);
   });
 
+  it("strips the control characters a terminal obeys from what a pane prints, keeping tabs and newlines", async () => {
+    const grant = door.grant("INA-5");
+    const read = await call(grant.address, {
+      path: "/read?fresh=1",
+      headers: { [PANE_KEY_HEADER]: keyOf(grant.keyFile) },
+    });
+    expect(read).toEqual({
+      status: 200,
+      text: "Accel · INA-5 · ]52;c;eA==Plan second\n● [2Jhi0m\tthere\n",
+    });
+  });
+
+  it("refuses a line over the agent's own limit, saying how long it may be", async () => {
+    const grant = door.grant("INA-4");
+    const headers = { [PANE_KEY_HEADER]: keyOf(grant.keyFile) };
+    const long = await call(grant.address, {
+      method: "POST",
+      path: "/send",
+      headers,
+      body: "x".repeat(LINE_MAX + 1),
+    });
+    expect(long).toEqual({
+      status: 413,
+      text: `That line is too long: this agent takes at most ${LINE_MAX} characters.\n`,
+    });
+    const fits = await call(grant.address, {
+      method: "POST",
+      path: "/send",
+      headers,
+      body: "x".repeat(LINE_MAX),
+    });
+    expect(fits.status).toBe(200);
+  });
+
+  it("tells a pane what to print for its prompt and for its end, as Accel words them", async () => {
+    const grant = door.grant("INA-4");
+    const words = await call(grant.address, {
+      path: "/words",
+      headers: { [PANE_KEY_HEADER]: keyOf(grant.keyFile) },
+    });
+    expect(words).toEqual({
+      status: 200,
+      text: "Type a line and press Enter to send it to this agent.\nAccel ended this pane.\n",
+    });
+  });
+
   it("refuses a request that names another host or carries an origin before it reads the key", async () => {
     const grant = door.grant("INA-4");
     const headers = { [PANE_KEY_HEADER]: keyOf(grant.keyFile) };
@@ -130,6 +186,13 @@ describe("PaneDoor", () => {
       body: "stop",
     });
     expect(refused).toEqual({ status: 409, text: "Not now.\n" });
+    const late = await call(gone.address, {
+      method: "POST",
+      path: "/send",
+      headers: { [PANE_KEY_HEADER]: keyOf(gone.keyFile) },
+      body: "hello",
+    });
+    expect(late).toEqual({ status: 410, text: "This agent has ended.\n" });
   });
 
   it("empties its folder when it closes", () => {

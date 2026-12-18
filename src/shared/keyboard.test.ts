@@ -639,3 +639,17 @@ describe("commandFor: the center views on ⌥⌘ arrows", () => {
     }
   });
 });
+
+describe("commandFor: the Herdr terminal keys on every system", () => {
+  // The captain's plan: "The default key is Ctrl+`", the one key a focused terminal
+  // leaves to the window. ⌘` would be a Mac's window cycling, so a Mac keeps ⌃`.
+  it("opens the card on Ctrl+` and fills the window on Ctrl+Alt+` on a Mac and on a Ctrl system", () => {
+    for (const system of ["mac", "ctrl"] as const) {
+      const bindings = catalogBindings(system);
+      expect(commandFor(press("`", { ctrl: true }), {}, bindings), system).toBe("terminal.herdr");
+      expect(commandFor(press("`", { ctrl: true, alt: true }), {}, bindings), system).toBe(
+        "terminal.herdr-full-screen",
+      );
+    }
+  });
+});

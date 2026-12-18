@@ -1,8 +1,25 @@
 {
+  "herdrPaneAgentEnded": "Tác tử này đã kết thúc.",
+  "herdrPaneClosed": "Accel đã kết thúc ngăn này.",
+  "herdrPaneCouldNotAnswer": "Accel không thể trả lời.",
+  "herdrPaneLineTooLong": "Dòng này quá dài: tác tử này nhận tối đa {max} ký tự.",
+  "herdrPaneNoPane": "Accel không biết ngăn này.",
+  "herdrPaneNothingToSend": "Không có gì để gửi.",
+  "herdrPanePrompt": "Nhập một dòng rồi nhấn Enter để gửi cho tác tử này.",
   "herdrTerminalClose": "Đóng",
   "herdrTerminalCloseWords": "Chỉ đóng terminal này; Herdr và các tác tử vẫn chạy",
   "herdrTerminalExitFullScreen": "Thoát toàn màn hình",
   "herdrTerminalFullScreen": "Toàn màn hình",
   "herdrTerminalOpen": "Mở terminal Herdr",
-  "herdrTerminalTitle": "Herdr"
+  "herdrTerminalTitle": "Herdr",
+  "herdrTranscriptCard": "thẻ: {title}",
+  "herdrTranscriptFailed": "thất bại: {text}",
+  "herdrTranscriptFolded": "các dòng trước đã được thu gọn",
+  "herdrTranscriptPlan": "kế hoạch: {text}",
+  "herdrTranscriptPullRequest": "pull request: {title}",
+  "herdrTranscriptQueued": "{text} (đang chờ)",
+  "herdrTranscriptReport": "báo cáo: {summary}",
+  "herdrTranscriptResult": "{preview} ({lines} dòng)",
+  "herdrTranscriptResultFailed": "thất bại: {preview} ({lines} dòng)",
+  "herdrTranscriptStopped": "đã dừng bởi {by}"
 }

@@ -1,11 +1,28 @@
 import type { ConversationRound } from "@shared/conversation";
 import type { CrewLine } from "@shared/crewTranscript";
+import * as m from "@shared/i18n/messages.generated";
 
 /** How much of one line's words a pane prints; a pane is read, not archived. */
 const WORDS_MAX = 2_000;
 
 /** How many of the newest lines a pane prints when it starts or starts again. */
 export const RECENT_LINES = 30;
+
+/**
+ * The text without the control characters a terminal obeys (C0 except
+ * newline and tab, DEL, C1): a file or page a crewmate read can hold an
+ * escape sequence, and a pane's terminal would run it - set a title, write
+ * the clipboard, redraw the screen.
+ */
+export function withoutControls(text: string): string {
+  let plain = "";
+  for (const char of text) {
+    const code = char.charCodeAt(0);
+    const control = code < 0x20 || (code >= 0x7f && code <= 0x9f);
+    if (!control || code === 0x0a || code === 0x09) plain += char;
+  }
+  return plain;
+}
 
 const cut = (text: string): string => {
   const flat = text.trim();
@@ -22,28 +39,30 @@ export function crewLineText(line: CrewLine, result: boolean): string[] {
     case "tool":
       return result
         ? [
-            `  ⎿ ${line.result?.error ? "failed: " : ""}${line.result?.preview ?? ""} (${line.result?.lines ?? 0} lines)`,
+            `  ⎿ ${(line.result?.error ? m.herdrTranscriptResultFailed : m.herdrTranscriptResult)({
+              preview: line.result?.preview ?? "",
+              lines: String(line.result?.lines ?? 0),
+            })}`,
           ]
         : [`● ${line.name}(${line.target})${line.reading ? ` ${line.reading}` : ""}`];
     case "sent":
-      return [`> ${cut(line.text)}${line.queued ? " (queued)" : ""}`];
+      return [
+        `> ${line.queued ? m.herdrTranscriptQueued({ text: cut(line.text) }) : cut(line.text)}`,
+      ];
     case "plan":
-      return [`● plan: ${cut(line.text)}`];
+      return [`● ${m.herdrTranscriptPlan({ text: cut(line.text) })}`];
     case "report":
-      return [`● report: ${cut(line.summary)}`];
+      return [`● ${m.herdrTranscriptReport({ summary: cut(line.summary) })}`];
     case "card":
-      return [`● card: ${line.title}`];
+      return [`● ${m.herdrTranscriptCard({ title: line.title })}`];
     case "change":
-      // i18n-exempt: a transcript line printed in the pane's terminal, in the English the task commands print
-      return [`● pull request: ${line.title}`];
+      return [`● ${m.herdrTranscriptPullRequest({ title: line.title })}`];
     case "stopped":
-      // i18n-exempt: a transcript line printed in the pane's terminal, in the English the task commands print
-      return [`● stopped by ${line.by}`];
+      return [`● ${m.herdrTranscriptStopped({ by: line.by })}`];
     case "compacted":
-      // i18n-exempt: a transcript line printed in the pane's terminal, in the English the task commands print
-      return ["● earlier lines folded"];
+      return [`● ${m.herdrTranscriptFolded()}`];
     case "failed":
-      return [`● failed: ${cut(line.text)}`];
+      return [`● ${m.herdrTranscriptFailed({ text: cut(line.text) })}`];
   }
 }
 

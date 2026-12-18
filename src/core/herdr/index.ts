@@ -1,5 +1,7 @@
 import { execFile } from "node:child_process";
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { z } from "zod";
 import type { CoreServices } from "../coreServices";
 import type { CoreDispatch } from "../dispatcher";
 import type { CoreEventBus } from "../events";
@@ -7,6 +9,7 @@ import { type AgentRow, agentsOf, paneAgents } from "./agents";
 import { HerdrCli, type HerdrRun } from "./cli";
 import { PaneDoor } from "./door";
 import { HerdrMirror } from "./mirror";
+import type { HerdrOwnedStore } from "./port";
 
 /** What the app gives the core to show its agents in Herdr: set only on a computer where Herdr runs. */
 export type HerdrStart = {
@@ -24,9 +27,9 @@ export type HerdrStart = {
 const FOLLOWED = new Set(["inf:tasks", "inf:tasks:delta", "inf:cards", "inf:event"]);
 const SETTLE_MS = 300;
 /** Herdr restarted behind the mirror's back is found within this many milliseconds. */
-const HEARTBEAT_MS = 3_000;
+const HEARTBEAT_MS = 15_000;
 
-/** The pane's command line: both words are typed into the person's shell, so neither may hold a quote or a control character. */
+/** The pane's command line: the launcher, the address and the key file are typed into the person's shell, so neither may hold a quote or a control character. */
 export function viewCommandFor(launcher: string, address: string, keyFile: string): string | null {
   const plain = (word: string) =>
     [...word].every((char) => {
@@ -36,6 +39,34 @@ export function viewCommandFor(launcher: string, address: string, keyFile: strin
   if (![launcher, address, keyFile].every(plain)) return null;
   // i18n-exempt: a shell command typed into a pane, read by no person
   return `env ACCEL_HERDR_ADDRESS=${address} ACCEL_HERDR_KEY='${keyFile}' '${launcher}'`;
+}
+
+const ownedSchema = z.object({
+  workspaceId: z.string().nullable(),
+  tabs: z.array(z.object({ id: z.string(), label: z.string() })),
+});
+
+/** What the mirror made in Herdr, kept in the app's data folder; unreadable means it made nothing. */
+export function ownedStoreAt(file: string): HerdrOwnedStore {
+  return {
+    load: () => {
+      try {
+        return ownedSchema.parse(JSON.parse(readFileSync(file, "utf8")));
+      } catch {
+        return { workspaceId: null, tabs: [] };
+      }
+    },
+    save: (owned) => {
+      try {
+        mkdirSync(join(file, ".."), { recursive: true });
+        writeFileSync(`${file}.next`, JSON.stringify(owned));
+        renameSync(`${file}.next`, file);
+      } catch (error) {
+        // i18n-exempt: a line of the app's own log, never shown
+        console.info(`herdr: what was made is not kept (${error})`);
+      }
+    },
+  };
 }
 
 function runner(start: HerdrStart): HerdrRun {
@@ -79,6 +110,7 @@ export async function startHerdr(input: {
   await door.open();
   const mirror = new HerdrMirror({
     port: new HerdrCli(runner(start), start.session),
+    store: ownedStoreAt(join(services.paths.userData, "herdr-mirror.json")),
     viewCommand: (name) => {
       const grant = door.grant(name);
       return viewCommandFor(start.launcher, grant.address, grant.keyFile);

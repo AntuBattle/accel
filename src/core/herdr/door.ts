@@ -3,18 +3,19 @@ import { chmodSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:f
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
+import * as m from "@shared/i18n/messages.generated";
 import type { ViewGrant } from "./port";
+import { withoutControls } from "./transcriptText";
 
 /** The header a pane's command sends, which its key file holds as one line. */
 export const PANE_KEY_HEADER = "x-accel-pane-key";
-
-/** The longest line a pane may send; the Crewmate tab's own limit is larger, a typed line is shorter. */
-export const PANE_LINE_MAX = 20_000;
 
 /** What the agents behind the door answer, by the name of an agent's tab. */
 export type PaneAgents = {
   /** The pane's title and the transcript's new words; `fresh` starts the pane's transcript again. Null when no such agent. */
   read: (name: string, fresh: boolean) => Promise<{ title: string; text: string } | null>;
+  /** The most characters a line to this agent may hold: its channel's own limit; null when no such agent. */
+  lineMax: (name: string) => number | null;
   /** A line typed in the pane: sent as the Crewmate tab's prompt does, or the first mate's message box does. */
   send: (name: string, text: string) => Promise<{ ok: true } | { ok: false; text: string }>;
 };
@@ -23,7 +24,7 @@ const digest = (key: string): string => createHash("sha256").update(key).digest(
 
 /**
  * The loopback door each Accel pane's command reaches its agent by
- * (docs/herdr.md, "The pane's command"), under the task-command channel's
+ * (docs/herdr.md, "The pane's view"), under the task-command channel's
  * rules (docs/axi-commands.md, "The channel"): it listens on this
  * computer's loopback only, an agent's key is 256 random bits in a file only
  * its owner can read, in a folder only its owner can open, the folder is
@@ -101,55 +102,58 @@ export class PaneDoor {
 
   private async answer(request: IncomingMessage, response: ServerResponse): Promise<void> {
     const refuse = (status: number, text: string) => {
-      // i18n-exempt: an HTTP header
       response.writeHead(status, { "content-type": "text/plain; charset=utf-8" });
       response.end(`${text}\n`);
     };
     // A web page can reach a loopback port: a name rebound to this computer
     // sends another host, and a page's own request carries an origin.
     if (request.headers.host !== `127.0.0.1:${this.port}` || request.headers.origin !== undefined)
-      return refuse(403, "refused");
+      return refuse(403, m.herdrPaneCouldNotAnswer());
     const key = request.headers[PANE_KEY_HEADER];
     const name = typeof key === "string" ? this.byDigest.get(digest(key)) : undefined;
-    // i18n-exempt: an answer the pane's curl command prints, in the English the task commands print
-    if (name === undefined) return refuse(401, "no such pane");
+    if (name === undefined) return refuse(401, m.herdrPaneNoPane());
     const url = new URL(request.url ?? "/", "http://127.0.0.1");
     try {
+      if (request.method === "GET" && url.pathname === "/words") {
+        // What the pane's command says in its own terminal, in the person's language.
+        response.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
+        response.end(`${m.herdrPanePrompt()}\n${m.herdrPaneClosed()}\n`);
+        return;
+      }
       if (request.method === "GET" && url.pathname === "/read") {
         const read = await this.agents.read(name, url.searchParams.get("fresh") === "1");
-        // i18n-exempt: an answer the pane's command prints, in the English the task commands print
-        if (read === null) return refuse(410, "this agent has ended");
-        // i18n-exempt: an HTTP header
+        if (read === null) return refuse(410, m.herdrPaneAgentEnded());
         response.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
-        response.end(`${read.title.replaceAll("\n", " ")}\n${read.text}`);
+        response.end(
+          `${withoutControls(read.title).replaceAll("\n", " ")}\n${withoutControls(read.text)}`,
+        );
         return;
       }
       if (request.method === "POST" && url.pathname === "/send") {
-        const text = await body(request);
-        // i18n-exempt: an answer the pane's command prints, in the English the task commands print
-        if (text === null) return refuse(413, "that line is too long");
+        const max = this.agents.lineMax(name);
+        if (max === null) return refuse(410, m.herdrPaneAgentEnded());
+        // A line's UTF-8 bytes are at most four to a character, so a longer body is too long whole.
+        const text = await body(request, max);
+        if (text === null) return refuse(413, m.herdrPaneLineTooLong({ max: String(max) }));
         const sent = await this.agents.send(name, text);
-        // i18n-exempt: an HTTP header
         response.writeHead(sent.ok ? 200 : 409, { "content-type": "text/plain; charset=utf-8" });
         response.end(sent.ok ? "sent\n" : `${sent.text}\n`);
         return;
       }
-      // i18n-exempt: an answer the pane's command prints, in the English the task commands print
-      refuse(404, "no such request");
+      refuse(404, m.herdrPaneCouldNotAnswer());
     } catch {
-      // i18n-exempt: an answer the pane's command prints, in the English the task commands print
-      refuse(500, "Accel could not answer");
+      refuse(500, m.herdrPaneCouldNotAnswer());
     }
   }
 }
 
-function body(request: IncomingMessage): Promise<string | null> {
+function body(request: IncomingMessage, max: number): Promise<string | null> {
   return new Promise((resolve, reject) => {
     const parts: Buffer[] = [];
     let size = 0;
     request.on("data", (chunk: Buffer) => {
       size += chunk.length;
-      if (size > PANE_LINE_MAX * 4) {
+      if (size > max * 4) {
         resolve(null);
         request.destroy();
         return;
@@ -158,7 +162,7 @@ function body(request: IncomingMessage): Promise<string | null> {
     });
     request.on("end", () => {
       const text = Buffer.concat(parts).toString("utf8");
-      resolve(text.length > PANE_LINE_MAX ? null : text);
+      resolve(text.length > max ? null : text);
     });
     request.on("error", reject);
   });
