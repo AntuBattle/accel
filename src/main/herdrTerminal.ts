@@ -55,6 +55,7 @@ async function serverApart(found: HerdrTerminalProgram): Promise<void> {
   );
   if (running) return;
   await new Promise<void>((resolve) => {
+    // i18n-exempt: a shell command, never shown
     const shell = spawn(
       "sh",
       ["-c", 'nohup "$@" >/dev/null 2>&1 &', "sh", found.program, ...session, "server"],
@@ -88,12 +89,13 @@ export class HerdrTerminals {
     size: HerdrSize,
   ): Promise<{ ok: true } | { ok: false; text: string }> {
     // i18n-exempt: a refusal never reached: the page names each terminal itself
-    if (this.open.has(id)) return { ok: false, text: "That terminal is already open." };
+    const already = { ok: false as const, text: "That terminal is already open." };
+    if (this.open.has(id)) return already;
     const found = this.program();
     if (!found) return { ok: false, text: m.refuseHerdrNotInstalled() };
     const args = found.session ? ["--session", found.session] : [];
     await serverApart(found);
-    if (this.open.has(id)) return { ok: false, text: "That terminal is already open." };
+    if (this.open.has(id)) return already;
     let child: pty.IPty;
     try {
       child = pty.spawn(found.program, args, {

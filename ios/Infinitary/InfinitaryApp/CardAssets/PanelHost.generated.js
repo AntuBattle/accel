@@ -75082,6 +75082,286 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${from} has not stopped`;
   }
+  function herdrPaneAgentEnded() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتهى هذا الوكيل.`;
+      case "de":
+        return `Dieser Agent ist beendet.`;
+      case "es":
+        return `Este agente ha terminado.`;
+      case "fr":
+        return `Cet agent est terminé.`;
+      case "ja":
+        return `このエージェントは終了しました。`;
+      case "ko":
+        return `이 에이전트는 종료되었습니다.`;
+      case "pt-BR":
+        return `Este agente terminou.`;
+      case "ru":
+        return `Этот агент завершил работу.`;
+      case "vi":
+        return `Tác tử này đã kết thúc.`;
+      case "zh-Hans":
+        return `这个智能体已结束。`;
+      case "zh-Hant":
+        return `這個代理已結束。`;
+      case "en-XA":
+        return `[Ţĥîš áĝéñţ ĥáš éñðéð. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮This agent has ended.‬`;
+    }
+    return `This agent has ended.`;
+  }
+  function herdrPaneCallerUnread() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على Accel معرفة أي برنامج أرسل الطلب، لذلك لم يُرسَل شيء.`;
+      case "de":
+        return `Accel konnte nicht feststellen, welches Programm angefragt hat, deshalb wurde nichts gesendet.`;
+      case "es":
+        return `Accel no pudo saber qué programa lo pidió, así que no se envió nada.`;
+      case "fr":
+        return `Accel n'a pas pu savoir quel programme l'a demandé, donc rien n'a été envoyé.`;
+      case "ja":
+        return `どのプログラムが要求したか Accel が判別できなかったため、何も送信しませんでした。`;
+      case "ko":
+        return `어떤 프로그램이 요청했는지 Accel이 알 수 없어 아무것도 보내지 않았습니다.`;
+      case "pt-BR":
+        return `O Accel não conseguiu saber qual programa fez o pedido, então nada foi enviado.`;
+      case "ru":
+        return `Accel не смог определить, какая программа сделала запрос, поэтому ничего не отправлено.`;
+      case "vi":
+        return `Accel không xác định được chương trình nào đã yêu cầu nên không có gì được gửi.`;
+      case "zh-Hans":
+        return `Accel 无法判断是哪个程序发出的请求，因此没有发送任何内容。`;
+      case "zh-Hant":
+        return `Accel 無法判斷是哪個程式發出的請求，因此未傳送任何內容。`;
+      case "en-XA":
+        return `[Åççéļ çöûļð ñöţ ţéļļ ŵĥîçĥ þŕöĝŕáɱ ášķéð, šö ñöţĥîñĝ ŵáš šéñţ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Accel could not tell which program asked, so nothing was sent.‬`;
+    }
+    return `Accel could not tell which program asked, so nothing was sent.`;
+  }
+  function herdrPaneClosed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أنهى Accel هذه اللوحة.`;
+      case "de":
+        return `Accel hat diesen Bereich beendet.`;
+      case "es":
+        return `Accel cerró este panel.`;
+      case "fr":
+        return `Accel a terminé ce volet.`;
+      case "ja":
+        return `Accel がこのペインを終了しました。`;
+      case "ko":
+        return `Accel이 이 창을 종료했습니다.`;
+      case "pt-BR":
+        return `O Accel encerrou este painel.`;
+      case "ru":
+        return `Accel завершил эту панель.`;
+      case "vi":
+        return `Accel đã kết thúc ngăn này.`;
+      case "zh-Hans":
+        return `Accel 已结束这个窗格。`;
+      case "zh-Hant":
+        return `Accel 已結束這個窗格。`;
+      case "en-XA":
+        return `[Åççéļ éñðéð ţĥîš þáñé. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Accel ended this pane.‬`;
+    }
+    return `Accel ended this pane.`;
+  }
+  function herdrPaneCouldNotAnswer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على Accel الرد.`;
+      case "de":
+        return `Accel konnte nicht antworten.`;
+      case "es":
+        return `Accel no pudo responder.`;
+      case "fr":
+        return `Accel n'a pas pu répondre.`;
+      case "ja":
+        return `Accel は応答できませんでした。`;
+      case "ko":
+        return `Accel이 응답하지 못했습니다.`;
+      case "pt-BR":
+        return `O Accel não conseguiu responder.`;
+      case "ru":
+        return `Accel не смог ответить.`;
+      case "vi":
+        return `Accel không thể trả lời.`;
+      case "zh-Hans":
+        return `Accel 无法响应。`;
+      case "zh-Hant":
+        return `Accel 無法回應。`;
+      case "en-XA":
+        return `[Åççéļ çöûļð ñöţ áñšŵéŕ. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Accel could not answer.‬`;
+    }
+    return `Accel could not answer.`;
+  }
+  function herdrPaneCrewRefused() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكن لوكلاء Accel استخدام هذه اللوحة: فهي لك، لذلك لم يُرسَل شيء.`;
+      case "de":
+        return `Die Agenten von Accel können diesen Bereich nicht nutzen: Er ist für dich, deshalb wurde nichts gesendet.`;
+      case "es":
+        return `Los agentes de Accel no pueden usar este panel: es para ti, así que no se envió nada.`;
+      case "fr":
+        return `Les agents d'Accel ne peuvent pas utiliser ce volet : il est pour vous, donc rien n'a été envoyé.`;
+      case "ja":
+        return `Accel のエージェントはこのペインを使えません。これはあなた用なので、何も送信しませんでした。`;
+      case "ko":
+        return `Accel의 에이전트는 이 창을 사용할 수 없습니다. 사용자용이므로 아무것도 보내지 않았습니다.`;
+      case "pt-BR":
+        return `Os agentes do Accel não podem usar este painel: ele é para você, então nada foi enviado.`;
+      case "ru":
+        return `Агенты Accel не могут пользоваться этой панелью: она для вас, поэтому ничего не отправлено.`;
+      case "vi":
+        return `Các tác nhân của Accel không thể dùng ngăn này: nó dành cho bạn nên không có gì được gửi.`;
+      case "zh-Hans":
+        return `Accel 的智能体不能使用此窗格：它只供你使用，因此没有发送任何内容。`;
+      case "zh-Hant":
+        return `Accel 的代理無法使用此窗格：它只供你使用，因此未傳送任何內容。`;
+      case "en-XA":
+        return `[Åççéļ'š áĝéñţš çáññöţ ûšé ţĥîš þáñé: îţ îš ƒöŕ ýöû, šö ñöţĥîñĝ ŵáš šéñţ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Accel's agents cannot use this pane: it is for you, so nothing was sent.‬`;
+    }
+    return `Accel's agents cannot use this pane: it is for you, so nothing was sent.`;
+  }
+  function herdrPaneLineTooLong(input2) {
+    const max = input2.max;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا السطر طويل جدًا: يقبل هذا الوكيل ${max} حرفًا على الأكثر.`;
+      case "de":
+        return `Diese Zeile ist zu lang: Dieser Agent nimmt höchstens ${max} Zeichen an.`;
+      case "es":
+        return `Esa línea es demasiado larga: este agente admite como máximo ${max} caracteres.`;
+      case "fr":
+        return `Cette ligne est trop longue : cet agent accepte au plus ${max} caractères.`;
+      case "ja":
+        return `この行は長すぎます。このエージェントは最大 ${max} 文字までです。`;
+      case "ko":
+        return `줄이 너무 깁니다. 이 에이전트는 최대 ${max}자까지 받습니다.`;
+      case "pt-BR":
+        return `Essa linha é longa demais: este agente aceita no máximo ${max} caracteres.`;
+      case "ru":
+        return `Строка слишком длинная: этот агент принимает не больше ${max} символов.`;
+      case "vi":
+        return `Dòng này quá dài: tác tử này nhận tối đa ${max} ký tự.`;
+      case "zh-Hans":
+        return `这一行太长：这个智能体最多接受 ${max} 个字符。`;
+      case "zh-Hant":
+        return `這一行太長：這個代理最多接受 ${max} 個字元。`;
+      case "en-XA":
+        return `[Ţĥáţ ļîñé îš ţöö ļöñĝ: ţĥîš áĝéñţ ţáķéš áţ ɱöšţ ${max} çĥáŕáçţéŕš. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That line is too long: this agent takes at most ‬${max}‮ characters.‬`;
+    }
+    return `That line is too long: this agent takes at most ${max} characters.`;
+  }
+  function herdrPaneNoPane() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يعرف Accel هذه اللوحة.`;
+      case "de":
+        return `Accel kennt diesen Bereich nicht.`;
+      case "es":
+        return `Accel no conoce este panel.`;
+      case "fr":
+        return `Accel ne connaît pas ce volet.`;
+      case "ja":
+        return `Accel はこのペインを知りません。`;
+      case "ko":
+        return `Accel이 이 창을 알지 못합니다.`;
+      case "pt-BR":
+        return `O Accel não conhece este painel.`;
+      case "ru":
+        return `Accel не знает эту панель.`;
+      case "vi":
+        return `Accel không biết ngăn này.`;
+      case "zh-Hans":
+        return `Accel 不认识这个窗格。`;
+      case "zh-Hant":
+        return `Accel 不認得這個窗格。`;
+      case "en-XA":
+        return `[Åççéļ ðöéš ñöţ ķñöŵ ţĥîš þáñé. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Accel does not know this pane.‬`;
+    }
+    return `Accel does not know this pane.`;
+  }
+  function herdrPaneNothingToSend() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد شيء لإرساله.`;
+      case "de":
+        return `Es gibt nichts zu senden.`;
+      case "es":
+        return `No hay nada que enviar.`;
+      case "fr":
+        return `Il n'y a rien à envoyer.`;
+      case "ja":
+        return `送信する内容がありません。`;
+      case "ko":
+        return `보낼 내용이 없습니다.`;
+      case "pt-BR":
+        return `Não há nada para enviar.`;
+      case "ru":
+        return `Нечего отправлять.`;
+      case "vi":
+        return `Không có gì để gửi.`;
+      case "zh-Hans":
+        return `没有可发送的内容。`;
+      case "zh-Hant":
+        return `沒有可傳送的內容。`;
+      case "en-XA":
+        return `[Ţĥéŕé îš ñöţĥîñĝ ţö šéñð. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮There is nothing to send.‬`;
+    }
+    return `There is nothing to send.`;
+  }
+  function herdrPanePrompt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اكتب سطرًا واضغط Enter لإرساله إلى هذا الوكيل.`;
+      case "de":
+        return `Zeile eingeben und Enter drücken, um sie an diesen Agenten zu senden.`;
+      case "es":
+        return `Escribe una línea y pulsa Intro para enviarla a este agente.`;
+      case "fr":
+        return `Saisissez une ligne et appuyez sur Entrée pour l'envoyer à cet agent.`;
+      case "ja":
+        return `1 行入力して Enter を押すと、このエージェントに送られます。`;
+      case "ko":
+        return `한 줄을 입력하고 Enter를 누르면 이 에이전트에게 보냅니다.`;
+      case "pt-BR":
+        return `Digite uma linha e pressione Enter para enviá-la a este agente.`;
+      case "ru":
+        return `Введите строку и нажмите Enter, чтобы отправить её этому агенту.`;
+      case "vi":
+        return `Nhập một dòng rồi nhấn Enter để gửi cho tác tử này.`;
+      case "zh-Hans":
+        return `输入一行并按 Enter，即可发送给这个智能体。`;
+      case "zh-Hant":
+        return `輸入一行並按 Enter，即可傳送給這個代理。`;
+      case "en-XA":
+        return `[Ţýþé á ļîñé áñð þŕéšš Éñţéŕ ţö šéñð îţ ţö ţĥîš áĝéñţ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Type a line and press Enter to send it to this agent.‬`;
+    }
+    return `Type a line and press Enter to send it to this agent.`;
+  }
   function herdrTerminalClose() {
     switch (currentLanguage()) {
       case "ar":
@@ -75267,6 +75547,327 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Herdr‬`;
     }
     return `Herdr`;
+  }
+  function herdrTranscriptCard(input2) {
+    const title = input2.title;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بطاقة: ${title}`;
+      case "de":
+        return `Karte: ${title}`;
+      case "es":
+        return `tarjeta: ${title}`;
+      case "fr":
+        return `carte : ${title}`;
+      case "ja":
+        return `カード: ${title}`;
+      case "ko":
+        return `카드: ${title}`;
+      case "pt-BR":
+        return `cartão: ${title}`;
+      case "ru":
+        return `карточка: ${title}`;
+      case "vi":
+        return `thẻ: ${title}`;
+      case "zh-Hans":
+        return `卡片：${title}`;
+      case "zh-Hant":
+        return `卡片：${title}`;
+      case "en-XA":
+        return `[çáŕð: ${title} ~~]`;
+      case "ar-XB":
+        return `‮card: ‬${title}`;
+    }
+    return `card: ${title}`;
+  }
+  function herdrTranscriptFailed(input2) {
+    const text = input2.text;
+    switch (currentLanguage()) {
+      case "ar":
+        return `فشل: ${text}`;
+      case "de":
+        return `fehlgeschlagen: ${text}`;
+      case "es":
+        return `falló: ${text}`;
+      case "fr":
+        return `échec : ${text}`;
+      case "ja":
+        return `失敗: ${text}`;
+      case "ko":
+        return `실패: ${text}`;
+      case "pt-BR":
+        return `falhou: ${text}`;
+      case "ru":
+        return `сбой: ${text}`;
+      case "vi":
+        return `thất bại: ${text}`;
+      case "zh-Hans":
+        return `失败：${text}`;
+      case "zh-Hant":
+        return `失敗：${text}`;
+      case "en-XA":
+        return `[ƒáîļéð: ${text} ~~~]`;
+      case "ar-XB":
+        return `‮failed: ‬${text}`;
+    }
+    return `failed: ${text}`;
+  }
+  function herdrTranscriptFolded() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم طي الأسطر السابقة`;
+      case "de":
+        return `frühere Zeilen eingeklappt`;
+      case "es":
+        return `líneas anteriores plegadas`;
+      case "fr":
+        return `lignes précédentes repliées`;
+      case "ja":
+        return `以前の行は折りたたまれました`;
+      case "ko":
+        return `이전 줄이 접혔습니다`;
+      case "pt-BR":
+        return `linhas anteriores recolhidas`;
+      case "ru":
+        return `предыдущие строки свёрнуты`;
+      case "vi":
+        return `các dòng trước đã được thu gọn`;
+      case "zh-Hans":
+        return `较早的行已折叠`;
+      case "zh-Hant":
+        return `較早的行已摺疊`;
+      case "en-XA":
+        return `[éáŕļîéŕ ļîñéš ƒöļðéð ~~~~~~~]`;
+      case "ar-XB":
+        return `‮earlier lines folded‬`;
+    }
+    return `earlier lines folded`;
+  }
+  function herdrTranscriptPlan(input2) {
+    const text = input2.text;
+    switch (currentLanguage()) {
+      case "ar":
+        return `خطة: ${text}`;
+      case "de":
+        return `Plan: ${text}`;
+      case "es":
+        return `plan: ${text}`;
+      case "fr":
+        return `plan : ${text}`;
+      case "ja":
+        return `計画: ${text}`;
+      case "ko":
+        return `계획: ${text}`;
+      case "pt-BR":
+        return `plano: ${text}`;
+      case "ru":
+        return `план: ${text}`;
+      case "vi":
+        return `kế hoạch: ${text}`;
+      case "zh-Hans":
+        return `计划：${text}`;
+      case "zh-Hant":
+        return `計畫：${text}`;
+      case "en-XA":
+        return `[þļáñ: ${text} ~~]`;
+      case "ar-XB":
+        return `‮plan: ‬${text}`;
+    }
+    return `plan: ${text}`;
+  }
+  function herdrTranscriptPullRequest(input2) {
+    const title = input2.title;
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلب سحب: ${title}`;
+      case "de":
+        return `Pull-Request: ${title}`;
+      case "es":
+        return `pull request: ${title}`;
+      case "fr":
+        return `pull request : ${title}`;
+      case "ja":
+        return `プルリクエスト: ${title}`;
+      case "ko":
+        return `풀 리퀘스트: ${title}`;
+      case "pt-BR":
+        return `pull request: ${title}`;
+      case "ru":
+        return `pull request: ${title}`;
+      case "vi":
+        return `pull request: ${title}`;
+      case "zh-Hans":
+        return `拉取请求：${title}`;
+      case "zh-Hant":
+        return `拉取請求：${title}`;
+      case "en-XA":
+        return `[þûļļ ŕéǫûéšţ: ${title} ~~~~~]`;
+      case "ar-XB":
+        return `‮pull request: ‬${title}`;
+    }
+    return `pull request: ${title}`;
+  }
+  function herdrTranscriptQueued(input2) {
+    const text = input2.text;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${text} (في الانتظار)`;
+      case "de":
+        return `${text} (in der Warteschlange)`;
+      case "es":
+        return `${text} (en cola)`;
+      case "fr":
+        return `${text} (en attente)`;
+      case "ja":
+        return `${text}（待機中）`;
+      case "ko":
+        return `${text} (대기 중)`;
+      case "pt-BR":
+        return `${text} (na fila)`;
+      case "ru":
+        return `${text} (в очереди)`;
+      case "vi":
+        return `${text} (đang chờ)`;
+      case "zh-Hans":
+        return `${text}（排队中）`;
+      case "zh-Hant":
+        return `${text}（排隊中）`;
+      case "en-XA":
+        return `[${text} (ǫûéûéð) ~~~]`;
+      case "ar-XB":
+        return `${text}‮ (queued)‬`;
+    }
+    return `${text} (queued)`;
+  }
+  function herdrTranscriptReport(input2) {
+    const summary = input2.summary;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تقرير: ${summary}`;
+      case "de":
+        return `Bericht: ${summary}`;
+      case "es":
+        return `informe: ${summary}`;
+      case "fr":
+        return `rapport : ${summary}`;
+      case "ja":
+        return `報告: ${summary}`;
+      case "ko":
+        return `보고: ${summary}`;
+      case "pt-BR":
+        return `relatório: ${summary}`;
+      case "ru":
+        return `отчёт: ${summary}`;
+      case "vi":
+        return `báo cáo: ${summary}`;
+      case "zh-Hans":
+        return `报告：${summary}`;
+      case "zh-Hant":
+        return `報告：${summary}`;
+      case "en-XA":
+        return `[ŕéþöŕţ: ${summary} ~~~]`;
+      case "ar-XB":
+        return `‮report: ‬${summary}`;
+    }
+    return `report: ${summary}`;
+  }
+  function herdrTranscriptResult(input2) {
+    const lines = input2.lines;
+    const preview = input2.preview;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${preview} (${lines} أسطر)`;
+      case "de":
+        return `${preview} (${lines} Zeilen)`;
+      case "es":
+        return `${preview} (${lines} líneas)`;
+      case "fr":
+        return `${preview} (${lines} lignes)`;
+      case "ja":
+        return `${preview}（${lines} 行）`;
+      case "ko":
+        return `${preview} (${lines}줄)`;
+      case "pt-BR":
+        return `${preview} (${lines} linhas)`;
+      case "ru":
+        return `${preview} (${lines} строк)`;
+      case "vi":
+        return `${preview} (${lines} dòng)`;
+      case "zh-Hans":
+        return `${preview}（${lines} 行）`;
+      case "zh-Hant":
+        return `${preview}（${lines} 行）`;
+      case "en-XA":
+        return `[${preview} (${lines} ļîñéš) ~~~]`;
+      case "ar-XB":
+        return `${preview}‮ (‬${lines}‮ lines)‬`;
+    }
+    return `${preview} (${lines} lines)`;
+  }
+  function herdrTranscriptResultFailed(input2) {
+    const lines = input2.lines;
+    const preview = input2.preview;
+    switch (currentLanguage()) {
+      case "ar":
+        return `فشل: ${preview} (${lines} أسطر)`;
+      case "de":
+        return `fehlgeschlagen: ${preview} (${lines} Zeilen)`;
+      case "es":
+        return `falló: ${preview} (${lines} líneas)`;
+      case "fr":
+        return `échec : ${preview} (${lines} lignes)`;
+      case "ja":
+        return `失敗: ${preview}（${lines} 行）`;
+      case "ko":
+        return `실패: ${preview} (${lines}줄)`;
+      case "pt-BR":
+        return `falhou: ${preview} (${lines} linhas)`;
+      case "ru":
+        return `сбой: ${preview} (${lines} строк)`;
+      case "vi":
+        return `thất bại: ${preview} (${lines} dòng)`;
+      case "zh-Hans":
+        return `失败：${preview}（${lines} 行）`;
+      case "zh-Hant":
+        return `失敗：${preview}（${lines} 行）`;
+      case "en-XA":
+        return `[ƒáîļéð: ${preview} (${lines} ļîñéš) ~~~~~~]`;
+      case "ar-XB":
+        return `‮failed: ‬${preview}‮ (‬${lines}‮ lines)‬`;
+    }
+    return `failed: ${preview} (${lines} lines)`;
+  }
+  function herdrTranscriptStopped(input2) {
+    const by = input2.by;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقفه ${by}`;
+      case "de":
+        return `gestoppt von ${by}`;
+      case "es":
+        return `detenido por ${by}`;
+      case "fr":
+        return `arrêté par ${by}`;
+      case "ja":
+        return `${by} が停止しました`;
+      case "ko":
+        return `${by}이(가) 중지함`;
+      case "pt-BR":
+        return `interrompido por ${by}`;
+      case "ru":
+        return `остановлено: ${by}`;
+      case "vi":
+        return `đã dừng bởi ${by}`;
+      case "zh-Hans":
+        return `由 ${by} 停止`;
+      case "zh-Hant":
+        return `由 ${by} 停止`;
+      case "en-XA":
+        return `[šţöþþéð ƀý ${by} ~~~~]`;
+      case "ar-XB":
+        return `‮stopped by ‬${by}`;
+    }
+    return `stopped by ${by}`;
   }
   function integrationsAheadAllow() {
     switch (currentLanguage()) {
@@ -221956,12 +222557,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     handoverStoppingTitle,
     handoverWontStopText,
     handoverWontStopTitle,
+    herdrPaneAgentEnded,
+    herdrPaneCallerUnread,
+    herdrPaneClosed,
+    herdrPaneCouldNotAnswer,
+    herdrPaneCrewRefused,
+    herdrPaneLineTooLong,
+    herdrPaneNoPane,
+    herdrPaneNothingToSend,
+    herdrPanePrompt,
     herdrTerminalClose,
     herdrTerminalCloseWords,
     herdrTerminalExitFullScreen,
     herdrTerminalFullScreen,
     herdrTerminalOpen,
     herdrTerminalTitle,
+    herdrTranscriptCard,
+    herdrTranscriptFailed,
+    herdrTranscriptFolded,
+    herdrTranscriptPlan,
+    herdrTranscriptPullRequest,
+    herdrTranscriptQueued,
+    herdrTranscriptReport,
+    herdrTranscriptResult,
+    herdrTranscriptResultFailed,
+    herdrTranscriptStopped,
     integrationsAheadAllow,
     integrationsAheadExact,
     integrationsAheadExample,
@@ -228290,12 +228910,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "handoverStoppingTitle": ["from"],
     "handoverWontStopText": ["to"],
     "handoverWontStopTitle": ["from"],
+    "herdrPaneAgentEnded": [],
+    "herdrPaneCallerUnread": [],
+    "herdrPaneClosed": [],
+    "herdrPaneCouldNotAnswer": [],
+    "herdrPaneCrewRefused": [],
+    "herdrPaneLineTooLong": ["max"],
+    "herdrPaneNoPane": [],
+    "herdrPaneNothingToSend": [],
+    "herdrPanePrompt": [],
     "herdrTerminalClose": [],
     "herdrTerminalCloseWords": [],
     "herdrTerminalExitFullScreen": [],
     "herdrTerminalFullScreen": [],
     "herdrTerminalOpen": [],
     "herdrTerminalTitle": [],
+    "herdrTranscriptCard": ["title"],
+    "herdrTranscriptFailed": ["text"],
+    "herdrTranscriptFolded": [],
+    "herdrTranscriptPlan": ["text"],
+    "herdrTranscriptPullRequest": ["title"],
+    "herdrTranscriptQueued": ["text"],
+    "herdrTranscriptReport": ["summary"],
+    "herdrTranscriptResult": ["lines", "preview"],
+    "herdrTranscriptResultFailed": ["lines", "preview"],
+    "herdrTranscriptStopped": ["by"],
     "integrationsAheadAllow": [],
     "integrationsAheadExact": ["path"],
     "integrationsAheadExample": [],
@@ -233630,7 +234269,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       runs: "shell",
       repeat: false,
       risk: "navigate",
-      keys: [{ key: "`", ctrl: true }],
+      keys: [{ key: "`", ctrl: true, everywhere: true }],
       get searchWords() {
         return searchWords(commandTerminalHerdrWords());
       }
@@ -233645,7 +234284,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       runs: "shell",
       repeat: false,
       risk: "navigate",
-      keys: [{ key: "`", ctrl: true, alt: true }],
+      keys: [{ key: "`", ctrl: true, alt: true, everywhere: true }],
       get searchWords() {
         return searchWords(commandTerminalHerdrFullScreenWords());
       }
@@ -234245,8 +234884,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     (id2) => isWindowCommand(id2) && !isShellCommand(id2)
   );
   function systemChord(chord, system) {
-    if (system === "mac" || !chord.meta && !chord.ctrl) return chord;
-    if (chord.ctrl) return null;
+    const { everywhere, ...plain } = chord;
+    if (system === "mac" || !chord.meta && !chord.ctrl) return plain;
+    if (chord.ctrl) return everywhere ? plain : null;
     if (chord.alt && DESKTOP_ARROWS.has(chord.key)) return null;
     return {
       key: chord.key,
@@ -234262,7 +234902,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     alt: true
   }));
   function systemKeys(keys, system) {
-    if (system === "mac") return keys;
+    if (system === "mac")
+      return keys.map((binding) => {
+        const { everywhere, ...plain } = binding;
+        return plain;
+      });
     const pressed2 = [];
     for (const binding of keys) {
       const first = systemChord(binding, system);

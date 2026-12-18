@@ -30,6 +30,9 @@ export type DoorEnds = { clientPort: number; serverPort: number };
  */
 export type CallerCheck = (ends: DoorEnds) => Promise<string | undefined>;
 
+// i18n-exempt: an HTTP header
+const PLAIN = { "content-type": "text/plain; charset=utf-8" };
+
 const digest = (key: string): string => createHash("sha256").update(key).digest("hex");
 
 /**
@@ -116,7 +119,7 @@ export class PaneDoor {
 
   private async answer(request: IncomingMessage, response: ServerResponse): Promise<void> {
     const refuse = (status: number, text: string) => {
-      response.writeHead(status, { "content-type": "text/plain; charset=utf-8" });
+      response.writeHead(status, PLAIN);
       response.end(`${text}\n`);
     };
     // A web page can reach a loopback port: a name rebound to this computer
@@ -139,14 +142,14 @@ export class PaneDoor {
     try {
       if (request.method === "GET" && url.pathname === "/words") {
         // What the pane's command says in its own terminal, in the person's language.
-        response.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
+        response.writeHead(200, PLAIN);
         response.end(`${m.herdrPanePrompt()}\n${m.herdrPaneClosed()}\n`);
         return;
       }
       if (request.method === "GET" && url.pathname === "/read") {
         const read = await this.agents.read(name, url.searchParams.get("fresh") === "1");
         if (read === null) return refuse(410, m.herdrPaneAgentEnded());
-        response.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
+        response.writeHead(200, PLAIN);
         response.end(
           `${withoutControls(read.title).replaceAll("\n", " ")}\n${withoutControls(read.text)}`,
         );
@@ -159,7 +162,7 @@ export class PaneDoor {
         const text = await body(request, max);
         if (text === null) return refuse(413, m.herdrPaneLineTooLong({ max: String(max) }));
         const sent = await this.agents.send(name, text);
-        response.writeHead(sent.ok ? 200 : 409, { "content-type": "text/plain; charset=utf-8" });
+        response.writeHead(sent.ok ? 200 : 409, PLAIN);
         response.end(sent.ok ? "sent\n" : `${sent.text}\n`);
         return;
       }
