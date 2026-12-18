@@ -17,7 +17,8 @@ The page reports focus through `inf:herdr:focus`; a window that closes the card,
 The card's corner has two buttons and no others:
 
 - **Full screen** fills Accel's window, as a card's Maximize does, and gives it back.
-- **Close** (or the toggle key again) ends only the `herdr` client. Herdr's server and every agent keep running; nothing is kept open for it.
+- **Close** (or the toggle key again) ends only the `herdr` client.
+  Herdr's server and every agent keep running; nothing is kept open for it.
 
 With no `herdr` on the person's search path the button is hidden and the command refuses with "Herdr is not installed".
 `INFINITARY_HERDR` (a program's path, or `none`) and `INFINITARY_HERDR_SESSION` stand in for the program and the session in development and test runs only; a packaged app ignores both, and the end-to-end launcher sets `INFINITARY_HERDR=none` so no journey finds the person's Herdr.

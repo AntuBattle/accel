@@ -20,6 +20,7 @@ export const HERDR_AGENT = "accel";
 export const HERDR_WORKSPACE = "Accel";
 
 /** The first mate's tab; a crewmate's is its task key. */
+// i18n-exempt: a tab's identity, matched by name, never drawn as words
 export const HERDR_FIRST_MATE_TAB = "first mate";
 
 /** A setting a test or a development run names a Herdr session by; a person's run uses the default one. */

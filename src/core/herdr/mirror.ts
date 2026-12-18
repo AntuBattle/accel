@@ -82,6 +82,7 @@ export class HerdrMirror {
   private async sync(): Promise<void> {
     const { port } = this.options;
     const workspace = await port.read().catch((error) => {
+      // i18n-exempt: a line of the app's own log, never shown
       this.log(`herdr: not read (${error})`);
       return undefined;
     });
@@ -132,6 +133,7 @@ export class HerdrMirror {
         if (!pane) continue;
         await this.show(agent, pane);
       } catch (error) {
+        // i18n-exempt: a line of the app's own log, never shown
         this.log(`herdr: ${agent.name} not shown (${error})`);
       }
     }
@@ -143,6 +145,7 @@ export class HerdrMirror {
       if (pane?.agent === HERDR_AGENT) await port.release(pane.id, this.nextSeq()).catch(() => {});
       await port.closeTab(tab.id);
     } catch (error) {
+      // i18n-exempt: a line of the app's own log, never shown
       this.log(`herdr: tab ${tab.label} not closed (${error})`);
     }
   }

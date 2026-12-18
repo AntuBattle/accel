@@ -34,10 +34,13 @@ export function crewLineText(line: CrewLine, result: boolean): string[] {
     case "card":
       return [`● card: ${line.title}`];
     case "change":
+      // i18n-exempt: a transcript line printed in the pane's terminal, in the English the task commands print
       return [`● pull request: ${line.title}`];
     case "stopped":
+      // i18n-exempt: a transcript line printed in the pane's terminal, in the English the task commands print
       return [`● stopped by ${line.by}`];
     case "compacted":
+      // i18n-exempt: a transcript line printed in the pane's terminal, in the English the task commands print
       return ["● earlier lines folded"];
     case "failed":
       return [`● failed: ${cut(line.text)}`];

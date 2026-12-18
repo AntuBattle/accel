@@ -93,8 +93,10 @@ export function paneAgents(dispatch: CoreDispatch, agents: () => readonly AgentR
     },
     async send(name, text) {
       const agent = find(name);
+      // i18n-exempt: a refusal the pane's command prints in its terminal, in the English the task commands print
       if (!agent) return { ok: false, text: "This agent has ended." };
       const line = text.trim();
+      // i18n-exempt: a refusal the pane's command prints in its terminal, in the English the task commands print
       if (line === "") return { ok: false, text: "There is nothing to send." };
       if (agent.taskId === null) {
         await dispatch("inf:converse", [line]);

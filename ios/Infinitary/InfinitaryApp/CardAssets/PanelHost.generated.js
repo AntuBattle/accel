@@ -48684,6 +48684,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `model, switch, change, level, difficulty, record`;
   }
+  function commandTerminalHerdr() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح طرفية Herdr`;
+      case "de":
+        return `Herdr-Terminal öffnen`;
+      case "es":
+        return `Abrir el terminal de Herdr`;
+      case "fr":
+        return `Ouvrir le terminal Herdr`;
+      case "ja":
+        return `Herdr ターミナルを開く`;
+      case "ko":
+        return `Herdr 터미널 열기`;
+      case "pt-BR":
+        return `Abrir o terminal do Herdr`;
+      case "ru":
+        return `Открыть терминал Herdr`;
+      case "vi":
+        return `Mở terminal Herdr`;
+      case "zh-Hans":
+        return `打开 Herdr 终端`;
+      case "zh-Hant":
+        return `開啟 Herdr 終端機`;
+      case "en-XA":
+        return `[Öþéñ Ĥéŕðŕ ţéŕɱîñáļ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open Herdr terminal‬`;
+    }
+    return `Open Herdr terminal`;
+  }
+  function commandTerminalHerdrFullScreen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طرفية Herdr بملء الشاشة`;
+      case "de":
+        return `Herdr-Terminal im Vollbild`;
+      case "es":
+        return `Terminal de Herdr a pantalla completa`;
+      case "fr":
+        return `Terminal Herdr en plein écran`;
+      case "ja":
+        return `Herdr ターミナルを全画面にする`;
+      case "ko":
+        return `Herdr 터미널 전체 화면`;
+      case "pt-BR":
+        return `Terminal do Herdr em tela cheia`;
+      case "ru":
+        return `Терминал Herdr на весь экран`;
+      case "vi":
+        return `Terminal Herdr toàn màn hình`;
+      case "zh-Hans":
+        return `Herdr 终端全屏`;
+      case "zh-Hant":
+        return `Herdr 終端機全螢幕`;
+      case "en-XA":
+        return `[Ĥéŕðŕ ţéŕɱîñáļ ƒûļļ šçŕééñ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Herdr terminal full screen‬`;
+    }
+    return `Herdr terminal full screen`;
+  }
+  function commandTerminalHerdrFullScreenWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طرفية, herdr, تكبير, توسيع`;
+      case "de":
+        return `Terminal, Herdr, maximieren, vergrößern`;
+      case "es":
+        return `terminal, herdr, maximizar, ampliar`;
+      case "fr":
+        return `terminal, herdr, agrandir, maximiser`;
+      case "ja":
+        return `ターミナル, herdr, 最大化, 拡大`;
+      case "ko":
+        return `터미널, herdr, 최대화, 확대`;
+      case "pt-BR":
+        return `terminal, herdr, maximizar, ampliar`;
+      case "ru":
+        return `терминал, herdr, развернуть, увеличить`;
+      case "vi":
+        return `terminal, herdr, phóng to, mở rộng`;
+      case "zh-Hans":
+        return `终端, herdr, 最大化, 放大`;
+      case "zh-Hant":
+        return `終端機, herdr, 最大化, 放大`;
+      case "en-XA":
+        return `[ţéŕɱîñáļ, ĥéŕðŕ, ɱáẋîɱîžé, éẋþáñð ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮terminal, herdr, maximize, expand‬`;
+    }
+    return `terminal, herdr, maximize, expand`;
+  }
+  function commandTerminalHerdrWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طرفية, صدفة, herdr, وكلاء, وحدة تحكم`;
+      case "de":
+        return `Terminal, Shell, Herdr, Agenten, Konsole`;
+      case "es":
+        return `terminal, shell, herdr, agentes, consola`;
+      case "fr":
+        return `terminal, shell, herdr, agents, console`;
+      case "ja":
+        return `ターミナル, シェル, herdr, エージェント, コンソール`;
+      case "ko":
+        return `터미널, 셸, herdr, 에이전트, 콘솔`;
+      case "pt-BR":
+        return `terminal, shell, herdr, agentes, console`;
+      case "ru":
+        return `терминал, оболочка, herdr, агенты, консоль`;
+      case "vi":
+        return `terminal, shell, herdr, tác tử, bảng điều khiển`;
+      case "zh-Hans":
+        return `终端, shell, herdr, 代理, 控制台`;
+      case "zh-Hant":
+        return `終端機, shell, herdr, 代理, 主控台`;
+      case "en-XA":
+        return `[ţéŕɱîñáļ, šĥéļļ, ĥéŕðŕ, áĝéñţš, çöñšöļé ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮terminal, shell, herdr, agents, console‬`;
+    }
+    return `terminal, shell, herdr, agents, console`;
+  }
   function commandUpdatesCheck() {
     switch (currentLanguage()) {
       case "ar":
@@ -74957,6 +75081,192 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${from}‮ has not stopped‬`;
     }
     return `${from} has not stopped`;
+  }
+  function herdrTerminalClose() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إغلاق`;
+      case "de":
+        return `Schließen`;
+      case "es":
+        return `Cerrar`;
+      case "fr":
+        return `Fermer`;
+      case "ja":
+        return `閉じる`;
+      case "ko":
+        return `닫기`;
+      case "pt-BR":
+        return `Fechar`;
+      case "ru":
+        return `Закрыть`;
+      case "vi":
+        return `Đóng`;
+      case "zh-Hans":
+        return `关闭`;
+      case "zh-Hant":
+        return `關閉`;
+      case "en-XA":
+        return `[Çļöšé ~~]`;
+      case "ar-XB":
+        return `‮Close‬`;
+    }
+    return `Close`;
+  }
+  function herdrTerminalCloseWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ينهي هذه الطرفية فقط؛ يستمر Herdr ووكلاؤه في العمل`;
+      case "de":
+        return `Beendet nur dieses Terminal; Herdr und seine Agenten laufen weiter`;
+      case "es":
+        return `Solo cierra este terminal; Herdr y sus agentes siguen en marcha`;
+      case "fr":
+        return `Ferme seulement ce terminal ; Herdr et ses agents continuent`;
+      case "ja":
+        return `このターミナルだけを終了します。Herdr とエージェントは動き続けます`;
+      case "ko":
+        return `이 터미널만 종료합니다. Herdr와 에이전트는 계속 실행됩니다`;
+      case "pt-BR":
+        return `Encerra só este terminal; o Herdr e seus agentes continuam rodando`;
+      case "ru":
+        return `Закрывает только этот терминал; Herdr и его агенты продолжают работать`;
+      case "vi":
+        return `Chỉ đóng terminal này; Herdr và các tác tử vẫn chạy`;
+      case "zh-Hans":
+        return `只结束此终端；Herdr 及其代理继续运行`;
+      case "zh-Hant":
+        return `只結束此終端機；Herdr 及其代理繼續執行`;
+      case "en-XA":
+        return `[Éñðš ţĥîš ţéŕɱîñáļ öñļý; Ĥéŕðŕ áñð îţš áĝéñţš ķééþ ŕûññîñĝ ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Ends this terminal only; Herdr and its agents keep running‬`;
+    }
+    return `Ends this terminal only; Herdr and its agents keep running`;
+  }
+  function herdrTerminalExitFullScreen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الخروج من ملء الشاشة`;
+      case "de":
+        return `Vollbild beenden`;
+      case "es":
+        return `Salir de pantalla completa`;
+      case "fr":
+        return `Quitter le plein écran`;
+      case "ja":
+        return `全画面を終了`;
+      case "ko":
+        return `전체 화면 종료`;
+      case "pt-BR":
+        return `Sair da tela cheia`;
+      case "ru":
+        return `Выйти из полноэкранного режима`;
+      case "vi":
+        return `Thoát toàn màn hình`;
+      case "zh-Hans":
+        return `退出全屏`;
+      case "zh-Hant":
+        return `結束全螢幕`;
+      case "en-XA":
+        return `[Éẋîţ ƒûļļ šçŕééñ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Exit full screen‬`;
+    }
+    return `Exit full screen`;
+  }
+  function herdrTerminalFullScreen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ملء الشاشة`;
+      case "de":
+        return `Vollbild`;
+      case "es":
+        return `Pantalla completa`;
+      case "fr":
+        return `Plein écran`;
+      case "ja":
+        return `全画面`;
+      case "ko":
+        return `전체 화면`;
+      case "pt-BR":
+        return `Tela cheia`;
+      case "ru":
+        return `На весь экран`;
+      case "vi":
+        return `Toàn màn hình`;
+      case "zh-Hans":
+        return `全屏`;
+      case "zh-Hant":
+        return `全螢幕`;
+      case "en-XA":
+        return `[Ƒûļļ šçŕééñ ~~~~]`;
+      case "ar-XB":
+        return `‮Full screen‬`;
+    }
+    return `Full screen`;
+  }
+  function herdrTerminalOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح طرفية Herdr`;
+      case "de":
+        return `Herdr-Terminal öffnen`;
+      case "es":
+        return `Abrir el terminal de Herdr`;
+      case "fr":
+        return `Ouvrir le terminal Herdr`;
+      case "ja":
+        return `Herdr ターミナルを開く`;
+      case "ko":
+        return `Herdr 터미널 열기`;
+      case "pt-BR":
+        return `Abrir o terminal do Herdr`;
+      case "ru":
+        return `Открыть терминал Herdr`;
+      case "vi":
+        return `Mở terminal Herdr`;
+      case "zh-Hans":
+        return `打开 Herdr 终端`;
+      case "zh-Hant":
+        return `開啟 Herdr 終端機`;
+      case "en-XA":
+        return `[Öþéñ Ĥéŕðŕ ţéŕɱîñáļ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open Herdr terminal‬`;
+    }
+    return `Open Herdr terminal`;
+  }
+  function herdrTerminalTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Herdr`;
+      case "de":
+        return `Herdr`;
+      case "es":
+        return `Herdr`;
+      case "fr":
+        return `Herdr`;
+      case "ja":
+        return `Herdr`;
+      case "ko":
+        return `Herdr`;
+      case "pt-BR":
+        return `Herdr`;
+      case "ru":
+        return `Herdr`;
+      case "vi":
+        return `Herdr`;
+      case "zh-Hans":
+        return `Herdr`;
+      case "zh-Hant":
+        return `Herdr`;
+      case "en-XA":
+        return `[Ĥéŕðŕ ~~]`;
+      case "ar-XB":
+        return `‮Herdr‬`;
+    }
+    return `Herdr`;
   }
   function integrationsAheadAllow() {
     switch (currentLanguage()) {
@@ -106433,6 +106743,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮It is shown now‬`;
     }
     return `It is shown now`;
+  }
+  function refuseHerdrNotInstalled() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Herdr غير مثبّت`;
+      case "de":
+        return `Herdr ist nicht installiert`;
+      case "es":
+        return `Herdr no está instalado`;
+      case "fr":
+        return `Herdr n’est pas installé`;
+      case "ja":
+        return `Herdr がインストールされていません`;
+      case "ko":
+        return `Herdr가 설치되어 있지 않습니다`;
+      case "pt-BR":
+        return `O Herdr não está instalado`;
+      case "ru":
+        return `Herdr не установлен`;
+      case "vi":
+        return `Herdr chưa được cài đặt`;
+      case "zh-Hans":
+        return `未安装 Herdr`;
+      case "zh-Hant":
+        return `未安裝 Herdr`;
+      case "en-XA":
+        return `[Ĥéŕðŕ îš ñöţ îñšţáļļéð ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Herdr is not installed‬`;
+    }
+    return `Herdr is not installed`;
+  }
+  function refuseHerdrTerminalNotShown() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طرفية Herdr غير معروضة`;
+      case "de":
+        return `Das Herdr-Terminal wird nicht angezeigt`;
+      case "es":
+        return `El terminal de Herdr no está a la vista`;
+      case "fr":
+        return `Le terminal Herdr n’est pas affiché`;
+      case "ja":
+        return `Herdr ターミナルは表示されていません`;
+      case "ko":
+        return `Herdr 터미널이 표시되어 있지 않습니다`;
+      case "pt-BR":
+        return `O terminal do Herdr não está à vista`;
+      case "ru":
+        return `Терминал Herdr не показан`;
+      case "vi":
+        return `Terminal Herdr không đang hiển thị`;
+      case "zh-Hans":
+        return `未显示 Herdr 终端`;
+      case "zh-Hant":
+        return `未顯示 Herdr 終端機`;
+      case "en-XA":
+        return `[Ţĥé Ĥéŕðŕ ţéŕɱîñáļ îš ñöţ šĥöŵñ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The Herdr terminal is not shown‬`;
+    }
+    return `The Herdr terminal is not shown`;
   }
   function refuseInfinitaryCouldNotConfirmHowThisCopy() {
     switch (currentLanguage()) {
@@ -220798,6 +221170,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandTaskMoveComputerWords,
     commandTaskSwitchModel,
     commandTaskSwitchModelWords,
+    commandTerminalHerdr,
+    commandTerminalHerdrFullScreen,
+    commandTerminalHerdrFullScreenWords,
+    commandTerminalHerdrWords,
     commandUpdatesCheck,
     commandUpdatesCheckWords,
     commandUpdatesLater,
@@ -221580,6 +221956,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     handoverStoppingTitle,
     handoverWontStopText,
     handoverWontStopTitle,
+    herdrTerminalClose,
+    herdrTerminalCloseWords,
+    herdrTerminalExitFullScreen,
+    herdrTerminalFullScreen,
+    herdrTerminalOpen,
+    herdrTerminalTitle,
     integrationsAheadAllow,
     integrationsAheadExact,
     integrationsAheadExample,
@@ -222481,6 +222863,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseEveryProjectIsShown,
     refuseFirstMateCannotControl,
     refuseFirstMateShownNow,
+    refuseHerdrNotInstalled,
+    refuseHerdrTerminalNotShown,
     refuseInfinitaryCouldNotConfirmHowThisCopy,
     refuseNoCardIsShown,
     refuseNoCardIsShownOrPutAside,
@@ -227120,6 +227504,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandTaskMoveComputerWords": [],
     "commandTaskSwitchModel": [],
     "commandTaskSwitchModelWords": [],
+    "commandTerminalHerdr": [],
+    "commandTerminalHerdrFullScreen": [],
+    "commandTerminalHerdrFullScreenWords": [],
+    "commandTerminalHerdrWords": [],
     "commandUpdatesCheck": [],
     "commandUpdatesCheckWords": [],
     "commandUpdatesLater": [],
@@ -227902,6 +228290,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "handoverStoppingTitle": ["from"],
     "handoverWontStopText": ["to"],
     "handoverWontStopTitle": ["from"],
+    "herdrTerminalClose": [],
+    "herdrTerminalCloseWords": [],
+    "herdrTerminalExitFullScreen": [],
+    "herdrTerminalFullScreen": [],
+    "herdrTerminalOpen": [],
+    "herdrTerminalTitle": [],
     "integrationsAheadAllow": [],
     "integrationsAheadExact": ["path"],
     "integrationsAheadExample": [],
@@ -228803,6 +229197,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseEveryProjectIsShown": [],
     "refuseFirstMateCannotControl": [],
     "refuseFirstMateShownNow": [],
+    "refuseHerdrNotInstalled": [],
+    "refuseHerdrTerminalNotShown": [],
     "refuseInfinitaryCouldNotConfirmHowThisCopy": [],
     "refuseNoCardIsShown": [],
     "refuseNoCardIsShownOrPutAside": [],
@@ -233222,6 +233618,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       keys: [],
       get searchWords() {
         return searchWords(commandCardsPreviousTabWords());
+      }
+    },
+    // Opens Herdr in a card, or puts the card away when it is up, from the key
+    // the terminal itself leaves to the window (docs/herdr.md, "The card").
+    "terminal.herdr": {
+      get label() {
+        return commandTerminalHerdr();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "`", ctrl: true }],
+      get searchWords() {
+        return searchWords(commandTerminalHerdrWords());
+      }
+    },
+    // Fills the window with the Herdr card, or gives it back: the terminal
+    // leaves this key to the window too, so Full screen works from the keyboard.
+    "terminal.herdr-full-screen": {
+      get label() {
+        return commandTerminalHerdrFullScreen();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "`", ctrl: true, alt: true }],
+      get searchWords() {
+        return searchWords(commandTerminalHerdrFullScreenWords());
       }
     },
     "settings.open": {

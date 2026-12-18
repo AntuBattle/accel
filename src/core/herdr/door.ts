@@ -101,6 +101,7 @@ export class PaneDoor {
 
   private async answer(request: IncomingMessage, response: ServerResponse): Promise<void> {
     const refuse = (status: number, text: string) => {
+      // i18n-exempt: an HTTP header
       response.writeHead(status, { "content-type": "text/plain; charset=utf-8" });
       response.end(`${text}\n`);
     };
@@ -110,26 +111,33 @@ export class PaneDoor {
       return refuse(403, "refused");
     const key = request.headers[PANE_KEY_HEADER];
     const name = typeof key === "string" ? this.byDigest.get(digest(key)) : undefined;
+    // i18n-exempt: an answer the pane's curl command prints, in the English the task commands print
     if (name === undefined) return refuse(401, "no such pane");
     const url = new URL(request.url ?? "/", "http://127.0.0.1");
     try {
       if (request.method === "GET" && url.pathname === "/read") {
         const read = await this.agents.read(name, url.searchParams.get("fresh") === "1");
+        // i18n-exempt: an answer the pane's command prints, in the English the task commands print
         if (read === null) return refuse(410, "this agent has ended");
+        // i18n-exempt: an HTTP header
         response.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
         response.end(`${read.title.replaceAll("\n", " ")}\n${read.text}`);
         return;
       }
       if (request.method === "POST" && url.pathname === "/send") {
         const text = await body(request);
+        // i18n-exempt: an answer the pane's command prints, in the English the task commands print
         if (text === null) return refuse(413, "that line is too long");
         const sent = await this.agents.send(name, text);
+        // i18n-exempt: an HTTP header
         response.writeHead(sent.ok ? 200 : 409, { "content-type": "text/plain; charset=utf-8" });
         response.end(sent.ok ? "sent\n" : `${sent.text}\n`);
         return;
       }
+      // i18n-exempt: an answer the pane's command prints, in the English the task commands print
       refuse(404, "no such request");
     } catch {
+      // i18n-exempt: an answer the pane's command prints, in the English the task commands print
       refuse(500, "Accel could not answer");
     }
   }

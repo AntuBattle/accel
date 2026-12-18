@@ -51,16 +51,14 @@ test("opens Herdr in a card, mirrors the first mate into it, and closes only the
     // The journey's own Herdr server, under the journey's own home.
     const started = await launchApp({
       env: { INFINITARY_HERDR: program, INFINITARY_HERDR_SESSION: SESSION },
-      prepareHome: (dir) => {
-        home = dir;
-        spawn(program, ["--session", SESSION, "server"], {
-          env: { ...process.env, HOME: dir },
-          detached: true,
-          stdio: "ignore",
-        }).unref();
-      },
     });
     launched = started;
+    home = started.homeDir;
+    spawn(program, ["--session", SESSION, "server"], {
+      env: { ...process.env, HOME: home },
+      detached: true,
+      stdio: "ignore",
+    }).unref();
     const { app, page } = started;
 
     await pressWindowKey(app, "`", ["control"]);

@@ -34,6 +34,7 @@ export function viewCommandFor(launcher: string, address: string, keyFile: strin
       return code > 0x1f && code !== 0x7f && char !== "'" && char !== '"' && char !== "\\";
     });
   if (![launcher, address, keyFile].every(plain)) return null;
+  // i18n-exempt: a shell command typed into a pane, read by no person
   return `env ACCEL_HERDR_ADDRESS=${address} ACCEL_HERDR_KEY='${keyFile}' '${launcher}'`;
 }
 

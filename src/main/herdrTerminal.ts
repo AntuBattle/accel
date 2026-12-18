@@ -1,6 +1,7 @@
 import { homedir } from "node:os";
 import * as pty from "@lydell/node-pty";
 import type { HerdrSize } from "@shared/herdrTerminal";
+import * as m from "@shared/i18n/messages.generated";
 import type { WebContents } from "electron";
 import { setHerdrTerminalFocus } from "./herdrFocus";
 
@@ -46,9 +47,10 @@ export class HerdrTerminals {
     id: string,
     size: HerdrSize,
   ): { ok: true } | { ok: false; text: string } {
+    // i18n-exempt: a refusal never reached: the page names each terminal itself
     if (this.open.has(id)) return { ok: false, text: "That terminal is already open." };
     const found = this.program();
-    if (!found) return { ok: false, text: "Herdr is not installed." };
+    if (!found) return { ok: false, text: m.refuseHerdrNotInstalled() };
     const args = found.session ? ["--session", found.session] : [];
     let child: pty.IPty;
     try {
