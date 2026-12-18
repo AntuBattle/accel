@@ -2084,10 +2084,10 @@
 "handoverWontStopText" = "%1$@ asked it to save and stop, and it still holds your saved work. Stop it now ends it without waiting. Nothing has been changed.";
 "handoverWontStopTitle" = "%1$@ has not stopped";
 "herdrPaneAgentEnded" = "This agent has ended.";
-"herdrPaneCallerUnread" = "Accel could not tell which program asked, so nothing was sent.";
+"herdrPaneCallerUnread" = "Accel could not tell which program asked, so it answered nothing.";
 "herdrPaneClosed" = "Accel ended this pane.";
 "herdrPaneCouldNotAnswer" = "Accel could not answer.";
-"herdrPaneCrewRefused" = "Accel's agents cannot use this pane: it is for you, so nothing was sent.";
+"herdrPaneCrewRefused" = "Accel's agents cannot use this pane: it is for you.";
 "herdrPaneLineTooLong" = "That line is too long: this agent takes at most %1$@ characters.";
 "herdrPaneNoPane" = "Accel does not know this pane.";
 "herdrPaneNothingToSend" = "There is nothing to send.";

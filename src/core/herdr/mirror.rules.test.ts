@@ -67,7 +67,7 @@ class ModelHerdr implements HerdrPort {
   personWorkspace() {
     const workspace = { id: this.id("w"), label: HERDR_WORKSPACE, tabs: [], person: true };
     this.workspaces.push(workspace);
-    this.makeTab(workspace, "first mate", true);
+    this.makeTab(workspace, "firstmate", true);
   }
   /** The person opens a tab of their own in the first workspace labelled Accel that the mirror made. */
   personTab(label: string) {
@@ -200,7 +200,7 @@ describe("the Accel panes in Herdr", () => {
         },
       };
       let mirror = make();
-      const live = new Set<string>(["first mate"]);
+      const live = new Set<string>(["firstmate"]);
       const settle = async () => {
         clock += TEN_SECONDS;
         await mirror.update([...live].map(agent));

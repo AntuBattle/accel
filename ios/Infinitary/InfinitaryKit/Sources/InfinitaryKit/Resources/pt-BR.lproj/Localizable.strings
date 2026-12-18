@@ -2084,10 +2084,10 @@
 "handoverWontStopText" = "O %1$@ pediu que ele salvasse e parasse, e ele ainda mantém seu trabalho salvo aberto. Parar agora o encerra sem esperar. Nada foi alterado.";
 "handoverWontStopTitle" = "O %1$@ não parou";
 "herdrPaneAgentEnded" = "Este agente terminou.";
-"herdrPaneCallerUnread" = "O Accel não conseguiu saber qual programa fez o pedido, então nada foi enviado.";
+"herdrPaneCallerUnread" = "O Accel não conseguiu saber qual programa fez o pedido, então não respondeu nada.";
 "herdrPaneClosed" = "O Accel encerrou este painel.";
 "herdrPaneCouldNotAnswer" = "O Accel não conseguiu responder.";
-"herdrPaneCrewRefused" = "Os agentes do Accel não podem usar este painel: ele é para você, então nada foi enviado.";
+"herdrPaneCrewRefused" = "Os agentes do Accel não podem usar este painel: ele é para você.";
 "herdrPaneLineTooLong" = "Essa linha é longa demais: este agente aceita no máximo %1$@ caracteres.";
 "herdrPaneNoPane" = "O Accel não conhece este painel.";
 "herdrPaneNothingToSend" = "Não há nada para enviar.";

@@ -19,9 +19,8 @@ export const HERDR_AGENT = "accel";
 /** The Herdr workspace that holds one tab for each live Accel agent. */
 export const HERDR_WORKSPACE = "Accel";
 
-/** The first mate's tab; a crewmate's is its task key. */
-// i18n-exempt: the tab's name is how the mirror knows its tab again, so it stays the same words in every language and after a change of language
-export const HERDR_FIRST_MATE_TAB = "first mate";
+/** The first mate's identity among Accel's agents; a crewmate's is its task key. Its tab and pane show a label in the person's language instead. */
+export const HERDR_FIRST_MATE = "firstmate";
 
 /** A setting a test or a development run names a Herdr session by; a person's run uses the default one. */
 export const HERDR_SESSION_ENV = "INFINITARY_HERDR_SESSION";
@@ -31,8 +30,10 @@ export type HerdrState = "working" | "blocked" | "idle";
 
 /** One live Accel agent as the mirror shows it. */
 export type MirrorAgent = {
-  /** Its tab's label and its identity in the Accel workspace: a task key, or the first mate's. */
+  /** Its identity in the Accel workspace: a task key, or the first mate's. */
   name: string;
+  /** What its tab and pane say, when that is not its identity: the first mate's, in the person's language. */
+  label?: string;
   /** The words after `Accel · ` in the pane's title. */
   title: string;
   state: HerdrState;
@@ -41,8 +42,8 @@ export type MirrorAgent = {
 };
 
 /** The pane's title, which Herdr reads as metadata and as the terminal title. */
-export function herdrPaneTitle(agent: Pick<MirrorAgent, "name" | "title">): string {
-  const parts = ["Accel", agent.name];
+export function herdrPaneTitle(agent: Pick<MirrorAgent, "name" | "label" | "title">): string {
+  const parts = ["Accel", agent.label ?? agent.name];
   if (agent.title.trim() !== "") parts.push(agent.title.trim());
   return parts.join(" · ");
 }

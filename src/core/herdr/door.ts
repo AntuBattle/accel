@@ -26,7 +26,7 @@ export type DoorEnds = { clientPort: number; serverPort: number };
 /**
  * Why a request's caller may not use the door, in the person's words, or
  * undefined when it may: a program Accel started is the crew's and is
- * refused, as the task command's door refuses it (`CommandDoor`).
+ * refused, as the door `accel-axi` enters by refuses it (`CommandDoor`).
  */
 export type CallerCheck = (ends: DoorEnds) => Promise<string | undefined>;
 

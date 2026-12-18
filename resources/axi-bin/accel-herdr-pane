@@ -41,8 +41,13 @@ poll() {
   fresh=1
   misses=0
   shown=
+  refused=
   while :; do
-    if answer=$(ask --fail "http://$address/read?fresh=$fresh" 2>/dev/null); then
+    # The status comes last, so the door's own words of a refusal are kept.
+    raw=$(ask --write-out "$nl%{http_code}" "http://$address/read?fresh=$fresh" 2>/dev/null) || raw=
+    code=${raw##*"$nl"}
+    answer=$(printf '%s' "${raw%"$nl"*}")
+    if [ "$code" = 200 ]; then
       misses=0
       fresh=0
       title=${answer%%"$nl"*}
@@ -55,6 +60,10 @@ poll() {
         shown=$title
       fi
       [ -z "$text" ] || printf '%s\n' "$text"
+    elif [ "$code" = 403 ]; then
+      # Not an ended agent: the door says why this program may not read, once.
+      [ "$answer" = "$refused" ] || printf '%s\n' "$answer"
+      refused=$answer
     else
       misses=$((misses + 1))
       if [ "$misses" -ge 5 ]; then

@@ -5,7 +5,7 @@ import { hostPlatform } from "@core/platform";
 import { findOnPath } from "@core/userBin";
 import { HERDR_PROGRAM, HERDR_SESSION_ENV, herdrSystemSupported } from "@shared/herdr";
 import { app } from "electron";
-import type { HerdrTerminalProgram } from "./herdrTerminal";
+import { type HerdrTerminalProgram, withoutHerdrVariables } from "./herdrTerminal";
 
 /** A run that must never reach the person's own Herdr names `none` here (tests/e2e/launch.ts). */
 export const HERDR_PROGRAM_ENV = "INFINITARY_HERDR";
@@ -19,7 +19,7 @@ export const HERDR_PROGRAM_ENV = "INFINITARY_HERDR";
  */
 export function herdrProgram(): HerdrTerminalProgram | null {
   if (!herdrSystemSupported(hostPlatform())) return null;
-  const env = hostEnv();
+  const env = withoutHerdrVariables(hostEnv());
   // A packaged app ignores both: only a development or test run may stand in.
   const named = app.isPackaged ? undefined : process.env[HERDR_PROGRAM_ENV]?.trim();
   if (named === "none") return null;

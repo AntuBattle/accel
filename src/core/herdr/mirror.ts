@@ -118,15 +118,21 @@ export class HerdrMirror {
     if (workspace && mine.length !== this.owned.tabs.length)
       this.own({ workspaceId: workspace.id, tabs: mine });
 
+    const labelOf = (agent: MirrorAgent) => agent.label ?? agent.name;
+    const nameOfLabel = new Map(
+      [...this.wanted.values()].map((agent) => [labelOf(agent), agent.name]),
+    );
     const claimed = new Map<string, HerdrTab>();
     let closed = 0;
     for (const tab of mine) {
       // A pane that reports Accel's agent which this run never started is a
       // leftover of an earlier run, whose view is gone or about to go: its
       // tab is made again rather than typed into.
-      const leftover = !this.shown.has(tab.label) && paneOf(tab.id)?.agent === HERDR_AGENT;
-      if (this.wanted.has(tab.label) && !claimed.has(tab.label) && !leftover) {
-        claimed.set(tab.label, tab);
+      const name = nameOfLabel.get(tab.label);
+      const leftover =
+        name === undefined || (!this.shown.has(name) && paneOf(tab.id)?.agent === HERDR_AGENT);
+      if (name !== undefined && !claimed.has(name) && !leftover) {
+        claimed.set(name, tab);
         continue;
       }
       if (await this.closeTab(tab, paneOf(tab.id))) closed += 1;
@@ -147,14 +153,14 @@ export class HerdrMirror {
         if (!tab) {
           let paneId: string;
           if (workspaceId === undefined) {
-            const made = await port.createWorkspace(agent.name);
+            const made = await port.createWorkspace(labelOf(agent));
             workspaceId = made.workspaceId;
-            tab = { id: made.tabId, label: agent.name };
+            tab = { id: made.tabId, label: labelOf(agent) };
             paneId = made.paneId;
             this.own({ workspaceId, tabs: [tab] });
           } else {
-            const made = await port.createTab(workspaceId, agent.name);
-            tab = { id: made.tabId, label: agent.name };
+            const made = await port.createTab(workspaceId, labelOf(agent));
+            tab = { id: made.tabId, label: labelOf(agent) };
             paneId = made.paneId;
             this.own({ workspaceId, tabs: [...this.owned.tabs, tab] });
           }

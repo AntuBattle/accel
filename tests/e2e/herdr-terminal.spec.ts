@@ -1,4 +1,4 @@
-import { execFile, spawn } from "node:child_process";
+import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -18,11 +18,12 @@ import { commandSearch, pressWindowKey, typeInto } from "./windowKeys";
  * Herder is always running in the background".
  *
  * The promised result: the toggle key opens a card running the real Herdr,
- * whose workspace list shows Accel's; the first mate has one pane in the
- * Accel workspace, reporting `accel`; Full screen fills the window; Close
+ * whose workspace list shows Accel's, on a server the card itself started; the
+ * first mate has one pane in the Accel workspace, reporting `accel`, that
+ * prints its prompt and so passes the door; Full screen fills the window; Close
  * ends only the client, so Herdr still answers and still holds the pane.
  * Data: a throwaway home, in which Herdr runs its own session (`accel-test`)
- * and its own server, which the journey stops; the person's Herdr is never
+ * and a server the card starts, which the journey stops; the person's Herdr is never
  * reached. Completion: Herdr's own answers and the card's own marks.
  * Platform: Linux and macOS with `herdr` on the path; elsewhere it skips.
  * Shared resources: none.
@@ -59,7 +60,7 @@ test("opens Herdr in a card, mirrors the first mate into it, and closes only the
   const herdr = (...args: string[]) =>
     run(program, ["--session", SESSION, ...args], { env: herdrEnv(home) });
   try {
-    // The journey's own Herdr server, under the journey's own home.
+    // No server runs yet: the card starts Herdr's server, apart from Accel, which the door's refusal of Accel's own programs needs.
     const started = await launchApp({
       // A short home: Herdr's client socket path must fit a Unix socket's 108 bytes.
       homeDir: scratchDir("h-"),
@@ -67,22 +68,7 @@ test("opens Herdr in a card, mirrors the first mate into it, and closes only the
     });
     launched = started;
     home = started.homeDir;
-    spawn(program, ["--session", SESSION, "server"], {
-      env: herdrEnv(home),
-      detached: true,
-      stdio: "ignore",
-    }).unref();
     const { app, page } = started;
-    // A client that finds no server starts one of its own, so the card opens only once this one answers.
-    await expect
-      .poll(() =>
-        herdr("workspace", "list").then(
-          () => true,
-          () => false,
-        ),
-      )
-      .toBe(true);
-
     await pressWindowKey(app, "`", ["control"]);
     const card = page.locator("[data-herdr-terminal]");
     await expect(card).toBeVisible({ timeout: 30_000 });
@@ -112,7 +98,22 @@ test("opens Herdr in a card, mirrors the first mate into it, and closes only the
     const tabs = JSON.parse(
       (await herdr("tab", "list", "--workspace", accel[0]?.workspace_id ?? "")).stdout,
     ).result.tabs as { label: string }[];
-    expect(tabs.map((tab) => tab.label)).toEqual(["first mate"]);
+    expect(tabs.map((tab) => tab.label)).toEqual([m.crewmateFirstmate()]);
+    // The pane's own command passed the door: it shows the prompt, not a refusal or an ended agent.
+    const accelPane = (
+      JSON.parse((await herdr("pane", "list")).stdout).result.panes as {
+        agent?: string;
+        pane_id: string;
+      }[]
+    ).find((pane) => pane.agent === "accel");
+    await expect
+      .poll(async () => (await herdr("pane", "read", accelPane?.pane_id ?? "")).stdout, {
+        timeout: 30_000,
+      })
+      .toContain(m.herdrPanePrompt());
+    const shown = (await herdr("pane", "read", accelPane?.pane_id ?? "")).stdout;
+    expect(shown).not.toContain(m.herdrPaneClosed());
+    expect(shown).not.toContain(m.herdrPaneCrewRefused());
     const others = workspaces.filter((workspace) => workspace.label !== "Accel");
     expect(others.length).toBeGreaterThan(0);
 

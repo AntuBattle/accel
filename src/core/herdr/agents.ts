@@ -6,12 +6,7 @@ import {
   transcriptHeld,
   transcriptTail,
 } from "@shared/crewTranscript";
-import {
-  HERDR_FIRST_MATE_TAB,
-  herdrPaneTitle,
-  herdrStateOf,
-  type MirrorAgent,
-} from "@shared/herdr";
+import { HERDR_FIRST_MATE, herdrPaneTitle, herdrStateOf, type MirrorAgent } from "@shared/herdr";
 import * as m from "@shared/i18n/messages.generated";
 import type { TaskView } from "@shared/tasks";
 import type { CoreServices } from "../coreServices";
@@ -44,7 +39,8 @@ export function liveAgents(facts: LiveFacts): AgentRow[] {
   );
   const agents: AgentRow[] = [
     {
-      name: HERDR_FIRST_MATE_TAB,
+      name: HERDR_FIRST_MATE,
+      label: m.crewmateFirstmate(),
       title: "",
       taskId: null,
       ...herdrStateOf({

@@ -156,7 +156,7 @@ describe("PaneDoor", () => {
     ).toBe(403);
   });
 
-  it("refuses a request from a program Accel started before it reads the key, as the task command's door does", async () => {
+  it("refuses a request from a program Accel started before it reads the key, as accel-axi's door does", async () => {
     const own = join(dir, "..", "crew-keys");
     const asked: number[] = [];
     const guarded = new PaneDoor(
@@ -168,21 +168,30 @@ describe("PaneDoor", () => {
       },
       async (ends) => {
         asked.push(ends.serverPort);
-        return "Accel's agents cannot use this pane: it is for you, so nothing was sent.";
+        return "Accel's agents cannot use this pane: it is for you.";
       },
     );
     await guarded.open();
     try {
       const grant = guarded.grant("INA-4");
-      const refused = await call(grant.address, {
-        path: "/read?fresh=1",
-        headers: { [PANE_KEY_HEADER]: keyOf(grant.keyFile) },
-      });
-      expect(refused).toEqual({
+      const refused = {
         status: 403,
-        text: "Accel's agents cannot use this pane: it is for you, so nothing was sent.\n",
-      });
-      expect(asked).toEqual([Number(grant.address.split(":")[1])]);
+        text: "Accel's agents cannot use this pane: it is for you.\n",
+      };
+      // A wrong key would read 401 if the key were read first.
+      expect(
+        await call(grant.address, {
+          path: "/read?fresh=1",
+          headers: { [PANE_KEY_HEADER]: "0".repeat(64) },
+        }),
+      ).toEqual(refused);
+      expect(
+        await call(grant.address, {
+          path: "/read?fresh=1",
+          headers: { [PANE_KEY_HEADER]: keyOf(grant.keyFile) },
+        }),
+      ).toEqual(refused);
+      expect(asked).toHaveLength(2);
     } finally {
       guarded.close();
     }
@@ -209,7 +218,7 @@ describe("PaneDoor", () => {
       });
       expect(refused).toEqual({
         status: 403,
-        text: "Accel could not tell which program asked, so nothing was sent.\n",
+        text: "Accel could not tell which program asked, so it answered nothing.\n",
       });
     } finally {
       guarded.close();

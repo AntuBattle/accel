@@ -2497,10 +2497,10 @@
     <string name="handoverWontStopText">O %1$s pediu que ele salvasse e parasse, e ele ainda mantém seu trabalho salvo aberto. Parar agora o encerra sem esperar. Nada foi alterado.</string>
     <string name="handoverWontStopTitle">O %1$s não parou</string>
     <string name="herdrPaneAgentEnded">Este agente terminou.</string>
-    <string name="herdrPaneCallerUnread">O Accel não conseguiu saber qual programa fez o pedido, então nada foi enviado.</string>
+    <string name="herdrPaneCallerUnread">O Accel não conseguiu saber qual programa fez o pedido, então não respondeu nada.</string>
     <string name="herdrPaneClosed">O Accel encerrou este painel.</string>
     <string name="herdrPaneCouldNotAnswer">O Accel não conseguiu responder.</string>
-    <string name="herdrPaneCrewRefused">Os agentes do Accel não podem usar este painel: ele é para você, então nada foi enviado.</string>
+    <string name="herdrPaneCrewRefused">Os agentes do Accel não podem usar este painel: ele é para você.</string>
     <string name="herdrPaneLineTooLong">Essa linha é longa demais: este agente aceita no máximo %1$s caracteres.</string>
     <string name="herdrPaneNoPane">O Accel não conhece este painel.</string>
     <string name="herdrPaneNothingToSend">Não há nada para enviar.</string>

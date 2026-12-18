@@ -1,9 +1,9 @@
 {
   "herdrPaneAgentEnded": "這個代理已結束。",
-  "herdrPaneCallerUnread": "Accel 無法判斷是哪個程式發出的請求，因此未傳送任何內容。",
+  "herdrPaneCallerUnread": "Accel 無法判斷是哪個程式發出的請求，因此未作任何回應。",
   "herdrPaneClosed": "Accel 已結束這個窗格。",
   "herdrPaneCouldNotAnswer": "Accel 無法回應。",
-  "herdrPaneCrewRefused": "Accel 的代理無法使用此窗格：它只供你使用，因此未傳送任何內容。",
+  "herdrPaneCrewRefused": "Accel 的代理無法使用此窗格：它只供你使用。",
   "herdrPaneLineTooLong": "這一行太長：這個代理最多接受 {max} 個字元。",
   "herdrPaneNoPane": "Accel 不認得這個窗格。",
   "herdrPaneNothingToSend": "沒有可傳送的內容。",

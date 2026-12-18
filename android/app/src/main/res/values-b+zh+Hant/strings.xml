@@ -2333,10 +2333,10 @@
     <string name="handoverWontStopText">%1$s 已請它儲存並停止，但它仍佔用著你儲存的工作。「立即停止」會直接結束它，不再等待。沒有做任何變更。</string>
     <string name="handoverWontStopTitle">%1$s 沒有停止</string>
     <string name="herdrPaneAgentEnded">這個代理已結束。</string>
-    <string name="herdrPaneCallerUnread">Accel 無法判斷是哪個程式發出的請求，因此未傳送任何內容。</string>
+    <string name="herdrPaneCallerUnread">Accel 無法判斷是哪個程式發出的請求，因此未作任何回應。</string>
     <string name="herdrPaneClosed">Accel 已結束這個窗格。</string>
     <string name="herdrPaneCouldNotAnswer">Accel 無法回應。</string>
-    <string name="herdrPaneCrewRefused">Accel 的代理無法使用此窗格：它只供你使用，因此未傳送任何內容。</string>
+    <string name="herdrPaneCrewRefused">Accel 的代理無法使用此窗格：它只供你使用。</string>
     <string name="herdrPaneLineTooLong">這一行太長：這個代理最多接受 %1$s 個字元。</string>
     <string name="herdrPaneNoPane">Accel 不認得這個窗格。</string>
     <string name="herdrPaneNothingToSend">沒有可傳送的內容。</string>

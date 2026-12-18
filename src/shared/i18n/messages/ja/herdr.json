@@ -1,9 +1,9 @@
 {
   "herdrPaneAgentEnded": "このエージェントは終了しました。",
-  "herdrPaneCallerUnread": "どのプログラムが要求したか Accel が判別できなかったため、何も送信しませんでした。",
+  "herdrPaneCallerUnread": "どのプログラムが要求したか Accel が判別できなかったため、何も応答しませんでした。",
   "herdrPaneClosed": "Accel がこのペインを終了しました。",
   "herdrPaneCouldNotAnswer": "Accel は応答できませんでした。",
-  "herdrPaneCrewRefused": "Accel のエージェントはこのペインを使えません。これはあなた用なので、何も送信しませんでした。",
+  "herdrPaneCrewRefused": "Accel のエージェントはこのペインを使えません。これはあなた用です。",
   "herdrPaneLineTooLong": "この行は長すぎます。このエージェントは最大 {max} 文字までです。",
   "herdrPaneNoPane": "Accel はこのペインを知りません。",
   "herdrPaneNothingToSend": "送信する内容がありません。",

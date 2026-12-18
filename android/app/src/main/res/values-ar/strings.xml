@@ -2743,10 +2743,10 @@
     <string name="handoverWontStopText">طلب %1$s منه أن يحفظ ويتوقف، ولا يزال يُبقي عملك المحفوظ مفتوحًا. يُنهيه «إيقافه الآن» دون انتظار. لم يتغير شيء.</string>
     <string name="handoverWontStopTitle">لم يتوقف %1$s</string>
     <string name="herdrPaneAgentEnded">انتهى هذا الوكيل.</string>
-    <string name="herdrPaneCallerUnread">تعذّر على Accel معرفة أي برنامج أرسل الطلب، لذلك لم يُرسَل شيء.</string>
+    <string name="herdrPaneCallerUnread">تعذّر على Accel معرفة أي برنامج أرسل الطلب، لذلك لم يردّ بشيء.</string>
     <string name="herdrPaneClosed">أنهى Accel هذه اللوحة.</string>
     <string name="herdrPaneCouldNotAnswer">تعذّر على Accel الرد.</string>
-    <string name="herdrPaneCrewRefused">لا يمكن لوكلاء Accel استخدام هذه اللوحة: فهي لك، لذلك لم يُرسَل شيء.</string>
+    <string name="herdrPaneCrewRefused">لا يمكن لوكلاء Accel استخدام هذه اللوحة: فهي لك.</string>
     <string name="herdrPaneLineTooLong">هذا السطر طويل جدًا: يقبل هذا الوكيل %1$s حرفًا على الأكثر.</string>
     <string name="herdrPaneNoPane">لا يعرف Accel هذه اللوحة.</string>
     <string name="herdrPaneNothingToSend">لا يوجد شيء لإرساله.</string>

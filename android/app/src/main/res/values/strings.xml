@@ -2415,10 +2415,10 @@
     <string name="handoverWontStopText">%1$s asked it to save and stop, and it still holds your saved work. Stop it now ends it without waiting. Nothing has been changed.</string>
     <string name="handoverWontStopTitle">%1$s has not stopped</string>
     <string name="herdrPaneAgentEnded">This agent has ended.</string>
-    <string name="herdrPaneCallerUnread">Accel could not tell which program asked, so nothing was sent.</string>
+    <string name="herdrPaneCallerUnread">Accel could not tell which program asked, so it answered nothing.</string>
     <string name="herdrPaneClosed">Accel ended this pane.</string>
     <string name="herdrPaneCouldNotAnswer">Accel could not answer.</string>
-    <string name="herdrPaneCrewRefused">Accel\'s agents cannot use this pane: it is for you, so nothing was sent.</string>
+    <string name="herdrPaneCrewRefused">Accel\'s agents cannot use this pane: it is for you.</string>
     <string name="herdrPaneLineTooLong">That line is too long: this agent takes at most %1$s characters.</string>
     <string name="herdrPaneNoPane">Accel does not know this pane.</string>
     <string name="herdrPaneNothingToSend">There is nothing to send.</string>

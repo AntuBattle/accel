@@ -22,14 +22,14 @@ const task = (over: Partial<LiveFacts["tasks"][number]>): LiveFacts["tasks"][num
 describe("liveAgents", () => {
   it("always shows the first mate, idle when nothing runs", () => {
     expect(liveAgents({ tasks: [], cards: [], firstMateBusy: false })).toEqual([
-      { name: "first mate", title: "", taskId: null, state: "idle" },
+      { name: "firstmate", label: "First mate", title: "", taskId: null, state: "idle" },
     ]);
   });
 
   it("adds each started task here, working while its crewmate runs", () => {
     const rows = liveAgents({ tasks: [task({})], cards: [], firstMateBusy: true });
     expect(rows.map((row) => [row.name, row.state])).toEqual([
-      ["first mate", "working"],
+      ["firstmate", "working"],
       ["INA-4", "working"],
     ]);
   });
@@ -44,7 +44,7 @@ describe("liveAgents", () => {
       cards: [],
       firstMateBusy: false,
     });
-    expect(rows.map((row) => row.name)).toEqual(["first mate"]);
+    expect(rows.map((row) => row.name)).toEqual(["firstmate"]);
   });
 
   it("marks a task blocked with its waiting card's title", () => {
@@ -59,7 +59,7 @@ describe("liveAgents", () => {
 
 describe("paneAgents", () => {
   const rows: AgentRow[] = [
-    { name: "first mate", title: "", taskId: null, state: "idle" },
+    { name: "firstmate", label: "First mate", title: "", taskId: null, state: "idle" },
     { name: "INA-4", title: "Plan", taskId: "t1", state: "working" },
   ];
   const line = (id: string, text: string) => ({ id, kind: "said", text }) as never;
@@ -67,7 +67,7 @@ describe("paneAgents", () => {
   it("holds a crewmate's line to the Crewmate tab's limit and the first mate's to the message box's", () => {
     const agents = paneAgents((async () => undefined) as unknown as CoreDispatch, () => rows);
     expect(agents.lineMax("INA-4")).toBe(CARD_REPLY_MAX_CHARS);
-    expect(agents.lineMax("first mate")).toBe(CONVERSE_TEXT_MAX_CHARS);
+    expect(agents.lineMax("firstmate")).toBe(CONVERSE_TEXT_MAX_CHARS);
     expect(agents.lineMax("INA-9")).toBeNull();
   });
 
