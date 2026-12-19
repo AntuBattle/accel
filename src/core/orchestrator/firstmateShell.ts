@@ -170,10 +170,7 @@ export function firstmateShell(
         command,
         cwd: options.folder,
         ...(input.background !== undefined ? { background: input.background } : {}),
-        jobEnded: (end) => {
-          options.waits.ended(end.jobId);
-          calls.jobEnded(callId, end);
-        },
+        jobEnded: (end) => calls.jobEnded(callId, end),
       });
       if (outcome.kind !== "done" && asked) options.waits.started(asked, outcome.jobId);
       calls.answered(

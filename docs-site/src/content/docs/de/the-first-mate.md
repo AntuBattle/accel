@@ -22,24 +22,6 @@ source:
     "72df05391e84e110"
   "#keep-its-computer-on":
     "08c683de7b7b2fe4"
-Dein erster Offizier bearbeitet deine Dateien nicht und liest deinen Code nicht.
-Er kann ein Kommandozeilenwerkzeug ausführen, bei dem du schon angemeldet bist, etwa das von GitLab oder GitHub, um etwas nachzuschlagen, und eine kleine Änderung vornehmen, um die du in eigenen Worten gebeten hast, etwa einen Kommentar zu einem Merge Request.
-Deine Hooks, die Regeln deiner Administration und **Crew-Aktionen** gelten für jeden Befehl, den er ausführt, und unter **Vorher fragen** wird jeder abgelehnt.
-Alles, was die Dateien deines Projekts, einen Build oder einen Blick darauf braucht, was schiefgelaufen ist, geht an ein Crewmitglied.
-  "#take-back-a-message":
-    "582900af3a0f234f"
-  "#add-pictures-and-files":
-    "db34374a8b8bda8c"
-  "#talk-instead-of-typing":
-    "3adc744187b46873"
-  "#answer-it-on-a-card":
-    "677d2fa50dbf1d37"
-  "#the-whole-conversation":
-    "4b139bdd46dd4da0"
-  "#choosing-its-model":
-    "72df05391e84e110"
-  "#keep-its-computer-on":
-    "08c683de7b7b2fe4"
 title: Der erste Offizier
 description: Wer dein erster Offizier ist, was er tut und was nicht, wie du mit ihm sprichst und wie du das Modell wählst, mit dem er antwortet.
 ---
@@ -57,7 +39,9 @@ Er ist in der Mitte des Fensters zu sehen und leitet deine Crew.
 
 ## Was er der Crew überlässt {#what-it-leaves-to-the-crew}
 
-Dein erster Offizier bearbeitet deine Dateien nicht, liest deinen Code nicht und führt nichts in deinem Projekt aus.
+Dein erster Offizier bearbeitet deine Dateien nicht und liest deinen Code nicht.
+Er kann ein Kommandozeilenwerkzeug ausführen, bei dem du schon angemeldet bist, etwa das von GitLab oder GitHub, um etwas nachzuschlagen, und eine kleine Änderung vornehmen, um die du in eigenen Worten gebeten hast, etwa einen Kommentar zu einem Merge Request.
+Deine Hooks, die Regeln deiner Administration und **Crew-Aktionen** gelten für jeden Befehl, den er ausführt, und unter **Vorher fragen** wird jeder abgelehnt.
 Alles, was die Dateien deines Projekts, einen Build oder einen Blick darauf braucht, was schiefgelaufen ist, geht an ein Crewmitglied.
 Jedes Crewmitglied arbeitet in seiner eigenen Arbeitskopie deines Projekts, daher bleiben deine eigenen Dateien unverändert.
 Siehe [Aufgaben und Crewmitglieder](/de/tasks-and-crewmates/).

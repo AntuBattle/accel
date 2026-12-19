@@ -22,24 +22,6 @@ source:
     "72df05391e84e110"
   "#keep-its-computer-on":
     "08c683de7b7b2fe4"
-Seu imediato não edita seus arquivos nem lê seu código.
-Ele pode executar uma ferramenta de linha de comando em que você já entrou, como a do GitLab ou a do GitHub, para consultar algo, e fazer uma pequena mudança que você pediu com as suas próprias palavras, como um comentário em um pedido de mesclagem.
-Seus hooks, as regras do seu administrador e **Ações da tripulação** valem para cada comando que ele executa, e em **Perguntar antes** todos são recusados.
-Tudo o que precisa dos arquivos do seu projeto, de um build ou de uma olhada no que deu errado vai para um tripulante.
-  "#take-back-a-message":
-    "582900af3a0f234f"
-  "#add-pictures-and-files":
-    "db34374a8b8bda8c"
-  "#talk-instead-of-typing":
-    "3adc744187b46873"
-  "#answer-it-on-a-card":
-    "677d2fa50dbf1d37"
-  "#the-whole-conversation":
-    "4b139bdd46dd4da0"
-  "#choosing-its-model":
-    "72df05391e84e110"
-  "#keep-its-computer-on":
-    "08c683de7b7b2fe4"
 title: O imediato
 description: Quem é o seu imediato, o que ele faz e o que não faz, como falar com ele e como escolher o modelo com que ele responde.
 ---
@@ -57,7 +39,9 @@ Ele aparece no meio da janela e comanda a sua tripulação.
 
 ## O que ele deixa para a tripulação {#what-it-leaves-to-the-crew}
 
-Seu imediato não edita seus arquivos, não lê seu código e não executa nada no seu projeto.
+Seu imediato não edita seus arquivos nem lê seu código.
+Ele pode executar uma ferramenta de linha de comando em que você já entrou, como a do GitLab ou a do GitHub, para consultar algo, e fazer uma pequena mudança que você pediu com as suas próprias palavras, como um comentário em um pedido de mesclagem.
+Seus hooks, as regras do seu administrador e **Ações da tripulação** valem para cada comando que ele executa, e em **Perguntar antes** todos são recusados.
 Tudo o que precisa dos arquivos do seu projeto, de um build ou de uma olhada no que deu errado vai para um tripulante.
 Cada tripulante trabalha na própria cópia de trabalho do seu projeto, então seus arquivos ficam como estão.
 Veja [Tarefas e tripulantes](/pt-br/tasks-and-crewmates/).

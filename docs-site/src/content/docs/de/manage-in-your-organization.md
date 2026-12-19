@@ -9,11 +9,11 @@ source:
   "#ask-the-person-before-another-device-drives-a-computer":
     "afd182ab4ca0e4e3"
   "#approval-modes-and-automatic-review":
-    "66c1a478bc69b9e8"
+    "4f11fc809bc60c6f"
   "#the-reviewers-rules":
     "e5a1fb566fedc593"
   "#run-your-organizations-hooks":
-    "b8d462f8e5666041"
+    "6a85e0c743ffa3e0"
   "#allow-only-some-mcp-servers":
     "43eda37d3572713d"
   "#the-addresses-of-infinitarys-own-mcp-connections":
@@ -149,6 +149,7 @@ Jede Person wählt **Crew-Aktionen** in Einstellungen → **Allgemein**: wie vie
 
 Dateien lesen und innerhalb der eigenen Projektkopie des Crewmitglieds bearbeiten läuft in jedem Modus.
 Der Modus gilt für jedes Modell, das die Crew nutzt, egal welcher Anbieter es ausführt.
+Er gilt auch für jeden Befehl, den dein erster Offizier selbst ausführt: Unter **Vorher fragen** wird jeder abgelehnt, weil es keine Karte gibt, auf der man fragen könnte.
 
 Solange kein Ort `allowedApprovalModes` setzt, ist jeder Modus erlaubt, und **Voller Zugriff** ist die Voreinstellung.
 Sobald ein Ort den Schlüssel setzt, bleibt ein Modus nur erlaubt, wenn jeder Ort, der ihn setzt, diesen Modus aufführt.
@@ -179,6 +180,7 @@ Jede Liste enthält höchstens 64 Regeln und alle Listen zusammen höchstens 16.
 ## Die Hooks deiner Organisation ausführen {#run-your-organizations-hooks}
 
 Ein Hook ist ein Befehl, der jede Aktion eines Crewmitglieds prüft, bevor oder nachdem sie ausgeführt wird, und sie stoppen kann.
+Er prüft jeden Befehl, den dein erster Offizier ausführt, auf dieselbe Weise.
 `hooks` legt die Hooks deiner Organisation fest, in derselben Form wie die Einstellung `hooks` von Claude Code, sodass du die Hooks übernehmen kannst, die deine Organisation Claude Code schon gibt.
 Sie laufen vor den eigenen Hooks jeder Person, bei jeder Aktion, die sie abdecken, auf jedem Modell, das die Crew nutzt, ob die Person **Hooks** eingeschaltet hat oder nicht.
 `allowManagedHooksOnly` auf `true` behält nur die Hooks deiner Organisation: Die eigenen Hooks jeder Person und die Hooks ihrer Projekte laufen nicht mehr, und **Hooks** in den Einstellungen zeigt **Aus** und lässt sich nicht ändern, bis der Schlüssel wegfällt.

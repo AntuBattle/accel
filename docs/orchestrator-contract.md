@@ -362,7 +362,8 @@ A command runs through `JobManager` with `hostEnv()` in a folder of its own, `ca
 It answers within 3 s with `exit N` and its output; later it becomes a background job, and its end wakes the first mate like a crewmate's job end.
 While such a job runs for the message the turn serves, `AskEnding` reads that message as working (`FirstmateJobWaits`), so the answer-delivery check sends no answer-missing retry and raises no notice; the end wake gives the one answer.
 The hold lasts until the turn that reads the job's end wake has ended, so a command that exits before the turn that started it ends still gets one answer, never a retry that cannot use the shell.
-The wait is memory only, so a quit or crash ends it. A job still running after 10 minutes (`FIRSTMATE_JOB_WAIT_MS`) stops holding the message, and a timer then reads it once more so it gets the usual one retry.
+The wait is memory only, so a quit or crash ends it.
+A job still running after 10 minutes (`FIRSTMATE_JOB_WAIT_MS`) stops holding the message, and a timer then reads it once more so it gets the usual one retry.
 The first mate stops one of its own jobs with `shell`'s `stop_job` (`JobManager.stopOwned`, owner `firstmate`), and an output-only retry refuses `shell` (`ANSWER_ONLY_REFUSED_TOOLS`) so it never repeats a command.
 Every call passes the crewmates' action gate: the person's hooks, the administrator's policy and the approval mode (`ActionGate.decideFirstmate`, with no task, no record and no timeline line), and each call reaches the audit stream.
 A stop a crewmate's consent could lift (Ask first, a reviewer's block, a held call) says the command did not run and tells the first mate to give the work to a crewmate, because no consent card exists for it; with Ask first every command is refused that way.

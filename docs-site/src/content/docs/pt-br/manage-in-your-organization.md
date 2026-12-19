@@ -9,11 +9,11 @@ source:
   "#ask-the-person-before-another-device-drives-a-computer":
     "afd182ab4ca0e4e3"
   "#approval-modes-and-automatic-review":
-    "66c1a478bc69b9e8"
+    "4f11fc809bc60c6f"
   "#the-reviewers-rules":
     "e5a1fb566fedc593"
   "#run-your-organizations-hooks":
-    "b8d462f8e5666041"
+    "6a85e0c743ffa3e0"
   "#allow-only-some-mcp-servers":
     "43eda37d3572713d"
   "#the-addresses-of-infinitarys-own-mcp-connections":
@@ -149,6 +149,7 @@ Cada pessoa escolhe **Ações da tripulação** em Ajustes → **Geral**: o quan
 
 Ler arquivos, e editar dentro da própria cópia do projeto do tripulante, rodam em todos os modos.
 O modo vale para todo modelo que a tripulação usa, seja qual for o provedor que o executa.
+O modo vale também para cada comando que o imediato executa sozinho: em **Perguntar antes**, todos são recusados, pois não há um cartão onde perguntar.
 
 Enquanto nenhum lugar define `allowedApprovalModes`, todos os modos são permitidos e **Acesso total** é o padrão.
 Quando um lugar a define, um modo continua permitido só quando todo lugar que a define lista esse modo.
@@ -179,6 +180,7 @@ Cada lista guarda no máximo 64 regras, e todas as listas juntas no máximo 16.0
 ## Execute os hooks da sua organização {#run-your-organizations-hooks}
 
 Um hook é um comando que verifica cada ação que um tripulante faz, antes ou depois de ela rodar, e pode pará-la.
+Ele verifica da mesma forma cada comando que o imediato executa.
 `hooks` define os hooks da sua organização, no mesmo formato do ajuste `hooks` do próprio Claude Code, então você pode copiar os hooks que a sua organização já dá ao Claude Code.
 Eles rodam antes dos hooks próprios de cada pessoa, em cada ação que cobrem, em todo modelo que a tripulação usa, com **Hooks** ativado pela pessoa ou não.
 `allowManagedHooksOnly` definido como `true` mantém só os hooks da sua organização: os hooks próprios de cada pessoa e os dos projetos dela param de rodar, e **Hooks** em Ajustes mostra **Desativado** e não pode ser mudado até a chave sair.

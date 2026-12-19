@@ -74,7 +74,7 @@ const OPERATE_TOOLS = [
  * (docs/integrations.md). `open_work` reads open messages and cards back,
  * and `read_more` the next page of a long answer another tool gave. `shell`
  * is a read for the dispatch class: the first mate runs it to look something
- * up in the turn, and work that changes things goes to a crewmate. */
+ * up in the turn, or make a small change the captain asked for in their own words, and any other change goes to a crewmate. */
 const READ_TOOLS = [
   "shell",
   "crew_status",

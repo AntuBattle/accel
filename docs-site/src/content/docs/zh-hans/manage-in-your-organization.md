@@ -9,11 +9,11 @@ source:
   "#ask-the-person-before-another-device-drives-a-computer":
     "afd182ab4ca0e4e3"
   "#approval-modes-and-automatic-review":
-    "66c1a478bc69b9e8"
+    "4f11fc809bc60c6f"
   "#the-reviewers-rules":
     "e5a1fb566fedc593"
   "#run-your-organizations-hooks":
-    "b8d462f8e5666041"
+    "6a85e0c743ffa3e0"
   "#allow-only-some-mcp-servers":
     "43eda37d3572713d"
   "#the-addresses-of-infinitarys-own-mcp-connections":
@@ -149,6 +149,7 @@ description: 面向管理员。通过 Mac 配置描述文件、Windows 组策略
 
 读取文件，以及在船员自己的项目副本中编辑，在每种模式下都会运行。
 这个模式适用于船员使用的每个模型，无论由哪个服务商运行。
+它同样适用于大副自己运行的每条命令：在“**先询问**”下，每条命令都会被拒绝，因为没有可以提问的卡片。
 
 在没有任何位置设置 `allowedApprovalModes` 时，每种模式都允许，默认为“**完全访问**”。
 一旦有位置设置了它，只有每个设置它的位置都列出的模式才保持允许。
@@ -179,6 +180,7 @@ description: 面向管理员。通过 Mac 配置描述文件、Windows 组策略
 ## 运行你的组织的钩子 {#run-your-organizations-hooks}
 
 钩子是一条命令，它会在船员的每项操作运行之前或之后检查这项操作，并且可以停止它。
+它会以同样的方式检查大副运行的每条命令。
 `hooks` 设置你的组织的钩子，格式与 Claude Code 自己的 `hooks` 设置相同，所以你可以直接照搬你的组织已经给 Claude Code 的钩子。
 它们会先于每个人自己的钩子运行，在它们涵盖的每项操作上运行，也在船员使用的每个模型上运行，无论这个人是否打开了“**钩子**”。
 把 `allowManagedHooksOnly` 设为 `true` 就只保留你的组织的钩子：每个人自己的钩子和其项目中的钩子都不再运行，设置中的“**钩子**”显示“**关闭**”，在这个键被删除之前无法更改。

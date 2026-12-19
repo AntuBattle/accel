@@ -21,8 +21,6 @@ type Job = {
   startedAt: number;
   /** The inbox row of the job's exit wake, once queued: the hold lasts while it stays. */
   wake?: number;
-  /** The process has exited; its wake is being queued. */
-  exited: boolean;
 };
 
 export class FirstmateJobWaits {
@@ -49,15 +47,9 @@ export class FirstmateJobWaits {
 
   started(askId: string, jobId: string): void {
     const jobs = this.running.get(askId) ?? new Map<string, Job>();
-    jobs.set(jobId, { startedAt: this.now(), exited: false });
+    jobs.set(jobId, { startedAt: this.now() });
     this.running.set(askId, jobs);
     setTimeout(() => this.options.onBound(), this.boundMs).unref();
-  }
-
-  /** The job's process exited; its wake is queued next (`woke`). */
-  ended(jobId: string): void {
-    const job = this.find(jobId);
-    if (job) job.exited = true;
   }
 
   /**
@@ -72,7 +64,6 @@ export class FirstmateJobWaits {
         jobs.delete(jobId);
         if (jobs.size === 0) this.running.delete(askId);
       } else {
-        job.exited = true;
         job.wake = rowId;
       }
       return;
@@ -92,13 +83,5 @@ export class FirstmateJobWaits {
     }
     this.running.delete(askId);
     return false;
-  }
-
-  private find(jobId: string): Job | undefined {
-    for (const jobs of this.running.values()) {
-      const job = jobs.get(jobId);
-      if (job) return job;
-    }
-    return undefined;
   }
 }
