@@ -75116,33 +75116,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function herdrPaneCallerUnread() {
     switch (currentLanguage()) {
       case "ar":
-        return `تعذّر على Accel معرفة أي برنامج أرسل الطلب، لذلك لم يُرسَل شيء.`;
+        return `تعذّر على Accel معرفة أي برنامج أرسل الطلب، لذلك لم يردّ بشيء.`;
       case "de":
-        return `Accel konnte nicht feststellen, welches Programm angefragt hat, deshalb wurde nichts gesendet.`;
+        return `Accel konnte nicht feststellen, welches Programm angefragt hat, und hat deshalb nichts beantwortet.`;
       case "es":
-        return `Accel no pudo saber qué programa lo pidió, así que no se envió nada.`;
+        return `Accel no pudo saber qué programa lo pidió, así que no respondió nada.`;
       case "fr":
-        return `Accel n'a pas pu savoir quel programme l'a demandé, donc rien n'a été envoyé.`;
+        return `Accel n'a pas pu savoir quel programme l'a demandé, donc il n'a rien répondu.`;
       case "ja":
-        return `どのプログラムが要求したか Accel が判別できなかったため、何も送信しませんでした。`;
+        return `どのプログラムが要求したか Accel が判別できなかったため、何も応答しませんでした。`;
       case "ko":
-        return `어떤 프로그램이 요청했는지 Accel이 알 수 없어 아무것도 보내지 않았습니다.`;
+        return `어떤 프로그램이 요청했는지 Accel이 알 수 없어 아무것도 응답하지 않았습니다.`;
       case "pt-BR":
-        return `O Accel não conseguiu saber qual programa fez o pedido, então nada foi enviado.`;
+        return `O Accel não conseguiu saber qual programa fez o pedido, então não respondeu nada.`;
       case "ru":
-        return `Accel не смог определить, какая программа сделала запрос, поэтому ничего не отправлено.`;
+        return `Accel не смог определить, какая программа сделала запрос, поэтому ничего не ответил.`;
       case "vi":
-        return `Accel không xác định được chương trình nào đã yêu cầu nên không có gì được gửi.`;
+        return `Accel không xác định được chương trình nào đã yêu cầu nên không trả lời gì.`;
       case "zh-Hans":
-        return `Accel 无法判断是哪个程序发出的请求，因此没有发送任何内容。`;
+        return `Accel 无法判断是哪个程序发出的请求，因此没有作任何回应。`;
       case "zh-Hant":
-        return `Accel 無法判斷是哪個程式發出的請求，因此未傳送任何內容。`;
+        return `Accel 無法判斷是哪個程式發出的請求，因此未作任何回應。`;
       case "en-XA":
-        return `[Åççéļ çöûļð ñöţ ţéļļ ŵĥîçĥ þŕöĝŕáɱ ášķéð, šö ñöţĥîñĝ ŵáš šéñţ. ~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Åççéļ çöûļð ñöţ ţéļļ ŵĥîçĥ þŕöĝŕáɱ ášķéð, šö îţ áñšŵéŕéð ñöţĥîñĝ. ~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Accel could not tell which program asked, so nothing was sent.‬`;
+        return `‮Accel could not tell which program asked, so it answered nothing.‬`;
     }
-    return `Accel could not tell which program asked, so nothing was sent.`;
+    return `Accel could not tell which program asked, so it answered nothing.`;
   }
   function herdrPaneClosed() {
     switch (currentLanguage()) {
@@ -75209,33 +75209,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function herdrPaneCrewRefused() {
     switch (currentLanguage()) {
       case "ar":
-        return `لا يمكن لوكلاء Accel استخدام هذه اللوحة: فهي لك، لذلك لم يُرسَل شيء.`;
+        return `لا يمكن لوكلاء Accel استخدام هذه اللوحة: فهي لك.`;
       case "de":
-        return `Die Agenten von Accel können diesen Bereich nicht nutzen: Er ist für dich, deshalb wurde nichts gesendet.`;
+        return `Die Agenten von Accel können diesen Bereich nicht nutzen: Er ist für dich.`;
       case "es":
-        return `Los agentes de Accel no pueden usar este panel: es para ti, así que no se envió nada.`;
+        return `Los agentes de Accel no pueden usar este panel: es para ti.`;
       case "fr":
-        return `Les agents d'Accel ne peuvent pas utiliser ce volet : il est pour vous, donc rien n'a été envoyé.`;
+        return `Les agents d'Accel ne peuvent pas utiliser ce volet : il est pour vous.`;
       case "ja":
-        return `Accel のエージェントはこのペインを使えません。これはあなた用なので、何も送信しませんでした。`;
+        return `Accel のエージェントはこのペインを使えません。これはあなた用です。`;
       case "ko":
-        return `Accel의 에이전트는 이 창을 사용할 수 없습니다. 사용자용이므로 아무것도 보내지 않았습니다.`;
+        return `Accel의 에이전트는 이 창을 사용할 수 없습니다. 사용자용입니다.`;
       case "pt-BR":
-        return `Os agentes do Accel não podem usar este painel: ele é para você, então nada foi enviado.`;
+        return `Os agentes do Accel não podem usar este painel: ele é para você.`;
       case "ru":
-        return `Агенты Accel не могут пользоваться этой панелью: она для вас, поэтому ничего не отправлено.`;
+        return `Агенты Accel не могут пользоваться этой панелью: она для вас.`;
       case "vi":
-        return `Các tác nhân của Accel không thể dùng ngăn này: nó dành cho bạn nên không có gì được gửi.`;
+        return `Các tác nhân của Accel không thể dùng ngăn này: nó dành cho bạn.`;
       case "zh-Hans":
-        return `Accel 的智能体不能使用此窗格：它只供你使用，因此没有发送任何内容。`;
+        return `Accel 的智能体不能使用此窗格：它只供你使用。`;
       case "zh-Hant":
-        return `Accel 的代理無法使用此窗格：它只供你使用，因此未傳送任何內容。`;
+        return `Accel 的代理無法使用此窗格：它只供你使用。`;
       case "en-XA":
-        return `[Åççéļ'š áĝéñţš çáññöţ ûšé ţĥîš þáñé: îţ îš ƒöŕ ýöû, šö ñöţĥîñĝ ŵáš šéñţ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Åççéļ'š áĝéñţš çáññöţ ûšé ţĥîš þáñé: îţ îš ƒöŕ ýöû. ~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Accel's agents cannot use this pane: it is for you, so nothing was sent.‬`;
+        return `‮Accel's agents cannot use this pane: it is for you.‬`;
     }
-    return `Accel's agents cannot use this pane: it is for you, so nothing was sent.`;
+    return `Accel's agents cannot use this pane: it is for you.`;
   }
   function herdrPaneLineTooLong(input2) {
     const max = input2.max;

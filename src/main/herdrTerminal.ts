@@ -109,6 +109,7 @@ export class HerdrTerminals {
   ): Promise<{ ok: true } | { ok: false; text: string }> {
     // i18n-exempt: a refusal never reached: the page names each terminal itself
     const already = { ok: false as const, text: "That terminal is already open." };
+    // i18n-exempt: a refusal never reached: the card it answers is gone
     const closed = { ok: false as const, text: "That terminal was closed." };
     if (this.open.has(id) || this.starting.has(id)) return already;
     const found = this.program();
