@@ -11,6 +11,9 @@
 # shell could run. It is not one of the task commands (accel-<tool>-axi):
 # it is the captain's, run in Herdr, never a crewmate's.
 
+# The line that started this command, with the door's address and the key file's path, is not the pane's to show.
+printf '\033[2J\033[H'
+
 address=${ACCEL_HERDR_ADDRESS:-}
 key=${ACCEL_HERDR_KEY:-}
 if [ -z "$address" ] || [ ! -f "$key" ]; then
