@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "task-search-every-word",
+      "kind": "improvement",
+      "area": "tasks",
+      "title": "Task search finds a task by every word you type, in any order",
+      "body": "Typing \"terminal Herder\" now finds the same tasks as \"Herder terminal\". Search also reads a task's goal, your own words and its final report, so a task is found by a key its report names. The Tasks panel and the board's Find narrow by the same words.",
+      "noPicture": "Search results are the same rows as before; only which rows match changed.",
+      "noDocsSite": "No docs site page describes task search matching.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

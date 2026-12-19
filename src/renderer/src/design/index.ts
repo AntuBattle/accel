@@ -57,7 +57,7 @@ export {
 // search the way the app folds it, a feed line's age, and Drop task's
 // question in the task record's own sentences.
 export { feedRelativeAge } from "@shared/relativeAge";
-export { foldForSearch } from "@shared/searchText";
+export { foldForSearch, matchesEveryWord, searchWords } from "@shared/searchText";
 // A task's pin (INF-3127): Pin and Unpin in the record's own words.
 export {
   PIN_LABEL,

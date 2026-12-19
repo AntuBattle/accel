@@ -56,7 +56,7 @@ Find still reaches it: done work of this kind lists under Earlier matches like a
 Answered questions, decisions and operations stay off the board, as they stay off the panel.
 Unlike the panel, which keeps a working parent's live tree together in Working (its finished parts stay under Done · 7d), the board shows each task under its own state: a child nests under its parent only when both are in the same lane, and otherwise stands alone with "part of KEY" as its word.
 A program occupies one tile in its own lane, with its total parts and finished count; its direct children do not occupy separate tiles unless Find has words.
-Find reaches a part by its key or title, and each part keeps its full record.
+Find reaches a part by its words, and each part keeps its full record.
 Ordinary parent/child tasks keep the lane and nesting rules above.
 Lanes sort by priority, then oldest first; Done and Dropped newest first.
 Backlog leads with the tasks that could not start, by priority then oldest among them, since someone already pressed Start on them (`backlogOrder` in `src/panels/now/rows.ts`); the Tasks panel's Backlog group and the phone's Backlog list them first too, and a folded Backlog group still lists them.
@@ -64,7 +64,7 @@ Working lists last the tasks resting at its end, waiting on others and then put 
 An empty lane says so in its place ("Nothing queued").
 Unstarted list rows name their wait and its recorded time from the shared `queueWait`; kanban tiles use the optional grouped wait projection described below.
 
-Under the app's title row the board has one row of its own: the count of every task in Waiting on you and the four lanes of work, the project chips (All projects, then each project's key, only when two or more projects have tiles), and Find (a task's key or title, for this board alone).
+Under the app's title row the board has one row of its own: the count of every task in Waiting on you and the four lanes of work, the project chips (All projects, then each project's key, only when two or more projects have tiles), and Find (words over a task's key, title and goal, for this board alone).
 The chip and Find narrow every lane before it is paged, and every count is the whole narrowed lane's, never only the tiles drawn.
 
 Under that row, while one project's tags apply (the pressed project, or the only project with tags; `docs/task-tags.md`), sits the tag row in the chips' look: All tags, each tag alphabetically with its count, even at 0, then No tag (`boardTagChipsOf`).
@@ -95,8 +95,8 @@ After a live change a lane's page is clamped to the pages it still has.
 
 ### Find and the earlier matches
 
-Find narrows every lane by a task's key or title.
-While it has words, it also asks the app for done work from before the board's seven days (`tasks.search`, the panel read), and Earlier matches lists what came back: work only, done only, in the chosen project, matching the key or title, each task once and never one the board already lists, newest first.
+Find narrows every lane by every word typed, in any order, over a task's key, title and goal (`matchesEveryWord`, `docs/task-record.md`).
+While it has words, it also asks the app for done work from before the board's seven days (`tasks.search`, the panel read), and Earlier matches lists what came back: work only, done only, in the chosen project, matching every word over its key, title, goal, the captain's words, outcome summary or outcome, each task once and never one the board already lists, newest first; a part found keeps its word "part of KEY" when its parent's key is known.
 These never count toward Done · 7d.
 The search answers at most 50; an answer that long may have been cut before the board narrowed it, so the count carries a plus ("12+") and the list asks for narrower words: these are partial results, never a total.
 With no answer in five seconds the list says earlier results are unavailable, never that nothing matches.

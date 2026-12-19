@@ -3,7 +3,7 @@ import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import type { LiveValidation } from "@shared/liveValidation";
 import type { PlanPart } from "@shared/planParts";
 import type { CaptainAction } from "@shared/requiredActions";
-import { foldForSearch } from "@shared/searchText";
+import { matchesEveryWord, searchWords } from "@shared/searchText";
 import { tagExpressionRefusal } from "@shared/tagExpression";
 import { taskChangeOf } from "@shared/taskFacts";
 import type { EffectiveTaskPolicies } from "@shared/taskPolicies";
@@ -41,7 +41,7 @@ export type TaskQueryInput = {
   key?: string;
   /** The explicitly requested field; only timeline reads load its retained source bodies. */
   field?: string;
-  /** Case-insensitive substring over title and goal. */
+  /** Every word, in any order, over key, title, goal, the captain's words, outcome summary and outcome. */
   text?: string;
   /** Children of this task (key or id). */
   parent?: string;
@@ -484,8 +484,7 @@ export function queryTasks(
   if (input.parent?.trim() && !parent) return { rows: [], total: 0 };
   const one = input.key?.trim() ? tasks.resolve(input.key) : undefined;
   if (input.key?.trim() && !one) return { rows: [], total: 0 };
-  const typed = input.text?.trim();
-  const needle = typed ? foldForSearch(typed) : undefined;
+  const words = searchWords(input.text ?? "");
   const selected = one
     ? undefined
     : (selection ??
@@ -510,9 +509,15 @@ export function queryTasks(
         )
         .filter(
           (record) =>
-            !needle ||
-            foldForSearch(record.title).includes(needle) ||
-            foldForSearch(record.goal ?? "").includes(needle),
+            words.length === 0 ||
+            matchesEveryWord(words, [
+              record.key,
+              record.title,
+              record.goal,
+              record.intent?.userWords,
+              record.outcomeSummary,
+              record.outcome,
+            ]),
         )
     : (() => {
         const records = new Map(
