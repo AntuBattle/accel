@@ -4203,6 +4203,9 @@
     <string name="planNeedTaskMergedFor">%1$s “%2$s” được gộp, để %3$s</string>
     <string name="planPartAnswers">Tìm câu trả lời và không thay đổi gì</string>
     <string name="planPartCareful">Xây dựng phần %1$s kèm lượt rà soát cẩn thận</string>
+    <string name="planPartLater">Chờ trong kho chờ đến khi bạn bắt đầu</string>
+    <string name="planPartLaterAfter">Chờ trong kho chờ đến khi bạn bắt đầu, và chỉ bắt đầu sau khi %1$s</string>
+    <string name="planPartLaterAfterAll">Chờ trong kho chờ đến khi bạn bắt đầu, và chỉ bắt đầu sau tất cả các mục sau:</string>
     <string name="planPartOnlyIf">Chỉ khi bạn chọn “%1$s”</string>
     <string name="planPartPlansFirst">Lập kế hoạch trước và hỏi bạn trước khi xây dựng</string>
     <string name="planPartStartsAfter">Bắt đầu sau khi %1$s</string>

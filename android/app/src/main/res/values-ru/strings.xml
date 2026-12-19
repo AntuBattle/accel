@@ -4641,6 +4641,9 @@
     <string name="planNeedTaskMergedFor">%1$s «%2$s» слита — для: %3$s</string>
     <string name="planPartAnswers">Находит ответ и ничего не меняет</string>
     <string name="planPartCareful">Сделать часть %1$s с тщательным ревью</string>
+    <string name="planPartLater">Ждёт в бэклоге, пока вы его запустите</string>
+    <string name="planPartLaterAfter">Ждёт в бэклоге, пока вы его запустите, и начнётся, только когда %1$s</string>
+    <string name="planPartLaterAfterAll">Ждёт в бэклоге, пока вы его запустите, и начнётся, только когда всё это выполнено:</string>
     <string name="planPartOnlyIf">Только если вы выберете «%1$s»</string>
     <string name="planPartPlansFirst">Сначала составляет план и спрашивает вас, прежде чем делать</string>
     <string name="planPartStartsAfter">Начнётся, когда %1$s</string>

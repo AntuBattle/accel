@@ -4349,6 +4349,9 @@
     <string name="planNeedTaskMergedFor">%1$s “%2$s” merges, for %3$s</string>
     <string name="planPartAnswers">Finds the answer and changes nothing</string>
     <string name="planPartCareful">Build part %1$s with a careful review</string>
+    <string name="planPartLater">Waits in the backlog for your Start</string>
+    <string name="planPartLaterAfter">Waits in the backlog for your Start, and starts only once %1$s</string>
+    <string name="planPartLaterAfterAll">Waits in the backlog for your Start, and starts only once all of these:</string>
     <string name="planPartOnlyIf">Only if you choose “%1$s”</string>
     <string name="planPartPlansFirst">Plans first, and asks you before it builds</string>
     <string name="planPartStartsAfter">Starts after %1$s</string>

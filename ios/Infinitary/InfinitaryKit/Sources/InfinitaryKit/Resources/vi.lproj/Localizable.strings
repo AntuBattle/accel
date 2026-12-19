@@ -3762,6 +3762,9 @@
 "planNeedTaskMergedFor" = "%1$@ “%2$@” được gộp, để %3$@";
 "planPartAnswers" = "Tìm câu trả lời và không thay đổi gì";
 "planPartCareful" = "Xây dựng phần %1$@ kèm lượt rà soát cẩn thận";
+"planPartLater" = "Chờ trong kho chờ đến khi bạn bắt đầu";
+"planPartLaterAfter" = "Chờ trong kho chờ đến khi bạn bắt đầu, và chỉ bắt đầu sau khi %1$@";
+"planPartLaterAfterAll" = "Chờ trong kho chờ đến khi bạn bắt đầu, và chỉ bắt đầu sau tất cả các mục sau:";
 "planPartOnlyIf" = "Chỉ khi bạn chọn “%1$@”";
 "planPartPlansFirst" = "Lập kế hoạch trước và hỏi bạn trước khi xây dựng";
 "planPartStartsAfter" = "Bắt đầu sau khi %1$@";

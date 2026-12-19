@@ -4495,6 +4495,9 @@
     <string name="planNeedTaskMergedFor">%1$s «%2$s» se fusione (para %3$s)</string>
     <string name="planPartAnswers">Encuentra la respuesta y no cambia nada</string>
     <string name="planPartCareful">Construir la parte %1$s con una revisión cuidadosa</string>
+    <string name="planPartLater">Espera en pendientes a que pulses Iniciar</string>
+    <string name="planPartLaterAfter">Espera en pendientes a que pulses Iniciar, y empieza solo cuando %1$s</string>
+    <string name="planPartLaterAfterAll">Espera en pendientes a que pulses Iniciar, y empieza solo cuando ocurra todo esto:</string>
     <string name="planPartOnlyIf">Solo si eliges «%1$s»</string>
     <string name="planPartPlansFirst">Primero planifica y te pregunta antes de construir</string>
     <string name="planPartStartsAfter">Empieza cuando %1$s</string>

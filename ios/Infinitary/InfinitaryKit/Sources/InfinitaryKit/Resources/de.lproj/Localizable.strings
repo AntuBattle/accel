@@ -3762,6 +3762,9 @@
 "planNeedTaskMergedFor" = "%1$@ „%2$@“ zusammengeführt ist (für %3$@)";
 "planPartAnswers" = "Findet die Antwort und ändert nichts";
 "planPartCareful" = "Teil %1$@ mit sorgfältigem Review bauen";
+"planPartLater" = "Wartet im Backlog auf dein Starten";
+"planPartLaterAfter" = "Wartet im Backlog auf dein Starten und startet erst, sobald %1$@";
+"planPartLaterAfterAll" = "Wartet im Backlog auf dein Starten und startet erst, sobald all das erledigt ist:";
 "planPartOnlyIf" = "Nur wenn du „%1$@“ wählst";
 "planPartPlansFirst" = "Plant zuerst und fragt dich, bevor er baut";
 "planPartStartsAfter" = "Startet, sobald %1$@";

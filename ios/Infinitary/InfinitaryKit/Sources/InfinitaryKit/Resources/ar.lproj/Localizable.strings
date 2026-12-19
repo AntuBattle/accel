@@ -3762,6 +3762,9 @@
 "planNeedTaskMergedFor" = "دمج %1$@ «%2$@» (من أجل %3$@)";
 "planPartAnswers" = "يجد الإجابة ولا يغيّر شيئًا";
 "planPartCareful" = "بناء الجزء %1$@ مع مراجعة متأنية";
+"planPartLater" = "ينتظر في قائمة المهام المؤجلة حتى تضغط بدء";
+"planPartLaterAfter" = "ينتظر في قائمة المهام المؤجلة حتى تضغط بدء، ولا يبدأ إلا بعد %1$@";
+"planPartLaterAfterAll" = "ينتظر في قائمة المهام المؤجلة حتى تضغط بدء، ولا يبدأ إلا بعد اكتمال كل ما يلي:";
 "planPartOnlyIf" = "فقط إذا اخترت «%1$@»";
 "planPartPlansFirst" = "يضع خطة أولًا، ويسألك قبل أن يبني";
 "planPartStartsAfter" = "يبدأ بعد %1$@";

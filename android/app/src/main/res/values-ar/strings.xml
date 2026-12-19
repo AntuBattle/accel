@@ -4933,6 +4933,9 @@
     <string name="planNeedTaskMergedFor">دمج %1$s «%2$s» (من أجل %3$s)</string>
     <string name="planPartAnswers">يجد الإجابة ولا يغيّر شيئًا</string>
     <string name="planPartCareful">بناء الجزء %1$s مع مراجعة متأنية</string>
+    <string name="planPartLater">ينتظر في قائمة المهام المؤجلة حتى تضغط بدء</string>
+    <string name="planPartLaterAfter">ينتظر في قائمة المهام المؤجلة حتى تضغط بدء، ولا يبدأ إلا بعد %1$s</string>
+    <string name="planPartLaterAfterAll">ينتظر في قائمة المهام المؤجلة حتى تضغط بدء، ولا يبدأ إلا بعد اكتمال كل ما يلي:</string>
     <string name="planPartOnlyIf">فقط إذا اخترت «%1$s»</string>
     <string name="planPartPlansFirst">يضع خطة أولًا، ويسألك قبل أن يبني</string>
     <string name="planPartStartsAfter">يبدأ بعد %1$s</string>

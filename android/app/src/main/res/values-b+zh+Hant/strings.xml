@@ -4203,6 +4203,9 @@
     <string name="planNeedTaskMergedFor">%1$s「%2$s」合併（為了%3$s）</string>
     <string name="planPartAnswers">找出答案，不做任何變更</string>
     <string name="planPartCareful">以謹慎審查建置第 %1$s 部分</string>
+    <string name="planPartLater">在待辦清單中等你開始</string>
+    <string name="planPartLaterAfter">在待辦清單中等你開始，且等%1$s後才會開始</string>
+    <string name="planPartLaterAfterAll">在待辦清單中等你開始，且以下全部完成後才會開始：</string>
     <string name="planPartOnlyIf">只有在你選擇「%1$s」時</string>
     <string name="planPartPlansFirst">先做計畫，開始建置前會問你</string>
     <string name="planPartStartsAfter">等%1$s後開始</string>

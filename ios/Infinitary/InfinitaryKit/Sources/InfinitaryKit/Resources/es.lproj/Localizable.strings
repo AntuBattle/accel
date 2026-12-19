@@ -3762,6 +3762,9 @@
 "planNeedTaskMergedFor" = "%1$@ «%2$@» se fusione (para %3$@)";
 "planPartAnswers" = "Encuentra la respuesta y no cambia nada";
 "planPartCareful" = "Construir la parte %1$@ con una revisión cuidadosa";
+"planPartLater" = "Espera en pendientes a que pulses Iniciar";
+"planPartLaterAfter" = "Espera en pendientes a que pulses Iniciar, y empieza solo cuando %1$@";
+"planPartLaterAfterAll" = "Espera en pendientes a que pulses Iniciar, y empieza solo cuando ocurra todo esto:";
 "planPartOnlyIf" = "Solo si eliges «%1$@»";
 "planPartPlansFirst" = "Primero planifica y te pregunta antes de construir";
 "planPartStartsAfter" = "Empieza cuando %1$@";
