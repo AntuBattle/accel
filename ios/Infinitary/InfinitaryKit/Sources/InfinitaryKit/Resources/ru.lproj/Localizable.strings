@@ -4020,6 +4020,13 @@
 "recordTagsEdit" = "Изменить метки";
 "recordTagsFailed" = "Не удалось сохранить изменения меток.";
 "recordTagsNone" = "Нет меток";
+"recordTreeAnswer" = "%2$@: %1$@";
+"recordTreeChose" = "Выбрано: %1$@";
+"recordTreeDecisions" = "Решения";
+"recordTreeDone" = "Готово";
+"recordTreeLabel" = "Дерево частей";
+"recordTreeLater" = "Позже";
+"recordTreeNow" = "Сейчас";
 "recordTryAgain" = "Попробовать снова";
 "recordUndated" = "Без даты · %1$@";
 "recordUnreadable" = "Не удалось прочитать этот журнал.";

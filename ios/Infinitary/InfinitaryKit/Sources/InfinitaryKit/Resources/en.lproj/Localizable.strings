@@ -4020,6 +4020,13 @@
 "recordTagsEdit" = "Edit tags";
 "recordTagsFailed" = "Your change to the tags could not be saved.";
 "recordTagsNone" = "No tags";
+"recordTreeAnswer" = "%2$@: %1$@";
+"recordTreeChose" = "Chose %1$@";
+"recordTreeDecisions" = "Decisions";
+"recordTreeDone" = "Done";
+"recordTreeLabel" = "Parts tree";
+"recordTreeLater" = "Later";
+"recordTreeNow" = "Now";
 "recordTryAgain" = "Try again";
 "recordUndated" = "Undated · %1$@";
 "recordUnreadable" = "This record could not be read.";

@@ -47,6 +47,8 @@ export type TaskProtocolOptions = {
     /** The card the views draw in this one's place, a run card listing it (`CardService.shownAs`). */
     shownAs?(cardId: string): string;
     snapshot(): Card[];
+    /** One card, open or closed, as the record's choices read its buttons' labels. */
+    get?(cardId: string): Card | undefined;
     /** Every card a task showed, newest first (the record's Cards row); `extraIds` are ones its timeline names. */
     forTask?(taskId: string, extraIds: readonly string[]): TaskCardRow[];
   };

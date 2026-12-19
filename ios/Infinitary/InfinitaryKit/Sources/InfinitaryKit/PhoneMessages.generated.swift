@@ -4202,6 +4202,14 @@ public enum PhoneMessages {
     public static func `recordTagsEdit`() -> String { PhoneWords.format("recordTagsEdit", []) }
     public static func `recordTagsFailed`() -> String { PhoneWords.format("recordTagsFailed", []) }
     public static func `recordTagsNone`() -> String { PhoneWords.format("recordTagsNone", []) }
+    public static func `recordTreeAnswer`(`labels`: String, `question`: String) -> String { PhoneWords.format("recordTreeAnswer", [`labels`, `question`]) }
+    public static func `recordTreeChose`(`label`: String) -> String { PhoneWords.format("recordTreeChose", [`label`]) }
+    public static func `recordTreeDecisions`() -> String { PhoneWords.format("recordTreeDecisions", []) }
+    public static func `recordTreeDone`() -> String { PhoneWords.format("recordTreeDone", []) }
+    public static func `recordTreeLabel`() -> String { PhoneWords.format("recordTreeLabel", []) }
+    public static func `recordTreeLater`() -> String { PhoneWords.format("recordTreeLater", []) }
+    public static func `recordTreeNow`() -> String { PhoneWords.format("recordTreeNow", []) }
+    public static func `recordTreeStopped`(`count`: Int) -> String { PhoneWords.format("recordTreeStopped", [`count`]) }
     public static func `recordTryAgain`() -> String { PhoneWords.format("recordTryAgain", []) }
     public static func `recordUndated`(`summary`: String) -> String { PhoneWords.format("recordUndated", [`summary`]) }
     public static func `recordUnreadable`() -> String { PhoneWords.format("recordUnreadable", []) }
@@ -11844,6 +11852,14 @@ extension PhoneWords {
         "recordTagsEdit": [],
         "recordTagsFailed": [],
         "recordTagsNone": [],
+        "recordTreeAnswer": ["labels", "question"],
+        "recordTreeChose": ["label"],
+        "recordTreeDecisions": [],
+        "recordTreeDone": [],
+        "recordTreeLabel": [],
+        "recordTreeLater": [],
+        "recordTreeNow": [],
+        "recordTreeStopped": ["count"],
         "recordTryAgain": [],
         "recordUndated": ["summary"],
         "recordUnreadable": [],
@@ -15464,6 +15480,7 @@ extension PhoneWords {
         "recordPartsCountWorking": "count",
         "recordPartsOpen": "total",
         "recordShowEarlier": "count",
+        "recordTreeStopped": "count",
         "recordUsesMore": "count",
         "secretsAllowShort": "minutes",
         "secretsApprovalConfirmRead": "uses",

@@ -5439,6 +5439,21 @@
     <string name="recordTagsEdit">تعديل الوسوم</string>
     <string name="recordTagsFailed">تعذّر حفظ تغييرك على الوسوم.</string>
     <string name="recordTagsNone">لا وسوم</string>
+    <string name="recordTreeAnswer">%2$s: %1$s</string>
+    <string name="recordTreeChose">اختيار %1$s</string>
+    <string name="recordTreeDecisions">القرارات</string>
+    <string name="recordTreeDone">تم</string>
+    <string name="recordTreeLabel">شجرة الأجزاء</string>
+    <string name="recordTreeLater">لاحقًا</string>
+    <string name="recordTreeNow">الآن</string>
+    <plurals name="recordTreeStopped">
+        <item quantity="zero">%1$s متوقفة</item>
+        <item quantity="one">%1$s متوقفة</item>
+        <item quantity="two">%1$s متوقفة</item>
+        <item quantity="few">%1$s متوقفة</item>
+        <item quantity="many">%1$s متوقفة</item>
+        <item quantity="other">%1$s متوقفة</item>
+    </plurals>
     <string name="recordTryAgain">إعادة المحاولة</string>
     <string name="recordUndated">بلا تاريخ · %1$s</string>
     <string name="recordUnreadable">تعذّرت قراءة هذا السجل.</string>

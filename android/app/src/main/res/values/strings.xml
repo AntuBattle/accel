@@ -4731,6 +4731,17 @@
     <string name="recordTagsEdit">Edit tags</string>
     <string name="recordTagsFailed">Your change to the tags could not be saved.</string>
     <string name="recordTagsNone">No tags</string>
+    <string name="recordTreeAnswer">%2$s: %1$s</string>
+    <string name="recordTreeChose">Chose %1$s</string>
+    <string name="recordTreeDecisions">Decisions</string>
+    <string name="recordTreeDone">Done</string>
+    <string name="recordTreeLabel">Parts tree</string>
+    <string name="recordTreeLater">Later</string>
+    <string name="recordTreeNow">Now</string>
+    <plurals name="recordTreeStopped">
+        <item quantity="one">%1$s stopped</item>
+        <item quantity="other">%1$s stopped</item>
+    </plurals>
     <string name="recordTryAgain">Try again</string>
     <string name="recordUndated">Undated · %1$s</string>
     <string name="recordUnreadable">This record could not be read.</string>

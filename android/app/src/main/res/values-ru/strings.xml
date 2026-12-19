@@ -5085,6 +5085,19 @@
     <string name="recordTagsEdit">Изменить метки</string>
     <string name="recordTagsFailed">Не удалось сохранить изменения меток.</string>
     <string name="recordTagsNone">Нет меток</string>
+    <string name="recordTreeAnswer">%2$s: %1$s</string>
+    <string name="recordTreeChose">Выбрано: %1$s</string>
+    <string name="recordTreeDecisions">Решения</string>
+    <string name="recordTreeDone">Готово</string>
+    <string name="recordTreeLabel">Дерево частей</string>
+    <string name="recordTreeLater">Позже</string>
+    <string name="recordTreeNow">Сейчас</string>
+    <plurals name="recordTreeStopped">
+        <item quantity="one">остановлена: %1$s</item>
+        <item quantity="few">остановлено: %1$s</item>
+        <item quantity="many">остановлено: %1$s</item>
+        <item quantity="other">остановлено: %1$s</item>
+    </plurals>
     <string name="recordTryAgain">Попробовать снова</string>
     <string name="recordUndated">Без даты · %1$s</string>
     <string name="recordUnreadable">Не удалось прочитать этот журнал.</string>

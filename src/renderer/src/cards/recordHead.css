@@ -309,3 +309,92 @@
   outline: none;
   box-shadow: var(--focus-ring);
 }
+
+/* A parent's parts tree: a section label over rows that open onto their own
+   parts, each row one tree item with the focus ring a key moves to it. */
+.fm-record-parts .record-tree {
+  display: block;
+}
+.fm-record-parts .section-label,
+.fm-record-parts .tree-decisions .label {
+  margin: var(--space-2) 0 var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--fg-3);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.fm-record-parts .tree-row {
+  display: grid;
+  grid-template-columns: 12px 12px minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: var(--space-2);
+  min-height: 28px;
+  padding-block: 2px;
+  padding-inline-end: 6px;
+  border-radius: var(--radius-s);
+  color: var(--fg-1);
+  cursor: pointer;
+}
+.fm-record-parts .tree-row:hover {
+  background: var(--bg-2);
+}
+.fm-record-parts .tree-row:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.fm-record-parts .tree-row .twist {
+  color: var(--fg-3);
+  font-size: var(--text-xs);
+  transition: transform var(--dur-med);
+}
+.fm-record-parts .tree-row .twist[data-open] {
+  transform: rotate(90deg);
+}
+.fm-record-parts .tree-row .title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fm-record-parts .tree-row .key {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--fg-3);
+  white-space: nowrap;
+}
+.fm-record-parts .tree-row .word {
+  min-width: 72px;
+  color: var(--fg-2);
+  white-space: nowrap;
+}
+.fm-record-parts .tree-row .wait {
+  grid-column: 3 / -1;
+  color: var(--fg-3);
+  font-size: var(--text-xs);
+}
+.fm-record-parts .tree-row[data-closed] .title,
+.fm-record-parts .tree-row[data-closed] .word {
+  color: var(--fg-3);
+}
+.fm-record-parts .tree-decisions ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fm-record-parts .tree-decisions li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 2px 0;
+}
+.fm-record-parts .tree-decisions .key {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--fg-3);
+}
+.fm-record-parts .tree-decisions .chose {
+  color: var(--fg-1);
+}
+.fm-record-parts .tree-decisions .answer {
+  color: var(--fg-2);
+}

@@ -4020,6 +4020,13 @@
 "recordTagsEdit" = "タグを編集";
 "recordTagsFailed" = "タグの変更を保存できませんでした。";
 "recordTagsNone" = "タグなし";
+"recordTreeAnswer" = "%2$@: %1$@";
+"recordTreeChose" = "選択: %1$@";
+"recordTreeDecisions" = "決定";
+"recordTreeDone" = "完了";
+"recordTreeLabel" = "パートのツリー";
+"recordTreeLater" = "あとで";
+"recordTreeNow" = "今";
 "recordTryAgain" = "もう一度試す";
 "recordUndated" = "日付なし · %1$@";
 "recordUnreadable" = "この記録を読み取れませんでした。";

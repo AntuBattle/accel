@@ -4554,6 +4554,16 @@
     <string name="recordTagsEdit">タグを編集</string>
     <string name="recordTagsFailed">タグの変更を保存できませんでした。</string>
     <string name="recordTagsNone">タグなし</string>
+    <string name="recordTreeAnswer">%2$s: %1$s</string>
+    <string name="recordTreeChose">選択: %1$s</string>
+    <string name="recordTreeDecisions">決定</string>
+    <string name="recordTreeDone">完了</string>
+    <string name="recordTreeLabel">パートのツリー</string>
+    <string name="recordTreeLater">あとで</string>
+    <string name="recordTreeNow">今</string>
+    <plurals name="recordTreeStopped">
+        <item quantity="other">停止 %1$s 件</item>
+    </plurals>
     <string name="recordTryAgain">もう一度試す</string>
     <string name="recordUndated">日付なし · %1$s</string>
     <string name="recordUnreadable">この記録を読み取れませんでした。</string>

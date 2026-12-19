@@ -11,7 +11,7 @@ source:
   "#a-tasks-card":
     "4364e2928c2d27d5"
   "#a-task-split-into-parts":
-    "9be64c333b17ce3a"
+    "7f969e7b0a444851"
   "#tags":
     "6bed00f97966b8f6"
   "#steering-a-crewmate":
@@ -151,10 +151,11 @@ Una pestaña solo aparece cuando la tarea tiene algo que mostrar en ella.
 
 ## Una tarea dividida en partes {#a-task-split-into-parts}
 
-En la pestaña **Info** de una tarea dividida en partes, la fila **Partes** cuenta las partes cerradas y lista cada parte con su estado, en el orden en que se registraron.
-Presiona el recuento para plegar la lista, y presiónalo otra vez para abrirla.
-Con más de ocho partes, las cerradas se pliegan tras una línea que puedes abrir.
-Para abrir la tarjeta de una parte, haz clic en ella, o llega a ella con el teclado y presiona Enter; iníciala o respóndela allí.
+En la pestaña **Info** de una tarea dividida en partes, la fila **Partes** cuenta las partes cerradas y muestra el árbol completo bajo la tarea: sus partes, las partes de estas, y así a cualquier profundidad.
+Las partes se ordenan en **Ahora** (iniciadas, en cola o esperándote), **Después** (esperan tu **Iniciar**) y **Hecho**, y las partes detenidas se pliegan en una sola fila al final de Hecho.
+Presiona el recuento para plegar el árbol, y presiónalo otra vez para abrirlo.
+Para moverte por el árbol con el teclado, presiona Tab para llegar a él, ↑ y ↓ para pasar de una parte a otra, → para abrir las partes de una parte, ← para volver a la parte a la que pertenece y Enter para abrir su tarjeta; iníciala o respóndela allí.
+Bajo el árbol, **Decisiones** lista lo que elegiste en las tarjetas de las tareas que contiene.
 
 Una tarea de tus pendientes cuyas partes hacen el trabajo nunca te pide su propio **Iniciar**.
 En su lugar, lo alto de su pestaña **Info** dice qué esperan sus partes, como «Su última parte espera que presiones Iniciar», y la tarea se cierra sola cuando se cierran sus partes.

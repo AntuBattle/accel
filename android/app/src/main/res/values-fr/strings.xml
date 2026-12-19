@@ -4908,6 +4908,18 @@
     <string name="recordTagsEdit">Modifier les étiquettes</string>
     <string name="recordTagsFailed">Votre modification des étiquettes n’a pas pu être enregistrée.</string>
     <string name="recordTagsNone">Aucune étiquette</string>
+    <string name="recordTreeAnswer">%2$s : %1$s</string>
+    <string name="recordTreeChose">Choix : %1$s</string>
+    <string name="recordTreeDecisions">Décisions</string>
+    <string name="recordTreeDone">Terminé</string>
+    <string name="recordTreeLabel">Arbre des parties</string>
+    <string name="recordTreeLater">Plus tard</string>
+    <string name="recordTreeNow">Maintenant</string>
+    <plurals name="recordTreeStopped">
+        <item quantity="one">%1$s arrêtée</item>
+        <item quantity="many">%1$s arrêtées</item>
+        <item quantity="other">%1$s arrêtées</item>
+    </plurals>
     <string name="recordTryAgain">Réessayer</string>
     <string name="recordUndated">Sans date · %1$s</string>
     <string name="recordUnreadable">Cette fiche n’a pas pu être lue.</string>

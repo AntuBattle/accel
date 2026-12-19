@@ -4554,6 +4554,16 @@
     <string name="recordTagsEdit">编辑标签</string>
     <string name="recordTagsFailed">无法保存你对标签的更改。</string>
     <string name="recordTagsNone">没有标签</string>
+    <string name="recordTreeAnswer">%2$s：%1$s</string>
+    <string name="recordTreeChose">选择了 %1$s</string>
+    <string name="recordTreeDecisions">决定</string>
+    <string name="recordTreeDone">已完成</string>
+    <string name="recordTreeLabel">部分树</string>
+    <string name="recordTreeLater">稍后</string>
+    <string name="recordTreeNow">现在</string>
+    <plurals name="recordTreeStopped">
+        <item quantity="other">已停止 %1$s 个</item>
+    </plurals>
     <string name="recordTryAgain">重试</string>
     <string name="recordUndated">无日期 · %1$s</string>
     <string name="recordUnreadable">无法读取此记录。</string>

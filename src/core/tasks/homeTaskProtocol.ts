@@ -113,6 +113,7 @@ export function startHomeTaskProtocol({
       answerNoteForTask: (taskId) => late.cardStack?.cards.answerNoteForTask(taskId),
       shownAs: (cardId) => late.cardStack?.cards.shownAs(cardId) ?? cardId,
       snapshot: () => late.cardStack?.cards.taskSnapshot() ?? [],
+      get: (cardId) => cardStore.get(cardId),
       forTask: (taskId, extraIds) => taskCardRowsWithHolds(cardStore, taskId, extraIds),
     },
     beforePush: () => late.cardStack?.cards.flushBroadcast(),

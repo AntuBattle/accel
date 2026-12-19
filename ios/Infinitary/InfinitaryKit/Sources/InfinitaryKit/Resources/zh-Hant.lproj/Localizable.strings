@@ -4020,6 +4020,13 @@
 "recordTagsEdit" = "編輯標籤";
 "recordTagsFailed" = "無法儲存你對標籤的變更。";
 "recordTagsNone" = "沒有標籤";
+"recordTreeAnswer" = "%2$@：%1$@";
+"recordTreeChose" = "選擇了 %1$@";
+"recordTreeDecisions" = "決定";
+"recordTreeDone" = "已完成";
+"recordTreeLabel" = "部分樹";
+"recordTreeLater" = "稍後";
+"recordTreeNow" = "現在";
 "recordTryAgain" = "再試一次";
 "recordUndated" = "無日期 · %1$@";
 "recordUnreadable" = "無法讀取這份紀錄。";

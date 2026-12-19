@@ -4908,6 +4908,18 @@
     <string name="recordTagsEdit">Editar etiquetas</string>
     <string name="recordTagsFailed">Não foi possível salvar sua mudança nas etiquetas.</string>
     <string name="recordTagsNone">Sem etiquetas</string>
+    <string name="recordTreeAnswer">%2$s: %1$s</string>
+    <string name="recordTreeChose">Escolheu %1$s</string>
+    <string name="recordTreeDecisions">Decisões</string>
+    <string name="recordTreeDone">Concluído</string>
+    <string name="recordTreeLabel">Árvore de partes</string>
+    <string name="recordTreeLater">Depois</string>
+    <string name="recordTreeNow">Agora</string>
+    <plurals name="recordTreeStopped">
+        <item quantity="one">%1$s interrompida</item>
+        <item quantity="many">%1$s interrompidas</item>
+        <item quantity="other">%1$s interrompidas</item>
+    </plurals>
     <string name="recordTryAgain">Tentar de novo</string>
     <string name="recordUndated">Sem data · %1$s</string>
     <string name="recordUnreadable">Não foi possível ler este registro.</string>

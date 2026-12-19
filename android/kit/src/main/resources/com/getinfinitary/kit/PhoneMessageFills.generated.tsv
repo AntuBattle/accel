@@ -4196,6 +4196,14 @@ recordSwitchWaiting	running,to
 recordTagsEdit		
 recordTagsFailed		
 recordTagsNone		
+recordTreeAnswer	labels,question	
+recordTreeChose	label	
+recordTreeDecisions		
+recordTreeDone		
+recordTreeLabel		
+recordTreeLater		
+recordTreeNow		
+recordTreeStopped	count	count
 recordTryAgain		
 recordUndated	summary	
 recordUnreadable		

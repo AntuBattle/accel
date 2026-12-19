@@ -106,7 +106,11 @@ export function taskProtocolFixture(
           ? { name: "nimbus-api", delivery: "direct-pr" as const, autonomy: true }
           : undefined,
     },
-    cards: { listOpen: () => cards, snapshot },
+    cards: {
+      listOpen: () => cards,
+      snapshot,
+      get: (id: string) => cards.find((card) => card.id === id),
+    },
     tiers: (taskIds: readonly string[]) => servedSlots(new DecisionStore(db), taskIds),
     modelReason: (record: import("../../src/core/storage/taskRecords").TaskRecord) =>
       modelReasonOf(record, {
