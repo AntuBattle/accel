@@ -85,7 +85,7 @@ describe("a later part's declaration", () => {
       title: "After it",
       goal: "Follow the audit.",
       kind: "implement" as const,
-      needs: [{ on: "cern" }],
+      needs: [{ on: "cern", moment: "approved" as const }],
     };
     expect(planChainRefusal(deps, h.taskId, [{ ...CERN, needs: [] }, after], [], {})).toContain(
       "which is later",

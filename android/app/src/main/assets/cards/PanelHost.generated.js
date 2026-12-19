@@ -93988,6 +93988,100 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Build part ${part} with a careful review`;
   }
+  function planPartLater() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ينتظر في قائمة المهام المؤجلة حتى تضغط بدء`;
+      case "de":
+        return `Wartet im Backlog auf dein Starten`;
+      case "es":
+        return `Espera en pendientes a que pulses Iniciar`;
+      case "fr":
+        return `Attend dans la réserve que vous le démarriez`;
+      case "ja":
+        return `バックログで、あなたの開始を待ちます`;
+      case "ko":
+        return `백로그에서 내가 시작하기를 기다려요`;
+      case "pt-BR":
+        return `Espera no backlog até você iniciar`;
+      case "ru":
+        return `Ждёт в бэклоге, пока вы его запустите`;
+      case "vi":
+        return `Chờ trong kho chờ đến khi bạn bắt đầu`;
+      case "zh-Hans":
+        return `在待办列表中等你开始`;
+      case "zh-Hant":
+        return `在待辦清單中等你開始`;
+      case "en-XA":
+        return `[Ŵáîţš îñ ţĥé ƀáçķļöĝ ƒöŕ ýöûŕ Šţáŕţ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waits in the backlog for your Start‬`;
+    }
+    return `Waits in the backlog for your Start`;
+  }
+  function planPartLaterAfter(input2) {
+    const need = input2.need;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ينتظر في قائمة المهام المؤجلة حتى تضغط بدء، ولا يبدأ إلا بعد ${need}`;
+      case "de":
+        return `Wartet im Backlog auf dein Starten und startet erst, sobald ${need}`;
+      case "es":
+        return `Espera en pendientes a que pulses Iniciar, y empieza solo cuando ${need}`;
+      case "fr":
+        return `Attend dans la réserve que vous le démarriez, et ne démarre que quand ${need}`;
+      case "ja":
+        return `バックログで、あなたの開始を待ちます。${need}と開始します`;
+      case "ko":
+        return `백로그에서 시작하기를 기다리고, ${need} 시작해요`;
+      case "pt-BR":
+        return `Espera no backlog até você iniciar, e só começa quando ${need}`;
+      case "ru":
+        return `Ждёт в бэклоге, пока вы его запустите, и начнётся, только когда ${need}`;
+      case "vi":
+        return `Chờ trong kho chờ đến khi bạn bắt đầu, và chỉ bắt đầu sau khi ${need}`;
+      case "zh-Hans":
+        return `在待办列表中等你开始，且等${need}后才会开始`;
+      case "zh-Hant":
+        return `在待辦清單中等你開始，且等${need}後才會開始`;
+      case "en-XA":
+        return `[Ŵáîţš îñ ţĥé ƀáçķļöĝ ƒöŕ ýöûŕ Šţáŕţ, áñð šţáŕţš öñļý öñçé ${need} ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waits in the backlog for your Start, and starts only once ‬${need}`;
+    }
+    return `Waits in the backlog for your Start, and starts only once ${need}`;
+  }
+  function planPartLaterAfterAll() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ينتظر في قائمة المهام المؤجلة حتى تضغط بدء، ولا يبدأ إلا بعد اكتمال كل ما يلي:`;
+      case "de":
+        return `Wartet im Backlog auf dein Starten und startet erst, sobald all das erledigt ist:`;
+      case "es":
+        return `Espera en pendientes a que pulses Iniciar, y empieza solo cuando ocurra todo esto:`;
+      case "fr":
+        return `Attend dans la réserve que vous le démarriez, et ne démarre que quand tout ceci est fait :`;
+      case "ja":
+        return `バックログで、あなたの開始を待ちます。次のすべてが済むと開始します：`;
+      case "ko":
+        return `백로그에서 시작하기를 기다리고, 다음이 모두 끝나면 시작해요:`;
+      case "pt-BR":
+        return `Espera no backlog até você iniciar, e só começa quando tudo isto acontecer:`;
+      case "ru":
+        return `Ждёт в бэклоге, пока вы его запустите, и начнётся, только когда всё это выполнено:`;
+      case "vi":
+        return `Chờ trong kho chờ đến khi bạn bắt đầu, và chỉ bắt đầu sau tất cả các mục sau:`;
+      case "zh-Hans":
+        return `在待办列表中等你开始，且以下全部完成后才会开始：`;
+      case "zh-Hant":
+        return `在待辦清單中等你開始，且以下全部完成後才會開始：`;
+      case "en-XA":
+        return `[Ŵáîţš îñ ţĥé ƀáçķļöĝ ƒöŕ ýöûŕ Šţáŕţ, áñð šţáŕţš öñļý öñçé áļļ öƒ ţĥéšé: ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waits in the backlog for your Start, and starts only once all of these:‬`;
+    }
+    return `Waits in the backlog for your Start, and starts only once all of these:`;
+  }
   function planPartOnlyIf(input2) {
     const choice = input2.choice;
     switch (currentLanguage()) {
@@ -222166,6 +222260,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     planNeedTaskMergedFor,
     planPartAnswers,
     planPartCareful,
+    planPartLater,
+    planPartLaterAfter,
+    planPartLaterAfterAll,
     planPartOnlyIf,
     planPartPlansFirst,
     planPartStartsAfter,
@@ -228488,6 +228585,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "planNeedTaskMergedFor": ["key", "title", "why"],
     "planPartAnswers": [],
     "planPartCareful": ["part"],
+    "planPartLater": [],
+    "planPartLaterAfter": ["need"],
+    "planPartLaterAfterAll": [],
     "planPartOnlyIf": ["choice"],
     "planPartPlansFirst": [],
     "planPartStartsAfter": ["need"],
