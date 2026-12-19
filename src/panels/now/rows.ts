@@ -7,12 +7,12 @@ import type {
 import {
   closedPastWeek,
   matchesEveryWord,
-  searchWords,
   NOW_GROUP_TITLES,
   NOW_GROUPS,
   type NowGroup,
   nowGroupOf,
   nowGroupsOf,
+  searchWords,
   TASK_PRIORITY_GROUPS,
   type TaskPriorityGroup,
   taskPriorityGroupOf,

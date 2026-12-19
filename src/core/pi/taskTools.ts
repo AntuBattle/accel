@@ -1331,8 +1331,12 @@ const TASKS_QUERY_PARAMETERS = {
       description: "1-based character offset in that field; requires field. nextOffset continues.",
     }),
   ),
-  text: Type.Optional(Type.String({ description:
-        "Words over key, title, goal, the captain's words, outcome summary and outcome. A task matches when every word appears in one of those, in any order. A word that finds nothing may be spelled another way (try a variant).", })),
+  text: Type.Optional(
+    Type.String({
+      description:
+        "Words over key, title, goal, the captain's words, outcome summary and outcome. A task matches when every word appears in one of those, in any order. A word that finds nothing may be spelled another way (try a variant).",
+    }),
+  ),
   tag: Type.Optional(
     Type.String({
       description:
