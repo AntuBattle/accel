@@ -13,3 +13,23 @@ const DOUBLE_QUOTES = /[“”„‟]/g;
 export function foldForSearch(text: string): string {
   return text.toLowerCase().replace(SINGLE_QUOTES, "'").replace(DOUBLE_QUOTES, '"');
 }
+
+/** The folded words of typed search text, split on whitespace, each once. */
+export function searchWords(text: string): string[] {
+  return [...new Set(foldForSearch(text).split(/\s+/).filter(Boolean))];
+}
+
+/**
+ * Task search's one rule: a task matches when every typed word appears in at
+ * least one of its fields, in any order, so "terminal Herder" and "Herder
+ * terminal" find the same tasks. A word may sit in a different field than
+ * its neighbour; no words matches nothing.
+ */
+export function matchesEveryWord(
+  words: readonly string[],
+  fields: readonly (string | null | undefined)[],
+): boolean {
+  if (words.length === 0) return false;
+  const folded = fields.map((field) => foldForSearch(field ?? ""));
+  return words.every((word) => folded.some((field) => field.includes(word)));
+}

@@ -6,7 +6,8 @@ import type {
 } from "@infinitary/contracts";
 import {
   closedPastWeek,
-  foldForSearch,
+  matchesEveryWord,
+  searchWords,
   NOW_GROUP_TITLES,
   NOW_GROUPS,
   type NowGroup,
@@ -289,9 +290,9 @@ export function carriesTag(task: PanelTaskRow, tag: TagFilter | undefined): bool
 function matches(task: PanelTaskRow, filter: NowFilter): boolean {
   if (filter.projectId && task.projectId !== filter.projectId) return false;
   if (!carriesTag(task, filter.tag)) return false;
-  const q = foldForSearch(filter.query.trim());
-  if (!q) return true;
-  return foldForSearch(task.title).includes(q) || foldForSearch(task.key).includes(q);
+  const words = searchWords(filter.query);
+  if (words.length === 0) return true;
+  return matchesEveryWord(words, [task.key, task.title, task.goal]);
 }
 
 export function isPinned(task: PanelTaskRow): boolean {
