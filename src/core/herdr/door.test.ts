@@ -70,6 +70,31 @@ function call(
   });
 }
 
+/** The first `lines` lines of a held stream, which the test then leaves. */
+function records(
+  grantAddress: string,
+  headers: Record<string, string>,
+  lines: number,
+): Promise<string> {
+  const [host, port] = grantAddress.split(":");
+  return new Promise((resolve, reject) => {
+    let text = "";
+    const req = request({ host, port: Number(port), path: "/stream", headers }, (response) => {
+      response.setEncoding("utf8");
+      response.on("data", (chunk) => {
+        text += chunk;
+        if (text.split("\n").length - 1 >= lines) {
+          resolve(text);
+          req.destroy();
+        }
+      });
+    });
+    req.on("error", () => resolve(text));
+    req.end();
+    setTimeout(() => reject(new Error(`only ${JSON.stringify(text)} came`)), 5000).unref();
+  });
+}
+
 const keyOf = (file: string) => readFileSync(file, "utf8").trim().split(": ")[1] ?? "";
 
 describe("PaneDoor", () => {
@@ -85,8 +110,7 @@ describe("PaneDoor", () => {
   it("answers a pane that holds its agent's key with its transcript, and sends a typed line", async () => {
     const grant = door.grant("INA-4");
     const headers = { [PANE_KEY_HEADER]: keyOf(grant.keyFile) };
-    const read = await call(grant.address, { path: "/read?fresh=1", headers });
-    expect(read).toEqual({ status: 200, text: "Accel · INA-4 · Plan\n● hello\n" });
+    expect(await records(grant.address, headers, 2)).toBe("t Accel · INA-4 · Plan\no ● hello\n");
     const sentLine = await call(grant.address, {
       method: "POST",
       path: "/send",
@@ -99,14 +123,8 @@ describe("PaneDoor", () => {
 
   it("strips the control characters a terminal obeys from what a pane prints, keeping tabs and newlines", async () => {
     const grant = door.grant("INA-5");
-    const read = await call(grant.address, {
-      path: "/read?fresh=1",
-      headers: { [PANE_KEY_HEADER]: keyOf(grant.keyFile) },
-    });
-    expect(read).toEqual({
-      status: 200,
-      text: "Accel · INA-5 · ]52;c;eA==Plan second\n● [2Jhi0m\tthere\n",
-    });
+    const read = await records(grant.address, { [PANE_KEY_HEADER]: keyOf(grant.keyFile) }, 2);
+    expect(read).toBe("t Accel · INA-5 · ]52;c;eA==Plan second\no ● [2Jhi0m\tthere\n");
   });
 
   it("refuses a line over the agent's own limit, saying how long it may be", async () => {
@@ -147,11 +165,15 @@ describe("PaneDoor", () => {
     const grant = door.grant("INA-4");
     const headers = { [PANE_KEY_HEADER]: keyOf(grant.keyFile) };
     expect(
-      (await call(grant.address, { path: "/read", headers: { ...headers, host: "evil.example" } }))
-        .status,
+      (
+        await call(grant.address, {
+          path: "/stream",
+          headers: { ...headers, host: "evil.example" },
+        })
+      ).status,
     ).toBe(403);
     expect(
-      (await call(grant.address, { path: "/read", headers: { ...headers, origin: "http://x" } }))
+      (await call(grant.address, { path: "/stream", headers: { ...headers, origin: "http://x" } }))
         .status,
     ).toBe(403);
   });
@@ -181,13 +203,13 @@ describe("PaneDoor", () => {
       // A wrong key would read 401 if the key were read first.
       expect(
         await call(grant.address, {
-          path: "/read?fresh=1",
+          path: "/stream",
           headers: { [PANE_KEY_HEADER]: "0".repeat(64) },
         }),
       ).toEqual(refused);
       expect(
         await call(grant.address, {
-          path: "/read?fresh=1",
+          path: "/stream",
           headers: { [PANE_KEY_HEADER]: keyOf(grant.keyFile) },
         }),
       ).toEqual(refused);
@@ -213,7 +235,7 @@ describe("PaneDoor", () => {
     try {
       const grant = guarded.grant("INA-4");
       const refused = await call(grant.address, {
-        path: "/read",
+        path: "/stream",
         headers: { [PANE_KEY_HEADER]: keyOf(grant.keyFile) },
       });
       expect(refused).toEqual({
@@ -225,28 +247,71 @@ describe("PaneDoor", () => {
     }
   });
 
+  it("reads who asked once for a held stream, however many times it reads the agent, and ends the stream when its pane is revoked", async () => {
+    const asked: number[] = [];
+    let reads = 0;
+    const held = new PaneDoor(
+      join(dir, "..", "held-keys"),
+      {
+        read: async () => ({ title: "t", text: `line ${++reads}\n` }),
+        lineMax: () => 40,
+        send: async () => ({ ok: true }),
+      },
+      async (ends) => {
+        asked.push(ends.clientPort);
+        return undefined;
+      },
+      10,
+    );
+    await held.open();
+    try {
+      const grant = held.grant("INA-4");
+      const headers = { [PANE_KEY_HEADER]: keyOf(grant.keyFile) };
+      expect(await records(grant.address, headers, 4)).toBe("t t\no line 1\no line 2\no line 3\n");
+      expect(asked).toHaveLength(1);
+      const [host, port] = grant.address.split(":");
+      const ended = new Promise<string>((resolve) => {
+        const req = request({ host, port: Number(port), path: "/stream", headers }, (response) => {
+          let text = "";
+          response.setEncoding("utf8");
+          response.on("data", (chunk) => {
+            text += chunk;
+            if (text.includes("line 6")) held.revoke("INA-4");
+          });
+          response.on("end", () => resolve(text));
+        });
+        req.end();
+      });
+      expect(await ended).toContain("line 6");
+    } finally {
+      held.close();
+    }
+  });
+
   it("refuses an unknown key, and a key after its agent's pane is gone", async () => {
     const grant = door.grant("INA-4");
     const headers = { [PANE_KEY_HEADER]: keyOf(grant.keyFile) };
     expect(
-      (await call(grant.address, { path: "/read", headers: { [PANE_KEY_HEADER]: "0".repeat(64) } }))
-        .status,
+      (
+        await call(grant.address, {
+          path: "/stream",
+          headers: { [PANE_KEY_HEADER]: "0".repeat(64) },
+        })
+      ).status,
     ).toBe(401);
     door.revoke("INA-4");
-    expect((await call(grant.address, { path: "/read", headers })).status).toBe(401);
+    expect((await call(grant.address, { path: "/stream", headers })).status).toBe(401);
     expect(readdirSync(dir)).toEqual([]);
   });
 
   it("tells a pane its agent has ended and passes on why a line was not sent", async () => {
     const gone = door.grant("INA-9");
     expect(
-      (
-        await call(gone.address, {
-          path: "/read",
-          headers: { [PANE_KEY_HEADER]: keyOf(gone.keyFile) },
-        })
-      ).status,
-    ).toBe(410);
+      await call(gone.address, {
+        path: "/stream",
+        headers: { [PANE_KEY_HEADER]: keyOf(gone.keyFile) },
+      }),
+    ).toEqual({ status: 200, text: "e\n" });
     const grant = door.grant("INA-4");
     const refused = await call(grant.address, {
       method: "POST",

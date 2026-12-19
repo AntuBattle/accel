@@ -23,7 +23,7 @@ curl=/usr/bin/curl
 [ -x "$curl" ] || curl=curl
 # -q first: no ~/.curlrc may add options to this request.
 ask() {
-  "$curl" -q --silent --show-error --noproxy '*' --max-time 20 -H @"$key" "$@"
+  "$curl" -q --silent --show-error --noproxy '*' --max-time "${limit:-20}" -H @"$key" "$@"
 }
 
 # The words this pane says come from Accel, in the person's language: a line
@@ -37,40 +37,57 @@ esac
 closed=${closed%%"$nl"*}
 
 parent=$$
-poll() {
-  fresh=1
-  misses=0
-  shown=
-  refused=
-  while :; do
-    # The status comes last, so the door's own words of a refusal are kept.
-    raw=$(ask --write-out "$nl%{http_code}" "http://$address/read?fresh=$fresh" 2>/dev/null) || raw=
-    code=${raw##*"$nl"}
-    answer=$(printf '%s' "${raw%"$nl"*}")
-    if [ "$code" = 200 ]; then
-      misses=0
-      fresh=0
-      title=${answer%%"$nl"*}
-      case $answer in
-        *"$nl"*) text=${answer#*"$nl"} ;;
-        *) text= ;;
+# One held connection shows the agent: the door reads who asked once, when it
+# opens, and every record after is one line led by its kind - `t ` the pane's
+# title, `o ` a line of the transcript, `e` the agent ended. curl's own last
+# line is the status, so a refusal's words are kept. The subshell's status
+# says how it ended: 10 the agent ended, 11 refused, 12 shown something and
+# dropped, 13 shown nothing.
+watch() {
+  # A held connection outlives a request's twenty seconds; a day later it opens again.
+  (limit=86400; ask --no-buffer --write-out "$nl%{http_code}$nl" "http://$address/stream" 2>/dev/null) | {
+    shown=0
+    code=000
+    body=
+    while IFS= read -r line; do
+      case $line in
+        "t "*) printf '\033]0;%s\007' "${line#t }"; shown=1 ;;
+        "o "*) printf '%s\n' "${line#o }"; shown=1 ;;
+        e) exit 10 ;;
+        [0-9][0-9][0-9]) code=$line ;;
+        "") ;;
+        *) body=$line ;;
       esac
-      if [ "$title" != "$shown" ]; then
-        printf '\033]0;%s\007' "$title"
-        shown=$title
-      fi
-      [ -z "$text" ] || printf '%s\n' "$text"
-    elif [ "$code" = 403 ]; then
-      # Not an ended agent: the door says why this program may not read, once.
-      [ "$answer" = "$refused" ] || printf '%s\n' "$answer"
-      refused=$answer
-    else
-      misses=$((misses + 1))
-      if [ "$misses" -ge 5 ]; then
+    done
+    if [ "$code" = 403 ]; then
+      printf '%s\n' "$body"
+      exit 11
+    fi
+    [ "$shown" = 1 ] && exit 12
+    exit 13
+  }
+}
+
+poll() {
+  misses=0
+  while :; do
+    watch
+    case $? in
+      10)
         [ -z "$closed" ] || printf '%s\n' "$closed"
         kill -TERM "$parent"
         exit 0
-      fi
+        ;;
+      # Not an ended agent: the door has said why this program may not read, so
+      # it asks again later, when a reading that failed may have recovered.
+      11) sleep 30; continue ;;
+      12) misses=0 ;;
+      *) misses=$((misses + 1)) ;;
+    esac
+    if [ "$misses" -ge 5 ]; then
+      [ -z "$closed" ] || printf '%s\n' "$closed"
+      kill -TERM "$parent"
+      exit 0
     fi
     sleep 2
   done

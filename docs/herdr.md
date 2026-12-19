@@ -46,12 +46,13 @@ It streams the transcript from a loopback endpoint (`PaneDoor`, `door.ts`) and s
 The endpoint follows the task-command channel's rules (`docs/axi-commands.md`): loopback only, a 256-bit key in a `0600` file in a `0700` folder emptied on open and close, a request with another `Host` or any `Origin` refused before the key is read, and the key naming the agent.
 As `accel-axi` is never the crew's (`docs/axi-commands.md`, "Never the crew's"), a request from a program Accel started, or one left running in a crewmate's shell group, is refused before its key is read, by the same reading of the system's process table (`loopbackCaller`); a request whose caller cannot be read is refused too.
 The card therefore starts Herdr's server apart from Accel when none runs (`serverApart`, `src/main/herdrTerminal.ts`), in a session of its own and polled until it answers: a client that started it would leave it, and every pane under it, a program Accel started until the card closed. Every call to `herdr` runs without the `HERDR_*` variables Herdr sets inside its panes.
-A pane whose request the door refuses prints the door's words and keeps asking; only an ended agent or an unreachable Accel closes it.
+A pane whose connection the door refuses prints the door's words and asks again after 30 seconds; only an ended agent or an unreachable Accel closes it.
 The folder is `herdr-panes` in the app's data folder, one key file per agent, removed with its agent.
-A pane polls every two seconds and asks only for what the transcript gained since it last read, so a quiet agent costs a few bytes (`inf:tasks:crewmate` with the held revision).
+A pane holds one connection to the door (`GET /stream`), which reads who asked once, when it opens, and then reads the agent every two seconds itself, sending a record only for what the transcript gained (`inf:tasks:crewmate` with the held revision), so a quiet agent costs nothing on the wire and no process-table pass runs after the first.
+Each record is a line led by its kind: `t ` the pane's title, `o ` a line of the transcript, `e` the agent ended; a dropped connection opens again and the transcript starts again.
 Everything it prints, and the pane's title, has its control characters removed first, so text a crewmate read cannot drive the person's terminal.
 A line to a crewmate is held to the Crewmate tab's limit (`CARD_REPLY_MAX_CHARS`), a line to the first mate to the message box's (`CONVERSE_TEXT_MAX_CHARS`), and a longer one is refused in the pane's words.
-The words the pane prints come from Accel in the person's language (`GET /words`, `GET /read`).
+The words the pane prints come from Accel in the person's language (`GET /words`, `GET /stream`).
 A pane whose agent ended prints that and exits.
 
 ## Testing

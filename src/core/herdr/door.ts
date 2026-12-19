@@ -20,6 +20,9 @@ export type PaneAgents = {
   send: (name: string, text: string) => Promise<{ ok: true } | { ok: false; text: string }>;
 };
 
+/** How often an open stream reads its agent's transcript. */
+const STREAM_POLL_MS = 2000;
+
 /** The two ends of a loopback connection the door accepted. */
 export type DoorEnds = { clientPort: number; serverPort: number };
 
@@ -54,11 +57,14 @@ export class PaneDoor {
   /** Each agent's key by its digest, never the key itself. */
   private readonly byDigest = new Map<string, string>();
   private readonly granted = new Map<string, ViewGrant & { digest: string }>();
+  /** Each agent's open streams, each a way to end it. */
+  private readonly streams = new Map<string, Set<() => void>>();
 
   constructor(
     private readonly dir: string,
     private readonly agents: PaneAgents,
     private readonly caller: CallerCheck = async () => undefined,
+    private readonly pollMs = STREAM_POLL_MS,
   ) {}
 
   /** Opens the door on a port of the loopback and empties the keys folder. */
@@ -107,9 +113,77 @@ export class PaneDoor {
     this.granted.delete(name);
     this.byDigest.delete(kept.digest);
     rmSync(kept.keyFile, { force: true });
+    this.endStreams(name);
+  }
+
+  private endStreams(name: string): void {
+    for (const end of [...(this.streams.get(name) ?? [])]) end();
+  }
+
+  /**
+   * One held connection a pane reads its agent by: the caller was read once
+   * when it connected, and the agent's transcript is read here every
+   * `STREAM_POLL_MS` for as long as the pane stays. Every record is one line
+   * led by its kind: `t ` the pane's title, `o ` a line of the transcript,
+   * `e ` the agent ended. The first read starts the transcript again.
+   */
+  private async stream(
+    name: string,
+    request: IncomingMessage,
+    response: ServerResponse,
+  ): Promise<void> {
+    response.writeHead(200, PLAIN);
+    let over = false;
+    let wake: (() => void) | undefined;
+    const end = () => {
+      over = true;
+      wake?.();
+    };
+    const set = this.streams.get(name) ?? new Set();
+    set.add(end);
+    this.streams.set(name, set);
+    request.once("close", end);
+    response.once("close", end);
+    let fresh = true;
+    let title = "";
+    try {
+      while (!over) {
+        const read = await this.agents.read(name, fresh);
+        if (over) break;
+        fresh = false;
+        if (read === null) {
+          response.write("e\n");
+          break;
+        }
+        const heading = withoutControls(read.title).replaceAll("\n", " ");
+        if (heading !== title) {
+          title = heading;
+          response.write(`t ${heading}\n`);
+        }
+        const text = withoutControls(read.text).replace(/\n$/, "");
+        if (text !== "")
+          response.write(
+            `${text
+              .split("\n")
+              .map((line) => `o ${line}`)
+              .join("\n")}\n`,
+          );
+        await new Promise<void>((resolve) => {
+          const timer = setTimeout(resolve, this.pollMs);
+          wake = () => {
+            clearTimeout(timer);
+            resolve();
+          };
+        });
+      }
+    } finally {
+      set.delete(end);
+      response.end();
+    }
   }
 
   close(): void {
+    for (const name of [...this.streams.keys()]) this.endStreams(name);
     this.server?.close();
     this.server = undefined;
     this.granted.clear();
@@ -146,13 +220,8 @@ export class PaneDoor {
         response.end(`${m.herdrPanePrompt()}\n${m.herdrPaneClosed()}\n`);
         return;
       }
-      if (request.method === "GET" && url.pathname === "/read") {
-        const read = await this.agents.read(name, url.searchParams.get("fresh") === "1");
-        if (read === null) return refuse(410, m.herdrPaneAgentEnded());
-        response.writeHead(200, PLAIN);
-        response.end(
-          `${withoutControls(read.title).replaceAll("\n", " ")}\n${withoutControls(read.text)}`,
-        );
+      if (request.method === "GET" && url.pathname === "/stream") {
+        await this.stream(name, request, response);
         return;
       }
       if (request.method === "POST" && url.pathname === "/send") {
