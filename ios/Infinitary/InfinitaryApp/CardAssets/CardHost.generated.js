@@ -105306,6 +105306,336 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `No tags`;
   }
+  function recordTreeAnswer(input2) {
+    const labels2 = input2.labels;
+    const question = input2.question;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${question}: ${labels2}`;
+      case "de":
+        return `${question}: ${labels2}`;
+      case "es":
+        return `${question}: ${labels2}`;
+      case "fr":
+        return `${question} : ${labels2}`;
+      case "ja":
+        return `${question}: ${labels2}`;
+      case "ko":
+        return `${question}: ${labels2}`;
+      case "pt-BR":
+        return `${question}: ${labels2}`;
+      case "ru":
+        return `${question}: ${labels2}`;
+      case "vi":
+        return `${question}: ${labels2}`;
+      case "zh-Hans":
+        return `${question}：${labels2}`;
+      case "zh-Hant":
+        return `${question}：${labels2}`;
+      case "en-XA":
+        return `[${question}: ${labels2} ~]`;
+      case "ar-XB":
+        return `${question}‮: ‬${labels2}`;
+    }
+    return `${question}: ${labels2}`;
+  }
+  function recordTreeChose(input2) {
+    const label = input2.label;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختيار ${label}`;
+      case "de":
+        return `Gewählt: ${label}`;
+      case "es":
+        return `Elegiste ${label}`;
+      case "fr":
+        return `Choix : ${label}`;
+      case "ja":
+        return `選択: ${label}`;
+      case "ko":
+        return `선택: ${label}`;
+      case "pt-BR":
+        return `Escolheu ${label}`;
+      case "ru":
+        return `Выбрано: ${label}`;
+      case "vi":
+        return `Đã chọn ${label}`;
+      case "zh-Hans":
+        return `选择了 ${label}`;
+      case "zh-Hant":
+        return `選擇了 ${label}`;
+      case "en-XA":
+        return `[Çĥöšé ${label} ~~]`;
+      case "ar-XB":
+        return `‮Chose ‬${label}`;
+    }
+    return `Chose ${label}`;
+  }
+  function recordTreeDecisions() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `القرارات`;
+      case "de":
+        return `Entscheidungen`;
+      case "es":
+        return `Decisiones`;
+      case "fr":
+        return `Décisions`;
+      case "ja":
+        return `決定`;
+      case "ko":
+        return `결정`;
+      case "pt-BR":
+        return `Decisões`;
+      case "ru":
+        return `Решения`;
+      case "vi":
+        return `Quyết định`;
+      case "zh-Hans":
+        return `决定`;
+      case "zh-Hant":
+        return `決定`;
+      case "en-XA":
+        return `[Ðéçîšîöñš ~~~]`;
+      case "ar-XB":
+        return `‮Decisions‬`;
+    }
+    return `Decisions`;
+  }
+  function recordTreeDone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم`;
+      case "de":
+        return `Erledigt`;
+      case "es":
+        return `Hecho`;
+      case "fr":
+        return `Terminé`;
+      case "ja":
+        return `完了`;
+      case "ko":
+        return `완료`;
+      case "pt-BR":
+        return `Concluído`;
+      case "ru":
+        return `Готово`;
+      case "vi":
+        return `Xong`;
+      case "zh-Hans":
+        return `已完成`;
+      case "zh-Hant":
+        return `已完成`;
+      case "en-XA":
+        return `[Ðöñé ~~]`;
+      case "ar-XB":
+        return `‮Done‬`;
+    }
+    return `Done`;
+  }
+  function recordTreeLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `شجرة الأجزاء`;
+      case "de":
+        return `Teilebaum`;
+      case "es":
+        return `Árbol de partes`;
+      case "fr":
+        return `Arbre des parties`;
+      case "ja":
+        return `パートのツリー`;
+      case "ko":
+        return `부분 트리`;
+      case "pt-BR":
+        return `Árvore de partes`;
+      case "ru":
+        return `Дерево частей`;
+      case "vi":
+        return `Cây các phần`;
+      case "zh-Hans":
+        return `部分树`;
+      case "zh-Hant":
+        return `部分樹`;
+      case "en-XA":
+        return `[Þáŕţš ţŕéé ~~~~]`;
+      case "ar-XB":
+        return `‮Parts tree‬`;
+    }
+    return `Parts tree`;
+  }
+  function recordTreeLater() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لاحقًا`;
+      case "de":
+        return `Später`;
+      case "es":
+        return `Después`;
+      case "fr":
+        return `Plus tard`;
+      case "ja":
+        return `あとで`;
+      case "ko":
+        return `나중에`;
+      case "pt-BR":
+        return `Depois`;
+      case "ru":
+        return `Позже`;
+      case "vi":
+        return `Sau`;
+      case "zh-Hans":
+        return `稍后`;
+      case "zh-Hant":
+        return `稍後`;
+      case "en-XA":
+        return `[Ļáţéŕ ~~]`;
+      case "ar-XB":
+        return `‮Later‬`;
+    }
+    return `Later`;
+  }
+  function recordTreeNow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الآن`;
+      case "de":
+        return `Jetzt`;
+      case "es":
+        return `Ahora`;
+      case "fr":
+        return `Maintenant`;
+      case "ja":
+        return `今`;
+      case "ko":
+        return `지금`;
+      case "pt-BR":
+        return `Agora`;
+      case "ru":
+        return `Сейчас`;
+      case "vi":
+        return `Bây giờ`;
+      case "zh-Hans":
+        return `现在`;
+      case "zh-Hant":
+        return `現在`;
+      case "en-XA":
+        return `[Ñöŵ ~]`;
+      case "ar-XB":
+        return `‮Now‬`;
+    }
+    return `Now`;
+  }
+  function recordTreeStopped(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} متوقفة`;
+          case "one":
+            return `${count} متوقفة`;
+          case "two":
+            return `${count} متوقفة`;
+          case "few":
+            return `${count} متوقفة`;
+          case "many":
+            return `${count} متوقفة`;
+          default:
+            return `${count} متوقفة`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} gestoppt`;
+          default:
+            return `${count} gestoppt`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} detenida`;
+          case "many":
+            return `${count} detenidas`;
+          default:
+            return `${count} detenidas`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} arrêtée`;
+          case "many":
+            return `${count} arrêtées`;
+          default:
+            return `${count} arrêtées`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `停止 ${count} 件`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `중단 ${count}개`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} interrompida`;
+          case "many":
+            return `${count} interrompidas`;
+          default:
+            return `${count} interrompidas`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `остановлена: ${count}`;
+          case "few":
+            return `остановлено: ${count}`;
+          case "many":
+            return `остановлено: ${count}`;
+          default:
+            return `остановлено: ${count}`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} đã dừng`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `已停止 ${count} 个`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `已停止 ${count} 個`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} šţöþþéð ~~~]`;
+          default:
+            return `[${count} šţöþþéð ~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ stopped‬`;
+          default:
+            return `${count}‮ stopped‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} stopped`;
+      default:
+        return `${count} stopped`;
+    }
+  }
   function recordTryAgain() {
     switch (currentLanguage()) {
       case "ar":
@@ -222219,6 +222549,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordTagsEdit,
     recordTagsFailed,
     recordTagsNone,
+    recordTreeAnswer,
+    recordTreeChose,
+    recordTreeDecisions,
+    recordTreeDone,
+    recordTreeLabel,
+    recordTreeLater,
+    recordTreeNow,
+    recordTreeStopped,
     recordTryAgain,
     recordUndated,
     recordUnreadable,
@@ -228541,6 +228879,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordTagsEdit": [],
     "recordTagsFailed": [],
     "recordTagsNone": [],
+    "recordTreeAnswer": ["labels", "question"],
+    "recordTreeChose": ["label"],
+    "recordTreeDecisions": [],
+    "recordTreeDone": [],
+    "recordTreeLabel": [],
+    "recordTreeLater": [],
+    "recordTreeNow": [],
+    "recordTreeStopped": ["count"],
     "recordTryAgain": [],
     "recordUndated": ["summary"],
     "recordUnreadable": [],
@@ -254938,6 +255284,51 @@ ${startersHtml()}`;
      */
     ...taskCardHoldsShape
   });
+  const taskTreeNodeSchema = strictObject({
+    id: string(),
+    /** The id of the task it is a part of; a direct part names the record. */
+    parentId: string(),
+    key: string(),
+    title: string(),
+    shortTitle: string().optional(),
+    status: taskStatusSchema,
+    closedReason: taskClosedReasonSchema.nullable(),
+    /** The Tasks panel group (`nowGroupOf`); null for work the panel never lists, such as a dropped part. */
+    group: _enum(["waiting", "working", "queued", "backlog", "landed"]).nullable(),
+    /** The status mark's name, as the row's reading gives it (`taskStatusOf`). */
+    mark: _enum([
+      "backlog",
+      "queued",
+      "starting",
+      "working",
+      "idle",
+      "interrupted",
+      "waiting",
+      "done",
+      "dropped"
+    ]),
+    /** How it stands or how it closed, in a word. */
+    word: string(),
+    /** Why it waits, as its Tasks row words it; absent when it states none. */
+    wait: string().optional(),
+    /** How many parts it has of its own. */
+    parts: number()
+  });
+  const taskTreeChoiceSchema = strictObject({
+    /** The task whose card it was: the record itself or a task in its tree. */
+    taskId: string(),
+    cardId: string(),
+    cardTitle: string(),
+    /** The label of the button the captain pressed; absent when the card ended with none of its buttons. */
+    chosen: string().optional(),
+    /** Each of the body's own questions with the labels the captain picked. */
+    answers: array(strictObject({ question: string(), labels: array(string()) })),
+    at: number()
+  });
+  const taskTreeSchema = strictObject({
+    nodes: array(taskTreeNodeSchema),
+    choices: array(taskTreeChoiceSchema)
+  });
   taskViewSchema.extend({
     cost: taskCostViewSchema.optional(),
     /**
@@ -254954,6 +255345,12 @@ ${startersHtml()}`;
      * home.
      */
     partsUnderFinished: array(taskViewSchema).optional(),
+    /**
+     * Every task under it at any depth and the captain's choices on their
+     * cards, for the record's parts tree. Absent on a task with no parts, and
+     * from an older home, where the record keeps `parts` alone.
+     */
+    tree: taskTreeSchema.optional(),
     liveValidation: liveValidationSummarySchema.optional(),
     /** Current policies, separate from dispatch and published delivery history. */
     policies: effectiveTaskPoliciesSchema.nullable().optional(),
