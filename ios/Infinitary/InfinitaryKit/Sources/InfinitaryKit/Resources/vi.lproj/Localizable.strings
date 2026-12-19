@@ -4023,6 +4023,13 @@
 "recordTagsEdit" = "Sửa nhãn";
 "recordTagsFailed" = "Không thể lưu thay đổi đối với các nhãn.";
 "recordTagsNone" = "Chưa gắn nhãn";
+"recordTreeAnswer" = "%2$@: %1$@";
+"recordTreeChose" = "Đã chọn %1$@";
+"recordTreeDecisions" = "Quyết định";
+"recordTreeDone" = "Xong";
+"recordTreeLabel" = "Cây các phần";
+"recordTreeLater" = "Sau";
+"recordTreeNow" = "Bây giờ";
 "recordTryAgain" = "Thử lại";
 "recordUndated" = "Không ghi ngày · %1$@";
 "recordUnreadable" = "Không thể đọc hồ sơ này.";

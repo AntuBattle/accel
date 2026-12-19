@@ -4023,6 +4023,13 @@
 "recordTagsEdit" = "Modifier les étiquettes";
 "recordTagsFailed" = "Votre modification des étiquettes n’a pas pu être enregistrée.";
 "recordTagsNone" = "Aucune étiquette";
+"recordTreeAnswer" = "%2$@ : %1$@";
+"recordTreeChose" = "Choix : %1$@";
+"recordTreeDecisions" = "Décisions";
+"recordTreeDone" = "Terminé";
+"recordTreeLabel" = "Arbre des parties";
+"recordTreeLater" = "Plus tard";
+"recordTreeNow" = "Maintenant";
 "recordTryAgain" = "Réessayer";
 "recordUndated" = "Sans date · %1$@";
 "recordUnreadable" = "Cette fiche n’a pas pu être lue.";

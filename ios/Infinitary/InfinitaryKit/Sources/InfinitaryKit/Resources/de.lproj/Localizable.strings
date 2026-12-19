@@ -4023,6 +4023,13 @@
 "recordTagsEdit" = "Tags bearbeiten";
 "recordTagsFailed" = "Deine Änderung an den Tags konnte nicht gespeichert werden.";
 "recordTagsNone" = "Keine Tags";
+"recordTreeAnswer" = "%2$@: %1$@";
+"recordTreeChose" = "Gewählt: %1$@";
+"recordTreeDecisions" = "Entscheidungen";
+"recordTreeDone" = "Erledigt";
+"recordTreeLabel" = "Teilebaum";
+"recordTreeLater" = "Später";
+"recordTreeNow" = "Jetzt";
 "recordTryAgain" = "Erneut versuchen";
 "recordUndated" = "Ohne Datum · %1$@";
 "recordUnreadable" = "Dieses Protokoll konnte nicht gelesen werden.";

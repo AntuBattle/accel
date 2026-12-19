@@ -4023,6 +4023,13 @@
 "recordTagsEdit" = "태그 편집";
 "recordTagsFailed" = "태그 변경 사항을 저장하지 못했어요.";
 "recordTagsNone" = "태그 없음";
+"recordTreeAnswer" = "%2$@: %1$@";
+"recordTreeChose" = "선택: %1$@";
+"recordTreeDecisions" = "결정";
+"recordTreeDone" = "완료";
+"recordTreeLabel" = "부분 트리";
+"recordTreeLater" = "나중에";
+"recordTreeNow" = "지금";
 "recordTryAgain" = "다시 시도";
 "recordUndated" = "날짜 없음 · %1$@";
 "recordUnreadable" = "이 기록을 읽을 수 없었어요.";

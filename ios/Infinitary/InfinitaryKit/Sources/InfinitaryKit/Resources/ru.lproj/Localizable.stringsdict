@@ -3543,6 +3543,26 @@
       <string>Показать более ранние · %1$ld</string>
     </dict>
   </dict>
+  <key>recordTreeStopped</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>остановлена: %1$ld</string>
+      <key>few</key>
+      <string>остановлено: %1$ld</string>
+      <key>many</key>
+      <string>остановлено: %1$ld</string>
+      <key>other</key>
+      <string>остановлено: %1$ld</string>
+    </dict>
+  </dict>
   <key>recordUsesMore</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

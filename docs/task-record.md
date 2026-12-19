@@ -734,6 +734,7 @@ The window draws its overview from the shared task facts (`TaskFactRows`, `TaskF
 3. The task's place among other tasks as rows of keys: Part of, Waits on, Holds up and Parts, and the outside issue it answers as a link under Issue (`RecordRelations`; `docs/agents-reach.md`, "A reader's offer rows").
    Parts is a fold, open at first, its summary the count of closed parts and a bar of them by status; open, it lists every part in filing order, each with its status mark, title, key and status word, and pressing a part opens its record (`RecordParts`, `TaskDetail.parts`, INF-6805).
    Past eight parts with some closed, the closed rows fold behind one line counting them.
+   When `TaskDetail.tree` is present (a home from before sends none, and the fold keeps the flat list), the fold holds the parts tree instead ("The parts tree" below).
    A part row has no Start or Show the card: the captain opens the part and acts there.
    Each part row is its own Tab stop, an exception to the one-Tab-stop list rule (`docs/keyboard.md`) that the captain chose for this list.
 4. The goal, whole, with the captain's words folded under it, closed, the fold's name counting them ("Your 2 messages"); the fold also holds why a crew filing was filed and why the first mate built without a plan (`RecordGoal`, `recordWordsFoldName`).
@@ -748,6 +749,21 @@ The window draws its overview from the shared task facts (`TaskFactRows`, `TaskF
 The words fold, the parts fold and More are remembered per task while its record stays in the stack, as every record section is (`recordOpenSections`): paging away and back keeps them, and closing the record ends its visit, so reopening starts with the words fold and More closed and the parts fold open.
 Cards and Activity are the record's own tabs (`docs/task-card-tabs.md`): the record's sandboxed body draws them and More, and the window tells it which view to show (`view` in its state, `[data-record-view]` on each part).
 Files is a record view too, drawn by the window itself (`TaskFilesView`) under the record's top; while it shows, the sandboxed body is told `files`, hides every part and stays mounted at no height.
+
+### The parts tree
+
+A parent's record shows its whole tree under its goal, not only its direct parts (INA-29, the captain: "a proper hierarchical task view").
+`TaskDetail.tree`, read with the record (`treeOf`, `src/core/tasks/taskDetail.ts`), holds every task under it at any depth, each after its parent and among its siblings in filing order (`TaskTreeNode`): parent, key, title, short title, status, close reason, Tasks group (`nowGroupOf`), status mark, status word, wait line and its own part count.
+It also holds the captain's choices on the cards of the record and of those tasks (`TaskTreeChoice`, `choicesOf`, `src/core/tasks/taskTree.ts`): each card's title, the label of the button pressed and the labels picked for the body's own questions, read from the `card_resolved` events the captain ended; a card ended with none of its buttons and no answer names no choice.
+A task with no parts carries no tree, and a home from before sends none (`contract-changes/task-parts-tree.md`), so the record keeps its flat parts; a phone reads the same field and ignores what it does not draw.
+
+The Parts fold draws it as `RecordTree` (`src/renderer/src/cards/RecordTree.tsx`): the fold's summary keeps the count and bar, and its body groups the record's direct parts in Now (started, queued or waiting on you), Later (waits for your Start) and Done (closed), each part opening onto its own parts at any depth.
+Dropped parts, superseded ones among them, fold into one Stopped row at the end of Done.
+A closed part with open work under it stays in Now so that work is not hidden, and a part is open by default while it or work under it is open.
+Below the tree, Decisions lists the choices, each under the key of the task whose card it was.
+A row carries no button of its own: it opens that part's record, where its own Start or card is.
+The tree is one Tab stop with `role="tree"`, and its keys are in `docs/keyboard.md`, "Lists and Settings".
+The read views every task under the record, closed ones too, since the tree draws history that `partsUnderFinished` leaves out; the board's rows and the record's other facts read only the open work as before (INF-939).
 
 ## Live resource use
 

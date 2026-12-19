@@ -11,7 +11,7 @@ source:
   "#a-tasks-card":
     "4364e2928c2d27d5"
   "#a-task-split-into-parts":
-    "9be64c333b17ce3a"
+    "7f969e7b0a444851"
   "#tags":
     "6bed00f97966b8f6"
   "#steering-a-crewmate":
@@ -151,10 +151,11 @@ Ein Tab erscheint erst, wenn die Aufgabe dort etwas zu zeigen hat.
 
 ## Eine Aufgabe in Teilen {#a-task-split-into-parts}
 
-Auf dem Tab **Info** einer Aufgabe in Teilen zählt die Zeile **Teile** die geschlossenen Teile und listet jeden Teil mit seinem Status auf, in der Reihenfolge, in der sie angelegt wurden.
-Drücke auf die Anzahl, um die Liste einzuklappen, und noch einmal, um sie zu öffnen.
-Ab neun Teilen klappen die geschlossenen hinter eine Zeile, die du öffnen kannst.
-Um die Karte eines Teils zu öffnen, klicke auf den Teil oder gehe mit der Tastatur zu ihm und drücke Enter; dort startest oder beantwortest du ihn.
+Auf dem Tab **Info** einer Aufgabe in Teilen zählt die Zeile **Teile** die geschlossenen Teile und zeigt den ganzen Baum unter der Aufgabe: ihre Teile, deren Teile und so weiter in jeder Tiefe.
+Die Teile stehen unter **Jetzt** (gestartet, eingereiht oder wartet auf dich), **Später** (wartet auf dein Starten) und **Erledigt**; gestoppte Teile klappen am Ende von Erledigt in eine Zeile zusammen.
+Drücke auf die Anzahl, um den Baum einzuklappen, und noch einmal, um ihn zu öffnen.
+Mit der Tastatur erreichst du den Baum mit Tab, bewegst dich mit ↑ und ↓ zwischen den Teilen, öffnest mit → die Teile eines Teils, gehst mit ← zu dem Teil zurück, zu dem er gehört, und öffnest mit Enter die Karte des Teils; dort startest oder beantwortest du ihn.
+Unter dem Baum listet **Entscheidungen** auf, was du auf den Karten der Aufgaben darin gewählt hast.
 
 Eine Aufgabe in deinem Backlog, deren Teile die Arbeit erledigen, wartet nie auf ihr eigenes **Starten**.
 Oben auf ihrem Tab **Info** steht stattdessen, worauf ihre Teile warten, etwa „Ihr letzter Teil wartet auf dein Starten“, und die Aufgabe schließt sich von selbst, sobald ihre Teile geschlossen sind.

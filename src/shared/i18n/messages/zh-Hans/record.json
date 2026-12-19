@@ -195,6 +195,17 @@
   "recordTagsEdit": "编辑标签",
   "recordTagsFailed": "无法保存你对标签的更改。",
   "recordTagsNone": "没有标签",
+  "recordTreeAnswer": "{question}：{labels}",
+  "recordTreeChose": "选择了 {label}",
+  "recordTreeDecisions": "决定",
+  "recordTreeDone": "已完成",
+  "recordTreeLabel": "部分树",
+  "recordTreeLater": "稍后",
+  "recordTreeNow": "现在",
+  "recordTreeStopped": {
+    "plural": "count",
+    "other": "已停止 {count} 个"
+  },
   "recordTryAgain": "重试",
   "recordUndated": "无日期 · {summary}",
   "recordUnreadable": "无法读取此记录。",

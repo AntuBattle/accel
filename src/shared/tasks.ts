@@ -937,6 +937,64 @@ export const taskCardRowSchema = z.strictObject({
 });
 export type TaskCardRow = z.infer<typeof taskCardRowSchema>;
 
+/**
+ * One task under a record, at any depth, as the record's parts tree draws it
+ * (`docs/task-record.md`, "The parts tree"): where it hangs, its names, how
+ * it stands and how it closed.
+ */
+export const taskTreeNodeSchema = z.strictObject({
+  id: z.string(),
+  /** The id of the task it is a part of; a direct part names the record. */
+  parentId: z.string(),
+  key: z.string(),
+  title: z.string(),
+  shortTitle: z.string().optional(),
+  status: taskStatusSchema,
+  closedReason: taskClosedReasonSchema.nullable(),
+  /** The Tasks panel group (`nowGroupOf`); null for work the panel never lists, such as a dropped part. */
+  group: z.enum(["waiting", "working", "queued", "backlog", "landed"]).nullable(),
+  /** The status mark's name, as the row's reading gives it (`taskStatusOf`). */
+  mark: z.enum([
+    "backlog",
+    "queued",
+    "starting",
+    "working",
+    "idle",
+    "interrupted",
+    "waiting",
+    "done",
+    "dropped",
+  ]),
+  /** How it stands or how it closed, in a word. */
+  word: z.string(),
+  /** Why it waits, as its Tasks row words it; absent when it states none. */
+  wait: z.string().optional(),
+  /** How many parts it has of its own. */
+  parts: z.number(),
+});
+export type TaskTreeNode = z.infer<typeof taskTreeNodeSchema>;
+
+/** The captain's choice on one card of a task in the tree. */
+export const taskTreeChoiceSchema = z.strictObject({
+  /** The task whose card it was: the record itself or a task in its tree. */
+  taskId: z.string(),
+  cardId: z.string(),
+  cardTitle: z.string(),
+  /** The label of the button the captain pressed; absent when the card ended with none of its buttons. */
+  chosen: z.string().optional(),
+  /** Each of the body's own questions with the labels the captain picked. */
+  answers: z.array(z.strictObject({ question: z.string(), labels: z.array(z.string()) })),
+  at: z.number(),
+});
+export type TaskTreeChoice = z.infer<typeof taskTreeChoiceSchema>;
+
+/** Every task under a record, each after its parent in filing order, with the captain's choices on their cards. */
+export const taskTreeSchema = z.strictObject({
+  nodes: z.array(taskTreeNodeSchema),
+  choices: z.array(taskTreeChoiceSchema),
+});
+export type TaskTree = z.infer<typeof taskTreeSchema>;
+
 /** One record in full: the view plus what the board leaves out. */
 const taskDetailObject = taskViewSchema.extend({
   cost: taskCostViewSchema.optional(),
@@ -954,6 +1012,12 @@ const taskDetailObject = taskViewSchema.extend({
    * home.
    */
   partsUnderFinished: z.array(taskViewSchema).optional(),
+  /**
+   * Every task under it at any depth and the captain's choices on their
+   * cards, for the record's parts tree. Absent on a task with no parts, and
+   * from an older home, where the record keeps `parts` alone.
+   */
+  tree: taskTreeSchema.optional(),
   liveValidation: liveValidationSummarySchema.optional(),
   /** Current policies, separate from dispatch and published delivery history. */
   policies: effectiveTaskPoliciesSchema.nullable().optional(),

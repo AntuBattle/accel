@@ -11,7 +11,7 @@ source:
   "#a-tasks-card":
     "4364e2928c2d27d5"
   "#a-task-split-into-parts":
-    "9be64c333b17ce3a"
+    "7f969e7b0a444851"
   "#tags":
     "6bed00f97966b8f6"
   "#steering-a-crewmate":
@@ -151,10 +151,11 @@ Uma aba só aparece quando a tarefa tem algo para mostrar nela.
 
 ## Uma tarefa dividida em partes {#a-task-split-into-parts}
 
-Na aba **Info** de uma tarefa dividida em partes, a linha **Partes** conta as partes encerradas e lista cada parte com o status dela, na ordem em que foram registradas.
-Toque na contagem para recolher a lista, e toque de novo para abri-la.
-Com mais de oito partes, as encerradas ficam recolhidas atrás de uma linha que você pode abrir.
-Para abrir o cartão de uma parte, clique nela, ou chegue até ela pelo teclado e pressione Enter; inicie-a ou responda a ela lá.
+Na aba **Info** de uma tarefa dividida em partes, a linha **Partes** conta as partes encerradas e mostra a árvore inteira sob a tarefa: as partes dela, as partes delas e assim por diante, em qualquer profundidade.
+As partes se agrupam em **Agora** (iniciadas, na fila ou aguardando você), **Depois** (aguardam o seu **Iniciar**) e **Concluído**, e as partes interrompidas ficam recolhidas numa só linha no fim de Concluído.
+Toque na contagem para recolher a árvore, e toque de novo para abri-la.
+Pelo teclado, Tab chega à árvore, ↑ e ↓ passam de uma parte a outra, → abre as partes de uma parte, ← volta à parte a que ela pertence e Enter abre o cartão da parte; inicie-a ou responda a ela lá.
+Abaixo da árvore, **Decisões** lista o que você escolheu nos cartões das tarefas dela.
 
 Uma tarefa do seu backlog cujas partes fazem o trabalho nunca pede o próprio **Iniciar**.
 Em vez disso, o topo da aba **Info** dela diz o que as partes aguardam, como "A última parte dela aguarda você tocar em Iniciar", e a tarefa se encerra sozinha quando as partes dela se encerrarem.
