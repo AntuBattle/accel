@@ -6,9 +6,15 @@
       "area": "crewmates",
       "title": "Open Herdr in a card and follow your agents from it",
       "body": "If Herdr is installed on your Mac or Linux computer, press Ctrl+` or the terminal button beside Settings to open it in a card, with a Full screen button and a Close button that ends only the card. While Infinitary runs, each agent it runs on this computer, the first mate and every crewmate with a live session, shows in Herdr under an Accel workspace named by its task, so you can read its transcript and type to it from there.",
-      "noPicture": "Pictures for this card are added with the change's review.",
+      "picture": {
+        "dark": "herdr-terminal-card-dark.webp",
+        "light": "herdr-terminal-card-light.webp",
+        "alt": "The Herdr card open over Infinitary: the Accel workspace is selected, the agents list shows Accel's First mate, and its pane says to type a line and press Enter to send it to this agent"
+      },
       "noDocsSite": "The docs site has no page on the terminal or on Herdr; the project's own docs page describes the card.",
-      "provenance": { "origin": "change" }
+      "provenance": {
+        "origin": "change"
+      }
     }
   ],
   "exclusions": []
