@@ -356,6 +356,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.fm-record-parts .tree-row[data-record-tree-stopped] .title {
+  grid-column: 2 / -1;
+}
 .fm-record-parts .tree-row .key {
   font-family: var(--font-mono);
   font-size: var(--text-xs);

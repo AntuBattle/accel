@@ -20,7 +20,7 @@ test("a parent's record shows its whole tree and the keys walk it", async () => 
   const db = openDatabase(userDataDir);
   const tasks = new TaskService({ db, strict: true });
   const later = { status: "queued", startPolicy: "on-request" } as const;
-  const top = seedTask(tasks, { id: "tree-top", title: "Ship the export", ...later });
+  const top = seedTask(tasks, { id: "tree-top", title: "Ship the export", status: "running" });
   const plan = seedTask(tasks, {
     id: "tree-plan",
     title: "Plan the export",
@@ -80,18 +80,16 @@ test("a parent's record shows its whole tree and the keys walk it", async () => 
 
     const tree = pane.locator("[data-record-tree]");
     await expect(tree).toHaveAttribute("role", "tree");
-    // Backlog parts wait for Start, so they sit in Later; the dropped one is folded in Stopped.
-    await expect(tree.locator('[data-record-tree-section="later"] [role=treeitem]')).toHaveCount(2);
+    // Backlog parts wait for Start, so they sit in Later, open with their own parts; the dropped one is folded in Stopped.
+    await expect(tree.locator('[data-record-tree-section="later"] [role=treeitem]')).toHaveCount(3);
     await expect(tree.locator("[data-record-tree-stopped]")).toBeVisible();
     await expect(pane.locator("[data-record-tree-choice]")).toContainText("Use JSON");
 
     const planRow = tree.locator(`[data-record-part="${plan.key}"]`);
-    await expect(planRow).toHaveAttribute("aria-expanded", "false");
-    await focusOn(planRow);
-    await pressKey(planRow, "ArrowRight");
     await expect(planRow).toHaveAttribute("aria-expanded", "true");
-    await pressKey(planRow, "ArrowRight");
+    await focusOn(planRow);
     const buildRow = tree.locator(`[data-record-part="${build.key}"]`);
+    await pressKey(planRow, "ArrowRight");
     await expect(buildRow).toBeFocused();
     await pressKey(buildRow, "ArrowLeft");
     await expect(planRow).toBeFocused();
