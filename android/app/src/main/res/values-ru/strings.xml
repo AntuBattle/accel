@@ -4641,6 +4641,9 @@
     <string name="planNeedTaskMergedFor">%1$s «%2$s» слита — для: %3$s</string>
     <string name="planPartAnswers">Находит ответ и ничего не меняет</string>
     <string name="planPartCareful">Сделать часть %1$s с тщательным ревью</string>
+    <string name="planPartLater">Ждёт в бэклоге, пока вы его запустите</string>
+    <string name="planPartLaterAfter">Ждёт в бэклоге, пока вы его запустите, и начнётся, только когда %1$s</string>
+    <string name="planPartLaterAfterAll">Ждёт в бэклоге, пока вы его запустите, и начнётся, только когда всё это выполнено:</string>
     <string name="planPartOnlyIf">Только если вы выберете «%1$s»</string>
     <string name="planPartPlansFirst">Сначала составляет план и спрашивает вас, прежде чем делать</string>
     <string name="planPartStartsAfter">Начнётся, когда %1$s</string>
@@ -5085,6 +5088,19 @@
     <string name="recordTagsEdit">Изменить метки</string>
     <string name="recordTagsFailed">Не удалось сохранить изменения меток.</string>
     <string name="recordTagsNone">Нет меток</string>
+    <string name="recordTreeAnswer">%2$s: %1$s</string>
+    <string name="recordTreeChose">Выбрано: %1$s</string>
+    <string name="recordTreeDecisions">Решения</string>
+    <string name="recordTreeDone">Готово</string>
+    <string name="recordTreeLabel">Дерево частей</string>
+    <string name="recordTreeLater">Позже</string>
+    <string name="recordTreeNow">Сейчас</string>
+    <plurals name="recordTreeStopped">
+        <item quantity="one">остановлена: %1$s</item>
+        <item quantity="few">остановлено: %1$s</item>
+        <item quantity="many">остановлено: %1$s</item>
+        <item quantity="other">остановлено: %1$s</item>
+    </plurals>
     <string name="recordTryAgain">Попробовать снова</string>
     <string name="recordUndated">Без даты · %1$s</string>
     <string name="recordUnreadable">Не удалось прочитать этот журнал.</string>
@@ -7713,7 +7729,7 @@
     <string name="settingsSubscriptionsOneAtATime">по одному за раз</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">по одному за раз · ни один не активен</string>
     <string name="settingsSubscriptionsPaused">на паузе</string>
-    <string name="settingsSubscriptionsPersonalResourcesDescription">Новые разговоры членов экипажа используют глобальные инструкции и навыки компьютера, где живёт ваш старпом, а также навыки плагинов агента, которые вы там включили. Другие компьютеры, выполняющие работу, хранят копию и получают её заново, только когда она меняется. Правила экипажа определяют доставку, а ваш файл задаёт стиль и подход к решениям.</string>
+    <string name="settingsSubscriptionsPersonalResourcesDescription">Новые разговоры членов экипажа и следующий разговор вашего старпома используют глобальные инструкции и навыки компьютера, где живёт ваш старпом, а также навыки плагинов агента, которые вы там включили. Ваши AGENTS.md и CLAUDE.md от Claude читаются вместе. Другие компьютеры, выполняющие работу, хранят копию и получают её заново, только когда она меняется. Правила экипажа определяют доставку, а ваши файлы задают стиль и подход к решениям.</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">Глобальные инструкции и навыки</string>
     <string name="settingsSubscriptionsReaderEmpty">Чтение лимита не нашло лимита, который можно показать, поэтому Accel его не измеряет.</string>
     <string name="settingsSubscriptionsReaderFailed">Чтение лимита остановилось с ошибкой, поэтому на этот раз лимит не прочитан.</string>

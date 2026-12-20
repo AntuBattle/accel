@@ -4,15 +4,15 @@ Settings → Intelligence's Global instructions and skills switch is off by defa
 The `personal-resources` action also lets the first mate change it when asked, through the shared catalog and its normal permission checks.
 The home persists it under `personal-resources` in SettingsStore and applies it when the supervisor opens a new crewmate session, including a reopened task.
 A running session keeps the choice it opened with; turning the switch off takes effect on the next session.
-The first mate and one-shot model calls do not read personal resources.
+The first mate reads them too, when its conversation opens (below); one-shot model calls do not.
 An administrator's `disablePersonalResources` key turns the switch off and read-only, and `disableClaudePluginSkills` leaves plugin skills out (`docs/managed-policy.md`, "The skill and personal-resource keys").
 
 ## The home's files
 
 The shared reader `src/core/session/personalResources.ts` runs inside each backend on the computer that holds the session.
 On the home it reads the home folder of that macOS user; on a computer that runs work it reads the home's set kept there (below), never that computer's own home folder.
-The first readable instruction file wins: `~/AGENTS.md`, `~/.claude/CLAUDE.md`, then `~/.codex/AGENTS.md`.
-An absent, unreadable, non-file or oversized candidate falls through to the next.
+`~/AGENTS.md` and `~/.claude/CLAUDE.md` are read together, in that order, each under its own path; `~/.codex/AGENTS.md` is read only when neither of them is readable.
+An absent, unreadable, non-file or oversized file is left out, and a file that is a link to, or a copy of, one already read adds nothing.
 The maximum is 128 KiB per instruction file or SKILL.md.
 The reader lists at most 256 skills directly beneath `~/.agents/skills`, then `~/.claude/skills`; the first folder holding a name wins.
 Project skill names take precedence over personal names, including in the personal workspace; under an administrator's `disableRepositorySkills` no project skill is listed, so none takes a name.
@@ -42,7 +42,7 @@ The skill digest adds each plugin's id, skill names and SKILL.md text hashes, ne
 
 ## One set, kept on each computer
 
-The home reads its own files as one set (`src/core/session/personalSet.ts`): the instruction file the reader picks and every file of each skill it lists, by their paths under the home folder, skipping a skill's own `.git` folder.
+The home reads its own files as one set (`src/core/session/personalSet.ts`): each instruction file the reader picks and every file of each skill it lists, by their paths under the home folder, skipping a skill's own `.git` folder.
 Each turned-on plugin's files that travel follow, under `.claude/plugins/<plugin id>/` laid out as inside the plugin, whatever version the home has, so an update is a new version of the set under the same paths and nothing is linked by hand.
 Its version is a fingerprint, the SHA-256 of each file's path, contents hash and executable bit in path order, so the same files give the same version on any computer.
 A set travels whole in one order, so it is held to half a connection frame; a skill or plugin that would take it past that stays out whole and is named in the home's log once each time that changes.
@@ -67,6 +67,16 @@ A conversation already open keeps what it opened with; the next one reads the ne
 When a crewmate's conversation opens with the switch on, the supervisor writes which version it read, and on which computer, to the task's timeline (`personal` in the note's data): another computer by its name, or `home` for the computer where the first mate lives.
 The Info tab names the newest of those as Global instructions and skills: the version's first twelve characters, since when the home has had it, and the computer, `home` worded as this computer in the window's language, or by the home's name in a view of it.
 A timeline's fold keeps the newest such version on its `compacted` row, so a long task still names it.
+
+## The first mate
+
+The first mate reads the same set on its home computer, on Pi, Claude and Antigravity seats alike, under the same switch and the same administrator keys (`FirstmatePersonal`, `src/core/orchestrator/firstmatePersonal.ts`).
+The home's own files are read through the crewmates' reader when the seat's conversation opens and held until the next one opens, so an edit never renews a conversation under way; turning the switch off or on takes effect the same way.
+The seat's served instructions, the door the runbook guide index also uses, gain a section: the instruction files, framed with a first-mate ranking, and a skill index of each skill's name and first description line, with plugin skills as `<plugin>:<skill>`.
+The first mate has no file read, so `app_state` read `personal.skill` answers one skill's SKILL.md whole by the name its index line gives, and it puts what a crewmate needs from the skill in that crewmate's brief.
+The instruction files are served up to 32 KiB, and the index up to 12 KiB with a count of the skills left out; the text says how many bytes of a file were not served.
+A seat's session that resumes under a changed section starts over through the existing renewal seam, as it does for a changed runbook index.
+The contract revision is `src/core/prompts/contract-revisions/first-mate-personal-skills.md`.
 
 ## Ranking
 
@@ -99,6 +109,7 @@ Its first prompt says why and points the crewmate at its task's record and earli
 
 ## Checks
 
+`firstmatePersonal.test.ts` covers the first mate's section, the held read, the skill read, the byte limit and the set carrying both instruction files.
 `personalResources.test.ts` covers discovery order, missing files, links, size caps, project name precedence and digest changes in disposable homes.
 It also covers plugins in disposable homes with a version 2 install record and a stand-in settings reader: on, off, unset with each default, blocked by the organization, an update's new folder with an unchanged digest, a plugin folder under `~/.claude/skills` and name precedence (`tests/helpers/claudePluginHome.ts` lays a plugin out as claude-security is).
 The Pi coding resource tests and Claude boxed-client integration tests inspect actual provider requests and skill loading, with personal hooks, environment and MCP kept out.

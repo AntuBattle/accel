@@ -93,6 +93,7 @@ import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhonePictureBudget
 import com.getinfinitary.kit.PhoneReach
 import com.getinfinitary.kit.PhoneRecord
+import com.getinfinitary.kit.PhoneRecordTree
 import com.getinfinitary.kit.PhoneRecordWords
 import com.getinfinitary.kit.PhoneRequest
 import com.getinfinitary.kit.PhoneSession
@@ -439,6 +440,8 @@ private fun InfoContent(session: PhoneSession, task: PhoneTask, now: Double, ope
         task.children?.takeIf { it.total > 0 }?.let { children ->
             Fact(PhoneMessages.`phoneRecordParts`(), "task-record-parts") {
                 Text(PhoneMessages.`phoneRecordPartsClosed`(`closed` = children.closed.toString(), `total` = children.total.toString()), style = PhoneFonts.callout, color = palette.text)
+                // A Mac from before the tree sends none: the count alone stays, as the desktop keeps its flat list.
+                task.tree?.takeIf { it.nodes.isNotEmpty() }?.let { PartsTree(PhoneRecordTree(task.id, it), openKey) }
             }
         }
         val fold = PhoneRecord.wordsFoldName(task)
@@ -891,3 +894,65 @@ private fun RecordBar(
 
 /** The steps a still-open wait holds back, as the Mac's record disables them; Show the card and Done stay pressable. */
 private val BLOCKED_STEPS = setOf(PhoneRecord.Next.start, PhoneRecord.Next.tryAgain, PhoneRecord.Next.`continue`, PhoneRecord.Next.startAgain)
+
+/**
+ * The parts tree as the Mac's record draws it (`RecordTree`): the parts grouped Now, Later and Done, each opening onto its
+ * own parts, then the captain's choices. A row opens that part's record; a part with parts of its own opens and closes on
+ * the arrow beside it, and the Stopped row folds the dropped ones.
+ */
+@Composable
+private fun PartsTree(layout: PhoneRecordTree, openKey: (String) -> Unit) {
+    val palette = LocalPalette.current
+    val opened = remember { mutableStateMapOf<String, Boolean>() }
+    Column(Modifier.fillMaxWidth().semantics { contentDescription = PhoneMessages.`recordTreeLabel`() }.testTag("task-record-tree"),
+        verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+        for (section in layout.sections) {
+            val title = when (section) {
+                PhoneRecordTree.Section.now -> PhoneMessages.`recordTreeNow`()
+                PhoneRecordTree.Section.later -> PhoneMessages.`recordTreeLater`()
+                PhoneRecordTree.Section.done -> PhoneMessages.`recordTreeDone`()
+            }
+            Text(title, style = PhoneFonts.caption, color = palette.secondary, modifier = Modifier.semantics { heading() }.testTag("task-record-tree-${section.name}"))
+            for (line in layout.lines(section, opened)) {
+                val node = line.node
+                val open = opened[line.id] ?: layout.openByDefault(line.id)
+                Row(
+                    Modifier.fillMaxWidth().padding(start = (PhoneTheme.space3.value * (line.depth - 1)).dp).heightIn(min = 44.dp)
+                        .clickable(role = Role.Button) { if (node != null) openKey(node.key) else opened[line.id] = !open }
+                        .testTag("task-record-tree-row-${node?.key ?: line.id}"),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
+                ) {
+                    if (line.hasParts) {
+                        Text(if (open) "▾" else "▸", style = PhoneFonts.caption, color = palette.muted,
+                            modifier = Modifier.clickable(role = Role.Button) { opened[line.id] = !open }.padding(PhoneTheme.space2)
+                                .semantics { stateDescription = if (open) PhoneMessages.`phoneTasksGroupExpanded`() else PhoneMessages.`phoneTasksGroupCollapsed`() }
+                                .testTag("task-record-tree-toggle-${node?.key ?: line.id}"))
+                    }
+                    if (node == null) {
+                        Text(PhoneMessages.`recordTreeStopped`(`count` = line.stopped), style = PhoneFonts.callout, color = palette.muted)
+                    } else {
+                        TaskMark(PhoneTaskFacts.Status(node.mark, node.word, node.wait.orEmpty(), false, null, null, null))
+                        Text(node.key, style = PhoneFonts.mono, color = palette.muted)
+                        Text(node.title, style = PhoneFonts.callout, color = palette.text, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(node.word, style = PhoneFonts.caption, color = palette.muted)
+                    }
+                }
+            }
+        }
+        val decisions = layout.decisions
+        if (decisions.isNotEmpty()) {
+            Text(PhoneMessages.`recordTreeDecisions`(), style = PhoneFonts.caption, color = palette.secondary,
+                modifier = Modifier.semantics { heading() }.testTag("task-record-tree-decisions"))
+            for (decision in decisions) {
+                Column(Modifier.fillMaxWidth().testTag("task-record-tree-decision-${decision.choice.cardId}")) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+                        decision.key?.let { Text(it, style = PhoneFonts.mono, color = palette.muted) }
+                        Text(decision.choice.cardTitle, style = PhoneFonts.callout, color = palette.text)
+                    }
+                    for (line in decision.lines) Text(line, style = PhoneFonts.caption, color = palette.secondary)
+                }
+            }
+        }
+    }
+}

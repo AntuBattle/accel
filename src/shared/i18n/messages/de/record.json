@@ -212,6 +212,18 @@
   "recordTagsEdit": "Tags bearbeiten",
   "recordTagsFailed": "Deine Änderung an den Tags konnte nicht gespeichert werden.",
   "recordTagsNone": "Keine Tags",
+  "recordTreeAnswer": "{question}: {labels}",
+  "recordTreeChose": "Gewählt: {label}",
+  "recordTreeDecisions": "Entscheidungen",
+  "recordTreeDone": "Erledigt",
+  "recordTreeLabel": "Teilebaum",
+  "recordTreeLater": "Später",
+  "recordTreeNow": "Jetzt",
+  "recordTreeStopped": {
+    "plural": "count",
+    "one": "{count} gestoppt",
+    "other": "{count} gestoppt"
+  },
   "recordTryAgain": "Erneut versuchen",
   "recordUndated": "Ohne Datum · {summary}",
   "recordUnreadable": "Dieses Protokoll konnte nicht gelesen werden.",

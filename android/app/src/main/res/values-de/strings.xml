@@ -4349,6 +4349,9 @@
     <string name="planNeedTaskMergedFor">%1$s „%2$s“ zusammengeführt ist (für %3$s)</string>
     <string name="planPartAnswers">Findet die Antwort und ändert nichts</string>
     <string name="planPartCareful">Teil %1$s mit sorgfältigem Review bauen</string>
+    <string name="planPartLater">Wartet im Backlog auf dein Starten</string>
+    <string name="planPartLaterAfter">Wartet im Backlog auf dein Starten und startet erst, sobald %1$s</string>
+    <string name="planPartLaterAfterAll">Wartet im Backlog auf dein Starten und startet erst, sobald all das erledigt ist:</string>
     <string name="planPartOnlyIf">Nur wenn du „%1$s“ wählst</string>
     <string name="planPartPlansFirst">Plant zuerst und fragt dich, bevor er baut</string>
     <string name="planPartStartsAfter">Startet, sobald %1$s</string>
@@ -4731,6 +4734,17 @@
     <string name="recordTagsEdit">Tags bearbeiten</string>
     <string name="recordTagsFailed">Deine Änderung an den Tags konnte nicht gespeichert werden.</string>
     <string name="recordTagsNone">Keine Tags</string>
+    <string name="recordTreeAnswer">%2$s: %1$s</string>
+    <string name="recordTreeChose">Gewählt: %1$s</string>
+    <string name="recordTreeDecisions">Entscheidungen</string>
+    <string name="recordTreeDone">Erledigt</string>
+    <string name="recordTreeLabel">Teilebaum</string>
+    <string name="recordTreeLater">Später</string>
+    <string name="recordTreeNow">Jetzt</string>
+    <plurals name="recordTreeStopped">
+        <item quantity="one">%1$s gestoppt</item>
+        <item quantity="other">%1$s gestoppt</item>
+    </plurals>
     <string name="recordTryAgain">Erneut versuchen</string>
     <string name="recordUndated">Ohne Datum · %1$s</string>
     <string name="recordUnreadable">Dieses Protokoll konnte nicht gelesen werden.</string>
@@ -7253,7 +7267,7 @@
     <string name="settingsSubscriptionsOneAtATime">jeweils eines</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">jeweils eines · keines aktiv</string>
     <string name="settingsSubscriptionsPaused">pausiert</string>
-    <string name="settingsSubscriptionsPersonalResourcesDescription">Neue Unterhaltungen von Crewmitgliedern verwenden die globalen Anweisungen und Skills auf dem Computer, auf dem dein erster Offizier lebt, samt den Skills der Agenten-Plugins, die du dort eingeschaltet hast. Andere Computer, die Arbeit ausführen, behalten eine Kopie, die nur nach einer Änderung neu gesendet wird. Die Crew-Regeln bestimmen die Lieferung; deine Datei leitet Stil und Urteil.</string>
+    <string name="settingsSubscriptionsPersonalResourcesDescription">Neue Unterhaltungen von Crewmitgliedern und die nächste Unterhaltung deines ersten Offiziers verwenden die globalen Anweisungen und Skills auf dem Computer, auf dem dein erster Offizier lebt, samt den Skills der Agenten-Plugins, die du dort eingeschaltet hast. Deine AGENTS.md und Claude-CLAUDE.md werden zusammen gelesen. Andere Computer, die Arbeit ausführen, behalten eine Kopie, die nur nach einer Änderung neu gesendet wird. Die Crew-Regeln bestimmen die Lieferung; deine Dateien leiten Stil und Urteil.</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">Globale Anweisungen und Skills</string>
     <string name="settingsSubscriptionsReaderEmpty">Dein Kontingent-Leser hat kein Kontingent zum Anzeigen gefunden, daher misst Accel es nicht.</string>
     <string name="settingsSubscriptionsReaderFailed">Dein Kontingent-Leser wurde mit einem Fehler beendet, daher wurde das Kontingent diesmal nicht gelesen.</string>

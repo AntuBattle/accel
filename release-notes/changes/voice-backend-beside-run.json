@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "voice-backend-beside-run",
+      "kind": "fix",
+      "area": "message-box",
+      "title": "Dictation uses the transcription you chose",
+      "body": "With your first mate running in the background, every clip went to Built-in, whatever Settings → General's Voice transcription said. The local engine for Intel graphics and a speech server you run now take your clips when you choose them.",
+      "noPicture": "No screen changes: the clip goes to the chosen transcription instead of Built-in.",
+      "noDocsSite": "The docs site already says a chosen transcription takes the next clip; this fix makes that true with the first mate in the background.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

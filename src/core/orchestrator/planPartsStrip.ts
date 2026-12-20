@@ -272,16 +272,24 @@ export function planPartsStrip(
       );
     }
     tagWait(part, needs, waits);
-    const starts = list(
-      said("planPartStartsAtApproval"),
-      (need) => said("planPartStartsAfter", { need }),
-      said(
-        approvals.length > 1 && !carried
-          ? "planPartStartsAfterAllButOne"
-          : "planPartStartsAfterAll",
-      ),
-      needs,
-    );
+    // A later part files on request, so its row says it waits for the Start whatever its needs.
+    const starts = part.later
+      ? list(
+          said("planPartLater"),
+          (need) => said("planPartLaterAfter", { need }),
+          said("planPartLaterAfterAll"),
+          needs,
+        )
+      : list(
+          said("planPartStartsAtApproval"),
+          (need) => said("planPartStartsAfter", { need }),
+          said(
+            approvals.length > 1 && !carried
+              ? "planPartStartsAfterAllButOne"
+              : "planPartStartsAfterAll",
+          ),
+          needs,
+        );
     const onlyIf = onlyIfLine(part.when);
     const plans =
       part.kind === "plan"

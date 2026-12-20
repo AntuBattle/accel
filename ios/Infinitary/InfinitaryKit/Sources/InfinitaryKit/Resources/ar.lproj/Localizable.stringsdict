@@ -4251,6 +4251,30 @@
       <string>عرض الأقدم · %1$ld</string>
     </dict>
   </dict>
+  <key>recordTreeStopped</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld متوقفة</string>
+      <key>one</key>
+      <string>%1$ld متوقفة</string>
+      <key>two</key>
+      <string>%1$ld متوقفة</string>
+      <key>few</key>
+      <string>%1$ld متوقفة</string>
+      <key>many</key>
+      <string>%1$ld متوقفة</string>
+      <key>other</key>
+      <string>%1$ld متوقفة</string>
+    </dict>
+  </dict>
   <key>recordUsesMore</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

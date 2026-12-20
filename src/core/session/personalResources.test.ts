@@ -28,7 +28,15 @@ it("reads only the chosen local file and skill folders, honoring order, links, c
   put(join(home, ".agents", "skills", "oversize", "SKILL.md"), "x".repeat(PERSONAL_FILE_BYTES + 1));
   put(join(home, ".claude", "settings.json"), "not JSON, never read");
   const first = personalResources(home);
-  expect(first.instructions).toEqual({ path: join(home, "AGENTS.md"), content: "home winner" });
+  // The captain: "AGENTS.md and CLAUDE.md as you described, for crewmates and agents".
+  expect(first.instructionFiles).toEqual([
+    { path: join(home, "AGENTS.md"), content: "home winner" },
+    { path: join(home, ".claude", "CLAUDE.md"), content: "claude fallback" },
+  ]);
+  expect(first.instructions).toEqual({
+    path: `${join(home, "AGENTS.md")}, ${join(home, ".claude", "CLAUDE.md")}`,
+    content: `<!-- ${join(home, "AGENTS.md")} -->\nhome winner\n\n<!-- ${join(home, ".claude", "CLAUDE.md")} -->\nclaude fallback`,
+  });
   expect(first.skills).toEqual([
     { name: "same", dir: join(home, ".agents", "skills", "same") },
     { name: "unique", dir: join(home, ".claude", "skills", "unique") },
@@ -47,6 +55,27 @@ it("reads only the chosen local file and skill folders, honoring order, links, c
   put(join(otherHome, "AGENTS.md"), "other Mac's rules");
   expect(personalResources(otherHome).instructions?.content).toBe("other Mac's rules");
   expect(personalResources(otherHome).skills).toEqual([]);
+});
+
+it("reads AGENTS.md and CLAUDE.md once each when one is a link to, or a copy of, the other", () => {
+  const home = scratchDir("fm-personal-same-file-");
+  put(join(home, "AGENTS.md"), "one set of rules");
+  mkdirSync(join(home, ".claude"), { recursive: true });
+  symlinkSync(join(home, "AGENTS.md"), join(home, ".claude", "CLAUDE.md"));
+  expect(personalResources(home).instructionFiles).toEqual([
+    { path: join(home, "AGENTS.md"), content: "one set of rules" },
+  ]);
+  rmSync(join(home, ".claude", "CLAUDE.md"));
+  put(join(home, ".claude", "CLAUDE.md"), "one set of rules");
+  expect(personalResources(home).instructions).toEqual({
+    path: join(home, "AGENTS.md"),
+    content: "one set of rules",
+  });
+  put(join(home, ".claude", "CLAUDE.md"), "other rules");
+  expect(personalResources(home).instructionFiles.map((file) => file.content)).toEqual([
+    "one set of rules",
+    "other rules",
+  ]);
 });
 
 // The captain's answer on the review of INF-1894: "Keep the skill in your skills

@@ -11,7 +11,7 @@ import { type Reasoning, reasoningSchema } from "@shared/reasoning";
 import { type TaskHold, taskHoldWords } from "@shared/taskHold";
 import { planOf } from "@shared/taskPlan";
 import { effectiveTaskPolicies } from "@shared/taskPolicies";
-import { isUnstartedWork, type TaskDetail, type TaskEventView } from "@shared/tasks";
+import { isUnstartedWork, type TaskDetail, type TaskEventView, type TaskTree } from "@shared/tasks";
 import { renderKeptAppToolMentions } from "../axi/appToolWords";
 import { sameFilesOf } from "../orchestrator/reviewCarry";
 import { askReceipt } from "../storage/askStore";
@@ -23,6 +23,7 @@ import { openWorkUnderFinished, settlePartsStatus } from "./partsStatus";
 import { type ConcernedEventView, condenseActivity } from "./recordActivity";
 import type { TaskProtocolOptions } from "./taskProtocolOptions";
 import { TaskService } from "./taskService";
+import { choicesOf, treeNodesOf } from "./taskTree";
 import { crewFilingOrigin, graphFor, type LiveFacts, tiersOf, viewOf } from "./taskView";
 
 /**
@@ -101,6 +102,8 @@ export function taskDetailOf(
   const view = moved.get(id) ?? own;
   const parts = read.map((part) => moved.get(part.id) ?? part);
   const partsUnderFinished = openWorkUnderFinished(parts, under);
+  const tree =
+    partRows.length > 0 ? treeOf(options, record, deeper, partRows, liveFacts) : undefined;
   const origin = crewFilingOrigin(record, graph);
   const timeline = tasks.timeline(id);
   const why = timeline.find((event) => typeof event.data?.why === "string")?.data?.why;
@@ -216,6 +219,7 @@ export function taskDetailOf(
     ...(cost ? { cost } : {}),
     ...(parts.length > 0 ? { parts } : {}),
     ...(partsUnderFinished.length > 0 ? { partsUnderFinished } : {}),
+    ...(tree ? { tree } : {}),
     intent: record.intent,
     liveValidation: proof,
     // The rigor the host derived at dispatch (delivery rigor phase 2), off
@@ -276,6 +280,38 @@ export function taskDetailOf(
     ...(browser ? { browser } : {}),
     ...(options.browserDisabled?.(id) ? { browserDisabled: true as const } : {}),
   };
+}
+
+/**
+ * The record's whole tree: every task under it read once, closed ones
+ * included, so the record draws its history and not only its open work
+ * (`docs/task-record.md`, "The parts tree"). The captain's choices come from
+ * each task's own timeline, the record's first.
+ */
+function treeOf(
+  options: TaskProtocolOptions,
+  record: TaskRecord,
+  deeper: readonly TaskRecord[],
+  partRows: readonly TaskRecord[],
+  liveFacts: (record: TaskRecord) => LiveFacts,
+): TaskTree {
+  const { tasks } = options;
+  const rows = [...partRows, ...deeper];
+  const graph = graphFor(options, [record, ...rows]);
+  const rowTiers = tiersOf(options, rows);
+  const views = new Map(
+    [record, ...rows].map(
+      (row) => [row.id, viewOf(options, row, graph, rowTiers, liveFacts(row))] as const,
+    ),
+  );
+  const moved = settlePartsStatus(views);
+  const settled = new Map([...views].map(([id, view]) => [id, moved.get(id) ?? view] as const));
+  const nodes = treeNodesOf(record.id, settled, (id) => tasks.graph.children(id));
+  const card = options.cards.get;
+  const choices = [record, ...rows].flatMap((row) =>
+    choicesOf(row.id, tasks.timeline(row.id), (id) => card?.(id)),
+  );
+  return { nodes, choices: choices.sort((a, b) => a.at - b.at) };
 }
 
 /**

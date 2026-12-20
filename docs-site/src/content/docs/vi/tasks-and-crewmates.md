@@ -11,7 +11,7 @@ source:
   "#a-tasks-card":
     "4364e2928c2d27d5"
   "#a-task-split-into-parts":
-    "9be64c333b17ce3a"
+    "7f969e7b0a444851"
   "#tags":
     "6bed00f97966b8f6"
   "#steering-a-crewmate":
@@ -151,10 +151,11 @@ Một thẻ mục chỉ xuất hiện khi tác vụ có gì đó để hiển th
 
 ## Một tác vụ được chia thành nhiều phần {#a-task-split-into-parts}
 
-Trên thẻ mục **Thông tin** của một tác vụ được chia thành nhiều phần, hàng **Các phần** đếm các phần đã đóng và liệt kê mọi phần kèm trạng thái, theo thứ tự chúng được tạo.
-Nhấn vào con số để gấp danh sách lại, và nhấn lần nữa để mở ra.
-Khi có hơn tám phần, các phần đã đóng được gấp lại sau một dòng mà bạn có thể mở.
-Để mở thẻ của một phần, hãy nhấp vào phần đó, hoặc di chuyển tới nó bằng bàn phím và nhấn Enter; bắt đầu hoặc trả lời nó tại đó.
+Trên thẻ mục **Thông tin** của một tác vụ được chia thành nhiều phần, hàng **Các phần** đếm các phần đã đóng và hiện toàn bộ cây bên dưới tác vụ: các phần của nó, phần của các phần đó, cứ thế ở mọi độ sâu.
+Các phần được xếp vào **Bây giờ** (đã bắt đầu, đang xếp hàng hoặc đang chờ bạn), **Sau** (chờ bạn nhấn **Bắt đầu**) và **Xong**, còn các phần đã dừng được gấp thành một dòng ở cuối mục Xong.
+Nhấn vào con số để gấp cây lại, và nhấn lần nữa để mở ra.
+Để đi trong cây bằng bàn phím, nhấn Tab để tới cây, ↑ và ↓ để chuyển giữa các phần, → để mở các phần của một phần, ← để quay về phần chứa nó, và Enter để mở thẻ của phần; bắt đầu hoặc trả lời nó tại đó.
+Dưới cây, **Quyết định** liệt kê những gì bạn đã chọn trên thẻ của các tác vụ trong cây.
 
 Một tác vụ trong kho chờ của bạn có các phần làm công việc sẽ không bao giờ yêu cầu **Bắt đầu** của riêng nó.
 Thay vào đó, phần đầu thẻ mục **Thông tin** cho biết các phần của nó đang chờ gì, chẳng hạn “Phần cuối cùng của nó đang chờ bạn nhấn Bắt đầu”, và tác vụ tự đóng khi các phần của nó đóng.

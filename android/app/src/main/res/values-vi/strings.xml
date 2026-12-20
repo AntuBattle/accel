@@ -4203,6 +4203,9 @@
     <string name="planNeedTaskMergedFor">%1$s “%2$s” được gộp, để %3$s</string>
     <string name="planPartAnswers">Tìm câu trả lời và không thay đổi gì</string>
     <string name="planPartCareful">Xây dựng phần %1$s kèm lượt rà soát cẩn thận</string>
+    <string name="planPartLater">Chờ trong kho chờ đến khi bạn bắt đầu</string>
+    <string name="planPartLaterAfter">Chờ trong kho chờ đến khi bạn bắt đầu, và chỉ bắt đầu sau khi %1$s</string>
+    <string name="planPartLaterAfterAll">Chờ trong kho chờ đến khi bạn bắt đầu, và chỉ bắt đầu sau tất cả các mục sau:</string>
     <string name="planPartOnlyIf">Chỉ khi bạn chọn “%1$s”</string>
     <string name="planPartPlansFirst">Lập kế hoạch trước và hỏi bạn trước khi xây dựng</string>
     <string name="planPartStartsAfter">Bắt đầu sau khi %1$s</string>
@@ -4554,6 +4557,16 @@
     <string name="recordTagsEdit">Sửa nhãn</string>
     <string name="recordTagsFailed">Không thể lưu thay đổi đối với các nhãn.</string>
     <string name="recordTagsNone">Chưa gắn nhãn</string>
+    <string name="recordTreeAnswer">%2$s: %1$s</string>
+    <string name="recordTreeChose">Đã chọn %1$s</string>
+    <string name="recordTreeDecisions">Quyết định</string>
+    <string name="recordTreeDone">Xong</string>
+    <string name="recordTreeLabel">Cây các phần</string>
+    <string name="recordTreeLater">Sau</string>
+    <string name="recordTreeNow">Bây giờ</string>
+    <plurals name="recordTreeStopped">
+        <item quantity="other">%1$s đã dừng</item>
+    </plurals>
     <string name="recordTryAgain">Thử lại</string>
     <string name="recordUndated">Không ghi ngày · %1$s</string>
     <string name="recordUnreadable">Không thể đọc hồ sơ này.</string>
@@ -7023,7 +7036,7 @@
     <string name="settingsSubscriptionsOneAtATime">mỗi lần một</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">mỗi lần một · chưa có cái nào đang dùng</string>
     <string name="settingsSubscriptionsPaused">tạm dừng</string>
-    <string name="settingsSubscriptionsPersonalResourcesDescription">Các cuộc trò chuyện mới của thủy thủ dùng chỉ dẫn và kỹ năng chung của máy tính nơi thuyền phó ở, cùng kỹ năng của các plugin tác nhân bạn đã bật ở đó. Các máy tính khác chạy việc sẽ giữ một bản sao, chỉ gửi lại khi có thay đổi. Quy tắc thủy thủ đoàn điều phối việc bàn giao; tệp của bạn định hướng phong cách và đánh giá.</string>
+    <string name="settingsSubscriptionsPersonalResourcesDescription">Các cuộc trò chuyện mới của thủy thủ và cuộc trò chuyện kế tiếp của thuyền phó dùng chỉ dẫn và kỹ năng chung của máy tính nơi thuyền phó ở, cùng kỹ năng của các plugin tác nhân bạn đã bật ở đó. AGENTS.md và CLAUDE.md của Claude được đọc cùng nhau. Các máy tính khác chạy việc sẽ giữ một bản sao, chỉ gửi lại khi có thay đổi. Quy tắc thủy thủ đoàn điều phối việc bàn giao; các tệp của bạn định hướng phong cách và đánh giá.</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">Chỉ dẫn và kỹ năng chung</string>
     <string name="settingsSubscriptionsReaderEmpty">Trình đọc hạn mức của bạn không thấy hạn mức nào để hiển thị, nên Accel không đo mục này.</string>
     <string name="settingsSubscriptionsReaderFailed">Trình đọc hạn mức của bạn dừng vì gặp sự cố, nên lần này chưa đọc được hạn mức.</string>

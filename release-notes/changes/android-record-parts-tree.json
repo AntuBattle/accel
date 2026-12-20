@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-record-parts-tree",
+      "reason": "On Android, a parent's record draws its whole tree of parts, as the desktop's does, and the Tasks search matches every word in any order; no Android build is released to anyone yet, so nobody using Infinitary can see it."
+    }
+  ]
+}

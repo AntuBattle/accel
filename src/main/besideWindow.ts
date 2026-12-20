@@ -29,6 +29,7 @@ import {
 } from "@shared/ownWindow";
 import { type ShellPreferences, shellPreferencesSchema } from "@shared/preferences";
 import type { UpdateStatus } from "@shared/update";
+import { DEFAULT_VOICE_BACKEND, type VoiceBackend, voiceBackendSchema } from "@shared/voiceBackend";
 import type { WindowKeyReminders } from "@shared/windowAnswer";
 import {
   commandNotice,
@@ -191,6 +192,8 @@ export class BesideWindow {
   private readonly asked: AskedInstall;
   /** The first mate's dictation switch, as last read or told. */
   private dictation = false;
+  /** The first mate's transcription backend, as last read or told: this program transcribes the clips. */
+  private voice: VoiceBackend = DEFAULT_VOICE_BACKEND;
   /** Whether this window is in front, as it last said; said again at each welcome. */
   private inFront = false;
   /** Whether someone is at this computer, as this program last read it; said again at each welcome. */
@@ -431,6 +434,10 @@ export class BesideWindow {
 
   dictationEnabled(): boolean {
     return this.dictation;
+  }
+
+  voiceBackend(): VoiceBackend {
+    return this.voice;
   }
 
   crewmatesDir(): string {
@@ -698,6 +705,11 @@ export class BesideWindow {
     const answer = await this.ask(channel, rawArgs, viewer);
     if (channel === "inf:settings:dictation:get" || channel === "inf:settings:dictation:set")
       this.dictation = (answer as InvokeResponse<"inf:settings:dictation:get">).enabled;
+    if (
+      channel === "inf:settings:voice-backend:get" ||
+      channel === "inf:settings:voice-backend:set"
+    )
+      this.voice = answer as InvokeResponse<"inf:settings:voice-backend:get">;
     return answer;
   }
 
@@ -797,6 +809,12 @@ export class BesideWindow {
       case "inf:settings:dictation": {
         const settings = dictationSettingsSchema.safeParse(payload);
         if (settings.success) this.dictation = settings.data.enabled;
+        break;
+      }
+      // Clips are transcribed in this program, by the backend the first mate keeps.
+      case "inf:settings:voice-backend": {
+        const backend = voiceBackendSchema.safeParse(payload);
+        if (backend.success) this.voice = backend.data;
         break;
       }
       // The first mate never posts: its cards' notifications are posted here.
@@ -1148,7 +1166,8 @@ export class BesideWindow {
   /**
    * What the window takes from its first mate at each welcome: it says it
    * is open, on this connection, then reads the look, the keys, the Dock
-   * choice and the dictation switch, and what the first mate shows now.
+   * choice, the dictation switch and the transcription backend, and what
+   * the first mate shows now.
    * False when its asks were refused because the link dropped before the
    * first mate answered them.
    */
@@ -1160,17 +1179,19 @@ export class BesideWindow {
       await ask("inf:own-window:here");
       if (this.inFront) this.sayFront(true);
       if (this.someoneHere !== null) this.sayHere(this.someoneHere);
-      const [look, keys, presence, dictation] = await Promise.all([
+      const [look, keys, presence, dictation, voice] = await Promise.all([
         ask("inf:shell:preferences"),
         ask("inf:settings:keys:get"),
         ask("inf:presence:get"),
         ask("inf:settings:dictation:get"),
+        ask("inf:settings:voice-backend:get"),
       ]);
       const theirs: ShellPreferences = shellPreferencesSchema.parse(look);
       // Keys the first mate could not read are never installed over the copy here.
       this.look.follow(theirs, keys.unreadable ? undefined : keys.saved);
       this.options.beside.presence.setShowInDock(presence.showInDock);
       this.dictation = dictation.enabled;
+      this.voice = voice;
     } catch (error) {
       // The copy kept here stands until the next welcome.
       if (error instanceof HomeOutOfReachError) {

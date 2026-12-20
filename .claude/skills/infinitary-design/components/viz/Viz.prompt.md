@@ -123,3 +123,11 @@ A script that steps a move itself reads `getComputedStyle(document.documentEleme
 Under reduced motion the frame zeroes every duration token, so a move that reads them is a cut; a duration written into the script keeps moving.
 Move with transitions or `requestAnimationFrame`, never a busy loop: a script that blocks is stopped after a few seconds.
 A moving figure's script runs a few hundred bytes to about 3 KB, inside the body's 64 KB.
+
+## Replays
+
+A run of many items - each of 800 lifts - is drawn as a replay, not as a still of one moment: the app's replay part (`<script data-inf-part="replay"></script>` beside a JSON data file, `docs/card-authoring.md` "Parts by reference").
+A grid has a square for each item; a timeline has a row for each item over time, up to 400 items.
+Each state takes one of the tone tokens - `ok`, `warn`, `danger`, `idle` (a hollow square), `accent` (the lit one, drawn outlined because `--accent` and `--ok` share a color) - so a square's color is real state, and the count in each state sits under the scrubber with its own mark (`✓ ! ✕ ○ ●`) so shape carries it too.
+The replay opens on the finished run and moves only on the press: **Play** is one pass, the arrow keys, Home and End step and jump, and under reduced motion every move is a cut.
+The still figure around it stays the explanation without the script.

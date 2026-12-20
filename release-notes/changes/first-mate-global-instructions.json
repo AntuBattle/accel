@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "first-mate-global-instructions",
+      "kind": "improvement",
+      "area": "firstmate",
+      "title": "Your first mate follows your global instructions and can read your skills",
+      "body": "With Global instructions and skills on, your first mate now reads the same global instructions your crewmates do, and can open one of your skills when it fits the work. Both your AGENTS.md and your Claude CLAUDE.md are read together now, by the first mate and by crewmates, whichever provider they run on.",
+      "noPicture": "The setting is the existing Global instructions and skills switch; what changes is what the first mate and crewmates are told, which shows only in their replies.",
+      "noDocsSite": "No docs site page describes the Global instructions and skills switch; the repository page on personal resources holds the details.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

@@ -32,6 +32,8 @@ source:
     "b8d71a7e044ef381"
   "#links-in-a-card":
     "385e226415cbfc72"
+  "#replays-in-a-card":
+    "33bfe864aca90a7a"
   "#merge-cards":
     "2d88f0eeb6edcf79"
   "#critique-a-plan":
@@ -257,6 +259,13 @@ Cela concerne les adresses qui commencent par https://, et les adresses http:// 
 Une longue adresse passe à la ligne dans la carte.
 Une adresse que l’app ne peut pas ouvrir reste du texte, dans la carte et dans son fil, pour ne jamais ressembler à un lien qui ne fait rien.
 Une adresse dans le fil d’une carte, dans vos réponses comme dans celles de l’équipage, s’ouvre de la même façon.
+
+## Rejouer dans une carte {#replays-in-a-card}
+
+Un équipier peut montrer une exécution comme un rejeu dans une carte : une grille avec un carré par élément, ou une frise avec une ligne par élément.
+Il s'ouvre sur l'exécution terminée. Appuie sur **Play** pour la voir une fois depuis le début, ou fais glisser le curseur jusqu'à n'importe quelle étape.
+**Previous step** et **Next step**, ou ← et →, avancent d'une étape, et Home et End vont au début et à la fin.
+Chaque étape affiche ses propres mots et le nombre d'éléments dans chaque état.
 
 ## Cartes de fusion {#merge-cards}
 

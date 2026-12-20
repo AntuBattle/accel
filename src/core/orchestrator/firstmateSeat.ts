@@ -111,6 +111,8 @@ type FirstmateSeatHost = {
     writingModel: () => WritingModel | undefined,
   ): ReturnType<typeof buildFirstmateTools>;
   sequences(): ServedSequences;
+  /** Reads the person's global instructions and skills, as a conversation opens (`sequences` then carries them). */
+  openPersonal(): Promise<void>;
   /** A new session read no context of this app's: the next input is complete. */
   contextChanged(): void;
   onSessionEvent(event: SessionEvent): void;
@@ -389,6 +391,7 @@ export class FirstmateSeat {
     );
     this.toolsSha = toolsFingerprint(tools);
     this.promptSha = firstmatePromptSha(binding.backend);
+    await this.host.openPersonal();
     const sequences = this.host.sequences();
     const session = await factory.open(
       seatSessionSpec({

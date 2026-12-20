@@ -18,6 +18,7 @@ import { UNMANAGED } from "@shared/managedPolicy";
 import type { PanelFiles } from "@shared/personal/panelFiles";
 import { DEFAULT_SHELL_PREFERENCES, type ShellPreferences } from "@shared/preferences";
 import { DEFAULT_TAILSCALE_STATUS, type TailscaleStatus } from "@shared/tailscale";
+import type { VoiceBackend } from "@shared/voiceBackend";
 import { WINDOW_ASK_LIVE, type WindowChannel } from "@shared/windowAsks";
 import { WORK_SETUP_LIVE } from "@shared/workSetup";
 import { afterEach, type Mock, vi } from "vitest";
@@ -302,7 +303,10 @@ export function ownCore(): OwnCore {
       sshConnections: ssh,
       // A reset's computers out of reach, which nothing here waits on.
       resetFarewells: { start: () => () => {}, resume: () => {} },
-      settings: { getDictation: () => ({ enabled: true }) },
+      settings: {
+        getDictation: () => ({ enabled: true }),
+        getVoiceBackend: (): VoiceBackend => ({ kind: "openvino" }),
+      },
       quota: { onWindowFocus: vi.fn(), onResumed: vi.fn() },
       personal: { framePanelDir: () => "/own/panels" },
       // What this program's window reads of its computer, for the phone (src/main/attendance.ts).

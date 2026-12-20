@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "later-plan-parts",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "A plan can put a phase off as its own task in the backlog",
+      "body": "When a plan puts a phase off, its card now lists that phase as a later part, and its row says it waits in the backlog for your Start. Approving the plan files it there under the plan's parent, so the phase no longer lives only in the card's words and its parent stays open until it closes.",
+      "noPicture": "The change is one line of words on a plan card's part row, shown only on a plan that puts a phase off.",
+      "noDocsSite": "The docs site pages describe plan cards and the backlog without listing each line of a part's row, so they stay true.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

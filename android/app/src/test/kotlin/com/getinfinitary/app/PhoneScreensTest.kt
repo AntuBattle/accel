@@ -435,6 +435,45 @@ class PhoneScreensTest : PhoneScreenFixture() {
         )) compose.onNodeWithTag("task-record-$tag").assertTextEquals(words)
     }
 
+    /**
+     * INA-29's parts tree on the phone: a parent whose detail carries `tree` draws its parts grouped Now and Done with the
+     * captain's choices under Decisions, and pressing a part's row opens that part's record. The tree is typed from the
+     * desktop's `taskTreeSchema`, its words from the catalog.
+     */
+    @Test fun aParentsRecordDrawsItsPartsTree() {
+        val case = StandInComputer.recorded("PhoneTaskFacts.generated.json")["cases"].list.single { it["name"].text == "waiting for your merge" }
+        fun part(id: String, key: String, parent: String, status: String, group: String?, mark: String, parts: Int = 0) = mapOf(
+            "id" to id, "parentId" to parent, "key" to key, "title" to "Part $key", "status" to status, "closedReason" to null,
+            "group" to group, "mark" to mark, "word" to status, "parts" to parts,
+        )
+        val parent = case["row"]!!.jsonObject
+        val parentId = parent["id"].text!!
+        val tree = mapOf(
+            "nodes" to listOf(
+                part("t-p1", "INA-91", parentId, "active", "working", "working", parts = 1),
+                part("t-p2", "INA-92", "t-p1", "open", "queued", "queued"),
+                part("t-p3", "INA-93", parentId, "done", "landed", "done"),
+            ),
+            "choices" to listOf(mapOf("taskId" to parentId, "cardId" to "c-plan", "cardTitle" to "Plan the parts", "chosen" to "Approve and build",
+                "answers" to emptyList<Any>(), "at" to 1)),
+        )
+        val task = JsonObject(parent + mapOf("waitingCardId" to JsonNull, "parentId" to JsonNull, "children" to StandInComputer.json(mapOf("total" to 3, "closed" to 1)),
+            "tree" to StandInComputer.json(tree)))
+        val board = JsonObject(reading("one project")["board"]!!.jsonObject + ("tasks" to JsonArray(listOf(task))))
+        inReach(StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to task)))
+        compose.onNodeWithTag("tab-tasks").performClick()
+        compose.onNodeWithTag("task-$parentId").performClick()
+        compose.onNodeWithTag("task-record-tree").assertIsDisplayed()
+        compose.onNodeWithTag("task-record-tree-now").assertIsDisplayed()
+        compose.onNodeWithTag("task-record-tree-done").assertIsDisplayed()
+        compose.onNodeWithTag("task-record-tree-row-INA-91").assertIsDisplayed()
+        compose.onNodeWithTag("task-record-tree-row-INA-92").assertIsDisplayed()
+        compose.onNodeWithTag("task-record-tree-decision-c-plan").assertIsDisplayed()
+        picture("task-record-tree")
+        compose.onNodeWithTag("task-record-tree-toggle-INA-91").performClick()
+        compose.onNodeWithTag("task-record-tree-row-INA-92").assertDoesNotExist()
+    }
+
     // The iPhone's priority mark on Android (INF-10606's mark, ported after INF-10377 merged): an urgent, high or low open
     // or active task draws the Mac's chevron between its status mark and its key, on its row and at the top of its record.
 

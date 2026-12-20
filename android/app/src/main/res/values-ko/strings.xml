@@ -4203,6 +4203,9 @@
     <string name="planNeedTaskMergedFor">%1$s ‘%2$s’이(가) 병합되면 (%3$s을(를) 위해)</string>
     <string name="planPartAnswers">답을 찾고, 아무것도 바꾸지 않아요</string>
     <string name="planPartCareful">%1$s번 부분을 신중한 검토를 거쳐 만들기</string>
+    <string name="planPartLater">백로그에서 내가 시작하기를 기다려요</string>
+    <string name="planPartLaterAfter">백로그에서 시작하기를 기다리고, %1$s 시작해요</string>
+    <string name="planPartLaterAfterAll">백로그에서 시작하기를 기다리고, 다음이 모두 끝나면 시작해요:</string>
     <string name="planPartOnlyIf">‘%1$s’을(를) 고른 경우에만</string>
     <string name="planPartPlansFirst">먼저 계획하고, 만들기 전에 물어봐요</string>
     <string name="planPartStartsAfter">%1$s 시작해요</string>
@@ -4554,6 +4557,16 @@
     <string name="recordTagsEdit">태그 편집</string>
     <string name="recordTagsFailed">태그 변경 사항을 저장하지 못했어요.</string>
     <string name="recordTagsNone">태그 없음</string>
+    <string name="recordTreeAnswer">%2$s: %1$s</string>
+    <string name="recordTreeChose">선택: %1$s</string>
+    <string name="recordTreeDecisions">결정</string>
+    <string name="recordTreeDone">완료</string>
+    <string name="recordTreeLabel">부분 트리</string>
+    <string name="recordTreeLater">나중에</string>
+    <string name="recordTreeNow">지금</string>
+    <plurals name="recordTreeStopped">
+        <item quantity="other">중단 %1$s개</item>
+    </plurals>
     <string name="recordTryAgain">다시 시도</string>
     <string name="recordUndated">날짜 없음 · %1$s</string>
     <string name="recordUnreadable">이 기록을 읽을 수 없었어요.</string>
@@ -7023,7 +7036,7 @@
     <string name="settingsSubscriptionsOneAtATime">한 번에 하나</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">한 번에 하나 · 활성 없음</string>
     <string name="settingsSubscriptionsPaused">일시 정지됨</string>
-    <string name="settingsSubscriptionsPersonalResourcesDescription">새 선원 대화는 일등항해사가 있는 컴퓨터의 전역 지침과 스킬, 그리고 거기서 켠 에이전트 플러그인의 스킬을 써요. 작업을 실행하는 다른 컴퓨터는 사본을 보관하고, 바뀔 때만 다시 받아요. 전달 방식은 선원 규칙이 정하고, 선장님의 파일은 스타일과 판단을 이끌어요.</string>
+    <string name="settingsSubscriptionsPersonalResourcesDescription">새 선원 대화와 일등항해사의 다음 대화는 일등항해사가 있는 컴퓨터의 전역 지침과 스킬, 그리고 거기서 켠 에이전트 플러그인의 스킬을 써요. AGENTS.md와 Claude의 CLAUDE.md는 함께 읽어요. 작업을 실행하는 다른 컴퓨터는 사본을 보관하고, 바뀔 때만 다시 받아요. 전달 방식은 선원 규칙이 정하고, 선장님의 파일은 스타일과 판단을 이끌어요.</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">전역 지침과 스킬</string>
     <string name="settingsSubscriptionsReaderEmpty">한도 리더가 보여 줄 한도를 찾지 못해 Accel가 이 한도를 측정하지 않습니다.</string>
     <string name="settingsSubscriptionsReaderFailed">한도 리더가 오류로 멈춰 이번에는 한도를 읽지 못했습니다.</string>

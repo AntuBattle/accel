@@ -4203,6 +4203,9 @@
     <string name="planNeedTaskMergedFor">%1$s「%2$s」合併（為了%3$s）</string>
     <string name="planPartAnswers">找出答案，不做任何變更</string>
     <string name="planPartCareful">以謹慎審查建置第 %1$s 部分</string>
+    <string name="planPartLater">在待辦清單中等你開始</string>
+    <string name="planPartLaterAfter">在待辦清單中等你開始，且等%1$s後才會開始</string>
+    <string name="planPartLaterAfterAll">在待辦清單中等你開始，且以下全部完成後才會開始：</string>
     <string name="planPartOnlyIf">只有在你選擇「%1$s」時</string>
     <string name="planPartPlansFirst">先做計畫，開始建置前會問你</string>
     <string name="planPartStartsAfter">等%1$s後開始</string>
@@ -4554,6 +4557,16 @@
     <string name="recordTagsEdit">編輯標籤</string>
     <string name="recordTagsFailed">無法儲存你對標籤的變更。</string>
     <string name="recordTagsNone">沒有標籤</string>
+    <string name="recordTreeAnswer">%2$s：%1$s</string>
+    <string name="recordTreeChose">選擇了 %1$s</string>
+    <string name="recordTreeDecisions">決定</string>
+    <string name="recordTreeDone">已完成</string>
+    <string name="recordTreeLabel">部分樹</string>
+    <string name="recordTreeLater">稍後</string>
+    <string name="recordTreeNow">現在</string>
+    <plurals name="recordTreeStopped">
+        <item quantity="other">已停止 %1$s 個</item>
+    </plurals>
     <string name="recordTryAgain">再試一次</string>
     <string name="recordUndated">無日期 · %1$s</string>
     <string name="recordUnreadable">無法讀取這份紀錄。</string>
@@ -7023,7 +7036,7 @@
     <string name="settingsSubscriptionsOneAtATime">一次一個</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">一次一個 · 無目前帳號</string>
     <string name="settingsSubscriptionsPaused">已暫停</string>
-    <string name="settingsSubscriptionsPersonalResourcesDescription">新的船員對話會使用你的大副所在電腦上的全域指示和技能，以及你在那裡開啟的代理程式外掛的技能。執行工作的其他電腦會保留一份副本，只在內容變更時重新傳送。船員規則決定交付方式；你的檔案引導風格和判斷。</string>
+    <string name="settingsSubscriptionsPersonalResourcesDescription">新的船員對話和你的大副的下一次對話，會使用你的大副所在電腦上的全域指示和技能，以及你在那裡開啟的代理程式外掛的技能。AGENTS.md 和 Claude 的 CLAUDE.md 會一起讀取。執行工作的其他電腦會保留一份副本，只在內容變更時重新傳送。船員規則決定交付方式；你的檔案引導風格和判斷。</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">全域指示和技能</string>
     <string name="settingsSubscriptionsReaderEmpty">你的額度讀取器沒有找到可顯示的額度，因此 Accel 不測量它。</string>
     <string name="settingsSubscriptionsReaderFailed">你的額度讀取器因發生錯誤而停止，因此這次沒有讀取額度。</string>

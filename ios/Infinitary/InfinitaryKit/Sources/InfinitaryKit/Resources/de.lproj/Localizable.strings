@@ -3762,6 +3762,9 @@
 "planNeedTaskMergedFor" = "%1$@ „%2$@“ zusammengeführt ist (für %3$@)";
 "planPartAnswers" = "Findet die Antwort und ändert nichts";
 "planPartCareful" = "Teil %1$@ mit sorgfältigem Review bauen";
+"planPartLater" = "Wartet im Backlog auf dein Starten";
+"planPartLaterAfter" = "Wartet im Backlog auf dein Starten und startet erst, sobald %1$@";
+"planPartLaterAfterAll" = "Wartet im Backlog auf dein Starten und startet erst, sobald all das erledigt ist:";
 "planPartOnlyIf" = "Nur wenn du „%1$@“ wählst";
 "planPartPlansFirst" = "Plant zuerst und fragt dich, bevor er baut";
 "planPartStartsAfter" = "Startet, sobald %1$@";
@@ -4020,6 +4023,13 @@
 "recordTagsEdit" = "Tags bearbeiten";
 "recordTagsFailed" = "Deine Änderung an den Tags konnte nicht gespeichert werden.";
 "recordTagsNone" = "Keine Tags";
+"recordTreeAnswer" = "%2$@: %1$@";
+"recordTreeChose" = "Gewählt: %1$@";
+"recordTreeDecisions" = "Entscheidungen";
+"recordTreeDone" = "Erledigt";
+"recordTreeLabel" = "Teilebaum";
+"recordTreeLater" = "Später";
+"recordTreeNow" = "Jetzt";
 "recordTryAgain" = "Erneut versuchen";
 "recordUndated" = "Ohne Datum · %1$@";
 "recordUnreadable" = "Dieses Protokoll konnte nicht gelesen werden.";
@@ -6330,7 +6340,7 @@
 "settingsSubscriptionsOneAtATime" = "jeweils eines";
 "settingsSubscriptionsOneAtATimeNoneActive" = "jeweils eines · keines aktiv";
 "settingsSubscriptionsPaused" = "pausiert";
-"settingsSubscriptionsPersonalResourcesDescription" = "Neue Unterhaltungen von Crewmitgliedern verwenden die globalen Anweisungen und Skills auf dem Computer, auf dem dein erster Offizier lebt, samt den Skills der Agenten-Plugins, die du dort eingeschaltet hast. Andere Computer, die Arbeit ausführen, behalten eine Kopie, die nur nach einer Änderung neu gesendet wird. Die Crew-Regeln bestimmen die Lieferung; deine Datei leitet Stil und Urteil.";
+"settingsSubscriptionsPersonalResourcesDescription" = "Neue Unterhaltungen von Crewmitgliedern und die nächste Unterhaltung deines ersten Offiziers verwenden die globalen Anweisungen und Skills auf dem Computer, auf dem dein erster Offizier lebt, samt den Skills der Agenten-Plugins, die du dort eingeschaltet hast. Deine AGENTS.md und Claude-CLAUDE.md werden zusammen gelesen. Andere Computer, die Arbeit ausführen, behalten eine Kopie, die nur nach einer Änderung neu gesendet wird. Die Crew-Regeln bestimmen die Lieferung; deine Dateien leiten Stil und Urteil.";
 "settingsSubscriptionsPersonalResourcesTitle" = "Globale Anweisungen und Skills";
 "settingsSubscriptionsReaderEmpty" = "Dein Kontingent-Leser hat kein Kontingent zum Anzeigen gefunden, daher misst Accel es nicht.";
 "settingsSubscriptionsReaderFailed" = "Dein Kontingent-Leser wurde mit einem Fehler beendet, daher wurde das Kontingent diesmal nicht gelesen.";

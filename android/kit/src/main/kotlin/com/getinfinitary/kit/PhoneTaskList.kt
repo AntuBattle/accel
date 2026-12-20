@@ -151,13 +151,21 @@ class PhoneTaskList(
      */
     val tag: String?
     private val projectNames: Map<String, String>
+    private val keys: Map<String, String> = (board?.tasks.orEmpty() + earlier).associate { it.id to it.key }
+
+    /**
+     * The key of the parent a search's older match is a part of, when the phone holds that parent's row or found it too
+     * (the Mac's board Earlier tiles, `boardEarlierOf`); null on any other row and when the parent's key is unknown.
+     */
+    fun partOf(row: Row, part: Part): String? =
+        if (part.section == Section.earlier) row.task.parentId?.let { keys[it] } else null
 
     init {
         val tasks = board?.tasks.orEmpty()
         val groups = board?.groups.orEmpty()
-        val words = fold(query.trim())
-        fun wordsMatch(title: String, key: String = ""): Boolean =
-            words.isEmpty() || fold(title).contains(words) || fold(key).contains(words)
+        val words = searchWords(query)
+        fun wordsMatch(title: String, key: String = "", vararg more: String?): Boolean =
+            words.isEmpty() || matchesEveryWord(words, listOf(key, title, *more))
         // The Mac's `tagChipsOf`: All tags, each of the project's tags even at 0, then No tag, each counting the open
         // tasks the list would show under it after the typed words. A card put aside with no task carries no tag.
         var chips = emptyList<TagChip>()
@@ -166,7 +174,7 @@ class PhoneTaskList(
         if (project != null) {
             val open = tasks.filter { task ->
                 (task.status == "open" || task.status == "active") && (groups[task.id] != null || task.pinnedAt != null) &&
-                    inFocus(task) && wordsMatch(task.title, task.key)
+                    inFocus(task) && wordsMatch(task.title, task.key, task.goal)
             }
             val aside = board?.tasklessMinimized(cards).orEmpty().count { wordsMatch(it.title) }
             chips = listOf(TagChip(null, PhoneMessages.nowPanelAllTags(), null)) +
@@ -177,7 +185,7 @@ class PhoneTaskList(
         val tag = asked?.takeIf { asked -> chips.any { it.id == asked } }
         this.tag = tag
         fun asideMatches(title: String): Boolean = wordsMatch(title) && (tag == null || tag == noTag)
-        fun matches(task: PhoneTask): Boolean = inFocus(task) && wordsMatch(task.title, task.key) && carries(task, tag)
+        fun matches(task: PhoneTask): Boolean = inFocus(task) && wordsMatch(task.title, task.key, task.goal) && carries(task, tag)
         // INF-3127: a pinned task lists in Pinned at the top, whatever its state or age, by priority, then in the order
         // it was pinned, newest last (INF-11097's question 2). INF-3512: its parts, and theirs, move there with it, under
         // it, by priority then age, each still unpinned; only parts some group would list come along, and each task lists
@@ -398,6 +406,20 @@ class PhoneTaskList(
             if (task.firstmate != null) return PhoneTaskRowWords.firstmate
             task.foundOn?.let { return PhoneTaskRowWords.foundOn(it) }
             return ""
+        }
+
+        /** The Mac's `searchWords`: the folded words of typed text, split on whitespace, each once. */
+        internal fun searchWords(text: String): List<String> = fold(text).split(Regex("\\s+")).filter { it.isNotEmpty() }.distinct()
+
+        /**
+         * The Mac's `matchesEveryWord` (src/shared/searchText.ts), task search's one rule: a task matches when every typed
+         * word appears in at least one of its fields, in any order, so "terminal Herder" and "Herder terminal" find the
+         * same tasks. No words matches nothing.
+         */
+        internal fun matchesEveryWord(words: List<String>, fields: List<String?>): Boolean {
+            if (words.isEmpty()) return false
+            val folded = fields.map { fold(it.orEmpty()) }
+            return words.all { word -> folded.any { it.contains(word) } }
         }
 
         /**

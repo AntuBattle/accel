@@ -28,6 +28,7 @@ import type { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { RunningComputerVersion } from "./computerFacts";
 import type { CrewSupervisor } from "./crewSupervisor";
+import type { FirstmatePersonal } from "./firstmatePersonal";
 import type { Flagship } from "./flagship";
 import type { LocalOrchestratorSeat } from "./localOrchestrator";
 
@@ -70,6 +71,8 @@ export type FirstmateAgentOptions = {
    */
   captainThinking?: ThinkingLevel;
   runbooks?: Runbooks;
+  /** The person's global instructions and skills, served to the first mate's conversation (docs/personal-resources.md, "The first mate"). */
+  globalPersonal?: FirstmatePersonal;
   modelRuntime: ModelRuntime;
   /** The flagship account binding (broker phase 6); absent = base runtime. */
   flagship?: Flagship;

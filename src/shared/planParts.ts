@@ -126,6 +126,13 @@ export const planPartSchema = z.object({
   review: z.string().trim().min(1).max(300).optional(),
   /** The part starts only once this event came, and its needs are met. */
   waits_for: planEventSchema.optional(),
+  /**
+   * A phase the plan puts off: approval files it on request in the backlog
+   * (docs/task-graph.md, "A part the plan puts off"), where it waits for the
+   * captain's Start, its needs recorded as waits, instead of starting once
+   * they clear.
+   */
+  later: z.literal(true).optional(),
   ...planTagWaitShape,
 });
 export type PlanPart = z.infer<typeof planPartSchema>;
