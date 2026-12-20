@@ -16,7 +16,7 @@ import { closeSite } from "./taskBrowser";
 // stream is sampled at 24 frames a second, encoded as H.264 and saved as a silent MP4 with a
 // poster, which must pass the demo check and the probe before it lands.
 
-type Probe = { browsers: TaskBrowsers };
+type Probe = { browsers: TaskBrowsers; notes: string[] };
 const WAIT_MS = 3000;
 
 const PAGE = `<!doctype html><title>Moving</title><script>document.title = "Moving " + innerWidth + "x" + innerHeight;</script>
@@ -76,24 +76,35 @@ test("record start and record stop save a silent H.264 MP4 and a poster that pas
         const require = createRequire(`${app.getAppPath()}/package.json`);
         const { TaskBrowsers, createTaskBrowserHost, createDemoEncoder, createMediaProbe } =
           require(input.bundle);
+        const notes: string[] = [];
         (globalThis as typeof globalThis & { __recording: Probe }).__recording = {
+          notes,
           browsers: new TaskBrowsers({
             host: createTaskBrowserHost(),
             evidenceDir: () => input.evidence,
+            note: (_task: string, text: string) => notes.push(text),
             recorder: { encoder: createDemoEncoder(), probe: createMediaProbe() },
           }),
         };
       },
       { bundle, evidence },
     );
-    const run = (step: "open" | "start" | "stop", arg = "") =>
+    const run = (step: "open" | "start" | "stop" | "take" | "return" | "notes", arg = "") =>
       launched.app.evaluate(
         async (_electron, args) => {
-          const { browsers } = (globalThis as typeof globalThis & { __recording: Probe })
+          const { browsers, notes } = (globalThis as typeof globalThis & { __recording: Probe })
             .__recording;
+          const handle = { session: browsers.session, generation: 1 };
+          if (args.step === "take") return JSON.stringify(await browsers.takeControl("t1", handle));
+          if (args.step === "return")
+            return JSON.stringify(await browsers.returnControl("t1", handle));
+          if (args.step === "notes") return JSON.stringify(notes);
           const browser = browsers.forTask("t1");
           if (args.step === "open") return (await browser.navigate({ url: args.arg })).text;
-          if (args.step === "start") return (await browser.record({ action: "start" })).text;
+          if (args.step === "start")
+            return (
+              await browser.record({ action: "start", ...(args.arg ? { reason: args.arg } : {}) })
+            ).text;
           return (await browser.record({ action: "stop", name: args.arg })).text;
         },
         { step, arg },
@@ -137,6 +148,37 @@ test("record start and record stop save a silent H.264 MP4 and a poster that pas
       expect(png.subarray(1, 4).toString()).toBe("PNG");
       copyFileSync(join(evidence, "demo.mp4"), info.outputPath("demo.mp4"));
       copyFileSync(join(evidence, "demo.png"), info.outputPath("demo.png"));
+    });
+
+    await test.step("a recording without a reason ends when the captain hands the browser back, and the next one needs a reason", async () => {
+      await run("start");
+      await new Promise((done) => setTimeout(done, 600));
+      await run("take");
+      await run("return");
+      await new Promise((done) => setTimeout(done, 600));
+      const midway = await run("stop", "midway");
+      transcript.push(midway);
+      expect(midway).toContain("Saved the recording as");
+      expect(midway).toContain("the browser signed in while it recorded");
+      expect(midway).toContain("start again with --reason");
+      const refused = await run("start");
+      transcript.push(refused);
+      expect(refused).toContain("with --reason");
+      expect(refused).not.toContain("Recording the page");
+      const reason = "show the handed-back page";
+      const started = await run("start", reason);
+      transcript.push(started);
+      expect(started).toContain("Recording the page");
+      await new Promise((done) => setTimeout(done, 600));
+      const stopped = await run("stop", "signed-in");
+      transcript.push(stopped);
+      expect(stopped).toContain("Saved the recording as");
+      const notes = (JSON.parse(await run("notes")) as string[]).filter((note) =>
+        note.startsWith("recorded its browser's page"),
+      );
+      expect(notes).toHaveLength(1);
+      expect(notes[0]).toContain(reason);
+      expect(notes[0]).toContain("after you returned control");
     });
 
     await test.step("the page asked the site only for itself", async () => {
