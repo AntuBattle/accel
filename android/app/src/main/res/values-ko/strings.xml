@@ -4557,6 +4557,16 @@
     <string name="recordTagsEdit">태그 편집</string>
     <string name="recordTagsFailed">태그 변경 사항을 저장하지 못했어요.</string>
     <string name="recordTagsNone">태그 없음</string>
+    <string name="recordTreeAnswer">%2$s: %1$s</string>
+    <string name="recordTreeChose">선택: %1$s</string>
+    <string name="recordTreeDecisions">결정</string>
+    <string name="recordTreeDone">완료</string>
+    <string name="recordTreeLabel">부분 트리</string>
+    <string name="recordTreeLater">나중에</string>
+    <string name="recordTreeNow">지금</string>
+    <plurals name="recordTreeStopped">
+        <item quantity="other">중단 %1$s개</item>
+    </plurals>
     <string name="recordTryAgain">다시 시도</string>
     <string name="recordUndated">날짜 없음 · %1$s</string>
     <string name="recordUnreadable">이 기록을 읽을 수 없었어요.</string>

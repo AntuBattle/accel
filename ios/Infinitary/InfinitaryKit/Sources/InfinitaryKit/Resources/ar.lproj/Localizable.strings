@@ -4023,6 +4023,13 @@
 "recordTagsEdit" = "تعديل الوسوم";
 "recordTagsFailed" = "تعذّر حفظ تغييرك على الوسوم.";
 "recordTagsNone" = "لا وسوم";
+"recordTreeAnswer" = "%2$@: %1$@";
+"recordTreeChose" = "اختيار %1$@";
+"recordTreeDecisions" = "القرارات";
+"recordTreeDone" = "تم";
+"recordTreeLabel" = "شجرة الأجزاء";
+"recordTreeLater" = "لاحقًا";
+"recordTreeNow" = "الآن";
 "recordTryAgain" = "إعادة المحاولة";
 "recordUndated" = "بلا تاريخ · %1$@";
 "recordUnreadable" = "تعذّرت قراءة هذا السجل.";

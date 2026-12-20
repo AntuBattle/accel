@@ -4023,6 +4023,13 @@
 "recordTagsEdit" = "Editar etiquetas";
 "recordTagsFailed" = "No se pudo guardar tu cambio en las etiquetas.";
 "recordTagsNone" = "Sin etiquetas";
+"recordTreeAnswer" = "%2$@: %1$@";
+"recordTreeChose" = "Elegiste %1$@";
+"recordTreeDecisions" = "Decisiones";
+"recordTreeDone" = "Hecho";
+"recordTreeLabel" = "Árbol de partes";
+"recordTreeLater" = "Después";
+"recordTreeNow" = "Ahora";
 "recordTryAgain" = "Volver a intentar";
 "recordUndated" = "Sin fecha · %1$@";
 "recordUnreadable" = "No se pudo leer este registro.";

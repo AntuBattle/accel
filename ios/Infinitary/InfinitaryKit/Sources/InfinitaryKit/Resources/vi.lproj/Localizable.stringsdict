@@ -2481,6 +2481,20 @@
       <string>Hiện các mục trước · %1$ld</string>
     </dict>
   </dict>
+  <key>recordTreeStopped</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld đã dừng</string>
+    </dict>
+  </dict>
   <key>recordUsesMore</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

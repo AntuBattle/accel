@@ -11,7 +11,7 @@ source:
   "#a-tasks-card":
     "4364e2928c2d27d5"
   "#a-task-split-into-parts":
-    "9be64c333b17ce3a"
+    "7f969e7b0a444851"
   "#tags":
     "6bed00f97966b8f6"
   "#steering-a-crewmate":
@@ -151,10 +151,11 @@ Un onglet n’apparaît qu’une fois que la tâche a quelque chose à y montrer
 
 ## Une tâche découpée en parties {#a-task-split-into-parts}
 
-Dans l’onglet **Infos** d’une tâche découpée en parties, la ligne **Parties** compte les parties closes et liste chaque partie avec son statut, dans l’ordre où elles ont été créées.
-Appuyez sur le décompte pour replier la liste, et appuyez de nouveau pour l’ouvrir.
-Au-delà de huit parties, les parties closes se replient derrière une ligne que vous pouvez ouvrir.
-Pour ouvrir la carte d’une partie, cliquez dessus, ou atteignez-la au clavier et appuyez sur Entrée ; démarrez-la ou répondez-y là.
+Dans l’onglet **Infos** d’une tâche découpée en parties, la ligne **Parties** compte les parties closes et montre l’arbre entier sous la tâche : ses parties, leurs parties, et ainsi de suite à toute profondeur.
+Les parties se rangent sous **Maintenant** (démarrées, en file ou qui vous attendent), **Plus tard** (elles attendent votre **Démarrer**) et **Terminé**, et les parties arrêtées se replient en une seule ligne à la fin de Terminé.
+Appuyez sur le décompte pour replier l’arbre, et appuyez de nouveau pour l’ouvrir.
+Au clavier, Tab atteint l’arbre, ↑ et ↓ passent d’une partie à l’autre, → ouvre les parties d’une partie, ← revient à la partie dont elle dépend et Entrée ouvre la carte de la partie ; démarrez-la ou répondez-y là.
+Sous l’arbre, **Décisions** liste ce que vous avez choisi sur les cartes des tâches qu’il contient.
 
 Une tâche de votre réserve dont les parties font le travail ne vous demande jamais son propre **Démarrer**.
 Le haut de son onglet **Infos** dit plutôt ce qu’attendent ses parties, par exemple « Sa dernière partie attend que vous appuyiez sur Démarrer », et la tâche se ferme d’elle-même une fois ses parties closes.

@@ -4557,6 +4557,16 @@
     <string name="recordTagsEdit">Sửa nhãn</string>
     <string name="recordTagsFailed">Không thể lưu thay đổi đối với các nhãn.</string>
     <string name="recordTagsNone">Chưa gắn nhãn</string>
+    <string name="recordTreeAnswer">%2$s: %1$s</string>
+    <string name="recordTreeChose">Đã chọn %1$s</string>
+    <string name="recordTreeDecisions">Quyết định</string>
+    <string name="recordTreeDone">Xong</string>
+    <string name="recordTreeLabel">Cây các phần</string>
+    <string name="recordTreeLater">Sau</string>
+    <string name="recordTreeNow">Bây giờ</string>
+    <plurals name="recordTreeStopped">
+        <item quantity="other">%1$s đã dừng</item>
+    </plurals>
     <string name="recordTryAgain">Thử lại</string>
     <string name="recordUndated">Không ghi ngày · %1$s</string>
     <string name="recordUnreadable">Không thể đọc hồ sơ này.</string>
