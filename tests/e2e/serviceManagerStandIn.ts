@@ -252,7 +252,7 @@ function supervise(label) {
       rmSync(base + ".taken", { force: true });
     }
   }, 50);
-  // A first start a journey asked to come late (`delayFirstStart`), as a cold boot's is.
+  // A first start a journey asked to come late (delayFirstStart), as a cold boot is.
   const delayFile = join(STATE, label + ".delay-first");
   if (existsSync(delayFile)) {
     const ms = Number(readFileSync(delayFile, "utf8"));
