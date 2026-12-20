@@ -219,6 +219,8 @@ export class CrewmateCards {
     // A computer from before shared cards would read the typed result as
     // its own card shown: it is refused before anything is written.
     const machine = this.host.machineOf(task.id);
+    // What a kept copy says of where it lies: nothing on the home itself.
+    const heldOn = machine === LOCAL_MACHINE_ID ? {} : { computer: machine };
     if (input.files?.length) {
       if (target.kind !== "new" && target.kind !== "own")
         throw new Error(
@@ -227,9 +229,21 @@ export class CrewmateCards {
       // The home names the computer holding each kept copy: the one this task runs on.
       input = {
         ...input,
-        files: input.files.map(({ computer: _claimed, ...file }) =>
-          machine === LOCAL_MACHINE_ID ? file : { ...file, computer: machine },
-        ),
+        files: input.files.map(({ computer: _claimed, ...file }) => ({ ...file, ...heldOn })),
+      };
+    }
+    if (input.pictures?.some((picture) => picture.demo?.path)) {
+      // The home names the computer holding a recording too large to have come home: the one this task runs on.
+      input = {
+        ...input,
+        pictures: input.pictures.map((picture) => {
+          if (!picture.demo?.path) return picture;
+          const { computer: _claimed, ...demo } = picture.demo;
+          return {
+            ...picture,
+            demo: { ...demo, ...heldOn },
+          };
+        }),
       };
     }
     if (

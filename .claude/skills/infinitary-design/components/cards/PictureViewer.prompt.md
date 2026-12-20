@@ -92,6 +92,7 @@ A demo that keeps its sound plays it with its pictures, and its playing stops an
 At its end it stops on its last picture and the button reads Replay; nothing loops, and nothing plays on arrival, on hover or on a scroll.
 Focus starts on the play control; Tab moves between Close, the play control and the slider, each with the focus ring; `Space` or `Enter` presses the focused button; on the slider `←` `→` seek a second and `Home` `End` go to the start and the end; `Esc` closes.
 The picture keys - the arrows elsewhere, `Z` - do nothing on a demo.
+Full screen on a card's own player opens it here at the player's place, still paused or playing as it was.
 The window hidden pauses it, and only a press plays it again; closing the viewer stops it, and it opens again on its poster.
 A recording that cannot be played leaves its poster and says "This recording could not be played." where the time was.
 Under reduced motion it still plays on a press - the press is the choice - and the viewer itself does not fade.

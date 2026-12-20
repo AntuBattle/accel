@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { PANEL_BYTES_CAP, PANEL_FILE_CAP } from "@core/personal/panelGraph";
 import type { PanelFiles, PanelFilesRequest, PanelLibrary } from "@shared/personal/panelFiles";
-import { frameCsp, panelFrameCsp } from "@shared/plugins/containment";
+import { cardRecordingSources, frameCsp, panelFrameCsp } from "@shared/plugins/containment";
 import {
   buildFrameDocument,
   buildPanelDocument,
@@ -270,7 +270,9 @@ export class FrameMountRegistry {
     }
     // One source per distinct script: two identical scripts share a hash.
     const hashes = [...new Set(scripts.map(scriptHash))];
-    const csp = frameCsp(hashes);
+    // A card's frame plays the recordings its own body names, each by its exact address.
+    const recordings = request.kind === "card" ? cardRecordingSources(html) : [];
+    const csp = frameCsp(hashes, undefined, recordings);
     const body = buildFrameDocument({
       csp,
       theme: request.theme,

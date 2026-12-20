@@ -234651,7 +234651,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     height: number().int().positive(),
     durationMs: number().int().positive(),
     bytes: number().int().positive(),
-    sha256: string().regex(/^[0-9a-f]{64}$/)
+    sha256: string().regex(/^[0-9a-f]{64}$/),
+    /**
+     * Only on a recording too large to go home with the card
+     * (`MAX_DEMO_BYTES`, `src/core/pi/cardImages.ts`): where its kept copy is
+     * on the computer that made it, which the home reads by range from there.
+     */
+    path: string().min(1).max(4096).optional(),
+    /** The device id of that computer, named by the home; absent on the home itself. */
+    computer: string().min(1).max(128).optional()
   });
   const cardPictureSchema = strictObject({
     /** Verified content identity, absent on older pictures. */
@@ -235879,6 +235887,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const FRAME_DEMO_SOURCE = "app-frame://media/";
   const FRAME_DEMO_SRC_MAX = 256;
   const FRAME_DEMO_CAPTION_MAX = 4096;
+  const FRAME_DEMO_AT_MAX = 86400;
   const FRAME_LOG_SRC_MAX = 256;
   const FRAME_LOG_NAME_MAX = 512;
   const DRAWING_SOURCE_PREFIX = "data:image/svg+xml;charset=utf-8,";
@@ -236191,8 +236200,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       /** The Play button (true) or the poster (false), which opens it paused. */
       play: boolean(),
       /** The host's mark that the recording keeps a sound track; absent from an older frame, silent. */
-      sound: boolean().optional()
+      sound: boolean().optional(),
+      /** Seconds into the recording the viewer opens at: where the card's own player stood, on Full screen. */
+      at: number().min(0).max(FRAME_DEMO_AT_MAX).optional()
     }),
+    /**
+     * The card's own player started or stopped a recording that keeps a sound
+     * track: the window hushes its ambient music while it plays and stops a
+     * clip's strip, so one sound plays at a time.
+     */
+    object({ fm: fmMarker, type: literal("sounding"), on: boolean() }),
     /** A press on a sound clip's Listen button, for the card's sound strip (docs/card-authoring.md "Sound clips"). */
     object({
       fm: fmMarker,
@@ -237455,10 +237472,10 @@ ${FRAME_TAG_SCRIPT}
     if (field && !field.hidden) field.focus();
   }
   // A locked card answers nothing more, but its demo still plays and its
-  // starters still start the captain's message: a Play button is a viewer
-  // and a starter sends nothing, so neither is an answer.
+  // starters still start the captain's message: a Play button or a player's
+  // controls are a viewer and a starter sends nothing, so neither is an answer.
   function lockForm() {
-    document.querySelectorAll("input, select, textarea, button:not([data-inf-demo-play]):not([data-inf-draft]), fieldset").forEach(function (control) {
+    document.querySelectorAll("input:not([data-inf-player-seek]), select, textarea, button:not([data-inf-demo-play]):not([data-inf-draft]):not([data-inf-player-play]):not([data-inf-player-speed]):not([data-inf-player-full]), fieldset").forEach(function (control) {
       if (!control.disabled) control.disabled = true;
     });
   }
@@ -238091,6 +238108,192 @@ ${FRAME_TAG_SCRIPT}
       openEntry(reference);
     }
   }, true);`;
+  const FRAME_PLAYER_SCRIPT = `  var PLAYER_RATES = [0.5, 1, 1.5, 2];
+  // The shortest step the frame-by-frame keys take: a demo plays at most 30 frames a second.
+  var PLAYER_FRAME = 1 / 30;
+  var players = [];
+  function clock(seconds) {
+    var whole = Math.max(0, Math.floor(seconds || 0));
+    var rest = whole % 60;
+    return Math.floor(whole / 60) + ":" + (rest < 10 ? "0" : "") + rest;
+  }
+  function pauseAllPlayers(except) {
+    for (var i = 0; i < players.length; i++) {
+      if (players[i] !== except) players[i].pause();
+    }
+  }
+  listen.call(document, "visibilitychange", function () {
+    if (document.hidden) pauseAllPlayers(null);
+  });
+  function playerButton(root, name, label, text) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute(name, "");
+    button.setAttribute("aria-label", label);
+    button.textContent = text;
+    root.appendChild(button);
+    return button;
+  }
+  function drawPlayer(demo) {
+    var poster = demo.poster;
+    var root = document.createElement("div");
+    root.setAttribute("data-inf-player", "");
+    root.setAttribute("role", "group");
+    root.setAttribute("aria-label", "Demo player");
+    root.tabIndex = 0;
+    var video = document.createElement("video");
+    video.preload = "metadata";
+    video.playsInline = true;
+    video.muted = !demo.sound;
+    video.loop = false;
+    video.tabIndex = -1;
+    video.poster = poster.currentSrc || poster.src;
+    var wide = Number(poster.getAttribute("width")) || poster.naturalWidth;
+    var tall = Number(poster.getAttribute("height")) || poster.naturalHeight;
+    if (wide > 0 && tall > 0) video.style.aspectRatio = wide + " / " + tall;
+    root.appendChild(video);
+    var bar = document.createElement("div");
+    bar.setAttribute("data-inf-player-bar", "");
+    root.appendChild(bar);
+    var toggleButton = playerButton(bar, "data-inf-player-play", demo.sound ? "Play with sound" : "Play", "");
+    var seek = document.createElement("input");
+    seek.type = "range";
+    seek.min = "0";
+    seek.max = "1000";
+    seek.step = "1";
+    seek.value = "0";
+    seek.setAttribute("data-inf-player-seek", "");
+    seek.setAttribute("aria-label", "Seek");
+    bar.appendChild(seek);
+    var timeText = document.createElement("span");
+    timeText.setAttribute("data-inf-player-time", "");
+    bar.appendChild(timeText);
+    var speedButton = playerButton(bar, "data-inf-player-speed", "Speed 1x", "1x");
+    var fullButton = playerButton(bar, "data-inf-player-full", "Full screen", "");
+    var sounding = false;
+    // True only while a trusted press of this player starts a play.
+    var pressed = false;
+    var rate = 1;
+    var player = { pause: function () { video.pause(); } };
+    players.push(player);
+    function length() {
+      return Number.isFinite(video.duration) && video.duration > 0 ? video.duration : demoMs(demo.figure) / 1000;
+    }
+    function tell(on) {
+      if (!demo.sound || on === sounding) return;
+      sounding = on;
+      post({ type: "sounding", on: on });
+    }
+    function draw() {
+      var playing = !video.paused && !video.ended;
+      var label = video.ended ? "Replay" : playing ? "Pause" : demo.sound ? "Play with sound" : "Play";
+      toggleButton.setAttribute("aria-label", label);
+      toggleButton.setAttribute("data-state", video.ended ? "ended" : playing ? "playing" : "paused");
+      var total = length();
+      seek.value = total > 0 ? String(Math.round((video.currentTime / total) * 1000)) : "0";
+      seek.setAttribute("aria-valuetext", clock(video.currentTime) + " of " + clock(total));
+      timeText.textContent = clock(video.currentTime) + " / " + clock(total);
+    }
+    function seekTo(seconds) {
+      var total = length();
+      video.currentTime = Math.min(Math.max(0, seconds), total > 0 ? total : seconds);
+      draw();
+    }
+    function start() {
+      pauseAllPlayers(player);
+      if (video.ended) video.currentTime = 0;
+      pressed = true;
+      var started = video.play();
+      if (started && started.catch) started.catch(function () { pressed = false; });
+    }
+    function toggle() {
+      if (video.paused || video.ended) start();
+      else video.pause();
+    }
+    function fullScreen() {
+      var at = video.currentTime;
+      video.pause();
+      showDemo(demo, true, at);
+    }
+    // A play that no trusted press started - a body's own script calling it - is stopped.
+    listen.call(video, "play", function () {
+      if (!pressed) {
+        video.pause();
+        return;
+      }
+      pressed = false;
+      tell(true);
+      draw();
+    });
+    ["pause", "ended", "emptied", "abort"].forEach(function (type) {
+      listen.call(video, type, function () { tell(false); draw(); });
+    });
+    ["timeupdate", "loadedmetadata", "durationchange", "seeked"].forEach(function (type) {
+      listen.call(video, type, draw);
+    });
+    // Where the policy admits no media, or the file cannot be played, today's Play button opens the viewer.
+    listen.call(video, "error", function () {
+      tell(false);
+      var at = players.indexOf(player);
+      if (at >= 0) players.splice(at, 1);
+      root.remove();
+      poster.style.display = "";
+      addPlayButton(demo);
+    });
+    listen.call(toggleButton, "click", function (event) {
+      if (event.isTrusted) toggle();
+    });
+    listen.call(video, "click", function (event) {
+      if (event.isTrusted) toggle();
+    });
+    listen.call(seek, "input", function (event) {
+      if (event.isTrusted) seekTo((Number(seek.value) / 1000) * length());
+    });
+    listen.call(speedButton, "click", function (event) {
+      if (!event.isTrusted) return;
+      rate = PLAYER_RATES[(PLAYER_RATES.indexOf(rate) + 1) % PLAYER_RATES.length];
+      video.playbackRate = rate;
+      speedButton.textContent = rate + "x";
+      speedButton.setAttribute("aria-label", "Speed " + rate + "x");
+    });
+    listen.call(fullButton, "click", function (event) {
+      if (event.isTrusted) fullScreen();
+    });
+    listen.call(root, "keydown", function (event) {
+      if (!event.isTrusted || event.ctrlKey || event.metaKey || event.altKey) return;
+      var key = event.key;
+      var onButton = event.target !== root && event.target.tagName === "BUTTON";
+      var handled = true;
+      if (key === " " && onButton) return;
+      if (key === " " || key === "k" || key === "K") toggle();
+      else if (key === "ArrowLeft") seekTo(video.currentTime - 5);
+      else if (key === "ArrowRight") seekTo(video.currentTime + 5);
+      else if (key === "j" || key === "J") seekTo(video.currentTime - 10);
+      else if (key === "l" || key === "L") seekTo(video.currentTime + 10);
+      else if (key === "," && video.paused) seekTo(video.currentTime - PLAYER_FRAME);
+      else if (key === "." && video.paused) seekTo(video.currentTime + PLAYER_FRAME);
+      else if (key === "Home") seekTo(0);
+      else if (key === "End") seekTo(length());
+      else if (key === "f" || key === "F") fullScreen();
+      else handled = false;
+      if (handled) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    });
+    if (typeof IntersectionObserver === "function") {
+      new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          if (!entries[i].isIntersecting) video.pause();
+        }
+      }).observe(root);
+    }
+    poster.style.display = "none";
+    poster.insertAdjacentElement("afterend", root);
+    video.src = demo.src;
+    draw();
+  }
+`;
   const DIAGRAM_WORDS_WAIT_MS = 500;
   const FRAME_PICTURE_SCRIPT = `  var STRIP_SHOWN = ${PICTURE_STRIP_SHOWN};
   function groupPictures(group) {
@@ -238238,7 +238441,7 @@ ${FRAME_TAG_SCRIPT}
     var ms = Math.round(Number(figure.getAttribute("data-inf-demo-duration")));
     return ms > 0 && ms < 600000 ? ms : 0;
   }
-  function showDemo(demo, play) {
+  function showDemo(demo, play, at) {
     var caption = demo.figure.querySelector("figcaption");
     var poster = demo.poster;
     post({
@@ -238246,6 +238449,7 @@ ${FRAME_TAG_SCRIPT}
       src: demo.src,
       play: play,
       sound: demo.sound,
+      at: at > 0 ? Math.min(at, ${FRAME_DEMO_AT_MAX}) : undefined,
       durationMs: demoMs(demo.figure),
       caption: caption ? (caption.textContent || "").replace(/\\s+/g, " ").trim().slice(0, DEMO_CAPTION_MAX) : "",
       poster: {
@@ -238268,17 +238472,23 @@ ${FRAME_TAG_SCRIPT}
       var demo = demoOf(figures[i]);
       if (!demo) continue;
       figures[i].setAttribute("data-inf-demo-ready", "");
-      var seconds = Math.max(1, Math.round(demoMs(demo.figure) / 1000));
-      var button = document.createElement("button");
-      button.type = "button";
-      button.setAttribute("data-inf-demo-play", "");
-      button.setAttribute("aria-label", "Play the demo" + (demo.sound ? " with sound" : "") + ", " + seconds + (seconds === 1 ? " second" : " seconds"));
-      button.textContent = "Play · " + seconds + " s" + (demo.sound ? " · sound" : "");
-      demo.poster.insertAdjacentElement("afterend", button);
+      // An MP4 plays in the card; a GIF keeps the Play button that opens the viewer.
+      if (/\\.mp4$/.test(demo.src)) drawPlayer(demo);
+      else addPlayButton(demo);
       drawn = true;
     }
     return drawn;
   }
+  function addPlayButton(demo) {
+    var seconds = Math.max(1, Math.round(demoMs(demo.figure) / 1000));
+    var button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("data-inf-demo-play", "");
+    button.setAttribute("aria-label", "Play the demo" + (demo.sound ? " with sound" : "") + ", " + seconds + (seconds === 1 ? " second" : " seconds"));
+    button.textContent = "Play · " + seconds + " s" + (demo.sound ? " · sound" : "");
+    demo.poster.insertAdjacentElement("afterend", button);
+  }
+${FRAME_PLAYER_SCRIPT}
   var PICTURE_CONTROL = "a, button, summary, label, [data-inf-action]";
   var UNSHOWN_PICTURE = ".inf-pictures > img:nth-of-type(n+7)";
   // A diagram (INF-3107): an inline drawing a press opens in the picture
@@ -240184,7 +240394,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-z0vyij5KB+8kgy09Hl2asTAvMtSSxUOlAPspNRba844=";
+  const FRAME_BRIDGE_SHA256 = "sha256-05mpdAQP6cHRWIHYdnW7DQhw/UDtwNoUHJUDM8krNQs=";
   const APP_FRAME_SCHEME = "app-frame";
   const CARD_PICTURE_HOST = "images";
   const CARD_MEDIA_HOST = "media";
@@ -242183,9 +242393,19 @@ ${FRAME_KEYBOARD_SCRIPT}
   const FRAME_FONT_SOURCE = `${APP_FRAME_SCHEME}:`;
   const SRCDOC_FONT_SOURCE = `${APP_FRAME_SCHEME}://fonts`;
   const FRAME_IMAGE_SOURCE = `data: ${APP_FRAME_SCHEME}:`;
-  function frameCsp(scriptHashes = [], fontSource = FRAME_FONT_SOURCE) {
+  function frameCsp(scriptHashes = [], fontSource = FRAME_FONT_SOURCE, recordings = []) {
     const scripts = [FRAME_BRIDGE_SHA256, ...scriptHashes].map((hash) => `'${hash}'`).join(" ");
-    return `default-src 'none'; style-src 'unsafe-inline'; font-src ${fontSource}; img-src ${FRAME_IMAGE_SOURCE}; script-src ${scripts}`;
+    for (const address of recordings) {
+      if (!isRecordingAddress(address)) {
+        throw new Error("a frame's media source is a card recording's exact address");
+      }
+    }
+    const media = recordings.length > 0 ? `; media-src ${recordings.join(" ")}` : "";
+    return `default-src 'none'; style-src 'unsafe-inline'; font-src ${fontSource}; img-src ${FRAME_IMAGE_SOURCE}${media}; script-src ${scripts}`;
+  }
+  const RECORDING_PREFIX = `${APP_FRAME_SCHEME}://${CARD_MEDIA_HOST}/`;
+  function isRecordingAddress(address) {
+    return address.startsWith(RECORDING_PREFIX) && parseCardMediaFileName(address.slice(RECORDING_PREFIX.length))?.kind === "mp4";
   }
   frameCsp();
   frameCsp([], SRCDOC_FONT_SOURCE);
@@ -246514,6 +246734,27 @@ a:hover {
     border-style: solid; border-width: 5px 0 5px 8px;
     border-color: transparent transparent transparent currentColor;
   }
+  /* A demo MP4's player (docs/card-authoring.md "Demo recordings"): the
+     bridge draws the recording where its poster stood, with a bar of Play,
+     a seek bar, the time, the speed and Full screen under it. */
+  [data-inf-player] {
+    margin: var(--space-2) 0 0; border-radius: var(--radius-s);
+    background: var(--bg-1); overflow: hidden;
+    width: fit-content; max-width: 100%; min-width: min(100%, 22rem);
+  }
+  [data-inf-player] video { display: block; max-width: 100%; height: auto; background: var(--bg-1); }
+  [data-inf-player-bar] {
+    display: flex; align-items: center; gap: var(--space-2);
+    padding: var(--space-1) var(--space-2); background: var(--bg-2);
+    font-variant-numeric: tabular-nums;
+  }
+  [data-inf-player-bar] button { flex: none; min-width: 2.25rem; }
+  [data-inf-player-seek] { flex: 1 1 auto; min-width: 0; accent-color: var(--accent); }
+  [data-inf-player-time] { flex: none; color: var(--fg-2); }
+  [data-inf-player-play]::before { content: "\\25B6"; }
+  [data-inf-player-play][data-state="playing"]::before { content: "\\23F8"; }
+  [data-inf-player-play][data-state="ended"]::before { content: "\\21BB"; }
+  [data-inf-player-full]::before { content: "\\26F6"; }
   /* A sound clip (docs/card-authoring.md "Sound clips"): the bridge draws a
      Listen button with the clip's length at the start of its figure, above
      its caption; a press plays it in the card's sound strip under the body.

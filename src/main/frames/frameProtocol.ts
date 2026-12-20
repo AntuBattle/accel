@@ -93,7 +93,11 @@ export const MEDIA_PIECE_BYTES = CARD_MEDIA_PIECE_BYTES;
  * the name (docs/view.md) - a recording a piece at a time.
  */
 export type PictureSource =
-  | { root: string }
+  | {
+      root: string;
+      /** Asked for a recording the home does not hold: one kept on the computer that made it. */
+      fetchMedia?: (fileName: string, offset: number, length: number) => Promise<MediaPiece>;
+    }
   | {
       fetch: (fileName: string) => Promise<Uint8Array>;
       fetchMedia?: (fileName: string, offset: number, length: number) => Promise<MediaPiece>;
@@ -316,8 +320,13 @@ export async function answerFrameRequest(
       const source = pictures();
       const range = details.range ?? null;
       if ("root" in source) {
-        return await localMedia(
-          join(source.root, recording.taskId, "cards", recording.fileName),
+        const path = join(source.root, recording.taskId, "cards", recording.fileName);
+        const here = await localMedia(path, range, recording.contentType).catch(() => undefined);
+        if (here) return here;
+        if (!source.fetchMedia) return new Response(null, { status: 404 });
+        return await remoteMedia(
+          recording.fileName,
+          source.fetchMedia,
           range,
           recording.contentType,
         );

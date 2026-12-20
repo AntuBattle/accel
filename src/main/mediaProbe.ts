@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { createReadStream } from "node:fs";
+import { Readable } from "node:stream";
 import {
   MEDIA_PROBE_DEADLINE_MS,
   type MediaProbe,
@@ -77,7 +79,8 @@ const TYPEFACE_PAGE: ProbePage = {
   csp: `default-src 'none'; font-src ${APP_FRAME_SCHEME}://${HOST}`,
 };
 
-type ProbeFile = { bytes: Buffer; contentType: string };
+/** What the probe plays: the bytes in memory, or a file too large to hold that is read where it lies. */
+type ProbeFile = { contentType: string } & ({ bytes: Buffer } | { file: string; size: number });
 
 /**
  * The files the session answers now, each at its one-time name by its
@@ -132,11 +135,23 @@ function probeSession(): Session {
     const index = url.pathname.startsWith(prefix) ? url.pathname.slice(prefix.length) : "";
     const file = /^\d{1,4}$/.test(index) ? playing.files[Number(index)] : undefined;
     if (!file || request.method !== "GET") return new Response(null, { status: 404 });
+    const { contentType } = file;
+    if ("file" in file) {
+      const { file: path, size } = file;
+      return mediaResponse(
+        request.headers.get("range"),
+        size,
+        contentType,
+        async ({ start, end }) =>
+          Readable.toWeb(createReadStream(path, { start, end })) as ReadableStream<Uint8Array>,
+      );
+    }
+    const { bytes } = file;
     return mediaResponse(
       request.headers.get("range"),
-      file.bytes.length,
-      file.contentType,
-      async ({ start, end }) => new Uint8Array(file.bytes.subarray(start, end + 1)),
+      bytes.length,
+      contentType,
+      async ({ start, end }) => new Uint8Array(bytes.subarray(start, end + 1)),
     );
   });
   return prepared;
@@ -325,12 +340,13 @@ function queued<T>(probe: () => Promise<T>): Promise<T> {
 
 /** The host's `MediaProbe`: one recording or sound clip at a time, each in a window of its own. */
 export function createMediaProbe(): MediaProbe {
-  return ({ bytes, contentType }) =>
+  return (recording) =>
     queued(async () => {
+      const { contentType } = recording;
       const sound = contentType.startsWith("audio/");
       return (
         await probeOnce<MediaProbeResult>(
-          [{ bytes, contentType }],
+          [recording],
           sound ? SOUND_PAGE : RECORDING_PAGE,
           ([url]) => (sound ? SOUND_PROBE_SCRIPT : PROBE_SCRIPT).replace("RECORDING", url ?? ""),
           sound ? "it played no sound" : "it showed no pictures",

@@ -1,5 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import {
+  createReadStream,
+  createWriteStream,
   type Dirent,
   existsSync,
   lstatSync,
@@ -11,9 +13,11 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
-import { mkdir, readFile, realpath, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
 import { basename, extname, isAbsolute, join, relative, resolve } from "node:path";
 import { namesAppPart } from "@shared/appParts";
+import { Transform } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import {
   CARD_DATA_TYPE,
   CARD_MEDIA_TYPES,
@@ -41,7 +45,8 @@ import { readFont } from "../fontFormat";
 import { isGif, MAX_GIF_DEMO_BYTES, readDemoGif } from "../gifFormat";
 import { type PictureFormat, type PictureSize, readPicture } from "../pictureFormat";
 import { readSoundClip } from "../soundFormat";
-import { readDemoVideo } from "../videoFormat";
+import { CARD_BODY_DEMO_LIMITS, readDemoVideo, STORY_DEMO_LIMITS } from "../videoFormat";
+import { readDemoVideoFile } from "../videoFormatFile";
 import { fontFaceUrls } from "./fontFaces";
 
 /**
@@ -109,6 +114,13 @@ import { fontFaceUrls } from "./fontFaces";
 export const MAX_PICTURE_BYTES = 8 * 1024 * 1024;
 /** The largest demo recording a card may play; a GIF's own cap is `MAX_GIF_DEMO_BYTES`. */
 export const MAX_DEMO_BYTES = 16 * 1024 * 1024;
+/**
+ * The largest recording a card body may play (docs/card-authoring.md "Demo
+ * recordings"). Up to `MAX_DEMO_BYTES` it goes home with the card; a larger
+ * one stays kept on the computer that made it and is streamed from there,
+ * so it counts toward no card total.
+ */
+export const MAX_CARD_BODY_DEMO_BYTES = 1024 * 1024 * 1024;
 /** The only cap on a card's pictures and recordings: their total size. There is no count cap. */
 export const MAX_CARD_PICTURE_BYTES = 64 * 1024 * 1024;
 
@@ -147,10 +159,18 @@ export type MediaProbeResult =
  * reports whether frames at the start, middle and end decoded. The core
  * stays free of Electron, so the host hands this in.
  */
-export type MediaProbe = (recording: {
-  bytes: Buffer;
-  contentType: (typeof CARD_MEDIA_TYPES)["mp4" | CardSoundKind];
-}) => Promise<MediaProbeResult>;
+export type MediaProbe = (
+  recording: {
+    contentType: (typeof CARD_MEDIA_TYPES)["mp4" | CardSoundKind];
+  } & ({ bytes: Buffer } | { file: string; size: number }),
+) => Promise<MediaProbeResult>;
+
+/** A recording's bytes, read from where a large one lies. */
+export function probeBytes(
+  recording: { bytes: Buffer } | { file: string },
+): Promise<Buffer> | Buffer {
+  return "bytes" in recording ? recording.bytes : readFile(recording.file);
+}
 
 /** The largest project font a card may name; it counts toward the card's total with its pictures. */
 export const MAX_TYPEFACE_BYTES = 8 * 1024 * 1024;
@@ -475,7 +495,15 @@ type DemoRead = {
   sound: boolean;
 };
 
-type VerifiedDemo = { file: string; bytes: Buffer; read: DemoRead };
+/**
+ * A recording read once. `bytes` is its content when it is held in memory;
+ * a recording too large for that (`MAX_DEMO_BYTES`, a card body's only) is
+ * read and probed from its file and has none.
+ */
+type VerifiedDemo = { file: string; bytes?: Buffer; size: number; read: DemoRead };
+
+/** How long a card body's recordings run, and how large they may be, against a change story's. */
+export type RecordingKind = "card" | "story";
 
 /** A probe's decoded size and length agree with what the boxes state, within rounding. */
 export function probeAgrees(
@@ -498,14 +526,40 @@ async function verifyDemo(
   poster: Sized,
   homes: PictureHomes,
   probe: MediaProbe | undefined,
+  recordings: RecordingKind,
 ): Promise<VerifiedDemo> {
   const what = "Card demo refused";
   const file = await containedFile(src, homes, what);
   const info = await stat(file);
-  if (!info.isFile() || info.size > MAX_DEMO_BYTES) {
+  const cap = recordings === "card" ? MAX_CARD_BODY_DEMO_BYTES : MAX_DEMO_BYTES;
+  if (!info.isFile() || info.size > cap) {
+    const words =
+      recordings === "card"
+        ? `${MAX_CARD_BODY_DEMO_BYTES / 1024 / 1024 / 1024}GB`
+        : `${MAX_DEMO_BYTES / 1024 / 1024}MB`;
     throw new Error(
-      `${what}: ${src} must be a regular file no larger than ${MAX_DEMO_BYTES / 1024 / 1024}MB; shorten it or lower its quality.`,
+      `${what}: ${src} must be a regular file no larger than ${words}; shorten it or lower its quality.`,
     );
+  }
+  const limits = recordings === "card" ? CARD_BODY_DEMO_LIMITS : STORY_DEMO_LIMITS;
+  if (info.size > MAX_DEMO_BYTES) {
+    // Too large to hold: the file's boxes and the host's player read it where it lies.
+    const boxes = await readDemoVideoFile(file, limits);
+    if (!boxes.ok) throw new Error(`${what}: ${src} ${boxes.reason}.`);
+    const read: DemoRead = { kind: "mp4", ...boxes.video };
+    checkPosterShape(poster, read, src, what);
+    if (!probe) {
+      throw new Error(
+        `${what}: this app cannot play a recording here to check it, so show still pictures instead.`,
+      );
+    }
+    await probeRecording(
+      read,
+      () => probe({ file, size: info.size, contentType: CARD_MEDIA_TYPES.mp4 }),
+      src,
+      what,
+    );
+    return { file, size: info.size, read };
   }
   const bytes = await readFile(file);
   const gif = isGif(bytes) || /\.gif$/i.test(src);
@@ -520,26 +574,41 @@ async function verifyDemo(
     if (!walked.ok) throw new Error(`${what}: ${src} ${walked.reason}.`);
     read = { kind: "gif", ...walked.gif, sound: false };
   } else {
-    const boxes = readDemoVideo(bytes);
+    const boxes = readDemoVideo(bytes, limits);
     if (!boxes.ok) throw new Error(`${what}: ${src} ${boxes.reason}.`);
     read = { kind: "mp4", ...boxes.video };
   }
+  checkPosterShape(poster, read, src, what);
+  // A GIF's walk decoded every frame; an MP4's boxes say nothing of its pictures.
+  if (read.kind === "gif") return { file, bytes, size: bytes.length, read };
+  if (!probe) {
+    throw new Error(
+      `${what}: this app cannot play a recording here to check it, so show still pictures instead.`,
+    );
+  }
+  await probeRecording(read, () => probe({ bytes, contentType: CARD_MEDIA_TYPES.mp4 }), src, what);
+  return { file, bytes, size: bytes.length, read };
+}
+
+function checkPosterShape(poster: Sized, read: DemoRead, src: string, what: string): void {
   const shape = read.width / read.height;
   if (Math.abs(poster.width / poster.height - shape) / shape > 0.02) {
     throw new Error(
       `${what}: its poster is ${poster.width} × ${poster.height}, which is not the shape of ${src} (${read.width} × ${read.height}); use a frame of the recording as its poster.`,
     );
   }
-  // A GIF's walk decoded every frame; an MP4's boxes say nothing of its pictures.
-  if (read.kind === "gif") return { file, bytes, read };
-  if (!probe) {
-    throw new Error(
-      `${what}: this app cannot play a recording here to check it, so show still pictures instead.`,
-    );
-  }
+}
+
+/** The host's decoder played the recording, and what it decoded agrees with what the boxes state. */
+async function probeRecording(
+  read: DemoRead,
+  play: () => Promise<MediaProbeResult>,
+  src: string,
+  what: string,
+): Promise<void> {
   let decoded: MediaProbeResult;
   try {
-    decoded = await probe({ bytes, contentType: CARD_MEDIA_TYPES.mp4 });
+    decoded = await play();
   } catch (error) {
     decoded = { ok: false, reason: error instanceof Error ? error.message : String(error) };
   }
@@ -551,7 +620,6 @@ async function verifyDemo(
       `${what}: ${src} played back at ${decoded.width} × ${decoded.height} for ${(decoded.durationMs / 1000).toFixed(1)} seconds, not the ${read.width} × ${read.height} and ${(read.durationMs / 1000).toFixed(1)} seconds it states; encode it again.`,
     );
   }
-  return { file, bytes, read };
 }
 
 /** A sound clip, read once: its real file, its bytes, its kind and how long it plays. */
@@ -865,6 +933,8 @@ export async function verifyCardImages(
   root: CardPictureRoot | undefined,
   /** A staging caller owns each newly minted picture/recording, including a failed write. */
   onCopy?: (file: string) => void,
+  /** A card body's recordings may run long and large; a change story's keep 30 s and 16 MB. */
+  recordingKind: RecordingKind = "story",
 ): Promise<VerifiedCardBody> {
   const found = findImages(body);
   const isNamed = (image: FoundImage) => {
@@ -983,17 +1053,19 @@ export async function verifyCardImages(
     if (total > MAX_CARD_PICTURE_BYTES) throw tooMuch();
     verified.set(index, picture);
   }
-  const recordings = new Map<number, VerifiedDemo>();
+  const verifiedDemos = new Map<number, VerifiedDemo>();
   for (const { src, poster } of demos) {
     const recording = await verifyDemo(
       src,
       (verified.get(poster) as Verified).size,
       homes,
       root.probe,
+      recordingKind,
     );
-    total += recording.bytes.length;
+    // A recording too large to go home stays where it is and counts toward no total.
+    if (recording.bytes) total += recording.size;
     if (total > MAX_CARD_PICTURE_BYTES) throw tooMuch();
-    recordings.set(poster, recording);
+    verifiedDemos.set(poster, recording);
   }
   // Each clip file once, however many figures name it and however its path is spelled.
   const clips = new Map<string, VerifiedSound>();
@@ -1080,22 +1152,30 @@ export async function verifyCardImages(
     });
   }
   for (const { poster, demo } of demos) {
-    const recording = recordings.get(poster) as VerifiedDemo;
+    const recording = verifiedDemos.get(poster) as VerifiedDemo;
     let copy = recordingCopies.get(recording.file);
     if (!copy) {
       const id = mint();
       const { kind } = recording.read;
       const file = join(root.dir, cardMediaFileName(id, kind));
       onCopy?.(file);
-      await writeFile(file, recording.bytes);
+      let sha256: string;
+      if (recording.bytes) {
+        await writeFile(file, recording.bytes);
+        sha256 = createHash("sha256").update(recording.bytes).digest("hex");
+      } else {
+        // Copied and hashed in the same pass, and refused when the file changed since it was read.
+        sha256 = await copyChecked(recording.file, file, recording.size);
+      }
       copy = {
         id,
         kind,
         width: recording.read.width,
         height: recording.read.height,
         durationMs: recording.read.durationMs,
-        bytes: recording.bytes.length,
-        sha256: createHash("sha256").update(recording.bytes).digest("hex"),
+        bytes: recording.size,
+        sha256,
+        ...(recording.bytes ? {} : { path: file }),
       };
       recordingCopies.set(recording.file, copy);
     }
@@ -1124,7 +1204,7 @@ export async function verifyCardImages(
       group = groups.size;
       groups.set(image.groupKey, group);
     }
-    const recording = recordings.get(index);
+    const recording = verifiedDemos.get(index);
     pictures.push({
       id,
       sha256: createHash("sha256").update(picture.bytes).digest("hex"),
@@ -1177,6 +1257,27 @@ export async function verifyCardImages(
   }
   rewritten += body.slice(cursor);
   return { body: rewritten, pictures };
+}
+
+/** Copies a file by streaming it, answering its sha256; a file that is not `size` bytes is refused. */
+async function copyChecked(from: string, to: string, size: number): Promise<string> {
+  const hash = createHash("sha256");
+  let seen = 0;
+  const counted = new Transform({
+    transform(chunk: Buffer, _encoding, done) {
+      hash.update(chunk);
+      seen += chunk.length;
+      done(null, chunk);
+    },
+  });
+  await pipeline(createReadStream(from), counted, createWriteStream(to, { flags: "wx" }));
+  if (seen !== size) {
+    await rm(to, { force: true });
+    throw new Error(
+      "Card demo refused: the recording changed while it was copied; emit the card again.",
+    );
+  }
+  return hash.digest("hex");
 }
 
 export type KeptPicture = { id: string; src: string; width: number; height: number };

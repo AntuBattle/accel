@@ -170,6 +170,8 @@ export type FrameMountSpec = {
    * no Listen button.
    */
   onSound?: (sound: FrameSound) => void;
+  /** The card's own player started (true) or stopped a recording that keeps its sound. */
+  onSounding?: (on: boolean) => void;
   /**
    * The task keys a card body or a task's record writes that name recorded
    * tasks (FI3-594, FI3-1271): pushed to every document after its `ready`
@@ -921,9 +923,13 @@ export class FrameController {
           durationMs,
           play,
           sound: message.sound === true,
+          ...(message.at !== undefined ? { at: message.at } : {}),
         });
         return;
       }
+      case "sounding":
+        this.spec.onSounding?.(message.on);
+        return;
       case "sound": {
         const { src, caption, durationMs } = message;
         this.spec.onSound?.({ src, caption, durationMs });

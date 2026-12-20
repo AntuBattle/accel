@@ -102,6 +102,26 @@ describe("FrameMountRegistry", () => {
     expect(served?.body).toContain(html);
   });
 
+  // The captain's INA-22 decision: a card frame plays its own recordings and nothing else.
+  it("lets a card mount play the recordings its body names, each by its exact address, and no template mount", () => {
+    const mine = "app-frame://media/t1-0123456789abcdef0123456789abcdef.mp4";
+    const another = "app-frame://media/t2-fedcba9876543210fedcba9876543210.mp4";
+    const html = `<figure data-inf-demo="${mine}"><img src="app-frame://images/t1-00000000000000000000000000000000.png" alt="a"><figcaption>c</figcaption></figure><p>${another}</p>`;
+    const mounts = new FrameMountRegistry({ newId: () => "c1" });
+    mounts.mount({ ...request(), template: { html }, kind: "card" });
+    expect(mounts.cardDocument("c1")?.csp).toBe(frameCsp([], undefined, [mine]));
+    expect(mounts.cardDocument("c1")?.csp).toContain(`media-src ${mine};`);
+    expect(mounts.cardDocument("c1")?.csp).not.toContain(another);
+    // A card that names no recording keeps a policy with no media source at all.
+    const none = new FrameMountRegistry({ newId: () => "c2" });
+    none.mount(cardRequest("1;"));
+    expect(none.cardDocument("c2")?.csp).not.toContain("media-src");
+    // Only a card's body plays recordings: a plugin's template names none.
+    const template = new FrameMountRegistry({ newId: () => "t1" });
+    template.mount({ ...request(), template: { html } });
+    expect(template.document("t1")?.csp).toBe(FRAME_CSP);
+  });
+
   it("forgets a document on unmount and on clear", () => {
     let n = 0;
     const mounts = new FrameMountRegistry({ newId: () => `m${n++}` });
@@ -414,6 +434,36 @@ describe("the frame scheme's demo recordings", () => {
       method: "POST",
     });
     expect(post.status).toBe(405);
+  });
+
+  // A recording larger than 16 MB stays on the computer that made it (INA-28): the home reads it there.
+  it("asks the home for a recording its own folder does not hold, and answers nothing when it holds none", async () => {
+    const root = await localRoot();
+    const name = "t1-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    const kept = Uint8Array.from({ length: 900 }, (_, index) => (index * 3) % 256);
+    const asked: [number, number][] = [];
+    const at = hosts(() => ({
+      root,
+      fetchMedia: async (_name: string, offset: number, length: number) => {
+        asked.push([offset, length]);
+        return { data: kept.slice(offset, offset + length), size: kept.length };
+      },
+    }));
+    const url = `app-frame://media/${name}.mp4`;
+    const part = await answerFrameRequest(url, at, undefined, {
+      method: "GET",
+      range: "bytes=100-299",
+    });
+    expect(part.status).toBe(206);
+    expect(part.headers.get("content-range")).toBe("bytes 100-299/900");
+    expectBytesEqual(new Uint8Array(await part.arrayBuffer()), kept.subarray(100, 300));
+    // One held in the folder is answered from it, never asked of the home.
+    asked.length = 0;
+    const local = await answerFrameRequest(`app-frame://media/${recording}.mp4`, at);
+    expect(local.status).toBe(200);
+    expect(asked).toEqual([]);
+    const without = hosts(() => ({ root }));
+    expect((await answerFrameRequest(url, without)).status).toBe(404);
   });
 
   it("asks another Mac for a range one piece at a time, learning the size once", async () => {

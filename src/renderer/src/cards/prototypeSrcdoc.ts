@@ -1,6 +1,6 @@
 import { cardBodyMarkup, escapeHtml } from "@shared/cardBodyMarkup";
 import { cardTypefaceNames } from "@shared/cardPictures";
-import { SRCDOC_FRAME_CSP } from "@shared/plugins/containment";
+import { cardRecordingSources, SRCDOC_FRAME_CSP } from "@shared/plugins/containment";
 import {
   buildFrameDocument,
   FRAME_TEMPLATE_MAX_BYTES,
@@ -37,10 +37,15 @@ export { cardBodyHtml, cardBodyMarkup, escapeHtml } from "@shared/cardBodyMarkup
 /**
  * Whether a body asks for the mount path: it carries a `<script>` element,
  * or it names a kept project font at the frame scheme's `typefaces` host
- * (docs/card-authoring.md "Fonts by reference").
+ * (docs/card-authoring.md "Fonts by reference"), or a recording of its own
+ * to play: only a mounted frame's policy names its recordings' addresses.
  */
 export function cardBodyMounts(body: string): boolean {
-  return /<script[\s>/]/i.test(body) || cardTypefaceNames(body).length > 0;
+  return (
+    /<script[\s>/]/i.test(body) ||
+    cardTypefaceNames(body).length > 0 ||
+    cardRecordingSources(body).length > 0
+  );
 }
 
 /**

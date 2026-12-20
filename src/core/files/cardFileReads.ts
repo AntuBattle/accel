@@ -7,7 +7,8 @@ import {
   cardFileStoredName,
   cardFileTask,
 } from "@shared/cardFiles";
-import type { Card } from "@shared/cards";
+import { parseCardMediaFileName } from "@shared/cardPictures";
+import type { Card, CardDemo } from "@shared/cards";
 import type { FileSnapshot } from "@shared/files";
 import { type AppPaths, crewmateCardPicturesDir } from "../paths";
 import type { FileRouter } from "./fileRouter";
@@ -37,6 +38,8 @@ type Reading = {
 export type CardFileReadsOptions = {
   /** A card by id, open or closed. */
   card: (cardId: string) => Card | undefined;
+  /** The recording a card names by its minted id (`CardDemo`), while a card of that task still shows it. */
+  demo?: (id: string) => CardDemo | undefined;
   /** The home's own folder of a task's card copies. */
   localDir: (taskId: string) => string;
   /** Reads a file on a computer that runs work. */
@@ -53,12 +56,36 @@ export function homeCardFileReads(
   card: CardFileReadsOptions["card"],
   paths: AppPaths,
   router: CardFileReadsOptions["router"],
+  demo?: CardFileReadsOptions["demo"],
 ): CardFileReads {
   return new CardFileReads({
     card,
+    ...(demo ? { demo } : {}),
     localDir: (taskId) => crewmateCardPicturesDir(paths, taskId),
     router,
   });
+}
+
+/**
+ * The recording a task's card shows by its minted id, when it is kept on
+ * the computer that made it: found among that task's cards, open or closed,
+ * from the id alone (its first part is the task).
+ */
+export function demoKeptElsewhere(
+  cards: {
+    forTask(taskId: string): { id: string }[];
+    get(id: string): Card | undefined;
+  },
+  id: string,
+): CardDemo | undefined {
+  const taskId = cardFileTask(id);
+  if (!taskId) return undefined;
+  for (const { id: cardId } of cards.forTask(taskId)) {
+    const card = cards.get(cardId);
+    const demo = card?.pictures?.find((picture) => picture.demo?.id === id)?.demo;
+    if (demo?.path && demo.computer) return demo;
+  }
+  return undefined;
 }
 
 export class CardFileReads {
@@ -114,9 +141,49 @@ export class CardFileReads {
     machine: string,
     offset: number,
   ): Promise<Buffer> {
-    if (basename(file.path) !== cardFileStoredName(file.id))
-      throw new Error("That is not a card file's kept copy.");
     const key = `${cardId}\u0000${file.id}`;
+    return this.remoteRead(key, file, machine, offset, cardFileStoredName(file.id));
+  }
+
+  /**
+   * A piece of a card's recording kept on the computer that made it
+   * (`CardDemo.path`), for the frame's player to stream by range
+   * (docs/card-authoring.md "Demo recordings"): the recording's size when
+   * `length` is 0, else the bytes from `offset`, at most one piece. Located
+   * from the minted name alone, as a card's file is.
+   */
+  async mediaPiece(
+    name: string,
+    offset: number,
+    length: number,
+  ): Promise<{ size: number; data: Buffer }> {
+    const recording = parseCardMediaFileName(name);
+    const id = recording ? name.slice(0, name.lastIndexOf(".")) : undefined;
+    const demo = id ? this.options.demo?.(id) : undefined;
+    if (!recording || !id || !demo?.path || !demo.computer) {
+      throw new Error("No card recording has that name.");
+    }
+    if (offset >= demo.bytes || length === 0) return { size: demo.bytes, data: Buffer.alloc(0) };
+    const file: CardFile = {
+      id,
+      name,
+      bytes: demo.bytes,
+      sha256: demo.sha256,
+      path: demo.path,
+      computer: demo.computer,
+    };
+    const piece = await this.remoteRead(`media\u0000${id}`, file, demo.computer, offset, name);
+    return { size: demo.bytes, data: piece.subarray(0, length) };
+  }
+
+  private async remoteRead(
+    key: string,
+    file: CardFile,
+    machine: string,
+    offset: number,
+    storedName: string,
+  ): Promise<Buffer> {
+    if (basename(file.path) !== storedName) throw new Error("That is not a card's kept copy.");
     let reading = this.readings.get(key);
     // A save starts at the beginning: it gets a fresh copy set aside.
     if (reading && offset === 0) {

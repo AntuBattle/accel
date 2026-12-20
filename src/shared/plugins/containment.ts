@@ -1,3 +1,4 @@
+import { CARD_MEDIA_HOST, demoSources, parseCardMediaFileName } from "../cardPictures";
 import { APP_FRAME_SCHEME } from "../csp";
 import { FILE_VIEWER_LIB_DIR } from "../fileViewer";
 import type { ViewableKind } from "../viewableFiles";
@@ -97,15 +98,45 @@ export const FRAME_IMAGE_SOURCE = `data: ${APP_FRAME_SCHEME}:`;
  * pictures from the host's own scheme and images the document carries inline; inline styles
  * carry the design tokens; exactly the hash-pinned bridge executes, plus -
  * for a mount - each script the host hashed when it served the document.
- * Every other network-capable directive (connect, media, frame, worker) is
- * deliberately absent so it inherits `default-src 'none'`.
+ * Every other network-capable directive (connect, frame, worker) is
+ * deliberately absent so it inherits `default-src 'none'`. Media is absent
+ * too unless `recordings` names the card's own verified MP4s
+ * (`cardRecordingSources`): each by its exact address, never the scheme or a
+ * host, so a frame plays what its body names and no other card's recording
+ * (docs/live-prototype-security.md, "A card frame plays its own recordings").
  */
 export function frameCsp(
   scriptHashes: readonly string[] = [],
   fontSource: string = FRAME_FONT_SOURCE,
+  recordings: readonly string[] = [],
 ): string {
   const scripts = [FRAME_BRIDGE_SHA256, ...scriptHashes].map((hash) => `'${hash}'`).join(" ");
-  return `default-src 'none'; style-src 'unsafe-inline'; font-src ${fontSource}; img-src ${FRAME_IMAGE_SOURCE}; script-src ${scripts}`;
+  for (const address of recordings) {
+    if (!isRecordingAddress(address)) {
+      throw new Error("a frame's media source is a card recording's exact address");
+    }
+  }
+  const media = recordings.length > 0 ? `; media-src ${recordings.join(" ")}` : "";
+  return `default-src 'none'; style-src 'unsafe-inline'; font-src ${fontSource}; img-src ${FRAME_IMAGE_SOURCE}${media}; script-src ${scripts}`;
+}
+
+const RECORDING_PREFIX = `${APP_FRAME_SCHEME}://${CARD_MEDIA_HOST}/`;
+
+/** Whether `address` is exactly a minted MP4 recording's address on the `media` host. */
+function isRecordingAddress(address: string): boolean {
+  return (
+    address.startsWith(RECORDING_PREFIX) &&
+    parseCardMediaFileName(address.slice(RECORDING_PREFIX.length))?.kind === "mp4"
+  );
+}
+
+/**
+ * The MP4 recordings a card body's served markup plays, each once by its
+ * exact address: every `data-inf-demo` the host wrote, as minted. These are
+ * the media sources of the card's frame and nothing else is.
+ */
+export function cardRecordingSources(html: string): string[] {
+  return [...demoSources(html)].filter(isRecordingAddress);
 }
 
 /** The policy of a frame that runs no mount-specific script. */

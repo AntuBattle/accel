@@ -54,7 +54,7 @@ describe("writeDemoMp4", () => {
     const out = writeDemoMp4({ ...MOVING_BOX, fps: 24, avcC: real.avcC, samples });
     const refused = readDemoVideo(out);
     expect(!refused.ok && refused.reason).toMatch(/runs 31\.0 seconds: a demo runs at most 30/);
-    const longer = readDemoVideo(out, 600);
+    const longer = readDemoVideo(out, { maxSeconds: 600 });
     expect(longer.ok && longer.video.durationMs).toBe(31_000);
   });
 });

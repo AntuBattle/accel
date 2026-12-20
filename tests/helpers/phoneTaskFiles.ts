@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Core } from "@core/index";
 import { crewmateCardPicturesDir } from "@core/paths";
-import { type MediaProbe, verifyCardImages } from "@core/pi/cardImages";
+import { type MediaProbe, probeBytes, verifyCardImages } from "@core/pi/cardImages";
 import { readSoundClip } from "@core/soundFormat";
 import { seedTask } from "@core/tasks/seedTask";
 import { readDemoVideo } from "@core/videoFormat";
@@ -41,7 +41,8 @@ const DEMO_CAPTION = "The boiler lights after the reset.";
 const SOUND_CAPTION = "The knock the boiler makes before it stops";
 
 /** The host's probe as each kept recording's or clip's own bytes state it, which a test home has no window to play. */
-const probe: MediaProbe = async ({ bytes, contentType }) => {
+const probe: MediaProbe = async ({ contentType, ...recording }) => {
+  const bytes = await probeBytes(recording);
   if (contentType.startsWith("audio/")) {
     const read = readSoundClip(bytes);
     return read.ok

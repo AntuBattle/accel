@@ -723,6 +723,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/pi/cardImages.ts": {
     MAX_PICTURE_BYTES: physical("refused in words naming 8MB; show a smaller picture"),
     MAX_DEMO_BYTES: physical("refused in words naming 16MB; shorten it or lower its quality"),
+    MAX_CARD_BODY_DEMO_BYTES: physical("refused in words naming 1GB; shorten it or lower its quality"),
     MAX_SOUND_CLIP_BYTES: physical("refused in words naming 16MB; shorten it or lower its bitrate"),
     MAX_CARD_PICTURE_BYTES: physical("refused in words naming 64MB; show fewer or smaller ones"),
     MAX_TYPEFACE_BYTES: physical("refused in words naming 8MB; name a smaller subset of the font"),
@@ -982,6 +983,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/videoFormat.ts": {
     MAX_DEMO_LONG_SIDE: physical("refused in words naming 1920 by 1080; scale it down"),
     MAX_DEMO_SHORT_SIDE: physical("refused in words naming 1920 by 1080; scale it down"),
+    STORY_DEMO_LIMITS: physical("refused in words naming 30 seconds and 16MB; shorten it or lower its quality"),
+    CARD_BODY_DEMO_LIMITS: physical("refused in words naming 1920 by 1080 and 30 frames a second; scale it down"),
+  },
+  "src/core/videoFormatFile.ts": {
+    MAX_INDEX_BYTES: physical("refused in words saying its index is larger than it can be; record it again"),
   },
   "src/core/workspace/projectLocator.ts": {
     MAX_RESULTS: physical("the rest drop unnamed; a fuller name narrows the search"),
@@ -1241,6 +1247,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     FRAME_PICTURE_ALT_MAX: physical("none yet: the image message is dropped; the picture does not open"),
     FRAME_PICTURE_WHERE_MAX: physical("clipped by the bridge to fit the viewer's header; the card body keeps the whole header"),
     FRAME_EXPAND_STATE_MAX: physical("inf.expand returns false and posts nothing; the part opens its still picture"),
+    FRAME_DEMO_AT_MAX: physical("none yet: a later start is dropped and the viewer opens at the start"),
     FRAME_DEMO_SRC_MAX: record("none needed: every name the host serves fits; others are dropped"),
     FRAME_DEMO_CAPTION_MAX: physical("clipped for the player; the card body keeps the whole caption"),
     FRAME_LOG_SRC_MAX: record("none needed: every log name the host serves fits; others are dropped"),

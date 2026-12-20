@@ -70,6 +70,7 @@ import {
   knowledgeReferenceGesture,
   useKnowledgeLinks,
 } from "./knowledgeLinks";
+import { setDemoSounding, stopAnyCardSound } from "./playingSound";
 import {
   buildPrototypeSrcdoc,
   CHANGE_GUTTER_PX,
@@ -672,16 +673,21 @@ function cardFrameSpec(
       if (!admitted() || !kind || !demoSources(props.body).has(demo.src)) return;
       const poster = viewablePictures(0, [demo.poster]);
       if (!poster) return;
-      const { src, caption, durationMs, sound } = demo;
+      const { src, caption, durationMs, sound, at } = demo;
       fromCaptain(() =>
         props.onPicture?.(
           {
             ...poster,
-            demo: { src, kind, caption, durationMs, sound, play: demo.play && pressed },
+            demo: { src, kind, caption, durationMs, sound, at, play: demo.play && pressed },
           },
           frameRef.current,
         ),
       );
+    },
+    // The card's own player has sound: nothing else plays beside it, and the ambient music hushes.
+    onSounding: (on) => {
+      if (on) stopAnyCardSound();
+      setDemoSounding(on);
     },
     // A sound clip plays in the card's own strip: only a clip this card's body
     // names, and only on the captain's own press - the window's own gesture

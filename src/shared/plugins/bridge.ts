@@ -68,6 +68,8 @@ export const FRAME_DEMO_SOURCE = "app-frame://media/";
 export const FRAME_DEMO_SRC_MAX = 256;
 /** A demo's caption in a `demo` message. */
 export const FRAME_DEMO_CAPTION_MAX = 4_096;
+/** The furthest into a recording a frame may ask the viewer to open at, in seconds (a day). */
+export const FRAME_DEMO_AT_MAX = 86_400;
 /** A kept proof log's served name in a `log` message: `app-frame://logs/<64-char task>-<64 hex>.json` fits. */
 export const FRAME_LOG_SRC_MAX = 256;
 /** A proof log's name in a `log` message: the words of the line that opened it, which the bridge clips. */
@@ -264,6 +266,8 @@ export type FrameDemo = {
   play: boolean;
   /** Whether the host marked the recording as keeping a sound track (`data-inf-demo-sound`); absent, silent. */
   sound?: boolean;
+  /** Seconds the viewer opens at, from the card's player's Full screen; absent, the start. */
+  at?: number;
 };
 
 /** A `sound` message's fields, as the host hands them on (`FrameMountSpec.onSound`). */
@@ -520,7 +524,15 @@ export const frameMessageSchema = z.discriminatedUnion("type", [
     play: z.boolean(),
     /** The host's mark that the recording keeps a sound track; absent from an older frame, silent. */
     sound: z.boolean().optional(),
+    /** Seconds into the recording the viewer opens at: where the card's own player stood, on Full screen. */
+    at: z.number().min(0).max(FRAME_DEMO_AT_MAX).optional(),
   }),
+  /**
+   * The card's own player started or stopped a recording that keeps a sound
+   * track: the window hushes its ambient music while it plays and stops a
+   * clip's strip, so one sound plays at a time.
+   */
+  z.object({ fm: fmMarker, type: z.literal("sounding"), on: z.boolean() }),
   /** A press on a sound clip's Listen button, for the card's sound strip (docs/card-authoring.md "Sound clips"). */
   z.object({
     fm: fmMarker,

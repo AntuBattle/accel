@@ -79,6 +79,23 @@ async function playerState(page: Page) {
   }));
 }
 
+/** The in-card player's video, read inside the card's frame. */
+function inCard(frame: FrameLocator) {
+  return frame.locator("[data-inf-player] video");
+}
+
+async function cardPlayerState(frame: FrameLocator) {
+  return inCard(frame).evaluate((video: HTMLVideoElement) => ({
+    paused: video.paused,
+    ended: video.ended,
+    time: video.currentTime,
+    duration: video.duration,
+    loop: video.loop,
+    rate: video.playbackRate,
+    error: video.error?.code ?? null,
+  }));
+}
+
 test.beforeAll(async () => {
   launched = await launchApp({ withMockProvider: true, scenarios: [demoCard] });
   const input = promptInput(launched.page);
@@ -92,7 +109,7 @@ test.afterAll(async () => {
   await launched?.close();
 });
 
-test("the host keeps only a recording it could play, and the card shows its poster and a Play button", async () => {
+test("the host keeps only a recording it could play, and the card draws its player, at rest on the poster", async () => {
   const { page, userDataDir } = launched;
   await showCard(page, DEMO_CARD_TITLE);
   const cards = await page.evaluate(() => window.infinitary.cards.list());
@@ -119,75 +136,122 @@ test("the host keeps only a recording it could play, and the card shows its post
   const frame = body(page);
   const figure = frame.locator("figure[data-inf-demo]");
   await expect(figure).toHaveAttribute("data-inf-demo", SERVED);
-  await expect(figure.getByRole("img", { name: DEMO_POSTER.alt })).toBeVisible();
-  await expect(figure.getByRole("button", { name: "Play the demo, 3 seconds" })).toBeVisible();
+  const player = figure.locator("[data-inf-player]");
+  await expect(player.getByRole("button", { name: "Play" })).toBeVisible();
+  await expect(player.getByRole("slider", { name: "Seek" })).toBeVisible();
+  await expect(player.getByRole("button", { name: "Speed 1x" })).toBeVisible();
+  await expect(player.getByRole("button", { name: "Full screen" })).toBeVisible();
+  await expect(player.locator("[data-inf-player-time]")).toHaveText(`0:00 / ${LENGTH}`);
   await expect(figure.locator("figcaption")).toHaveText(DEMO_CAPTION);
-  // Nothing plays on arrival: no player anywhere until a press.
-  await expect(frame.locator("video")).toHaveCount(0);
+  // Nothing plays on arrival: the video waits on its poster until a press.
+  await expect(inCard(frame)).toHaveAttribute("poster", /^app-frame:\/\/images\//);
+  expect(await cardPlayerState(frame)).toMatchObject({ paused: true, time: 0, loop: false });
   await expect(page.locator("video")).toHaveCount(0);
 });
 
-test("the Play button plays the demo once in the viewer, Replay plays it again, and Esc returns to the button", async () => {
+test("the player plays the demo once in the card on a press, Replay plays it again, and its keys seek and step", async () => {
   const { page } = launched;
   await showCard(page, DEMO_CARD_TITLE);
-  const play = body(page).getByRole("button", { name: "Play the demo, 3 seconds" });
-  await pressKey(play, "Enter");
+  const frame = body(page);
+  const player = frame.locator("[data-inf-player]");
+  const control = player.locator("[data-inf-player-play]");
+  await pressKey(control, "Enter");
+  await expect.poll(async () => (await cardPlayerState(frame)).paused).toBe(false);
+  await expect(control).toHaveAccessibleName("Pause");
+  await expect
+    .poll(async () => (await cardPlayerState(frame)).ended, { timeout: 15_000 })
+    .toBe(true);
+  const ended = await cardPlayerState(frame);
+  expect(ended).toMatchObject({ loop: false, error: null });
+  expect(ended.duration).toBeCloseTo(DEMO_RECORDING.durationMs / 1000, 0);
+  await expect(control).toHaveAccessibleName("Replay");
+  // The viewer stays closed: this is the card's own player.
+  await expect(viewer(page)).toHaveCount(0);
+
+  await pressKey(control, "Enter");
+  await expect.poll(async () => (await cardPlayerState(frame)).paused).toBe(false);
+  await pressKey(control, "Enter");
+  await expect.poll(async () => (await cardPlayerState(frame)).paused).toBe(true);
+  await expect(control).toHaveAccessibleName("Play");
+
+  // Keys on the player itself, which is one Tab stop: End, Home, then one frame forward.
+  await pressKey(player, "End");
+  await expect.poll(async () => (await cardPlayerState(frame)).time).toBeCloseTo(ended.duration, 0);
+  await pressKey(player, "Home");
+  await expect.poll(async () => (await cardPlayerState(frame)).time).toBe(0);
+  await pressKey(player, ".");
+  await expect.poll(async () => (await cardPlayerState(frame)).time).toBeCloseTo(1 / 30, 2);
+  await pressKey(player, "ArrowRight");
+  await expect.poll(async () => (await cardPlayerState(frame)).time).toBeCloseTo(ended.duration, 0);
+  await expect(player.locator("[data-inf-player-time]")).toHaveText(`${LENGTH} / ${LENGTH}`);
+
+  // Speed steps through the four rates and wraps.
+  const speed = player.locator("[data-inf-player-speed]");
+  await pressKey(speed, "Enter");
+  await expect.poll(async () => (await cardPlayerState(frame)).rate).toBe(1.5);
+  await expect(speed).toHaveAccessibleName("Speed 1.5x");
+  await pressKey(speed, "Enter");
+  await pressKey(speed, "Enter");
+  await expect.poll(async () => (await cardPlayerState(frame)).rate).toBe(0.5);
+});
+
+test("Full screen opens the picture viewer at the player's place, and Esc returns to the card", async () => {
+  const { page } = launched;
+  await showCard(page, DEMO_CARD_TITLE);
+  const frame = body(page);
+  const player = frame.locator("[data-inf-player]");
+  await pressKey(player, "Home");
+  await pressKey(player, "End");
+  await expect(player.locator("[data-inf-player-time]")).toHaveText(`${LENGTH} / ${LENGTH}`);
+  await pressKey(player.locator("[data-inf-player-full]"), "Enter");
   await expect(viewer(page)).toBeVisible();
   await expect(viewer(page).locator("[data-picture-caption]")).toHaveText(DEMO_CAPTION);
   await expect(viewer(page).locator("[data-picture-count]")).toHaveText(LENGTH);
-
-  await expect.poll(async () => (await playerState(page)).paused).toBe(false);
-  await expect.poll(async () => (await playerState(page)).ended, { timeout: 15_000 }).toBe(true);
-  const ended = await playerState(page);
-  expect(ended).toMatchObject({ loop: false, error: null });
-  expect(ended.duration).toBeCloseTo(DEMO_RECORDING.durationMs / 1000, 0);
-  const control = viewer(page).getByRole("button", { name: /^(Play|Pause|Replay)$/ });
-  await expect(control).toHaveAccessibleName("Replay");
-
-  await pressKey(control, "Enter");
-  await expect.poll(async () => (await playerState(page)).paused).toBe(false);
-  await expect(control).toHaveAccessibleName("Pause");
-  await page.keyboard.press("Space");
-  await expect.poll(async () => (await playerState(page)).paused).toBe(true);
-  await expect(control).toHaveAccessibleName("Play");
-
+  // The card's own player stops while the viewer has the recording.
+  expect((await cardPlayerState(frame)).paused).toBe(true);
   await page.keyboard.press("Escape");
   await expect(viewer(page)).toHaveCount(0);
   await expect(page.locator("video")).toHaveCount(0);
-  // Back on the Play button inside the card that opened it.
-  await expect
-    .poll(() =>
-      cardBody(page, DEMO_CARD_TITLE).locator(":focus").getAttribute("data-inf-demo-play"),
-    )
-    .toBe("");
-});
 
-test("the poster opens the viewer paused on it, and the slider seeks by keys", async () => {
-  const { page } = launched;
-  await showCard(page, DEMO_CARD_TITLE);
-  await clickInBody(body(page).getByRole("img", { name: DEMO_POSTER.alt }));
+  // The F key does the same from the player.
+  await pressKey(player, "f");
   await expect(viewer(page)).toBeVisible();
-  const resting = await playerState(page);
-  expect(resting).toMatchObject({ paused: true, time: 0 });
-  const posterSrc = await body(page)
-    .getByRole("img", { name: DEMO_POSTER.alt })
-    .evaluate((image: HTMLImageElement) => image.src);
-  await expect(recording(page)).toHaveAttribute("poster", posterSrc);
-
-  // The slider is a Tab stop after the play control; a key seeks a second.
-  const seek = viewer(page).getByRole("slider", { name: "Seek" });
-  await pressKey(seek, "ArrowRight");
-  await expect.poll(async () => Math.round((await playerState(page)).time)).toBe(1);
-  await page.keyboard.press("ArrowLeft");
-  await expect.poll(async () => Math.round((await playerState(page)).time)).toBe(0);
-  await expect(viewer(page).locator("[data-demo-time]")).toHaveText(`${clock(0)} / ${LENGTH}`);
-  expect((await playerState(page)).paused).toBe(true);
   await page.keyboard.press("Escape");
   await expect(viewer(page)).toHaveCount(0);
 });
 
+test("a card frame loads only its own body's recording, and a script's own play never starts it", async () => {
+  const { page } = launched;
+  await showCard(page, DEMO_CARD_TITLE);
+  const frame = body(page);
+  const [own] = await Promise.all([
+    inCard(frame).evaluate((video: HTMLVideoElement) => video.currentSrc),
+  ]);
+  expect(own).toMatch(SERVED);
+  // A body's own script cannot start it: a play that no press began is paused at once.
+  const played = await inCard(frame).evaluate(async (video: HTMLVideoElement) => {
+    video.currentTime = 0;
+    await video.play().catch(() => undefined);
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    return { paused: video.paused, time: video.currentTime };
+  });
+  expect(played.paused).toBe(true);
+  // Another source is refused by the frame's policy, never fetched.
+  const other = await inCard(frame).evaluate(
+    (video: HTMLVideoElement) =>
+      new Promise<string>((resolve) => {
+        const probe = document.createElement("video");
+        probe.addEventListener("error", () => resolve("refused"));
+        probe.addEventListener("loadedmetadata", () => resolve("loaded"));
+        probe.src = `${new URL(video.currentSrc).origin}/other-0123456789abcdef0123456789abcdef.mp4`;
+        setTimeout(() => resolve("silent"), 3000);
+      }),
+  );
+  expect(other).not.toBe("loaded");
+});
+
 // biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
-test("a demo of the Play journey, recorded by the demo helper, is one the card check accepts", async ({}, testInfo) => {
+test("a demo of the in-card player journey, recorded by the demo helper, is one the card check accepts", async ({}, testInfo) => {
   test.setTimeout(180_000);
   // A recording of its own app: this journey owns its prerequisites.
   const demo = await startDemo({ withMockProvider: true, scenarios: [demoCard], size: WINDOW });
@@ -199,15 +263,19 @@ test("a demo of the Play journey, recorded by the demo helper, is one the card c
     await input.press("Enter");
     await expect(shownCard(page, DEMO_CARD_TITLE)).toBeVisible({ timeout: 45_000 });
     await showCard(page, DEMO_CARD_TITLE);
-    const play = body(page).getByRole("button", { name: "Play the demo, 3 seconds" });
+    const frame = body(page);
+    const play = frame.locator("[data-inf-player-play]");
     await play.scrollIntoViewIfNeeded();
-    // The whole window: the viewer the press opens covers it.
-    await demo.record("Press Play on the demo and watch it play once", "window", async () => {
-      await pressKey(play, "Enter");
-      await expect
-        .poll(async () => (await playerState(page)).ended, { timeout: 15_000 })
-        .toBe(true);
-    });
+    await demo.record(
+      "Press Play on the demo and watch it play once in the card",
+      "window",
+      async () => {
+        await pressKey(play, "Enter");
+        await expect
+          .poll(async () => (await cardPlayerState(frame)).ended, { timeout: 15_000 })
+          .toBe(true);
+      },
+    );
   } catch (error) {
     await demo.launched.close();
     throw error;
@@ -239,7 +307,7 @@ test("the demo plays again after the app restarts and from the card once it is c
   const mockProvider = await startMockProvider({ scenarios: [demoCard] });
   let app: LaunchedApp | undefined;
   const playFrom = async (page: Page, frame: FrameLocator) => {
-    await pressKey(frame.getByRole("button", { name: "Play the demo, 3 seconds" }), "Enter");
+    await pressKey(frame.locator("[data-inf-player-full]"), "Enter");
     await expect(viewer(page)).toBeVisible();
     await expect
       .poll(async () => (await playerState(page)).time, { timeout: 15_000 })
@@ -293,6 +361,7 @@ test("the demo plays again after the app restarts and from the card once it is c
     await app.page.evaluate((id) => window.infinitary.cards.showPast(id), card.id);
     const again = app.page.locator(`[data-past-card="${card.id}"]`);
     await expect(again).toBeVisible({ timeout: 30_000 });
+    // The player cannot load it, so the card falls back to its poster and Play button.
     await clickInBody(bodyIn(again).getByRole("img", { name: DEMO_POSTER.alt }));
     await expect(viewer(app.page)).toBeVisible();
     await expect(viewer(app.page).locator("[data-demo-time]")).toHaveText(RECORDING_UNPLAYABLE);

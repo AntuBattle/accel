@@ -202,6 +202,14 @@ export const cardDemoSchema = z.strictObject({
   durationMs: z.number().int().positive(),
   bytes: z.number().int().positive(),
   sha256: z.string().regex(/^[0-9a-f]{64}$/),
+  /**
+   * Only on a recording too large to go home with the card
+   * (`MAX_DEMO_BYTES`, `src/core/pi/cardImages.ts`): where its kept copy is
+   * on the computer that made it, which the home reads by range from there.
+   */
+  path: z.string().min(1).max(4096).optional(),
+  /** The device id of that computer, named by the home; absent on the home itself. */
+  computer: z.string().min(1).max(128).optional(),
 });
 export type CardDemo = z.infer<typeof cardDemoSchema>;
 

@@ -119,18 +119,14 @@ test("a demo that keeps its sound says so, plays with its sound on the press, an
   const body = cardBody(page, SOUND_CARD_TITLE);
   const demo = body.locator("figure[data-inf-demo]");
   await expect(demo).toHaveAttribute("data-inf-demo-sound", "true");
-  const play = demo.getByRole("button", {
-    name: `Play the demo with sound, ${DEMO_SECONDS} seconds`,
-  });
+  const play = demo.getByRole("button", { name: "Play with sound" });
   await expect(play).toBeVisible();
 
   // The card's clip plays first; the demo's press then takes the one sound.
   await pressKey(body.getByRole("button", { name: `Listen, ${SECONDS} seconds` }), "Enter");
   await expect(strip(page).at).toHaveAttribute("data-sound-state", "playing");
   await pressKey(play, "Enter");
-  const viewer = page.getByRole("dialog", { name: `Demo from ${SOUND_CARD_TITLE}` });
-  await expect(viewer).toBeVisible();
-  const video = viewer.locator("video[data-demo-video]");
+  const video = demo.locator("[data-inf-player] video");
   await expect
     .poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime))
     .toBeGreaterThan(0);
@@ -138,8 +134,8 @@ test("a demo that keeps its sound says so, plays with its sound on the press, an
   await expect(strip(page).at).toHaveCount(0);
   await expect.poll(() => player(page)).toBeNull();
 
-  await page.keyboard.press("Escape");
-  await expect(viewer).toHaveCount(0);
+  await pressKey(demo.getByRole("button", { name: "Pause" }), "Enter");
+  await expect(demo.getByRole("button", { name: "Play with sound" })).toBeVisible();
 });
 
 test("Listen plays the clip in the card's strip to its end, Replay and Pause hold it, and putting the card aside stops it", async () => {

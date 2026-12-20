@@ -116,6 +116,17 @@ describe("cardBodyMounts", () => {
     ).toBe(true);
   });
 
+  // The captain's INA-28 ask: a recording plays in its card, and only a mounted frame's policy can name it.
+  it("mounts a body that plays an MP4 recording of its own, and leaves a GIF's body on srcdoc", () => {
+    const mp4 = "app-frame://media/t1-0123456789abcdef0123456789abcdef.mp4";
+    const gif = "app-frame://media/t1-0123456789abcdef0123456789abcdef.gif";
+    const figure = (src: string) =>
+      `<figure data-inf-demo="${src}"><img alt="a"><figcaption>c</figcaption></figure>`;
+    expect(cardBodyMounts(figure(mp4))).toBe(true);
+    expect(cardBodyMounts(figure(gif))).toBe(false);
+    expect(cardBodyMounts(figure("https://example.com/a.mp4"))).toBe(false);
+  });
+
   it("leaves a body on srcdoc when its fonts are the app's own, a web address or not a kept copy", () => {
     expect(cardBodyMounts("<p>Plain prose.</p>")).toBe(false);
     expect(

@@ -31,7 +31,8 @@ export async function sendPictures(
       { id: picture.id, extension, data: data.toString("base64") },
       signal,
     );
-    if (!picture.demo) continue;
+    // A recording kept on this computer (`CardDemo.path`) is not sent: the home reads it from here.
+    if (!picture.demo || picture.demo.path) continue;
     const { id, kind } = picture.demo;
     const recording = media.tasks.recording(media.task, id, kind);
     for (let offset = 0; offset < recording.length; offset += CARD_MEDIA_PIECE_BYTES) {

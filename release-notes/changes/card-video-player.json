@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "card-video-player",
+      "kind": "feature",
+      "area": "cards",
+      "title": "Play a card's video right in the card",
+      "body": "A recording a crewmate puts on a card now plays where it sits: press Play, drag to any moment, pick a speed, step frame by frame, or open it full screen. Recordings can run longer than 30 seconds, and a large one stays on the computer that made it and plays from there. Videos from other websites stay links that open in your browser.",
+      "picture": {
+        "dark": "card-video-player-dark.webp",
+        "light": "card-video-player-light.webp",
+        "alt": "A card showing a video player under its poster with a Play button, a seek bar, the time, a speed button and Full screen"
+      },
+      "docsSite": ["cards-and-decisions"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

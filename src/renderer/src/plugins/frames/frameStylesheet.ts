@@ -175,6 +175,27 @@ export const FRAME_BASE_STYLE = `
     border-style: solid; border-width: 5px 0 5px 8px;
     border-color: transparent transparent transparent currentColor;
   }
+  /* A demo MP4's player (docs/card-authoring.md "Demo recordings"): the
+     bridge draws the recording where its poster stood, with a bar of Play,
+     a seek bar, the time, the speed and Full screen under it. */
+  [data-inf-player] {
+    margin: var(--space-2) 0 0; border-radius: var(--radius-s);
+    background: var(--bg-1); overflow: hidden;
+    width: fit-content; max-width: 100%; min-width: min(100%, 22rem);
+  }
+  [data-inf-player] video { display: block; max-width: 100%; height: auto; background: var(--bg-1); }
+  [data-inf-player-bar] {
+    display: flex; align-items: center; gap: var(--space-2);
+    padding: var(--space-1) var(--space-2); background: var(--bg-2);
+    font-variant-numeric: tabular-nums;
+  }
+  [data-inf-player-bar] button { flex: none; min-width: 2.25rem; }
+  [data-inf-player-seek] { flex: 1 1 auto; min-width: 0; accent-color: var(--accent); }
+  [data-inf-player-time] { flex: none; color: var(--fg-2); }
+  [data-inf-player-play]::before { content: "\\25B6"; }
+  [data-inf-player-play][data-state="playing"]::before { content: "\\23F8"; }
+  [data-inf-player-play][data-state="ended"]::before { content: "\\21BB"; }
+  [data-inf-player-full]::before { content: "\\26F6"; }
   /* A sound clip (docs/card-authoring.md "Sound clips"): the bridge draws a
      Listen button with the clip's length at the start of its figure, above
      its caption; a press plays it in the card's sound strip under the body.

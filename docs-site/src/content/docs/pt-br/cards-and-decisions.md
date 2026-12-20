@@ -35,7 +35,7 @@ source:
   "#replays-in-a-card":
     "33bfe864aca90a7a"
   "#merge-cards":
-    "2d88f0eeb6edcf79"
+    "de0fdf9cd9f0b153"
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
@@ -277,7 +277,7 @@ Cada tela que a mudança toca mostra como era antes e como fica depois, lado a l
 Uma tela nova mostra só o Depois.
 Clique em uma imagem para vê-la maior e para [apontar para um lugar nela](#pointing-at-a-picture).
 Na visualização maior, as teclas de seta ou as setas nas laterais passam por todas as imagens do cartão, então o Antes e o Depois de uma tela ficam a uma tecla de distância.
-Uma gravação de demonstração tem um botão de reproduzir.
+Uma gravação de demonstração toca no próprio cartão: aperte Reproduzir, arraste a barra para qualquer momento e escolha uma velocidade de 0,5x a 2x. Espaço ou K toca e pausa, as setas pulam 5 segundos, J e L 10, vírgula e ponto avançam um quadro, e F abre em tela cheia. Ela nunca começa sozinha nem se repete, e um vídeo de outro site continua sendo um link que abre no seu navegador.
 
 **O desenho de risco.**
 No canto superior direito do cartão, um pequeno desenho avalia a mudança em sete aspectos: Alcance, Comportamento, Desfazer, Evidências, Sensibilidade, Novidade e Dependências.
