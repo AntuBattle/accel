@@ -240421,7 +240421,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-05mpdAQP6cHRWIHYdnW7DQhw/UDtwNoUHJUDM8krNQs=";
+  const FRAME_BRIDGE_SHA256 = "sha256-HfT0Ccq7LEL66V0c4OxKdByToN18nPJ0VilPfAmthdo=";
   const APP_FRAME_SCHEME = "app-frame";
   const CARD_PICTURE_HOST = "images";
   const CARD_MEDIA_HOST = "media";
