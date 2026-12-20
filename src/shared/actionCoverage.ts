@@ -827,7 +827,6 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
   "inf:keyboard:letter-ran": ["window", "The window confirms it ran a single-letter shortcut"],
   "inf:keyboard:record": ["window", "Keyboard settings recording the person's own presses"],
   "inf:window:control": ["window", "The window's own minimize, maximize and close buttons"],
-  "inf:herdr:available": ["window", "Whether Herdr is installed here, to show the terminal button"],
   "inf:herdr:open": [
     "window",
     "Opens the Herdr terminal card's one terminal, a client of the person's own Herdr",
@@ -904,7 +903,6 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "window",
     "One recording of the person's voice and its words, held in memory only",
   ],
-  "inf:voice:openvino:ability": ["window", "What this computer's OpenVINO speech engine can do"],
   "inf:voice:openvino:download": [
     "window",
     "Downloads the OpenVINO speech engine onto this computer, on the person's click",

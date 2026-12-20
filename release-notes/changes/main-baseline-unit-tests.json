@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "main-baseline-unit-tests",
+      "reason": "Bring four unit checks back in line with main: drop two stale exceptions for read-only window requests, name the two new task-search helpers in the design gallery, re-pin the served plan-card wording after its later-part sentence, and sweep once more for a parent's goal check; no app behavior changes."
+    }
+  ]
+}
