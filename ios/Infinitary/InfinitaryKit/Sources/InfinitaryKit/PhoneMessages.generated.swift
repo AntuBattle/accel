@@ -1299,6 +1299,7 @@ public enum PhoneMessages {
     public static func `commandNoticeWindowNotAnswering`() -> String { PhoneWords.format("commandNoticeWindowNotAnswering", []) }
     public static func `commandNoticeWindowRestarting`() -> String { PhoneWords.format("commandNoticeWindowRestarting", []) }
     public static func `commandNoticeWindowStartFailed`() -> String { PhoneWords.format("commandNoticeWindowStartFailed", []) }
+    public static func `commandNoticeWindowStarting`() -> String { PhoneWords.format("commandNoticeWindowStarting", []) }
     public static func `commandNoticeWindowStopped`() -> String { PhoneWords.format("commandNoticeWindowStopped", []) }
     public static func `commandNoticeWindowUpdated`() -> String { PhoneWords.format("commandNoticeWindowUpdated", []) }
     public static func `commandNoticeWindowUpdating`() -> String { PhoneWords.format("commandNoticeWindowUpdating", []) }
@@ -8952,6 +8953,7 @@ extension PhoneWords {
         "commandNoticeWindowNotAnswering": [],
         "commandNoticeWindowRestarting": [],
         "commandNoticeWindowStartFailed": [],
+        "commandNoticeWindowStarting": [],
         "commandNoticeWindowStopped": [],
         "commandNoticeWindowUpdated": [],
         "commandNoticeWindowUpdating": [],

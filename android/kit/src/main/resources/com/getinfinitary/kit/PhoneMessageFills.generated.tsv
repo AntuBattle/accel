@@ -1293,6 +1293,7 @@ commandNoticeWindowCrashed
 commandNoticeWindowNotAnswering		
 commandNoticeWindowRestarting		
 commandNoticeWindowStartFailed		
+commandNoticeWindowStarting		
 commandNoticeWindowStopped		
 commandNoticeWindowUpdated		
 commandNoticeWindowUpdating		

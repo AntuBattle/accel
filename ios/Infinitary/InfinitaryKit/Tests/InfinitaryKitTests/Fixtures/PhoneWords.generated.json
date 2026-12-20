@@ -1273,6 +1273,7 @@
   {"said":{"m":"commandNoticeWindowNotAnswering"},"words":"Your first mate is running but not answering. Restart it to stop it and start it again, or wait for it."},
   {"said":{"m":"commandNoticeWindowRestarting"},"words":"Your first mate stopped and is starting again. This window waits for it."},
   {"said":{"m":"commandNoticeWindowStartFailed"},"words":"Your first mate could not start. Start it here to try again."},
+  {"said":{"m":"commandNoticeWindowStarting"},"words":"Your first mate is starting. This window waits for it."},
   {"said":{"m":"commandNoticeWindowStopped"},"words":"Your first mate and crew were stopped. Start it here to start them again."},
   {"said":{"m":"commandNoticeWindowUpdated"},"words":"Your first mate ended for its update and has not started again. Start it here to start it again."},
   {"said":{"m":"commandNoticeWindowUpdating"},"words":"Your first mate is starting again on its new version. This window waits for it."},

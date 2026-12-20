@@ -1230,6 +1230,7 @@
 "commandNoticeWindowNotAnswering" = "你的大副正在运行，但没有响应。重新开始它可以停止它并再次开始，或者等它。";
 "commandNoticeWindowRestarting" = "你的大副停止了，正在重新开始。这个窗口在等它。";
 "commandNoticeWindowStartFailed" = "你的大副无法开始。在这里开始它，再试一次。";
+"commandNoticeWindowStarting" = "你的大副正在开始。这个窗口在等它。";
 "commandNoticeWindowStopped" = "你的大副和船员们已停止。在这里开始它，即可让他们重新开始。";
 "commandNoticeWindowUpdated" = "你的大副为更新而结束，尚未重新开始。在这里开始它，即可让它重新开始。";
 "commandNoticeWindowUpdating" = "你的大副正在以新版本重新开始。这个窗口在等它。";

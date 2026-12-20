@@ -252,7 +252,14 @@ function supervise(label) {
       rmSync(base + ".taken", { force: true });
     }
   }, 50);
-  start();
+  // A first start a journey asked to come late (`delayFirstStart`), as a cold boot's is.
+  const delayFile = join(STATE, label + ".delay-first");
+  if (existsSync(delayFile)) {
+    const ms = Number(readFileSync(delayFile, "utf8"));
+    rmSync(delayFile, { force: true });
+    appendFileSync(join(STATE, label + ".delayed"), Date.now() + " " + ms + "\n");
+    setTimeout(start, ms);
+  } else start();
 }
 // A unit is named with its .service or without, as systemd takes either.
 const unitOf = (name) => join(__UNITS__, name.endsWith(".service") ? name : name + ".service");
@@ -302,6 +309,8 @@ export type ServiceManagerStandIn = {
   running: (label: string) => boolean;
   /** Refuses the next `count` starts it is asked for, as launchd refuses an agent whose background item is off. */
   refuseStarts: (count: number) => void;
+  /** The job's next first start comes `ms` late, as a cold boot's does; its unit reads active meanwhile. */
+  delayFirstStart: (label: string, ms: number) => void;
   /** On Linux, fails every `--user` ask, as where this user's systemd does not run. */
   noUserManager: () => void;
   /** At the job's next stop, its run fails first and the job starts it again as another process before the stop takes effect. */
@@ -409,6 +418,7 @@ export function serviceManagerStandIn(homeDir: string): ServiceManagerStandIn {
     exits: (label) => lines(label, "exits").map((code) => (code === "null" ? null : Number(code))),
     running,
     refuseStarts: (count) => writeFileSync(join(state, "refuse"), String(count)),
+    delayFirstStart: (label, ms) => writeFileSync(join(state, `${label}.delay-first`), String(ms)),
     noUserManager: () => writeFileSync(join(state, "no-user-manager"), ""),
     restartOnStop: (label) => writeFileSync(join(state, `${label}.restart-on-stop`), ""),
     crashOnStop: (label) => writeFileSync(join(state, `${label}.crash-on-stop`), ""),

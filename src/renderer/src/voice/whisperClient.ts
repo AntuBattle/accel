@@ -7,14 +7,18 @@ import { RecognizerClient, type RecognizerPlace } from "@shared/voiceRecognizer"
  * use its graphics card the voice helper, a process of its own, holds the
  * model, and the window only hands it each recording; where it cannot, a Web
  * Worker in the window does; with no graphics card, nothing does. Asked once
- * per window.
+ * per window while answered; a refused ask (the first mate has not welcomed
+ * the window yet) is not kept, so the next one asks anew.
  */
 let place: Promise<RecognizerPlace> | null = null;
 
 export function recognizerPlace(): Promise<RecognizerPlace> {
   place ??= window.infinitary.voice.recognizer().then(
     ({ where }) => where,
-    () => "window" as const,
+    () => {
+      place = null;
+      return "window" as const;
+    },
   );
   return place;
 }

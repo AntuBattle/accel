@@ -7,6 +7,7 @@ import { type RunPipes, watchRunForce } from "@core/helper/runForce";
 import { userUnitsDir } from "@core/helper/serviceLifecycle";
 import { watchRunStop } from "@core/helper/windowsTask";
 import { configureSettingsPath } from "@core/hostEnv";
+import { linuxBirth } from "@core/placed/linuxBirth";
 import { ownWindowsBirth } from "@core/placed/windowsProcesses";
 import { restClock } from "@core/restClock";
 import { clearPrivateTemp, type DataFolderPrivacy } from "@core/storage/ownerOnly";
@@ -195,7 +196,14 @@ export class RunLife {
       : null;
     // Restart it is offered over this run only while a force stop can end it (`watchRunForce`):
     // on Windows only with the birth a wake goes through, without which a frozen run stays frozen.
-    const birth = byAgent && hostPlatform() === "win32" ? ownWindowsBirth() : null;
+    // On Linux every run keeps its birth, so a note naming a number another program took after a
+    // crash or reboot reads as no command (`runIdentity`), and Stop never signals that program.
+    const birth =
+      hostPlatform() === "linux"
+        ? linuxBirth(process.pid)
+        : byAgent && hostPlatform() === "win32"
+          ? ownWindowsBirth()
+          : null;
     let noteRecovers: (can: boolean, pipes?: RunPipes) => void = () => {};
     const finish = markRunning(
       app.getPath("userData"),

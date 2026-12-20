@@ -9,6 +9,7 @@ import {
   type RunManager,
   restartRunAgent,
   runAgentAtLogin,
+  runAgentHeld,
   runAgentInPlace,
   runAgentStartable,
   setRunAgentAtLogin,
@@ -41,6 +42,12 @@ export type CommandStarter = {
    * run would start the app again on every launch.
    */
   startable?: () => Promise<boolean>;
+  /**
+   * On Linux, whether the service manager still holds the run starting or running: its unit is
+   * active or activating, as a slow boot leaves it before the run notes itself. A window whose
+   * start is overdue says the first mate is starting while this holds, not that it stopped.
+   */
+  starting?: () => Promise<boolean>;
   macStartReason?: (startedAt: number) => Promise<MacStartReason>;
   /**
    * On a Mac, asks launchd to start the run now, for a run that ended and was
@@ -166,7 +173,12 @@ export function commandStarter(options: {
           },
         }
       : {}),
-    ...("systemctl" in context ? { startable: () => runAgentStartable(context) } : {}),
+    ...("systemctl" in context
+      ? {
+          startable: () => runAgentStartable(context),
+          starting: () => runAgentHeld(context),
+        }
+      : {}),
     start: async () => {
       try {
         return (await startRunAgent(context)) === "running";

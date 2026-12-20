@@ -213,6 +213,41 @@ describe("a window opened beside a run", () => {
     expect(commandHolding(earlier, reused).running).toBe(true);
   });
 
+  // Intent: the captain's report that the first window after a Linux reboot started nothing and
+  // later said Accel was not answering: a crash left a note and lock naming a number that an
+  // unrelated program holds now. The note's own birth tells it, with the real runIdentity and /proc;
+  // Stop signals nobody, and a note from an earlier version, with no birth, is read by its number.
+  it.skipIf(process.platform !== "linux")(
+    "reads a Linux note whose number another program took as no command, and Stop signals nobody",
+    async () => {
+      const { spawn } = await import("node:child_process");
+      const { linuxBirth } = await import("@core/placed/linuxBirth");
+      const other = spawn("sleep", ["30"], { stdio: "ignore" });
+      const pid = other.pid as number;
+      try {
+        const at = new Date("2026-12-20T13:16:20Z");
+        const own = linuxBirth(pid) as string;
+        const stale = scratchDir("infinitary-run-stale-linux-");
+        markRunning(stale, pid, at, undefined, true, own.replace(/:\d+$/, ":1"));
+        symlinkSync(`${hostname()}-${pid}`, join(stale, "SingletonLock"));
+        const signalled: number[] = [];
+        expect(commandHolding(stale)).toEqual({ running: false, owned: null, known: false });
+        expect(stopRunningCommand(stale, undefined, (n) => void signalled.push(n))).toBe(false);
+        expect(signalled).toEqual([]);
+        const live = scratchDir("infinitary-run-live-linux-");
+        markRunning(live, pid, at, undefined, true, own);
+        symlinkSync(`${hostname()}-${pid}`, join(live, "SingletonLock"));
+        expect(commandHolding(live)).toMatchObject({ running: true, known: true });
+        const earlier = scratchDir("infinitary-run-earlier-linux-");
+        markRunning(earlier, pid, at, undefined, true);
+        symlinkSync(`${hostname()}-${pid}`, join(earlier, "SingletonLock"));
+        expect(commandHolding(earlier).running).toBe(true);
+      } finally {
+        other.kill("SIGKILL");
+      }
+    },
+  );
+
   // The review of INF-5409: the open window reads the run by the same identity its startup does.
   // On Windows a lock names no holder (stood in here by a lock link that cannot be read): an
   // agent's run that ended without taking its note away, its number taken since by another

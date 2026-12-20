@@ -18,7 +18,9 @@ import * as m from "./i18n/messages.generated";
  * here stops it before this window runs the first mate itself. `restart` ends it to start its first mate again here, after a move
  * to another computer failed or the captain started it here again
  * (docs/devices.md, "Moving the first mate"); its notice speaks as any
- * other stop does.
+ * other stop does. `starting` is a start the window asked of its service
+ * manager that has not noted a run yet while the manager still holds it
+ * starting, as on a slow boot; it ends nothing.
  */
 export const commandEndingSchema = z.enum([
   "quit",
@@ -28,6 +30,7 @@ export const commandEndingSchema = z.enum([
   "start-failed",
   "crashed",
   "not-answering",
+  "starting",
 ]);
 export type CommandEnding = z.infer<typeof commandEndingSchema>;
 
@@ -74,10 +77,12 @@ export type CommandNotice = z.infer<typeof commandNoticeSchema>;
  * catalog (docs/i18n.md).
  */
 function byWindowLine(notice: CommandNotice): string {
-  if (notice.state === "waiting")
+  if (notice.state === "waiting") {
+    if (notice.ending === "starting") return m.commandNoticeWindowStarting();
     return notice.ending === "updated"
       ? m.commandNoticeWindowUpdating()
       : m.commandNoticeWindowRestarting();
+  }
   if (notice.macStartDiagnostic?.kind === "never-ran") return m.commandNoticeMacNeverRan();
   switch (notice.ending) {
     case "updated":
@@ -101,7 +106,9 @@ export const COMMAND_NOTICE_WORDS = {
   title: (notice: CommandNotice): string =>
     notice.ending === "not-answering"
       ? "Accel is not answering"
-      : notice.ending === "updated"
+      : notice.ending === "starting"
+        ? "Accel is starting"
+        : notice.ending === "updated"
         ? notice.state === "waiting"
           ? "Accel is updating"
           : "Accel was updated"
