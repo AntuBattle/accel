@@ -114,6 +114,36 @@ describe("per-action request attribution", () => {
     }
   });
 
+  it("lets the first mate's shell name the message it answers, beside a newer one", async () => {
+    // INA-14 review F-C: a job-exit wake turn holds no message of its own, so the shell
+    // must take ask_id as its sibling tools do, or its hold and the reviewer's words are empty.
+    const { db, capture, request } = setup();
+    const newer = capture.open({ text: "and what about the other project?" });
+    const seen: (string | undefined)[] = [];
+    const tool = withAskAttribution(
+      boundTool({
+        name: "shell",
+        label: "Shell",
+        description: "Run a command",
+        parameters: Type.Object({ command: Type.String() }),
+        run: async () => {
+          seen.push(capture.current()?.id);
+          return { text: "ran" };
+        },
+      }),
+      capture,
+      () => true,
+    );
+    try {
+      expect(Object.keys(tool.parameters.properties)).toContain("ask_id");
+      await tool.run({ command: "glab mr list", ask_id: request.id });
+      await tool.run({ command: "glab mr list" });
+      expect(seen).toEqual([request.id, newer.id]);
+    } finally {
+      db.close();
+    }
+  });
+
   it("refuses an unread message before running the action", async () => {
     const { db, capture } = setup();
     let ran = false;

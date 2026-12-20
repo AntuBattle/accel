@@ -99,6 +99,7 @@ describe("the output-only retry", () => {
       "app_change",
       "personalize",
       "install_plugin",
+      "shell",
       "flag_missed_escalation",
       "flag_duplicate",
     ]) {

@@ -9,11 +9,11 @@ source:
   "#ask-the-person-before-another-device-drives-a-computer":
     "afd182ab4ca0e4e3"
   "#approval-modes-and-automatic-review":
-    "66c1a478bc69b9e8"
+    "4f11fc809bc60c6f"
   "#the-reviewers-rules":
     "e5a1fb566fedc593"
   "#run-your-organizations-hooks":
-    "b8d462f8e5666041"
+    "6a85e0c743ffa3e0"
   "#allow-only-some-mcp-servers":
     "43eda37d3572713d"
   "#the-addresses-of-infinitarys-own-mcp-connections":
@@ -149,6 +149,7 @@ Mỗi người chọn **Thao tác của thủy thủ đoàn** trong Cài đặt 
 
 Việc đọc tệp, và chỉnh sửa bên trong bản sao dự án riêng của thủy thủ, đều chạy ở mọi chế độ.
 Chế độ áp dụng cho mọi mô hình thủy thủ đoàn dùng, bất kể nhà cung cấp nào chạy mô hình đó.
+Chế độ này cũng áp dụng cho từng lệnh mà thuyền phó tự chạy: với **Hỏi trước**, mọi lệnh đều bị từ chối vì không có thẻ nào để hỏi.
 
 Khi chưa nơi nào đặt `allowedApprovalModes`, mọi chế độ đều được phép và **Toàn quyền** là mặc định.
 Khi đã có nơi đặt nó, một chế độ chỉ còn được phép khi mọi nơi đặt khóa đó đều liệt kê chế độ ấy.
@@ -179,6 +180,7 @@ Mỗi danh sách chứa tối đa 64 quy tắc, và tất cả danh sách cộng
 ## Chạy hook của tổ chức bạn {#run-your-organizations-hooks}
 
 Hook là một lệnh kiểm tra từng thao tác một thủy thủ thực hiện, trước hoặc sau khi thao tác chạy, và có thể dừng thao tác đó.
+Hook cũng kiểm tra từng lệnh mà thuyền phó chạy theo cách tương tự.
 `hooks` đặt hook của tổ chức bạn, theo cùng dạng với cài đặt `hooks` của chính Claude Code, nên bạn có thể chép sang các hook mà tổ chức bạn đã đặt cho Claude Code.
 Chúng chạy trước hook riêng của mỗi người, ở mọi thao tác chúng bao quát, trên mọi mô hình thủy thủ đoàn dùng, dù người đó có bật **Hook** hay không.
 `allowManagedHooksOnly` đặt thành `true` chỉ giữ hook của tổ chức bạn: hook riêng của mỗi người và hook trong dự án của họ ngừng chạy, và **Hook** trong Cài đặt hiện **Tắt** và không thể thay đổi cho tới khi khóa này bị gỡ.

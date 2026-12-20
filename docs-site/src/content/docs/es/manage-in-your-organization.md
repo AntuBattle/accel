@@ -9,11 +9,11 @@ source:
   "#ask-the-person-before-another-device-drives-a-computer":
     "afd182ab4ca0e4e3"
   "#approval-modes-and-automatic-review":
-    "66c1a478bc69b9e8"
+    "4f11fc809bc60c6f"
   "#the-reviewers-rules":
     "e5a1fb566fedc593"
   "#run-your-organizations-hooks":
-    "b8d462f8e5666041"
+    "6a85e0c743ffa3e0"
   "#allow-only-some-mcp-servers":
     "43eda37d3572713d"
   "#the-addresses-of-infinitarys-own-mcp-connections":
@@ -149,6 +149,7 @@ Cada persona elige **Acciones de la tripulación** en Configuración → **Gener
 
 Leer archivos, y editar dentro de la copia del proyecto propia del tripulante, se ejecutan en todos los modos.
 El modo rige para cada modelo que usa la tripulación, sea cual sea el proveedor que lo ejecuta.
+También rige para cada comando que tu primer oficial ejecuta por su cuenta: con **Preguntar antes** se rechazan todos, porque no hay una tarjeta donde preguntar.
 
 Mientras ningún lugar establezca `allowedApprovalModes`, todos los modos están permitidos y **Acceso total** es el predeterminado.
 En cuanto un lugar establece esa clave, un modo sigue permitido solo cuando cada lugar que la establece incluye ese modo.
@@ -179,6 +180,7 @@ Cada lista contiene como máximo 64 reglas, y todas las listas juntas como máxi
 ## Ejecutar los hooks de tu organización {#run-your-organizations-hooks}
 
 Un hook es un comando que revisa cada acción que realiza un tripulante, antes o después de que se ejecute, y puede detenerla.
+Comprueba de la misma manera cada comando que ejecuta tu primer oficial.
 `hooks` establece los hooks de tu organización, con la misma forma que el ajuste `hooks` propio de Claude Code, así que puedes copiar los hooks que tu organización ya le da a Claude Code.
 Se ejecutan antes que los hooks propios de cada persona, en cada acción que cubren, con cada modelo que usa la tripulación, tenga la persona **Hooks** activado o no.
 `allowManagedHooksOnly` en `true` conserva solo los hooks de tu organización: los hooks propios de cada persona y los de sus proyectos dejan de ejecutarse, y **Hooks** en Configuración muestra **Desactivado** y no se puede cambiar hasta que la clave desaparezca.

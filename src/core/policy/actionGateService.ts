@@ -1,6 +1,7 @@
 import type { GateAction, GateRecord, GateVerdict } from "@shared/actionGate";
 import type { CrewApproval } from "@shared/approvalMode";
 import type { CrewLine } from "@shared/crewTranscript";
+import { FIRSTMATE_SESSION_ID } from "@shared/observe";
 import { cutTextEnd } from "@shared/textCut";
 import {
   ACTION_REVIEW_LIMITS,
@@ -130,6 +131,9 @@ export function stoppedCall(
   return undefined;
 }
 
+/** The id the first mate's calls carry where a crewmate's carry its task's. */
+export const FIRSTMATE_GATE_OWNER = FIRSTMATE_SESSION_ID;
+
 export class ActionGate {
   constructor(private readonly options: ActionGateOptions) {}
 
@@ -217,6 +221,61 @@ export class ActionGate {
       this.options.record(taskId, record, verdictLine(record));
     }
     return verdict;
+  }
+
+  /**
+   * Decide one call of the first mate's own shell (`firstmateShell`). It has
+   * no task, so no captain's yes is kept or spent for it and no timeline line
+   * is written: the command is on the audit stream, and a stop is its tool
+   * answer. The reviewer reads the captain's words of the turn running now.
+   */
+  async decideFirstmate(
+    machineId: string,
+    action: GateAction,
+    captain: string,
+    signal?: AbortSignal,
+    there?: CrewApproval,
+  ): Promise<GateVerdict> {
+    const key = actionKey(action);
+    const approval = stricterApproval(this.options.approval(machineId), there);
+    const hook = action.hook;
+    if (hook?.answer === "fail-result") return { run: true, step: "hook", key };
+    const stop = hook ? { answer: hook.answer, words: hook.words } : undefined;
+    const outcome = await gateOrder(
+      {
+        ...(action.pass ? { pass: action.pass } : {}),
+        ...(stop ? { hook: stop.answer } : {}),
+        mode: approval.mode,
+        held: action.held === true,
+        runtimeReviews: action.runtimeReviews === true,
+        cut: action.cut === true,
+        grant: false,
+      },
+      async () =>
+        (
+          await reviewAction(
+            this.options.models,
+            FIRSTMATE_GATE_OWNER,
+            {
+              tool: action.tool,
+              input: action.input,
+              // i18n-exempt: served to the reviewer model, never shown
+              goal: "The first mate's own research in the captain's current turn, or a small change the captain asked for in their current words.",
+              captain,
+              transcript: "",
+              trusted: [],
+              rules: approval.autoReview ?? {
+                environment: [],
+                allow: [],
+                soft_deny: [],
+                hard_deny: [],
+              },
+            },
+            signal,
+          )
+        ).verdict,
+    );
+    return verdictOf(outcome, key, undefined, stop);
   }
 
   private async review(

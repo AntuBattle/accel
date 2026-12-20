@@ -9,11 +9,11 @@ source:
   "#ask-the-person-before-another-device-drives-a-computer":
     "afd182ab4ca0e4e3"
   "#approval-modes-and-automatic-review":
-    "66c1a478bc69b9e8"
+    "4f11fc809bc60c6f"
   "#the-reviewers-rules":
     "e5a1fb566fedc593"
   "#run-your-organizations-hooks":
-    "b8d462f8e5666041"
+    "6a85e0c743ffa3e0"
   "#allow-only-some-mcp-servers":
     "43eda37d3572713d"
   "#the-addresses-of-infinitarys-own-mcp-connections":
@@ -149,6 +149,7 @@ description: 給管理員看的。透過 Mac 設定描述檔、Windows 群組原
 
 讀取檔案，以及在船員自己的專案副本中編輯，在每種模式下都會執行。
 這個模式適用於船員使用的每個模型，不論由哪個供應商執行。
+它同樣適用於大副自己執行的每個指令：在 **先問過你** 之下，每個指令都會被拒絕，因為沒有可以提問的卡片。
 
 在沒有任何位置設定 `allowedApprovalModes` 時，每種模式都允許，預設為 **完整存取**。
 一旦有位置設定了它，只有每個設定它的位置都列出的模式才會保持允許。
@@ -179,6 +180,7 @@ description: 給管理員看的。透過 Mac 設定描述檔、Windows 群組原
 ## 執行你的組織的 Hook {#run-your-organizations-hooks}
 
 Hook 是一條指令，會在船員的每項操作執行之前或之後檢查這項操作，並且可以停止它。
+它會以同樣的方式檢查大副執行的每個指令。
 `hooks` 設定你的組織的 Hook，格式和 Claude Code 自己的 `hooks` 設定相同，所以你可以直接沿用你的組織已經給 Claude Code 的 Hook。
 它們會先於每個人自己的 Hook 執行，在它們涵蓋的每項操作上執行，也在船員使用的每個模型上執行，無論這個人是否開啟了 **Hook**。
 把 `allowManagedHooksOnly` 設為 `true` 就只保留你的組織的 Hook：每個人自己的 Hook 和其專案中的 Hook 都不再執行，設定中的 **Hook** 顯示 **關閉**，在這個鍵被刪除之前無法變更。

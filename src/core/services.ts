@@ -3,6 +3,7 @@ import { settingFrom } from "@shared/envSettings";
 import { installSshHostName, type KnownForgeHost } from "@shared/forge";
 import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
+import { FIRSTMATE_SESSION_ID } from "@shared/observe";
 import { runAntigravityMultiAccount, runComingSoonProviders } from "@shared/providers";
 import type { ComputerSignIns } from "@shared/signIns";
 import { branchWorkGoesInto } from "@shared/workingBranch";
@@ -55,6 +56,8 @@ import { startHomeObserve } from "./observe/homeObserve";
 import { CardDrafts } from "./orchestrator/cardDrafts";
 import type { CrewSupervisor } from "./orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "./orchestrator/firstmateAgent";
+import { FirstmateJobWaits } from "./orchestrator/firstmateJobWaits";
+import { firstmateShell } from "./orchestrator/firstmateShell";
 import { Flagship } from "./orchestrator/flagship";
 import { startHomeAutomation } from "./orchestrator/homeAutomation";
 import { startHomeChangeDelivery } from "./orchestrator/homeChangeDelivery";
@@ -105,7 +108,7 @@ import { readSelfSource, readSelfSourceIdentity, resolveSelfSourceDir } from "./
 import { SessionBinder } from "./session/binding";
 import { JobEnds, type Told } from "./session/conversationRules";
 import { startHomeSessionFactories } from "./session/homeSessionFactories";
-import type { SessionFactories } from "./session/session";
+import { LOCAL_MACHINE_ID, type SessionFactories } from "./session/session";
 import { startHomeSharing } from "./sharing/homeSharing";
 import { SqlService } from "./sql/sqlService";
 import { SettledBeforeAct } from "./standby/settled";
@@ -1185,7 +1188,33 @@ export async function createServices(
   });
   const tagging = startTaskTagger({ ...decisionUses, broadcastEvent });
   // The first mate's allowance line names every computer's accounts; the port is built after it.
+  const firstmateGate = actionGateAtHome(tasks, crewApproval, crewRecords, decisions);
+  const firstmateJobWaits = new FirstmateJobWaits({
+    rowHeld: (rowId) => inbox.get(rowId) !== undefined,
+    onBound: () => firstmate.sweepAnswers(),
+  });
+  supervisor.askEnding.waitOnJobs((askId) => firstmateJobWaits.waiting(askId));
+  const firstmateShellFor = (captain: () => string, askId: () => string | undefined) =>
+    firstmateShell(
+      {
+        run: (input) => jobs.run(input),
+        folder: paths.firstmateShellDir,
+        approval: () => crewApproval(LOCAL_MACHINE_ID),
+        gate: (action, words, signal, approval) =>
+          firstmateGate.decideFirstmate(LOCAL_MACHINE_ID, action, words, signal, approval),
+        hooks: {
+          runs: () => homeOwn.homeHooks.runsFor(null, policy.current().effective),
+          context: { copies: homeOwn.homeHooks.copies(), owner: FIRSTMATE_SESSION_ID },
+        },
+        audit: (body) => org.telemetry.audit(FIRSTMATE_SESSION_ID, body),
+        stop: (jobId) => jobs.stopOwned(FIRSTMATE_SESSION_ID, jobId),
+        waits: firstmateJobWaits,
+      },
+      captain,
+      askId,
+    );
   const firstmate = startHomeFirstmate({
+    shell: firstmateShellFor,
     step,
     corrections,
     workDevices,
@@ -1328,6 +1357,7 @@ export async function createServices(
           note: broadcastEvent,
           wake: (wake) => firstmate.notifyOp(wake, "agent"),
           taskTitle: (id) => tasks.get(id)?.title,
+          woke: (jobId, rowId) => firstmateJobWaits.woke(jobId, rowId),
         })
       : supervisor.watch.deliverJobEnd(end);
   // Boot recovery (bootRecovery.ts): safe mode once, each job end the last run left, then the

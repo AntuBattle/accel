@@ -9,7 +9,7 @@ Card authoring is `docs/card-authoring.md`; threads are `docs/card-threads.md`.
 Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 - Contract revisions live in `src/core/prompts/contract-revisions/`, one file each; `FIRSTMATE_CONTRACT_VERSION` counts them, and that folder's README keeps the ledger through 4.72.
-  The first mate persona's pin lists its typed tools (`FIRSTMATE_TOOLS` in `src/core/session/tools.ts`, which `scripts/generate-self-source.mjs` reads and its test holds to the live tools), and a seat serves exactly those - no bash, no read/ls/grep/find.
+  The first mate persona's pin lists its typed tools (`FIRSTMATE_TOOLS` in `src/core/session/tools.ts`, which `scripts/generate-self-source.mjs` reads and its test holds to the live tools), and a seat serves exactly those - no client bash, no read/ls/grep/find, and one app-owned `shell` tool ("The first mate's shell").
   The tools come from the one tool spec (`src/core/session/tools.ts`, runtime-neutral): each factory returns a bound tool (name, label, description, parameters, `run`), `buildFirstmateTools` (`src/core/orchestrator/firstmateTools.ts`) binds them to the host, and each runtime generates its own tool from that one list - `piToolOf` (`src/core/pi/toolSpec.ts`) at the Pi session factory's boundary, `claudeToolsOf` (`src/core/claude/claudeTaskTools.ts`) for a Claude seat - so a new first mate tool is one entry both seats and the pin pick up.
   The offline readers keep their own lists of those tools, which the same change updates (`docs/dispatch-extractor.md` "Tests", `docs/replay-harness.md` "What it replays").
   The self-source test reads the live agent's list (`tests/helpers/firstmateTools.ts`) and holds both runtimes' generated names to the pin, and the stamp's `toolsSha` fingerprints every tool's name, description and schema (`firstmateAgent.provenance.test.ts` holds that each moves it), so a change to the tool words always shows in the record.
@@ -352,3 +352,21 @@ The host keeps only typed facts: the declaration, its references, the captain's 
 Whether a choice approved the plan, and which words are changes, stay the first mate's reading; the host's one `plan-unfiled` wake follows only a default-choice approval with no words or notes beside it.
 On a plan whose card declared parts, the captain's Start on its saved build is that approval: its `captain-start` wake names the plan, and the core tells the first mate to call `start_plan` then, never `start_now` on the build.
 Work that waits on such a plan stays unstarted at the plan's answer, and the call moves that wait to the parts it files; when no part takes it, the host's one `plan-parts-wait` wake names the waiter and the plan (`docs/task-graph.md`, "A wait on a later plan").
+
+## The first mate's shell
+
+The first mate runs a command itself with `shell` (`src/core/pi/shellTool.ts`, run by `src/core/orchestrator/firstmateShell.ts`), so a person's command-line tools, such as GitLab's or GitHub's, work for research before a crewmate is spawned.
+There is no setting: the tool is always served, on Pi and Claude seats alike, from the one tool spec.
+When to run a command is stated once, in the tool's own description: a look or query the first mate can answer in the turn, and a small change the captain asked for in their own words, such as a comment on a merge request; an unasked change to a file, repository or service, a wide survey and a long run go to a crewmate.
+A command runs through `JobManager` with `hostEnv()` in a folder of its own, `cache/firstmate-shell` in the data folder, outside every record root so standby computers and a home move never carry what a command writes there, and carries no task channel key and no commit name.
+It answers within 3 s with `exit N` and its output; later it becomes a background job, and its end wakes the first mate like a crewmate's job end.
+While such a job runs for the message the turn serves, `AskEnding` reads that message as working (`FirstmateJobWaits`), so the answer-delivery check sends no answer-missing retry and raises no notice; the end wake gives the one answer.
+The hold lasts until the turn that reads the job's end wake has ended, so a command that exits before the turn that started it ends still gets one answer, never a retry that cannot use the shell.
+The wait is memory only, so a quit or crash ends it.
+A job still running after 10 minutes (`FIRSTMATE_JOB_WAIT_MS`) stops holding the message, and a timer then reads it once more so it gets the usual one retry.
+The first mate stops one of its own jobs with `shell`'s `stop_job` (`JobManager.stopOwned`, owner `firstmate`), and an output-only retry refuses `shell` (`ANSWER_ONLY_REFUSED_TOOLS`) so it never repeats a command.
+Every call passes the crewmates' action gate: the person's hooks, the administrator's policy and the approval mode (`ActionGate.decideFirstmate`, with no task, no record and no timeline line), and each call reaches the audit stream.
+A stop a crewmate's consent could lift (Ask first, a reviewer's block, a held call) says the command did not run and tells the first mate to give the work to a crewmate, because no consent card exists for it; with Ask first every command is refused that way.
+A final stop (an administrator's rule, a hook's deny or failure, the reviewer's hard deny) keeps the gate's own words, which end in report-it-blocked, decided from the verdict's step and review and the hook's own answer.
+A hook that fails a result after the command ran makes the tool answer an error, as for a crewmate.
+Accel's own actions stay with typed tools, and `accel-axi` refuses this shell and anything it leaves running until Accel quits (`docs/axi-commands.md`, "Never the crew's").

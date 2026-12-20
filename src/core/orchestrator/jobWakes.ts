@@ -13,6 +13,7 @@ import { JOB_ID } from "../jobs/jobManager";
 import { capWithOverflow } from "../overflow";
 import type { QuietRunFacts } from "../placed/quietRun";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
+import { shellOutputAnswer } from "./shellOutputFence";
 import type { KindWords, TypedWake, WakeFacts, WakeLane, WakeTask } from "./wakes";
 
 export type JobFacts =
@@ -276,6 +277,13 @@ export function jobBoundWake(task: WakeTask, job: BoundJob, now: number): TypedW
  * in, ended first - and so no exit will come, which is what the owner may
  * have been waiting for.
  */
+/** What a job printed last. The first mate's own is outside words, fenced as its tool answers are. */
+function tailWords(facts: Extract<WakeFacts, { kind: "job-exit" }>): string {
+  if (facts.tail === undefined) return " with no output";
+  const tail = facts.to === "firstmate" ? shellOutputAnswer(facts.tail, facts.jobId) : facts.tail;
+  return `. Output tail:\n${tail}`;
+}
+
 function renderJobExit(facts: Extract<WakeFacts, { kind: "job-exit" }>): string {
   const job = `${facts.to === "firstmate" ? "[fm-op]" : "[job]"} background job ${facts.jobId}`;
   if (facts.interrupted === "quit")
@@ -286,8 +294,8 @@ function renderJobExit(facts: Extract<WakeFacts, { kind: "job-exit" }>): string 
     return `${job} did not finish: "${facts.command}" was stopped after ${formatJobDuration(facts.durationMs)}, when the Claude Code process it ran in ended. No exit will come; run it again if you still need its result.`;
   if (facts.stopped === "owner")
     // i18n-exempt: a wake served to the crewmate's model, never shown to a person
-    return `${job} stopped: you stopped "${facts.command}" after ${formatJobDuration(facts.durationMs)}, and it exited ${facts.exitCode ?? "by signal"}${facts.tail !== undefined ? `. Output tail:\n${facts.tail}` : " with no output"}`;
-  return `${job} finished: "${facts.command}" exited ${facts.exitCode ?? "by signal"} after ${formatJobDuration(facts.durationMs)}${facts.tail !== undefined ? `. Output tail:\n${facts.tail}` : " with no output"}`;
+    return `${job} stopped: you stopped "${facts.command}" after ${formatJobDuration(facts.durationMs)}, and it exited ${facts.exitCode ?? "by signal"}${tailWords(facts)}`;
+  return `${job} finished: "${facts.command}" exited ${facts.exitCode ?? "by signal"} after ${formatJobDuration(facts.durationMs)}${tailWords(facts)}`;
 }
 
 /** A job's run time in the words its exit wake has always used. */

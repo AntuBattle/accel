@@ -9,11 +9,11 @@ source:
   "#ask-the-person-before-another-device-drives-a-computer":
     "afd182ab4ca0e4e3"
   "#approval-modes-and-automatic-review":
-    "66c1a478bc69b9e8"
+    "4f11fc809bc60c6f"
   "#the-reviewers-rules":
     "e5a1fb566fedc593"
   "#run-your-organizations-hooks":
-    "b8d462f8e5666041"
+    "6a85e0c743ffa3e0"
   "#allow-only-some-mcp-servers":
     "43eda37d3572713d"
   "#the-addresses-of-infinitarys-own-mcp-connections":
@@ -149,6 +149,7 @@ Windows에서 이 정책을 **사용 안 함**으로 설정하거나 줄 없이 
 
 파일 읽기, 그리고 선원 자신의 프로젝트 사본 안에서의 편집은 모든 모드에서 실행돼요.
 모드는 선원들이 쓰는 모든 모델에, 어느 제공자가 실행하든 똑같이 적용돼요.
+이 모드는 일등항해사가 직접 실행하는 모든 명령에도 적용돼요. **먼저 묻기**에서는 물어볼 카드가 없어서 그 명령이 모두 거절돼요.
 
 어느 곳도 `allowedApprovalModes`를 설정하지 않은 동안에는 모든 모드가 허용되고 **전체 권한**이 기본값이에요.
 한 곳이라도 설정하면, 그 키를 설정한 모든 곳이 나열한 모드만 계속 허용돼요.
@@ -179,6 +180,7 @@ Windows에서 이 정책을 **사용 안 함**으로 설정하거나 줄 없이 
 ## 조직의 훅 실행하기 {#run-your-organizations-hooks}
 
 훅은 선원이 하는 각 동작을 실행 전이나 후에 확인하고, 멈출 수 있는 명령이에요.
+훅은 일등항해사가 실행하는 명령도 같은 방식으로 확인해요.
 `hooks`는 조직의 훅을 설정해요. 형식이 Claude Code 자체의 `hooks` 설정과 같아서, 조직이 이미 Claude Code에 주는 훅을 그대로 옮겨 올 수 있어요.
 조직의 훅은 각 사람의 훅보다 먼저, 다루는 모든 동작에서, 선원들이 쓰는 모든 모델에서 실행돼요. 그 사람이 **훅**을 켰는지는 상관없어요.
 `allowManagedHooksOnly`를 `true`로 설정하면 조직의 훅만 남아요. 각 사람의 훅과 그 사람의 프로젝트 훅은 더 이상 실행되지 않고, 설정의 **훅**은 **꺼짐**으로 표시되며 이 키가 없어질 때까지 바꿀 수 없어요.

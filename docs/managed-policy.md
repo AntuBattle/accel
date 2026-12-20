@@ -28,7 +28,7 @@ The shape and the merge are `src/shared/managedPolicy.ts`; the reader is `src/co
 | `autoReview` | named lists `environment`, `allow`, `soft_deny` and `hard_deny` | The rules the reviewer decides each crew action by under Automatic review, in Claude Code's `autoMode` shape: each list holds rules in prose ("Approval modes", below; `docs/action-gate.md`, "The reviewer"). |
 | `updateChannel` | choice of `stable` or `alpha` | Locks the update channel of the computer that updates ("The update channel" below, `docs/alpha.md`). |
 | `runbooks` | locks by runbook id | `true` keeps a runbook on and `false` keeps it off, with no switch to change it ("The runbooks key" below, `docs/runbooks.md`). |
-| `hooks` | hooks, in Claude Code's `hooks` shape | The organization's hooks, which run before the person's at every crewmate call on every model, whether or not the person's Hooks is on; on Claude, one Claude Code's own managed settings also hold is run by Claude's client under Claude Code's rules instead (`docs/hooks.md`, "An organization's hooks"). Each command is an absolute path the administrator installs. |
+| `hooks` | hooks, in Claude Code's `hooks` shape | The organization's hooks, which run before the person's at every crewmate call and every command the first mate runs itself, on every model, whether or not the person's Hooks is on; on Claude, one Claude Code's own managed settings also hold is run by Claude's client under Claude Code's rules instead (`docs/hooks.md`, "An organization's hooks"). Each command is an absolute path the administrator installs. |
 | `allowManagedHooksOnly` | switch | `true` keeps only the organization's hooks: the person's and projects' hooks are off, and the Hooks list cannot change them (`docs/hooks.md`). |
 | `allowedMcpServers` | match list of `{serverUrl}` or `{serverCommand}` entries | The only MCP servers that may run, Google's services and the presets included ("MCP servers", below). |
 | `deniedMcpTools` | block list of `{serverUrl or serverCommand, tools}` entries | Tools no first mate or crewmate may call on the servers each entry names ("MCP servers", below). |
@@ -194,7 +194,7 @@ How much the crew does without a person's yes is one of three modes, least stric
 | `auto` | Automatic review | Runs when the reviewer allows it, under `autoReview` |
 | `ask` | Ask first | Runs only on the captain's yes on a consent card naming that exact call, once |
 
-The action gate applies the mode to every crewmate call on every model (`docs/action-gate.md`); reads and edits inside the working copy run in every mode.
+The action gate applies the mode to every crewmate call and every command the first mate runs itself, on every model (`docs/action-gate.md`); reads and edits inside the working copy run in every mode.
 
 Everyone gets the Crew actions setting in Settings > General, Full access by default, saved on the first mate's computer (`crew-approval-mode`).
 The crew runs in the person's pick when the policy allows it, and otherwise in the nearest allowed mode stricter than it, or, when none is stricter, the nearest less strict one (`crewApprovalMode`).

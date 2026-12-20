@@ -5,7 +5,7 @@ source:
   "#what-your-first-mate-does":
     "445bb8c333154838"
   "#what-it-leaves-to-the-crew":
-    "b5449effe754d86b"
+    "06c7f343fceb85db"
   "#talking-to-your-first-mate":
     "112ae9108f936249"
   "#take-back-a-message":
@@ -39,7 +39,9 @@ Está dibujado en el centro de la ventana y dirige a tu tripulación.
 
 ## Lo que deja a la tripulación {#what-it-leaves-to-the-crew}
 
-Tu primer oficial no edita tus archivos, no lee tu código ni ejecuta nada en tu proyecto.
+Tu primer oficial no edita tus archivos ni lee tu código.
+Puede ejecutar una herramienta de línea de comandos en la que ya iniciaste sesión, como la de GitLab o la de GitHub, para consultar algo, y hacer un cambio pequeño que pediste con tus propias palabras, como un comentario en una solicitud de fusión.
+Tus hooks, las reglas de tu administrador y **Acciones de la tripulación** se aplican a cada comando que ejecuta, y con **Preguntar antes** se rechazan todos.
 Todo lo que necesite los archivos de tu proyecto, una compilación o mirar qué salió mal va a un tripulante.
 Cada tripulante trabaja en su propia copia de trabajo de tu proyecto, así que tus propios archivos se quedan como están.
 Consulta [Tareas y tripulantes](/es/tasks-and-crewmates/).

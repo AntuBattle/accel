@@ -9,11 +9,11 @@ source:
   "#ask-the-person-before-another-device-drives-a-computer":
     "afd182ab4ca0e4e3"
   "#approval-modes-and-automatic-review":
-    "66c1a478bc69b9e8"
+    "4f11fc809bc60c6f"
   "#the-reviewers-rules":
     "e5a1fb566fedc593"
   "#run-your-organizations-hooks":
-    "b8d462f8e5666041"
+    "6a85e0c743ffa3e0"
   "#allow-only-some-mcp-servers":
     "43eda37d3572713d"
   "#the-addresses-of-infinitarys-own-mcp-connections":
@@ -149,6 +149,7 @@ Chaque personne choisit **Actions de l’équipage** dans Réglages → **Géné
 
 Lire des fichiers, et modifier à l’intérieur de la copie du projet propre à l’équipier, s’exécutent dans tous les modes.
 Le mode vaut pour chaque modèle qu’utilise l’équipage, quel que soit le fournisseur qui le fait tourner.
+Il vaut aussi pour chaque commande que votre second exécute lui-même : avec **Demander d’abord**, elles sont toutes refusées, faute de carte où poser la question.
 
 Tant qu’aucun endroit ne fixe `allowedApprovalModes`, chaque mode est autorisé et **Accès complet** est le mode par défaut.
 Dès qu’un endroit fixe cette clé, un mode ne reste autorisé que si chaque endroit qui la fixe liste ce mode.
@@ -179,6 +180,7 @@ Chaque liste contient au plus 64 règles, et toutes les listes ensemble au plus 
 ## Exécuter les hooks de votre organisation {#run-your-organizations-hooks}
 
 Un hook est une commande qui vérifie chaque action d’un équipier, avant ou après son exécution, et peut l’arrêter.
+Il vérifie de la même façon chaque commande que votre second exécute.
 `hooks` fixe les hooks de votre organisation, sous la même forme que le réglage `hooks` de Claude Code, pour que vous puissiez reprendre les hooks que votre organisation donne déjà à Claude Code.
 Ils s’exécutent avant les hooks propres à chaque personne, à chaque action qu’ils couvrent, sur chaque modèle qu’utilise l’équipage, que la personne ait activé **Hooks** ou non.
 `allowManagedHooksOnly` à `true` ne garde que les hooks de votre organisation : les hooks propres à chaque personne et ceux de ses projets cessent de s’exécuter, et **Hooks** dans Réglages affiche **Désactivé** et ne peut pas être modifié tant que la clé reste en place.

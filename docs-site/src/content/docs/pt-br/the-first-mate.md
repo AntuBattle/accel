@@ -5,7 +5,7 @@ source:
   "#what-your-first-mate-does":
     "445bb8c333154838"
   "#what-it-leaves-to-the-crew":
-    "b5449effe754d86b"
+    "06c7f343fceb85db"
   "#talking-to-your-first-mate":
     "112ae9108f936249"
   "#take-back-a-message":
@@ -39,7 +39,9 @@ Ele aparece no meio da janela e comanda a sua tripulação.
 
 ## O que ele deixa para a tripulação {#what-it-leaves-to-the-crew}
 
-Seu imediato não edita seus arquivos, não lê seu código e não executa nada no seu projeto.
+Seu imediato não edita seus arquivos nem lê seu código.
+Ele pode executar uma ferramenta de linha de comando em que você já entrou, como a do GitLab ou a do GitHub, para consultar algo, e fazer uma pequena mudança que você pediu com as suas próprias palavras, como um comentário em um pedido de mesclagem.
+Seus hooks, as regras do seu administrador e **Ações da tripulação** valem para cada comando que ele executa, e em **Perguntar antes** todos são recusados.
 Tudo o que precisa dos arquivos do seu projeto, de um build ou de uma olhada no que deu errado vai para um tripulante.
 Cada tripulante trabalha na própria cópia de trabalho do seu projeto, então seus arquivos ficam como estão.
 Veja [Tarefas e tripulantes](/pt-br/tasks-and-crewmates/).

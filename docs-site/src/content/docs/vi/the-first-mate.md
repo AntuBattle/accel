@@ -5,7 +5,7 @@ source:
   "#what-your-first-mate-does":
     "445bb8c333154838"
   "#what-it-leaves-to-the-crew":
-    "b5449effe754d86b"
+    "06c7f343fceb85db"
   "#talking-to-your-first-mate":
     "112ae9108f936249"
   "#take-back-a-message":
@@ -39,7 +39,9 @@ Thuyền phó được vẽ ở giữa cửa sổ, và điều hành thủy th�
 
 ## Những gì thuyền phó để lại cho thủy thủ đoàn {#what-it-leaves-to-the-crew}
 
-Thuyền phó của bạn không sửa tệp, không đọc mã nguồn, và không chạy bất cứ thứ gì trong dự án của bạn.
+Thuyền phó của bạn không sửa tệp và không đọc mã nguồn của bạn.
+Nó có thể chạy một công cụ dòng lệnh mà bạn đã đăng nhập sẵn, như của GitLab hay GitHub, để tra cứu điều gì đó, và thực hiện một thay đổi nhỏ bạn đã nhờ bằng lời của chính bạn, như một bình luận trên yêu cầu hợp nhất.
+Hook của bạn, quy tắc của quản trị viên và **Thao tác của thủy thủ đoàn** áp dụng cho từng lệnh nó chạy, và với **Hỏi trước** thì mọi lệnh đều bị từ chối.
 Mọi việc cần đến tệp của dự án, một lần build hay việc xem xét điều gì đã trục trặc đều được giao cho một thủy thủ.
 Mỗi thủy thủ làm việc trong bản sao làm việc riêng của dự án, nên các tệp của chính bạn vẫn giữ nguyên.
 Xem [Tác vụ và thủy thủ](/vi/tasks-and-crewmates/).

@@ -5,7 +5,7 @@ source:
   "#what-your-first-mate-does":
     "445bb8c333154838"
   "#what-it-leaves-to-the-crew":
-    "b5449effe754d86b"
+    "06c7f343fceb85db"
   "#talking-to-your-first-mate":
     "112ae9108f936249"
   "#take-back-a-message":
@@ -39,7 +39,9 @@ Il est dessiné au milieu de la fenêtre, et il dirige votre équipage.
 
 ## Ce qu’il laisse à l’équipage {#what-it-leaves-to-the-crew}
 
-Votre second ne modifie pas vos fichiers, ne lit pas votre code et n’exécute rien dans votre projet.
+Votre second ne modifie pas vos fichiers et ne lit pas votre code.
+Il peut exécuter un outil en ligne de commande auquel vous êtes déjà connecté, comme celui de GitLab ou de GitHub, pour chercher une information, et faire un petit changement que vous avez demandé avec vos propres mots, comme un commentaire sur une demande de fusion.
+Vos hooks, les règles de votre administrateur et **Actions de l’équipage** s’appliquent à chaque commande qu’il exécute, et avec **Demander d’abord**, elles sont toutes refusées.
 Tout ce qui demande les fichiers de votre projet, une compilation ou un examen de ce qui n’a pas marché revient à un équipier.
 Chaque équipier travaille dans sa propre copie de travail de votre projet, si bien que vos propres fichiers restent tels quels.
 Voir [Tâches et équipiers](/fr/tasks-and-crewmates/).

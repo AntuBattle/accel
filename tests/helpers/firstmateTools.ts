@@ -4,6 +4,7 @@ import { IntegrationSettingsStore, IntegrationsService } from "../../src/core/in
 import { KnowledgeService } from "../../src/core/knowledge/knowledgeService";
 import { CrewSupervisor } from "../../src/core/orchestrator/crewSupervisor";
 import { FirstmateAgent } from "../../src/core/orchestrator/firstmateAgent";
+import type { FirstmateAgentOptions } from "../../src/core/orchestrator/firstmateAgentOptions";
 import type { Scheduler } from "../../src/core/orchestrator/scheduler";
 import { appPathsFor } from "../../src/core/paths";
 import type { ModelRuntime } from "../../src/core/pi/types";
@@ -72,7 +73,10 @@ export function toolsCrew(saved: Card[] = []): {
  * and the card stack. Nothing is bound to the workspace; a tool that
  * reaches it fails.
  */
-export async function firstmateSeat(crew = toolsCrew()): Promise<{
+export async function firstmateSeat(
+  crew = toolsCrew(),
+  shell: NonNullable<FirstmateAgentOptions["shell"]> = () => async () => "not called",
+): Promise<{
   tools: BoundTool[];
   supervisor: CrewSupervisor;
   tasks: TaskService;
@@ -117,6 +121,7 @@ export async function firstmateSeat(crew = toolsCrew()): Promise<{
       gates: () => ({ knowledge: true }),
     },
     installPlugin: async () => "not called",
+    shell,
     broadcastEvent: () => {},
     selfSourceDir: join(paths.userData, "self-source"),
     seats: { pi: seat },

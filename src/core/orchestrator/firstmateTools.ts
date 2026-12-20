@@ -29,6 +29,7 @@ import { createPersonalizeTool } from "../pi/personalizeTool";
 import { createInstallPluginTool } from "../pi/pluginTools";
 import { createScheduleTools } from "../pi/scheduleTools";
 import { createSecretTools } from "../pi/secretTools";
+import { createShellTool } from "../pi/shellTool";
 import {
   createFlagDuplicateTool,
   createFlagMissedEscalationTool,
@@ -871,6 +872,19 @@ export function buildFirstmateTools(
             ref: secretAskCardId(null, askId),
           }),
         )
+      : []),
+    // A command's effect is not a delivery the host can name, so the shell
+    // notes none; an answer-only retry refuses it (ANSWER_ONLY_REFUSED_TOOLS)
+    // so a retried turn never repeats a change the captain asked for.
+    ...(host.options.shell
+      ? [
+          createShellTool(
+            host.options.shell(
+              () => host.asks.current()?.text ?? "",
+              () => host.asks.current()?.id,
+            ),
+          ),
+        ]
       : []),
     createCorrectionTool(async (request) =>
       host.options.correctionCase

@@ -171,3 +171,29 @@ it("lists each unended message as its own thread, and an open turn only while it
     f.db.close();
   }
 });
+
+// The captain's choice on INA-8's review: a message waits for the job the
+// first mate's shell left running, then gets one answer. Over the real
+// delivery check: no answer-missing retry while the job runs, one after it.
+it("sends no answer-missing retry while the first mate's shell job for a message runs", () => {
+  const f = fixture();
+  try {
+    const jobs = new Set<string>(["m1"]);
+    f.ending.waitOnJobs((askId) => jobs.has(askId));
+    f.tasks.capture.openAsk({
+      id: "m1",
+      text: "list the open merge requests on the deploy project",
+    });
+    f.tasks.capture.closeAsk("m1", "closed");
+    f.tasks.capture.setAskDelivery("m1", "covered");
+    f.check.sweep();
+    expect(f.inbox.allFor(FIRSTMATE_RECIPIENT)).toEqual([]);
+    jobs.delete("m1");
+    f.check.sweep();
+    expect(f.inbox.allFor(FIRSTMATE_RECIPIENT).map((row) => row.facts?.kind)).toEqual([
+      "answer-missing",
+    ]);
+  } finally {
+    f.db.close();
+  }
+});

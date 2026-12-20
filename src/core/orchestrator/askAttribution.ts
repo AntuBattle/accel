@@ -20,11 +20,12 @@ export const ATTRIBUTING_TOOLS: ReadonlySet<string> = new Set([
   "flag_missed_escalation",
   "flag_duplicate",
   "personalize",
+  "shell",
   "install_plugin",
 ]);
 
 // Its rule is said once, in the first mate's core (FIRSTMATE_PROMPT_CORE's
-// "EVERY TURN is about a task"), not on each of the sixteen tools that carry it.
+// "EVERY TURN is about a task"), not on each of the tools that carry it.
 const ASK_ID = Type.Optional(Type.String());
 
 // emit_card may name several messages: one answer can answer a question

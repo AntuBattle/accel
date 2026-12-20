@@ -100,6 +100,7 @@ export function startHomeFirstmate({
   noteCutOff,
   recordUsage,
   ledger,
+  shell,
   preferences,
   personal,
   pluginInstaller,
@@ -170,8 +171,11 @@ export function startHomeFirstmate({
   projectChanges: Pick<ProjectChanges, "request">;
   /** The freeze recorder's step runner (docs/freeze-recorder.md, "Work outside the pass"). */
   step: StepRunner;
+  /** The first mate's shell, run through the home's jobs (`firstmateShell`). */
+  shell: NonNullable<FirstmateAgentOptions["shell"]>;
 }): FirstmateAgent {
   const firstmate = new FirstmateAgent({
+    shell,
     step,
     captainThinking: readFirstmateEffort(paths.userData),
     correctionCase: (request) => corrections.cases.handle(request),

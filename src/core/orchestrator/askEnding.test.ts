@@ -132,6 +132,22 @@ describe("how a captain's message ends", () => {
     expect(f.state("m1")).toEqual({ kind: "missing" });
   });
 
+  // The captain's choice on INA-8's review: a message waits for the job the
+  // first mate's shell left running, then gets one answer.
+  it("keeps a message working while the first mate's shell job for it runs", () => {
+    const f = fixture();
+    const jobs = new Set<string>();
+    f.ending.waitOnJobs((askId) => jobs.has(askId));
+    f.message("m1", "list the open merge requests on the deploy project");
+    expect(f.state("m1")).toEqual({ kind: "missing" });
+    jobs.add("m1");
+    expect(f.state("m1")).toEqual({ kind: "working" });
+    f.message("m2", "and what is the weather on the dock?");
+    expect(f.state("m2")).toEqual({ kind: "missing" });
+    jobs.delete("m1");
+    expect(f.state("m1")).toEqual({ kind: "missing" });
+  });
+
   // INF-6115: every message keeps its own thread; two messages about the
   // same work end on the same card, each accepted on its own.
   it("keeps a later message about the same open work in its own thread, and both end on the same card", () => {

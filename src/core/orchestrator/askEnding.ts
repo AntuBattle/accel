@@ -146,6 +146,16 @@ export function askEndingOf(
 export class AskEnding {
   constructor(private readonly host: AskEndingHost) {}
 
+  private jobsWaiting: (askId: string) => boolean = () => false;
+
+  /**
+   * A message waits while a job the first mate's shell started for it runs
+   * (`FirstmateJobWaits`); its end wakes the first mate for the one answer.
+   */
+  waitOnJobs(waiting: (askId: string) => boolean): void {
+    this.jobsWaiting = waiting;
+  }
+
   thread(askId: string): AskThread | undefined {
     const ask = this.host.tasks.capture.getAsk(askId);
     return ask ? this.withCoverage(ask) : undefined;
@@ -348,7 +358,7 @@ export class AskEnding {
 
   /** Whether the thread's own work runs on: the message still waits for its outcome. */
   private live(thread: AskThread): boolean {
-    return this.waitsOn(thread).size > 0;
+    return this.waitsOn(thread).size > 0 || this.jobsWaiting(thread.ask.id);
   }
 
   /** Whether the thread waits on a task other than this one. */
