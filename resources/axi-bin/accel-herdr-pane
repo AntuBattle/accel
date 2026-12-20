@@ -1,0 +1,112 @@
+#!/bin/sh
+# The command an Accel pane in Herdr runs (docs/herdr.md, "The pane's
+# view"): it prints its agent's transcript as it grows and sends each
+# line typed here to the agent, the way the Crewmate tab's prompt (or, for
+# the first mate, the message box) does.
+#
+# Accel starts it with the address of its loopback door and the file that
+# holds this agent's key, as one header line only the owner can read; the
+# key never appears on a command line or in the environment. Only shell
+# builtins and the system's curl run here: the packaged app has no Node a
+# shell could run. It is not one of the task commands (accel-<tool>-axi):
+# it is the captain's, run in Herdr, never a crewmate's.
+
+# The line that started this command, with the door's address and the key file's path, is not the pane's to show.
+printf '\033[2J\033[H'
+
+address=${ACCEL_HERDR_ADDRESS:-}
+key=${ACCEL_HERDR_KEY:-}
+if [ -z "$address" ] || [ ! -f "$key" ]; then
+  printf 'accel-herdr-pane: Accel starts this in a Herdr pane it made; it has nothing to show here.\n'
+  exit 2
+fi
+nl='
+'
+curl=/usr/bin/curl
+[ -x "$curl" ] || curl=curl
+# -q first: no ~/.curlrc may add options to this request.
+ask() {
+  "$curl" -q --silent --show-error --noproxy '*' --max-time "${limit:-20}" -H @"$key" "$@"
+}
+
+# The words this pane says come from Accel, in the person's language: a line
+# to type with, and a line for when Accel ends the pane.
+words=$(ask --fail "http://$address/words" 2>/dev/null) || words=
+prompt=${words%%"$nl"*}
+case $words in
+  *"$nl"*) closed=${words#*"$nl"} ;;
+  *) closed= ;;
+esac
+closed=${closed%%"$nl"*}
+
+parent=$$
+# One held connection shows the agent: the door reads who asked once, when it
+# opens, and every record after is one line led by its kind - `t ` the pane's
+# title, `o ` a line of the transcript, `e` the agent ended. curl's own last
+# line is the status, so a refusal's words are kept. The subshell's status
+# says how it ended: 10 the agent ended, 11 refused, 12 shown something and
+# dropped, 13 shown nothing.
+watch() {
+  # A held connection outlives a request's twenty seconds; a day later it opens again.
+  (limit=86400; ask --no-buffer --write-out "$nl%{http_code}$nl" "http://$address/stream" 2>/dev/null) | {
+    shown=0
+    code=000
+    body=
+    while IFS= read -r line; do
+      # Ctrl+C or Ctrl+D ended the pane's command: this reader and its curl are
+      # orphans the day-long request would keep alive, so end them at the next record.
+      kill -0 "$parent" 2>/dev/null || exit 14
+      case $line in
+        "t "*) printf '\033]0;%s\007' "${line#t }"; shown=1 ;;
+        "o "*) printf '%s\n' "${line#o }"; shown=1 ;;
+        e) exit 10 ;;
+        [0-9][0-9][0-9]) code=$line ;;
+        "") ;;
+        *) body=$line ;;
+      esac
+    done
+    if [ "$code" = 403 ]; then
+      printf '%s\n' "$body"
+      exit 11
+    fi
+    [ "$shown" = 1 ] && exit 12
+    exit 13
+  }
+}
+
+poll() {
+  misses=0
+  while :; do
+    watch
+    case $? in
+      10)
+        [ -z "$closed" ] || printf '%s\n' "$closed"
+        kill -TERM "$parent"
+        exit 0
+        ;;
+      # Not an ended agent: the door has said why this program may not read, so
+      # it asks again later, when a reading that failed may have recovered.
+      11) sleep 30; continue ;;
+      12) misses=0 ;;
+      *) misses=$((misses + 1)) ;;
+    esac
+    if [ "$misses" -ge 5 ]; then
+      [ -z "$closed" ] || printf '%s\n' "$closed"
+      kill -TERM "$parent"
+      exit 0
+    fi
+    sleep 2
+  done
+}
+
+poll &
+poller=$!
+trap 'exit 0' TERM INT HUP
+trap 'kill "$poller" 2>/dev/null' EXIT
+
+[ -z "$prompt" ] || printf '%s\n' "$prompt"
+while IFS= read -r line; do
+  [ -n "$line" ] || continue
+  reply=$(printf '%s' "$line" | ask --data-binary @- -H 'content-type: text/plain' "http://$address/send" 2>&1)
+  [ "$reply" = sent ] || printf '%s\n' "$reply"
+done

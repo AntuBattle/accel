@@ -37,6 +37,7 @@ import {
 import type { KeySystem } from "@shared/platform";
 import { isQuestionSendKey } from "@shared/questionSend";
 import type { BrowserWindow, Input, WebContents } from "electron";
+import { herdrTerminalFocused } from "./herdrFocus";
 
 /** A key as Electron reports it before the page sees it. */
 export function pressOfInput(input: Input): KeyPress {
@@ -298,6 +299,12 @@ export function moveCommands(contents: WebContents): Readonly<Record<MoveCommand
   return Object.fromEntries(
     (Object.keys(MOVE_KEYS) as MoveCommandId[]).map((id) => [id, () => pressMoveKey(contents, id)]),
   ) as Record<MoveCommandId, () => void>;
+}
+
+/** The window commands the Herdr terminal leaves to the window: the card's toggle and Full screen. */
+function herdrKeepsKey(press: KeyPress, bindings: Bindings): boolean {
+  const id = boundCommand(press, { notTyping: false }, inPlace(bindings, false));
+  return id === "terminal.herdr" || id === "terminal.herdr-full-screen";
 }
 
 /** Each window's recording switch, by its page, for the page's own request. */
@@ -573,6 +580,9 @@ export function followWindowCommands(
       contents.send("inf:keyboard:recorded", { key, code, meta, ctrl, alt, shift });
       return;
     }
+    // The Herdr terminal holds the keyboard: Herdr hears every key but the
+    // two that toggle the card and fill the window with it (docs/herdr.md, "The card").
+    if (herdrTerminalFocused(contents) && !herdrKeepsKey(press, keys.bindings())) return;
     const bindings = keys.bindings();
     const frame = contents.focusedFrame;
     // A witness for another document or an earlier map can never be offered

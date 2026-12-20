@@ -28,6 +28,11 @@ const RecordCard = lazy(() =>
 const PanelCardView = lazy(() =>
   import("../../cards/PanelCardView").then((module) => ({ default: module.PanelCardView })),
 );
+const HerdrTerminalView = lazy(() =>
+  import("../../cards/HerdrTerminalView").then((module) => ({
+    default: module.HerdrTerminalView,
+  })),
+);
 const CrewmateView = lazy(() =>
   import("../../cards/CrewmateView").then((module) => ({ default: module.CrewmateView })),
 );
@@ -145,6 +150,7 @@ export function EntrySurface({
           !entry.conversation &&
           !entry.browserTaskId &&
           !entry.crewmateTaskId &&
+          !entry.herdrTerminal &&
           !entry.panelCard
         ? cardPresentation(entry)
         : "",
@@ -247,6 +253,13 @@ export function EntrySurface({
     return (
       <Suspense fallback={null}>
         <PanelCardView card={entry.panelCard} theme={theme} onClose={onClose} onDrawn={drew} />
+      </Suspense>
+    );
+  }
+  if (entry.herdrTerminal) {
+    return (
+      <Suspense fallback={null}>
+        <HerdrTerminalView active={active} onClose={onClose} onDrawn={drew} />
       </Suspense>
     );
   }

@@ -11,6 +11,8 @@
   "refuseEveryProjectIsShown": "所有项目都已显示",
   "refuseFirstMateCannotControl": "这台电脑无法控制它",
   "refuseFirstMateShownNow": "已在显示",
+  "refuseHerdrNotInstalled": "未安装 Herdr",
+  "refuseHerdrTerminalNotShown": "未显示 Herdr 终端",
   "refuseInfinitaryCouldNotConfirmHowThisCopy": "Accel 无法确认这份副本的安装方式",
   "refuseNoCardIsShown": "没有显示任何卡片",
   "refuseNoCardIsShownOrPutAside": "没有显示或放到一边的卡片",

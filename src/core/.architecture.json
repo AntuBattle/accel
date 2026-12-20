@@ -169,6 +169,12 @@
       "group": "A crewmate's reach"
     },
     {
+      "name": "herdr",
+      "path": "src/core/herdr",
+      "about": "Shows each live agent as a pane in the person's Herdr",
+      "group": "A crewmate's reach"
+    },
+    {
       "name": "browser",
       "path": "src/core/browser",
       "about": "A task's browser and the sites it may reach",
@@ -351,6 +357,10 @@
   ],
   "outside": [
     {
+      "name": "Herdr",
+      "about": "The person's own terminal workspace for coding agents"
+    },
+    {
       "name": "shared",
       "path": "src/shared",
       "about": "Shapes, channels and words every side reads"
@@ -433,6 +443,13 @@
     }
   ],
   "links": [
+    { "from": "herdr", "to": "Herdr", "why": "opens, reports and closes one pane per live agent" },
+    {
+      "from": "herdr",
+      "to": "task commands",
+      "why": "starts the pane command that streams a transcript"
+    },
+    { "from": "herdr", "to": "tasks", "why": "reads each live agent and sends its typed lines" },
     {
       "from": "dispatcher",
       "to": "computers",

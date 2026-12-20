@@ -827,6 +827,21 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
   "inf:keyboard:letter-ran": ["window", "The window confirms it ran a single-letter shortcut"],
   "inf:keyboard:record": ["window", "Keyboard settings recording the person's own presses"],
   "inf:window:control": ["window", "The window's own minimize, maximize and close buttons"],
+  "inf:herdr:available": ["window", "Whether Herdr is installed here, to show the terminal button"],
+  "inf:herdr:open": [
+    "window",
+    "Opens the Herdr terminal card's one terminal, a client of the person's own Herdr",
+  ],
+  "inf:herdr:input": ["window", "The keys the person types into the Herdr terminal card"],
+  "inf:herdr:resize": ["window", "The Herdr terminal card's size in character cells"],
+  "inf:herdr:close": [
+    "window",
+    "Closes the Herdr terminal card's client; Herdr's server and agents keep running",
+  ],
+  "inf:herdr:focus": [
+    "window",
+    "Whether the Herdr terminal holds the keyboard, so the window's keys step aside for it",
+  ],
   "inf:window:browser-menu": [
     "window",
     "The window's own Copy, Paste and Select all for a right click on a task's page; only the person's pick acts",

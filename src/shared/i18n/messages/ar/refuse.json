@@ -11,6 +11,8 @@
   "refuseEveryProjectIsShown": "كل المشاريع معروضة",
   "refuseFirstMateCannotControl": "لا يمكن لهذا الكمبيوتر التحكم فيه",
   "refuseFirstMateShownNow": "إنه معروض الآن",
+  "refuseHerdrNotInstalled": "Herdr غير مثبّت",
+  "refuseHerdrTerminalNotShown": "طرفية Herdr غير معروضة",
   "refuseInfinitaryCouldNotConfirmHowThisCopy": "تعذّر على Accel التأكد من طريقة تثبيت هذه النسخة",
   "refuseNoCardIsShown": "لا توجد بطاقة معروضة",
   "refuseNoCardIsShownOrPutAside": "لا توجد بطاقة معروضة أو موضوعة جانبًا",

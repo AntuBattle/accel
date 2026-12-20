@@ -91,6 +91,7 @@ import type {
   ForgeSignInFlow,
   ForgesView,
 } from "./forges";
+import type { HerdrData, HerdrExit, HerdrSize } from "./herdrTerminal";
 import type { HomeAtAnswer, HomeAtOptions } from "./homeAt";
 import type { HomeMoveProgress, HomeMoveReady } from "./homeMove";
 import type { HomeUpdate } from "./homeUpdate";
@@ -323,6 +324,17 @@ export type FirstmateApi = {
     browserMenu: () => Promise<BrowserMenuPick | null>;
     /** The window's own copy command, the one its copy key runs, in the frame holding focus. */
     copy: () => Promise<{ ok: true }>;
+    /** The Herdr terminal card's one terminal, kept by the main process (docs/herdr.md, "The card"). */
+    herdr: {
+      available: () => Promise<{ installed: boolean }>;
+      open: (id: string, size: HerdrSize) => Promise<{ ok: true } | { ok: false; text: string }>;
+      input: (id: string, data: string) => Promise<{ ok: true }>;
+      resize: (id: string, size: HerdrSize) => Promise<{ ok: true }>;
+      close: (id: string) => Promise<{ ok: true }>;
+      focus: (on: boolean) => Promise<{ ok: true }>;
+      onData: (listener: (data: HerdrData) => void) => () => void;
+      onExit: (listener: (exit: HerdrExit) => void) => () => void;
+    };
     onWindowState: (listener: (state: WindowState) => void) => () => void;
     /** Whether someone is at this computer (docs/ambient-music.md), and each change to it. */
     presence: () => Promise<Presence>;

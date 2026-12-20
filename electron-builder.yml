@@ -32,6 +32,10 @@ asarUnpack:
   # N-API addon and the library beside it load from disk, never from the
   # archive.
   - node_modules/onnxruntime-node/bin/**
+  # The Herdr terminal card's pseudo-terminal (docs/herdr.md, "The card"): its
+  # N-API addon, and on a Mac the helper it starts, run from disk.
+  - node_modules/@lydell/node-pty/**
+  - node_modules/@lydell/node-pty-*/**
 
 files:
   - out/**/*

@@ -55,6 +55,18 @@ const physical = (way: string): LimitEntry => ({ rests: "physical limit", way })
 
 /** Each limit that rests on a fact, consent or a physical limit, by file, with its way out. */
 export const LIMITS: Record<string, Record<string, LimitEntry>> = {
+  // The Herdr terminal card and its panes (docs/herdr.md): a line a pane sends
+  // and the words a pane prints stay inside one request and one screen row's reading.
+  "src/core/herdr/transcriptText.ts": {
+    WORDS_MAX: physical(
+      "a transcript line's words past 2,000 characters are cut in the pane; the full line stays in the Crewmate tab",
+    ),
+  },
+  "src/shared/herdrTerminal.ts": {
+    HERDR_INPUT_MAX: physical(
+      "a paste over 1 MiB is not sent and nothing says so; the person pastes it in parts",
+    ),
+  },
   // A person's hooks cross the connection with each prompt and their kept
   // copies travel in the personal set (docs/hooks.md); the list and each
   // copy stay inside one message and one set.

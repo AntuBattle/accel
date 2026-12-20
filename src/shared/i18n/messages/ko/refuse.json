@@ -11,6 +11,8 @@
   "refuseEveryProjectIsShown": "모든 프로젝트가 표시되어 있어요",
   "refuseFirstMateCannotControl": "이 컴퓨터에서는 제어할 수 없어요",
   "refuseFirstMateShownNow": "지금 표시 중이에요",
+  "refuseHerdrNotInstalled": "Herdr가 설치되어 있지 않습니다",
+  "refuseHerdrTerminalNotShown": "Herdr 터미널이 표시되어 있지 않습니다",
   "refuseInfinitaryCouldNotConfirmHowThisCopy": "Accel가 이 사본의 설치 방식을 확인하지 못했어요",
   "refuseNoCardIsShown": "표시된 카드가 없어요",
   "refuseNoCardIsShownOrPutAside": "표시된 카드도 치워 둔 카드도 없어요",

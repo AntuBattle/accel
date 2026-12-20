@@ -575,6 +575,9 @@ export function hermeticEnv(input: {
     // No GitHub CLI unless the spec names its own stand-in, so no test finds
     // or asks the one installed on this Mac (docs/forge.md, "GitHub CLI's sign-in").
     INFINITARY_GITHUB_CLI: "none",
+    // No Herdr unless the spec names its own program and session, so no test
+    // reaches the Herdr installed on this computer (docs/herdr.md, "Testing").
+    INFINITARY_HERDR: "none",
     // No built-in Tailscale binary unless a spec names its own stand-in.
     INFINITARY_TAILSCALE_BIN: "none",
     // No start entry is in place unless the spec names its own stand-in

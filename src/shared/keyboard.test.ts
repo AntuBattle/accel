@@ -7,6 +7,7 @@ import {
   COMMAND_IDS,
   type CommandId,
   catalogBindings,
+  catalogKeys,
   chordAccelerator,
   chordLabel,
   chordMatches,
@@ -242,6 +243,8 @@ describe("the command catalog", () => {
       "cards.show-browser",
       "cards.next-tab",
       "cards.previous-tab",
+      "terminal.herdr",
+      "terminal.herdr-full-screen",
       "settings.open",
       "settings.keyboard",
       "settings.panels", // INF-2344: the shell opens Settings → Panels.
@@ -634,6 +637,26 @@ describe("commandFor: the center views on ⌥⌘ arrows", () => {
     const ctrl = catalogBindings("ctrl");
     for (const key of ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]) {
       expect(commandFor(press(key, { ctrl: true, alt: true }), {}, ctrl), key).toBeUndefined();
+    }
+  });
+});
+
+describe("commandFor: the Herdr terminal keys on every system", () => {
+  // The captain's plan: "The default key is Ctrl+`", the one key a focused terminal
+  // leaves to the window. ⌘` would be a Mac's window cycling, so a Mac keeps ⌃`.
+  it("opens the card on Ctrl+` and fills the window on Ctrl+Alt+` on a Mac and on a Ctrl system", () => {
+    for (const system of ["mac", "ctrl"] as const) {
+      const bindings = catalogBindings(system);
+      // The saved-keys and IPC schemas are strict, so a key reaches them with no mark of its own.
+      for (const key of [
+        ...catalogKeys("terminal.herdr", system),
+        ...catalogKeys("terminal.herdr-full-screen", system),
+      ])
+        expect(Object.keys(key), system).not.toContain("everywhere");
+      expect(commandFor(press("`", { ctrl: true }), {}, bindings), system).toBe("terminal.herdr");
+      expect(commandFor(press("`", { ctrl: true, alt: true }), {}, bindings), system).toBe(
+        "terminal.herdr-full-screen",
+      );
     }
   });
 });

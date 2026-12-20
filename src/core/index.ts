@@ -7,6 +7,7 @@ import { ownComputerName } from "./devices/computerName";
 import { type CoreDispatch, createCoreDispatcher } from "./dispatcher";
 import { CoreEventBus } from "./events";
 import { unstepped } from "./freeze/passSteps";
+import { type HerdrStart, startHerdr } from "./herdr";
 import {
   JoinHeldError,
   type JoinWorkOptions,
@@ -87,6 +88,12 @@ export type CoreOptions = {
    * taken over before the record opens. Absent, nothing is looked for.
    */
   joinWork?: Pick<JoinWorkOptions, "version" | "service" | "log">;
+  /**
+   * Shows every agent on this computer in Herdr while the core runs
+   * (docs/herdr.md): given only by the app, on a computer where Herdr is
+   * installed, so no other start touches a person's Herdr.
+   */
+  herdr?: HerdrStart;
 };
 
 export async function startCore(given: HostCapabilities, options: CoreOptions = {}): Promise<Core> {
@@ -250,6 +257,13 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       tally: true,
     })) as CoreDispatch;
   services.firstmate.bindAppDispatch(dispatch);
+  const herdr =
+    options.herdr && !paused
+      ? await startHerdr({ start: options.herdr, services, dispatch, events }).catch((error) => {
+          console.warn(`herdr: not started (${error})`);
+          return undefined;
+        })
+      : undefined;
   const stopAppPanels = watchAppPanels({
     subscribe: (sink) => events.subscribe(sink),
     keptJobs: (listener) => services.keptRunning.onChange(listener),
@@ -300,6 +314,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       // sign-in that dies while the app is closed is bracketed (docs/forge.md).
       services.forges.recordApp("quit");
       stopCopiesPolicy();
+      const herdrStopped = herdr?.stop();
       standbys?.dispose();
       stopAppPanels();
       services.jobs.disposeAll();
@@ -345,9 +360,15 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       customApiFile.close();
       // A custom connection's catalog fetch stops, so no late write puts its store back.
       const catalog = services.vault.closeCustomCatalog();
-      return Promise.all([firstmate, crew, placedCopies, records, catalog, usageSent]).then(
-        () => undefined,
-      );
+      return Promise.all([
+        firstmate,
+        crew,
+        placedCopies,
+        records,
+        catalog,
+        usageSent,
+        herdrStopped,
+      ]).then(() => undefined);
     },
   };
 }

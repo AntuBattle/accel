@@ -39,6 +39,7 @@ import { copyInWindow, showBrowserMenu } from "../browserMenu";
 import type { CardOverlayHost } from "../cardOverlayWindow";
 import type { FileViews } from "../frames/fileViews";
 import type { FrameMountRegistry } from "../frames/frameMounts";
+import type { HerdrTerminals } from "../herdrTerminal";
 import {
   focusedFrameName,
   offerWindowKey,
@@ -108,6 +109,8 @@ export type IpcOptions = {
   reset: (ask?: ResetAsk) => Promise<ResetAnswer>;
   /** The yes of the work this computer runs for another first mate (docs/managed-policy.md, "A yes on this computer"). */
   workLocalYes: WorkLocalYes;
+  /** The Herdr terminal card's clients (../herdrTerminal.ts). */
+  herdrTerminals: HerdrTerminals;
 };
 
 export function registerIpc(options: IpcOptions): void {
@@ -123,6 +126,7 @@ export function registerIpc(options: IpcOptions): void {
     voice,
     reset,
     workLocalYes,
+    herdrTerminals,
   } = options;
 
   // The protocol proper: one adapter over the dispatcher, with no
@@ -390,6 +394,29 @@ export function registerIpc(options: IpcOptions): void {
   handleInvoke("inf:window:browser-menu", rendererSource, (event) => showBrowserMenu(event.sender));
   // The card's Copy beside Annotate: the asking window's own copy command.
   handleInvoke("inf:window:copy", rendererSource, (event) => copyInWindow(event.sender));
+  // The Herdr terminal card (../herdrTerminal.ts): one pseudo-terminal per card, owned by its window.
+  handleInvoke("inf:herdr:available", rendererSource, () => ({
+    installed: herdrTerminals.installed(),
+  }));
+  handleInvoke("inf:herdr:open", rendererSource, (event, id, size) =>
+    herdrTerminals.start(event.sender, id, size),
+  );
+  handleInvoke("inf:herdr:input", rendererSource, (_event, id, data) => {
+    herdrTerminals.input(id, data);
+    return { ok: true as const };
+  });
+  handleInvoke("inf:herdr:resize", rendererSource, (_event, id, size) => {
+    herdrTerminals.resize(id, size);
+    return { ok: true as const };
+  });
+  handleInvoke("inf:herdr:close", rendererSource, (_event, id) => {
+    herdrTerminals.close(id);
+    return { ok: true as const };
+  });
+  handleInvoke("inf:herdr:focus", rendererSource, (event, on) => {
+    herdrTerminals.focus(event.sender, on);
+    return { ok: true as const };
+  });
   handleInvoke("inf:window:state", rendererSource, (event) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     return win ? windowState(win) : { maximized: false };

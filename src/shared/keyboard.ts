@@ -272,13 +272,15 @@ export function keysOf(bindings: Bindings, id: AnyCommandId): readonly KeyBindin
  * Mac writes them: on a Ctrl system Ctrl takes ⌘'s place, and a chord a Mac
  * holds ⌃ for has no place there, since Ctrl already holds ⌘'s - so the
  * message box's Mac-style Control keys have none, and the size keys keep
- * their ⌘ chords as Ctrl ones. A ⌥⌘ arrow, with ⇧ or without, has none
+ * their ⌘ chords as Ctrl ones, except a ⌃ chord marked `everywhere`, which
+ * stays Ctrl. A ⌥⌘ arrow, with ⇧ or without, has none
  * either: as Ctrl+Alt and an arrow it is a desktop's own key
  * (`DESKTOP_ARROW_CHORDS`).
  */
 export function systemChord(chord: KeyChord, system: KeySystem): KeyChord | null {
-  if (system === "mac" || (!chord.meta && !chord.ctrl)) return chord;
-  if (chord.ctrl) return null;
+  const { everywhere, ...plain } = chord;
+  if (system === "mac" || (!chord.meta && !chord.ctrl)) return plain;
+  if (chord.ctrl) return everywhere ? plain : null;
   if (chord.alt && DESKTOP_ARROWS.has(chord.key)) return null;
   return {
     key: chord.key,
@@ -304,7 +306,11 @@ export const DESKTOP_ARROW_CHORDS: readonly KeyChord[] = [...DESKTOP_ARROWS].map
 
 /** Keys as this system presses them (`systemChord`), each once; the Mac's are the keys as written. */
 export function systemKeys(keys: readonly KeyBinding[], system: KeySystem): readonly KeyBinding[] {
-  if (system === "mac") return keys;
+  if (system === "mac")
+    return keys.map((binding) => {
+      const { everywhere, ...plain } = binding;
+      return plain;
+    });
   const pressed: KeyBinding[] = [];
   for (const binding of keys) {
     const first = systemChord(binding, system);

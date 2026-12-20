@@ -80,6 +80,7 @@ function heldHeading(entry: StackEntry): Omit<RowFacts, "chip" | "projects"> {
   if (entry.recordTaskId) return of(m.uiCardTaskRecord(), entry.recordTaskId);
   if (entry.browserTaskId) return of(m.cardBrowserWord(), entry.browserTaskId);
   if (entry.crewmateTaskId) return of(m.taskTabCrewmate(), entry.crewmateTaskId);
+  if (entry.herdrTerminal) return of(m.herdrTerminalTitle(), undefined);
   if (entry.panelCard) return of(entry.panelCard.title, undefined);
   return of(entry.title || m.cardPastMeta(), undefined);
 }

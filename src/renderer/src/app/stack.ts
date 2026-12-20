@@ -86,6 +86,7 @@ export type OpenRecord =
   | { pastCardId: string; from?: EntryFrom }
   | { browserTaskId: string; from?: EntryFrom | BrowserViewFrom; arrived?: string }
   | { crewmateTaskId: string; from?: EntryFrom }
+  | { herdrTerminal: true }
   | { panelCard: PanelCardEntry };
 /**
  * The card one of a task's tabs was opened from (docs/task-card-tabs.md,
@@ -120,10 +121,13 @@ export type StackEntry = Card & {
    */
   browserArrived?: string;
   crewmateTaskId?: string;
+  /** The Herdr terminal card (docs/herdr.md, "The card"): one entry, never tied to a task. */
+  herdrTerminal?: true;
   panelCard?: PanelCardEntry;
 };
 
 export const CONVERSATION_ENTRY_ID = "conversation";
+export const HERDR_TERMINAL_ENTRY_ID = "herdr-terminal";
 export const panelCardEntryId = (panel: string, id: string) => `panel-card:${panel}/${id}`;
 
 type HeldEntry = Pick<StackEntry, "id"> &
@@ -139,6 +143,7 @@ type HeldEntry = Pick<StackEntry, "id"> &
       | "browserFrom"
       | "browserArrived"
       | "crewmateTaskId"
+      | "herdrTerminal"
       | "panelCard"
     >
   >;
@@ -168,6 +173,9 @@ function heldEntry(held: OpenRecord): HeldEntry {
       crewmateTaskId: held.crewmateTaskId,
       width: "full",
     };
+  if ("herdrTerminal" in held)
+    // A terminal reads best wide: up to the stack's widest card, 1040 px.
+    return { id: HERDR_TERMINAL_ENTRY_ID, herdrTerminal: true, width: "full" };
   // As wide as its panel asked: the stack's own widths. Wide, the default, is
   // the stack's own default too - up to 800 px, giving way to the docks
   // before it folds them, as the task board and a record do.
@@ -224,8 +232,9 @@ export function conversationShown(
 export function cardFindable(entry: {
   panelCard?: unknown;
   browserTaskId?: string | undefined;
+  herdrTerminal?: true | undefined;
 }): boolean {
-  return !entry.panelCard && !entry.browserTaskId;
+  return !entry.panelCard && !entry.browserTaskId && !entry.herdrTerminal;
 }
 
 /** Whether a stage entry is a view the shell holds, not a card: the conversation among them. */
@@ -235,6 +244,7 @@ export const isHeldEntry = (entry: StackEntry | undefined): boolean =>
   entry?.conversation !== undefined ||
   entry?.browserTaskId !== undefined ||
   entry?.crewmateTaskId !== undefined ||
+  entry?.herdrTerminal !== undefined ||
   entry?.panelCard !== undefined;
 
 export const isTaskTab = (held: OpenRecord, taskId: string): boolean =>

@@ -33,6 +33,7 @@ import { dictationSettingsSchema } from "./dictation";
 import { fmEventSchema } from "./events";
 import { firstMatesViewSchema } from "./firstMates";
 import { forgesViewSchema } from "./forges";
+import { herdrDataSchema, herdrExitSchema } from "./herdrTerminal";
 import { homeMoveProgressSchema } from "./homeMove";
 import { integrationsViewSchema } from "./integrations";
 import {
@@ -396,6 +397,9 @@ export const pushContract = {
   // The captain clicked a card's notification: the window takes which card
   // (`inf:cards:take-notified`) and brings it to the front (src/main/notifiedCard.ts).
   "inf:cards:notified": { payload: z.object({}), surface: "host" },
+  // The Herdr terminal's output, and its end (docs/herdr.md, "The card").
+  "inf:herdr:data": { payload: herdrDataSchema, surface: "host" },
+  "inf:herdr:exit": { payload: herdrExitSchema, surface: "host" },
   "inf:auth:prompt": { payload: authPromptSchema, surface: "core" },
   "inf:auth:notice": { payload: authNoticeSchema, surface: "core" },
   "inf:quota": { payload: quotaSnapshotViewSchema, surface: "core" },
