@@ -220,11 +220,10 @@ describe("a window opened beside a run", () => {
   it.skipIf(process.platform !== "linux")(
     "reads a Linux note whose number another program took as no command, and Stop signals nobody",
     async () => {
-      const { spawn } = await import("node:child_process");
       const { linuxBirth } = await import("@core/placed/linuxBirth");
-      const other = spawn("sleep", ["30"], { stdio: "ignore" });
-      const pid = other.pid as number;
-      try {
+      // This test's own process stands in for the unrelated program that holds the number.
+      const pid = process.pid;
+      {
         const at = new Date("2026-12-20T13:16:20Z");
         const own = linuxBirth(pid) as string;
         const stale = scratchDir("infinitary-run-stale-linux-");
@@ -242,8 +241,6 @@ describe("a window opened beside a run", () => {
         markRunning(earlier, pid, at, undefined, true);
         symlinkSync(`${hostname()}-${pid}`, join(earlier, "SingletonLock"));
         expect(commandHolding(earlier).running).toBe(true);
-      } finally {
-        other.kill("SIGKILL");
       }
     },
   );

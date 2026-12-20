@@ -18,7 +18,10 @@ function startTicks(pid: number, proc: string): { ticks: string } | "gone" | nul
     return code === "ENOENT" || code === "ESRCH" ? "gone" : null;
   }
   // Fields 3 onward follow the name, so field 22 is the 20th of them.
-  const ticks = stat.slice(stat.lastIndexOf(")") + 1).trim().split(" ")[19];
+  const ticks = stat
+    .slice(stat.lastIndexOf(")") + 1)
+    .trim()
+    .split(" ")[19];
   return ticks && /^\d+$/.test(ticks) ? { ticks } : null;
 }
 

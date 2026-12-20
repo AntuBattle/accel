@@ -266,12 +266,13 @@ export async function runAgentStartable(context: RunAgentContext): Promise<boole
 }
 
 /**
- * Whether this user's systemd holds the run's unit active or activating, which is how it reads
- * while the run is still coming up and before it notes itself in the data folder.
+ * Whether this user's systemd holds the run's unit active or activating, not waiting out a
+ * restart, which is how it reads while the run is still coming up and before it notes itself in
+ * the data folder.
  */
 export async function runAgentHeld(context: RunAgentContext): Promise<boolean> {
   if (!("systemctl" in context)) return false;
-  return (await systemdOf(context).state(context.label)) === "running";
+  return await systemdOf(context).coming(context.label);
 }
 
 /** Whether the run starts at this user's login: what Start at login says while the window stands beside it. */

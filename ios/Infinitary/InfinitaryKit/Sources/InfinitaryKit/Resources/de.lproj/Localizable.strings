@@ -1231,6 +1231,7 @@
 "commandNoticeWindowRestarting" = "Dein erster Offizier hat angehalten und startet neu. Dieses Fenster wartet auf ihn.";
 "commandNoticeWindowStartFailed" = "Dein erster Offizier konnte nicht starten. Starte ihn hier, um es noch einmal zu versuchen.";
 "commandNoticeWindowStarting" = "Dein erster Offizier startet. Dieses Fenster wartet auf ihn.";
+"commandNoticeWindowStartingTitle" = "Accel startet";
 "commandNoticeWindowStopped" = "Dein erster Offizier und deine Crew wurden gestoppt. Starte ihn hier, um sie wieder zu starten.";
 "commandNoticeWindowUpdated" = "Dein erster Offizier wurde für sein Update beendet und ist nicht wieder gestartet. Starte ihn hier, um ihn wieder zu starten.";
 "commandNoticeWindowUpdating" = "Dein erster Offizier startet mit seiner neuen Version neu. Dieses Fenster wartet auf ihn.";

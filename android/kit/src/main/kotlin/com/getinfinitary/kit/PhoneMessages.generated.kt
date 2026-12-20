@@ -1300,6 +1300,7 @@ object PhoneMessages {
     fun `commandNoticeWindowRestarting`(): String = PhoneWords.format("commandNoticeWindowRestarting", listOf())
     fun `commandNoticeWindowStartFailed`(): String = PhoneWords.format("commandNoticeWindowStartFailed", listOf())
     fun `commandNoticeWindowStarting`(): String = PhoneWords.format("commandNoticeWindowStarting", listOf())
+    fun `commandNoticeWindowStartingTitle`(): String = PhoneWords.format("commandNoticeWindowStartingTitle", listOf())
     fun `commandNoticeWindowStopped`(): String = PhoneWords.format("commandNoticeWindowStopped", listOf())
     fun `commandNoticeWindowUpdated`(): String = PhoneWords.format("commandNoticeWindowUpdated", listOf())
     fun `commandNoticeWindowUpdating`(): String = PhoneWords.format("commandNoticeWindowUpdating", listOf())

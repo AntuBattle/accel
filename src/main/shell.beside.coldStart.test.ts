@@ -11,6 +11,11 @@ import { stopEachTest } from "../../tests/helpers/shellStandIns";
 
 stopEachTest();
 
+/** The notice over the window, if any: only the first mate's own computer's window carries one. */
+function noticeOf(shell: { thisMac(): object }) {
+  return (shell.thisMac() as { command?: unknown }).command;
+}
+
 // What a crash or power loss leaves: the last run noted itself and never wrote its stop.
 const CRASHED = {
   running: false as const,
@@ -43,11 +48,11 @@ describe("a window whose command is slow to come up", () => {
     });
     await at.shell.start();
     await expect
-      .poll(() => at.shell.thisMac().command, { timeout: 5_000 })
+      .poll(() => noticeOf(at.shell), { timeout: 5_000 })
       .toEqual({ state: "waiting", ending: "starting", byWindow: true });
     // Well past the wait, still holding: it never turns into the stopped notice.
     await new Promise((r) => setTimeout(r, WAIT_MS * 3));
-    expect(at.shell.thisMac().command).toEqual({
+    expect(noticeOf(at.shell)).toEqual({
       state: "waiting",
       ending: "starting",
       byWindow: true,
@@ -55,7 +60,7 @@ describe("a window whose command is slow to come up", () => {
     // The command notes itself and opens its door: the notice goes.
     at.command.records = { running: true, run: JOINED, lastStop: CRASHED.lastStop };
     command.open();
-    await expect.poll(() => at.shell.thisMac().command, { timeout: 5_000 }).toBeUndefined();
+    await expect.poll(() => noticeOf(at.shell), { timeout: 5_000 }).toBeUndefined();
     held = false;
   });
 
@@ -71,7 +76,7 @@ describe("a window whose command is slow to come up", () => {
     });
     await at.shell.start();
     await expect
-      .poll(() => at.shell.thisMac().command, { timeout: 5_000 })
+      .poll(() => noticeOf(at.shell), { timeout: 5_000 })
       .toEqual({ state: "stopped", ending: "crashed", byWindow: true });
   });
 
@@ -86,7 +91,7 @@ describe("a window whose command is slow to come up", () => {
     });
     await at.shell.start();
     await expect
-      .poll(() => at.shell.thisMac().command, { timeout: 5_000 })
+      .poll(() => noticeOf(at.shell), { timeout: 5_000 })
       .toEqual({ state: "stopped", ending: "crashed", byWindow: true });
   });
 });

@@ -1231,6 +1231,7 @@
 "commandNoticeWindowRestarting" = "일등항해사가 멈췄다가 다시 시작하고 있어요. 이 창은 기다리고 있어요.";
 "commandNoticeWindowStartFailed" = "일등항해사를 시작할 수 없었어요. 여기서 시작해 다시 시도하세요.";
 "commandNoticeWindowStarting" = "일등항해사가 시작하고 있어요. 이 창은 기다리고 있어요.";
+"commandNoticeWindowStartingTitle" = "Accel 시작 중";
 "commandNoticeWindowStopped" = "일등항해사와 선원들이 중지됐어요. 여기서 시작하면 다시 시작해요.";
 "commandNoticeWindowUpdated" = "일등항해사가 업데이트를 위해 종료된 뒤 다시 시작하지 않았어요. 여기서 시작하면 다시 시작해요.";
 "commandNoticeWindowUpdating" = "일등항해사가 새 버전으로 다시 시작하고 있어요. 이 창은 기다리고 있어요.";

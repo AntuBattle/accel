@@ -46049,6 +46049,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your first mate could not start. Start it here to try again.`;
   }
+  function commandNoticeWindowStarting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبدأ نائب القبطان. هذه النافذة تنتظره.`;
+      case "de":
+        return `Dein erster Offizier startet. Dieses Fenster wartet auf ihn.`;
+      case "es":
+        return `Tu primer oficial se está iniciando. Esta ventana lo espera.`;
+      case "fr":
+        return `Votre second démarre. Cette fenêtre l’attend.`;
+      case "ja":
+        return `一等航海士を開始しています。このウインドウは開始を待っています。`;
+      case "ko":
+        return `일등항해사가 시작하고 있어요. 이 창은 기다리고 있어요.`;
+      case "pt-BR":
+        return `Seu imediato está iniciando. Esta janela espera por ele.`;
+      case "ru":
+        return `Ваш старпом запускается. Это окно ждёт его.`;
+      case "vi":
+        return `Thuyền phó của bạn đang khởi chạy. Cửa sổ này đang chờ.`;
+      case "zh-Hans":
+        return `你的大副正在开始。这个窗口在等它。`;
+      case "zh-Hant":
+        return `你的大副正在開始。這個視窗在等它。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé îš šţáŕţîñĝ. Ţĥîš ŵîñðöŵ ŵáîţš ƒöŕ îţ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate is starting. This window waits for it.‬`;
+    }
+    return `Your first mate is starting. This window waits for it.`;
+  }
+  function commandNoticeWindowStartingTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبدأ Accel`;
+      case "de":
+        return `Accel startet`;
+      case "es":
+        return `Accel se está iniciando`;
+      case "fr":
+        return `Accel démarre`;
+      case "ja":
+        return `Accelを開始しています`;
+      case "ko":
+        return `Accel 시작 중`;
+      case "pt-BR":
+        return `Accel está iniciando`;
+      case "ru":
+        return `Accel запускается`;
+      case "vi":
+        return `Accel đang khởi chạy`;
+      case "zh-Hans":
+        return `Accel 正在开始`;
+      case "zh-Hant":
+        return `Accel 正在開始`;
+      case "en-XA":
+        return `[Åççéļ îš šţáŕţîñĝ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Accel is starting‬`;
+    }
+    return `Accel is starting`;
+  }
   function commandNoticeWindowStopped() {
     switch (currentLanguage()) {
       case "ar":
@@ -221137,6 +221199,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandNoticeWindowNotAnswering,
     commandNoticeWindowRestarting,
     commandNoticeWindowStartFailed,
+    commandNoticeWindowStarting,
+    commandNoticeWindowStartingTitle,
     commandNoticeWindowStopped,
     commandNoticeWindowUpdated,
     commandNoticeWindowUpdating,
@@ -227470,6 +227534,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandNoticeWindowNotAnswering": [],
     "commandNoticeWindowRestarting": [],
     "commandNoticeWindowStartFailed": [],
+    "commandNoticeWindowStarting": [],
+    "commandNoticeWindowStartingTitle": [],
     "commandNoticeWindowStopped": [],
     "commandNoticeWindowUpdated": [],
     "commandNoticeWindowUpdating": [],
@@ -242537,7 +242603,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     "restart",
     "start-failed",
     "crashed",
-    "not-answering"
+    "not-answering",
+    "starting"
   ]);
   const commandNoticeSchema = strictObject({
     /**

@@ -1554,6 +1554,7 @@
     <string name="commandNoticeWindowRestarting">Seu imediato parou e está iniciando de novo. Esta janela espera por ele.</string>
     <string name="commandNoticeWindowStartFailed">Seu imediato não conseguiu iniciar. Inicie-o aqui para tentar de novo.</string>
     <string name="commandNoticeWindowStarting">Seu imediato está iniciando. Esta janela espera por ele.</string>
+    <string name="commandNoticeWindowStartingTitle">Accel está iniciando</string>
     <string name="commandNoticeWindowStopped">Seu imediato e a tripulação foram parados. Inicie-o aqui para iniciá-los de novo.</string>
     <string name="commandNoticeWindowUpdated">Seu imediato foi encerrado para a atualização e não iniciou de novo. Inicie-o aqui para iniciá-lo de novo.</string>
     <string name="commandNoticeWindowUpdating">Seu imediato está iniciando de novo na nova versão. Esta janela espera por ele.</string>

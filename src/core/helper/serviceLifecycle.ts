@@ -657,6 +657,16 @@ export function systemdLifecycle(
       if (ready !== "available") return ready;
       return (await user(["restart", unit])).ok ? "running" : "failed";
     },
+    /**
+     * Whether systemd holds the unit coming up or up: active or activating, and not waiting out
+     * its restart delay after a failure (SubState auto-restart), which is a run that ended.
+     */
+    async coming(unit: string): Promise<boolean> {
+      const state = await user(["show", "--property=ActiveState", "--value", unit]);
+      if (!state.ok || !["active", "activating"].includes(state.output.trim())) return false;
+      const sub = await user(["show", "--property=SubState", "--value", unit]);
+      return !sub.ok || sub.output.trim() !== "auto-restart";
+    },
     /** Whether the unit runs now, as this user's systemd holds it. */
     async state(unit: string): Promise<InBackgroundNow> {
       const ready = await readiness();

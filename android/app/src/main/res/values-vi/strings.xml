@@ -1426,6 +1426,7 @@
     <string name="commandNoticeWindowRestarting">Thuyền phó của bạn đã dừng và đang khởi chạy lại. Cửa sổ này đang chờ.</string>
     <string name="commandNoticeWindowStartFailed">Thuyền phó của bạn không thể khởi chạy. Hãy khởi chạy tại đây để thử lại.</string>
     <string name="commandNoticeWindowStarting">Thuyền phó của bạn đang khởi chạy. Cửa sổ này đang chờ.</string>
+    <string name="commandNoticeWindowStartingTitle">Accel đang khởi chạy</string>
     <string name="commandNoticeWindowStopped">Thuyền phó và thủy thủ đoàn của bạn đã dừng. Hãy khởi chạy tại đây để bắt đầu lại.</string>
     <string name="commandNoticeWindowUpdated">Thuyền phó của bạn đã dừng để cập nhật và chưa khởi chạy lại. Hãy khởi chạy tại đây để bắt đầu lại.</string>
     <string name="commandNoticeWindowUpdating">Thuyền phó của bạn đang khởi chạy lại trên phiên bản mới. Cửa sổ này đang chờ.</string>

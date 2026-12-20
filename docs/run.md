@@ -343,8 +343,8 @@ While the first mate is out of reach the window reads the command's own records 
   The wait is the entry's own ten seconds plus the ten seconds a window allows a command to welcome it, counted from the command's own record of its stop, or from when the window first saw it gone where it left none; after it the notice offers Start it here (`entryWaitMs`).
   A start entry a person wrote by hand is not recognised, so the notice offers Start it here at once.
 - **A start that is slow, not missing.**
-  A window that started the command itself and has no note of it after that wait asks the starter's service manager whether it still holds the run (`CommandStarter.starting`: on Linux, the unit's `ActiveState` is active or activating), as at a cold boot when systemd, the shell lookups or the disk are slow.
-  While it does, for at most three minutes past the wait, the notice says Accel is starting and offers nothing but waiting (`starting`); it says the first mate stopped only once the service manager no longer holds the run or the three minutes ended.
+  A window that started the command itself and has no note of it after that wait asks the starter's service manager whether it still holds the run (`CommandStarter.starting`: on Linux, the unit's `ActiveState` is active or activating and its `SubState` is not auto-restart, which is a run that ended and waits out its restart delay), as at a cold boot when systemd, the shell lookups or the disk are slow.
+  While it does, the notice says Accel is starting and offers nothing but Quit (`starting`); it says the first mate stopped only once the service manager no longer holds the run.
   A starter that cannot say, such as a Mac's, keeps the stopped notice after the wait.
 - **Start it here.**
   Where no entry will start it again, the notice offers Start it here beside Quit at once.

@@ -187,12 +187,6 @@ type UnitProbe = { startedAt: number; starting: boolean | null; at: number };
 /** How often a start that is overdue is asked of the service manager again. */
 const STARTING_REREAD_MS = 3_000;
 
-/**
- * How long past its wait a window believes a service manager that says the run is still starting;
- * a unit that stays active and never notes a run is not starting any more.
- */
-const STARTING_LIMIT_MS = 180_000;
-
 export class BesideWindow {
   /** The followed look and keys, which the window's size steps and installed keys read. */
   readonly preferences: PreferenceSource;
@@ -1351,7 +1345,7 @@ export class BesideWindow {
     // waits for this one as long as it would for a start entry before showing the stopped notice.
     const started = this.startedAt;
     const neverStarted = started !== null && status.running === false && (end?.at ?? 0) < started;
-    if (neverStarted && now() - started >= waitMs && this.unitStillStarting(started, waitMs)) {
+    if (neverStarted && now() - started >= waitMs && this.unitStillStarting(started)) {
       // The service manager still holds the run starting: a slow boot, not a start that never came.
       this.stoppedAt = null;
       this.unansweredSince = null;
@@ -1449,13 +1443,13 @@ export class BesideWindow {
 
   /**
    * Whether the start this window asked is still under way by the starter's service manager,
-   * asked again every few seconds. Never past `STARTING_LIMIT_MS` beyond the window's wait: a unit
-   * that stays active and writes no note is not starting. A starter that cannot say answers no.
+   * asked again every few seconds, for as long as it holds the run coming up. A starter that
+   * cannot say answers no.
    */
-  private unitStillStarting(started: number, waitMs: number): boolean {
+  private unitStillStarting(started: number): boolean {
     const probe = this.options.beside.starter?.starting;
     const { now } = this.options;
-    if (!probe || now() - started >= waitMs + STARTING_LIMIT_MS) return false;
+    if (!probe) return false;
     const known = this.unitProbe?.startedAt === started ? this.unitProbe : null;
     if (!known || (known.starting !== null && now() - known.at >= STARTING_REREAD_MS)) {
       const asked = { startedAt: started, starting: known ? known.starting : null, at: now() };

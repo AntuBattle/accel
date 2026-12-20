@@ -1231,6 +1231,7 @@
 "commandNoticeWindowRestarting" = "توقف نائب القبطان ويبدأ من جديد. هذه النافذة تنتظره.";
 "commandNoticeWindowStartFailed" = "تعذّر بدء نائب القبطان. ابدأه هنا لتحاول مرة أخرى.";
 "commandNoticeWindowStarting" = "يبدأ نائب القبطان. هذه النافذة تنتظره.";
+"commandNoticeWindowStartingTitle" = "يبدأ Accel";
 "commandNoticeWindowStopped" = "أُوقف نائب القبطان والطاقم. ابدأه هنا لتبدأهم من جديد.";
 "commandNoticeWindowUpdated" = "انتهى نائب القبطان من أجل تحديثه ولم يبدأ من جديد. ابدأه هنا ليبدأ من جديد.";
 "commandNoticeWindowUpdating" = "يبدأ نائب القبطان من جديد بنسخته الجديدة. هذه النافذة تنتظره.";

@@ -21349,7 +21349,8 @@ ${events}` : prompt;
     "restart",
     "start-failed",
     "crashed",
-    "not-answering"
+    "not-answering",
+    "starting"
   ]);
   const commandNoticeSchema = strictObject({
     /**

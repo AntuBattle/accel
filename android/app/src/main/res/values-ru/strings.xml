@@ -1618,6 +1618,7 @@
     <string name="commandNoticeWindowRestarting">Ваш старпом остановился и запускается снова. Это окно ждёт его.</string>
     <string name="commandNoticeWindowStartFailed">Ваш старпом не смог запуститься. Запустите его здесь, чтобы попробовать снова.</string>
     <string name="commandNoticeWindowStarting">Ваш старпом запускается. Это окно ждёт его.</string>
+    <string name="commandNoticeWindowStartingTitle">Accel запускается</string>
     <string name="commandNoticeWindowStopped">Ваш старпом и экипаж остановлены. Запустите старпома здесь, чтобы снова запустить их.</string>
     <string name="commandNoticeWindowUpdated">Ваш старпом завершил работу для обновления и не запустился снова. Запустите его здесь, чтобы он снова заработал.</string>
     <string name="commandNoticeWindowUpdating">Ваш старпом запускается снова на новой версии. Это окно ждёт его.</string>

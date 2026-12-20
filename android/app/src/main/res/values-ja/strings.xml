@@ -1426,6 +1426,7 @@
     <string name="commandNoticeWindowRestarting">一等航海士が停止し、もう一度開始しています。このウインドウは開始を待っています。</string>
     <string name="commandNoticeWindowStartFailed">一等航海士を開始できませんでした。ここで開始して、もう一度お試しください。</string>
     <string name="commandNoticeWindowStarting">一等航海士を開始しています。このウインドウは開始を待っています。</string>
+    <string name="commandNoticeWindowStartingTitle">Accelを開始しています</string>
     <string name="commandNoticeWindowStopped">一等航海士と乗組員は停止しました。ここで開始すると、もう一度開始します。</string>
     <string name="commandNoticeWindowUpdated">一等航海士はアップデートのために終了し、まだ開始していません。ここで開始すると、もう一度開始します。</string>
     <string name="commandNoticeWindowUpdating">一等航海士が新しいバージョンでもう一度開始しています。このウインドウは開始を待っています。</string>

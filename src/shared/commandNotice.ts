@@ -107,12 +107,12 @@ export const COMMAND_NOTICE_WORDS = {
     notice.ending === "not-answering"
       ? "Accel is not answering"
       : notice.ending === "starting"
-        ? "Accel is starting"
+        ? m.commandNoticeWindowStartingTitle()
         : notice.ending === "updated"
-        ? notice.state === "waiting"
-          ? "Accel is updating"
-          : "Accel was updated"
-        : "Accel stopped",
+          ? notice.state === "waiting"
+            ? "Accel is updating"
+            : "Accel was updated"
+          : "Accel stopped",
   line: (notice: CommandNotice): string => {
     // Start it here waiting for a run that does not answer to stop: it still runs until then.
     if (notice.ending === "not-answering" && notice.state === "waiting")

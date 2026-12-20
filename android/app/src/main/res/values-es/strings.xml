@@ -1554,6 +1554,7 @@
     <string name="commandNoticeWindowRestarting">Tu primer oficial se detuvo y se está iniciando de nuevo. Esta ventana lo espera.</string>
     <string name="commandNoticeWindowStartFailed">Tu primer oficial no pudo iniciarse. Inícialo aquí para volver a intentarlo.</string>
     <string name="commandNoticeWindowStarting">Tu primer oficial se está iniciando. Esta ventana lo espera.</string>
+    <string name="commandNoticeWindowStartingTitle">Accel se está iniciando</string>
     <string name="commandNoticeWindowStopped">Tu primer oficial y tu tripulación fueron detenidos. Inícialo aquí para volver a iniciarlos.</string>
     <string name="commandNoticeWindowUpdated">Tu primer oficial terminó para su actualización y no se ha vuelto a iniciar. Inícialo aquí para volver a iniciarlo.</string>
     <string name="commandNoticeWindowUpdating">Tu primer oficial se está iniciando de nuevo con su nueva versión. Esta ventana lo espera.</string>

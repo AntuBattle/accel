@@ -1,4 +1,3 @@
-import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -12,7 +11,10 @@ import { isLinuxBirth, linuxBirth, linuxRunHolds } from "./linuxBirth";
  */
 
 /** A /proc as proc(5) writes it: a program whose name holds spaces and a parenthesis, and a boot. */
-function proc(entries: { pid: number; ticks: number }[], boot = "9f1c6a52-0000-4000-8000-000000000001") {
+function proc(
+  entries: { pid: number; ticks: number }[],
+  boot = "9f1c6a52-0000-4000-8000-000000000001",
+) {
   const root = scratchDir("infinitary-proc-");
   mkdirSync(join(root, "sys/kernel/random"), { recursive: true });
   writeFileSync(join(root, "sys/kernel/random/boot_id"), `${boot}\n`);
@@ -40,7 +42,11 @@ describe("a Linux run's birth", () => {
     expect(linuxRunHolds(2921, birth, proc([{ pid: 2921, ticks: 91_000 }]))).toBe(false);
     // The next boot, even at the very same tick.
     expect(
-      linuxRunHolds(2921, birth, proc([{ pid: 2921, ticks: 8123 }], "0b7e0a00-0000-4000-8000-000000000002")),
+      linuxRunHolds(
+        2921,
+        birth,
+        proc([{ pid: 2921, ticks: 8123 }], "0b7e0a00-0000-4000-8000-000000000002"),
+      ),
     ).toBe(false);
     expect(linuxRunHolds(2921, birth, before)).toBe(true);
   });
@@ -53,14 +59,9 @@ describe("a Linux run's birth", () => {
     expect(linuxRunHolds(2921, birth, root)).toBeNull();
   });
 
-  it("reads a real process of this computer's /proc", async () => {
-    const child = spawn("sleep", ["30"], { stdio: "ignore" });
-    try {
-      const birth = linuxBirth(child.pid as number);
-      expect(birth).toMatch(/^linux:[0-9a-f-]+:\d+$/);
-      expect(linuxRunHolds(child.pid as number, birth as string)).toBe(true);
-    } finally {
-      child.kill("SIGKILL");
-    }
+  it("reads a real process of this computer's /proc", () => {
+    const birth = linuxBirth(process.pid);
+    expect(birth).toMatch(/^linux:[0-9a-f-]+:\d+$/);
+    expect(linuxRunHolds(process.pid, birth as string)).toBe(true);
   });
 });
