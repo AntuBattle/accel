@@ -126,4 +126,16 @@ describe("a step blocked by its prerequisites", () => {
       f.db.close();
     }
   });
+
+  it("waits only on its prerequisites, while a ready step keeps its own waits", () => {
+    const { f, first, second, view } = setup();
+    try {
+      const kinds = (id: string) => (view(id).waits ?? []).map((wait) => wait.kind);
+      expect(kinds(second)).toEqual(["dependency"]);
+      expect(kinds(first)).toContain("decision");
+    } finally {
+      f.protocol.dispose();
+      f.db.close();
+    }
+  });
 });

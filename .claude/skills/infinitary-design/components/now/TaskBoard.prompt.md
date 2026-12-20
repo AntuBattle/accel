@@ -21,12 +21,12 @@ The first mate's input stays under it.
 
 The surface is the card stack's own, as tall as a card may be, under the panel card's one row of chrome, Tasks and Hide (`PanelCard.prompt.md`); the board's own rows stay while its body scrolls inside.
 
-- **Its row**, over a `--line-1` hairline: the count of every task in Waiting on you and the four lanes of work (Backlog, Queued, Working and Waiting on other work) in mono `--text-xs` `--fg-3`, the project chips, and Find at the right.
+- **Its row**, over a `--line-1` hairline: the count of every task in Waiting on you and the five lanes of work (Backlog, Queued, Working, Waiting on other work and Done · 7d) in mono `--text-xs` `--fg-3`, the project chips, and Find at the right.
   Chips are pills in mono `--text-xs`: All projects, then each project's key, shown only when two or more projects have tiles; the pressed one is `--accent-dim` with an `--accent` border.
   Find is a small input ("Find a task") that narrows this board alone by key or title, never the panel; the chip and Find narrow every lane before it is paged.
   While Find on task board has a key, the key sits at the empty field's far end in mono `--text-sm` `--fg-3`, as the placeholder's partner, and goes once the field has focus or words.
 - **Its tags**, under the project chips and Find, inside the same hairline, only while one project's tags apply (the pressed project, or the only project with tags): All tags, each tag alphabetically with its count, then No tag, in the project chips' look; every tag shows, even at 0.
-  A count is how many tiles of Waiting on you and the four lanes pressing it would show, after the project chip and Find.
+  A count is how many tiles of Waiting on you and the five lanes pressing it would show, after the project chip and Find.
   The pressed tag narrows every view, as the chip and Find do; it is the board's own, separate from the Tasks panel's, and stays until let go (All tags, or a project that lacks it).
   The row is one Tab stop named "Tags": ← and → move along it, and Enter or Space presses.
 - **The views**, over a `--line-1` hairline: Board, Backlog, Done · 7d, By tag while one project's tags apply, and Earlier matches only while Find has words - text buttons in `--text-sm` `--fg-2`, each list's whole count after it in mono `--text-xs` `--fg-3` (Backlog also `· N new` for crew filings not yet opened and `· N could not start` for tasks whose start failed, Earlier matches a `+` when the search may have been cut); the pressed one is `--accent-dim` with an `--accent` border, `--fg-1`.
@@ -41,8 +41,8 @@ The surface is the card stack's own, as tall as a card may be, under the panel c
   Columns sort by priority then oldest first; Working then lists last the tiles that rest, waiting on others before put off by you, with no sub-line of its own.
   Done · 7d is not a column; its view button opens it as a list, newest first.
   A child sits under its parent, indented `--space-3` per level, only when both are in the same lane.
-- **By tag**: a table of each tag of the project, then No tag, against Waiting on you, Backlog, Queued, Working and Done · 7d, named "Tasks by tag".
-  Its head row is the five micro labels, right-aligned over their numbers; each row starts with the tag in mono `--text-xs` `--fg-2`, then its counts in `--text-base` tabular figures, a 0 in `--fg-3`.
+- **By tag**: a table of each tag of the project, then No tag, against Waiting on you, Backlog, Queued, Working, Waiting on other work and Done · 7d, named "Tasks by tag".
+  Its head row is the six micro labels, right-aligned over their numbers; each row starts with the tag in mono `--text-xs` `--fg-2`, then its counts in `--text-base` tabular figures, a 0 in `--fg-3`.
   Its counts are whole, never paged: a task with two tags counts in both rows, and the project chip and Find narrow it.
   Its rows are one list: ↑ and ↓ move, Home and End go to its ends, and Enter or a click opens the Board view with that tag pressed; a row is `--bg-3` on hover and draws the focus ring inset.
   Opening By tag lets go of the board's tag, and the tag row steps aside while the table shows.

@@ -7,7 +7,7 @@ source:
   "#the-mark-beside-each-task":
     "ebf508fa38b04a21"
   "#the-task-board":
-    "7778bf029be1e112"
+    "484c814e7051b1b0"
   "#a-tasks-card":
     "4364e2928c2d27d5"
   "#a-task-split-into-parts":

@@ -121,7 +121,7 @@ Where no tags apply (the tag row would not show), By tag stays listed, dim, with
 
 **By tag.**
 With By tag picked, the order is Pinned, one group per tag alphabetically, No tag, then Done · 7d; a tag no listed task carries has no group, and there is no Waiting on you group.
-A tag group lists the tasks waiting on you, working, queued and in the backlog carrying it, by priority first, then in that order, oldest first (INF-11097's plan, the captain's words: "even in other grouping, we should use priority to rank within each group"), each as a flat row reading exactly as in its own group (no indentation, no parts count button), a waiting row's title in `--fg-1` as in Waiting on you; a task with two tags lists under both.
+A tag group lists the tasks waiting on you, waiting on other work, working, queued and in the backlog carrying it, by priority first, then in that order, oldest first (INF-11097's plan, the captain's words: "even in other grouping, we should use priority to rank within each group"), each as a flat row reading exactly as in its own group (no indentation, no parts count button), a waiting row's title in `--fg-1` as in Waiting on you; a task with two tags lists under both.
 An untagged task waiting on you, or a put-away card with no task, lists under No tag, and a pinned task stays in Pinned.
 The captain's words: "fold "waiting on you" into the tag groups as well. color of the segments in the preview line can already differentiate them".
 A tag group's header names its tag in the chip's mono type, `--fg-2`, never uppercase; No tag is a tag group's header too.

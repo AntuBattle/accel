@@ -44,7 +44,7 @@ It reads the whole board, the week's closed rows included, so while it shows the
 Each ordinary task appears once, under its own shared group (`nowGroupOf`, `src/shared/nowPanel.ts`), named with the panel's words, in one of its lanes:
 
 - Waiting on you, with "Decisions, not another stage" beside its label.
-- Backlog, Queued, Working, Waiting on other work and Done · 7d; Waiting on other work holds the steps whose recorded state is blocked, so nothing there waits on the captain (`docs/required-actions.md`, "A step's waits"), and no tile can be dragged into it or out of it, except onto Drop task; Backlog also counts crew filings the captain has not opened (`· N new`) and tasks that could not start (`· N could not start`).
+- Backlog, Queued, Working, Waiting on other work and Done · 7d; Waiting on other work holds the steps whose recorded state is blocked, so nothing there waits on the captain (`docs/required-actions.md`, "A step's waits"), and no tile can be dragged into it or out of it, Drop task included, since a step is the first mate's to cancel; Backlog also counts crew filings the captain has not opened (`· N new`) and tasks that could not start (`· N could not start`).
 - Dropped · 7d: work dropped in the board's seven days, read-only.
 
 Work closed before the seven days is still on the board as the parent of open or recently closed work, such as a plan whose parts are still open, for a put-aside card, or for the Tasks panel's Pinned.
@@ -151,7 +151,7 @@ A move counts only from the captain's own click or key in the board's page, and 
 - Working, or Start now on a Backlog row's menu, is the record's Start (`start-task`): it asks once, and refuses blocked, held, parent, queued, started and closed work.
   Started work in the backlog is the exception: Start asks once and picks it up again.
 - Waiting on you is never a target: only a reachable ready decision puts a task there.
-- Waiting on other work is never a target either: only a step whose recorded state is blocked lists there, and its one move is Drop task.
+- Waiting on other work is never a target either: only a step whose recorded state is blocked lists there, and it takes no move at all.
 - Done · 7d is not a column on the Board, so it takes no drop.
   Show the card, on a waiting tile's menu, brings the task's waiting card forward, its merge card included; the card's own button merges, the board never does.
 - The Drop task tray, in the foot only while a tile is in the air, is the record's Drop task: `drop-task` on never-started work with the effects its record lists (`dropAskOf`, from `tasks.detail`), `stop-task` once started, whichever the row's `moves` allow; it asks once in the record's words and refuses open parts.
