@@ -16,8 +16,7 @@ import { closeSite } from "./taskBrowser";
 // stream is sampled at 24 frames a second, encoded as H.264 and saved as a silent MP4 with a
 // poster, which must pass the demo check and the probe before it lands.
 
-type Probe = { browsers: TaskBrowsers; notes: string[] };
-const WAIT_MS = 3000;
+type Probe = { browsers: TaskBrowsers; notes: string[]; pictures: { count: number } };
 
 const PAGE = `<!doctype html><title>Moving</title><script>document.title = "Moving " + innerWidth + "x" + innerHeight;</script>
 <body style="margin:0;background:#fff"><div id="box" style="position:absolute;top:120px;left:0;width:120px;height:120px;background:#d33"></div>
@@ -77,28 +76,49 @@ test("record start and record stop save a silent H.264 MP4 and a poster that pas
         const { TaskBrowsers, createTaskBrowserHost, createDemoEncoder, createMediaProbe } =
           require(input.bundle);
         const notes: string[] = [];
+        const pictures = { count: 0 };
+        const encoder = createDemoEncoder();
+        // Counts the real session's pictures, so a wait is on work done, not on time passed.
+        const counting = {
+          start: async (size: unknown) => {
+            const started = await encoder.start(size);
+            if (!started.ok) return started;
+            const push = started.session.push;
+            started.session.push = (jpeg?: Uint8Array) => {
+              if (jpeg) pictures.count += 1;
+              push(jpeg);
+            };
+            return started;
+          },
+        };
         (globalThis as typeof globalThis & { __recording: Probe }).__recording = {
           notes,
+          pictures,
           browsers: new TaskBrowsers({
             host: createTaskBrowserHost(),
             evidenceDir: () => input.evidence,
             note: (_task: string, text: string) => notes.push(text),
-            recorder: { encoder: createDemoEncoder(), probe: createMediaProbe() },
+            recorder: { encoder: counting, probe: createMediaProbe() },
           }),
         };
       },
       { bundle, evidence },
     );
-    const run = (step: "open" | "start" | "stop" | "take" | "return" | "notes", arg = "") =>
+    const run = (
+      step: "open" | "start" | "stop" | "take" | "return" | "notes" | "pictures",
+      arg = "",
+    ) =>
       launched.app.evaluate(
         async (_electron, args) => {
-          const { browsers, notes } = (globalThis as typeof globalThis & { __recording: Probe })
-            .__recording;
+          const { browsers, notes, pictures } = (
+            globalThis as typeof globalThis & { __recording: Probe }
+          ).__recording;
           const handle = { session: browsers.session, generation: 1 };
           if (args.step === "take") return JSON.stringify(await browsers.takeControl("t1", handle));
           if (args.step === "return")
             return JSON.stringify(await browsers.returnControl("t1", handle));
           if (args.step === "notes") return JSON.stringify(notes);
+          if (args.step === "pictures") return String(pictures.count);
           const browser = browsers.forTask("t1");
           if (args.step === "open") return (await browser.navigate({ url: args.arg })).text;
           if (args.step === "start")
@@ -109,6 +129,8 @@ test("record start and record stop save a silent H.264 MP4 and a poster that pas
         },
         { step, arg },
       );
+
+    const pictureCount = async (): Promise<number> => Number(await run("pictures"));
 
     await test.step("a page opens and a recording starts at its size", async () => {
       const opened = await run("open", site);
@@ -127,7 +149,11 @@ test("record start and record stop save a silent H.264 MP4 and a poster that pas
     });
 
     await test.step("three seconds of the moving page are saved as an MP4 and a poster", async () => {
-      await new Promise((done) => setTimeout(done, WAIT_MS));
+      // Work, not time: the moving page has delivered a second's worth of pictures.
+      await expect
+        .poll(async () => pictureCount(), { timeout: 60_000 })
+        .toBeGreaterThanOrEqual(RECORDING_FPS);
+      const picturesBeforeStop = await pictureCount();
       const saved = await run("stop", "demo");
       transcript.push(saved);
       expect(saved).toContain("Saved the recording as");
@@ -143,7 +169,7 @@ test("record start and record stop save a silent H.264 MP4 and a poster that pas
       const rate = read.video.frames / (read.video.durationMs / 1000);
       expect(rate).toBeCloseTo(RECORDING_FPS, 0);
       expect(read.video.durationMs).toBeLessThanOrEqual(Date.now() - startedAt);
-      expect(read.video.durationMs).toBeGreaterThanOrEqual((WAIT_MS * 3) / 4);
+      expect(read.video.frames).toBeGreaterThanOrEqual(picturesBeforeStop);
       const png = readFileSync(join(evidence, "demo.png"));
       expect(png.subarray(1, 4).toString()).toBe("PNG");
       copyFileSync(join(evidence, "demo.mp4"), info.outputPath("demo.mp4"));
@@ -152,10 +178,12 @@ test("record start and record stop save a silent H.264 MP4 and a poster that pas
 
     await test.step("a recording without a reason ends when the captain hands the browser back, and the next one needs a reason", async () => {
       await run("start");
-      await new Promise((done) => setTimeout(done, 600));
+      const before = await pictureCount();
+      await expect.poll(pictureCount, { timeout: 60_000 }).toBeGreaterThan(before);
       await run("take");
       await run("return");
-      await new Promise((done) => setTimeout(done, 600));
+      // Asking to start again has no effect while a recording runs; it says so once this one has ended.
+      await expect.poll(() => run("start"), { timeout: 60_000 }).toContain("waits to be saved");
       const midway = await run("stop", "midway");
       transcript.push(midway);
       expect(midway).toContain("Saved the recording as");
@@ -169,7 +197,8 @@ test("record start and record stop save a silent H.264 MP4 and a poster that pas
       const started = await run("start", reason);
       transcript.push(started);
       expect(started).toContain("Recording the page");
-      await new Promise((done) => setTimeout(done, 600));
+      const taken = await pictureCount();
+      await expect.poll(pictureCount, { timeout: 60_000 }).toBeGreaterThan(taken);
       const stopped = await run("stop", "signed-in");
       transcript.push(stopped);
       expect(stopped).toContain("Saved the recording as");
