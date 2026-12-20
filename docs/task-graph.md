@@ -413,7 +413,7 @@ Such a parent closes only after the first mate was handed its goal check since i
 When the sweep finds one with every part closed and no check served since, it queues one typed `parent-goal-check` wake about the parent (its key, title, goal, basis, and each part's key, title, close and outcome summary), records the check as served (`inbox_once`, named by the part count and the newest part close, so a part filed and closed later is checked again), and leaves the parent open.
 The wake's row on the first mate's lane holds the parent until a turn on it ends, as a row about a part does.
 A parent with no recorded goal gets the same wake, which says so.
-When the first mate's `settle_task` or `update_task` drop closes such a parent's last open part, the answer carries the same check (`TaskIntake.parentCloseNote`) and records it served, so no second wake goes.
+When the first mate's `settle_task` or `update_task` drop closes such a parent's last open part, the answer carries the same check (`TaskIntake.parentCloseNote`) and records it served once that turn ends whole, so no second wake goes; a quit in between leaves the boot sweep to send the wake.
 Whether the goal is met is the first mate's judgment, never the host's: the wake and the answer tell it to compare the goal and every piece its plan named with the parts, and to file each missing piece under the parent, as an on-request part when it should wait for the captain.
 A part filed under the parent keeps it open.
 Once the check was served, its turn ended and nothing new is under it, the next sweep closes it.

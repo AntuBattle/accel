@@ -4,8 +4,14 @@
  * never-started parent only after a goal check was served since its newest
  * part closed - by a wake, or by the note a close's answer carried - and
  * the first mate's turn on it ended, with no lane row about the parent
- * still unhandled and no part closed in the turn still running. A fixed
- * seed makes each generated sequence replay.
+ * still unhandled and no part closed in the turn still running. A note
+ * counts as served only once the turn that read it ended whole, so a quit
+ * in between leaves the boot sweep to send the wake. A fixed seed makes
+ * each generated sequence replay.
+ *
+ * It is a property test, not a spec check: the project has no spec language,
+ * and the rule is an order of events over the real task service and lane,
+ * which the generated sequences (quits included) drive directly.
  */
 
 import { describe, expect, it } from "vitest";
@@ -27,7 +33,8 @@ type Op =
   | "read-note"
   | "sweep"
   | "turn-begin"
-  | "turn-end";
+  | "turn-end"
+  | "quit";
 const OPS: readonly Op[] = [
   "file",
   "close-done",
@@ -41,16 +48,17 @@ const OPS: readonly Op[] = [
   "turn-begin",
   "turn-end",
   "turn-end",
+  "quit",
 ];
 
 describe("the rule: a never-started parent closes only after its goal check was served and the turn on it ended", () => {
-  it("holds across 150 generated sequences of filings, closes, notes, turns and sweeps", () => {
+  it("holds across 400 generated sequences of filings, closes, notes, turns and sweeps", () => {
     const h = setup(fakeCrewmate());
     const { supervisor, tasks, inbox, opWakes } = h;
     const next = seededRandom(20261219);
     let closedByHost = 0;
 
-    for (let run = 0; run < 150; run++) {
+    for (let run = 0; run < 400; run++) {
       const parent = supervisor.intake.plan({
         title: `Parent ${run}`,
         intent: intentOf(`goal ${run}`),
@@ -62,6 +70,9 @@ describe("the rule: a never-started parent closes only after its goal check was 
       let turnRunning = false;
       let closedInTurn = new Set<string>();
       let endedSinceServed = false;
+      let pendingNote = -1;
+      let turnBeganStep = -1;
+      let handed: number[] = [];
       const served = () => {
         lastServed = step;
         endedSinceServed = false;
@@ -119,18 +130,33 @@ describe("the rule: a never-started parent closes only after its goal check was 
         } else if (op === "read-note") {
           // A close's answer comes within the turn that made the close.
           const id = pickFrom(next, [...closedInTurn]);
-          if (turnRunning && id && supervisor.intake.parentCloseNote(id) !== "") served();
+          if (turnRunning && id && supervisor.intake.parentCloseNote(id) !== "") pendingNote = step;
         } else if (op === "turn-begin") {
           if (turnRunning) continue;
           supervisor.intake.firstmateTurnBegan();
           turnRunning = true;
+          turnBeganStep = step;
+          handed = inbox.allFor(FIRSTMATE_RECIPIENT).map((row) => row.id);
           closedInTurn = new Set();
         } else if (op === "turn-end") {
           if (!turnRunning) continue;
           turnRunning = false;
-          inbox.ack(inbox.allFor(FIRSTMATE_RECIPIENT).map((row) => row.id));
-          endedSinceServed = true;
+          // The turn was handed the rows on the lane when it began, not a wake queued since.
+          inbox.ack(handed);
+          if (pendingNote > lastPartClose) {
+            served();
+            endedSinceServed = true;
+          } else if (lastServed > lastPartClose && lastServed <= turnBeganStep) {
+            endedSinceServed = true;
+          }
+          pendingNote = -1;
           sweepOnce(() => supervisor.intake.firstmateTurnEnded());
+        } else if (op === "quit") {
+          if (!turnRunning) continue;
+          turnRunning = false;
+          pendingNote = -1;
+          supervisor.intake.firstmateTurnEnded(false);
+          sweepOnce(() => supervisor.intake.completeContainers());
         } else {
           sweepOnce(() => supervisor.intake.completeContainers());
         }

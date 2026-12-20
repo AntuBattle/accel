@@ -1059,7 +1059,12 @@ export class TaskIntake {
    * may still file the part its goal lacks; the close that purges a part's
    * news cannot end that wait, as it ended the news one (INF-3846).
    */
-  private turnClosed: { ids: Set<string>; stop: () => void } | null = null;
+  private turnClosed: {
+    ids: Set<string>;
+    /** Goal checks this turn's close answers carried, recorded served once the turn ends whole. */
+    carried: { parentId: string; name: string }[];
+    stop: () => void;
+  } | null = null;
 
   /**
    * Whether the first mate has not finished a turn on this task's close:
@@ -1083,20 +1088,23 @@ export class TaskIntake {
         if (status === "done" || status === "dropped") ids.add(event.taskId);
       }
     });
-    this.turnClosed = { ids, stop };
+    this.turnClosed = { ids, carried: [], stop };
   }
 
   /**
    * The first mate's turn ended: the containers it held are judged again
    * now, unless the app is quitting (`complete` false), when the next
-   * boot's sweep judges them.
+   * boot's sweep judges them. A quit leaves the checks its answers carried
+   * unserved, so that sweep sends their wake.
    */
   firstmateTurnEnded(complete = true): void {
     const held = this.turnClosed;
     if (!held) return;
     this.turnClosed = null;
     held.stop();
-    if (complete) this.completeContainers();
+    if (!complete) return;
+    for (const { parentId, name } of held.carried) this.options.inbox.recordOnce(parentId, name);
+    this.completeContainers();
   }
 
   /**
@@ -1137,7 +1145,10 @@ export class TaskIntake {
    * own waiting on the captain is left exactly as it is, and so is one
    * whose last part's news the first mate has not finished a turn on, or
    * whose part closed in the first mate's turn still running: its answer
-   * may file the next parts (INF-3846, INF-4509). A container closed while
+   * may file the next parts (INF-3846, INF-4509). It closes only once a goal
+   * check was served since its newest part closed (a `parent-goal-check` wake
+   * the sweep queues first, or a close answer's note) and no lane row about
+   * it is left. A container closed while
    * a part under it is live opens again first. The sweep runs on every
    * close and every minute, so it counts every candidate's parts in one
    * read and reads a parent's parts whole only once all of them closed.
@@ -1159,7 +1170,7 @@ export class TaskIntake {
         children.some((child) => this.options.inbox.holdsUnhandled(FIRSTMATE_RECIPIENT, child.id))
       )
         continue;
-      // Its own lane row is the goal check the first mate has not finished a turn on.
+      // A lane row about the parent is a goal check the first mate has not finished a turn on.
       if (this.options.inbox.holdsUnhandled(FIRSTMATE_RECIPIENT, record.id)) continue;
       const check = goalCheckName(children);
       if (!this.options.inbox.woken(record.id, check)) {
@@ -1200,7 +1211,10 @@ export class TaskIntake {
     if (!parent || !this.closesWithParts(parent)) return "";
     const children = this.options.tasks.graph.children(parent.id);
     // The answer carries the check, so the sweep sends no wake for this close.
-    this.options.inbox.recordOnce(parent.id, goalCheckName(children));
+    // It counts as served only once the turn that read it ends, so a quit in between leaves the wake to the boot sweep.
+    const name = goalCheckName(children);
+    if (this.turnClosed) this.turnClosed.carried.push({ parentId: parent.id, name });
+    else this.options.inbox.recordOnce(parent.id, name);
     return `${record.key || record.id} was the last open part of ${parent.key || parent.id} "${parent.title}". ${parentCloseWords(this.goalCheckFacts(parent, children))}`;
   }
 

@@ -93,6 +93,19 @@ describe("a parent's goal check", () => {
     expect(tasks.get(parent.id)?.status).toBe("dropped");
   });
 
+  it("is sent after a quit between the close's answer and the end of its turn", () => {
+    const { supervisor, tasks, planOf, checks } = parentWithParts();
+    const parent = planOf("Rebuild the home page");
+    const part = planOf("Record the hero shot", parent.key);
+    supervisor.intake.firstmateTurnBegan();
+    supervisor.intake.dropTask(part.id, { reason: "not wanted" });
+    supervisor.intake.parentCloseNote(part.id);
+    supervisor.intake.firstmateTurnEnded(false);
+    supervisor.intake.completeContainers();
+    expect(tasks.get(parent.id)?.status).toBe("open");
+    expect(checks()).toHaveLength(1);
+  });
+
   it("is served again for a part filed after the check and closed later", () => {
     const { supervisor, tasks, planOf, checks } = parentWithParts();
     const parent = planOf("Rebuild the home page");

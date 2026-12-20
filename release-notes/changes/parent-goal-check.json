@@ -7,7 +7,7 @@
       "title": "A parent task closes only after your first mate checks its goal against its parts",
       "body": "When every part of a parent task has closed, whatever closed the last one, your first mate now compares the parent's goal with what its parts delivered before the parent closes. A piece the goal still needs is filed under the parent, as a part that waits for you when it should, so the parent stays open instead of closing with work missing.",
       "noPicture": "No screen changes: a parent stays open while a missing part is filed, and closes as before when nothing is missing.",
-      "noDocsSite": "The docs site describes tasks and their parts without saying when a parent closes.",
+      "noDocsSite": "The docs site says a task with parts closes by itself once its parts close, which stays true: a part your first mate files is one of its parts.",
       "provenance": { "origin": "change" }
     }
   ],
