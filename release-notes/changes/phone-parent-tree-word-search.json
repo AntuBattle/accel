@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "phone-parent-tree-word-search",
+      "kind": "improvement",
+      "area": "tasks",
+      "title": "On iPhone and iPad, a task's record shows its whole tree of parts, and task search takes every word",
+      "body": "A task split into parts now shows its whole tree on its record's Info tab: its parts grouped Now, Later and Done, each opening onto its own parts, with stopped parts folded into one row and Decisions listing what you chose on the cards of tasks in the tree. Tap a part to open its record. In Tasks, typing \"harbour bell\" now finds the same tasks as \"bell harbour\": every word may sit anywhere in a task's key, title or goal.",
+      "noPicture": "A release review takes the record's Parts tree if this becomes a highlight.",
+      "noDocsSite": "The tasks page already describes the tree and every-word search; the iPhone and iPad page lists no per-record detail of Parts or how search matches.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

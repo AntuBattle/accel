@@ -17,6 +17,8 @@ struct PhoneTaskRecord: View {
     var open: ((PhoneTask) -> Void)? = nil
     @Environment(PhoneMessageContext.self) private var messageContext
     @State private var detail: PhoneTask?
+    /// The part of the parts tree pressed, whose record this one pushes when it has no panel place to open it in.
+    @State private var treeTarget: PhoneTask?
     @State private var crew: PhoneCrew?
     @State private var crewUnreadable = false
     @State private var live: PhoneCrewLive?
@@ -95,6 +97,9 @@ struct PhoneTaskRecord: View {
             // INF-589 item 12: a soft tap once the computer accepts a change from the record.
             .sensoryFeedback(.phone, trigger: sent)
             .onAppear { messageContext.taskID = initial.id }
+            .navigationDestination(isPresented: Binding(get: { treeTarget != nil }, set: { if !$0 { treeTarget = nil } })) {
+                if let part = treeTarget { PhoneTaskRecord(session: session, initial: part, leave: leave) }
+            }
             .task(id: "\(session.contact)|\(shown)") {
                 guard session.contact == "in-reach" else { return }
                 // Only the open record polls; the board follows pushes. Transcript writes may follow their event.
@@ -231,7 +236,27 @@ struct PhoneTaskRecord: View {
         if !task.blockedBy.isEmpty { row(PhoneMessages.phoneRecordWaitsOn(), id: "task-record-waits-on") { keys(task.blockedBy) } }
         if let blocks = task.blocks, !blocks.isEmpty { row(PhoneMessages.phoneRecordHoldsUp(), id: "task-record-holds-up") { keys(blocks) } }
         if let children = task.children, children.total > 0 {
-            row(PhoneMessages.phoneRecordParts(), id: "task-record-parts") { Text(PhoneMessages.phoneRecordPartsClosed(closed: String(children.closed), total: String(children.total))).foregroundStyle(PhoneTheme.text) }
+            row(PhoneMessages.phoneRecordParts(), id: "task-record-parts") {
+                VStack(alignment: .leading, spacing: PhoneTheme.space3) {
+                    Text(PhoneMessages.phoneRecordPartsClosed(closed: String(children.closed), total: String(children.total))).foregroundStyle(PhoneTheme.text)
+                    // A Mac from before the tree sends none, and the record keeps the count alone.
+                    if let tree = task.tree, !tree.nodes.isEmpty {
+                        PhoneRecordTreeView(layout: PhoneRecordTree(rootId: task.id, tree: tree), rootID: task.id, rootKey: task.key) { node in openPart(node) }
+                    }
+                }
+            }
+        }
+    }
+
+    /// A part of the tree opens its own record: from the board when it lists the part, else from the Mac's read of it,
+    /// since a closed part may have left the board.
+    private func openPart(_ node: PhoneTaskTree.Node) {
+        Task {
+            let part: PhoneTask
+            if let listed = session.board?.tasks.first(where: { $0.id == node.id }) { part = listed }
+            else if let read = try? await session.readDetail(node.id) { part = read }
+            else { return }
+            if let open { open(part) } else { treeTarget = part }
         }
     }
 
