@@ -254,6 +254,13 @@ export function createDemoEncoder(): DemoEncoder {
           try {
             // i18n-exempt: a policy string or an error read by the host and the crewmate's model
             if (over || win.isDestroyed()) return { ok: false, reason: "the encoder is gone" };
+            // The newest picture the window had no room for goes in before the end, so the video ends on the page.
+            if (skipped) {
+              await run(
+                `window.__demo.push(${JSON.stringify(Buffer.from(skipped).toString("base64"))}).then(() => 0)`,
+              ).catch(() => undefined);
+              skipped = undefined;
+            }
             const done = await within(
               run<{ ok: true; poster: string } | Failed>("window.__demo.finish()"),
               FINISH_MS,

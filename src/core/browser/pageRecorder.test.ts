@@ -88,6 +88,7 @@ function setup(options: { signedIn?: boolean; refuse?: string; recorder?: boolea
   const enc = encoder(options.refuse ? { refuse: options.refuse } : {});
   const notes: string[] = [];
   let nodes = clean();
+  let slowRead: Promise<void> | undefined;
   let sink: ((frame: HostBrowserFrame) => void) | undefined;
   const browser = {
     size: { width: 480, height: 270 },
@@ -96,7 +97,13 @@ function setup(options: { signedIn?: boolean; refuse?: string; recorder?: boolea
     control: "crewmate",
     did: undefined as string | undefined,
     current: {
-      page: { nodes: async () => nodes, url: () => "https://shop.test/" },
+      page: {
+        nodes: async () => {
+          await slowRead;
+          return nodes;
+        },
+        url: () => "https://shop.test/",
+      },
       refs: new RefBook(() => 1),
       lastUrl: "https://shop.test/",
     },
@@ -147,6 +154,17 @@ function setup(options: { signedIn?: boolean; refuse?: string; recorder?: boolea
     frame,
     setNodes: (next: BrowserNode[]) => {
       nodes = next;
+    },
+    /** Makes each outline read wait for `release`, answering with what the page holds when it ends. */
+    delayReads: () => {
+      let release = (): void => undefined;
+      slowRead = new Promise<void>((resolve) => {
+        release = () => {
+          slowRead = undefined;
+          resolve();
+        };
+      });
+      return release;
     },
     sinkOpen: () => sink !== undefined,
   };
@@ -314,6 +332,30 @@ describe("a signed-in browser", () => {
     t.frame("after");
     await advance(500);
     await t.recorder.stop("t1", { name: "race" });
+    const pictures = t.enc.pushes.filter((push) => push !== "again");
+    expect(pictures).toEqual(["before", "after"]);
+  });
+
+  it("never encodes a picture that arrives while the look that clears the hold is still reading", async () => {
+    const t = setup({ signedIn: true });
+    dirs.push(t.evidence);
+    await t.recorder.start("t1", { reason: "demo" });
+    t.frame("before");
+    await advance(500);
+    t.setNodes(withCardNumber());
+    await advance(300);
+    // The look that began while the card number showed is still reading when Submit's
+    // navigation clears it and the spinner repaint arrives.
+    const release = t.delayReads();
+    await advance(150);
+    t.setNodes(clean());
+    t.frame("spinner-over-card-number");
+    release();
+    await advance(1);
+    await advance(600);
+    t.frame("after");
+    await advance(500);
+    await t.recorder.stop("t1", { name: "mid-read" });
     const pictures = t.enc.pushes.filter((push) => push !== "again");
     expect(pictures).toEqual(["before", "after"]);
   });

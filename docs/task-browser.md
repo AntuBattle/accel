@@ -449,12 +449,12 @@ The pair is what a card's demo figure takes (`docs/card-authoring.md`, "Demo rec
   Where no profile answers, `record start` refuses with that reason and names `screenshot` instead; a computer with no window of the app's refuses the same way.
 - **The same rules as a picture.**
   Once the captain has handed the browser back, or the browser uses a sign-in the captain saved, `record start` needs `--reason` and the task's timeline gets one line naming the site and the reason ("A signed-in page").
-  In such a browser no picture drawn while the page held text the crewmate did not type or showed a key is encoded: a picture goes into the recording only when the look before it and the look after it both found nothing held; while one is held, pictures are dropped, the recording pauses, and it resumes with the first clean picture.
+  In such a browser no picture drawn while the page held text the crewmate did not type or showed a key is encoded: a picture goes into the recording only after two looks in a row found nothing held before the look that took it, and that look found nothing held either, so a picture that arrives while the look that clears a hold is still reading never goes in (a hold shorter than the time between two looks can go unseen); while one is held, pictures are dropped, the recording pauses, and it resumes with the first clean picture.
   A recording started before the browser was signed in, which has no reason and no timeline line, ends when the browser becomes signed in, keeping what it saw; `record stop` saves it and says to start again with `--reason`.
   The look reads the page's outline without numbering the crewmate's refs.
-- **While the captain holds the browser** the recording pauses, whether or not it is signed in.
+- **While the captain holds the browser** the recording pauses, whether or not it is signed in; a recording started without `--reason` ends at the hand-back, since the returned browser counts as signed in, and `record stop` says to start again with `--reason`.
 - **What ends it.**
-  `record stop`; ten minutes of recording, when it stops itself; a page the browser refuses to open (`Browser.topRefused`, the top-level refusals the captain did not make); and the browser stopping.
+  `record stop`; ten minutes of recording, when it stops itself; the browser becoming signed in under a recording that has no reason (a kept sign-in, a granted sign-in or the captain's hand-back); a page the browser refuses to open (`Browser.topRefused`, the top-level refusals the captain did not make); and the browser stopping.
   Each keeps what was seen, and `record stop` saves it and says why it ended and what paused it.
   A second `record start` while one runs or waits to be saved is refused in words.
 

@@ -67,8 +67,8 @@ type Run = {
   looking: boolean;
   /** Whether the browser was signed in when the recording started, with a reason on record. */
   signedAtStart: boolean;
-  /** Whether the look before the current one found nothing held back. */
-  lastClean: boolean;
+  /** How many looks in a row, before the current one, found nothing held back. */
+  cleanLooks: number;
 };
 
 /** Even and within the demo's largest picture, at the page's shape. */
@@ -168,7 +168,8 @@ export class PageRecorder {
       site,
       looking: false,
       signedAtStart: signedIn(browser),
-      lastClean: false,
+      // The page was clean to the person who started the recording; the first look confirms it.
+      cleanLooks: 2,
     };
     this.runs.set(taskId, run);
     run.unwatch = this.watch(taskId, (frame) => {
@@ -192,7 +193,7 @@ export class PageRecorder {
     browser.did = "started recording the page";
     return {
       // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
-      text: `Recording the page at ${width}×${height}, ${RECORDING_FPS} frames a second, silent. It stops itself after ${RECORDING_MAX_MS / 60_000} minutes. Run ${browserCommand("record stop <name>")} to save it.${signedIn(browser) ? " It pauses while the page holds text you did not type or a key, and while the captain holds the browser." : " It pauses while the captain holds the browser."}`,
+      text: `Recording the page at ${width}×${height}, ${RECORDING_FPS} frames a second, silent. It stops itself after ${RECORDING_MAX_MS / 60_000} minutes. Run ${browserCommand("record stop <name>")} to save it.${signedIn(browser) ? " It pauses while the page holds text you did not type or a key, and while the captain holds the browser." : " It pauses while the captain holds the browser and ends when they hand it back, since the browser then counts as signed in: start again with --reason."}`,
     };
   }
 
@@ -361,7 +362,7 @@ export class PageRecorder {
   /**
    * Looks at what holds the page back, then lets the picture seen before
    * the look into the recording: a picture is recorded only if the page
-   * held nothing back at a look made after it was drawn.
+   * held nothing back at the looks made before it was taken and at this one.
    */
   private look(taskId: string, run: Run): void {
     if (run.ended) return;
@@ -392,8 +393,8 @@ export class PageRecorder {
           );
           return;
         }
-        const wasClean = run.lastClean;
-        run.lastClean = !why;
+        const cleanBefore = run.cleanLooks;
+        run.cleanLooks = why ? 0 : cleanBefore + 1;
         if (why) {
           if (run.holding === undefined) run.paused.push(why);
           run.holding = why;
@@ -401,16 +402,20 @@ export class PageRecorder {
           run.fresh = false;
         } else {
           run.holding = undefined;
-          // A picture drawn while the page held something back can reach the pending slot after the
-          // hold clears, so one is recorded only when the look before it was clean too.
-          if (candidate && wasClean) {
+          // A picture drawn while the page held something back can reach the pending slot while the
+          // look that clears the hold is still reading, or just after it, so one is recorded only
+          // after two clean looks in a row came before the look that took it. A hold shorter than
+          // the time between two looks can go unseen.
+          if (candidate && cleanBefore >= 2) {
             run.latest = candidate;
             run.fresh = true;
           }
         }
         this.sync(run, now);
       })
-      .catch(() => undefined)
+      .catch(() => {
+        run.cleanLooks = 0;
+      })
       .finally(() => {
         run.looking = false;
         again();

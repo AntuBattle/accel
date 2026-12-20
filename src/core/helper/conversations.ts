@@ -247,7 +247,7 @@ export type Conversations = {
  */
 export type ComputerBrowserParts = Pick<
   ComputerBrowsersOptions,
-  "host" | "spawner" | "binDir" | "version" | "lookup" | "installedOnly" | "homeDevice"
+  "host" | "spawner" | "binDir" | "version" | "lookup" | "installedOnly" | "homeDevice" | "recorder"
 >;
 
 export async function startConversations(options: {

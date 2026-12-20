@@ -19,7 +19,7 @@ import { closeSite } from "./taskBrowser";
 type Probe = { browsers: TaskBrowsers };
 const WAIT_MS = 3000;
 
-const PAGE = `<!doctype html><title>Moving</title>
+const PAGE = `<!doctype html><title>Moving</title><script>document.title = "Moving " + innerWidth + "x" + innerHeight;</script>
 <body style="margin:0;background:#fff"><div id="box" style="position:absolute;top:120px;left:0;width:120px;height:120px;background:#d33"></div>
 <script>let x = 0; setInterval(() => { x = (x + 6) % 380; document.getElementById("box").style.left = x + "px"; }, 16);</script>`;
 
@@ -68,7 +68,7 @@ test("record start and record stop save a silent H.264 MP4 and a poster that pas
   const launched = await launchApp();
   const transcript: string[] = [];
   let startedAt = 0;
-  let startedSize: number[] = [];
+  let pageSize: number[] = [];
   try {
     await launched.app.evaluate(
       async ({ app }, input) => {
@@ -100,14 +100,19 @@ test("record start and record stop save a silent H.264 MP4 and a poster that pas
       );
 
     await test.step("a page opens and a recording starts at its size", async () => {
-      transcript.push(await run("open", site));
+      const opened = await run("open", site);
+      transcript.push(opened);
+      // The page reports its own size in its title, so the video is checked against the page, not against what the recorder said.
+      const own = /Moving (\d+)x(\d+)/.exec(opened);
+      if (!own) throw new Error(`the page gave no size in: ${opened}`);
+      pageSize = [Number(own[1]), Number(own[2])];
       const started = await run("start");
       transcript.push(started);
       startedAt = Date.now();
       expect(started).toContain("24 frames a second");
       const size = /Recording the page at (\d+)×(\d+)/.exec(started);
       if (!size) throw new Error(`no size in: ${started}`);
-      startedSize = [Number(size[1]), Number(size[2])];
+      expect([Number(size[1]), Number(size[2])]).toEqual(pageSize);
     });
 
     await test.step("three seconds of the moving page are saved as an MP4 and a poster", async () => {
@@ -121,8 +126,8 @@ test("record start and record stop save a silent H.264 MP4 and a poster that pas
       const read = readDemoVideo(mp4);
       if (!read.ok) throw new Error(read.reason);
       expect(read.video.sound).toBe(false);
-      // The video is the size the start said the page had.
-      expect([read.video.width, read.video.height]).toEqual(startedSize);
+      // The video is the size the page itself reports.
+      expect([read.video.width, read.video.height]).toEqual(pageSize);
       // A constant 24 frames a second, and no more seconds in the video than passed while recording.
       const rate = read.video.frames / (read.video.durationMs / 1000);
       expect(rate).toBeCloseTo(RECORDING_FPS, 0);

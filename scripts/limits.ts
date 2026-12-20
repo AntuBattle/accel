@@ -975,9 +975,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
   },
   "src/core/browser/pageRecorder.ts": {
-    RECORDING_MAX_MS: physical("ends the recording and keeps what it saw; `record stop` says it reached ten minutes, then start another"),
-    RECORDING_MAX_WIDTH: physical("the picture is scaled down to 1280 wide, the largest a demo figure takes comfortably"),
-    RECORDING_MAX_HEIGHT: physical("the picture is scaled down to 800 high, the largest a demo figure takes comfortably"),
+    RECORDING_MAX_MS: record("ends the recording and keeps what it saw; `record stop` says it reached ten minutes, then start another"),
+    RECORDING_MAX_WIDTH: record("the picture is scaled down to 1280 wide, the largest a demo figure takes comfortably"),
+    RECORDING_MAX_HEIGHT: record("the picture is scaled down to 800 high, the largest a demo figure takes comfortably"),
   },
   "src/core/videoFormat.ts": {
     MAX_DEMO_LONG_SIDE: physical("refused in words naming 1920 by 1080; scale it down"),
