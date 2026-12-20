@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-record-tree-owners",
+      "reason": "Name the task record's phone check parts as owners of the iPhone and iPad parts tree files, so the phone file ownership check passes and a change to them runs those parts instead of every part; only how the project is checked changes."
+    }
+  ]
+}
