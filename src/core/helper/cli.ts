@@ -88,7 +88,7 @@ import { helperWords } from "./words";
  */
 export type CliContext = Pick<
   HostCapabilities,
-  "mediaProbe" | "typefaceProbe" | "resourceMemory" | "diskDiscovery" | "setAsideProcess"
+  "mediaProbe" | "demoEncoder" | "typefaceProbe" | "resourceMemory" | "diskDiscovery" | "setAsideProcess"
 > &
   Partial<Pick<HostCapabilities, "keychain" | "processesGone">> & {
     /** The desktop notification that asks for the yes at this computer (docs/managed-policy.md, "A yes on this computer"). */
@@ -745,7 +745,16 @@ async function runCommand(
         ...(context.typefaceProbe ? { typefaceProbe: context.typefaceProbe } : {}),
         ...(context.resourceMemory ? { resourceMemory: context.resourceMemory } : {}),
         ...(context.browser
-          ? { browser: { ...context.browser, ...browserLookup(place.packaged) } }
+          ? {
+              browser: {
+                ...context.browser,
+                ...browserLookup(place.packaged),
+                // A task's recording here is encoded and checked on this computer, as it is on the home.
+                ...(context.demoEncoder && context.mediaProbe
+                  ? { recorder: { encoder: context.demoEncoder, probe: context.mediaProbe } }
+                  : {}),
+              },
+            }
           : {}),
         diskDiscovery: context.diskDiscovery,
         ...(context.setAsideProcess ? { setAsideProcess: context.setAsideProcess } : {}),

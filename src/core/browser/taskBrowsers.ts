@@ -944,6 +944,7 @@ export class TaskBrowsers {
   closeTask(taskId: string, options: { gone?: boolean } = {}): void {
     // A closed task's build is never started again, and one the host started stops.
     this.options.starts?.forget(taskId);
+    this.recorder.forget(taskId);
     // A page from the project the captain opened is his own: the task's
     // close leaves it running, and only the task's removal stops it.
     if (this.browsers.get(taskId)?.captains && !options.gone) return;

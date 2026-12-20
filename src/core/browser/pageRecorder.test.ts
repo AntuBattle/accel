@@ -22,6 +22,7 @@ type Pushed = string;
 function encoder(options: { refuse?: string } = {}) {
   const pushes: Pushed[] = [];
   let opened = 0;
+  let aborted = false;
   const api: DemoEncoder = {
     start: async ({ width, height }) => {
       if (options.refuse) return { ok: false, reason: options.refuse };
@@ -39,12 +40,14 @@ function encoder(options: { refuse?: string } = {}) {
           samples: real.samples.slice(0, Math.max(1, Math.min(pushes.length, real.samples.length))),
           poster: Buffer.from("poster"),
         }),
-        abort: () => undefined,
+        abort: () => {
+          aborted = true;
+        },
       };
       return { ok: true, session };
     },
   };
-  return { api, pushes, opened: () => opened };
+  return { api, pushes, opened: () => opened, aborted: () => aborted };
 }
 
 const node = (role: string, name: string, extra: Partial<BrowserNode> = {}): BrowserNode => ({
@@ -230,6 +233,18 @@ describe("record start and stop", () => {
     expect(saved.text).toContain("10-minute limit");
   });
 
+  it("drops a closed task's recording and its encoded session", async () => {
+    const t = setup();
+    dirs.push(t.evidence);
+    await t.recorder.start("t1", {});
+    t.frame("a");
+    await advance(300);
+    t.recorder.forget("t1");
+    expect(t.enc.aborted()).toBe(true);
+    expect(t.recorder.has("t1")).toBe(false);
+    expect(t.sinkOpen()).toBe(false);
+  });
+
   it("refuses a second start while one runs, and a stop with none", async () => {
     const t = setup();
     dirs.push(t.evidence);
@@ -272,6 +287,7 @@ describe("a signed-in browser", () => {
     t.frame("card-visible");
     await advance(2000);
     t.setNodes(clean());
+    await advance(300);
     t.frame("after");
     await advance(500);
     const saved = await t.recorder.stop("t1", { name: "held" });
@@ -280,6 +296,41 @@ describe("a signed-in browser", () => {
     // Two seconds were held back, so the video holds about one second, not three.
     expect(t.enc.pushes.length).toBeLessThan(40);
     expect(saved.text).toContain("the page held text you did not type");
+  });
+
+  it("never encodes a picture drawn while text was held, even when the hold clears before the next look", async () => {
+    const t = setup({ signedIn: true });
+    dirs.push(t.evidence);
+    await t.recorder.start("t1", { reason: "demo" });
+    t.frame("before");
+    await advance(500);
+    t.setNodes(withCardNumber());
+    await advance(300);
+    // The repaint after Submit arrives while the card number is still on the page, and the
+    // navigation clears it before the recorder's next look.
+    t.frame("card-visible");
+    t.setNodes(clean());
+    await advance(300);
+    t.frame("after");
+    await advance(500);
+    await t.recorder.stop("t1", { name: "race" });
+    const pictures = t.enc.pushes.filter((push) => push !== "again");
+    expect(pictures).toEqual(["before", "after"]);
+  });
+
+  it("ends a recording whose browser signs in after it started without a reason, keeping what it saw", async () => {
+    const t = setup();
+    dirs.push(t.evidence);
+    await t.recorder.start("t1", {});
+    t.frame("a");
+    await advance(500);
+    (t.browser as unknown as { returns: number }).returns = 1;
+    await advance(300);
+    expect(t.sinkOpen()).toBe(false);
+    const saved = await t.recorder.stop("t1", { name: "signed-in-midway" });
+    expect(saved.refused).toBeUndefined();
+    expect(saved.text).toContain("start again with --reason");
+    expect(t.notes).toEqual([]);
   });
 
   it("pauses while the page shows a key, which reads as hidden to the crewmate", async () => {

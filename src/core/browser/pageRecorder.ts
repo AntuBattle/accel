@@ -65,6 +65,10 @@ type Run = {
   finished?: ReturnType<DemoEncodeSession["finish"]>;
   site: string;
   looking: boolean;
+  /** Whether the browser was signed in when the recording started, with a reason on record. */
+  signedAtStart: boolean;
+  /** Whether the look before the current one found nothing held back. */
+  lastClean: boolean;
 };
 
 /** Even and within the demo's largest picture, at the page's shape. */
@@ -157,6 +161,8 @@ export class PageRecorder {
       topRefused: browser.topRefused ?? 0,
       site,
       looking: false,
+      signedAtStart: signedIn(browser),
+      lastClean: false,
     };
     this.runs.set(taskId, run);
     run.unwatch = this.watch(taskId, (frame) => {
@@ -242,6 +248,15 @@ export class PageRecorder {
     return {
       text: `Saved the recording as ${base}.mp4 (${read.video.width}×${read.video.height}, ${seconds} seconds, ${read.video.frames} frames, silent) with its poster ${base}.png. It ended because ${run.ended}.${pausedWords}${long} A card shows it as <figure data-inf-demo="${base}.mp4"><img src="${base}.png" alt="…"><figcaption>…</figcaption></figure>.`,
     };
+  }
+
+  /** The task closed: the recording and what it encoded are dropped. */
+  forget(taskId: string): void {
+    const run = this.runs.get(taskId);
+    if (!run) return;
+    this.runs.delete(taskId);
+    this.end(run, "the task closed");
+    run.session.abort();
   }
 
   /** The task's browser stopped: the recording ends with what it saw, for its stop to save. */
@@ -346,6 +361,15 @@ export class PageRecorder {
           this.end(run, "the browser refused an address");
           return;
         }
+        if (why === "signed-in") {
+          this.end(
+            run,
+            "the browser signed in while it recorded, which needs a reason: start again with --reason",
+          );
+          return;
+        }
+        const wasClean = run.lastClean;
+        run.lastClean = !why;
         if (why) {
           if (run.holding === undefined) run.paused.push(why);
           run.holding = why;
@@ -353,7 +377,9 @@ export class PageRecorder {
           run.fresh = false;
         } else {
           run.holding = undefined;
-          if (candidate) {
+          // A picture drawn while the page held something back can reach the pending slot after the
+          // hold clears, so one is recorded only when the look before it was clean too.
+          if (candidate && wasClean) {
             run.latest = candidate;
             run.fresh = true;
           }
@@ -375,6 +401,7 @@ export class PageRecorder {
       return undefined;
     }
     if ((browser.topRefused ?? 0) > run.topRefused) return "refused";
+    if (signedIn(browser) && !run.signedAtStart) return "signed-in";
     if (browser.control !== "crewmate") return "the captain held the browser";
     if (!signedIn(browser)) return undefined;
     // A background look must not number the crewmate's refs, so it reads them without minting.

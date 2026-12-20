@@ -426,7 +426,7 @@ The host reads that from typed facts - the captain returned control, the browser
 - Every address the crewmate reads - the page's, where it moved, a link's, a refused popup's - is read without its query and fragment, where sites keep tokens and codes, and Open again starts from that bare address.
 - Every answer's help from such a browser says to keep only the results the task needs, such as a booking reference, a status or a total, and never passwords, codes, card numbers or whole account pages, in a card, a report or a picture.
 
-No raw trace of the page is ever recorded, signed in or not, and the view's pictures go to the watching viewer alone and are never kept.
+No raw trace of the page is ever recorded, signed in or not, and the view's pictures go to the watching viewer alone and are kept only by a recording the crewmate starts ("Recording a demo").
 The captain's own view shows the whole address.
 
 ## Recording a demo
@@ -437,10 +437,10 @@ The pair is what a card's demo figure takes (`docs/card-authoring.md`, "Demo rec
 - **Where the pictures come from.**
   The page's own picture stream, which the view already uses, on the computer that runs the browser, whichever engine runs the page (`HostBrowserPage.watch`, `PageRecorder` in `src/core/browser/pageRecorder.ts`).
   It follows the browser's current page.
-  A browser that runs on another computer refuses the command, as it refuses every other.
+  A computer that runs work encodes and checks the file itself, with its own encoder, and saves it in the task's evidence folder there.
 - **The file.**
   Silent H.264 at 24 frames a second, constant, at the page's size up to 1280×800, scaled down past that, with even sides.
-  The core samples the newest picture on a clock that counts only the time a picture was being recorded, so a page that stands still costs nothing and a stretch that was paused is not in the video.
+  The core samples the newest picture on a clock that counts only the time a picture was being recorded, so a page that stands still repeats its last picture at the same rate and a stretch that was paused is not in the video.
   A small muxer (`src/core/mp4Writer.ts`) writes one plain, non-fragmented MP4 with its index first, and the file must pass `readDemoVideo`, with the recording's own ten-minute cap in place of a card demo's 30 seconds, and the media probe before it lands; a recording past 30 seconds is saved whole and `record stop` says a card's demo figure takes at most 30.
   Nothing uploads, and nothing in the file or the command reaches a network.
 - **The encoder.**
@@ -449,7 +449,8 @@ The pair is what a card's demo figure takes (`docs/card-authoring.md`, "Demo rec
   Where no profile answers, `record start` refuses with that reason and names `screenshot` instead; a computer with no window of the app's refuses the same way.
 - **The same rules as a picture.**
   Once the captain has handed the browser back, or the browser uses a sign-in the captain saved, `record start` needs `--reason` and the task's timeline gets one line naming the site and the reason ("A signed-in page").
-  In such a browser a picture goes into the recording only when the page held no text the crewmate did not type and showed no key at a look made after the picture was drawn; while one is held, pictures are dropped, the recording pauses, and it resumes with the first clean picture.
+  In such a browser no picture drawn while the page held text the crewmate did not type or showed a key is encoded: a picture goes into the recording only when the look before it and the look after it both found nothing held; while one is held, pictures are dropped, the recording pauses, and it resumes with the first clean picture.
+  A recording started before the browser was signed in, which has no reason and no timeline line, ends when the browser becomes signed in, keeping what it saw; `record stop` saves it and says to start again with `--reason`.
   The look reads the page's outline without numbering the crewmate's refs.
 - **While the captain holds the browser** the recording pauses, whether or not it is signed in.
 - **What ends it.**

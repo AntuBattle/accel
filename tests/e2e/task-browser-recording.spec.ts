@@ -3,7 +3,11 @@ import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
-import { RECORDING_FPS } from "../../src/core/browser/pageRecorder";
+import {
+  RECORDING_FPS,
+  RECORDING_MAX_HEIGHT,
+  RECORDING_MAX_WIDTH,
+} from "../../src/core/browser/pageRecorder";
 import type { TaskBrowsers } from "../../src/core/browser/taskBrowsers";
 import { readDemoVideo } from "../../src/core/videoFormat";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -68,6 +72,7 @@ test("record start and record stop save a silent H.264 MP4 and a poster that pas
   const launched = await launchApp();
   const transcript: string[] = [];
   let startedAt = 0;
+  let startedSize: number[] = [];
   try {
     await launched.app.evaluate(
       async ({ app }, input) => {
@@ -104,6 +109,9 @@ test("record start and record stop save a silent H.264 MP4 and a poster that pas
       transcript.push(started);
       startedAt = Date.now();
       expect(started).toContain("24 frames a second");
+      const size = /Recording the page at (\d+)×(\d+)/.exec(started);
+      if (!size) throw new Error(`no size in: ${started}`);
+      startedSize = [Number(size[1]), Number(size[2])];
     });
 
     await test.step("three seconds of the moving page are saved as an MP4 and a poster", async () => {
@@ -117,6 +125,10 @@ test("record start and record stop save a silent H.264 MP4 and a poster that pas
       const read = readDemoVideo(mp4);
       if (!read.ok) throw new Error(read.reason);
       expect(read.video.sound).toBe(false);
+      // The video is the size the start said the page had, which is within the demo's largest picture.
+      expect([read.video.width, read.video.height]).toEqual(startedSize);
+      expect(read.video.width).toBeLessThanOrEqual(RECORDING_MAX_WIDTH);
+      expect(read.video.height).toBeLessThanOrEqual(RECORDING_MAX_HEIGHT);
       // A constant 24 frames a second, and no more seconds in the video than passed while recording.
       const rate = read.video.frames / (read.video.durationMs / 1000);
       expect(rate).toBeCloseTo(RECORDING_FPS, 0);
@@ -128,7 +140,7 @@ test("record start and record stop save a silent H.264 MP4 and a poster that pas
       copyFileSync(join(evidence, "demo.png"), info.outputPath("demo.png"));
     });
 
-    await test.step("the encoder window asked for nothing but the page's own pictures", async () => {
+    await test.step("the page asked the site only for itself", async () => {
       expect(seen.every((url) => url === "/")).toBe(true);
     });
   } finally {

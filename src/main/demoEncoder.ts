@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import type { DemoEncodeFinished, DemoEncoder, DemoEncodeSession } from "@core/browser/demoEncoder";
 import type { DemoSample } from "@core/mp4Writer";
 import { APP_FRAME_SCHEME } from "@shared/csp";
-import { BrowserWindow, session as electronSession, type Session } from "electron";
-import { registerProbeWindow } from "./mediaProbe";
+import { BrowserWindow, type Session } from "electron";
+import { closedSession, registerProbeWindow } from "./mediaProbe";
 
 /**
  * The host's H.264 encoder for a crewmate's browser recording
@@ -41,17 +41,7 @@ const PAGE = {
 
 function encoderSession(): Session {
   if (prepared) return prepared;
-  const ses = electronSession.fromPartition(PARTITION, { cache: false });
-  ses.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
-  ses.setPermissionCheckHandler(() => false);
-  ses.setDevicePermissionHandler(() => false);
-  ses.on("will-download", (event) => event.preventDefault());
-  ses.webRequest.onBeforeRequest({ urls: ["<all_urls>"] }, (details, callback) => {
-    callback({ cancel: !details.url.startsWith(`${APP_FRAME_SCHEME}://${HOST}/`) });
-  });
-  ses.protocol.handle(APP_FRAME_SCHEME, async (request) => {
-    const url = new URL(request.url);
-    if (url.host !== HOST) return new Response(null, { status: 404 });
+  prepared = closedSession(PARTITION, HOST, (request, url) => {
     const [, token, what] = url.pathname.split("/");
     if (!token || !sessions.has(token)) return new Response(null, { status: 404 });
     if (what === "page" && request.method === "GET") {
@@ -65,8 +55,7 @@ function encoderSession(): Session {
     }
     return new Response(null, { status: 404 });
   });
-  prepared = ses;
-  return ses;
+  return prepared;
 }
 
 /**
@@ -236,15 +225,21 @@ export function createDemoEncoder(): DemoEncoder {
       }, DRAIN_MS);
       const stopPump = (): void => clearInterval(pump);
       let waiting = 0;
+      /** The newest picture the window had no room for, sent in place of the next repeat. */
+      let skipped: Uint8Array | undefined;
       const session: DemoEncodeSession = {
         push: (jpeg) => {
           if (over || win.isDestroyed()) return;
-          // A window that falls behind gets the last picture again instead of more to hold.
-          const distinct = jpeg !== undefined && waiting < BACKLOG;
+          // A window that falls behind gets the last picture again instead of more to hold; the
+          // picture it had no room for goes in place of a later repeat, so the video ends on the page.
+          const room = waiting < BACKLOG;
+          const picture = room ? (jpeg ?? skipped) : undefined;
+          if (jpeg && !room) skipped = jpeg;
+          else if (room && picture) skipped = undefined;
           waiting += 1;
           run(
-            distinct
-              ? `window.__demo.push(${JSON.stringify(Buffer.from(jpeg).toString("base64"))}).then(() => 0)`
+            picture
+              ? `window.__demo.push(${JSON.stringify(Buffer.from(picture).toString("base64"))}).then(() => 0)`
               : "window.__demo.push().then(() => 0)",
           )
             .catch(() => undefined)
