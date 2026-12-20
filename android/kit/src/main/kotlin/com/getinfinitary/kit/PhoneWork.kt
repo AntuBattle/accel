@@ -305,7 +305,7 @@ data class PhoneTask(
             val shortTitle: String?,
             val status: String,
             val closedReason: String?,
-            /** The Tasks group's name (`waiting`, `waitingOnWork`, `working`, `queued`, `backlog`, `landed`); null for work the list never shows. */
+            /** The Tasks group's name (`waiting`, `working`, `queued`, `backlog`, `landed`); null for work the list never shows. */
             val group: String?,
             val mark: String,
             val word: String,

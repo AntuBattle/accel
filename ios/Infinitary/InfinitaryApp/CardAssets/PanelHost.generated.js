@@ -252050,8 +252050,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     shortTitle: string().optional(),
     status: taskStatusSchema,
     closedReason: taskClosedReasonSchema.nullable(),
-    /** The Tasks panel group (`nowGroupOf`); null for work the panel never lists, such as a dropped part. */
-    group: _enum(["waiting", "waitingOnWork", "working", "queued", "backlog", "landed"]).nullable(),
+    /** The Tasks panel group (`nowGroupOf`), with a step waiting on other work as `queued` since this list is published and closed; null for work the panel never lists, such as a dropped part. */
+    group: _enum(["waiting", "working", "queued", "backlog", "landed"]).nullable(),
     /** The status mark's name, as the row's reading gives it (`taskStatusOf`). */
     mark: _enum([
       "backlog",

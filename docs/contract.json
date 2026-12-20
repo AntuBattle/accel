@@ -85338,7 +85338,6 @@
                           "type": "string",
                           "enum": [
                             "waiting",
-                            "waitingOnWork",
                             "working",
                             "queued",
                             "backlog",

@@ -140,11 +140,11 @@ describe("a step blocked by its prerequisites", () => {
     }
   });
 
-  it("shows in its plan's parts tree as waitingOnWork, and the record still parses", () => {
+  it("shows in its plan's parts tree as queued, and the record still parses", () => {
     const { f, second } = setup();
     f.tasks.setParent(second, "source", "host");
     const detail = f.protocol.detail("source");
-    expect(detail.tree?.nodes.find((node) => node.id === second)?.group).toBe("waitingOnWork");
+    expect(detail.tree?.nodes.find((node) => node.id === second)?.group).toBe("queued");
     expect(() => taskDetailSchema.parse(detail)).not.toThrow();
     f.protocol.dispose();
     f.db.close();

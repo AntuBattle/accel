@@ -24,6 +24,7 @@ export function treeNodesOf(
       const view = views.get(child.id);
       if (!view) continue;
       const reading = taskStatusOf(view);
+      const group = nowGroupOf(view);
       nodes.push({
         id: view.id,
         parentId,
@@ -32,7 +33,10 @@ export function treeNodesOf(
         ...(view.shortTitle ? { shortTitle: view.shortTitle } : {}),
         status: view.status,
         closedReason: view.closedReason,
-        group: nowGroupOf(view),
+        // The tree's group list is published and closed, so older views refuse a
+        // new member; a blocked step's mark is queued already, and every reader
+        // of this group only splits Later from Now.
+        group: group === "waitingOnWork" ? "queued" : group,
         mark: reading.mark,
         word: partWordOf(view),
         ...(reading.reason ? { wait: reading.reason } : {}),
