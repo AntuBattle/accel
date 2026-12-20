@@ -22,6 +22,31 @@ import { type NamedModel, namedModelWords } from "./namedModel";
 import { rulePointerText, type WakeRule } from "./rulePointer";
 import type { KindWords, TypedWake, WakeFacts, WakeKeyedTask, WakeTask } from "./wakes";
 
+/**
+ * What a parent's goal check says: the parent closes when the turn ends
+ * unless a part is filed, its goal and basis, and what to compare. One
+ * wording for the wake and for a close answer (`TaskIntake.parentCloseNote`).
+ */
+export function parentCloseWords(facts: {
+  parent: WakeKeyedTask;
+  goal?: string;
+  basis?: string;
+  closesAs: "finished" | "dropped";
+}): string {
+  return [
+    // i18n-exempt: served to the first mate's model
+    `That parent closes as ${facts.closesAs} when this turn ends unless a part is filed under it.`,
+    // i18n-exempt: served to the first mate's model
+    facts.goal ? `Its goal: "${facts.goal}".` : "It records no goal.",
+    // i18n-exempt: served to the first mate's model
+    facts.basis ? `Its basis: ${facts.basis}.` : "",
+    // i18n-exempt: served to the first mate's model
+    "Compare that goal and every piece its plan named with its parts, and file each missing piece under it now, as an on-request part when it should wait for the captain.",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
 export type StartFacts =
   | {
       /**
@@ -218,6 +243,30 @@ export type StartFacts =
       watched?: { integration: string; event: string; filter?: Record<string, string> };
       /** True for a step for the captain, whose card the event holds (docs/required-actions.md, "A step's waits"). */
       step?: true;
+    }
+  | {
+      /**
+       * A parent that never started has every part closed and no goal check
+       * was served since its newest part closed (docs/task-graph.md, "The
+       * close rules"): the first mate compares its goal with its parts before
+       * the host closes it. The host never reads the goal's words.
+       */
+      kind: "parent-goal-check";
+      parent: WakeKeyedTask;
+      /** The parent's recorded goal; absent when it records none. */
+      goal?: string;
+      /** The plan or task its parts came from, as its ref reads. */
+      basis?: string;
+      /** How the parent closes when the turn ends with nothing filed. */
+      closesAs: "finished" | "dropped";
+      parts: {
+        key: string;
+        title: string;
+        /** How the part closed: its status and reason, as `done/answered`. */
+        closed: string;
+        /** The part's recorded outcome summary, when it has one. */
+        summary?: string;
+      }[];
     }
   | {
       /** A queued task waits on a task that closed without finishing. */
@@ -508,6 +557,14 @@ export const START_WORDS: KindWords<StartFacts> = {
   "event-watch-gone": (facts) =>
     // i18n-exempt: a wake served to the first mate's model
     `[fm-op] ${facts.step ? "step for the captain" : "unstarted part"} ${facts.task.id} ${facts.task.key} "${facts.task.title}" waits ${facts.step ? "to show its card" : "to start"} for ${facts.waitsFor}, but the Automation rule watching for ${watchedWords(facts.watched)} is gone, so nothing will ${facts.step ? "show it" : "start it"}. If it should still wait, update_task hold with on_event naming ${facts.watched ? "that event" : "the event"} watches for it again; if it should not, hold null lets it ${facts.step ? "show its card" : "start"} once its other waits clear; if the captain removed the watch and their wish is unclear, ask them on a card.`,
+  "parent-goal-check": (facts) =>
+    // i18n-exempt: a wake served to the first mate's model
+    `[fm-op] ${facts.parent.key} "${facts.parent.title}" has every part closed: ${facts.parts
+      .map(
+        (part) =>
+          `${part.key} "${part.title}" (${part.closed}${part.summary ? `: ${part.summary}` : ""})`,
+      )
+      .join("; ")}. ${parentCloseWords(facts)}`,
   "dead-gate": (facts) =>
     // i18n-exempt: a wake served to the first mate's model
     `[fm-op] queued task ${facts.task.id} ${facts.task.key} "${facts.task.title}" waits on ${facts.blocker.key} "${facts.blocker.title}", which was ${facts.closed}, so its wait can never end; the dead edge is blocks ${facts.blocker.key} -> ${facts.task.key}.${facts.sideEffect ? ` ${facts.task.key} is a side-effect task: read the outside work items guide before you change its waits.` : ""}`,

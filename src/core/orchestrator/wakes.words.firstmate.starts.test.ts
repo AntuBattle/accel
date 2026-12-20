@@ -503,6 +503,44 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
         "[fm-op] unstarted part c41f0b2e INF-7352 \"Add the provider's subscription sign-in\" waits to start for the runtime library's 1.8.0 release, but the Automation rule watching for it is gone, so nothing will start it. If it should still wait, update_task hold with on_event naming the event watches for it again; if it should not, hold null lets it start once its other waits clear; if the captain removed the watch and their wish is unclear, ask them on a card.",
     },
   ],
+  "parent-goal-check": [
+    {
+      name: "a parent with a goal, a basis and parts that closed several ways",
+      wake: {
+        facts: {
+          kind: "parent-goal-check",
+          parent: { id: "d41c9e07", key: "INF-31", title: "Declutter the settings page" },
+          goal: "Settings holds one section per topic.",
+          basis: "plan INF-30",
+          closesAs: "finished",
+          parts: [
+            {
+              key: "INF-32",
+              title: "Plan the sections",
+              closed: "done/answered",
+              summary: "Three sections: sign-ins, devices, updates.",
+            },
+            { key: "INF-33", title: "Move the sign-ins", closed: "dropped/cancelled" },
+          ],
+        },
+      },
+      words:
+        '[fm-op] INF-31 "Declutter the settings page" has every part closed: INF-32 "Plan the sections" (done/answered: Three sections: sign-ins, devices, updates.); INF-33 "Move the sign-ins" (dropped/cancelled). That parent closes as finished when this turn ends unless a part is filed under it. Its goal: "Settings holds one section per topic.". Its basis: plan INF-30. Compare that goal and every piece its plan named with its parts, and file each missing piece under it now, as an on-request part when it should wait for the captain.',
+    },
+    {
+      name: "a parent that records no goal",
+      wake: {
+        facts: {
+          kind: "parent-goal-check",
+          parent: { id: "d41c9e07", key: "INF-31", title: "Tidy the feed" },
+          closesAs: "dropped",
+          parts: [{ key: "INF-32", title: "Plan the tidy", closed: "dropped/cancelled" }],
+        },
+      },
+      words:
+        '[fm-op] INF-31 "Tidy the feed" has every part closed: INF-32 "Plan the tidy" (dropped/cancelled). That parent closes as dropped when this turn ends unless a part is filed under it. It records no goal. Compare that goal and every piece its plan named with its parts, and file each missing piece under it now, as an on-request part when it should wait for the captain.',
+    },
+  ],
   "dead-gate": [
     {
       name: "its one wording",
