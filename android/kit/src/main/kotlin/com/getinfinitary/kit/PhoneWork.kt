@@ -154,6 +154,7 @@ data class PhoneTask(
      * (`taskViewSchema.partsStatus`): its status word follows them. Absent on every other task and from an older Mac.
      */
     val partsStatus: String? = null,
+    val tree: Tree? = null,
     val startNotice: StartNotice? = null,
     val waitingCardMerges: Boolean? = null,
     val blockedSince: Map<String, Double>? = null,
@@ -289,6 +290,52 @@ data class PhoneTask(
 
     data class Flags(val blocked: Boolean, val held: Boolean, val needsYou: Boolean?)
     data class Children(val total: Int, val closed: Int)
+
+    /**
+     * A parent's whole tree (`taskTreeSchema`, src/shared/tasks.ts): every task under it at any depth, each after its
+     * parent in filing order, and the captain's choices on their cards. Absent on a task with no parts and from an
+     * older Mac, where the record keeps its parts count.
+     */
+    data class Tree(val nodes: List<Node>, val choices: List<Choice>) {
+        data class Node(
+            val id: String,
+            val parentId: String,
+            val key: String,
+            val title: String,
+            val shortTitle: String?,
+            val status: String,
+            val closedReason: String?,
+            /** The Tasks group's name (`waiting`, `working`, `queued`, `backlog`, `landed`); null for work the list never shows. */
+            val group: String?,
+            val mark: String,
+            val word: String,
+            val wait: String?,
+            val parts: Int,
+        )
+
+        data class Choice(val taskId: String, val cardId: String, val cardTitle: String, val chosen: String?, val answers: List<Answer>, val at: Double)
+        data class Answer(val question: String, val labels: List<String>)
+
+        companion object {
+            fun read(value: JsonElement): Tree {
+                val f = PhoneFields.of(value)
+                return Tree(
+                    nodes = f.list("nodes") {
+                        val n = PhoneFields.of(it)
+                        Node(n.string("id"), n.string("parentId"), n.string("key"), n.string("title"), n.stringOr("shortTitle"),
+                            n.string("status"), n.stringOr("closedReason"), n.stringOr("group"), n.string("mark"), n.string("word"),
+                            n.stringOr("wait"), n.int("parts"))
+                    },
+                    choices = f.list("choices") {
+                        val c = PhoneFields.of(it)
+                        Choice(c.string("taskId"), c.string("cardId"), c.string("cardTitle"), c.stringOr("chosen"),
+                            c.list("answers") { a -> val x = PhoneFields.of(a); Answer(x.string("question"), x.list("labels", PhoneFields::readString)) },
+                            c.double("at"))
+                    },
+                )
+            }
+        }
+    }
     data class StartNotice(val reason: String)
     data class Tag(val id: String, val name: String) {
         companion object {
@@ -581,6 +628,7 @@ data class PhoneTask(
                 flags = f.objOr("flags") { val g = PhoneFields.of(it); Flags(g.bool("blocked"), g.bool("held"), g.boolOr("needsYou")) },
                 children = f.objOr("children") { val c = PhoneFields.of(it); Children(c.int("total"), c.int("closed")) },
                 partsStatus = f.stringOr("partsStatus"),
+                tree = f.objOr("tree", Tree::read),
                 startNotice = f.objOr("startNotice") { StartNotice(PhoneFields.of(it).string("reason")) },
                 waitingCardMerges = f.boolOr("waitingCardMerges"),
                 blockedSince = f.mapOr("blockedSince", PhoneFields::readDouble),

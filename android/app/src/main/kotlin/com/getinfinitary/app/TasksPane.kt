@@ -398,7 +398,7 @@ private fun TaskRow(
     val controls = PhoneRowMoves.rowControls(task, part.home(task))
     val lane = if (part.section == PhoneTaskList.Section.earlier) PhoneRowMoves.Lane.earlier else PhoneRowMoves.lane(task)
     val status = PhoneTaskFacts.status(task)
-    val word = PhoneTaskList.word(task)
+    val word = PhoneTaskList.word(task).ifEmpty { list.partOf(row, part)?.let { PhoneMessages.`nowPanelBoardTilePartOf`(`key` = it) }.orEmpty() }
     val trailing = list.trailing(task)
     val wait = part.waitLine(task)
     val priority = PhoneTaskList.priority(task)
