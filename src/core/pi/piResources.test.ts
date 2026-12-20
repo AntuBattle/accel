@@ -877,5 +877,6 @@ it("keeps the full authoring and handoff sources word for word", () => {
   // INF-12051 finding 2 (the captain's start) lets a plan's part or step name the tag wait, moment tag.
   // INF-13270's approved plan (the captain's "Approve and build") widens the How this fits check to any card recommending that a change be started, filed or skipped,
   // and has one that undoes no earlier choice say so beside its recommendation.
-  expect(hash(HANDOFF)).toBe("78f5b03d78b6d1c83693ce758bf0ad37c24551e4897ff4afacd60711927c915d");
+  // INA-29's plan has a plan card declare a phase it puts off as a part with later true, never only in its prose.
+  expect(hash(HANDOFF)).toBe("ef02b34c86723df9020c97775750e84824319462f91a4fafcb0d2e796d13fcdb");
 });
