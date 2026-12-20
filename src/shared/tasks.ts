@@ -952,7 +952,7 @@ export const taskTreeNodeSchema = z.strictObject({
   status: taskStatusSchema,
   closedReason: taskClosedReasonSchema.nullable(),
   /** The Tasks panel group (`nowGroupOf`); null for work the panel never lists, such as a dropped part. */
-  group: z.enum(["waiting", "working", "queued", "backlog", "landed"]).nullable(),
+  group: z.enum(["waiting", "waitingOnWork", "working", "queued", "backlog", "landed"]).nullable(),
   /** The status mark's name, as the row's reading gives it (`taskStatusOf`). */
   mark: z.enum([
     "backlog",
