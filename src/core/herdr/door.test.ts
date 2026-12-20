@@ -83,8 +83,9 @@ function records(
       response.setEncoding("utf8");
       response.on("data", (chunk) => {
         text += chunk;
-        if (text.split("\n").length - 1 >= lines) {
-          resolve(text);
+        const records = text.split("\n").filter((line) => line !== "");
+        if (text.endsWith("\n") && records.length >= lines) {
+          resolve(`${records.join("\n")}\n`);
           req.destroy();
         }
       });
@@ -285,6 +286,81 @@ describe("PaneDoor", () => {
       expect(await ended).toContain("line 6");
     } finally {
       held.close();
+    }
+  });
+
+  it("sends a blank line on a quiet stream, so a reader that has gone shows as a failed write", async () => {
+    const quiet = new PaneDoor(
+      join(dir, "..", "quiet-keys"),
+      {
+        read: async (_name, fresh) => ({ title: "t", text: fresh ? "once\n" : "" }),
+        lineMax: () => 40,
+        send: async () => ({ ok: true }),
+      },
+      async () => undefined,
+      10,
+    );
+    await quiet.open();
+    try {
+      const grant = quiet.grant("INA-4");
+      const [host, port] = grant.address.split(":");
+      const text = await new Promise<string>((resolve) => {
+        let got = "";
+        const req = request(
+          {
+            host,
+            port: Number(port),
+            path: "/stream",
+            headers: { [PANE_KEY_HEADER]: keyOf(grant.keyFile) },
+          },
+          (response) => {
+            response.setEncoding("utf8");
+            response.on("data", (chunk) => {
+              got += chunk;
+              if (got.endsWith("\n\n\n")) {
+                resolve(got);
+                req.destroy();
+              }
+            });
+          },
+        );
+        req.end();
+      });
+      expect(text.startsWith("t t\no once\n\n\n")).toBe(true);
+    } finally {
+      quiet.close();
+    }
+  });
+
+  it("asks again when a read fails after the stream has begun, and never reaches an unhandled refusal", async () => {
+    let reads = 0;
+    const flaky = new PaneDoor(
+      join(dir, "..", "flaky-keys"),
+      {
+        read: async () => {
+          reads += 1;
+          if (reads === 2) throw new Error("the agent's transcript could not be read");
+          return { title: "t", text: `line ${reads}\n` };
+        },
+        lineMax: () => 40,
+        send: async () => ({ ok: true }),
+      },
+      async () => undefined,
+      10,
+    );
+    await flaky.open();
+    const unhandled: unknown[] = [];
+    const note = (reason: unknown) => unhandled.push(reason);
+    process.on("unhandledRejection", note);
+    try {
+      const grant = flaky.grant("INA-4");
+      const headers = { [PANE_KEY_HEADER]: keyOf(grant.keyFile) };
+      expect(await records(grant.address, headers, 4)).toBe("t t\no line 1\no line 3\no line 4\n");
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(unhandled).toEqual([]);
+    } finally {
+      process.off("unhandledRejection", note);
+      flaky.close();
     }
   });
 

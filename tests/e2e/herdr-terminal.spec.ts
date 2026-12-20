@@ -64,6 +64,7 @@ test("opens Herdr in a card, mirrors the first mate into it, and closes only the
     const started = await launchApp({
       // A short home: Herdr's client socket path must fit a Unix socket's 108 bytes.
       homeDir: scratchDir("h-"),
+      withMockProvider: true,
       env: { INFINITARY_HERDR: program, INFINITARY_HERDR_SESSION: SESSION },
     });
     launched = started;
@@ -114,6 +115,19 @@ test("opens Herdr in a card, mirrors the first mate into it, and closes only the
     const shown = (await herdr("pane", "read", accelPane?.pane_id ?? "")).stdout;
     expect(shown).not.toContain(m.herdrPaneClosed());
     expect(shown).not.toContain(m.herdrPaneCrewRefused());
+    // A line typed in the pane reaches the first mate, and the stand-in's answer, whichever words it picks, comes back through the held stream.
+    const asked = "where are the crew right now";
+    await herdr("pane", "run", accelPane?.pane_id ?? "", asked);
+    await expect
+      .poll(() => started.mockProvider?.requestBodies().some((body) => body.includes(asked)), {
+        timeout: 60_000,
+      })
+      .toBe(true);
+    await expect
+      .poll(async () => (await herdr("pane", "read", accelPane?.pane_id ?? "")).stdout, {
+        timeout: 60_000,
+      })
+      .toMatch(new RegExp(`> ${asked}\\n● \\S`));
     const others = workspaces.filter((workspace) => workspace.label !== "Accel");
     expect(others.length).toBeGreaterThan(0);
 

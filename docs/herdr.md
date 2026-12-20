@@ -49,8 +49,8 @@ The card therefore starts Herdr's server apart from Accel when none runs (`serve
 Every call to `herdr` runs without the `HERDR_*` variables Herdr sets inside its panes.
 A pane whose connection the door refuses prints the door's words and asks again after 30 seconds; only an ended agent or an unreachable Accel closes it.
 The folder is `herdr-panes` in the app's data folder, one key file per agent, removed with its agent.
-A pane holds one connection to the door (`GET /stream`), which reads who asked once, when it opens, and then reads the agent every two seconds itself, sending a record only for what the transcript gained (`inf:tasks:crewmate` with the held revision), so a quiet agent costs nothing on the wire and no process-table pass runs after the first.
-Each record is a line led by its kind: `t ` the pane's title, `o ` a line of the transcript, `e` the agent ended; a dropped connection opens again and the transcript starts again.
+A pane holds one connection to the door (`GET /stream`), which reads who asked once, when it opens, and then reads the agent every two seconds itself, sending a record only for what the transcript gained (`inf:tasks:crewmate` with the held revision), so a quiet agent costs one blank line per read and no process-table pass runs after the first.
+Each record is a line led by its kind: `t ` the pane's title, `o ` a line of the transcript, `e` the agent ended; a blank line keeps a quiet stream alive, so a pane whose command has ended (the reader exits at the next record) shows as a failed write and the connection closes; a dropped connection opens again and the transcript starts again.
 Everything it prints, and the pane's title, has its control characters removed first, so text a crewmate read cannot drive the person's terminal.
 A line to a crewmate is held to the Crewmate tab's limit (`CARD_REPLY_MAX_CHARS`), a line to the first mate to the message box's (`CONVERSE_TEXT_MAX_CHARS`), and a longer one is refused in the pane's words.
 The words the pane prints come from Accel in the person's language (`GET /words`, `GET /stream`).

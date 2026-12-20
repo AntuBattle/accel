@@ -53,6 +53,9 @@ watch() {
     code=000
     body=
     while IFS= read -r line; do
+      # Ctrl+C or Ctrl+D ended the pane's command: this reader and its curl are
+      # orphans the day-long request would keep alive, so end them at the next record.
+      kill -0 "$parent" 2>/dev/null || exit 14
       case $line in
         "t "*) printf '\033]0;%s\007' "${line#t }"; shown=1 ;;
         "o "*) printf '%s\n' "${line#o }"; shown=1 ;;

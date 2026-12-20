@@ -125,7 +125,8 @@ export class PaneDoor {
    * when it connected, and the agent's transcript is read here every
    * `STREAM_POLL_MS` for as long as the pane stays. Every record is one line
    * led by its kind: `t ` the pane's title, `o ` a line of the transcript,
-   * `e ` the agent ended. The first read starts the transcript again.
+   * `e` the agent ended; a blank line keeps a quiet stream alive, so a reader that
+   * is gone shows as a failed write. The first read starts the transcript again.
    */
   private async stream(
     name: string,
@@ -144,12 +145,25 @@ export class PaneDoor {
     this.streams.set(name, set);
     request.once("close", end);
     response.once("close", end);
+    const pause = () =>
+      new Promise<void>((resolve) => {
+        const timer = setTimeout(resolve, this.pollMs);
+        wake = () => {
+          clearTimeout(timer);
+          resolve();
+        };
+      });
     let fresh = true;
     let title = "";
     try {
       while (!over) {
-        const read = await this.agents.read(name, fresh);
+        // A read that fails after the 200 has gone out cannot become a refusal: ask again at the next tick.
+        const read = await this.agents.read(name, fresh).catch(() => undefined);
         if (over) break;
+        if (read === undefined) {
+          await pause();
+          continue;
+        }
         fresh = false;
         if (read === null) {
           response.write("e\n");
@@ -168,13 +182,8 @@ export class PaneDoor {
               .map((line) => `o ${line}`)
               .join("\n")}\n`,
           );
-        await new Promise<void>((resolve) => {
-          const timer = setTimeout(resolve, this.pollMs);
-          wake = () => {
-            clearTimeout(timer);
-            resolve();
-          };
-        });
+        response.write("\n");
+        await pause();
       }
     } finally {
       set.delete(end);
@@ -237,7 +246,8 @@ export class PaneDoor {
       }
       refuse(404, m.herdrPaneCouldNotAnswer());
     } catch {
-      refuse(500, m.herdrPaneCouldNotAnswer());
+      if (!response.headersSent) refuse(500, m.herdrPaneCouldNotAnswer());
+      else response.end();
     }
   }
 }
