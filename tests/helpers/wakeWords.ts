@@ -93,6 +93,7 @@ export type FirstmateWakeKind =
   | "ready-start"
   | "firstmate-task-handed"
   | "event-watch-gone"
+  | "parent-goal-check"
   | "dead-gate"
   | "nothing-merged"
   | "plan-unfiled"

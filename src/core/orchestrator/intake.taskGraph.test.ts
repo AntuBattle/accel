@@ -1367,6 +1367,8 @@ describe("parent tasks with planned children", () => {
       reason: "answered",
       actor: "captain",
     });
+    // The first sweep serves the goal check and the next one closes it.
+    await supervisor.watch.sweepGates(Date.now());
     await supervisor.watch.sweepGates(Date.now());
     expect(tasks.get(container.id)).toMatchObject({ status: "done", closedReason: "finished" });
 
@@ -1422,6 +1424,8 @@ describe("parent tasks with planned children", () => {
       reason: "answered",
       actor: "captain",
     });
+    // The first sweep serves the goal check and the next one closes it.
+    await supervisor.watch.sweepGates(Date.now());
     await supervisor.watch.sweepGates(Date.now());
     expect(tasks.get(container.id)?.status).toBe("done");
     const closedAt = tasks.get(container.id)?.closedAt;
@@ -1513,6 +1517,9 @@ describe("parent tasks with planned children", () => {
     await supervisor.watch.sweepGates(Date.now());
     expect(tasks.get(both.id)?.status).toBe("open");
     closeAs(b.id, "done");
+    // The first sweep serves the goal check and the next one closes it.
+    await supervisor.watch.sweepGates(Date.now());
+    expect(tasks.get(both.id)?.status).toBe("open");
     await supervisor.watch.sweepGates(Date.now());
     expect(tasks.get(both.id)).toMatchObject({ status: "done", closedReason: "finished" });
     expect(lineFor(both.id)).toBe("Done: everything under it is finished");
@@ -1521,10 +1528,12 @@ describe("parent tasks with planned children", () => {
     closeAs(planOf("Reproduce it", mixed.id).id, "dropped");
     closeAs(planOf("Fix it", mixed.id).id, "done");
     await supervisor.watch.sweepGates(Date.now());
+    await supervisor.watch.sweepGates(Date.now());
     expect(tasks.get(mixed.id)).toMatchObject({ status: "done", closedReason: "finished" });
 
     const none = planOf("Rename the dock");
     closeAs(planOf("Plan the rename", none.id).id, "dropped");
+    await supervisor.watch.sweepGates(Date.now());
     await supervisor.watch.sweepGates(Date.now());
     expect(tasks.get(none.id)).toMatchObject({ status: "dropped", closedReason: "cancelled" });
     expect(lineFor(none.id)).toBe("Stopped: nothing under it went ahead");
@@ -1584,6 +1593,10 @@ describe("parent tasks with planned children", () => {
     const { rows } = tableRowsRead("task_records", () => supervisor.intake.completeContainers());
 
     expect(rows.filter((row) => closedParts.includes(row.id as string))).toEqual([]);
+    // One sweep serves each parent's goal check, the next closes it, and the outer one waits on it.
+    supervisor.intake.completeContainers();
+    supervisor.intake.completeContainers();
+    supervisor.intake.completeContainers();
     expect(tasks.get(inner.id)).toMatchObject({ status: "done", closedReason: "finished" });
     expect(tasks.get(outer.id)).toMatchObject({ status: "done", closedReason: "finished" });
   });

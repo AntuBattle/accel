@@ -48,9 +48,11 @@ import {
 import type { Reviews } from "./reviews";
 import type { SettleOwners } from "./settleOwners";
 import { describeStatus } from "./settleService";
+import { parentCloseWords } from "./startWakes";
 import { INTO_PERSONAL_REFUSAL } from "./taskInto";
 import type { TaskPlacement } from "./taskPlacement";
 import { unknownRepoRefusal } from "./unknownRepoRefusal";
+import type { TypedWake, WakeFacts } from "./wakes";
 import {
   deliverableOf,
   type EscalationPlan,
@@ -63,6 +65,14 @@ import {
   withDeliverable,
   workShape,
 } from "./workShape";
+
+/**
+ * The once-name of a parent's goal check: tied to its newest part close and its
+ * part count, so a part filed and closed later is checked again and nothing else is.
+ */
+function goalCheckName(children: readonly TaskRecord[]): string {
+  return `goal-check:${children.length}:${Math.max(0, ...children.map((child) => child.closedAt ?? 0))}`;
+}
 
 /** What the intake reaches of the supervisor beyond its options. */
 export type TaskIntakeHost = {
@@ -125,6 +135,8 @@ export type TaskIntakeHost = {
   /** A program being dropped stops at once and never runs again. */
   haltProgram(programId: string): void;
   broadcastCrewCounts(): void;
+  /** Queue a typed wake for the first mate (`FirstmateHooks.notifyOp`). */
+  notifyOp(wake: TypedWake, origin: "agent", ref: string): void;
   /** Run the ready sweep now. */
   sweepGates(now: number): Promise<void>;
 };
@@ -1047,7 +1059,12 @@ export class TaskIntake {
    * may still file the part its goal lacks; the close that purges a part's
    * news cannot end that wait, as it ended the news one (INF-3846).
    */
-  private turnClosed: { ids: Set<string>; stop: () => void } | null = null;
+  private turnClosed: {
+    ids: Set<string>;
+    /** Goal checks this turn's close answers carried, recorded served once the turn ends whole. */
+    carried: { parentId: string; name: string }[];
+    stop: () => void;
+  } | null = null;
 
   /**
    * Whether the first mate has not finished a turn on this task's close:
@@ -1071,20 +1088,23 @@ export class TaskIntake {
         if (status === "done" || status === "dropped") ids.add(event.taskId);
       }
     });
-    this.turnClosed = { ids, stop };
+    this.turnClosed = { ids, carried: [], stop };
   }
 
   /**
    * The first mate's turn ended: the containers it held are judged again
    * now, unless the app is quitting (`complete` false), when the next
-   * boot's sweep judges them.
+   * boot's sweep judges them. A quit leaves the checks its answers carried
+   * unserved, so that sweep sends their wake.
    */
   firstmateTurnEnded(complete = true): void {
     const held = this.turnClosed;
     if (!held) return;
     this.turnClosed = null;
     held.stop();
-    if (complete) this.completeContainers();
+    if (!complete) return;
+    for (const { parentId, name } of held.carried) this.options.inbox.recordOnce(parentId, name);
+    this.completeContainers();
   }
 
   /**
@@ -1125,7 +1145,10 @@ export class TaskIntake {
    * own waiting on the captain is left exactly as it is, and so is one
    * whose last part's news the first mate has not finished a turn on, or
    * whose part closed in the first mate's turn still running: its answer
-   * may file the next parts (INF-3846, INF-4509). A container closed while
+   * may file the next parts (INF-3846, INF-4509). It closes only once a goal
+   * check was served since its newest part closed (a `parent-goal-check` wake
+   * the sweep queues first, or a close answer's note) and no lane row about
+   * it is left. A container closed while
    * a part under it is live opens again first. The sweep runs on every
    * close and every minute, so it counts every candidate's parts in one
    * read and reads a parent's parts whole only once all of them closed.
@@ -1147,6 +1170,14 @@ export class TaskIntake {
         children.some((child) => this.options.inbox.holdsUnhandled(FIRSTMATE_RECIPIENT, child.id))
       )
         continue;
+      // A lane row about the parent, such as its goal check, holds it until a turn on it ends.
+      if (this.options.inbox.holdsUnhandled(FIRSTMATE_RECIPIENT, record.id)) continue;
+      const check = goalCheckName(children);
+      if (!this.options.inbox.woken(record.id, check)) {
+        if (this.options.inbox.recordOnce(record.id, check))
+          this.host.notifyOp({ facts: this.goalCheckFacts(record, children) }, "agent", record.id);
+        continue;
+      }
       const done = children.some((child) => child.status === "done");
       this.host.settling.closing.closeAndPurge([record.id], () =>
         this.options.tasks.close(record.id, {
@@ -1179,20 +1210,36 @@ export class TaskIntake {
     const parent = this.options.tasks.get(record.parentId);
     if (!parent || !this.closesWithParts(parent)) return "";
     const children = this.options.tasks.graph.children(parent.id);
-    const done = children.some((child) => child.status === "done");
+    // The answer carries the check, so the sweep sends no wake for this close.
+    // It counts as served only once the turn that read it ends, so a quit in between leaves the wake to the boot sweep.
+    const name = goalCheckName(children);
+    if (this.turnClosed) this.turnClosed.carried.push({ parentId: parent.id, name });
+    else this.options.inbox.recordOnce(parent.id, name);
+    return `${record.key || record.id} was the last open part of ${parent.key || parent.id} "${parent.title}". ${parentCloseWords(this.goalCheckFacts(parent, children))}`;
+  }
+
+  /** The facts of a parent's goal check, read from its record and its closed parts. */
+  private goalCheckFacts(
+    parent: TaskRecord,
+    children: readonly TaskRecord[],
+  ): Extract<WakeFacts, { kind: "parent-goal-check" }> {
     const basis =
       this.options.tasks.graph.basisOf(parent)?.ref ??
       children.map((child) => this.options.tasks.graph.basisOf(child)?.ref).find(Boolean);
     const goal = parent.intent?.goal?.trim();
-    return [
-      `${record.key || record.id} was the last open part of ${parent.key || parent.id} "${parent.title}".`,
-      `That parent closes as ${done ? "finished" : "dropped"} when this turn ends unless a part is filed under it.`,
-      goal ? `Its goal: "${goal}".` : "It records no goal.",
-      basis ? `Its basis: ${basis}.` : "",
-      "Compare that goal and every piece its plan named with its parts, and file each missing piece under it now.",
-    ]
-      .filter(Boolean)
-      .join(" ");
+    return {
+      kind: "parent-goal-check",
+      parent: { id: parent.id, key: parent.key || parent.id, title: parent.title },
+      ...(goal ? { goal } : {}),
+      ...(basis ? { basis } : {}),
+      closesAs: children.some((child) => child.status === "done") ? "finished" : "dropped",
+      parts: children.map((child) => ({
+        key: child.key || child.id,
+        title: child.title,
+        closed: `${child.status}/${child.closedReason ?? "closed"}`,
+        ...(child.outcomeSummary ? { summary: child.outcomeSummary } : {}),
+      })),
+    };
   }
 
   /**

@@ -773,6 +773,7 @@ export class CrewSupervisor {
       announceReach: (taskId) => this.steer.announceReach(taskId),
       haltProgram: (programId) => this.programs.halt(programId),
       broadcastCrewCounts: () => this.facts.broadcastCrewCounts(),
+      notifyOp: (wake, origin, ref) => this.hooks.notifyOp(wake, origin, ref),
       sweepGates: (at) => this.watch.sweepGates(at),
     });
     this.crewPrograms = new CrewPrograms(options, {
