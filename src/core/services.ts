@@ -58,6 +58,7 @@ import type { CrewSupervisor } from "./orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "./orchestrator/firstmateAgent";
 import { FirstmateJobWaits } from "./orchestrator/firstmateJobWaits";
 import { firstmateShell } from "./orchestrator/firstmateShell";
+import { FirstmatePersonal } from "./orchestrator/firstmatePersonal";
 import { Flagship } from "./orchestrator/flagship";
 import { startHomeAutomation } from "./orchestrator/homeAutomation";
 import { startHomeChangeDelivery } from "./orchestrator/homeChangeDelivery";
@@ -1223,6 +1224,14 @@ export async function createServices(
     homeComputerName: homeName,
     host,
     runbooks,
+    // The home's own policy, read through the port when each conversation opens.
+    globalPersonal: new FirstmatePersonal({
+      enabled: () =>
+        computerPort.at(null).policy()?.effective.disablePersonalResources !== true &&
+        settings.getPersonalResourcesEnabled(),
+      noPluginSkills: () =>
+        computerPort.at(null).policy()?.effective.disableClaudePluginSkills === true,
+    }),
     paths,
     inbox,
     ticker,

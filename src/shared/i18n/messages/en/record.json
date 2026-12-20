@@ -212,6 +212,18 @@
   "recordTagsEdit": "Edit tags",
   "recordTagsFailed": "Your change to the tags could not be saved.",
   "recordTagsNone": "No tags",
+  "recordTreeAnswer": "{question}: {labels}",
+  "recordTreeChose": "Chose {label}",
+  "recordTreeDecisions": "Decisions",
+  "recordTreeDone": "Done",
+  "recordTreeLabel": "Parts tree",
+  "recordTreeLater": "Later",
+  "recordTreeNow": "Now",
+  "recordTreeStopped": {
+    "plural": "count",
+    "one": "{count} stopped",
+    "other": "{count} stopped"
+  },
   "recordTryAgain": "Try again",
   "recordUndated": "Undated · {summary}",
   "recordUnreadable": "This record could not be read.",

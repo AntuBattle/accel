@@ -584,6 +584,15 @@ The frame does, and only the frame (`docs/live-prototype-security.md` is the sec
   At the `emit_card` boundary the card checks refuse a reference written in another form or naming a part the app does not ship (`appPartProblem`).
   A computer that runs work sends a card naming a part home as written, as every home it takes work from knows parts.
   A view or phone too old to know parts draws the part's markup with none of its code.
+- **The replay part.**
+  `<script data-inf-part="replay"></script>` draws recorded steps from a JSON file as a grid, one square for each item such as each of a run's 800 lifts, or as a timeline, one row for each item over time.
+  The body's `<figure>` holds the still drawing that explains the run, the data block `<script type="application/json" src="<path>"></script>` (Data by reference, above) and the reference, so the card stays prose (Scripting, below); the part hides the still and draws in its place, and a file it cannot read leaves the still and says so.
+  The file is versioned (`version` 1) and `src/shared/replayData.ts` states its shape: `layout` (`grid` or `timeline`), `items` (`id`, optional `label`), `states` (a `label` and a `tone` of `ok`, `warn`, `danger`, `idle` or `accent` each, drawn in that theme token), `initial` (the state every item starts in) and `steps` (a `label` and the `changes` it makes, each an item's id and the state it moves to).
+  At the `emit_card` boundary `verifyCardImages` refuses a body that names the part and no data file, and a file whose shape is wrong, naming the first thing to fix; the limits are 10,000 items, 5,000 steps, 8 states, and 400 items for a timeline.
+  The part bundles the same module, so a file the host accepted is a file it draws.
+  It draws a scrubber, **Previous step** and **Next step**, **Play**, the step's label and the count in each state; the arrow keys step, Home and End jump to the start and the end, and Space plays.
+  It opens on the finished run and moves nothing on arrival; **Play** is one pass from the start (from where it stands, when that is not the end) on the press, and under reduced motion, or when `--dur-med` is zero, it is a cut to the end.
+  It reads token colors from the body and draws again on `inf.onTheme`; the words of its buttons are English, as the map part's.
 - **The app's own stage.**
   One part, `stage`, is the app's own and only the app's own cards name it (`APP_ONLY_PARTS`): the card checks refuse it in any other card, and it is never offered to a runbook.
   It draws the center's real first mate and crewmates, smaller, with the center's own painters (`src/renderer/src/character/firstmatePainter.ts`, `drawCrewmate`, `CrewOrbit`), so the welcome and the first crewmate's note show the same character as the window (`docs/first-launch.md`).
@@ -667,7 +676,7 @@ The vocabulary beyond plain text:
 - Fonts: a preview's `@font-face` naming a WOFF2, WOFF, TTF or OTF file in the working copy or the evidence folder, which the host checks, loads and serves (Fonts by reference, above).
   Nothing else loads.
 - Data: a `<script type="application/json" src>` naming a JSON file in the working copy or the evidence folder, which the host checks and keeps and the body's script reads through the bridge (Data by reference, above).
-- Parts: an empty `<script data-inf-part="map"></script>` naming one of the app's own parts, whose code every reader puts in its place (Parts by reference, above).
+- Parts: an empty `<script data-inf-part="map"></script>` (or `replay`, which draws a data file's recorded steps) naming one of the app's own parts, whose code every reader puts in its place (Parts by reference, above).
 - A tradeoff: a `<table data-inf-tradeoff>` under a question's options, which every reader draws as a chart (The tradeoff chart, below).
 - Old and new wording: a `<figure data-inf-wording>` holding a `<blockquote data-inf-before>` and a `<blockquote data-inf-after>`, which every reader draws marked (Old and new wording, above).
 - Sizing: whatever units the body needs; relative ones follow the card.

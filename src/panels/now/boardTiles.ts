@@ -1,11 +1,12 @@
 import type { PanelTaskBoard, PanelTaskRow } from "@infinitary/contracts";
 import {
   closedPastWeek,
-  foldForSearch,
+  matchesEveryWord,
   NOW_GROUP_LABELS,
   type NowGroup,
   nowGroupOf,
   pinnedPastWeek,
+  searchWords,
 } from "@infinitary/ui";
 import * as m from "./messages.generated";
 import {
@@ -151,9 +152,9 @@ export function tileWordOf(task: PanelTaskRow, partOf: string | null): string {
 function matches(task: PanelTaskRow, filter: BoardFilter): boolean {
   if (filter.projectId && task.projectId !== filter.projectId) return false;
   if (!carriesTag(task, filter.tag)) return false;
-  const q = foldForSearch(filter.query.trim());
-  if (!q) return true;
-  return foldForSearch(task.title).includes(q) || foldForSearch(task.key).includes(q);
+  const words = searchWords(filter.query);
+  if (words.length === 0) return true;
+  return matchesEveryWord(words, [task.key, task.title, task.goal]);
 }
 
 /**
@@ -295,12 +296,14 @@ export function boardEarlierOf(
   const seen = new Set(
     board.tasks.filter((task) => boardLaneOf(task, board.at) !== null).map((task) => task.id),
   );
+  const keyOf = new Map([...board.tasks, ...found].map((task) => [task.id, task.key]));
   const tiles: BoardTile[] = [];
   for (const task of found) {
     if (task.kind !== "work" || task.status !== "done") continue;
     if (seen.has(task.id) || !matches(task, filter)) continue;
     seen.add(task.id);
-    tiles.push({ task, depth: 0, word: "" });
+    const partOf = task.parentId ? (keyOf.get(task.parentId) ?? null) : null;
+    tiles.push({ task, depth: 0, word: tileWordOf(task, partOf) });
   }
   tiles.sort((a, b) => (b.task.closedAt ?? 0) - (a.task.closedAt ?? 0));
   return { tiles, capped: found.length >= EARLIER_SEARCH_LIMIT };

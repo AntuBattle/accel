@@ -19,6 +19,7 @@ import { PROTOCOL_MAJORS_BEHIND, PROTOCOL_VERSION } from "@shared/ipc";
 import { DEFAULT_SAVED_KEYMAP, presetKeymap } from "@shared/keymap";
 import type { PersonalExtensionView } from "@shared/personal/manifest";
 import { DEFAULT_SHELL_PREFERENCES, type ShellPreferences } from "@shared/preferences";
+import { DEFAULT_VOICE_BACKEND } from "@shared/voiceBackend";
 import { describe, expect, it, vi } from "vitest";
 import { claimedPort } from "../../tests/helpers/claimedPort";
 import {
@@ -64,6 +65,8 @@ describe("the app as a view of another Mac", () => {
     expect(await air.shell.dispatch("inf:app:healthcheck", [])).toEqual({
       ownCore: "inf:app:healthcheck",
     });
+    // Its clips go to the backend its own core keeps.
+    expect(air.shell.voiceBackend()).toEqual({ kind: "openvino" });
     // The core reaches the computers that run work through the connection,
     // and keeps its own SSH connection to each it added by its address, paused in sleep.
     expect(air.own.attach).toHaveBeenCalledWith(air.startConnectionSpy.mock.results[0]?.value);
@@ -109,7 +112,10 @@ describe("the app as a view of another Mac", () => {
     expect(air.own.unreach).toHaveBeenCalledTimes(1);
     expect(air.own.unfollow).toHaveBeenCalledTimes(1);
     expect(air.shell.core()).toBeNull();
+    // Dictation stays with the computer where a first mate lives (docs/view.md): a view has none,
+    // and takes no backend from the other Mac.
     expect(air.shell.dictationEnabled()).toBe(false);
+    expect(air.shell.voiceBackend()).toEqual(DEFAULT_VOICE_BACKEND);
     await air.until(() => air.view().contact === "in-reach");
     expect(air.view()).toMatchObject({ role: "view", name: "MacBook Pro", address: "127.0.0.1" });
     expect(pro.pairing.list().map((device) => device.name)).toEqual(["MacBook Air"]);

@@ -118,6 +118,8 @@ const CARD_STEPS_NOW = contractChange("card-steps-now");
 const PLAN_PARTS_UNCAPPED = contractChange("plan-parts-uncapped");
 /** What a home without `plan-parts-uncapped` reads of one plan card: its strict schema refuses more. */
 const OLDER_HOME_PLAN_PARTS_MAX = 12;
+/** A plan part the plan puts off (`plan-part-later.md`). */
+const PLAN_PART_LATER = contractChange("plan-part-later");
 /** A plan part's change and answer kinds (`plan-part-answer-kinds.md`). */
 const PLAN_PART_ANSWER_KINDS = contractChange("plan-part-answer-kinds");
 /** The part kinds a home without `plan-part-answer-kinds` reads: its strict schema refuses the rest. */
@@ -246,6 +248,12 @@ export function toolCallbacks(
           if (newKind && !listsChange(options.homeChanges?.() ?? null, PLAN_PART_ANSWER_KINDS)) {
             throw new Error(
               `Card refused: ${HOME.the} runs an older Accel whose plan parts take only the kinds implement and plan, and part ${newKind.id} is ${newKind.kind}. Give implement for a part that ships a change and plan for one that finds something out, or wait until it is updated.`,
+            );
+          }
+          const later = card.planParts?.find((part) => part.later);
+          if (later && !listsChange(options.homeChanges?.() ?? null, PLAN_PART_LATER)) {
+            throw new Error(
+              `Card refused: ${HOME.the} runs an older Accel that would file part ${later.id} to start once its needs clear, not to wait for the captain's Start. Leave later out and say in the card's words which phases it puts off, or wait until it is updated.`,
             );
           }
           await sendCardSounds(media, card.body, signal);

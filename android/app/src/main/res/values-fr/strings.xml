@@ -4495,6 +4495,9 @@
     <string name="planNeedTaskMergedFor">%1$s « %2$s » est fusionnée (pour %3$s)</string>
     <string name="planPartAnswers">Trouve la réponse et ne modifie rien</string>
     <string name="planPartCareful">Construire la partie %1$s avec une revue minutieuse</string>
+    <string name="planPartLater">Attend dans la réserve que vous le démarriez</string>
+    <string name="planPartLaterAfter">Attend dans la réserve que vous le démarriez, et ne démarre que quand %1$s</string>
+    <string name="planPartLaterAfterAll">Attend dans la réserve que vous le démarriez, et ne démarre que quand tout ceci est fait :</string>
     <string name="planPartOnlyIf">Seulement si vous choisissez « %1$s »</string>
     <string name="planPartPlansFirst">Planifie d’abord, et vous demande avant de construire</string>
     <string name="planPartStartsAfter">Démarre quand %1$s</string>
@@ -4908,6 +4911,18 @@
     <string name="recordTagsEdit">Modifier les étiquettes</string>
     <string name="recordTagsFailed">Votre modification des étiquettes n’a pas pu être enregistrée.</string>
     <string name="recordTagsNone">Aucune étiquette</string>
+    <string name="recordTreeAnswer">%2$s : %1$s</string>
+    <string name="recordTreeChose">Choix : %1$s</string>
+    <string name="recordTreeDecisions">Décisions</string>
+    <string name="recordTreeDone">Terminé</string>
+    <string name="recordTreeLabel">Arbre des parties</string>
+    <string name="recordTreeLater">Plus tard</string>
+    <string name="recordTreeNow">Maintenant</string>
+    <plurals name="recordTreeStopped">
+        <item quantity="one">%1$s arrêtée</item>
+        <item quantity="many">%1$s arrêtées</item>
+        <item quantity="other">%1$s arrêtées</item>
+    </plurals>
     <string name="recordTryAgain">Réessayer</string>
     <string name="recordUndated">Sans date · %1$s</string>
     <string name="recordUnreadable">Cette fiche n’a pas pu être lue.</string>
@@ -7483,7 +7498,7 @@
     <string name="settingsSubscriptionsOneAtATime">un à la fois</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">un à la fois · aucun actif</string>
     <string name="settingsSubscriptionsPaused">en pause</string>
-    <string name="settingsSubscriptionsPersonalResourcesDescription">Les nouvelles conversations des équipiers utilisent les instructions et compétences globales du ordinateur où vit votre second, avec les compétences des plugins d’agent que vous y avez activés. Les autres ordinateurs qui exécutent du travail en gardent une copie, renvoyée seulement quand elle change. Les règles de l’équipage régissent la livraison ; votre fichier guide le style et le jugement.</string>
+    <string name="settingsSubscriptionsPersonalResourcesDescription">Les nouvelles conversations des équipiers et la prochaine conversation de votre second utilisent les instructions et compétences globales du ordinateur où vit votre second, avec les compétences des plugins d’agent que vous y avez activés. Votre AGENTS.md et le CLAUDE.md de Claude sont lus ensemble. Les autres ordinateurs qui exécutent du travail en gardent une copie, renvoyée seulement quand elle change. Les règles de l’équipage régissent la livraison ; vos fichiers guident le style et le jugement.</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">Instructions et compétences globales</string>
     <string name="settingsSubscriptionsReaderEmpty">Votre lecteur d’allocation n’a trouvé aucune allocation à afficher, donc Accel ne la mesure pas.</string>
     <string name="settingsSubscriptionsReaderFailed">Votre lecteur d’allocation s’est arrêté sur une erreur, donc l’allocation n’a pas été lue cette fois.</string>

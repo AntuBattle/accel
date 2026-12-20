@@ -93988,6 +93988,100 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Build part ${part} with a careful review`;
   }
+  function planPartLater() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ينتظر في قائمة المهام المؤجلة حتى تضغط بدء`;
+      case "de":
+        return `Wartet im Backlog auf dein Starten`;
+      case "es":
+        return `Espera en pendientes a que pulses Iniciar`;
+      case "fr":
+        return `Attend dans la réserve que vous le démarriez`;
+      case "ja":
+        return `バックログで、あなたの開始を待ちます`;
+      case "ko":
+        return `백로그에서 내가 시작하기를 기다려요`;
+      case "pt-BR":
+        return `Espera no backlog até você iniciar`;
+      case "ru":
+        return `Ждёт в бэклоге, пока вы его запустите`;
+      case "vi":
+        return `Chờ trong kho chờ đến khi bạn bắt đầu`;
+      case "zh-Hans":
+        return `在待办列表中等你开始`;
+      case "zh-Hant":
+        return `在待辦清單中等你開始`;
+      case "en-XA":
+        return `[Ŵáîţš îñ ţĥé ƀáçķļöĝ ƒöŕ ýöûŕ Šţáŕţ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waits in the backlog for your Start‬`;
+    }
+    return `Waits in the backlog for your Start`;
+  }
+  function planPartLaterAfter(input2) {
+    const need = input2.need;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ينتظر في قائمة المهام المؤجلة حتى تضغط بدء، ولا يبدأ إلا بعد ${need}`;
+      case "de":
+        return `Wartet im Backlog auf dein Starten und startet erst, sobald ${need}`;
+      case "es":
+        return `Espera en pendientes a que pulses Iniciar, y empieza solo cuando ${need}`;
+      case "fr":
+        return `Attend dans la réserve que vous le démarriez, et ne démarre que quand ${need}`;
+      case "ja":
+        return `バックログで、あなたの開始を待ちます。${need}と開始します`;
+      case "ko":
+        return `백로그에서 시작하기를 기다리고, ${need} 시작해요`;
+      case "pt-BR":
+        return `Espera no backlog até você iniciar, e só começa quando ${need}`;
+      case "ru":
+        return `Ждёт в бэклоге, пока вы его запустите, и начнётся, только когда ${need}`;
+      case "vi":
+        return `Chờ trong kho chờ đến khi bạn bắt đầu, và chỉ bắt đầu sau khi ${need}`;
+      case "zh-Hans":
+        return `在待办列表中等你开始，且等${need}后才会开始`;
+      case "zh-Hant":
+        return `在待辦清單中等你開始，且等${need}後才會開始`;
+      case "en-XA":
+        return `[Ŵáîţš îñ ţĥé ƀáçķļöĝ ƒöŕ ýöûŕ Šţáŕţ, áñð šţáŕţš öñļý öñçé ${need} ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waits in the backlog for your Start, and starts only once ‬${need}`;
+    }
+    return `Waits in the backlog for your Start, and starts only once ${need}`;
+  }
+  function planPartLaterAfterAll() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ينتظر في قائمة المهام المؤجلة حتى تضغط بدء، ولا يبدأ إلا بعد اكتمال كل ما يلي:`;
+      case "de":
+        return `Wartet im Backlog auf dein Starten und startet erst, sobald all das erledigt ist:`;
+      case "es":
+        return `Espera en pendientes a que pulses Iniciar, y empieza solo cuando ocurra todo esto:`;
+      case "fr":
+        return `Attend dans la réserve que vous le démarriez, et ne démarre que quand tout ceci est fait :`;
+      case "ja":
+        return `バックログで、あなたの開始を待ちます。次のすべてが済むと開始します：`;
+      case "ko":
+        return `백로그에서 시작하기를 기다리고, 다음이 모두 끝나면 시작해요:`;
+      case "pt-BR":
+        return `Espera no backlog até você iniciar, e só começa quando tudo isto acontecer:`;
+      case "ru":
+        return `Ждёт в бэклоге, пока вы его запустите, и начнётся, только когда всё это выполнено:`;
+      case "vi":
+        return `Chờ trong kho chờ đến khi bạn bắt đầu, và chỉ bắt đầu sau tất cả các mục sau:`;
+      case "zh-Hans":
+        return `在待办列表中等你开始，且以下全部完成后才会开始：`;
+      case "zh-Hant":
+        return `在待辦清單中等你開始，且以下全部完成後才會開始：`;
+      case "en-XA":
+        return `[Ŵáîţš îñ ţĥé ƀáçķļöĝ ƒöŕ ýöûŕ Šţáŕţ, áñð šţáŕţš öñļý öñçé áļļ öƒ ţĥéšé: ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waits in the backlog for your Start, and starts only once all of these:‬`;
+    }
+    return `Waits in the backlog for your Start, and starts only once all of these:`;
+  }
   function planPartOnlyIf(input2) {
     const choice = input2.choice;
     switch (currentLanguage()) {
@@ -105541,6 +105635,336 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮No tags‬`;
     }
     return `No tags`;
+  }
+  function recordTreeAnswer(input2) {
+    const labels = input2.labels;
+    const question = input2.question;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${question}: ${labels}`;
+      case "de":
+        return `${question}: ${labels}`;
+      case "es":
+        return `${question}: ${labels}`;
+      case "fr":
+        return `${question} : ${labels}`;
+      case "ja":
+        return `${question}: ${labels}`;
+      case "ko":
+        return `${question}: ${labels}`;
+      case "pt-BR":
+        return `${question}: ${labels}`;
+      case "ru":
+        return `${question}: ${labels}`;
+      case "vi":
+        return `${question}: ${labels}`;
+      case "zh-Hans":
+        return `${question}：${labels}`;
+      case "zh-Hant":
+        return `${question}：${labels}`;
+      case "en-XA":
+        return `[${question}: ${labels} ~]`;
+      case "ar-XB":
+        return `${question}‮: ‬${labels}`;
+    }
+    return `${question}: ${labels}`;
+  }
+  function recordTreeChose(input2) {
+    const label = input2.label;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختيار ${label}`;
+      case "de":
+        return `Gewählt: ${label}`;
+      case "es":
+        return `Elegiste ${label}`;
+      case "fr":
+        return `Choix : ${label}`;
+      case "ja":
+        return `選択: ${label}`;
+      case "ko":
+        return `선택: ${label}`;
+      case "pt-BR":
+        return `Escolheu ${label}`;
+      case "ru":
+        return `Выбрано: ${label}`;
+      case "vi":
+        return `Đã chọn ${label}`;
+      case "zh-Hans":
+        return `选择了 ${label}`;
+      case "zh-Hant":
+        return `選擇了 ${label}`;
+      case "en-XA":
+        return `[Çĥöšé ${label} ~~]`;
+      case "ar-XB":
+        return `‮Chose ‬${label}`;
+    }
+    return `Chose ${label}`;
+  }
+  function recordTreeDecisions() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `القرارات`;
+      case "de":
+        return `Entscheidungen`;
+      case "es":
+        return `Decisiones`;
+      case "fr":
+        return `Décisions`;
+      case "ja":
+        return `決定`;
+      case "ko":
+        return `결정`;
+      case "pt-BR":
+        return `Decisões`;
+      case "ru":
+        return `Решения`;
+      case "vi":
+        return `Quyết định`;
+      case "zh-Hans":
+        return `决定`;
+      case "zh-Hant":
+        return `決定`;
+      case "en-XA":
+        return `[Ðéçîšîöñš ~~~]`;
+      case "ar-XB":
+        return `‮Decisions‬`;
+    }
+    return `Decisions`;
+  }
+  function recordTreeDone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم`;
+      case "de":
+        return `Erledigt`;
+      case "es":
+        return `Hecho`;
+      case "fr":
+        return `Terminé`;
+      case "ja":
+        return `完了`;
+      case "ko":
+        return `완료`;
+      case "pt-BR":
+        return `Concluído`;
+      case "ru":
+        return `Готово`;
+      case "vi":
+        return `Xong`;
+      case "zh-Hans":
+        return `已完成`;
+      case "zh-Hant":
+        return `已完成`;
+      case "en-XA":
+        return `[Ðöñé ~~]`;
+      case "ar-XB":
+        return `‮Done‬`;
+    }
+    return `Done`;
+  }
+  function recordTreeLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `شجرة الأجزاء`;
+      case "de":
+        return `Teilebaum`;
+      case "es":
+        return `Árbol de partes`;
+      case "fr":
+        return `Arbre des parties`;
+      case "ja":
+        return `パートのツリー`;
+      case "ko":
+        return `부분 트리`;
+      case "pt-BR":
+        return `Árvore de partes`;
+      case "ru":
+        return `Дерево частей`;
+      case "vi":
+        return `Cây các phần`;
+      case "zh-Hans":
+        return `部分树`;
+      case "zh-Hant":
+        return `部分樹`;
+      case "en-XA":
+        return `[Þáŕţš ţŕéé ~~~~]`;
+      case "ar-XB":
+        return `‮Parts tree‬`;
+    }
+    return `Parts tree`;
+  }
+  function recordTreeLater() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لاحقًا`;
+      case "de":
+        return `Später`;
+      case "es":
+        return `Después`;
+      case "fr":
+        return `Plus tard`;
+      case "ja":
+        return `あとで`;
+      case "ko":
+        return `나중에`;
+      case "pt-BR":
+        return `Depois`;
+      case "ru":
+        return `Позже`;
+      case "vi":
+        return `Sau`;
+      case "zh-Hans":
+        return `稍后`;
+      case "zh-Hant":
+        return `稍後`;
+      case "en-XA":
+        return `[Ļáţéŕ ~~]`;
+      case "ar-XB":
+        return `‮Later‬`;
+    }
+    return `Later`;
+  }
+  function recordTreeNow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الآن`;
+      case "de":
+        return `Jetzt`;
+      case "es":
+        return `Ahora`;
+      case "fr":
+        return `Maintenant`;
+      case "ja":
+        return `今`;
+      case "ko":
+        return `지금`;
+      case "pt-BR":
+        return `Agora`;
+      case "ru":
+        return `Сейчас`;
+      case "vi":
+        return `Bây giờ`;
+      case "zh-Hans":
+        return `现在`;
+      case "zh-Hant":
+        return `現在`;
+      case "en-XA":
+        return `[Ñöŵ ~]`;
+      case "ar-XB":
+        return `‮Now‬`;
+    }
+    return `Now`;
+  }
+  function recordTreeStopped(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} متوقفة`;
+          case "one":
+            return `${count} متوقفة`;
+          case "two":
+            return `${count} متوقفة`;
+          case "few":
+            return `${count} متوقفة`;
+          case "many":
+            return `${count} متوقفة`;
+          default:
+            return `${count} متوقفة`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} gestoppt`;
+          default:
+            return `${count} gestoppt`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} detenida`;
+          case "many":
+            return `${count} detenidas`;
+          default:
+            return `${count} detenidas`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} arrêtée`;
+          case "many":
+            return `${count} arrêtées`;
+          default:
+            return `${count} arrêtées`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `停止 ${count} 件`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `중단 ${count}개`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} interrompida`;
+          case "many":
+            return `${count} interrompidas`;
+          default:
+            return `${count} interrompidas`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `остановлена: ${count}`;
+          case "few":
+            return `остановлено: ${count}`;
+          case "many":
+            return `остановлено: ${count}`;
+          default:
+            return `остановлено: ${count}`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} đã dừng`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `已停止 ${count} 个`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `已停止 ${count} 個`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} šţöþþéð ~~~]`;
+          default:
+            return `[${count} šţöþþéð ~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ stopped‬`;
+          default:
+            return `${count}‮ stopped‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} stopped`;
+      default:
+        return `${count} stopped`;
+    }
   }
   function recordTryAgain() {
     switch (currentLanguage()) {
@@ -183758,33 +184182,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsSubscriptionsPersonalResourcesDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `تستخدم محادثات أفراد الطاقم الجديدة التعليمات والمهارات العامة على الحاسوب الذي يقيم عليه نائب القبطان، ومعها مهارات إضافات الوكلاء التي شغّلتها هناك. تحتفظ الحواسيب الأخرى التي تشغّل العمل بنسخة، لا تُرسل من جديد إلا عند تغيّرها. قواعد الطاقم تحكم التسليم؛ وملفك يوجّه الأسلوب والتقدير.`;
+        return `تستخدم محادثات أفراد الطاقم الجديدة ومحادثة نائب القبطان التالية التعليمات والمهارات العامة على الحاسوب الذي يقيم عليه نائب القبطان، ومعها مهارات إضافات الوكلاء التي شغّلتها هناك. يُقرأ ملفا AGENTS.md وClaude CLAUDE.md معًا. تحتفظ الحواسيب الأخرى التي تشغّل العمل بنسخة، لا تُرسل من جديد إلا عند تغيّرها. قواعد الطاقم تحكم التسليم؛ وملفاتك توجّه الأسلوب والتقدير.`;
       case "de":
-        return `Neue Unterhaltungen von Crewmitgliedern verwenden die globalen Anweisungen und Skills auf dem Computer, auf dem dein erster Offizier lebt, samt den Skills der Agenten-Plugins, die du dort eingeschaltet hast. Andere Computer, die Arbeit ausführen, behalten eine Kopie, die nur nach einer Änderung neu gesendet wird. Die Crew-Regeln bestimmen die Lieferung; deine Datei leitet Stil und Urteil.`;
+        return `Neue Unterhaltungen von Crewmitgliedern und die nächste Unterhaltung deines ersten Offiziers verwenden die globalen Anweisungen und Skills auf dem Computer, auf dem dein erster Offizier lebt, samt den Skills der Agenten-Plugins, die du dort eingeschaltet hast. Deine AGENTS.md und Claude-CLAUDE.md werden zusammen gelesen. Andere Computer, die Arbeit ausführen, behalten eine Kopie, die nur nach einer Änderung neu gesendet wird. Die Crew-Regeln bestimmen die Lieferung; deine Dateien leiten Stil und Urteil.`;
       case "es":
-        return `Las nuevas conversaciones de los tripulantes usan las instrucciones y habilidades globales de la computadora donde vive tu primer oficial, junto con las habilidades de los plugins de agente que activaste allí. Otras computadoras que ejecutan trabajo guardan una copia, que se vuelve a enviar solo cuando cambia. Las reglas de la tripulación rigen la entrega; tu archivo orienta el estilo y el criterio.`;
+        return `Las nuevas conversaciones de los tripulantes y la próxima conversación de tu primer oficial usan las instrucciones y habilidades globales de la computadora donde vive tu primer oficial, junto con las habilidades de los plugins de agente que activaste allí. Tu AGENTS.md y el CLAUDE.md de Claude se leen juntos. Otras computadoras que ejecutan trabajo guardan una copia, que se vuelve a enviar solo cuando cambia. Las reglas de la tripulación rigen la entrega; tus archivos orientan el estilo y el criterio.`;
       case "fr":
-        return `Les nouvelles conversations des équipiers utilisent les instructions et compétences globales du ordinateur où vit votre second, avec les compétences des plugins d’agent que vous y avez activés. Les autres ordinateurs qui exécutent du travail en gardent une copie, renvoyée seulement quand elle change. Les règles de l’équipage régissent la livraison ; votre fichier guide le style et le jugement.`;
+        return `Les nouvelles conversations des équipiers et la prochaine conversation de votre second utilisent les instructions et compétences globales du ordinateur où vit votre second, avec les compétences des plugins d’agent que vous y avez activés. Votre AGENTS.md et le CLAUDE.md de Claude sont lus ensemble. Les autres ordinateurs qui exécutent du travail en gardent une copie, renvoyée seulement quand elle change. Les règles de l’équipage régissent la livraison ; vos fichiers guident le style et le jugement.`;
       case "ja":
-        return `新しい乗組員の会話では、一等航海士がいるコンピューターの全体の指示とスキルと、そこでオンにしたエージェントプラグインのスキルを使います。作業を実行するほかのコンピューターはその写しを持ち、変更されたときだけ送り直されます。届け方は乗組員のルールが決め、あなたのファイルは書き方と判断の指針になります。`;
+        return `新しい乗組員の会話と、一等航海士の次の会話では、一等航海士がいるコンピューターの全体の指示とスキルと、そこでオンにしたエージェントプラグインのスキルを使います。AGENTS.md と Claude の CLAUDE.md は一緒に読まれます。作業を実行するほかのコンピューターはその写しを持ち、変更されたときだけ送り直されます。届け方は乗組員のルールが決め、あなたのファイルは書き方と判断の指針になります。`;
       case "ko":
-        return `새 선원 대화는 일등항해사가 있는 컴퓨터의 전역 지침과 스킬, 그리고 거기서 켠 에이전트 플러그인의 스킬을 써요. 작업을 실행하는 다른 컴퓨터는 사본을 보관하고, 바뀔 때만 다시 받아요. 전달 방식은 선원 규칙이 정하고, 선장님의 파일은 스타일과 판단을 이끌어요.`;
+        return `새 선원 대화와 일등항해사의 다음 대화는 일등항해사가 있는 컴퓨터의 전역 지침과 스킬, 그리고 거기서 켠 에이전트 플러그인의 스킬을 써요. AGENTS.md와 Claude의 CLAUDE.md는 함께 읽어요. 작업을 실행하는 다른 컴퓨터는 사본을 보관하고, 바뀔 때만 다시 받아요. 전달 방식은 선원 규칙이 정하고, 선장님의 파일은 스타일과 판단을 이끌어요.`;
       case "pt-BR":
-        return `As novas conversas dos tripulantes usam as instruções e habilidades globais do computador onde mora seu imediato, junto com as habilidades dos plugins de agente que você ativou lá. Os outros computadores que executam trabalho guardam uma cópia, enviada de novo só quando ela muda. As regras da tripulação regem a entrega; seu arquivo orienta o estilo e o julgamento.`;
+        return `As novas conversas dos tripulantes e a próxima conversa do seu imediato usam as instruções e habilidades globais do computador onde mora seu imediato, junto com as habilidades dos plugins de agente que você ativou lá. Seu AGENTS.md e o CLAUDE.md do Claude são lidos juntos. Os outros computadores que executam trabalho guardam uma cópia, enviada de novo só quando ela muda. As regras da tripulação regem a entrega; seus arquivos orientam o estilo e o julgamento.`;
       case "ru":
-        return `Новые разговоры членов экипажа используют глобальные инструкции и навыки компьютера, где живёт ваш старпом, а также навыки плагинов агента, которые вы там включили. Другие компьютеры, выполняющие работу, хранят копию и получают её заново, только когда она меняется. Правила экипажа определяют доставку, а ваш файл задаёт стиль и подход к решениям.`;
+        return `Новые разговоры членов экипажа и следующий разговор вашего старпома используют глобальные инструкции и навыки компьютера, где живёт ваш старпом, а также навыки плагинов агента, которые вы там включили. Ваши AGENTS.md и CLAUDE.md от Claude читаются вместе. Другие компьютеры, выполняющие работу, хранят копию и получают её заново, только когда она меняется. Правила экипажа определяют доставку, а ваши файлы задают стиль и подход к решениям.`;
       case "vi":
-        return `Các cuộc trò chuyện mới của thủy thủ dùng chỉ dẫn và kỹ năng chung của máy tính nơi thuyền phó ở, cùng kỹ năng của các plugin tác nhân bạn đã bật ở đó. Các máy tính khác chạy việc sẽ giữ một bản sao, chỉ gửi lại khi có thay đổi. Quy tắc thủy thủ đoàn điều phối việc bàn giao; tệp của bạn định hướng phong cách và đánh giá.`;
+        return `Các cuộc trò chuyện mới của thủy thủ và cuộc trò chuyện kế tiếp của thuyền phó dùng chỉ dẫn và kỹ năng chung của máy tính nơi thuyền phó ở, cùng kỹ năng của các plugin tác nhân bạn đã bật ở đó. AGENTS.md và CLAUDE.md của Claude được đọc cùng nhau. Các máy tính khác chạy việc sẽ giữ một bản sao, chỉ gửi lại khi có thay đổi. Quy tắc thủy thủ đoàn điều phối việc bàn giao; các tệp của bạn định hướng phong cách và đánh giá.`;
       case "zh-Hans":
-        return `新的船员对话使用你的大副所在电脑上的全局说明和技能，以及你在那里开启的智能体插件的技能。运行工作的其他电脑会保留一份副本，只在内容变化时重新发送。船员规则决定交付方式；你的文件引导风格和判断。`;
+        return `新的船员对话和你的大副的下一次对话，使用你的大副所在电脑上的全局说明和技能，以及你在那里开启的智能体插件的技能。AGENTS.md 和 Claude 的 CLAUDE.md 会一起读取。运行工作的其他电脑会保留一份副本，只在内容变化时重新发送。船员规则决定交付方式；你的文件引导风格和判断。`;
       case "zh-Hant":
-        return `新的船員對話會使用你的大副所在電腦上的全域指示和技能，以及你在那裡開啟的代理程式外掛的技能。執行工作的其他電腦會保留一份副本，只在內容變更時重新傳送。船員規則決定交付方式；你的檔案引導風格和判斷。`;
+        return `新的船員對話和你的大副的下一次對話，會使用你的大副所在電腦上的全域指示和技能，以及你在那裡開啟的代理程式外掛的技能。AGENTS.md 和 Claude 的 CLAUDE.md 會一起讀取。執行工作的其他電腦會保留一份副本，只在內容變更時重新傳送。船員規則決定交付方式；你的檔案引導風格和判斷。`;
       case "en-XA":
-        return `[Ñéŵ çŕéŵɱáţé šéššîöñš ûšé ţĥé ĝļöƀáļ îñšţŕûçţîöñš áñð šķîļļš öƒ ţĥé çöɱþûţéŕ ŵĥéŕé ýöûŕ ƒîŕšţ ɱáţé ļîṽéš, ŵîţĥ ţĥé šķîļļš öƒ ţĥé áĝéñţ þļûĝîñš ýöû ţûŕñéð öñ ţĥéŕé. Öţĥéŕ çöɱþûţéŕš ţĥáţ ŕûñ ŵöŕķ ķééþ á çöþý, šéñţ áĝáîñ öñļý ŵĥéñ îţ çĥáñĝéš. Çŕéŵ ŕûļéš ĝöṽéŕñ ðéļîṽéŕý; ýöûŕ ƒîļé ĝûîðéš šţýļé áñð ĵûðĝɱéñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ñéŵ çŕéŵɱáţé šéššîöñš áñð ýöûŕ ƒîŕšţ ɱáţé'š ñéẋţ çöñṽéŕšáţîöñ ûšé ţĥé ĝļöƀáļ îñšţŕûçţîöñš áñð šķîļļš öƒ ţĥé çöɱþûţéŕ ŵĥéŕé ýöûŕ ƒîŕšţ ɱáţé ļîṽéš, ŵîţĥ ţĥé šķîļļš öƒ ţĥé áĝéñţ þļûĝîñš ýöû ţûŕñéð öñ ţĥéŕé. Ýöûŕ ÅĜÉÑŢŠ.ɱð áñð Çļáûðé ÇĻÅÛÐÉ.ɱð áŕé ŕéáð ţöĝéţĥéŕ. Öţĥéŕ çöɱþûţéŕš ţĥáţ ŕûñ ŵöŕķ ķééþ á çöþý, šéñţ áĝáîñ öñļý ŵĥéñ îţ çĥáñĝéš. Çŕéŵ ŕûļéš ĝöṽéŕñ ðéļîṽéŕý; ýöûŕ ƒîļéš ĝûîðé šţýļé áñð ĵûðĝɱéñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮New crewmate sessions use the global instructions and skills of the computer where your first mate lives, with the skills of the agent plugins you turned on there. Other computers that run work keep a copy, sent again only when it changes. Crew rules govern delivery; your file guides style and judgment.‬`;
+        return `‮New crewmate sessions and your first mate's next conversation use the global instructions and skills of the computer where your first mate lives, with the skills of the agent plugins you turned on there. Your AGENTS.md and Claude CLAUDE.md are read together. Other computers that run work keep a copy, sent again only when it changes. Crew rules govern delivery; your files guide style and judgment.‬`;
     }
-    return `New crewmate sessions use the global instructions and skills of the computer where your first mate lives, with the skills of the agent plugins you turned on there. Other computers that run work keep a copy, sent again only when it changes. Crew rules govern delivery; your file guides style and judgment.`;
+    return `New crewmate sessions and your first mate's next conversation use the global instructions and skills of the computer where your first mate lives, with the skills of the agent plugins you turned on there. Your AGENTS.md and Claude CLAUDE.md are read together. Other computers that run work keep a copy, sent again only when it changes. Crew rules govern delivery; your files guide style and judgment.`;
   }
   function settingsSubscriptionsPersonalResourcesTitle() {
     switch (currentLanguage()) {
@@ -222166,6 +222590,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     planNeedTaskMergedFor,
     planPartAnswers,
     planPartCareful,
+    planPartLater,
+    planPartLaterAfter,
+    planPartLaterAfterAll,
     planPartOnlyIf,
     planPartPlansFirst,
     planPartStartsAfter,
@@ -222455,6 +222882,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordTagsEdit,
     recordTagsFailed,
     recordTagsNone,
+    recordTreeAnswer,
+    recordTreeChose,
+    recordTreeDecisions,
+    recordTreeDone,
+    recordTreeLabel,
+    recordTreeLater,
+    recordTreeNow,
+    recordTreeStopped,
     recordTryAgain,
     recordUndated,
     recordUnreadable,
@@ -228488,6 +228923,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "planNeedTaskMergedFor": ["key", "title", "why"],
     "planPartAnswers": [],
     "planPartCareful": ["part"],
+    "planPartLater": [],
+    "planPartLaterAfter": ["need"],
+    "planPartLaterAfterAll": [],
     "planPartOnlyIf": ["choice"],
     "planPartPlansFirst": [],
     "planPartStartsAfter": ["need"],
@@ -228777,6 +229215,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordTagsEdit": [],
     "recordTagsFailed": [],
     "recordTagsNone": [],
+    "recordTreeAnswer": ["labels", "question"],
+    "recordTreeChose": ["label"],
+    "recordTreeDecisions": [],
+    "recordTreeDone": [],
+    "recordTreeLabel": [],
+    "recordTreeLater": [],
+    "recordTreeNow": [],
+    "recordTreeStopped": ["count"],
     "recordTryAgain": [],
     "recordUndated": ["summary"],
     "recordUnreadable": [],
@@ -250419,6 +250865,51 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     ...taskCardHoldsShape
   });
+  const taskTreeNodeSchema = strictObject({
+    id: string(),
+    /** The id of the task it is a part of; a direct part names the record. */
+    parentId: string(),
+    key: string(),
+    title: string(),
+    shortTitle: string().optional(),
+    status: taskStatusSchema,
+    closedReason: taskClosedReasonSchema.nullable(),
+    /** The Tasks panel group (`nowGroupOf`); null for work the panel never lists, such as a dropped part. */
+    group: _enum(["waiting", "working", "queued", "backlog", "landed"]).nullable(),
+    /** The status mark's name, as the row's reading gives it (`taskStatusOf`). */
+    mark: _enum([
+      "backlog",
+      "queued",
+      "starting",
+      "working",
+      "idle",
+      "interrupted",
+      "waiting",
+      "done",
+      "dropped"
+    ]),
+    /** How it stands or how it closed, in a word. */
+    word: string(),
+    /** Why it waits, as its Tasks row words it; absent when it states none. */
+    wait: string().optional(),
+    /** How many parts it has of its own. */
+    parts: number()
+  });
+  const taskTreeChoiceSchema = strictObject({
+    /** The task whose card it was: the record itself or a task in its tree. */
+    taskId: string(),
+    cardId: string(),
+    cardTitle: string(),
+    /** The label of the button the captain pressed; absent when the card ended with none of its buttons. */
+    chosen: string().optional(),
+    /** Each of the body's own questions with the labels the captain picked. */
+    answers: array(strictObject({ question: string(), labels: array(string()) })),
+    at: number()
+  });
+  const taskTreeSchema = strictObject({
+    nodes: array(taskTreeNodeSchema),
+    choices: array(taskTreeChoiceSchema)
+  });
   taskViewSchema.extend({
     cost: taskCostViewSchema.optional(),
     /**
@@ -250435,6 +250926,12 @@ ${FRAME_KEYBOARD_SCRIPT}
      * home.
      */
     partsUnderFinished: array(taskViewSchema).optional(),
+    /**
+     * Every task under it at any depth and the captain's choices on their
+     * cards, for the record's parts tree. Absent on a task with no parts, and
+     * from an older home, where the record keeps `parts` alone.
+     */
+    tree: taskTreeSchema.optional(),
     liveValidation: liveValidationSummarySchema.optional(),
     /** Current policies, separate from dispatch and published delivery history. */
     policies: effectiveTaskPoliciesSchema.nullable().optional(),

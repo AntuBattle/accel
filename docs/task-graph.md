@@ -125,6 +125,15 @@ The planner judges each need; the host only checks and files them.
 The planner also judges how many parts a plan has, and the host counts none; a computer that runs work sends a plan card of more than 12 parts only to a home that lists `plan-parts-uncapped`, since an older home reads at most 12, and otherwise refuses it in words that say to declare the rest on a later plan card.
 It sends a part of a kind other than `implement` and `plan` only to a home that lists `plan-part-answer-kinds`, since an older home reads only those two, and otherwise refuses it in words naming them.
 
+### A part the plan puts off
+
+A phase a plan puts off, such as a later step at another place or time, is a part with `later: true`, usually of kind `plan`, never only prose on the card (`planPartSchema`).
+`startPlan` files it as it files any part, with its needs as waits, but as an on-request task, so it waits in the Backlog for the captain's Start instead of starting once its needs clear (`startPolicy` `on-request`).
+It is filed under the plan's parent, or under the plan when the plan has none, even when it is the plan's only part, so it is an open part, and a parent that holds only parts stays open until it closes ("The close rules"); a plan with no parent keeps its answered close.
+The plan card's parts strip says on its row that it waits in the backlog for the captain's Start (`planPartLater`).
+`planChainRefusal` refuses a later part with `waits_for` or a tag wait, which would hold it a second time, and a part or step that needs a later part, which would wait on a Start nobody has to give (`laterPartRefusal`).
+A computer that runs work sends a plan card with a later part only to a home that lists `plan-part-later`, since an older home would start the part once its needs clear, and otherwise refuses the card in words that say to leave `later` out.
+
 When the card goes up the host checks the declaration and refuses the card with the reason when it finds a merged need without a `why`, in words that say what `approved` gives (`mergedNeedRefusal`), a part or step declared twice, a need that resolves to nothing, a need on the plan or one of its ancestors, a project that is not one here, a step prerequisite that names neither a part nor a task, or a cycle through parts and steps; nothing is kept (`planChainRefusal`).
 `parts` on a task that ships a change is refused too.
 The plan keeps what the card declared on its `requiredActionOffer`, the steps with their task prerequisites and the chain with each step's part prerequisites, and starts nothing (`keepPlanSteps`, `splitPlanDeclaration`); a revision replaces it, and one that declares nothing takes it back.

@@ -291,7 +291,14 @@ export class FirstmateAgent {
       running: () => this.running,
       tools: (answerWhole, writingModel) =>
         buildFirstmateTools(this.toolHost(), answerWhole, writingModel),
-      sequences: () => this.context.servedSequences(),
+      sequences: () => {
+        const served = this.context.servedSequences();
+        const personal = options.globalPersonal?.text();
+        if (!personal) return served;
+        const text = served.text ? `${served.text}\n\n${personal}` : personal;
+        return { ...served, text, sha: createHash("sha256").update(text).digest("hex") };
+      },
+      openPersonal: () => options.globalPersonal?.open() ?? Promise.resolve(),
       contextChanged: () => this.context.delivery.reset(),
       onSessionEvent: (event) => this.events.onSessionEvent(event),
       drain: () => this.drainInbox(),

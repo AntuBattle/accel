@@ -3762,6 +3762,9 @@
 "planNeedTaskMergedFor" = "دمج %1$@ «%2$@» (من أجل %3$@)";
 "planPartAnswers" = "يجد الإجابة ولا يغيّر شيئًا";
 "planPartCareful" = "بناء الجزء %1$@ مع مراجعة متأنية";
+"planPartLater" = "ينتظر في قائمة المهام المؤجلة حتى تضغط بدء";
+"planPartLaterAfter" = "ينتظر في قائمة المهام المؤجلة حتى تضغط بدء، ولا يبدأ إلا بعد %1$@";
+"planPartLaterAfterAll" = "ينتظر في قائمة المهام المؤجلة حتى تضغط بدء، ولا يبدأ إلا بعد اكتمال كل ما يلي:";
 "planPartOnlyIf" = "فقط إذا اخترت «%1$@»";
 "planPartPlansFirst" = "يضع خطة أولًا، ويسألك قبل أن يبني";
 "planPartStartsAfter" = "يبدأ بعد %1$@";
@@ -4020,6 +4023,13 @@
 "recordTagsEdit" = "تعديل الوسوم";
 "recordTagsFailed" = "تعذّر حفظ تغييرك على الوسوم.";
 "recordTagsNone" = "لا وسوم";
+"recordTreeAnswer" = "%2$@: %1$@";
+"recordTreeChose" = "اختيار %1$@";
+"recordTreeDecisions" = "القرارات";
+"recordTreeDone" = "تم";
+"recordTreeLabel" = "شجرة الأجزاء";
+"recordTreeLater" = "لاحقًا";
+"recordTreeNow" = "الآن";
 "recordTryAgain" = "إعادة المحاولة";
 "recordUndated" = "بلا تاريخ · %1$@";
 "recordUnreadable" = "تعذّرت قراءة هذا السجل.";
@@ -6330,7 +6340,7 @@
 "settingsSubscriptionsOneAtATime" = "واحد في كل مرة";
 "settingsSubscriptionsOneAtATimeNoneActive" = "واحد في كل مرة · لا يوجد نشط";
 "settingsSubscriptionsPaused" = "متوقف مؤقتًا";
-"settingsSubscriptionsPersonalResourcesDescription" = "تستخدم محادثات أفراد الطاقم الجديدة التعليمات والمهارات العامة على الحاسوب الذي يقيم عليه نائب القبطان، ومعها مهارات إضافات الوكلاء التي شغّلتها هناك. تحتفظ الحواسيب الأخرى التي تشغّل العمل بنسخة، لا تُرسل من جديد إلا عند تغيّرها. قواعد الطاقم تحكم التسليم؛ وملفك يوجّه الأسلوب والتقدير.";
+"settingsSubscriptionsPersonalResourcesDescription" = "تستخدم محادثات أفراد الطاقم الجديدة ومحادثة نائب القبطان التالية التعليمات والمهارات العامة على الحاسوب الذي يقيم عليه نائب القبطان، ومعها مهارات إضافات الوكلاء التي شغّلتها هناك. يُقرأ ملفا AGENTS.md وClaude CLAUDE.md معًا. تحتفظ الحواسيب الأخرى التي تشغّل العمل بنسخة، لا تُرسل من جديد إلا عند تغيّرها. قواعد الطاقم تحكم التسليم؛ وملفاتك توجّه الأسلوب والتقدير.";
 "settingsSubscriptionsPersonalResourcesTitle" = "التعليمات والمهارات العامة";
 "settingsSubscriptionsReaderEmpty" = "لم يجد قارئ الرصيد رصيدًا لعرضه، لذا لا يقيسه Accel.";
 "settingsSubscriptionsReaderFailed" = "توقف قارئ الرصيد بخطأ، لذا لم يُقرأ الرصيد هذه المرة.";

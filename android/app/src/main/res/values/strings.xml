@@ -4349,6 +4349,9 @@
     <string name="planNeedTaskMergedFor">%1$s “%2$s” merges, for %3$s</string>
     <string name="planPartAnswers">Finds the answer and changes nothing</string>
     <string name="planPartCareful">Build part %1$s with a careful review</string>
+    <string name="planPartLater">Waits in the backlog for your Start</string>
+    <string name="planPartLaterAfter">Waits in the backlog for your Start, and starts only once %1$s</string>
+    <string name="planPartLaterAfterAll">Waits in the backlog for your Start, and starts only once all of these:</string>
     <string name="planPartOnlyIf">Only if you choose “%1$s”</string>
     <string name="planPartPlansFirst">Plans first, and asks you before it builds</string>
     <string name="planPartStartsAfter">Starts after %1$s</string>
@@ -4731,6 +4734,17 @@
     <string name="recordTagsEdit">Edit tags</string>
     <string name="recordTagsFailed">Your change to the tags could not be saved.</string>
     <string name="recordTagsNone">No tags</string>
+    <string name="recordTreeAnswer">%2$s: %1$s</string>
+    <string name="recordTreeChose">Chose %1$s</string>
+    <string name="recordTreeDecisions">Decisions</string>
+    <string name="recordTreeDone">Done</string>
+    <string name="recordTreeLabel">Parts tree</string>
+    <string name="recordTreeLater">Later</string>
+    <string name="recordTreeNow">Now</string>
+    <plurals name="recordTreeStopped">
+        <item quantity="one">%1$s stopped</item>
+        <item quantity="other">%1$s stopped</item>
+    </plurals>
     <string name="recordTryAgain">Try again</string>
     <string name="recordUndated">Undated · %1$s</string>
     <string name="recordUnreadable">This record could not be read.</string>
@@ -7253,7 +7267,7 @@
     <string name="settingsSubscriptionsOneAtATime">one at a time</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">one at a time · none active</string>
     <string name="settingsSubscriptionsPaused">paused</string>
-    <string name="settingsSubscriptionsPersonalResourcesDescription">New crewmate sessions use the global instructions and skills of the computer where your first mate lives, with the skills of the agent plugins you turned on there. Other computers that run work keep a copy, sent again only when it changes. Crew rules govern delivery; your file guides style and judgment.</string>
+    <string name="settingsSubscriptionsPersonalResourcesDescription">New crewmate sessions and your first mate\'s next conversation use the global instructions and skills of the computer where your first mate lives, with the skills of the agent plugins you turned on there. Your AGENTS.md and Claude CLAUDE.md are read together. Other computers that run work keep a copy, sent again only when it changes. Crew rules govern delivery; your files guide style and judgment.</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">Global instructions and skills</string>
     <string name="settingsSubscriptionsReaderEmpty">Your allowance reader found no allowance to show, so Accel doesn\'t measure it.</string>
     <string name="settingsSubscriptionsReaderFailed">Your allowance reader stopped with an error, so the allowance wasn\'t read this time.</string>

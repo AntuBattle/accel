@@ -233,6 +233,25 @@ describe("the window beside a command's first mate", () => {
     await expect.poll(() => at.shell.dictationEnabled()).toBe(false);
   });
 
+  // A clip is transcribed in this window's program, which beside a command keeps no settings:
+  // it read no backend and sent every clip to Built-in, whatever the first mate kept.
+  it("routes clips by the first mate's transcription backend, wherever it is chosen", async () => {
+    const command = commandRun();
+    await command.open().settled();
+    const at = besideShell(command.doorDir);
+    await at.start();
+    await expect.poll(() => at.shell.voiceBackend()).toEqual({ kind: "openvino" });
+    const endpoint = {
+      kind: "external",
+      baseUrl: "http://127.0.0.1:9000",
+      model: "whisper",
+    } as const;
+    command.run.core.events.emit("inf:settings:voice-backend", endpoint);
+    await expect.poll(() => at.shell.voiceBackend()).toEqual(endpoint);
+    await at.shell.dispatch("inf:settings:voice-backend:set", [{ kind: "builtin" }]);
+    expect(at.shell.voiceBackend()).toEqual({ kind: "builtin" });
+  });
+
   // The captain's answer dock=split: "The first mate keeps Show in Dock and this window
   // applies it; this window changes Start at login itself".
   it("applies the first mate's Dock choice to this program, and answers Start at login from it", async () => {

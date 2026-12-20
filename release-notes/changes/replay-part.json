@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "replay-part",
+      "kind": "feature",
+      "area": "cards",
+      "title": "Replay a run step by step inside a card",
+      "body": "A crewmate can now show a long run inside its card as a replay: a grid with a square for each item, or a timeline with a row for each. The card opens on the finished run. Press Play to watch it once, drag the slider to any step, step with the arrow keys, and jump to the start or end with Home and End. Each step shows its words and how many items are in each state.",
+      "picture": {
+        "dark": "replay-part-dark.webp",
+        "light": "replay-part-light.webp",
+        "alt": "A replay of a run of 800 lifts: a grid of squares coloured by state, a slider, step buttons, the step's words, and the count in each state beneath"
+      },
+      "docsSite": ["cards-and-decisions"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

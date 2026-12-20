@@ -1589,6 +1589,7 @@ describe("runbooks over existing prompt and skill doors", () => {
     const runbookSkills = await stageRunbookSkills(files, join(cwd, "runbooks"));
     const personalSkills = await stageRunbookSkills(files, join(cwd, "personal"));
     const personal = {
+      instructionFiles: [],
       skills: personalSkills,
       plugins: [],
       digests: { instructions: null, skills: "" },

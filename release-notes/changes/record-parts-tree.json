@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "record-parts-tree",
+      "kind": "improvement",
+      "title": "A task's record shows its whole tree of parts",
+      "body": "On the Info tab of a task split into parts, Parts now draws the whole tree under the task, at any depth, grouped Now, Later and Done, with stopped parts folded into one row. Below it, Decisions lists what you chose on the cards of tasks in the tree. Tab reaches the tree, ↑ and ↓ move through it, → opens a part's parts, ← goes back to its parent and Enter opens the part's record.",
+      "area": "tasks",
+      "docsSite": ["tasks-and-crewmates"],
+      "noPicture": "A release review takes the record's Parts tree if this becomes a highlight.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

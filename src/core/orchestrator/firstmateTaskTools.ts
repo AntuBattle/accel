@@ -607,9 +607,11 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
               ? shows.length
                 ? `its card shows when ${shows.join(" and ")}`
                 : "its card shows when your turn ends"
-              : all.length
-                ? `waits for ${all.join(", ")}`
-                : "starts now");
+              : task.startPolicy === "on-request"
+                ? `later: waits in the backlog for the captain's Start${all.length ? `, needing ${all.join(", ")}` : ""}`
+                : all.length
+                  ? `waits for ${all.join(", ")}`
+                  : "starts now");
           return `${task.key} (${id}): ${task.title} - ${when}${careful.has(id) ? ", Careful" : ""}`;
         });
         const left = started.left.map(({ id, why }) => `${id} not filed: ${why}`);

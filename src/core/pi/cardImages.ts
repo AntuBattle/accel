@@ -13,6 +13,7 @@ import {
 } from "node:fs";
 import { mkdir, readFile, realpath, stat, writeFile } from "node:fs/promises";
 import { basename, extname, isAbsolute, join, relative, resolve } from "node:path";
+import { namesAppPart } from "@shared/appParts";
 import {
   CARD_DATA_TYPE,
   CARD_MEDIA_TYPES,
@@ -34,6 +35,7 @@ import {
 } from "@shared/cardPictures";
 import type { CardDemo, CardPicture } from "@shared/cards";
 import { hasHook, hasHookClass, hookAttributes, hookValue } from "@shared/codeNames";
+import { readReplayText } from "@shared/replayData";
 import { Parser } from "htmlparser2";
 import { readFont } from "../fontFormat";
 import { isGif, MAX_GIF_DEMO_BYTES, readDemoGif } from "../gifFormat";
@@ -925,6 +927,12 @@ export async function verifyCardImages(
       })),
     )
     .filter(({ src }) => src !== "" && !isUrl(src));
+  const replays = namesAppPart(body, "replay");
+  if (replays && found.data.length === 0) {
+    throw new Error(
+      `${DATA_REFUSED}: the replay part draws the file named by a <script type="application/json" src="<path>"></script> beside its reference, inside the same <figure>; this body names none.`,
+    );
+  }
   const data = found.data
     .map((tag) => ({ tag, src: attribute(tag, "src")?.trim() ?? "" }))
     .filter(({ src }) => src !== "" && !isUrl(src));
@@ -1033,6 +1041,16 @@ export async function verifyCardImages(
       if (total > MAX_CARD_PICTURE_BYTES) throw tooMuch();
     }
     dataFiles.set(src, read);
+  }
+  if (replays) {
+    for (const { src, bytes } of dataFiles.values()) {
+      const replay = readReplayText(bytes.toString("utf8"));
+      if ("problem" in replay) {
+        throw new Error(
+          `${DATA_REFUSED}: ${src} is not replay data the app draws: ${replay.problem}`,
+        );
+      }
+    }
   }
 
   await mkdir(root.dir, { recursive: true });

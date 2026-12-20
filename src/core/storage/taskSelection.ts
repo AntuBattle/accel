@@ -1,4 +1,4 @@
-import { foldForSearch } from "@shared/searchText";
+import { foldForSearch, matchesEveryWord, searchWords } from "@shared/searchText";
 import { taskStatusSchema } from "@shared/tasks";
 import type { TaskQueryInput } from "../tasks/taskQuery";
 import type { AppDatabase } from "./db";
@@ -29,8 +29,35 @@ const registered = new WeakSet<AppDatabase>();
 export function registerTaskSearch(db: AppDatabase): void {
   if (registered.has(db)) return;
   db.function("task_search_fold", { deterministic: true }, (value: string) => foldForSearch(value));
+  db.function(
+    "task_search_matches",
+    { deterministic: true },
+    (
+      words: string,
+      key: string | null,
+      title: string | null,
+      goal: string | null,
+      capturedWords: string | null,
+      outcomeSummary: string | null,
+      outcome: string | null,
+    ) =>
+      matchesEveryWord(JSON.parse(words) as string[], [
+        key,
+        title,
+        goal,
+        capturedWords,
+        outcomeSummary,
+        outcome,
+      ])
+        ? 1
+        : 0,
+  );
   registered.add(db);
 }
+
+/** One matcher for every status and surface: see `matchesEveryWord`. */
+const TASK_WORDS_SQL =
+  "task_search_matches(?, key, title, goal, CASE WHEN json_valid(intent_json) THEN json_extract(intent_json, '$.userWords') END, outcome_summary, outcome)";
 
 const STATUS_ORDER = { active: 0, open: 1, done: 2, dropped: 3 };
 type Match = {
@@ -69,12 +96,10 @@ export function selectTasks(db: AppDatabase, input: TaskSelectionInput): TaskSel
       `id ${input.side_effect ? "IN" : "NOT IN"} (SELECT task_id FROM task_placement_requests WHERE json_type(value_json, '$.side_effect') = 'true')`,
     );
   }
-  const needle = input.text?.trim();
-  if (needle) {
-    where.push(
-      "(instr(task_search_fold(title), ?) > 0 OR instr(task_search_fold(COALESCE(goal, '')), ?) > 0)",
-    );
-    params.push(foldForSearch(needle), foldForSearch(needle));
+  const words = searchWords(input.text ?? "");
+  if (words.length > 0) {
+    where.push(`${TASK_WORDS_SQL} = 1`);
+    params.push(JSON.stringify(words));
   }
   const matches = prepared(
     db,
@@ -105,24 +130,22 @@ type ClosedMatch = { id: string; closed_at: number | null; created_at: number; s
 /**
  * Closed work the board does not list - dropped work of any age, any work
  * closed before `recentFrom`, and a question, decision or operation closed
- * within the window - whose key, title or goal holds the folded text, newest
+ * within the window - whose key, title, goal, the captain's words, outcome summary or outcome holds every typed word, newest
  * closed first, at most `limit`. SQLite seeks the closed rows and matches
  * them, so only the matches' ids leave this read: the record process answers
  * the window's searches with it, off the main thread (docs/task-record.md).
  */
 export function selectClosedTasks(db: AppDatabase, input: ClosedTaskSearchInput): ClosedTaskSearch {
-  const needle = foldForSearch(input.text.trim());
-  if (!needle) return { ids: [] };
+  const words = searchWords(input.text);
+  if (words.length === 0) return { ids: [] };
   registerTaskSearch(db);
   const matches = prepared(
     db,
     `SELECT id, closed_at, created_at, seq FROM task_records
      WHERE status IN ('done', 'dropped')
        AND (status = 'dropped' OR kind <> 'work' OR COALESCE(closed_at, 0) < ?)
-       AND (instr(task_search_fold(COALESCE(key, '')), ?) > 0
-         OR instr(task_search_fold(title), ?) > 0
-         OR instr(task_search_fold(COALESCE(goal, '')), ?) > 0)`,
-  ).all(input.recentFrom, needle, needle, needle) as ClosedMatch[];
+       AND ${TASK_WORDS_SQL} = 1`,
+  ).all(input.recentFrom, JSON.stringify(words)) as ClosedMatch[];
   // Sorting the compact matches here keeps SQLite from a temporary sort.
   matches.sort(
     (a, b) =>

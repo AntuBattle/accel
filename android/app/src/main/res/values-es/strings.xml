@@ -4495,6 +4495,9 @@
     <string name="planNeedTaskMergedFor">%1$s «%2$s» se fusione (para %3$s)</string>
     <string name="planPartAnswers">Encuentra la respuesta y no cambia nada</string>
     <string name="planPartCareful">Construir la parte %1$s con una revisión cuidadosa</string>
+    <string name="planPartLater">Espera en pendientes a que pulses Iniciar</string>
+    <string name="planPartLaterAfter">Espera en pendientes a que pulses Iniciar, y empieza solo cuando %1$s</string>
+    <string name="planPartLaterAfterAll">Espera en pendientes a que pulses Iniciar, y empieza solo cuando ocurra todo esto:</string>
     <string name="planPartOnlyIf">Solo si eliges «%1$s»</string>
     <string name="planPartPlansFirst">Primero planifica y te pregunta antes de construir</string>
     <string name="planPartStartsAfter">Empieza cuando %1$s</string>
@@ -4908,6 +4911,18 @@
     <string name="recordTagsEdit">Editar etiquetas</string>
     <string name="recordTagsFailed">No se pudo guardar tu cambio en las etiquetas.</string>
     <string name="recordTagsNone">Sin etiquetas</string>
+    <string name="recordTreeAnswer">%2$s: %1$s</string>
+    <string name="recordTreeChose">Elegiste %1$s</string>
+    <string name="recordTreeDecisions">Decisiones</string>
+    <string name="recordTreeDone">Hecho</string>
+    <string name="recordTreeLabel">Árbol de partes</string>
+    <string name="recordTreeLater">Después</string>
+    <string name="recordTreeNow">Ahora</string>
+    <plurals name="recordTreeStopped">
+        <item quantity="one">%1$s detenida</item>
+        <item quantity="many">%1$s detenidas</item>
+        <item quantity="other">%1$s detenidas</item>
+    </plurals>
     <string name="recordTryAgain">Volver a intentar</string>
     <string name="recordUndated">Sin fecha · %1$s</string>
     <string name="recordUnreadable">No se pudo leer este registro.</string>
@@ -7483,7 +7498,7 @@
     <string name="settingsSubscriptionsOneAtATime">una a la vez</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">una a la vez · ninguna activa</string>
     <string name="settingsSubscriptionsPaused">en pausa</string>
-    <string name="settingsSubscriptionsPersonalResourcesDescription">Las nuevas conversaciones de los tripulantes usan las instrucciones y habilidades globales de la computadora donde vive tu primer oficial, junto con las habilidades de los plugins de agente que activaste allí. Otras computadoras que ejecutan trabajo guardan una copia, que se vuelve a enviar solo cuando cambia. Las reglas de la tripulación rigen la entrega; tu archivo orienta el estilo y el criterio.</string>
+    <string name="settingsSubscriptionsPersonalResourcesDescription">Las nuevas conversaciones de los tripulantes y la próxima conversación de tu primer oficial usan las instrucciones y habilidades globales de la computadora donde vive tu primer oficial, junto con las habilidades de los plugins de agente que activaste allí. Tu AGENTS.md y el CLAUDE.md de Claude se leen juntos. Otras computadoras que ejecutan trabajo guardan una copia, que se vuelve a enviar solo cuando cambia. Las reglas de la tripulación rigen la entrega; tus archivos orientan el estilo y el criterio.</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">Instrucciones y habilidades globales</string>
     <string name="settingsSubscriptionsReaderEmpty">Tu lector de asignación no encontró ninguna asignación que mostrar, así que Accel no la mide.</string>
     <string name="settingsSubscriptionsReaderFailed">Tu lector de asignación terminó con un error, así que esta vez no se leyó la asignación.</string>

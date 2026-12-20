@@ -9,6 +9,7 @@ import type { Core } from "@core/index";
 import type { Card } from "@shared/cards";
 import { DEFAULT_SAVED_KEYMAP, type SavedKeymap } from "@shared/keymap";
 import { DEFAULT_SHELL_PREFERENCES, type ShellPreferences } from "@shared/preferences";
+import type { VoiceBackend } from "@shared/voiceBackend";
 import { type Mock, vi } from "vitest";
 import type { StartEntry } from "../../src/main/besideRun";
 import type { PresenceWatch } from "../../src/main/presenceWatch";
@@ -54,6 +55,7 @@ export function commandRun() {
     keys: DEFAULT_SAVED_KEYMAP as SavedKeymap,
     showInDock: true,
     dictation: true,
+    voiceBackend: { kind: "openvino" } as VoiceBackend,
     cards: [] as Card[],
     here: 0,
     focused: 0,
@@ -80,6 +82,11 @@ export function commandRun() {
       case "inf:settings:dictation:set":
         there.dictation = (args[0] as { enabled: boolean }).enabled;
         return { enabled: there.dictation, key: "AltRight" };
+      case "inf:settings:voice-backend:get":
+        return there.voiceBackend;
+      case "inf:settings:voice-backend:set":
+        there.voiceBackend = args[0] as VoiceBackend;
+        return there.voiceBackend;
       case "inf:own-window:here":
         there.here += 1;
         return { ok: true };

@@ -195,6 +195,17 @@
   "recordTagsEdit": "タグを編集",
   "recordTagsFailed": "タグの変更を保存できませんでした。",
   "recordTagsNone": "タグなし",
+  "recordTreeAnswer": "{question}: {labels}",
+  "recordTreeChose": "選択: {label}",
+  "recordTreeDecisions": "決定",
+  "recordTreeDone": "完了",
+  "recordTreeLabel": "パートのツリー",
+  "recordTreeLater": "あとで",
+  "recordTreeNow": "今",
+  "recordTreeStopped": {
+    "plural": "count",
+    "other": "停止 {count} 件"
+  },
   "recordTryAgain": "もう一度試す",
   "recordUndated": "日付なし · {summary}",
   "recordUnreadable": "この記録を読み取れませんでした。",

@@ -5,11 +5,13 @@ import { nowGroupOf } from "@shared/nowPanel";
 import { partWordOf, recordAttentionOf, recordClosedLineOf } from "@shared/recordAttention";
 import { taskStatusOf } from "@shared/taskPresentation";
 import type { TaskDetail, TaskView } from "@shared/tasks";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Age, useMinute } from "../design/core/TaskFacts";
 import { TaskStatusMark } from "../design/core/TaskStatusMark";
 import { openTaskFromKey } from "../plugins/point/openTask";
-import { KeyedText, useKeyRest } from "./TaskKey";
+import { usePartRest } from "./partRest";
+import { RecordTree } from "./RecordTree";
+import { KeyedText } from "./TaskKey";
 import "./recordHead.css";
 
 /**
@@ -243,7 +245,7 @@ function RecordParts({
         </span>
       </summary>
       <div className="parts-body">
-        {folds && (
+        {folds && !detail.tree && (
           <button
             type="button"
             className="closed-fold"
@@ -254,11 +256,15 @@ function RecordParts({
             {m.recordPartsClosedFold({ count: closedParts.length })}
           </button>
         )}
-        <ul className="parts">
-          {shown.map((part) => (
-            <PartRow key={part.id} part={part} />
-          ))}
-        </ul>
+        {detail.tree && detail.tree.nodes.length > 0 ? (
+          <RecordTree detail={detail} tree={detail.tree} />
+        ) : (
+          <ul className="parts">
+            {shown.map((part) => (
+              <PartRow key={part.id} part={part} />
+            ))}
+          </ul>
+        )}
       </div>
     </details>
   );
@@ -270,12 +276,7 @@ function RecordParts({
  * captain's own - opens its record.
  */
 function PartRow({ part }: { part: TaskView }) {
-  const rest = useKeyRest(part.id);
-  const rested = useRef(false);
-  const restOn = (anchor: HTMLElement | null) => {
-    rested.current = anchor !== null;
-    rest(anchor);
-  };
+  const { restOn, handlers } = usePartRest(part.id);
   const key = part.key || part.id;
   return (
     <li>
@@ -284,25 +285,7 @@ function PartRow({ part }: { part: TaskView }) {
         className="part"
         data-record-part={key}
         data-closed={isClosed(part) ? "" : undefined}
-        onPointerEnter={(event) => restOn(event.currentTarget)}
-        onPointerLeave={() => restOn(null)}
-        onPointerDown={() => restOn(null)}
-        onFocus={(event) => {
-          const row = event.currentTarget;
-          if (!row.matches(":focus-visible")) return;
-          // Once the window has brought the row into view, where its summary goes.
-          requestAnimationFrame(() =>
-            requestAnimationFrame(() => {
-              if (row.ownerDocument.activeElement === row) restOn(row);
-            }),
-          );
-        }}
-        onBlur={() => restOn(null)}
-        onKeyDown={(event) => {
-          if (event.key !== "Escape" || !rested.current) return;
-          event.stopPropagation();
-          restOn(null);
-        }}
+        {...handlers}
         onClick={(event) => {
           if (!event.nativeEvent.isTrusted) return;
           restOn(null);

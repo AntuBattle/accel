@@ -118,10 +118,11 @@ A tab appears only once the task has something to show there.
 
 ## A task split into parts
 
-On the **Info** tab of a task split into parts, the **Parts** row counts the closed parts and lists every part with its status, in the order they were filed.
-Press the count to fold the list away, and press it again to open it.
-Past eight parts, the closed ones fold behind one line you can open.
-To open a part's card, click the part, or move to it with the keyboard and press Enter; start it or answer it there.
+On the **Info** tab of a task split into parts, the **Parts** row counts the closed parts and shows the whole tree under the task: its parts, their parts, and so on at any depth.
+Parts sort into **Now** (started, queued or waiting on you), **Later** (waiting for your Start) and **Done**, and stopped parts fold into one row at the end of Done.
+Press the count to fold the tree away, and press it again to open it.
+To move through the tree with the keyboard, press Tab to reach it, ↑ and ↓ to move between parts, → to open a part's parts, ← to go back to the part it belongs to, and Enter to open the part's card; start it or answer it there.
+Below the tree, **Decisions** lists what you chose on the cards of tasks in it.
 
 A task in your backlog whose parts do the work never asks for its own **Start**.
 The top of its **Info** tab says what its parts wait on instead, such as "Its last part waits for your Start", and the task closes by itself once its parts close.

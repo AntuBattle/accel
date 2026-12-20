@@ -204,6 +204,34 @@ export function tagWaitRefusal(
 }
 
 /**
+ * A later part starts only on the captain's Start, so it waits on no outside
+ * event or tag of its own, and nothing the plan files waits on it: a wait on
+ * work that may never start would hold that work forever.
+ */
+function laterPartRefusal(
+  part: PlanPart,
+  parts: readonly PlanPart[],
+  stepNeeds: Readonly<Record<string, readonly string[]>>,
+): string | undefined {
+  if (part.later && (part.waits_for || part.moment))
+    // i18n-exempt: served only to the model that declared or files the chain
+    return `part ${part.id} is later, which waits for the captain's Start; leave waits_for and moment off it, since an event or a tag would hold it a second time.`;
+  const waiting = part.needs.find((need) =>
+    parts.some((other) => other.id === need.on && other.later),
+  );
+  if (waiting && !part.later)
+    // i18n-exempt: served only to the model that declared or files the chain
+    return `part ${part.id} needs part ${waiting.on}, which is later, so it would wait for a Start nobody has to give; declare part ${part.id} later too, or drop the need.`;
+  const step = Object.entries(stepNeeds).find(([, needs]) =>
+    needs.some((on) => parts.some((other) => other.id === on && other.later)),
+  );
+  // i18n-exempt: served only to the model that declared or files the chain
+  return step
+    ? `step ${step[0]} has a later part among its prerequisites, so its card would wait for a Start nobody has to give; name only parts that start at approval.`
+    : undefined;
+}
+
+/**
  * Why a declaration cannot stand, or undefined: every id once, every need
  * on a part, a step or another existing task (never the plan or its
  * ancestors), every step's part prerequisite a part, every project known,
@@ -231,6 +259,8 @@ export function planChainRefusal(
     if (part.repo !== undefined && !resolveRepo(deps.repos, part.repo))
       // i18n-exempt: served only to the model that declared or files the chain
       return `part ${part.id} names project ${part.repo}, which is not a project here; name one by its name or id, or leave repo out for the plan's own.`;
+    const unstarted = laterPartRefusal(part, parts, stepNeeds);
+    if (unstarted) return unstarted;
     // i18n-exempt: served only to the model that declared or files the chain
     const unwatched = eventWaitRefusal(deps, `part ${part.id}`, part.waits_for);
     if (unwatched) return unwatched;
@@ -519,7 +549,8 @@ export type PlanPartFiling = {
   blockedBy: string[];
   /** A part that waits for an outside event is filed gated until the event's rule names it. */
   gate?: TaskGate;
-  startPolicy: "when-ready";
+  /** A later part waits in the backlog for the captain's Start; every other part starts when its needs clear. */
+  startPolicy: "when-ready" | "on-request";
   shape: {
     basis: string;
     kind: PlanPartKind;
@@ -634,9 +665,9 @@ export function startPlan(
         // plan itself, which keeps its answered close while its parts carry the work on, so no
         // container task is added. A part in another project stays out: a child lives in its
         // parent's project, so under the plan it would leave its own.
-        const streamParent = (repoId: string | undefined) =>
+        const streamParent = (repoId: string | undefined, later: boolean) =>
           plan.parentId ??
-          (resolved.parts.length >= 2 &&
+          ((resolved.parts.length >= 2 || later) &&
           (!repoId || tasks.projects.forRepo(repoId)?.id === plan.projectId)
             ? planId
             : undefined);
@@ -652,7 +683,7 @@ export function startPlan(
               ? (filed.get(need.on)?.key as string)
               : (tasks.resolve(need.on)?.key as string);
           const repoId = repoOf(part);
-          const parent = streamParent(repoId);
+          const parent = streamParent(repoId, part.later === true);
           // An answer part never merges, so a need on it waits for its answer; every other
           // wait of a tag-moment part, a side-effect task, needs the merge.
           const waitsForMerge = (need: PlanNeed) =>
@@ -690,7 +721,7 @@ export function startPlan(
                 {
                   kind: "free",
                   // i18n-exempt: served only to the model that declared or files the chain
-                  text: `Part ${part.id} of ${plan.key}'s approved plan, filed as approved. It needs: ${named.length ? named.join(", ") : "nothing, so it starts at approval"}.`,
+                  text: `Part ${part.id} of ${plan.key}'s approved plan, filed as approved. It needs: ${named.length ? named.join(", ") : part.later ? "nothing" : "nothing, so it starts at approval"}${part.later ? "; the plan puts it off, so it waits in the backlog for the captain's Start" : ""}.`,
                 },
               ],
             },
@@ -701,7 +732,7 @@ export function startPlan(
             ...(part.waits_for
               ? { gate: { kind: "at-time" as const, reason: part.waits_for.why } }
               : {}),
-            startPolicy: "when-ready",
+            startPolicy: part.later ? "on-request" : "when-ready",
             shape: {
               basis: planId,
               // A part saved before kinds were asked for builds.

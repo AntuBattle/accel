@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "card-authoring-hash-accel",
+      "reason": "Re-pins a unit test's hash of the card authoring rules after Accel's brand rename changed one word in them; what the crew is told and what a person sees are unchanged."
+    }
+  ]
+}

@@ -85278,6 +85278,172 @@
               ]
             }
           },
+          "tree": {
+            "type": "object",
+            "properties": {
+              "nodes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "parentId": {
+                      "type": "string"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "shortTitle": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "active",
+                        "done",
+                        "dropped"
+                      ]
+                    },
+                    "closedReason": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "landed",
+                            "merged",
+                            "released",
+                            "answered",
+                            "settled",
+                            "finished",
+                            "cancelled",
+                            "discarded",
+                            "failed",
+                            "superseded"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "group": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "waiting",
+                            "working",
+                            "queued",
+                            "backlog",
+                            "landed"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "mark": {
+                      "type": "string",
+                      "enum": [
+                        "backlog",
+                        "queued",
+                        "starting",
+                        "working",
+                        "idle",
+                        "interrupted",
+                        "waiting",
+                        "done",
+                        "dropped"
+                      ]
+                    },
+                    "word": {
+                      "type": "string"
+                    },
+                    "wait": {
+                      "type": "string"
+                    },
+                    "parts": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "parentId",
+                    "key",
+                    "title",
+                    "status",
+                    "closedReason",
+                    "group",
+                    "mark",
+                    "word",
+                    "parts"
+                  ]
+                }
+              },
+              "choices": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "taskId": {
+                      "type": "string"
+                    },
+                    "cardId": {
+                      "type": "string"
+                    },
+                    "cardTitle": {
+                      "type": "string"
+                    },
+                    "chosen": {
+                      "type": "string"
+                    },
+                    "answers": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "question": {
+                            "type": "string"
+                          },
+                          "labels": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "question",
+                          "labels"
+                        ]
+                      }
+                    },
+                    "at": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "taskId",
+                    "cardId",
+                    "cardTitle",
+                    "answers",
+                    "at"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "nodes",
+              "choices"
+            ]
+          },
           "liveValidation": {
             "type": "object",
             "properties": {
@@ -141925,6 +142091,10 @@
                             "event",
                             "why"
                           ]
+                        },
+                        "later": {
+                          "type": "boolean",
+                          "const": true
                         },
                         "moment": {
                           "type": "string",

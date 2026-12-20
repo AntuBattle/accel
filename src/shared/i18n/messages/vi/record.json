@@ -195,6 +195,17 @@
   "recordTagsEdit": "Sửa nhãn",
   "recordTagsFailed": "Không thể lưu thay đổi đối với các nhãn.",
   "recordTagsNone": "Chưa gắn nhãn",
+  "recordTreeAnswer": "{question}: {labels}",
+  "recordTreeChose": "Đã chọn {label}",
+  "recordTreeDecisions": "Quyết định",
+  "recordTreeDone": "Xong",
+  "recordTreeLabel": "Cây các phần",
+  "recordTreeLater": "Sau",
+  "recordTreeNow": "Bây giờ",
+  "recordTreeStopped": {
+    "plural": "count",
+    "other": "{count} đã dừng"
+  },
   "recordTryAgain": "Thử lại",
   "recordUndated": "Không ghi ngày · {summary}",
   "recordUnreadable": "Không thể đọc hồ sơ này.",

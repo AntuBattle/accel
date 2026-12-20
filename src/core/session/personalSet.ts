@@ -297,16 +297,16 @@ function listSet(
   enabled: EnabledClaudePlugins | undefined,
   extraBytes = 0,
 ): {
-  instructions: PersonalFile | undefined;
+  instructions: PersonalFile[];
   listed: Listed[];
   left: string[];
 } {
   const read = personalResources(home, new Set(), { enabled });
   let bytes = extraBytes;
-  let instructions: PersonalFile | undefined;
-  if (read.instructions) {
-    const data = Buffer.from(read.instructions.content, "utf8");
-    instructions = { path: posix(relative(home, read.instructions.path)), data, exec: false };
+  const instructions: PersonalFile[] = [];
+  for (const file of read.instructionFiles) {
+    const data = Buffer.from(file.content, "utf8");
+    instructions.push({ path: posix(relative(home, file.path)), data, exec: false });
     bytes += data.length;
   }
   const listed: Listed[] = [];
@@ -379,7 +379,7 @@ export function personalSetVersion(
     sha(file.data),
     file.exec,
   ]);
-  if (instructions) entries.push([instructions.path, sha(instructions.data), false]);
+  for (const file of instructions) entries.push([file.path, sha(file.data), false]);
   const kept = new Set<string>();
   for (const file of listed) {
     kept.add(file.abs);
@@ -417,7 +417,7 @@ export function personalSetFiles(
   const fit = extraWithinBudget(extra);
   const { instructions, listed, left: skills } = listSet(home, enabled, fit.bytes);
   const left = [...fit.left, ...skills];
-  const files: PersonalFile[] = [...fit.files, ...(instructions ? [instructions] : [])];
+  const files: PersonalFile[] = [...fit.files, ...instructions];
   for (const file of listed) {
     try {
       files.push({ path: file.path, data: readListed(file), exec: file.exec });

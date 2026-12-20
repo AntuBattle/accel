@@ -32,6 +32,8 @@ source:
     "b8d71a7e044ef381"
   "#links-in-a-card":
     "385e226415cbfc72"
+  "#replays-in-a-card":
+    "33bfe864aca90a7a"
   "#merge-cards":
     "2d88f0eeb6edcf79"
   "#critique-a-plan":
@@ -257,6 +259,13 @@ Vale para endereços que começam com https:// e para endereços http:// do seu 
 Um endereço longo quebra a linha dentro do cartão.
 Um endereço que o app não consegue abrir fica como texto, no cartão e na conversa, para nunca parecer um link que não faz nada.
 Um endereço na conversa de um cartão, nas suas respostas e nas da tripulação, abre do mesmo jeito.
+
+## Reprises em um cartão {#replays-in-a-card}
+
+Um tripulante pode mostrar uma execução como uma reprise dentro de um cartão: uma grade com um quadrado para cada item, ou uma linha do tempo com uma linha para cada item.
+Ela abre na execução terminada. Pressione **Play** para ver uma vez desde o início, ou arraste o controle deslizante até qualquer etapa.
+**Previous step** e **Next step**, ou ← e →, avançam uma etapa, e Home e End vão para o início e para o fim.
+Cada etapa mostra suas próprias palavras e quantos itens estão em cada estado.
 
 ## Cartões de mesclagem {#merge-cards}
 

@@ -3762,6 +3762,9 @@
 "planNeedTaskMergedFor" = "%1$@「%2$@」がマージされる（%3$@のため）";
 "planPartAnswers" = "答えを見つけ、何も変更しません";
 "planPartCareful" = "パート%1$@を慎重なレビュー付きで作る";
+"planPartLater" = "バックログで、あなたの開始を待ちます";
+"planPartLaterAfter" = "バックログで、あなたの開始を待ちます。%1$@と開始します";
+"planPartLaterAfterAll" = "バックログで、あなたの開始を待ちます。次のすべてが済むと開始します：";
 "planPartOnlyIf" = "「%1$@」を選んだ場合のみ";
 "planPartPlansFirst" = "先に計画を立て、作成する前に確認します";
 "planPartStartsAfter" = "%1$@と開始します";
@@ -4020,6 +4023,13 @@
 "recordTagsEdit" = "タグを編集";
 "recordTagsFailed" = "タグの変更を保存できませんでした。";
 "recordTagsNone" = "タグなし";
+"recordTreeAnswer" = "%2$@: %1$@";
+"recordTreeChose" = "選択: %1$@";
+"recordTreeDecisions" = "決定";
+"recordTreeDone" = "完了";
+"recordTreeLabel" = "パートのツリー";
+"recordTreeLater" = "あとで";
+"recordTreeNow" = "今";
 "recordTryAgain" = "もう一度試す";
 "recordUndated" = "日付なし · %1$@";
 "recordUnreadable" = "この記録を読み取れませんでした。";
@@ -6330,7 +6340,7 @@
 "settingsSubscriptionsOneAtATime" = "一度に1つ";
 "settingsSubscriptionsOneAtATimeNoneActive" = "一度に1つ · アクティブなし";
 "settingsSubscriptionsPaused" = "一時停止中";
-"settingsSubscriptionsPersonalResourcesDescription" = "新しい乗組員の会話では、一等航海士がいるコンピューターの全体の指示とスキルと、そこでオンにしたエージェントプラグインのスキルを使います。作業を実行するほかのコンピューターはその写しを持ち、変更されたときだけ送り直されます。届け方は乗組員のルールが決め、あなたのファイルは書き方と判断の指針になります。";
+"settingsSubscriptionsPersonalResourcesDescription" = "新しい乗組員の会話と、一等航海士の次の会話では、一等航海士がいるコンピューターの全体の指示とスキルと、そこでオンにしたエージェントプラグインのスキルを使います。AGENTS.md と Claude の CLAUDE.md は一緒に読まれます。作業を実行するほかのコンピューターはその写しを持ち、変更されたときだけ送り直されます。届け方は乗組員のルールが決め、あなたのファイルは書き方と判断の指針になります。";
 "settingsSubscriptionsPersonalResourcesTitle" = "全体の指示とスキル";
 "settingsSubscriptionsReaderEmpty" = "利用枠リーダーが表示できる利用枠を見つけなかったため、Accel はこの利用枠を測りません。";
 "settingsSubscriptionsReaderFailed" = "利用枠リーダーがエラーで終了したため、今回は利用枠を読み取れませんでした。";

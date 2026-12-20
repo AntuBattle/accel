@@ -32,6 +32,8 @@ source:
     "b8d71a7e044ef381"
   "#links-in-a-card":
     "385e226415cbfc72"
+  "#replays-in-a-card":
+    "33bfe864aca90a7a"
   "#merge-cards":
     "2d88f0eeb6edcf79"
   "#critique-a-plan":
@@ -257,6 +259,13 @@ Nó nhận các địa chỉ bắt đầu bằng https://, và các địa chỉ
 Một địa chỉ dài sẽ xuống dòng bên trong thẻ.
 Một địa chỉ mà ứng dụng không mở được sẽ giữ nguyên là chữ, trong thẻ và trong chuỗi trao đổi, để không bao giờ trông như một liên kết không làm gì cả.
 Một địa chỉ trong chuỗi trao đổi của thẻ, trong câu trả lời của bạn và của thủy thủ đoàn, cũng mở theo cách đó.
+
+## Phát lại trong một thẻ {#replays-in-a-card}
+
+Một thành viên phi hành đoàn có thể cho xem một lượt chạy dưới dạng phát lại ngay trong thẻ: một lưới với mỗi mục là một ô vuông, hoặc một dòng thời gian với mỗi mục là một hàng.
+Nó mở ra ở lượt chạy đã hoàn tất. Nhấn **Play** để xem một lần từ đầu, hoặc kéo thanh trượt đến bất kỳ bước nào.
+**Previous step** và **Next step**, hoặc ← và →, di chuyển một bước, còn Home và End nhảy tới đầu và cuối.
+Mỗi bước hiển thị lời của riêng nó và số mục ở từng trạng thái.
 
 ## Thẻ gộp {#merge-cards}
 

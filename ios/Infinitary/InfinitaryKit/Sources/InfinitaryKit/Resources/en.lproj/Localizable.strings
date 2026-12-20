@@ -3762,6 +3762,9 @@
 "planNeedTaskMergedFor" = "%1$@ “%2$@” merges, for %3$@";
 "planPartAnswers" = "Finds the answer and changes nothing";
 "planPartCareful" = "Build part %1$@ with a careful review";
+"planPartLater" = "Waits in the backlog for your Start";
+"planPartLaterAfter" = "Waits in the backlog for your Start, and starts only once %1$@";
+"planPartLaterAfterAll" = "Waits in the backlog for your Start, and starts only once all of these:";
 "planPartOnlyIf" = "Only if you choose “%1$@”";
 "planPartPlansFirst" = "Plans first, and asks you before it builds";
 "planPartStartsAfter" = "Starts after %1$@";
@@ -4020,6 +4023,13 @@
 "recordTagsEdit" = "Edit tags";
 "recordTagsFailed" = "Your change to the tags could not be saved.";
 "recordTagsNone" = "No tags";
+"recordTreeAnswer" = "%2$@: %1$@";
+"recordTreeChose" = "Chose %1$@";
+"recordTreeDecisions" = "Decisions";
+"recordTreeDone" = "Done";
+"recordTreeLabel" = "Parts tree";
+"recordTreeLater" = "Later";
+"recordTreeNow" = "Now";
 "recordTryAgain" = "Try again";
 "recordUndated" = "Undated · %1$@";
 "recordUnreadable" = "This record could not be read.";
@@ -6330,7 +6340,7 @@
 "settingsSubscriptionsOneAtATime" = "one at a time";
 "settingsSubscriptionsOneAtATimeNoneActive" = "one at a time · none active";
 "settingsSubscriptionsPaused" = "paused";
-"settingsSubscriptionsPersonalResourcesDescription" = "New crewmate sessions use the global instructions and skills of the computer where your first mate lives, with the skills of the agent plugins you turned on there. Other computers that run work keep a copy, sent again only when it changes. Crew rules govern delivery; your file guides style and judgment.";
+"settingsSubscriptionsPersonalResourcesDescription" = "New crewmate sessions and your first mate's next conversation use the global instructions and skills of the computer where your first mate lives, with the skills of the agent plugins you turned on there. Your AGENTS.md and Claude CLAUDE.md are read together. Other computers that run work keep a copy, sent again only when it changes. Crew rules govern delivery; your files guide style and judgment.";
 "settingsSubscriptionsPersonalResourcesTitle" = "Global instructions and skills";
 "settingsSubscriptionsReaderEmpty" = "Your allowance reader found no allowance to show, so Accel doesn't measure it.";
 "settingsSubscriptionsReaderFailed" = "Your allowance reader stopped with an error, so the allowance wasn't read this time.";
