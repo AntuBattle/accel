@@ -299,6 +299,7 @@ describe("a signed-in browser", () => {
     const t = setup({ signedIn: true });
     dirs.push(t.evidence);
     await t.recorder.start("t1", { reason: "demo" });
+    await advance(300);
     t.frame("before");
     await advance(500);
     t.setNodes(withCardNumber());
@@ -320,6 +321,7 @@ describe("a signed-in browser", () => {
     const t = setup({ signedIn: true });
     dirs.push(t.evidence);
     await t.recorder.start("t1", { reason: "demo" });
+    await advance(300);
     t.frame("before");
     await advance(500);
     t.setNodes(withCardNumber());
@@ -340,6 +342,7 @@ describe("a signed-in browser", () => {
     const t = setup({ signedIn: true });
     dirs.push(t.evidence);
     await t.recorder.start("t1", { reason: "demo" });
+    await advance(300);
     t.frame("before");
     await advance(500);
     t.setNodes(withCardNumber());
@@ -358,6 +361,29 @@ describe("a signed-in browser", () => {
     await t.recorder.stop("t1", { name: "mid-read" });
     const pictures = t.enc.pushes.filter((push) => push !== "again");
     expect(pictures).toEqual(["before", "after"]);
+  });
+
+  it("does not encode a signed-in recording's first picture before two looks have read the page", async () => {
+    const t = setup({ signedIn: true });
+    dirs.push(t.evidence);
+    await t.recorder.start("t1", { reason: "demo" });
+    // Drawn before the first look has read the page, so it may show what the page has already left.
+    t.frame("stale");
+    await advance(500);
+    t.frame("fresh");
+    await advance(500);
+    await t.recorder.stop("t1", { name: "first" });
+    expect(t.enc.pushes.filter((push) => push !== "again")).toEqual(["fresh"]);
+  });
+
+  it("says plainly that nothing was recorded when no picture came in", async () => {
+    const t = setup({ signedIn: true });
+    dirs.push(t.evidence);
+    await t.recorder.start("t1", { reason: "demo" });
+    await advance(500);
+    const saved = await t.recorder.stop("t1", { name: "empty" });
+    expect(saved.refused).toBeDefined();
+    expect(saved.text).toContain("no picture was recorded");
   });
 
   it("ends a recording whose browser signs in after it started without a reason, keeping what it saw", async () => {
@@ -379,6 +405,7 @@ describe("a signed-in browser", () => {
     const t = setup({ signedIn: true });
     dirs.push(t.evidence);
     await t.recorder.start("t1", { reason: "demo" });
+    await advance(300);
     t.frame("before");
     await advance(300);
     t.setNodes(withKey());

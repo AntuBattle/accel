@@ -168,8 +168,8 @@ export class PageRecorder {
       site,
       looking: false,
       signedAtStart: signedIn(browser),
-      // The page was clean to the person who started the recording; the first look confirms it.
-      cleanLooks: 2,
+      // A browser that never signed in withholds nothing, so its first picture needs no clean looks.
+      cleanLooks: signedIn(browser) ? 0 : 2,
     };
     this.runs.set(taskId, run);
     run.unwatch = this.watch(taskId, (frame) => {
@@ -210,6 +210,12 @@ export class PageRecorder {
     this.end(run, "you stopped it");
     this.runs.delete(taskId);
     const finished = await run.finished;
+    if (run.frames === 0) {
+      return refused(
+        // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
+        `Did not save the recording: no picture was recorded, because the page did not change while it ran or held back what it showed. Start it again with ${browserCommand("record start")} and change the page.`,
+      );
+    }
     if (!finished || !finished.ok) {
       return refused(
         // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
