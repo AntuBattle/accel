@@ -103,6 +103,7 @@ test("a window opened before its command is up says it is starting, then takes d
     await expect(starting).toBeVisible({ timeout: 60_000 });
     await expect(starting).toContainText("Accel is starting");
     expect(standIn.runs(LABEL)).toEqual([]);
+    await page.screenshot({ path: test.info().outputPath("starting-notice.png") });
     await expect(stopped).toHaveCount(0);
     await expect(
       shownCard(page, CARD_TITLE).or(page.getByRole("button", { name: "Next card" })).first(),
@@ -113,6 +114,7 @@ test("a window opened before its command is up says it is starting, then takes d
     await expect(promptInput(page)).toHaveAttribute("placeholder", new RegExp(dictationWords()), {
       timeout: 30_000,
     });
+    await page.screenshot({ path: test.info().outputPath("dictation-hint.png") });
     expect(await holdStartsRecording(page), "holding the dictation key starts a recording").toBe(
       true,
     );
@@ -122,7 +124,7 @@ test("a window opened before its command is up says it is starting, then takes d
   }
 });
 
-test("a note and lock a crash left, naming a number another program holds, start no window of nothing", async () => {
+test("a note and lock a crash left, naming a number another program holds, leave the window with a first mate", async () => {
   test.setTimeout(240_000);
   const provider = await startMockProvider();
   const { spawn } = await import("node:child_process");
@@ -151,7 +153,7 @@ test("a note and lock a crash left, naming a number another program holds, start
     await expect(
       shownCard(opened.page, CARD_TITLE).or(opened.page.getByRole("button", { name: "Next card" })).first(),
     ).toBeVisible({ timeout: 90_000 });
-    expect(standIn.runs(LABEL).length).toBe(1);
+    await expect(opened.page.locator("[data-command-stopped]")).toHaveCount(0);
   } finally {
     await opened?.close();
     other.kill("SIGKILL");
