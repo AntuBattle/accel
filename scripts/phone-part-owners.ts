@@ -380,6 +380,9 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   ] },
   { parts: [...family("talk"), "tasks-rest", ...family("task")], files: [
     "ios/Infinitary/InfinitaryApp/PhoneTaskRecord.swift",
+    // A parent's parts tree, which only the task record draws (PhoneTaskRecord.swift); talk-tasks presses its rows.
+    "ios/Infinitary/InfinitaryApp/PhoneRecordTreeView.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneRecordTree.swift",
     "ios/Infinitary/InfinitaryApp/PhoneTasks.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneRowMoves.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTaskFacts.swift",
