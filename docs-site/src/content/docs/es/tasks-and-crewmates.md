@@ -112,8 +112,8 @@ Para leer en palabras el estado de una tarea y su motivo, deja el puntero sobre 
 Para una vista más completa, presiona **Abrir el tablero de tareas** en el encabezado de Tareas.
 El tablero muestra Esperándote arriba, y luego cuatro columnas: Pendientes, En cola, Trabajando y Esperando otro trabajo.
 
-<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="El tablero de tareas: una fila con las etiquetas del proyecto, una tarea que te espera arriba, y luego las columnas Backlog, Queued y Working." width="876" height="493" />
-<img class="picture-light" src="/pictures/task-board-light.webp" alt="El tablero de tareas: una fila con las etiquetas del proyecto, una tarea que te espera arriba, y luego las columnas Backlog, Queued y Working." width="876" height="493" />
+<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="El tablero de tareas: dos tareas que te esperan arriba, y luego las columnas Backlog, En cola, En curso y Esperando otro trabajo." width="1118" height="629" />
+<img class="picture-light" src="/pictures/task-board-light.webp" alt="El tablero de tareas: dos tareas que te esperan arriba, y luego las columnas Backlog, En cola, En curso y Esperando otro trabajo." width="1118" height="629" />
 
 Sus vistas también enumeran todos los pendientes, Terminadas · 7 d y el trabajo abandonado esta semana.
 Escribe una clave o un título en **Buscar una tarea** para filtrar todas las columnas, incluido el trabajo terminado más antiguo.

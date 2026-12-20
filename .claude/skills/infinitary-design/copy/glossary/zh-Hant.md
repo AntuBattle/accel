@@ -250,6 +250,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | Use on (an account's setting) | 用於 | Which projects an account may serve; 所有專案 or 選定的專案. |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | 「Use this client for an AI-powered agent」 | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | 使用者 | "as {user}" is 以 {user} 身分, as in 以另一位使用者身分執行. |
+| Waiting on other work (group) | 等待其他工作 | A step for you whose prerequisites have not cleared; never counted as waiting on you. |
 | waiting on others (sub-line under Working) | 等待他人 | |
 | web search (Settings > Intelligence list) | 網頁搜尋 | Exa Free keeps its own name. |
 | where the project lives | 專案所在處 | Used for the host in general; a named host follows 在, as in 在 GitHub 合併. |

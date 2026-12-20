@@ -112,8 +112,8 @@ Para ler em palavras o status de uma tarefa e o motivo dele, deixe o ponteiro so
 Para uma visão mais completa, pressione **Abrir o quadro de tarefas** no topo de Tarefas.
 O quadro mostra Aguardando você no alto e depois quatro colunas: Backlog, Na fila, Trabalhando e Aguardando outro trabalho.
 
-<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="O quadro de tarefas: uma fileira com as etiquetas do projeto, uma tarefa aguardando você no alto e depois as colunas Backlog, Na fila e Trabalhando." width="876" height="493" />
-<img class="picture-light" src="/pictures/task-board-light.webp" alt="O quadro de tarefas: uma fileira com as etiquetas do projeto, uma tarefa aguardando você no alto e depois as colunas Backlog, Na fila e Trabalhando." width="876" height="493" />
+<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="O quadro de tarefas: duas tarefas aguardando você no alto e depois as colunas Backlog, Na fila, Trabalhando e Aguardando outro trabalho." width="1118" height="629" />
+<img class="picture-light" src="/pictures/task-board-light.webp" alt="O quadro de tarefas: duas tarefas aguardando você no alto e depois as colunas Backlog, Na fila, Trabalhando e Aguardando outro trabalho." width="1118" height="629" />
 
 As visualizações dele também listam o backlog inteiro, Concluídas · 7 d e o trabalho abandonado nesta semana.
 Digite uma chave ou um título em **Buscar uma tarefa** para filtrar todas as faixas, inclusive trabalhos concluídos mais antigos.

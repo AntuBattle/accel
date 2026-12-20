@@ -239,6 +239,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | “Use this client for an AI-powered agent” | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | 사용자 | "as {user}" is "{user}(으)로", as in "다른 사용자로 실행" |
 | version | 버전 | Replaces SHA and hash |
+| Waiting on other work (group) | 다른 작업을 기다림 | A step for you whose prerequisites have not cleared; never counted as waiting on you. |
 | waiting on others (sub-line under Working) | 다른 사람을 기다림 | |
 | Waiting on you (board lane) | 선장님을 기다림 | |
 | web search (Settings > Intelligence list) | 웹 검색 | Exa Free keeps its own name. |

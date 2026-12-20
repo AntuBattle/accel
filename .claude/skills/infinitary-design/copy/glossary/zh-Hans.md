@@ -241,6 +241,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | “Use this client for an AI-powered agent” | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | 用户 | "as {user}" is 以 {user} 身份, as in 以另一个用户身份运行. |
 | version | 版本 | Used instead of SHA, hash or head. |
+| Waiting on other work (group) | 等待其他工作 | A step for you whose prerequisites have not cleared; never counted as waiting on you. |
 | waiting on others (sub-line under Working) | 等待他人 | |
 | web search (Settings > Intelligence list) | 网页搜索 | Exa Free keeps its own name. |
 | where the project lives | 项目托管处 | Used instead of remote, origin or upstream. |

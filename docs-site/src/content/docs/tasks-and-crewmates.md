@@ -79,8 +79,8 @@ To read a task's status and its reason in words, rest the pointer on its row, or
 For a fuller view, press **Open task board** in the Tasks header.
 The board shows Waiting on you at the top, then four columns: Backlog, Queued, Working and Waiting on other work.
 
-<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="The task board: a row of the project's tags, one task waiting on you at the top, then the Backlog, Queued and Working columns." width="876" height="493" />
-<img class="picture-light" src="/pictures/task-board-light.webp" alt="The task board: a row of the project's tags, one task waiting on you at the top, then the Backlog, Queued and Working columns." width="876" height="493" />
+<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="The task board: two tasks waiting on you at the top, then the Backlog, Queued, Working and Waiting on other work columns." width="1118" height="629" />
+<img class="picture-light" src="/pictures/task-board-light.webp" alt="The task board: two tasks waiting on you at the top, then the Backlog, Queued, Working and Waiting on other work columns." width="1118" height="629" />
 
 Its views also list the whole backlog, Done · 7d, and work dropped this week.
 Type a key or title in **Find a task** to narrow every lane, including older done work.

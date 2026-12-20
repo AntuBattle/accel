@@ -1,8 +1,8 @@
 # Task board
 
-The task board shows every task the Tasks panel reads as a focused board: Waiting on you above the work not yet done in three columns, Backlog, Queued and Working, and the whole backlog, this week's done work, dropped work and older finds as short paged lists.
+The task board shows every task the Tasks panel reads as a focused board: Waiting on you above the work not yet done in four columns, Backlog, Queued, Working and Waiting on other work, and the whole backlog, this week's done work, dropped work and older finds as short paged lists.
 It never draws more than a page of a lane, so hundreds of tasks never make one long scroll, and every count is the whole lane's.
-It is the Tasks panel opened wide, not a second place to work: the same tasks, the same five names, the same marks, words and reasons (`NowPanel.prompt.md`, "Shared task status"), a click that does what a row's click does, and moves that do what a record's buttons do.
+It is the Tasks panel opened wide, not a second place to work: the same tasks, the same six names, the same marks, words and reasons (`NowPanel.prompt.md`, "Shared task status"), a click that does what a row's click does, and moves that do what a record's buttons do.
 In the app it is the Tasks panel's card (`PanelCard.prompt.md`), `src/panels/now/cards/board.tsx`; the behavior is `docs/task-board.md`.
 
 ## Where it opens
@@ -21,7 +21,7 @@ The first mate's input stays under it.
 
 The surface is the card stack's own, as tall as a card may be, under the panel card's one row of chrome, Tasks and Hide (`PanelCard.prompt.md`); the board's own rows stay while its body scrolls inside.
 
-- **Its row**, over a `--line-1` hairline: the count of every task in Waiting on you and the four lanes of work in mono `--text-xs` `--fg-3`, the project chips, and Find at the right.
+- **Its row**, over a `--line-1` hairline: the count of every task in Waiting on you and the four lanes of work (Backlog, Queued, Working and Waiting on other work) in mono `--text-xs` `--fg-3`, the project chips, and Find at the right.
   Chips are pills in mono `--text-xs`: All projects, then each project's key, shown only when two or more projects have tiles; the pressed one is `--accent-dim` with an `--accent` border.
   Find is a small input ("Find a task") that narrows this board alone by key or title, never the panel; the chip and Find narrow every lane before it is paged.
   While Find on task board has a key, the key sits at the empty field's far end in mono `--text-sm` `--fg-3`, as the placeholder's partner, and goes once the field has focus or words.
@@ -35,7 +35,7 @@ The surface is the card stack's own, as tall as a card may be, under the panel c
 - **Waiting on you**, above every view: its micro label and count, "Cards waiting for you" in `--text-sm` `--fg-3` at the right, and Show all N while more than three wait; then at most three one-line rows (as a list's rows), or "Nothing waits on you".
   Show all N opens its own list, where these rows are not drawn again.
 - A `--line-1` hairline.
-- **Board**: three columns, Backlog, Queued and Working, Backlog led by the tasks that could not start, `--space-3` apart, each after the first with a `--line-1` rule on its left: a micro label and mono count, then a page of five tiles `--space-2` apart, or one quiet line: "Nothing in the backlog", "Nothing queued", "Nothing working".
+- **Board**: four columns, Backlog, Queued, Working and Waiting on other work (the steps for the captain whose state is blocked, never a drop target), Backlog led by the tasks that could not start, `--space-3` apart, each after the first with a `--line-1` rule on its left: a micro label and mono count, then a page of five tiles `--space-2` apart, or one quiet line: "Nothing in the backlog", "Nothing queued", "Nothing working", "Nothing waits on other work".
   Over a hairline at a column's foot, once it has a second page: its range ("6–10 of 12") in mono `--text-xs` `--fg-3` and Previous and Next.
   Five is a page, never a limit on running work.
   Columns sort by priority then oldest first; Working then lists last the tiles that rest, waiting on others before put off by you, with no sub-line of its own.

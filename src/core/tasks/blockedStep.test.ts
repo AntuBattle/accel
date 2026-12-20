@@ -2,8 +2,10 @@ import { countedAs, nowGroupOf } from "@shared/nowPanel";
 import type { RequiredAction } from "@shared/requiredActions";
 import { taskStatusOf } from "@shared/taskPresentation";
 import { describe, expect, it } from "vitest";
+import { indexRank, indexStatus } from "../orchestrator/firstmateContext";
 import { taskProtocolFixture } from "../../../tests/helpers/taskProtocol";
 import { seedTask } from "./seedTask";
+import { queryTasks } from "./taskQuery";
 
 // INA-16's plan, part blocked-step-state: a step whose recorded state is
 // blocked waits on work, not on the captain, so no surface lists or counts it
@@ -102,6 +104,23 @@ describe("a step blocked by its prerequisites", () => {
       f.tasks.delivery.deferCaptainAction(first, { state: "deferred" });
       expect(nowGroupOf(view(first))).toBe("waiting");
       expect(countedAs(view(first))).toBe("waiting");
+    } finally {
+      f.protocol.dispose();
+      f.db.close();
+    }
+  });
+
+  it("reads as waiting on work to the first mate and the tasks reader, and ranks below a ready step", () => {
+    const { f, first, second } = setup();
+    try {
+      const blocked = f.tasks.get(second);
+      const ready = f.tasks.get(first);
+      if (!blocked || !ready) throw new Error("no step record");
+      expect(indexStatus(blocked)).toBe("waiting on its prerequisites");
+      expect(indexRank(blocked)).toBe(2);
+      expect(indexRank(ready)).toBe(0);
+      const row = queryTasks(f.tasks, { ids: [second] }).rows[0];
+      expect(row?.waiting).toMatch(/^Waiting for .+ · /);
     } finally {
       f.protocol.dispose();
       f.db.close();

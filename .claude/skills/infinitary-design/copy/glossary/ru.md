@@ -265,6 +265,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | «Use this client for an AI-powered agent» | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | пользователь | "как {user}"; "Работает как {user}" for running as that user. |
 | version (replaces SHA, hash) | версия | |
+| Waiting on other work (group) | ждёт другой работы | A step for you whose prerequisites have not cleared; never counted as waiting on you. |
 | waiting on others (sub-line under Working) | ждёт других | |
 | Waiting on you (board lane) | Ждёт вас | |
 | web search (Settings > Intelligence list) | веб-поиск | Exa Free keeps its own name. |

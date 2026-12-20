@@ -39,7 +39,7 @@ class PhoneTaskList(
                 is group -> group.title
                 earlier -> PhoneTaskRowWords.earlier
             }
-        /** The Mac's `OPEN_BY_DEFAULT`: Pinned, Waiting on you, Working, Queued and Earlier always show their rows, with no count. */
+        /** The Mac's `OPEN_BY_DEFAULT`: Pinned, Waiting on you, Waiting on other work, Working, Queued and Earlier always show their rows, with no count. */
         val folds: Boolean get() = this == group(PhoneTaskGroup.backlog) || this == group(PhoneTaskGroup.landed)
     }
 

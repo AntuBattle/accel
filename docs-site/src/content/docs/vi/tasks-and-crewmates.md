@@ -112,8 +112,8 @@ Trong mỗi nhóm của Tác vụ, tác vụ khẩn hơn được liệt kê tr�
 Để có cái nhìn đầy đủ hơn, hãy nhấn **Mở bảng tác vụ** ở đầu mục Tác vụ.
 Bảng hiển thị Đang chờ bạn ở trên cùng, rồi bốn cột: Kho chờ, Đang xếp hàng, Đang làm và Đang chờ công việc khác.
 
-<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="Bảng tác vụ: một hàng nhãn của dự án, một tác vụ đang chờ bạn ở trên cùng, rồi các cột Kho chờ, Đang xếp hàng và Đang làm." width="876" height="493" />
-<img class="picture-light" src="/pictures/task-board-light.webp" alt="Bảng tác vụ: một hàng nhãn của dự án, một tác vụ đang chờ bạn ở trên cùng, rồi các cột Kho chờ, Đang xếp hàng và Đang làm." width="876" height="493" />
+<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="Bảng tác vụ: hai tác vụ đang chờ bạn ở trên cùng, rồi các cột Kho chờ, Đang xếp hàng, Đang làm và Đang chờ công việc khác." width="1118" height="629" />
+<img class="picture-light" src="/pictures/task-board-light.webp" alt="Bảng tác vụ: hai tác vụ đang chờ bạn ở trên cùng, rồi các cột Kho chờ, Đang xếp hàng, Đang làm và Đang chờ công việc khác." width="1118" height="629" />
 
 Các chế độ xem của bảng còn liệt kê toàn bộ kho chờ, Xong · 7 ng, và công việc đã bỏ qua trong tuần này.
 Gõ một mã hoặc tiêu đề vào **Tìm một tác vụ** để thu hẹp mọi làn, kể cả công việc đã xong từ lâu hơn.

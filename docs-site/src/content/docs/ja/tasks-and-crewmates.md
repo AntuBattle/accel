@@ -113,8 +113,8 @@ description: タスクとは何か、バックログから完了までどう進�
 もっと詳しく見るには、「タスク」の見出しにある **タスクボードを開く** を押します。
 ボードには、いちばん上に「あなた待ち」、その下にバックログ、待機中、作業中、他の作業待ちの 4 つの列が表示されます。
 
-<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="タスクボード：プロジェクトのタグが並んだ行、いちばん上にあなた待ちのタスクが 1 件、その下にバックログ、待機中、作業中の列。" width="876" height="493" />
-<img class="picture-light" src="/pictures/task-board-light.webp" alt="タスクボード：プロジェクトのタグが並んだ行、いちばん上にあなた待ちのタスクが 1 件、その下にバックログ、待機中、作業中の列。" width="876" height="493" />
+<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="タスクボード：いちばん上にあなた待ちのタスクが 2 件、その下にバックログ、待機中、作業中、他の作業待ちの列。" width="1118" height="629" />
+<img class="picture-light" src="/pictures/task-board-light.webp" alt="タスクボード：いちばん上にあなた待ちのタスクが 2 件、その下にバックログ、待機中、作業中、他の作業待ちの列。" width="1118" height="629" />
 
 表示を切り替えると、バックログ全体、「完了 · 7日」、今週取りやめた作業も一覧できます。
 **タスクを検索** にキーやタイトルを入力すると、以前に完了した作業も含め、すべての列が絞り込まれます。

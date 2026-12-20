@@ -1395,7 +1395,7 @@ function scheduleTextOf(record: ScheduleRecord): string {
 }
 
 /** The status word an index row shows: the record's, or its activity while active. */
-function indexStatus(record: TaskRecord): string {
+export function indexStatus(record: TaskRecord): string {
   if (record.status === "active") return record.activity ?? "active";
   if (record.status === "open") {
     // i18n-exempt: index text served to the model, which stays English.
@@ -1408,7 +1408,7 @@ function indexStatus(record: TaskRecord): string {
 }
 
 /** Index order: needs-you first, then live before closed, then priority, then recency. */
-function indexRank(record: TaskRecord): number {
+export function indexRank(record: TaskRecord): number {
   const needsYou =
     record.status === "open" &&
     !blockedStep(record) &&

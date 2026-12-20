@@ -313,7 +313,7 @@ describe("accel-axi", () => {
     expect(homeRows.cards).toContainEqual(
       expect.objectContaining({ id: cardId, kind: "decision" }),
     );
-    expect(homeRows.tasks).toMatch(/^\d+ waiting on you · \d+ working · /);
+    expect(homeRows.tasks).toMatch(/^\d+ waiting on you · \d+ waiting on other work · \d+ working · /);
     expect(homeRows.help).toContain(`${INFINITARY_COMMAND} card show <id>`);
 
     const shown = await run(["card", "show", cardId]);

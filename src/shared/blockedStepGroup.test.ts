@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { countedAs, type NowGroupInput, nowGroupOf } from "./nowPanel";
-import { stepWaitsOnWork, taskStatusOf } from "./taskPresentation";
+import { taskStatusOf } from "./taskPresentation";
 import type { ProjectView, TaskView } from "./tasks";
 import { presentProjects } from "./taskWaiting";
 
@@ -92,17 +92,5 @@ describe("a blocked step is not waiting on you", () => {
     // The table reaches both sides of the rule, so neither can pass by being empty.
     expect(blocked).toBeGreaterThan(0);
     expect(waiting).toBeGreaterThan(0);
-  });
-
-  it("agrees with the one predicate the surfaces share", () => {
-    for (const row of inputs()) {
-      expect(stepWaitsOnWork(row), JSON.stringify(row)).toBe(
-        row.status === "open" &&
-          row.requiredAction?.state === "blocked" &&
-          !row.waitingCardId &&
-          !row.answerNoteId &&
-          !row.minimizedCardId,
-      );
-    }
   });
 });

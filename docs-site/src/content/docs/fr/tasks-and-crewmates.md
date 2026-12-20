@@ -112,8 +112,8 @@ Pour lire en toutes lettres l’état d’une tâche et sa raison, laissez le po
 Pour une vue plus complète, appuyez sur **Ouvrir le tableau des tâches** dans l’en-tête de Tâches.
 Le tableau affiche En attente de vous en haut, puis quatre colonnes : Réserve, En attente, En cours et En attente d’autres travaux.
 
-<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="Le tableau des tâches : une rangée des étiquettes du projet, une tâche en attente de vous en haut, puis les colonnes Réserve, En attente et En cours." width="876" height="493" />
-<img class="picture-light" src="/pictures/task-board-light.webp" alt="Le tableau des tâches : une rangée des étiquettes du projet, une tâche en attente de vous en haut, puis les colonnes Réserve, En attente et En cours." width="876" height="493" />
+<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="Le tableau des tâches : deux tâches en attente de vous en haut, puis les colonnes Réserve, En attente, En cours et En attente d'autres travaux." width="1118" height="629" />
+<img class="picture-light" src="/pictures/task-board-light.webp" alt="Le tableau des tâches : deux tâches en attente de vous en haut, puis les colonnes Réserve, En attente, En cours et En attente d'autres travaux." width="1118" height="629" />
 
 Ses vues listent aussi toute la réserve, Terminées · 7 j et le travail écarté cette semaine.
 Tapez une clé ou un titre dans **Rechercher une tâche** pour restreindre chaque colonne, y compris le travail terminé plus ancien.

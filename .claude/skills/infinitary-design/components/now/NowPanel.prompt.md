@@ -1,11 +1,11 @@
 The now panel: what IS, as the `Now` panel of the right side rail (the activity feed on the left says what happened).
 When expanded, it has no waiting/working counts line: the host title row carries the panel's three header buttons, a dim search icon, the Group tasks list icon and the Open task board icon, beside the title and collapse button (`components/panel/Panel.prompt.md`, "Header buttons").
 Their accessible names and tooltips are "Search tasks", "Group tasks" and "Open task board".
-The list starts below that row with rows for "waiting on you", "working" and "queued", and two collapsed groups that show only their count until clicked: "backlog", "done · 7d".
-The order is nearest to happening first: waiting on you, working, queued, backlog, done · 7d.
+The list starts below that row with rows for "waiting on you", "waiting on other work", "working" and "queued", and two collapsed groups that show only their count until clicked: "backlog", "done · 7d".
+The order is nearest to happening first: waiting on you, waiting on other work (a step for the captain whose prerequisites, tag or outside event have not cleared, so nothing waits on them yet), working, queued, backlog, done · 7d.
 Queued is open work that starts by itself when nothing holds it (start policy when ready), and a task that is starting until its crewmate begins; backlog is open work that waits for the captain's word (start policy on request).
 A blocker or a hold never moves a row between them: it is the row's one dim word and its status reason.
-The task board opened from the panel (`TaskBoard.prompt.md`) names its row and columns with the same five words.
+The task board opened from the panel (`TaskBoard.prompt.md`) names its row and columns with the same six words.
 Empty groups are absent.
 When collapsed, the host header draws what the panel says it holds, in order of who moves next, `N waiting · N could not start · N working`, the middle part only while a task could not start and `0 waiting` then said only on rest, so "1 could not start" shows whole on the narrowest rail (`Panel.prompt.md`, "The collapsed summary"), and Open task board beside the chevron; Search tasks and Group tasks are drawn only while the panel is expanded.
 

@@ -2,7 +2,7 @@
    docs/task-board.md; the design skill's components/now/TaskBoard): under
    the app's own title row, one row of its own - the count, the project
    chips and Find - and its views, then Waiting on you above the view - the
-   Board's three columns, or one lane as a paged list - the foot and its
+   Board's four columns, or one lane as a paged list - the foot and its
    live line. The card fills the stage's height, so the board's own rows
    and its foot stay while its body scrolls; a page bounds what it draws. */
 
@@ -203,7 +203,7 @@
   margin: 0;
 }
 
-/* The Board's three columns of work not yet done: Backlog, Queued and Working. */
+/* The Board's four columns of work not yet done: Backlog, Queued, Working and Waiting on other work. */
 .fm-board-columns {
   display: grid;
   grid-template-columns: repeat(4, minmax(min-content, 1fr));

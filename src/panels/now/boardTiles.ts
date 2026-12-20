@@ -32,8 +32,8 @@ import {
  * same lane - otherwise it stands alone, its word "part of KEY".
  *
  * It is a focused board: Waiting on you above whichever view is open, the
- * Board view's three columns of work not yet done, Backlog, Queued and
- * Working, and the paged lists the rest of the work is browsed in - Backlog,
+ * Board view's four columns of work not yet done, Backlog, Queued,
+ * Working and Waiting on other work, and the paged lists the rest of the work is browsed in - Backlog,
  * Done · 7d, Waiting on you, Dropped · 7d, and the earlier matches Find
  * reaches. Nothing draws more than a page at once.
  */
@@ -333,7 +333,7 @@ export function newInBacklog(tiles: ReadonlyMap<BoardLane, readonly BoardTile[]>
   return (tiles.get("backlog") ?? []).filter((tile) => tile.task.filingNew).length;
 }
 
-/** The lanes a tag's count and the By tag view count: Waiting on you and the four of work. */
+/** The lanes a tag's count and the By tag view count: Waiting on you and the lanes of work. */
 export const BOARD_TAG_LANES = [
   "waiting",
   "backlog",

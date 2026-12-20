@@ -112,8 +112,8 @@ description: 任務是什麼、它如何從待辦清單走到完成、在哪裡�
 想看得更完整，按「任務」頁首的 **開啟任務看板**。
 看板頂端顯示「等你處理」，下面是四欄：待辦清單、排入佇列、工作中和等待其他工作。
 
-<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="任務看板：一排專案的標籤，頂端有一項在等你的任務，下面是待辦清單、排入佇列和工作中三欄。" width="876" height="493" />
-<img class="picture-light" src="/pictures/task-board-light.webp" alt="任務看板：一排專案的標籤，頂端有一項在等你的任務，下面是待辦清單、排入佇列和工作中三欄。" width="876" height="493" />
+<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="任務看板：頂端有兩項在等你的任務，下面是待辦清單、排入佇列、工作中和等待其他工作四欄。" width="1118" height="629" />
+<img class="picture-light" src="/pictures/task-board-light.webp" alt="任務看板：頂端有兩項在等你的任務，下面是待辦清單、排入佇列、工作中和等待其他工作四欄。" width="1118" height="629" />
 
 它的檢視也會列出整個待辦清單、已完成 · 7 天，以及這一週放棄的工作。
 在 **搜尋任務** 裡輸入編號或標題，就能縮小每一欄的範圍，包括較早完成的工作。

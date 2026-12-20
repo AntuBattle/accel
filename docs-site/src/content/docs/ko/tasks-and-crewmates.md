@@ -112,8 +112,8 @@ description: 작업이 무엇인지, 백로그에서 완료까지 어떻게 진�
 더 넓게 보려면 작업 머리글의 **작업 보드 열기**를 누르세요.
 보드는 맨 위에 선장님을 기다림을, 그 아래에 백로그, 대기 중, 작업 중, 다른 작업을 기다림 네 열을 보여 줘요.
 
-<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="작업 보드: 프로젝트의 태그 줄, 맨 위에 선장님을 기다리는 작업 하나, 그 아래에 백로그, 대기 중, 작업 중 열." width="876" height="493" />
-<img class="picture-light" src="/pictures/task-board-light.webp" alt="작업 보드: 프로젝트의 태그 줄, 맨 위에 선장님을 기다리는 작업 하나, 그 아래에 백로그, 대기 중, 작업 중 열." width="876" height="493" />
+<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="작업 보드: 맨 위에 선장님을 기다리는 작업 둘, 그 아래에 백로그, 대기 중, 작업 중, 다른 작업을 기다림 열." width="1118" height="629" />
+<img class="picture-light" src="/pictures/task-board-light.webp" alt="작업 보드: 맨 위에 선장님을 기다리는 작업 둘, 그 아래에 백로그, 대기 중, 작업 중, 다른 작업을 기다림 열." width="1118" height="629" />
 
 보드의 보기에서는 백로그 전체, 완료 · 7일, 이번 주에 중단된 작업도 볼 수 있어요.
 **작업 찾기**에 키나 제목을 입력하면, 오래전에 끝난 작업을 포함해 모든 줄이 좁혀져요.

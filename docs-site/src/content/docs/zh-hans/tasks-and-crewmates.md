@@ -112,8 +112,8 @@ description: 什么是任务，它如何从待办列表走到完成，在哪里�
 要查看更完整的视图，请点击“任务”标题处的“**打开任务看板**”。
 看板顶部是“等你处理”，下面是四列：待办列表、排队中、工作中和等待其他工作。
 
-<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="任务看板：一排项目的标签，顶部有一个等你处理的任务，下面是待办列表、排队中和工作中三列。" width="876" height="493" />
-<img class="picture-light" src="/pictures/task-board-light.webp" alt="任务看板：一排项目的标签，顶部有一个等你处理的任务，下面是待办列表、排队中和工作中三列。" width="876" height="493" />
+<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="任务看板：顶部有两个等你处理的任务，下面是待办列表、排队中、工作中和等待其他工作四列。" width="1118" height="629" />
+<img class="picture-light" src="/pictures/task-board-light.webp" alt="任务看板：顶部有两个等你处理的任务，下面是待办列表、排队中、工作中和等待其他工作四列。" width="1118" height="629" />
 
 它的视图还会列出整个待办列表、已完成 · 7 天，以及本周放弃的工作。
 在“**查找任务**”中输入编号或标题，可以缩小每个分栏的范围，包括更早完成的工作。
