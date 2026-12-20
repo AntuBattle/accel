@@ -220,6 +220,22 @@ test("Full screen opens the picture viewer at the player's place, and Esc return
   await expect(viewer(page)).toHaveCount(0);
 });
 
+test("Full screen opens the viewer where the player stood, paused as it was", async () => {
+  const { page } = launched;
+  await showCard(page, DEMO_CARD_TITLE);
+  const frame = body(page);
+  const player = frame.locator("[data-inf-player]");
+  await pressKey(player, "Home");
+  for (let step = 0; step < 15; step++) await pressKey(player, ".");
+  await expect.poll(async () => (await cardPlayerState(frame)).time).toBeCloseTo(0.5, 1);
+  await pressKey(player.locator("[data-inf-player-full]"), "Enter");
+  await expect(viewer(page)).toBeVisible();
+  await expect.poll(async () => (await playerState(page)).time).toBeCloseTo(0.5, 1);
+  expect((await playerState(page)).paused).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(viewer(page)).toHaveCount(0);
+});
+
 test("the player's other keys: Space and K play and pause, the arrows and J and L seek, comma steps back, and a key no person pressed does nothing", async () => {
   const { page } = launched;
   await showCard(page, DEMO_CARD_TITLE);
@@ -267,22 +283,6 @@ test("the player's other keys: Space and K play and pause, the arrows and J and 
   await inCard(frame).evaluate(() => {
     Reflect.deleteProperty(document, "hidden");
   });
-});
-
-test("Full screen opens the viewer where the player stood, paused as it was", async () => {
-  const { page } = launched;
-  await showCard(page, DEMO_CARD_TITLE);
-  const frame = body(page);
-  const player = frame.locator("[data-inf-player]");
-  await pressKey(player, "Home");
-  for (let step = 0; step < 15; step++) await pressKey(player, ".");
-  await expect.poll(async () => (await cardPlayerState(frame)).time).toBeCloseTo(0.5, 1);
-  await pressKey(player.locator("[data-inf-player-full]"), "Enter");
-  await expect(viewer(page)).toBeVisible();
-  await expect.poll(async () => (await playerState(page)).time).toBeCloseTo(0.5, 1);
-  expect((await playerState(page)).paused).toBe(true);
-  await page.keyboard.press("Escape");
-  await expect(viewer(page)).toHaveCount(0);
 });
 
 test("a card frame loads only its own body's recording, and a script's own play never starts it", async () => {
