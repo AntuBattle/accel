@@ -2,8 +2,8 @@ import { countedAs, nowGroupOf } from "@shared/nowPanel";
 import type { RequiredAction } from "@shared/requiredActions";
 import { taskStatusOf } from "@shared/taskPresentation";
 import { describe, expect, it } from "vitest";
-import { indexRank, indexStatus } from "../orchestrator/firstmateContext";
 import { taskProtocolFixture } from "../../../tests/helpers/taskProtocol";
+import { indexRank, indexStatus } from "../orchestrator/firstmateContext";
 import { seedTask } from "./seedTask";
 import { queryTasks } from "./taskQuery";
 
