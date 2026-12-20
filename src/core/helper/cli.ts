@@ -88,7 +88,12 @@ import { helperWords } from "./words";
  */
 export type CliContext = Pick<
   HostCapabilities,
-  "mediaProbe" | "demoEncoder" | "typefaceProbe" | "resourceMemory" | "diskDiscovery" | "setAsideProcess"
+  | "mediaProbe"
+  | "demoEncoder"
+  | "typefaceProbe"
+  | "resourceMemory"
+  | "diskDiscovery"
+  | "setAsideProcess"
 > &
   Partial<Pick<HostCapabilities, "keychain" | "processesGone">> & {
     /** The desktop notification that asks for the yes at this computer (docs/managed-policy.md, "A yes on this computer"). */

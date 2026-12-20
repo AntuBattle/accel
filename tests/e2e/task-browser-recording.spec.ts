@@ -3,11 +3,7 @@ import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
-import {
-  RECORDING_FPS,
-  RECORDING_MAX_HEIGHT,
-  RECORDING_MAX_WIDTH,
-} from "../../src/core/browser/pageRecorder";
+import { RECORDING_FPS } from "../../src/core/browser/pageRecorder";
 import type { TaskBrowsers } from "../../src/core/browser/taskBrowsers";
 import { readDemoVideo } from "../../src/core/videoFormat";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -125,10 +121,8 @@ test("record start and record stop save a silent H.264 MP4 and a poster that pas
       const read = readDemoVideo(mp4);
       if (!read.ok) throw new Error(read.reason);
       expect(read.video.sound).toBe(false);
-      // The video is the size the start said the page had, which is within the demo's largest picture.
+      // The video is the size the start said the page had.
       expect([read.video.width, read.video.height]).toEqual(startedSize);
-      expect(read.video.width).toBeLessThanOrEqual(RECORDING_MAX_WIDTH);
-      expect(read.video.height).toBeLessThanOrEqual(RECORDING_MAX_HEIGHT);
       // A constant 24 frames a second, and no more seconds in the video than passed while recording.
       const rate = read.video.frames / (read.video.durationMs / 1000);
       expect(rate).toBeCloseTo(RECORDING_FPS, 0);

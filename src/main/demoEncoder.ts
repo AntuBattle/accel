@@ -36,6 +36,7 @@ let prepared: Session | undefined;
 
 const PAGE = {
   html: "<!doctype html><meta charset=utf-8><canvas></canvas>",
+  // i18n-exempt: a policy string or an error read by the host and the crewmate's model
   csp: "default-src 'none'",
 };
 
@@ -47,6 +48,7 @@ function encoderSession(): Session {
     if (what === "page" && request.method === "GET") {
       return new Response(PAGE.html, {
         headers: {
+          // i18n-exempt: a policy string or an error read by the host and the crewmate's model
           "content-type": "text/html; charset=utf-8",
           "content-security-policy": PAGE.csp,
           "x-content-type-options": "nosniff",
@@ -193,6 +195,7 @@ export function createDemoEncoder(): DemoEncoder {
         const opened = await within(
           run<{ ok: true } | Failed>(`window.__demo.init(${width}, ${height}, ${fps})`),
           OPEN_MS,
+          // i18n-exempt: a policy string or an error read by the host and the crewmate's model
           "the encoder did not open in time",
         );
         if (!opened.ok) {
@@ -249,10 +252,12 @@ export function createDemoEncoder(): DemoEncoder {
         },
         finish: async (): Promise<DemoEncodeFinished> => {
           try {
+            // i18n-exempt: a policy string or an error read by the host and the crewmate's model
             if (over || win.isDestroyed()) return { ok: false, reason: "the encoder is gone" };
             const done = await within(
               run<{ ok: true; poster: string } | Failed>("window.__demo.finish()"),
               FINISH_MS,
+              // i18n-exempt: a policy string or an error read by the host and the crewmate's model
               "the encoder did not finish in time",
             );
             stopPump();
@@ -260,6 +265,7 @@ export function createDemoEncoder(): DemoEncoder {
             if (!done.ok) return done;
             const error = await drain();
             if (error) return { ok: false, reason: error };
+            // i18n-exempt: a policy string or an error read by the host and the crewmate's model
             if (!avcC) return { ok: false, reason: "the encoder gave no H.264 settings" };
             return {
               ok: true,

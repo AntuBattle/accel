@@ -107,6 +107,7 @@ export class PageRecorder {
     const recorder = this.core.options.recorder;
     if (!recorder) {
       return refused(
+        // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
         "This computer cannot record: it has no video encoder for the browser's pictures. Photograph the page with the screenshot command instead.",
       );
     }
@@ -116,17 +117,21 @@ export class PageRecorder {
     if (held) {
       return refused(
         held.ended
-          ? `A recording ended (${held.ended}) and waits to be saved. Run ${browserCommand("record stop <name>")} to save it, then start another.`
-          : `A recording is already running. Run ${browserCommand("record stop <name>")} to save it.`,
+          ? // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
+            `A recording ended (${held.ended}) and waits to be saved. Run ${browserCommand("record stop <name>")} to save it, then start another.`
+          : // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
+            `A recording is already running. Run ${browserCommand("record stop <name>")} to save it.`,
       );
     }
     const reason = input.reason?.trim();
     if (signedIn(browser) && !reason) {
       const why =
         browser.returns > 0
-          ? "The captain handed this browser back"
+          ? // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
+            "The captain handed this browser back"
           : "This browser uses a sign-in the captain saved";
       return refused(
+        // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
         `${why}, so its pages may show the captain's account: a recording is made only when the task needs one. Run ${browserCommand("record start")} again with --reason, saying what the task needs this recording for, or photograph the page with ${browserCommand("screenshot")} instead.`,
       );
     }
@@ -134,6 +139,7 @@ export class PageRecorder {
     const started = await recorder.encoder.start({ width, height, fps: RECORDING_FPS });
     if (!started.ok) {
       return refused(
+        // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
         `Did not start recording: this computer's video encoder says ${started.reason}. Photograph the page with ${browserCommand("screenshot")} instead.`,
       );
     }
@@ -172,16 +178,20 @@ export class PageRecorder {
     this.tick(taskId, run);
     this.look(taskId, run);
     run.stopCap = this.core.timer(RECORDING_MAX_MS, () => {
+      // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
       this.end(run, `it reached the ${RECORDING_MAX_MS / 60_000}-minute limit and stopped itself`);
     });
     if (signedIn(browser) && reason) {
       this.core.options.note?.(
         taskId,
+        // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
         `recorded its browser's page at ${site} ${browser.returns > 0 ? "after you returned control" : "while it used your saved sign-in"}: ${clip(reason, REASON_SHOWN)}`,
       );
     }
+    // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
     browser.did = "started recording the page";
     return {
+      // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
       text: `Recording the page at ${width}×${height}, ${RECORDING_FPS} frames a second, silent. It stops itself after ${RECORDING_MAX_MS / 60_000} minutes. Run ${browserCommand("record stop <name>")} to save it.${signedIn(browser) ? " It pauses while the page holds text you did not type or a key, and while the captain holds the browser." : " It pauses while the captain holds the browser."}`,
     };
   }
@@ -191,14 +201,17 @@ export class PageRecorder {
     const recorder = this.core.options.recorder;
     if (!run || !recorder) {
       return refused(
+        // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
         `No recording is running for this task. Run ${browserCommand("record start")} to start one.`,
       );
     }
+    // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
     this.end(run, "you stopped it");
     this.runs.delete(taskId);
     const finished = await run.finished;
     if (!finished || !finished.ok) {
       return refused(
+        // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
         `Did not save the recording: ${finished ? finished.reason : "the encoder gave nothing"}. Start it again with ${browserCommand("record start")}.`,
       );
     }
@@ -213,22 +226,26 @@ export class PageRecorder {
       });
     } catch (error) {
       return refused(
+        // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
         `Did not save the recording: ${error instanceof Error ? error.message : String(error)}.`,
       );
     }
     // The recording is held to what a card shows: the same two checks every demo meets.
     const read = readDemoVideo(mp4, RECORDING_MAX_MS / 1000 + 1);
     if (!read.ok) {
+      // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
       return refused(`Did not save the recording: the file it made ${read.reason}.`);
     }
     const played = await recorder.probe({ bytes: mp4, contentType: "video/mp4" });
     if (!played.ok) {
       return refused(
+        // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
         `Did not save the recording: the file it made did not play back: ${played.reason}.`,
       );
     }
     if (!probeAgrees(read.video, played)) {
       return refused(
+        // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
         `Did not save the recording: it played back at ${played.width}×${played.height}, not the ${read.video.width}×${read.video.height} it states.`,
       );
     }
@@ -238,14 +255,17 @@ export class PageRecorder {
     const seconds = (read.video.durationMs / 1000).toFixed(1);
     const pausedWords =
       run.paused.length > 0
-        ? ` It paused while ${[...new Set(run.paused)].join(" and ")}; that time is not in the video.`
+        ? // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
+          ` It paused while ${[...new Set(run.paused)].join(" and ")}; that time is not in the video.`
         : "";
     // A card's demo figure keeps to the demo limit today; a longer recording is saved whole and says so.
     const long =
       read.video.durationMs > MAX_DEMO_SECONDS * 1000
-        ? ` It is longer than the ${MAX_DEMO_SECONDS} seconds a card's demo figure takes, so record a shorter one for a card.`
+        ? // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
+          ` It is longer than the ${MAX_DEMO_SECONDS} seconds a card's demo figure takes, so record a shorter one for a card.`
         : "";
     return {
+      // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
       text: `Saved the recording as ${base}.mp4 (${read.video.width}×${read.video.height}, ${seconds} seconds, ${read.video.frames} frames, silent) with its poster ${base}.png. It ended because ${run.ended}.${pausedWords}${long} A card shows it as <figure data-inf-demo="${base}.mp4"><img src="${base}.png" alt="…"><figcaption>…</figcaption></figure>.`,
     };
   }
@@ -255,6 +275,7 @@ export class PageRecorder {
     const run = this.runs.get(taskId);
     if (!run) return;
     this.runs.delete(taskId);
+    // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
     this.end(run, "the task closed");
     run.session.abort();
   }
@@ -262,6 +283,7 @@ export class PageRecorder {
   /** The task's browser stopped: the recording ends with what it saw, for its stop to save. */
   browserGone(taskId: string): void {
     const run = this.runs.get(taskId);
+    // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
     if (run) this.end(run, "the browser stopped");
   }
 
@@ -358,12 +380,14 @@ export class PageRecorder {
         if (run.ended) return;
         const now = Date.now();
         if (why === "refused") {
+          // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
           this.end(run, "the browser refused an address");
           return;
         }
         if (why === "signed-in") {
           this.end(
             run,
+            // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
             "the browser signed in while it recorded, which needs a reason: start again with --reason",
           );
           return;
@@ -397,11 +421,13 @@ export class PageRecorder {
   private async holdReason(taskId: string, run: Run): Promise<string | undefined> {
     const browser = run.browser;
     if (this.core.browsers.get(taskId) !== browser) {
+      // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
       this.end(run, "the browser stopped");
       return undefined;
     }
     if ((browser.topRefused ?? 0) > run.topRefused) return "refused";
     if (signedIn(browser) && !run.signedAtStart) return "signed-in";
+    // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
     if (browser.control !== "crewmate") return "the captain held the browser";
     if (!signedIn(browser)) return undefined;
     // A background look must not number the crewmate's refs, so it reads them without minting.
@@ -415,7 +441,9 @@ export class PageRecorder {
       view,
       outlineOptions(browser),
     );
+    // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
     if (withheld.length > 0) return "the page held text you did not type";
+    // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
     if (keys) return "the page showed a key";
     return undefined;
   }
