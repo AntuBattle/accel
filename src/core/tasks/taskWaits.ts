@@ -155,8 +155,8 @@ export function taskWaitsOf(input: {
         : {}),
       next: { kind: "start", at: gate.until },
     });
-  // A blocked step waits on its prerequisites alone: nothing is the captain's
-  // to decide or start until its card goes up.
+  // A blocked step's card is held down, so it has no decision or Start to wait
+  // for yet; its record lists the prerequisite, tag or event wait it is blocked on.
   const onWork = blockedStep(record);
   if (
     !onWork &&

@@ -139,7 +139,7 @@ describe("the task board's moves", () => {
     }
   });
 
-  // INA-16's plan: a blocked step has no card to answer, so no tile goes into or out of its column, Drop task apart.
+  // A blocked step's card is held down, so no tile goes into or out of its column.
   it("refuses every move into or out of Waiting on other work, Drop task included", () => {
     const step = task({
       requiredAction: { cardId: "card-1", state: "blocked", result: "" },
@@ -151,7 +151,7 @@ describe("the task board's moves", () => {
     }
     expect(move(step, "waitingOnWork").kind).toBe("none");
     expect(move(backlog, "waitingOnWork").kind).toBe("refused");
-    // A step is the first mate's to cancel, so the record gives it no Drop task (taskMovesOf).
+    // taskMovesOf gives an open step no move at all, Drop task included.
     expect(move(step, "drop").kind).toBe("refused");
   });
 
