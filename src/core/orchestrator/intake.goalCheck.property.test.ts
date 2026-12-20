@@ -161,7 +161,39 @@ describe("the rule: a never-started parent closes only after its goal check was 
           sweepOnce(() => supervisor.intake.completeContainers());
         }
       }
-      if (turnRunning) supervisor.intake.firstmateTurnEnded(false);
+      // Liveness: once the running turn ends whole and a turn is spent on each
+      // queued check, a parent with every part closed is closed.
+      if (tasks.get(parent.id)?.status === "open") {
+        if (turnRunning) {
+          turnRunning = false;
+          inbox.ack(handed);
+          if (pendingNote > lastPartClose) {
+            served();
+            endedSinceServed = true;
+          } else if (lastServed > lastPartClose && lastServed <= turnBeganStep) {
+            endedSinceServed = true;
+          }
+          pendingNote = -1;
+          sweepOnce(() => supervisor.intake.firstmateTurnEnded());
+        }
+        for (let turns = 0; turns < 3 && tasks.get(parent.id)?.status === "open"; turns++) {
+          supervisor.intake.firstmateTurnBegan();
+          inbox.ack(inbox.allFor(FIRSTMATE_RECIPIENT).map((row) => row.id));
+          endedSinceServed = lastServed > lastPartClose;
+          sweepOnce(() => supervisor.intake.firstmateTurnEnded());
+        }
+        const allClosed =
+          partIds.length > 0 && partIds.every((id) => tasks.get(id)?.status !== "open");
+        if (allClosed) {
+          expect(tasks.get(parent.id)?.status, `run ${run}: left open after its check`).not.toBe(
+            "open",
+          );
+        }
+      }
+      if (tasks.get(parent.id)?.status === "open") {
+        supervisor.intake.firstmateTurnBegan();
+        supervisor.intake.firstmateTurnEnded(false);
+      }
       inbox.ack(inbox.allFor(FIRSTMATE_RECIPIENT).map((row) => row.id));
     }
     expect(closedByHost).toBeGreaterThan(40);

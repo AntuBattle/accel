@@ -1170,7 +1170,7 @@ export class TaskIntake {
         children.some((child) => this.options.inbox.holdsUnhandled(FIRSTMATE_RECIPIENT, child.id))
       )
         continue;
-      // A lane row about the parent is a goal check the first mate has not finished a turn on.
+      // A lane row about the parent, such as its goal check, holds it until a turn on it ends.
       if (this.options.inbox.holdsUnhandled(FIRSTMATE_RECIPIENT, record.id)) continue;
       const check = goalCheckName(children);
       if (!this.options.inbox.woken(record.id, check)) {
