@@ -217,6 +217,13 @@ A long address wraps inside the card.
 An address the app cannot open stays as words, in the card and in its thread, so it never looks like a link that does nothing.
 An address in a card's thread, in your replies and in the crew's, opens the same way.
 
+## Replays in a card
+
+A crewmate can show a run as a replay inside a card: a grid with one square for each item, or a timeline with one row for each item.
+It opens on the finished run. Press **Play** to watch it once from the start, or drag the slider to any step.
+**Previous step** and **Next step**, or ← and →, move one step, and Home and End jump to the start and the end.
+Each step shows its own words and how many items are in each state.
+
 ## Merge cards
 
 When a change is ready, its crewmate brings a merge card.

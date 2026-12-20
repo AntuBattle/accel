@@ -70,17 +70,23 @@ for (const part of parts) {
   ]);
 }
 
-// The app's own parts, which no runbook ships and only the app's own cards name
-// (`APP_ONLY_PARTS`, src/shared/appParts.ts): each is bundled from its entry with
-// what it imports, so a part such as the stage draws with the app's own code.
-const appOnlyParts = [
+// The parts the app bundles from an entry with what it imports, which no runbook
+// copies into a card: the stage draws with the app's own code and only the app's
+// own cards name it (`APP_ONLY_PARTS`, src/shared/appParts.ts); the replay part
+// reads its data file with the same module the card checks use.
+const bundledParts = [
   {
     name: "stage",
     entry: "../src/renderer/src/character/stage/cardStagePart.ts",
     style: "../src/renderer/src/character/stage/cardStage.css",
   },
+  {
+    name: "replay",
+    entry: "../src/core/runbooks/parts/replay.ts",
+    style: "../src/core/runbooks/parts/replay.css",
+  },
 ];
-for (const part of appOnlyParts) {
+for (const part of bundledParts) {
   const result = await build({
     configFile: false,
     logLevel: "error",

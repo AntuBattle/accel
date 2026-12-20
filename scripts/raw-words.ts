@@ -802,6 +802,7 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/runbooks/parts/map.input.js": 8,
   "src/core/runbooks/parts/map.js": 40,
   "src/core/runbooks/parts/map.layout.js": 2,
+  "src/core/runbooks/parts/replay.ts": 12,
   "src/core/runbooks/runbooks.ts": 8,
   "src/core/runbooks/words.ts": 3,
   "src/core/secrets/approvalCard.ts": 1,

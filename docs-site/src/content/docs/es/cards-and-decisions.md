@@ -32,6 +32,8 @@ source:
     "b8d71a7e044ef381"
   "#links-in-a-card":
     "385e226415cbfc72"
+  "#replays-in-a-card":
+    "33bfe864aca90a7a"
   "#merge-cards":
     "2d88f0eeb6edcf79"
   "#critique-a-plan":
@@ -257,6 +259,13 @@ Se aplica a las direcciones que empiezan por https:// y a las direcciones http:/
 Una dirección larga se ajusta dentro de la tarjeta.
 Una dirección que la app no puede abrir se queda como texto, en la tarjeta y en su hilo, para que nunca parezca un enlace que no hace nada.
 Una dirección en el hilo de una tarjeta, en tus respuestas y en las de la tripulación, se abre de la misma manera.
+
+## Repeticiones en una tarjeta {#replays-in-a-card}
+
+Un miembro de la tripulación puede mostrar una ejecución como una repetición dentro de una tarjeta: una cuadrícula con un cuadrado por elemento, o una línea de tiempo con una fila por elemento.
+Se abre en la ejecución terminada. Pulsa **Play** para verla una vez desde el principio, o arrastra el control deslizante a cualquier paso.
+**Previous step** y **Next step**, o ← y →, avanzan un paso, y Home y End saltan al principio y al final.
+Cada paso muestra sus propias palabras y cuántos elementos hay en cada estado.
 
 ## Tarjetas de fusión {#merge-cards}
 
