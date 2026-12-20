@@ -64,6 +64,16 @@ function bodyOf(next: () => number): { html: string; mine: string[] } {
       html += `<figure data-inf-demo="${hostile(next)}"><img alt="a"><figcaption>c</figcaption></figure>`;
     }
     if (next() < 0.3) html += `<img src="${hostile(next)}"><a href="${hostile(next)}">x</a>`;
+    // Another card's real address written where no figure carries it: prose, a comment, a script or a style.
+    if (next() < 0.4) {
+      const decoy = own(next);
+      html += [
+        `<p>data-inf-demo="${decoy}"</p>`,
+        `<!-- <figure data-inf-demo="${decoy}"> -->`,
+        `<script>var h = '<figure data-inf-demo="${decoy}">';</script>`,
+        `<figure title='<figure data-inf-demo="${decoy}">'><img alt="a"></figure>`,
+      ][Math.floor(next() * 4)];
+    }
   }
   return { html, mine };
 }

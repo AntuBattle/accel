@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, readdir, readFile, stat, symlink, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, stat, symlink, truncate, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { crc32, deflateSync } from "node:zlib";
 import {
@@ -42,7 +42,6 @@ import {
   type CardPictureRoot,
   keepContentFile,
   keepPictureFile,
-  MAX_CARD_BODY_DEMO_BYTES,
   MAX_CARD_PICTURE_BYTES,
   MAX_DATA_FILE_BYTES,
   MAX_DEMO_BYTES,
@@ -742,7 +741,11 @@ describe("verifyCardImages: a card body's long and large recordings", () => {
     await expect(verifyCardImages(demo("shots/demo.mp4"), at)).rejects.toThrow(
       /no larger than 16MB/,
     );
-    expect(MAX_CARD_BODY_DEMO_BYTES).toBe(1024 * MB);
+    // One byte over 1 GB, as a sparse file: the refusal reads only its size.
+    await truncate(join(at.worktree, "shots", "demo.mp4"), 1024 * MB + 1);
+    await expect(verifyCardImages(demo("shots/demo.mp4"), at, undefined, "card")).rejects.toThrow(
+      /no larger than 1GB/,
+    );
   });
 });
 

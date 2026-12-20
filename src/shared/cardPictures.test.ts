@@ -153,6 +153,13 @@ describe("demo recording names", () => {
     expect([...demoSources(body)]).toEqual([own]);
   });
 
+  it("reads no recording from prose, a comment, a script or another attribute's value", () => {
+    const own = cardMediaUrl(id, "mp4");
+    const other = cardMediaUrl(`${id.slice(0, -1)}9`, "mp4");
+    const body = `<p>data-fm-demo="${other}"</p><!-- <figure data-fm-demo="${other}"> --><script>var h = '<figure data-fm-demo="${other}">';</script><figure title='<figure data-fm-demo="${other}">' data-fm-demo="${own}"></figure>`;
+    expect([...demoSources(body)]).toEqual([own]);
+  });
+
   it("plays only the host's own copies, as the kind they were minted", () => {
     expect(isPlayableDemoSource(cardMediaUrl(id, "mp4"))).toBe(true);
     expect(playableDemoKind(cardMediaUrl(id, "mp4"))).toBe("mp4");

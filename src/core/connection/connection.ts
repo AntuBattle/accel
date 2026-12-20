@@ -81,6 +81,7 @@ import {
   CARD_ASKED_REPLIED,
   CARD_DRAFTS_CHANGE,
   CARD_FILE_KIND,
+  CARD_KEPT_RECORDINGS,
   CARD_LIVE_READS,
   CARD_NOTE_PLACES,
   cardPushFor,
@@ -94,10 +95,10 @@ import {
   MERGE_CARD_FILES,
   PLAN_STEPS_IN_BODY,
   pastCardFor,
+  readsKinds,
   SENT_FILES,
   SENT_PICTURES,
   threadAnswerFor,
-  withoutFileKinds,
 } from "./cardCompatibility";
 import { describeCatchUp, watchCatchUp } from "./catchUpLog";
 import type { Client, Run } from "./connectionState";
@@ -799,6 +800,9 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         fileOrigins: isPhoneSystem(hello.system) || listsChange(hello.changes, MERGE_CARD_FILES),
         // An older desktop reads a card's file strictly; a phone ignores the kind.
         fileKinds: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_FILE_KIND),
+        // An older desktop reads a recording strictly; a phone ignores where it is kept.
+        keptRecordings:
+          isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_KEPT_RECORDINGS),
         // A view without the command's mark, the phone included, gets the line without it.
         through: viewHas(hello, "from-the-command"),
         // An older desktop or phone reads answers strictly: a view gets the mark once its hello lists it.
@@ -1074,8 +1078,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           channel === "inf:cards:list"
             ? legacyCardSnapshot(value, client.cardReads)
             : threadAnswerFor(channel, value, client.cardReads, client.sharedCards);
-        const kinds =
-          client.cardReads.fileKinds || !carriesFileKinds(channel) ? read : withoutFileKinds(read);
+        const kinds = carriesFileKinds(channel) ? readsKinds(client.cardReads, read) : read;
         reply({
           ok: true,
           value: client.role === "view" ? terminalStepFor(kinds, terminalReadsOf(client)) : kinds,
@@ -1128,6 +1131,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           files: false,
           fileOrigins: false,
           fileKinds: false,
+          keptRecordings: false,
           through: false,
           skipped: false,
           places: false,

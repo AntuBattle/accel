@@ -174,7 +174,7 @@ export const FRAME_PICTURE_SCRIPT = `  var STRIP_SHOWN = ${PICTURE_STRIP_SHOWN};
   }
   function demoMs(figure) {
     var ms = Math.round(Number(figure.getAttribute("data-inf-demo-duration")));
-    return ms > 0 && ms < 600000 ? ms : 0;
+    return ms > 0 && ms < 86400000 ? ms : 0;
   }
   function showDemo(demo, play, at) {
     var caption = demo.figure.querySelector("figcaption");
@@ -196,7 +196,8 @@ export const FRAME_PICTURE_SCRIPT = `  var STRIP_SHOWN = ${PICTURE_STRIP_SHOWN};
     });
   }
   // Each verified demo gets its Play button, with the recording's length,
-  // under its poster: drawn with the body, so it is part of its first drawing.
+  // under its poster, or - an MP4 in a frame whose policy names it - its player:
+  // drawn with the body, so it is part of its first drawing.
   // A figure is done only once it has its button: the parser can pause after
   // the figure's start tag, before its poster, and the next change draws it.
   function decorateDemos() {
@@ -207,12 +208,24 @@ export const FRAME_PICTURE_SCRIPT = `  var STRIP_SHOWN = ${PICTURE_STRIP_SHOWN};
       var demo = demoOf(figures[i]);
       if (!demo) continue;
       figures[i].setAttribute("data-inf-demo-ready", "");
-      // An MP4 plays in the card; a GIF keeps the Play button that opens the viewer.
-      if (/\\.mp4$/.test(demo.src)) drawPlayer(demo);
+      // An MP4 plays in the card where the frame's policy names it; a GIF, and an MP4 elsewhere, keep the Play button that opens the viewer.
+      if (caps.recordings && /\\.mp4$/.test(demo.src)) drawPlayer(demo);
       else addPlayButton(demo);
       drawn = true;
     }
     return drawn;
+  }
+  // The host's word that this frame may play recordings came after the figures
+  // were decorated: each MP4's Play button gives way to its player.
+  function upgradeDemos() {
+    var figures = document.querySelectorAll("figure[data-inf-demo][data-inf-demo-ready]");
+    for (var i = 0; i < figures.length; i++) {
+      var demo = demoOf(figures[i]);
+      var button = figures[i].querySelector("[data-inf-demo-play]");
+      if (!demo || !button || !/\\.mp4$/.test(demo.src) || figures[i].querySelector("[data-inf-player]")) continue;
+      button.remove();
+      drawPlayer(demo);
+    }
   }
   function addPlayButton(demo) {
     var seconds = Math.max(1, Math.round(demoMs(demo.figure) / 1000));
@@ -220,7 +233,7 @@ export const FRAME_PICTURE_SCRIPT = `  var STRIP_SHOWN = ${PICTURE_STRIP_SHOWN};
     button.type = "button";
     button.setAttribute("data-inf-demo-play", "");
     button.setAttribute("aria-label", "Play the demo" + (demo.sound ? " with sound" : "") + ", " + seconds + (seconds === 1 ? " second" : " seconds"));
-    button.textContent = "Play \u00b7 " + seconds + " s" + (demo.sound ? " \u00b7 sound" : "");
+    button.textContent = "Play \u00b7 " + (seconds < 60 ? seconds + " s" : clock(seconds)) + (demo.sound ? " \u00b7 sound" : "");
     demo.poster.insertAdjacentElement("afterend", button);
   }
 ${FRAME_PLAYER_SCRIPT}

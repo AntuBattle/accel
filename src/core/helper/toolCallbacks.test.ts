@@ -181,6 +181,58 @@ describe("toolCallbacks", () => {
     expect(sent.input).toEqual(input);
   });
 
+  // card-kept-recordings.md: an older home's strict card schema refuses a
+  // recording's kept path, so a card whose recording stays here goes only to a
+  // home that lists the change.
+  it("sends a card whose recording is kept here only to a home that reads where it is kept", async () => {
+    const tasks = new PlacedTasks(scratchDir("infinitary-tool-callbacks-"));
+    const folders = tasks.ensure(TASK);
+    const asked: string[] = [];
+    const asks: TaskAsks = {
+      task: TASK,
+      call: async (channel) => {
+        asked.push(channel);
+        return { ok: true };
+      },
+      withDeadline: (_channel, run, toolSignal) => run(toolSignal ?? new AbortController().signal),
+      log: () => {},
+    };
+    const kept = {
+      title: "A long recording",
+      body: "<p>Watch it.</p>",
+      pictures: [
+        {
+          id: "poster",
+          alt: "The first frame",
+          width: 64,
+          height: 36,
+          group: 0,
+          demo: {
+            id: `${TASK}-${"a".repeat(32)}`,
+            kind: "mp4",
+            width: 64,
+            height: 36,
+            durationMs: 40_000,
+            bytes: 20 * 1024 * 1024,
+            sha256: "a".repeat(64),
+            path: `/home/me/${TASK}-${"a".repeat(32)}.mp4`,
+          },
+        },
+      ],
+    } as unknown as Parameters<NonNullable<ReturnType<typeof toolCallbacks>["onCard"]>>[0];
+    const older = toolCallbacks(asks, folders, { tasks, homeChanges: () => ["card-sound-clips"] });
+    await expect(older.onCard?.(kept)).rejects.toThrow(
+      /older Accel that cannot read a recording kept on this computer/,
+    );
+    expect(asked).toEqual([]);
+    const newer = toolCallbacks(asks, folders, {
+      tasks,
+      homeChanges: () => ["card-kept-recordings"],
+    });
+    // It gets past the refusal: this computer holds no poster file to send, which is a different failure.
+    await expect(newer.onCard?.(kept)).rejects.not.toThrow(/kept on this computer/);
+  });
+
   // A reword sent to a home that cannot read it would be kept there as a
   // second write beside the one it rewords.
   it("sends a reword's replaces home only to a home that lists the change, and refuses it otherwise", async () => {

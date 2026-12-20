@@ -586,6 +586,11 @@ function useDrawnAtWidth(
   return drawing;
 }
 
+/** A frame that goes while its player sounds stops hushing the music. */
+function useSoundOwner(frameRef: React.RefObject<HTMLIFrameElement | null>): void {
+  useEffect(() => () => setDemoSounding(frameRef, false), [frameRef]);
+}
+
 function cardFrameSpec(
   props: SrcdocProps,
   frameRef: React.RefObject<HTMLIFrameElement | null>,
@@ -687,7 +692,7 @@ function cardFrameSpec(
     // The card's own player has sound: nothing else plays beside it, and the ambient music hushes.
     onSounding: (on) => {
       if (on) stopAnyCardSound();
-      setDemoSounding(on);
+      setDemoSounding(frameRef, on);
     },
     // A sound clip plays in the card's own strip: only a clip this card's body
     // names, and only on the captain's own press - the window's own gesture
@@ -1031,6 +1036,7 @@ function SrcdocCardBody(props: SrcdocProps) {
   const fade = reveal && fadeDocument === shown;
 
   const drawing = useDrawnAtWidth(frameRef, shown);
+  useSoundOwner(frameRef);
   const controllerRef = useFrameController(
     frameRef,
     {
@@ -1190,33 +1196,38 @@ function ScriptedCardBody(props: SrcdocProps) {
 
   const documentKey = state.phase === "mounted" ? state.mount.url : undefined;
   const drawing = useDrawnAtWidth(frameRef, documentKey);
+  useSoundOwner(frameRef);
   const controllerRef = useFrameController(
     frameRef,
-    cardFrameSpec(
-      props,
-      frameRef,
-      setHeight,
-      drawing,
-      () => {
-        // Removing the iframe detaches the wedged document; the browser reaps
-        // its dedicated process. The served document goes with it.
-        const mountId = mountIdRef.current;
-        mountIdRef.current = null;
-        if (mountId) void window.infinitary.plugins.unmountFrame(mountId).catch(() => {});
-        failed("stopped");
-      },
-      (held) => {
-        if (held) {
-          setHeldDrawn(true);
-          props.onHeld?.(false);
-          return;
-        }
-        if (revealDocument.current === null) revealDocument.current = mountIdRef.current;
-        setDrawn(true);
-        props.onDrawn?.();
-      },
-      () => controllerRef.current,
-    ),
+    {
+      ...cardFrameSpec(
+        props,
+        frameRef,
+        setHeight,
+        drawing,
+        () => {
+          // Removing the iframe detaches the wedged document; the browser reaps
+          // its dedicated process. The served document goes with it.
+          const mountId = mountIdRef.current;
+          mountIdRef.current = null;
+          if (mountId) void window.infinitary.plugins.unmountFrame(mountId).catch(() => {});
+          failed("stopped");
+        },
+        (held) => {
+          if (held) {
+            setHeldDrawn(true);
+            props.onHeld?.(false);
+            return;
+          }
+          if (revealDocument.current === null) revealDocument.current = mountIdRef.current;
+          setDrawn(true);
+          props.onDrawn?.();
+        },
+        () => controllerRef.current,
+      ),
+      // The mount's policy names this body's own recordings (`frameMounts`).
+      recordings: true,
+    },
     theme,
     documentKey,
   );

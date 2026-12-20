@@ -9,8 +9,10 @@
  * which opens the picture viewer.
  *
  * It plays only on the captain's own press: a body's script can reach the
- * `<video>`, so a `play` that no trusted press of the player started is
- * paused at once. One pass, never looping; it pauses when the window hides
+ * `<video>`, so a `play` that no press of the player started is paused at
+ * once. A press is a real event or one the bridge made for a touch or a
+ * movement key of the captain's own (`heardFromPerson`), never one a script made.
+ * One pass, never looping; it pauses when the window hides
  * or the player leaves the view; one with sound pauses the others, and tells
  * the host (`sounding`) so no clip's strip or other sound plays beside it.
  */
@@ -118,8 +120,9 @@ export const FRAME_PLAYER_SCRIPT = `  var PLAYER_RATES = [0.5, 1, 1.5, 2];
     }
     function fullScreen() {
       var at = video.currentTime;
+      var playing = !video.paused && !video.ended;
       video.pause();
-      showDemo(demo, true, at);
+      showDemo(demo, playing, at);
     }
     // A play that no trusted press started - a body's own script calling it - is stopped.
     listen.call(video, "play", function () {
@@ -147,26 +150,26 @@ export const FRAME_PLAYER_SCRIPT = `  var PLAYER_RATES = [0.5, 1, 1.5, 2];
       addPlayButton(demo);
     });
     listen.call(toggleButton, "click", function (event) {
-      if (event.isTrusted) toggle();
+      if (heardFromPerson(event)) toggle();
     });
     listen.call(video, "click", function (event) {
-      if (event.isTrusted) toggle();
+      if (heardFromPerson(event)) toggle();
     });
     listen.call(seek, "input", function (event) {
-      if (event.isTrusted) seekTo((Number(seek.value) / 1000) * length());
+      if (heardFromPerson(event)) seekTo((Number(seek.value) / 1000) * length());
     });
     listen.call(speedButton, "click", function (event) {
-      if (!event.isTrusted) return;
+      if (!heardFromPerson(event)) return;
       rate = PLAYER_RATES[(PLAYER_RATES.indexOf(rate) + 1) % PLAYER_RATES.length];
       video.playbackRate = rate;
       speedButton.textContent = rate + "x";
       speedButton.setAttribute("aria-label", "Speed " + rate + "x");
     });
     listen.call(fullButton, "click", function (event) {
-      if (event.isTrusted) fullScreen();
+      if (heardFromPerson(event)) fullScreen();
     });
     listen.call(root, "keydown", function (event) {
-      if (!event.isTrusted || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (!heardFromPerson(event) || event.ctrlKey || event.metaKey || event.altKey) return;
       var key = event.key;
       var onButton = event.target !== root && event.target.tagName === "BUTTON";
       var handled = true;

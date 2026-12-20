@@ -112,7 +112,7 @@ import { fontFaceUrls } from "./fontFaces";
  */
 
 export const MAX_PICTURE_BYTES = 8 * 1024 * 1024;
-/** The largest demo recording a card may play; a GIF's own cap is `MAX_GIF_DEMO_BYTES`. */
+/** The largest recording that goes home with a card, and a change story's most; a GIF's own cap is `MAX_GIF_DEMO_BYTES`. */
 export const MAX_DEMO_BYTES = 16 * 1024 * 1024;
 /**
  * The largest recording a card body may play (docs/card-authoring.md "Demo
@@ -121,7 +121,7 @@ export const MAX_DEMO_BYTES = 16 * 1024 * 1024;
  * so it counts toward no card total.
  */
 export const MAX_CARD_BODY_DEMO_BYTES = 1024 * 1024 * 1024;
-/** The only cap on a card's pictures and recordings: their total size. There is no count cap. */
+/** The cap on what goes home with a card: its pictures and recordings, by total size, with no count cap; a card body's kept recording counts toward none. */
 export const MAX_CARD_PICTURE_BYTES = 64 * 1024 * 1024;
 
 /** The attribute that makes a figure a demo, naming its recording. */
@@ -1164,7 +1164,7 @@ export async function verifyCardImages(
         await writeFile(file, recording.bytes);
         sha256 = createHash("sha256").update(recording.bytes).digest("hex");
       } else {
-        // Copied and hashed in the same pass, and refused when the file changed since it was read.
+        // Copied and hashed in the same pass, and refused when its size changed since it was read.
         sha256 = await copyChecked(recording.file, file, recording.size);
       }
       copy = {

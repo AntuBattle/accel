@@ -97,6 +97,27 @@ describe("a recording kept on another computer, read through the home", () => {
     });
   });
 
+  it("keeps one copy set aside for every view of a recording until it is idle, whatever offset they ask", async () => {
+    const { data, demo, id } = keptRecording();
+    const { router, asked } = otherComputer();
+    const reads = new CardFileReads({
+      card: () => undefined,
+      demo: () => demo,
+      localDir: () => "/unused",
+      router,
+    });
+    const name = `${id}.mp4`;
+    // Display (offset 0), a second view's offset 0, the last piece and a replay from 0.
+    await reads.mediaPiece(name, 0, 1000);
+    await reads.mediaPiece(name, 0, 1000);
+    await reads.mediaPiece(name, data.length - 100, 100);
+    await reads.mediaPiece(name, 0, 1000);
+    expect(asked.filter((step) => step === "set aside")).toHaveLength(1);
+    expect(asked).not.toContain("release");
+    await reads.close();
+    expect(asked.filter((step) => step === "release")).toHaveLength(1);
+  });
+
   it("refuses a copy that changed on the other computer since the card was made", async () => {
     const { demo, id } = keptRecording();
     writeFileSync(demo.path ?? "", Buffer.alloc(demo.bytes, 1));

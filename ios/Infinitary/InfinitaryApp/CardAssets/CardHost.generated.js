@@ -237744,7 +237744,9 @@ ${FRAME_TAG_SCRIPT}
     var target = document.activeElement || document.body;
     if (!target) return;
     var init = { key: key, code: key, bubbles: true, cancelable: true, composed: true };
-    var unused = target.dispatchEvent(new KeyboardEvent("keydown", init));
+    var down = new KeyboardEvent("keydown", init);
+    bridgeMade.add(down);
+    var unused = target.dispatchEvent(down);
     target.dispatchEvent(new KeyboardEvent("keyup", init));
     if (unused && key !== "Escape") moveTheBrowsersWay(target, key);
   }
@@ -238212,8 +238214,9 @@ ${FRAME_TAG_SCRIPT}
     }
     function fullScreen() {
       var at = video.currentTime;
+      var playing = !video.paused && !video.ended;
       video.pause();
-      showDemo(demo, true, at);
+      showDemo(demo, playing, at);
     }
     // A play that no trusted press started - a body's own script calling it - is stopped.
     listen.call(video, "play", function () {
@@ -238241,26 +238244,26 @@ ${FRAME_TAG_SCRIPT}
       addPlayButton(demo);
     });
     listen.call(toggleButton, "click", function (event) {
-      if (event.isTrusted) toggle();
+      if (heardFromPerson(event)) toggle();
     });
     listen.call(video, "click", function (event) {
-      if (event.isTrusted) toggle();
+      if (heardFromPerson(event)) toggle();
     });
     listen.call(seek, "input", function (event) {
-      if (event.isTrusted) seekTo((Number(seek.value) / 1000) * length());
+      if (heardFromPerson(event)) seekTo((Number(seek.value) / 1000) * length());
     });
     listen.call(speedButton, "click", function (event) {
-      if (!event.isTrusted) return;
+      if (!heardFromPerson(event)) return;
       rate = PLAYER_RATES[(PLAYER_RATES.indexOf(rate) + 1) % PLAYER_RATES.length];
       video.playbackRate = rate;
       speedButton.textContent = rate + "x";
       speedButton.setAttribute("aria-label", "Speed " + rate + "x");
     });
     listen.call(fullButton, "click", function (event) {
-      if (event.isTrusted) fullScreen();
+      if (heardFromPerson(event)) fullScreen();
     });
     listen.call(root, "keydown", function (event) {
-      if (!event.isTrusted || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (!heardFromPerson(event) || event.ctrlKey || event.metaKey || event.altKey) return;
       var key = event.key;
       var onButton = event.target !== root && event.target.tagName === "BUTTON";
       var handled = true;
@@ -238439,7 +238442,7 @@ ${FRAME_TAG_SCRIPT}
   }
   function demoMs(figure) {
     var ms = Math.round(Number(figure.getAttribute("data-inf-demo-duration")));
-    return ms > 0 && ms < 600000 ? ms : 0;
+    return ms > 0 && ms < 86400000 ? ms : 0;
   }
   function showDemo(demo, play, at) {
     var caption = demo.figure.querySelector("figcaption");
@@ -238461,7 +238464,8 @@ ${FRAME_TAG_SCRIPT}
     });
   }
   // Each verified demo gets its Play button, with the recording's length,
-  // under its poster: drawn with the body, so it is part of its first drawing.
+  // under its poster, or - an MP4 in a frame whose policy names it - its player:
+  // drawn with the body, so it is part of its first drawing.
   // A figure is done only once it has its button: the parser can pause after
   // the figure's start tag, before its poster, and the next change draws it.
   function decorateDemos() {
@@ -238472,12 +238476,24 @@ ${FRAME_TAG_SCRIPT}
       var demo = demoOf(figures[i]);
       if (!demo) continue;
       figures[i].setAttribute("data-inf-demo-ready", "");
-      // An MP4 plays in the card; a GIF keeps the Play button that opens the viewer.
-      if (/\\.mp4$/.test(demo.src)) drawPlayer(demo);
+      // An MP4 plays in the card where the frame's policy names it; a GIF, and an MP4 elsewhere, keep the Play button that opens the viewer.
+      if (caps.recordings && /\\.mp4$/.test(demo.src)) drawPlayer(demo);
       else addPlayButton(demo);
       drawn = true;
     }
     return drawn;
+  }
+  // The host's word that this frame may play recordings came after the figures
+  // were decorated: each MP4's Play button gives way to its player.
+  function upgradeDemos() {
+    var figures = document.querySelectorAll("figure[data-inf-demo][data-inf-demo-ready]");
+    for (var i = 0; i < figures.length; i++) {
+      var demo = demoOf(figures[i]);
+      var button = figures[i].querySelector("[data-inf-demo-play]");
+      if (!demo || !button || !/\\.mp4$/.test(demo.src) || figures[i].querySelector("[data-inf-player]")) continue;
+      button.remove();
+      drawPlayer(demo);
+    }
   }
   function addPlayButton(demo) {
     var seconds = Math.max(1, Math.round(demoMs(demo.figure) / 1000));
@@ -238485,7 +238501,7 @@ ${FRAME_TAG_SCRIPT}
     button.type = "button";
     button.setAttribute("data-inf-demo-play", "");
     button.setAttribute("aria-label", "Play the demo" + (demo.sound ? " with sound" : "") + ", " + seconds + (seconds === 1 ? " second" : " seconds"));
-    button.textContent = "Play · " + seconds + " s" + (demo.sound ? " · sound" : "");
+    button.textContent = "Play · " + (seconds < 60 ? seconds + " s" : clock(seconds)) + (demo.sound ? " · sound" : "");
     demo.poster.insertAdjacentElement("afterend", button);
   }
 ${FRAME_PLAYER_SCRIPT}
@@ -238683,10 +238699,12 @@ ${FRAME_PLAYER_SCRIPT}
     var activation = navigator.userActivation;
     if (activation && !activation.isActive && held.target.closest("[data-inf-picture]")) return;
     press.acted = true;
-    held.target.dispatchEvent(new MouseEvent("click", {
+    var click = new MouseEvent("click", {
       bubbles: true, cancelable: true, composed: true, view: window, detail: 1,
       screenX: at.screenX, screenY: at.screenY, clientX: at.clientX, clientY: at.clientY
-    }));
+    });
+    bridgeMade.add(click);
+    held.target.dispatchEvent(click);
   }
   window.addEventListener("pointerdown", function (event) {
     press.acted = false;
@@ -238774,6 +238792,8 @@ ${FRAME_PLAYER_SCRIPT}
         var at = event.currentTarget.closest("figure[data-inf-sound]");
         if (!at) return;
         var caption = at.querySelector("figcaption");
+        // One sound plays at a time: a recording playing beside a clip stops.
+        pauseAllPlayers(null);
         post({
           type: "sound",
           src: at.getAttribute("data-inf-sound") || "",
@@ -239634,9 +239654,14 @@ ${FRAME_PLAYER_SCRIPT}
   var keys = { known: null, rested: null, quiet: null, lit: null };
   var entries = { known: null };
   var addresses = { on: false };
-  var caps = { pictures: false, escape: false, expand: false, sound: false };
+  var caps = { pictures: false, escape: false, expand: false, sound: false, recordings: false };
   var held = { element: null, start: null, end: null, direction: null };
   var listen = EventTarget.prototype.addEventListener;
+  // The events the bridge itself dispatches for a person's own press or movement key
+  // (FRAME_PRESS_SCRIPT, FRAME_KEYBOARD_SCRIPT): the player takes these and a real
+  // event, never one a body's script made. The set is out of the body's reach.
+  var bridgeMade = new WeakSet();
+  function heardFromPerson(event) { return event.isTrusted || bridgeMade.has(event); }
   // A hook in another spelling of the app's code names - Firstmate 3000's
   // data-fm-action, fm-mono - reads as this build's own too, so a card
   // written before the Infinitary rename works here (src/shared/codeNames.ts). Every
@@ -239927,6 +239952,8 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       caps.escape = data.escape === true;
       caps.expand = data.expand === true;
       caps.sound = data.sound === true;
+      caps.recordings = data.recordings === true;
+      if (caps.recordings) upgradeDemos();
       addresses.on = data.addresses === true;
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", tagPictures, { once: true });
@@ -240506,15 +240533,20 @@ ${FRAME_KEYBOARD_SCRIPT}
     }
     return found;
   }
-  const DEMO_SOURCE = new RegExp(`data-(?:${SPELLINGS.join("|")})-demo="([^"]*)"`, "g");
+  const DEMO_ATTRIBUTE = new RegExp(`^data-(?:${SPELLINGS.join("|")})-demo$`);
+  const INERT_MARKUP = /<!--[\s\S]*?(?:-->|$)|<(script|style)\b[\s\S]*?(?:<\/\1\s*>|$)/gi;
+  const FIGURE_TAG = /<figure((?:\s+[^\s"'<>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*\/?>/gi;
+  const ATTRIBUTE = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
   function isPlayableDemoSource(src) {
     return playableDemoKind(src) !== void 0;
   }
   function demoSources(body) {
     const found = /* @__PURE__ */ new Set();
-    for (const match of body.matchAll(DEMO_SOURCE)) {
-      const src = match[1] ?? "";
-      if (isPlayableDemoSource(src)) found.add(src);
+    for (const tag of body.replace(INERT_MARKUP, "").matchAll(FIGURE_TAG)) {
+      for (const attribute of (tag[1] ?? "").matchAll(ATTRIBUTE)) {
+        const src = attribute[2] ?? "";
+        if (DEMO_ATTRIBUTE.test(attribute[1] ?? "") && isPlayableDemoSource(src)) found.add(src);
+      }
     }
     return found;
   }
@@ -246723,8 +246755,8 @@ a:hover {
   .inf-pictures > figcaption { order: 1; flex: 0 0 100%; margin: 0 0 var(--space-2); }
   /* A demo (docs/card-authoring.md "Demo recordings"): its poster shows like
      any picture, and the bridge draws one Play button under it, with the
-     recording's length, which opens the viewer playing it. Nothing in the
-     body moves. */
+     recording's length, which opens the viewer playing it (an MP4 whose frame
+     names it gets the player below instead). */
   [data-inf-demo-play] {
     display: flex; align-items: center; gap: var(--space-2); width: max-content;
     margin: var(--space-2) 0 0; background: var(--bg-2);
@@ -246751,10 +246783,33 @@ a:hover {
   [data-inf-player-bar] button { flex: none; min-width: 2.25rem; }
   [data-inf-player-seek] { flex: 1 1 auto; min-width: 0; accent-color: var(--accent); }
   [data-inf-player-time] { flex: none; color: var(--fg-2); }
-  [data-inf-player-play]::before { content: "\\25B6"; }
-  [data-inf-player-play][data-state="playing"]::before { content: "\\23F8"; }
-  [data-inf-player-play][data-state="ended"]::before { content: "\\21BB"; }
-  [data-inf-player-full]::before { content: "\\26F6"; }
+  /* The buttons' icons are drawn shapes, never glyphs: a play triangle, a pair
+     of bars for pause (the triangle again once it ended, its label says Replay)
+     and four corners for full screen. */
+  [data-inf-player-play]::before, [data-inf-player-full]::before {
+    content: ""; display: block; margin: 0 auto;
+  }
+  [data-inf-player-play]::before {
+    width: 0; height: 0; border-style: solid; border-width: 6px 0 6px 10px;
+    border-color: transparent transparent transparent currentColor;
+  }
+  [data-inf-player-play][data-state="playing"]::before {
+    width: 10px; height: 12px; border: 0;
+    background: linear-gradient(90deg, currentColor 0 3px, transparent 3px 7px, currentColor 7px 10px);
+  }
+  [data-inf-player-full]::before {
+    width: 12px; height: 12px;
+    background:
+      linear-gradient(currentColor, currentColor) 0 0 / 5px 2px,
+      linear-gradient(currentColor, currentColor) 0 0 / 2px 5px,
+      linear-gradient(currentColor, currentColor) 100% 0 / 5px 2px,
+      linear-gradient(currentColor, currentColor) 100% 0 / 2px 5px,
+      linear-gradient(currentColor, currentColor) 0 100% / 5px 2px,
+      linear-gradient(currentColor, currentColor) 0 100% / 2px 5px,
+      linear-gradient(currentColor, currentColor) 100% 100% / 5px 2px,
+      linear-gradient(currentColor, currentColor) 100% 100% / 2px 5px;
+    background-repeat: no-repeat;
+  }
   /* A sound clip (docs/card-authoring.md "Sound clips"): the bridge draws a
      Listen button with the clip's length at the start of its figure, above
      its caption; a press plays it in the card's sound strip under the body.

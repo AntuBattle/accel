@@ -20,8 +20,11 @@ import type { FileRouter } from "./fileRouter";
  * for the file a piece at a time (`inf:cards:file`), and this reads it from
  * wherever its kept copy is - the home's own card copies, or a computer that
  * runs work, where it is set aside and read by the file orders
- * (docs/files.md). Nothing is read before that click or press, and nothing is
- * kept here once the last piece is served. A file may hold secrets: nothing here reads it into words or a log.
+ * (docs/files.md). A file's bytes are read only after that click or press,
+ * and nothing is kept here once its last piece is served. A recording's
+ * pieces (`mediaPiece`) are read when a card shows it, since the player
+ * streams; its one set-aside copy is let go when no view has asked for 2 minutes.
+ * A file may hold secrets: nothing here reads it into words or a log.
  */
 
 /** How long a copy set aside on another computer waits for the next piece before it is let go. */
@@ -142,7 +145,7 @@ export class CardFileReads {
     offset: number,
   ): Promise<Buffer> {
     const key = `${cardId}\u0000${file.id}`;
-    return this.remoteRead(key, file, machine, offset, cardFileStoredName(file.id));
+    return this.remoteRead(key, file, machine, offset, cardFileStoredName(file.id), false);
   }
 
   /**
@@ -172,7 +175,14 @@ export class CardFileReads {
       path: demo.path,
       computer: demo.computer,
     };
-    const piece = await this.remoteRead(`media\u0000${id}`, file, demo.computer, offset, name);
+    const piece = await this.remoteRead(
+      `media\u0000${id}`,
+      file,
+      demo.computer,
+      offset,
+      name,
+      true,
+    );
     return { size: demo.bytes, data: piece.subarray(0, length) };
   }
 
@@ -182,11 +192,13 @@ export class CardFileReads {
     machine: string,
     offset: number,
     storedName: string,
+    streaming: boolean,
   ): Promise<Buffer> {
     if (basename(file.path) !== storedName) throw new Error("That is not a card's kept copy.");
     let reading = this.readings.get(key);
-    // A save starts at the beginning: it gets a fresh copy set aside.
-    if (reading && offset === 0) {
+    // A save starts at the beginning: it gets a fresh copy set aside. A stream
+    // of one recording shares one copy among its views, whatever offset each asks.
+    if (reading && offset === 0 && !streaming) {
       await this.release(key);
       reading = undefined;
     }
@@ -217,7 +229,7 @@ export class CardFileReads {
     }
     const length = Math.min(CARD_FILE_PIECE_BYTES, file.bytes - offset);
     if (length <= 0) {
-      await this.release(key);
+      if (!streaming) await this.release(key);
       return Buffer.alloc(0);
     }
     let held = reading.held;
@@ -232,7 +244,7 @@ export class CardFileReads {
     }
     const from = offset - held.offset;
     const piece = Buffer.from(held.data.subarray(from, from + length));
-    if (offset + length >= file.bytes) await this.release(key);
+    if (!streaming && offset + length >= file.bytes) await this.release(key);
     return piece;
   }
 

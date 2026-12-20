@@ -236,9 +236,14 @@ export const FRAME_BRIDGE_SCRIPT = `(function () {
   var keys = { known: null, rested: null, quiet: null, lit: null };
   var entries = { known: null };
   var addresses = { on: false };
-  var caps = { pictures: false, escape: false, expand: false, sound: false };
+  var caps = { pictures: false, escape: false, expand: false, sound: false, recordings: false };
   var held = { element: null, start: null, end: null, direction: null };
   var listen = EventTarget.prototype.addEventListener;
+  // The events the bridge itself dispatches for a person's own press or movement key
+  // (FRAME_PRESS_SCRIPT, FRAME_KEYBOARD_SCRIPT): the player takes these and a real
+  // event, never one a body's script made. The set is out of the body's reach.
+  var bridgeMade = new WeakSet();
+  function heardFromPerson(event) { return event.isTrusted || bridgeMade.has(event); }
   // A hook in another spelling of the app's code names - Firstmate 3000's
   // data-fm-action, fm-mono - reads as this build's own too, so a card
   // written before the Infinitary rename works here (src/shared/codeNames.ts). Every
@@ -529,6 +534,8 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       caps.escape = data.escape === true;
       caps.expand = data.expand === true;
       caps.sound = data.sound === true;
+      caps.recordings = data.recordings === true;
+      if (caps.recordings) upgradeDemos();
       addresses.on = data.addresses === true;
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", tagPictures, { once: true });

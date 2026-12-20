@@ -185,6 +185,11 @@ export type FrameMountSpec = {
    */
   addresses?: true;
   /**
+   * A card body's mount whose policy names the card's own recordings
+   * (`frameCsp`): the bridge draws a player in each MP4 figure.
+   */
+  recordings?: true;
+  /**
    * The one of those keys a rest elsewhere in the window lights (INF-237),
    * or null: pushed with the keys and again to every new document.
    */
@@ -724,7 +729,8 @@ export class FrameController {
           this.spec.onEscape ||
           this.spec.onExpand ||
           this.spec.onSound ||
-          this.spec.addresses
+          this.spec.addresses ||
+          this.spec.recordings
         ) {
           this.port.post({
             fm: V,
@@ -734,6 +740,7 @@ export class FrameController {
             ...(this.spec.onExpand ? { expand: true as const } : {}),
             ...(this.spec.onSound ? { sound: true as const } : {}),
             ...(this.spec.addresses ? { addresses: true as const } : {}),
+            ...(this.spec.recordings ? { recordings: true as const } : {}),
           });
         }
         if (this.spec.taskKeys) {

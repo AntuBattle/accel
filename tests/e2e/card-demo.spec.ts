@@ -1,4 +1,4 @@
-import { readdir, readFile, rm } from "node:fs/promises";
+import { copyFile, readdir, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, type FrameLocator, type Page, test } from "@playwright/test";
 import { readPicture } from "../../src/core/pictureFormat";
@@ -220,6 +220,71 @@ test("Full screen opens the picture viewer at the player's place, and Esc return
   await expect(viewer(page)).toHaveCount(0);
 });
 
+test("the player's other keys: Space and K play and pause, the arrows and J and L seek, comma steps back, and a key no person pressed does nothing", async () => {
+  const { page } = launched;
+  await showCard(page, DEMO_CARD_TITLE);
+  const frame = body(page);
+  const player = frame.locator("[data-inf-player]");
+  const duration = DEMO_RECORDING.durationMs / 1000;
+  await pressKey(player, "Home");
+  await expect.poll(async () => (await cardPlayerState(frame)).time).toBe(0);
+  for (const key of ["k", " "]) {
+    await pressKey(player, key);
+    await expect.poll(async () => (await cardPlayerState(frame)).paused).toBe(false);
+    await pressKey(player, key);
+    await expect.poll(async () => (await cardPlayerState(frame)).paused).toBe(true);
+  }
+  // Seeks clamp to the recording: 5 s and 10 s both pass its 3 s end.
+  await pressKey(player, "l");
+  await expect.poll(async () => (await cardPlayerState(frame)).time).toBeCloseTo(duration, 0);
+  await pressKey(player, "ArrowLeft");
+  await expect.poll(async () => (await cardPlayerState(frame)).time).toBe(0);
+  await pressKey(player, "ArrowRight");
+  await pressKey(player, "j");
+  await expect.poll(async () => (await cardPlayerState(frame)).time).toBe(0);
+  await pressKey(player, ".");
+  await pressKey(player, ".");
+  await pressKey(player, ",");
+  await expect.poll(async () => (await cardPlayerState(frame)).time).toBeCloseTo(1 / 30, 2);
+
+  // A script's own key and click on the player start nothing; only a person's do.
+  await inCard(frame).evaluate((video: HTMLVideoElement) => {
+    const root = video.closest("[data-inf-player]");
+    root?.dispatchEvent(new KeyboardEvent("keydown", { key: "k", bubbles: true }));
+    root?.querySelector<HTMLButtonElement>("[data-inf-player-play]")?.click();
+  });
+  await page.waitForTimeout(500);
+  expect(await cardPlayerState(frame)).toMatchObject({ paused: true });
+
+  // The window hidden pauses a playing player, and only a press plays it again.
+  await pressKey(player, "k");
+  await expect.poll(async () => (await cardPlayerState(frame)).paused).toBe(false);
+  await inCard(frame).evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect.poll(async () => (await cardPlayerState(frame)).paused).toBe(true);
+  await inCard(frame).evaluate(() => {
+    Reflect.deleteProperty(document, "hidden");
+  });
+});
+
+test("Full screen opens the viewer where the player stood, paused as it was", async () => {
+  const { page } = launched;
+  await showCard(page, DEMO_CARD_TITLE);
+  const frame = body(page);
+  const player = frame.locator("[data-inf-player]");
+  await pressKey(player, "Home");
+  for (let step = 0; step < 15; step++) await pressKey(player, ".");
+  await expect.poll(async () => (await cardPlayerState(frame)).time).toBeCloseTo(0.5, 1);
+  await pressKey(player.locator("[data-inf-player-full]"), "Enter");
+  await expect(viewer(page)).toBeVisible();
+  await expect.poll(async () => (await playerState(page)).time).toBeCloseTo(0.5, 1);
+  expect((await playerState(page)).paused).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(viewer(page)).toHaveCount(0);
+});
+
 test("a card frame loads only its own body's recording, and a script's own play never starts it", async () => {
   const { page } = launched;
   await showCard(page, DEMO_CARD_TITLE);
@@ -236,18 +301,34 @@ test("a card frame loads only its own body's recording, and a script's own play 
     return { paused: video.paused, time: video.currentTime };
   });
   expect(played.paused).toBe(true);
-  // Another source is refused by the frame's policy, never fetched.
-  const other = await inCard(frame).evaluate(
-    (video: HTMLVideoElement) =>
-      new Promise<string>((resolve) => {
-        const probe = document.createElement("video");
-        probe.addEventListener("error", () => resolve("refused"));
-        probe.addEventListener("loadedmetadata", () => resolve("loaded"));
-        probe.src = `${new URL(video.currentSrc).origin}/other-0123456789abcdef0123456789abcdef.mp4`;
-        setTimeout(() => resolve("silent"), 3000);
-      }),
+  // Another recording of the same task - real, served by the host - is refused by the frame's
+  // policy, while the body's own loads through the very same probe.
+  const { userDataDir } = launched;
+  const card = (await page.evaluate(() => window.infinitary.cards.list())).find(
+    (open) => open.title === DEMO_CARD_TITLE,
   );
-  expect(other).not.toBe("loaded");
+  const dir = join(userDataDir, "crewmates", card?.taskId ?? "", "cards");
+  const ownName = (await readdir(dir)).find((name) => name.endsWith(".mp4")) ?? "";
+  const otherName = `${card?.taskId ?? ""}-${"b".repeat(32)}.mp4`;
+  // e2e-fixture: mutation -- a second recording under another minted name, to show the frame may load only its own body's
+  await copyFile(join(dir, ownName), join(dir, otherName));
+  const probe = (address: string) =>
+    inCard(frame).evaluate(
+      (_video: HTMLVideoElement, src: string) =>
+        new Promise<string>((resolve) => {
+          const element = document.createElement("video");
+          element.addEventListener("error", () => resolve("refused"));
+          element.addEventListener("loadedmetadata", () => resolve("loaded"));
+          element.preload = "metadata";
+          element.src = src;
+          setTimeout(() => resolve("silent"), 8000);
+        }),
+      address,
+    );
+  expect(await probe(own)).toBe("loaded");
+  expect(
+    await probe(own.replace(ownName.replace(/\.mp4$/, ""), otherName.replace(/\.mp4$/, ""))),
+  ).toBe("refused");
 });
 
 // biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
@@ -307,6 +388,8 @@ test("the demo plays again after the app restarts and from the card once it is c
   const mockProvider = await startMockProvider({ scenarios: [demoCard] });
   let app: LaunchedApp | undefined;
   const playFrom = async (page: Page, frame: FrameLocator) => {
+    // Full screen opens the viewer playing when the card's player was playing.
+    await pressKey(frame.locator("[data-inf-player-play]"), "Enter");
     await pressKey(frame.locator("[data-inf-player-full]"), "Enter");
     await expect(viewer(page)).toBeVisible();
     await expect

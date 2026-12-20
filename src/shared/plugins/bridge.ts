@@ -834,6 +834,7 @@ export type HostMessage =
    * `expand`: the host opens a part full screen when the part asks (`inf.expand`).
    * `sound`: the host plays a sound clip in the card's strip, so the bridge draws its Listen button.
    * `addresses`: the document is a card's body, whose addresses written as words the bridge links (INF-7045).
+   * `recordings`: the document's own policy names the card's recordings (`frameCsp`), so the bridge draws a player in each MP4 figure; without it the figure keeps its Play button.
    */
   | {
       fm: typeof FRAME_BRIDGE_VERSION;
@@ -843,6 +844,7 @@ export type HostMessage =
       expand?: true;
       sound?: true;
       addresses?: true;
+      recordings?: true;
     }
   /** A part that opened full screen is back: its state as the full-screen copy left it, as JSON. */
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "expanded"; index: number; state: string }

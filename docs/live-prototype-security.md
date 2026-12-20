@@ -318,7 +318,7 @@ The file draws in a frame of its own, never in a card's or a panel's, and every 
 - Sandbox: `FRAME_SANDBOX` (`allow-scripts` alone) and `FRAME_ALLOW`, as every frame: an opaque origin, no parent DOM, no storage, no navigation, no popups.
 - Policy (`fileViewerCsp`): `default-src 'none'; style-src 'unsafe-inline'; script-src '<import map hash>' app-frame://lib/viewer/` and, for a recording or a sound, `media-src app-frame://view-<id>/file`, for a picture `img-src app-frame://view-<id>/file`, for a PDF nothing more.
   No `connect-src`, `font-src`, `worker-src`, `frame-src` or `'unsafe-eval'`.
-  `FRAME_CSP`, `frameCsp`, `panelFrameCsp` and the app's own CSP are unchanged.
+  `FRAME_CSP`, `panelFrameCsp` and the app's own CSP are unchanged; `frameCsp` gains `media-src` only for the recordings it is given.
 - Scripts: the viewer's own modules, built into the frame lib under `viewer/` (`scripts/frame-lib.ts`) and pinned twice like every lib file: the lib host serves only pinned bytes, and the document's import map carries each file's `integrity`.
   PDF.js 4.10.38 is one of them, run with `isEvalSupported: false` and XFA off, with no scripting or annotation layer, so a PDF runs no code of its own and a link in it never navigates.
   Its parser runs in the frame's own thread: its worker module is imported, never started as a Worker, whose source the policy refuses.
@@ -390,12 +390,13 @@ A PDF's embedded fonts load through `FontFace` from its own bytes, which the pol
   - Body size - script included - is bounded at the source: the emit_card tool rejects bodies over 64KB before they reach storage or the renderer.
 - [x] A card frame plays its own recordings (docs/card-authoring.md, "Demo recordings"; the captain's decision, INA-22)
   - A card frame's policy gained `media-src` naming the exact `app-frame://media/<name>` of each recording its verified body names, on the mount vehicle only: no `app-frame:` scheme-wide source, no network source, no other card's recording.
-    The bridge draws the player; a body's script that reaches the `<video>` cannot start it, since a play no trusted press started is paused at once.
+    The bridge draws the player; a body's script that reaches the player's `<video>` cannot start it, since a play no press of the player started is paused at once, and the player takes only a real event or one the bridge made for the captain's own touch or movement key, never one a script made.
+    A body's script can still load one of its own recordings in a `<video>` of its own, since the policy names that address; it can load no other address, and that video plays nothing the card was not verified with.
     `frameMedia.property.test.ts` holds, across generated bodies and near-miss addresses, that a card frame loads only its own body's recordings.
-    A recording over 16 MB streams by range through `inf:cards:file` from the computer that made it; an outside video stays a link to the default browser.
+    A recording over 16 MB streams by range through `inf:cards:media` from the computer that made it, one copy set aside there for every view until none has asked for 2 minutes; an outside video stays a link to the default browser.
 - [x] Demo recordings (docs/card-authoring.md, "Demo recordings")
-  - The frame CSP is unchanged: a card body loads no media, and a `<video>` an author writes in one still loads nothing.
-    The recording plays only in the picture viewer, host chrome in the app window, whose CSP gained exactly `media-src app-frame://media`; the frame scheme gained the `stream` privilege so that player can read it a range at a time, and its `media` host answers only minted `<taskId>-<32 hex>.mp4` and `.gif` names under the task's `cards/` folder, typed `video/mp4` or `image/gif` with `nosniff`, to GET alone.
+  - The viewer's side: a card body's frame loads media only as "A card frame plays its own recordings", above, names it, and a `<video>` an author writes for any other address loads nothing.
+    The picture viewer, host chrome in the app window, plays a recording; its CSP gained exactly `media-src app-frame://media`; the frame scheme gained the `stream` privilege so that player can read it a range at a time, and its `media` host answers only minted `<taskId>-<32 hex>.mp4` and `.gif` names under the task's `cards/` folder, typed `video/mp4` or `image/gif` with `nosniff`, to GET alone.
     A GIF demo plays as a plain `<img>` in the viewer under the app CSP's existing `img-src app-frame:`, added only once Play is pressed and removed on Stop, at its end and when the window is hidden; the query the viewer adds to start each play from its first frame names no other file, since the host reads only the one path segment.
   - The bridge draws a Play button under a verified demo's poster and posts a `demo` message (the served name, poster, caption, length and whether to play); `FRAME_BRIDGE_SHA256` moved with it.
     The host opens the viewer only from a frame that holds focus, only for a recording the card's body names, and plays it at once only with the window's user activation; anything else opens nothing or rests on the poster.

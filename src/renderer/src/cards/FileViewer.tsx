@@ -277,8 +277,9 @@ export function FileViewer({
   }, [playing]);
   useEffect(() => {
     if (!sounding) return;
-    setDemoSounding(true);
-    return () => setDemoSounding(false);
+    const owner = {};
+    setDemoSounding(owner, true);
+    return () => setDemoSounding(owner, false);
   }, [sounding]);
 
   // The window hidden pauses it, and only a press plays it again.

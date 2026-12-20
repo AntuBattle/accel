@@ -18,7 +18,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DECLINE_ACTION_ID } from "@shared/cardLeave";
-import { LIVE_ATTACHMENT_LABEL_MAX, MERGE_NOT_NOW_ID } from "@shared/cards";
+import { type CardDemo, LIVE_ATTACHMENT_LABEL_MAX, MERGE_NOT_NOW_ID } from "@shared/cards";
 import type { ChangePresentation } from "@shared/changePresentation";
 import type { LiveValidation } from "@shared/liveValidation";
 import { liveValidationSummary } from "@shared/liveValidationSummary";
@@ -48,6 +48,7 @@ import { bindTool } from "../session/tools";
 import { recordValidation } from "../tasks/liveValidation";
 import { seedTask } from "../tasks/seedTask";
 import { seedProject } from "../workspace/seedProject";
+import { withKeptRecordingsOn } from "./crewmateCards";
 import type { CrewmateSpec } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { writeAskStrip } from "./requestStrips";
@@ -1131,5 +1132,30 @@ describe('a crewmate\'s standing yes beside a kept write (docs/forge.md, "A yes 
       h.emitCard.run({ ...sendCard(h.ask.id), standing: { covers: "  " } }),
     ).rejects.toThrow("Card refused: standing needs covers");
     expect(h.own()).toEqual([]);
+  });
+});
+
+describe("a recording kept on the computer that made it", () => {
+  const demo = {
+    id: `t1-${"a".repeat(32)}`,
+    kind: "mp4" as const,
+    width: 64,
+    height: 36,
+    durationMs: 40_000,
+    bytes: 20 * 1024 * 1024,
+    sha256: "a".repeat(64),
+  };
+
+  it("is stamped with the computer the task runs on, whatever the crewmate claimed, and a recording that came home is left alone", () => {
+    const kept = { id: "p", demo: { ...demo, path: "/work/a.mp4", computer: "someone-else" } };
+    const home = { id: "q", demo };
+    const [stamped, untouched] = withKeptRecordingsOn<{ id: string; demo?: CardDemo }>(
+      [kept, home],
+      { computer: "mini" },
+    );
+    expect(stamped?.demo?.computer).toBe("mini");
+    expect(untouched).toBe(home);
+    // On the home itself nothing names a computer, and a claimed one is dropped.
+    expect(withKeptRecordingsOn([kept], {})[0]?.demo).not.toHaveProperty("computer");
   });
 });

@@ -519,6 +519,8 @@ export type CardReads = {
   fileOrigins: boolean;
   /** Whether the view reads what a card file's bytes said it is (`CARD_FILE_KIND`). */
   fileKinds?: boolean;
+  /** Whether the view reads where a too-large recording is kept (`CARD_KEPT_RECORDINGS`). */
+  keptRecordings?: boolean;
   through: boolean;
   skipped: boolean;
   /** Whether the view reads a note's place and page (`card-note-places.md`). */
@@ -680,16 +682,60 @@ export function cardPushFor(
     const payload = threadAnswerFor(entry.channel, frame.payload, reads, sharedCards);
     return JSON.stringify({
       ...frame,
-      payload: reads.fileKinds ? payload : withoutFileKinds(payload),
+      payload: readsKinds(reads, payload),
     });
   }
   if (!readsEveryCardField(reads) && entry.channel === "inf:cards") {
     const frame = JSON.parse(text);
     return JSON.stringify({ ...frame, payload: legacyCardSnapshot(frame.payload, reads) });
   }
-  if (reads.fileKinds || !carriesFileKinds(entry.channel) || !text.includes('"kind"')) return text;
+  if (
+    !carriesFileKinds(entry.channel) ||
+    (reads.fileKinds && reads.keptRecordings) ||
+    !(text.includes('"kind"') || text.includes('"demo"'))
+  )
+    return text;
   const frame = JSON.parse(text);
-  return JSON.stringify({ ...frame, payload: withoutFileKinds(frame.payload) });
+  return JSON.stringify({ ...frame, payload: readsKinds(reads, frame.payload) });
+}
+
+/** A value as a view reads it: without the card file kinds or kept-recording places its hello does not list. */
+export function readsKinds(reads: CardReads, value: unknown): unknown {
+  const kinds = reads.fileKinds ? value : withoutFileKinds(value);
+  return reads.keptRecordings ? kinds : withoutKeptRecordings(kinds);
+}
+
+/** Where a recording too large to go home with its card is kept (`card-kept-recordings.md`). */
+export const CARD_KEPT_RECORDINGS = contractChange("card-kept-recordings");
+
+/**
+ * A value as a view without `card-kept-recordings` reads it: every recording in it without
+ * `path` and `computer`, which such a view's strict recording schema refuses. The recording
+ * still plays, since the home answers its pieces by name.
+ */
+export function withoutKeptRecordings(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    const items = value.map(withoutKeptRecordings);
+    return items.some((item, index) => item !== value[index]) ? items : value;
+  }
+  if (!value || typeof value !== "object") return value;
+  const record = value as Record<string, unknown>;
+  let changed = false;
+  const entries = Object.entries(record).map(([field, inner]) => {
+    let read = withoutKeptRecordings(inner);
+    if (
+      field === "demo" &&
+      read &&
+      typeof read === "object" &&
+      ("path" in read || "computer" in read)
+    ) {
+      const { path: _path, computer: _computer, ...demo } = read as Record<string, unknown>;
+      read = demo;
+    }
+    if (read !== inner) changed = true;
+    return [field, read] as const;
+  });
+  return changed ? Object.fromEntries(entries) : value;
 }
 
 /** What a card file's bytes said it is (`card-file-kind.md`). */

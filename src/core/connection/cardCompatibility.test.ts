@@ -29,6 +29,7 @@ import {
   SENT_PICTURES,
   threadLinesFor,
   withoutFileKinds,
+  withoutKeptRecordings,
 } from "./cardCompatibility";
 
 /** Intent: the approved desktop annotation must not break strict older desktop readers or leave phone replies blank. */
@@ -940,5 +941,71 @@ describe("what a card file's bytes said it is", () => {
   it("touches nothing else named kind, and hands back a value with no card file as it was", () => {
     const thread = { notes: [{ kind: "paragraph", excerpt: "The gauge reads 1.2 bar." }] };
     expect(withoutFileKinds(thread)).toBe(thread);
+  });
+});
+
+// card-kept-recordings.md: an older view reads a card's recording strictly, so where one is kept stays home.
+describe("a recording kept on the computer that made it, as a view without card-kept-recordings reads it", () => {
+  const reads = {
+    updates: true,
+    ended: true,
+    annotations: true,
+    files: true,
+    fileOrigins: true,
+    through: true,
+    skipped: true,
+    places: true,
+    liveReads: true,
+    answeredByCrewmate: true,
+    sent: true,
+    planSteps: true,
+  };
+  const demo = {
+    id: `t1-${"a".repeat(32)}`,
+    kind: "mp4",
+    width: 64,
+    height: 36,
+    durationMs: 40_000,
+    bytes: 20 * 1024 * 1024,
+    sha256: "a".repeat(64),
+  };
+  const kept = { ...demo, path: "/work/t1-a.mp4", computer: "mini" };
+  const card = (recording: object) => ({
+    id: "c1",
+    title: "A long recording",
+    pictures: [
+      { id: "poster", alt: "The first frame", width: 64, height: 36, group: 0, demo: recording },
+    ],
+  });
+
+  it("is left out of the card for an older view and kept for one that lists the change", () => {
+    const older = withoutKeptRecordings({ cards: [card(kept)] }) as {
+      cards: ReturnType<typeof card>[];
+    };
+    expect(older.cards[0]?.pictures[0]?.demo).toEqual(demo);
+    const entry = {
+      seq: 3,
+      channel: "inf:tasks:detail",
+      frame: JSON.stringify({
+        t: "push",
+        seq: 3,
+        channel: "inf:tasks:detail",
+        payload: { cards: [card(kept)] },
+      }),
+    };
+    const base = { ...reads, fileKinds: true };
+    expect(
+      JSON.parse(cardPushFor(entry, OWN_SPELLING, { ...base, keptRecordings: false })).payload
+        .cards[0].pictures[0].demo,
+    ).toEqual(demo);
+    expect(
+      JSON.parse(cardPushFor(entry, OWN_SPELLING, { ...base, keptRecordings: true })).payload
+        .cards[0].pictures[0].demo,
+    ).toEqual(kept);
+  });
+
+  it("hands back a card whose recordings came home as it was", () => {
+    const home = { cards: [card(demo)] };
+    expect(withoutKeptRecordings(home)).toBe(home);
   });
 });

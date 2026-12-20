@@ -411,7 +411,15 @@ export function cardSoundNames(body: string): string[] {
 }
 
 /** A `data-inf-demo` the host wrote, or one in another spelling (`@shared/codeNames`). */
-const DEMO_SOURCE = new RegExp(`data-(?:${SPELLINGS.join("|")})-demo="([^"]*)"`, "g");
+const DEMO_ATTRIBUTE = new RegExp(`^data-(?:${SPELLINGS.join("|")})-demo$`);
+
+/** Comments, scripts and styles: text in which a tag is no element. */
+const INERT_MARKUP = /<!--[\s\S]*?(?:-->|$)|<(script|style)\b[\s\S]*?(?:<\/\1\s*>|$)/gi;
+
+/** A figure's start tag, its attributes read with their quotes so a value never ends one early. */
+const FIGURE_TAG =
+  /<figure((?:\s+[^\s"'<>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*\/?>/gi;
+const ATTRIBUTE = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
 
 /** Whether the viewer may play a recording a frame named (`playableDemoKind`). */
 export function isPlayableDemoSource(src: string): boolean {
@@ -425,10 +433,13 @@ export function isPlayableDemoSource(src: string): boolean {
  */
 export function demoSources(body: string): Set<string> {
   const found = new Set<string>();
-  // In either spelling of the hook (`@shared/codeNames`).
-  for (const match of body.matchAll(DEMO_SOURCE)) {
-    const src = match[1] ?? "";
-    if (isPlayableDemoSource(src)) found.add(src);
+  // Only a figure's own attribute counts, in either spelling of the hook
+  // (`@shared/codeNames`): the same words in prose, a comment or a script name nothing.
+  for (const tag of body.replace(INERT_MARKUP, "").matchAll(FIGURE_TAG)) {
+    for (const attribute of (tag[1] ?? "").matchAll(ATTRIBUTE)) {
+      const src = attribute[2] ?? "";
+      if (DEMO_ATTRIBUTE.test(attribute[1] ?? "") && isPlayableDemoSource(src)) found.add(src);
+    }
   }
   return found;
 }

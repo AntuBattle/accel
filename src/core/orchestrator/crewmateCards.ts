@@ -5,6 +5,7 @@ import { allowanceOfferOf } from "@shared/captainAllowances";
 import { cardPictureFiles } from "@shared/cardPictures";
 import {
   type Card,
+  type CardDemo,
   type CardMutation,
   MERGE_NOT_NOW_ID,
   type MergeEffect,
@@ -162,6 +163,21 @@ export type CrewmateCardsHost = PlanEventCheck & {
 };
 
 /**
+ * A recording too large to have come home (`CardDemo.path`) is held by the computer the task
+ * runs on, which the home names itself: a computer a crewmate claimed is dropped.
+ */
+export function withKeptRecordingsOn<Picture extends { demo?: CardDemo }>(
+  pictures: readonly Picture[],
+  heldOn: { computer?: string },
+): Picture[] {
+  return pictures.map((picture) => {
+    if (!picture.demo?.path) return picture;
+    const { computer: _claimed, ...demo } = picture.demo;
+    return { ...picture, demo: { ...demo, ...heldOn } };
+  });
+}
+
+/**
  * A crewmate's own cards as the crew takes them (docs/card-authoring.md,
  * docs/card-threads.md "Shared cards"): its emit_card - its own card, or a
  * contribution to someone else's - the completion card the host finishes
@@ -233,18 +249,7 @@ export class CrewmateCards {
       };
     }
     if (input.pictures?.some((picture) => picture.demo?.path)) {
-      // The home names the computer holding a recording too large to have come home: the one this task runs on.
-      input = {
-        ...input,
-        pictures: input.pictures.map((picture) => {
-          if (!picture.demo?.path) return picture;
-          const { computer: _claimed, ...demo } = picture.demo;
-          return {
-            ...picture,
-            demo: { ...demo, ...heldOn },
-          };
-        }),
-      };
+      input = { ...input, pictures: withKeptRecordingsOn(input.pictures, heldOn) };
     }
     if (
       target.kind !== "new" &&
