@@ -863,7 +863,7 @@ Then it shows on Home the first of these: the decision the task waits on; the ca
 A row with none of these opens the task's record.
 While the phone cannot make changes, it brings nothing back and shows again no step put off, so a row shows only a card already on the stack.
 A first mate question is the one exception: its card shows no task key and the phone's cards have no Info tab, so its row opens its record, where Decline is.
-A search keeps the groups, opens every one, matches the title or the key as the Mac's does, and adds Earlier with the Mac's older closed matches, newest closed first.
+A search keeps the groups, opens every one, matches as the Mac's does (`PhoneTaskList.matchesEveryWord`, INA-29): a row lists when every typed word is in its key, title or goal, in any order, so "harbour bell" and "bell harbour" find the same rows, and it adds Earlier with the Mac's older closed matches, newest closed first.
 Under the field sits the Mac's tag row: the focused project's tags, or with no focus those of the only project with tags that is not archived (`docs/task-tags.md`): All tags, each of its tags with how many open tasks pressing it would list, then No tag (`PhoneTaskList.tagChips`, the Mac's `tagChipsOf`).
 One chip is pressed at a time; it narrows every group, Pinned and Earlier included, opens the folded ones as words do, and keeps the search shown; closing the search, or the project losing that tag, lets go of it.
 `PhoneTaskListTests` replays the Mac panel's own readings of the tag row and of a pressed tag.
@@ -889,6 +889,10 @@ Its top row is the Mac's status pill, with the Tasks list's mark and word, then 
 While a start is in flight the record says Starting with no wait line under it, as the Mac's host leaves the start wait out.
 Its tabs are the Mac's: Info, Timeline, Cards and Files with their counts, Activity and Crewmate, each shown only when the Mac shows it; a task with only Info shows none.
 Info follows the Mac's order: what needs attention, a charted filing's Why, how a closed task closed, then Part of, Waits on, Holds up and Parts, each key opening that task's record in the same sheet, or in the panel's place on a foldable's pages.
+A parent's Parts row also draws its whole parts tree under the count (`PhoneRecordTreeView`, INA-29, the captain: "a proper hierarchical task view"), read from `tree` in the record's own read (`PhoneTaskTree`; `docs/task-record.md`, "The parts tree"): its parts grouped Now, Later and Done, each opening onto its own parts at any depth with a twist, the dropped ones folded into one Stopped row, then Decisions, the captain's choices on the cards of tasks in the tree.
+The layout is `PhoneRecordTree`'s, the Mac's `treeLayout` (`PhoneRecordTreeTests`); a row opens that part's record as a key does, read from the computer when the board no longer lists it.
+A Mac from before the tree sends none, and the row keeps its count alone.
+The board's Parents view was not chosen (the captain's "No, the tree only in each parent's record"), so the Tasks list has no Parents grouping.
 The goal follows with the captain's words folded under it, then Project, Tags, Now and Progress, the row of facts (Model, Reasoning, the pull request with its checks, Review, Delivery and Runs on) and a closed More with the crewmate, the branch and the task's policies.
 Cards lists every card the task showed, newest first: an open card shows on Home, one put aside comes back first, and a closed one shows as a past card.
 Timeline draws the detail read's `time` as the Mac's Timeline tab does (`docs/task-card-tabs.md`, "The Timeline tab"): the whole's length, the clock's two ends, then one row per lane in the Mac's order on one shared track with its total in mono, and the line saying lanes can overlap.

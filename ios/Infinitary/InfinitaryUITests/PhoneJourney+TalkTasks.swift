@@ -139,6 +139,52 @@ extension PhoneJourney {
         XCTAssertTrue(notice.waitForAbsence(timeout: 10), app.debugDescription)
     }
 
+    /// INA-29: task search finds a task by every word in any order, and a parent's record draws its whole parts tree
+    /// under its count, as the Mac's does. The fixture's parent is "Survey the tide gauges", typed in the other order;
+    /// its Later holds a part and that part's own part, its Done a finished one. Pressing a part opens its record, and
+    /// the way back leaves the search as the journey found it, "harbour" typed.
+    private func partsTreeRecord() async throws {
+        let seeded = try await home("task-list-seed", body: #"{"prefix":"T0","tree":true}"#)
+        let parent = try XCTUnwrap(seeded["id"] as? String)
+        let later = try XCTUnwrap(seeded["later"] as? [String: Any])
+        let laterKey = try XCTUnwrap(later["key"] as? String)
+        let nestedKey = try XCTUnwrap((seeded["nested"] as? [String: Any])?["key"] as? String)
+        let doneKey = try XCTUnwrap((seeded["done"] as? [String: Any])?["key"] as? String)
+        let search = app.textFields["task-search"]
+        tapOnPhone(app.buttons["close-task-search"])
+        XCTAssertTrue(search.waitForAbsence(timeout: 10))
+        pullDownOnPhone(app.scrollViews["tasks-list"])
+        XCTAssertTrue(search.waitForPresence(timeout: 10))
+        focusForPhoneTyping(search, in: app)
+        search.typeText("gauge survey")
+        let row = app.buttons["task-\(parent)"]
+        XCTAssertTrue(row.waitForPresence(timeout: 10), "Words typed in the other order find the task")
+        XCTAssertFalse(app.buttons["task-phone-work"].exists, "A word the task lacks leaves it out")
+        tapOnPhone(row)
+        let tree = app.descendants(matching: .any).matching(identifier: "task-record-tree").firstMatch
+        XCTAssertTrue(tree.waitForPresence(timeout: 10), "A parent's record draws its parts tree")
+        XCTAssertTrue(app.buttons["task-record-tree-row-\(laterKey)"].exists, "Later holds the part waiting for Start")
+        XCTAssertTrue(app.buttons["task-record-tree-row-\(doneKey)"].exists, "Done holds the finished part")
+        XCTAssertTrue(app.buttons["task-record-tree-row-\(nestedKey)"].exists, "A part opens onto its own part")
+        picture("task-record-parts-tree")
+        tapOnPhone(app.buttons["task-record-tree-row-\(laterKey)"])
+        let title = app.staticTexts["task-record-title"]
+        XCTAssertTrue(title.waitForPresence(timeout: 10))
+        XCTAssertEqual(title.label, later["title"] as? String, "Pressing a part opens that part's record")
+        picture("task-record-tree-part")
+        tapOnPhone(app.navigationBars.buttons.firstMatch)
+        XCTAssertTrue(tree.waitForPresence(timeout: 10), "Back returns to the parent's record")
+        tapOnPhone(app.buttons["close-record"])
+        XCTAssertTrue(tree.waitForAbsence(timeout: 10))
+        tapOnPhone(app.buttons["close-task-search"])
+        XCTAssertTrue(search.waitForAbsence(timeout: 10))
+        pullDownOnPhone(app.scrollViews["tasks-list"])
+        XCTAssertTrue(search.waitForPresence(timeout: 10))
+        focusForPhoneTyping(search, in: app)
+        search.typeText("harbour")
+        XCTAssertTrue(app.buttons["task-phone-work"].waitForPresence(timeout: 10))
+    }
+
     /// One chip of the search's tag row, by the tag's name its label starts with.
     private func tagChip(_ name: String) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label BEGINSWITH %@", "tag-chip-", name)).firstMatch
@@ -282,6 +328,7 @@ extension PhoneJourney {
         // A search keeps the groups and opens them, as the Mac's does.
         XCTAssertTrue(app.buttons["group-backlog"].exists, app.debugDescription)
         picture("task-search")
+        try await partsTreeRecord()
         try await tagRowAndRecord()
         XCTAssertTrue(app.buttons["start-task"].waitForPresence(timeout: 10))
         picture("task-before-start")

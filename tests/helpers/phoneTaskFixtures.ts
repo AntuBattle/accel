@@ -15,6 +15,7 @@ export function seedTaskList(tasks: TaskService, body: string) {
     startable?: boolean;
     family?: number;
     familyRunning?: boolean;
+    tree?: boolean;
   };
   for (let i = 0; i < (seed.working ?? 0); i++)
     seedTask(tasks, {
@@ -83,7 +84,44 @@ export function seedTaskList(tasks: TaskService, body: string) {
       });
     }
   }
-  return { ok: true };
+  return { ok: true, ...(seed.tree ? seedPartsTree(tasks, seed.prefix) : {}) };
+}
+
+/**
+ * INA-29: a parent in Backlog with a part waiting for Start that has a part of its own, and a finished part, so the
+ * phone's record draws its parts tree (Later holding two rows, Done one) and its search finds the parent by words
+ * typed in the other order. The keys come back so the journey names each row.
+ */
+function seedPartsTree(tasks: TaskService, prefix: string) {
+  const part = (id: string, title: string, parentId: string) =>
+    seedTask(tasks, {
+      id: `task-list-${prefix}-${id}`,
+      title,
+      status: "queued",
+      startPolicy: "on-request",
+      parentId,
+    });
+  const parent = seedTask(tasks, {
+    id: `task-list-${prefix}-tree`,
+    title: "Survey the tide gauges",
+    status: "queued",
+    startPolicy: "on-request",
+  });
+  const mount = part("mount", "Mount the tide gauge", parent.id);
+  const calibrate = part("calibrate", "Calibrate the tide gauge", mount.id);
+  const read = seedTask(tasks, {
+    id: `task-list-${prefix}-read`,
+    title: "Read the tide gauge",
+    status: "completed",
+    parentId: parent.id,
+  });
+  tasks.close(read.id, { status: "done", reason: "finished", actor: "host" });
+  return {
+    id: parent.id,
+    later: { key: mount.key, title: mount.title },
+    nested: { key: calibrate.key },
+    done: { key: read.key },
+  };
 }
 
 export function updateTaskList(tasks: TaskService, body: string) {

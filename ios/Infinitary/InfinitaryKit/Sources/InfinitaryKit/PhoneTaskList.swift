@@ -132,9 +132,11 @@ public struct PhoneTaskList: Sendable {
         self.board = board
         let tasks = board?.tasks ?? []
         let groups = board?.groups ?? [:]
-        let words = Self.fold(query.trimmingCharacters(in: .whitespacesAndNewlines))
-        func wordsMatch(_ title: String, _ key: String = "") -> Bool {
-            words.isEmpty || Self.fold(title).contains(words) || Self.fold(key).contains(words)
+        let words = Self.searchWords(query)
+        // The Mac's one task-search rule (`matchesEveryWord`, src/shared/searchText.ts): every typed word appears in at
+        // least one of the fields, in any order. No words lists everything.
+        func wordsMatch(_ title: String, _ key: String = "", goal: String? = nil) -> Bool {
+            words.isEmpty || Self.matchesEveryWord(words, [key, title, goal])
         }
         // The Mac's `tagChipsOf`: All tags, each of the project's tags even at 0, then No tag, each counting the open
         // tasks the list would show under it after the typed words. A card put aside with no task carries no tag.
@@ -143,7 +145,7 @@ public struct PhoneTaskList: Sendable {
         if let project = Self.tagProject(board, focus: focus) {
             let open = tasks.filter { task in
                 (task.status == "open" || task.status == "active") && (groups[task.id] != nil || task.pinnedAt != nil)
-                    && inFocus(task) && wordsMatch(task.title, task.key)
+                    && inFocus(task) && wordsMatch(task.title, task.key, goal: task.goal)
             }
             let aside = (board?.tasklessMinimized(cards) ?? []).filter { wordsMatch($0.title) }.count
             chips = [TagChip(id: nil, name: PhoneMessages.nowPanelAllTags(), count: nil)]
@@ -157,7 +159,7 @@ public struct PhoneTaskList: Sendable {
         let tag = asked.flatMap { asked in chips.contains { $0.id == asked } ? asked : nil }
         self.tag = tag
         func asideMatches(_ title: String) -> Bool { wordsMatch(title) && (tag == nil || tag == Self.noTag) }
-        func matches(_ task: PhoneTask) -> Bool { inFocus(task) && wordsMatch(task.title, task.key) && Self.carries(task, tag) }
+        func matches(_ task: PhoneTask) -> Bool { inFocus(task) && wordsMatch(task.title, task.key, goal: task.goal) && Self.carries(task, tag) }
         // INF-3127: a pinned task lists in Pinned at the top, whatever its state or age, by priority, then in the order
         // it was pinned, newest last (INF-11097's question 2, the captain's "By priority, then the order you pinned
         // them"). INF-3512: its parts, and theirs, move there with it, under it, by priority then age, each still
@@ -384,6 +386,20 @@ public struct PhoneTaskList: Sendable {
         if task.firstmate != nil { return PhoneTaskRowWords.firstmate }
         if let origin = task.foundOn { return PhoneTaskRowWords.foundOn(origin) }
         return ""
+    }
+
+    /// The folded words of typed search text, split on whitespace, each once (the Mac's `searchWords`).
+    static func searchWords(_ text: String) -> [String] {
+        var seen = Set<String>()
+        return fold(text).split(whereSeparator: \.isWhitespace).map(String.init).filter { seen.insert($0).inserted }
+    }
+
+    /// The Mac's `matchesEveryWord`: a task matches when every word appears in at least one field, which may differ
+    /// from its neighbour's. No words match nothing.
+    static func matchesEveryWord(_ words: [String], _ fields: [String?]) -> Bool {
+        guard !words.isEmpty else { return false }
+        let folded = fields.map { fold($0 ?? "") }
+        return words.allSatisfy { word in folded.contains { $0.contains(word) } }
     }
 
     /// Text as the Mac's task search compares it (`foldForSearch`): lowercase, with each typographic apostrophe and
