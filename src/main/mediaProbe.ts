@@ -51,6 +51,11 @@ const HOST = "probe";
 /** The probe's windows, which are never the app's (`appWindows`). */
 const probeWindows = new WeakSet<BrowserWindow>();
 
+/** A hidden window of the same closed kind (the recording encoder's) that is never the app's either. */
+export function registerProbeWindow(win: BrowserWindow): void {
+  probeWindows.add(win);
+}
+
 export function isMediaProbeWindow(win: BrowserWindow): boolean {
   return probeWindows.has(win);
 }

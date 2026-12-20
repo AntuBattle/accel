@@ -5,6 +5,7 @@ import type {
   BrowserCloseInput,
   BrowserInspectInput,
   BrowserNavigateInput,
+  BrowserRecordInput,
 } from "../browser/crewmateCommands";
 import type { AppToolOp, AppToolReply, BridgeToolSpec } from "./appToolCommands";
 import type { AppToolWordsMode } from "./appToolWords";
@@ -33,13 +34,14 @@ import type { StopsOp, StopsReply } from "./stopCommands";
 export const AXI_KEY_HEADER = "x-infinitary-axi-key";
 
 /** The task browser's operations a command may ask for: `CrewmateBrowser`'s, nothing more. */
-export type BrowserOp = "navigate" | "inspect" | "act" | "capture" | "close" | "pages";
+export type BrowserOp = "navigate" | "inspect" | "act" | "capture" | "record" | "close" | "pages";
 
 export type BrowserOpInput = {
   navigate: BrowserNavigateInput;
   inspect: BrowserInspectInput;
   act: BrowserActInput;
   capture: BrowserCaptureInput;
+  record: BrowserRecordInput;
   close: BrowserCloseInput;
   pages: Record<string, never>;
 };

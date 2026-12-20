@@ -35,7 +35,7 @@ export type HomeBrowserAudit = Pick<OrgTelemetry, "audit" | "auditFrom" | "audit
  * another computer"), wherever this Mac keeps task browsers of its own.
  */
 type HomeBrowserOptions = {
-  host: Pick<HostCapabilities, "app" | "browser">;
+  host: Pick<HostCapabilities, "app" | "browser" | "mediaProbe" | "demoEncoder">;
   paths: AppPaths;
   tasks: Pick<TaskService, "get" | "note" | "listActive" | "onChange">;
   /** The computers that run work, which hold the browsers of their tasks. */
@@ -83,6 +83,9 @@ export function createHomeBrowserStores(options: HomeBrowserOptions): HomeBrowse
     rules: () => browserRulesOf(options.policy()),
     ...browserLookup(host.app.packaged),
     evidenceDir: (taskId) => crewmateEvidenceDir(paths, taskId),
+    ...(host.demoEncoder && host.mediaProbe
+      ? { recorder: { encoder: host.demoEncoder, probe: host.mediaProbe } }
+      : {}),
     // A page's request for a file takes one from the task's working copy alone.
     workingCopy: (taskId) => tasks.get(taskId)?.worktreeDir ?? undefined,
     // What happens to a task's browser is news on its record.

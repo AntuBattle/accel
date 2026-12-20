@@ -721,6 +721,7 @@ it("offers the browser button only to a crewmate whose task has its own browser"
     inspect: vi.fn(async () => ({ text: "" })),
     act: vi.fn(async () => ({ text: "" })),
     capture: vi.fn(async () => ({ text: "" })),
+    record: vi.fn(async () => ({ text: "" })),
     close: vi.fn(async () => ({ text: "" })),
     pages: vi.fn(async () => ({ text: "" })),
   };
@@ -750,6 +751,7 @@ it('carries a crewmate\'s request that the captain take its browser over (docs/t
     inspect: vi.fn(async () => ({ text: "" })),
     act: vi.fn(async () => ({ text: "" })),
     capture: vi.fn(async () => ({ text: "" })),
+    record: vi.fn(async () => ({ text: "" })),
     close: vi.fn(async () => ({ text: "" })),
     pages: vi.fn(async () => ({ text: "" })),
   };
@@ -895,6 +897,7 @@ it("carries saved_failed inside browser_handoff, and browser_sign_in beside it, 
     inspect: vi.fn(async () => ({ text: "" })),
     act: vi.fn(async () => ({ text: "" })),
     capture: vi.fn(async () => ({ text: "" })),
+    record: vi.fn(async () => ({ text: "" })),
     close: vi.fn(async () => ({ text: "" })),
     pages: vi.fn(async () => ({ text: "" })),
   };

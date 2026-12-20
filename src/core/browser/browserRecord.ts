@@ -99,6 +99,12 @@ export type Browser = {
   heldPrivate: Set<string>;
   /** What it keeps to tell its crewmate at the head of the next answer. */
   notices: PageNotices;
+  /**
+   * How many top-level pages the browser refused to open since it opened,
+   * not counting the captain's own: a recording of its page ends at one
+   * (docs/task-browser.md, "Recording a demo").
+   */
+  topRefused?: number;
   /** What the crewmate did last, as the captain reads it. */
   did?: string;
   /** Where it opened, for the captain until the page shows an address of its own. */

@@ -363,16 +363,20 @@ export function aacTrack(bytes: Buffer, mdiaChildren: Box[], media: Box[]): { se
  * Whether a demo needs its sound is the crewmate's call, served as a rule
  * (docs/card-authoring.md "Demo recordings"); the file only states it.
  */
-export function readDemoVideo(bytes: Buffer): DemoVideoRead {
+export function readDemoVideo(
+  bytes: Buffer,
+  /** The longest it may run; a card's demo keeps the default, a crewmate's own recording is held to its own cap. */
+  maxSeconds: number = MAX_DEMO_SECONDS,
+): DemoVideoRead {
   try {
-    return { ok: true, video: demoVideo(bytes) };
+    return { ok: true, video: demoVideo(bytes, maxSeconds) };
   } catch (error) {
     if (error instanceof Refusal) return { ok: false, reason: error.message };
     throw error;
   }
 }
 
-function demoVideo(bytes: Buffer): DemoVideo {
+function demoVideo(bytes: Buffer, maxSeconds: number): DemoVideo {
   if (bytes.length < 8 || bytes.toString("latin1", 4, 8) !== "ftyp") {
     refuse("is not an MP4: it does not start with an ftyp box");
   }
@@ -473,9 +477,9 @@ function demoVideo(bytes: Buffer): DemoVideo {
 
   const seconds = Math.max(movie.duration / movie.timescale, track.duration / track.timescale);
   if (!(seconds > 0)) refuse("is not a structurally valid MP4: it states no duration");
-  if (seconds > MAX_DEMO_SECONDS) {
+  if (seconds > maxSeconds) {
     refuse(
-      `runs ${seconds.toFixed(1)} seconds: a demo runs at most ${MAX_DEMO_SECONDS}, so trim it to the action`,
+      `runs ${seconds.toFixed(1)} seconds: a demo runs at most ${maxSeconds}, so trim it to the action`,
     );
   }
   const stts = only(stbl, "stts", "time-to-sample table");

@@ -62,6 +62,7 @@ import { PageActions } from "./pageActions";
 import { PageEvents } from "./pageEvents";
 import { downloadsOffWords, PageNotices, refusalWords } from "./pageNotices";
 import { PageOutages } from "./pageOutages";
+import { PageRecorder } from "./pageRecorder";
 import { startAfterOpen, startBeforeOpen, startMissing } from "./pageStartSteps";
 import { pagePlaces } from "./places";
 import { type ProjectServer, serveProjectFolder } from "./projectServer";
@@ -253,6 +254,7 @@ export class TaskBrowsers {
   private readonly idleMs: number;
   private readonly timer: (ms: number, fn: () => void) => () => void;
   private readonly commands: CrewmateCommands;
+  private readonly recorder: PageRecorder;
   private readonly actions: PageActions;
   private readonly grants: SavedSignInGrants;
   private readonly asks: SiteAsks;
@@ -320,6 +322,7 @@ export class TaskBrowsers {
     const grants = new SavedSignInGrants(core);
     const asks = new SiteAsks(core);
     this.commands = commands;
+    this.recorder = new PageRecorder(core, (taskId, sink) => this.watch(taskId, sink));
     this.actions = new PageActions(core);
     this.grants = grants;
     this.asks = asks;
@@ -650,6 +653,16 @@ export class TaskBrowsers {
         this.queues.run(
           taskId,
           async () => policy() ?? this.control.held(taskId) ?? commands.capture(taskId, input),
+        ),
+      record: (input) =>
+        this.queues.run(
+          taskId,
+          async () =>
+            policy() ??
+            this.control.held(taskId) ??
+            (input.action === "start"
+              ? this.recorder.start(taskId, input)
+              : this.recorder.stop(taskId, input)),
         ),
       // A crewmate whose request still waits may withdraw it, keeping the browser, or stop it.
       close: (input) =>
@@ -1205,8 +1218,10 @@ export class TaskBrowsers {
           };
           if (!decision.allowed) {
             page("refused", decision.kind);
-            if (browser.control !== "captain") notices.block(decision.host, decision.kind);
-            else if (this.browsers.get(taskId) === browser && toldApp(browser, request.url)) {
+            if (browser.control !== "captain") {
+              notices.block(decision.host, decision.kind);
+              if (request.topLevel) browser.topRefused = (browser.topRefused ?? 0) + 1;
+            } else if (this.browsers.get(taskId) === browser && toldApp(browser, request.url)) {
               this.options.onChange?.(taskId);
             }
             return false;
@@ -1353,6 +1368,7 @@ export class TaskBrowsers {
     if (!browser) return;
     const fact = why ? this.fact(taskId) : undefined;
     this.browsers.delete(taskId);
+    this.recorder.browserGone(taskId);
     // The captain's Stop browser and the task's close end what it may use; any other stop
     // keeps it. A page the captain's own click opened used none of it, so its Return
     // control (`returned`) leaves the task's as it was.

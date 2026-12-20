@@ -806,6 +806,12 @@ export type HostCapabilities = {
    */
   readonly mediaProbe?: MediaProbe;
   /**
+   * The isolated H.264 encoder a crewmate's browser recording is made
+   * through (docs/task-browser.md, "Recording a demo"); absent on a host
+   * that cannot encode, where `record start` is refused with that reason.
+   */
+  readonly demoEncoder?: import("./browser/demoEncoder").DemoEncoder;
+  /**
    * The isolated font loader a preview's project font is loaded through
    * before the card goes up (docs/card-authoring.md "Fonts by reference");
    * absent on a host that cannot load one, where a card naming a font file

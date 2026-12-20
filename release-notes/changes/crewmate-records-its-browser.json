@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "crewmate-records-its-browser",
+      "kind": "feature",
+      "area": "crewmates",
+      "title": "A crewmate can record its browser into a short video for a card",
+      "body": "When a task's browser shows something that a still picture cannot, such as a page changing as you click, the crewmate can now record it. The recording is a silent video with a poster, saved on your computer, and a card can show it. While you hold the browser, or the page shows text you typed or a key, the recording pauses and leaves that out. Where this computer cannot encode video, the crewmate is told and takes a picture instead.",
+      "noPicture": "No screen changes yet: the crewmate's command saves a video file, and a card shows it only once the crewmate puts it on one.",
+      "noDocsSite": "No page covers the crew's browser commands.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

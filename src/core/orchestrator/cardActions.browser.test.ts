@@ -97,6 +97,7 @@ describe('the captain takes a task\'s browser over (docs/task-browser.md, "Takin
         inspect: vi.fn(async () => ({ text: "read" })),
         act: vi.fn(async () => ({ text: "used" })),
         capture: vi.fn(async () => ({ text: "photographed" })),
+        record: vi.fn(async () => ({ text: "recorded" })),
         close: vi.fn(async () => ({ text: "stopped" })),
         pages: vi.fn(async () => ({ text: "one page" })),
       }),
@@ -915,6 +916,7 @@ describe("a task's own browser (docs/task-browser.md)", () => {
       inspect: vi.fn(async () => ({ text: "read" })),
       act: vi.fn(async () => ({ text: "used" })),
       capture: vi.fn(async () => ({ text: "photographed" })),
+      record: vi.fn(async () => ({ text: "recorded" })),
       close: vi.fn(async () => ({ text: "stopped" })),
       pages: vi.fn(async () => ({ text: "one page" })),
     };
@@ -969,6 +971,7 @@ describe("a task's own browser (docs/task-browser.md)", () => {
       inspect: vi.fn(async () => ({ text: "read" })),
       act: vi.fn(async () => ({ text: "used" })),
       capture: vi.fn(async () => ({ text: "photographed" })),
+      record: vi.fn(async () => ({ text: "recorded" })),
       close: vi.fn(async () => ({ text: "stopped" })),
       pages: vi.fn(async () => ({ text: "one page" })),
     };

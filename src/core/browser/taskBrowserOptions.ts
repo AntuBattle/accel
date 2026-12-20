@@ -14,6 +14,7 @@ import type {
   BrowserCloseInput,
   BrowserInspectInput,
   BrowserNavigateInput,
+  BrowserRecordInput,
 } from "./crewmateCommands";
 import type { KeptPages } from "./keptPages";
 import type { AnswerProbe } from "./pageAnswers";
@@ -30,6 +31,8 @@ export type CrewmateBrowser = {
   inspect: (input: BrowserInspectInput) => Promise<BrowserAnswer>;
   act: (input: BrowserActInput) => Promise<BrowserAnswer>;
   capture: (input: BrowserCaptureInput) => Promise<BrowserAnswer>;
+  /** Start or stop recording the page into a silent MP4 (`record start`, `record stop <name>`). */
+  record: (input: BrowserRecordInput) => Promise<BrowserAnswer>;
   close: (input?: BrowserCloseInput) => Promise<BrowserAnswer>;
   /** Every page the browser holds, or that no browser is open; reads nothing on a page. */
   pages: () => Promise<BrowserAnswer>;
@@ -64,6 +67,12 @@ export type TaskBrowsersOptions = {
    * for a file"). With none, it attaches nothing.
    */
   workingCopy?: (taskId: string) => string | undefined;
+  /**
+   * The encoder and decoder behind `record start` (docs/task-browser.md,
+   * "Recording a demo"): absent on a computer with no window of the app's,
+   * where recording is refused with that reason.
+   */
+  recorder?: import("./pageRecorder").RecorderOptions;
   /** One line on the task's own timeline. */
   note?: (taskId: string, text: string) => void;
   /**
