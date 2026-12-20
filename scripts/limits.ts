@@ -716,6 +716,16 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     MAX_TYPEFACE_BYTES: physical("refused in words naming 8MB; name a smaller subset of the font"),
     MAX_DATA_FILE_BYTES: physical("refused in words naming 8MB; leave out what the card does not draw"),
   },
+  "src/core/runbooks/parts/replay.ts": {
+    BAR_HEIGHT_CAP: physical("none needed: it only sizes a timeline's drawing; a shorter list draws taller rows"),
+  },
+  "src/shared/replayData.ts": {
+    REPLAY_MAX_ITEMS: physical("refused in words naming the count; replay a part of the run"),
+    REPLAY_MAX_STEPS: physical("refused in words naming the count; replay a part of the run"),
+    REPLAY_MAX_STATES: physical("refused in words naming the count; fold states together"),
+    REPLAY_MAX_TIMELINE_ITEMS: physical('refused in words naming the count; use "layout": "grid" or replay a part of the run'),
+    REPLAY_MAX_WORDS: physical("refused in words naming the length; shorten the label"),
+  },
   "src/core/pi/cardLint.ts": {
     DECISION_ACTIONS_MIN: record("refused in words naming the count; add the other choice or send a note"),
     DECISION_ACTIONS_MAX: record("refused in words naming the count; keep the 2 or 3 that matter"),

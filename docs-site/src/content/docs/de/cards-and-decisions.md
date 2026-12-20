@@ -32,6 +32,8 @@ source:
     "b8d71a7e044ef381"
   "#links-in-a-card":
     "385e226415cbfc72"
+  "#replays-in-a-card":
+    "33bfe864aca90a7a"
   "#merge-cards":
     "2d88f0eeb6edcf79"
   "#critique-a-plan":
@@ -257,6 +259,13 @@ Das betrifft Adressen, die mit https:// beginnen, und http://-Adressen auf deine
 Eine lange Adresse bricht innerhalb der Karte um.
 Eine Adresse, die die App nicht öffnen kann, bleibt als Text stehen, in der Karte und in ihrem Verlauf, damit sie nie wie ein Link aussieht, der nichts tut.
 Eine Adresse im Verlauf einer Karte, in deinen Antworten und in denen der Crew, öffnet sich genauso.
+
+## Wiedergabe in einer Karte {#replays-in-a-card}
+
+Ein Crewmitglied kann einen Ablauf als Wiedergabe in einer Karte zeigen: als Raster mit einem Quadrat für jedes Element oder als Zeitleiste mit einer Zeile für jedes Element.
+Sie öffnet sich beim fertigen Ablauf. Drück **Play**, um ihn einmal von vorn anzusehen, oder zieh den Regler auf einen beliebigen Schritt.
+**Previous step** und **Next step** oder ← und → gehen einen Schritt weiter, und Home und End springen zum Anfang und zum Ende.
+Jeder Schritt zeigt seine eigenen Worte und wie viele Elemente in jedem Zustand sind.
 
 ## Karten zum Zusammenführen {#merge-cards}
 

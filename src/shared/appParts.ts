@@ -72,3 +72,8 @@ export function withAppParts(html: string): string {
     return part ? `<style>${part.style}</style><script>${part.script}</script>` : reference;
   });
 }
+
+/** Whether a body names the part, in the one form every reader fills. */
+export function namesAppPart(body: string, name: string): boolean {
+  return body.includes(`<script data-inf-part="${name}"></script>`);
+}
