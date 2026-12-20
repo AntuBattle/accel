@@ -211,9 +211,20 @@ export class PageRecorder {
     this.runs.delete(taskId);
     const finished = await run.finished;
     if (run.frames === 0) {
+      const stopped = run.ended === "you stopped it";
+      const why = stopped
+        ? // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
+          " The page did not change while it ran, so nothing was drawn; change the page and start again."
+        : // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
+          ` It ended because ${run.ended}.`;
+      const paused =
+        run.paused.length > 0
+          ? // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
+            ` It paused while ${[...new Set(run.paused)].join(" and ")}.`
+          : "";
       return refused(
         // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
-        `Did not save the recording: no picture was recorded, because the page did not change while it ran or held back what it showed. Start it again with ${browserCommand("record start")} and change the page.`,
+        `Did not save the recording: no picture was recorded.${why}${paused} Start it again with ${browserCommand("record start")}.`,
       );
     }
     if (!finished || !finished.ok) {

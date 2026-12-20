@@ -384,6 +384,20 @@ describe("a signed-in browser", () => {
     const saved = await t.recorder.stop("t1", { name: "empty" });
     expect(saved.refused).toBeDefined();
     expect(saved.text).toContain("no picture was recorded");
+    expect(saved.text).toContain("did not change");
+  });
+
+  it("names why a recording that ended before any picture was recorded ended", async () => {
+    const t = setup({ signedIn: true });
+    dirs.push(t.evidence);
+    await t.recorder.start("t1", { reason: "demo" });
+    (t.browser as unknown as { topRefused: number }).topRefused = 1;
+    await advance(500);
+    const saved = await t.recorder.stop("t1", { name: "refused" });
+    expect(saved.refused).toBeDefined();
+    expect(saved.text).toContain("no picture was recorded");
+    expect(saved.text).toContain("the browser refused an address");
+    expect(saved.text).not.toContain("did not change");
   });
 
   it("ends a recording whose browser signs in after it started without a reason, keeping what it saw", async () => {
