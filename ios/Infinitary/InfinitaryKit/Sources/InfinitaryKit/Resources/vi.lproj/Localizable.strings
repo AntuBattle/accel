@@ -1230,6 +1230,8 @@
 "commandNoticeWindowNotAnswering" = "Thuyền phó của bạn đang chạy nhưng không phản hồi. Hãy khởi động lại để dừng rồi chạy lại, hoặc chờ một chút.";
 "commandNoticeWindowRestarting" = "Thuyền phó của bạn đã dừng và đang khởi chạy lại. Cửa sổ này đang chờ.";
 "commandNoticeWindowStartFailed" = "Thuyền phó của bạn không thể khởi chạy. Hãy khởi chạy tại đây để thử lại.";
+"commandNoticeWindowStarting" = "Thuyền phó của bạn đang khởi chạy. Cửa sổ này đang chờ.";
+"commandNoticeWindowStartingTitle" = "Accel đang khởi chạy";
 "commandNoticeWindowStopped" = "Thuyền phó và thủy thủ đoàn của bạn đã dừng. Hãy khởi chạy tại đây để bắt đầu lại.";
 "commandNoticeWindowUpdated" = "Thuyền phó của bạn đã dừng để cập nhật và chưa khởi chạy lại. Hãy khởi chạy tại đây để bắt đầu lại.";
 "commandNoticeWindowUpdating" = "Thuyền phó của bạn đang khởi chạy lại trên phiên bản mới. Cửa sổ này đang chờ.";

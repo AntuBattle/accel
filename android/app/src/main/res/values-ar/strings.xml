@@ -1745,6 +1745,8 @@
     <string name="commandNoticeWindowNotAnswering">نائب القبطان يعمل لكنه لا يجيب. أعد تشغيله لإيقافه وبدئه من جديد، أو انتظره.</string>
     <string name="commandNoticeWindowRestarting">توقف نائب القبطان ويبدأ من جديد. هذه النافذة تنتظره.</string>
     <string name="commandNoticeWindowStartFailed">تعذّر بدء نائب القبطان. ابدأه هنا لتحاول مرة أخرى.</string>
+    <string name="commandNoticeWindowStarting">يبدأ نائب القبطان. هذه النافذة تنتظره.</string>
+    <string name="commandNoticeWindowStartingTitle">يبدأ Accel</string>
     <string name="commandNoticeWindowStopped">أُوقف نائب القبطان والطاقم. ابدأه هنا لتبدأهم من جديد.</string>
     <string name="commandNoticeWindowUpdated">انتهى نائب القبطان من أجل تحديثه ولم يبدأ من جديد. ابدأه هنا ليبدأ من جديد.</string>
     <string name="commandNoticeWindowUpdating">يبدأ نائب القبطان من جديد بنسخته الجديدة. هذه النافذة تنتظره.</string>

@@ -352,7 +352,29 @@ function loadCards(
   );
 }
 
+/**
+ * What the window asks of its first mate about talking: the dictation switch, whether the voice
+ * model is ready, and where speech runs. A first mate that welcomes the window late refuses these
+ * as it opens (a command that comes up after the window), so they are asked again at each welcome
+ * and each return of the link, as `readOnceAgain` says of the others.
+ */
+function readVoiceAgain(): void {
+  const state = () => useShellStore.getState();
+  void window.infinitary.settings
+    .getDictation()
+    .then(state().applyDictation)
+    .catch(() => {});
+  void recognizerPlace()
+    .then(detectVoiceSupport)
+    .then((supported) => useShellStore.setState({ voiceSupported: supported }));
+  void window.infinitary.voice
+    .status()
+    .then((status) => useShellStore.setState({ voiceModelReady: status.modelReady }))
+    .catch(() => {});
+}
+
 function readOnceAgain(): void {
+  readVoiceAgain();
   void readReleaseNotes();
   readDevicesShown();
   readSecretsShown();
@@ -503,6 +525,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     // A turn that ended while this Mac was away said so to nobody here.
     set({ firstmateBusy: false, firstmateFolding: false, firstmateWriting: null });
     reads.push(readBoard(), get().loadFirstRun(), get().loadLastTurn());
+    readVoiceAgain();
     resyncReads();
     await Promise.allSettled(reads);
   },
@@ -581,23 +604,13 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     // the core over the read catalog (feed.recent - docs/ui-plugins.md),
     // which is also where its persistence across restarts lives.
     window.infinitary.settings.onDictation(get().applyDictation);
-    void window.infinitary.settings
-      .getDictation()
-      .then(get().applyDictation)
-      .catch(() => {});
     // What's new reads the notes the app showed (docs/release-notes.md).
     window.infinitary.releaseNotes.onChange((releaseNotes) => set({ releaseNotes }));
     window.infinitary.secrets.onChange(readSecretsShown);
     void readReleaseNotes();
     // The graphics gate: no card or adapter where the model runs means the
     // voice affordance hides entirely.
-    void recognizerPlace()
-      .then(detectVoiceSupport)
-      .then((supported) => set({ voiceSupported: supported }));
-    void window.infinitary.voice
-      .status()
-      .then((status) => set({ voiceModelReady: status.modelReady }))
-      .catch(() => {});
+    readVoiceAgain();
     // The first-launch gate is read once here and again on every quota
     // push, which follows each account change (docs/first-launch.md).
     void get().loadFirstRun();

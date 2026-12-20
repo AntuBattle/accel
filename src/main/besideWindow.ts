@@ -182,6 +182,11 @@ const KICKED_ENDINGS: ReadonlySet<CommandNotice["ending"]> = new Set([
   "restart",
 ]);
 
+type UnitProbe = { startedAt: number; starting: boolean | null; at: number };
+
+/** How often a start that is overdue is asked of the service manager again. */
+const STARTING_REREAD_MS = 3_000;
+
 export class BesideWindow {
   /** The followed look and keys, which the window's size steps and installed keys read. */
   readonly preferences: PreferenceSource;
@@ -242,6 +247,11 @@ export class BesideWindow {
    * not started again in its wait (`kickRunAgent`), with its answer once it came.
    */
   private kick: { result: KickOutcome | null } | null = null;
+  /**
+   * What the starter's service manager said of the start this window asked, once that start was
+   * overdue (`StarterStatus.starting`): whether it still holds the run starting, with when it said.
+   */
+  private unitProbe: UnitProbe | null = null;
   private macStartDiagnostic: {
     startedAt: number;
     result: import("./macStartReason").MacStartReason;
@@ -1335,6 +1345,13 @@ export class BesideWindow {
     // waits for this one as long as it would for a start entry before showing the stopped notice.
     const started = this.startedAt;
     const neverStarted = started !== null && status.running === false && (end?.at ?? 0) < started;
+    if (neverStarted && now() - started >= waitMs && this.unitStillStarting(started)) {
+      // The service manager still holds the run starting: a slow boot, not a start that never came.
+      this.stoppedAt = null;
+      this.unansweredSince = null;
+      this.show({ state: "waiting", ending: "starting", byWindow: true });
+      return;
+    }
     if (neverStarted)
       end =
         now() - started < waitMs
@@ -1422,6 +1439,34 @@ export class BesideWindow {
         ? { ...notice, byWindow: true, ...(diagnostic ? { macStartDiagnostic: diagnostic } : {}) }
         : notice,
     );
+  }
+
+  /**
+   * Whether the start this window asked is still under way by the starter's service manager,
+   * asked again every few seconds, for as long as it holds the run coming up. A starter that
+   * cannot say answers no.
+   */
+  private unitStillStarting(started: number): boolean {
+    const probe = this.options.beside.starter?.starting;
+    const { now } = this.options;
+    if (!probe) return false;
+    const known = this.unitProbe?.startedAt === started ? this.unitProbe : null;
+    if (!known || (known.starting !== null && now() - known.at >= STARTING_REREAD_MS)) {
+      const asked = { startedAt: started, starting: known ? known.starting : null, at: now() };
+      this.unitProbe = asked;
+      void probe().then(
+        (starting) => this.unitProbed(asked, starting),
+        () => this.unitProbed(asked, false),
+      );
+    }
+    // Until the first answer comes, the window says what it said before, never "stopped" early.
+    return (this.unitProbe?.starting ?? true) === true;
+  }
+
+  private unitProbed(asked: UnitProbe, starting: boolean): void {
+    if (this.closed || this.unitProbe !== asked) return;
+    this.unitProbe = { startedAt: asked.startedAt, starting, at: this.options.now() };
+    this.read();
   }
 
   private show(shown: CommandNotice | null): void {

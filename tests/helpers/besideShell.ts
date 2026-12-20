@@ -188,6 +188,8 @@ export function besideShell(
     ownedRun?: (status: Records) => OwnedRun | null;
     /** This computer's presence and idle time, as the main process watches them; it cannot tell by default. */
     presence?: PresenceWatch;
+    /** A Linux starter's reading of whether its service manager still holds the run starting; none by default. */
+    unitStarting?: () => Promise<boolean>;
     /** A Mac starter's direct start of an ended run (`kickRunAgent`); none by default. */
     kick?: () => Promise<KickOutcome>;
     /** How the window's links to other kept first mates are made; real links by default. */
@@ -232,6 +234,7 @@ export function besideShell(
       (run?: { pid?: number }) => Promise<RestartOutcome>
     >,
     ...(options.kick ? { kick: options.kick } : {}),
+    ...(options.unitStarting ? { starting: options.unitStarting } : {}),
     login: false,
     stops: 0,
     /** Which run each stop asked to stop, when it named one. */

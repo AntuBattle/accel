@@ -148,6 +148,8 @@
   "commandNoticeWindowNotAnswering": "一等航海士は動いていますが応答しません。もう一度開始すると、停止してから開始し直します。または応答を待ちます。",
   "commandNoticeWindowRestarting": "一等航海士が停止し、もう一度開始しています。このウインドウは開始を待っています。",
   "commandNoticeWindowStartFailed": "一等航海士を開始できませんでした。ここで開始して、もう一度お試しください。",
+  "commandNoticeWindowStarting": "一等航海士を開始しています。このウインドウは開始を待っています。",
+  "commandNoticeWindowStartingTitle": "Accelを開始しています",
   "commandNoticeWindowStopped": "一等航海士と乗組員は停止しました。ここで開始すると、もう一度開始します。",
   "commandNoticeWindowUpdated": "一等航海士はアップデートのために終了し、まだ開始していません。ここで開始すると、もう一度開始します。",
   "commandNoticeWindowUpdating": "一等航海士が新しいバージョンでもう一度開始しています。このウインドウは開始を待っています。",

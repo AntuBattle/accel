@@ -174,9 +174,11 @@ export const RunMarkerSchema = z.object({
   /** The run saw it was started by this app's own agent (`startedByAgent`); absent from earlier runs. */
   agent: z.literal(true).optional(),
   /**
-   * Windows' own birth of the run's process (`windowsBirth`), which no later
-   * program under its number shares: a force stop lets only that process go
-   * on where it was suspended. Absent elsewhere and from earlier runs.
+   * The birth of the run's process, which no later program under its number
+   * shares: on Windows (`windowsBirth`) a force stop lets only that process go
+   * on where it was suspended, and on Linux (`linuxBirth`) a note left by a
+   * crash or reboot is no command once another program holds its number.
+   * Absent on a Mac and from earlier runs.
    */
   birth: z.string().optional(),
   /**
@@ -305,7 +307,7 @@ export function runningByCommand(
  * Whether a command holds the folder (`runningByCommand`) and, from the same
  * reading of its note, whether this app's own agent started it
  * (`ownedRun`): one reading, so the two never describe different runs. On
- * Windows, whose lock names no holder, a note that keeps the run's birth is
+ * Windows, whose lock names no holder, and on Linux, a note that keeps the run's birth is
  * read by it (`runIdentity`), so a program that took the number of a run that
  * ended without taking its note away is no command; a note from an earlier
  * run keeps no birth and is read by its number alone, as before. Where the

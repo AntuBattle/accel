@@ -118,6 +118,22 @@ describe("where a recording is transcribed", () => {
   });
 });
 
+describe("where speech runs, asked before the first mate welcomed the window", () => {
+  // Intent: after a reboot the window opens before its first mate; the refused ask must not be kept.
+  it("asks again after a refused ask instead of keeping the fallback", async () => {
+    const recognizer = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("out of reach"))
+      .mockResolvedValueOnce({ where: "helper" });
+    vi.stubGlobal("window", { infinitary: { voice: { recognizer } } });
+    const { recognizerPlace } = await import("./whisperClient");
+    await expect(recognizerPlace()).resolves.toBe("window");
+    await expect(recognizerPlace()).resolves.toBe("helper");
+    await expect(recognizerPlace()).resolves.toBe("helper");
+    expect(recognizer).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe("voice support", () => {
   function stubCapture(requestAdapter: () => Promise<unknown>) {
     class AudioContextStub {}

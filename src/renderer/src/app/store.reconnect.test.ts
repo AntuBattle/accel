@@ -45,6 +45,11 @@ function onceReads() {
     releaseNotes: { list: vi.fn(async () => NOTES) },
     devices: { shown: vi.fn(async () => ({ shown: true })) },
     secrets: { shown: vi.fn(async () => ({ shown: true })) },
+    settings: { getDictation: vi.fn(async () => ({ enabled: true, key: "ControlRight" })) },
+    voice: {
+      status: vi.fn(async () => ({ modelReady: true })),
+      recognizer: vi.fn(async () => ({ where: "none" })),
+    },
   };
 }
 
@@ -239,6 +244,8 @@ describe("reading everything again after a gap (docs/view.md)", () => {
     tasks: { board: ReturnType<typeof vi.fn> };
     app: { firstRun: ReturnType<typeof vi.fn> };
     conversation: { lastTurn: ReturnType<typeof vi.fn> };
+    settings: { getDictation: ReturnType<typeof vi.fn> };
+    voice: { status: ReturnType<typeof vi.fn>; recognizer: ReturnType<typeof vi.fn> };
   };
   let stackThere: Card[];
   let resynced: number;
@@ -262,6 +269,11 @@ describe("reading everything again after a gap (docs/view.md)", () => {
       },
       app: { firstRun: vi.fn(async () => Promise.reject(new Error("unreadable"))) },
       conversation: { lastTurn: vi.fn(async () => null) },
+      settings: { getDictation: vi.fn(async () => ({ enabled: true, key: "ControlRight" })) },
+      voice: {
+        status: vi.fn(async () => ({ modelReady: true })),
+        recognizer: vi.fn(async () => ({ where: "none" })),
+      },
     };
     vi.stubGlobal("window", { infinitary });
     resynced = 0;
@@ -300,6 +312,20 @@ describe("reading everything again after a gap (docs/view.md)", () => {
     expect(infinitary.conversation.lastTurn).toHaveBeenCalledTimes(1);
     // An unreadable first-run answer still settles the input.
     expect(state().firstRunSettled).toBe(true);
+  });
+
+  // Intent: the captain's report that after a reboot the window opened before its first mate
+  // welcomed it never picked up dictation, so only typing worked until the window was reopened.
+  it("reads the dictation switch, the voice model and where speech runs again at each welcome, which a refused first read left unset", async () => {
+    useShellStore.setState({ thisMac: { role: "home", left: null, caughtUp: 0 } });
+    expect(state().dictation).toBeNull();
+    expect(state().voiceModelReady).toBeNull();
+
+    state().applyThisMac({ role: "home", left: null, caughtUp: 1 });
+    await settle();
+
+    expect(state().dictation).toEqual({ enabled: true, key: "ControlRight" });
+    expect(state().voiceModelReady).toBe(true);
   });
 
   // Intent: outside request #341 and docs/view.md, "A computer that cannot

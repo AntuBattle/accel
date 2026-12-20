@@ -1230,6 +1230,8 @@
 "commandNoticeWindowNotAnswering" = "你的大副正在執行，但沒有回應。重新開始它可以停止它並再次開始，或者等它。";
 "commandNoticeWindowRestarting" = "你的大副停止了，正在重新開始。這個視窗在等它。";
 "commandNoticeWindowStartFailed" = "你的大副無法開始。在這裡開始它，再試一次。";
+"commandNoticeWindowStarting" = "你的大副正在開始。這個視窗在等它。";
+"commandNoticeWindowStartingTitle" = "Accel 正在開始";
 "commandNoticeWindowStopped" = "你的大副和船員已停止。在這裡開始它，即可讓他們重新開始。";
 "commandNoticeWindowUpdated" = "你的大副為了更新而結束，尚未重新開始。在這裡開始它，即可讓它重新開始。";
 "commandNoticeWindowUpdating" = "你的大副正在以新版本重新開始。這個視窗在等它。";

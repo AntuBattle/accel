@@ -1230,6 +1230,8 @@
 "commandNoticeWindowNotAnswering" = "Tu primer oficial está en marcha pero no responde. Reinícialo para detenerlo e iniciarlo de nuevo, o espéralo.";
 "commandNoticeWindowRestarting" = "Tu primer oficial se detuvo y se está iniciando de nuevo. Esta ventana lo espera.";
 "commandNoticeWindowStartFailed" = "Tu primer oficial no pudo iniciarse. Inícialo aquí para volver a intentarlo.";
+"commandNoticeWindowStarting" = "Tu primer oficial se está iniciando. Esta ventana lo espera.";
+"commandNoticeWindowStartingTitle" = "Accel se está iniciando";
 "commandNoticeWindowStopped" = "Tu primer oficial y tu tripulación fueron detenidos. Inícialo aquí para volver a iniciarlos.";
 "commandNoticeWindowUpdated" = "Tu primer oficial terminó para su actualización y no se ha vuelto a iniciar. Inícialo aquí para volver a iniciarlo.";
 "commandNoticeWindowUpdating" = "Tu primer oficial se está iniciando de nuevo con su nueva versión. Esta ventana lo espera.";

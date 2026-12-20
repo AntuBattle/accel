@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "first-start-after-reboot-starting-state",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "The first window after a restart waits for your first mate",
+      "body": "On Linux, a window opened before your first mate finished starting said it had stopped, and dictation stayed off until you opened the window again. The window now says your first mate is starting for as long as the system is still starting it, and dictation works once it is up.",
+      "noPicture": "A short notice that shows only while a slow start is under way; it is not a view a person opens.",
+      "noDocsSite": "No docs site page describes the start notice or when dictation is read.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

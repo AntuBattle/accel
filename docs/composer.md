@@ -371,6 +371,7 @@ The core persists both choices across launches.
 Off discards capture and pending transcription, hides voice notices, and denies microphone access in the main process.
 The downloaded model stays; an already-running download finishes quietly. macOS retains any permission previously given.
 A computer with no graphics card its speech library can run on has no dictation: the hint reads "message your first mate" and the key does nothing, as on a Mac without WebGPU (`docs/architecture.md` section 8, "Where speech runs").
+The window reads the dictation switch, whether the voice model is ready and where speech runs when it opens, and again at each welcome from its first mate and each return of its link (`readVoiceAgain`, `src/renderer/src/app/store.ts`), since a first mate that comes up after the window, as at the first start after a reboot, refuses the first reads; a refused read of where speech runs is never kept (`recognizerPlace`).
 
 Microphone access is a line under the input, never a card (design skill `components/voice/VoiceInput.prompt.md`, "Under the pill").
 Each hold reads macOS's answer without asking (`inf:voice:mic-access`, `systemPreferences.getMediaAccessStatus`) before the microphone opens.

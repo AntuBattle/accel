@@ -1,8 +1,9 @@
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { writePrivate } from "../devices/identity";
+import { isLinuxBirth, linuxRunHolds } from "../placed/linuxBirth";
 import { windowsRunHolds } from "../placed/windowsProcesses";
-import { hostPlatformProfile } from "../platform";
+import { hostPlatform, hostPlatformProfile } from "../platform";
 import { bootPlist, bootUnit, launchctlOf, runAgentEnv, type ServiceManager } from "./background";
 import { holderAlive, processAlive } from "./lock";
 import { endRunByForce, type RunPipes, runPipeSeen, samePipes, wakeRun } from "./runForce";
@@ -262,6 +263,16 @@ export async function startRunAgent(context: RunAgentContext): Promise<MacLoad> 
  */
 export async function runAgentStartable(context: RunAgentContext): Promise<boolean> {
   return (await systemdOf(context).readiness()) === "available";
+}
+
+/**
+ * Whether this user's systemd holds the run's unit active or activating, not waiting out a
+ * restart, which is how it reads while the run is still coming up and before it notes itself in
+ * the data folder.
+ */
+export async function runAgentHeld(context: RunAgentContext): Promise<boolean> {
+  if (!("systemctl" in context)) return false;
+  return await systemdOf(context).coming(context.label);
 }
 
 /** Whether the run starts at this user's login: what Start at login says while the window stands beside it. */
@@ -594,17 +605,19 @@ async function endAgentRun(context: RunAgentContext, run: RunInstance): Promise<
 
 /**
  * Whether the run under `pid` is the one its record names: false once no
- * program holds the number or, on Windows with the birth its record keeps,
- * another program does; null where Windows cannot open it or read its birth.
- * A record without a birth, from an earlier version, and a Mac or Linux run
+ * program holds the number or, with the birth its record keeps on Windows
+ * and Linux, another program does; null where its birth cannot be read.
+ * A record without a birth, from an earlier version, and a Mac run
  * are read by their number alone. Only true lets a reader treat the run as
  * its own - to join beside it, stop it or ask it to end - while a wait for its
  * end reads null as still running.
  */
 export function runIdentity(pid: number, birth?: string): boolean | null {
   if (!processAlive(pid)) return false;
-  if (!birth || !hostPlatformProfile().windows) return true;
-  return windowsRunHolds(pid, birth);
+  if (!birth) return true;
+  if (hostPlatformProfile().windows) return windowsRunHolds(pid, birth);
+  // Only a birth a Linux run wrote is read: a note from an earlier version keeps none.
+  return hostPlatform() === "linux" && isLinuxBirth(birth) ? linuxRunHolds(pid, birth) : true;
 }
 
 /**

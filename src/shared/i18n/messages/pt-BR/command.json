@@ -148,6 +148,8 @@
   "commandNoticeWindowNotAnswering": "Seu imediato está em execução, mas não responde. Reinicie-o para pará-lo e iniciá-lo de novo, ou espere por ele.",
   "commandNoticeWindowRestarting": "Seu imediato parou e está iniciando de novo. Esta janela espera por ele.",
   "commandNoticeWindowStartFailed": "Seu imediato não conseguiu iniciar. Inicie-o aqui para tentar de novo.",
+  "commandNoticeWindowStarting": "Seu imediato está iniciando. Esta janela espera por ele.",
+  "commandNoticeWindowStartingTitle": "Accel está iniciando",
   "commandNoticeWindowStopped": "Seu imediato e a tripulação foram parados. Inicie-o aqui para iniciá-los de novo.",
   "commandNoticeWindowUpdated": "Seu imediato foi encerrado para a atualização e não iniciou de novo. Inicie-o aqui para iniciá-lo de novo.",
   "commandNoticeWindowUpdating": "Seu imediato está iniciando de novo na nova versão. Esta janela espera por ele.",
