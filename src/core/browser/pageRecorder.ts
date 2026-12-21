@@ -249,7 +249,7 @@ export class PageRecorder {
       );
     }
     // The recording is held to what a card shows: the same two checks every demo meets.
-    const read = readDemoVideo(mp4, RECORDING_MAX_MS / 1000 + 1);
+    const read = readDemoVideo(mp4, { maxSeconds: RECORDING_MAX_MS / 1000 + 1 });
     if (!read.ok) {
       // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
       return refused(`Did not save the recording: the file it made ${read.reason}.`);
