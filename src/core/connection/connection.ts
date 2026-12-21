@@ -81,7 +81,6 @@ import {
   CARD_ASKED_REPLIED,
   CARD_DRAFTS_CHANGE,
   CARD_FILE_KIND,
-  CARD_KEPT_RECORDINGS,
   CARD_LIVE_READS,
   CARD_NOTE_PLACES,
   cardPushFor,
@@ -801,8 +800,6 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         // An older desktop reads a card's file strictly; a phone ignores the kind.
         fileKinds: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_FILE_KIND),
         // An older desktop reads a recording strictly; a phone ignores where it is kept.
-        keptRecordings:
-          isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_KEPT_RECORDINGS),
         // A view without the command's mark, the phone included, gets the line without it.
         through: viewHas(hello, "from-the-command"),
         // An older desktop or phone reads answers strictly: a view gets the mark once its hello lists it.
@@ -1131,7 +1128,6 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           files: false,
           fileOrigins: false,
           fileKinds: false,
-          keptRecordings: false,
           through: false,
           skipped: false,
           places: false,

@@ -519,8 +519,6 @@ export type CardReads = {
   fileOrigins: boolean;
   /** Whether the view reads what a card file's bytes said it is (`CARD_FILE_KIND`). */
   fileKinds?: boolean;
-  /** Whether the view reads where a too-large recording is kept (`CARD_KEPT_RECORDINGS`). */
-  keptRecordings?: boolean;
   through: boolean;
   skipped: boolean;
   /** Whether the view reads a note's place and page (`card-note-places.md`). */
@@ -687,11 +685,13 @@ export function cardPushFor(
   }
   if (!readsEveryCardField(reads) && entry.channel === "inf:cards") {
     const frame = JSON.parse(text);
-    return JSON.stringify({ ...frame, payload: legacyCardSnapshot(frame.payload, reads) });
+    return JSON.stringify({
+      ...frame,
+      payload: readsKinds(reads, legacyCardSnapshot(frame.payload, reads)),
+    });
   }
   if (
     !carriesFileKinds(entry.channel) ||
-    (reads.fileKinds && reads.keptRecordings) ||
     !(text.includes('"kind"') || text.includes('"demo"'))
   )
     return text;
@@ -699,19 +699,20 @@ export function cardPushFor(
   return JSON.stringify({ ...frame, payload: readsKinds(reads, frame.payload) });
 }
 
-/** A value as a view reads it: without the card file kinds or kept-recording places its hello does not list. */
+/**
+ * A value as a view or phone reads it: without the card file kinds its hello does not list,
+ * and never with where a recording is kept, which only the home and the computer that made
+ * it read.
+ */
 export function readsKinds(reads: CardReads, value: unknown): unknown {
-  const kinds = reads.fileKinds ? value : withoutFileKinds(value);
-  return reads.keptRecordings ? kinds : withoutKeptRecordings(kinds);
+  return withoutKeptRecordings(reads.fileKinds ? value : withoutFileKinds(value));
 }
 
-/** Where a recording too large to go home with its card is kept (`card-kept-recordings.md`). */
-export const CARD_KEPT_RECORDINGS = contractChange("card-kept-recordings");
-
 /**
- * A value as a view without `card-kept-recordings` reads it: every recording in it without
- * `path` and `computer`, which such a view's strict recording schema refuses. The recording
- * still plays, since the home answers its pieces by name.
+ * A value as any view or phone reads it: every recording in it without `path` and `computer`.
+ * No view reads either, an older view's strict recording schema refuses them, and the path
+ * is the work computer's own. The recording still plays, since the home answers its pieces
+ * by name.
  */
 export function withoutKeptRecordings(value: unknown): unknown {
   if (Array.isArray(value)) {

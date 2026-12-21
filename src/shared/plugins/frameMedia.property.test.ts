@@ -64,7 +64,7 @@ function bodyOf(next: () => number): { html: string; mine: string[] } {
       html += `<figure data-inf-demo="${hostile(next)}"><img alt="a"><figcaption>c</figcaption></figure>`;
     }
     if (next() < 0.3) html += `<img src="${hostile(next)}"><a href="${hostile(next)}">x</a>`;
-    // Another card's real address written where no figure carries it: prose, a comment, a script or a style.
+    // Another card's real address written where no figure carries it: prose, a comment, a script, a quoted attribute of any element, or a text-only element (textarea, title).
     if (next() < 0.4) {
       const decoy = own(next);
       html += [
@@ -72,7 +72,11 @@ function bodyOf(next: () => number): { html: string; mine: string[] } {
         `<!-- <figure data-inf-demo="${decoy}"> -->`,
         `<script>var h = '<figure data-inf-demo="${decoy}">';</script>`,
         `<figure title='<figure data-inf-demo="${decoy}">'><img alt="a"></figure>`,
-      ][Math.floor(next() * 4)];
+        `<div title="<figure data-inf-demo='${decoy}'>">x</div>`,
+        `<a href="#" aria-label='<figure data-inf-demo="${decoy}"></figure>'>x</a>`,
+        `<textarea><figure data-inf-demo="${decoy}"></figure></textarea>`,
+        `<title><figure data-inf-demo="${decoy}"></figure></title>`,
+      ][Math.floor(next() * 8)];
     }
   }
   return { html, mine };

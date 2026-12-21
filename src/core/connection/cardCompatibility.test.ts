@@ -944,8 +944,8 @@ describe("what a card file's bytes said it is", () => {
   });
 });
 
-// card-kept-recordings.md: an older view reads a card's recording strictly, so where one is kept stays home.
-describe("a recording kept on the computer that made it, as a view without card-kept-recordings reads it", () => {
+// card-kept-recordings.md: no view or phone reads where a recording is kept, so it stays with the home.
+describe("a recording kept on the computer that made it, as a view or phone reads it", () => {
   const reads = {
     updates: true,
     ended: true,
@@ -978,30 +978,37 @@ describe("a recording kept on the computer that made it, as a view without card-
     ],
   });
 
-  it("is left out of the card for an older view and kept for one that lists the change", () => {
+  it("is left out of every card a view or phone is sent, whether or not that view lacks another card field", () => {
+    const wrapped = (channel: string, payload: unknown) => ({
+      seq: 3,
+      channel,
+      frame: JSON.stringify({ t: "push", seq: 3, channel, payload }),
+    });
+    const demoOf = (text: string, at: (payload: any) => any) =>
+      at(JSON.parse(text).payload).pictures[0].demo;
+    // An older view lacking live reads gets the card through `legacyCardSnapshot`.
+    for (const readsOf of [
+      { ...reads, fileKinds: true, liveReads: false },
+      { ...reads, fileKinds: true, liveReads: true },
+      { ...reads, fileKinds: false, liveReads: true },
+    ]) {
+      const pushed = [
+        demoOf(cardPushFor(wrapped("inf:cards", [card(kept)]), OWN_SPELLING, readsOf), (p) => p[0]),
+        demoOf(
+          cardPushFor(wrapped("inf:tasks:detail", { cards: [card(kept)] }), OWN_SPELLING, readsOf),
+          (p) => p.cards[0],
+        ),
+      ];
+      for (const sent of pushed) {
+        expect(sent).not.toHaveProperty("path");
+        expect(sent).not.toHaveProperty("computer");
+        expect(sent.sha256).toBe(demo.sha256);
+      }
+    }
     const older = withoutKeptRecordings({ cards: [card(kept)] }) as {
       cards: ReturnType<typeof card>[];
     };
     expect(older.cards[0]?.pictures[0]?.demo).toEqual(demo);
-    const entry = {
-      seq: 3,
-      channel: "inf:tasks:detail",
-      frame: JSON.stringify({
-        t: "push",
-        seq: 3,
-        channel: "inf:tasks:detail",
-        payload: { cards: [card(kept)] },
-      }),
-    };
-    const base = { ...reads, fileKinds: true };
-    expect(
-      JSON.parse(cardPushFor(entry, OWN_SPELLING, { ...base, keptRecordings: false })).payload
-        .cards[0].pictures[0].demo,
-    ).toEqual(demo);
-    expect(
-      JSON.parse(cardPushFor(entry, OWN_SPELLING, { ...base, keptRecordings: true })).payload
-        .cards[0].pictures[0].demo,
-    ).toEqual(kept);
   });
 
   it("hands back a card whose recordings came home as it was", () => {

@@ -45,7 +45,8 @@ import { mediaResponse, requestedRange } from "./mediaResponse";
  * - `app-frame://media/<taskId>-<32 hex>.mp4` (or `.gif`): a demo recording
  *   a card's poster stands for, located the same way beside the pictures,
  *   and answered a byte range at a time (`./mediaResponse`) for the picture
- *   viewer's player in the window - a card's own frame may not load media.
+ *   viewer's player in the window, and for a card's own frame, whose policy
+ *   names only the recordings its verified body carries (`cardRecordingSources`).
  *   The viewer adds a query to start each GIF play from its first frame;
  *   only the one path segment names the file.
  * - `app-frame://typefaces/<taskId>-<32 hex>.woff2` (or `.woff`, `.ttf`,

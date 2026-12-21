@@ -153,10 +153,10 @@ describe("demo recording names", () => {
     expect([...demoSources(body)]).toEqual([own]);
   });
 
-  it("reads no recording from prose, a comment, a script or another attribute's value", () => {
+  it("reads no recording from prose, a comment, a script, a quoted attribute or a text-only element", () => {
     const own = cardMediaUrl(id, "mp4");
     const other = cardMediaUrl(`${id.slice(0, -1)}9`, "mp4");
-    const body = `<p>data-fm-demo="${other}"</p><!-- <figure data-fm-demo="${other}"> --><script>var h = '<figure data-fm-demo="${other}">';</script><figure title='<figure data-fm-demo="${other}">' data-fm-demo="${own}"></figure>`;
+    const body = `<p>data-fm-demo="${other}"</p><!-- <figure data-fm-demo="${other}"> --><script>var h = '<figure data-fm-demo="${other}">';</script><figure title='<figure data-fm-demo="${other}">' data-fm-demo="${own}"></figure><div title="<figure data-fm-demo='${other}'>">x</div><textarea><figure data-fm-demo="${other}"></figure></textarea><title><figure data-fm-demo="${other}"></figure></title>`;
     expect([...demoSources(body)]).toEqual([own]);
   });
 
