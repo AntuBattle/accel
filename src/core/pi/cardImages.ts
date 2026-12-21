@@ -24,7 +24,6 @@ import {
   CARD_SOUND_TYPES,
   CARD_TYPEFACE_TYPES,
   type CardDemoKind,
-  FIRSTMATE_PICTURE_OWNER,
   type CardPictureExtension,
   type CardSoundKind,
   type CardTypefaceExtension,
@@ -36,6 +35,7 @@ import {
   cardPictureUrl,
   cardTypefaceFileName,
   cardTypefaceUrl,
+  FIRSTMATE_PICTURE_OWNER,
   isPictureTaskId,
 } from "@shared/cardPictures";
 import type { CardDemo, CardPicture } from "@shared/cards";

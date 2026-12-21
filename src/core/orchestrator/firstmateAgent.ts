@@ -19,12 +19,12 @@ import {
   type ServedWakeOrigin,
 } from "@shared/servedFrame";
 import type { TakeBackResult } from "@shared/takeBack";
-import { crewmateCardPicturesDir } from "../paths";
 import { AttachmentUnavailableError, keepImages, loadImages } from "../attachments";
 import { withAppToolWords } from "../axi/appToolWords";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import type { CoreDispatch } from "../dispatcher";
 import type { MessageFile } from "../overflow";
+import { crewmateCardPicturesDir } from "../paths";
 import { FIRSTMATE_CONTRACT_VERSION, firstmatePromptSha } from "../pi/piResources";
 import type { ModelSession } from "../session/session";
 import { type AskRecord, askReceipt, FEEDBACK_FROM_APP_VIA } from "../storage/askStore";

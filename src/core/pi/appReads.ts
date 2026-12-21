@@ -44,6 +44,7 @@ import type { Runbooks } from "../runbooks/runbooks";
 /** A guide's text; the media guide also names where the first mate's own evidence folder is. */
 function guideText(name: FirstmateGuideName, evidenceDir: string | undefined): string {
   const text = FIRSTMATE_GUIDES[name];
+  // i18n-exempt: served to the model, which reads English
   return name === "media" && evidenceDir ? `Your evidence folder is ${evidenceDir}. ${text}` : text;
 }
 
