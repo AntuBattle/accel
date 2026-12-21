@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
-import { RECORDING_FPS } from "../../src/core/browser/pageRecorder";
+import { RECORDING_FPS, RECORDING_MAX_MS } from "../../src/core/browser/pageRecorder";
 import type { TaskBrowsers } from "../../src/core/browser/taskBrowsers";
 import { readDemoVideo } from "../../src/core/videoFormat";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -57,7 +57,12 @@ test("record start and record stop save a silent H.264 MP4 and a poster that pas
   const server = createServer((req, res) => {
     seen.push(req.url ?? "/");
     res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-    res.end(PAGE);
+    // The page itself heads for a private-network address; the browser refuses it as a top-level page.
+    res.end(
+      req.url === "/jump"
+        ? `<script>setTimeout(() => { location.href = "http://169.254.169.254/latest/"; }, 300);</script>`
+        : PAGE,
+    );
   });
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   const address = server.address();
@@ -81,7 +86,11 @@ test("record start and record stop save a silent H.264 MP4 and a poster that pas
         // Counts the real session's pictures, so a wait is on work done, not on time passed.
         const counting = {
           start: async (size: unknown) => {
-            const started = await encoder.start(size);
+            // A size no H.264 profile answers for, so the real encoder window refuses on its own.
+            const asked = (globalThis as typeof globalThis & { __oversize?: boolean }).__oversize
+              ? { ...(size as object), width: 65534, height: 65534 }
+              : size;
+            const started = await encoder.start(asked);
             if (!started.ok) return started;
             const push = started.session.push;
             started.session.push = (jpeg?: Uint8Array) => {
@@ -97,15 +106,22 @@ test("record start and record stop save a silent H.264 MP4 and a poster that pas
           browsers: new TaskBrowsers({
             host: createTaskBrowserHost(),
             evidenceDir: () => input.evidence,
+            // Only the recording's own ten-minute cap runs on a short clock, when a step asks for it.
+            timer: (ms: number, fn: () => void) => {
+              const cap = (globalThis as typeof globalThis & { __capMs?: number }).__capMs;
+              const handle = setTimeout(fn, ms === input.capMs && cap ? cap : ms);
+              handle.unref?.();
+              return () => clearTimeout(handle);
+            },
             note: (_task: string, text: string) => notes.push(text),
             recorder: { encoder: counting, probe: createMediaProbe() },
           }),
         };
       },
-      { bundle, evidence },
+      { bundle, evidence, capMs: RECORDING_MAX_MS },
     );
     const run = (
-      step: "open" | "start" | "stop" | "take" | "return" | "notes" | "pictures",
+      step: "open" | "start" | "stop" | "take" | "return" | "notes" | "pictures" | "flag",
       arg = "",
     ) =>
       launched.app.evaluate(
@@ -119,6 +135,16 @@ test("record start and record stop save a silent H.264 MP4 and a poster that pas
             return JSON.stringify(await browsers.returnControl("t1", handle));
           if (args.step === "notes") return JSON.stringify(notes);
           if (args.step === "pictures") return String(pictures.count);
+          if (args.step === "flag") {
+            const flags = globalThis as typeof globalThis & {
+              __capMs?: number;
+              __oversize?: boolean;
+            };
+            const [name, value] = args.arg.split("=");
+            if (name === "cap") flags.__capMs = Number(value) || undefined;
+            else flags.__oversize = value === "on";
+            return "";
+          }
           const browser = browsers.forTask("t1");
           if (args.step === "open") return (await browser.navigate({ url: args.arg })).text;
           if (args.step === "start")
@@ -130,6 +156,8 @@ test("record start and record stop save a silent H.264 MP4 and a poster that pas
         { step, arg },
       );
 
+    // The browser was handed back above, so it counts as signed in and each start needs a reason.
+    const why = "prove how a recording ends";
     const pictureCount = async (): Promise<number> => Number(await run("pictures"));
 
     await test.step("a page opens and a recording starts at its size", async () => {
@@ -210,8 +238,53 @@ test("record start and record stop save a silent H.264 MP4 and a poster that pas
       expect(notes[0]).toContain("after you returned control");
     });
 
+    await test.step("a recording ends when the browser refuses an address, keeping what it saw", async () => {
+      await run("start", why);
+      const before = await pictureCount();
+      await expect.poll(pictureCount, { timeout: 60_000 }).toBeGreaterThan(before);
+      transcript.push(await run("open", `${site}jump`));
+      await expect
+        .poll(() => run("start", why), { timeout: 60_000 })
+        .toContain("waits to be saved");
+      const ended = await run("stop", "refused");
+      transcript.push(ended);
+      expect(ended).toContain("Saved the recording as");
+      expect(ended).toContain("the browser refused an address");
+      await run("open", site);
+    });
+
+    await test.step("a recording stops itself at its time limit and says so", async () => {
+      // The real cap and the real encoder; only the clock the cap reads is shortened, to four seconds.
+      await run("flag", "cap=4000");
+      await run("start", why);
+      const before = await pictureCount();
+      await expect.poll(pictureCount, { timeout: 60_000 }).toBeGreaterThan(before);
+      await expect
+        .poll(() => run("start", why), { timeout: 60_000 })
+        .toContain("waits to be saved");
+      const capped = await run("stop", "capped");
+      await run("flag", "cap=0");
+      transcript.push(capped);
+      expect(capped).toContain("Saved the recording as");
+      expect(capped).toContain("10-minute limit and stopped itself");
+    });
+
+    await test.step("start refuses with the encoder's reason when no H.264 encoder answers", async () => {
+      await run("flag", "oversize=on");
+      const refused = await run("start", why);
+      await run("flag", "oversize=off");
+      transcript.push(refused);
+      expect(refused).toContain("Did not start recording");
+      expect(refused).toContain("no H.264 encoder (Baseline, Main or High) answers for a");
+      expect(refused).not.toContain("Recording the page");
+      // Nothing was left running: the next start works.
+      const again = await run("start", why);
+      expect(again).toContain("Recording the page");
+      await run("stop", "after-refusal");
+    });
+
     await test.step("the page asked the site only for itself", async () => {
-      expect(seen.every((url) => url === "/")).toBe(true);
+      expect(seen.every((url) => url === "/" || url === "/jump")).toBe(true);
     });
   } finally {
     writeFileSync(info.outputPath("recording-transcript.txt"), transcript.join("\n\n"));
