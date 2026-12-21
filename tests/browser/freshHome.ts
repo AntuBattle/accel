@@ -136,6 +136,12 @@ function homeAnswers({ plain, asked }: FreshHomeAnswers): Answers {
     // A Mac opens its Sharing settings (src/main/ipc/index.ts).
     "inf:devices:open-sharing": { ok: true },
     "inf:voice:recognizer": { where: "window" },
+    // The OpenVINO engine ships no runtime for a Mac (src/main/voice/openvino/ability.ts), so
+    // Settings neither recommends it nor offers its download.
+    "inf:voice:openvino:ability": { kind: "unsupported", system: "darwin arm64" },
+    // No `herdr` on this computer's search path (src/main/herdrTerminal.ts), so the top bar
+    // draws no terminal button.
+    "inf:herdr:available": { installed: false },
     // Someone is at this computer, which cannot tell, as main answers on a
     // Linux desktop (src/main/presence.ts).
     "inf:window:presence": { away: false, watched: false },
