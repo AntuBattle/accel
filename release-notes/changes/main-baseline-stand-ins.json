@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "main-baseline-stand-ins",
-      "reason": "Bring eight tests back in line with main: the gated panels' window stand-in answers the voice reads the window makes at each return of its link, the browser layer's home answers the Herdr availability read, and the bounded check over a board pushed from nothing carries a budget sized to its measured work; no app behavior changes."
+      "reason": "Bring 38 tests back in line with main: the gated panels' window stand-in answers the voice reads the window makes at each return of its link, the browser layer's home answers the Herdr availability and OpenVINO ability reads, and the bounded check over a board pushed from nothing carries a budget sized to its measured work; no app behavior changes."
     }
   ]
 }
