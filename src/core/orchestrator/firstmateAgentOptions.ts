@@ -11,6 +11,7 @@ import type { IntegrationsService } from "../integrations";
 import type { KnowledgeService } from "../knowledge/knowledgeService";
 import type { AppPaths } from "../paths";
 import type { AppToolsDelegate } from "../pi/appTools";
+import type { CardPictureRoot } from "../pi/cardImages";
 import type { PersonalizeDelegate } from "../pi/personalizeTool";
 import type { SecretAskReach } from "../pi/secretTools";
 import type { ShellRun } from "../pi/shellTool";
@@ -56,6 +57,12 @@ export type FirstmateAgentOptions = {
    * provides it; absent in the tests that have no jobs to run it through.
    */
   shell?: (captain: () => string, askId: () => string | undefined) => ShellRun;
+  /**
+   * Where the first mate's cards name pictures, recordings, sound clips,
+   * fonts and data files from (`firstmateCardPictureRoot`); absent, a card
+   * that names one is refused.
+   */
+  cardPictures?: CardPictureRoot;
   /** The durable inbox; the agent drains its own "firstmate" lane. */
   inbox: InboxStore;
   /**

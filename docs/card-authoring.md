@@ -5,7 +5,7 @@ Each kind lives in `src/core/prompts/cardContract.ts`:
 
 - **`CARD_AUTHORING`** - what a card IS and how it should look.
   Every persona renders its reader’s text exactly once (`buildCrewmateSystemPrompt` on Pi and Claude; `buildFirstmateSystemPrompt`) and no descriptor repeats a sentence of it.
-  A crewmate's prompt carries `CREWMATE_CARD_AUTHORING`, the full text but for a playable preview's two passages, which an answer task reads once in its brief's answer-shape section as `ANSWER_CARD_AUTHORING`, since only an answer draws a preview (INF-6570's budget card, the captain's choice); the first mate’s `FIRSTMATE_CARD_AUTHORING` omits playable previews, moving-figure rules, demos, working-copy pictures and preview styles, because its cards are static SVG (FI3-566, the captain’s approved cut).
+  A crewmate's prompt carries `CREWMATE_CARD_AUTHORING`, the full text but for a playable preview's two passages, which an answer task reads once in its brief's answer-shape section as `ANSWER_CARD_AUTHORING`, since only an answer draws a preview (INF-6570's budget card, the captain's choice); the first mate’s `FIRSTMATE_CARD_AUTHORING` omits playable previews, moving-figure rules, scripts, demos, working-copy pictures and preview styles, because its fixed context has no room for them (FI3-566, the captain’s approved cut); the script, motion and file rules it needs for a picture, recording or script are its `media` guide (`FIRSTMATE_MEDIA_GUIDE`, "The first mate's pictures", below).
   The system prompt is the only channel that arrives whole on every backend, and it is where the deliverable is already defined.
 - **`CARD_MECHANICS`** - how to CALL the tool.
   It stays in the `emit_card` description, under the 2,048-character cap the Claude client silently truncates at; `claudeToolSurface.test.ts` is the guard that what the transport serves equals the source.
@@ -1603,3 +1603,23 @@ A record also keeps the sections the captain opened, per task, and hands them to
 Bringing it back focuses the card at the default size; after a restart it returns with its picks and without an unsent reply.
 The first mate’s asked `show-card` action uses `inf:cards:show`: an open card returns, and a closed card opens read-only.
 The first mate has no action that puts a card aside.
+
+## The first mate's pictures
+
+INA-37, part firstmate-media of INA-28's plan: "I want the video and the interaction to be in the card itself."
+The first mate's cards carry pictures, recordings, sound clips, fonts, data files and inline scripts as a crewmate's do, with these differences.
+
+- **Where its files are.**
+  Its own evidence folder is `firstmate/evidence` in the data folder (`AppPaths.firstmateEvidenceDir`), made at its shell's first call, and its shell writes there.
+  A card also names a file in any task's `evidence` folder under `crewmates/` on the home, to show a crewmate's recording or picture.
+  A path is absolute: the first mate has no working copy, so a relative one is refused.
+- **The same checks.**
+  `verifyCardImages` runs with `firstmateCardPictureRoot` (`src/core/pi/cardImages.ts`): real-path containment in those folders (a link out is refused), the same formats, size caps and 64 MB card total, and the same decoders.
+  A recording is capped at what comes home with a card (16 MB): nothing streams from the first mate, which has no computer of its own, so a larger one belongs on a crewmate's card.
+- **Where kept copies live.**
+  Under the reserved owner `firstmate` (`FIRSTMATE_PICTURE_OWNER`, `crewmates/firstmate/cards/`), as the release notes' owner is reserved; the same frame hosts serve them and the Settings purge removes them with the folder (`FirstmateAgent.reset`).
+- **Its rules.**
+  They are the `media` guide, read when a card carries a picture, recording, sound clip, data file or script, so the fixed context grows only by the words naming it (`tests/firstmate-fixed-context.test.ts`).
+  Live reads, sql and files for the captain stay a crewmate's.
+
+Tests: `cardImages.firstmate.test.ts`, `piResources.test.ts` "serves only the reader-specific rules to the reader that acts on them", `firstmateGuides.test.ts`.

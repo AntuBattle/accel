@@ -53,6 +53,8 @@ export type FirstmateShellOptions = {
   }) => Promise<BashOutcome>;
   /** The scratch folder every command runs in, made at the first call. */
   folder: string;
+  /** The first mate's evidence folder, made beside the scratch folder so a command can write a picture or recording into it. */
+  evidenceFolder?: string;
   approval: () => CrewApproval;
   /** The home's gate for the first mate. */
   gate: (
@@ -143,6 +145,7 @@ export function firstmateShell(
     };
     try {
       await mkdir(options.folder, { recursive: true });
+      if (options.evidenceFolder) await mkdir(options.evidenceFolder, { recursive: true });
       const args = { command };
       const ran = await beforeCall(hooks, "pi", options.folder, "bash", args, {
         appTools: new Set(),

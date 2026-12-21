@@ -144,7 +144,7 @@ describe("FIRSTMATE_PROMPT_CORE (contract v1)", () => {
     // Stated as a fact about the Firstmate's cards, not a permission
     // (contract v3.6, captain lock 2): the permission line scored 0 of 13.
     // Non-prescriptive (contract v2.5): no figure shape, no recipe, no helper.
-    expect(core).toContain("Your own cards carry static SVG figures, and you draw them.");
+    expect(core).toContain("Your own cards carry SVG figures, and you draw them.");
     expect(core).not.toContain("fm.viz");
   });
 

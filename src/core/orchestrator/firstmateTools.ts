@@ -578,6 +578,7 @@ export function buildFirstmateTools(
     },
     {
       role: "firstmate",
+      ...(host.options.cardPictures ? { pictures: host.options.cardPictures } : {}),
       // Its body left out, the write is a line on the card's thread alone,
       // on its own card as on anyone's, and the card stays as it is
       // (INF-6128). The id resolves as a revision's would: a card on the
@@ -895,6 +896,7 @@ export function buildFirstmateTools(
       ...(host.options.platform ? { platform: host.options.platform } : {}),
       ...(host.options.installedKeys ? { installedKeys: host.options.installedKeys } : {}),
       ...(host.options.runbooks ? { runbooks: host.options.runbooks } : {}),
+      firstmateEvidenceDir: host.options.paths.firstmateEvidenceDir,
       ...(host.options.globalPersonal ? { personal: host.options.globalPersonal } : {}),
       dispatch: (channel, args, actor) => {
         const appDispatch = host.appDispatch();

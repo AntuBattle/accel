@@ -41,6 +41,12 @@ import type { Runbooks } from "../runbooks/runbooks";
  * a core channel Settings already asks, and are the first mate's alone: a
  * catalog entry would also open them to panels, which is a separate choice.
  */
+/** A guide's text; the media guide also names where the first mate's own evidence folder is. */
+function guideText(name: FirstmateGuideName, evidenceDir: string | undefined): string {
+  const text = FIRSTMATE_GUIDES[name];
+  return name === "media" && evidenceDir ? `Your evidence folder is ${evidenceDir}. ${text}` : text;
+}
+
 type AppRead = {
   /** What it answers, as `area: "reads"` lists it. */
   about: string;
@@ -57,6 +63,8 @@ export type ReadHost = {
   installedKeys?: () => KeymapSnapshot | null;
   /** The runbooks, which `runbooks.crew` and a runbook's `firstmate.guide` read; absent with none connected. */
   runbooks?: Pick<Runbooks, "crewPart" | "firstmateGuide">;
+  /** The first mate's evidence folder, which its media guide names; absent leaves the guide's path out. */
+  firstmateEvidenceDir?: string;
   /** The person's personal skills, which `personal.skill` reads; absent with none served. */
   personal?: { skill(name: string): { skill: string; text: string } };
 };
@@ -269,7 +277,10 @@ export const APP_READS = {
       const { name } = guideArgs.parse(args);
       const own = name.trim().toLowerCase();
       if (Object.hasOwn(FIRSTMATE_GUIDES, own))
-        return { guide: own, text: FIRSTMATE_GUIDES[own as FirstmateGuideName] };
+        return {
+          guide: own,
+          text: guideText(own as FirstmateGuideName, host.firstmateEvidenceDir),
+        };
       if (!host.runbooks)
         throw new Error(
           `No guide "${name}". Guides: ${Object.keys(FIRSTMATE_GUIDES).join(", ")}; runbooks are not connected.`,
