@@ -106,7 +106,6 @@ test("record start and record stop save a silent H.264 MP4 and a poster that pas
           browsers: new TaskBrowsers({
             host: createTaskBrowserHost(),
             evidenceDir: () => input.evidence,
-            // Only the recording's own ten-minute cap runs on a short clock, when a step asks for it.
             timer: (ms: number, fn: () => void) => {
               if (ms === input.capMs) {
                 // The recording's own cap callback is kept, never started on a real clock; a step fires it.
