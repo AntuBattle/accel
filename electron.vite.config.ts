@@ -131,9 +131,10 @@ export default defineConfig({
     build: {
       outDir: "out/preload",
       // The preload runs sandboxed, where require() only resolves electron
-      // itself - every npm dependency (zod for the contract validation) must
-      // be bundled in rather than externalized.
-      externalizeDeps: { exclude: ["zod"] },
+      // itself - every npm dependency (zod for the contract validation,
+      // htmlparser2 for the card recordings a body names) must be bundled in
+      // rather than externalized.
+      externalizeDeps: { exclude: ["zod", "htmlparser2"] },
       rollupOptions: {
         input: resolve(__dirname, "src/preload/index.ts"),
         output: {
