@@ -212,7 +212,7 @@ test("Full screen opens the picture viewer at the player's place, and Esc return
   await expect(viewer(page).locator("[data-picture-caption]")).toHaveText(DEMO_CAPTION);
   await expect(viewer(page).locator("[data-picture-count]")).toHaveText(LENGTH);
   // The card's own player stops while the viewer has the recording.
-  expect((await cardPlayerState(frame)).paused).toBe(true);
+  expect(await cardPlayerState(frame)).toMatchObject({ paused: true, ended: false });
   await page.keyboard.press("Escape");
   await expect(viewer(page)).toHaveCount(0);
   await expect(page.locator("video")).toHaveCount(0);
