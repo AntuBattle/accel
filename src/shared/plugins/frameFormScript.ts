@@ -562,10 +562,10 @@ ${FRAME_TAG_SCRIPT}
     if (field && !field.hidden) field.focus();
   }
   // A locked card answers nothing more, but its demo still plays and its
-  // starters still start the captain's message: a Play button is a viewer
-  // and a starter sends nothing, so neither is an answer.
+  // starters still start the captain's message: a Play button or a player's
+  // controls are a viewer and a starter sends nothing, so neither is an answer.
   function lockForm() {
-    document.querySelectorAll("input, select, textarea, button:not([data-inf-demo-play]):not([data-inf-draft]), fieldset").forEach(function (control) {
+    document.querySelectorAll("input:not([data-inf-player-seek]), select, textarea, button:not([data-inf-demo-play]):not([data-inf-draft]):not([data-inf-player-play]):not([data-inf-player-speed]):not([data-inf-player-full]), fieldset").forEach(function (control) {
       if (!control.disabled) control.disabled = true;
     });
   }

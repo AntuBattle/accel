@@ -680,16 +680,64 @@ export function cardPushFor(
     const payload = threadAnswerFor(entry.channel, frame.payload, reads, sharedCards);
     return JSON.stringify({
       ...frame,
-      payload: reads.fileKinds ? payload : withoutFileKinds(payload),
+      payload: readsKinds(reads, payload),
     });
   }
   if (!readsEveryCardField(reads) && entry.channel === "inf:cards") {
     const frame = JSON.parse(text);
-    return JSON.stringify({ ...frame, payload: legacyCardSnapshot(frame.payload, reads) });
+    return JSON.stringify({
+      ...frame,
+      payload: readsKinds(reads, legacyCardSnapshot(frame.payload, reads)),
+    });
   }
-  if (reads.fileKinds || !carriesFileKinds(entry.channel) || !text.includes('"kind"')) return text;
+  // A client that reads kinds gets the text untouched unless a recording could carry a kept place.
+  if (
+    !carriesFileKinds(entry.channel) ||
+    !((!reads.fileKinds && text.includes('"kind"')) || text.includes('"demo"'))
+  )
+    return text;
   const frame = JSON.parse(text);
-  return JSON.stringify({ ...frame, payload: withoutFileKinds(frame.payload) });
+  return JSON.stringify({ ...frame, payload: readsKinds(reads, frame.payload) });
+}
+
+/**
+ * A value as a view or phone reads it: without the card file kinds its hello does not list,
+ * and never with where a recording is kept, which only the home and the computer that made
+ * it read.
+ */
+export function readsKinds(reads: CardReads, value: unknown): unknown {
+  return withoutKeptRecordings(reads.fileKinds ? value : withoutFileKinds(value));
+}
+
+/**
+ * A value as any view or phone reads it: every recording in it without `path` and `computer`.
+ * No view reads either, an older view's strict recording schema refuses them, and the path
+ * is the work computer's own. The recording still plays, since the home answers its pieces
+ * by name.
+ */
+export function withoutKeptRecordings(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    const items = value.map(withoutKeptRecordings);
+    return items.some((item, index) => item !== value[index]) ? items : value;
+  }
+  if (!value || typeof value !== "object") return value;
+  const record = value as Record<string, unknown>;
+  let changed = false;
+  const entries = Object.entries(record).map(([field, inner]) => {
+    let read = withoutKeptRecordings(inner);
+    if (
+      field === "demo" &&
+      read &&
+      typeof read === "object" &&
+      ("path" in read || "computer" in read)
+    ) {
+      const { path: _path, computer: _computer, ...demo } = read as Record<string, unknown>;
+      read = demo;
+    }
+    if (read !== inner) changed = true;
+    return [field, read] as const;
+  });
+  return changed ? Object.fromEntries(entries) : value;
 }
 
 /** What a card file's bytes said it is (`card-file-kind.md`). */

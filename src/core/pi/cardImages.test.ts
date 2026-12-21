@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, readdir, readFile, stat, symlink, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, stat, symlink, truncate, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { crc32, deflateSync } from "node:zlib";
 import {
@@ -37,7 +37,7 @@ import {
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { MAX_GIF_DEMO_BYTES } from "../gifFormat";
 import { readSoundClip } from "../soundFormat";
-import { readDemoVideo } from "../videoFormat";
+import { CARD_BODY_DEMO_LIMITS, readDemoVideo } from "../videoFormat";
 import {
   type CardPictureRoot,
   keepContentFile,
@@ -48,6 +48,7 @@ import {
   MAX_SOUND_CLIP_BYTES,
   MAX_TYPEFACE_BYTES,
   type MediaProbe,
+  probeBytes,
   TYPEFACE_UNREAD_WORDS,
   type TypefaceProbe,
   verifyCardImages,
@@ -451,8 +452,9 @@ describe("keepPictureFile", () => {
 });
 
 /** A probe that decodes what the boxes state, as the host's does for a sound recording. */
-const decodes: MediaProbe = async ({ bytes }) => {
-  const read = readDemoVideo(bytes);
+const decodes: MediaProbe = async (recording) => {
+  const bytes = "bytes" in recording ? recording.bytes : await readFile(recording.file);
+  const read = readDemoVideo(bytes, CARD_BODY_DEMO_LIMITS);
   if (!read.ok) return { ok: false, reason: "the decoder could not open it" };
   const { width, height, durationMs } = read.video;
   return { ok: true, width, height, durationMs };
@@ -689,11 +691,70 @@ describe("verifyCardImages: demo recordings", () => {
   });
 });
 
+// The captain's INA-28 words: a recording in a card's body may run past 30 s and 16 MB; a change story keeps today's.
+describe("verifyCardImages: a card body's long and large recordings", () => {
+  const MB = 1024 * 1024;
+  async function setup(recording: Buffer) {
+    const at = await demoRoot();
+    await writeFile(join(at.worktree, "shots", "demo.mp4"), recording);
+    await writeFile(join(at.worktree, "shots", "poster.png"), png(48, 27));
+    return at;
+  }
+
+  it("accepts a 120 s recording in a card body and refuses it in a change story", async () => {
+    const at = await setup(mp4({ seconds: 120 }));
+    const { pictures } = await verifyCardImages(demo("shots/demo.mp4"), at, undefined, "card");
+    expect(pictures[0]?.demo?.durationMs).toBe(120_000);
+    await expect(verifyCardImages(demo("shots/demo.mp4"), at)).rejects.toThrow(
+      /a demo runs at most 30/,
+    );
+  });
+
+  it("keeps a recording over 16 MB where it was made, probes it by file and leaves it out of the 64 MB total", async () => {
+    const big = Buffer.concat([mp4({ seconds: 40 }), box("free", Buffer.alloc(20 * MB))]);
+    const at = await setup(big);
+    let probed: unknown;
+    const seen: MediaProbe = async (recording) => {
+      probed = recording;
+      return decodes(recording);
+    };
+    const own = { ...at, probe: seen };
+    const bodies = Array.from({ length: 7 }, (_, n) => `<img src="big${n}.png" alt="Big ${n}">`);
+    const fill = png(1, 1, 8 * MB - 64 * 1024);
+    for (let n = 0; n < 7; n += 1) await writeFile(join(at.worktree, `big${n}.png`), fill);
+    const { pictures } = await verifyCardImages(
+      bodies.join("") + demo("shots/demo.mp4"),
+      own,
+      undefined,
+      "card",
+    );
+    expect(probed).toMatchObject({ size: big.length, file: expect.stringContaining("demo.mp4") });
+    expect(probed).not.toHaveProperty("bytes");
+    const kept = pictures.find((picture) => picture.demo);
+    expect(kept?.demo?.path).toBeTruthy();
+    expect((await readFile(kept?.demo?.path ?? "")).equals(big)).toBe(true);
+  });
+
+  it("still refuses a recording over 16 MB in a change story, and one over 1 GB in a card body", async () => {
+    const big = Buffer.concat([mp4(), box("free", Buffer.alloc(17 * MB))]);
+    const at = await setup(big);
+    await expect(verifyCardImages(demo("shots/demo.mp4"), at)).rejects.toThrow(
+      /no larger than 16MB/,
+    );
+    // One byte over 1 GB, as a sparse file: the refusal reads only its size.
+    await truncate(join(at.worktree, "shots", "demo.mp4"), 1024 * MB + 1);
+    await expect(verifyCardImages(demo("shots/demo.mp4"), at, undefined, "card")).rejects.toThrow(
+      /no larger than 1GB/,
+    );
+  });
+});
+
 /**
  * A probe that hears a clip as its own bytes state it: the host's real probe
  * plays it in a window, which this layer has none of.
  */
-const hears: MediaProbe = async ({ bytes, contentType }) => {
+const hears: MediaProbe = async ({ contentType, ...recording }) => {
+  const bytes = await probeBytes(recording);
   const read = readSoundClip(bytes);
   if (!read.ok || !contentType.startsWith("audio/"))
     return { ok: false, reason: "the player could not open it" };

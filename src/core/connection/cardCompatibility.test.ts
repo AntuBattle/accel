@@ -29,6 +29,7 @@ import {
   SENT_PICTURES,
   threadLinesFor,
   withoutFileKinds,
+  withoutKeptRecordings,
 } from "./cardCompatibility";
 
 /** Intent: the approved desktop annotation must not break strict older desktop readers or leave phone replies blank. */
@@ -940,5 +941,78 @@ describe("what a card file's bytes said it is", () => {
   it("touches nothing else named kind, and hands back a value with no card file as it was", () => {
     const thread = { notes: [{ kind: "paragraph", excerpt: "The gauge reads 1.2 bar." }] };
     expect(withoutFileKinds(thread)).toBe(thread);
+  });
+});
+
+// card-kept-recordings.md: no view or phone reads where a recording is kept, so it stays with the home.
+describe("a recording kept on the computer that made it, as a view or phone reads it", () => {
+  const reads = {
+    updates: true,
+    ended: true,
+    annotations: true,
+    files: true,
+    fileOrigins: true,
+    through: true,
+    skipped: true,
+    places: true,
+    liveReads: true,
+    answeredByCrewmate: true,
+    sent: true,
+    planSteps: true,
+  };
+  const demo = {
+    id: `t1-${"a".repeat(32)}`,
+    kind: "mp4",
+    width: 64,
+    height: 36,
+    durationMs: 40_000,
+    bytes: 20 * 1024 * 1024,
+    sha256: "a".repeat(64),
+  };
+  const kept = { ...demo, path: "/work/t1-a.mp4", computer: "mini" };
+  const card = (recording: object) => ({
+    id: "c1",
+    title: "A long recording",
+    pictures: [
+      { id: "poster", alt: "The first frame", width: 64, height: 36, group: 0, demo: recording },
+    ],
+  });
+
+  it("is left out of every card a view or phone is sent, whether or not that view lacks another card field", () => {
+    const wrapped = (channel: string, payload: unknown) => ({
+      seq: 3,
+      channel,
+      frame: JSON.stringify({ t: "push", seq: 3, channel, payload }),
+    });
+    const demoOf = (text: string, at: (payload: any) => any) =>
+      at(JSON.parse(text).payload).pictures[0].demo;
+    // An older view lacking live reads gets the card through `legacyCardSnapshot`.
+    for (const readsOf of [
+      { ...reads, fileKinds: true, liveReads: false },
+      { ...reads, fileKinds: true, liveReads: true },
+      { ...reads, fileKinds: false, liveReads: true },
+    ]) {
+      const pushed = [
+        demoOf(cardPushFor(wrapped("inf:cards", [card(kept)]), OWN_SPELLING, readsOf), (p) => p[0]),
+        demoOf(
+          cardPushFor(wrapped("inf:tasks:detail", { cards: [card(kept)] }), OWN_SPELLING, readsOf),
+          (p) => p.cards[0],
+        ),
+      ];
+      for (const sent of pushed) {
+        expect(sent).not.toHaveProperty("path");
+        expect(sent).not.toHaveProperty("computer");
+        expect(sent.sha256).toBe(demo.sha256);
+      }
+    }
+    const older = withoutKeptRecordings({ cards: [card(kept)] }) as {
+      cards: ReturnType<typeof card>[];
+    };
+    expect(older.cards[0]?.pictures[0]?.demo).toEqual(demo);
+  });
+
+  it("hands back a card whose recordings came home as it was", () => {
+    const home = { cards: [card(demo)] };
+    expect(withoutKeptRecordings(home)).toBe(home);
   });
 });

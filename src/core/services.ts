@@ -34,7 +34,7 @@ import { homeSourceOf, starterBuild } from "./devices/sourceArchive";
 import { createEventSeam } from "./eventSeam";
 import type { CoreEventSink } from "./events";
 import { startHomeFeedback } from "./feedback/feedbackHost";
-import { homeCardFileReads } from "./files/cardFileReads";
+import { demoKeptElsewhere, homeCardFileReads } from "./files/cardFileReads";
 import { startHomeFiles } from "./files/homeFiles";
 import { startFirstLaunch } from "./firstLaunch";
 import { startHomeForges } from "./forge/homeForges";
@@ -1499,7 +1499,12 @@ export async function createServices(
     paths,
     someoneHere,
     recordDatabase: db,
-    cardFiles: homeCardFileReads((cardId) => cardStore.get(cardId), paths, files),
+    cardFiles: homeCardFileReads(
+      (cardId) => cardStore.get(cardId),
+      paths,
+      files,
+      (id) => demoKeptElsewhere(cardStore, id),
+    ),
     cardDrafts,
     captainPlaces,
     timeline,

@@ -249,7 +249,7 @@ export class PageRecorder {
       );
     }
     // The recording is held to what a card shows: the same two checks every demo meets.
-    const read = readDemoVideo(mp4, RECORDING_MAX_MS / 1000 + 1);
+    const read = readDemoVideo(mp4, { maxSeconds: RECORDING_MAX_MS / 1000 + 1 });
     if (!read.ok) {
       // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
       return refused(`Did not save the recording: the file it made ${read.reason}.`);
@@ -276,11 +276,11 @@ export class PageRecorder {
         ? // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
           ` It paused while ${[...new Set(run.paused)].join(" and ")}; that time is not in the video.`
         : "";
-    // A card's demo figure keeps to the demo limit today; a longer recording is saved whole and says so.
+    // Only a change story's demo keeps to the demo limit; a card body's recording may run longer, so a longer one is saved whole and says so.
     const long =
       read.video.durationMs > MAX_DEMO_SECONDS * 1000
         ? // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is
-          ` It is longer than the ${MAX_DEMO_SECONDS} seconds a card's demo figure takes, so record a shorter one for a card.`
+          ` It is longer than the ${MAX_DEMO_SECONDS} seconds a change story's demo takes; a card body's recording may run longer, so shorten it only for a change story.`
         : "";
     return {
       // i18n-exempt: served to the crewmate's model, or a timeline note worded as screenshot's is

@@ -18,6 +18,7 @@ import {
   sessionHostHooks,
   TASK,
 } from "../../../tests/helpers/sessionHostWorld";
+import { probeBytes } from "../pi/cardImages";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
 
 sessionHostHooks();
@@ -76,7 +77,8 @@ describe("a conversation held on a computer that runs work", () => {
   it("sends a demo's recording in pieces after its poster and before the card, checked by this computer's decoder", async () => {
     const decoded: number[] = [];
     const at = await placed({
-      mediaProbe: async ({ bytes }) => {
+      mediaProbe: async (recording) => {
+        const bytes = await probeBytes(recording);
         decoded.push(bytes.length);
         return { ok: true, width: 400, height: 300, durationMs: 2000 };
       },
@@ -130,7 +132,8 @@ describe("a conversation held on a computer that runs work", () => {
   it("sends a GIF demo as a GIF after its poster, by its own walk with no decoder asked", async () => {
     const decoded: number[] = [];
     const at = await placed({
-      mediaProbe: async ({ bytes }) => {
+      mediaProbe: async (recording) => {
+        const bytes = await probeBytes(recording);
         decoded.push(bytes.length);
         return { ok: false, reason: "a GIF is never probed" };
       },

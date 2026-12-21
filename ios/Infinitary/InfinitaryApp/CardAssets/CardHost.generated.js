@@ -234651,7 +234651,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     height: number().int().positive(),
     durationMs: number().int().positive(),
     bytes: number().int().positive(),
-    sha256: string().regex(/^[0-9a-f]{64}$/)
+    sha256: string().regex(/^[0-9a-f]{64}$/),
+    /**
+     * Only on a recording too large to go home with the card
+     * (`MAX_DEMO_BYTES`, `src/core/pi/cardImages.ts`): where its kept copy is
+     * on the computer that made it, which the home reads by range from there.
+     */
+    path: string().min(1).max(4096).optional(),
+    /** The device id of that computer, named by the home; absent on the home itself. */
+    computer: string().min(1).max(128).optional()
   });
   const cardPictureSchema = strictObject({
     /** Verified content identity, absent on older pictures. */
@@ -235282,7826 +235290,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** Absent on legacy offer sightings; those never acknowledge a released update. */
     updateId: string().max(64).optional()
   });
-  const offeredKeySchema = object({
-    key: string().min(1).max(32),
-    code: string().max(32),
-    meta: boolean(),
-    ctrl: boolean(),
-    alt: boolean(),
-    shift: boolean(),
-    composing: boolean(),
-    repeat: boolean()
-  });
-  const TYPING_CONTROL_SELECTOR = 'textarea, select, [role="textbox"], [data-keyboard-typing], [data-keyboard-recorder], input:not([type="checkbox" i], [type="radio" i], [type="range" i], [type="button" i], [type="submit" i], [type="reset" i], [type="image" i], [type="color" i], [type="file" i], [type="hidden" i])';
-  const QUERY_MAX = 200;
-  const scopeSchema = string().min(1).max(64);
-  const entryIdSchema = string().regex(/^[cf]-[a-z0-9]{6}$/);
-  const unavailableSchema$1 = object({ state: literal("unavailable"), reason: string() });
-  const knowledgeNamedSchema = object({
-    id: string(),
-    kind: _enum(["concept", "finding"]),
-    title: string(),
-    retired: boolean()
-  });
-  const knowledgeStandingSchema = _enum([
-    "checked",
-    "unchecked",
-    "recheck",
-    "differing",
-    "superseded",
-    "retired"
-  ]);
-  const knowledgeAttentionSchema = object({
-    recheck: boolean(),
-    differing: boolean()
-  });
-  const knowledgeCollectionSchema = object({
-    /** `captain` for the private collection, else the project's id. */
-    scope: scopeSchema,
-    /** The project's name; empty for the private collection, which the browser names itself. */
-    name: string(),
-    private: boolean(),
-    concepts: number().int().nonnegative(),
-    findings: number().int().nonnegative(),
-    /** Optional for clients of an older minor. */
-    directions: number().int().nonnegative().optional()
-  });
-  discriminatedUnion("state", [
-    object({ state: literal("ready"), collections: array(knowledgeCollectionSchema) }),
-    unavailableSchema$1
-  ]);
-  const knowledgeGraphArgsSchema = strictObject({
-    scope: scopeSchema,
-    /** A concept whose neighborhood alone is drawn. */
-    focus: entryIdSchema.optional(),
-    hops: union([literal(1), literal(2)]).optional(),
-    /** Words that narrow the graph to the concepts they find. */
-    query: string().max(QUERY_MAX).optional()
-  });
-  const knowledgeGraphConceptSchema = object({
-    id: string(),
-    title: string(),
-    aliases: array(string()),
-    /** Active findings about it. */
-    findings: number().int().nonnegative(),
-    /** Connections it has in the whole collection, drawn or not. */
-    degree: number().int().nonnegative()
-  });
-  const knowledgeConnectionSchema = discriminatedUnion("kind", [
-    object({
-      kind: literal("claim"),
-      /** `claim:<finding id>`. */
-      id: string(),
-      from: string(),
-      to: string(),
-      predicate: string(),
-      finding: string(),
-      standing: knowledgeStandingSchema
-    }),
-    object({
-      kind: literal("context"),
-      /** `context:<declaring concept>:<other concept>`. */
-      id: string(),
-      from: string(),
-      to: string(),
-      reason: string()
-    })
-  ]);
-  const graphCountsSchema = object({
-    concepts: number().int().nonnegative(),
-    connections: number().int().nonnegative()
-  });
-  discriminatedUnion("state", [
-    object({
-      state: literal("ready"),
-      scope: scopeSchema,
-      /** The concept the neighborhood is around, while it is still in the collection. */
-      focus: string().nullable(),
-      concepts: array(knowledgeGraphConceptSchema),
-      connections: array(knowledgeConnectionSchema),
-      shown: graphCountsSchema,
-      total: graphCountsSchema
-    }),
-    unavailableSchema$1
-  ]);
-  const knowledgeConceptsArgsSchema = strictObject({
-    scope: scopeSchema,
-    query: string().max(QUERY_MAX).optional(),
-    page: number().int().min(0).max(1e4).optional()
-  });
-  const knowledgeConceptRowSchema = object({
-    id: string(),
-    title: string(),
-    aliases: array(string()),
-    explanation: string(),
-    findings: number().int().nonnegative()
-  });
-  discriminatedUnion("state", [
-    object({
-      state: literal("ready"),
-      scope: scopeSchema,
-      rows: array(knowledgeConceptRowSchema),
-      total: number().int().nonnegative(),
-      page: number().int().nonnegative()
-    }),
-    unavailableSchema$1
-  ]);
-  const knowledgeFindingFilterSchema = _enum(["all", "recheck", "differing"]);
-  const knowledgeFindingsArgsSchema = strictObject({
-    scope: scopeSchema,
-    query: string().max(QUERY_MAX).optional(),
-    filter: knowledgeFindingFilterSchema.optional(),
-    page: number().int().min(0).max(1e4).optional()
-  });
-  const knowledgeRelationshipSchema = object({
-    from: knowledgeNamedSchema,
-    predicate: string(),
-    to: knowledgeNamedSchema
-  });
-  const knowledgeFindingRowSchema = object({
-    id: string(),
-    statement: string(),
-    basis: _enum(["observation", "inference"]),
-    /** Where it holds, in its author's words. */
-    conditions: string(),
-    about: array(knowledgeNamedSchema),
-    relationship: knowledgeRelationshipSchema.nullable(),
-    standing: knowledgeStandingSchema,
-    attention: knowledgeAttentionSchema,
-    /** Sources its current revision cites, and checks that support it with evidence. */
-    sources: number().int().nonnegative(),
-    checks: number().int().nonnegative()
-  });
-  discriminatedUnion("state", [
-    object({
-      state: literal("ready"),
-      scope: scopeSchema,
-      rows: array(knowledgeFindingRowSchema),
-      total: number().int().nonnegative(),
-      page: number().int().nonnegative()
-    }),
-    unavailableSchema$1
-  ]);
-  const knowledgeDirectionHeardSchema = strictObject({
-    from: _enum(["turn", "card", "crewmate-tab", "standing", "window"]),
-    /** The card's id and its title when it was heard, for `card`. */
-    card: string().min(1).max(200).optional(),
-    title: string().max(400).optional(),
-    /** The task's key, for `crewmate-tab` and `standing`. */
-    task: string().min(1).max(64).optional()
-  });
-  const knowledgeDirectionUntilSchema = object({
-    taskId: string().min(1),
-    key: string().min(1)
-  });
-  const knowledgeDirectionRowSchema = object({
-    id: string(),
-    kind: literal("direction"),
-    text: string(),
-    scope: scopeSchema,
-    scopeName: string(),
-    origin: string(),
-    authority: _enum(["instruction", "advice"]),
-    revision: number().int().positive(),
-    updatedAt: number(),
-    /** Where the captain's words for the current revision were heard; absent when they were not. */
-    heard: knowledgeDirectionHeardSchema.optional(),
-    /** The task whose finish retires the direction; absent when nothing but a change retires it. */
-    until: knowledgeDirectionUntilSchema.optional()
-  });
-  const knowledgeDirectionsArgsSchema = knowledgeConceptsArgsSchema;
-  discriminatedUnion("state", [
-    object({
-      state: literal("ready"),
-      scope: scopeSchema,
-      rows: array(knowledgeDirectionRowSchema),
-      total: number().int().nonnegative(),
-      page: number().int().nonnegative()
-    }),
-    unavailableSchema$1
-  ]);
-  const knowledgeDirectionArgsSchema = strictObject({
-    id: string().min(1).max(64),
-    page: number().int().min(0).max(1e4).optional()
-  });
-  const knowledgeDirectionSchema = knowledgeDirectionRowSchema.extend({
-    retired: boolean(),
-    createdAt: number(),
-    history: array(
-      object({
-        revision: number().int().positive(),
-        op: _enum(["publish", "revise", "retire"]),
-        text: string(),
-        origin: string(),
-        scope: scopeSchema,
-        evidence: string(),
-        at: number(),
-        heard: knowledgeDirectionHeardSchema.optional(),
-        until: knowledgeDirectionUntilSchema.optional()
-      })
-    ),
-    page: number().int().nonnegative(),
-    total: number().int().nonnegative()
-  });
-  discriminatedUnion("state", [
-    object({ state: literal("ready"), direction: knowledgeDirectionSchema }),
-    object({ state: literal("missing") }),
-    unavailableSchema$1
-  ]);
-  const directionChangeIdSchema = string().regex(/^(d:)?[a-z0-9][a-z0-9-]{0,63}$/);
-  const directionChangeTextSchema = string().min(1).max(4e3);
-  const directionChangeReasonSchema = string().min(1).max(400);
-  const directionChangeRevisionSchema = number().int().positive().optional();
-  const directionChangeUntilSchema = strictObject({ task: string().trim().min(1).max(64), key: string().min(1).optional() }).nullable().optional();
-  discriminatedUnion("op", [
-    strictObject({
-      op: literal("add"),
-      /** A new id of the caller's choosing; the app makes one when it is absent. */
-      id: directionChangeIdSchema.optional(),
-      text: directionChangeTextSchema,
-      /**
-       * `captain` for First mate only, read by the first mate alone;
-       * `everywhere`, read by every crewmate in every project too; or one
-       * project's id, read by its crewmates too.
-       */
-      scope: scopeSchema.optional(),
-      until: directionChangeUntilSchema,
-      reason: directionChangeReasonSchema,
-      heard: knowledgeDirectionHeardSchema.optional()
-    }),
-    strictObject({
-      op: literal("revise"),
-      id: directionChangeIdSchema,
-      text: directionChangeTextSchema,
-      /** A new scope, as add takes it; the id and history stay. Absent keeps the current one. */
-      scope: scopeSchema.optional(),
-      until: directionChangeUntilSchema,
-      expectedRevision: directionChangeRevisionSchema,
-      reason: directionChangeReasonSchema,
-      heard: knowledgeDirectionHeardSchema.optional()
-    }),
-    strictObject({
-      op: literal("retire"),
-      id: directionChangeIdSchema,
-      expectedRevision: directionChangeRevisionSchema,
-      reason: directionChangeReasonSchema,
-      heard: knowledgeDirectionHeardSchema.optional()
-    })
-  ]);
-  object({
-    op: _enum(["add", "revise", "retire"]),
-    direction: knowledgeDirectionRowSchema,
-    /** Whether the direction's previous revision was heard from the captain; absent on add. */
-    wasHeard: boolean().optional()
-  });
-  const knowledgeEntryArgsSchema = strictObject({
-    id: entryIdSchema,
-    /** An earlier revision to read instead of the current one. */
-    revision: number().int().positive().optional()
-  });
-  const knowledgeOriginSchema = discriminatedUnion("kind", [
-    object({
-      kind: literal("file"),
-      path: string(),
-      startLine: number().int(),
-      endLine: number().int(),
-      /** The working copy's commit when it was kept; null when it had none. */
-      commit: string().nullable(),
-      /** The file differed from that commit when it was kept. */
-      dirty: boolean()
-    }),
-    object({ kind: literal("report"), key: string(), event: number().int() }),
-    object({ kind: literal("quote"), citation: string() }),
-    object({
-      kind: literal("article"),
-      url: string(),
-      title: string(),
-      author: string().nullable(),
-      published: string().nullable(),
-      retrieved: number()
-    })
-  ]);
-  const knowledgeSourceSchema = object({
-    id: string(),
-    origin: knowledgeOriginSchema,
-    /** The text kept when it was cited, at most 32 KB. */
-    text: string(),
-    capturedAt: number(),
-    check: object({
-      state: _enum(["unchanged", "changed", "missing", "unknown", "kept"]),
-      detail: string()
-    })
-  });
-  const knowledgeCheckSchema = object({
-    id: string(),
-    /** The finding's revision it checked. */
-    revision: number().int().positive(),
-    verdict: _enum(["supports", "contradicts", "inconclusive"]),
-    method: string(),
-    conditions: string(),
-    /** Who checked it: Firstmate, or a crewmate by its task. */
-    by: string(),
-    at: number(),
-    sources: array(knowledgeSourceSchema)
-  });
-  const knowledgeRevisionSchema = object({
-    revision: number().int().positive(),
-    op: _enum(["publish", "revise", "link", "retire", "restore"]),
-    by: string(),
-    reason: string(),
-    at: number(),
-    /** A concept's title or a finding's statement, as that revision said it. */
-    title: string()
-  });
-  const knowledgeRelationSchema = object({
-    type: _enum(["contradicts", "supersedes", "duplicates"]),
-    reason: string(),
-    other: knowledgeNamedSchema,
-    /** This entry declares it (it contradicts, supersedes or duplicates the other). */
-    outgoing: boolean(),
-    by: string(),
-    at: number()
-  });
-  const knowledgeUseSchema = object({
-    revision: number().int().positive(),
-    by: string(),
-    /** The task's key, when the use was a task's. */
-    task: string().nullable(),
-    purpose: string(),
-    at: number()
-  });
-  const knowledgeEntryConnectionSchema = discriminatedUnion("kind", [
-    object({
-      kind: literal("claim"),
-      id: string(),
-      finding: string(),
-      from: knowledgeNamedSchema,
-      predicate: string(),
-      to: knowledgeNamedSchema,
-      standing: knowledgeStandingSchema
-    }),
-    object({
-      kind: literal("context"),
-      id: string(),
-      from: knowledgeNamedSchema,
-      to: knowledgeNamedSchema,
-      reason: string()
-    })
-  ]);
-  const knowledgeEntrySchema = object({
-    id: string(),
-    scope: scopeSchema,
-    kind: _enum(["concept", "finding"]),
-    /** The revision shown, and the entry's current one. */
-    revision: number().int().positive(),
-    current: number().int().positive(),
-    retired: boolean(),
-    /** A concept's title or a finding's statement. */
-    title: string(),
-    aliases: array(string()),
-    /** A concept's explanation; empty for a finding. */
-    explanation: string(),
-    basis: _enum(["observation", "inference"]).nullable(),
-    conditions: string(),
-    about: array(knowledgeNamedSchema),
-    relationship: knowledgeRelationshipSchema.nullable(),
-    /** A finding's standing and what it asks; null for a concept. */
-    standing: knowledgeStandingSchema.nullable(),
-    attention: knowledgeAttentionSchema.nullable(),
-    author: string(),
-    createdAt: number(),
-    /** When the shown revision was made. */
-    at: number(),
-    /** A concept's connections, claimed and read-together. */
-    connections: array(knowledgeEntryConnectionSchema),
-    /** A concept's active findings, newest first, at most `KNOWLEDGE_ENTRY_FINDINGS`. */
-    findings: array(
-      object({ id: string(), statement: string(), standing: knowledgeStandingSchema })
-    ),
-    findingsTotal: number().int().nonnegative(),
-    sources: array(knowledgeSourceSchema),
-    checks: array(knowledgeCheckSchema),
-    /** Earlier revisions, newest first, at most twenty, and how many older ones are not listed. */
-    revisions: array(knowledgeRevisionSchema),
-    olderRevisions: number().int().nonnegative(),
-    relations: array(knowledgeRelationSchema),
-    uses: object({
-      count: number().int().nonnegative(),
-      recent: array(knowledgeUseSchema)
-    })
-  });
-  discriminatedUnion("state", [
-    object({ state: literal("ready"), entry: knowledgeEntrySchema }),
-    object({ state: literal("missing") }),
-    unavailableSchema$1
-  ]);
-  const KNOWLEDGE_ID_IN_TEXT = "(?<![A-Za-z0-9_-])[cf]-[a-z0-9]{6}(?![A-Za-z0-9_-])";
-  const KNOWLEDGE_ID_EXACT = /^[cf]-[a-z0-9]{6}$/;
-  const KNOWLEDGE_REFS_MAX = 32;
-  const knowledgeRefsArgsSchema = strictObject({
-    ids: array(entryIdSchema).min(1).max(KNOWLEDGE_REFS_MAX)
-  });
-  const knowledgeRefSchema = object({
-    id: string(),
-    kind: _enum(["concept", "finding"]),
-    scope: scopeSchema,
-    /** A concept's title or a finding's statement, as its current revision says it. */
-    title: string(),
-    revision: number().int().positive(),
-    retired: boolean(),
-    /** A finding's standing now; null for a concept. */
-    standing: knowledgeStandingSchema.nullable()
-  });
-  discriminatedUnion("state", [
-    object({ state: literal("ready"), refs: array(knowledgeRefSchema) }),
-    unavailableSchema$1
-  ]);
-  const knowledgeUsesArgsSchema = strictObject({ task: string().min(1).max(64) });
-  const knowledgeTaskUseSchema = object({
-    id: string(),
-    kind: _enum(["concept", "finding"]),
-    scope: scopeSchema,
-    /** The revision the work used, and what it said then. */
-    revision: number().int().positive(),
-    title: string(),
-    current: number().int().positive(),
-    currentTitle: string(),
-    retired: boolean(),
-    /** A finding's standing now; null for a concept. */
-    standing: knowledgeStandingSchema.nullable(),
-    /** Why the work relied on it, in its own words. */
-    purpose: string(),
-    at: number()
-  });
-  discriminatedUnion("state", [
-    object({
-      state: literal("ready"),
-      uses: array(knowledgeTaskUseSchema),
-      total: number().int().nonnegative()
-    }),
-    unavailableSchema$1
-  ]);
-  const FRAME_LINK_HREF_MAX = 2048;
-  const OPEN_EXTERNAL_HREF_MAX = 4096;
-  const URL_IN_TEXT = "https?:\\/\\/[^\\s<>\"'`\\u3000-\\u303f\\uff01-\\uff0f\\uff1a-\\uff20\\uff3b-\\uff40\\uff5b-\\uff65]+";
-  const URL_RE = new RegExp(URL_IN_TEXT, "gi");
-  const URL_TRAILING_PUNCTUATION = ".,;:!?'";
-  const URL_CLOSERS = { ")": "(", "]": "[", "}": "{" };
-  const LOOPBACK_HOSTS = ["localhost", "127.0.0.1", "::1", "[::1]"];
-  const LOCALHOST_SUFFIX = ".localhost";
-  function unmatchedCloser(value, open2, close) {
-    let depth = 0;
-    for (const char of value) {
-      if (char === open2) depth += 1;
-      else if (char === close) depth -= 1;
-    }
-    return depth < 0;
-  }
-  function trimTrailingUrlPunctuation(raw) {
-    let url = raw;
-    let trailing = "";
-    while (url.length > 0) {
-      const last = url[url.length - 1];
-      if (!last) break;
-      const opener = URL_CLOSERS[last];
-      const strip = URL_TRAILING_PUNCTUATION.includes(last) || opener !== void 0 && unmatchedCloser(url, opener, last);
-      if (!strip) break;
-      url = url.slice(0, -1);
-      trailing = last + trailing;
-    }
-    return { url, trailing };
-  }
-  function isSafeCardHref(value) {
-    try {
-      const url = new URL(value);
-      if (url.protocol === "https:") return true;
-      if (url.protocol === "http:") {
-        const host = url.hostname.toLowerCase();
-        return LOOPBACK_HOSTS.includes(host) || host.endsWith(LOCALHOST_SUFFIX);
-      }
-      return false;
-    } catch {
-      return false;
-    }
-  }
-  function splitCardBodyUrls(body, max = OPEN_EXTERNAL_HREF_MAX) {
-    const parts = [];
-    let cursor = 0;
-    for (const match of body.matchAll(URL_RE)) {
-      const start = match.index ?? 0;
-      const { url } = trimTrailingUrlPunctuation(match[0]);
-      if (!url || url.length > max || !isSafeCardHref(url)) continue;
-      if (start > cursor) {
-        parts.push({ type: "text", value: body.slice(cursor, start) });
-      }
-      parts.push({ type: "url", value: url });
-      cursor = start + url.length;
-    }
-    if (cursor < body.length) {
-      parts.push({ type: "text", value: body.slice(cursor) });
-    }
-    return parts;
-  }
-  const TASK_KEY_IN_TEXT = "(?<![A-Za-z0-9_-])[A-Z0-9]{2,4}-[0-9]{1,9}(?![A-Za-z0-9_-])";
-  const TASK_KEY_EXACT = /^[A-Z0-9]{2,4}-[0-9]{1,9}$/;
-  const TASK_KEYS_MAX = 64;
-  function taskKeysIn(text) {
-    const keys = [];
-    for (const match of text.matchAll(new RegExp(TASK_KEY_IN_TEXT, "g"))) {
-      if (keys.includes(match[0])) continue;
-      keys.push(match[0]);
-      if (keys.length === TASK_KEYS_MAX) break;
-    }
-    return keys;
-  }
-  const NET_METHODS = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"];
-  const NET_BOUNDS = { responseMaxBytes: 1048576 };
-  const HEADER_NAME = /^[A-Za-z0-9-]{1,64}$/;
-  const RESERVED_REQUEST_HEADERS = [
-    "authorization",
-    "cookie",
-    "host",
-    "origin",
-    "proxy-authorization",
-    "referer",
-    "user-agent"
-  ];
-  const mediatedFetchRequestSchema = strictObject({
-    method: _enum(NET_METHODS).default("GET"),
-    /** Absolute path on the aliased origin; the host joins it to the origin. */
-    path: string().min(1).max(2048).regex(/^\/(?![/\\])/, "an absolute path"),
-    query: record(string().min(1).max(256), string().max(2048)).optional(),
-    headers: record(string().regex(HEADER_NAME), string().max(4096)).optional().refine(
-      (headers) => !headers || Object.keys(headers).every(
-        (name) => !RESERVED_REQUEST_HEADERS.includes(name.toLowerCase())
-      ),
-      "a reserved header"
-    ),
-    body: string().max(65536).optional()
-  });
-  const MEDIATED_FETCH_ERROR_CODES = [
-    /** No served grant names this plugin and alias. */
-    "capability_not_granted",
-    /** The alias is granted but the method is not. */
-    "method_not_granted",
-    "timeout",
-    "network",
-    "oversized",
-    "rate_limited"
-  ];
-  discriminatedUnion("ok", [
-    object({
-      ok: literal(true),
-      status: number().int().min(100).max(599),
-      headers: record(string(), string()),
-      /** Text, bounded by NET_BOUNDS.responseMaxBytes at the executor. */
-      body: string().max(NET_BOUNDS.responseMaxBytes)
-    }),
-    object({
-      ok: literal(false),
-      error: object({ code: _enum(MEDIATED_FETCH_ERROR_CODES), message: string().max(500) })
-    })
-  ]);
-  strictObject({
-    pluginId: string().min(2).max(64),
-    alias: string().min(1).max(32),
-    request: mediatedFetchRequestSchema
-  });
-  const FRAME_BRIDGE_VERSION = 2;
-  const ACTION_VALUE_MAX_BYTES = 4096;
-  const FRAME_MAX_SUBSCRIPTIONS = 32;
-  const FRAME_MAX_PICTURES = 1024;
-  const FRAME_PICTURE_SRC_MAX = 16 * 1024 * 1024;
-  const FRAME_FIND_TEXT_MAX = 16 * 1024 * 1024;
-  const FRAME_PICTURE_ALT_MAX = 4096;
-  const FRAME_PICTURE_WHERE_MAX = 60;
-  const FRAME_EXPAND_STATE_MAX = 4096;
-  const FRAME_DEMO_SOURCE = "app-frame://media/";
-  const FRAME_DEMO_SRC_MAX = 256;
-  const FRAME_DEMO_CAPTION_MAX = 4096;
-  const FRAME_LOG_SRC_MAX = 256;
-  const FRAME_LOG_NAME_MAX = 512;
-  const DRAWING_SOURCE_PREFIX = "data:image/svg+xml;charset=utf-8,";
-  const DRAWING_LOOK = [
-    "fill",
-    "fill-opacity",
-    "fill-rule",
-    "stroke",
-    "stroke-width",
-    "stroke-opacity",
-    "stroke-dasharray",
-    "stroke-dashoffset",
-    "stroke-linecap",
-    "stroke-linejoin",
-    "stroke-miterlimit",
-    "paint-order",
-    "opacity",
-    "color",
-    "stop-color",
-    "stop-opacity",
-    "visibility",
-    "display",
-    "font-family",
-    "font-size",
-    "font-weight",
-    "font-style",
-    "letter-spacing",
-    "text-anchor",
-    "dominant-baseline",
-    "text-decoration"
-  ];
-  const DRAWING_WORDS_LOOK = [
-    "color",
-    "background-color",
-    "opacity",
-    "visibility",
-    "display",
-    "box-sizing",
-    "font-family",
-    "font-size",
-    "font-weight",
-    "font-style",
-    "line-height",
-    "letter-spacing",
-    "text-align",
-    "text-transform",
-    "text-decoration",
-    "white-space",
-    "overflow-wrap",
-    "margin-top",
-    "margin-right",
-    "margin-bottom",
-    "margin-left",
-    "padding-top",
-    "padding-right",
-    "padding-bottom",
-    "padding-left",
-    "border-top-width",
-    "border-right-width",
-    "border-bottom-width",
-    "border-left-width",
-    "border-top-style",
-    "border-right-style",
-    "border-bottom-style",
-    "border-left-style",
-    "border-top-color",
-    "border-right-color",
-    "border-bottom-color",
-    "border-left-color",
-    "border-radius",
-    "flex-direction",
-    "flex-wrap",
-    "align-items",
-    "justify-content",
-    "gap",
-    "list-style-type"
-  ];
-  const FRAME_DRAFT_MAX = 500;
-  const PICTURE_STRIP_SHOWN = 6;
-  const AS_BUILT_WORDS = "As built";
-  const DEFAULT_WORDS = "Default";
-  const correlationId = number().int().positive().max(Number.MAX_SAFE_INTEGER);
-  const fmMarker = literal(FRAME_BRIDGE_VERSION);
-  const FRAME_STORE_OPS = ["get", "set", "delete", "list"];
-  const FRAME_STORE_KEY_MAX = 128;
-  const FRAME_DATA_SRC_MAX = 256;
-  const frameRequestSchema = discriminatedUnion("verb", [
-    object({
-      verb: literal("subscribe"),
-      sub: correlationId,
-      read: string().min(1).max(64),
-      args: record(string(), unknown()).default({})
-    }),
-    object({ verb: literal("unsubscribe"), sub: correlationId }),
-    object({
-      verb: literal("action"),
-      action: string().min(1).max(200),
-      value: unknown().optional()
-    }),
-    object({
-      verb: literal("fetch"),
-      alias: string().min(1).max(32),
-      request: mediatedFetchRequestSchema
-    }),
-    object({
-      verb: literal("store"),
-      op: _enum(FRAME_STORE_OPS),
-      key: string().min(1).max(FRAME_STORE_KEY_MAX).optional(),
-      value: unknown().optional(),
-      prefix: string().max(FRAME_STORE_KEY_MAX).optional()
-    }),
-    // A card's own data file by the address its body names
-    // (docs/card-authoring.md, "Data by reference"): the host answers its text.
-    object({ verb: literal("data"), src: string().min(1).max(FRAME_DATA_SRC_MAX) })
-  ]);
-  const framePictureSchema = object({
-    src: string().min(1).max(FRAME_PICTURE_SRC_MAX),
-    alt: string().max(FRAME_PICTURE_ALT_MAX),
-    width: number().int().nonnegative(),
-    height: number().int().nonnegative(),
-    /**
-     * Where the part the picture is in starts in the body (`data-inf-target`), when the host marked
-     * the body's parts: what a place marked in the viewer is a note on.
-     */
-    part: number().int().nonnegative().optional(),
-    /** Which of that part's pictures this is, counted from 1; absent when the picture is the part. */
-    of: number().int().positive().optional(),
-    /**
-     * What the card calls the picture's place: the header cell above its table column, else the
-     * nearest heading before it (INF-7148). Absent when the card names neither.
-     */
-    where: string().min(1).max(FRAME_PICTURE_WHERE_MAX).optional()
-  });
-  const answerCount = number().int().nonnegative().max(CARD_MAX_ANSWERS);
-  const frameAnswerSchema = cardAnswerSchema.extend({
-    written: string().min(1).max(CARD_WRITTEN_MAX).optional()
-  });
-  const frameAnswersSchema = object({
-    answered: answerCount,
-    of: answerCount,
-    changed: answerCount,
-    picked: answerCount,
-    /** The questions the captain may skip and has left untouched, each sending its Default (INF-4425). */
-    defaults: answerCount.optional(),
-    /** Named questions with a control the frame can step to. */
-    steps: answerCount.optional(),
-    answers: array(frameAnswerSchema).max(CARD_MAX_ANSWERS)
-  });
-  const FRAME_TASK_GESTURES = ["rest", "leave", "open"];
-  const FRAME_TASK_KEY_PARTS = ["project", "number"];
-  const frameBoxSchema = object({
-    top: number().finite(),
-    right: number().finite(),
-    bottom: number().finite(),
-    left: number().finite()
-  });
-  const frameAnnotationTargetSchema = object({
-    start: number().int().nonnegative(),
-    kind: string().min(1).max(32),
-    excerpt: string().max(240),
-    span: object({
-      start: number().int().nonnegative(),
-      end: number().int().nonnegative(),
-      endPart: number().int().nonnegative().optional()
-    }).refine((s) => s.endPart !== void 0 || s.end > s.start).optional()
-  });
-  const frameMessageSchema = discriminatedUnion("type", [
-    object({
-      fm: fmMarker,
-      type: literal("annotate"),
-      document: string(),
-      target: frameAnnotationTargetSchema,
-      box: frameBoxSchema,
-      focus: boolean(),
-      /** Picked by keys in visual mode: after Queue, focus goes back to the words, not Point at. */
-      keys: boolean().optional()
-    }),
-    object({ fm: fmMarker, type: literal("point-exit"), document: string() }),
-    /** Visual mode ended in the frame (docs/keyboard.md, "Selecting words by keys"). */
-    object({ fm: fmMarker, type: literal("visual-exit"), document: string() }),
-    /** Visual or cursor mode moved in the document, for the host to keep in sight and sync state. */
-    object({
-      fm: fmMarker,
-      type: literal("visual-moved"),
-      document: string(),
-      top: number().finite().nonnegative().max(1e6),
-      height: number().finite().nonnegative().max(1e6),
-      mode: _enum(["cursor", "visual"]).optional(),
-      options: number().int().nonnegative().max(9).optional(),
-      field: boolean().optional(),
-      focus: _enum(["frame", "buttons", "card"]).optional(),
-      carry: boolean().optional()
-    }),
-    object({ fm: fmMarker, type: literal("selection-cleared"), document: string() }),
-    object({ fm: fmMarker, type: literal("pointer-down"), document: string() }),
-    object({
-      fm: fmMarker,
-      type: literal("revealed"),
-      document: string(),
-      seq: correlationId,
-      offerId: string().min(1).max(64),
-      top: number().finite().nonnegative().max(1e6).optional(),
-      height: number().finite().nonnegative().max(1e6).optional(),
-      /** The pictures the revealed part's picture opens with, when the host asked for them (`picture`). */
-      index: number().int().nonnegative().optional(),
-      pictures: array(framePictureSchema).min(1).max(FRAME_MAX_PICTURES).optional()
-    }),
-    /**
-     * Where a step through the body's questions went (docs/keyboard.md, "Moving
-     * between a card's questions"): the box of the question it landed on, or
-     * `end` when it stepped past the last one. `seq` answers the host's
-     * `question` of that number; without it, the step was the body's own
-     * Enter or Shift+Enter on a question.
-     */
-    object({
-      fm: fmMarker,
-      type: literal("questioned"),
-      document: string(),
-      seq: correlationId.optional(),
-      top: number().finite().nonnegative().max(1e6).optional(),
-      height: number().finite().nonnegative().max(1e6).optional(),
-      end: boolean().optional()
-    }),
-    /**
-     * The words the page shows, in reading order, answering the host's
-     * `find-read` of that number (docs/keyboard.md, "Finding in the shown card").
-     */
-    object({
-      fm: fmMarker,
-      type: literal("find-text"),
-      document: string(),
-      seq: correlationId,
-      text: string().max(FRAME_FIND_TEXT_MAX)
-    }),
-    /**
-     * The matches of the host's `find-mark` of that number are drawn: the
-     * current one's box in the document, absent when none is current there.
-     */
-    object({
-      fm: fmMarker,
-      type: literal("found"),
-      document: string(),
-      seq: correlationId,
-      /** The `find-mark` this answers, so a late answer never stands for a newer one. */
-      mark: correlationId,
-      top: number().finite().nonnegative().max(1e6).optional(),
-      height: number().finite().nonnegative().max(1e6).optional()
-    }),
-    object({
-      fm: fmMarker,
-      type: literal("ready"),
-      document: string().optional(),
-      reuseReads: boolean().optional()
-    }),
-    object({ fm: fmMarker, type: literal("request"), id: correlationId }).loose(),
-    object({
-      fm: fmMarker,
-      type: literal("resize"),
-      height: number().finite().nonnegative(),
-      document: string().optional(),
-      width: number().finite().nonnegative().optional(),
-      initialized: boolean().optional(),
-      live: boolean().optional(),
-      /** A held page's drawing: its scripts and animations wait for `activate`. */
-      held: boolean().optional()
-    }),
-    object({
-      fm: fmMarker,
-      type: literal("link"),
-      href: string().min(1).max(FRAME_LINK_HREF_MAX)
-    }),
-    /** A press on a `data-inf-draft` control: the start of an ask, for the message box. */
-    object({
-      fm: fmMarker,
-      type: literal("draft"),
-      document: string(),
-      text: string().min(1).max(FRAME_DRAFT_MAX).regex(/^[^\r\n]*$/)
-    }),
-    object({
-      fm: fmMarker,
-      type: literal("image"),
-      index: number().int().nonnegative(),
-      pictures: array(framePictureSchema).min(1).max(FRAME_MAX_PICTURES),
-      /**
-       * The body's own script asked for this drawing (`inf.picture`), rather
-       * than a press landing on it: a playable preview's drawings open only so.
-       */
-      asked: literal(true).optional()
-    }),
-    /**
-     * A part of the body asked to open full screen (`inf.expand`), or, in the
-     * full-screen copy, said where it stands now: which `[data-inf-expand]`
-     * element it is, and its own state as JSON, handed back on close.
-     */
-    object({
-      fm: fmMarker,
-      type: literal("expand"),
-      index: number().int().nonnegative(),
-      state: string().refine((text) => new TextEncoder().encode(text).length <= FRAME_EXPAND_STATE_MAX)
-    }),
-    object({
-      fm: fmMarker,
-      type: literal("demo"),
-      /** The recording's served name, as the body's `data-inf-demo` writes it. */
-      src: string().min(1).max(FRAME_DEMO_SRC_MAX),
-      poster: framePictureSchema,
-      caption: string().max(FRAME_DEMO_CAPTION_MAX),
-      /** The length the host wrote on the figure; the player reads the real one. */
-      durationMs: number().int().nonnegative(),
-      /** The Play button (true) or the poster (false), which opens it paused. */
-      play: boolean(),
-      /** The host's mark that the recording keeps a sound track; absent from an older frame, silent. */
-      sound: boolean().optional()
-    }),
-    /** A press on a sound clip's Listen button, for the card's sound strip (docs/card-authoring.md "Sound clips"). */
-    object({
-      fm: fmMarker,
-      type: literal("sound"),
-      /** The clip's served name, as the body's `data-inf-sound` writes it. */
-      src: string().min(1).max(FRAME_DEMO_SRC_MAX),
-      caption: string().max(FRAME_DEMO_CAPTION_MAX),
-      /** The length the host wrote on the figure; the strip reads the real one. */
-      durationMs: number().int().nonnegative()
-    }),
-    /** A press on a `data-inf-log` line: a kept proof log, for the log reader (docs/card-authoring.md "Proof logs"). */
-    object({
-      fm: fmMarker,
-      type: literal("log"),
-      /** The log's served name, as the body's `data-inf-log` writes it. */
-      src: string().min(1).max(FRAME_LOG_SRC_MAX),
-      name: string().max(FRAME_LOG_NAME_MAX),
-      /** The size the host wrote on the line; the reader shows what it reads. */
-      bytes: number().int().nonnegative()
-    }),
-    object({ fm: fmMarker, type: literal("interaction"), document: string() }),
-    /** The frame's own window gained or lost the window's focus. */
-    object({
-      fm: fmMarker,
-      type: literal("focused"),
-      document: string(),
-      focused: boolean()
-    }),
-    /** A press began in the frame's own window. */
-    object({ fm: fmMarker, type: literal("pressed"), document: string() }),
-    object({ fm: fmMarker, type: literal("key"), document: string(), press: offeredKeySchema }),
-    object({ fm: fmMarker, type: literal("typing"), document: string(), typing: boolean() }),
-    /**
-     * The send key heard in the frame, offered back after the body's handlers;
-     * `asks` when it rested on a named question nothing used it on
-     * (docs/keyboard.md, "Moving between a card's questions").
-     */
-    object({
-      fm: fmMarker,
-      type: literal("send"),
-      document: string(),
-      asks: boolean(),
-      press: offeredKeySchema
-    }),
-    /** Whether focus in the frame rests on a named question. */
-    object({ fm: fmMarker, type: literal("asking"), document: string(), asking: boolean() }),
-    /** An Escape nothing in a card body used: the body asks to be left for its card. */
-    object({ fm: fmMarker, type: literal("escape"), document: string() }),
-    object({
-      fm: fmMarker,
-      type: literal("task"),
-      document: string(),
-      gesture: _enum(FRAME_TASK_GESTURES),
-      key: string().regex(TASK_KEY_EXACT),
-      /** The part the gesture was on; a frame from a build before #311 sends none, read as `number`. */
-      part: _enum(FRAME_TASK_KEY_PARTS).optional(),
-      /** Where the key sits in the frame's viewport; only a `rest` carries it. */
-      box: frameBoxSchema.optional()
-    }),
-    /** A click or Enter on a linked knowledge reference: open its entry. */
-    object({
-      fm: fmMarker,
-      type: literal("entry"),
-      document: string(),
-      id: string().regex(KNOWLEDGE_ID_EXACT)
-    }),
-    object({ fm: fmMarker, type: literal("pong"), seq: correlationId }),
-    frameAnswersSchema.extend({
-      fm: fmMarker,
-      type: literal("answers"),
-      /** Present when the reading answers the host's `collect` of that number. */
-      seq: correlationId.optional(),
-      /** A collect's question definitions, as the frame read them; validated by the host. */
-      questions: unknown().optional(),
-      questionsGap: cardQuestionsGapSchema.optional()
-    })
-  ]);
-  const FRAME_ANNOTATION_SCRIPT = `
-  var annotation = { enabled: false, mode: false, index: -1, current: null, queued: [], offered: false };
-  var annotationControl = 'a,button,input,select,textarea,summary,label,[role=button],[contenteditable],[data-inf-action],[data-inf-draft]';
-  function annotationParts() { return Array.from(document.querySelectorAll('[data-inf-target]')).filter(function(el) { return el.getClientRects().length && !el.matches(annotationControl); }); }
-  // Selected words are read, never pressed: words in a link (a task key's two parts among them), a button,
-  // a toggle's summary or an option's label belong to the part around them, while a press there keeps its
-  // own action. Only a field the person types in keeps its words to itself.
-  var annotationWordsControl = 'input,select,textarea,[contenteditable]';
-  function annotationPart(node, words) {
-    var el = node && (node.nodeType === 1 ? node : node.parentElement);
-    if (!el || el.closest(words ? annotationWordsControl : annotationControl)) return null;
-    return el.closest('[data-inf-target]');
-  }
-  function annotationBoundary(el, offset) {
-    var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), node, remaining = offset;
-    while ((node = walk.nextNode())) {
-      if (remaining <= node.textContent.length) return {node:node,offset:remaining};
-      remaining -= node.textContent.length;
-    }
-    return null;
-  }
-  function annotationRange(el, span) {
-    var last = span.endPart === undefined ? el : document.querySelector('[data-inf-target="' + span.endPart + '"]');
-    if (!last) return null;
-    var start = annotationBoundary(el,span.start), end = annotationBoundary(last,span.end);
-    if (!start || !end) return null;
-    var range = document.createRange();range.setStart(start.node,start.offset);range.setEnd(end.node,end.offset);
-    return range.collapsed ? null : range;
-  }
-  function paintAnnotations() {
-    document.querySelectorAll('[data-inf-point-lit],[data-inf-point-queued]').forEach(function(el) { el.removeAttribute('data-inf-point-lit'); el.removeAttribute('data-inf-point-queued'); });
-    var ranges = [], queued = [];
-    function paint(note, pending) {
-      var el = document.querySelector('[data-inf-target="' + note.start + '"]');
-      if (!el) return;
-      if (note.span) { var range = annotationRange(el, note.span); if (range) (pending ? queued : ranges).push(range); }
-      else el.setAttribute(pending ? 'data-inf-point-queued' : 'data-inf-point-lit', '');
-    }
-    annotation.queued.forEach(function(note) { paint(note, true); });
-    if (annotation.current) paint(annotation.current, false);
-    if (globalThis.CSS && CSS.highlights) {
-      CSS.highlights.set('inf-point', new Highlight(...ranges));
-      CSS.highlights.set('inf-point-queued', new Highlight(...queued));
-    }
-  }
-  // A row's own text runs its cells' words together ("Browser testsLinuxFailed"), so a whole row reads each
-  // cell's words apart; the host reads a row's words the same way to find the note's place (cardNoteWhere.ts).
-  function annotationWords(el) {
-    if (el.tagName !== 'TR') return el.textContent;
-    return Array.from(el.cells, function(cell) { return cell.textContent.replace(/\\s+/g, ' ').trim(); }).filter(Boolean).join(' \\u00b7 ');
-  }
-  // keys: picked by keys in visual mode, so the host gives focus back to the words after Queue.
-  function pickAnnotation(el, span, focusComment, keys) {
-    if (!el) return;
-    var range = span ? annotationRange(el, span) : null;
-    if (span && !range) return;
-    var rect = (range || el).getBoundingClientRect();
-    var text = range ? range.toString() : annotationWords(el) || el.getAttribute('alt') || el.getAttribute('aria-label') || 'Picture';
-    var note = { start: Number(el.getAttribute('data-inf-target')), kind: span ? 'text' : ({P:'paragraph',PRE:'code',BLOCKQUOTE:'quote',LI:'list item',DT:'list item',DD:'list item',TR:'table row',FIGURE:'figure',IMG:'picture',PICTURE:'picture',SVG:'drawing',CANVAS:'drawing',FIELDSET:'question',LABEL:'question',H1:'heading',H2:'heading',H3:'heading',H4:'heading',H5:'heading',H6:'heading'})[el.tagName] || 'question', excerpt: text.slice(0,240) };
-    if (span) note.span = span;
-    annotation.current = note; paintAnnotations();
-    post({ type: 'annotate', document: documentId, target: note, focus: focusComment !== false, keys: keys === true, box: { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right } });
-  }
-  document.addEventListener('pointermove', function(event) {
-    // A picked part stays lit while its note editor is open; a click on another part still picks it.
-    if (!annotation.enabled || !annotation.mode || annotation.current?.kind || window.getSelection()?.toString()) return;
-    var el = annotationPart(event.target);
-    annotation.current = el ? { start: Number(el.getAttribute('data-inf-target')) } : null;
-    paintAnnotations();
-  });
-  // A click on a queued note's mark, with Point at off, opens that note; controls keep their own click.
-  function queuedMark(event) {
-    if (event.target.closest?.(annotationControl)) return null;
-    for (var i = 0; i < annotation.queued.length; i++) {
-      var note = annotation.queued[i], el = document.querySelector('[data-inf-target="' + note.start + '"]');
-      var range = el && note.span ? annotationRange(el, note.span) : null;
-      if (range && Array.from(range.getClientRects()).some(function(r) { return event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom; })) return { el: el, span: note.span };
-    }
-    var part = annotationPart(event.target);
-    return part && annotation.queued.some(function(note) { return !note.span && note.start === Number(part.getAttribute('data-inf-target')); }) ? { el: part } : null;
-  }
-  document.addEventListener('click', function(event) {
-    if (!annotation.enabled || event.metaKey || event.ctrlKey) return;
-    if (window.getSelection()?.toString()) return;
-    if (!annotation.mode) {
-      var mark = queuedMark(event);
-      if (mark) { event.preventDefault(); event.stopImmediatePropagation(); pickAnnotation(mark.el, mark.span, true); }
-      return;
-    }
-    var el = annotationPart(event.target);
-    if (!el) return;
-    event.preventDefault(); event.stopImmediatePropagation(); pickAnnotation(el);
-  }, true);
-  function selectedAnnotation(focusComment, keys) {
-    if (!annotation.enabled) return false;
-    var selection = window.getSelection();
-    if (!selection || selection.isCollapsed || !selection.rangeCount) return false;
-    var range = selection.getRangeAt(0), el = annotationPart(range.startContainer, true);
-    var last = annotationPart(range.endContainer, true);
-    if (!el || !last) return false;
-    var prefix = document.createRange(); prefix.selectNodeContents(el); prefix.setEnd(range.startContainer,range.startOffset);
-    var start = prefix.toString().length;
-    prefix.selectNodeContents(last); prefix.setEnd(range.endContainer,range.endOffset);
-    var span = {start:start,end:prefix.toString().length};
-    if (last !== el) span.endPart = Number(last.getAttribute('data-inf-target'));
-    annotation.offered = focusComment !== true;
-    pickAnnotation(el, span, focusComment === true, keys);
-    return true;
-  }
-  document.addEventListener('pointerup', function() { selectedAnnotation(); });
-  document.addEventListener('keyup', function(event) { if (event.shiftKey) selectedAnnotation(); });
-  // A press in the card closes the host's note editor and its Copy and Annotate offer, keeping the note's words.
-  document.addEventListener('pointerdown', function(event) { if (event.isTrusted && annotation.enabled) post({ type: 'pointer-down', document: documentId }); }, true);
-  // The host's Copy and Annotate offer leaves with the selection it was offered for.
-  document.addEventListener('selectionchange', function() {
-    if (annotation.offered && window.getSelection()?.isCollapsed !== false) { annotation.offered = false; post({ type: 'selection-cleared', document: documentId }); }
-  });
-  document.addEventListener('keydown', function(event) {
-    if (annotation.enabled && window.getSelection()?.toString() && !event.target.closest?.(annotationControl) && (event.key === 'Enter' || (event.key === 'Tab' && !event.shiftKey)) && selectedAnnotation(true)) {
-      event.preventDefault(); event.stopImmediatePropagation();
-      return;
-    }
-    if (!annotation.enabled || !annotation.mode || event.target.closest?.(annotationControl)) return;
-    var parts = annotationParts();
-    if (event.key === 'ArrowDown' || event.key === 'ArrowRight' || event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
-      event.preventDefault(); event.stopImmediatePropagation();
-      annotation.index = Math.max(0, Math.min(parts.length - 1, annotation.index + (event.key === 'ArrowDown' || event.key === 'ArrowRight' ? 1 : -1)));
-      var el = parts[annotation.index];
-      if (el) { annotation.current = {start:Number(el.getAttribute('data-inf-target'))}; paintAnnotations(); el.scrollIntoView({block:'nearest'}); }
-    } else if (event.key === 'Enter') {
-      event.preventDefault(); event.stopImmediatePropagation(); pickAnnotation(parts[annotation.index] || parts[0]);
-    } else if (event.key === 'Escape') {
-      event.preventDefault(); event.stopImmediatePropagation(); annotation.mode = false; annotation.current = null; paintAnnotations(); post({type:'point-exit',document:documentId});
-    }
-  }, true);
-  // A lit part is a rounded tint reaching 4 px past its words on every side, inside the body's 4 px inset (the
-  // card's own padding, here given to its top and foot too), so no edge cuts it and lighting moves no text; a queued
-  // part's 2 px bar sits in that inset where its line starts, so it mirrors in a right-to-left language; a box-shadow
-  // has no logical side, so a queued picture's bar flips by :dir(rtl). The Mac and the phone draw both alike (INF-3746).
-  // A queued row's bar sits on its first cell: Chromium lays out a positioned ::before on a tr as one more cell
-  // at the row's start, which pushed the row's own cells a column to the right (#1099).
-  var annotationStyle = document.createElement('style');
-  annotationStyle.textContent = 'body:has([data-inf-target]){padding-block:var(--space-1)}[data-inf-point-lit]{background:var(--accent-dim)!important;border-radius:var(--radius-xs);box-shadow:0 0 0 3px var(--accent-dim),0 0 0 4px var(--line-2)}[data-inf-point-queued]:not(tr),tr[data-inf-point-queued]>:first-child{position:relative}[data-inf-point-queued]:not(tr)::before,tr[data-inf-point-queued]>:first-child::before{content:"";position:absolute;inset-inline-start:calc(-1 * var(--space-1));top:2px;bottom:2px;width:2px;border-radius:2px;background:var(--accent);pointer-events:none}img[data-inf-point-queued]{box-shadow:-4px 0 0 -2px var(--accent)}img[data-inf-point-queued]:dir(rtl){box-shadow:4px 0 0 -2px var(--accent)}::highlight(inf-point),::highlight(inf-point-reveal){background:var(--accent-dim);text-decoration:underline;text-decoration-color:var(--accent)}::highlight(inf-point-queued){text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px}';
-  document.head.appendChild(annotationStyle);
-`;
-  const FRAME_EXPAND_SCRIPT = `  var expandable = function () { return Array.prototype.slice.call(document.querySelectorAll("[data-inf-expand]")); };
-  // inf.expand: false when the host opens none or the state is too large.
-  var expandPart = function (element, value) {
-    var index = expandable().indexOf(element);
-    if (!caps.expand || index < 0) return false;
-    var json = JSON.stringify(value === undefined ? null : value);
-    if (new TextEncoder().encode(json).length > ${FRAME_EXPAND_STATE_MAX}) return false;
-    post({ type: "expand", index: index, state: json });
-    return true;
-  };
-  // inf.expanded: in the full-screen copy, the state the part opened with; null anywhere else.
-  var expandedState = function (element) {
-    var stamp = document.querySelector("[data-inf-expanded]");
-    if (!stamp) return null;
-    try {
-      var opened = JSON.parse(stamp.getAttribute("data-inf-expanded"));
-      if (!opened || opened.index !== expandable().indexOf(element)) return null;
-      fillWindow(element);
-      return opened.state;
-    } catch (e) {
-      return null;
-    }
-  };
-  // A part's full-screen copy (stamped data-inf-expanded), once the part
-  // reads its state back: only that part shows, fixed to the window edge to
-  // edge, and the rest of the body leaves the screen and the Tab order. On a
-  // touch screen the part takes every finger; two fingers reach it as a
-  // trackpad pinch does, as Ctrl-scroll at their middle, and their moving
-  // together as a plain scroll (docs/card-authoring.md, "A part full screen").
-  var filled = false;
-  var fillWindow = function (part) {
-    if (filled) return;
-    filled = true;
-    var hideRest = function () {
-      for (var at = part; at !== document.body && at.parentElement; at = at.parentElement) {
-        Array.prototype.forEach.call(at.parentElement.children, function (other) {
-          if (other !== at && !/^(SCRIPT|STYLE)$/.test(other.tagName)) { other.inert = true; other.hidden = true; }
-        });
-      }
-    };
-    hideRest();
-    // A part's own inline script runs before the body after it is read:
-    // that rest leaves once the whole body is in.
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hideRest, { once: true });
-    Object.assign(part.style, { position: "fixed", inset: "0", margin: "0", border: "0", borderRadius: "0", touchAction: "none" });
-    var fingers = new Map();
-    var last = null;
-    var wheel = function (init) {
-      var under = document.elementFromPoint(init.clientX, init.clientY);
-      (under && part.contains(under) ? under : part).dispatchEvent(new WheelEvent("wheel", Object.assign({ bubbles: true, cancelable: true }, init)));
-    };
-    var track = function (event) {
-      if (event.pointerType !== "touch") return;
-      if (event.type === "pointerup" || event.type === "pointercancel") fingers.delete(event.pointerId);
-      else if (event.type === "pointerdown" || fingers.has(event.pointerId)) fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-      if (fingers.size !== 2) { last = null; return; }
-      var two = Array.from(fingers.values());
-      var now = { d: Math.hypot(two[0].x - two[1].x, two[0].y - two[1].y) || 1, x: (two[0].x + two[1].x) / 2, y: (two[0].y + two[1].y) / 2 };
-      if (last) {
-        wheel({ clientX: now.x, clientY: now.y, deltaX: last.x - now.x, deltaY: last.y - now.y });
-        wheel({ clientX: now.x, clientY: now.y, ctrlKey: true, deltaY: -100 * Math.log(now.d / last.d) });
-      }
-      last = now;
-    };
-    ["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(function (type) { listen.call(part, type, track, true); });
-  };`;
-  const FRAME_FIND_SCRIPT = `
-  // current: the current match's range, where visual mode starts and n moves its end (FRAME_VISUAL_SCRIPT).
-  var finding = { seq: 0, nodes: [], starts: [], current: null };
-  var FIND_SKIP = "script,style,textarea,select,option,noscript,template";
-  var FIND_BLOCK = "p,li,dt,dd,td,th,pre,h1,h2,h3,h4,h5,h6,summary,figcaption,blockquote,legend,label,caption,text,foreignObject,div,section,article,aside,header,footer,nav,main,figure,details,fieldset,table,tr,ul,ol,dl,button";
-  function findShown(element) {
-    if (element.closest(FIND_SKIP)) return false;
-    if (getComputedStyle(element).visibility !== "visible") return false;
-    // Outward from the words: every box on the way is drawn, or only kept
-    // from drawing by a closed folded section, up to one that is drawn.
-    var folded = false;
-    for (var at = element; at; at = at.parentElement) {
-      if (getComputedStyle(at).display === "none") return false;
-      if (at.getClientRects().length) return at === element || folded;
-      var fold = at.parentElement;
-      if (fold && fold.tagName === "DETAILS" && !fold.open && at.tagName !== "SUMMARY") folded = true;
-    }
-    return false;
-  }
-  function readFind(seq) {
-    var walk = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
-    var node, text = "", nodes = [], starts = [], block = null, shown = new Map();
-    while ((node = walk.nextNode())) {
-      var element = node.parentElement;
-      if (!element || !node.data) continue;
-      var ok = shown.get(element);
-      if (ok === undefined) { ok = findShown(element); shown.set(element, ok); }
-      if (!ok) continue;
-      var at = element.closest(FIND_BLOCK);
-      if (nodes.length && at !== block) text += "\\u0000";
-      block = at;
-      nodes.push(node);
-      starts.push(text.length);
-      text += node.data;
-      if (text.length > ${FRAME_FIND_TEXT_MAX}) break;
-    }
-    // The last match holds until this read's mark replaces it, so v started meanwhile still starts on it.
-    finding = { seq: seq, nodes: nodes, starts: starts, current: finding.current, currentSpan: finding.currentSpan };
-    post({ type: "find-text", seq: seq, text: text.slice(0, ${FRAME_FIND_TEXT_MAX}) });
-  }
-  function findRanges(spans) {
-    var ranges = [], nodes = finding.nodes, starts = finding.starts, i = 0, last = -1;
-    for (var k = 0; k < spans.length; k++) {
-      var span = spans[k], range = null;
-      if (Array.isArray(span) && Number.isSafeInteger(span[0]) && Number.isSafeInteger(span[1]) && span[1] > span[0]) {
-        if (span[0] < last) i = 0;
-        last = span[0];
-        while (i < nodes.length && starts[i] + nodes[i].data.length <= span[0]) i++;
-        var j = i;
-        while (j < nodes.length && starts[j] + nodes[j].data.length < span[1]) j++;
-        if (j < nodes.length && span[0] >= starts[i] && span[1] > starts[j] && nodes[i].isConnected && nodes[j].isConnected) {
-          range = document.createRange();
-          try { range.setStart(nodes[i], span[0] - starts[i]); range.setEnd(nodes[j], span[1] - starts[j]); } catch (e) { range = null; }
-          if (range && range.collapsed) range = null;
-        }
-      }
-      ranges.push(range);
-    }
-    return ranges;
-  }
-  function clearFind() {
-    if (globalThis.CSS && CSS.highlights) { CSS.highlights.delete("inf-find"); CSS.highlights.delete("inf-find-current"); }
-  }
-  function markFind(data) {
-    if (!Array.isArray(data.spans) || !data.spans.length) { clearFind(); finding = { seq: 0, nodes: [], starts: [], current: null }; post({ type: "found", seq: data.seq, mark: data.mark }); return; }
-    if (data.seq !== finding.seq) { post({ type: "found", seq: data.seq, mark: data.mark }); return; }
-    // The matches of one read are resolved and drawn once, in one pass; a
-    // step to another match only moves the current one, drawn above them.
-    if (!finding.ranges || finding.ranges.length !== data.spans.length) {
-      finding.ranges = findRanges(data.spans);
-      if (globalThis.CSS && CSS.highlights) {
-        var every = new Highlight();
-        finding.ranges.forEach(function (range) { if (range) every.add(range); });
-        CSS.highlights.set("inf-find", every);
-      }
-    }
-    var current = Number.isSafeInteger(data.current) && data.current >= 0 ? finding.ranges[data.current] || null : null;
-    if (globalThis.CSS && CSS.highlights) {
-      var lit = new Highlight();
-      if (current) lit.add(current);
-      lit.priority = 1;
-      CSS.highlights.set("inf-find-current", lit);
-    }
-    // The window reads the find again, with the same match, when the host
-    // updates the page or the card's presentation draws again (cardFind.ts):
-    // only a step to another match moves visual mode's end.
-    var stepped = String(data.spans[data.current]) !== finding.currentSpan;
-    finding.current = current;
-    finding.currentSpan = current ? String(data.spans[data.current]) : null;
-    if (!current) { post({ type: "found", seq: data.seq, mark: data.mark }); return; }
-    if (visual.on && stepped) visualToMatch(current);
-    var opened = false, ancestor = current.startContainer.parentElement;
-    while (ancestor) { if (ancestor.tagName === "DETAILS" && !ancestor.open) { ancestor.open = true; opened = true; } ancestor = ancestor.parentElement; }
-    if (opened) resize();
-    requestAnimationFrame(function () {
-      var rect = current.getBoundingClientRect();
-      post({ type: "found", seq: data.seq, mark: data.mark, top: Math.max(0, rect.top + window.scrollY), height: Math.max(0, rect.height) });
-    });
-  }
-  var findStyle = document.createElement("style");
-  findStyle.textContent = "::highlight(inf-find){background:var(--accent-dim)}::highlight(inf-find-current){background:var(--accent);color:var(--bg-0)}";
-  document.head.appendChild(findStyle);
-`;
-  const FRAME_QUESTION_SCRIPT = `  // Moving between the body's questions (docs/keyboard.md, "Moving between a
-  // card's questions"): each question with a control a person can reach, in
-  // the order the body asks them. A preview's staged settings have none.
-  function reachable(control) {
-    if (control.closest("[inert]") || control.matches(":disabled") || kindOf(control) === "hidden" || getComputedStyle(control).visibility !== "visible") return false;
-    if (!boxless(control)) return true;
-    // A folded section can be opened on landing, but not a control hidden independently of it.
-    if (!control.closest("details:not([open])")) return false;
-    for (var node = control; node; node = node.parentElement) {
-      if (node.hidden || getComputedStyle(node).display === "none") return false;
-    }
-    return true;
-  }
-  function askable(groups) {
-    return (groups || questions()).filter(function (group) { return group.controls.some(reachable); });
-  }
-  // The Something else row whose field this is, and its question.
-  function rowOfField(field) {
-    var found = null;
-    questions().forEach(function (group) {
-      writeInRows(group).forEach(function (row) { if (form.fields.get(row) === field) found = { group: group, row: row }; });
-    });
-    return found;
-  }
-  function questionAt(element) {
-    if (!element || element.nodeType !== 1 || !element.hasAttribute) return null;
-    if (element.hasAttribute("data-inf-write-in-field")) {
-      var owned = rowOfField(element);
-      return owned ? owned.group.name : null;
-    }
-    var kind = element.name ? kindOf(element) : "";
-    return kind && kind !== "hidden" ? element.name : null;
-  }
-  // A step lands on the picked option, else the Recommended one, else the
-  // question's first control; a picked Something else lands on its row.
-  // Landing picks nothing.
-  function landing(group) {
-    var reach = group.controls.filter(reachable);
-    var picked = reach.find(function (control) {
-      var kind = kindOf(control);
-      return (kind === "radio" || kind === "checkbox") && control.checked;
-    });
-    return picked || reach.find(function (control) { return control.hasAttribute("data-inf-recommended"); }) || reach[0];
-  }
-  function stepQuestion(step, unpicked, wrap, restart, keyboard, seq) {
-    var list = askable();
-    var answer = { type: "questioned" };
-    if (seq) answer.seq = seq;
-    if (!list.length) { post(answer); return; }
-    var name = restart ? null : questionAt(document.activeElement) || form.current;
-    var at = -1;
-    for (var i = 0; i < list.length; i++) if (list[i].name === name) at = i;
-    var to;
-    if (unpicked) {
-      to = 0;
-      for (var n = 1; n <= list.length; n++) {
-        var index = (at + n + list.length) % list.length;
-        if (!hasAnswer(answerOf(list[index]))) { to = index; break; }
-      }
-    } else if (at < 0) to = step > 0 ? 0 : list.length - 1;
-    else {
-      to = at + step;
-      if (to >= list.length) {
-        if (!wrap) { answer.end = true; post(answer); return; }
-        to = 0;
-      }
-      if (to < 0) to = wrap ? list.length - 1 : 0;
-    }
-    var group = list[to];
-    form.current = group.name;
-    var control = landing(group);
-    // A plan's careful ticks are one group that holds every part's row, so a
-    // step there shows the row it lands in (docs/task-graph.md).
-    var box = holderOf(control) || control;
-    var row = control.closest("[data-inf-plan-part]");
-    if (row && box.contains(row)) box = row;
-    for (var ancestor = control.parentElement; ancestor; ancestor = ancestor.parentElement) if (ancestor.tagName === "DETAILS") ancestor.open = true;
-    if (keyboard) control.focus({ preventScroll: true });
-    resize();
-    requestAnimationFrame(function () {
-      document.querySelectorAll("[data-inf-revision-highlight]").forEach(function (el) { el.removeAttribute("data-inf-revision-highlight"); });
-      box.setAttribute("data-inf-revision-highlight", "");
-      setTimeout(function () { box.removeAttribute("data-inf-revision-highlight"); }, 1000);
-      var rect = box.getBoundingClientRect();
-      answer.top = Math.max(0, rect.top + window.scrollY);
-      answer.height = rect.height;
-      post(answer);
-    });
-  }
-  // A question's key the phone's web view did not deliver: pressed on the
-  // focused question control, where the keys below take it.
-  function pressQuestionKey(key, shift) {
-    if (typeof key !== "string" || !/^([1-9]|Enter)$/.test(key) || !document.hasFocus()) return;
-    var target = document.activeElement;
-    if (!questionAt(target) || target.hasAttribute("data-inf-write-in-field")) return;
-    var init = { key: key, code: key === "Enter" ? "Enter" : "Digit" + key, shiftKey: shift, bubbles: true, cancelable: true, composed: true };
-    target.dispatchEvent(new KeyboardEvent("keydown", init));
-    target.dispatchEvent(new KeyboardEvent("keyup", init));
-  }
-  // The send key, ⌘Enter or Ctrl+Enter, sends the card's reply from a
-  // question (docs/keyboard.md, "Moving between a card's questions"). Heard
-  // at capture, before any script of the body's, and offered back after
-  // every handler, whether it asks to send or not: the main process takes
-  // each native press back once, so none waits for an offer the body makes
-  // up. It asks only from a named question still open to answers, and only
-  // for a key nothing in the body used, that no input method composed and
-  // that is not a held key's repeat. The window then sends only a press the
-  // main process saw in this frame while it held the window's focus.
-  // The event's readings, the timer and the post are the ones the bridge
-  // held from its start (\`host\`, as for "focused"), so a body's script
-  // cannot hold the offer back to spend the press later.
-  var later = setTimeout;
-  var sendReads = {};
-  [[Event.prototype, ["target", "defaultPrevented"]], [KeyboardEvent.prototype, ["key", "code", "metaKey", "ctrlKey", "altKey", "shiftKey", "isComposing", "keyCode", "repeat"]]].forEach(function (pair) {
-    pair[1].forEach(function (name) { sendReads[name] = Object.getOwnPropertyDescriptor(pair[0], name).get; });
-  });
-  window.addEventListener("keydown", function (event) {
-    function read(name) { return apply(sendReads[name], event, []); }
-    if (!event.isTrusted || read("key") !== "Enter" || !(read("metaKey") || read("ctrlKey")) || read("altKey") || read("shiftKey")) return;
-    var target = read("target");
-    var press = { key: "Enter", code: read("code"), meta: read("metaKey"), ctrl: read("ctrlKey"), alt: false, shift: false, composing: read("isComposing"), repeat: read("repeat") };
-    var held = press.composing || read("keyCode") === 229 || press.repeat;
-    apply(later, window, [function () {
-      var name = questionAt(target);
-      var asks = !read("defaultPrevented") && !held && !form.locked && document.hasFocus() &&
-        !!name && askable().some(function (group) { return group.name === name; });
-      host.postMessage({ fm: VERSION, type: "send", document: documentId, asks: asks, press: press }, "*");
-    }]);
-  }, true);
-  // Whether focus rests on a question, for Chat to name the send key there.
-  var asking = false;
-  function sayAsking() {
-    var now = document.hasFocus() && !!questionAt(document.activeElement);
-    if (now === asking) return;
-    asking = now;
-    post({ type: "asking", asking: now });
-  }
-  document.addEventListener("focusin", sayAsking, true);
-  document.addEventListener("focusout", function () { queueMicrotask(sayAsking); }, true);
-  window.addEventListener("blur", sayAsking, true);
-  // The question last focused or touched is the one a step starts from.
-  ["focusin", "change"].forEach(function (type) {
-    document.addEventListener(type, function (event) {
-      var name = questionAt(event.target);
-      if (name) form.current = name;
-    }, true);
-  });
-  // After the body's own handlers, on a question's control: Enter takes the
-  // option it rests on and goes to the next question, Shift+Enter goes back
-  // and takes nothing, 1 to 9 take that option, and the arrows move between
-  // checkboxes without ticking them. A multi-line field keeps Enter for a
-  // new line; Up from a Something else field's first line goes to its row.
-  document.addEventListener("keydown", function (event) {
-    if (event.defaultPrevented || event.isComposing || event.metaKey || event.ctrlKey || event.altKey || form.locked) return;
-    var target = event.target;
-    if (!target || target.nodeType !== 1 || !target.hasAttribute) return;
-    if (target.hasAttribute("data-inf-write-in-field")) {
-      if (event.key !== "ArrowUp" || event.shiftKey || target.selectionStart !== 0 || target.selectionEnd !== 0) return;
-      var owned = rowOfField(target);
-      if (owned && owned.row.tagName !== "OPTION" && reachable(owned.row)) { event.preventDefault(); owned.row.focus(); }
-      return;
-    }
-    var kind = target.name ? kindOf(target) : "";
-    if (!kind || kind === "hidden" || target.tagName === "TEXTAREA") return;
-    if (event.key === "Enter") {
-      event.preventDefault();
-      if (event.repeat) return;
-      if (!event.shiftKey && kind === "radio" && !target.checked) {
-        target.click();
-        // A Something else row waits for its words in the field it opened.
-        if (isWriteIn(target)) return;
-      }
-      stepQuestion(event.shiftKey ? -1 : 1, false, false, false, true, 0);
-      return;
-    }
-    if (event.shiftKey || (kind !== "radio" && kind !== "checkbox")) return;
-    var options = [];
-    var all = document.getElementsByName(target.name);
-    for (var i = 0; i < all.length; i++) if (kindOf(all[i]) === kind && reachable(all[i])) options.push(all[i]);
-    if (event.key.length === 1 && event.key >= "1" && event.key <= "9") {
-      var option = options[Number(event.key) - 1];
-      if (!option) return;
-      event.preventDefault();
-      if (event.repeat) return;
-      option.focus();
-      if (kind === "checkbox" || !option.checked) option.click();
-      return;
-    }
-    var moves = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
-    if (kind !== "checkbox" || !Object.prototype.hasOwnProperty.call(moves, event.key)) return;
-    var from = options.indexOf(target);
-    if (from < 0 || options.length < 2) return;
-    event.preventDefault();
-    options[(from + moves[event.key] + options.length) % options.length].focus();
-  });`;
-  const FRAME_TAG_SCRIPT = `  // A question the captain may skip (INF-4425): not required, with an option
-  // its author marked, on every card whatever its shape (INF-8777). A skip
-  // sends that option, so the app tags it Default rather than Recommended.
-  function skippable(group) {
-    return !group.required && !group.staged && tagged(group);
-  }
-  // Nothing picked or written in it, and never changed by the captain: a
-  // checkbox question emptied by hand is touched, and sends none.
-  function untouched(group) {
-    if (form.touched[group.name] || pickedWriteIn(group)) return false;
-    return !group.controls.some(function (control) {
-      var kind = kindOf(control);
-      if (kind === "radio" || kind === "checkbox") return control.checked;
-      if (kind === "select") return Array.prototype.some.call(control.options, function (option) { return option.selected && option.value !== ""; });
-      return false;
-    });
-  }
-  function skipped(group) {
-    return skippable(group) && untouched(group);
-  }
-  // The captain's first tick in a checkbox question they may skip adds to
-  // its Default rather than replacing it: a skip would have sent every
-  // Default row, so the first tick ticks them too, where the captain sees
-  // them and can untick any, so no tick silently drops a Default row.
-  function keepDefaults(target) {
-    if (kindOf(target) !== "checkbox" || !target.checked || form.touched[target.name]) return;
-    var group = questions().find(function (group) { return group.name === target.name; });
-    if (!group || !skippable(group)) return;
-    var first = !group.controls.some(function (control) { return control !== target && kindOf(control) === "checkbox" && control.checked; });
-    if (!first) return;
-    group.controls.forEach(function (control) {
-      if (kindOf(control) === "checkbox" && control.hasAttribute("data-inf-recommended")) control.checked = true;
-    });
-  }
-  // The app's own lines under a select, As built first, then Recommended.
-  var SELECT_TAGS = ["data-inf-as-built", "data-inf-recommendation"];
-  function isSelectTag(element) {
-    return element && SELECT_TAGS.some(function (attribute) { return element.hasAttribute(attribute); });
-  }
-  function tagSelect(select, mark, attribute, word) {
-    var options = Array.from(select.options).filter(function (option) { return option.hasAttribute(mark); });
-    var tag = null;
-    var end = select;
-    for (var next = select.nextElementSibling; isSelectTag(next); next = next.nextElementSibling) {
-      if (next.hasAttribute(attribute)) tag = next;
-      end = next;
-    }
-    if (!tag) {
-      if (!options.length) return;
-      tag = document.createElement("span");
-      tag.setAttribute(attribute, "");
-      (attribute === SELECT_TAGS[0] ? select : end).after(tag);
-    }
-    var text = options.length ? word + ": " + options.map(words).join(", ") : "";
-    if (tag.textContent !== text) tag.textContent = text;
-  }
-  // Recommended is the author's pick; As built (data-inf-current) is what the
-  // code does now. Both only tag: neither picks an option nor joins the
-  // answer. On a question the captain may skip, the author's pick is its
-  // Default (INF-4425): what a skip sends, drawn as a hollow ring while the
-  // question is untouched. A past card shows the ring nowhere, and keeps its
-  // tags when it is dressed again after its controls are locked.
-  function tagRecommendations() {
-    var groups = {};
-    questions(form.locked).forEach(function (group) { groups[group.name] = group; });
-    function label(control, mark, on) {
-      Array.from(control.labels || []).forEach(function (owner) {
-        if (on && !owner.hasAttribute(mark)) owner.setAttribute(mark, "");
-        else if (!on && owner.hasAttribute(mark)) owner.removeAttribute(mark);
-        else return;
-        rename(control);
-      });
-    }
-    // A tag is its label's ::after text, part of the control's accessible
-    // name. Chromium (Android System WebView 133 at least) does not name a
-    // control again when the ::after of a label wrapping it changes, so a tag
-    // landing after the frame's first accessibility pass stays out of what a
-    // screen reader hears until something else touches the control. An
-    // attribute change on the control itself makes Chromium name it again;
-    // aria-busy, flipped and put back in one task, leaves it as it was.
-    function rename(control) {
-      var busy = control.getAttribute("aria-busy");
-      control.setAttribute("aria-busy", busy === "true" ? "false" : "true");
-      if (busy === null) control.removeAttribute("aria-busy");
-      else control.setAttribute("aria-busy", busy);
-    }
-    document.querySelectorAll("input[data-inf-current]:is([type=radio], [type=checkbox])").forEach(function (control) {
-      label(control, "data-inf-current-label", true);
-    });
-    document.querySelectorAll("input:is([type=radio], [type=checkbox])").forEach(function (control) {
-      var marked = control.hasAttribute("data-inf-recommended");
-      var group = groups[control.name];
-      var asDefault = marked && Boolean(group) && skippable(group);
-      label(control, "data-inf-recommended-label", marked && !asDefault);
-      label(control, "data-inf-default-label", asDefault);
-      var ring = asDefault && !form.locked && untouched(group);
-      if (ring !== control.hasAttribute("data-inf-default-ring")) control.toggleAttribute("data-inf-default-ring", ring);
-    });
-    document.querySelectorAll("select").forEach(function (select) {
-      var group = groups[select.name];
-      tagSelect(select, "data-inf-current", "data-inf-as-built", ${JSON.stringify(AS_BUILT_WORDS)});
-      tagSelect(select, "data-inf-recommended", "data-inf-recommendation", group && skippable(group) ? ${JSON.stringify(DEFAULT_WORDS)} : "Recommended");
-    });
-    tagTradeoffs();
-  }
-  // The tradeoff chart (docs/card-authoring.md, "The tradeoff chart"): each
-  // option's mark on it follows the option it stands for - filled while that
-  // option is picked, and its Recommended pill worded Default where the
-  // option's own is. The marks come drawn from the markup; only these two
-  // states are the script's.
-  function tradeoffChoice(mark) {
-    var value = mark.getAttribute("data-inf-tradeoff-pick");
-    var scope = mark.closest("fieldset") || document;
-    return Array.from(scope.querySelectorAll("input:is([type=radio], [type=checkbox])")).find(function (control) {
-      return control.value === value;
-    }) || null;
-  }
-  function tagTradeoffs() {
-    document.querySelectorAll("[data-inf-tradeoff-pick]").forEach(function (mark) {
-      var control = tradeoffChoice(mark);
-      var picked = Boolean(control && control.checked);
-      if (picked !== mark.hasAttribute("data-inf-tradeoff-picked")) mark.toggleAttribute("data-inf-tradeoff-picked", picked);
-      var asDefault = Boolean(control && Array.from(control.labels || []).some(function (owner) { return owner.hasAttribute("data-inf-default-label"); }));
-      if (asDefault !== mark.hasAttribute("data-inf-tradeoff-default")) mark.toggleAttribute("data-inf-tradeoff-default", asDefault);
-      var focused = Boolean(control && control === document.activeElement && control.matches(":focus-visible"));
-      if (focused !== mark.hasAttribute("data-inf-tradeoff-focused")) mark.toggleAttribute("data-inf-tradeoff-focused", focused);
-    });
-  }
-  // A press on an option's mark picks the option, as a press on its row
-  // would; the option's own control stays the keyboard's way to it.
-  function pickTradeoff(event) {
-    var mark = event.target && event.target.closest ? event.target.closest("[data-inf-tradeoff-pick]") : null;
-    if (!mark || form.locked) return;
-    var control = tradeoffChoice(mark);
-    if (!control || control.disabled) return;
-    if (control.type === "radio" && control.checked) return;
-    control.click();
-  }
-  // The words of the option a skip sends, as a pick of it would read.
-  function defaultLabel(group, value) {
-    for (var i = 0; i < group.controls.length; i++) {
-      var control = group.controls[i];
-      var kind = kindOf(control);
-      if ((kind === "radio" || kind === "checkbox") && control.value === value) return labelOf(control);
-      if (kind === "select") {
-        for (var j = 0; j < control.options.length; j++) if (control.options[j].value === value) return words(control.options[j]);
-      }
-    }
-    return "";
-  }`;
-  const FRAME_FORM_SCRIPT = `  function kindOf(control) {
-    if (control.tagName === "SELECT") return "select";
-    if (control.tagName === "TEXTAREA") return "text";
-    var type = (control.getAttribute("type") || "text").toLowerCase();
-    if (type === "radio" || type === "checkbox" || type === "hidden") return type;
-    if (type === "submit" || type === "button" || type === "reset" || type === "image" || type === "file") return "";
-    return "text";
-  }
-  function words(node) {
-    return (node.textContent || "").replace(/\\s+/g, " ").trim().slice(0, 500);
-  }
-  function labelOf(control) {
-    var parts = [];
-    for (var i = 0; control.labels && i < control.labels.length; i++) parts.push(words(control.labels[i]));
-    return parts.join(" ").trim();
-  }
-  // A locked past card disables every control, so its own dressing asks
-  // for the disabled ones too.
-  function questions(withDisabled) {
-    var list = [];
-    var byName = {};
-    var controls = document.querySelectorAll("input[name], select[name], textarea[name]");
-    for (var i = 0; i < controls.length; i++) {
-      var control = controls[i];
-      var kind = kindOf(control);
-      if (!kind || (control.disabled && !withDisabled) || !control.name) continue;
-      if (kind === "hidden" && !form.first.has(control)) form.first.set(control, control.value);
-      var group = byName[control.name];
-      if (!group) {
-        group = byName[control.name] = { name: control.name, controls: [], required: false };
-        list.push(group);
-      }
-      group.controls.push(control);
-      if (control.required) group.required = true;
-    }
-    for (var name in form.staged) {
-      if (!byName[name]) {
-        byName[name] = { name: name, controls: [], required: false };
-        list.push(byName[name]);
-      }
-      byName[name].staged = true;
-    }
-    return list;
-  }
-  function recommended(control, fallback) {
-    var owner = control.tagName === "OPTION" ? control.closest("select") : control;
-    var marked = owner.tagName === "SELECT"
-      ? owner.querySelector("option[data-inf-recommended]")
-      : document.querySelector('input[name="' + CSS.escape(control.name) + '"][data-inf-recommended]');
-    return marked ? control.hasAttribute("data-inf-recommended") : fallback;
-  }
-  // A question's Something else row (FI3-1002): the author writes it as one
-  // more radio or checkbox of the question, or an <option> of its select,
-  // marked data-inf-write-in. It is never an option value: once picked the
-  // app opens a text field under it, and the words in it are the answer.
-  function isWriteIn(control) {
-    return control.hasAttribute("data-inf-write-in");
-  }
-  function rowPicked(row) {
-    return row.tagName === "OPTION" ? row.selected : row.checked;
-  }
-  function writeInRows(group) {
-    var rows = [];
-    group.controls.forEach(function (control) {
-      var kind = kindOf(control);
-      if ((kind === "radio" || kind === "checkbox") && isWriteIn(control)) rows.push(control);
-      else if (kind === "select") {
-        for (var i = 0; i < control.options.length; i++) if (isWriteIn(control.options[i])) rows.push(control.options[i]);
-      }
-    });
-    return rows;
-  }
-  function pickedWriteIn(group) {
-    return writeInRows(group).find(rowPicked) || null;
-  }
-  function writtenOf(row) {
-    var field = row && form.fields.get(row);
-    return field && rowPicked(row) ? field.value.trim().slice(0, WRITTEN_MAX) : "";
-  }
-  // A skip's Default is what the card proposed, never the captain's answer.
-  function hasAnswer(answer) {
-    return !answer.skipped && (answer.values.length > 0 || answer.written !== undefined);
-  }
-  function focusUnpicked() {
-    var group = questions().find(function (group) { return group.required && !hasAnswer(answerOf(group)); });
-    if (!group) return;
-    // A picked Something else with nothing written: its field is what waits.
-    var field = form.fields.get(pickedWriteIn(group));
-    var control = field && !field.hidden ? field : group.controls.find(function (control) { return !control.disabled && !boxless(control); });
-    if (control) { control.focus(); control.scrollIntoView({ block: "center", behavior: "smooth" }); }
-  }
-${FRAME_QUESTION_SCRIPT}
-  // A question that recommends rather than pre-picks: nothing is chosen
-  // until the captain chooses, so any answer it has is the captain's pick.
-  function tagged(group) {
-    return group.controls.some(function (control) { return control.hasAttribute("data-inf-recommended") || (kindOf(control) === "select" && control.querySelector("option[data-inf-recommended]")); });
-  }
-  function answerOf(group) {
-    if (group.staged) return { name: group.name, values: [form.staged[group.name]], changed: true, json: true };
-    if (form.unshown[group.name]) return form.unshown[group.name];
-    var values = [];
-    var labels = [];
-    var proposed = [];
-    function pick(value, label) {
-      if (value === "") return;
-      values.push(value);
-      labels.push(label);
-    }
-    // An option with no words bound to it is named by its value: the value
-    // is still the card's words, never a typed answer, so it keeps a label.
-    function choose(value, label) {
-      pick(value, label || value);
-    }
-    group.controls.forEach(function (control) {
-      var kind = kindOf(control);
-      if (kind === "radio" || kind === "checkbox") {
-        if (isWriteIn(control)) return;
-        if (control.checked) choose(control.value, labelOf(control));
-        if (recommended(control, control.defaultChecked) && control.value !== "") proposed.push(control.value);
-      } else if (kind === "select") {
-        var marked = false;
-        for (var i = 0; i < control.options.length; i++) {
-          var option = control.options[i];
-          if (isWriteIn(option)) continue;
-          if (option.selected) choose(option.value, words(option));
-          if (recommended(option, option.defaultSelected)) {
-            marked = true;
-            if (option.value !== "") proposed.push(option.value);
-          }
-        }
-        var first = control.options[0];
-        if (!marked && !control.multiple && first && first.value !== "" && !isWriteIn(first)) proposed.push(first.value);
-      } else {
-        pick(control.value, "");
-        var initial = kind === "hidden" ? form.first.get(control) : control.defaultValue;
-        if (initial) proposed.push(initial);
-      }
-    });
-    // The captain's own words are never what the author proposed.
-    var written = writtenOf(pickedWriteIn(group));
-    var changed = written !== "" || ((!tagged(group) || values.length > 0 || (form.touched[group.name] === true && group.controls.some(function (control) { return kindOf(control) === "checkbox"; }))) && JSON.stringify(values.slice().sort()) !== JSON.stringify(proposed.slice().sort()));
-    var answer = { name: group.name, values: values, changed: changed };
-    // A question the captain may skip and left untouched sends its Default
-    // (INF-4425), marked as a skip: every reader words it from this fact.
-    if (skipped(group)) {
-      answer = { name: group.name, values: proposed.slice(), changed: false, skipped: true };
-      labels = proposed.map(function (value) { return defaultLabel(group, value); });
-    }
-    if (labels.some(function (label) { return label !== ""; })) answer.labels = labels;
-    if (written) answer.written = written;
-    return answer;
-  }
-  function wording(text) {
-    var whole = (text || "").replace(/\\s+/g, " ").trim();
-    return { text: whole.slice(0, LABEL_MAX), cut: whole.length > LABEL_MAX };
-  }
-  // A node's own words: the text of a control it wraps - a select's
-  // options, a textarea's default - is an answer, never the question.
-  function spoken(node) {
-    var copy = node.cloneNode(true);
-    var inner = copy.querySelectorAll("select, textarea, script, style");
-    for (var i = 0; i < inner.length; i++) inner[i].remove();
-    return copy.textContent || "";
-  }
-  function byIds(ids) {
-    var parts = [];
-    (ids || "").split(/\\s+/).forEach(function (id) {
-      var node = id ? document.getElementById(id) : null;
-      if (node) parts.push(spoken(node));
-    });
-    return parts.join(" ");
-  }
-  function ownWording(node) {
-    if (node.hasAttribute("aria-labelledby")) return { raw: byIds(node.getAttribute("aria-labelledby")), basis: "labelledby" };
-    if (node.hasAttribute("aria-label")) return { raw: node.getAttribute("aria-label"), basis: "aria-label" };
-    if (node.tagName === "FIELDSET") {
-      for (var i = 0; i < node.children.length; i++) {
-        if (node.children[i].tagName === "LEGEND") return { raw: spoken(node.children[i]), basis: "legend" };
-      }
-    }
-    return null;
-  }
-  function holderOf(control) {
-    for (var node = control.parentElement; node && node !== document.body; node = node.parentElement) {
-      var role = node.getAttribute("role");
-      if (node.tagName === "FIELDSET" || role === "group" || role === "radiogroup") return node;
-    }
-    return null;
-  }
-  function promptOf(controls, lone) {
-    if (lone) {
-      var own = ownWording(controls[0]);
-      if (own && own.raw) return own;
-      var bound = [];
-      for (var i = 0; controls[0].labels && i < controls[0].labels.length; i++) bound.push(spoken(controls[0].labels[i]));
-      if (bound.join("").trim()) return { raw: bound.join(" "), basis: "label" };
-    }
-    var holders = controls.map(holderOf);
-    var holder = holders[0];
-    if (holders.every(function (each) { return each === holder; })) {
-      if (holder) return ownWording(holder) || { gap: "no-prompt" };
-    } else if (holders.some(function (each) { return each; })) return { gap: "conflicting-prompt" };
-    var first = controls.map(function (control) { return (control.getAttribute("aria-labelledby") || "").split(/\\s+/)[0]; });
-    if (!lone && first[0] && first.every(function (id) { return id === first[0]; })) return { raw: byIds(first[0]), basis: "labelledby" };
-    return { gap: "no-prompt" };
-  }
-  function boxless(node) {
-    return node.hidden || node.getClientRects().length === 0;
-  }
-  function defineQuestion(group) {
-    var gaps = [];
-    function gap(name) { if (gaps.indexOf(name) < 0) gaps.push(name); }
-    function label(text) {
-      var read = wording(text);
-      if (read.cut) gap("label-truncated");
-      return read.text || null;
-    }
-    var definition = { name: group.name, kind: "opaque", control: "staged", prompt: null, promptBasis: null, options: [], defaultBasis: "none", required: group.required, gaps: gaps, complete: false };
-    if (group.staged) {
-      gap("opaque");
-      return definition;
-    }
-    var all = [];
-    var named = document.getElementsByName(group.name);
-    for (var i = 0; i < named.length; i++) if (kindOf(named[i])) all.push(named[i]);
-    var kinds = [];
-    group.controls.forEach(function (control) {
-      var kind = kindOf(control);
-      if (kinds.indexOf(kind) < 0) kinds.push(kind);
-    });
-    var kind = kinds.length === 1 ? kinds[0] : "mixed";
-    var first = group.controls[0];
-    if (kind === "mixed") {
-      gap("mixed-controls");
-      definition.control = "mixed";
-    } else if (kind === "hidden") {
-      definition.control = "hidden";
-      if (form.first.get(first)) definition.defaultBasis = "authored";
-    } else if (kind === "radio" || kind === "checkbox") {
-      definition.control = kind;
-      definition.kind = kind === "radio" ? "single" : "multiple";
-      all.forEach(function (control) {
-        if (kindOf(control) !== kind) return;
-        if (isWriteIn(control)) {
-          definition.writeIn = true;
-          return;
-        }
-        definition.options.push({ value: control.value, label: label(labelOf(control)), authoredDefault: recommended(control, control.defaultChecked), disabled: control.disabled, hidden: boxless(control) });
-      });
-      if (definition.options.some(function (option) { return option.authoredDefault; })) definition.defaultBasis = "authored";
-    } else if (kind === "select") {
-      definition.control = first.multiple ? "select-multiple" : "select";
-      definition.kind = first.multiple ? "multiple" : "single";
-      group.controls.forEach(function (control) {
-        for (var i = 0; i < control.options.length; i++) {
-          var option = control.options[i];
-          if (isWriteIn(option)) {
-            definition.writeIn = true;
-            continue;
-          }
-          definition.options.push({ value: option.value, label: label(option.textContent), authoredDefault: recommended(option, option.defaultSelected), disabled: option.disabled, hidden: option.hidden });
-        }
-      });
-      if (definition.options.some(function (option) { return option.authoredDefault; })) definition.defaultBasis = "authored";
-      else if (!first.multiple && first.options[0] && first.options[0].value !== "") definition.defaultBasis = "implicit-first";
-    } else {
-      definition.control = first.tagName === "TEXTAREA" ? "textarea" : "text";
-      definition.kind = "text";
-      if (group.controls.some(function (control) { return control.defaultValue; })) definition.defaultBasis = "authored";
-    }
-    if (definition.kind === "opaque") {
-      gap("opaque");
-      return definition;
-    }
-    var values = definition.options.map(function (option) { return option.value; });
-    if (values.some(function (value, index) { return values.indexOf(value) !== index; })) gap("duplicate-values");
-    var lone = group.controls.length === 1 && (kind === "text" || kind === "select");
-    var prompt = promptOf(group.controls, lone);
-    if (prompt.gap || !wording(prompt.raw).text) gap(prompt.gap || "no-prompt");
-    else {
-      definition.prompt = label(prompt.raw);
-      definition.promptBasis = prompt.basis;
-    }
-    definition.complete = gaps.length === 0;
-    return definition;
-  }
-  function refreshSteps() {
-    if (!form.on) return;
-    var steps = askable().length;
-    if (steps !== form.steps) readForm(undefined, steps);
-  }
-  function readForm(seq, steps) {
-    var answers = [];
-    var answered = 0;
-    var changed = 0;
-    var picked = 0;
-    var defaults = 0;
-    var groups = questions();
-    groups.forEach(function (group) {
-      var answer = answerOf(group);
-      answers.push(answer);
-      if (answer.skipped) defaults += 1;
-      if (!group.required || hasAnswer(answer)) answered += 1;
-      if (answer.changed) changed += 1;
-      // The captain's own answers, which a close would lose: a change from
-      // the author's proposal, a pick where the author only recommended, or
-      // words written under Something else. An untouched prefilled field or
-      // authored default is not one.
-      if (tagged(group) ? hasAnswer(answer) : answer.changed) picked += 1;
-    });
-    form.steps = steps === undefined ? askable(groups).length : steps;
-    var message = { type: "answers", answered: answered, of: answers.length, steps: form.steps, changed: changed, picked: picked, defaults: defaults, answers: answers };
-    var key = JSON.stringify(message);
-    if (seq === undefined && key === form.last) return;
-    form.last = key;
-    if (seq !== undefined) {
-      message.seq = seq;
-      // What the questions offered rides only the reading a footer click
-      // asked for, never a draft (docs/card-evidence.md).
-      try {
-        var defined = groups.map(defineQuestion);
-        if (new TextEncoder().encode(JSON.stringify(defined)).byteLength > QUESTIONS_MAX_BYTES) message.questionsGap = "too-large";
-        else message.questions = defined;
-      } catch (error) {
-        message.questionsGap = "invalid";
-      }
-    }
-    post(message);
-  }
-  // The question the captain is typing in now: a text field of it, or its
-  // Something else field, holds focus in a document that has it. A pick
-  // under focus is no typing, and takes another window's change at once.
-  function typingIn(group) {
-    var focused = document.activeElement;
-    if (!focused || !document.hasFocus()) return false;
-    // A preview's setting has no control of its own: any field the preview
-    // takes words in holds it while the captain types there.
-    if (group.staged) return takesWords(focused);
-    if (group.controls.indexOf(focused) >= 0) return kindOf(focused) === "text";
-    return writeInRows(group).some(function (row) { return form.fields.get(row) === focused; });
-  }
-  function takesWords(element) {
-    return element.isContentEditable || (/^(INPUT|TEXTAREA)$/.test(element.tagName) && kindOf(element) === "text" && element.type !== "range" && element.type !== "color");
-  }
-  // Another window's change to a question being typed in waits, with the
-  // question's answer it arrived over, until typing there stops; the
-  // captain's own words since then keep it from showing.
-  function settleWaiting() {
-    var names = Object.keys(form.waiting);
-    if (names.length === 0 || form.locked) return;
-    var byName = {};
-    questions().forEach(function (group) { byName[group.name] = group; });
-    var due = [];
-    names.forEach(function (name) {
-      var group = byName[name];
-      if (group && typingIn(group)) return;
-      var waiting = form.waiting[name];
-      delete form.waiting[name];
-      if (group && JSON.stringify(answerOf(group)) === waiting.over) due.push(waiting.answer);
-    });
-    if (due.length > 0) fillForm(due, true);
-  }
-  // A draft by name: a new document's (\`live\` false), or another window's
-  // change to the body on screen (\`live\` true), which waits on the
-  // question being typed in and takes back a field emptied to its proposal.
-  function fillForm(answers, live) {
-    var byName = {};
-    questions().forEach(function (group) { byName[group.name] = group; });
-    var touched = [];
-    var applied = [];
-    var unshown = false;
-    answers.forEach(function (answer) {
-      if (!answer || !Array.isArray(answer.values)) return;
-      var group = byName[answer.name];
-      if (answer.json) {
-        // A preview's setting goes through the preview's own controls, by
-        // the function it staged the setting with, as if the captain set
-        // them; a preview that gave none keeps what it shows and sends.
-        var apply = form.appliers[answer.name];
-        if (!apply || typeof answer.values[0] !== "string") return;
-        if (live) delete form.waiting[answer.name];
-        if (live && group && typingIn(group)) {
-          // Words the captain types in the preview after this arrived are
-          // theirs, even where the preview stages them only later.
-          form.waiting[answer.name] = { answer: answer, over: JSON.stringify(answerOf(group)), staged: true };
-          return;
-        }
-        // What a press sends is only what the preview stages from it: one
-        // that refuses or fails on the setting keeps its own.
-        try {
-          applied.push({ apply: apply, value: JSON.parse(answer.values[0]) });
-        } catch (error) {}
-        return;
-      }
-      if (!group || group.staged) return;
-      if (live) delete form.waiting[answer.name];
-      if (live && typingIn(group)) {
-        form.waiting[answer.name] = { answer: answer, over: JSON.stringify(answerOf(group)) };
-        return;
-      }
-      delete form.unshown[answer.name];
-      // A skip is the card's own proposal: a live form leaves the question
-      // untouched, so it still shows and sends its Default; a past card
-      // draws the Default the skip sent.
-      if (answer.skipped && !form.locked) return;
-      if (!live && !answer.changed && group.controls.every(function (control) { var kind = kindOf(control); return kind === "text" || kind === "hidden"; })) return;
-      var values = answer.values.map(String);
-      // A restored change the captain made is still the captain's: an
-      // emptied checkbox question stays touched, so its default comes back
-      // neither as a ring nor as what a skip sends.
-      if (!answer.skipped && (answer.changed || values.length > 0)) form.touched[answer.name] = true;
-      // Words written under Something else come back under the new body's
-      // own Something else row; a body with none leaves them at its proposal.
-      var written = typeof answer.written === "string" ? answer.written : "";
-      var row = written ? writeInRows(group)[0] || null : null;
-      if (written && !row && values.length === 0) return;
-      var offered = group.controls.some(function (control) {
-        var kind = kindOf(control);
-        if (kind === "text" || kind === "hidden") return true;
-        if (kind !== "select") return values.indexOf(control.value) >= 0;
-        for (var i = 0; i < control.options.length; i++) {
-          if (values.indexOf(control.options[i].value) >= 0) return true;
-        }
-        return false;
-      });
-      if (values.length > 0 && !offered) {
-        // Another window's or the app's answer this body cannot show, such as
-        // a revised card's new option reaching the earlier body still on
-        // screen: its readings carry that answer until the captain touches
-        // the question, so they never send the earlier pick back as theirs.
-        if (live) {
-          form.unshown[answer.name] = answer;
-          unshown = true;
-        }
-        return;
-      }
-      var next = 0;
-      group.controls.forEach(function (control) {
-        var kind = kindOf(control);
-        if (kind === "radio" || kind === "checkbox") control.checked = isWriteIn(control) ? control === row : values.indexOf(control.value) >= 0;
-        else if (kind === "select") {
-          for (var i = 0; i < control.options.length; i++) {
-            var option = control.options[i];
-            option.selected = isWriteIn(option) ? option === row : values.indexOf(option.value) >= 0;
-          }
-        } else control.value = values[next++] || "";
-        touched.push(control);
-      });
-      var field = row && writeInField(row);
-      if (field) field.value = written;
-    });
-    form.filling = true;
-    try {
-      touched.forEach(function (control) {
-        control.dispatchEvent(new Event("input", { bubbles: true }));
-        control.dispatchEvent(new Event("change", { bubbles: true }));
-      });
-    } finally {
-      form.filling = false;
-    }
-    form.applying = applied.length > 0;
-    try {
-      applied.forEach(function (setting) {
-        try {
-          setting.apply(setting.value);
-        } catch (error) {}
-      });
-    } finally {
-      form.applying = false;
-    }
-    if ((applied.length > 0 || unshown) && form.on) readForm();
-  }
-${FRAME_TAG_SCRIPT}
-  // The field under a Something else row: the app's own, with no name, so
-  // its words ride the row's question as "written" and never a question of
-  // their own. One line that grows to three (the frame stylesheet).
-  function writeInField(row) {
-    var field = form.fields.get(row);
-    if (field && field.isConnected) return field;
-    var owner = row.tagName === "OPTION" ? row.closest("select") : row;
-    if (!owner || !owner.name) return null;
-    field = document.createElement("textarea");
-    field.setAttribute("data-inf-write-in-field", owner === row ? "row" : "select");
-    field.rows = 1;
-    field.maxLength = WRITTEN_MAX;
-    field.placeholder = "Say what you want instead";
-    var named = [];
-    var all = document.getElementsByName(owner.name);
-    for (var i = 0; i < all.length; i++) if (kindOf(all[i])) named.push(all[i]);
-    var asked = promptOf(named, owner !== row);
-    var prompt = asked.gap ? "" : wording(asked.raw).text;
-    field.setAttribute("aria-label", prompt ? "Your own answer to: " + prompt : "Your own answer");
-    field.hidden = true;
-    form.fields.set(row, field);
-    var anchor = owner;
-    if (owner === row) {
-      var label = row.closest("label") || (row.labels && row.labels[row.labels.length - 1]);
-      if (label && (label.contains(row) || row.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING)) anchor = label;
-    } else {
-      while (isSelectTag(anchor.nextElementSibling)) anchor = anchor.nextElementSibling;
-    }
-    anchor.after(field);
-    return field;
-  }
-  // Each Something else row's field shows only while the row is picked, and
-  // keeps its words while it hides: they are sent only with the row.
-  function offerWriteIns() {
-    document.querySelectorAll('input[data-inf-write-in]:is([type="radio"], [type="checkbox"]), select option[data-inf-write-in]').forEach(function (row) {
-      var field = writeInField(row);
-      if (!field) return;
-      var shown = rowPicked(row);
-      if (field.hidden === shown) field.hidden = !shown;
-    });
-  }
-  // Picking Something else puts the captain in its field, ready to write. A
-  // pick the bridge restored (a revision's draft) moves no focus.
-  function focusWriteIn(event) {
-    var target = event.target;
-    if (form.filling || form.locked || !target || !target.hasAttribute) return;
-    var row = target.tagName === "SELECT"
-      ? Array.prototype.find.call(target.selectedOptions, isWriteIn)
-      : isWriteIn(target) && target.checked ? target : null;
-    var field = row && form.fields.get(row);
-    if (field && !field.hidden) field.focus();
-  }
-  // A locked card answers nothing more, but its demo still plays and its
-  // starters still start the captain's message: a Play button is a viewer
-  // and a starter sends nothing, so neither is an answer.
-  function lockForm() {
-    document.querySelectorAll("input, select, textarea, button:not([data-inf-demo-play]):not([data-inf-draft]), fieldset").forEach(function (control) {
-      if (!control.disabled) control.disabled = true;
-    });
-  }
-  function checkAllRows(all) {
-    var scope = all.closest("fieldset") || document;
-    return Array.prototype.filter.call(
-      scope.querySelectorAll('input[type="checkbox"][name]:not([data-inf-check-all]):not([data-inf-write-in])'),
-      function (row) { return !row.disabled; }
-    );
-  }
-  // Rows change one by one, by a pick or a draft's fill, so the box follows them.
-  function showCheckAll() {
-    document.querySelectorAll("input[data-inf-check-all]").forEach(function (all) {
-      var rows = checkAllRows(all);
-      var on = rows.length > 0 && rows.every(function (row) { return row.checked; });
-      if (all.checked !== on) all.checked = on;
-    });
-  }
-  // A checkbox's input comes before its change, and the watch that follows
-  // it shows the box from its rows: the rows follow the box first.
-  function checkAll(event) {
-    var all = event.target;
-    if (form.filling || form.locked || !all || !all.matches || !all.matches("input[data-inf-check-all]")) return;
-    var on = all.checked;
-    checkAllRows(all).forEach(function (row) {
-      if (row.checked === on) return;
-      row.checked = on;
-      row.dispatchEvent(new Event("change", { bubbles: true }));
-    });
-  }
-  function dressForm() {
-    tagRecommendations();
-    offerWriteIns();
-    showCheckAll();
-  }
-  function startForm() {
-    dressForm();
-    if (form.fill) fillForm(form.fill);
-    form.fill = null;
-    // A draft filled into a new document shows as the captain's own picks
-    // do - its rows' fields, its chart marks, no Default ring on a question
-    // it answers - since no watch heard that fill. A mark left unpicked
-    // over a picked radio drops every press on it.
-    dressForm();
-    if (form.locked) lockForm();
-    if (!form.on) {
-      form.on = true;
-      var watch = function () { dressForm(); if (form.locked) lockForm(); readForm(); };
-      // Whatever the captain changes in a question is theirs from then on.
-      var touch = function (event) {
-        var target = event.target;
-        if (form.filling || form.locked || !target || !target.name || !kindOf(target)) return;
-        keepDefaults(target);
-        form.touched[target.name] = true;
-        delete form.unshown[target.name];
-      };
-      document.addEventListener("input", checkAll, true);
-      document.addEventListener("input", touch, true);
-      // The captain's words in a preview's field outrank a setting waiting on them.
-      document.addEventListener("input", function (event) {
-        if (form.filling || form.applying || !event.target || !takesWords(event.target)) return;
-        Object.keys(form.waiting).forEach(function (name) {
-          if (form.waiting[name].staged) delete form.waiting[name];
-        });
-      }, true);
-      document.addEventListener("change", touch, true);
-      document.addEventListener("input", watch, true);
-      document.addEventListener("change", watch, true);
-      document.addEventListener("change", focusWriteIn);
-      document.addEventListener("click", pickTradeoff);
-      // A charted option's control is out of view; its mark shows the focus.
-      document.addEventListener("focusin", tagTradeoffs);
-      document.addEventListener("focusout", function () { setTimeout(tagTradeoffs, 0); });
-      // Focus leaves on the next turn, once the next element holds it.
-      document.addEventListener("focusout", function () { setTimeout(settleWaiting, 0); });
-      window.addEventListener("blur", settleWaiting);
-      // Visibility can change without changing a draft, including on an ancestor of a question.
-      var visibility = ["hidden", "class", "style", "open", "inert"];
-      new MutationObserver(function (changes) {
-        if (changes.some(function (change) { return visibility.indexOf(change.attributeName) < 0; })) watch();
-        else resize();
-      }).observe(document.documentElement, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: visibility.concat(["name", "value", "disabled", "required", "checked", "selected", "data-inf-recommended", "data-inf-current", "data-inf-write-in"])
-      });
-    }
-    readForm();
-  }`;
-  const FRAME_HOLD_SCRIPT = `  var BRIDGE = document.currentScript;
-  var SVG_NS = "http://www.w3.org/2000/svg";
-  var hold = document.documentElement.hasAttribute("data-inf-held")
-    ? { scripts: [], seen: new WeakSet(), timelines: [], watch: null, style: null, form: false, waiting: false }
-    : null;
-  document.documentElement.removeAttribute("data-inf-held");
-  var loaded = false;
-  var settling = false;
-  window.addEventListener("load", function () { loaded = true; });
-  function holdNodes(nodes) {
-    for (var i = 0; i < nodes.length; i++) {
-      var node = nodes[i];
-      if (node.nodeType !== 1) continue;
-      var found = node.localName === "script" || node.localName === "svg" ? [node] : [];
-      if (node.firstElementChild) found = found.concat(Array.prototype.slice.call(node.querySelectorAll("script, svg")));
-      found.forEach(function (element) {
-        if (element.localName === "svg") {
-          if (element.namespaceURI === SVG_NS && !element.ownerSVGElement && !element.animationsPaused()) {
-            element.pauseAnimations();
-            hold.timelines.push(element);
-          }
-          return;
-        }
-        if (element === BRIDGE || hold.seen.has(element)) return;
-        hold.seen.add(element);
-        hold.scripts.push({ element: element, type: element.getAttribute("type") });
-        element.setAttribute("type", "text/inf-held");
-      });
-    }
-  }
-  if (hold) {
-    hold.watch = new MutationObserver(function (records) {
-      records.forEach(function (record) { holdNodes(record.addedNodes); });
-    });
-    hold.watch.observe(document.documentElement, { childList: true, subtree: true });
-    hold.style = document.createElement("style");
-    hold.style.textContent = "*, *::before, *::after { animation-play-state: paused !important; }";
-    (document.head || document.documentElement).appendChild(hold.style);
-  }
-  // Released once the markup is read: at the end of DOMContentLoaded, so a
-  // listener a released script adds for it is run here, once, and never by
-  // the browser as well.
-  function activate() {
-    if (!hold || hold.waiting) return;
-    if (document.readyState === "loading") {
-      hold.waiting = true;
-      window.addEventListener("DOMContentLoaded", release, { once: true });
-      return;
-    }
-    release();
-  }
-  function release() {
-    if (!hold) return;
-    hold.watch.takeRecords().forEach(function (record) { holdNodes(record.addedNodes); });
-    hold.watch.disconnect();
-    var parts = hold;
-    hold = null;
-    parts.style.remove();
-    parts.timelines.forEach(function (svg) { svg.unpauseAnimations(); });
-    var late = { document: [], window: [], load: [] };
-    var shims = [document, window].map(function (target) {
-      var shim = function (type, listener, options) {
-        if (listener && this === target) {
-          if (type === "DOMContentLoaded") late[target === document ? "document" : "window"].push(listener);
-          else if (type === "load" && target === window && loaded) late.load.push(listener);
-        }
-        return listen.call(this, type, listener, options);
-      };
-      target.addEventListener = shim;
-      return { target: target, shim: shim };
-    });
-    var onload = window.onload;
-    parts.scripts.forEach(function (entry) {
-      var old = entry.element;
-      if (!old.isConnected) return;
-      var script = document.createElementNS(old.namespaceURI, "script");
-      for (var i = 0; i < old.attributes.length; i++) {
-        var attribute = old.attributes[i];
-        if (attribute.name !== "type") script.setAttributeNS(attribute.namespaceURI, attribute.name, attribute.value);
-      }
-      if (entry.type !== null) script.setAttribute("type", entry.type);
-      script.textContent = old.textContent;
-      old.replaceWith(script);
-    });
-    shims.forEach(function (entry) {
-      if (entry.target.addEventListener === entry.shim) delete entry.target.addEventListener;
-    });
-    var target = { document: document, window: window, load: window };
-    ["document", "window", "load"].forEach(function (phase) {
-      late[phase].forEach(function (listener) {
-        var event = new Event(phase === "load" ? "load" : "DOMContentLoaded");
-        try {
-          if (typeof listener === "function") listener.call(target[phase], event);
-          else if (typeof listener.handleEvent === "function") listener.handleEvent(event);
-        } catch (error) {
-          reportError(error);
-        }
-      });
-    });
-    if (loaded && window.onload !== onload && typeof window.onload === "function") {
-      try { window.onload(new Event("load")); } catch (error) { reportError(error); }
-    }
-    // The form's baseline is what the body shows once its scripts have run.
-    if (parts.form) startForm();
-    // What the scripts do in their first two frames is the drawing settling, not a live change.
-    settling = true;
-    requestAnimationFrame(function () { requestAnimationFrame(function () { settling = false; }); });
-    reportDrawing();
-  }`;
-  const FRAME_KEYBOARD_SCRIPT = `  // The keyboard rests on a key as the pointer does, and leaving it lets go.
-  document.addEventListener("focusin", function (event) {
-    var target = event.target;
-    if (target && target.nodeType === 1 && target !== document.body) {
-      held.element = target;
-      held.start = null;
-    }
-    var link = keyLink(target);
-    if (link !== keys.rested) leaveKey();
-    if (!link || link !== target || link === keys.quiet || !link.matches(":focus-visible")) return;
-    // Once the window has brought the key into view, where its summary goes.
-    requestAnimationFrame(function () { requestAnimationFrame(function () {
-      if (document.activeElement === link && keys.rested !== link) restKey(link);
-    }); });
-  }, true);
-  document.addEventListener("focusout", function (event) {
-    var target = event.target;
-    // Focus that moved in a page whose process was not yet told it holds the
-    // window's focus fired no focusin (Chromium sends it on the page's focus,
-    // which a move to another page can pass by): the element focus leaves is
-    // the one the page held, unless a press in the body moved it.
-    if (target !== held.element && !pressing && target && target.nodeType === 1 && target !== document.body) {
-      held.element = target;
-    }
-    if (target === held.element && typeof target.selectionStart === "number") {
-      held.start = target.selectionStart;
-      held.end = target.selectionEnd;
-      held.direction = target.selectionDirection;
-    } else if (target === held.element) {
-      held.start = null;
-    }
-    var link = keyLink(target);
-    if (!link) return;
-    if (link === keys.quiet) keys.quiet = null;
-    if (link === keys.rested) leaveKey();
-  }, true);
-  // A press elsewhere in the body leaves the field it held for whatever the
-  // press focuses, in the same task as the press.
-  var pressing = false;
-  document.addEventListener("pointerdown", function (event) {
-    if (held.element && !held.element.contains(event.target)) held.element = null;
-    pressing = true;
-    setTimeout(function () { pressing = false; });
-  }, true);
-  // The host gave the frame focus back (an overlay over the window closed):
-  // the field it held takes it again, its caret where it was - unless focus
-  // has moved on from the frame since (a command chosen in search moved it).
-  function returnFocus() {
-    var element = held.element;
-    if (!document.hasFocus()) return;
-    if (!element || !element.isConnected || element.disabled || boxless(element)) return;
-    element.focus({ preventScroll: true });
-    if (held.start !== null && typeof element.setSelectionRange === "function") {
-      try { element.setSelectionRange(held.start, held.end, held.direction || "none"); } catch (error) {}
-    }
-  }
-  // A movement command's key (docs/keyboard.md, "Moving by a key of your
-  // own"): pressed on the focused element for the body's own handlers, and
-  // when nothing there used it, done the way the browser does that key: a
-  // radio group's next choice, a field's caret, a list's next option, or a
-  // scroll. An Escape is the body's own and the bridge's below.
-  var MOVES = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1, Home: 0, End: 0, PageUp: 0, PageDown: 0, Escape: 0 };
-  function pressMove(key) {
-    if (typeof key !== "string" || !Object.prototype.hasOwnProperty.call(MOVES, key) || !document.hasFocus()) return;
-    // Visual mode moves the selection's moving end instead (FRAME_VISUAL_SCRIPT).
-    if (visual.on) { visualMove(key); return; }
-    var target = document.activeElement || document.body;
-    if (!target) return;
-    var init = { key: key, code: key, bubbles: true, cancelable: true, composed: true };
-    var unused = target.dispatchEvent(new KeyboardEvent("keydown", init));
-    target.dispatchEvent(new KeyboardEvent("keyup", init));
-    if (unused && key !== "Escape") moveTheBrowsersWay(target, key);
-  }
-  function moveTheBrowsersWay(target, key) {
-    var step = MOVES[key];
-    var name = target.localName;
-    if (name === "input" && target.type === "radio" && step !== 0 && target.name) {
-      var scope = target.form || document;
-      var group = Array.prototype.filter.call(scope.querySelectorAll('input[type="radio"]'), function (radio) {
-        return radio.name === target.name && !radio.disabled && !boxless(radio);
-      });
-      var at = group.indexOf(target);
-      var next = group[(at + step + group.length) % group.length];
-      if (next && next !== target) { next.focus(); next.click(); }
-      return;
-    }
-    if (name === "select" && !target.multiple && step !== 0) {
-      var index = Math.min(Math.max(target.selectedIndex + step, 0), target.options.length - 1);
-      if (index !== target.selectedIndex) {
-        target.selectedIndex = index;
-        target.dispatchEvent(new Event("input", { bubbles: true }));
-        target.dispatchEvent(new Event("change", { bubbles: true }));
-      }
-      return;
-    }
-    if ((name === "textarea" || name === "input") && typeof target.selectionStart === "number" && target.selectionStart !== null) {
-      var value = target.value;
-      var start = target.selectionStart;
-      var end = target.selectionEnd;
-      var caret;
-      if (key === "ArrowLeft") caret = start === end ? Math.max(0, start - 1) : start;
-      else if (key === "ArrowRight") caret = start === end ? Math.min(value.length, end + 1) : end;
-      else if (name === "textarea" && (key === "ArrowUp" || key === "ArrowDown")) {
-        var lineStart = value.lastIndexOf("\\n", start - 1) + 1;
-        var column = start - lineStart;
-        if (key === "ArrowUp") {
-          if (lineStart === 0) caret = 0;
-          else {
-            var above = value.lastIndexOf("\\n", lineStart - 2) + 1;
-            caret = Math.min(above + column, lineStart - 1);
-          }
-        } else {
-          var lineEnd = value.indexOf("\\n", start);
-          if (lineEnd === -1) caret = value.length;
-          else {
-            var belowEnd = value.indexOf("\\n", lineEnd + 1);
-            caret = Math.min(lineEnd + 1 + column, belowEnd === -1 ? value.length : belowEnd);
-          }
-        }
-      } else if (key === "ArrowUp" || key === "Home" || key === "PageUp") caret = 0;
-      else caret = value.length;
-      target.setSelectionRange(caret, caret);
-      return;
-    }
-    var vertical = key !== "ArrowLeft" && key !== "ArrowRight";
-    var box = target.nodeType === 1 ? target : null;
-    while (box && box !== document.body && box !== document.documentElement) {
-      var style = getComputedStyle(box);
-      var overflow = vertical ? style.overflowY : style.overflowX;
-      var room = vertical ? box.scrollHeight - box.clientHeight : box.scrollWidth - box.clientWidth;
-      if (room > 0 && (overflow === "auto" || overflow === "scroll")) break;
-      box = box.parentElement;
-    }
-    if (!box || box === document.body || box === document.documentElement) box = document.scrollingElement || document.documentElement;
-    var page = Math.max(40, box.clientHeight * 0.875);
-    if (key === "ArrowLeft") box.scrollBy({ left: -40 });
-    else if (key === "ArrowRight") box.scrollBy({ left: 40 });
-    else if (key === "ArrowUp") box.scrollBy({ top: -40 });
-    else if (key === "ArrowDown") box.scrollBy({ top: 40 });
-    else if (key === "PageUp") box.scrollBy({ top: -page });
-    else if (key === "PageDown") box.scrollBy({ top: page });
-    else if (key === "Home") box.scrollTo({ top: 0 });
-    else if (key === "End") box.scrollTo({ top: box.scrollHeight });
-  }
-  // After the body's own handlers: a picture opens on Enter or Space, and
-  // an Escape nothing in the body used leaves the body for its card.
-  document.addEventListener("keydown", function (event) {
-    if (event.defaultPrevented || event.isComposing) return;
-    var target = event.target;
-    if ((event.key === "Enter" || event.key === " ") && target && target.nodeType === 1 && target.hasAttribute("data-inf-picture")) {
-      event.preventDefault();
-      if (!event.repeat) {
-        if (target.localName === "svg") openDrawing(target);
-        else openPicture(target);
-      }
-      return;
-    }
-    if (event.key !== "Escape" || !caps.escape || event.repeat || quieted === event) return;
-    if (document.querySelector("dialog:modal, :popover-open")) return;
-    if (target && target.tagName === "INPUT" && target.type === "search" && target.value !== "") return;
-    post({ type: "escape" });
-  });`;
-  const FRAME_LINK_SCRIPT = `  function keyLink(target) {
-    return target && target.closest ? target.closest("a[data-inf-task]") : null;
-  }
-  function entryLink(target) {
-    return target && target.closest ? target.closest("a[data-inf-entry]") : null;
-  }
-  // The address the words start with, its trailing punctuation and any
-  // closing bracket it did not open left out (linkify's trimTrailingUrlPunctuation).
-  function addressIn(raw) {
-    var address = raw;
-    while (address.length > 0) {
-      var last = address.charAt(address.length - 1);
-      var opener = Object.prototype.hasOwnProperty.call(ADDRESS_CLOSERS, last) ? ADDRESS_CLOSERS[last] : null;
-      if (ADDRESS_TRAILING.indexOf(last) < 0 && !(opener && unmatched(address, opener, last))) break;
-      address = address.slice(0, -1);
-    }
-    return address;
-  }
-  function unmatched(value, open, close) {
-    var depth = 0;
-    for (var i = 0; i < value.length; i++) {
-      if (value.charAt(i) === open) depth += 1;
-      else if (value.charAt(i) === close) depth -= 1;
-    }
-    return depth < 0;
-  }
-  // The safe opener's rule (linkify's isSafeCardHref), and the bridge's length cap: an address either would refuse stays words.
-  function opens(address) {
-    if (address.length > ADDRESS_MAX) return false;
-    var url;
-    try { url = new URL(address); } catch (e) { return false; }
-    if (url.protocol === "https:") return true;
-    if (url.protocol !== "http:") return false;
-    var host = url.hostname.toLowerCase();
-    return LOOPBACK_HOSTS.indexOf(host) >= 0 || host.slice(-LOCALHOST_SUFFIX.length) === LOCALHOST_SUFFIX;
-  }
-  // Links the addresses in a text node; answers the text nodes left around them.
-  function linkAddresses(node) {
-    var text = node.nodeValue;
-    var parts = null;
-    var rest = [];
-    var at = 0;
-    var match;
-    ADDRESS_IN_TEXT.lastIndex = 0;
-    while ((match = ADDRESS_IN_TEXT.exec(text))) {
-      var address = addressIn(match[0]);
-      if (!address || !opens(address)) continue;
-      parts = parts || document.createDocumentFragment();
-      if (match.index > at) rest.push(parts.appendChild(document.createTextNode(text.slice(at, match.index))));
-      var link = document.createElement("a");
-      link.setAttribute("href", address);
-      link.setAttribute("data-inf-address", "");
-      link.textContent = address;
-      parts.appendChild(link);
-      at = match.index + address.length;
-    }
-    if (!parts) return [node];
-    if (at < text.length) rest.push(parts.appendChild(document.createTextNode(text.slice(at))));
-    node.parentNode.replaceChild(parts, node);
-    return rest;
-  }
-  function linkText(node) {
-    var text = node.nodeValue;
-    var parts = null;
-    var at = 0;
-    var match;
-    KEY_IN_TEXT.lastIndex = 0;
-    while ((match = KEY_IN_TEXT.exec(text))) {
-      var task = keys.known && keys.known[match[0]];
-      var entry = !task && entries.known && Object.prototype.hasOwnProperty.call(entries.known, match[0]) ? entries.known[match[0]] : null;
-      if (!task && !entry) continue;
-      parts = parts || document.createDocumentFragment();
-      if (match.index > at) parts.appendChild(document.createTextNode(text.slice(at, match.index)));
-      if (task) {
-        parts.appendChild(keyParts(match[0]));
-        at = match.index + match[0].length;
-        continue;
-      }
-      var link = document.createElement("a");
-      link.setAttribute("data-inf-entry", match[0]);
-      link.setAttribute("data-inf-standing", entry.tone);
-      link.setAttribute("aria-label", entry.label);
-      link.setAttribute("title", entry.label);
-      link.setAttribute("role", "link");
-      link.setAttribute("tabindex", "0");
-      link.textContent = match[0];
-      parts.appendChild(link);
-      at = match.index + match[0].length;
-    }
-    if (!parts) return false;
-    if (at < text.length) parts.appendChild(document.createTextNode(text.slice(at)));
-    node.parentNode.replaceChild(parts, node);
-    return true;
-  }
-  // A key as its two links (#311), each named by the whole key, so either
-  // Tab stop reads as the key; the span keeps the parts on one line.
-  function keyParts(key) {
-    var whole = document.createElement("span");
-    whole.setAttribute("data-inf-key", key);
-    var cut = key.indexOf("-");
-    [["project", key.slice(0, cut)], ["number", key.slice(cut)]].forEach(function (pair) {
-      var part = document.createElement("a");
-      part.setAttribute("data-inf-task", key);
-      part.setAttribute("data-inf-key-part", pair[0]);
-      part.setAttribute("role", "link");
-      part.setAttribute("tabindex", "0");
-      part.setAttribute("aria-label", key);
-      part.textContent = pair[1];
-      whole.appendChild(part);
-    });
-    return whole;
-  }
-  // A reference already linked takes its entry's words and mark as they stand now.
-  function refreshEntries() {
-    if (!entries.known || !document.body) return;
-    var changed = false;
-    document.querySelectorAll("a[data-inf-entry]").forEach(function (link) {
-      var id = link.getAttribute("data-inf-entry");
-      var entry = Object.prototype.hasOwnProperty.call(entries.known, id) ? entries.known[id] : null;
-      if (!entry) return;
-      if (link.getAttribute("data-inf-standing") !== entry.tone) {
-        link.setAttribute("data-inf-standing", entry.tone);
-        changed = true;
-      }
-      if (link.getAttribute("aria-label") !== entry.label) {
-        link.setAttribute("aria-label", entry.label);
-        link.setAttribute("title", entry.label);
-        changed = true;
-      }
-    });
-    // The same words in the same place: a mark is not the body changing.
-    if (changed) sizeWatch.takeRecords();
-  }
-  // The key lit by a rest elsewhere in the window (INF-237) takes the hover mark,
-  // everywhere it is written: a split key, or an author's own link to it.
-  function markLit() {
-    document.querySelectorAll("[data-inf-key], a[data-inf-task]:not([data-inf-key-part])").forEach(function (link) {
-      var on = keys.lit !== null && (link.getAttribute("data-inf-key") || link.getAttribute("data-inf-task")) === keys.lit;
-      if (on === link.hasAttribute("data-inf-lit")) return;
-      if (on) link.setAttribute("data-inf-lit", "");
-      else link.removeAttribute("data-inf-lit");
-    });
-    // A mark is not the body changing.
-    sizeWatch.takeRecords();
-  }
-  function linkWords() {
-    var named = keys.known || entries.known;
-    if ((!named && !addresses.on) || !document.body) return;
-    var found = [];
-    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    for (var node = walker.nextNode(); node; node = walker.nextNode()) {
-      var words = node.nodeValue;
-      if (!(named && words.indexOf("-") >= 0) && !(addresses.on && words.indexOf("://") >= 0)) continue;
-      if (!node.parentElement || node.parentElement.closest(UNLINKED)) continue;
-      found.push(node);
-    }
-    var linked = false;
-    found.forEach(function (text) {
-      var rest = addresses.on ? linkAddresses(text) : [text];
-      if (rest[0] !== text) linked = true;
-      if (named) rest.forEach(function (part) { if (linkText(part)) linked = true; });
-    });
-    if (!linked) return;
-    markLit();
-    // The same words in the same place: linking is not the body changing.
-    sizeWatch.takeRecords();
-    keyWatch.takeRecords();
-    resize();
-  }
-  // An author link longer than the bridge can carry becomes its own words, so it never looks openable.
-  function flattenLongLinks() {
-    if (!document.body) return false;
-    var changed = false;
-    document.querySelectorAll("a[href]").forEach(function (link) {
-      var href = link.getAttribute("href") || "";
-      if (href.length <= ADDRESS_MAX) return;
-      var parent = link.parentNode;
-      if (!parent) return;
-      while (link.firstChild) parent.insertBefore(link.firstChild, link);
-      parent.removeChild(link);
-      changed = true;
-    });
-    return changed;
-  }
-  var keyWatch = new MutationObserver(function () {
-    if (flattenLongLinks()) {
-      keyWatch.takeRecords();
-      sizeWatch.takeRecords();
-    }
-    if (keys.known || entries.known || addresses.on) linkWords();
-    tagPictures();
-    if (decorateDemos()) {
-      // A demo the body's own script added: its button is part of that change.
-      keyWatch.takeRecords();
-    }
-  });
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () {
-    flattenLongLinks();
-    decorateDemos();
-  }, { once: true });
-  else decorateDemos();
-  keyWatch.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
-  flattenLongLinks();
-  function keyOf(link) {
-    return link.getAttribute("data-inf-task");
-  }
-  // Only the two parts the window knows; an author's own link is the number part.
-  function partOf(link) {
-    return link.getAttribute("data-inf-key-part") === "project" ? "project" : "number";
-  }
-  function sameKey(one, other) {
-    return !!one && !!other && one !== other && keyOf(one) === keyOf(other) && one.parentNode === other.parentNode;
-  }
-  function openKey(link) {
-    post({ type: "task", gesture: "open", key: keyOf(link), part: partOf(link) });
-  }
-  function openEntry(link) {
-    post({ type: "entry", id: link.getAttribute("data-inf-entry") });
-  }
-  function leaveKey() {
-    var link = keys.rested;
-    if (!link) return;
-    keys.rested = null;
-    post({ type: "task", gesture: "leave", key: keyOf(link) });
-  }
-  function restKey(link) {
-    keys.rested = link;
-    var box = link.getBoundingClientRect();
-    post({ type: "task", gesture: "rest", key: keyOf(link), part: partOf(link), box: { top: box.top, right: box.right, bottom: box.bottom, left: box.left } });
-  }
-  function quietKey() {
-    if (!keys.rested) return false;
-    keys.quiet = keys.rested;
-    leaveKey();
-    return true;
-  }
-  document.addEventListener("pointerover", function (event) {
-    var link = keyLink(event.target);
-    // Coming in from outside the frame: the host has let go of whatever
-    // rested, and the pointer has left any key it was asked to keep quiet.
-    if (!event.relatedTarget) keys.quiet = null;
-    // From one part of a key to its other part: the next rest replaces this one.
-    if (link !== keys.rested && !(sameKey(link, keys.rested) && link !== keys.quiet)) leaveKey();
-    if (!link || link === keys.quiet) return;
-    restKey(link);
-  });
-  document.addEventListener("pointerout", function (event) {
-    var link = keyLink(event.target);
-    if (!link || (event.relatedTarget && link.contains(event.relatedTarget))) return;
-    if (link === keys.quiet) keys.quiet = null;
-    // Onto the key's other part, whose pointerover rests there instead.
-    if (link === keys.rested && sameKey(link, keyLink(event.relatedTarget))) return;
-    if (link === keys.rested) leaveKey();
-  });
-  document.addEventListener("pointerdown", function (event) {
-    if (keyLink(event.target)) quietKey();
-  }, true);
-  var quieted = null;
-  document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape" && quietKey()) quieted = event;
-    var link = keyLink(event.target);
-    if (event.key === "Enter" && link && link === event.target) {
-      event.preventDefault();
-      openKey(link);
-    }
-    var reference = entryLink(event.target);
-    if (event.key === "Enter" && reference && reference === event.target) {
-      event.preventDefault();
-      openEntry(reference);
-    }
-  }, true);`;
-  const DIAGRAM_WORDS_WAIT_MS = 500;
-  const FRAME_PICTURE_SCRIPT = `  var STRIP_SHOWN = ${PICTURE_STRIP_SHOWN};
-  function groupPictures(group) {
-    var pictures = [];
-    for (var i = 0; i < group.children.length; i++) {
-      if (group.children[i].tagName === "IMG") pictures.push(group.children[i]);
-    }
-    return pictures;
-  }
-  // The pictures of one part of the body, in reading order: its own pictures and
-  // drawings, never a drawing inside another.
-  function partPictures(holder) {
-    var found = holder.querySelectorAll("img, svg");
-    var pictures = [];
-    for (var i = 0; i < found.length; i++) {
-      if (!found[i].parentElement || !found[i].parentElement.closest("svg")) pictures.push(found[i]);
-    }
-    return pictures;
-  }
-  // The part of the body a picture is in, when the host marked its parts, and
-  // which of that part's pictures it is: a place marked in the viewer is a note
-  // on that part.
-  function withPart(element, picture) {
-    var holder = element.closest("[data-inf-target]");
-    var start = holder ? holder.getAttribute("data-inf-target") : null;
-    if (start === null || !/^\\d+$/.test(start)) return picture;
-    picture.part = Number(start);
-    if (holder !== element) {
-      var of = partPictures(holder).indexOf(element);
-      if (of >= 0) picture.of = of + 1;
-    }
-    return picture;
-  }
-  // The pictures a press on this one opens, and which of them it is: every
-  // picture of the body a press opens, in reading order (INF-7148), so a
-  // story's Before and After, each alone in its cell, are neighbours. A
-  // picture inside a control and a demo's poster are never in it: a press
-  // there does something else. Nor is the other theme's copy of a picture,
-  // which the frame stylesheet hides (data-inf-theme). Past the most one
-  // message carries, the set is the window around the pressed picture.
-  var MAX_PICTURES = ${FRAME_MAX_PICTURES};
-  function bodyPictures() {
-    var found = document.querySelectorAll("img");
-    var shownTheme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
-    var pictures = [];
-    for (var i = 0; i < found.length; i++) {
-      var picture = found[i];
-      if (picture.closest(PICTURE_CONTROL)) continue;
-      var themed = picture.closest("[data-inf-theme]");
-      if (themed && themed.getAttribute("data-inf-theme") !== shownTheme) continue;
-      var demo = demoOf(picture.closest("figure[data-inf-demo]"));
-      if (demo && demo.poster === picture) continue;
-      pictures.push(picture);
-    }
-    return pictures;
-  }
-  function pictureSet(picture) {
-    var members = bodyPictures();
-    var index = members.indexOf(picture);
-    if (index < 0) {
-      members = [picture];
-      index = 0;
-    }
-    if (members.length > MAX_PICTURES) {
-      var start = Math.min(Math.max(index - Math.floor(MAX_PICTURES / 2), 0), members.length - MAX_PICTURES);
-      members = members.slice(start, start + MAX_PICTURES);
-      index -= start;
-    }
-    return { index: index, pictures: members.map(describePicture) };
-  }
-  var WHERE_MAX = ${FRAME_PICTURE_WHERE_MAX};
-  function wordsOf(element) {
-    return (element.textContent || "").replace(/\\s+/g, " ").trim();
-  }
-  // What the card calls a picture's place, so the viewer can say which of two
-  // near-identical pictures is After: the header cell above its table column,
-  // counting spanned columns, else the nearest heading before it.
-  function whereOf(picture) {
-    var cell = picture.closest("td, th");
-    var table = cell ? cell.closest("table") : null;
-    var head = table ? table.querySelector("thead tr") || table.rows[0] : null;
-    if (head && head !== cell.parentElement) {
-      var column = 0;
-      for (var before = cell.previousElementSibling; before; before = before.previousElementSibling) column += before.colSpan || 1;
-      var at = 0;
-      for (var header = head.firstElementChild; header; header = header.nextElementSibling) {
-        at += header.colSpan || 1;
-        if (column >= at) continue;
-        var named = header.tagName === "TH" ? wordsOf(header) : "";
-        if (named) return named.slice(0, WHERE_MAX);
-        break;
-      }
-    }
-    var headings = document.querySelectorAll("h1, h2, h3, h4, h5, h6");
-    var nearest = "";
-    for (var i = 0; i < headings.length; i++) {
-      if (!(headings[i].compareDocumentPosition(picture) & Node.DOCUMENT_POSITION_FOLLOWING)) break;
-      nearest = wordsOf(headings[i]);
-    }
-    return nearest.slice(0, WHERE_MAX);
-  }
-  function describePicture(picture) {
-    var described = {
-      src: picture.currentSrc || picture.src,
-      alt: picture.getAttribute("alt") || "",
-      width: picture.naturalWidth || 0,
-      height: picture.naturalHeight || 0
-    };
-    var where = whereOf(picture);
-    if (where) described.where = where;
-    return withPart(picture, described);
-  }
-  // The set a note's mark is shown in: the picture its place names in its part.
-  function partPictureSet(holder, of) {
-    var picture = of ? partPictures(holder)[of - 1] : holder;
-    if (!picture) return null;
-    if (picture.tagName === "IMG") {
-      var demo = demoOf(picture.closest("figure[data-inf-demo]"));
-      return demo && demo.poster === picture ? null : pictureSet(picture);
-    }
-    if (picture.namespaceURI === SVG_SPACE && outermostDrawing(picture) === picture && isDiagram(picture)) {
-      return { index: 0, pictures: [drawingPicture(picture)] };
-    }
-    return null;
-  }
-  function openPicture(picture) {
-    var demo = demoOf(picture.closest("figure[data-inf-demo]"));
-    if (demo && demo.poster === picture) {
-      showDemo(demo, false);
-      return;
-    }
-    var set = pictureSet(picture);
-    post({ type: "image", index: set.index, pictures: set.pictures });
-  }
-  var DEMO_SOURCE = ${JSON.stringify(FRAME_DEMO_SOURCE)};
-  var DEMO_CAPTION_MAX = ${FRAME_DEMO_CAPTION_MAX};
-  function demoOf(figure) {
-    if (!figure || !figure.hasAttribute("data-inf-demo")) return null;
-    var src = figure.getAttribute("data-inf-demo") || "";
-    var poster = figure.querySelector("img");
-    if (src.indexOf(DEMO_SOURCE) !== 0 || !poster) return null;
-    return { figure: figure, src: src, poster: poster, sound: figure.getAttribute("data-inf-demo-sound") === "true" };
-  }
-  function demoMs(figure) {
-    var ms = Math.round(Number(figure.getAttribute("data-inf-demo-duration")));
-    return ms > 0 && ms < 600000 ? ms : 0;
-  }
-  function showDemo(demo, play) {
-    var caption = demo.figure.querySelector("figcaption");
-    var poster = demo.poster;
-    post({
-      type: "demo",
-      src: demo.src,
-      play: play,
-      sound: demo.sound,
-      durationMs: demoMs(demo.figure),
-      caption: caption ? (caption.textContent || "").replace(/\\s+/g, " ").trim().slice(0, DEMO_CAPTION_MAX) : "",
-      poster: {
-        src: poster.currentSrc || poster.src,
-        alt: poster.getAttribute("alt") || "",
-        width: poster.naturalWidth || 0,
-        height: poster.naturalHeight || 0
-      }
-    });
-  }
-  // Each verified demo gets its Play button, with the recording's length,
-  // under its poster: drawn with the body, so it is part of its first drawing.
-  // A figure is done only once it has its button: the parser can pause after
-  // the figure's start tag, before its poster, and the next change draws it.
-  function decorateDemos() {
-    if (!document.body) return false;
-    var figures = document.querySelectorAll("figure[data-inf-demo]:not([data-inf-demo-ready])");
-    var drawn = false;
-    for (var i = 0; i < figures.length; i++) {
-      var demo = demoOf(figures[i]);
-      if (!demo) continue;
-      figures[i].setAttribute("data-inf-demo-ready", "");
-      var seconds = Math.max(1, Math.round(demoMs(demo.figure) / 1000));
-      var button = document.createElement("button");
-      button.type = "button";
-      button.setAttribute("data-inf-demo-play", "");
-      button.setAttribute("aria-label", "Play the demo" + (demo.sound ? " with sound" : "") + ", " + seconds + (seconds === 1 ? " second" : " seconds"));
-      button.textContent = "Play · " + seconds + " s" + (demo.sound ? " · sound" : "");
-      demo.poster.insertAdjacentElement("afterend", button);
-      drawn = true;
-    }
-    return drawn;
-  }
-  var PICTURE_CONTROL = "a, button, summary, label, [data-inf-action]";
-  var UNSHOWN_PICTURE = ".inf-pictures > img:nth-of-type(n+7)";
-  // A diagram (INF-3107): an inline drawing a press opens in the picture
-  // viewer, as a picture does - the outermost drawing in a figure, or one
-  // drawn the width of what holds it. A small mark beside words, a drawing
-  // inside a control and one in a caption are not diagrams.
-  var DRAWING_CONTROL = PICTURE_CONTROL + ", input, select, textarea, figcaption, [data-inf-tradeoff-pick]";
-  // A diagram's words: its drawn text, or an HTML text box inside it.
-  var DRAWING_WORDS = "text, foreignObject";
-  function outermostDrawing(element) {
-    var drawing = element && element.closest ? element.closest("svg") : null;
-    while (drawing && drawing.parentElement && drawing.parentElement.closest("svg")) {
-      drawing = drawing.parentElement.closest("svg");
-    }
-    return drawing;
-  }
-  function isDiagram(drawing) {
-    if (!drawing || drawing.closest(DRAWING_CONTROL)) return false;
-    var figure = drawing.closest("figure");
-    if (figure && !figure.hasAttribute("data-inf-demo")) return true;
-    var holder = drawing.parentElement;
-    if (!holder) return false;
-    var space = getComputedStyle(holder);
-    if (/^(inline|contents|none)/.test(space.display)) return false;
-    var room = holder.clientWidth - (parseFloat(space.paddingLeft) || 0) - (parseFloat(space.paddingRight) || 0);
-    return room > 0 && drawing.getBoundingClientRect().width >= room - 1;
-  }
-  // The diagram as it stands, whole on its own: every element keeps the
-  // look the card gave it - the theme's colors, the author's classes, the
-  // stylesheet's type - written on the element, with the card's own faces
-  // for the families it uses, at its own size, one unit to a pixel. No
-  // script and no handler goes with it; the host shows it as a picture,
-  // which runs nothing and loads nothing.
-  var SVG_SPACE = "http://www.w3.org/2000/svg";
-  var DRAWING_LOOK = ${JSON.stringify(DRAWING_LOOK)};
-  var DRAWING_WORDS_LOOK = ${JSON.stringify(DRAWING_WORDS_LOOK)};
-  function lookOf(element, names, families) {
-    var computed = getComputedStyle(element);
-    var look = "";
-    for (var i = 0; i < names.length; i++) {
-      var value = computed.getPropertyValue(names[i]);
-      if (value) look += names[i] + ":" + value + ";";
-    }
-    computed.fontFamily.split(",").forEach(function (family) {
-      families[family.trim().replace(/^["']|["']$/g, "").toLowerCase()] = true;
-    });
-    return look;
-  }
-  function facesFor(families) {
-    var faces = "";
-    for (var i = 0; i < document.styleSheets.length; i++) {
-      var rules;
-      try { rules = document.styleSheets[i].cssRules; } catch (error) { continue; }
-      for (var j = 0; j < rules.length; j++) {
-        var rule = rules[j];
-        if (rule.type !== 5) continue;
-        var family = rule.style.getPropertyValue("font-family").trim().replace(/^["']|["']$/g, "").toLowerCase();
-        if (families[family]) faces += rule.cssText + "\\n";
-      }
-    }
-    return faces;
-  }
-  function drawingPicture(drawing) {
-    var copy = drawing.cloneNode(true);
-    var from = [drawing].concat(Array.prototype.slice.call(drawing.querySelectorAll("*")));
-    var to = [copy].concat(Array.prototype.slice.call(copy.querySelectorAll("*")));
-    var families = {};
-    var scripts = [];
-    for (var i = 0; i < from.length; i++) {
-      var element = to[i];
-      if (element.localName === "script") { scripts.push(element); continue; }
-      for (var a = element.attributes.length - 1; a >= 0; a--) {
-        if (/^on/i.test(element.attributes[a].name)) element.removeAttribute(element.attributes[a].name);
-      }
-      element.removeAttribute("tabindex");
-      element.removeAttribute("data-inf-picture");
-      element.setAttribute("style", lookOf(from[i], from[i].namespaceURI === SVG_SPACE ? DRAWING_LOOK : DRAWING_WORDS_LOOK, families));
-      // A still the stage part drew over shows in the picture, since the live
-      // drawing beside it does not travel (docs/card-authoring.md, "The app's own stage").
-      if (from[i].hasAttribute("data-inf-stage-still")) element.style.removeProperty("display");
-    }
-    scripts.forEach(function (script) { script.remove(); });
-    var box = drawing.viewBox && drawing.viewBox.baseVal;
-    var drawn = drawing.getBoundingClientRect();
-    var width = box && box.width > 0 ? box.width : drawn.width;
-    var height = box && box.height > 0 ? box.height : drawn.height;
-    if (!(box && box.width > 0 && box.height > 0)) copy.setAttribute("viewBox", "0 0 " + width + " " + height);
-    copy.setAttribute("width", String(width));
-    copy.setAttribute("height", String(height));
-    var faces = facesFor(families);
-    if (faces) {
-      var sheet = document.createElementNS(SVG_SPACE, "style");
-      sheet.textContent = faces;
-      copy.insertBefore(sheet, copy.firstChild);
-    }
-    var figure = drawing.closest("figure");
-    var caption = figure ? figure.querySelector("figcaption") : null;
-    var words = caption ? caption.textContent : (figure && figure.getAttribute("aria-label")) || drawing.getAttribute("aria-label") || "";
-    return withPart(drawing, {
-      src: ${JSON.stringify(DRAWING_SOURCE_PREFIX)} + encodeURIComponent(new XMLSerializer().serializeToString(copy)),
-      alt: (words || "").replace(/\\s+/g, " ").trim().slice(0, ${FRAME_PICTURE_ALT_MAX}),
-      width: Math.max(1, Math.round(width)),
-      height: Math.max(1, Math.round(height))
-    });
-  }
-  function openDrawing(drawing) {
-    post({ type: "image", index: 0, pictures: [drawingPicture(drawing)] });
-  }
-  // A mouse click on a diagram's words opens it only once a second click,
-  // which would select them, has had its time (outside issue #466): a press,
-  // the frame's focus leaving, or words selected meanwhile keep it shut.
-  var wordsWait = null;
-  function stopWaitingOnWords() {
-    clearTimeout(wordsWait);
-    wordsWait = null;
-  }
-  function openAfterWords(drawing) {
-    stopWaitingOnWords();
-    var was = getSelection();
-    var ends = [was.anchorNode, was.anchorOffset, was.focusNode, was.focusOffset];
-    wordsWait = setTimeout(function () {
-      wordsWait = null;
-      var now = getSelection();
-      var moved = [now.anchorNode, now.anchorOffset, now.focusNode, now.focusOffset].some(function (end, at) {
-        return end !== ends[at];
-      });
-      if (moved && String(now)) return;
-      if (drawing.isConnected) openDrawing(drawing);
-    }, ${DIAGRAM_WORDS_WAIT_MS});
-  }
-  window.addEventListener("blur", function (event) {
-    if (event.target === window) stopWaitingOnWords();
-  });
-  function tagPictures() {
-    decorateSounds();
-    if (!caps.pictures || !document.body) return;
-    var pictures = document.querySelectorAll("img:not([data-inf-picture]):not([tabindex])");
-    var tagged = false;
-    for (var i = 0; i < pictures.length; i++) {
-      var picture = pictures[i];
-      if (picture.closest(PICTURE_CONTROL) || picture.matches(UNSHOWN_PICTURE)) continue;
-      picture.setAttribute("data-inf-picture", "");
-      picture.setAttribute("tabindex", "0");
-      tagged = true;
-    }
-    var drawings = document.querySelectorAll("svg:not([data-inf-picture]):not([tabindex])");
-    for (var d = 0; d < drawings.length; d++) {
-      var drawing = drawings[d];
-      if (outermostDrawing(drawing) !== drawing || !isDiagram(drawing)) continue;
-      drawing.setAttribute("data-inf-picture", "");
-      drawing.setAttribute("tabindex", "0");
-      tagged = true;
-    }
-    if (!tagged) return;
-    // The same pictures in the same place: a stop for the keyboard is not the body changing.
-    sizeWatch.takeRecords();
-  }
-  function moreTileIndex(group, x, y) {
-    var pictures = groupPictures(group);
-    if (pictures.length <= STRIP_SHOWN) return -1;
-    var tile = getComputedStyle(group, "::after");
-    if (tile.content === "none" || tile.display === "none") return -1;
-    var last = pictures[STRIP_SHOWN - 1];
-    var lastBox = last.getBoundingClientRect();
-    var box = group.getBoundingClientRect();
-    var width = parseFloat(tile.width) || 0;
-    var height = parseFloat(tile.height) || 0;
-    var left = lastBox.right + (parseFloat(getComputedStyle(group).columnGap) || 0);
-    var top = lastBox.top;
-    if (left + width > box.right + 0.5) {
-      left = box.left;
-      top = lastBox.bottom + (parseFloat(getComputedStyle(last).marginBottom) || 0);
-    }
-    return x >= left && x <= left + width && y >= top && y <= top + height ? STRIP_SHOWN : -1;
-  }`;
-  const WEBKIT_HIGHLIGHT_DELAY_MS = 120;
-  const FRAME_PRESS_SCRIPT = `  var press = { held: null, released: null, acted: false };
-  var PRESS_OWN = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image]), textarea, select, option, [contenteditable]:not([contenteditable=false]), video, audio, canvas, [draggable=true]";
-  var PRESS_CONTROL = "a[href], button, label, summary, input, [role=button], [data-inf-action], [data-inf-draft], [data-inf-log], [data-inf-demo-play], img, svg";
-  function takesOwnTouches(element) {
-    for (var at = element; at && at.nodeType === 1; at = at.parentElement) {
-      var action = getComputedStyle(at).touchAction;
-      if (action && action !== "auto" && action !== "manipulation") return true;
-    }
-    return false;
-  }
-  function pressMoved() {
-    press.held = null;
-    press.released = null;
-  }
-  function pressClick(held, at) {
-    var activation = navigator.userActivation;
-    if (activation && !activation.isActive && held.target.closest("[data-inf-picture]")) return;
-    press.acted = true;
-    held.target.dispatchEvent(new MouseEvent("click", {
-      bubbles: true, cancelable: true, composed: true, view: window, detail: 1,
-      screenX: at.screenX, screenY: at.screenY, clientX: at.clientX, clientY: at.clientY
-    }));
-  }
-  window.addEventListener("pointerdown", function (event) {
-    press.acted = false;
-    press.held = null;
-    press.released = null;
-    var target = event.target;
-    if (!event.isTrusted || event.pointerType === "mouse" || !event.isPrimary || !target || target.nodeType !== 1) return;
-    if (target.closest(PRESS_OWN) || takesOwnTouches(target)) return;
-    var control = target.closest(PRESS_CONTROL);
-    var points = annotation.enabled && annotation.mode && !!annotationPart(target);
-    press.held = { id: event.pointerId, at: event.timeStamp, target: target, area: control || target, control: !!control, points: points, selection: String(getSelection()), clicked: false, touched: false };
-  }, true);
-  window.addEventListener("pointercancel", function (event) {
-    if (press.held && press.held.id === event.pointerId) press.held = null;
-  }, true);
-  ["touchstart", "touchmove"].forEach(function (type) {
-    window.addEventListener(type, function (event) {
-      if (!press.held || !event.isTrusted) return;
-      if (event.defaultPrevented) press.held = null;
-      else press.held.touched = true;
-    }, { passive: true });
-  });
-  window.addEventListener("pointerup", function (event) {
-    var held = press.held;
-    press.held = null;
-    if (!held || !event.isTrusted || event.pointerId !== held.id || held.clicked || !held.target.isConnected) return;
-    if (!held.points && event.timeStamp - held.at < ${WEBKIT_HIGHLIGHT_DELAY_MS}) return;
-    var under = document.elementFromPoint(event.clientX, event.clientY);
-    if (!under || !held.area.contains(under)) return;
-    var selection = String(getSelection());
-    if (!held.control && selection && selection !== held.selection) return;
-    if (held.points && selection) getSelection().removeAllRanges();
-    var at = { screenX: event.screenX, screenY: event.screenY, clientX: event.clientX, clientY: event.clientY };
-    if (held.touched) press.released = { held: held, at: at };
-    else pressClick(held, at);
-  }, true);
-  window.addEventListener("touchend", function (event) {
-    var released = press.released;
-    press.released = null;
-    if (!released || !event.isTrusted || event.defaultPrevented || released.held.clicked || !released.held.target.isConnected) return;
-    pressClick(released.held, released.at);
-  }, { passive: true });
-  window.addEventListener("touchcancel", function () { press.released = null; }, { passive: true });
-  window.addEventListener("click", function (event) {
-    if (!event.isTrusted) return;
-    if (press.held) press.held.clicked = true;
-    if (press.released) press.released.held.clicked = true;
-    if (!press.acted) return;
-    press.acted = false;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-  }, true);
-  window.addEventListener("keydown", function () { press.acted = false; }, true);
-`;
-  const FRAME_SOUND_SCRIPT = `  // A clip's length as the strip's clock shows it, m:ss, and in words.
-  var soundClock = function (ms) {
-    var whole = Math.max(1, Math.round(ms / 1000));
-    return Math.floor(whole / 60) + ":" + String(whole % 60).padStart(2, "0");
-  };
-  var soundWords = function (ms) {
-    var whole = Math.max(1, Math.round(ms / 1000));
-    var minutes = Math.floor(whole / 60);
-    var seconds = whole % 60;
-    var said = [];
-    if (minutes) said.push(minutes + (minutes === 1 ? " minute" : " minutes"));
-    if (seconds) said.push(seconds + (seconds === 1 ? " second" : " seconds"));
-    return said.join(" ");
-  };
-  var decorateSounds = function () {
-    if (!caps.sound || !document.body) return;
-    var figures = document.querySelectorAll("figure[data-inf-sound]:not([data-inf-sound-ready])");
-    for (var i = 0; i < figures.length; i++) {
-      var figure = figures[i];
-      var src = figure.getAttribute("data-inf-sound") || "";
-      if (src.indexOf(${JSON.stringify(FRAME_DEMO_SOURCE)}) !== 0) continue;
-      figure.setAttribute("data-inf-sound-ready", "");
-      var ms = Math.round(Number(figure.getAttribute("data-inf-sound-duration")));
-      ms = ms > 0 ? ms : 0;
-      var button = document.createElement("button");
-      button.type = "button";
-      button.setAttribute("data-inf-sound-play", "");
-      button.setAttribute("aria-label", ms ? "Listen, " + soundWords(ms) : "Listen");
-      button.textContent = ms ? "Listen \\u00b7 " + soundClock(ms) : "Listen";
-      listen.call(button, "click", function (event) {
-        var at = event.currentTarget.closest("figure[data-inf-sound]");
-        if (!at) return;
-        var caption = at.querySelector("figcaption");
-        post({
-          type: "sound",
-          src: at.getAttribute("data-inf-sound") || "",
-          caption: caption ? (caption.textContent || "").replace(/\\s+/g, " ").trim().slice(0, ${FRAME_DEMO_CAPTION_MAX}) : "",
-          durationMs: Math.max(0, Math.round(Number(at.getAttribute("data-inf-sound-duration"))) || 0)
-        });
-      });
-      figure.insertBefore(button, figure.firstChild);
-    }
-  };
-`;
-  const FRAME_VISUAL_SCRIPT = `
-  var visual = { on: false, mode: "off", vim: false, page: 400, a: null, c: null, goal: null, caret: null, cursor: null, kept: null, clicked: null, typingFrom: null, typingField: null };
-  var VISUAL_ANY = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down", Home: "first", End: "last", PageUp: "page-up", PageDown: "page-down" };
-  var VISUAL_VIM = { w: "word", b: "back", e: "end", "0": "line-start", "$": "line-end", "{": "part-back", "}": "part", o: "swap" };
-  var VISUAL_PARTS = "p,li,dt,dd,pre,blockquote,h1,h2,h3,h4,h5,h6,figcaption,summary,td,th,legend,label";
-  function visualWords() {
-    var walk = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
-    var node, text = "", nodes = [], starts = [], block = null, shown = new Map();
-    while ((node = walk.nextNode())) {
-      var element = node.parentElement;
-      if (!element || !node.data) continue;
-      var ok = shown.get(element);
-      // A charted option's label sits in a clipped 1 px box; its words on the chart stand for it.
-      if (ok === undefined) { ok = findShown(element) && element.getClientRects().length > 0 && !element.closest("[data-inf-tradeoff-charted]"); shown.set(element, ok); }
-      if (!ok) continue;
-      // The line break between two blocks lays out at no size, and a cursor drawn there is a 0 px block at the body's top-left.
-      if (!/\\S/.test(node.data)) { var drawn = document.createRange(); drawn.selectNodeContents(node); if (!drawn.getClientRects().length) continue; }
-      var at = element.closest(FIND_BLOCK);
-      if (nodes.length && at !== block) text += "\\n";
-      block = at;
-      nodes.push(node);
-      starts.push(text.length);
-      text += node.data;
-    }
-    return { text: text, nodes: nodes, starts: starts };
-  }
-  function visualHas(words, i) {
-    for (var k = 0; k < words.nodes.length; k++) {
-      if (i < words.starts[k]) return false;
-      if (i < words.starts[k] + words.nodes[k].data.length) return true;
-    }
-    return false;
-  }
-  // The nearest character at or after i (step 1), or at or before it (step -1).
-  function visualChar(words, i, step) {
-    for (var at = i; at >= 0 && at < words.text.length; at += step) if (visualHas(words, at)) return at;
-    return null;
-  }
-  function visualPoint(words, i) {
-    for (var k = 0; k < words.nodes.length; k++) {
-      var end = words.starts[k] + words.nodes[k].data.length;
-      if (i >= words.starts[k] && i <= end) return { node: words.nodes[k], offset: i - words.starts[k] };
-    }
-    return null;
-  }
-  // The index a DOM boundary falls at: in a text node read, or the first read after it.
-  function visualIndex(words, node, offset) {
-    var k = words.nodes.indexOf(node);
-    if (k >= 0) return words.starts[k] + Math.min(offset, node.data.length);
-    var range = document.createRange();
-    try { range.setStart(node, offset); } catch (e) { return null; }
-    for (k = 0; k < words.nodes.length; k++) if (range.comparePoint(words.nodes[k], 0) >= 0) return words.starts[k];
-    return words.text.length;
-  }
-  function visualAfter(words, i) {
-    var code = words.text.charCodeAt(i);
-    return code >= 0xd800 && code <= 0xdbff ? i + 2 : i + 1;
-  }
-  function visualIndexOf(words, point) {
-    return point && point.node.isConnected ? visualIndex(words, point.node, point.offset) : null;
-  }
-  function visualSegments(words) {
-    var out = [];
-    if (globalThis.Intl && Intl.Segmenter) {
-      var segments = new Intl.Segmenter(undefined, { granularity: "word" }).segment(words.text);
-      for (var part of segments) if (/\\S/.test(part.segment)) out.push([part.index, part.index + part.segment.length]);
-    } else {
-      var run = /\\S+/g, found;
-      while ((found = run.exec(words.text))) out.push([found.index, found.index + found[0].length]);
-    }
-    return out;
-  }
-  function visualLineMove(words, i, direction, granularity) {
-    var point = visualPoint(words, i), selection = window.getSelection();
-    if (!point || !selection) return null;
-    selection.collapse(point.node, point.offset);
-    selection.modify("move", direction, granularity);
-    return visualIndex(words, selection.focusNode, selection.focusOffset);
-  }
-  function visualCharBox(words, i) {
-    var start = visualPoint(words, i), end = visualPoint(words, visualAfter(words, i));
-    if (!start || !end) return null;
-    var range = document.createRange();
-    range.setStart(start.node, start.offset); range.setEnd(end.node, end.offset);
-    var rects = range.getClientRects();
-    return rects.length ? rects[rects.length - 1] : range.getBoundingClientRect();
-  }
-  function visualPartStarts(words) {
-    var parts = annotationParts();
-    if (!parts.length) parts = Array.from(document.body.querySelectorAll(VISUAL_PARTS)).filter(function (el) { return el.getClientRects().length; });
-    var starts = [];
-    parts.forEach(function (el) {
-      var range = document.createRange(); range.selectNodeContents(el);
-      var at = visualChar(words, visualIndex(words, range.startContainer, range.startOffset), 1);
-      if (at !== null && starts.indexOf(at) < 0) starts.push(at);
-    });
-    return starts.sort(function (x, y) { return x - y; });
-  }
-  // Vertical step that preserves visual.goal across shorter lines, as Vim's j and k do.
-  function visualLineStep(words, c, dir) {
-    var here = visualCharBox(words, c);
-    var goalX = visual.goal !== null ? visual.goal : (here ? here.left + here.width / 2 : null);
-    var target = null;
-    var moved = visualLineMove(words, c, dir < 0 ? "backward" : "forward", "line");
-    if (moved !== null) {
-      // When selection.modify lands at the end of a shorter block, moved points at the "\\n" after it: step back onto that line.
-      var cand = visualHas(words, moved)
-        ? moved
-        : moved > 0 && visualHas(words, moved - 1)
-          ? moved - 1
-          : visualChar(words, moved, 1);
-      if (cand !== null && cand !== c) {
-        var cBox = visualCharBox(words, cand);
-        // An empty box reads top 0, which always passes going up.
-        if (cBox && cBox.height && (!here || (dir > 0 ? cBox.top >= here.top + 4 : cBox.top <= here.top - 4))) target = cand;
-      }
-    }
-    if (target === null && here) {
-      for (var j = c + dir; j >= 0 && j < words.text.length; j += dir) {
-        if (!visualHas(words, j)) continue;
-        var jBox = visualCharBox(words, j);
-        if (!jBox || !jBox.height) continue;
-        if (dir > 0 ? jBox.top >= here.top + 4 : jBox.top <= here.top - 4) { target = j; break; }
-      }
-    }
-    if (target === null) { visual.goal = goalX; return c; }
-    var tBox = visualCharBox(words, target);
-    if (!tBox || goalX === null) { visual.goal = goalX; return target; }
-    var best = target, bestGap = Math.abs(tBox.left + tBox.width / 2 - goalX);
-    for (var s = -1; s <= 1; s += 2) {
-      for (var k = target + s; k >= 0 && k < words.text.length; k += s) {
-        if (!visualHas(words, k)) { if (words.text[k] === "\\n") break; continue; }
-        var kBox = visualCharBox(words, k);
-        if (!kBox || Math.abs(kBox.top - tBox.top) >= 4) break;
-        var gap = Math.abs(kBox.left + kBox.width / 2 - goalX);
-        if (gap < bestGap) { bestGap = gap; best = k; }
-      }
-    }
-    visual.goal = goalX;
-    return best;
-  }
-  function visualSolid(words, from, step) {
-    for (var at = from; at >= 0 && at < words.text.length; at += step) {
-      if (visualHas(words, at) && /\\S/.test(words.text[at])) return at;
-    }
-    return visualChar(words, from, step);
-  }
-  function visualMoveTo(words, c, how) {
-    var first = visualSolid(words, 0, 1), last = visualSolid(words, words.text.length - 1, -1), to = null, i;
-    if (how !== "up" && how !== "down") visual.goal = null;
-    if (how === "left") to = visualChar(words, c - 1, -1);
-    else if (how === "right") to = visualChar(words, visualAfter(words, c), 1);
-    else if (how === "first") to = first;
-    else if (how === "last") to = last;
-    else if (how === "up" || how === "down") {
-      to = visualLineStep(words, c, how === "down" ? 1 : -1);
-    } else if (how === "page-up" || how === "page-down") {
-      var from = visualCharBox(words, c), at = c, dir = how === "page-down" ? 1 : -1;
-      for (i = 0; i < 400; i++) {
-        var next = visualLineStep(words, at, dir);
-        if (next === null || next === at) break;
-        at = next;
-        var box = visualCharBox(words, at);
-        if (from && box && Math.abs(box.top - from.top) >= visual.page) break;
-      }
-      visual.goal = null;
-      to = at;
-    } else if (how === "line-start") {
-      var start = visualLineMove(words, c, "backward", "lineboundary");
-      to = start === null ? null : visualChar(words, start, 1);
-    } else if (how === "line-end") {
-      var end = visualLineMove(words, visualAfter(words, c), "forward", "lineboundary");
-      to = end === null ? null : visualChar(words, end - 1, -1);
-    } else if (how === "word" || how === "back" || how === "end") {
-      var segments = visualSegments(words);
-      for (i = 0; i < segments.length; i++) {
-        if (how === "word" && segments[i][0] > c) { to = segments[i][0]; break; }
-        if (how === "end" && segments[i][1] - 1 > c) { to = segments[i][1] - 1; break; }
-        if (how === "back" && segments[i][0] < c) to = segments[i][0];
-      }
-      if (to === null) to = how === "back" ? first : last;
-      else to = visualChar(words, to, how === "end" ? -1 : 1);
-    } else if (how === "part" || how === "part-back") {
-      var parts = visualPartStarts(words);
-      for (i = 0; i < parts.length; i++) {
-        if (how === "part" && parts[i] > c) { to = parts[i]; break; }
-        if (how === "part-back" && parts[i] < c) to = parts[i];
-      }
-      if (to === null) to = how === "part" ? last : first;
-    }
-    return to === null ? c : to;
-  }
-  function cursorReachableOptions(name, kind) {
-    var options = [], all = document.getElementsByName(name);
-    for (var i = 0; i < all.length; i++) if (kindOf(all[i]) === kind && reachable(all[i])) options.push(all[i]);
-    return options;
-  }
-  function cursorOptionAt(words, c) {
-    var pt = visualPoint(words, c), el = pt && pt.node.parentElement;
-    if (!el) return null;
-    var label = el.closest("label");
-    var ctrl = label && label.control ? label.control : null;
-    if (!ctrl) {
-      var mark = el.closest("[data-inf-tradeoff-pick]");
-      if (mark) ctrl = tradeoffChoice(mark);
-    }
-    if (!ctrl) {
-      var part = el.closest("[data-inf-plan-part]");
-      if (part) ctrl = part.querySelector('input[type="checkbox"], input[type="radio"]');
-    }
-    if (!ctrl || !ctrl.name || !reachable(ctrl)) return null;
-    var kind = kindOf(ctrl);
-    if (kind !== "radio" && kind !== "checkbox") return null;
-    return { control: ctrl, kind: kind, name: ctrl.name, options: cursorReachableOptions(ctrl.name, kind) };
-  }
-  function cursorQuestionAt(words, c) {
-    var opt = cursorOptionAt(words, c);
-    var list = askable();
-    if (opt) {
-      for (var i = 0; i < list.length; i++) if (list[i].name === opt.name) return { index: i, group: list[i], opt: opt };
-    }
-    var pt = visualPoint(words, c), el = pt && pt.node.parentElement;
-    if (!el) return null;
-    var label = el.closest("label");
-    if (label && label.control && label.control.name) {
-      for (var j = 0; j < list.length; j++) if (list[j].name === label.control.name) return { index: j, group: list[j], opt: null };
-    }
-    var holder = el.closest('fieldset, [role="group"], [role="radiogroup"]');
-    if (holder) {
-      for (var k = 0; k < list.length; k++) {
-        if (list[k].controls.some(function (ctrl) { return holderOf(ctrl) === holder; })) return { index: k, group: list[k], opt: null };
-      }
-    }
-    return null;
-  }
-  function cursorFieldAt(words, c) {
-    var opt = cursorOptionAt(words, c);
-    if (opt && isWriteIn(opt.control) && opt.control.checked) {
-      var wf = form.fields.get(opt.control);
-      if (wf && !wf.hidden && !wf.disabled) return wf;
-    }
-    var pt = visualPoint(words, c), el = pt && pt.node.parentElement;
-    if (!el) return null;
-    var label = el.closest("label");
-    var ctrl = label && label.control ? label.control : el.closest("input, textarea, select");
-    if (!ctrl || ctrl.disabled || boxless(ctrl)) return null;
-    var kind = kindOf(ctrl);
-    if (kind === "text" || kind === "select") return ctrl;
-    return null;
-  }
-  function cursorActionAt(words, c) {
-    var pt = visualPoint(words, c), el = pt && pt.node.parentElement;
-    if (!el) return null;
-    return el.closest("a[href], button, [data-inf-action], [data-inf-draft], [data-inf-log], [data-inf-task], [data-inf-entry], summary");
-  }
-  // The words a tradeoff chart draws for a charted option, where the cursor lands in its place.
-  function chartMarkOf(control) {
-    if (!control.hasAttribute("data-inf-tradeoff-charted")) return null;
-    var scope = control.closest("fieldset") || document;
-    var marks = scope.querySelectorAll("[data-inf-tradeoff-pick]");
-    for (var i = 0; i < marks.length; i++) if (tradeoffChoice(marks[i]) === control) return marks[i].querySelector("[data-inf-tradeoff-words]") || marks[i];
-    return null;
-  }
-  function cursorControlStart(words, control) {
-    var target = chartMarkOf(control) || (control.labels && control.labels[0]) || holderOf(control) || control;
-    var range = document.createRange();
-    range.selectNodeContents(target);
-    var idx = visualChar(words, visualIndex(words, range.startContainer, range.startOffset), 1);
-    if (idx !== null) {
-      while (idx < words.text.length && visualHas(words, idx) && !/\\S/.test(words.text[idx])) idx++;
-      if (visualHas(words, idx)) return idx;
-    }
-    return visualChar(words, 0, 1);
-  }
-  // Draw the solid --accent cursor block at character c; focus stays on the card or its body.
-  function cursorDraw(words, c, extra) {
-    if (visual.caret) { visual.caret.remove(); visual.caret = null; }
-    var selection = window.getSelection();
-    if (selection && selection.rangeCount && !selection.isCollapsed) selection.removeAllRanges();
-    var pt = visualPoint(words, c), box = visualCharBox(words, c);
-    if (!pt || !box) return false;
-    visual.on = true; visual.mode = "cursor"; visual.a = null; visual.c = pt;
-    if (!visual.cursor) {
-      visual.cursor = document.createElement("div");
-      visual.cursor.setAttribute("data-inf-cursor", "");
-      visual.cursor.setAttribute("aria-hidden", "true");
-      document.documentElement.appendChild(visual.cursor);
-    }
-    var parentEl = pt.node.parentElement;
-    var style = visual.cursor.style;
-    style.left = box.left + window.scrollX + "px";
-    style.top = box.top + window.scrollY + "px";
-    style.width = Math.max(box.width, 6) + "px";
-    style.height = box.height + "px";
-    style.lineHeight = box.height + "px";
-    if (parentEl) {
-      var cs = getComputedStyle(parentEl);
-      style.fontFamily = cs.fontFamily;
-      style.fontSize = cs.fontSize;
-      style.fontWeight = cs.fontWeight;
-    }
-    var ch = words.text.slice(c, visualAfter(words, c));
-    visual.cursor.textContent = /\\S/.test(ch) ? ch : " ";
-    var opt = cursorOptionAt(words, c);
-    var fld = !form.locked ? cursorFieldAt(words, c) : null;
-    var msg = { type: "visual-moved", top: Math.max(0, box.top + window.scrollY), height: Math.max(0, box.height), mode: "cursor", options: opt ? Math.min(opt.options.length, 9) : 0, field: !!(fld && fld.tagName !== "SELECT") };
-    if (extra && extra.focus) msg.focus = extra.focus;
-    if (extra && extra.carry) msg.carry = true;
-    post(msg);
-    return true;
-  }
-  // The selection drawn from the two characters, each inside it, its moving end at c.
-  function visualDraw(words, a, c, extra) {
-    if (visual.cursor) { visual.cursor.remove(); visual.cursor = null; }
-    var selection = window.getSelection();
-    var base = visualPoint(words, c >= a ? a : visualAfter(words, a));
-    var extent = visualPoint(words, c >= a ? visualAfter(words, c) : c);
-    if (!selection || !base || !extent) return false;
-    selection.setBaseAndExtent(base.node, base.offset, extent.node, extent.offset);
-    visual.on = true; visual.mode = "visual";
-    visual.a = visualPoint(words, a); visual.c = visualPoint(words, c);
-    var box = visualCharBox(words, c);
-    if (!visual.caret) {
-      visual.caret = document.createElement("div");
-      visual.caret.setAttribute("data-inf-visual-caret", "");
-      visual.caret.setAttribute("aria-hidden", "true");
-      document.documentElement.appendChild(visual.caret);
-    }
-    if (box) {
-      var style = visual.caret.style;
-      style.left = (c >= a ? box.right : box.left - 2) + window.scrollX + "px";
-      style.top = box.top + window.scrollY + "px";
-      style.height = box.height + "px";
-      var msg = { type: "visual-moved", top: Math.max(0, box.top + window.scrollY), height: Math.max(0, box.height), mode: "visual", options: 0 };
-      if (extra && extra.focus) msg.focus = extra.focus;
-      post(msg);
-    }
-    selectedAnnotation();
-    return true;
-  }
-  // Words an earlier mode left selected are not the pointer's: v starts on the find match or the words in view instead.
-  function visualKeptStill(range) {
-    var kept = visual.kept;
-    return !!kept && kept.compareBoundaryPoints(Range.START_TO_START, range) === 0 && kept.compareBoundaryPoints(Range.END_TO_END, range) === 0;
-  }
-  function visualNodeBox(node) {
-    var range = document.createRange();
-    range.selectNodeContents(node);
-    return range.getBoundingClientRect();
-  }
-  // Scan in document order, not by halving: side-by-side columns or SVG labels put later nodes higher,
-  // so box edges are not sorted by node order.
-  // visualWords already reads every element's box, so one more box per node keeps the same order of cost.
-  function visualFirstInView(words, top) {
-    for (var k = 0; k < words.nodes.length; k++) {
-      if (visualNodeBox(words.nodes[k]).bottom <= top) continue;
-      var start = words.starts[k], end = start + words.nodes[k].data.length;
-      for (var i = start; i < end; i++) {
-        if (!/\\S/.test(words.text[i])) continue;
-        var box = visualCharBox(words, i);
-        if (box && box.bottom > top) return i;
-      }
-    }
-    return visualSolid(words, 0, 1);
-  }
-  function visualLastInView(words, bottom) {
-    for (var k = words.nodes.length - 1; k >= 0; k--) {
-      if (visualNodeBox(words.nodes[k]).top > bottom) continue;
-      var start = words.starts[k], end = start + words.nodes[k].data.length;
-      for (var i = end - 1; i >= start; i--) {
-        if (!/\\S/.test(words.text[i])) continue;
-        var box = visualCharBox(words, i);
-        if (box && box.bottom <= bottom) return i;
-      }
-    }
-    return visualSolid(words, 0, 1);
-  }
-  function visualStart(data) {
-    var words = visualWords(), a = null, c = null;
-    var wantMode = data.mode === "cursor" ? "cursor" : "visual";
-    visual.vim = data.vim === true;
-    visual.page = Number(data.page) > 0 ? Number(data.page) : 400;
-    visual.goal = null;
-    visual.typingFrom = null; visual.typingField = null;
-    if (wantMode === "cursor" && data.atWordsEnd === true) {
-      var keptEnd = visual.kept && visual.kept.endContainer.isConnected ? visual.kept : null;
-      if (keptEnd) {
-        c = visualChar(words, visualIndex(words, keptEnd.endContainer, keptEnd.endOffset) - 1, -1);
-      }
-      if (c === null) {
-        var selEnd = window.getSelection();
-        if (selEnd && selEnd.rangeCount && document.body && document.body.contains(selEnd.anchorNode)) {
-          var sr = selEnd.getRangeAt(0);
-          c = visualChar(words, visualIndex(words, sr.endContainer, sr.endOffset) - 1, -1);
-        }
-      }
-      if (c === null) c = visualFirstInView(words, Number(data.top) || 0);
-      visual.kept = null;
-      visual.clicked = null;
-      if (c === null) { post({ type: "visual-exit" }); return; }
-      cursorDraw(words, c);
-      return;
-    }
-    if (wantMode === "visual" && visual.mode === "cursor") {
-      var curAt = visualIndexOf(words, visual.c);
-      if (curAt !== null && visualHas(words, curAt)) {
-        a = curAt;
-        c = data.initialMove ? visualMoveTo(words, curAt, data.initialMove) : curAt;
-        if (document.activeElement === document.body || !document.activeElement) { document.body.tabIndex = -1; document.body.focus({ preventScroll: true }); }
-        visualDraw(words, a, c, { focus: "frame" });
-        return;
-      }
-    }
-    var selection = window.getSelection();
-    var lit = annotation.mode && annotation.current && !annotation.current.span ? document.querySelector('[data-inf-target="' + annotation.current.start + '"]') : null;
-    if (lit) {
-      var part = document.createRange(); part.selectNodeContents(lit);
-      a = c = visualChar(words, visualIndex(words, part.startContainer, part.startOffset), 1);
-      // Point at hands over to the words: it ends as its own Escape ends it.
-      annotation.mode = false; annotation.current = null; paintAnnotations();
-      post({ type: "point-exit" });
-    } else if (wantMode === "visual" && selection && selection.rangeCount && !selection.isCollapsed && document.body && document.body.contains(selection.anchorNode) && !visualKeptStill(selection.getRangeAt(0))) {
-      var range = selection.getRangeAt(0);
-      var low = visualChar(words, visualIndex(words, range.startContainer, range.startOffset), 1);
-      var high = visualChar(words, visualIndex(words, range.endContainer, range.endOffset) - 1, -1);
-      var backward = selection.anchorNode === range.endContainer && selection.anchorOffset === range.endOffset;
-      a = backward ? high : low; c = backward ? low : high;
-    } else if (wantMode === "visual" && finding.current && finding.current.startContainer.isConnected) {
-      a = visualChar(words, visualIndex(words, finding.current.startContainer, finding.current.startOffset), 1);
-      c = visualChar(words, visualIndex(words, finding.current.endContainer, finding.current.endOffset) - 1, -1);
-    } else if (visual.clicked && visual.clicked.node.isConnected) {
-      var cl = visualIndexOf(words, visual.clicked);
-      a = c = cl !== null ? visualChar(words, cl, 1) : null;
-    } else if (selection && selection.rangeCount && selection.isCollapsed && document.body && document.body.contains(selection.anchorNode) && !visualKeptStill(selection.getRangeAt(0))) {
-      var cr = selection.getRangeAt(0);
-      a = c = visualChar(words, visualIndex(words, cr.startContainer, cr.startOffset), 1);
-    }
-    if (a === null || c === null) {
-      a = c = visualFirstInView(words, Number(data.top) || 0);
-    }
-    if (a === null || c === null) { post({ type: "visual-exit" }); return; }
-    visual.clicked = null;
-    if (wantMode === "cursor") {
-      if (data.initialMove) c = visualMoveTo(words, c, data.initialMove);
-      cursorDraw(words, c);
-      return;
-    }
-    if (document.activeElement === document.body || !document.activeElement) { document.body.tabIndex = -1; document.body.focus({ preventScroll: true }); }
-    visualDraw(words, a, c);
-  }
-  function visualLeaveToCursor(atIndex) {
-    var words = visualWords();
-    var c = atIndex !== undefined && atIndex !== null ? atIndex : visualIndexOf(words, visual.c);
-    if (visual.caret) { visual.caret.remove(); visual.caret = null; }
-    window.getSelection()?.removeAllRanges();
-    if (annotation.current && annotation.current.span) { annotation.current = null; paintAnnotations(); }
-    visual.kept = null;
-    visual.goal = null;
-    if (c === null || !visualHas(words, c)) { visualEnd(false, true); return; }
-    cursorDraw(words, c, { focus: "card" });
-  }
-  // keep: the selection stays drawn, as when / opens find or the note popover opens.
-  function visualEnd(keep, tell) {
-    if (!visual.on) return;
-    visual.on = false; visual.mode = "off"; visual.a = null; visual.c = null; visual.goal = null;
-    if (visual.caret) { visual.caret.remove(); visual.caret = null; }
-    if (visual.cursor) { visual.cursor.remove(); visual.cursor = null; }
-    var selection = window.getSelection();
-    visual.kept = keep && selection && selection.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
-    if (!keep) {
-      window.getSelection()?.removeAllRanges();
-      if (annotation.current && annotation.current.span) { annotation.current = null; paintAnnotations(); }
-    }
-    if (tell) post({ type: "visual-exit" });
-  }
-  // n and N: in visual mode, moving end jumps to match's end; in cursor mode, cursor jumps to match's start.
-  function visualToMatch(range) {
-    var words = visualWords();
-    if (visual.mode === "cursor") {
-      var start = visualChar(words, visualIndex(words, range.startContainer, range.startOffset), 1);
-      if (start !== null) { visual.goal = null; cursorDraw(words, start); }
-      return;
-    }
-    var a = visualIndexOf(words, visual.a);
-    var c = visualChar(words, visualIndex(words, range.endContainer, range.endOffset) - 1, -1);
-    if (a === null || c === null) return;
-    visualDraw(words, a, c);
-  }
-  // V: Point at lights the part holding the cursor or moving end, and the mode ends there.
-  function visualToPart() {
-    var point = visual.c, el = point && point.node.isConnected ? annotationPart(point.node, true) : null;
-    visualEnd(false, true);
-    if (!el) return;
-    annotation.index = annotationParts().indexOf(el);
-    annotation.current = { start: Number(el.getAttribute("data-inf-target")) };
-    paintAnnotations();
-    el.scrollIntoView({ block: "nearest" });
-  }
-  function visualAct(how) {
-    var words = visualWords();
-    if (visual.mode === "cursor") {
-      var cur = visualIndexOf(words, visual.c);
-      if (cur === null || !visualHas(words, cur)) { visualEnd(false, true); return; }
-      cursorDraw(words, visualMoveTo(words, cur, how));
-      return;
-    }
-    var a = visualIndexOf(words, visual.a), c = visualIndexOf(words, visual.c);
-    if (a === null || c === null || !visualHas(words, a) || !visualHas(words, c)) { visualEnd(false, true); return; }
-    if (how === "swap") { visual.goal = null; visualDraw(words, c, a); }
-    else visualDraw(words, a, visualMoveTo(words, c, how));
-  }
-  function cursorEnterTyping(words, field, fromIndex) {
-    visual.typingFrom = visualPoint(words, fromIndex);
-    visual.typingField = field;
-    field.focus({ preventScroll: true });
-    var rect = field.getBoundingClientRect();
-    post({ type: "visual-moved", top: Math.max(0, rect.top + window.scrollY), height: Math.max(0, rect.height), focus: "frame" });
-    visualEnd(false, true);
-  }
-  function cursorStepQuestion(step, fromButtons, top, focusCard) {
-    var list = askable();
-    if (!list.length) return;
-    var words = visualWords();
-    var to = -1;
-    if (fromButtons) {
-      to = step > 0 ? 0 : list.length - 1;
-    } else {
-      var cur = visual.mode === "cursor" ? visualIndexOf(words, visual.c) : null;
-      var qHere = cur !== null ? cursorQuestionAt(words, cur) : null;
-      if (qHere) {
-        to = qHere.index + step;
-      } else {
-        var from = cur !== null ? cur : visualFirstInView(words, Number(top) || 0);
-        if (step > 0) {
-          to = list.length;
-          for (var i = 0; i < list.length; i++) {
-            var s = cursorControlStart(words, landing(list[i]));
-            if (s !== null && from !== null && s > from) { to = i; break; }
-          }
-          if (to === list.length && cur === null) to = 0;
-        } else {
-          to = 0;
-          for (var j = list.length - 1; j >= 0; j--) {
-            var p = cursorControlStart(words, landing(list[j]));
-            if (p !== null && from !== null && p < from) { to = j; break; }
-          }
-        }
-      }
-    }
-    if (to >= list.length) {
-      post({ type: "visual-moved", top: 0, height: 0, focus: "buttons" });
-      visualEnd(false, true);
-      return;
-    }
-    if (to < 0) to = 0;
-    var group = list[to];
-    form.current = group.name;
-    var control = landing(group);
-    for (var ancestor = control.parentElement; ancestor; ancestor = ancestor.parentElement) if (ancestor.tagName === "DETAILS") ancestor.open = true;
-    resize();
-    words = visualWords();
-    var landAt = cursorControlStart(words, control);
-    if (landAt === null) return;
-    visual.goal = null;
-    cursorDraw(words, landAt, fromButtons || focusCard ? { focus: "card" } : undefined);
-  }
-  function cursorScroll(data) {
-    if (visual.mode !== "cursor") return;
-    var words = visualWords(), c = visualIndexOf(words, visual.c);
-    if (c === null) return;
-    var box = visualCharBox(words, c);
-    var top = Number(data.top) || 0, page = Number(data.page) > 0 ? Number(data.page) : visual.page;
-    if (box && box.top >= top - 1 && box.bottom <= top + page + 1) return;
-    var next = null;
-    if (!box || box.top < top - 1) {
-      next = visualFirstInView(words, top);
-    } else {
-      next = visualLastInView(words, top + page + 1);
-      if (next !== null) {
-        var lineTop = visualCharBox(words, next).top;
-        while (next > 0 && visualHas(words, next - 1)) {
-          var pb = visualCharBox(words, next - 1);
-          if (!pb || Math.abs(pb.top - lineTop) >= 4) break;
-          next--;
-        }
-      }
-    }
-    if (next !== null) { visual.goal = null; cursorDraw(words, next, { carry: true }); }
-  }
-  // A cursor key sent by the window while focus stays on the card or its body.
-  function cursorKey(data) {
-    if (visual.mode !== "cursor") return;
-    if (Number(data.page) > 0) visual.page = Number(data.page);
-    var words = visualWords(), c = visualIndexOf(words, visual.c);
-    if (c === null || !visualHas(words, c)) { visualEnd(false, true); return; }
-    var key = data.key, shift = data.shift === true, repeat = data.repeat === true;
-    if (key === "Escape") { if (!repeat) visualEnd(false, true); return; }
-    if (shift && (key === "ArrowLeft" || key === "ArrowRight" || key === "ArrowUp" || key === "ArrowDown")) {
-      var next = visualMoveTo(words, c, VISUAL_ANY[key]);
-      if (document.activeElement === document.body || !document.activeElement) { document.body.tabIndex = -1; document.body.focus({ preventScroll: true }); }
-      visualDraw(words, c, next, { focus: "frame" });
-      return;
-    }
-    if (key.length === 1 && key >= "1" && key <= "9" && !form.locked) {
-      var qInfo = cursorQuestionAt(words, c);
-      if (qInfo) {
-        var kind = qInfo.opt ? qInfo.opt.kind : (qInfo.group.controls[0] ? kindOf(qInfo.group.controls[0]) : "");
-        if (kind === "radio" || kind === "checkbox") {
-          var opts = cursorReachableOptions(qInfo.group.name, kind);
-          var chosen = opts[Number(key) - 1];
-          if (chosen) {
-            if (!repeat) {
-              if (kind === "checkbox" || !chosen.checked) chosen.click();
-            }
-            var dest = cursorControlStart(words, chosen);
-            if (isWriteIn(chosen) && chosen.checked) {
-              var wf = form.fields.get(chosen);
-              if (wf) { cursorEnterTyping(words, wf, dest !== null ? dest : c); return; }
-            }
-            if (dest !== null) cursorDraw(words, dest);
-            return;
-          }
-        }
-      }
-    }
-    var opt = cursorOptionAt(words, c);
-    if (key === " " && opt && !form.locked) {
-      if (!repeat) {
-        if (opt.kind === "checkbox" || !opt.control.checked) opt.control.click();
-        if (isWriteIn(opt.control) && opt.control.checked) {
-          var swf = form.fields.get(opt.control);
-          if (swf) { cursorEnterTyping(words, swf, c); return; }
-        }
-      }
-      cursorDraw(words, c);
-      return;
-    }
-    if (key === "Enter") {
-      if (repeat) return;
-      if (opt && !form.locked) {
-        if (opt.kind === "checkbox") { cursorStepQuestion(1, false, data.top); return; }
-        if (!opt.control.checked) opt.control.click();
-        if (isWriteIn(opt.control)) {
-          var ewf = form.fields.get(opt.control);
-          if (ewf) { cursorEnterTyping(words, ewf, c); return; }
-        }
-        cursorStepQuestion(1, false, data.top);
-        return;
-      }
-      var field = cursorFieldAt(words, c);
-      if (field && !form.locked) {
-        if (field.tagName === "SELECT") {
-          cursorEnterTyping(words, field, c);
-          try { if (typeof field.showPicker === "function") field.showPicker(); } catch (e) {}
-        } else {
-          cursorEnterTyping(words, field, c);
-        }
-        return;
-      }
-      var action = cursorActionAt(words, c);
-      if (action) {
-        if (action.matches("a[href], [data-inf-task], [data-inf-entry], [data-inf-log]")) {
-          var ar = action.getBoundingClientRect();
-          post({ type: "visual-moved", top: Math.max(0, ar.top + window.scrollY), height: Math.max(0, ar.height), focus: "frame" });
-          action.click();
-          cursorDraw(words, c, { focus: "card" });
-        } else {
-          action.click();
-        }
-        return;
-      }
-      return;
-    }
-    if (key === "i" && !form.locked) {
-      var iField = cursorFieldAt(words, c);
-      if (iField && iField.tagName !== "SELECT") {
-        if (!repeat) cursorEnterTyping(words, iField, c);
-        return;
-      }
-    }
-    var how = VISUAL_ANY[key] || (visual.vim && Object.prototype.hasOwnProperty.call(VISUAL_VIM, key) ? VISUAL_VIM[key] : null);
-    if (!how && key === "h") how = "left";
-    else if (!how && key === "j") how = "down";
-    else if (!how && key === "k") how = "up";
-    else if (!how && key === "l") how = "right";
-    else if (!how && key === "G") how = "last";
-    if (how && how !== "swap") visualAct(how);
-  }
-  // A movement command's key from the host, while the mode is on (pressMove).
-  function visualMove(key) {
-    if (key === "Escape") {
-      if (visual.mode === "visual") visualLeaveToCursor();
-      else visualEnd(false, true);
-    } else if (VISUAL_ANY[key]) visualAct(VISUAL_ANY[key]);
-  }
-  window.addEventListener("keydown", function (event) {
-    if (!event.isTrusted || event.isComposing) return;
-    // Returning from typing in a field entered from the cursor: Esc puts the cursor back; Enter in a one-line field goes on.
-    if (visual.typingField && event.target === visual.typingField) {
-      var tk = event.key;
-      if (tk === "Escape" && !event.metaKey && !event.ctrlKey && !event.altKey) {
-        event.preventDefault(); event.stopImmediatePropagation();
-        if (!event.repeat) {
-          var fromPt = visual.typingFrom, fld = visual.typingField;
-          visual.typingFrom = null; visual.typingField = null;
-          fld.blur();
-          var tWords = visualWords(), backAt = visualIndexOf(tWords, fromPt);
-          cursorDraw(tWords, backAt !== null ? backAt : visualChar(tWords, 0, 1), { focus: "card" });
-        }
-        return;
-      }
-      if (tk === "Enter" && !event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey && visual.typingField.tagName !== "TEXTAREA") {
-        event.preventDefault(); event.stopImmediatePropagation();
-        if (!event.repeat) {
-          var efld = visual.typingField;
-          visual.typingFrom = null; visual.typingField = null;
-          efld.blur();
-          cursorStepQuestion(1, false, 0, true);
-        }
-        return;
-      }
-      return;
-    }
-    if (visual.mode !== "visual" || event.composedPath().some(typingControl)) return;
-    var key = event.key, bare = !event.metaKey && !event.ctrlKey && !event.altKey, how = null;
-    if (key === "Escape" || (event.ctrlKey && !event.metaKey && !event.altKey && (key === "[" || event.code === "BracketLeft"))) how = "leave";
-    else if (bare && VISUAL_ANY[key]) how = VISUAL_ANY[key];
-    else if (bare && key === "y") how = "copy";
-    else if (bare && visual.vim && Object.prototype.hasOwnProperty.call(VISUAL_VIM, key)) how = VISUAL_VIM[key];
-    else if (bare && !event.shiftKey && (key === "Enter" || key === "Tab") && annotation.enabled) how = "annotate";
-    if (!how) return;
-    // The bridge's own press and interaction listeners come after this one: say both before the key stops here.
-    framePressed(event); post({ type: "interaction" });
-    event.preventDefault(); event.stopImmediatePropagation();
-    if (how === "leave") { if (!event.repeat) visualLeaveToCursor(); }
-    else if (how === "copy") {
-      if (!event.repeat) {
-        var cWords = visualWords(), ca = visualIndexOf(cWords, visual.a), cc = visualIndexOf(cWords, visual.c);
-        document.execCommand("copy");
-        visualLeaveToCursor(ca !== null && cc !== null ? Math.min(ca, cc) : cc);
-      }
-    }
-    else if (how === "annotate") { if (!event.repeat && selectedAnnotation(true, true)) visualEnd(true, true); }
-    else visualAct(how);
-  }, true);
-  // Leaving the body ends visual mode with the words still selected: find, the popover, command search.
-  window.addEventListener("blur", function () {
-    visual.typingFrom = null; visual.typingField = null;
-    if (visual.mode === "visual") visualEnd(true, true);
-  });
-  document.addEventListener("pointerdown", function (event) {
-    if (!event.isTrusted) return;
-    visual.typingFrom = null; visual.typingField = null;
-    if (visual.mode === "visual") { visualEnd(true, true); visual.kept = null; }
-    else if (visual.mode === "cursor") { visualEnd(false, true); }
-  }, true);
-  document.addEventListener("pointerup", function (event) {
-    if (!event.isTrusted) return;
-    setTimeout(function () {
-      var sel = window.getSelection();
-      if (sel && sel.rangeCount && sel.isCollapsed && document.body && document.body.contains(sel.anchorNode)) {
-        visual.clicked = { node: sel.anchorNode, offset: sel.anchorOffset };
-      }
-    });
-  }, true);
-  var visualStyle = document.createElement("style");
-  visualStyle.textContent = "[data-inf-visual-caret]{position:absolute;width:2px;border-radius:1px;background:var(--accent);pointer-events:none;z-index:2147483647}[data-inf-cursor]{position:absolute;background:var(--accent);color:var(--bg-0);border-radius:2px;pointer-events:none;white-space:pre;text-align:center;overflow:hidden;z-index:2147483647}";
-  document.head.appendChild(visualStyle);
-`;
-  function transferReadValue(previous, next2) {
-    const reuse = [];
-    const compact = (before, after, key) => {
-      if (!Array.isArray(before)) return after;
-      const positions = /* @__PURE__ */ new Map();
-      before.forEach((item, index) => {
-        if (item !== null && typeof item === "object") positions.set(item, index);
-      });
-      const added = [];
-      const indices = after.map((item) => {
-        const index = item !== null && typeof item === "object" ? positions.get(item) : void 0;
-        if (index !== void 0) return index;
-        return -added.push(item);
-      });
-      if (added.length === after.length) return after;
-      reuse.push({ key, indices });
-      return added;
-    };
-    let value = next2;
-    if (Array.isArray(next2)) {
-      value = compact(previous, next2, null);
-    } else if (next2 && typeof next2 === "object" && previous && typeof previous === "object") {
-      const fields = { ...next2 };
-      for (const [key, field] of Object.entries(fields)) {
-        if (Array.isArray(field)) {
-          fields[key] = compact(previous[key], field, key);
-        }
-      }
-      if (reuse.length) value = fields;
-    }
-    return reuse.length ? { value, reuse } : { value };
-  }
-  const READ_VALUE_DECODER = `function (previous, message) {
-  var value = message.value;
-  (message.reuse || []).forEach(function (array) {
-    var before = array.key === null ? previous : previous[array.key];
-    var added = array.key === null ? value : value[array.key];
-    var items = array.indices.map(function (index) {
-      return index >= 0 ? before[index] : added[-index - 1];
-    });
-    if (array.key === null) value = items;
-    else Object.defineProperty(value, array.key, { value: items, enumerable: true, writable: true, configurable: true });
-  });
-  return value;
-}`;
-  const FRAME_BRIDGE_SCRIPT = `(function () {
-  var VERSION = ${FRAME_BRIDGE_VERSION};
-  var LABEL_MAX = ${CARD_QUESTION_LABEL_MAX};
-  var QUESTIONS_MAX_BYTES = ${CARD_QUESTIONS_MAX_BYTES};
-  var WRITTEN_MAX = ${CARD_WRITTEN_MAX};
-  ${FRAME_ANNOTATION_SCRIPT}
-  ${FRAME_FIND_SCRIPT}
-  ${FRAME_VISUAL_SCRIPT}
-  var nextId = 1;
-  var pending = {};
-  var subscriptions = {};
-  var receiveReadValue = ${READ_VALUE_DECODER};
-  var themeListeners = [];
-  var stateListeners = [];
-  var storeListeners = [];
-  var state = null;
-  var birthState = null;
-  var stateSeen = false;
-  var sized = false;
-  var initialized = false;
-  var documentId = Date.now().toString(36) + Math.random().toString(36).slice(2);
-  var capped = new WeakSet();
-  var theme = document.documentElement.getAttribute("data-theme") || "dark";
-  var form = { on: false, locked: false, fill: null, filling: false, applying: false, staged: {}, appliers: {}, waiting: {}, unshown: {}, touched: {}, first: new WeakMap(), last: "", steps: undefined, fields: new WeakMap(), current: null };
-  var KEY_IN_TEXT = new RegExp(${JSON.stringify(`${TASK_KEY_IN_TEXT}|${KNOWLEDGE_ID_IN_TEXT}`)}, "g");
-  var UNLINKED = "a, button, summary, input, select, option, textarea, script, style, svg, [role=button], [data-inf-action], [data-inf-draft], [contenteditable]";
-  var ADDRESS_IN_TEXT = new RegExp(${JSON.stringify(URL_IN_TEXT)}, "gi");
-  var ADDRESS_TRAILING = ${JSON.stringify(URL_TRAILING_PUNCTUATION)};
-  var ADDRESS_CLOSERS = ${JSON.stringify(URL_CLOSERS)};
-  var LOOPBACK_HOSTS = ${JSON.stringify(LOOPBACK_HOSTS)};
-  var LOCALHOST_SUFFIX = ${JSON.stringify(LOCALHOST_SUFFIX)};
-  var ADDRESS_MAX = ${FRAME_LINK_HREF_MAX};
-  var keys = { known: null, rested: null, quiet: null, lit: null };
-  var entries = { known: null };
-  var addresses = { on: false };
-  var caps = { pictures: false, escape: false, expand: false, sound: false };
-  var held = { element: null, start: null, end: null, direction: null };
-  var listen = EventTarget.prototype.addEventListener;
-  // A hook in another spelling of the app's code names - Firstmate 3000's
-  // data-fm-action, fm-mono - reads as this build's own too, so a card
-  // written before the Infinitary rename works here (src/shared/codeNames.ts). Every
-  // element is read as it arrives and again as such an attribute changes; the
-  // author's own attributes and classes stay as written.
-  var OWN = ${JSON.stringify(OWN_SPELLING)};
-  var OTHERS = ${JSON.stringify(SPELLINGS.filter((spelling) => spelling !== OWN_SPELLING))};
-  function ownHook(name) {
-    for (var i = 0; i < OTHERS.length; i++) {
-      var prefix = "data-" + OTHERS[i] + "-";
-      if (name.indexOf(prefix) === 0) return "data-" + OWN + "-" + name.slice(prefix.length);
-    }
-    return null;
-  }
-  function respell(element, changed) {
-    if (!element || element.nodeType !== 1) return;
-    var names = changed ? [changed] : Array.prototype.map.call(element.attributes, function (a) { return a.name; });
-    names.forEach(function (name) {
-      var own = ownHook(name);
-      if (!own) return;
-      // Written only when it differs: a write records a change even when the
-      // value is the same, which would wake this observer again for ever.
-      var value = element.getAttribute(name);
-      if (value === null) {
-        if (element.hasAttribute(own)) element.removeAttribute(own);
-      } else if ((changed || !element.hasAttribute(own)) && element.getAttribute(own) !== value) {
-        element.setAttribute(own, value);
-      }
-    });
-    if (element.classList && (!changed || changed === "class")) {
-      Array.prototype.slice.call(element.classList).forEach(function (token) {
-        for (var i = 0; i < OTHERS.length; i++) {
-          var mine = OWN + "-" + token.slice(OTHERS[i].length + 1);
-          if (token.indexOf(OTHERS[i] + "-") === 0 && !element.classList.contains(mine)) element.classList.add(mine);
-        }
-      });
-    }
-  }
-  function respellTree(node) {
-    if (node.nodeType !== 1) return;
-    respell(node);
-    if (node.firstElementChild) Array.prototype.forEach.call(node.querySelectorAll("*"), function (child) { respell(child); });
-  }
-  respellTree(document.documentElement);
-  new MutationObserver(function (records) {
-    records.forEach(function (record) {
-      if (record.type === "attributes") {
-        if (record.attributeName === "class" || ownHook(record.attributeName)) respell(record.target, record.attributeName);
-      } else {
-        Array.prototype.forEach.call(record.addedNodes, respellTree);
-      }
-    });
-  }).observe(document.documentElement, { subtree: true, childList: true, attributes: true });
-${FRAME_HOLD_SCRIPT}
-  function capFigures() {
-    if (!sized) return;
-    var figures = document.querySelectorAll('svg[width="100%"]');
-    for (var i = 0; i < figures.length; i++) {
-      var figure = figures[i];
-      if (figure.parentElement && figure.parentElement.closest("svg")) continue;
-      if (figure.style.maxWidth && !capped.has(figure)) continue;
-      var box = figure.viewBox && figure.viewBox.baseVal;
-      if (!box || !(box.width > 0)) continue;
-      var cap = box.width + "px";
-      if (figure.style.maxWidth !== cap) figure.style.maxWidth = cap;
-      capped.add(figure);
-    }
-  }
-  // Resolves at a frame on which no font face is still loading: a face
-  // still loading is awaited, and the next frame looks again.
-  function fontsIn() {
-    return new Promise(function (resolve) {
-      requestAnimationFrame(function look() {
-        var loading = [];
-        document.fonts.forEach(function (face) {
-          if (face.status === "loading") loading.push(face.loaded.then(null, function () {}));
-        });
-        if (!loading.length) { resolve(); return; }
-        Promise.all(loading).then(function () { requestAnimationFrame(look); });
-      });
-    });
-  }
-  function post(message) {
-    message.fm = VERSION;
-    message.document = documentId;
-    parent.postMessage(message, "*");
-  }
-  var pendingMarkup;
-  function refreshMarkup(html) {
-    // The initial refresh can arrive before the original parser finishes.
-    // Let it finish before morphing, including when no body exists yet.
-    if (document.readyState === "loading") {
-      pendingMarkup = html;
-      return;
-    }
-    pendingMarkup = undefined;
-    if (!document.body) return;
-    var next = document.createElement("template");
-    next.innerHTML = html;
-    morphChildren(document.body, next.content);
-  }
-${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
-  document.addEventListener("DOMContentLoaded", function () {
-    if (pendingMarkup === undefined) return;
-    var html = pendingMarkup;
-    pendingMarkup = undefined;
-    refreshMarkup(html);
-  }, { once: true });
-  function blank(node) {
-    return node.nodeType === 3 && node.nodeValue.trim() === "";
-  }
-  function morphChildren(into, from) {
-    var at = into.firstChild;
-    var source = from.firstChild;
-    while (source) {
-      var following = source.nextSibling;
-      if (!at) {
-        into.appendChild(source);
-      } else if (at.nodeType === source.nodeType && at.nodeName === source.nodeName) {
-        if (at.nodeType === 1) {
-          morphAttributes(at, source);
-          morphChildren(at, source);
-        } else if (at.nodeValue !== source.nodeValue) {
-          at.nodeValue = source.nodeValue;
-        }
-        at = at.nextSibling;
-      } else if (blank(at)) {
-        // Whitespace the document was written with goes, and the same
-        // source meets the next node: the markup around it is not new.
-        var gone = at;
-        at = at.nextSibling;
-        into.removeChild(gone);
-        continue;
-      } else if (blank(source)) {
-        into.insertBefore(source, at);
-      } else {
-        var replaced = at;
-        at = at.nextSibling;
-        into.replaceChild(source, replaced);
-      }
-      source = following;
-    }
-    while (at) {
-      var rest = at.nextSibling;
-      into.removeChild(at);
-      at = rest;
-    }
-  }
-  function morphAttributes(element, source) {
-    var i;
-    for (i = element.attributes.length - 1; i >= 0; i--) {
-      var name = element.attributes[i].name;
-      // A reader owns a keyed disclosure's open state through live refreshes.
-      // A new identity (for example a changed version or evidence) resets it.
-      if (name === "open" && element.tagName === "DETAILS" &&
-          element.hasAttribute("data-inf-disclosure") &&
-          element.getAttribute("data-inf-disclosure") === source.getAttribute("data-inf-disclosure")) continue;
-      if (!source.hasAttribute(name)) element.removeAttribute(name);
-    }
-    for (i = 0; i < source.attributes.length; i++) {
-      var attribute = source.attributes[i];
-      if (element.getAttribute(attribute.name) !== attribute.value) element.setAttribute(attribute.name, attribute.value);
-    }
-  }
-  // Android's WebView (Chromium) at times keeps a stale list of an element's
-  // children in the accessibility tree once the parser and this bridge have
-  // built the body, so words on screen never reach TalkBack. Any change to
-  // aria-hidden makes Chromium drop the element's whole accessibility subtree
-  // and build it again from the document; "false" hides nothing, and the
-  // attribute is back as it was before anything draws.
-  function rebuildAccessibility(element) {
-    var was = element.getAttribute("aria-hidden");
-    element.setAttribute("aria-hidden", "false");
-    if (was === null) element.removeAttribute("aria-hidden");
-    else element.setAttribute("aria-hidden", was);
-  }
-  function bridgeError(code, message) {
-    var error = new Error(message);
-    error.name = "FrameBridgeError";
-    error.code = code;
-    return error;
-  }
-  function request(verb, payload) {
-    return new Promise(function (resolve, reject) {
-      var id = nextId++;
-      pending[id] = { resolve: resolve, reject: reject };
-      var message = { type: "request", id: id, verb: verb };
-      for (var key in payload) message[key] = payload[key];
-      post(message);
-    });
-  }
-  window.addEventListener("message", function (event) {
-    if (event.source !== parent) return;
-    var data = event.data;
-    if (!data || data.fm !== VERSION || typeof data.type !== "string") return;
-    if (data.type === "initialize") {
-      if (data.document !== documentId) return;
-      var born = document.readyState === "loading"
-        ? new Promise(function (resolve) { document.addEventListener("DOMContentLoaded", resolve, { once: true }); })
-        : Promise.resolve();
-      // A host whose pictures can arrive long after the body (a phone's
-      // come over its connection) has the drawing wait only for the fonts
-      // its layout asked for: WebKit resolves document.fonts.ready only
-      // after the page's load event, which waits for every picture
-      // (INF-1562).
-      var latePictures = data.latePictures === true;
-      var rebuild = data.rebuildAccessibility === true;
-      born.then(function () {
-        capFigures();
-        if (document.body) document.body.getBoundingClientRect();
-        return latePictures ? fontsIn() : document.fonts.ready;
-      }).then(function () {
-        requestAnimationFrame(function () { requestAnimationFrame(function () {
-          initialized = true;
-          if (rebuild) {
-            rebuildAccessibility(document.documentElement);
-            // The flip changes nothing drawn, so it is neither a live change nor a reason to measure again.
-            sizeWatch.takeRecords();
-          }
-          resize();
-        }); });
-      });
-    } else if (data.type === "response") {
-      if (data.document !== documentId) return;
-      var waiter = pending[data.id];
-      if (!waiter) return;
-      delete pending[data.id];
-      if (data.ok) waiter.resolve(data.result);
-      else waiter.reject(bridgeError(data.error.code, data.error.message));
-    } else if (data.type === "data") {
-      var subscription = subscriptions[data.sub];
-      if (!subscription) return;
-      if (data.error) {
-        if (subscription.onError) subscription.onError(bridgeError(data.error.code, data.error.message));
-      } else {
-        subscription.value = receiveReadValue(subscription.value, data);
-        subscription.onValue(subscription.value);
-      }
-    } else if (data.type === "ping") {
-      post({ type: "pong", seq: data.seq });
-    } else if (data.type === "state") {
-      if (!stateSeen) {
-        stateSeen = true;
-        birthState = data.state;
-      }
-      state = data.state;
-      stateListeners.slice().forEach(function (listener) { listener(state); });
-    } else if (data.type === "store") {
-      storeListeners.slice().forEach(function (listener) { listener(data.key); });
-    } else if (data.type === "form") {
-      form.fill = Array.isArray(data.fill) ? data.fill : null;
-      form.locked = data.readOnly === true;
-      if (hold) hold.form = true;
-      else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startForm);
-      else startForm();
-    } else if (data.type === "fill") {
-      // Another window's change to the draft: applied to the body on screen.
-      if (form.on && !form.locked && Array.isArray(data.answers)) fillForm(data.answers, true);
-    } else if (data.type === "tasks") {
-      var known = {};
-      var any = false;
-      (Array.isArray(data.keys) ? data.keys : []).forEach(function (key) {
-        if (typeof key === "string") { known[key] = true; any = true; }
-      });
-      keys.known = any ? known : null;
-      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", linkWords, { once: true });
-      else linkWords();
-    } else if (data.type === "lit") {
-      keys.lit = typeof data.key === "string" ? data.key : null;
-      markLit();
-    } else if (data.type === "entries") {
-      var named = {};
-      var some = false;
-      (Array.isArray(data.entries) ? data.entries : []).forEach(function (entry) {
-        if (entry && typeof entry.id === "string" && typeof entry.label === "string") {
-          named[entry.id] = { label: entry.label, tone: entry.tone === "ok" || entry.tone === "warn" ? entry.tone : "none" };
-          some = true;
-        }
-      });
-      entries.known = some ? named : null;
-      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", linkWords, { once: true });
-      else {
-        refreshEntries();
-        linkWords();
-      }
-    } else if (data.type === "keys") {
-      caps.pictures = data.pictures === true;
-      caps.escape = data.escape === true;
-      caps.expand = data.expand === true;
-      caps.sound = data.sound === true;
-      addresses.on = data.addresses === true;
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", tagPictures, { once: true });
-        if (addresses.on) document.addEventListener("DOMContentLoaded", linkWords, { once: true });
-      } else {
-        tagPictures();
-        if (addresses.on) linkWords();
-      }
-    } else if (data.type === "expanded") {
-      var back = expandable()[data.index];
-      var detail;
-      try { detail = back && JSON.parse(data.state); } catch (e) { return; }
-      if (back) back.dispatchEvent(new CustomEvent("inf-expanded", { detail: detail }));
-    } else if (data.type === "focus") {
-      returnFocus();
-    } else if (data.type === "move") {
-      pressMove(data.key);
-    } else if (data.type === "annotation") {
-      if (data.document !== documentId) return;
-      // Point at turned on in visual mode (V) lights the part holding the moving end, after the rest below.
-      var pointFromVisual = visual.on && data.mode === true && !annotation.mode;
-      annotation.enabled = true; annotation.mode = data.mode === true;
-      annotation.queued = data.queued || []; annotation.current = data.current || null;
-      paintAnnotations();
-      if (data.focus) { window.getSelection()?.removeAllRanges(); document.body.tabIndex = -1; document.body.focus(); }
-      else if (data.clear) window.getSelection()?.removeAllRanges();
-      if (pointFromVisual) visualToPart();
-    } else if (data.type === "visual") {
-      if (data.document !== documentId) return;
-      if (data.on === true) visualStart(data);
-      else if (data.leaveToCursor === true && visual.mode === "visual") visualLeaveToCursor();
-      else visualEnd(false, true);
-    } else if (data.type === "cursor-key") {
-      if (data.document !== documentId) return;
-      cursorKey(data);
-    } else if (data.type === "cursor-scroll") {
-      if (data.document !== documentId) return;
-      cursorScroll(data);
-    } else if (data.type === "cursor-question") {
-      if (data.document !== documentId) return;
-      cursorStepQuestion(data.step === -1 ? -1 : 1, data.fromButtons === true, data.top);
-    } else if (data.type === "annotate-selection") {
-      // The phone's own Annotate in the selection's menu: the words selected now open the popover with its comment ready.
-      if (data.document === documentId) selectedAnnotation(true);
-    } else if (data.type === "reveal") {
-      if (data.document !== documentId || !Number.isSafeInteger(data.seq) || !Number.isSafeInteger(data.start)) return;
-      var stamp = document.querySelector("[data-inf-revision-offer]");
-      if (!stamp || stamp.getAttribute("data-inf-revision-offer") !== data.offerId) return;
-      var targets = document.querySelectorAll('[data-inf-target="' + data.start + '"]');
-      var target = targets.length === 1 ? targets[0] : null;
-      if (!target) { post({ type: "revealed", seq: data.seq, offerId: data.offerId }); return; }
-      var ancestor = target.parentElement;
-      while (ancestor) { if (ancestor.tagName === "DETAILS") ancestor.open = true; ancestor = ancestor.parentElement; }
-      resize();
-      requestAnimationFrame(function () {
-        if (!target.isConnected) { post({type: "revealed", seq: data.seq, offerId: data.offerId}); return; }
-        var range = data.span ? annotationRange(target, data.span) : null;
-        if (data.span && !range) { post({type: "revealed", seq: data.seq, offerId: data.offerId}); return; }
-        var rect = (range || target).getBoundingClientRect();
-        if (!target.getClientRects().length) { post({type: "revealed", seq: data.seq, offerId: data.offerId}); return; }
-        document.querySelectorAll("[data-inf-revision-highlight]").forEach(function (el) { el.removeAttribute("data-inf-revision-highlight"); });
-        if (range && globalThis.CSS && CSS.highlights) {
-          CSS.highlights.set("inf-point-reveal", new Highlight(range));
-          setTimeout(function () { CSS.highlights.delete("inf-point-reveal"); }, 1000);
-        } else {
-          target.setAttribute("data-inf-revision-highlight", "");
-          setTimeout(function () { target.removeAttribute("data-inf-revision-highlight"); }, 1000);
-        }
-        if (data.keyboard) { if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1"); target.focus({preventScroll: true}); }
-        // A note on a place opens the viewer at its picture: the host asks which pictures that is.
-        var shown = caps.pictures && Number.isSafeInteger(data.picture) && data.picture >= 0 ? partPictureSet(target, data.picture) : null;
-        post({ type: "revealed", seq: data.seq, offerId: data.offerId, top: rect.top + window.scrollY, height: rect.height, index: shown ? shown.index : undefined, pictures: shown ? shown.pictures : undefined });
-      });
-    } else if (data.type === "find-read") {
-      if (data.document !== documentId || !Number.isSafeInteger(data.seq) || data.seq < 1) return;
-      readFind(data.seq);
-    } else if (data.type === "find-mark") {
-      if (data.document !== documentId || !Number.isSafeInteger(data.seq) || data.seq < 1 || !Number.isSafeInteger(data.mark) || data.mark < 1) return;
-      markFind(data);
-    } else if (data.type === "question") {
-      if (!Number.isSafeInteger(data.seq) || data.seq < 1) return;
-      stepQuestion(data.step === -1 ? -1 : 1, data.unpicked === true, data.wrap === true, data.restart === true, data.keyboard === true, data.seq);
-    } else if (data.type === "question-key") {
-      pressQuestionKey(data.key, data.shift === true);
-    } else if (data.type === "collect") {
-      readForm(data.seq);
-      if (data.focusUnpicked) focusUnpicked();
-    } else if (data.type === "width") {
-      sized = true;
-      document.documentElement.setAttribute("data-width", String(data.width));
-      if (data.maximized === "reading" || data.maximized === "preview") {
-        document.documentElement.setAttribute("data-inf-maximized", data.maximized);
-      } else {
-        document.documentElement.removeAttribute("data-inf-maximized");
-      }
-      capFigures();
-    } else if (data.type === "inset") {
-      // The box the card's chrome holds over this document's top right: the
-      // stylesheet's [data-inf-inset] spacer keeps the first lines clear of it.
-      var box = document.documentElement.style;
-      box.setProperty("--inf-inset-width", Math.max(0, Number(data.width) || 0) + "px");
-      box.setProperty("--inf-inset-height", Math.max(0, Number(data.height) || 0) + "px");
-    } else if (data.type === "text-scale") {
-      // A phone's Text Size changed while this page shows: its own rule reads the factor (docs/ios.md, "Text size").
-      if (typeof data.scale === "number" && isFinite(data.scale) && data.scale > 0) {
-        document.documentElement.style.setProperty("--inf-text-scale", String(data.scale));
-      }
-    } else if (data.type === "press-moved") {
-      // A phone's own scroller or swipe took the finger's press (FRAME_PRESS_SCRIPT).
-      pressMoved();
-    } else if (data.type === "activate") {
-      activate();
-    } else if (data.type === "markup") {
-      // A new revision ends visual mode, since the words it moved through are gone.
-      visualEnd(false, true);
-      if (typeof data.html === "string") refreshMarkup(data.html);
-    } else if (data.type === "theme") {
-      theme = data.theme;
-      document.documentElement.setAttribute("data-theme", theme);
-      if (document.body) document.body.setAttribute("data-theme", theme);
-      // The window's color theme (docs/themes.md): one sheet, last in the head, over the birth rule.
-      if (typeof data.colors === "string") {
-        var sheet = document.getElementById("inf-color-theme");
-        if (!sheet) {
-          sheet = document.createElement("style");
-          sheet.id = "inf-color-theme";
-        }
-        if (sheet.textContent !== data.colors) sheet.textContent = data.colors;
-        if (document.head && sheet.parentNode !== document.head) document.head.appendChild(sheet);
-      }
-      themeListeners.slice().forEach(function (listener) { listener(theme); });
-    }
-  });
-  var fm = {
-    version: VERSION,
-    get theme() { return theme; },
-    get state() { return state; },
-    get birthState() { return birthState; },
-    onTheme: function (listener) {
-      themeListeners.push(listener);
-      return function () {
-        themeListeners = themeListeners.filter(function (l) { return l !== listener; });
-      };
-    },
-    onState: function (listener) {
-      stateListeners.push(listener);
-      return function () {
-        stateListeners = stateListeners.filter(function (l) { return l !== listener; });
-      };
-    },
-    subscribe: function (read, args, onValue, onError) {
-      var sub = nextId++;
-      subscriptions[sub] = { onValue: onValue, onError: onError };
-      var ready = request("subscribe", { sub: sub, read: read, args: args === undefined ? {} : args });
-      ready.catch(function () { delete subscriptions[sub]; });
-      return {
-        ready: ready,
-        unsubscribe: function () {
-          if (!subscriptions[sub]) return Promise.resolve();
-          delete subscriptions[sub];
-          return request("unsubscribe", { sub: sub });
-        }
-      };
-    },
-    action: function (id, value) {
-      return request("action", value === undefined ? { action: String(id) } : { action: String(id), value: value });
-    },
-    fetch: function (alias, req) {
-      return request("fetch", { alias: String(alias), request: req });
-    },
-    store: function (req) {
-      return request("store", req);
-    },
-    // A data file the card's own body names by \`src\` (docs/card-authoring.md,
-    // "Data by reference"): the host answers its text, never another file.
-    data: function (src) {
-      return request("data", { src: String(src) });
-    },
-    onStore: function (listener) {
-      storeListeners.push(listener);
-      return function () {
-        storeListeners = storeListeners.filter(function (l) { return l !== listener; });
-      };
-    },
-    // One of the body's own drawings in the picture viewer, as it stands, when
-    // its script asks: a playable preview's drawings are its controls, which a
-    // press opens nothing from (INF-3107), so its own Full screen asks here.
-    picture: function (drawing) {
-      if (!caps.pictures || !drawing || drawing.localName !== "svg") return;
-      post({ type: "image", index: 0, pictures: [drawingPicture(drawing)], asked: true });
-    },
-    // A part full screen, and its state in the copy (FRAME_EXPAND_SCRIPT).
-    expand: expandPart,
-    expanded: expandedState,
-    stage: function (name, value, apply) {
-      var json = value === undefined ? undefined : JSON.stringify(value);
-      if (json === undefined) delete form.staged[String(name)];
-      else form.staged[String(name)] = json;
-      // The function to apply a setting stays until the setting is unstaged.
-      if (json === undefined) delete form.appliers[String(name)];
-      else if (typeof apply === "function") form.appliers[String(name)] = apply;
-      if (form.on) readForm();
-    }
-  };
-  Object.freeze(fm);
-  // The same bridge under every spelling's name: window.inf, and window.fm
-  // for a body written before the Infinitary rename.
-  ${SPELLINGS.map((spelling) => `window.${spelling} = fm;`).join(" ")}
-  ${SPELLINGS.map(
-    (spelling) => `window.${spelling}Action = function (id) { fm.action(id).catch(function () {}); };`
-  ).join(" ")}
-${FRAME_PICTURE_SCRIPT}
-${FRAME_PRESS_SCRIPT}
-  var pressed = { ends: [], x: 0, y: 0, mouse: false, drag: null };
-  function selectionEnds(selection) {
-    return [selection.anchorNode, selection.anchorOffset, selection.focusNode, selection.focusOffset];
-  }
-  function movedFromPress(event) {
-    return Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > 4;
-  }
-  function selectionMoved(ends) {
-    return ends.some(function (end, at) { return end !== pressed.ends[at]; });
-  }
-  document.addEventListener("pointerdown", function (event) {
-    stopWaitingOnWords();
-    var mouse = event.pointerType === "mouse";
-    var drawing = mouse && event.isTrusted && event.button === 0 && caps.pictures && !event.target.closest?.(DRAWING_CONTROL)
-      ? outermostDrawing(event.target) : null;
-    pressed = {
-      ends: selectionEnds(getSelection()), x: event.clientX, y: event.clientY, mouse: mouse,
-      drag: isDiagram(drawing)
-        ? { drawing: drawing, pointer: event.pointerId, range: null, backward: false, overWords: !!event.target.closest(DRAWING_WORDS) }
-        : null
-    };
-  }, true);
-  // Past the label, on a shape, Chromium may clear an SVG text selection or move its moving end to
-  // other words in the box, such as the heading above. It extends the selection only after a move's
-  // event, so the range an event reads is the last move's: keep it when that move was over words,
-  // and put it back at a release on a shape, before annotation reads the release.
-  document.addEventListener("pointermove", function (event) {
-    var drag = pressed.drag;
-    if (!drag || !event.isTrusted || event.pointerId !== drag.pointer || event.buttons !== 1) return;
-    var overWords = drag.overWords;
-    drag.overWords = !!(event.target.closest && event.target.closest(DRAWING_WORDS));
-    if (!overWords) return;
-    var selection = getSelection();
-    if (selection.isCollapsed || !selectionMoved(selectionEnds(selection))) return;
-    var range = selection.getRangeAt(0);
-    if (!drag.drawing.contains(range.startContainer) || !drag.drawing.contains(range.endContainer)) {
-      drag.range = null;
-      return;
-    }
-    drag.range = range.cloneRange();
-    drag.backward = selection.anchorNode === range.endContainer && selection.anchorOffset === range.endOffset;
-  }, true);
-  document.addEventListener("pointercancel", function (event) {
-    if (event.isTrusted && pressed.drag?.pointer === event.pointerId) pressed.drag = null;
-  }, true);
-  document.addEventListener("pointerup", function (event) {
-    var drag = pressed.drag;
-    if (!drag || !event.isTrusted || event.pointerId !== drag.pointer) return;
-    pressed.drag = null;
-    var range = drag.range;
-    if (!range || range.collapsed || !movedFromPress(event) || !event.target.closest
-      || event.target.closest(DRAWING_WORDS + ", " + DRAWING_CONTROL)
-      || outermostDrawing(event.target) !== drag.drawing) return;
-    var selection = getSelection();
-    if (!drag.drawing.contains(range.startContainer) || !drag.drawing.contains(range.endContainer)) return;
-    var start = [range.startContainer, range.startOffset], end = [range.endContainer, range.endOffset];
-    selection.setBaseAndExtent(...(drag.backward ? end.concat(start) : start.concat(end)));
-  }, true);
-  document.addEventListener("click", function (event) {
-    // Selection change notices are queued apart from a gesture; the click must read the ends in place.
-    // Only mouse travel counts: a held touch can move farther than this and still be a press.
-    var selecting = (pressed.mouse && movedFromPress(event)) || selectionMoved(selectionEnds(getSelection()));
-    var target = event.target;
-    var action = target && target.closest ? target.closest("[data-inf-action]") : null;
-    if (action) {
-      event.preventDefault();
-      window.infAction(action.getAttribute("data-inf-action"));
-      return;
-    }
-    var draft = target && target.closest ? target.closest("[data-inf-draft]") : null;
-    if (draft) {
-      event.preventDefault();
-      post({ type: "draft", text: draft.getAttribute("data-inf-draft") });
-      return;
-    }
-    var log = target && target.closest ? target.closest("[data-inf-log]") : null;
-    if (log) {
-      event.preventDefault();
-      post({
-        type: "log",
-        src: log.getAttribute("data-inf-log") || "",
-        name: (log.textContent || "").replace(/\\s+/g, " ").trim().slice(0, ${FRAME_LOG_NAME_MAX}),
-        bytes: Math.max(0, Math.round(Number(log.getAttribute("data-inf-log-bytes"))) || 0)
-      });
-      return;
-    }
-    var task = keyLink(target);
-    if (task) {
-      event.preventDefault();
-      openKey(task);
-      return;
-    }
-    var reference = entryLink(target);
-    if (reference) {
-      event.preventDefault();
-      openEntry(reference);
-      return;
-    }
-    var link = target && target.closest ? target.closest("a[href]") : null;
-    if (link) {
-      event.preventDefault();
-      var href = link.getAttribute("href") || "";
-      // Longer than the bridge's link message: the window would drop it, so the press does nothing here too.
-      if (href.length > ADDRESS_MAX) return;
-      post({ type: "link", href: href });
-      return;
-    }
-    if (event.defaultPrevented || !target || !target.closest) return;
-    var play = target.closest("[data-inf-demo-play]");
-    if (play) {
-      var playing = demoOf(play.closest("figure[data-inf-demo]"));
-      if (playing) showDemo(playing, true);
-      return;
-    }
-    var picture = target.closest("img");
-    if (picture) {
-      if (picture.closest("button, summary, label")) return;
-      openPicture(picture);
-      return;
-    }
-    if (caps.pictures && !target.closest(DRAWING_CONTROL)) {
-      var drawing = outermostDrawing(target);
-      if (drawing && isDiagram(drawing)) {
-        // The browser sends a drag's release to the drawing both ends sit in as a click: words that press selected stay, and nothing opens.
-        // Words selected before it do not count.
-        if (selecting && String(getSelection())) return;
-        // A mouse click on its words may be the first of a double- or triple-click that selects them.
-        // A finger's tap and a script's click, which counts no clicks, open it at once.
-        if (pressed.mouse && event.detail > 0 && target.closest(DRAWING_WORDS)) {
-          if (event.detail === 1) openAfterWords(drawing);
-          return;
-        }
-        openDrawing(drawing);
-        return;
-      }
-    }
-    if (target.classList.contains("inf-pictures")) {
-      var more = moreTileIndex(target, event.clientX, event.clientY);
-      if (more >= 0) openPicture(groupPictures(target)[more]);
-    }
-  });
-${FRAME_FORM_SCRIPT}
-  var lastReported = "";
-  var resizeQueued = false;
-  var liveChange = false;
-  function reading(height, width) {
-    return height + ":" + width + ":" + initialized + ":" + (hold !== null);
-  }
-  function resize() {
-    if (resizeQueued) return;
-    resizeQueued = true;
-    requestAnimationFrame(function () {
-      resizeQueued = false;
-      capFigures();
-      if (!document.body) return;
-      refreshSteps();
-      var height = document.body.getBoundingClientRect().height;
-      var width = document.documentElement.clientWidth;
-      var read = reading(height, width);
-      if (read === lastReported) return;
-      lastReported = read;
-      var message = { type: "resize", height: height, width: width, initialized: initialized, live: liveChange };
-      // A held page's drawing: prepared, its own behavior not started.
-      if (hold) message.held = true;
-      post(message);
-      liveChange = false;
-    });
-  }
-  // A released page reports its drawing at once, without waiting for a
-  // frame: a hidden frame's frames are throttled, and the stage shows the
-  // card on this report. What its scripts changed is that drawing.
-  function reportDrawing() {
-    capFigures();
-    if (!initialized || !document.body) {
-      lastReported = "";
-      resize();
-      return;
-    }
-    sizeWatch.takeRecords();
-    var height = document.body.getBoundingClientRect().height;
-    var width = document.documentElement.clientWidth;
-    lastReported = reading(height, width);
-    liveChange = false;
-    post({ type: "resize", height: height, width: width, initialized: true, live: false });
-  }
-  var sizeWatch = new MutationObserver(function () {
-    if (initialized && !settling) liveChange = true;
-    resize();
-  });
-  sizeWatch.observe(document.documentElement, { childList: true, subtree: true, attributes: true, characterData: true });
-${FRAME_LINK_SCRIPT}
-${FRAME_KEYBOARD_SCRIPT}
-  function typingControl(node) {
-    return node && node.nodeType === 1 && (node.isContentEditable || node.matches(${JSON.stringify(TYPING_CONTROL_SELECTOR)}));
-  }
-  window.addEventListener("focusin", function (event) {
-    post({ type: "typing", typing: event.composedPath().some(typingControl) });
-  }, true);
-  function reportTypingFocus() {
-    if (!document.hasFocus()) return;
-    var active = document.activeElement;
-    while (active && active.shadowRoot && active.shadowRoot.activeElement) active = active.shadowRoot.activeElement;
-    var typing = !active;
-    for (var node = active; node && !typing; node = node.parentNode || node.host) typing = !!typingControl(node);
-    post({ type: "typing", typing: typing });
-  }
-  window.addEventListener("focusout", function () {
-    // Null relatedTarget also occurs when an editing control is blurred into the body.
-    queueMicrotask(reportTypingFocus);
-  }, true);
-  // Observe at capture, offer after every handler: a body's own used key stays its own.
-  window.addEventListener("keydown", function (event) {
-    var typing = event.composedPath().some(typingControl);
-    setTimeout(function () {
-      if (!event.isTrusted || event.defaultPrevented || event.isComposing || event.keyCode === 229 || !document.hasFocus()) return;
-      if (typing) return;
-      post({ type: "key", press: { key: event.key, code: event.code, meta: event.metaKey, ctrl: event.ctrlKey, alt: event.altKey, shift: event.shiftKey, composing: false, repeat: event.repeat } });
-    });
-  }, true);
-  document.addEventListener("scroll", leaveKey, true);
-  new ResizeObserver(resize).observe(document.documentElement);
-  window.addEventListener("resize", resize);
-  window.addEventListener("load", resize);
-  ["click", "focusin", "input", "keydown"].forEach(function (type) {
-    document.addEventListener(type, function () { post({ type: "interaction" }); }, true);
-  });
-  // The window's focus moving between two frames passes the page by: each
-  // frame says when its own window gains or loses it. Heard before any
-  // script of the body's and sent through what the bridge held from its
-  // start, so the body cannot keep its frame from saying it.
-  var host = window.parent;
-  var apply = Reflect.apply;
-  var targetOf = Object.getOwnPropertyDescriptor(Event.prototype, "target").get;
-  ["focus", "blur"].forEach(function (type) {
-    window.addEventListener(type, function (event) {
-      if (apply(targetOf, event, []) !== window) return;
-      host.postMessage({ fm: VERSION, type: "focused", document: documentId, focused: type === "focus" }, "*");
-      if (type === "focus") reportTypingFocus();
-    }, true);
-  });
-  // A press beginning in the frame passes the page by too: the frame says
-  // so, the same way, before the press's own click or key is sent.
-  var repeatOf = Object.getOwnPropertyDescriptor(KeyboardEvent.prototype, "repeat").get;
-  window.addEventListener("pointerdown", function () {
-    host.postMessage({ fm: VERSION, type: "pressed", document: documentId }, "*");
-  }, true);
-  // Visual mode's key listener, ahead of this one, says the press itself (FRAME_VISUAL_SCRIPT).
-  function framePressed(event) {
-    if (apply(repeatOf, event, [])) return;
-    host.postMessage({ fm: VERSION, type: "pressed", document: documentId }, "*");
-  }
-  window.addEventListener("keydown", framePressed, true);
-  post({ type: "ready", reuseReads: true });
-})();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-z0vyij5KB+8kgy09Hl2asTAvMtSSxUOlAPspNRba844=";
-  const APP_FRAME_SCHEME = "app-frame";
-  const CARD_PICTURE_HOST = "images";
-  const CARD_MEDIA_HOST = "media";
-  const CARD_DEMO_TYPES = {
-    mp4: "video/mp4",
-    gif: "image/gif"
-  };
-  const CARD_SOUND_TYPES = {
-    m4a: "audio/mp4",
-    mp3: "audio/mpeg",
-    wav: "audio/wav"
-  };
-  const CARD_MEDIA_TYPES = { ...CARD_DEMO_TYPES, ...CARD_SOUND_TYPES };
-  const CARD_DATA_HOST = "data";
-  const CARD_LOG_HOST = "logs";
-  const CARD_LOG_TYPES = {
-    txt: "text/plain; charset=utf-8",
-    log: "text/plain; charset=utf-8",
-    json: "application/json; charset=utf-8"
-  };
-  const CARD_PICTURE_TYPES = {
-    png: "image/png",
-    jpg: "image/jpeg",
-    webp: "image/webp"
-  };
-  const FILE_NAME = /^([A-Za-z0-9_-]{1,64})-([0-9a-f]{32})\.(png|jpg|webp)$/;
-  const MEDIA_FILE_NAME = /^([A-Za-z0-9_-]{1,64})-([0-9a-f]{32})\.(mp4|gif|m4a|mp3|wav)$/;
-  const DATA_FILE_NAME = /^([A-Za-z0-9_-]{1,64})-([0-9a-f]{32})\.json$/;
-  const LOG_FILE_NAME = /^([A-Za-z0-9_-]{1,64})-([0-9a-f]{64})\.(txt|log|json)$/;
-  function parseCardPictureFileName(name) {
-    const match = FILE_NAME.exec(name);
-    if (!match) return void 0;
-    const [, taskId2, , extension] = match;
-    if (!taskId2 || !extension) return void 0;
-    return {
-      taskId: taskId2,
-      fileName: name,
-      contentType: CARD_PICTURE_TYPES[extension]
-    };
-  }
-  function parseCardMediaFileName(name) {
-    const match = MEDIA_FILE_NAME.exec(name);
-    if (!match) return void 0;
-    const [, taskId2, , extension] = match;
-    if (!taskId2 || !extension) return void 0;
-    const kind = extension;
-    return { taskId: taskId2, fileName: name, kind, contentType: CARD_MEDIA_TYPES[kind] };
-  }
-  function parseCardLogFileName(name) {
-    const match = LOG_FILE_NAME.exec(name);
-    if (!match) return void 0;
-    const [, taskId2, , extension] = match;
-    if (!taskId2 || !extension) return void 0;
-    return { taskId: taskId2, fileName: name, contentType: CARD_LOG_TYPES[extension] };
-  }
-  function isReadableLogSource(src) {
-    const prefix = `${APP_FRAME_SCHEME}://${CARD_LOG_HOST}/`;
-    return src.startsWith(prefix) && parseCardLogFileName(src.slice(prefix.length)) !== void 0;
-  }
-  const LOG_SOURCE = new RegExp(`data-(?:${SPELLINGS.join("|")})-log="([^"]*)"`, "g");
-  function logSources(body) {
-    const found = /* @__PURE__ */ new Set();
-    for (const match of body.matchAll(LOG_SOURCE)) {
-      const src = match[1] ?? "";
-      if (isReadableLogSource(src)) found.add(src);
-    }
-    return found;
-  }
-  function parseCardDataFileName(name) {
-    const match = DATA_FILE_NAME.exec(name);
-    if (!match) return void 0;
-    const [, taskId2, hex2] = match;
-    if (!taskId2 || !hex2) return void 0;
-    return { taskId: taskId2, id: `${taskId2}-${hex2}`, fileName: name };
-  }
-  function cardDataName(src) {
-    const prefix = `${APP_FRAME_SCHEME}://${CARD_DATA_HOST}/`;
-    if (!src.startsWith(prefix)) return void 0;
-    const name = src.slice(prefix.length);
-    return parseCardDataFileName(name) ? name : void 0;
-  }
-  function cardDataNames(body) {
-    const prefix = `${APP_FRAME_SCHEME}://${CARD_DATA_HOST}/`;
-    const names = [];
-    for (const part of body.split(prefix).slice(1)) {
-      const name = /^[^"'\s>);]+/.exec(part)?.[0] ?? "";
-      if (parseCardDataFileName(name) && !names.includes(name)) names.push(name);
-    }
-    return names;
-  }
-  function playableDemoKind(src) {
-    const kind = servedMediaKind(src);
-    return kind === "mp4" || kind === "gif" ? kind : void 0;
-  }
-  function servedMediaKind(src) {
-    const prefix = `${APP_FRAME_SCHEME}://${CARD_MEDIA_HOST}/`;
-    return src.startsWith(prefix) ? parseCardMediaFileName(src.slice(prefix.length))?.kind : void 0;
-  }
-  function playableSoundKind(src) {
-    const kind = servedMediaKind(src);
-    return kind === "m4a" || kind === "mp3" || kind === "wav" ? kind : void 0;
-  }
-  const SOUND_SOURCE = /data-inf-sound="([^"]*)"/g;
-  function soundSources(body) {
-    const found = /* @__PURE__ */ new Set();
-    for (const match of body.matchAll(SOUND_SOURCE)) {
-      const src = match[1] ?? "";
-      if (playableSoundKind(src)) found.add(src);
-    }
-    return found;
-  }
-  const DEMO_SOURCE = new RegExp(`data-(?:${SPELLINGS.join("|")})-demo="([^"]*)"`, "g");
-  function isPlayableDemoSource(src) {
-    return playableDemoKind(src) !== void 0;
-  }
-  function demoSources(body) {
-    const found = /* @__PURE__ */ new Set();
-    for (const match of body.matchAll(DEMO_SOURCE)) {
-      const src = match[1] ?? "";
-      if (isPlayableDemoSource(src)) found.add(src);
-    }
-    return found;
-  }
-  const VIEWABLE_DATA_PICTURE = /^data:image\/(png|jpeg|gif|webp)[;,]/;
-  function isViewablePictureSource(src) {
-    if (VIEWABLE_DATA_PICTURE.test(src) || isDrawingSource(src)) return true;
-    const prefix = `${APP_FRAME_SCHEME}://${CARD_PICTURE_HOST}/`;
-    return src.startsWith(prefix) && parseCardPictureFileName(src.slice(prefix.length)) !== void 0;
-  }
-  function viewablePictures(index, pictures, drawings = true) {
-    const viewable = (src) => isViewablePictureSource(src) && (drawings || !isDrawingSource(src));
-    const clicked = pictures[index];
-    if (!clicked || !viewable(clicked.src)) return void 0;
-    const kept = pictures.filter((picture2) => viewable(picture2.src));
-    return { index: kept.indexOf(clicked), pictures: kept };
-  }
-  function isDrawingSource(src) {
-    return src.startsWith(DRAWING_SOURCE_PREFIX);
-  }
-  const FILE_VIEW_KEYS = [
-    "Escape",
-    "ArrowLeft",
-    "ArrowRight",
-    "ArrowUp",
-    "ArrowDown",
-    "PageUp",
-    "PageDown",
-    "Home",
-    "End",
-    "+",
-    "=",
-    "-",
-    "0",
-    " "
-  ];
-  const FILE_VIEW_ID = /^[0-9a-f]{32}$/;
-  const fileViewSchema = strictObject({
-    id: string().regex(FILE_VIEW_ID),
-    url: string(),
-    kind: _enum(VIEWABLE_KINDS),
-    /** The type the bytes say, which the frame is served the file as. */
-    type: string().min(1).max(64),
-    name: string().min(1).max(255),
-    bytes: number().int().positive()
-  });
-  const FILE_VIEW_REFUSALS = ["not-viewable", "too-large", "unreadable"];
-  union([
-    fileViewSchema,
-    strictObject({ refused: _enum(FILE_VIEW_REFUSALS) })
-  ]);
-  const finite = number().finite();
-  discriminatedUnion("type", [
-    strictObject({ type: literal("ready") }),
-    strictObject({
-      type: literal("pages"),
-      page: number().int().positive(),
-      pages: number().int().positive(),
-      /** The drawn size against the page's own, 1 for its size in points. */
-      zoom: finite.positive(),
-      fitted: boolean()
-    }),
-    strictObject({
-      type: literal("media"),
-      time: finite.nonnegative(),
-      duration: finite.nonnegative(),
-      paused: boolean(),
-      ended: boolean(),
-      /** Whether it has played sound: the ambient music steps aside while it plays. */
-      sound: boolean()
-    }),
-    strictObject({
-      type: literal("picture"),
-      width: number().int().positive(),
-      height: number().int().positive()
-    }),
-    strictObject({ type: literal("failed") }),
-    strictObject({
-      type: literal("key"),
-      key: _enum(FILE_VIEW_KEYS),
-      shift: boolean()
-    })
-  ]);
-  function searchWords(words2) {
-    return words2.split(/[,、，]/).map((word) => word.trim()).filter(Boolean);
-  }
-  const KEYBOARD_COMMANDS = {
-    // The window's own commands, in the order command search lists them.
-    "commands.search": {
-      get label() {
-        return commandCommandsSearch();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "k", meta: true }]
-    },
-    // The way back from wherever focus is, a card's or a panel's frame included.
-    "focus.main-message": {
-      get label() {
-        return commandFocusMainMessage();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "l", meta: true }]
-    },
-    // The card's one field (INF-924): a reply, or words for a choice.
-    "focus.card-reply": {
-      get label() {
-        return commandFocusCardReply();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "l", meta: true, shift: true }],
-      get searchWords() {
-        return searchWords(commandFocusCardReplyWords());
-      }
-    },
-    // The shown card's own places (docs/keyboard.md, "Cards and frames"):
-    // its body to read and answer, and its buttons. No key of their own yet:
-    // chosen by name, and a person may give them one.
-    "focus.card-body": {
-      get label() {
-        return commandFocusCardBody();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: []
-    },
-    // Focus only: a button is pressed by its own key, through the click's checks.
-    "focus.card-actions": {
-      get label() {
-        return commandFocusCardActions();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: []
-    },
-    // The shown card's footer choices (docs/keyboard.md): ⌘1 the default,
-    // so the recommended step is always the same key, then the rest from the
-    // right edge leftward. A digit with ⌘ never types, so a reply and a card
-    // body keep their characters. The button's own click still decides: an
-    // unanswered question is not sent, and a pending or disabled button does
-    // not run.
-    "cards.choice-1": {
-      get label() {
-        return commandCardsChoice1();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "close",
-      keys: [{ key: "1", meta: true }],
-      get searchWords() {
-        return searchWords(commandCardsChoice1Words());
-      }
-    },
-    "cards.choice-2": {
-      get label() {
-        return commandCardsChoice2();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "close",
-      keys: [{ key: "2", meta: true }],
-      get searchWords() {
-        return searchWords(commandCardsChoice2Words());
-      }
-    },
-    "cards.choice-3": {
-      get label() {
-        return commandCardsChoice3();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "close",
-      keys: [{ key: "3", meta: true }],
-      get searchWords() {
-        return searchWords(commandCardsChoice3Words());
-      }
-    },
-    "cards.choice-4": {
-      get label() {
-        return commandCardsChoice4();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "close",
-      keys: [{ key: "4", meta: true }],
-      get searchWords() {
-        return searchWords(commandCardsChoice4Words());
-      }
-    },
-    // The window's parts in turn (docs/keyboard.md, "Parts of the window"):
-    // F6 as other desktop apps move between their panes. A function key needs
-    // no modifier; on a Mac it may need Fn, so it can be changed like any key.
-    "regions.next": {
-      get label() {
-        return commandRegionsNext();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "F6" }]
-    },
-    "regions.previous": {
-      get label() {
-        return commandRegionsPrevious();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "F6", shift: true }]
-    },
-    // The part of the window in a direction from the one focus is in
-    // (docs/keyboard.md, "Parts of the window"), read from where each part is
-    // drawn now. No key of their own: chosen by name, or given one.
-    "regions.left": {
-      get label() {
-        return commandRegionsLeft();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandRegionsLeftWords());
-      }
-    },
-    "regions.down": {
-      get label() {
-        return commandRegionsDown();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandRegionsDownWords());
-      }
-    },
-    "regions.up": {
-      get label() {
-        return commandRegionsUp();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandRegionsUpWords());
-      }
-    },
-    "regions.right": {
-      get label() {
-        return commandRegionsRight();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandRegionsRightWords());
-      }
-    },
-    // A key of a person's own for the arrows, Home, End, the page keys and
-    // Escape (docs/keyboard.md, "Moving by a key of your own"): each presses
-    // its key where focus is, so it does what that key does there. The main
-    // process runs them, because only it can press a real key in the window's
-    // page. No key of their own: given one, or chosen by name.
-    "move.left": {
-      get label() {
-        return commandMoveLeft();
-      },
-      scope: "window",
-      runs: "main",
-      repeat: true,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandMoveLeftWords());
-      }
-    },
-    "move.down": {
-      get label() {
-        return commandMoveDown();
-      },
-      scope: "window",
-      runs: "main",
-      repeat: true,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandMoveDownWords());
-      }
-    },
-    "move.up": {
-      get label() {
-        return commandMoveUp();
-      },
-      scope: "window",
-      runs: "main",
-      repeat: true,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandMoveUpWords());
-      }
-    },
-    "move.right": {
-      get label() {
-        return commandMoveRight();
-      },
-      scope: "window",
-      runs: "main",
-      repeat: true,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandMoveRightWords());
-      }
-    },
-    "move.first": {
-      get label() {
-        return commandMoveFirst();
-      },
-      scope: "window",
-      runs: "main",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandMoveFirstWords());
-      }
-    },
-    "move.last": {
-      get label() {
-        return commandMoveLast();
-      },
-      scope: "window",
-      runs: "main",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandMoveLastWords());
-      }
-    },
-    "move.page-up": {
-      get label() {
-        return commandMovePageUp();
-      },
-      scope: "window",
-      runs: "main",
-      repeat: true,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandMovePageUpWords());
-      }
-    },
-    "move.page-down": {
-      get label() {
-        return commandMovePageDown();
-      },
-      scope: "window",
-      runs: "main",
-      repeat: true,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandMovePageDownWords());
-      }
-    },
-    cancel: {
-      get label() {
-        return commandCancel();
-      },
-      scope: "window",
-      runs: "main",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCancelWords());
-      }
-    },
-    "crew.browse": {
-      get label() {
-        return commandCrewBrowse();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "c", meta: true, shift: true }]
-    },
-    "computers.previous": {
-      get label() {
-        return commandComputersPrevious();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: []
-    },
-    "computers.next": {
-      get label() {
-        return commandComputersNext();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: []
-    },
-    // The top bar's project pill (docs/project-focus.md): its row opens with
-    // focus on the pills, and focus leaves by name.
-    "project-focus.open": {
-      get label() {
-        return commandProjectFocusOpen();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [{ key: "p", meta: true, shift: true }],
-      get searchWords() {
-        return searchWords(commandProjectFocusOpenWords());
-      }
-    },
-    "project-focus.clear": {
-      get label() {
-        return commandProjectFocusClear();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandProjectFocusClearWords());
-      }
-    },
-    // The top line's switcher between kept first mates (docs/view.md, "Several first mates").
-    "first-mates.open": {
-      get label() {
-        return commandFirstMatesOpen();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "i", meta: true }],
-      get searchWords() {
-        return searchWords(commandFirstMatesOpenWords());
-      }
-    },
-    // ⇧⌘[ as a Mac reports it while ⌘ is down (`[` with Shift), and as the
-    // shifted character other input reports (`{` with Shift).
-    "cards.previous": {
-      get label() {
-        return commandCardsPrevious();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [
-        { key: "[", meta: true, shift: true },
-        { key: "{", meta: true, shift: true }
-      ]
-    },
-    "cards.next": {
-      get label() {
-        return commandCardsNext();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [
-        { key: "]", meta: true, shift: true },
-        { key: "}", meta: true, shift: true }
-      ]
-    },
-    // INF-4541: "N new" in keys - the next new card besides the shown one,
-    // beside ⇧⌘] for the next card; ⌥ held as a Mac reports it while ⌘ is down.
-    "cards.next-new": {
-      get label() {
-        return commandCardsNextNew();
-      },
-      get searchWords() {
-        return searchWords(commandCardsNextNewWords());
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [
-        { key: "]", meta: true, alt: true, shift: true },
-        { key: "}", meta: true, alt: true, shift: true }
-      ]
-    },
-    // The list view of the main stage (docs/renderer.md, "The list view"),
-    // shared by every window; the key is the switch beside the pager's.
-    "cards.view": {
-      get label() {
-        return commandCardsView();
-      },
-      get searchWords() {
-        return searchWords(commandCardsViewWords());
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [{ key: "u", meta: true, shift: true }]
-    },
-    // The stage's views in their row, list, stack and conversation
-    // (docs/renderer.md, "The center views"). On a Ctrl system Ctrl+Alt and
-    // an arrow is the desktop's (`systemChord`), so there they have no key.
-    "views.left": {
-      get label() {
-        return commandViewsLeft();
-      },
-      get searchWords() {
-        return searchWords(commandViewsLeftWords());
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [{ key: "ArrowLeft", meta: true, alt: true }]
-    },
-    "views.right": {
-      get label() {
-        return commandViewsRight();
-      },
-      get searchWords() {
-        return searchWords(commandViewsRightWords());
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [{ key: "ArrowRight", meta: true, alt: true }]
-    },
-    "cards.minimize": {
-      get label() {
-        return commandCardsMinimize();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [{ key: "m", meta: true, shift: true }]
-    },
-    // INF-4002: every entry on the stage gets what its own minus does, in one
-    // move; on an empty stage the same key brings back every card put aside.
-    // ⌥ means every, as ⌥⌘M minimizes every window of a Mac app.
-    "cards.minimize-all": {
-      get label() {
-        return commandCardsMinimizeAll();
-      },
-      get searchWords() {
-        return searchWords(commandCardsMinimizeAllWords());
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [{ key: "m", meta: true, alt: true, shift: true }]
-    },
-    "cards.done": {
-      get label() {
-        return commandCardsDone();
-      },
-      get searchWords() {
-        return searchWords(commandCardsDoneWords());
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "close",
-      keys: []
-    },
-    // INF-3108: the shown decision's way to say no, the app's Decline or the
-    // author's own, chosen by name; ⌘1-⌘4 also reach it by its place.
-    "cards.decline": {
-      get label() {
-        return commandCardsDecline();
-      },
-      get searchWords() {
-        return searchWords(commandCardsDeclineWords());
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "close",
-      keys: []
-    },
-    "cards.maximize": {
-      get label() {
-        return commandCardsMaximize();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCardsMaximizeWords());
-      }
-    },
-    // INF-5167's plan: ⌘F finds words in the shown card, as ⌘F finds in a
-    // page; ⇧⌘F stays Find a task. ⌘G and ⇧⌘G step through the matches, as
-    // on every Mac app.
-    "cards.find": {
-      get label() {
-        return commandCardsFind();
-      },
-      get searchWords() {
-        return searchWords(commandCardsFindWords());
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "f", meta: true }]
-    },
-    "cards.find-next": {
-      get label() {
-        return commandCardsFindNext();
-      },
-      get searchWords() {
-        return searchWords(commandCardsFindWords());
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "g", meta: true }]
-    },
-    "cards.find-previous": {
-      get label() {
-        return commandCardsFindPrevious();
-      },
-      get searchWords() {
-        return searchWords(commandCardsFindWords());
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "g", meta: true, shift: true }]
-    },
-    // INF-8998's plan: Vim's / searches what is in front of the person, the
-    // shown card, or the tasks when no card is shown. One key runs one
-    // command, so this is its own command, with no key outside Vim and tmux.
-    "cards.find-or-task": {
-      get label() {
-        return commandCardsFindOrTask();
-      },
-      get searchWords() {
-        return searchWords(commandCardsFindWords());
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: []
-    },
-    // Vim's normal-mode cursor in the shown card's body (docs/keyboard.md, "Selecting words by keys").
-    "cards.cursor": {
-      get label() {
-        return commandCardsCursor();
-      },
-      get searchWords() {
-        return searchWords(commandCardsCursorWords());
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: []
-    },
-    // Vim's visual mode in the shown card's body (docs/keyboard.md, "Selecting words by keys").
-    "cards.select-words": {
-      get label() {
-        return commandCardsSelectWords();
-      },
-      get searchWords() {
-        return searchWords(commandCardsSelectWordsWords());
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: []
-    },
-    "cards.next-revision": {
-      get label() {
-        return commandCardsNextRevision();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCardsNextRevisionWords());
-      }
-    },
-    // Moving between the questions a card's body asks (docs/keyboard.md,
-    // "Moving between a card's questions"): the footer's stepper in keys.
-    "cards.next-question": {
-      get label() {
-        return commandCardsNextQuestion();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "j", meta: true }],
-      get searchWords() {
-        return searchWords(commandCardsQuestionWords());
-      }
-    },
-    "cards.previous-question": {
-      get label() {
-        return commandCardsPreviousQuestion();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "j", meta: true, shift: true }],
-      get searchWords() {
-        return searchWords(commandCardsQuestionWords());
-      }
-    },
-    "cards.unanswered-question": {
-      get label() {
-        return commandCardsUnansweredQuestion();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCardsQuestionWords());
-      }
-    },
-    // The shown card's thread folded into the card's foot, or beside it again
-    // (docs/card-threads.md, "The shell"): ⌘\ as a sidebar is shown or hidden.
-    "cards.point-at": {
-      get label() {
-        return commandCardsPointAt();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "a", meta: true, shift: true }],
-      get searchWords() {
-        return searchWords(commandCardsPointAtWords());
-      }
-    },
-    // The picture viewer's Save to Downloads, on the picture it shows (the
-    // design skill's PictureViewer, "The picture's menu"), and the file
-    // viewer's, on the file it shows (FileViewer).
-    "viewer.save-picture": {
-      get label() {
-        return commandViewerSavePicture();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "s", meta: true }],
-      get searchWords() {
-        return searchWords(commandViewerSavePictureWords());
-      }
-    },
-    "cards.thread": {
-      get label() {
-        return commandCardsThread();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "\\", meta: true }],
-      get searchWords() {
-        return searchWords(commandCardsThreadWords());
-      }
-    },
-    // The shown card's jump down in its thread, while the captain reads above
-    // its foot (docs/card-threads.md, "Keeping your place"): chosen by name.
-    "cards.thread-new": {
-      get label() {
-        return commandCardsThreadNew();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCardsThreadNewWords());
-      }
-    },
-    // The shown card's sound strip (docs/card-authoring.md, "Sound clips"):
-    // its Play or Pause, chosen by name.
-    "cards.sound": {
-      get label() {
-        return commandCardsSound();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCardsSoundWords());
-      }
-    },
-    // The shown task card's tabs (docs/task-card-tabs.md): Info, Cards,
-    // Activity (INF-2261), the crewmate's session and the browser's pages,
-    // and on a card about a task its way to them (INF-358). No key of their
-    // own yet: chosen by name.
-    "cards.show-info": {
-      get label() {
-        return commandCardsShowInfo();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCardsShowInfoWords());
-      }
-    },
-    "cards.show-timeline": {
-      get label() {
-        return commandCardsShowTimeline();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCardsShowTimelineWords());
-      }
-    },
-    "cards.show-cards": {
-      get label() {
-        return commandCardsShowCards();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCardsShowCardsWords());
-      }
-    },
-    "cards.show-files": {
-      get label() {
-        return commandCardsShowFiles();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCardsShowFilesWords());
-      }
-    },
-    "cards.show-activity": {
-      get label() {
-        return commandCardsShowActivity();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCardsShowActivityWords());
-      }
-    },
-    "cards.show-crewmate": {
-      get label() {
-        return commandCardsShowCrewmate();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCardsShowCrewmateWords());
-      }
-    },
-    "browser.control": {
-      get label() {
-        return commandBrowserControl();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandBrowserControlWords());
-      }
-    },
-    // The shown browser's address field while the captain holds its page
-    // (docs/task-browser.md, "Typing an address"): ⌘L stays the way to the
-    // main message, so a browser's ⌘L, ⌘V, Enter never sends a link there.
-    "browser.address": {
-      get label() {
-        return commandBrowserAddress();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "l", meta: true, alt: true }],
-      get searchWords() {
-        return searchWords(commandBrowserAddressWords());
-      }
-    },
-    // From the request docked beside a browser's page back to the page
-    // (docs/task-browser.md, "Asking for help"); ⇧⌘L goes the other way, to
-    // the request's field. Chosen by name.
-    "browser.page": {
-      get label() {
-        return commandBrowserPage();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandBrowserPageWords());
-      }
-    },
-    // From a card docked beside a browser's page to the card itself, where its
-    // choices are (docs/task-browser.md, "A card beside the page"). Chosen by
-    // name.
-    "browser.card": {
-      get label() {
-        return commandBrowserCard();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandBrowserCardWords());
-      }
-    },
-    // The shown task record's Move to a computer (docs/helper.md, "Moving a
-    // started task"): opens its picker, which saves nothing until Move.
-    "task.move-computer": {
-      get label() {
-        return commandTaskMoveComputer();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandTaskMoveComputerWords());
-      }
-    },
-    // The shown task record's model menu (docs/task-record.md, "The model
-    // menu"): opens it, which switches nothing until a pick.
-    "task.switch-model": {
-      get label() {
-        return commandTaskSwitchModel();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandTaskSwitchModelWords());
-      }
-    },
-    // The shown task record's Close as done (INF-3169's plan, piece 3): opens
-    // its one confirm, which closes nothing until its own Close as done.
-    "task.close-done": {
-      get label() {
-        return commandTaskCloseDone();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandTaskCloseDoneWords());
-      }
-    },
-    // The shown task record's Edit tags (docs/task-tags.md): opens its menu
-    // of the project's tags, each ticked on or off.
-    "task.edit-tags": {
-      get label() {
-        return commandTaskEditTags();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandTaskEditTagsWords());
-      }
-    },
-    "cards.show-browser": {
-      get label() {
-        return commandCardsShowBrowser();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCardsShowBrowserWords());
-      }
-    },
-    "cards.next-tab": {
-      get label() {
-        return commandCardsNextTab();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCardsNextTabWords());
-      }
-    },
-    "cards.previous-tab": {
-      get label() {
-        return commandCardsPreviousTab();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCardsPreviousTabWords());
-      }
-    },
-    // Opens Herdr in a card, or puts the card away when it is up, from the key
-    // the terminal itself leaves to the window (docs/herdr.md, "The card").
-    "terminal.herdr": {
-      get label() {
-        return commandTerminalHerdr();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "`", ctrl: true, everywhere: true }],
-      get searchWords() {
-        return searchWords(commandTerminalHerdrWords());
-      }
-    },
-    // Fills the window with the Herdr card, or gives it back: the terminal
-    // leaves this key to the window too, so Full screen works from the keyboard.
-    "terminal.herdr-full-screen": {
-      get label() {
-        return commandTerminalHerdrFullScreen();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: "`", ctrl: true, alt: true, everywhere: true }],
-      get searchWords() {
-        return searchWords(commandTerminalHerdrFullScreenWords());
-      }
-    },
-    "settings.open": {
-      get label() {
-        return commandSettingsOpen();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [{ key: ",", meta: true }]
-    },
-    // Chosen by name, and from the app menu's Keyboard Settings…, which no
-    // change of keys can take away.
-    "settings.keyboard": {
-      get label() {
-        return commandSettingsKeyboard();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: []
-    },
-    // Settings → Panels (INF-2344), chosen by name: no default key.
-    "settings.panels": {
-      get label() {
-        return commandSettingsPanels();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandSettingsPanelsWords());
-      }
-    },
-    // The update notice is also reached by name; opening it grants no installation consent.
-    "updates.show": {
-      get label() {
-        return commandUpdatesShow();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandUpdatesShowWords());
-      }
-    },
-    // INF-2245: the update notice's Update later, chosen by name while an
-    // update saves the crew's work; a person may give it a key.
-    "updates.later": {
-      get label() {
-        return commandUpdatesLater();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandUpdatesLaterWords());
-      }
-    },
-    // INF-2073: Settings → General's Check for updates, chosen by name; a person may give it a key.
-    "updates.check": {
-      get label() {
-        return commandUpdatesCheck();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandUpdatesCheckWords());
-      }
-    },
-    // INF-4012 direction 1: on a Mac that controls another, Settings → General's
-    // row for the first mate's computer's update, chosen by name; it asks before
-    // anything installs.
-    "updates.home": {
-      get label() {
-        return commandHomeUpdate();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandHomeUpdateWords());
-      }
-    },
-    // The newest release note again (docs/release-notes.md "Reading a note
-    // again"): chosen by name, and from the Help menu's What's New, like
-    // Keyboard settings; a person may give it a key.
-    "whats-new.show": {
-      get label() {
-        return commandWhatsNewShow();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandWhatsNewShowWords());
-      }
-    },
-    // /feedback in the main message box (docs/feedback.md): chosen by name,
-    // and from the Help menu's Send Feedback; a person may give it a key.
-    "feedback.start": {
-      get label() {
-        return commandFeedbackStart();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandFeedbackStartWords());
-      }
-    },
-    // The conversation at the front, at its newest round (docs/composer.md
-    // "The conversation"): chosen by name, so it opens after the line above
-    // the input has faded too. Its id is the one the reply note had, so a key
-    // the captain bound to it keeps working.
-    "firstmate.reply": {
-      get label() {
-        return commandFirstmateReply();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandFirstmateReplyWords());
-      }
-    },
-    // Taking back the newest message within a minute of sending it
-    // (docs/composer.md "The last turn"): chosen by name, with no default key.
-    "message.take-back": {
-      get label() {
-        return commandMessageTakeBack();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "close",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandMessageTakeBackWords());
-      }
-    },
-    "settings.runbooks": {
-      get label() {
-        return commandSettingsRunbooks();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandSettingsRunbooksWords());
-      }
-    },
-    "runbooks.open-folder": {
-      get label() {
-        return commandRunbooksOpenFolder();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandRunbooksOpenFolderWords());
-      }
-    },
-    // Settings → Usage (docs/usage.md), chosen by name: it has no default key.
-    "settings.usage": {
-      get label() {
-        return commandSettingsUsage();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandSettingsUsageWords());
-      }
-    },
-    // Settings → Automation (docs/automation.md), chosen by name: no default key.
-    "settings.automation": {
-      get label() {
-        return commandSettingsAutomation();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandSettingsAutomationWords());
-      }
-    },
-    // Settings → Integrations (docs/integrations.md), chosen by name: no default key.
-    "settings.integrations": {
-      get label() {
-        return commandSettingsIntegrations();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandSettingsIntegrationsWords());
-      }
-    },
-    "settings.secrets": {
-      get label() {
-        return commandSettingsSecrets();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandSettingsSecretsWords());
-      },
-      section: "secrets"
-    },
-    // INF-4718's plan, piece 2: starts the ask to move secrets from another tool
-    // in the message box, for the captain to name the tool; no default key.
-    "secrets.move": {
-      get label() {
-        return commandSecretsMove();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandSecretsMoveWords());
-      },
-      section: "secrets"
-    },
-    // INF-9424's plan, part 3: picks a kunchenguid/firstmate folder (or drafts
-    // the words alone in a view) and goes home with the migration ask drafted in
-    // the message box without sending; no default key.
-    "projects.move-from-firstmate": {
-      get label() {
-        return commandProjectsMoveFromFirstmate();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandProjectsMoveFromFirstmateWords());
-      }
-    },
-    // Every running automation paused at once, as Settings → Automation's
-    // Pause all does; it opens Automation so the change is seen. No default key.
-    "automation.pause-all": {
-      get label() {
-        return commandAutomationPauseAll();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandAutomationPauseAllWords());
-      }
-    },
-    // The ambient music on or off (docs/ambient-music.md), kept for this
-    // window like Settings → Appearance's switch. ⌥⌘P, P for play (INF-5053).
-    "ambient.toggle": {
-      get label() {
-        return commandAmbientToggle();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [{ key: "p", meta: true, alt: true }],
-      get searchWords() {
-        return searchWords(commandAmbientToggleWords());
-      }
-    },
-    // The sound button's style list (docs/ambient-music.md), open on the
-    // chosen style; it turns the music on first if it was off. No default key.
-    "ambient.style": {
-      get label() {
-        return commandAmbientStyle();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandAmbientStyleWords());
-      }
-    },
-    // Settings → Appearance's Group crew animation by project switch
-    // (docs/crew-orbits.md, "Grouping by project"), flipped. No default key.
-    "crew-grouping.toggle": {
-      get label() {
-        return commandCrewGroupingToggle();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandCrewGroupingToggleWords());
-      }
-    },
-    // Tokens or estimated dollars, everywhere in Usage at once; it opens
-    // Usage, so the switch is seen, and the core remembers the choice.
-    "usage.unit": {
-      get label() {
-        return commandUsageUnit();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandUsageUnitWords());
-      }
-    },
-    // Usage's Wrapped view (docs/usage.md, "Wrapped"): opens Usage with the
-    // picture to post. No default key.
-    "usage.wrapped": {
-      get label() {
-        return commandUsageWrapped();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandUsageWrappedWords());
-      }
-    },
-    // Every account's allowance read again, as the spent-allowance card's
-    // Recheck allowance and Subscriptions' Refresh do: a login switched
-    // elsewhere is read first (docs/quota.md "A changed login"). No default key.
-    "allowance.recheck": {
-      get label() {
-        return commandAllowanceRecheck();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandAllowanceRecheckWords());
-      }
-    },
-    // The allowance reader sheet on the first Claude Code access row of this
-    // Mac's, with focus on its command (docs/quota.md, "An allowance reader").
-    // No default key.
-    "allowance.reader": {
-      get label() {
-        return commandAllowanceReader();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandAllowanceReaderWords());
-      }
-    },
-    // The spending budget sheet on the first pay-per-use account of the first
-    // mate's computer that takes one, with focus on its amount
-    // (docs/quota.md, "A spending budget"). No default key.
-    "allowance.budget": {
-      get label() {
-        return commandAllowanceBudget();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandAllowanceBudgetWords());
-      }
-    },
-    // Check for new models on every account of this Mac's that has a free read,
-    // as each row's menu item does, opening Subscriptions so each row says how
-    // its check ended (docs/model-lists.md, "Checking one account now"). No default key.
-    "models.check": {
-      get label() {
-        return commandModelsCheck();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "view",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandModelsCheckWords());
-      }
-    },
-    // This Mac's own SSH connections to the Macs it added by their address,
-    // each it stopped trying tried once more (docs/devices.md, "Through the
-    // home's SSH"); chosen by name, and only where Devices shows.
-    "devices.try-again": {
-      get label() {
-        return commandDevicesTryAgain();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandDevicesTryAgainWords());
-      },
-      section: "devices"
-    },
-    // Control too, as the window always took it; the menu shows the first.
-    "size.larger": {
-      get label() {
-        return commandSizeLarger();
-      },
-      scope: "window",
-      runs: "main",
-      repeat: true,
-      risk: "view",
-      keys: [
-        { key: "+", meta: true },
-        { key: "=", meta: true },
-        { key: "+", ctrl: true },
-        { key: "=", ctrl: true }
-      ]
-    },
-    "size.smaller": {
-      get label() {
-        return commandSizeSmaller();
-      },
-      scope: "window",
-      runs: "main",
-      repeat: true,
-      risk: "view",
-      keys: [
-        { key: "-", meta: true },
-        { key: "-", ctrl: true }
-      ]
-    },
-    "size.reset": {
-      get label() {
-        return commandSizeReset();
-      },
-      scope: "window",
-      runs: "main",
-      repeat: true,
-      risk: "view",
-      keys: [
-        { key: "0", meta: true },
-        { key: "0", ctrl: true }
-      ]
-    },
-    "cards.go-to": {
-      get label() {
-        return commandCardsGoTo();
-      },
-      get searchWords() {
-        return searchWords(commandCardsGoToWords());
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: []
-    },
-    // Chosen by name, with no default key, as Go to a card is.
-    "settings.find": {
-      get label() {
-        return commandSettingsFind();
-      },
-      get searchWords() {
-        return searchWords(commandSettingsFindWords());
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: []
-    },
-    "message.delete-to-line-start": {
-      get label() {
-        return commandMessageDeleteToLineStart();
-      },
-      scope: "message-field",
-      repeat: true,
-      risk: "edit",
-      keys: [{ key: "u", ctrl: true }]
-    },
-    "message.delete-to-line-end": {
-      get label() {
-        return commandMessageDeleteToLineEnd();
-      },
-      scope: "message-field",
-      repeat: true,
-      risk: "edit",
-      keys: [{ key: "k", ctrl: true }]
-    },
-    "message.delete-word-before": {
-      get label() {
-        return commandMessageDeleteWordBefore();
-      },
-      scope: "message-field",
-      repeat: true,
-      risk: "edit",
-      keys: [{ key: "w", ctrl: true }]
-    },
-    "message.put-back-deleted": {
-      get label() {
-        return commandMessagePutBackDeleted();
-      },
-      scope: "message-field",
-      repeat: true,
-      risk: "edit",
-      keys: [{ key: "y", ctrl: true }]
-    },
-    "message.scroll-card-down": {
-      get label() {
-        return commandMessageScrollCardDown();
-      },
-      get searchWords() {
-        return searchWords(commandMessageScrollCardDownWords());
-      },
-      scope: "message-field",
-      repeat: true,
-      risk: "view",
-      keys: [{ key: "PageDown" }]
-    },
-    "message.scroll-card-up": {
-      get label() {
-        return commandMessageScrollCardUp();
-      },
-      get searchWords() {
-        return searchWords(commandMessageScrollCardUpWords());
-      },
-      scope: "message-field",
-      repeat: true,
-      risk: "view",
-      keys: [{ key: "PageUp" }]
-    },
-    "message.recall": {
-      get label() {
-        return commandMessageRecall();
-      },
-      scope: "main-message",
-      repeat: false,
-      risk: "edit",
-      keys: [{ key: "ArrowUp" }, { key: "p", ctrl: true }]
-    }
-  };
-  function isWindowCommand(id2) {
-    return KEYBOARD_COMMANDS[id2].scope === "window";
-  }
-  function isShellCommand(id2) {
-    const command = KEYBOARD_COMMANDS[id2];
-    return command.runs === "shell";
-  }
-  const COMMAND_IDS = Object.keys(KEYBOARD_COMMANDS);
-  COMMAND_IDS.filter(isShellCommand);
-  COMMAND_IDS.filter(
-    (id2) => isWindowCommand(id2) && !isShellCommand(id2)
-  );
-  function systemChord(chord, system) {
-    const { everywhere, ...plain } = chord;
-    if (system === "mac" || !chord.meta && !chord.ctrl) return plain;
-    if (chord.ctrl) return everywhere ? plain : null;
-    if (chord.alt && DESKTOP_ARROWS.has(chord.key)) return null;
-    return {
-      key: chord.key,
-      ctrl: true,
-      ...chord.alt ? { alt: true } : {},
-      ...chord.shift ? { shift: true } : {}
-    };
-  }
-  const DESKTOP_ARROWS = /* @__PURE__ */ new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]);
-  [...DESKTOP_ARROWS].map((key) => ({
-    key,
-    ctrl: true,
-    alt: true
-  }));
-  function systemKeys(keys, system) {
-    if (system === "mac")
-      return keys.map((binding) => {
-        const { everywhere, ...plain } = binding;
-        return plain;
-      });
-    const pressed2 = [];
-    for (const binding of keys) {
-      const first = systemChord(binding, system);
-      const second = binding.second ? systemChord(binding.second, system) : void 0;
-      if (!first || second === null) continue;
-      const next2 = {
-        ...first,
-        ...second ? { second } : {},
-        ...binding.when ? { when: binding.when } : {}
-      };
-      if (!pressed2.some((kept) => JSON.stringify(kept) === JSON.stringify(next2))) pressed2.push(next2);
-    }
-    return pressed2;
-  }
-  function catalogKeys(id2, system = "mac") {
-    return systemKeys(KEYBOARD_COMMANDS[id2].keys, system);
-  }
-  function catalogBindings(system) {
-    return Object.fromEntries(
-      COMMAND_IDS.map((id2) => [id2, catalogKeys(id2, system)])
-    );
-  }
-  catalogBindings("mac");
-  const PANEL_CARD_WIDTHS = ["regular", "wide", "full"];
-  const panelCardWidthSchema = _enum(PANEL_CARD_WIDTHS);
-  const PANEL_CARD_HEIGHTS = ["content", "fill"];
-  const panelCardHeightSchema = _enum(PANEL_CARD_HEIGHTS);
-  const PANEL_HEADER_ICONS = [
-    "open",
-    "search",
-    "add",
-    "list",
-    "note",
-    "filter",
-    "clock",
-    "chart"
-  ];
-  const panelHeaderIconSchema = _enum(PANEL_HEADER_ICONS);
-  const PANEL_HEADER_MAX = 3;
-  const PANEL_COMMANDS_MAX = 16;
-  const PANEL_CARD_VIEWS_MAX = 16;
-  const PANEL_CARD_DATA_MAX_BYTES = 3072;
-  const PANEL_CARD_KEPT_MAX_BYTES = 4096;
-  const PANEL_NAME_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
-  const panelNameSchema = string().min(1).max(32).regex(PANEL_NAME_PATTERN, "kebab-case");
-  const PANEL_CARD_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/;
-  const panelCardIdSchema = string().regex(PANEL_CARD_ID_PATTERN, "a plain id");
-  const panelCardTitleSchema = string().min(1).max(80);
-  const storeValueSchema$1 = lazy(
-    () => union([
-      _null(),
-      boolean(),
-      number().finite(),
-      string(),
-      array(storeValueSchema$1),
-      record(string(), storeValueSchema$1)
-    ])
-  );
-  const panelCardDataSchema = storeValueSchema$1.refine(
-    (value) => JSON.stringify(value).length <= PANEL_CARD_DATA_MAX_BYTES,
-    `a card's data is at most ${PANEL_CARD_DATA_MAX_BYTES} bytes of JSON`
-  );
-  storeValueSchema$1.refine(
-    (value) => new TextEncoder().encode(JSON.stringify(value)).byteLength <= PANEL_CARD_KEPT_MAX_BYTES,
-    `a card keeps at most ${PANEL_CARD_KEPT_MAX_BYTES} bytes of JSON`
-  );
-  const panelCardDeclarationSchema = strictObject({
-    view: panelNameSchema,
-    title: panelCardTitleSchema,
-    width: panelCardWidthSchema.optional(),
-    height: panelCardHeightSchema.optional(),
-    data: panelCardDataSchema.optional()
-  });
-  const panelHeaderButtonSchema = strictObject({
-    id: panelNameSchema,
-    icon: panelHeaderIconSchema,
-    label: string().min(1).max(40),
-    emits: panelNameSchema.optional(),
-    data: panelCardDataSchema.optional()
-  });
-  const PANEL_COMMAND_WORDS_MAX = 8;
-  const PANEL_COMMAND_WORD_MAX = 24;
-  const panelCommandDeclarationSchema = strictObject({
-    id: panelNameSchema,
-    label: string().min(1).max(60),
-    emits: panelNameSchema.optional(),
-    presses: panelNameSchema.optional(),
-    asks: panelNameSchema.optional(),
-    data: panelCardDataSchema.optional(),
-    key: string().min(1).max(12).refine((key) => parseSuggestedKey(key) !== null, "a key as a Mac writes it, such as ⌘B").optional(),
-    words: array(string().min(1).max(PANEL_COMMAND_WORD_MAX).regex(/^\S+$/, "one word")).max(PANEL_COMMAND_WORDS_MAX).optional()
-  }).refine(
-    (command) => [command.emits, command.presses, command.asks].filter((name) => name !== void 0).length === 1,
-    "a command either emits a card, presses a header button or asks the panel"
-  );
-  strictObject({
-    id: panelCardIdSchema.optional(),
-    view: panelNameSchema,
-    title: panelCardTitleSchema,
-    width: panelCardWidthSchema.optional(),
-    height: panelCardHeightSchema.optional(),
-    data: panelCardDataSchema.optional()
-  });
-  const panelCardsDeclarationSchema = record(panelNameSchema, panelCardDeclarationSchema).refine(
-    (cards) => Object.keys(cards).length <= PANEL_CARD_VIEWS_MAX,
-    `at most ${PANEL_CARD_VIEWS_MAX} named cards`
-  );
-  const panelHeaderSchema = array(panelHeaderButtonSchema).max(PANEL_HEADER_MAX);
-  const panelCommandsSchema = array(panelCommandDeclarationSchema).max(PANEL_COMMANDS_MAX);
-  const MODIFIER_GLYPHS = {
-    "⌃": "ctrl",
-    "⌥": "alt",
-    "⇧": "shift",
-    "⌘": "meta"
-  };
-  function parseSuggestedKey(text) {
-    const chord = { key: "" };
-    let rest = text;
-    while (rest.length > 0) {
-      const modifier = MODIFIER_GLYPHS[rest[0]];
-      if (!modifier) break;
-      if (chord[modifier]) return null;
-      chord[modifier] = true;
-      rest = rest.slice(1);
-    }
-    if (/^F([1-9]|1[0-9]|2[0-4])$/.test(rest)) return { ...chord, key: rest };
-    if ([...rest].length !== 1 || /\s/.test(rest)) return null;
-    return { ...chord, key: /^[A-Za-z]$/.test(rest) ? rest.toLowerCase() : rest };
-  }
-  const BUILTIN_FRAME_PANELS = [
-    "activity",
-    "automation",
-    "knowledge",
-    "now",
-    "batches-panel"
-  ];
-  const FRAME_SANDBOX_TOKENS = ["allow-scripts"];
-  const FRAME_SANDBOX = FRAME_SANDBOX_TOKENS.join(" ");
-  const FRAME_FONT_SOURCE = `${APP_FRAME_SCHEME}:`;
-  const SRCDOC_FONT_SOURCE = `${APP_FRAME_SCHEME}://fonts`;
-  const FRAME_IMAGE_SOURCE = `data: ${APP_FRAME_SCHEME}:`;
-  function frameCsp(scriptHashes = [], fontSource = FRAME_FONT_SOURCE) {
-    const scripts = [FRAME_BRIDGE_SHA256, ...scriptHashes].map((hash) => `'${hash}'`).join(" ");
-    return `default-src 'none'; style-src 'unsafe-inline'; font-src ${fontSource}; img-src ${FRAME_IMAGE_SOURCE}; script-src ${scripts}`;
-  }
-  frameCsp();
-  frameCsp([], SRCDOC_FONT_SOURCE);
-  const PANEL_CHANGES = {
-    "project-setup": [
-      "ruling",
-      "Adding a project stays on its own setup card and Settings → Projects (FI3-1531)"
-    ],
-    "project-remove": ["destructive", "Takes a project off the list and ends its planned work"],
-    "project-settings": true,
-    "project-move": true,
-    "project-name": true,
-    "project-tags": [
-      "destructive",
-      "Removing a tag takes it off every task for good; tags are not panel data yet"
-    ],
-    "project-tag-check": [
-      "not-a-setting",
-      "Starts or stops a run of decision model requests; nothing is set"
-    ],
-    "project-runs-on": true,
-    "device-invite": ["credential", "Makes a joining link for a new computer"],
-    "private-site-allow": ["consent", "Widens what every task browser may reach"],
-    "device-remove": ["destructive", "Removes a computer and the work it holds"],
-    "device-rename": true,
-    "device-ability": [
-      "consent",
-      "Decides whether another computer may control your first mate or take work"
-    ],
-    "device-update": ["other-computer", "Installs a new version on another computer"],
-    "device-sign-in": ["credential", "Signs another computer in to a subscription"],
-    "device-address": ["not-a-setting", "A link carries every address; nothing is chosen"],
-    "device-added-address": ["other-computer", "Changes where other computers look for this one"],
-    "device-tailscale": [
-      "consent",
-      // i18n-exempt: inventory reason read by panel-changes check, never shown
-      "Joins or leaves the person's Tailscale network; requires the captain's click in Settings -> Devices"
-    ],
-    theme: true,
-    font: true,
-    panel: true,
-    "voice-model": true,
-    "account-sign-in": ["credential", "A provider's sign-in"],
-    "custom-connection": ["credential", "A custom connection's key"],
-    "decision-key": ["credential", "A decision model's key"],
-    "panel-remove": ["destructive", "Removes a panel and its folder from the rail"],
-    "task-actions": ["crew-only", "A panel moves tasks through its own moves grant"],
-    settle: ["consent", "A merge or discard stays on its task's own card"],
-    "card-close": ["consent", "Closing a card stays the captain's on that card"],
-    "plugin-consent": ["consent", "A panel never answers its own or another panel's approval card"],
-    recovery: ["consent", "Recovery buttons stay on the recovery card"],
-    "ask-first-merge": ["consent", "An ask-first project's merge stays on its merge card"],
-    "show-card": ["crew-only", "A panel brings a card forward through its own pointing"],
-    "show-whats-new": true,
-    direction: [
-      "consent",
-      "A standing direction instructs every agent; only the captain's words or the first mate write one"
-    ],
-    "start-at-login": true,
-    "show-in-dock": true,
-    "release-page": true,
-    "integration-add": ["credential", "Connecting an integration signs in to it"],
-    "integration-add-mcp": ["consent", "Runs a program the captain names on this computer"],
-    "integration-remove": ["destructive", "Forgets an integration and its sign-in"],
-    "delete-outside": ["destructive", "Deletes saved Google content"],
-    "integration-settings": true,
-    "integration-action-rule": ["consent", "An action's allowance is the captain's consent"],
-    hooks: ["consent", "Only the captain's click in Settings turns a hook on"],
-    "integration-key": ["credential", "An integration's key"],
-    "integration-check": true,
-    "forge-commit-identity": [
-      "consent",
-      "Commit attribution requires an explicit identity from the person"
-    ],
-    "forge-sign-out": ["credential", "Ends a project host's sign-in"],
-    diagnostics: ["consent", "Diagnostics is the captain's consent to share"],
-    contribution: ["consent", "Contribution is the captain's consent to share"],
-    "sharing-ask": ["consent", "The sharing ask is the captain's own answer"],
-    purge: ["destructive", "Erases this conversation"],
-    "kept-files": ["destructive", "A shorter time deletes kept working files at once"],
-    "panels-switch": ["consent", "The panels switch is the captain's consent to run panels at all"],
-    dictation: true,
-    "firstmate-model": true,
-    "firstmate-account": true,
-    "crew-slots": true,
-    "crew-speed": true,
-    "crew-reasoning": true,
-    "crew-slots-reset": true,
-    "model-pins": true,
-    "decision-model": true,
-    "refresh-usage": true,
-    "account-rename": true,
-    "account-pause": true,
-    "account-prefer": true,
-    "account-use-on": true,
-    "account-keep-going": ["consent", "Keep going on credits spends money past the plan"],
-    "account-budget": ["consent", "Sets how much routed work may spend on a pay-per-use account"],
-    "account-use-reset": ["consent", "Spends one of an account's saved resets"],
-    "account-use-saved-resets": [
-      "consent",
-      "Lets work spend an account's saved resets with no click"
-    ],
-    "account-disconnect": ["credential", "Forgets an account's sign-in"],
-    "allowance-reader-offer": [
-      "not-a-setting",
-      "The first mate's own record of its offer to have a crewmate write a reader, not a setting"
-    ],
-    "spent-start": [
-      "consent",
-      "Answering the app's spent-start card stays the captain's, by its buttons or their words"
-    ],
-    "projects-folder": true,
-    "custom-connection-file": true,
-    "project-batch-answer": true,
-    "project-batch-control": true,
-    "cost-limit": true,
-    "summary-point": true,
-    "crew-actions": [
-      "consent",
-      "Crew actions is the captain's choice of how much the crew does without a yes"
-    ],
-    notifications: true,
-    runbook: true,
-    "runbook-copy": true,
-    "personal-resources": true,
-    "window-wash": true,
-    "window-size": true,
-    "crew-model-names": true,
-    "crew-labels": true,
-    "crew-grouping": true,
-    "side-by-side-views": true,
-    "ambient-music": true,
-    // Saves only: panelChange.ts refuses a panel's `remove`, since a panel never deletes.
-    "ambient-own-style": true,
-    "own-theme": [
-      "destructive",
-      "Saving under a saved theme's name replaces its colors for good, and remove deletes one"
-    ],
-    "ambient-away": true,
-    "card-size": true,
-    language: true,
-    "usage-unit": true,
-    "key-reminders": [
-      "window",
-      "The key reminder is kept by each window's own program, which a panel's change does not reach"
-    ],
-    "panel-collapse": true,
-    "automation-edit": true,
-    "automation-state": true,
-    "automation-pause-all": true,
-    "automation-notes": ["crew-only", "An automation's notes are written by its run's crewmate"],
-    "automation-delete": ["destructive", "Deletes an automation and its run history"],
-    "automation-apply": ["consent", "Applies a project file's change the captain looked at"],
-    "project-file-apply": [
-      "consent",
-      "Applies a change to a repository's settings file the captain looked at"
-    ],
-    "kept-job-remove": ["destructive", "Runs a kept job's remove"],
-    "device-change-address": ["other-computer", "Changes how this computer reaches another"],
-    "home-move": ["other-computer", "Moves the first mate's whole record to another computer"],
-    "standby-keep": ["other-computer", "Keeps a copy of the record on another computer"],
-    "device-forge-sign-in": ["credential", "Signs another computer in to GitHub"],
-    "keep-home": ["other-computer", "Chooses which of two first mates keeps the record"],
-    "kept-job-forget": ["destructive", "Forgets a kept job whose remove did not finish"],
-    "secrets-page": ["credential", "Secrets stay in Settings → Secrets"],
-    "show-task": ["crew-only", "A panel opens a task's record through its own pointing"],
-    "show-settings": ["crew-only", "A panel opens Settings through its own pointing"],
-    "update-channel": true,
-    "update-check": true,
-    "models-check": true,
-    "inbox-link": true,
-    "panel-retry": [
-      "consent",
-      "Starting a panel's stopped background work again is the captain's call on that panel"
-    ],
-    "panel-ask-again": ["consent", "A panel's integration ask is answered on its own card"],
-    "decision-use-off": true,
-    "private-site-remove": true,
-    "secret-end-read": ["credential", "A permission to read secrets"],
-    "device-keep": true,
-    "home-move-cancel": true,
-    "copy-stop": true,
-    "device-fix-work": true,
-    "device-try-again": true,
-    "device-restart": ["other-computer", "Restarts Accel on another computer"],
-    "kept-job-check": true
-  };
-  const PANEL_CHANGE_NAMES = Object.keys(PANEL_CHANGES).filter((name) => PANEL_CHANGES[name] === true);
-  const SQL_VIEWS = [
-    "v_version_v1",
-    "v_tasks_v1",
-    "v_task_events_v1",
-    "v_usage_v1",
-    "v_feed_v1",
-    "v_quota_windows_v1",
-    "v_routing_v1",
-    "v_placements_v1",
-    "v_projects_v1",
-    "v_repos_v1",
-    "v_task_time_v1"
-  ];
-  const SQL_VIEW_NAME_PATTERN = /^v_[a-z][a-z0-9_]*_v[1-9][0-9]*$/;
-  const sqlViewNameSchema = string().regex(SQL_VIEW_NAME_PATTERN, {
-    message: "a versioned view name, such as v_usage_v1"
-  });
-  const SQL_LIMITS = {
-    /** UTF-8 bytes of SQL text. */
-    textBytes: 4096,
-    params: 32,
-    /** UTF-8 bytes of one string param. */
-    paramBytes: 4096
-  };
-  function utf8Bytes(text) {
-    return new TextEncoder().encode(text).byteLength;
-  }
-  const sqlParamSchema = union([
-    string().refine((value) => utf8Bytes(value) <= SQL_LIMITS.paramBytes, "a param is at most 4 KB"),
-    number().finite(),
-    _null()
-  ]);
-  const sqlTextSchema = string().min(1).refine((value) => utf8Bytes(value) <= SQL_LIMITS.textBytes, "a query is at most 4 KB");
-  const sqlQuerySchema = strictObject({
-    sql: sqlTextSchema,
-    params: array(sqlParamSchema).max(SQL_LIMITS.params).optional()
-  });
-  strictObject({
-    sql: sqlTextSchema,
-    params: array(sqlParamSchema).max(SQL_LIMITS.params).optional(),
-    views: array(sqlViewNameSchema).max(64)
-  });
-  const SQL_REFUSAL_CODES = [
-    "sql_view_not_declared",
-    "sql_not_readonly",
-    "sql_invalid",
-    "sql_timeout",
-    "sql_too_large"
-  ];
-  const sqlValueSchema = union([string(), number(), _null()]);
-  const sqlRowsSchema = object({
-    columns: array(string()),
-    rows: array(record(string(), sqlValueSchema)),
-    truncated: boolean(),
-    elapsedMs: number()
-  });
-  const sqlRefusalSchema = object({
-    refused: _enum(SQL_REFUSAL_CODES),
-    message: string()
-  });
-  union([sqlRefusalSchema, sqlRowsSchema]);
-  function sameSqlAnswer(a, b) {
-    if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
-    const left = a;
-    const right = b;
-    if ("refused" in left || "refused" in right) {
-      return left.refused === right.refused && left.message === right.message;
-    }
-    return left.truncated === right.truncated && JSON.stringify(left.columns) === JSON.stringify(right.columns) && JSON.stringify(left.rows) === JSON.stringify(right.rows);
-  }
-  const KEBAB_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
-  const pluginIdSchema = string().min(2).max(64).regex(KEBAB_ID, "kebab-case id");
-  const contributionIdSchema = string().min(1).max(64).regex(KEBAB_ID, "kebab-case id");
-  const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
-  const cardChromeSchema = _enum(["decision", "note", "attention", "record"]);
-  const cardKindEntrySchema = strictObject({
-    /** The presentation this describes (`cardPresentation` in cards.ts), or a plugin's own. */
-    kind: contributionIdSchema,
-    chrome: cardChromeSchema,
-    body: strictObject({
-      /**
-       * Legacy compatibility field, accepted but no longer read: `plain` showed the body as linked
-       * text (a report mid-flight), `html` renders it in the frame as usual.
-       */
-      streaming: _enum(["plain", "html"])
-    })
-  });
-  const settingsSectionEntrySchema = strictObject({
-    id: contributionIdSchema,
-    /** Tab label, sentence case. */
-    label: string().min(1).max(24),
-    /** Lower sorts first; ties break on id. */
-    order: number().int().min(0).max(1e3),
-    /** Settings is one centred column. Default is the Intelligence wide shell. */
-    width: _enum(["standard", "wide"]).default("wide")
-  });
-  const railSideSchema = _enum(["left", "right"]);
-  const railYSchema = _enum(["top", "bottom"]);
-  const sidePanelPlacementSchema = strictObject({
-    x: railSideSchema,
-    y: railYSchema
-  });
-  const sidePanelSizeSchema = _enum(["content", "fill"]);
-  const sidePanelEntrySchema = strictObject({
-    id: contributionIdSchema,
-    /** Host-rendered panel title, sentence case. */
-    title: string().min(1).max(40),
-    /** A preference; the host decides final placement (D5). */
-    preferredPlacement: sidePanelPlacementSchema,
-    order: number().int().min(0).max(1e3),
-    size: sidePanelSizeSchema.default("content"),
-    /**
-     * The panel reads newest last. When the window gives it less room than its
-     * page asks, the host shows the page's end, so the newest line stays in
-     * sight without the page asking the window to scroll.
-     */
-    newestLast: boolean().default(false),
-    /**
-     * The panel's cards on the main card stack (docs/ui-plugins.md, "A
-     * panel's cards"): its card views, the cards its header buttons and
-     * commands put up by name, the buttons the host draws in its header, and
-     * the commands it adds to command search. Data the host reads and draws
-     * as its own chrome; a panel without them has none.
-     */
-    cardViews: array(string().regex(PANEL_NAME_PATTERN)).max(PANEL_CARD_VIEWS_MAX).optional(),
-    cards: panelCardsDeclarationSchema.optional(),
-    header: panelHeaderSchema.optional(),
-    commands: panelCommandsSchema.optional()
-  });
-  function uniqueIds(items, id2, ctx, slot) {
-    const seen = /* @__PURE__ */ new Set();
-    for (const item of items) {
-      const key = id2(item);
-      if (seen.has(key)) {
-        ctx.addIssue({ code: "custom", message: `duplicate ${slot} id "${key}"` });
-      }
-      seen.add(key);
-    }
-  }
-  const contributionsSchema = strictObject({
-    cardKinds: array(cardKindEntrySchema).default([]).superRefine((items, ctx) => uniqueIds(items, (item) => item.kind, ctx, "card-kind")),
-    settingsSections: array(settingsSectionEntrySchema).default([]).superRefine((items, ctx) => uniqueIds(items, (item) => item.id, ctx, "settings-section")),
-    sidePanels: array(sidePanelEntrySchema).default([]).superRefine((items, ctx) => uniqueIds(items, (item) => item.id, ctx, "side-panel"))
-  });
-  const STORAGE_KV_MAX_BYTES = 1048576;
-  function retiredGrantWords(key) {
-    return `"${key}" is retired: a panel reaches a service outside your projects only through an integration. Name the connection, its actions and why under "integrations".`;
-  }
-  const integrationWordSchema = string().min(1).max(64).regex(/^[^\s/][^/]*$/, "a name with no slash");
-  const eventWordSchema = string().min(1).max(48).regex(/^[^\s/][^/]*$/, "a name with no slash");
-  const panelIntegrationUseSchema = strictObject({
-    integration: integrationWordSchema,
-    actions: array(integrationWordSchema).optional(),
-    events: array(eventWordSchema).optional(),
-    why: string().trim().min(1)
-  }).superRefine((use, ctx) => {
-    if (!use.actions?.length && !use.events?.length)
-      ctx.addIssue({
-        code: "custom",
-        message: `"${use.integration}" names no action and no event`
-      });
-  });
-  const panelIntegrationsSchema = array(panelIntegrationUseSchema).superRefine((uses, ctx) => {
-    const seen = /* @__PURE__ */ new Set();
-    for (const use of uses) {
-      const key = use.integration.trim().toLowerCase();
-      if (seen.has(key))
-        ctx.addIssue({ code: "custom", message: `"${use.integration}" is named twice` });
-      seen.add(key);
-    }
-  });
-  const readNameSchema = string().min(1).max(64).regex(/^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)*$/, "dotted read-catalog name");
-  const actionNameSchema = string().min(1).max(64).regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/);
-  const capabilitiesSchema = strictObject({
-    /** Retired: refused with `retiredGrantWords`. */
-    net: never({ message: retiredGrantWords("net") }).optional(),
-    /** Retired: refused with `retiredGrantWords`. */
-    secrets: never({ message: retiredGrantWords("secrets") }).optional(),
-    /** The integrations it uses, each under that action's own rule in Settings. */
-    integrations: panelIntegrationsSchema.optional(),
-    storage: strictObject({
-      kv: strictObject({
-        maxBytes: number().int().positive().max(STORAGE_KV_MAX_BYTES)
-      })
-    }).optional(),
-    /** Read-catalog entry names (phase 1 names the catalog; the host validates). */
-    reads: array(readNameSchema).max(64).optional(),
-    /**
-     * The views of the app's record the plugin may query through the `sql`
-     * read, by their exact versioned names (`v_usage_v1`; src/shared/sql.ts).
-     * Naming at least one is what serves the read; `reads: ["sql"]` is not.
-     */
-    sql: array(sqlViewNameSchema).max(SQL_VIEWS.length).optional(),
-    /**
-     * It moves the captain's tasks - start, stop, continue, drop, queue,
-     * unqueue - each only on his click or key in it (docs/ui-plugins.md, "A
-     * panel's cards"). Never merge or discard.
-     */
-    moves: literal(true).optional(),
-    /**
-     * The app settings it may change, by the action catalog's line names,
-     * each only on the captain's own press in it (docs/ui-plugins.md,
-     * "Changing settings"); the host serves only the lines on its allowlist
-     * (`PANEL_CHANGES`, src/shared/panelChanges.ts).
-     */
-    actions: array(actionNameSchema).max(PANEL_CHANGE_NAMES.length).optional()
-  });
-  strictObject({
-    id: pluginIdSchema,
-    /** Human name; the host renders it as the attribution on every contribution. */
-    name: string().min(1).max(40),
-    version: string().regex(SEMVER, "semver"),
-    contributes: contributionsSchema,
-    capabilities: capabilitiesSchema
-  });
-  const PERSONAL_ID_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
-  const PERSONAL_ID_MAX_LENGTH = 48;
-  const personalIdSchema = string().min(2).max(PERSONAL_ID_MAX_LENGTH).regex(PERSONAL_ID_PATTERN);
-  const PLUGIN_SOURCES = ["yours", "installed"];
-  const PERSONAL_STORE_KEY_MAX_LENGTH = 128;
-  const PANEL_READ_NAMES = [
-    "computers.resources",
-    "quota.snapshot",
-    "tasks.board",
-    "tasks.detail",
-    "tasks.search",
-    "feed.recent",
-    "forge.changes",
-    "automation.list",
-    "automation.kept",
-    "batches.list",
-    "knowledge.collections",
-    "knowledge.graph",
-    "knowledge.concepts",
-    "knowledge.directions",
-    "knowledge.findings",
-    "knowledge.entry",
-    "knowledge.direction",
-    "settings.current"
-  ];
-  const panelReadNameSchema = _enum(PANEL_READ_NAMES);
-  const panelSettingNameSchema$1 = _enum(
-    PANEL_CHANGE_NAMES
-  );
-  const storeValueSchema = lazy(
-    () => union([
-      _null(),
-      boolean(),
-      number().finite(),
-      string(),
-      array(storeValueSchema),
-      record(string(), storeValueSchema)
-    ])
-  );
-  const storeEntrySchema = object({
-    key: string(),
-    value: storeValueSchema,
-    updatedAt: number()
-  });
-  const personalPresenceSchema = union([
-    strictObject({ always: literal(true) }),
-    strictObject({
-      store: string().min(1).max(PERSONAL_STORE_KEY_MAX_LENGTH),
-      when: literal("nonEmpty")
-    }),
-    strictObject({ code: literal(true) })
-  ]);
-  const personalPlacementSchema = strictObject({
-    x: _enum(["left", "right"]),
-    y: _enum(["top", "bottom"])
-  });
-  const personalTitleSchema = string().min(1).max(40);
-  strictObject({
-    api: union([literal(1), literal(2)], {
-      message: "this panel is written for a version of the panel API this app does not serve"
-    }).optional(),
-    name: string().min(1).max(40).optional(),
-    version: string().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/, "semver").optional(),
-    title: personalTitleSchema.optional(),
-    placement: personalPlacementSchema.optional(),
-    order: number().int().min(0).max(1e3).optional(),
-    size: _enum(["content", "fill"]).optional(),
-    /** Reads newest last: the window keeps the panel's end in sight when it gives the panel less room than its page asks. */
-    newestLast: boolean().optional(),
-    presence: personalPresenceSchema.optional(),
-    cards: panelCardsDeclarationSchema.optional(),
-    header: panelHeaderSchema.optional(),
-    commands: panelCommandsSchema.optional(),
-    reads: array(panelReadNameSchema).max(PANEL_READ_NAMES.length).optional(),
-    moves: literal(true).optional(),
-    actions: array(panelSettingNameSchema$1).max(PANEL_CHANGE_NAMES.length).optional(),
-    sql: array(sqlViewNameSchema).max(64).optional(),
-    integrations: panelIntegrationsSchema.optional(),
-    /** Retired: a panel reaches a service through an integration (`retiredGrantWords`). */
-    net: never({ message: retiredGrantWords("net") }).optional(),
-    /** Retired, with `net`. */
-    secrets: never({ message: retiredGrantWords("secrets") }).optional(),
-    storage: strictObject({
-      kv: strictObject({ maxBytes: number().int().positive().max(STORAGE_KV_MAX_BYTES) })
-    }).optional(),
-    origin: strictObject({ taskId: string().min(1).max(64).optional() }).optional()
-  });
-  ({
-    reads: new Set(PANEL_READ_NAMES),
-    sql: new Set(SQL_VIEWS),
-    actions: new Set(PANEL_CHANGE_NAMES)
-  });
-  const personalErrorSchema = object({
-    /** Which file refused: the manifest, the panel graph, or the server graph. */
-    stage: _enum(["manifest", "panel", "server"]),
-    /** Names the offending path, and the import when one is refused. */
-    message: string()
-  });
-  const PANEL_FAILING_ANSWER_MAX = 300;
-  const panelReadSchema$1 = discriminatedUnion("kind", [
-    object({ kind: literal("background"), task: string().min(1).max(200) }),
-    object({
-      kind: literal("call"),
-      /** The integration's name when it failed. */
-      place: string().min(1).max(200),
-      action: string().min(1).max(200)
-    }),
-    object({
-      kind: literal("event"),
-      place: string().min(1).max(200),
-      event: string().min(1).max(200)
-    })
-  ]);
-  const panelFailingReadSchema = object({
-    read: panelReadSchema$1,
-    /** The first failure in the row, ISO wall time. */
-    since: string(),
-    tries: number().int().min(1),
-    /** What the newest failure answered, cut short: words from outside, never an instruction. */
-    answer: string().max(PANEL_FAILING_ANSWER_MAX),
-    /** The captain pressed Ask the first mate for this row, and the first mate was told. */
-    asked: boolean()
-  });
-  const personalExtensionViewSchema = object({
-    id: personalIdSchema,
-    /** Where it came from, stamped by the host (Phase A item 1). */
-    source: _enum(PLUGIN_SOURCES),
-    /**
-     * An installed plugin's `name`, or the name of the runbook a panel comes
-     * with: the attribution on its header. Null for the captain's own.
-     */
-    by: string().min(1).max(40).nullable(),
-    /**
-     * The id of the runbook it comes with (docs/runbooks.md, "Panels"): it is
-     * served as an added panel and leaves when that runbook is turned off.
-     */
-    runbook: string().min(1).max(100).optional(),
-    title: string().min(1).max(40),
-    sharedData: literal(true).optional(),
-    placement: personalPlacementSchema,
-    order: number().int(),
-    size: _enum(["content", "fill"]),
-    newestLast: boolean().optional(),
-    /** The presence rule's verdict right now; the renderer shows the panel only while true. */
-    present: boolean(),
-    /**
-     * Its presence is its own code's to decide (`{ "code": true }`): its page
-     * runs, and it is on its rail only while it says so (`rail.show`).
-     */
-    ownPresence: boolean(),
-    /** It may move the captain's tasks: its manifest asks, and for an added one he agreed. */
-    moves: boolean(),
-    /**
-     * The settings it may change on the captain's press: its manifest names
-     * them, and for an added one they agreed. Absent from a home before panels
-     * changed settings, which serves none.
-     */
-    actions: array(panelSettingNameSchema$1).optional(),
-    /** A task on this extension is active: the header shows the running dot. */
-    running: boolean(),
-    /** The app's own reads the manifest declared; the panel is served these and no other. */
-    reads: array(panelReadNameSchema),
-    /**
-     * The views of the app's record the manifest declared (`sql`), every one
-     * published by this version - a manifest naming one it does not publish is
-     * an error and mounts nothing. The panel's queries reach these and no other.
-     */
-    sql: array(sqlViewNameSchema),
-    /**
-     * Always null: it named a compiled panel the window imported in-process,
-     * which no panel is any more (INF-2205 piece C). Kept so an older reader
-     * still parses the snapshot; it reads `frame`.
-     */
-    panel: object({ url: string(), version: string() }).nullable(),
-    /**
-     * The compiled panel the frame realm draws contained (Phase A item 4;
-     * INF-2205 piece C), whatever its source: the version of the graph the
-     * frame will load. Null when it has no panel, or its panel failed.
-     */
-    frame: object({ version: string() }).nullable(),
-    /**
-     * Its card views (`cards/<view>.tsx`), compiled beside its panel: the
-     * views `cards.emit` may name. Empty for a panel with none.
-     */
-    cardViews: array(string().regex(PANEL_NAME_PATTERN)).max(PANEL_CARD_VIEWS_MAX),
-    /** The cards its header buttons and commands put up, by name, as its manifest declares them. */
-    cards: panelCardsDeclarationSchema,
-    /** The buttons the app draws in its header. */
-    header: panelHeaderSchema,
-    /** The commands it adds to command search. */
-    commands: panelCommandsSchema,
-    /** What `server.ts` exported, after clamping, or null when there is none (or it failed). */
-    server: object({
-      actions: array(string()),
-      background: array(object({ id: string(), everyMs: number() }))
-    }).nullable(),
-    error: personalErrorSchema.nullable(),
-    /**
-     * The app stopped its background work (INF-2205 piece B): it went silent
-     * or ended on its own. The stop holds across reloads and restarts until
-     * the captain's Retry; absent while nothing is stopped.
-     */
-    stopped: object({
-      reason: _enum(["unresponsive", "exited"]),
-      /** When it was noticed, ISO wall time. */
-      at: string(),
-      version: string()
-    }).optional(),
-    /**
-     * The app refused its `server.ts` before it ran, because it is written for
-     * a panel API this version no longer serves (INF-2470). The panel still
-     * draws; the window says its background work is paused, with Update panel.
-     * Absent while nothing is refused.
-     */
-    paused: object({
-      /** The panel API its manifest names; 1 when it names none. */
-      api: number().int().min(1),
-      /** The panel APIs this version serves a `server.ts`. */
-      serves: array(number().int().min(1)),
-      /** The captain pressed Update panel and the first mate was told, for this code. */
-      asked: boolean()
-    }).optional(),
-    /**
-     * Its integration calls waiting on the captain or turned down
-     * (docs/integrations.md, "Panels"): one line each, which the window draws
-     * with Ask again. Absent while none is.
-     */
-    integrationAsks: array(
-      object({
-        /** The integration's id, as Ask again names it. */
-        integration: string().min(1).max(200),
-        /** Its name when asked. */
-        place: string().min(1).max(200),
-        action: string().min(1).max(200),
-        /** The action's few words, such as "Read from GitHub". */
-        label: string().min(1).max(200),
-        /** Its approval card is up, or the captain chose Not now. */
-        state: _enum(["asking", "declined"])
-      })
-    ).optional(),
-    /**
-     * Its reads that keep failing (docs/personal-panels.md, "Reads that keep
-     * failing"): each one the app saw fail at least twice across an hour and
-     * not work since, which the window marks by the panel's name. Absent while
-     * none is.
-     */
-    failing: array(panelFailingReadSchema).optional()
-  });
-  const PERSONAL_REFUSED_MAX = 500;
-  object({
-    extensions: array(personalExtensionViewSchema),
-    /**
-     * The captain's own panels as the crewmates building them have them now
-     * (docs/personal-panels.md, "Built apart"): the working files, run apart
-     * from the rails, which keep each panel's last commit until the build's
-     * report. Absent while nothing is being built.
-     */
-    drafts: array(personalExtensionViewSchema).optional(),
-    /**
-     * The runbooks' panels left off the rails (docs/runbooks.md, "Panels"):
-     * each by its id, its runbook's id and name, and why, such as another
-     * panel holding its id. Absent when none is.
-     */
-    refused: array(
-      object({
-        id: string().min(1).max(100),
-        runbook: string().min(1).max(100),
-        by: string().max(100),
-        why: string().min(1).max(500)
-      })
-    ).max(PERSONAL_REFUSED_MAX).optional()
-  });
-  object({
-    extensionId: personalIdSchema,
-    key: string(),
-    /** The change was to the store of the extension's draft, never its panel's own. */
-    draft: literal(true).optional()
-  });
-  const storeKeySchema = string().min(1).max(PERSONAL_STORE_KEY_MAX_LENGTH);
-  const draftFlag = literal(true).optional();
-  discriminatedUnion("op", [
-    object({
-      op: literal("get"),
-      extensionId: personalIdSchema,
-      key: storeKeySchema,
-      draft: draftFlag
-    }),
-    object({
-      op: literal("set"),
-      extensionId: personalIdSchema,
-      key: storeKeySchema,
-      value: storeValueSchema,
-      draft: draftFlag
-    }),
-    object({
-      op: literal("delete"),
-      extensionId: personalIdSchema,
-      key: storeKeySchema,
-      draft: draftFlag
-    }),
-    object({
-      op: literal("list"),
-      extensionId: personalIdSchema,
-      prefix: string().max(PERSONAL_STORE_KEY_MAX_LENGTH).optional(),
-      draft: draftFlag
-    })
-  ]);
-  object({
-    /** `get`: the value, absent when the key is unset. */
-    value: storeValueSchema.optional(),
-    /** `list`: the entries under the prefix, key order. */
-    entries: array(storeEntrySchema).optional()
-  });
-  object({ draft: draftFlag });
-  discriminatedUnion("op", [
-    object({ op: literal("list") }),
-    object({ op: literal("show"), name: string().min(1).max(200) }),
-    object({
-      op: literal("call"),
-      name: string().min(1).max(200),
-      action: string().min(1).max(200),
-      input: unknown().optional()
-    })
-  ]);
-  union([
-    object({ text: string(), refused: _enum(["refused", "invalid"]).optional() }),
-    array(record(string(), unknown())),
-    record(string(), unknown())
-  ]);
-  union([
-    object({ ok: literal(true), result: unknown() }),
-    object({ ok: literal(false), error: string() })
-  ]);
-  const FRAME_TEMPLATE_MAX_BYTES = 524288;
-  const FRAME_TITLE_MAX = 120;
-  function withoutClosingTag(tag) {
-    const closing = new RegExp(`</${tag}`, "i");
-    return (text) => !closing.test(text);
-  }
-  const frameTemplateSchema = strictObject({
-    /** Body markup. Scripts inside it never run: only `script` is hash-pinned. */
-    html: string().max(FRAME_TEMPLATE_MAX_BYTES).refine(withoutClosingTag("body"), "a </body> tag"),
-    /** The template's script, run inside the frame after the markup is parsed. */
-    script: string().min(1).max(FRAME_TEMPLATE_MAX_BYTES).refine(withoutClosingTag("script"), "a <\/script> tag").optional()
-  });
-  const cardFrameTemplateSchema = strictObject({
-    html: string().max(FRAME_TEMPLATE_MAX_BYTES)
-  });
-  const frameThemeSchema = _enum(["dark", "light"]);
-  const frameMountBaseSchema = strictObject({
-    /** Names the frame in the host's chrome and in its document title. */
-    title: string().min(1).max(FRAME_TITLE_MAX),
-    theme: frameThemeSchema,
-    /** The design system's frame stylesheet: tokens, fonts, base rules. */
-    style: string().max(FRAME_TEMPLATE_MAX_BYTES).refine(withoutClosingTag("style"), "a </style> tag")
-  });
-  const pluginFrameMountRequestSchema = frameMountBaseSchema.extend({
-    template: frameTemplateSchema,
-    kind: _undefined().optional()
-  });
-  const cardFrameMountRequestSchema = frameMountBaseSchema.extend({
-    template: cardFrameTemplateSchema,
-    /**
-     * An agent-authored card body whose own inline script runs (WI-16). It is
-     * served from a host of its own, `app-frame://card-<id>/`, so the browser
-     * gives it a site - and a renderer process - of its own.
-     */
-    kind: literal("card")
-  });
-  const panelModuleSchema = discriminatedUnion("source", [
-    strictObject({
-      source: literal("builtin"),
-      id: _enum(BUILTIN_FRAME_PANELS),
-      view: string().regex(PANEL_NAME_PATTERN).optional()
-    }),
-    strictObject({
-      source: literal("installed"),
-      id: personalIdSchema,
-      /** The compiled graph's content hash (the compiler's 16 hex). */
-      version: string().regex(/^[0-9a-f]{16}$/),
-      /**
-       * One of its card views (`cards/<view>.tsx`) instead of its panel: the
-       * document draws that card for the stack (docs/ui-plugins.md, "A
-       * panel's cards"), from the same compiled graph.
-       */
-      view: string().regex(PANEL_NAME_PATTERN).optional()
-    }),
-    strictObject({
-      /**
-       * One of the captain's own panels (INF-2205 piece C): drawn here like
-       * any other, never in the app's own window. The shell reads its compiled
-       * graph out of the personal compile cache, asked of the core for exactly
-       * this version - the panel on its rail, or its draft (`draft`) while a
-       * crewmate builds it.
-       */
-      source: literal("personal"),
-      id: personalIdSchema,
-      version: string().regex(/^[0-9a-f]{16}$/),
-      draft: literal(true).optional(),
-      view: string().regex(PANEL_NAME_PATTERN).optional()
-    })
-  ]);
-  const panelFrameConfigSchema = strictObject({
-    id: string().min(1).max(64).regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/),
-    reads: array(_enum(PANEL_READ_NAMES)).max(PANEL_READ_NAMES.length),
-    sql: array(sqlViewNameSchema).max(64),
-    /**
-     * Set when the document draws one of the panel's cards: the card's id,
-     * which the runtime hands the view as `card.id`. Its data is pushed as
-     * view state, so a revised card is heard without a new document.
-     */
-    card: strictObject({ id: panelCardIdSchema }).optional(),
-    /**
-     * The captain agreed it may move his tasks: the runtime hands it
-     * `tasks`, whose one action the host declared for this mount alone.
-     */
-    moves: boolean().optional(),
-    /**
-     * The captain agreed it may change named settings (`actions`): the
-     * runtime hands it `settings`, whose one action the host declared for this
-     * mount alone; the window and the core check each change.
-     */
-    settings: boolean().optional(),
-    /**
-     * The panel may have background work of its own (`server.ts`, the
-     * captain's own panels only): the runtime hands it an `invoke` that asks
-     * the host's `server.invoke` action, which the host declared for this
-     * mount alone. Absent, `invoke` rejects at once.
-     */
-    server: boolean().optional()
-  });
-  const panelFrameMountRequestSchema = frameMountBaseSchema.extend({
-    /**
-     * A panel written in the plugin shape, drawn in the frame realm: the shell
-     * serves the lib and the panel's modules to a document of its own at
-     * `app-frame://panel-<id>/`.
-     */
-    kind: literal("panel"),
-    panel: panelModuleSchema,
-    config: panelFrameConfigSchema
-  });
-  union([
-    cardFrameMountRequestSchema,
-    panelFrameMountRequestSchema,
-    pluginFrameMountRequestSchema
-  ]);
-  const frameMountSchema = object({
-    mountId: string().min(1).max(64),
-    /** Where the iframe loads the document from. */
-    url: string().startsWith(`${APP_FRAME_SCHEME}://`)
-  });
-  const PANEL_MOUNT_REFUSALS = [
-    "other-version",
-    "first-mate-out-of-reach",
-    "not-served-now",
-    "too-large",
-    "no-entry",
-    "too-many-open"
-  ];
-  const panelMountRefusalSchema = _enum(PANEL_MOUNT_REFUSALS);
-  const frameMountRefusedSchema = strictObject({ refused: panelMountRefusalSchema });
-  union([frameMountSchema, frameMountRefusedSchema]);
-  function frameFontUrl(file) {
-    return `${APP_FRAME_SCHEME}://fonts/${file}`;
-  }
-  function escapeAttribute(text) {
-    return text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
-  }
-  const FRAME_LOCALE_ATTRIBUTE = "data-locale";
-  function languageAttributes(language2 = currentLanguage()) {
-    const locale = regionalLocale(language2);
-    return `lang="${escapeAttribute(language2)}" dir="${textDirection(language2)}"${locale ? ` ${FRAME_LOCALE_ATTRIBUTE}="${escapeAttribute(locale)}"` : ""}`;
-  }
-  function buildFrameDocument(parts) {
-    const theme = escapeAttribute(parts.theme);
-    return [
-      "<!doctype html>",
-      `<html ${languageAttributes(parts.language)} data-theme="${theme}"${parts.held ? " data-inf-held" : ""}>`,
-      "<head>",
-      `<meta http-equiv="Content-Security-Policy" content="${escapeAttribute(parts.csp)}">`,
-      '<meta charset="utf-8">',
-      ...parts.title ? [`<title>${escapeAttribute(parts.title)}</title>`] : [],
-      `<style>${parts.style}</style>`,
-      `<script>${FRAME_BRIDGE_SCRIPT}<\/script>`,
-      "</head>",
-      `<body data-theme="${theme}">`,
-      parts.html,
-      ...parts.script ? [`<script>${parts.script}<\/script>`] : [],
-      "</body>",
-      "</html>"
-    ].join("\n");
-  }
-  const map = /* @__PURE__ */ JSON.parse('{"style":".mz{border:1px solid var(--line-1);border-radius:var(--radius-m);background:var(--bg-1);overflow:hidden;margin:var(--space-3) 0;position:relative;font-size:var(--text-sm);[hidden]{display:none!important}>svg{display:block;width:100%;height:440px;outline:none;touch-action:none;cursor:grab;font-family:var(--font-mono);user-select:none}>svg:focus-visible{box-shadow:var(--focus-ring-inset)}.n>rect{pointer-events:all}.n rect{fill:var(--bg-2);stroke:var(--line-2);stroke-width:1.2}.n .lbl{fill:var(--fg-1);font-size:12px}.sub,.flabel{fill:var(--fg-3);font-size:10.5px}.n.open rect{stroke:var(--fg-3)}.n.k-ext rect{fill:none;stroke-dasharray:4 3}.n.k-ext .lbl{fill:var(--fg-2)}.n.k-mach rect{stroke:var(--fg-2);stroke-dasharray:1 3;stroke-width:1.6;stroke-linecap:round}.n.first rect{stroke:var(--fg-1)}.n.end rect{fill:none}.n.end rect.in{fill:var(--bg-2)}.chev{fill:none;stroke:var(--fg-3);stroke-width:1.4}.frame{fill:none;stroke:var(--line-2);stroke-dasharray:6 4}.e{fill:none;stroke:var(--fg-3);stroke-opacity:.45}.e.back{stroke-dasharray:4 4}.e.thin{display:none}.e.thin.lit{display:inline}.n rect.stack{fill:var(--bg-1);stroke:var(--line-1)}.el rect{fill:var(--bg-1);stroke:var(--line-1)}.el text{fill:var(--fg-2);font-size:10px}.el{display:none}.el.show{display:inline}.dim{opacity:.22}.e.lit{stroke:var(--accent);stroke-opacity:1}.n.sel rect{stroke:var(--accent);stroke-width:2}.s0{color:var(--ok)}.s1{color:var(--danger)}.s2{color:var(--warn)}.n.s0>rect:not(.stack){stroke:var(--ok);fill:var(--ok-dim)}.n.s1>rect{stroke:var(--danger);stroke-dasharray:4 3;fill:none}.n.s1 .lbl{text-decoration:line-through}.n.s2>rect:not(.stack){stroke:var(--warn)}.same{opacity:.35}.e.add{stroke:var(--ok);stroke-opacity:1}.e.rem{stroke:var(--danger);stroke-opacity:1;stroke-dasharray:4 3}.e.chg{stroke:var(--warn);stroke-opacity:1}.el.s2 text{fill:var(--warn)}.el.s0 text{fill:var(--ok)}.el.s1 text{fill:var(--danger)}.mp.s0 rect{stroke:var(--ok)}.mp.s0 circle{fill:var(--ok)}.mp.s1 rect{stroke:var(--danger);stroke-dasharray:4 3}.mp.s1 circle{fill:var(--danger)}.mp.s1 text{text-decoration:line-through}.mp.s2 rect{stroke:var(--warn)}.mp.s2 circle{fill:var(--warn)}.tag rect{fill:var(--bg-1);stroke:currentColor}.tag text{fill:currentColor;font-size:10px}.mp rect{fill:var(--bg-1);stroke:var(--line-2)}.mp circle{fill:var(--fg-3)}.mp text{fill:var(--fg-2);font-size:10px}.mp.go{cursor:pointer}.mp.go:hover rect{stroke:var(--fg-2)}.bar,.st,.step{display:flex;align-items:center}.bar{gap:6px;padding:6px 10px 0;border-block-start:1px solid var(--line-1)}button{font:inherit;line-height:1.5;color:var(--fg-2);background:none;border:1px solid var(--line-2);border-radius:var(--radius-s);padding:1px 8px;cursor:pointer;min-height:0}button:hover{background:var(--bg-3)}button:focus-visible{box-shadow:var(--focus-ring);outline:none}[aria-pressed=true],[aria-expanded=true]{color:var(--fg-1);background:var(--accent-dim);border-color:var(--accent)}button[aria-label]{inline-size:26px;padding:0;flex:none;font-size:15px;line-height:1.3}.crumbs{flex:1;min-width:0;direction:rtl;text-align:end;font:11px var(--font-mono);color:var(--fg-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crumbs>span{direction:ltr;unicode-bidi:isolate}.crumbs button{border:0;padding:0 2px}.crumbs [aria-current]{color:var(--fg-1)}.cmp{display:flex;gap:4px;min-width:0}.cmp button,.chg button,.live{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cmp button{max-width:16em}.zoom{display:flex;gap:2px;flex:none}.st{gap:8px;padding:4px 10px 6px;min-height:30px}.live{flex:1}.step{gap:4px;flex:none}[data-pos]{font:11px var(--font-mono);b{font-weight:500}}.more,.bad{padding:0 10px 8px}.mcmp,.chg p,.chg>div{margin:0 0 6px}.chg p{color:var(--fg-1)}.chg>div{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.chg h4{margin:0 0 4px;font-size:1em;font-weight:500}.chg button{display:block;margin:0 0 3px;font:11px var(--font-mono);border-color:currentColor;max-width:100%}.keys{color:var(--fg-3);margin:0}.bad{color:var(--warn)}.bad ul{margin:2px 0 0;padding-inline-start:18px}&.touch:after{content:\\"Tap to open\\";position:absolute;inset-inline-end:8px;inset-block-start:8px;padding:2px 7px;border-radius:var(--radius-s);background:var(--bg-3);color:var(--fg-2);font:var(--text-xs) / 1.4 var(--font-mono);pointer-events:none}}.mz.narrow{.live{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.chg>div{grid-template-columns:1fr}}.mz.touch{>svg{touch-action:auto;cursor:zoom-in}.zoom{display:none}}.mz.full{display:flex;flex-direction:column;>svg{flex:1;min-height:0;height:auto}[data-fs]{display:none}.more{max-height:40vh;overflow:auto}}.mz.full.touch{.zoom{display:flex}&:after{content:none}}","script":"(async()=>{const K=document.getElementById(\\"map\\"),j=t=>K.querySelector(t),O=j(\\"svg\\");O.tabIndex=0;const Gt=j(\\"[data-live]\\"),Jt=j(\\"[data-crumbs]\\"),gt=j(\\"[data-chg]\\"),Bt=j(\\"[data-bad]\\"),It=j(\\"[data-morebox]\\"),xe=j(\\"[data-more]\\"),ve=j(\\"[data-step]\\"),at=j(\\"[data-pos]\\"),Me=j(\\"[data-open]\\"),Oe=j(\\"[data-fs]\\"),tt=matchMedia(\\"(hover: none) and (pointer: coarse)\\").matches;K.classList.toggle(\\"touch\\",tt);const Tt=window.inf?.expanded?.(K)||null,z=!!Tt&&typeof Tt==\\"object\\";K.classList.toggle(\\"full\\",z);const Ee=matchMedia(\\"(prefers-reduced-motion: reduce)\\").matches,Ce=\\"http://www.w3.org/2000/svg\\",C=t=>t.toLocaleString(\\"en-US\\"),lt=[\\"added\\",\\"removed\\",\\"changed\\"],Zt=[],W=t=>Zt.push(t);let it={};try{const t=j(\\"script[data-map]\\"),n=t.getAttribute(\\"src\\");let o=t.textContent;if(n){if(!window.inf?.data)throw new Error(\\"only a card can read its data file\\");o=await window.inf.data(n)}else if(t.hasAttribute(\\"data-packed\\")){const l=Uint8Array.from(atob(o.trim()),i=>i.charCodeAt(0));o=await new Response(new Blob([l]).stream().pipeThrough(new DecompressionStream(\\"deflate-raw\\"))).text()}it=JSON.parse(o)}catch(t){W(`The map data could not be read: ${t.message}`)}const et=it.maps||{},Ae=it.counts||{},X=it.compare||[],ct=[],rt=[],J={},ft={},Se=(t,n)=>!n||t===n||t.startsWith(`${n}/`);function Nt(t,n,o){const l={},i={};for(const r of t.groups)i[r.name]=r;const u=(r,a)=>!r||typeof r.name!=\\"string\\"||!r.name?W(`A ${a} in ${t.where} has no name.`):(l[r.name]&&!o&&W(`${t.where} names ${r.name} twice.`),r.name),e=[];for(const r of n.parts||[]){if(!u(r,\\"part\\"))continue;(typeof r.path!=\\"string\\"||!Se(r.path,t.folder)||r.path===t.folder)&&W(`${r.name} in ${t.where} needs a folder inside ${t.folder||\\"the project\\"}.`);const a={kind:\\"part\\",name:r.name,about:r.about||\\"\\",path:r.path||\\"\\",lvl:t,g:null,sub:null,mach:[],gone:o};r.group&&(a.g=i[r.group]||null,!a.g&&!o&&W(`${r.name} in ${t.where} names a group, ${r.group}, the file does not list.`)),l[a.name]=a,e.push(a)}const m=[];for(const r of n.outside||[]){if(!u(r,\\"outside box\\"))continue;const a={kind:\\"out\\",name:r.name,about:r.about||\\"\\",path:r.path||\\"\\",lvl:t};l[a.name]=a,m.push(a)}const s=[];for(const r of n.links||[]){const a=l[r.from],c=l[r.to];if(!a||!c){o||W(`A link in ${t.where} names ${a?r.to:r.from}, which is not a part or outside box there.`);continue}s.push({a,b:c,why:r.why||\\"\\"})}return{names:l,ps:e,os:m,ls:s}}function zt(t,n,o,l){const i=Array.isArray(t.states)?t.states:[],u={kind:\\"mach\\",name:t.name,about:t.about||\\"\\",states:i,opens:t.opens||{},lvl:n,holder:o[t.in],tr:[]};!l&&(!u.holder||u.holder.kind!==\\"part\\")&&W(`The machine ${t.name} in ${n.where} needs \\"in\\" to name one of its parts.`);for(const e of t.moves||[]){if(!i.includes(e.from)||!i.includes(e.to)){l||W(`A move of ${t.name} goes from ${e.from} to ${e.to}, and both must be its states.`);continue}e.by&&!o[e.by]&&!l&&W(`A move of ${t.name} names ${e.by} as its maker, which is not a part or outside box in ${n.where}.`),u.tr.push([e.from,e.to,e.why||\\"\\",e.by||\\"\\"])}return u}function Pt(t,n,o,l){const i={kind:\\"lvl\\",folder:t,file:n,part:o,name:o?o.name:n.name||\\"Map\\",about:n.about||o?.about||\\"\\",place:n.place||null,where:t?`${t}/.architecture.json`:\\".architecture.json\\"};i.groups=(n.groups||[]).filter(a=>a&&a.name).map(a=>({kind:\\"grp\\",name:a.name,why:a.why||\\"\\",lvl:i}));const{names:u,ps:e,os:m,ls:s}=Nt(i,n,!1),r={};for(const[a,c]of Object.entries(i.place||{}))r[c]&&W(`${i.where} places ${a} and ${r[c]} in one spot.`),r[c]=a;Object.assign(i,{names:u,parts:e,outs:m,links:s,machs:[]});for(const a of n.machines||[]){if(!a||!a.name)continue;const c=zt(a,i,u,!1);ft[c.name]&&W(`Two machines are named ${c.name}.`),ft[c.name]=c,i.machs.push(c),rt.push(c),c.holder&&c.holder.kind===\\"part\\"&&c.holder.mach.push(c)}for(const a of e)ct.push(a),J[a.path]=a,et[a.path]&&!l.has(a.path)&&(a.sub=Pt(a.path,et[a.path],a,new Set([...l,a.path])));return i}const ht=\\"\\"in et?\\"\\":Object.keys(et).sort((t,n)=>t.length-n.length)[0];ht===void 0&&W(\\"No map files were given.\\");const Q=Pt(ht||\\"\\",et[ht]||{name:\\"Map\\",parts:[]},null,new Set([ht]));for(const t of Object.keys(et))t!==ht&&!J[t]&&W(`The map file in ${t} is not a part\'s folder on the map above it.`);for(const t of rt)for(const n of Object.values(t.opens))ft[n]||W(`${t.name} opens ${n}, which is not a machine on the map.`);const Vt=t=>t.sub?t.sub.parts:[];function te(t){const n=Ae[t.path],o=Vt(t).map(te).filter(Boolean);return t.files=n?n.files:o.length?o.reduce((l,i)=>l+i.files,0):void 0,t.lines=n?n.lines:o.length?o.reduce((l,i)=>l+i.lines,0):void 0,t.files===void 0?null:t}for(const t of Q.parts)te(t);const ee=t=>{const n=t.filter(o=>o.files!==void 0);return n.length?{files:n.reduce((o,l)=>o+l.files,0),lines:n.reduce((o,l)=>o+(l.lines||0),0)}:null},bt=t=>y<0||!t.gm?t.mach:[...t.mach,...t.gm],Wt=t=>[...bt(t),...Vt(t).flatMap(Wt)],nt=t=>yt(t.lvl).filter(n=>n.g===t);let y=-1;const je=t=>{let n=null;for(const o of ct)t.startsWith(`${o.path}/`)&&(!n||o.path.length>n.path.length)&&(n=o);return n},Kt=t=>t.lvl.part?[t,...Kt(t.lvl.part)]:[t],ne=(t,n)=>t.names[n]||(t.gp||[]).find(o=>o.name===n)||(t.go||[]).find(o=>o.name===n);function $t(t){y=t;const n=X[t]||{},o=[],l=e=>{o.push(e);for(const m of e.parts)m.sub&&l(m.sub)};l(Q);for(const e of ct)Object.assign(e,{st:\\"\\",ch:[0,0,0],fl:[],gm:[]});for(const e of o){Object.assign(e,{gp:[],go:[],gl:[],gm:[],wk:void 0});for(const m of e.outs)m.st=\\"\\";for(const m of e.links)delete m.st,delete m.old}if(t<0){for(const e of rt)Object.assign(e,{st:\\"\\",known:!1,sst:{},tst:[],goneSt:[],goneTr:[],o:m=>m});return}const i=n.was||{},u=new Set(n.untraced||[]);for(const e of o){const m=e.folder in i?i[e.folder]:e.file;if(e.wk=m,!m)continue;const s=Nt(e,m,!0);for(const a of s.ps)(!e.names[a.name]||e.names[a.name].kind!==\\"part\\")&&(Object.assign(a,{st:\\"-\\",ch:[0,0,0],fl:[],gm:[]}),a.g&&(a.g=e.groups.find(c=>c.name===a.g.name)||null),e.gp.push(a));for(const a of e.parts)s.names[a.name]||(a.st=\\"+\\");for(const a of s.os)(!e.names[a.name]||e.names[a.name].kind!==\\"out\\")&&e.go.push(Object.assign(a,{st:\\"-\\",gone:!0}));for(const a of e.outs)s.names[a.name]||(a.st=\\"+\\");const r=a=>ne(e,a.name);for(const a of e.links){const c=s.ls.find(d=>d.a.name===a.a.name&&d.b.name===a.b.name);a.st=c?c.why!==a.why?\\"~\\":\\"=\\":\\"+\\",a.old=c&&c.why}for(const a of s.ls){if(e.links.some(p=>p.a.name===a.a.name&&p.b.name===a.b.name))continue;const c=r(a.a),d=r(a.b);c&&d&&e.gl.push({a:c,b:d,why:a.why,st:\\"-\\"})}for(const a of m.machines||[]){if(!a||!a.name||u.has(a.name)||e.machs.some(p=>p.name===a.name))continue;const c=zt(a,e,s.names,!0),d=c.holder&&r(c.holder);!d||d.kind!==\\"part\\"||(Object.assign(c,{holder:d,gone:!0,st:\\"-\\",known:!0,opens:{},sst:Object.fromEntries(c.states.map(p=>[p,\\"-\\"])),tst:c.tr.map(()=>[\\"-\\"]),goneSt:[],goneTr:[],o:p=>p,cs:[[0,c.states.length,0],[0,c.tr.length,0]]}),c.ch=[0,c.states.length+c.tr.length,0],d.gm.push(c),e.gm.push(c))}}for(const[e,m,s,r]of n.files||[]){let a=je(e);for(const c of o.flatMap(d=>d.gp))e.startsWith(`${c.path}/`)&&(!a||c.path.length>a.path.length)&&(a=c);if(!(!a||!\\"+-~\\".includes(m))){a.fl.push({kind:\\"file\\",name:e.slice(a.path.length+1),st:m,add:s||0,del:r||0});for(const c of a.gone?[a,...a.lvl.part?Kt(a.lvl.part):[]]:Kt(a))c.ch[\\"+-~\\".indexOf(m)]++}}for(const e of ct)!e.st&&e.ch.some(Boolean)&&(e.st=e.files&&e.ch[0]===e.files?\\"+\\":\\"~\\");for(const e of rt){const m=e.lvl.wk,s=!!m&&!u.has(e.name);if(Object.assign(e,{st:\\"\\",known:s,sst:{},tst:e.tr.map(()=>[\\"\\"]),goneSt:[],goneTr:[],o:f=>f}),!s)continue;const r=(m.machines||[]).find(f=>f&&f.name===e.name),a=r?zt(r,e.lvl,Nt(e.lvl,m,!0).names,!0):{states:[],tr:[]},c=(n.names||{})[e.name]||{};e.o=f=>c[f]||f;const d=e.o;for(const f of e.states)e.sst[f]=a.states.includes(d(f))?d(f)!==f?\\"~\\":\\"\\":\\"+\\";e.goneSt=a.states.filter(f=>!e.states.some(k=>d(k)===f)),e.tst=e.tr.map(([f,k,M])=>{const h=a.tr.find(g=>g[0]===d(f)&&g[1]===d(k));return h?h[2]!==M?[\\"~\\",h[2]]:[\\"\\"]:[\\"+\\"]}),e.goneTr=a.tr.filter(f=>!e.tr.some(([k,M])=>d(k)===f[0]&&d(M)===f[1]));const p=(f,k)=>[0,k,0].map((M,h)=>M+f.filter(g=>g===\\"+-~\\"[h]).length);e.cs=[p(Object.values(e.sst),e.goneSt.length),p(e.tst.map(f=>f[0]),e.goneTr.length)],e.ch=[0,1,2].map(f=>e.cs[0][f]+e.cs[1][f]),r?e.ch.some(Boolean)&&(e.st=\\"~\\"):e.st=\\"+\\"}}$t(-1);const yt=t=>[...t.parts,...y<0?[]:t.gp],se=t=>[...t.links,...y<0?[]:t.gl],oe=t=>{const n=nt(t);return y<0||!n.length?\\"\\":n.every(o=>o.st===\\"+\\")?\\"+\\":n.every(o=>o.st===\\"-\\")?\\"-\\":n.some(o=>o.st)?\\"~\\":\\"\\"},ae=t=>nt(t).reduce((n,o)=>n.map((l,i)=>l+o.ch[i]),[0,0,0]),dt=(t,n)=>y<0||!t.st?n:t.kind===\\"file\\"?t.st===\\"~\\"?`+${C(t.add)} −${C(t.del)} lines`:`${C(t.st===\\"+\\"?t.add:t.del)} lines`:t.kind===\\"mach\\"?t.st===\\"~\\"?le(t.ch):n:le(t.ch)||n,le=t=>(t||[]).map((n,o)=>n&&`${C(n)} ${lt[o]}`).filter(Boolean).join(\\" · \\"),_=(t,n,o,l,i,u)=>Object.assign({ref:t,key:n,label:o,sub:l,kind:i,pull:0},u),Be=t=>t&&t.files!==void 0?`${C(t.files)} files`:\\"\\",ie=(t,n,o,l,i,u)=>{wt(t,n,o,0,u?`moves ${l.name}`:null);const e=t.get(`${n.key}>${o.key}`);u&&(e.label=`moves ${l.name}`),e.mv=e.mv||[],e.mv.push([l,i])},wt=(t,n,o,l,i,u,e)=>{const m=`${n.key}>${o.key}`;let s=t.get(m);s||(s={a:n,b:o,n:0,w:0,why:i,old:e,c:[0,0,0,0],unk:!1},t.set(m,s)),s.n+=l,s.w+=u===\\"-\\"?0:l,u?s.c[\\"+-~=\\".indexOf(u)]++:l&&y>=0&&(s.unk=!0)},Ie=t=>{if(y<0||t.unk||!t.n)return\\"\\";const[n,o,l]=t.c;return n&&!o&&!l&&!t.c[3]?\\"+\\":o&&!n&&!l&&!t.c[3]?\\"-\\":n||o||l?\\"~\\":\\"=\\"},ce=t=>_(t,t.name,t.name,dt(t,Be(t)),\\"part\\",{mach:Wt(t)}),Te=t=>{const n=nt(t);return _(t,`g:${t.name}`,t.name,dt({st:oe(t),ch:ae(t)},n.length===1?\\"1 part\\":`${n.length} parts`),\\"grp\\",{mach:n.flatMap(Wt)})};function Ne(t){const n=new Map,o=new Map,l=e=>n.has(e.key)?n.get(e.key):(n.set(e.key,e),e);let i=null;if(t.kind===\\"lvl\\"||t.kind===\\"grp\\"){const e=t.kind===\\"lvl\\"?t:t.lvl,m=t.kind===\\"lvl\\"&&e.groups.length>0,s=a=>a.kind===\\"part\\"&&(t.kind===\\"lvl\\"||a.g===t);if(t.kind===\\"lvl\\"&&e.part)for(const a of bt(e.part))l(_(a,`#${a.name}`,a.name,dt(a,`${a.states.length} states`),\\"mach\\"));if(m){for(const a of e.groups)nt(a).length&&l(Te(a));for(const a of yt(e))a.g||l(ce(a))}else for(const a of yt(e))s(a)&&l(ce(a));const r=a=>a.kind===\\"out\\"?l(_(a,`o:${a.name}`,a.name,a.about||\\"outside\\",\\"ext\\")):s(a)?n.get(m&&a.g?`g:${a.g.name}`:a.name):a.g?l(_(a.g,`@g:${a.g.name}`,a.g.name,\\"another group\\",\\"ext\\")):l(_(a,`@${a.name}`,a.name,\\"outside this group\\",\\"ext\\"));for(const a of se(e)){if(!s(a.a)&&!s(a.b))continue;const c=r(a.a),d=r(a.b);c&&d&&c!==d&&wt(o,c,d,1,a.why,a.st,a.old)}for(const a of e.machs){if(!a.holder||!s(a.holder))continue;const c={};for(const[d,p]of a.tr.entries())p[3]&&(c[p[3]]=c[p[3]]||[],c[p[3]].push(d));for(const[d,p]of Object.entries(c)){const f=e.names[d];if(!f)continue;const k=r(f),M=r(a.holder);k&&M&&k!==M&&ie(o,k,M,a,p,!0)}}}else if(t.kind===\\"part\\"){i={label:t.path};for(const s of bt(t))l(_(s,`#${s.name}`,s.name,dt(s,`${s.states.length} states`),\\"mach\\"));if(y>=0){const s={\\"+\\":0,\\"~\\":1,\\"-\\":2};for(const a of[...t.fl].sort((c,d)=>s[c.st]-s[d.st]||d.add+d.del-c.add-c.del))l(_(a,`f:${a.name}`,a.name,dt(a,\\"\\"),\\"file\\",{inFrame:!0}));const r=t.files===void 0?0:t.files-t.fl.filter(a=>a.st!==\\"-\\").length;r>0&&l(_(null,\\"=\\",r===1?\\"1 unchanged file\\":`${C(r)} unchanged files`,\\"\\",\\"file\\",{inFrame:!0,same:!0}))}const e=new Map,m=new Map;for(const s of se(t.lvl)){const r=y<0||s.st===void 0||s.st===\\"=\\"?\\"\\":s.st,a=(c,d,p)=>p.has(c.name)||p.set(c.name,[l(_(c,`${d}${c.name}`,c.name,d===\\"<\\"?\\"uses this part\\":\\"used by this part\\",\\"ext\\",{side:d})),r,y>=0&&s.st===\\"=\\"]);s.b===t&&s.a!==t&&a(s.a,\\"<\\",e),s.a===t&&s.b!==t&&a(s.b,\\">\\",m)}Object.assign(i,{ins:[...e.values()],outs:[...m.values()],more:[0,0]})}else if(t.kind===\\"mach\\"){const e=new Set(t.states.filter(r=>!t.tr.some(a=>a[0]===r)));t.states.forEach((r,a)=>{const c=ft[t.opens[r]],d=t.sst[r];l(_(c||null,r,r,d===\\"~\\"?`was ${t.o(r)}`:c?`opens ${c.name}`:a===0?\\"first state\\":e.has(r)?\\"final state\\":\\"\\",\\"state\\",{first:a===0,end:e.has(r),openable:!!c,st:d}))});for(const r of t.goneSt)l(_(null,`-${r}`,r,\\"\\",\\"state\\",{st:\\"-\\"}));t.tr.forEach(([r,a,c],d)=>{const[p,f]=t.tst[d]||[];n.has(r)&&n.has(a)&&wt(o,n.get(r),n.get(a),0,p===\\"~\\"?`${c} · was ${f}`:c,y<0||!t.known?null:p||\\"=\\")});const m=r=>n.get(t.states.find(a=>t.o(a)===r))||n.get(`-${r}`);for(const[r,a,c]of t.goneTr)m(r)&&m(a)&&wt(o,m(r),m(a),0,c,\\"-\\");const s={};for(const[r,a]of t.tr.entries())a[3]&&(s[a[3]]=s[a[3]]||[],s[a[3]].push(r));for(const[r,a]of Object.entries(s)){const c=ne(t.lvl,r);if(!c)continue;const d=l(_(c,`@by:${r}`,r,\\"makes moves\\",\\"ext\\"));for(const p of a)ie(o,d,n.get(t.tr[p][1]),t,[p])}}const u=[...o.values()];for(const e of u)e.st=t.kind===\\"mach\\"?y<0||!t.known||e.mv?\\"\\":e.c[1]?\\"-\\":e.c[0]?\\"+\\":e.c[2]?\\"~\\":\\"\\":e.mv?\\"\\":Ie(e),e.st===\\"=\\"&&(e.st=\\"\\"),e.same=y>=0&&!e.st&&!e.unk&&!e.mv&&(t.kind!==\\"mach\\"||t.known),e.label||(e.label=e.n>1?e.st===\\"~\\"?`${e.c[0]?`+${C(e.c[0])} `:\\"\\"}${e.c[1]?`−${C(e.c[1])} `:\\"\\"}${e.c[2]?`~${C(e.c[2])} `:\\"\\"}links`:`${C(e.n)} links`:e.st===\\"~\\"&&e.old!==void 0&&e.old!==e.why?`${e.why} · was ${e.old}`:e.why||\\"\\");for(const e of u)e.a!==e.b&&(e.b.pull+=e.w||1);return{ref:t,nodes:[...n.values()],edges:u,frame:i}}const ze=7.2,re=t=>t.length*6.2+26;function We(t){const n=Math.max(1,...t.nodes.map(o=>o.pull));for(const o of t.nodes){const l=Math.sqrt(o.pull/n),i=Math.max(o.label.length*1.08,(o.sub||\\"\\").length*.86),u=o.mach||[],e=y<0?0:u.filter(s=>s.st).length;o.mp=u.length>3?[`${u.length} state machines${e?`, ${e} changed`:\\"\\"}`]:u.map(s=>s.name),o.mc=o.mp.length===u.length?u.map(s=>y>=0&&s.st||\\"\\"):[e>0?\\"~\\":\\"\\"],o.mm=o.mp.length===u.length?u:null;const m=Math.max(0,...o.mp.map(re));o.w=Math.round(Math.max(84+56*l,i*ze+26,m+16)),o.hb=Math.round(40+16*l+(o.sub?8:0)),o.h=o.hb+(o.mp.length?o.mp.length*19+4:0)}}function Ke(t,n,o=0){const l=new Map(t.map((h,g)=>[h,g])),i=t.map(()=>[]),u=t.map(()=>[]);for(const h of n)h.a!==h.b&&(i[l.get(h.a)].push(h),u[l.get(h.b)].push(h));const e=new Set(t.keys()),m=[],s=[];t.forEach((h,g)=>{h.first&&(m.push(g),e.delete(g))});const r=(h,g)=>g[h].reduce((x,w)=>x+(e.has(l.get(g===i?w.b:w.a))?1+Math.log1p(w.w):0),0);for(;e.size;){let h=!0;for(;h;){h=!1;for(const w of[...e])r(w,i)?r(w,u)||(m.push(w),e.delete(w),h=!0):(s.unshift(w),e.delete(w),h=!0)}if(!e.size)break;let g=-1,x=-1/0;for(const w of e){const E=r(w,i)-r(w,u)-t[w].pull*1e-6;E>x&&(x=E,g=w)}m.push(g),e.delete(g)}const a=new Map([...m,...s].map((h,g)=>[h,g])),c=t.map(()=>0);for(const h of[...m,...s])for(const g of i[h]){const x=l.get(g.b);g.back=a.get(x)<a.get(h),g.back||(c[x]=Math.max(c[x],c[h]+1))}for(let h=0;h<t.length;h++){const g=i[h].filter(x=>!x.back).map(x=>c[l.get(x.b)]-1);g.length&&!u[h].some(x=>!x.back)&&(c[h]=Math.min(...g))}const d=Math.max(2,Math.min(6,Math.round(Math.sqrt(t.length*1.6)))-o);Math.max(...c)+1>d&&t.map((g,x)=>x).sort((g,x)=>c[g]-c[x]||a.get(g)-a.get(x)).forEach((g,x)=>{c[g]=Math.floor(x*d/t.length)});const p=[];for(const[h,g]of t.entries())p[c[h]]=p[c[h]]||[],p[c[h]].push(g);const f=[];for(const h of p.filter(Boolean))if(h.length>9){const g=Math.ceil(h.length/2);f.push(h.slice(0,g),h.slice(g))}else f.push(h);f.forEach((h,g)=>{for(const x of h)x.c=g});const k=h=>n.filter(g=>(g.a===h||g.b===h)&&g.a!==g.b).map(g=>g.a===h?g.b:g.a);for(let h=0;h<8;h++)for(const g of h%2?[...f].reverse():f){for(const w of g){const E=k(w).filter(T=>T.c!==w.c&&T.y!==void 0);w.bary=E.length?E.reduce((T,R)=>T+R.y,0)/E.length:w.y??0}g.sort((w,E)=>w.bary-E.bary||E.pull-w.pull);let x=0;for(const w of g)w.y=x+w.h/2,x+=w.h+22;for(const w of g)w.y-=x/2}let M=0;f.forEach((h,g)=>{const x=Math.max(...h.map(E=>E.w));for(const E of h)E.x=M+x/2;const w=n.filter(E=>!E.back&&E.a.c===g&&E.b.c===g+1&&E.label).map(E=>E.label.length*6+10);M+=x+Math.max(64,36+Math.max(0,...w))})}function _e(t){const n=t.nodes.filter(h=>h.kind!==\\"ext\\"),o=t.nodes.filter(h=>h.kind===\\"ext\\"),l=new Set(n),i=t.ref,u=i===Q||i.kind===\\"mach\\"?0:new Set(o.map(h=>t.edges.some(g=>g.a===h)?\\"L\\":\\"R\\")).size,e=i.kind===\\"lvl\\"&&i.place;e?Fe(n,t.edges,e):Ke(n,t.edges.filter(h=>l.has(h.a)&&l.has(h.b)),u);let m=1/0,s=1/0,r=-1/0,a=-1/0;for(const h of n)m=Math.min(m,h.x-h.w/2),s=Math.min(s,h.y-h.h/2),r=Math.max(r,h.x+h.w/2),a=Math.max(a,h.y+h.h/2);n.length||([m,s,r,a]=[0,0,160,40]);const c=i.kind===\\"grp\\"?`${Et(i.lvl)} › ${i.name}`:i.kind===\\"mach\\"?`${i.holder?i.holder.path:\\"\\"} › ${i.name}`:Et(i);t.frame={label:c,x:m-22,y:s-44,w:r-m+44,h:a-s+66,ins:[],outs:[],more:[0,0]};const d=t.frame,p=[],f=[];for(const h of o){let g=0,x=0,w=0,E=0;for(const T of t.edges)T.a===h&&l.has(T.b)&&(g+=T.w||1,w+=T.b.y,E++),T.b===h&&l.has(T.a)&&(x+=T.w||1,w+=T.a.y,E++);h.bary=E?w/E:0,(g>=x?p:f).push(h)}const k=(h,g,x)=>{h.sort((R,jt)=>R.bary-jt.bary||jt.pull-R.pull);const w=y<0?16:24,E=h.reduce((R,jt)=>R+jt.h+w,-w);let T=d.y+d.h/2-E/2;for(const R of h)R.x=x?g+R.w/2:g-R.w/2,R.y=T+R.h/2,T+=R.h+w},M=h=>Math.max(48,...t.edges.filter(g=>g.label&&h.includes(g.a)!==h.includes(g.b)&&!(l.has(g.a)&&l.has(g.b))).map(g=>g.label.length*6-8));k(p,d.x-M(p),!1),k(f,d.x+d.w+M(f),!0);for(const h of t.edges)(!l.has(h.a)||!l.has(h.b))&&(h.back=h.a.x>h.b.x)}function Fe(t,n,o){const l=[],i=[];let u=0;const e=f=>Array.isArray(f)&&Number.isInteger(f[0])&&Number.isInteger(f[1])&&f[0]>=0&&f[1]>=0,m=Math.max(0,...Object.values(o).filter(e).map(f=>f[1]+1)),s=new Set;for(const f of t){const k=o[f.label],M=e(k)&&!s.has(`${k}`),[h,g]=M?k:[0,m+u++];s.add(`${[h,g]}`),f.c=h,f.r=g,l[h]=Math.max(l[h]||0,f.w),i[g]=Math.max(i[g]||0,f.h)}const r=[],a=[];let c=0;for(let f=0;f<l.length;f++){r[f]=c+(l[f]||0)/2;const k=n.filter(M=>M.label&&M.a.c===f&&M.b.c===f+1&&M.a.r===M.b.r).map(M=>M.label.length*6+10);c+=(l[f]||0)+Math.max(64,36+Math.max(0,...k))}let d=0;for(let f=0;f<i.length;f++)a[f]=d+(i[f]||0)/2,d+=(i[f]||0)+(i[f]?44:0);for(const f of t)f.x=r[f.c],f.y=a[f.r];const p=new Set(t);for(const f of n){if(!p.has(f.a)||!p.has(f.b))continue;f.back=!1;const k=f.a.c===f.b.c&&t.some(M=>M.c===f.a.c&&(M.r-f.a.r)*(M.r-f.b.r)<0);f.down=!k&&f.a.r!==f.b.r&&(f.a.c===f.b.c||f.b.x<f.a.x)}}function De(t){const n=t.nodes.filter(c=>c.inFrame||c.kind===\\"mach\\"),o=Math.max(120,...n.map(c=>c.w))+14,l=Math.max(40,...n.map(c=>c.h))+20,i=2*(Math.max(0,...[...t.frame.ins,...t.frame.outs].map(([c])=>c.w))+56);let u=1,e=0;for(let c=1;c<=Math.max(1,n.length);c++){const d=Math.min(U()/(c*o+32+i),Z()/(Math.ceil(n.length/c)*l+70));d>e&&(e=d,u=c)}let m=0;for(let c=0;c*u<n.length;c++){const d=n.slice(c*u,c*u+u),p=Math.max(...d.map(f=>f.h));d.forEach((f,k)=>{f.x=k*o+o/2,f.y=m+p/2}),m+=p+20}const s=t.frame;Object.assign(s,{x:-16,y:-44,w:Math.max(1,Math.min(n.length,u))*o+32,h:Math.max(m,40)+46});const r=y<0?10:24,a=(c,d)=>{let p=s.y+s.h/2-c.reduce((f,[k])=>f+k.h+r,-r)/2;for(const[f]of c)f.x=d,f.y=p+f.h/2,p+=f.h+r};a(s.ins,s.x-56-Math.max(0,...s.ins.map(([c])=>c.w/2))),a(s.outs,s.x+s.w+56+Math.max(0,...s.outs.map(([c])=>c.w/2)))}const A=(t,n,o)=>{const l=document.createElementNS(Ce,t);for(const i in n)l.setAttribute(i,n[i]);return o&&o.appendChild(l),l},L=A(\\"g\\",{class:\\"scene\\"},O);let b=null,F=[],$=null;const v={x:0,y:0,k:1},U=()=>O.clientWidth||700,Z=()=>O.clientHeight||440,ut=()=>O.setAttribute(\\"viewBox\\",`${v.x} ${v.y} ${U()/v.k} ${Z()/v.k}`),_t=t=>t.kind===\\"state\\"?t.st:t.ref&&t.ref.kind===\\"grp\\"?oe(t.ref):t.ref&&t.ref.st,He=t=>t.kind===\\"mach\\"?t.ref.known:b.ref.kind===\\"mach\\"?b.ref.known:!(t.ref&&t.ref.kind===\\"out\\"&&!t.ref.lvl.wk),kt=t=>{if(y<0||!He(t))return\\"\\";const n=_t(t);return n?` s${\\"+-~\\".indexOf(n)}`:\\" same\\"},xt=t=>t.kind===\\"part\\"?t.sub||t:t.kind===\\"out\\"?J[t.path]&&xt(J[t.path]):t,Ft=t=>!t.gone&&(t.sub||bt(t).length||y>=0&&t.fl.length);function st(t){if(t.kind===\\"state\\")return!!t.openable;if(t.kind===\\"file\\"||!t.ref)return!1;if(t.kind===\\"grp\\"||t.kind===\\"mach\\")return!0;const n=t.ref;return n.kind===\\"grp\\"?!0:n.kind===\\"out\\"?!!(J[n.path]&&Ft(J[n.path])):n.kind===\\"part\\"&&!!Ft(n)}const mt=t=>Math.abs(t.a.x-t.b.x)<1,vt=(t,n)=>b.nodes.some(o=>o!==t&&Math.abs(o.x-t.x)<(o.w+t.w)/2&&(o.y-t.y)*n>0),Mt=t=>{const{a:n,b:o}=t,l=26+Math.abs(n.x-o.x)/12;return t.up?Math.min(n.y-n.h/2,o.y-o.h/2)-l:Math.max(n.y+n.h/2,o.y+o.h/2)+l};function Re(t){const n=t.a,o=t.b;if(t.down){const e=o.y>n.y?1:-1,m=n.y+e*n.h/2,s=o.y-e*o.h/2;return`M${n.x} ${m}C${n.x} ${(m+s)/2} ${o.x} ${(m+s)/2} ${o.x} ${s}`}if(mt(t)){const e=Math.max(n.x+n.w/2,o.x+o.w/2);return`M${n.x+n.w/2} ${n.y}C${e+46} ${n.y} ${e+46} ${o.y} ${o.x+o.w/2} ${o.y}`}if(t.back){const e=t.up?-1:1,m=Mt(t);return`M${n.x} ${n.y+e*n.h/2}C${n.x} ${m} ${o.x} ${m} ${o.x} ${o.y+e*o.h/2}`}const l=n.x+n.w/2,i=o.x-o.w/2;if(t.lane!==void 0){const e=Math.min(40,(i-l)/4);return`M${l} ${n.y}C${l+e} ${n.y} ${l+e} ${t.lane} ${l+2*e} ${t.lane}L${i-2*e} ${t.lane}C${i-e} ${t.lane} ${i-e} ${o.y} ${i} ${o.y}`}const u=Math.max(30,(i-l)/2);return`M${l} ${n.y}C${l+u} ${n.y} ${i-u} ${o.y} ${i} ${o.y}`}function Le(){for(const t of b.edges){if(delete t.lane,t.back||t.down||t.a===t.b||mt(t))continue;const n=t.a,o=t.b,l=n.x+n.w/2,i=o.x-o.w/2;if(i<=l)continue;const u=Math.max(30,(i-l)/2),e=[];for(let d=1;d<12;d++){const p=d/12,f=1-p;e.push([f*f*f*l+3*f*f*p*(l+u)+3*f*p*p*(i-u)+p*p*p*i,f*f*f*n.y+3*f*f*p*n.y+3*f*p*p*o.y+p*p*p*o.y])}const m=b.nodes.filter(d=>d!==n&&d!==o&&d.x+d.w/2>l&&d.x-d.w/2<i);if(!m.some(d=>e.some(([p,f])=>Math.abs(p-d.x)<d.w/2+4&&Math.abs(f-d.y)<d.h/2+4)))continue;const r=Math.min(...m.map(d=>d.y-d.h/2))-14,a=Math.max(...m.map(d=>d.y+d.h/2))+14,c=(n.y+o.y)/2;t.lane=Math.abs(r-c)<=Math.abs(a-c)?r:a}}const fe=(t,n)=>t?` ${{\\"+\\":\\"add\\",\\"-\\":\\"rem\\",\\"~\\":\\"chg\\"}[t]}`:n?\\" same\\":\\"\\";function Ye(){L.textContent=\\"\\";const t=b.frame;if(t){A(\\"rect\\",{class:\\"frame\\",x:t.x,y:t.y,width:t.w,height:t.h,rx:10},L),A(\\"text\\",{class:\\"flabel\\",x:t.x+12,y:t.y+20},L).textContent=t.label;const s=A(\\"g\\",{class:\\"edges\\"},L),r=(a,c,d,p)=>{const f=p?t.x+t.w:a.x+a.w/2,k=p?a.x-a.w/2:t.x,M=p?t.y+t.h/2:a.y,h=p?a.y:t.y+t.h/2,g=A(\\"path\\",{class:`e${fe(c,d)}`,d:`M${f} ${M}C${(f+k)/2} ${M} ${(f+k)/2} ${h} ${k} ${h}`,\\"stroke-width\\":1.2,\\"marker-end\\":\\"url(#mza)\\"},s);g._n=a};for(const[a,c,d]of t.ins||[])r(a,c,d,!1);for(const[a,c,d]of t.outs||[])r(a,c,d,!0)}const n=b.edges.length>2.5*b.nodes.length,o=new Set;if(n)for(const s of b.nodes){const r=c=>{let d=null;for(const p of b.edges)p[c]===s&&p.a!==p.b&&!p.back&&(!d||p.w>d.w)&&(d=p);return d},a=r(\\"a\\")||r(\\"b\\");a&&o.add(a)}for(const s of b.edges)(s.mv||s.st===\\"+\\"||s.st===\\"-\\")&&o.add(s);for(const s of b.edges)s.thin=n&&!o.has(s);b.busy=n,Le();for(const s of b.edges)s.up=!!s.back&&(vt(s.a,1)||vt(s.b,1))&&!vt(s.a,-1)&&!vt(s.b,-1);const l=A(\\"g\\",{class:\\"edges\\"},L);for(const s of b.edges)s.a!==s.b&&(s.el=A(\\"path\\",{class:`e${s.back?\\" back\\":\\"\\"}${s.thin?\\" thin\\":\\"\\"}${fe(s.st,s.same)}`,d:Re(s),\\"stroke-width\\":1+Math.log10(1+(s.w||1)),\\"marker-end\\":\\"url(#mza)\\",\\"data-from\\":s.a.label,\\"data-to\\":s.b.label},l));const i=A(\\"g\\",{class:\\"elabels\\"},L),u=b.nodes.map(s=>[s.x-s.w/2,s.y-s.h/2-(/ s\\\\d/.test(kt(s))?18:0),s.x+s.w/2,s.y+s.h/2]);t&&u.push([t.x,t.y,t.x+t.label.length*6.4+24,t.y+28]);const e=s=>u.some(r=>s[0]<r[2]+2&&s[2]>r[0]-2&&s[1]<r[3]+2&&s[3]>r[1]-2);for(const s of[...b.edges].sort((r,a)=>!!a.label-!!r.label)){if(s.a===s.b||!s.label)continue;const r=s.label,a=r.length*6+10;let c=s.back?(s.a.x+s.b.x)/2:(s.a.x+s.a.w/2+s.b.x-s.b.w/2)/2,d=s.back?Mt(s)+(s.up?6:-6):(s.a.y+s.b.y)/2;mt(s)&&(c=Math.max(s.a.x+s.a.w/2,s.b.x+s.b.w/2)+36+a/2,d=(s.a.y+s.b.y)/2),s.lane!==void 0&&(d=s.lane),s.down&&(c=(s.a.x+s.b.x)/2,d=(s.a.y+s.b.y)/2);let p=!1;if(!s.thin){for(const k of[0,14,-14,26,-26])if(!e([c-a/2,d+k-8,c+a/2,d+k+8])){d+=k,p=!0;break}p&&u.push([c-a/2,d-8,c+a/2,d+8])}s.lx=[c-a/2,d-8,c+a/2,d+8];const f=A(\\"g\\",{class:`el${p?\\" named\\":\\"\\"}${s.st?` s${\\"+-~\\".indexOf(s.st)}`:\\"\\"}`},i);A(\\"rect\\",{x:c-a/2,y:d-8,width:a,height:16,rx:4},f),A(\\"text\\",{x:c,y:d+4,\\"text-anchor\\":\\"middle\\"},f).textContent=r,s.lab=f}const m=A(\\"g\\",{class:\\"nodes\\"},L);for(const s of b.nodes){const r=A(\\"g\\",{class:`n k-${s.kind}${st(s)?\\" open\\":\\"\\"}${s.end?\\" end\\":\\"\\"}${s.first?\\" first\\":\\"\\"}${kt(s)}`,transform:`translate(${s.x-s.w/2} ${s.y-s.h/2})`,\\"data-box\\":s.label},m);(s.kind===\\"grp\\"||s.kind===\\"part\\"&&s.ref.sub)&&A(\\"rect\\",{class:\\"stack\\",x:4,y:4,width:s.w,height:s.h,rx:7},r),A(\\"rect\\",{width:s.w,height:s.h,rx:s.kind===\\"state\\"?s.h/2:7},r),s.end&&A(\\"rect\\",{class:\\"in\\",x:3,y:3,width:s.w-6,height:s.h-6,rx:(s.h-6)/2},r),A(\\"text\\",{class:\\"lbl\\",x:s.w/2,y:s.sub?s.hb/2-2:s.hb/2+4,\\"text-anchor\\":\\"middle\\"},r).textContent=s.label,s.sub&&(A(\\"text\\",{class:\\"sub\\",x:s.w/2,y:s.hb/2+13,\\"text-anchor\\":\\"middle\\"},r).textContent=s.sub),st(s)&&A(\\"path\\",{class:\\"chev\\",d:`M${s.w-13} ${s.hb/2-4}l4 4l-4 4`},r),s.mp.forEach((c,d)=>{const p=re(c),f=A(\\"g\\",{class:`mp${s.mm?\\" go\\":\\"\\"}${s.mc[d]?` s${\\"+-~\\".indexOf(s.mc[d])}`:\\"\\"}`,transform:`translate(${(s.w-p)/2} ${s.hb-4+d*19})`,\\"data-pill\\":c},r);A(\\"rect\\",{width:p,height:15,rx:7.5},f),A(\\"circle\\",{cx:9,cy:7.5,r:2.5},f),A(\\"text\\",{x:p/2+4,y:11,\\"text-anchor\\":\\"middle\\"},f).textContent=c,s.mm&&(f._m=s.mm[d])});const a=y>=0&&/ s\\\\d/.test(kt(s))&&_t(s);if(a){const c=lt[\\"+-~\\".indexOf(a)],d=A(\\"g\\",{class:\\"tag\\",transform:\\"translate(0 -16)\\"},r);A(\\"rect\\",{width:c.length*6.2+12,height:13,rx:3},d),A(\\"text\\",{x:6,y:10},d).textContent=c}s.el=r,r._n=s}P()}function P(){$&&(S=null);const t=new Set,n=!!$||!!S;if($){t.add($);for(const l of b.edges)(l.a===$||l.b===$)&&t.add(l.a).add(l.b)}S&&t.add(S.a).add(S.b);for(const l of b.nodes)l.el.classList.toggle(\\"dim\\",n&&!t.has(l)&&!($&&b.frame&&l.inFrame&&$.kind===\\"ext\\"));for(const l of b.nodes)l.el.classList.toggle(\\"sel\\",l===$);for(const l of b.edges){if(!l.el)continue;const i=S?l===S:$&&(l.a===$||l.b===$);l.el.classList.toggle(\\"lit\\",!!i),l.el.classList.toggle(\\"dim\\",n&&!i),l.lab&&l.lab.classList.toggle(\\"show\\",!!i||!n&&l.lab.classList.contains(\\"named\\"))}for(const l of L.querySelectorAll(\\".edges path\\"))l._n&&l.classList.toggle(\\"lit\\",l._n===$);const o=S?`${S.a.label} → ${S.b.label}${S.label?`: ${S.label}`:\\"\\"} · ${lt[\\"+-~\\".indexOf(S.st)]}`:Xe($);Gt.textContent=o,Me.hidden=!($&&st($)),$&&(B<0||H[B].n!==$)&&(B=H.findIndex(l=>l.n===$&&!l.e)),n||(B=-1),de(),z&&window.inf?.expand?.(K,we())}const Dt=t=>`${C(t)} file${t===1?\\"\\":\\"s\\"}`,Ot=t=>t&&t.files!==void 0?` · ${Dt(t.files)}${t.lines!==void 0?` · ${C(t.lines)} lines`:\\"\\"}`:\\"\\",he=t=>y>=0&&t&&t[0]+t[1]+t[2]?` · ${Dt(t[0])} added, ${C(t[1])} removed, ${C(t[2])} changed`:\\"\\",Qe=t=>{if(y<0||!t.known||!t.cs)return\\"\\";const n=(l,i,u)=>lt.map((e,m)=>l[m]&&`${C(l[m])} ${l[m]===1?i:u} ${e}`).filter(Boolean),o=[...n(t.cs[0],\\"state\\",\\"states\\"),...n(t.cs[1],\\"move\\",\\"moves\\")];return` · ${o.length?o.join(\\", \\"):\\"unchanged\\"}`};function Xe(t){const n=b.busy?\\" · strongest links shown, click a box for all of them\\":\\"\\";if(!t){const e=b.ref;if(e.kind===\\"mach\\"){const s=[...new Set(e.tr.map(r=>r[3]).filter(Boolean))];return`${e.states.length} states, ${e.tr.length} moves${e.about?` · ${e.about}`:\\"\\"}${s.length?` · moved by ${s.join(\\", \\")}`:\\"\\"}`}if(e.kind===\\"grp\\"){const s=nt(e);return`${e.why?`${e.why} · `:\\"\\"}${s.length===1?\\"1 part\\":`${s.length} parts`}${Ot(ee(s))}${n}`}if(e.kind===\\"part\\")return`${e.path}${e.about?`: ${e.about}`:\\"\\"}${Ot(e)}`;const m=e.parts;return`${m.length===1?\\"1 part\\":`${m.length} parts`}${e.groups.length?` in ${e.groups.length} groups`:\\"\\"}${Ot(e.part||ee(m))}${n}`}const o=b.edges.filter(e=>e.a===t&&e.b!==t),l=b.edges.filter(e=>e.b===t&&e.a!==t),i=t.ref;let u=t.label;t.kind===\\"file\\"&&i?u+=`: ${i.st===\\"~\\"?`${C(i.add)} lines added and ${C(i.del)} removed`:i.st===\\"+\\"?`added, ${C(i.add)} lines`:`removed, ${C(i.del)} lines`}`:t.kind===\\"file\\"?u+=\\": not changed\\":t.kind===\\"state\\"?u+=`: ${o.length===1?\\"1 way out\\":`${o.length} ways out`}, ${l.length===1?\\"1 way in\\":`${l.length} ways in`}`:t.kind===\\"mach\\"?u+=`: ${i.states.join(\\", \\")}${Qe(i)}`:i&&i.kind===\\"grp\\"?u+=`: ${i.why?`${i.why} · `:\\"\\"}${nt(i).map(e=>e.name).join(\\", \\")}${he(ae(i))}`:i&&(i.kind===\\"part\\"||i.kind===\\"out\\")&&(u+=`${i.about?`: ${i.about}`:\\"\\"}${i.kind===\\"part\\"?`${Ot(i)}${i.gone?\\" · removed\\":he(i.ch)}`:i.st===\\"+\\"?\\" · added\\":i.st===\\"-\\"?\\" · removed\\":\\"\\"}`),t.mach&&t.mach.length&&(u+=` · holds ${t.mach.map(e=>e.name).join(\\", \\")}`);for(const e of b.edges)if(e.mv&&(e.a===t||e.b===t))for(const[m,s]of e.mv)u+=` · ${e.a.label} moves ${m.name}: ${s.map(r=>m.tr[r][2]).join(\\", \\")}`;if(t.kind!==\\"state\\"&&t.kind!==\\"file\\"){const e=[...o.map(m=>m.n===1&&m.why&&`uses ${m.b.label} for ${m.why}`),...l.map(m=>m.n===1&&m.why&&`${m.a.label} uses it for ${m.why}`)].filter(Boolean);(o.length||l.length)&&(u+=` · uses ${o.length}, used by ${l.length} here${e.length?` (${e.slice(0,4).join(\\"; \\")})`:\\"\\"}`)}return st(t)&&(u+=\\" · Enter to go in\\"),u}const Et=t=>t.kind===\\"lvl\\"&&t.part?t.part.name:t.name;function Ue(){Jt.textContent=\\"\\";const t=D(\\"span\\",\\"\\",Jt);F.forEach((n,o)=>{o&&t.append(\\" › \\");const l=D(\\"button\\",Et(n),t);o===F.length-1&&l.setAttribute(\\"aria-current\\",\\"true\\"),l.onclick=()=>q(F.slice(0,o+1))})}const D=(t,n,o)=>{const l=document.createElement(t);return n&&(l.textContent=n),o.append(l),l};let H=[],B=-1,S=null;function qe(){if(gt.textContent=\\"\\",gt.hidden=y<0,H=[],B=-1,S=null,y<0)return;const t=[0,0,0];let n=0,o=0;for(const[,s,r,a]of X[y].files||[])\\"+-~\\".includes(s)&&(t[\\"+-~\\".indexOf(s)]++,n+=r||0,o+=a||0);D(\\"p\\",`${X[y].label}: ${Dt(t[0])} added, ${C(t[1])} removed, ${C(t[2])} changed · ${C(n)} lines added, ${C(o)} removed`,gt);const l=D(\\"div\\",\\"\\",gt),i=b.frame,u=i&&b.ref.kind===\\"part\\"?b.ref.name:\\"\\",e=[...b.edges.filter(s=>s.st&&!s.mv),...u?[...i.ins.map(([s,r])=>({a:s,b:{label:u},st:r})),...i.outs.map(([s,r])=>({a:{label:u},b:s,st:r}))]:[]],m=s=>b.ref.kind!==\\"mach\\"||s.kind===\\"state\\";[\\"Added\\",\\"Removed\\",\\"Changed\\"].forEach((s,r)=>{const a=b.nodes.filter(h=>m(h)&&/ s\\\\d/.test(kt(h))&&_t(h)===\\"+-~\\"[r]).map(h=>({label:h.label,n:h,s:r})),c=e.filter(h=>h.st===\\"+-~\\"[r]).map(h=>({label:`${h.a.label} → ${h.b.label}`,n:h.a.x===void 0?h.b:h.a,e:h.el?h:null,s:r})),d=D(\\"div\\",\\"\\",l);d.className=`s${r}`;const[p,f,k,M]=b.ref.kind===\\"mach\\"?[\\"state\\",\\"states\\",\\"move\\",\\"moves\\"]:[\\"box\\",\\"boxes\\",\\"link\\",\\"links\\"];D(\\"h4\\",`${s} here: ${a.length||c.length?[a.length&&`${C(a.length)} ${a.length===1?p:f}`,c.length&&`${C(c.length)} ${c.length===1?k:M}`].filter(Boolean).join(\\", \\"):\\"none\\"}`,d);for(const h of[...a,...c]){const g=H.push(h)-1,x=D(\\"button\\",h.label,d);x.onclick=()=>ot(g)}})}function de(){if(ve.hidden=y<0,y<0)return;if(at.textContent=\\"\\",B>=0||!H.length){at.textContent=H.length?`${B+1} of ${H.length}`:\\"no changes here\\";return}const t=[0,0,0];for(const n of H)t[n.s]++;t.forEach((n,o)=>{n&&(at.childNodes.length&&at.append(\\" · \\"),D(\\"b\\",`${C(n)} ${lt[o]}`,at).className=`s${o}`)})}function ot(t){if(!H.length)return;B=(t+H.length)%H.length;const n=H[B];S=n.e,$=S?null:n.n,P(),Rt(S?S.el:$&&$.el)}function ue(){let t=1/0,n=1/0,o=-1/0,l=-1/0;const i=(e,m,s,r)=>{t=Math.min(t,e),n=Math.min(n,m),o=Math.max(o,s),l=Math.max(l,r)};for(const e of b.nodes)i(e.x-e.w/2,e.y-e.h/2-18,e.x+e.w/2,e.y+e.h/2);b.frame&&i(b.frame.x,b.frame.y,b.frame.x+b.frame.w,b.frame.y+b.frame.h);const u=e=>!(b.busy&&e.el&&e.el.classList.contains(\\"thin\\"));for(const e of b.edges)e.lx&&e.lab&&e.lab.classList.contains(\\"named\\")&&i(...e.lx);for(const e of b.edges)e.lane!==void 0&&u(e)&&i(e.a.x,e.lane-4,e.b.x,e.lane+4);for(const e of b.edges)mt(e)&&!e.down&&u(e)&&i(e.a.x,Math.min(e.a.y,e.b.y),Math.max(e.a.x+e.a.w/2,e.b.x+e.b.w/2)+40,Math.max(e.a.y,e.b.y));for(const e of b.edges)e.back&&!mt(e)&&u(e)&&i(Math.min(e.a.x,e.b.x),Mt(e)-8,Math.max(e.a.x,e.b.x),Mt(e)+8);return[t,n,o,l]}function Ct(){const[t,n,o,l]=ue();if(tt&&!z){const u=Math.min(1.25,(U()-32)/(o-t));O.style.height=`${Math.max(150,Math.min(290,(l-n)*u+64))}px`}const i=Math.min(1.25,(U()-40)/(o-t),(Z()-40)/(l-n));v.k=i,v.x=(t+o)/2-U()/i/2,v.y=(n+l)/2-Z()/i/2,ut()}function pt(t,n,o){const l=Math.max(.15,Math.min(4,v.k*t)),i=v.x+(n??U()/2)/v.k,u=v.y+(o??Z()/2)/v.k;v.k=l,v.x=i-(n??U()/2)/l,v.y=u-(o??Z()/2)/l,ut()}function Ge(t){b=Ne(t),We(b),b.frame?De(b):_e(b),$=null,Ye(),Ct(),Ue(),qe(),de()}function q(t,n){if(F=t,L.style.transition=\\"\\",Ge(t[t.length-1]),n){const o=b.nodes.find(l=>l.ref===n||l.ref&&l.ref.sub===n);o&&($=o,P())}Ee||(L.style.opacity=0,requestAnimationFrame(()=>{L.style.transition=\\"opacity var(--dur-med, 180ms)\\",L.style.opacity=1}))}const me=t=>t.g&&t.lvl.groups.length?[...I(t.lvl),t.g]:I(t.lvl);function I(t){return t.kind===\\"lvl\\"?t.part?[...me(t.part),t]:[t]:t.kind===\\"grp\\"?[...I(t.lvl),t]:t.kind===\\"part\\"?[...me(t),t]:t.kind===\\"mach\\"?t.holder?[...I(t.holder.sub||t.holder),t]:[...I(t.lvl),t]:[Q]}function At(t){if(!t||!st(t))return;const n=t.ref;if(t.kind===\\"ext\\"||t.kind===\\"state\\"){q(I(n.kind===\\"grp\\"?n:xt(n)));return}q([...F,xt(n)])}function pe(){F.length>1&&q(F.slice(0,-1),F[F.length-1])}const ge=t=>{for(let n=t.target;n&&n!==O;n=n.parentNode)if(n._n)return n._n;return null},Je=t=>{for(let n=t.target;n&&n!==O;n=n.parentNode)if(n._m)return n._m;return null};let N=null,Ht=null,St=!1;O.addEventListener(\\"pointerdown\\",t=>{if(t.button)return;if(N?.finger&&t.pointerType===\\"touch\\"){N=null;return}Ht=ge(t);const n=t.pointerType===\\"touch\\";n||O.focus({preventScroll:!0}),N={x:t.clientX,y:t.clientY,cx:v.x,cy:v.y,moved:!1,finger:n,n:Ht,m:Je(t)},n||O.setPointerCapture(t.pointerId)}),O.addEventListener(\\"pointermove\\",t=>{if(!N)return;const n=t.clientX-N.x,o=t.clientY-N.y;Math.abs(n)+Math.abs(o)>(N.finger?8:3)&&(N.moved=!0),!(!N.moved||N.finger&&!z)&&(v.x=N.cx-n/v.k,v.y=N.cy-o/v.k,ut())}),O.addEventListener(\\"pointercancel\\",()=>{N=null}),O.addEventListener(\\"pointerup\\",()=>{const t=N;N=null,!(!t||t.moved)&&(St=t.finger&&!z,!St&&(t.m?q(I(t.m)):t.finger&&t.n&&t.n===$&&st(t.n)?At(t.n):($=t.n,P())))}),O.addEventListener(\\"click\\",t=>{t.preventDefault(),St&&!z&&Lt(),St=!1}),O.addEventListener(\\"dblclick\\",t=>{tt||At(ge(t)||Ht)}),O.addEventListener(\\"wheel\\",t=>{if(!t.ctrlKey&&!t.metaKey&&!z)return;if(t.preventDefault(),!t.ctrlKey&&!t.metaKey)return v.x+=t.deltaX/v.k,v.y+=t.deltaY/v.k,ut();const n=O.getBoundingClientRect();pt(Math.exp(-t.deltaY*(t.ctrlKey?.01:.002)),t.clientX-n.left,t.clientY-n.top)},{passive:!1});function Rt(t){if(!t||tt&&!z)return;const n=t._n,o=n?{x:n.x-n.w/2,y:n.y-n.h/2,width:n.w,height:n.h}:t.getBBox(),l=()=>U()/v.k,i=()=>Z()/v.k,u=o.x+o.width,e=o.y+o.height;v.k>=.6&&o.x>=v.x&&u<=v.x+l()&&o.y>=v.y&&e<=v.y+i()||(v.k<.6&&(v.k=Math.min(1,(U()-40)/o.width,(Z()-40)/o.height)),v.x=o.x+o.width/2-l()/2,v.y=o.y+o.height/2-i()/2,ut())}const Ze=(t,n)=>{const o=b.nodes;if(!$){$=[...o].sort((u,e)=>u.x-e.x||u.y-e.y)[0]||null;return}let l=null,i=1/0;for(const u of o){if(u===$)continue;const e=u.x-$.x,m=u.y-$.y,s=e*t+m*n;if(s<=1)continue;const r=s+2.5*Math.abs(e*n-m*t);r<i&&(i=r,l=u)}l&&($=l)};function Pe(){const[t,n,o,l]=ue(),i=[O.getAttribute(\\"viewBox\\"),O.getAttribute(\\"aria-label\\")];O.setAttribute(\\"viewBox\\",`${t-24} ${n-24} ${o-t+48} ${l-n+48}`),O.setAttribute(\\"aria-label\\",`${F.map(Et).join(\\" › \\")}${y>=0?`, with ${X[y].label}`:\\"\\"}: ${Gt.textContent}`),window.inf?.picture?.(O),O.setAttribute(\\"viewBox\\",i[0]),O.setAttribute(\\"aria-label\\",i[1])}function Lt(){z||(tt||Oe.focus({preventScroll:!0}),window.inf?.expand?.(K,we())||Pe())}O.addEventListener(\\"keydown\\",t=>{const n=t.key;if(t.metaKey||t.ctrlKey||t.altKey||z&&n===\\"Escape\\")return;const o={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};if(o[n])Ze(...o[n]),P(),$&&Rt($.el);else if(n===\\"Enter\\")At($);else if(n===\\"Escape\\"||n===\\"Backspace\\"){if(!$&&!S&&F.length<2)return;$||S?($=null,S=null,P()):pe()}else if(n===\\"+\\"||n===\\"=\\")pt(1.25);else if(n===\\"-\\")pt(.8);else if(n===\\"0\\")Ct();else if((n===\\"f\\"||n===\\"F\\")&&!z)Lt();else if(n===\\"]\\"&&y>=0)ot(B+1);else if(n===\\"[\\"&&y>=0)ot(B<0?-1:B-1);else return;t.preventDefault()});const G=(t,n)=>{j(t).onclick=n};G(\\"[data-up]\\",pe),G(\\"[data-fit]\\",Ct),G(\\"[data-zo]\\",()=>pt(.8)),G(\\"[data-zi]\\",()=>pt(1.25)),G(\\"[data-fs]\\",Lt),G(\\"[data-open]\\",()=>At($)),G(\\"[data-next]\\",()=>ot(B+1)),G(\\"[data-prev]\\",()=>ot(B<0?-1:B-1)),G(\\"[data-more]\\",()=>{It.hidden=!It.hidden,xe.setAttribute(\\"aria-expanded\\",String(!It.hidden))}),j(\\"[data-keys]\\").textContent=tt?\\"\\":`Click or arrows choose · Enter goes in · ${z?\\"Backspace up · [ ] step through changes · scroll moves · ⌘-scroll zooms · Esc closes\\":\\"Esc back · [ ] step through changes · ⌘-scroll zooms · F full screen\\"}`;const Yt=()=>{let t=null;const n=i=>{if(!t)t=i;else{let u=0;for(;u<t.length&&t[u]===i[u];)u++;t=t.slice(0,u)}},o=[],l=i=>{o.push(i);for(const u of i.parts)u.sub&&l(u.sub)};l(Q);for(const i of ct)i.fl.length&&n(I(i.sub||i));for(const i of o){for(const u of i.gp)n(u.g?I(u.g):I(i));for(const u of[...i.links.filter(e=>e.st&&e.st!==\\"=\\"),...i.gl])n(u.a.g&&u.a.g===u.b.g?I(u.a.g):I(i));for(const u of i.gm)n(I(u))}for(const i of rt)i.st&&n(I(i));return t&&t.length?t:[Q]},Qt=j(\\"[data-cmps]\\"),Ve=[...X.keys()].map(t=>{const n=X[t].label||`Comparison ${t+1}`,o=D(\\"button\\",n,Qt);return o.setAttribute(\\"aria-pressed\\",\\"false\\"),o.onclick=()=>tn(y===t?-1:t),o}),Xt=()=>{for(const[t,n]of Ve.entries())n.setAttribute(\\"aria-pressed\\",String(t===y))};Qt.hidden=!X.length;function tn(t){if($t(t),Xt(),y>=0)return q(Yt());const n=l=>l.gone||l.kind===\\"part\\"&&!Ft(l);let o=F;for(;o.length>1&&n(o[o.length-1]);)o=o.slice(0,-1);q(o)}let Ut=0,be=0;new ResizeObserver(()=>{if(K.clientWidth===Ut&&(!z||K.clientHeight===be))return;Ut=K.clientWidth,be=K.clientHeight;const t=Ut<560;K.classList.toggle(\\"narrow\\",t),j(t?\\"[data-mcmp]\\":\\".bar\\").insertBefore(Qt,t?null:j(\\".zoom\\")),b&&Ct()}).observe(K);const Y=it.open||{},V=[...Zt];Number.isInteger(Y.changes)&&X[Y.changes]&&($t(Y.changes),Xt());function $e(t){const n=t.gm.find(l=>l.name===Y.at);if(n)return n;const o=t.gp.find(l=>l.path===Y.at);if(o)return o.g||t;for(const l of t.parts){const i=l.sub&&$e(l.sub);if(i)return i}return null}const qt=Y.at===void 0?null:Y.at===\\"\\"?Q:J[Y.at]?xt(J[Y.at]):ft[Y.at]||y>=0&&$e(Q)||null;if(Y.at!==void 0&&!qt&&V.push(`\\"open\\" names ${Y.at}, which is not a part\'s folder or a machine on the map.`),V.length){Bt.hidden=!1,D(\\"p\\",V.length===1?\\"This map has a problem to fix in its map files:\\":`This map has ${V.length} problems to fix in its map files:`,Bt);const t=D(\\"ul\\",\\"\\",Bt);for(const n of V.slice(0,8))D(\\"li\\",n,t);V.length>8&&D(\\"li\\",`and ${V.length-8} more`,t)}function ye(t){return t.kind===\\"lvl\\"?`L:${t.folder}`:t.kind===\\"grp\\"?`G:${t.lvl.folder}/${t.name}`:t.kind===\\"part\\"?`P:${t.path}`:`M:${t.name}`}function en(t){const n=o=>[o,...o.groups,...yt(o),...o.machs,...y<0?[]:o.gm].find(l=>ye(l)===t)||o.parts.reduce((l,i)=>l||i.sub&&n(i.sub),null);return typeof t==\\"string\\"?n(Q):null}function we(){return{place:F.map(ye),changes:y,chosen:$?$.key:null,step:B}}function ke(t){if(!t||typeof t!=\\"object\\")return;const n=Number.isInteger(t.changes)&&X[t.changes]?t.changes:-1;n!==y&&($t(n),Xt());const o=Array.isArray(t.place)?t.place.map(en):[],l=o.filter(Boolean).pop();q(o.length&&o.every(Boolean)?o:l?I(l):y>=0?Yt():[Q]),Number.isInteger(t.step)&&t.step>=0&&H[t.step]?ot(t.step):($=b.nodes.find(i=>i.key===t.chosen)||null,P(),$&&Rt($.el))}if(K.addEventListener(\\"inf-expanded\\",t=>ke(t.detail)),z){ke(Tt);const t=()=>document.activeElement===document.body&&O.focus({preventScroll:!0});t(),window.addEventListener(\\"focus\\",t)}else q(qt?I(qt):y>=0?Yt():[Q])})();"}');
-  const stage = /* @__PURE__ */ JSON.parse('{"style":"[data-inf-stage]{position:relative;pointer-events:none}[data-inf-stage] canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block}","script":"(function(){\\"use strict\\";const ye={ring:.8,arcDeg:110,line:1.2,alpha:.6,turnRadPerS:.5},R=Math.PI*2,P=t=>Math.max(0,Math.min(1,t)),X=t=>t*t*(3-2*t),go=t=>1-(1-t)*(1-t);function mt(t,e,n){const s=(t-e)/n;return s<=0||s>=1?0:Math.sin(s*Math.PI)}function It(t,e,n,s,o){return P((t-e)/n)*(1-P((t-s)/o))}function ae(t){return Math.sin(t*1.7)*.5+Math.sin(t*2.9+1.3)*.3+Math.sin(t*4.7+4.1)*.2}class vt{constructor(e=0,n=3,s=.8){this.freq=n,this.zeta=s,this.x=e}freq;zeta;x;v=0;step(e,n){const s=R*this.freq,o=Math.max(1,Math.ceil(n*s/.5)),a=n/o;for(let i=0;i<o;i++)this.v+=(-2*this.zeta*s*this.v-s*s*(this.x-e))*a,this.x+=this.v*a;return this.x}}class mo{next=1.5+Math.random()*3;t=-1;again=!1;update(e,n){if(this.t<0)return n||(this.next-=e,this.next<=0&&(this.t=0,this.again=Math.random()<.22)),0;this.t+=e;const s=.16;return this.t>=s?this.again?(this.again=!1,this.t=0,0):(this.t=-1,this.next=2.4+Math.random()*4.2,0):Math.sin(this.t/s*Math.PI)}}const Ce=2.2;class Mo{sx=new vt(0,Ce,.9);sy=new vt(0,Ce,.9);tx=0;ty=0;next=1+Math.random()*2;hold=null;pull=null;update(e){let n,s;if(this.hold)n=this.hold.x,s=this.hold.y;else{if(this.next-=e,this.next<=0){this.next=1.2+Math.random()*2.6;const o=Math.random()*R,a=Math.random()*.7;this.tx=Math.cos(o)*a,this.ty=Math.sin(o)*a*.6,Math.random()<.3&&(this.tx=0,this.ty=0)}n=this.tx,s=this.ty}return this.pull&&(n+=(this.pull.x-n)*this.pull.w,s+=(this.pull.y-s)*this.pull.w),this.sx.step(n,e),this.sy.step(s,e),{x:this.sx.x,y:this.sy.x}}look(e,n){this.hold={x:e,y:n}}free(){this.hold=null}attract(e,n,s){const o=P(s);this.pull=o>0?{x:e,y:n,w:o}:null}setResponse(e){this.sx.freq=e,this.sy.freq=e}}const Un={reach:1,gain:1.2,yScale:.85,holdSeconds:2.5,releaseSeconds:1.2,captureSeconds:.25,trackHz:3.2};class yo{px=0;py=0;present=!1;sinceMove=Number.POSITIVE_INFINITY;w=0;tx=0;ty=0;opts;constructor(e={}){this.opts={...Un,...e}}configure(e){this.opts={...this.opts,...e}}move(e,n){this.px=e,this.py=n,this.present=!0,this.sinceMove=0}leave(){this.present=!1}update(e){this.sinceMove+=e;const n=this.opts,s=this.present&&this.sinceMove<n.holdSeconds,o=(s?n.captureSeconds:n.releaseSeconds)/3;this.w+=((s?1:0)-this.w)*(1-Math.exp(-e/Math.max(o,.001))),this.w<.001&&(this.w=0);const a=Math.hypot(this.px,this.py);if(a>1e-6){const i=a/Math.max(n.reach,.001),c=i/Math.sqrt(1+i*i)*n.gain;this.tx=this.px/a*c,this.ty=this.py/a*c*n.yScale}else this.tx=0,this.ty=0;return{x:this.tx,y:this.ty,weight:this.w,phase:s?\\"engaged\\":this.present?\\"resting\\":\\"absent\\"}}}const sn={tokenMin:100,tokenMax:5e5,minBoost:.1,maxBoost:1.4,durationMs:2e3,pulses:4,depth:1,glowSpill:.12};function on(t,e=sn){if(!(t>=0))return 0;const n=t/Math.max(1,e.durationMs);if(n>=1)return 0;const s=n<.07?n/.07*(n/.07)*(3-2*n/.07):1,o=(1-n)**1.7,a=1+e.depth*Math.sin(n*e.pulses*Math.PI*2)*(1-n);return s*o*a}function an(t,e){return .62+.34*Math.sin(e/103+t*2.17)+.12*Math.sin(e/41+t*4.91)}function wo(t,e,n,s){return Math.max(n,on(s-t)*e)}const dt={ringPx:40,tiltDeg:40,speedDegS:26,secondRingPastParts:10,partArcPx:30,ringStepPx:26,secondTiltDropDeg:18,firstNodeRad:-.3,secondNodeRad:1.1,collapse:\\"fold\\",crewGapPx:25,gemSpinRadS:.5};function xo(t){return t.filter(e=>e.state===\\"live\\")}function bo(t){if(t.state===\\"done\\")return 1;if(t.share!==void 0)return t.share;const e=t.parts.filter(n=>n.state===\\"done\\").length;return t.parts.length?e/t.parts.length:0}const Xn=Math.PI*2,Qn=Math.PI/180;function So(t,e=dt.crewGapPx){if(t<=0)return[];const n=e/dt.crewGapPx,s=t>dt.secondRingPastParts?[Math.ceil(t/2),Math.floor(t/2)]:[t],o=[];let a=0;for(const[i,c]of s.entries()){const r=Math.max(dt.ringPx,c*dt.partArcPx/Xn,i>0?a+dt.ringStepPx:0);a=r,o.push({radius:r*n,tilt:Math.max(0,dt.tiltDeg-i*dt.secondTiltDropDeg)*Qn,node:i===0?dt.firstNodeRad:dt.secondNodeRad,count:c})}return o}function Zn(t,e){const n=t.radius*Math.cos(e),s=t.radius*Math.sin(e),o=s*Math.cos(t.tilt),a=Math.cos(t.node),i=Math.sin(t.node);return{x:n*a-o*i,y:n*i+o*a,z:s*Math.sin(t.tilt)}}function ko(t,e,n=dt.crewGapPx,s=0){const o=So(t.length,n),a=new Map,i=s*dt.speedDegS*Qn;let c=0;for(const[r,h]of o.entries())for(let l=0;l<h.count;l++){const d=t[c++];if(!d)continue;const u=Xn*l/h.count+(r===0?i:.5-i),m=Zn(h,u);a.set(d.id,{x:e.x+m.x,y:e.y+m.y,z:m.z,ring:r})}return{places:a,rings:o}}const lt={startRadiusPx:150,capRadiusPx:256,orbitStepPx:46,seatsPerOrbit:24,firstTiltDeg:42,tiltStepDeg:23,firstNode:-.42,nodeStepDeg:46,speedDegPerSec:8,innerFasterShare:.75,phaseStep:.53},re=Math.PI/180;function Jn(t){return{radius:lt.capRadiusPx-t*lt.orbitStepPx,capacity:lt.seatsPerOrbit,inclination:8+((lt.firstTiltDeg-8+t*lt.tiltStepDeg)%74+74)%74,node:lt.firstNode+t*lt.nodeStepDeg*re,speedDegPerSec:lt.speedDegPerSec*(t%2===1?-1:1)*(1+lt.innerFasterShare*t),phase:t*lt.phaseStep}}const j=[Jn(0),Jn(1)];function Po(t,e){const n=t.length+e.length,s=[];let o=0,a=0;for(let i=0;i<n;i++)(a<e.length&&i>=Math.floor((a+.5)*n/e.length)||o>=t.length)&&a<e.length?s.push(e[a++]):s.push(t[o++]);return s}function Ut(t,e){const n=j[t];if(!n)throw new Error(\\"Unknown orbital plane\\");let s=0;if(e.forEach((i,c)=>{i>0&&(s=c)}),t<s)return n.radius;const o=e[t]??0;if(o<=1)return lt.startRadiusPx;const a=lt.startRadiusPx+(n.radius-lt.startRadiusPx)*(o-1)/(n.capacity-1);return Math.min(n.radius,a)}function ts(t,e){const n=j[t];if(!n)throw new Error(\\"Unknown orbital plane\\");return-(e/1e3)*re*n.speedDegPerSec}function es(t,e,n,s=0){const o=j[t];if(!o)throw new Error(\\"Unknown orbital plane\\");const a=n??o.radius,i=o.inclination*re*(1-s),c=a*Math.cos(e),r=a*Math.sin(e)*Math.cos(i);return{x:c*Math.cos(o.node)-r*Math.sin(o.node),y:c*Math.sin(o.node)+r*Math.cos(o.node),z:a*Math.sin(e)*Math.sin(i)}}const E={threshold:48,innerRadiusPx:92,outerRadiusPx:272,sweepTurns:.725,armSteps:240,tiltDeg:40,node:lt.firstNode,armStarts:[.4,.4+Math.PI],speedDegPerSec:8,minGlyphShare:.44,roomGlyphs:.9,glideInMs:1500,shimmer:.25,glideOutMs:600,dust:{motes:520,seed:7,spreadRad:.1,spreadPx:9,spreadGrowPx:18,innerCutPx:70}};function rn(t){return t>E.threshold}const ns=(()=>{const t=E.sweepTurns*2*Math.PI,e=E.outerRadiusPx-E.innerRadiusPx,n=[0];for(let o=1;o<=E.armSteps;o++){const a=E.innerRadiusPx+e*(o-.5)/E.armSteps;n.push((n[o-1]??0)+Math.hypot(e/E.armSteps,a*t/E.armSteps))}const s=n[E.armSteps]??0;return{length:s,turnAt(o){const a=Math.max(0,Math.min(1,o))*s;let i=0,c=E.armSteps;for(;c-i>1;){const h=i+c>>1;(n[h]??0)<a?i=h:c=h}const r=(n[c]??0)-(n[i]??0)||1;return(i+(a-(n[i]??0))/r)/E.armSteps}}})();function ss(t){return-(t/1e3)*re*E.speedDegPerSec}function os(t,e,n,s=1,o=0){const a=ns.turnAt(e),i=(E.armStarts[t%2]??0)+a*E.sweepTurns*2*Math.PI+n,c=(E.innerRadiusPx+(E.outerRadiusPx-E.innerRadiusPx)*a)*s;return cn(i,c,o)}function cn(t,e,n=0){const s=E.tiltDeg*re*(1-n),o=e*Math.cos(t),a=e*Math.sin(t)*Math.cos(s);return{x:o*Math.cos(E.node)-a*Math.sin(E.node),y:o*Math.sin(E.node)+a*Math.cos(E.node),z:e*Math.sin(t)*Math.sin(s)}}function Ao(t,e,n,s){if(s<=0)return 1;const o=ns.length/Math.max(1,t)*e*Math.cos(E.tiltDeg*re);return 1+(Math.max(E.minGlyphShare,Math.min(1,o/(n*E.roomGlyphs)))-1)*Math.min(1,s)}const Ro=(()=>{let t=E.dust.seed;const e=()=>(t=t*16807%2147483647,(t-1)/2147483646),n=()=>Math.sqrt(-2*Math.log(e()+1e-9))*Math.cos(2*Math.PI*e());return Array.from({length:E.dust.motes},(s,o)=>{const a=e()*1.16-.08;return{arm:o%2,u:a,turn:n()*E.dust.spreadRad,offsetPx:n()*(E.dust.spreadPx+E.dust.spreadGrowPx*Math.abs(a)),sizePx:.5+e(),alpha:.16+e()*.4,twinkle:e()*2*Math.PI,tint:e()}})})(),we=Math.PI/180,ht={clearOfOrbitPx:50,edgePx:240,rays:1.4,sideRay:.62,rayWidth:1.15,glow:.22,light:.82,twinkle:.5,twinkleLight:.18,twinkleLength:.12,twinkleRate:1.3,lift:.25,depth:.62,placeRate:6,blendRate:4.5},as=[-135,45,-45,135],Io=[.4,.82,.3,.74,.46,.88,.28,.7,.42,.84,.34,.78,.4],vo=[0,1.5,-2,1,-1.5,2,-1,.5,-2,1.5,0,-1,2],Eo=12,To=11,rs=16,ln=41;function Co(t,e,n){const s=j[t];if(!s)return 0;const o=e-s.node,a=n*Math.cos(s.inclination*we);return n*a/Math.hypot(a*Math.cos(o),n*Math.sin(o))}function No(t,e){if(t<=0)return{points:[],joins:[]};const n=u=>e.reduce((m,g)=>Math.max(m,Co(g.plane,u,g.radius)),0)+ht.clearOfOrbitPx,s=u=>ht.edgePx/Math.max(Math.abs(Math.cos(u)),Math.abs(Math.sin(u))),o=u=>s(u*we)-n(u*we),a=(u,m)=>{let g=u;const p=Math.round((g-45)/90)*90+45;let M=g*we,w=n(M),x=s(M);for(let b=0;b<14&&(M=g*we,w=n(M),x=s(M),!(x-w>=10));b++)g+=(p-g)*.25;const k=w+m*Math.max(0,x-w);return{x:Math.cos(M)*k,y:Math.sin(M)*k}},i=(u,m,g)=>{let p=u,M=u;for(;p-2>=m&&o(p-2)>=rs;)p-=2;for(;M+2<=g&&o(M+2)>=rs;)M+=2;return[p,M]},c=[],r=[];let h=t;for(const u of as){const m=c[0],g=u===-45&&m?Math.min(u,Math.max(u-ln,m[1]+14)):u-ln,p=u===-135?-44:u+ln,M=i(u,g,p);c.push(M);const w=Math.min(h,Math.floor((M[1]-M[0])/To)+1);r.push(w),h-=w}for(let u=0;h>0;u++,h--)r[u%2]=(r[u%2]??0)+1;const l=[],d=[];return as.forEach((u,m)=>{const[g,p]=c[m]??[u,u],M=r[m]??0;if(M===0)return;const w=Math.min(Eo,(p-g)/Math.max(1,M-1)),x=[];let k=0,b=0;for(let S=0;S<M;S++){const v=u+(b+1)*w<=p+.01,q=u-(k+1)*w>=g-.01;S===0?x.push(0):S%2===1&&v||!q?x.push(++b):x.push(-++k)}const I=Math.min(Math.max(u,g-Math.min(...x)*w),p-Math.max(...x)*w),A=l.length;for(const S of x){const v=((S<0?S-1:S)%13+13)%13;l.push(a(I+S*w+(vo[v]??0)*Math.min(1,w/8),Io[v]??.5))}const O=x.map((S,v)=>v).sort((S,v)=>(x[S]??0)-(x[v]??0));for(let S=1;S<O.length;S++)d.push([A+(O[S-1]??0),A+(O[S]??0)])}),{points:l,joins:d}}function Fo(t,e,n){return n?0:ht.twinkle*Math.sin(e/1e3*ht.twinkleRate+t*11)}const Pt=1/Math.sqrt(3),_o=[[Pt,Pt,Pt],[Pt,-Pt,-Pt],[-Pt,Pt,-Pt],[-Pt,-Pt,Pt]],zo=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]],is=(t,e)=>Math.hypot(t[0]-e[0],t[1]-e[1],t[2]-e[2]),cs=([t,e,n])=>{const s=Math.hypot(t,e,n);return[t/s,e/s,n/s]};function ls(t){let e=Number.POSITIVE_INFINITY;for(let s=0;s<t.length;s++)for(let o=s+1;o<t.length;o++)e=Math.min(e,is(t[s],t[o]));const n=[];for(let s=0;s<t.length;s++)for(let o=s+1;o<t.length;o++)is(t[s],t[o])<e*1.01&&n.push([s,o]);return n}const hs=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],hn=(1+Math.sqrt(5))/2,Ne=[-1,1].flatMap(t=>[-1,1].flatMap(e=>[[0,t,e*hn],[t,e*hn,0],[e*hn,0,t]].map(cs))),un=ls(Ne);(()=>{const t=[...un],e=[],n=(s,o)=>e.some(([a,i])=>a===s&&i===o||a===o&&i===s);for(;t.length>0;){let s=0,o=-1;for(const[a,[i,c]]of t.entries()){let r=0;for(let h=0;h<Ne.length;h++)n(i,h)&&n(c,h)&&(r+=3);e.some(([h,l])=>h===i||l===i||h===c||l===c)&&r++,r>o&&(o=r,s=a)}e.push(...t.splice(s,1))}return e})();function Oo(){const t=[...Ne],e=new Map,n=(c,r)=>{const h=`${Math.min(c,r)}:${Math.max(c,r)}`,l=e.get(h);if(l!==void 0)return l;const d=t[c],u=t[r];return t.push(cs([d[0]+u[0],d[1]+u[1],d[2]+u[2]])),e.set(h,t.length-1),t.length-1},s=new Set(un.map(([c,r])=>`${c}:${r}`)),o=(c,r)=>s.has(`${Math.min(c,r)}:${Math.max(c,r)}`),a=new Map,i=(c,r)=>a.set(`${Math.min(c,r)}:${Math.max(c,r)}`,[c,r]);for(let c=0;c<12;c++)for(let r=c+1;r<12;r++)for(let h=r+1;h<12;h++){if(!o(c,r)||!o(r,h)||!o(c,h))continue;const l=n(c,r),d=n(r,h),u=n(h,c);for(const[m,g]of[[c,l],[l,r],[r,d],[d,h],[h,u],[u,c],[l,d],[d,u],[u,l]])i(m,g)}return{v:t,e:[...a.values()],ink:[.62,.62,.66*.8],nodes:12}}const us={v:_o,e:zo,ink:[1,1,1]},Go={low:us,medium:{v:hs,e:ls(hs),ink:[.92,.95,.9]},high:{v:Ne,e:un,ink:[.8,.82,.66]},premium:Oo()};function Do(t){return t?Go[t]:us}const Yt=[255,244,224],Lo=900,fs=.3;function Ot(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function K(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${Math.max(0,Math.min(1,e))})`}function fn(t,e,n=0,s=0,o=0){const a=Math.max(0,Math.min(1,e)),i=Math.max(0,Math.min(1,n)),c=Math.max(0,Math.min(1,s)),r=Math.max(0,Math.min(1,o)),h=.55+.45*a,l=h+(ie.strength-h)*i;return{color:Ot(t.accent,t.hot,Math.max(a,i*r)),strength:l+(Gt.wire-l)*c}}const ie={strength:.6,ring:.8,arc:1.1,dashes:12,dashShare:.55},Gt={ring:.9,lo:.25,hi:.85,swell:.06,halo:.12,haloReach:1.3,wire:.55,line:1.2};function Bo(t,e,n,s,o){const a=(e.captain??0)*e.alpha*e.unfold;if(a<=.01)return;const i=e.captainBreath??.5,c=e.size*Gt.haloReach,r=Gt.halo*(.4+.6*i)*a;if(r>.005){const l=t.createRadialGradient(n,s,0,n,s,c);l.addColorStop(0,K(o.accent,r)),l.addColorStop(1,K(o.accent,0)),t.fillStyle=l,t.beginPath(),t.arc(n,s,c,0,R),t.fill()}const h=e.size*Gt.ring*(1+Gt.swell*(i-.5));t.globalAlpha=1,t.lineCap=\\"round\\",t.strokeStyle=K(o.accent,(Gt.lo+(Gt.hi-Gt.lo)*i)*a*o.boost),t.lineWidth=Gt.line,t.beginPath(),t.arc(n,s,h,0,R),t.stroke()}function Wo(t,e,n,s,o){const a=(e.wait??0)*e.alpha*e.unfold;if(a<=.01)return;if(e.batch){const r=ye.arcDeg*Math.PI/360,h=e.batchTurn??0;t.globalAlpha=1,t.lineCap=\\"round\\",t.lineWidth=ye.line,t.strokeStyle=K(o.accent,ye.alpha*a*o.boost);for(const l of[0,Math.PI])t.beginPath(),t.arc(n,s,e.size*ye.ring,l-r+h,l+r+h),t.stroke();return}const i=e.size*ie.ring,c=R*i/ie.dashes;t.lineCap=\\"butt\\",t.globalAlpha=1,t.strokeStyle=K(o.accent,(e.waitArc===void 0?.6:.3)*a*o.boost),t.lineWidth=1,t.setLineDash([c*ie.dashShare,c*(1-ie.dashShare)]),t.beginPath(),t.arc(n,s,i,0,R),t.stroke(),t.setLineDash([]),e.waitArc!==void 0&&(t.lineCap=\\"round\\",t.strokeStyle=K(Ot(o.accent,Yt,.2),.9*a),t.lineWidth=1.4,t.beginPath(),t.arc(n,s,i,e.waitArc,e.waitArc+ie.arc),t.stroke())}function jo(t,e){return Ot(fn(e,t.work,t.wait,t.captain,t.job).color,Yt,ht.lift)}function Vo(t,e,n,s,o){const a=(e.star??0)*e.alpha*e.unfold;if(a<=.01)return;const i=e.twinkle??0,c=jo(e,o),r=a*(ht.light+ht.twinkleLight*i)*o.boost,h=e.size,l=ht.rays*h*(1+ht.twinkleLength*i);t.globalAlpha=1;const d=t.createRadialGradient(n,s,0,n,s,h);d.addColorStop(0,K(c,ht.glow*r)),d.addColorStop(1,K(c,0)),t.fillStyle=d,t.beginPath(),t.arc(n,s,h,0,R),t.fill();const u=ht.rayWidth;for(const[m,g,p]of[[0,-1,1],[0,1,1],[-1,0,ht.sideRay],[1,0,ht.sideRay]]){const M=n+m*l*p,w=s+g*l*p,x=t.createLinearGradient(n,s,M,w);x.addColorStop(0,K(c,r)),x.addColorStop(.4,K(c,r*.5)),x.addColorStop(1,K(c,0)),t.fillStyle=x,t.beginPath(),t.moveTo(n-g*u,s+m*u),t.lineTo(M,w),t.lineTo(n+g*u,s-m*u),t.closePath(),t.fill()}}function $o(t){return Ot(t.accent,Yt,.4)}function Ho(t,e,n,s,o,a){const i=Ot(fn(a,n.work,n.wait,n.captain,n.job).color,Yt,.25),c=e.length-1;t.lineCap=\\"round\\";for(let r=0;r<c;r++){const h=e[r],l=e[r+1];if(!h||!l)continue;const d=1-r/c;t.strokeStyle=K(i,.42*d*d*n.alpha*n.unfold*a.boost),t.lineWidth=Math.max(.6,n.size*.2*d),t.beginPath(),t.moveTo(s+h.x,o+h.y),t.lineTo(s+l.x,o+l.y),t.stroke()}}function ds(t,e,n,s,o,a){const i=e.nudge>.001?e.nudge*3:0,c=n+e.x+(i?ae(a/1e3*14+e.seed)*i:0),r=s+e.y+(i?ae(a/1e3*13+e.seed*1.7)*i:0),h=e.size,l=h*.4,d=$o(o);if(e.streak&&e.unfold>.01&&Ho(t,e.streak,e,n,s,o),e.spark>.01){for(let V=0;V<e.trail.length;V++){const B=e.trail[V];B&&(t.fillStyle=K(d,(.55-V*.15)*e.spark*e.alpha),t.beginPath(),t.arc(n+B.x,s+B.y,(2.2-V*.4)*(h/30),0,R),t.fill())}const C=2.8*e.spark*(h/30)+.6,L=t.createRadialGradient(c,r,0,c,r,C*4);L.addColorStop(0,K(o.accent,.35*e.spark*e.alpha)),L.addColorStop(1,K(o.accent,0)),t.fillStyle=L,t.beginPath(),t.arc(c,r,C*4,0,R),t.fill(),t.fillStyle=K(d,.95*e.spark*e.alpha),t.beginPath(),t.arc(c,r,C,0,R),t.fill()}if(e.unfold<=.01)return;Vo(t,e,c,r,o),Bo(t,e,c,r,o),Wo(t,e,c,r,o);const u=e.work,m=e.flicker,g=fn(o,u,e.wait,e.captain,e.job),p=m*sn.glowSpill,M=(.14*u+.5*p)*e.alpha*e.unfold,w=h*(.95+.2*p);if(M>.005){const C=t.createRadialGradient(c,r,0,c,r,w);C.addColorStop(0,K(g.color,M)),C.addColorStop(1,K(g.color,0)),t.fillStyle=C,t.beginPath(),t.arc(c,r,w,0,R),t.fill()}const x=Ot(g.color,Yt,Math.min(1,e.flash*.5+p*.4)),k=Math.cos(e.spin),b=Math.sin(e.spin),I=Math.cos(e.spin*.6),A=Math.sin(e.spin*.6),O=e.unfold,S=Do(e.tier),[v,q,xt]=S.ink,G=S.v.map(([C,L,V])=>{const B=C*k-V*b,f=C*b+V*k,T=L*I-f*A,z=3/(3-(L*A+f*I));return[c+B*z*l*O,r+T*z*l*O,z]}),D=g.strength*e.alpha*o.boost,pt=Math.max(1,Math.min(1.6,1.4*(h/30)))*q;t.lineWidth=pt,t.lineCap=\\"round\\",t.strokeStyle=K(x,1);const gt=Math.floor(e.seed*8);for(let C=0;C<S.e.length;C++){const[L,V]=S.e[C],B=G[L],f=G[V];if(!B||!f)continue;let T=Math.max(.35,Math.min(.9,.4+((B[2]+f[2])/2-.85)*.9))*D*v;if(m>0){const et=m*an(C+gt,a);t.strokeStyle=K(Ot(x,Yt,Math.min(1,et*.7)),1),T*=1+.9*et}t.globalAlpha=Math.min(1,T),t.beginPath(),t.moveTo(B[0],B[1]),t.lineTo(f[0],f[1]),t.stroke()}if(u>.05&&O>.9){const C=a/Lo+e.seed,L=C-Math.floor(C);if(L<fs){const V=Math.sin(L/fs*Math.PI)*u*e.alpha,B=S.e[Math.floor(C)%S.e.length],f=B?G[B[0]]:void 0,T=B?G[B[1]]:void 0;f&&T&&(t.globalAlpha=V,t.strokeStyle=K(Ot(g.color,Yt,.75),1),t.lineWidth=pt*.6,t.beginPath(),t.moveTo(f[0],f[1]),t.lineTo(T[0],T[1]),t.stroke(),t.lineWidth=pt)}}t.fillStyle=K(x,1);const st=S.nodes??G.length;for(let C=0;C<st;C++){const L=G[C];if(!L)continue;let V=1+.5*u*Math.max(0,Math.sin(a/300+C*1.3+e.seed)),B=Math.max(.5,Math.min(1,.5+(L[2]-.85)*.8))*D*v;if(m>0){const f=m*an(C+gt+20,a);t.fillStyle=K(Ot(x,Yt,Math.min(1,f*.6)),1),V+=.15*m,B*=1+.45*f}t.globalAlpha=Math.min(1,B),t.beginPath(),t.arc(L[0],L[1],1.2*(h/28)*V*(.4+.6*O)*xt,0,R),t.fill()}t.globalAlpha=1}const dn={durationMs:6e3,warpSpeed:1},Xt={inAt:.03,inFor:.17,outAt:.8,outFor:.16,jumpAt:.14,exitAt:.78},Yo={tunnel:9,sphere:5,corkscrew:4},qo=t=>It(t,Xt.inAt,Xt.inFor,Xt.outAt,Xt.outFor);function Ko(t){const e=X(P((t-Xt.inAt)/.11))*.16,n=X(P((t-Xt.jumpAt)/.07));return(e+.84*n)*(1-X(P((t-Xt.exitAt)/.09)))}const ps=1.15,Fe=600;(()=>{const t=new Float64Array(Fe+1),e=dn.durationMs/1e3;let n=0;for(let s=1;s<=Fe;s++)n+=Ko((s-.5)/Fe)*ps*dn.warpSpeed*e/Fe,t[s]=n;return t})();const Uo=(t,e)=>1+Yo[t]*ps*dn.warpSpeed*e;function Xo(t,e){const n=qo(t);return e*1.12*X(P(n*1.4))*(1+.22*mt(t,.45,.13))}const Qo=(t,e)=>Math.sqrt((e*1.3)**2+.72*t*t),Zo=.3;function Jo(t,e,n){const o=-(64+Math.min(35,253/Math.max(e,1))*t),a=Qo(o,n.coreR)*.62,i=n.tv*2.2+n.t*.8-t*Math.min(.78,9/Math.max(e,1));return{x:o+Zo*a*Math.sin(i),y:-a*Math.cos(i),z:Math.sin(i)}}const ta=(t,e)=>[ae(t*14+e*3.1),ae(t*13+e*5.7)],_e={radiusPx:64,degPerSec:24,maxCompanions:3};function ea(t,e){const n=j[t];if(!n)throw new Error(\\"Unknown orbital plane\\");const s=n.inclination*Math.PI/180,o=Math.cos(n.node),a=Math.sin(n.node),i=[o*Math.cos(e)-a*Math.cos(s)*Math.sin(e),a*Math.cos(e)+o*Math.cos(s)*Math.sin(e),Math.sin(s)*Math.sin(e)],c=[a*Math.sin(s),-o*Math.sin(s),Math.cos(s)];return{radial:i,normal:c}}function na(t,e,n,s=_e.radiusPx){const{radial:o,normal:a}=ea(t,e);return[s*(o[0]*Math.cos(n)+a[0]*Math.sin(n)),s*(o[1]*Math.cos(n)+a[1]*Math.sin(n)),s*(o[2]*Math.cos(n)+a[2]*Math.sin(n))]}function sa(t,e,n,s){const o=s?0:n/1e3*(Math.PI/180)*_e.degPerSec;return 1.2+t/Math.max(1,e)*Math.PI*2+o}function oa(t,e,n){const s=new Map(t);for(const[a,i]of e){const c=s.get(i);if(c?.blockerId!==a&&!c?.arrows.includes(a))continue;const r=c.arrows.filter(h=>h!==a);c.mode===\\"tether\\"&&r.length>0?s.set(i,{...c,arrows:r}):s.delete(i)}const o=new Map;for(const[a,i]of e){if(s.has(a)||a===i||!n(a)||!n(i))continue;const c=o.get(i)??[];c.push(a),o.set(i,c)}for(const[a,i]of o){i.sort();const c=[...s.values()].filter(d=>d.mode===\\"satellite\\"&&d.blockerId===a).sort((d,u)=>d.index-u.index),r=c.length+i.length,l=!(s.get(a)?.mode===\\"satellite\\")&&r<=_e.maxCompanions;if(l)for(const[d,u]of c.entries())s.set(u.waiterId,{...u,index:d,count:r});i.forEach((d,u)=>{s.set(d,{waiterId:d,mode:l?\\"satellite\\":\\"tether\\",blockerId:a,index:c.length+u,count:l?r:1,arrows:[a]})})}return s}function aa(t,e){for(const[n,s]of t)e.has(n)?s.arrows.length>0?t.set(n,{...s,mode:\\"tether\\",index:0,count:1}):t.delete(n):s.mode===\\"satellite\\"&&e.has(s.blockerId)&&t.set(n,{...s,mode:\\"tether\\",index:0,count:1})}function ra(t){const{cues:e,seats:n,scenes:s,crew:o,now:a,settled:i}=t,c=new Map,r=new Map,h=new Set(n.keys()),l=new Map,d=[];for(const[u,m]of e){if(m.mode!==\\"satellite\\"||t.blending){c.set(u,{x:0,y:0,z:0,arrows:m.arrows});continue}const g=r.get(m.blockerId)??[];g.push(u),r.set(m.blockerId,g)}for(const[u,m]of r){const g=o.get(u),p=g?s.get(u):void 0;if(g?.phase!==\\"orbiting\\"||!p){for(const x of m)c.set(x,{x:0,y:0,z:0,arrows:[u]});continue}const M=m.flatMap(x=>{const k=e.get(x),b=o.get(x);if(!k||!b||b.phase!==\\"orbiting\\")return[];const I=na(g.plane,g.angle.x,sa(k.index,k.count,a,i),_e.radiusPx*(t.circle?.(g.plane)??1));return[{id:x,x:p.x+I[0],y:p.y+I[1],z:I[2]}]}),w=!m.some(x=>t.fallback.has(x))&&M.length===m.length;if(!w)d.push(...m);else for(const x of m)h.add(x),l.set(x,{blocker:u,origin:{x:p.x,y:p.y,z:p.z}});for(const x of m){const k=M.find(I=>I.id===x),b=s.get(x);c.set(x,w&&k&&b?{x:k.x-b.x,y:k.y-b.y,z:k.z-(b.z??0),arrows:[u]}:{x:0,y:0,z:0,arrows:[u]})}}for(const[u,m]of n){const g=s.get(u);g&&c.set(u,{x:m.x-g.x,y:m.y-g.y,z:m.z-g.z,arrows:e.get(u)?.arrows??[]})}return{wanted:c,offMain:h,circleBases:l,failed:d}}function gs(t,e,n){const s=j[e]?.speedDegPerSec??E.speedDegPerSec;return{key:t,offset:n*E.speedDegPerSec/s}}const ms=t=>(t%R+R)%R;class ia{constructor(e){this.glyph=e}glyph;blend=0;shimmer=0;large=!1;from=0;at=Number.NEGATIVE_INFINITY;along=new Map;first=[];cuts=[];seatCounts=[];tick={now:0,settled:!0,dt:0,time:0,counts:[],mix:1};advance(e,n,s){this.tick=s;const o=!this.large&&!s.settled&&rn(e.length)&&!rn(e.reduce((a,i)=>a+ +(i.phase!==\\"spawning\\"),0));this.step(e.length,o,s.now,s.settled),this.large||this.blend>0?this.seat(n(),s.dt,s.settled):this.first.length&&(this.along.clear(),this.first=[],this.cuts=[],this.seatCounts=[])}blendScene(e,n,s,o,a,i){const c=this.blend*i;if(c<=0)return e;const r=Math.max(0,Math.min(j.length-1,Math.floor(n))),h=Math.min(j.length-1,r+1),l=P(n-r),d=Ut(r,this.tick.counts),u=Ut(h,this.tick.counts),m=d+(u-d)*l||1,g=this.scene(n,this.alongOf(o.key),this.tick.time,o.offset,s/m,a);return{x:e.x+(g.x-e.x)*c,y:e.y+(g.y-e.y)*c,z:e.z+(g.z-e.z)*c,depth:e.depth+(g.depth-e.depth)*c}}rimPoint(e,n,s,o,a){const i=this.blend*o;if(i<=0)return e;const c=Ut(0,this.tick.counts)||1,r=cn(n,E.outerRadiusPx*s/c,a);return{x:e.x+(r.x-e.x)*i,y:e.y+(r.y-e.y)*i,z:e.z+(r.z-e.z)*i,depth:e.depth}}glyphShare(e,n){return Ao(this.seats(e),this.glyph.share,this.glyph.px,n)}circleShare(e){return this.glyphShare(e,this.blend*this.tick.mix)}crewFrame(e,n){return n>0?{galaxy:{blend:n,seats:this.seats(e)}}:{}}frame(e,n,s,o){if(e<=0)return{};const a=o({x:0,y:0,depth:.5}),i=o({x:1,y:0,depth:.5}),c=Math.hypot(i.x-a.x,i.y-a.y)||1;return{galaxy:{blend:e,dust:this.dust(e,this.tick.time,n,s,c,o)}}}step(e,n,s,o){const a=rn(e);if(o){this.large=a,this.from=this.blend=a?1:0,this.at=Number.NEGATIVE_INFINITY,this.shimmer=0;return}if(a!==this.large&&(!a||!n)&&(this.large=a,this.from=this.blend,this.at=s),this.large){const i=P((s-this.at)/E.glideInMs);this.blend=this.from+(1-this.from)*X(i),this.shimmer=this.from<1?E.shimmer*Math.sin(Math.PI*i):0}else this.blend=this.from*(1-X(P((s-this.at)/E.glideOutMs))),this.shimmer=0}seat(e,n,s){this.seatCounts=e.map(o=>o.length),e.forEach((o,a)=>{if(o.length===0){this.first[a]=void 0;return}const c=o.find(h=>h.key===this.first[a])?.slot??this.cuts[a]??j[a]?.phase??0,r=[...o].sort((h,l)=>ms(h.slot-c)-ms(l.slot-c));this.first[a]=r[0]?.key,this.cuts[a]=r[0]?.slot??c,r.forEach((h,l)=>{const d=(l+.5)/r.length,u=this.along.get(h.key);u?s?(u.x=d,u.v=0):u.step(d,n):this.along.set(h.key,new vt(d,.8,1))})})}forget(e){return this.along.delete(e)}alongOf(e){return this.along.get(e)?.x??.5}seats(e){return this.seatCounts[e]??0}scene(e,n,s,o,a,i){const c=ss(s)+o,r=Math.max(0,Math.min(j.length-1,Math.floor(e))),h=Math.min(j.length-1,r+1),l=P(e-r),d=os(r,n,c,a,i),u=l===0?d:os(h,n,c,a,i),m=d.z+(u.z-d.z)*l;return{x:d.x+(u.x-d.x)*l,y:d.y+(u.y-d.y)*l,z:m,depth:.5+m/512}}dust(e,n,s,o,a,i){if(e<.01)return[];const c=E.sweepTurns*R,r=E.outerRadiusPx-E.innerRadiusPx,h=ss(n),l=[];for(const d of Ro){const u=E.innerRadiusPx+r*d.u+d.offsetPx;if(u<E.dust.innerCutPx)continue;const m=(E.armStarts[d.arm]??0)+d.u*c+h+d.turn,g=cn(m,u),p=i({x:g.x,y:g.y,depth:.5+g.z/512}),M=o?1:.75+.25*Math.sin(s/1e3*1.3+d.twinkle);l.push({x:p.x,y:p.y,size:d.sizePx*Math.max(.6,a),alpha:d.alpha*e*M,tint:d.tint})}return l}}const Qt={shower:{durationMs:6500,meteors:50,trail:1,wish:!0},storm:{durationMs:6500,meteors:200,trail:1},fireball:{durationMs:7e3,fragments:30,trail:1},stars:90,crewLight:.6,reachPx:276},W={radiant:[.5,-.62],showerFrom:.15,showerFor:.66,brightAt:.5,brightFor:.16,stormDeg:118,stormFrom:.09,stormFor:.72,landAt:.58,landSpread:.22,landFor:.06,from:[-1.05,-.5],to:[1.05,.22],crossAt:.2,crossFor:.44,flares:[[.36,.5],[.58,.7],[.86,1]]},H=Qt.reachPx,ca=280*.27,Ms=H*1.2,la=t=>t-Math.floor(t),xe=(t,e=1e6)=>Math.round(t*e)/e,Zt=t=>Object.fromEntries(Object.entries(t).map(([e,n])=>[e,typeof n==\\"number\\"?xe(n):n])),F=(t,e)=>xe(la(Math.sin(t*127.1+e*311.7)*43758.5453),1e4),ha=t=>Qt[t].durationMs/1e3,pn=(t,e)=>1-X(P((Math.hypot(t,e)/H-.72)/.28)),ze=[xe(Math.cos(W.stormDeg*Math.PI/180)),xe(Math.sin(W.stormDeg*Math.PI/180))],ua=(()=>{const t=[],e=W.radiant[0]*H,n=W.radiant[1]*H;for(let r=0;r<Qt.shower.meteors;r++){const h=H*Math.sqrt(F(r,51))*.96,l=F(r,52)*R,d=Math.cos(l)*h,u=Math.sin(l)*h,m=Math.hypot(d-e,u-n)||1,g=(d-e)/m,p=(u-n)/m,M=18.7+m*(.5+.45*F(r,53)),w=F(r,55)**2.2;t.push({x0:d-g*M/2,y0:u-p*M/2,ux:g,uy:p,L:M,t0:r===0?.085:r===1?.885:W.showerFrom+W.showerFor*((F(r,56)+F(r,57))/2)**.9,life:.45+.5*F(r,54),lifeF:0,mag:.5+.7*w,w:1.6+2*w,flare:w>.45?.5:0,linger:w>.4?.4+.7*w:0,near:!1})}const s=.33*H,o=-.5*H,a=-.66*H,i=.36*H,c=Math.hypot(a-s,i-o);return t.push({x0:s,y0:o,ux:(a-s)/c,uy:(i-o)/c,L:c,t0:W.brightAt,life:1,lifeF:W.brightFor,mag:1.5,w:4.6,flare:.9,linger:1.3,near:!1}),t.map(Zt)})(),Oe=(t,e,n,s)=>t===0?e:t===1?n:s,fa=(()=>{const t=[],e=-ze[0]*H*5,n=-ze[1]*H*5;for(let s=0;s<Qt.storm.meteors;s++){const o=F(s,61),a=o<.58?0:o<.9?1:2,i=F(s,64),c=H*Math.sqrt(F(s,62)),r=F(s,63)*R;let h=Math.cos(r)*c,l=Math.sin(r)*c;const d=Math.hypot(h-e,l-n),u=(h-e)/d,m=(l-n)/d;if(a===2){const p=h*-m+l*u,M=ca*1.25;if(Math.abs(p)<M){const w=(p<0?-M:M)-p;h+=-m*w,l+=u*w}}const g=H*Oe(a,.36+.26*i,.6+.4*i,1+.5*i);t.push({x0:h-u*g/2,y0:l-m*g/2,ux:u,uy:m,L:g,t0:W.stormFrom+W.stormFor*((F(s,65)+F(s,66))/2),life:Oe(a,.6+.3*i,.44+.2*i,.32+.14*i),lifeF:0,mag:Oe(a,.42+.22*i,.62+.3*i,.95+.3*i),w:Oe(a,1.3,2,3),flare:0,linger:a===2?.35:0,near:a===2})}return t.map(Zt)})(),At=(()=>{const t=W.from[0]*H,e=W.from[1]*H,n=Math.hypot(W.to[0]-W.from[0],W.to[1]-W.from[1])*H;return Zt({x0:t,y0:e,len:n,ux:(W.to[0]-W.from[0])*H/n,uy:(W.to[1]-W.from[1])*H/n})})();[[.07,-.42,.5,.5],[.135,.3,.42,.42],[.76,.2,.46,.5]].map(([t,e,n,s])=>({x0:-At.ux*n*H*.5-At.uy*e*H,y0:-At.uy*n*H*.5+At.ux*e*H,ux:At.ux,uy:At.uy,L:n*H,t0:t,life:.55,lifeF:0,mag:s,w:1.3,flare:0,linger:0,near:!1})).map(Zt),Array.from({length:Qt.fireball.fragments},(t,e)=>{const n=F(e,71);return{u:n<.2?.36+.03*F(e,72):n<.4?.58+.03*F(e,72):.14+.7*F(e,72),v:.82+.18*F(e,73),drag:.9+1.6*F(e,74),side:(F(e,75)-.5)*2*(8+20*F(e,76)),life:.8+.9*F(e,77),w:1.4+1.7*F(e,78),a:.65+.35*F(e,79),turn:0}}).map(Zt),Array.from({length:9},(t,e)=>({u:W.flares[2][0],v:.6+.7*F(e,82),drag:2,side:0,life:.6+.6*F(e,83),w:1.4+1.4*F(e,84),a:1,turn:(F(e,81)-.5)*.8})).map(Zt),Array.from({length:Math.floor(At.len/1.5)+1},(t,e)=>[xe(F(e,85)*2-1),F(e,86),F(e,87),F(e,88)]),Array.from({length:Qt.stars},(t,e)=>{const n=H*Math.sqrt(F(e,91))*.98,s=F(e,92)*R;return Zt({x:Math.cos(s)*n,y:Math.sin(s)*n,m:F(e,93)**3})});function da(t,e,n){const s=t.lifeF?t.lifeF*n:t.life,o=(e-t.t0)*n/s;if(o<=0)return null;const a=o<1?t.L*o*(1.12-.12*o):t.L,i=o<1?P(o/.1)*(.8+.2*Math.sin(o*Math.PI))*(1-P((o-.88)/.12))+t.flare*mt(o,.66,.3):0;return{x:t.x0+t.ux*a,y:t.y0+t.uy*a,lum:i,u:o,life:s}}const pa=t=>At.len*t*(1.1-.1*t),ga=t=>W.flares.reduce((e,[n,s])=>e+s*mt(t,n-.035,.09),0),ma=t=>t<=0||t>=1?0:P(t/.07)*(.94+.8*ga(t))*(1-P((t-.9)/.1)),Ma=t=>(t-W.crossAt)/W.crossFor;function ya(t,e){const n=W.landAt+t/15*W.landSpread;return{tl:n,dn:(e-n)/W.landFor}}function wa(t,e,n){const s=[];for(let o=0;o<16;o++){const{dn:a}=ya(e[o]??0,t);if(a<=0||a>=1)continue;const i=(1-a)**1.6;s.push({i:o,x:(n[2*o]??0)-ze[0]*Ms*i,y:(n[2*o+1]??0)-ze[1]*Ms*i,dn:a})}return s}function xa(t,e,n=[]){const s=[],o={x:0,y:0,v:0,r:0},a=(c,r,h,l)=>{h>.05&&s.push({x:c,y:r,v:h,r:l}),h>o.v&&Object.assign(o,{x:c,y:r,v:h,r:l})},i=ha(t);if(t===\\"fireball\\"){const c=Ma(e);if(c>0&&c<1){const r=pa(c),h=At.x0+At.ux*r,l=At.y0+At.uy*r;a(h,l,Math.min(1.6,ma(c))*pn(h,l),230)}return{lights:s,watch:o}}for(const c of t===\\"shower\\"?ua:fa){if(c.mag<=.8)continue;const r=da(c,e,i);if(!r||r.u>=1)continue;const h=pn(r.x,r.y);a(r.x,r.y,Math.min(1.4,c.mag*r.lum*h)*(c.lifeF?1:.5),c.lifeF?150:46)}for(const c of n)a(c.x,c.y,.6*pn(c.x,c.y),60);return{lights:s,watch:o}}function ba(t,e,n){let s=0;for(const o of t)s=Math.max(s,o.v*P(1-Math.hypot(e-o.x,n-o.y)/o.r)**2);return s}const gn=[255,246,230],mn=(t,e)=>`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${Math.max(0,Math.min(1,e))})`,Sa=(t,e)=>t.bg[0]+t.bg[1]+t.bg[2]>380?t.wire:[t.wire[0]+(gn[0]-t.wire[0])*e,t.wire[1]+(gn[1]-t.wire[1])*e,t.wire[2]+(gn[2]-t.wire[2])*e];function ka(t,e,n,s,o,a){if(!(a<.012)){t.lineWidth=1;for(const[i,c]of[[1,0],[0,1]]){const r=t.createLinearGradient(n-i*o,s-c*o,n+i*o,s+c*o);r.addColorStop(0,mn(e.wire,0)),r.addColorStop(.5,mn(Sa(e,.8),a)),r.addColorStop(1,mn(e.wire,0)),t.strokeStyle=r,t.beginPath(),t.moveTo(n-i*o,s-c*o),t.lineTo(n+i*o,s+c*o),t.stroke()}}}function Pa(t,e,n){for(const s of e)ka(t,n,s.x,s.y,9+9*(1-s.q),(1-s.q)**1.5*n.boost)}const Mn=6;function Aa(t,e,n,s){const{k:o,sp:a,et:i}=s;if(o<=.001)return;if(s.variant===\\"tunnel\\"){const[b,I]=ta(s.t*.5,t.seed);t.x+=b*2.9*a,t.y+=I*2.9*a,o>.5&&(t.depth=.5+Math.abs(t.depth-.5));const A=Math.hypot(t.x,t.y)||1;ys(t,t.x/A,t.y/A,21*a);return}if(s.variant===\\"corkscrew\\"){const b=X(P(o*1.7-e/Math.max(n,1)*.7));if(b<=0)return;const I=Jo(e,n,s);t.x+=(I.x-t.x)*b,t.y+=(I.y-t.y)*b,t.depth+=((I.z+1)/2-t.depth)*b,t.size*=1+.25*I.z*b,t.alpha*=1-.4*b*P(-I.z),ys(t,-1,0,19*a*b);return}const c=Math.max(1,n-1),r=.11,h=.17+.22*e/c,l=.56+.2*e/c;if(i<h)return;const d=Math.hypot(t.x,t.y),u=Math.atan2(t.y,t.x),m=Math.max(Xo(i,s.coreR),1),g=i<l,p=P((i-(g?h:l))/r);if(g&&p>=1){t.alpha=0;return}if(!g&&p>=1)return;const M=1.8,w=b=>{const I=d*(g?1-b:b),A=u+M*(g?b:b-1);return{x:Math.cos(A)*I,y:Math.sin(A)*I,r:I}},x=w(X(p)),k=P(1-x.r/m);t.x=x.x,t.y=x.y,t.depth=1,t.size*=1-.8*k,t.alpha*=!g&&p<=0?0:1-k*.85,t.streak=[{x:x.x,y:x.y}];for(let b=1;b<Mn;b++){const I=w(X(P(p-b*.035)));t.streak.push({x:I.x,y:I.y})}}function ys(t,e,n,s){if(!(s<1)){t.streak=[];for(let o=0;o<Mn;o++){const a=o/(Mn-1)*s;t.streak.push({x:t.x+e*a,y:t.y+n*a})}}}function Ra(t){const e=t.variant===\\"storm\\"?wa(t.et,t.rank,t.home):[];return xa(t.variant,t.et,e).lights}function Ia(t,e,n){const s=Math.min(1,ba(n,t.x,t.y)*Qt.crewLight*1.5)*e.release;s>t.flash&&(t.flash=s)}const Jt=t=>t*t,yn=t=>1-(1-t)**3;function wn(t,e,n){const s=e.x-t.x,o=e.y-t.y,a=Math.hypot(s,o)||1,i=s/a,c=o/a,r=-c,h=i,l=n*.8;return{from:t,c1:{x:t.x+(i*Math.cos(l)+r*Math.sin(l))*a*.38,y:t.y+(c*Math.cos(l)+h*Math.sin(l))*a*.38},c2:{x:e.x-i*a*.22+r*n*a*.1,y:e.y-c*a*.22+h*n*a*.1},to:e}}function xn(t,e){const n=1-e,s=n*n*n,o=3*n*n*e,a=3*n*e*e,i=e*e*e;return{x:s*t.from.x+o*t.c1.x+a*t.c2.x+i*t.to.x,y:s*t.from.y+o*t.c1.y+a*t.c2.y+i*t.to.y}}function bn(t){const e=Math.hypot(t.x,t.y);return e>0?{x:t.x/e,y:t.y/e}:{x:1,y:0}}function va(t,e,n){const s=e.x*e.x+n.x*n.x,o=e.y*e.y+n.y*n.y,a=e.x*e.y+n.x*n.y,i=(s+o)/2,c=Math.hypot((s-o)/2,a);return{x:t.x,y:t.y,major:Math.sqrt(i+c),minor:Math.sqrt(Math.max(0,i-c)),angle:Math.atan2(2*a,s-o)/2}}const ws=360;function Ea(t,e,n){const s=o=>o.map(a=>a.id).join();return s(t.parts)===s(e)&&t.share===n?!1:(t.parts=e,t.share=n,!0)}function xs(t,e,n){t.leaving=e,t.leaveAt=n,t.packets=[]}function Ta(t,e){for(const n of t)if(!n.leaving&&n.parts.some(s=>s.id===e))return n}function Ca(t,e,n,s,o,a,i,c=1){const r=n+(Ut(0,o)-n)*s,h=i({x:0,y:0,depth:.5},r),l=i({x:1,y:0,depth:.5},r),d=Math.hypot(l.x-h.x,l.y-h.y)||1;return[...t].map(u=>{const m=u.rootAngle.x+ts(0,e),g={...a(0,m,r,u.id),radius:r},p=e/1e3,{places:M,rings:w}=ko(u.parts,g,dt.crewGapPx/d*c,p);return{program:u,root:g,places:M,rings:w,seconds:p}})}function Na(t){const e=new Map;for(const n of t)if(!n.program.leaving)for(const s of n.program.parts){const o=n.places.get(s.id);s.state===\\"live\\"&&o&&e.set(s.id,{x:o.x,y:o.y,z:n.root.z+o.z})}return e}const bs=48;function Fa(t,e,n,s,o,a,i,c){const r=[],h=new Map(e.filter(u=>u.phase!==\\"leaving\\").map(u=>[u.id,u])),l=new Map(e.map(u=>[u.id,u])),d=[];for(const{program:u,root:m,places:g,rings:p,seconds:M}of t){const w=u.leaving?s?1:(n-u.leaveAt)/(u.leaving===\\"home\\"?o.homeMs+o.packetMs:o.awayMs):0;if(w>=1){d.push(u.id);continue}const x=u.leaving===\\"home\\",k=o.homeMs/(o.homeMs+o.packetMs),b=x&&dt.collapse===\\"fold\\"?X(P(w/k)):0,I=u.leaving?x?1:1-Jt(P(w)):1,A=a(m,m.radius),O=[];for(const G of u.leaving?[]:u.parts){const D=g.has(G.id)?h.get(G.id):void 0;D&&O.push({id:G.id,x:D.x,y:D.y})}const S=x?Jt(P((w-k)/(1-k))):0,v={x:A.x*(1-S),y:A.y*(1-S)},q=[];for(const G of u.packets){const D=[];for(const T of G.route){const et=T===u.id?v:l.get(T);et&&D.push({x:et.x,y:et.y})}G.home&&D.push({x:0,y:0});const pt=Math.max(1,D.length-1),gt=o.packetMs*(.6+.4*pt),st=s?1:P((n-G.at)/gt);if(st>=1||D.length<2){G.home?c():u.litAt=n;continue}q.push(G);const C=X(st)*pt,L=Math.min(pt-1,Math.floor(C)),V=D[L],B=D[L+1],f=C-L;i.push({direction:\\"report\\",x:V.x+(B.x-V.x)*f,y:V.y+(B.y-V.y)*f,t:st,alpha:Math.sin(st*Math.PI)**.5})}u.packets=q;const xt=[];if(b<1)for(const G of p){const D={...G,radius:G.radius*(1-b)},pt=[];for(let gt=0;gt<=bs;gt++){const st=Zn(D,gt/bs*Math.PI*2),C=a({x:m.x+st.x,y:m.y+st.y,depth:m.depth},m.radius);pt.push({x:C.x*(1-S),y:C.y*(1-S),near:st.z>0})}xt.push(pt)}x&&w>0&&S>0&&i.push({direction:\\"report\\",x:v.x,y:v.y,t:S,alpha:1-S}),r.push({id:u.id,x:v.x,y:v.y,depth:A.depth,alpha:I*(1-S),lit:s?0:P(1-(n-u.litAt)/ws),gem:x?1:u.share,spin:M*dt.gemSpinRadS,nodes:b>=1?[]:O,rings:xt})}return{frames:r,ended:d}}function _a(t,e,n,s,o,a,i){{i.fill(0);return}}function za(t,e,n,s,o,a){return{x:n[0],y:n[1],depthMul:1}}const Ge={peak:36,spinShare:.25,streakSeconds:.06,streakMaxRad:1.5},Oa=.02;function Ga(t,e){const n=Math.min(Ge.streakMaxRad,Math.abs(t)*Ge.streakSeconds)*e;return n<Oa?0:n}const Ct={durationMs:6e3,flash:1,sparks:80,crewKickPx:40,reachPx:264,rays:44,shards:32,kickMs:750},De={bounceAt:.22,flashFor:.11,frontFor:.3},Da=t=>t-Math.floor(t),tt=(t,e)=>Da(Math.sin(t*127.1+e*311.7)*43758.5453),Sn=2.399963,La=t=>De.bounceAt+De.frontFor*(1-(1-P(t))**(1/4));function Ba(t){const e=(t-De.bounceAt)/De.flashFor;return e<0||e>=1?0:(1-e)**2*Ct.flash}Array.from({length:Ct.sparks},(t,e)=>{const n=1-2*tt(e,8),s=.5+.5*n,o=tt(e,10)>.7;return{a:e*Sn+tt(e,7)*1.3,f:(.68+.32*Math.sqrt(tt(e,13)))*Math.sqrt(1-n*n),near:s,size:(.65+1.2*tt(e,10))*(.8+.4*s),alpha:(.4+.6*tt(e,9))*(.6+.4*s),big:o,glint:o&&tt(e,12)<.5}}),Array.from({length:Ct.rays+4},(t,e)=>{const n=e<4;return{a:n?e/4*R+.12:e*Sn+tt(e,30)*.6,len:n?e%2?.84:1:.34+.6*tt(e,31),alpha:n?1:.4+.5*tt(e,32),width:n?2:.7+1.1*tt(e,33)}}),Array.from({length:Ct.shards},(t,e)=>({a:e*Sn+tt(e,40)*1.1,r:.2+.42*tt(e,41),spin:(tt(e,42)-.5)*9,turn:tt(e,43)*R,half:.6+.6*tt(e,44),alpha:.5+.4*tt(e,45)})),Array.from({length:16},(t,e)=>({far:.9+.6*tt(e,11),delay:.006*tt(e,1)}));const Wa=.394;function ja(t,e){const n=Ct.reachPx;if(t>=n||Ct.crewKickPx<=0)return 0;const s=(e.et-La(t/n))*Ct.durationMs/Ct.kickMs;if(s<=0||s>=2)return 0;const o=Math.sin(Math.PI*s)*Math.exp(-2.4*s)/Wa;return Ct.crewKickPx*o*(1-.5*t/n)*e.release}function Va(t,e){const n=Math.hypot(t.x,t.y);let s=Ba(e.et)*.7*e.release;const o=ja(n,e);o!==0&&n>0&&(t.x+=t.x/n*o,t.y+=t.y/n*o,s=Math.max(s,o/Ct.crewKickPx)),s>t.flash&&(t.flash=Math.min(1,s))}const kn={radius:190,tilt:.58,glyph:30,ringPeriodMs:64e3,spawnMs:720,swirl:1.1,staggerMs:150,idleOffset:.06,homeMs:620,awayMs:720,packetMs:520},Pn=25,$a=240,Le={homeDistancePx:147,acrossPx:320,acrossMs:1e3};function An(t,e){const n=(Le.acrossMs-kn.spawnMs)*(e-Le.homeDistancePx)/(Le.acrossPx-Le.homeDistancePx);return t+Math.max(0,n)}const Ha=.09,Ss=5,Ya=600,ks=12,Ps=t=>({key:t.id,get slot(){return t.planeSlot},set slot(e){t.planeSlot=e}}),As=t=>({key:`mark:${t.id}`,get slot(){return t.rootSlot},set slot(e){t.rootSlot=e}}),qa=1.6,Ka=3200;function Rs(t,e){const n=Math.max(0,t-Ss);return e.radius*Math.min(1.25,1+n*.035)}function Ua(t){const e=Math.max(0,t-Ss);return Math.max(.6,1-e*.05)}function ce(t,e){t.x=e,t.v=0}function le(t,e,n,s){s?ce(t,e):t.step(e,n)}const Be=[\\"x\\",\\"y\\",\\"z\\"],Rn=t=>Math.hypot(t.companion.x.x,t.companion.y.x,t.companion.z.x);class Xa{constructor(e,n={...kn},s=Math.random,o=\\"ring\\",a){this.tuning=n,this.random=s,this.formation=o,this.projection=a,this.last=e}tuning;random;formation;projection;crew=new Map;reviews=new Map;dependencies=new Map;programs=new Map;offMain=new Set;captainWaits=new Set;pinned=[];stars=new Set;seatsChanged=!1;frameFallback=new Set;nextOrder=0;lastSpawnAt=Number.NEGATIVE_INFINITY;cues=[];last;crowded=!1;planeBlend=new vt(0,.8,1);fleet=new ia({px:Pn,share:1});lead=0;warpFlat=0;warpShrink=1;listeners=new Set;version=0;subscribe=e=>(this.listeners.add(e),()=>{this.listeners.delete(e)});bump(){this.version+=1;for(const e of this.listeners)e()}present(){return this.roster().map(e=>e.id)}removeCrew(e){this.crew.delete(e),this.fleet.forget(e)}has(e){return this.crew.has(e)}statusOf(e){return this.crew.get(e)?.status}waitOf(e){return this.crew.get(e)?.wait}phaseOf(e){return this.crew.get(e)?.phase}discard(e){const n=this.crew.get(e);n&&(this.removeCrew(e),n.phase!==\\"leaving\\"&&(this.fillPlaneVacancies(),this.respacePlanes()),this.bump())}setDependencies(e){const n=new Map(e.map(s=>[s.waiterId,s]));if(n.size===this.dependencies.size){let s=!0;for(const[o,a]of n){const i=this.dependencies.get(o);if(!i||i.mode!==a.mode||i.blockerId!==a.blockerId||i.index!==a.index||i.count!==a.count||i.arrows.join()!==a.arrows.join()){s=!1;break}}if(s)return}this.dependencies=n,this.bump()}setReview(e,n){this.reviews.get(e)===n||!n&&!this.reviews.has(e)||(n?this.reviews.set(e,n):this.reviews.delete(e),this.bump())}setPrograms(e,n){let s=!1,o=!1;const a=new Set;for(const i of e){a.add(i.id);const c=this.programs.get(i.id),r=xo(i.parts),h=bo(i);if(!c){if(i.state!==\\"live\\"||r.length===0)continue;const l=this.openPlaneSlot(0);this.programs.set(i.id,{id:i.id,parts:r,share:h,rootSlot:l,rootAngle:new vt(l,.7,1),leaving:null,leaveAt:0,litAt:Number.NEGATIVE_INFINITY,packets:[]}),s=!0,o=!0;continue}c.leaving||(i.state===\\"live\\"&&Ea(c,r,h)&&(s=!0),i.state!==\\"live\\"&&(xs(c,i.state===\\"done\\"?\\"home\\":\\"away\\",n),s=!0,o=!0))}for(const i of this.programs.values())a.has(i.id)||i.leaving||(xs(i,\\"away\\",n),s=!0,o=!0);o&&this.respacePlanes(),s&&this.bump()}spawn(e,n,s,o=!1,a,i=null){const c=this.crew.get(e);if(c&&c.phase!==\\"leaving\\"){c.leaveAfter&&(delete c.leaveAfter,this.bump());return}c&&this.removeCrew(e);const r=o?s:Math.max(s,this.lastSpawnAt+this.tuning.staggerMs);o||(this.lastSpawnAt=r);const h=this.roster().length+1,l=Rs(h,this.tuning),d=j.map((w,x)=>this.roster().filter(k=>k.plane===x).length),u=d.findIndex((w,x)=>w<(j[x]?.capacity??0)),m=u<0?d.indexOf(Math.min(...d)):u,g=n===\\"working\\"&&i!==null,p=n===\\"working\\"&&!g,M={id:e,status:n,phase:o?\\"orbiting\\":\\"spawning\\",leaveMode:null,spawnAt:r,sendoffCued:o,leaveAt:0,leaveFromR:l,angle:new vt(0,.7,1),radius:new vt(l*(p?1:1+this.tuning.idleOffset),.8,1),work:p?1:0,wait:i,waitBlend:g?1:0,jobBlend:g&&i===\\"job\\"?1:0,captainBlend:this.captainWaits.has(e)?1:0,captainSince:s,seed:this.random()*1e3,spin:this.random()*R,spinVel:p?1.5:.35,nudgeAt:Number.NEGATIVE_INFINITY,flashAt:Number.NEGATIVE_INFINITY,flickerAt:Number.NEGATIVE_INFINITY,flickerBoost:0,packets:[],order:this.nextOrder++,plane:m,planePosition:new vt(m,.8,1),planeSlot:this.openPlaneSlot(m),companion:{x:new vt(0,.8,1),y:new vt(0,.8,1),z:new vt(0,.8,1)},star:0,starX:Number.NaN,starY:Number.NaN,...a?{tier:a}:{}};this.crew.set(e,M),this.respacePlanes(),this.layout(),ce(M.angle,this.slotAngle(M,s+this.lead)),this.bump()}setStatus(e,n){const s=this.crew.get(e);!s||s.status===n||(s.status=n,this.bump())}setWait(e,n){const s=this.crew.get(e);!s||s.wait===n||(s.wait=n,this.bump())}setCaptainWaits(e){const n=new Set(e);n.size===this.captainWaits.size&&[...n].every(s=>this.captainWaits.has(s))||(this.captainWaits=n,this.bump())}setPinned(e){const n=[...new Set(e)];if(n.length===this.pinned.length&&n.every((o,a)=>this.pinned[a]===o))return;const s=new Set(n);for(const o of this.roster())!this.stars.has(o.id)||s.has(o.id)||(o.planeSlot=this.openPlaneSlot(o.plane),this.stars.delete(o.id));this.pinned=n,this.stars=s,this.respacePlanes(),this.bump()}setTier(e,n){const s=this.crew.get(e);!s||s.tier===n||(n?s.tier=n:delete s.tier,this.bump())}signal(e,n,s){const o=this.crew.get(e);if(n===\\"report\\"){const a=o&&o.phase!==\\"leaving\\"?Ta(this.programs.values(),e):void 0,i=this.programs.get(e);if(a?a.packets.push({route:[e,a.id],at:s,home:!1}):!o&&i&&!i.leaving&&i.packets.push({route:[e],at:s,home:!0}),a||!o&&i){this.bump();return}}if(!(!o||o.phase===\\"leaving\\")){if(o.packets.push({direction:n,at:s}),n===\\"steer\\"){const a=o.angle.x,i=Rn(o)>.5,c=this.planeBlend.x===0&&!this.projection?{x:Math.cos(a),y:Math.sin(a)}:this.position(o,a,this.projection?o.radius.x:1),r=i&&o.drawn?bn(o.drawn):this.projection?bn(c):c;this.cues.push({kind:\\"sendoff\\",dx:r.x,dy:r.y,strength:.5})}this.bump()}}nudge(e,n){const s=this.crew.get(e);s&&(s.nudgeAt=n,this.bump())}flicker(e,n,s){const o=this.crew.get(e);!o||o.phase===\\"leaving\\"||(o.flickerBoost=wo(o.flickerAt,o.flickerBoost,n,s),o.flickerAt=s)}leave(e,n,s){const o=this.crew.get(e);if(!(!o||o.phase===\\"leaving\\")){if(o.packets.some(a=>a.direction===\\"steer\\")){o.leaveAfter=n,this.bump();return}this.depart(o,n,s)}}depart(e,n,s){if(delete e.leaveAfter,e.phase=\\"leaving\\",e.leaveMode=n,e.leaveAt=s,e.leaveFromR=e.radius.x,e.packets=[],delete e.drawn,delete e.path,delete e.tripMs,this.projection&&n===\\"home\\"){const o=this.position(e,e.angle.x,e.radius.x);e.path=wn({x:o.x,y:o.y},{x:0,y:0},-1),e.tripMs=An(this.tuning.homeMs,Math.hypot(o.x,o.y))}this.fillPlaneVacancies(),this.respacePlanes(),this.bump()}leaveMs(e){return e.tripMs??(e.leaveMode===\\"home\\"?this.tuning.homeMs:this.tuning.awayMs)}takeCues(){const e=this.cues;return this.cues=[],e}roster(){return[...this.crew.values()].filter(e=>e.phase!==\\"leaving\\").sort((e,n)=>e.order-n.order)}ringPhase(e){return-(e/this.tuning.ringPeriodMs)*R}slotRate(e){return this.crowded?-(Math.PI/180)*(j[e.plane]?.speedDegPerSec??0)/1e3:-R/this.tuning.ringPeriodMs}slotAngle(e,n){if(this.crowded){const c=e.planeSlot+ts(e.plane,n);return c+Math.round((e.angle.x-c)/R)*R}const s=this.roster(),o=Math.max(1,s.length),a=Math.max(0,s.indexOf(e)),i=this.ringPhase(n)+a/o*R;return i+Math.round((e.angle.x-i)/R)*R}seatedRoots(){return this.formation!==\\"adaptive\\"?[]:[...this.programs.values()].filter(e=>!e.leaving).sort((e,n)=>e.id.localeCompare(n.id))}planeSeats(e,n){const s=n.filter(o=>o.plane===e&&!this.offMain.has(o.id)&&!this.stars.has(o.id)).map(Ps);return e===0?[...s,...this.seatedRoots().map(As)]:s}fillPlaneVacancies(){const e=this.roster();for(let n=0;n<j.length-1;n++){let s=e.filter(o=>o.plane===n).length;for(;s<(j[n]?.capacity??0);){let o;for(let a=n+1;a<j.length&&!o;a++)o=e.find(i=>i.plane===a);if(!o)break;o.planeSlot=this.openPlaneSlot(n),o.plane=n,s++}}}respacePlanes(){const e=this.roster();for(let n=0;n<j.length;n++){const s=this.planeSeats(n,e).sort((r,h)=>(r.slot%R+R)%R-(h.slot%R+R)%R),o=s.length;if(o===0)continue;let a=0,i=0;s.forEach((r,h)=>{const l=r.slot-h/o*R;a+=Math.sin(l),i+=Math.cos(l)});const c=Math.atan2(a,i);s.forEach((r,h)=>{const l=c+h/o*R;r.slot=l+Math.round((r.slot-l)/R)*R})}}seatVisible(e){for(const n of this.roster())this.offMain.has(n.id)&&!e.has(n.id)&&(n.planeSlot=this.openPlaneSlot(n.plane),this.offMain.delete(n.id));this.offMain=e}openPlaneSlot(e){const n=this.planeSeats(e,this.roster()).map(a=>(a.slot%R+R)%R).sort((a,i)=>a-i);let s=j[e]?.phase??0,o=0;for(let a=0;a<n.length;a++){const i=n[a]??0,c=(n[(a+1)%n.length]??0)+(a===n.length-1?R:0);c-i>o&&(o=c-i,s=(i+c)/2)}return s}scenePoint(e,n,s,o){const a=this.planeBlend.x,i=s*this.warpShrink,c=this.warpFlat,r={x:Math.cos(n)*i,y:Math.sin(n)*i*(this.tuning.tilt+(1-this.tuning.tilt)*c),z:0,depth:.5+.5*Math.sin(n)};if(a===0)return r;const h=Math.max(0,Math.min(j.length-1,Math.floor(e))),l=Math.min(j.length-1,h+1),d=P(e-h),u=es(h,n,i,c),m=d===0?u:es(l,n,i,c),g={x:u.x+(m.x-u.x)*d,y:u.y+(m.y-u.y)*d,z:u.z+(m.z-u.z)*d},p={x:r.x+(g.x-r.x)*a,y:r.y+(g.y-r.y)*a,z:g.z*a,depth:r.depth+(.5+g.z/512-r.depth)*a};return o?this.fleet.blendScene(p,e,i,o,c,a):p}crewScene(e,n,s){const o=gs(e.id,e.plane,n-e.angle.x);return this.scenePoint(e.planePosition.x,n,s,o)}projectScene(e,n){return this.projection?this.projection(e,n):e}position(e,n,s){return this.projectScene(this.crewScene(e,n,s),s)}orbitPaths(e,n,s,o){const a=n*(1+this.tuning.idleOffset);return(s===0?[...e].slice(0,1):[...e]).map(c=>{const r=a+(Ut(c,o)-a)*s,h=this.projectScene({x:0,y:0,depth:.5},r),l=d=>{const u=this.scenePoint(c,d,r),m=this.projectScene(this.fleet.rimPoint(u,d,r,s,this.warpFlat),r);return{x:m.x-h.x,y:m.y-h.y}};return va(h,l(0),l(Math.PI/2))})}planeCounts(e){const n=j.map(()=>0);for(const s of e)n[s.plane]=(n[s.plane]??0)+1;return n}layout(){const e=this.roster(),n=e.length,s=this.formation===\\"adaptive\\"&&(n>0||this.programs.size>0);return s&&!this.crowded&&this.spacePlaneSlots(e),this.crowded=s,{ringR:Rs(n,this.tuning),glyphK:Ua(n),roster:e}}spacePlaneSlots(e){for(let n=0;n<j.length;n++){const s=e.filter(i=>i.plane===n&&!this.offMain.has(i.id)&&!this.stars.has(i.id)).map(Ps),o=n===0?this.seatedRoots().map(As):[],a=Po(s,o);a.forEach((i,c)=>{i.slot=c/a.length*R+(j[n]?.phase??0)})}}settleBootRoster(e){this.layout(),this.crowded&&(this.spacePlaneSlots(this.roster()),this.update(e,!0),this.bump())}update(e,n=!1,s=0,o=null,a=null,i=null){this.frameFallback.clear();const c=new Map(this.roster().map(d=>[d.id,d.planeSlot])),r=new Map([...this.programs].map(([d,u])=>[d,u.rootSlot])),h=new Set(this.offMain);let l;do if(this.seatsChanged=!1,l=this.updateFrame(e,n,s,o,n||this.projection?null:a,n||this.projection?null:i),this.seatsChanged){const d=this.offMain;for(const u of this.roster())u.planeSlot=c.get(u.id)??u.planeSlot;for(const[u,m]of this.programs)m.rootSlot=r.get(u)??m.rootSlot;this.offMain=new Set(h),this.seatVisible(d),this.respacePlanes()}while(this.seatsChanged);return l}updateFrame(e,n,s,o,a,i){const c=Math.min(Math.max(0,e-this.last)/1e3,.05);this.last=e;for(const f of this.crew.values())f.leaveAfter&&(n||!f.packets.some(T=>T.direction===\\"steer\\"))&&this.depart(f,f.leaveAfter,e);const r=this.tuning,{ringR:h,glyphK:l,roster:d}=this.layout(),u=n?0:P(s),m=n||this.projection?null:o;this.warpFlat=m?.variant===\\"tunnel\\"?m.k:0,this.warpShrink=m?1-(m.variant===\\"tunnel\\"?.12:m.variant===\\"sphere\\"?.05:0)*m.k:1;const g=1+(Ge.peak-1)*u+(m?Uo(m.variant,m.sp)-1:0),p=(g-1)*c*1e3;this.lead+=p;const M=this.crowded?1:0;le(this.planeBlend,M,c,n),Math.abs(this.planeBlend.x-M)<1e-5&&ce(this.planeBlend,M);const w=this.planeBlend.x,x=this.planeCounts(d),k=n&&this.crowded?0:e+this.lead;this.fleet.advance(this.formation===\\"adaptive\\"?d:[],()=>j.map((f,T)=>this.planeSeats(T,d)),{now:e,settled:n,dt:c,time:k,counts:x,mix:w});const b=this.fleet.blend*w,I=h*Ha,A=[],O=new Map,S=[],v=new Map,q=[],xt=new Set;let G=0,D=0;for(const f of this.crew.values()){le(f.planePosition,f.plane,c,n),f.phase!==\\"leaving\\"&&(f.status===\\"working\\"?G+=1:D+=1),p>0&&(f.angle.x+=this.slotRate(f)*p);const T=f.status===\\"working\\"&&f.wait!==null,et=f.status===\\"working\\"&&!T?1:0,z=T?1:0,Rt=n?1:Math.min(c*4,1);f.work+=(et-f.work)*Rt,f.waitBlend+=(z-f.waitBlend)*Rt,T&&(f.jobBlend+=((f.wait===\\"job\\"?1:0)-f.jobBlend)*Rt);const Qe=this.captainWaits.has(f.id)?1:0;Qe&&f.captainBlend<.001&&(f.captainSince=e),f.captainBlend+=(Qe-f.captainBlend)*Rt;const Nt=.35+1.15*f.work;f.spinVel+=(Nt-f.spinVel)*Math.min(c*3,1),f.spin+=f.spinVel*c*(1+(g-1)*Ge.spinShare);const qt=1+r.idleOffset*(1-f.work),Bt=h*qt,Mt=Bt+(Ut(f.plane,x)-Bt)*w;let Wt,ut,Ft=1,bt=1,_t=0;const ne=[];let jt=null;if(f.phase===\\"spawning\\"){const Z=this.slotAngle(f,k);if(!f.sendoffCued&&e>=f.spawnAt-$a){f.sendoffCued=!0;const rt=this.position(f,Z,this.projection?Mt:1),Tt=this.projection?bn(rt):rt;this.cues.push({kind:\\"sendoff\\",dx:Tt.x,dy:Tt.y,strength:1})}if(this.projection){const rt=this.position(f,Z,Mt),Tt={x:rt.x,y:rt.y};f.path?f.path=wn(f.path.from,Tt,1):(f.path=wn({x:0,y:0},Tt,1),f.tripMs=An(r.spawnMs,Math.hypot(Tt.x,Tt.y)))}const at=f.tripMs??r.spawnMs,$t=n?1:P((e-f.spawnAt)/at);if(e<f.spawnAt&&!n){f.angle.x=Z,f.radius.x=Mt;continue}$t>=1&&(f.phase=\\"orbiting\\",ce(f.angle,Z),ce(f.radius,Mt),delete f.path,delete f.tripMs),f.angle.x=Z,f.radius.x=Mt;const Me=yn($t);if(Ft=P($t/.15),bt=X(P(($t-.35)/.65)),_t=1-bt,f.path){if(Wt=Z,ut=Mt,jt=xn(f.path,Me),_t>.01)for(let rt=1;rt<=3;rt++)ne.push(xn(f.path,yn(P($t-rt*.035))))}else if(ut=I+(Mt-I)*Me,Wt=Z+r.swirl*(1-Me),_t>.01)for(let rt=1;rt<=3;rt++){const Tt=P($t-rt*.035),tn=yn(Tt),Ie=I+(Mt-I)*tn,eo=Z+r.swirl*(1-tn),ve=this.position(f,eo,Ie);ne.push({x:ve.x,y:ve.y})}}else if(f.phase===\\"leaving\\"){const Z=f.leaveMode??\\"away\\",at=n?1:P((e-f.leaveAt)/this.leaveMs(f));if(f.angle.step(f.angle.x,c),Wt=f.angle.x,Z===\\"home\\"?(ut=f.leaveFromR+(I-f.leaveFromR)*Jt(at),f.path&&(ut=f.leaveFromR,jt=xn(f.path,Jt(at))),bt=1-X(P(at/.66)),Ft=1-Jt(P((at-.75)/.25)),_t=P((at-.4)/.4)*(1-Jt(P((at-.85)/.15)))):(ut=f.leaveFromR+40*go(at),bt=1-X(at),Ft=1-Jt(at)),at>=1){q.push(f.id),Z===\\"home\\"&&this.cues.push({kind:\\"receive\\"});continue}}else{const Z=this.slotAngle(f,k);le(f.angle,Z,c,n),le(f.radius,Mt,c,n),Wt=f.angle.x,ut=f.radius.x}const Kt=this.crewScene(f,Wt,ut);O.set(f.id,{x:Kt.x,y:Kt.y,z:Kt.z,depth:Kt.depth,radius:ut});const Ze=this.projectScene(Kt,ut),ge=jt?{x:jt.x,y:jt.y,depth:Ze.depth}:Ze,se=ge.depth,ot=(1-f.work)*Math.sin(e/1e3*1.1+f.seed)*3*bt*(1-w);let Vt;const Je=this.slotRate(f),oe=f.phase===\\"orbiting\\"?Ga(Je*1e3*g,u):0;if(oe>0){Vt=[];for(let Z=0;Z<=ks;Z++){const at=this.position(f,Wt-Math.sign(Je)*oe*(Z/ks),ut);Vt.push({x:at.x,y:at.y+ot})}}const me=n?0:P(1-(e-f.nudgeAt)/Ya),Ae=n?0:P(1-(e-f.flashAt)/ws),Re=n?0:on(e-f.flickerAt)*f.flickerBoost;f.phase!==\\"leaving\\"&&xt.add(f.plane),A.push({id:f.id,status:f.status,phase:f.phase,leaveMode:f.leaveMode,...this.formation===\\"adaptive\\"?{plane:f.plane}:{},x:ge.x,y:ge.y+ot,depth:se,size:(r.glyph*l+(Pn-r.glyph*l)*w)*(.84+.32*se)*this.fleet.glyphShare(f.plane,b),...this.fleet.crewFrame(f.plane,b),alpha:Ft*(.78+.22*se+(-.1+.1*se)*w),unfold:bt,spark:_t,trail:ne,...Vt?{streak:Vt}:{},work:f.work,...f.waitBlend>.001?{wait:f.waitBlend,...f.jobBlend>.001?{job:f.jobBlend}:{},...f.wait===\\"batch\\"||f.wait===\\"batch-running\\"?{batch:!0,batchTurn:!n&&f.wait===\\"batch-running\\"?e/1e3*ye.turnRadPerS+f.seed:0}:n?{}:{waitArc:e/1e3*qa+f.seed}}:{},...f.captainBlend>.001?{captain:f.captainBlend,...n?{}:{captainBreath:.5-.5*Math.cos(R*(e-f.captainSince)/Ka)}}:{},spin:f.spin,nudge:me*Math.sin(me*Math.PI),flash:Math.max(Ae,this.fleet.shimmer),flicker:Re,...f.tier?{tier:f.tier}:{},seed:f.seed}),v.set(f.id,{c:f,wobble:ot})}for(const f of q)this.removeCrew(f);q.length>0&&this.bump();for(const f of this.programs.values())le(f.rootAngle,f.rootSlot,c,n);const pt=(f,T)=>this.projectScene(f,T),gt=this.formation!==\\"adaptive\\"||w<.999?[]:Ca(this.programs.values(),k,h,w,x,(f,T,et,z)=>this.scenePoint(f,T,et,gs(`mark:${z}`,0,0)),pt,this.fleet.circleShare(0)),st=Na(gt),C=this.applyCompanions(A,O,e,n,c,st),L=this.applyStars(A,x,e,n,c,st),{frames:V,ended:B}=Fa(gt,A,e,n,r,pt,S,()=>this.cues.push({kind:\\"receive\\"}));for(const f of B){const T=this.programs.get(f);this.programs.delete(f),this.fleet.forget(`mark:${f}`),T?.leaving===\\"home\\"&&!n&&this.cues.push({kind:\\"receive\\"})}if(B.length>0&&this.bump(),m||a||i){const f=A.filter(et=>et.phase===\\"orbiting\\"&&!st.has(et.id)&&(et.star??0)<.5),T=i?Ra(i):[];for(const[et,z]of f.entries())m&&Aa(z,et,f.length,m),a&&Va(z,a),i&&Ia(z,i,T)}for(const f of A){const T=v.get(f.id);T&&(T.c.drawn={x:f.x,y:f.y-T.wobble},this.ridePackets(T.c,T.c.drawn,e,n,S))}return{crew:w>0?A.sort((f,T)=>f.depth-T.depth):A,orbits:this.orbitPaths(xt,h,w,x),packets:S,links:C,programs:V,...L.length>0?{starJoins:L}:{},...this.fleet.frame(b,e,n,f=>this.projectScene(f,0)),formation:this.crowded?\\"planes\\":\\"ring\\",planeBlend:w,travel:g,ringRadius:h,ringTilt:r.tilt,count:G+D,working:G,idle:D}}applyStars(e,n,s,o,a,i){if(this.formation!==\\"adaptive\\")return[];const c=this.pinned.filter(g=>{const p=this.crew.get(g);return p!==void 0&&p.phase!==\\"leaving\\"&&!i.has(g)}),r=n.flatMap((g,p)=>g>0?[{plane:p,radius:Ut(p,n)*(1+this.tuning.idleOffset)}]:[]),h=No(c.length,r),l=new Map(c.map((g,p)=>[g,h.points[p]])),d=o?1:Math.min(a*ht.blendRate,1),u=o?1:Math.min(a*ht.placeRate,1),m=new Set;for(const g of e){const p=this.crew.get(g.id);if(!p)continue;const M=l.get(p.id);if(p.phase!==\\"leaving\\"){const A=M&&p.phase===\\"orbiting\\"?1:0;p.star+=(A-p.star)*d,A===0&&p.star<.001&&(p.star=0),M&&(p.star<.02||Number.isNaN(p.starX)?(p.starX=M.x,p.starY=M.y):(p.starX+=(M.x-p.starX)*u,p.starY+=(M.y-p.starY)*u))}if(p.star<=0||Number.isNaN(p.starX))continue;const w=p.phase===\\"leaving\\"&&!o?1-P((s-p.leaveAt)/this.leaveMs(p)):1,k=p.star*p.star*(3-2*p.star)*w,b=this.projectScene({x:p.starX,y:p.starY,depth:ht.depth},0),I=g.depth+(b.depth-g.depth)*k;g.x+=(b.x-g.x)*k,g.y+=(b.y-g.y)*k,g.size*=(.84+.32*I)/(.84+.32*g.depth),g.depth=I,k>.5&&delete g.streak,g.star=k,o||(g.twinkle=Fo(p.seed,s,o)),k>.01&&m.add(p.id)}return h.joins.flatMap(([g,p])=>{const M=c[g],w=c[p];return M&&w&&m.has(M)&&m.has(w)?[{fromId:M,toId:w}]:[]})}ridePackets(e,n,s,o,a){const i=[],c=this.projection?An(this.tuning.packetMs,Math.hypot(n.x,n.y)):this.tuning.packetMs;for(const r of e.packets){const h=o?1:P((s-r.at)/c);if(h>=1){r.direction===\\"report\\"?this.cues.push({kind:\\"receive\\"}):e.flashAt=s;continue}i.push(r);const l=n.x,d=n.y,u=r.direction===\\"report\\"?{x:l,y:d}:{x:0,y:0},m=r.direction===\\"report\\"?{x:0,y:0}:{x:l,y:d},g=m.x-u.x,p=m.y-u.y,M=(u.x+m.x)/2-p*.12,w=(u.y+m.y)/2+g*.12,x=X(h),k=(1-x)*(1-x),b=2*(1-x)*x,I=x*x;a.push({direction:r.direction,x:k*u.x+b*M+I*m.x,y:k*u.y+b*w+I*m.y,t:h,alpha:Math.sin(h*Math.PI)**.5})}e.packets=i}applyCompanions(e,n,s,o,a,i=new Map){const c=[],r=oa(this.dependencies,this.reviews,p=>this.crew.get(p)?.phase===\\"orbiting\\");if(aa(r,i),r.size===0&&i.size===0&&this.offMain.size===0&&![...this.crew.values()].some(p=>Be.some(M=>p.companion[M].x)))return c;const h=new Map(e.map(p=>[p.id,p])),l=new Set(this.frameFallback);for(const[p,M]of r)(this.stars.has(p)||M.mode===\\"satellite\\"&&this.stars.has(M.blockerId))&&l.add(p);const{wanted:d,offMain:u,circleBases:m,failed:g}=ra({circle:p=>this.fleet.circleShare(p),cues:r,seats:i,scenes:n,crew:this.crew,blending:this.planeBlend.x<.999,fallback:l,now:s,settled:o});for(const p of g)this.frameFallback.add(p);(u.size!==this.offMain.size||[...u].some(p=>!this.offMain.has(p)))&&(this.seatVisible(u),this.seatsChanged=!0);for(const p of e){const M=this.crew.get(p.id),w=n.get(p.id);if(!M||!w)continue;const x=M.phase===\\"leaving\\"?{x:0,y:0,z:0,arrows:[]}:d.get(p.id)??{x:0,y:0,z:0,arrows:[]},k=m.get(p.id),b=M.companionBase;if(!o&&k&&b?.blocker===k.blocker&&M.phase===\\"orbiting\\")for(const A of Be)M.companion[A].x+=k.origin[A]-b.origin[A]-(w[A]-b.slot[A]);if(M.companionBase=k?{...k,slot:{x:w.x,y:w.y,z:w.z}}:void 0,M.phase!==\\"spawning\\"){for(const A of Be)le(M.companion[A],x[A],a,o);if(!o&&!x.x&&!x.y&&!x.z&&Rn(M)<.05)for(const A of Be)ce(M.companion[A],0)}if(Rn(M)>.5&&p.phase!==\\"spawning\\"){const A=this.projectScene(w,w.radius),O=this.projectScene({x:w.x+M.companion.x.x,y:w.y+M.companion.y.x,depth:w.depth+M.companion.z.x/512},w.radius),S=M.phase===\\"leaving\\"&&!o?1-P((s-M.leaveAt)/this.leaveMs(M)):1;p.x+=(O.x-A.x)*S,p.y+=(O.y-A.y)*S,p.size*=(.84+.32*O.depth)/(.84+.32*p.depth),p.depth=O.depth,delete p.streak}if(M.phase===\\"orbiting\\")for(const A of x.arrows){if(!h.has(A))continue;const O=this.reviews.get(p.id)===A?\\"review\\":\\"wait\\";c.push({fromId:p.id,toId:A,kind:O})}}return c}}const Is={riseS:1.2,fallS:2.4},Qa=[0,Math.PI/6],Za=.85;function Ja(t,e,n){const s=e-t;return t+Math.max(-n/Is.fallS,Math.min(n/Is.riseS,s))}function tr(){return{ring:0,listenAt:0,wasListening:!1}}function er(t,e,n,s){t.wasListening=e,t.ring=Ja(t.ring,0,n)}function We(t,e){return t.ring*(e===0?1:Za)}function nr(t,e,n,s,o,a,i,c){const r=(h,l)=>`rgba(${Math.round(h[0])},${Math.round(h[1])},${Math.round(h[2])},${l})`;t.save(),t.lineJoin=\\"round\\",n.forEach((h,l)=>{const d=Math.min(1,We(e,l))*o;if(d<.02)return;const u=()=>{t.beginPath(),h.forEach((m,g)=>{const p=s[m];g===0?t.moveTo(p[0],p[1]):t.lineTo(p[0],p[1])}),t.closePath()};for(const[m,g,p]of[[7,a,.2*d],[3.2,a,.34*d],[1.5,i,Math.min(1,.95*d)]])t.lineWidth=m*c,t.strokeStyle=r(g,p),u(),t.stroke()}),t.restore()}const N={tightness:.45,inMs:900,outMs:1100,rhythmS:2.4,release:.7,pump:.1,spinKeep:.55,lid:.45,outerDim:.35,ringFrom:1.5,ringTight:.95,ringGrow:.7,throwShare:.45,moteInMs:110,moteHoldMs:625,moteLifeMs:750,moteLifeSpread:300,arrivalMs:400},sr=t=>1+(1.70158+1)*(t-1)**3+1.70158*(t-1)**2;function vs(t){return .5-.5*Math.cos(R*t/N.rhythmS)}function or(t,e){if(t<0)return null;const n=e===null?Number.POSITIVE_INFINITY:Math.max(e,N.inMs);if(t<N.inMs)return{phase:\\"in\\",k:X(t/N.inMs),t,holdS:0,u:0,vis:P(t/(N.inMs*.3)),lift:0,holdEnd:n};if(t<n){const i=(t-N.inMs)/1e3;return{phase:\\"hold\\",k:1-N.pump*vs(i),t,holdS:i,u:0,vis:1,lift:0,holdEnd:n}}const s=(t-n)/N.outMs;if(s>=1)return null;const o=(n-N.inMs)/1e3;return{phase:\\"out\\",k:(1-N.pump*vs(o))*(1-sr(s)),t,holdS:o,u:s,vis:1-X(s),lift:Math.sin(Math.PI*s)*N.release,holdEnd:n}}function ar(t){return null}class rr{seen;at=Number.NEGATIVE_INFINITY;endedAt=0;constructor(e){this.seen=e}update(e,n,s){const o=this.endedAt===null;(s!==this.seen||n&&!o)&&(this.seen=s,this.at=e,this.endedAt=null),!n&&this.endedAt===null&&(this.endedAt=e-this.at)}frame(e){return or(e-this.at,this.endedAt)}}function In(t){const e=Math.sin(t*12.9898+78.233)*43758.5453;return e-Math.floor(e)}function ir(t){return N.moteLifeMs+N.moteLifeSpread*In(t+.5)}function cr(t){const e=[];let n=0;const s=Math.min(t.t,t.holdEnd),o=(c,r)=>{const h=t.t-r,l=ir(c);h<0||(h<l?e.push({slot:c,u:h/l}):n=Math.max(n,Math.exp(-(h-l)/N.arrivalMs)))},a=N.moteLifeMs+N.moteLifeSpread+N.arrivalMs*3,i=Math.ceil(N.inMs/N.moteInMs);for(let c=0;c<i;c++){const r=c*N.moteInMs;if(r>s)break;t.t-r<a&&o(c,r)}if(s>N.inMs){const c=Math.max(0,Math.floor((t.t-a-N.inMs)/N.moteHoldMs));for(let r=c;;r++){const h=N.inMs+r*N.moteHoldMs;if(h>s)break;o(1e3+r,h)}}return{motes:e,arrival:n}}function vn(t){const e=P(t);return{scale:1-(1-N.tightness)*t,spin:1-(1-N.spinKeep)*e,lid:N.lid*e,outer:1-N.outerDim*e,look:[.12*(1-e),.4-.3*e]}}const En=[255,246,230];function lr(t,e){const{ctx:n,frame:s,c:o,R0:a,colors:i}=t,c=P(t.k),r=t.gate,h=s.vis*r;if(h<=.01&&c<=.01)return;const l=a*vn(t.k).scale;if(n.save(),c>.01){const p=t.still?.6:.35+.65*e,M=o-.04*l,w=n.createRadialGradient(o,M,0,o,M,l*.5);w.addColorStop(0,te(je(i.bright,En,.3),.26*c*p)),w.addColorStop(1,te(i.bright,0)),n.fillStyle=w,n.beginPath(),n.arc(o,M,l*.5,0,R),n.fill()}const d=s.phase===\\"out\\"?X(s.u)*a*N.ringGrow:0,u=a*(N.ringFrom*(1-c)+N.ringTight*N.tightness*c)+d,m=s.phase===\\"in\\"?P(s.t/(N.inMs*N.throwShare))*R:R,g=t.size/280;if(n.lineCap=\\"round\\",n.strokeStyle=te(je(i.dim,i.bright,.6),Math.min(1,.5*h*i.boost)),n.lineWidth=1.3*g,n.beginPath(),n.arc(o,o,u,-Math.PI/2,-Math.PI/2+m),n.stroke(),s.phase===\\"hold\\"&&!t.still){const p=-Math.PI/2+R*s.holdS/N.rhythmS,M=je(i.bright,En,.5);n.strokeStyle=te(M,Math.min(1,.12*i.boost*r)),n.lineWidth=6*g,n.beginPath(),n.arc(o,o,u,p-.35,p+.35),n.stroke(),n.strokeStyle=te(M,Math.min(1,.95*i.boost*r)),n.lineWidth=2*g,n.beginPath(),n.arc(o,o,u,p-.3,p+.3),n.stroke()}n.restore()}function hr(t,e){if(t.still||e.length===0)return;const{ctx:n,c:s,pts:o,colors:a}=t,i=t.gate,c=t.R0*vn(t.k).scale,r=s,h=s-.04*c,l=je(a.bright,En,.3),d=t.size/280;n.save(),n.lineCap=\\"round\\",n.lineWidth=1*d;for(const u of e){const m=ur(o,u.slot),g=m[0]-s,p=m[1]-s,M=Math.hypot(g,p)||1,w=(M+t.R0*.35)*(1+.4*In(u.slot+.25)),x=s+g/M*w,k=s+p/M*w,b=u.u**1.6,I=Math.max(0,u.u-.1)**1.6,A=i*t.frame.vis*(1-b*.6),O=x+(r-x)*b,S=k+(h-k)*b;n.strokeStyle=te(l,.45*A),n.beginPath(),n.moveTo(x+(r-x)*I,k+(h-k)*I),n.lineTo(O,S),n.stroke(),n.fillStyle=te(l,.9*A),n.beginPath(),n.arc(O,S,1.8*d*(1-.5*b),0,R),n.fill()}n.restore()}function ur(t,e){const n=t.filter(o=>o[3]>0),s=n.length>0?n:t;return s[Math.floor(In(e)*s.length)%s.length]}function je(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function te(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${Math.max(0,e)})`}const Y=(t,e,n,s={})=>({x:t,y:e,mag:n,...s});Y(-6.8,-7.4,.5),Y(.7,-6.3,1.6),Y(-3.2,1.9,1.8),Y(-2.05,1.2,1.7),Y(-1,.3,2.2),Y(-4.9,9.7,2.1),Y(3.4,8.2,.1,{white:!0}),Y(-1.8,-9.9,3.4),Y(-1.9,5.9,2.8),Y(-1.8,5.4,4,{nebula:!0}),Y(-1.8,4.8,4.6),Y(9.5,-7,3.2),Y(9.2,-5.6,3.7),Y(8.4,-2.4,3.7),Y(9.3,-8.9,4.4),Y(-8.6,-9.6,4.1),Y(11.2,-5.75,1.8),Y(11.5,-.4,2.4),Y(4.2,2.3,2.4),Y(1.2,-1,3.3),Y(-4.2,0,1.8),Y(-8.4,1.1,2.2),Y(-9.1,.3,4),Y(-11.7,6.7,1.9);const Es=900,Ts=600,fr={look:0,glow:0,exhale:0};function dr(t,e=1){if(!(t>=0)||t>=Es)return fr;const n=t/Es,s=P(e);return{look:It(n,0,.12,.55,.3)*s,glow:It(n,.04,.16,.5,.4)*s,exhale:mt(n,.2,.32)*s}}const pr={glow:0};function gr(t){if(!(t>=0)||t>=Ts)return pr;const e=t/Ts,n=.2;return{glow:e<n?e/n:(1-(e-n)/(1-n))**2}}const Q={turn:.45,innerCounter:.6,tilt:.34,apex:1.18,equator:.98,inner:.5,bandPeriod:3,bandWidth:.28,bandGain:1.1,apexGlow:1},Cs=1100,mr=.5,Ns=3.4;function Mr(t){const e=[];for(const n of[t.equator,t.inner])n.forEach((s,o)=>{e.push([s,n[(o+1)%n.length]])});for(const n of t.equator)e.push([n,t.apexes[0]]),e.push([n,t.apexes[1]]);return e}function yr(t,e){const n=new Map,s=e*Q.turn,o=Math.cos(Q.tilt),a=Math.sin(Q.tilt),i=(h,l,d,u)=>{n.set(h,[l,d*o+u*a,-d*a+u*o])},c=t.equator.length;t.equator.forEach((h,l)=>{const d=s+l/c*Math.PI*2;i(h,Math.cos(d)*Q.equator,0,Math.sin(d)*Q.equator)});const r=t.inner.length;t.inner.forEach((h,l)=>{const d=-s*Q.innerCounter+(l+.5)/r*Math.PI*2;i(h,Math.cos(d)*Q.inner,0,Math.sin(d)*Q.inner)}),i(t.apexes[0],0,-1.18,0),i(t.apexes[1],0,Q.apex,0);for(const h of t.sinks)n.set(h,[0,0,0]);return n}function wr(t,e,n){const s=Ns/(Ns-t[2]);return{x:e+t[0]*n*s,y:e+t[1]*n*s,scale:s}}function xr(t,e,n,s,o,a,i){if(t<=.001)return;const c=X(P(t));for(const[r,h]of yr(e,a)){const l=n[r],d=wr(h,s,o);l[0]+=(d.x-l[0])*c,l[1]+=(d.y-l[1])*c,l[2]+=(d.scale-l[2])*c,l[3]+=(h[2]*.6-l[3])*c,i[r]=P(.5+h[2]/(2*Q.apex))}}function br(t){const e=n=>[t[0]+(255-t[0])*n,t[1]+(255-t[1])*n,t[2]+(255-t[2])*n];return{cool:e(.55),coolCore:e(.85)}}function Sr(t,e){return{wire:t*(1-e),core:t*(1-e*(1-mr))}}function kr(t){const e=(t%Q.bandPeriod+Q.bandPeriod)%Q.bandPeriod/Q.bandPeriod,n=Q.bandWidth/(2*Q.apex);return-n*2+e*(1+n*4)}function Pr(t){if(t<0||t>=Cs)return null;const e=Q.bandWidth/(2*Q.apex);return 1+e*2-t/Cs*(1+e*4)}function Fs(t,e){const n=(t-e)*2*Q.apex/Q.bandWidth;return Math.exp(-n*n)}const Tn=8;function Ar(t){const{ctx:e,k:n,pts:s,depth:o,colors:a}=t;if(n<=.01)return;const i=X(P(n)),c=kr(t.ageSec),r=Pr(t.sinceAnswerMs),h=s[t.layout.apexes[0]],l=s[t.layout.apexes[1]],d=l[1]-h[1]||1;e.save(),e.lineCap=\\"round\\";for(const[u,m]of t.edges){const g=s[u],p=s[m],M=((o[u]??.5)+(o[m]??.5))/2,w=(.24+.56*M)*i*a.boost,x=.2+.6*M;e.strokeStyle=Cn(Rr(a.dim,a.cool,x),Math.min(1,w)),e.lineWidth=1.4,e.beginPath(),e.moveTo(g[0],g[1]),e.lineTo(p[0],p[1]),e.stroke();for(let k=0;k<Tn;k++){const b=k/Tn,I=(k+1)/Tn,A=g[1]+(p[1]-g[1])*((b+I)/2),O=P((l[1]-A)/d),v=(r===null?Fs(O,c):Fs(O,r))*Q.bandGain*i*(.55+.45*M);if(v<.02)continue;const q=g[0]+(p[0]-g[0])*b,xt=g[1]+(p[1]-g[1])*b,G=g[0]+(p[0]-g[0])*I,D=g[1]+(p[1]-g[1])*I;e.lineWidth=3,e.strokeStyle=Cn(a.cool,Math.min(1,v*.35)),e.beginPath(),e.moveTo(q,xt),e.lineTo(G,D),e.stroke(),e.lineWidth=1.3,e.strokeStyle=Cn(a.coolCore,Math.min(1,v)),e.beginPath(),e.moveTo(q,xt),e.lineTo(G,D),e.stroke()}}e.restore()}function Rr(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function Cn(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${e})`}const Nn=4;function _s(t,e,n){return 14*t*(e/280)*n}function zs(t,e,n){if(t&&t.mask.width===e&&t.mask.height===n)return t;const s=document.createElement(\\"canvas\\");s.width=e,s.height=n;const o=document.createElement(\\"canvas\\");return o.width=e*2,o.height=n,{mask:s,blur:o}}function Ir(t,e,n,s){Os(t,e,{dpr:n,blurPx:s,tint:\\"rgb(255,236,200)\\",alpha:1},o=>{o.globalAlpha=1/Nn,o.beginPath(),o.arc(4,4,2,0,Math.PI*2),o.fill()})}function Os(t,e,n,s){const{mask:o,blur:a}=e,i=o.getContext(\\"2d\\"),c=a.getContext(\\"2d\\");if(!i||!c)return;const r=o.width,h=o.height;i.setTransform(1,0,0,1,0,0),i.globalCompositeOperation=\\"source-over\\",i.globalAlpha=1,i.clearRect(0,0,r,h),i.setTransform(n.dpr,0,0,n.dpr,0,0),i.globalCompositeOperation=\\"lighter\\",i.strokeStyle=n.tint,i.fillStyle=n.tint,s(i),i.globalCompositeOperation=\\"source-over\\",i.globalAlpha=1,c.setTransform(1,0,0,1,0,0),c.globalCompositeOperation=\\"source-over\\",c.globalAlpha=1,c.clearRect(0,0,a.width,a.height),c.shadowColor=n.tint,c.shadowBlur=n.blurPx,c.shadowOffsetX=r,c.drawImage(o,0,0),c.shadowBlur=0,c.shadowOffsetX=0,c.shadowColor=\\"rgba(0,0,0,0)\\",t.setTransform(1,0,0,1,0,0),t.globalAlpha=Math.min(1,n.alpha);for(let l=0;l<Nn;l++)t.drawImage(a,r,0,r,h,0,0,r,h);t.setTransform(n.dpr,0,0,n.dpr,0,0),t.globalAlpha=1}const Gs=1400,vr={strength:0,spread:0};function Er(t){if(!(t>=0)||t>=Gs)return vr;const e=t/Gs,n=.18,s=e<n?e/n:(1-(e-n)/(1-n))**2,o=1-(1-e)**3;return{strength:s,spread:o}}function Tr(){return typeof window>\\"u\\"||typeof window.matchMedia!=\\"function\\"?null:window.matchMedia(\\"(prefers-reduced-motion: reduce)\\")}function he(){return Tr()?.matches??!1}const Cr=[\\"nod\\",\\"salute\\",\\"tick\\",\\"tuck\\",\\"aww\\"],Ds=t=>Cr.includes(t),be={pitch:0,spin:0,rot:0,tx:0,ty:0,sx:1,sy:1,gaze:null,pointer:!0,lid:0,happy:0,suppressBlink:!1,glow:0};function Nr(t){return mt(t,.05,.3)+mt(t,.36,.24)*.6}function Fr(t){const n=P(t)-1;return 1+(1.9+1)*n*n*n+1.9*n*n}function _r(t){return Fr((t-.2)/.24)}function zr(t){return mt(t,0,.26)}const Ls={x:1.12,y:.74},Bs=.44,Or=[{x:-.5,y:-.02},{x:-.14,y:.36},{x:.6,y:-.52}],Fn={from:.17,to:.43};function _n(t){const e=Or[t];return{x:Ls.x+e.x*Bs,y:Ls.y+e.y*Bs}}const Gr=(()=>{const t=_n(0),e=_n(1),n=_n(2),s=Math.hypot(e.x-t.x,e.y-t.y),o=Math.hypot(n.x-e.x,n.y-e.y);return{a:t,b:e,c:n,l1:s,l2:o,total:s+o}})();function Dr(t){return X(P((t-Fn.from)/(Fn.to-Fn.from)))}function Lr(t){const{a:e,b:n,c:s,l1:o,total:a}=Gr,i=t*a;if(i<=o){const r=i/o;return{x:e.x+(n.x-e.x)*r,y:e.y+(n.y-e.y)*r}}const c=(i-o)/(a-o);return{x:n.x+(s.x-n.x)*c,y:n.y+(s.y-n.y)*c}}function Br(t){return null}function Wr(t){return null}function zn(t){return{x:Math.max(-1,Math.min(1,t.x*.85)),y:Math.max(-1,Math.min(1,t.y*.8))}}function jr(t,e){switch(t){case\\"nod\\":{const n=Nr(e);return{...be,pitch:-.5*n,ty:.045*n,sx:1+.02*n,sy:1-.04*n,gaze:{x:0,y:.25+.55*n},happy:It(e,.1,.08,.68,.1),glow:mt(e,.05,.3)*.8}}case\\"salute\\":{const n=zr(e),s=mt(e,.2,.36);return{...be,spin:-.2*n+Math.PI/2*_r(e),pitch:.16*s,ty:.012*n-.03*s,sx:1+.045*n-.02*s,sy:1-.06*n+.05*s,gaze:{x:0,y:.1-.3*s},pointer:!1,lid:.5*It(e,.02,.08,.36,.1),suppressBlink:!0,glow:s}}case\\"tick\\":{const n=Br(),s=Dr(e),o=It(e,.08,.14,.62,.2),a=Lr(.55),i=n!==null?zn(n):s>0?zn(a):{x:0,y:.15};return{...be,rot:.06*o,ty:.018*mt(e,.4,.2),gaze:i,pointer:!1,happy:It(e,.47,.06,.84,.1),glow:mt(e,.41,.2)*.9}}case\\"tuck\\":{const n=Wr(),s=mt(e,.53,.22);return{...be,sx:1-.05*s,sy:1-.05*s,pitch:.18*It(e,.06,.14,.36,.18),gaze:n?{x:zn(n).x,y:Math.max(-1,n.y*1.1)}:{x:0,y:.1},pointer:!1,lid:mt(e,.6,.26),suppressBlink:!0,glow:s}}case\\"aww\\":{const n=It(e,.05,.15,.8,.18),s=Math.sin((e-.12)*R*2.1)*.035*It(e,.12,.12,.74,.16);return{...be,rot:-.07*n+s,ty:.012*n,sx:1-.045*n,sy:1-.045*n,gaze:{x:-.55,y:.55},pointer:!1,happy:It(e,.06,.1,.84,.12),glow:n*.6}}}}function Vr(t){const{ctx:e}=t;e.save(),e.lineCap=\\"round\\",e.lineJoin=\\"round\\",e.restore()}const On={dropSeconds:.11,riseSeconds:.23,settle:.01};class $r{rate=1;target=1;stage=0;lag=0;last=null;advance(e){if(this.last===null)return this.last=e,this.stage=e-this.lag,this.stage;const n=e-this.last;if(n<=0)return this.stage;if(this.last=e,this.rate===1&&this.target===1)return this.stage=e-this.lag,this.stage;const s=(this.target<this.rate?On.dropSeconds:On.riseSeconds)*1e3,o=this.rate-this.target,a=Math.exp(-n/s);return this.stage+=this.target*n+o*s*(1-a),this.rate=this.target+o*a,Math.abs(this.rate-this.target)<On.settle&&(this.rate=this.target),this.lag=e-this.stage,this.stage}settle(){this.rate=1,this.target=1}read(e){return this.last===null||this.rate===1&&this.target===1?e-this.lag:this.stage+Math.max(0,e-this.last)*this.rate}}const Hr=new $r;function Yr(){return Hr.read(performance.now())}const Gn={idle:{sa:.05,sb:.03,pulse:.05,glow:.35,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1,jitter:0},listening:{sa:0,sb:0,pulse:0,glow:1,shimmer:0,breath:0,flat:1,scale:1,lidBase:0,eyeScale:1.22,jitter:0},working:{sa:1.15,sb:.78,pulse:.9,glow:1,shimmer:.5,breath:0,flat:0,scale:1,lidBase:.32,eyeScale:.95,jitter:0},greet:{sa:.05,sb:.04,pulse:.1,glow:.8,shimmer:0,breath:0,flat:0,scale:1.06,lidBase:0,eyeScale:1.1,jitter:0},celebrate:{sa:.9,sb:.6,pulse:.8,glow:1,shimmer:0,breath:0,flat:0,scale:1.1,lidBase:0,eyeScale:1.1,jitter:0},ponder:{sa:.05,sb:.16,pulse:.1,glow:.5,shimmer:0,breath:0,flat:0,scale:1,lidBase:.28,eyeScale:1,jitter:0},confused:{sa:0,sb:0,pulse:.2,glow:.6,shimmer:0,breath:0,flat:0,scale:1,lidBase:.1,eyeScale:1,jitter:1},fidget:{sa:.09,sb:.06,pulse:.1,glow:.5,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1,jitter:0},salute:{sa:.04,sb:.03,pulse:.25,glow:.7,shimmer:0,breath:0,flat:0,scale:1.02,lidBase:0,eyeScale:1.14,jitter:0},nod:{sa:.04,sb:.03,pulse:.1,glow:.6,shimmer:0,breath:0,flat:0,scale:1.02,lidBase:0,eyeScale:1.06,jitter:0},tick:{sa:.05,sb:.04,pulse:.1,glow:.6,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1.06,jitter:0},tuck:{sa:.05,sb:.04,pulse:.15,glow:.55,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1.1,jitter:0},aww:{sa:.03,sb:.02,pulse:.05,glow:.75,shimmer:0,breath:0,flat:0,scale:.98,lidBase:0,eyeScale:1.05,jitter:0}};function qr(t){return{enabled:!1,priority:\\"natural\\",pupilShift:0,options:{}}}function Kr(t,e,n,s){return n===\\"always\\"?!0:s?s.pointer:!0}const Ur={sa:.02,sb:.02,pulse:.15,shimmer:0,lidBase:.12,eyeScale:1.05};function Ws(t,e){const n=t.trim();if(n[0]===\\"#\\"){const s=Number.parseInt(n.slice(1),16);return`rgba(${s>>16&255},${s>>8&255},${s&255},${e})`}return n.indexOf(\\"rgb(\\")===0?n.replace(\\"rgb(\\",\\"rgba(\\").replace(\\")\\",`,${e})`):n}function Ve(t){const e=t.trim();if(e[0]===\\"#\\"){const s=Number.parseInt(e.slice(1),16);return[s>>16&255,s>>8&255,s&255]}const n=e.match(/[\\\\d.]+/g);return n?[Number(n[0]),Number(n[1]),Number(n[2])]:[127,220,255]}function ue(t,e,n){return`rgb(${Math.round(t[0]+(e[0]-t[0])*n)},${Math.round(t[1]+(e[1]-t[1])*n)},${Math.round(t[2]+(e[2]-t[2])*n)})`}function yt(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function Dt(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${e})`}function Xr(){const t=[];for(let n=0;n<16;n++)t.push([n&1?1:-1,n&2?1:-1,n&4?1:-1,n&8?1:-1]);const e=[];for(let n=0;n<16;n++)for(let s=n+1;s<16;s++){let o=0;for(let a=0;a<4;a++)t[n]?.[a]!==t[s]?.[a]&&o++;o===1&&e.push([n,s])}return{v:t,e}}const{v:Lt,e:wt}=Xr(),Et=[[0,1,5,4,12,8],[9,11,10,14,15,13],[2,3,7,6]],fe=new Array(16);Et.forEach((t,e)=>{t.forEach((n,s)=>{fe[n]={ri:e,k:s,n:t.length}})});const js=[1,.62],Vs=wt.map(([t,e])=>{const n=fe[t],s=fe[e];return n.ri===s.ri&&n.ri<2&&((n.k+1)%n.n===s.k||(s.k+1)%s.n===n.k)}),Se=new Array(16);Et[2]?.forEach((t,e)=>{Se[t]=e}),Et[1]?.forEach((t,e)=>{Se[t]=4+e}),Et[0]?.forEach((t,e)=>{Se[t]=10+e});const Qr={order:[...Array(16).keys()].sort((t,e)=>(Se[t]??0)-(Se[e]??0))},ke={equator:Et[0],inner:Et[1],apexes:[Et[2]?.[0],Et[2]?.[1]],sinks:Et[2].slice(2)},Zr=Mr(ke),$e=new Uint8Array(wt.length),He=new Float64Array(wt.length),Ye=new Float64Array(wt.length),Dn=new Uint8Array(wt.length),qe=new Float64Array(wt.length),Ln=new Float64Array(Lt.length),$s=new Float64Array(Lt.length),Hs=new Float64Array(Lt.length),Ke=new Uint8Array(Lt.length),ee=new Float64Array(Lt.length),Bn=new Float64Array(16),Jr=new Float64Array(16),de={scale:new Float64Array(16),fade:new Float64Array(16),white:new Float64Array(16)},Ys=new Float64Array(wt.length),qs=new Float64Array(wt.length),Ks=new Float64Array(Lt.length),Us=new Float64Array(Lt.length),Xs=new Float64Array(wt.length),Wn=new Float64Array(Lt.length),Qs=new Float64Array(16);function ti(t,e,n,s){const o=window.devicePixelRatio||1;return e.width=t*o,e.height=t*o,{size:t,accent:\\"\\",dim:\\"\\",hot:\\"\\",bg:\\"\\",accRgb:[127,220,255],dimRgb:[93,104,132],hotRgb:[255,162,87],bgRgb:[5,7,13],boost:1,haloBoost:1,lastRead:0,a:.4,b:.9,last:Yr(),lastReal:performance.now(),cur:{...Gn.idle},heat:0,blink:new mo,gaze:new Mo,lid:0,wink:0,happy:0,eye:{x:0,y:0},pointer:new yo,glow:null,noticeAt:Number.NEGATIVE_INFINITY,sendoffAt:Number.NEGATIVE_INFINITY,sendoffDir:{dx:1,dy:0},sendoffStrength:1,receiveAt:Number.NEGATIVE_INFINITY,crystal:0,crystalRaw:!1,crystalAt:Number.NEGATIVE_INFINITY,answerAt:Number.NEGATIVE_INFINITY,flickerAt:Number.NEGATIVE_INFINITY,flickerBoost:0,cinch:new rr(s),cinchGate:0,stormHome:new Float64Array(32),meteorFollow:0,calm:tr()}}function Zs(t,e,n,s){const o=n===null;t.lineWidth=1.4;for(let a=0;a<wt.length;a++){if($e[a])continue;const[i,c]=wt[a],r=e[i],h=e[c],l=Ys[a];n&&(t.strokeStyle=ue(yt(n.dim,n.bright,Ye[a]),n.cool,l));const d=o?qs[a]:1;if(!(d<=.01)&&(t.globalAlpha=He[a]*s*d,t.beginPath(),t.moveTo(r[0],r[1]),t.lineTo(h[0],h[1]),t.stroke(),Dn[a])){const u=o?Xs[a]:1;t.globalAlpha=qe[a]*s*u,n&&(t.strokeStyle=ue(yt(n.bright,[255,244,224],.75),n.coolCore,l)),t.lineWidth=.7,t.beginPath(),t.moveTo(r[0],r[1]),t.lineTo(h[0],h[1]),t.stroke(),t.lineWidth=1.4}}for(let a=0;a<e.length;a++){const i=e[a],c=Hs[a],r=o?Us[a]:1;if(Ln[a]*r<=.01)continue;const h=Ks[a];if(t.globalAlpha=Ln[a]*s*r,n&&(t.fillStyle=ue(yt(n.dim,n.bright,Math.max($s[a],.35)),n.cool,h)),t.beginPath(),t.arc(i[0],i[1],c,0,Math.PI*2),t.fill(),Ke[a]){const l=o?r*Wn[a]:1;t.globalAlpha=ee[a]*s*l,n&&(t.fillStyle=ue(yt(n.bright,[255,248,235],.8),n.coolCore,h)),t.beginPath(),t.arc(i[0],i[1],c*.45,0,Math.PI*2),t.fill()}}}function ei(t,e,n,s,o,a,i,c){const r=e.getContext(\\"2d\\");if(!r)return;const h=window.devicePixelRatio||1,l=t.size;if(t.glow||(t.glow=zs(null,e.width,e.height),Ir(r,t.glow,h,_s(1,l,h))),t.lastRead===0||s-t.lastRead>400){const y=getComputedStyle(e);t.accent=(y.getPropertyValue(\\"--wire-accent\\")||y.getPropertyValue(\\"--accent\\")||t.accent).trim(),t.dim=(y.getPropertyValue(\\"--wire-dim\\")||y.getPropertyValue(\\"--fg-3\\")||t.dim).trim(),t.hot=(y.getPropertyValue(\\"--wire-hot\\")||t.hot).trim(),t.bg=(y.getPropertyValue(\\"--bg-0\\")||t.bg).trim(),t.boost=Number.parseFloat(y.getPropertyValue(\\"--wire-boost\\"))||1,t.haloBoost=Number.parseFloat(y.getPropertyValue(\\"--halo-boost\\"))||1,t.accRgb=Ve(t.accent),t.dimRgb=Ve(t.dim),t.hotRgb=Ve(t.hot),t.bgRgb=Ve(t.bg||\\"#05070d\\"),t.lastRead=s}const d=Math.min((n-t.last)/1e3,.05);t.last=n;const u=Math.min(Math.max(0,s-t.lastReal)/1e3,.05);t.lastReal=s;const m=n/1e3,g=o.state,p=o.emoteT,M=null,w=Ds(g)?jr(g,p):null,x=0,k=0,b=1,I=Gn[g]??Gn.idle,A=he(),O=o.crystalActive&&g===\\"working\\"?1:0;t.crystal=A?O:t.crystal+(O-t.crystal)*Math.min(d*3,1),o.crystalActive!==t.crystalRaw&&(t.crystalRaw=o.crystalActive,o.crystalActive?t.crystalAt=n:t.answerAt=n);const S=t.crystal,v=t.cur;for(const y of Object.keys(v)){const U=I[y]+((Ur[y]??I[y])-I[y])*S;v[y]+=(U-v[y])*Math.min(d*4,1)}t.heat+=(0-t.heat)*Math.min(d*3,1);const q=A?ar():t.cinch.frame(n),xt=0;t.cinchGate=A?xt:t.cinchGate+(xt-t.cinchGate)*Math.min(d*3,1);const G=q?q.k*t.cinchGate:0,D=vn(G),pt=P(G),gt=q?q.lift*t.cinchGate:0,st=q&&!A?cr(q):{motes:[],arrival:0},C=A?0:t.flickerBoost*on(n-t.flickerAt),L=C*sn.glowSpill;er(t.calm,g===\\"listening\\",d);const V=1;t.a+=(v.sa*D.spin*V+0+0)*d,t.b+=(v.sb*D.spin*V+0)*d,t.meteorFollow=0,w?.gaze?t.gaze.look(w.gaze.x,w.gaze.y):t.gaze.free(),t.pointer.configure(c.options);const B=t.pointer.update(u),f=c.enabled&&Kr(g,M,c.priority,w)?B.weight:0,T=dr(n-t.sendoffAt,t.sendoffStrength);T.look>f?t.gaze.attract(t.sendoffDir.dx*.9,t.sendoffDir.dy*.8,T.look):t.gaze.attract(B.x,B.y,f);const et=c.options.trackHz??Un.trackHz;t.gaze.setResponse(Ce+(et-Ce)*Math.max(f,T.look)),t.eye=t.gaze.update(u),t.lid=Math.max(v.lidBase,t.blink.update(u,w?.suppressBlink??!1)),w&&(t.lid=Math.max(t.lid,w.lid)),t.lid=Math.max(t.lid,D.lid),q?.phase===\\"out\\"&&(t.lid=Math.max(t.lid,mt(q.u,.1,.65)*t.cinchGate)),t.wink=0,t.happy=Math.max(w?.happy??0,0);const z=l/2,{accRgb:Rt,dimRgb:Qe,hotRgb:Nt,bgRgb:qt,boost:Bt}=t,Mt=(qt[0]+qt[1]+qt[2])/3>128,Wt=t.heat,{wire:ut,core:Ft}=Sr(Wt,S),{cool:bt,coolCore:_t}=br(Rt),ne=yt(Rt,Nt,ut),jt=yt(Qe,[Nt[0]*.55,Nt[1]*.5,Nt[2]*.45],ut),Kt=ue(yt(Rt,Nt,ut),bt,S),Ze=yt(yt(Rt,Nt,ut),bt,S),ge=(1+v.breath*Math.sin(n/650)+0*v.breath*1.6)*(1+.035*T.exhale),se=l*.27*ge*v.scale*1,ot=se*D.scale,Vt=0,Je=0;let oe=0,me=0,Ae=0,Re=1,Z=1;w&&(oe=w.rot,me=w.tx*l,Ae=w.ty*l,Re=w.sx,Z=w.sy);const at=Math.cos(oe),$t=Math.sin(oe),Me=(y,U)=>{const $=(y-z)*Re,_=(U-z)*Z;return[z+me+$*at-_*$t,z+Ae+$*$t+_*at]};r.setTransform(h,0,0,h,0,0),r.clearRect(0,0,l,l);const rt=Er(n-t.noticeAt),Tt=gr(n-t.receiveAt),tn=b*1*(1-.7*k)*(1+3*x)*(t.haloBoost*v.glow*1*(.1+Wt*.16+v.breath*.6*(.5+.5*Math.sin(n/650)))+rt.strength*.3+T.glow*.22+Tt.glow*.2+(w?.glow??0)*.18+pt*.08*(.4+.6*st.arrival)+gt*.3+L*.5+We(t.calm,0)*.25*v.flat),Ie=r.createRadialGradient(z,z,0,z,z,l/2);Ie.addColorStop(0,Ws(Kt,tn)),Ie.addColorStop(1,Ws(Kt,0)),r.fillStyle=Ie,r.fillRect(0,0,l,l);const ve=Je+0+(w?.spin??0),no=Math.cos(t.a+ve),so=Math.sin(t.a+ve),oo=Math.cos(t.b+(w?.pitch??0)),ao=Math.sin(t.b+(w?.pitch??0)),$n=v.jitter*Math.sin(p*Math.PI)*.09,St=Lt.map(([y=0,U=0,$=0,_=0],ct)=>{const ft=y*no-_*so,zt=y*so+_*no,J=U*oo-$*ao,kt=U*ao+$*oo,nt=2.6/(2.6-zt*.55),Ht=ft*nt,nn=J*nt,Kn=3.4/(3.4-kt*nt*.5);let fo=z+Ht*Kn*ot*.5,po=z+nn*Kn*ot*.5;return $n>.001&&(fo+=ae(m*14+ct*3.1)*$n*ot,po+=ae(m*13+ct*5.7)*$n*ot),[fo,po,(nt+Kn)/2,zt]}),it=v.flat*v.flat*(3-2*v.flat);if(it>.001){const y=l*.4*ge;for(let U=0;U<16;U++){const $=fe[U],_=St[U];if($.ri===2){_[0]+=(z-_[0])*it,_[1]+=(z-_[1])*it;continue}const ct=Qa[$.ri]+$.k/$.n*Math.PI*2-Math.PI/2;_[0]+=(z+Math.cos(ct)*js[$.ri]*y-_[0])*it,_[1]+=(z+Math.sin(ct)*js[$.ri]*y-_[1])*it}}_a(Vt,Qr,St,z,ot,m,Bn),de.scale.fill(1),de.fade.fill(1),de.white.fill(0);const ro=0;Jr.fill(0);const io=[];if(xr(S,ke,St,z,ot,m,Qs),oe!==0||me!==0||Ae!==0||Re!==1||Z!==1)for(const y of St){const[U,$]=Me(y[0],y[1]);y[0]=U,y[1]=$}const Ee=ut,hi=1-P(S*1.6);for(let y=0;y<wt.length;y++){const[U,$]=wt[y],_=St[U],ct=St[$],ft=(_[2]+ct[2])/2-.9,zt=(1-Math.min(Bn[U]??0,Bn[$]??0)*.97)*b;let J=Math.max(.3,Math.min(.9,.35+ft*.5))*Bt;if(v.shimmer>0&&(J*=1-v.shimmer*.3*(.5+.5*Math.sin(n/240+y*2.7))),Vs[y])J+=(Math.min(1,.85*Bt)-J)*it;else if(J*=1-it,J*zt<.02){$e[y]=1;continue}if(J*=hi,_[3]>0&&ct[3]>0&&(J*=D.outer),J*=(1+.5*gt)*(1+.5*ro),J<.02){$e[y]=1;continue}$e[y]=0;const kt=Math.max(Math.max(0,Math.min(1,.5+(_[3]+ct[3])*.35)),it*.9),nt=C>0?C*an(y,n):0;if(Ye[y]=Math.max(kt,Math.min(1,nt*.8),ro,.6*x),He[y]=Math.min(1,J*(.85+.15*kt)*(1+.85*nt))*zt,Dn[y]=(Ee>.02||nt>.08)&&kt>.5?1:0,qe[y]=Math.min(1,J)*Math.max(Ee,nt*1.1)*.85*zt,Vs[y]&&it>.01){const Ht=We(t.calm,fe[U].ri)*it;Ht>.01&&(Ye[y]=Math.min(1,Ye[y]+Ht),He[y]=Math.min(1,He[y]*(1+.6*Ht)),Mt||(Dn[y]=1,qe[y]=Math.max(qe[y],Math.min(1,.75*Ht))))}Ys[y]=S,qs[y]=1/(1+.85*nt),Xs[y]=nt>0?Ee/Math.max(Ee,nt*1.1):1}for(let y=0;y<St.length;y++){const U=St[y],$=fe[y],_=y===ke.apexes[0]||y===ke.apexes[1],ct=!_&&$.ri===2,ft=($.ri===2?1-it:1)*(ct?1-S:1),zt=1+v.pulse*.6*Math.max(0,Math.sin(n/300+y*.8)),J=Math.max(Math.max(0,Math.min(1,.5+U[3]*.6)),it);$s[y]=J,Hs[y]=(2.1+.7*J)*zt*(l/280)*de.scale[y],Ln[y]=Math.min(1,Math.max(.65,Math.min(1,.6+(U[2]-.9)*.5))*Bt)*ft*de.fade[y]*b*(1+.4*gt);const kt=(Ft>.02||C>.2)&&J>.4&&ft>.5,nt=_?S:0;Ke[y]=kt||nt>.02?1:0,ee[y]=Math.max(kt?Math.max(Ft,C*.5)*ft:0,nt*ft);const Ht=ee[y];if(C>0&&Ht>0){const Te=Ft>.02&&J>.4&&ft>.5?Ft*ft:0;Wn[y]=Math.min(1,Math.max(Te,nt*ft)/Ht)}else Wn[y]=1;const nn=de.white[y];if(nn>.02&&(Ke[y]=1,ee[y]=Math.max(ee[y],nn*ft*b)),$.ri<2&&it>.01&&!Mt){const Te=We(t.calm,$.ri)*it;Te>.01&&(Ke[y]=1,ee[y]=Math.max(ee[y],Math.min(1,.85*Te)))}Ks[y]=S,Us[y]=_?1-S+S*Q.apexGlow:1-S}Ar({ctx:r,k:S,layout:ke,edges:Zr,pts:St,depth:Qs,ageSec:A?3:(n-t.crystalAt)/1e3,sinceAnswerMs:o.crystalActive?Number.POSITIVE_INFINITY:n-t.answerAt,colors:{dim:jt,cool:bt,coolCore:_t,boost:Bt}});const en=q?{ctx:r,frame:q,k:G,gate:t.cinchGate,c:z,R0:se,size:l,pts:St,still:A,colors:{dim:jt,bright:ne,boost:Bt}}:null;en&&lr(en,st.arrival);const Hn=Math.min(1.6,(Math.max(Ee,S*.55)+L)*t.haloBoost);Hn>.02&&(t.glow=zs(t.glow,e.width,e.height),Os(r,t.glow,{dpr:h,blurPx:_s(Hn,l,h),tint:ue(yt(Nt,[255,236,200],.3),_t,S*.7),alpha:Math.min(1,.9*Hn)},y=>Zs(y,St,null,1/Nn))),Zs(r,St,{dim:jt,bright:ne,cool:bt,coolCore:_t},1),r.globalAlpha=1,it>.01&&nr(r,t.calm,[Et[0],Et[1]],St,it,Mt?Rt:bt,Mt?Rt:_t,l/280),io.length>0&&Pa(r,io,{wire:ne,bg:qt,boost:Bt}),en&&hr(en,st.motes),rt.strength>.005&&(r.strokeStyle=Dt(Ze,.6*rt.strength),r.lineWidth=1.4*(l/280),r.beginPath(),r.arc(z,z,Math.min(l*.48,ot*(1.1+.65*rt.spread)),0,R),r.stroke());const Yn=yt(yt(Rt,Nt,Ft),bt,.4*S),qn=yt(Yn,[255,246,230],Math.min(.95,.45+L*.3)),co=1,ui=(1-Vt*.18)*v.eyeScale*1*1,lo=t.eye.x*ot*.1,ho=t.eye.y*ot*.08,fi=Math.sin(t.a)*ot*.05*(1-it),di=Math.sin(t.b*.8)*ot*.04*(1-it),uo=[];for(const y of[-1,1]){const U=Me(z+(y*ot*.34+lo+fi)*co,z+(-ot*.1+ho+di)*co);uo.push({side:y,...za(Vt,y,U),alpha:1,z:0})}const pi=y=>{const $=(1-Math.max(t.lid,y.side===1?t.wink:0))*v.eyeScale,_=ot*.085*ui*y.depthMul,ct=y.alpha*b,ft=r.createRadialGradient(y.x,y.y,0,y.x,y.y,_*3.2);if(ft.addColorStop(0,Dt(qt,.75)),ft.addColorStop(1,Dt(qt,0)),r.fillStyle=ft,r.beginPath(),r.arc(y.x,y.y,_*3.2,0,R),r.fill(),r.lineCap=\\"round\\",t.happy>.5)r.strokeStyle=Dt(qn,.95*ct),r.lineWidth=Math.max(1.4,_*.5),r.beginPath(),r.arc(y.x,y.y+_*.7,_*1.15,Math.PI*1.15,Math.PI*1.85),r.stroke();else if($<.12)r.strokeStyle=Dt(qn,.8*ct),r.lineWidth=Math.max(1.2,_*.4),r.beginPath(),r.moveTo(y.x-_,y.y),r.lineTo(y.x+_,y.y),r.stroke();else{const zt=_*1.35*Math.max(.1,$),J=_*(2.1+L*.5),kt=r.createRadialGradient(y.x,y.y,0,y.x,y.y,J);kt.addColorStop(0,Dt(qn,.95*ct)),kt.addColorStop(.45,Dt(Yn,.5*ct)),kt.addColorStop(1,Dt(Yn,0)),r.fillStyle=kt,r.beginPath(),r.arc(y.x,y.y,J,0,R),r.fill();const nt=c.pupilShift*(1-Vt);r.fillStyle=Dt([255,248,235],.95*ct),r.beginPath(),r.ellipse(y.x+lo*nt,y.y+ho*nt,_*.62,zt*.62,0,0,R),r.fill()}};for(const y of uo)pi(y);r.globalAlpha=1,w&&Ds(g)&&Vr({ctx:r})}function Js(t,e){const n=Math.round(e*(window.devicePixelRatio||1));return t.width===n&&t.height===n?!1:(t.width=n,t.height=n,!0)}const pe={sendoffFirstmate:.56,sendoffOrbit:.37,sendoffGlyph:.11,crewmateGlyph:.8,sendoffDelayMs:500,workingSpin:1.5},ni=qr();function si(t){return{state:\\"idle\\",busy:!1,phase:t,emoteT:0,variant:null,clip:\\"none\\",blendT:1,crystalActive:!1,folding:!1}}function jn(t,e){const n=t.trim();if(n[0]===\\"#\\"&&n.length>=7){const o=Number.parseInt(n.slice(1,7),16);return[o>>16&255,o>>8&255,o&255]}const s=n.match(/[\\\\d.]+/g);return s&&s.length>=3?[Number(s[0]),Number(s[1]),Number(s[2])]:e}function Ue(t,e){const n=getComputedStyle(t);return{accent:jn(n.getPropertyValue(\\"--wire-accent\\")||n.getPropertyValue(\\"--accent\\"),e?.accent??[127,220,255]),hot:jn(n.getPropertyValue(\\"--wire-hot\\")||n.getPropertyValue(\\"--hot\\"),e?.hot??[255,162,87]),quiet:jn(n.getPropertyValue(\\"--fg-3\\"),e?.quiet??[148,156,168]),boost:Number.parseFloat(n.getPropertyValue(\\"--wire-boost\\"))||1}}function Pe(t,e){const n=document.createElement(\\"canvas\\");return n.setAttribute(\\"aria-hidden\\",\\"true\\"),n.style.zIndex=String(e),n.style.width=\\"0px\\",n.style.height=\\"0px\\",t.append(n),n}function Xe(t,e){const n=`${e}px`;return t.style.width!==n&&(t.style.width=n,t.style.height=n),Js(t,e)}function Vn(t,e){const n=t.getContext(\\"2d\\");if(!n)return null;const s=window.devicePixelRatio||1;return n.setTransform(s,0,0,s,0,0),n.clearRect(0,0,e,e),n}class to{constructor(e){this.canvas=e}canvas;sim=null;since=performance.now();restyle(){this.sim&&(this.sim.lastRead=0)}sendoff(e,n,s,o){if(!this.sim)return;const a=Math.hypot(n,s)||1;this.sim.sendoffAt=e,this.sim.sendoffDir={dx:n/a,dy:s/a},this.sim.sendoffStrength=o}draw(e,n){const s=Xe(this.canvas,e);if(!this.sim||this.sim.size!==e||s){const o=this.sim;this.sim=ti(e,this.canvas,0,0),Js(this.canvas,e),o&&(this.sim.sendoffAt=o.sendoffAt,this.sim.sendoffDir=o.sendoffDir,this.sim.sendoffStrength=o.sendoffStrength)}ei(this.sim,this.canvas,n,n,si(n-this.since),0,0,ni)}}function oi(t){const e=new to(Pe(t,0));return{host:t,draw:n=>e.draw(t.clientWidth,n),restyle:()=>e.restyle()}}function ai(t){const e=Pe(t,0),n=Math.random()*1e3;let s=Math.random()*Math.PI*2,o=Number.NaN,a=null;return{host:t,draw(i,c){const r=t.clientWidth,h=r*pe.crewmateGlyph,l=Math.ceil(r*2);Xe(e,l);const d=Vn(e,l);d&&(a??=Ue(t),!c&&Number.isFinite(o)&&(s+=pe.workingSpin*Math.min((i-o)/1e3,.05)),o=i,ds(d,ri(0,0,h,s,n),l/2,l/2,a,i))},restyle(){a=Ue(t,a??void 0)}}}function ri(t,e,n,s,o){return{id:\\"crewmate\\",status:\\"working\\",phase:\\"orbiting\\",leaveMode:null,x:t,y:e,depth:1,size:n,alpha:1,unfold:1,spark:0,trail:[],work:1,spin:s,nudge:0,flash:0,flicker:0,seed:o}}function ii(t,e){const n=Pe(t,0),s=new to(Pe(t,1)),o=Pe(t,2),a=performance.now(),i=new Xa(a,{...kn,radius:lt.startRadiusPx},Math.random,\\"adaptive\\");i.spawn(\\"crewmate\\",\\"working\\",e?a:a+pe.sendoffDelayMs,e);let c=null;return{host:t,draw(r,h){const l=t.clientWidth,d=i.update(r,h);for(const M of i.takeCues())M.kind===\\"sendoff\\"&&s.sendoff(r,M.dx,M.dy,M.strength);s.draw(Math.round(l*pe.sendoffFirstmate),r),Xe(n,l),Xe(o,l);const u=Vn(n,l),m=Vn(o,l);if(!u||!m)return;c??=Ue(t);const g=l*pe.sendoffOrbit/lt.startRadiusPx,p=l*pe.sendoffGlyph/Pn;for(const M of d.crew){const w=M.depth>=.5||M.spark>.7?m:u,{streak:x,...k}=M;ds(w,{...k,x:M.x*g,y:M.y*g,size:M.size*p,trail:M.trail.map(b=>({x:b.x*g,y:b.y*g}))},l/2,l/2,c,r)}},restyle(){s.restyle(),c=Ue(t,c??void 0)}}}function ci(t){return t.offsetParent!==null&&getComputedStyle(t).visibility!==\\"hidden\\"}function li(t=document){const e=[...t.querySelectorAll(\\"[data-inf-stage]\\")];if(!e.length)return;for(const l of t.querySelectorAll(\\"[data-inf-stage-still]\\"))l.style.display=\\"none\\";const n=he(),s=[];for(const l of e){l.hidden=!1;const d=l.dataset.infStage;d===\\"firstmate\\"?s.push(oi(l)):d===\\"crewmate\\"?s.push(ai(l)):d===\\"sendoff\\"&&s.push(ii(l,n))}const o=new Set(s.map(l=>l.host));let a=0;const i=()=>{if(a=0,he())return;const l=performance.now();for(const d of s)o.has(d.host)&&ci(d.host)&&d.draw(l,!1);o.size&&(a=requestAnimationFrame(i))},c=()=>{if(he()){cancelAnimationFrame(a),a=0;const l=performance.now();for(const d of s)d.draw(l,!0)}else!a&&o.size&&(a=requestAnimationFrame(i))};if(typeof IntersectionObserver==\\"function\\"){const l=new IntersectionObserver(d=>{for(const u of d){const m=u.target;u.isIntersecting?o.add(m):o.delete(m)}c()});for(const d of s)l.observe(d.host)}typeof ResizeObserver==\\"function\\"&&new ResizeObserver(()=>{he()&&c()}).observe(t.body);const r=()=>{for(const l of s)l.restyle();he()&&c()};window.inf?.onTheme?.(r),window.matchMedia?.(\\"(prefers-reduced-motion: reduce)\\").addEventListener?.(\\"change\\",c),c()}li()})();"}');
-  const replay = /* @__PURE__ */ JSON.parse('{"style":".rp{display:grid;gap:var(--space-2);font-size:var(--text-sm);color:var(--fg-2);outline:none}.rp:focus-visible{box-shadow:var(--focus-ring);border-radius:var(--radius-m)}.rp-stage{border:1px solid var(--line-1);border-radius:var(--radius-m);background:var(--bg-1);overflow:hidden}.rp-stage canvas{display:block;inline-size:100%}.rp-title{color:var(--fg-1);font-size:14px}.rp-bar{display:flex;align-items:center;gap:var(--space-2)}.rp-bar button{font:inherit;line-height:1.5;color:var(--fg-2);background:none;border:1px solid var(--line-2);border-radius:var(--radius-s);padding:1px 10px;cursor:pointer;min-height:0}.rp-bar button:hover:not(:disabled){background:var(--bg-3)}.rp-bar button:focus-visible{box-shadow:var(--focus-ring);outline:none}.rp-bar button:disabled{opacity:.4;cursor:default}.rp-bar [aria-pressed=true]{color:var(--fg-1);background:var(--accent-dim);border-color:var(--accent)}.rp-bar input[type=range]{flex:1;min-inline-size:0;accent-color:var(--accent)}.rp-live{color:var(--fg-1);min-block-size:1.5em}.rp-live small{color:var(--fg-3);font:11px var(--font-mono);margin-inline-start:var(--space-2)}.rp-counts{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-3);margin:0;padding:0;list-style:none;font:11px var(--font-mono);color:var(--fg-3)}.rp-counts li{display:inline-flex;align-items:center;gap:6px}.rp-counts b{color:var(--fg-1);font-weight:500}.rp-keys{margin:0;font:11px var(--font-mono);color:var(--fg-3)}.rp-bad{color:var(--danger);margin:0}","script":"(function(){\\"use strict\\";const q=[\\"ok\\",\\"warn\\",\\"danger\\",\\"idle\\",\\"accent\\"],$=e=>typeof e==\\"object\\"&&e!==null&&!Array.isArray(e),T=e=>typeof e==\\"string\\"&&e.trim()!==\\"\\"&&e.length<=200,p={notObject:()=>\\"the file must be a JSON object.\\",version:()=>\'\\"version\\" must be 1, the shape this app draws.\',layout:()=>\'\\"layout\\" must be \\"grid\\" (a square per item) or \\"timeline\\" (a row per item over time).\',title:()=>\'\\"title\\" must be words of at most 200 characters.\',noItems:()=>\'\\"items\\" must list at least one item, each { \\"id\\": text, \\"label\\"?: text }.\',tooManyItems:(e,t,s)=>`a ${e} draws at most ${t} items and this file has ${s}${e===\\"timeline\\"?\'; use \\"layout\\": \\"grid\\" or replay a part of the run\':\\"\\"}.`,itemId:e=>`items[${e}] needs an \\"id\\" of words.`,itemLabel:e=>`items[${e}].label must be words of at most 200 characters.`,repeatedId:(e,t)=>`items[${e}] repeats the id \\"${t}\\".`,noStates:()=>\'\\"states\\" must name each state as \\"<key>\\": { \\"label\\": text, \\"tone\\": ... }.\',tooManyStates:e=>`\\"states\\" names at most 8 states and this file names ${e}.`,stateLabel:e=>`states.${e} needs a \\"label\\" of words.`,stateTone:e=>`states.${e}.tone must be one of ${q.join(\\", \\")}.`,initial:e=>`\\"initial\\" must name one of the states: ${e.join(\\", \\")}.`,noSteps:()=>\'\\"steps\\" must list at least one step, each { \\"label\\": text, \\"changes\\": [...] }.\',tooManySteps:e=>`a replay holds at most 5000 steps and this file has ${e}.`,stepLabel:e=>`steps[${e}] needs a \\"label\\" of words.`,stepChanges:e=>`steps[${e}] needs \\"changes\\", a list of { \\"item\\": id, \\"state\\": key }, possibly empty.`,changeItem:(e,t)=>`steps[${e}].changes[${t}].item must be the id of one of the items.`,changeState:(e,t,s)=>`steps[${e}].changes[${t}].state must name one of the states: ${s.join(\\", \\")}.`,notJson:e=>`not JSON: ${e}`};function Q(e){const t=f=>({problem:f});if(!$(e))return t(p.notObject());if(e.version!==1)return t(p.version());if(e.layout!==\\"grid\\"&&e.layout!==\\"timeline\\")return t(p.layout());if(e.title!==void 0&&!T(e.title))return t(p.title());const{items:s,states:a,steps:h}=e;if(!Array.isArray(s)||s.length===0)return t(p.noItems());const w=e.layout===\\"timeline\\"?400:1e4;if(s.length>w)return t(p.tooManyItems(e.layout,w,s.length));const b=new Set;for(const[f,l]of s.entries()){if(!$(l)||!T(l.id))return t(p.itemId(f));if(l.label!==void 0&&!T(l.label))return t(p.itemLabel(f));if(b.has(l.id))return t(p.repeatedId(f,l.id));b.add(l.id)}if(!$(a)||Object.keys(a).length===0)return t(p.noStates());const y=Object.keys(a);if(y.length>8)return t(p.tooManyStates(y.length));for(const f of y){const l=a[f];if(!$(l)||!T(l.label))return t(p.stateLabel(f));if(!q.includes(l.tone))return t(p.stateTone(f))}if(typeof e.initial!=\\"string\\"||!y.includes(e.initial))return t(p.initial(y));if(!Array.isArray(h)||h.length===0)return t(p.noSteps());if(h.length>5e3)return t(p.tooManySteps(h.length));for(const[f,l]of h.entries()){if(!$(l)||!T(l.label))return t(p.stepLabel(f));if(!Array.isArray(l.changes))return t(p.stepChanges(f));for(const[P,M]of l.changes.entries()){if(!$(M)||typeof M.item!=\\"string\\"||!b.has(M.item))return t(p.changeItem(f,P));if(typeof M.state!=\\"string\\"||!y.includes(M.state))return t(p.changeState(f,P,y))}}return{replay:e}}function Z(e){try{return Q(JSON.parse(e))}catch(t){return{problem:p.notJson(t instanceof Error?t.message:String(t))}}}class F{constructor(t){this.replay=t,this.keys=Object.keys(t.states),this.slot=new Map(this.keys.map((s,a)=>[s,a])),this.index=new Map(t.items.map((s,a)=>[s.id,a])),this.first=this.slot.get(t.initial)??0,this.states=new Uint8Array(t.items.length).fill(this.first),this.counts=this.keys.map(()=>0),this.counts[this.first]=t.items.length}replay;keys;states;counts;position=0;slot;index;first;goTo(t){const s=Math.max(0,Math.min(this.replay.steps.length,Math.trunc(t)));for((s<this.position||s>this.position+1)&&(this.states.fill(this.first),this.position=0);this.position<s;)this.apply(this.replay.steps[this.position++]);this.position=s,this.counts.fill(0);for(const a of this.states)this.counts[a]=(this.counts[a]??0)+1}apply(t){for(const s of t?.changes??[])this.states[this.index.get(s.item)??0]=this.slot.get(s.state)??0}}const O=window.inf,tt={ok:\\"✓\\",warn:\\"!\\",danger:\\"✕\\",idle:\\"○\\",accent:\\"●\\"},et=260,st=420,u=(e,t,s)=>{const a=document.createElement(e);return t&&(a.className=t),s!==void 0&&(a.textContent=s),a};function it(e){const t=getComputedStyle(document.body).getPropertyValue(e).trim(),s=Number.parseFloat(t);return Number.isFinite(s)?t.endsWith(\\"ms\\")?s:s*1e3:0}function ot(e,t){const s=new F(t),a=t.items.length,h=t.steps.length,w=s.keys,b=w.map(i=>t.states[i]?.tone??\\"idle\\"),y=u(\\"div\\",\\"rp\\");y.tabIndex=0,y.setAttribute(\\"role\\",\\"group\\"),y.setAttribute(\\"aria-label\\",t.title??\\"Replay\\"),t.title&&y.append(u(\\"div\\",\\"rp-title\\",t.title));const f=u(\\"div\\",\\"rp-stage\\"),l=u(\\"canvas\\");l.setAttribute(\\"aria-hidden\\",\\"true\\"),f.append(l);const P=u(\\"div\\",\\"rp-live\\");P.setAttribute(\\"role\\",\\"status\\");const M=u(\\"ul\\",\\"rp-counts\\"),J=u(\\"div\\",\\"rp-bar\\"),N=v(\\"Start\\",\\"⏮\\",\\"Start (Home)\\"),X=v(\\"Previous step\\",\\"‹\\",\\"Previous step (←)\\"),R=v(\\"Play\\",\\"▶\\",\\"Play once (Space)\\"),j=v(\\"Next step\\",\\"›\\",\\"Next step (→)\\"),W=v(\\"End\\",\\"⏭\\",\\"End (End)\\"),A=u(\\"input\\");A.type=\\"range\\",A.min=\\"0\\",A.max=String(h),A.step=\\"1\\",A.setAttribute(\\"aria-label\\",\\"Step\\"),J.append(N,X,R,j,W,A);const rt=u(\\"p\\",\\"rp-keys\\",\\"← → step · Home start · End end · Space play once\\");y.append(f,J,P,M,rt);function v(i,o,d){const n=u(\\"button\\",void 0,o);return n.type=\\"button\\",n.setAttribute(\\"aria-label\\",i),n.title=d,n}let I=[];const B=()=>{const i=getComputedStyle(document.body);I=b.map(o=>i.getPropertyValue(`--${o}`).trim()||\\"currentColor\\")},at=()=>getComputedStyle(document.body).getPropertyValue(\\"--fg-1\\").trim()||\\"currentColor\\",c={width:0,height:0,size:0,cols:0};function D(){const i=Math.max(120,Math.floor(f.clientWidth||600));if(c.width=i,t.layout===\\"grid\\"){const o=Math.max(3,Math.min(28,Math.floor(Math.sqrt(i*et/a))));c.size=o,c.cols=Math.max(1,Math.floor(i/o)),c.height=Math.ceil(a/c.cols)*o}else c.size=Math.max(1,Math.min(18,Math.floor(st/a))),c.height=Math.max(40,a*c.size)}let L;function G(){const i=u(\\"canvas\\");i.width=h+1,i.height=a;const o=i.getContext(\\"2d\\");if(!o)return;const d=o.createImageData(i.width,i.height),n=I.map(r=>{const m=u(\\"canvas\\").getContext(\\"2d\\");if(!m)return[128,128,128];m.fillStyle=r,m.fillRect(0,0,1,1);const[x=0,S=0,E=0]=m.getImageData(0,0,1,1).data;return[x,S,E]}),g=new F(t);for(let r=0;r<=h;r+=1){g.goTo(r);for(let m=0;m<a;m+=1){const[x=0,S=0,E=0]=n[g.states[m]??0]??[],Y=(m*i.width+r)*4;d.data[Y]=x,d.data[Y+1]=S,d.data[Y+2]=E,d.data[Y+3]=255}}return o.putImageData(d,0,0),i}const H=new Set;function z(){const i=window.devicePixelRatio||1;l.width=Math.floor(c.width*i),l.height=Math.floor(c.height*i),l.style.height=`${c.height}px`;const o=l.getContext(\\"2d\\");if(!o)return;o.setTransform(i,0,0,i,0,0),o.clearRect(0,0,c.width,c.height);const d=at();if(t.layout===\\"grid\\"){const{size:n,cols:g}=c,r=n>=6?1:0;for(let m=0;m<a;m+=1){const x=s.states[m]??0,S=m%g*n,E=Math.floor(m/g)*n;o.fillStyle=I[x]??\\"\\",o.strokeStyle=I[x]??\\"\\",b[x]===\\"idle\\"?(o.globalAlpha=.55,o.lineWidth=1,o.strokeRect(S+r+.5,E+r+.5,n-2*r-1,n-2*r-1),o.globalAlpha=1):b[x]===\\"accent\\"?(o.globalAlpha=.3,o.fillRect(S+r,E+r,n-2*r,n-2*r),o.globalAlpha=1,o.lineWidth=1.5,o.strokeRect(S+r+.75,E+r+.75,n-2*r-1.5,n-2*r-1.5)):o.fillRect(S+r,E+r,n-2*r,n-2*r),H.has(m)&&(o.strokeStyle=d,o.lineWidth=1.5,o.strokeRect(S+.75,E+.75,n-1.5,n-1.5))}}else if(L){o.imageSmoothingEnabled=!1,o.globalAlpha=.25,o.drawImage(L,0,0,L.width,L.height,0,0,c.width,c.height),o.globalAlpha=1;const n=Math.max(1,s.position+1);o.drawImage(L,0,0,n,L.height,0,0,n/(h+1)*c.width,c.height),o.fillStyle=d,o.fillRect(Math.min(c.width-2,n/(h+1)*c.width),0,2,c.height)}}function U(){const i=s.position===0?void 0:t.steps[s.position-1];P.replaceChildren(document.createTextNode(i?i.label:\\"Start: before the first step\\"),u(\\"small\\",void 0,`step ${s.position} of ${h}`)),M.replaceChildren(...w.map((o,d)=>{const n=u(\\"li\\");n.style.color=I[d]??\\"\\",n.append(u(\\"span\\",void 0,tt[b[d]??\\"idle\\"]),u(\\"b\\",void 0,String(s.counts[d]??0)));const g=u(\\"span\\",void 0,t.states[o]?.label??o);return g.style.color=\\"var(--fg-3)\\",n.append(g),n})),A.value=String(s.position),A.setAttribute(\\"aria-valuetext\\",`step ${s.position} of ${h}`),N.disabled=X.disabled=s.position===0,j.disabled=W.disabled=s.position===h}let k=0;function V(){k&&cancelAnimationFrame(k),k=0,R.setAttribute(\\"aria-pressed\\",\\"false\\"),R.textContent=\\"▶\\",R.setAttribute(\\"aria-label\\",\\"Play\\")}function C(i){const o=s.position;if(s.goTo(i),H.clear(),t.layout===\\"grid\\"&&s.position===o+1&&s.position>0){const d=new Map(t.items.map((n,g)=>[n.id,g]));for(const n of t.steps[s.position-1]?.changes??[])H.add(d.get(n.item)??0)}U(),z()}function _(i){V(),C(i)}function K(){if(k)return V();const i=it(\\"--dur-med\\");if(i===0)return _(h);s.position>=h&&C(0);const o=Math.max(1,Math.min(i*2,8e3/h)),d=s.position,n=performance.now();R.setAttribute(\\"aria-pressed\\",\\"true\\"),R.textContent=\\"❚❚\\",R.setAttribute(\\"aria-label\\",\\"Pause\\");const g=r=>{const m=Math.min(h,d+Math.floor((r-n)/o));if(m!==s.position&&C(m),m>=h)return V();k=requestAnimationFrame(g)};k=requestAnimationFrame(g)}N.addEventListener(\\"click\\",()=>_(0)),X.addEventListener(\\"click\\",()=>_(s.position-1)),j.addEventListener(\\"click\\",()=>_(s.position+1)),W.addEventListener(\\"click\\",()=>_(h)),R.addEventListener(\\"click\\",K),A.addEventListener(\\"input\\",()=>_(Number(A.value))),y.addEventListener(\\"keydown\\",i=>{const o=i.target instanceof HTMLButtonElement||i.target===A,n={ArrowRight:s.position+1,ArrowDown:s.position+1,ArrowLeft:s.position-1,ArrowUp:s.position-1,Home:0,End:h}[i.key];n!==void 0&&i.target!==A?(i.preventDefault(),_(n)):i.key===\\" \\"&&!o&&(i.preventDefault(),K())}),l.addEventListener(\\"pointermove\\",i=>{if(t.layout!==\\"grid\\")return;const o=l.getBoundingClientRect(),d=Math.floor((i.clientX-o.left)/c.size),g=Math.floor((i.clientY-o.top)/c.size)*c.cols+d,r=d<c.cols&&g>=0&&g<a?t.items[g]:void 0;l.title=r?`${r.label??r.id}: ${t.states[w[s.states[g]??0]??\\"\\"]?.label??\\"\\"}`:\\"\\"});function lt(){B(),t.layout===\\"timeline\\"&&(L=G()),D(),U(),z()}new ResizeObserver(()=>{const i=Math.floor(f.clientWidth);i&&i!==c.width&&(D(),z())}).observe(f),O?.onTheme?.(lt);for(const i of Array.from(e.children))i.tagName!==\\"SCRIPT\\"&&i.tagName!==\\"STYLE\\"&&(i.setAttribute(\\"hidden\\",\\"\\"),i.style.display=\\"none\\");e.append(y),B(),t.layout===\\"timeline\\"&&(L=G()),D(),C(h)}async function nt(e){const t=e?.closest(\\"figure\\"),s=t?.querySelector(\'script[type=\\"application/json\\"][src]\');if(!t||!s)return;const a=b=>{const y=u(\\"p\\",\\"rp-bad\\",`The replay data could not be read: ${b}`);t.append(y)};let h;try{if(!O?.data)throw new Error(\\"only a card can read its data file\\");h=await O.data(s.getAttribute(\\"src\\")??\\"\\")}catch(b){return a(b instanceof Error?b.message:String(b))}const w=Z(h);if(\\"problem\\"in w)return a(w.problem);ot(t,w.replay)}nt(document.currentScript)})();"}');
-  const sources = {
-    map,
-    stage,
-    replay
-  };
-  const APP_PART_SOURCES = sources;
-  const APP_ONLY_PARTS = ["stage"];
-  Object.keys(APP_PART_SOURCES).filter(
-    (name) => !APP_ONLY_PARTS.includes(name)
-  );
-  const REFERENCE = /<script data-inf-part="([a-z][a-z0-9-]*)"><\/script>/g;
-  function withAppParts(html) {
-    if (!html.includes("data-inf-part")) return html;
-    return html.replace(REFERENCE, (reference, name) => {
-      const part = Object.hasOwn(APP_PART_SOURCES, name) ? APP_PART_SOURCES[name] : void 0;
-      return part ? `<style>${part.style}</style><script>${part.script}<\/script>` : reference;
-    });
-  }
   const decodeMap = /* @__PURE__ */ new Map([
     [0, 65533],
     // C1 Unicode control character reference replacements
@@ -245499,6 +237687,8074 @@ ${FRAME_KEYBOARD_SCRIPT}
     new Parser(handler, options).end(data);
     return handler.root;
   }
+  const offeredKeySchema = object({
+    key: string().min(1).max(32),
+    code: string().max(32),
+    meta: boolean(),
+    ctrl: boolean(),
+    alt: boolean(),
+    shift: boolean(),
+    composing: boolean(),
+    repeat: boolean()
+  });
+  const TYPING_CONTROL_SELECTOR = 'textarea, select, [role="textbox"], [data-keyboard-typing], [data-keyboard-recorder], input:not([type="checkbox" i], [type="radio" i], [type="range" i], [type="button" i], [type="submit" i], [type="reset" i], [type="image" i], [type="color" i], [type="file" i], [type="hidden" i])';
+  const QUERY_MAX = 200;
+  const scopeSchema = string().min(1).max(64);
+  const entryIdSchema = string().regex(/^[cf]-[a-z0-9]{6}$/);
+  const unavailableSchema$1 = object({ state: literal("unavailable"), reason: string() });
+  const knowledgeNamedSchema = object({
+    id: string(),
+    kind: _enum(["concept", "finding"]),
+    title: string(),
+    retired: boolean()
+  });
+  const knowledgeStandingSchema = _enum([
+    "checked",
+    "unchecked",
+    "recheck",
+    "differing",
+    "superseded",
+    "retired"
+  ]);
+  const knowledgeAttentionSchema = object({
+    recheck: boolean(),
+    differing: boolean()
+  });
+  const knowledgeCollectionSchema = object({
+    /** `captain` for the private collection, else the project's id. */
+    scope: scopeSchema,
+    /** The project's name; empty for the private collection, which the browser names itself. */
+    name: string(),
+    private: boolean(),
+    concepts: number().int().nonnegative(),
+    findings: number().int().nonnegative(),
+    /** Optional for clients of an older minor. */
+    directions: number().int().nonnegative().optional()
+  });
+  discriminatedUnion("state", [
+    object({ state: literal("ready"), collections: array(knowledgeCollectionSchema) }),
+    unavailableSchema$1
+  ]);
+  const knowledgeGraphArgsSchema = strictObject({
+    scope: scopeSchema,
+    /** A concept whose neighborhood alone is drawn. */
+    focus: entryIdSchema.optional(),
+    hops: union([literal(1), literal(2)]).optional(),
+    /** Words that narrow the graph to the concepts they find. */
+    query: string().max(QUERY_MAX).optional()
+  });
+  const knowledgeGraphConceptSchema = object({
+    id: string(),
+    title: string(),
+    aliases: array(string()),
+    /** Active findings about it. */
+    findings: number().int().nonnegative(),
+    /** Connections it has in the whole collection, drawn or not. */
+    degree: number().int().nonnegative()
+  });
+  const knowledgeConnectionSchema = discriminatedUnion("kind", [
+    object({
+      kind: literal("claim"),
+      /** `claim:<finding id>`. */
+      id: string(),
+      from: string(),
+      to: string(),
+      predicate: string(),
+      finding: string(),
+      standing: knowledgeStandingSchema
+    }),
+    object({
+      kind: literal("context"),
+      /** `context:<declaring concept>:<other concept>`. */
+      id: string(),
+      from: string(),
+      to: string(),
+      reason: string()
+    })
+  ]);
+  const graphCountsSchema = object({
+    concepts: number().int().nonnegative(),
+    connections: number().int().nonnegative()
+  });
+  discriminatedUnion("state", [
+    object({
+      state: literal("ready"),
+      scope: scopeSchema,
+      /** The concept the neighborhood is around, while it is still in the collection. */
+      focus: string().nullable(),
+      concepts: array(knowledgeGraphConceptSchema),
+      connections: array(knowledgeConnectionSchema),
+      shown: graphCountsSchema,
+      total: graphCountsSchema
+    }),
+    unavailableSchema$1
+  ]);
+  const knowledgeConceptsArgsSchema = strictObject({
+    scope: scopeSchema,
+    query: string().max(QUERY_MAX).optional(),
+    page: number().int().min(0).max(1e4).optional()
+  });
+  const knowledgeConceptRowSchema = object({
+    id: string(),
+    title: string(),
+    aliases: array(string()),
+    explanation: string(),
+    findings: number().int().nonnegative()
+  });
+  discriminatedUnion("state", [
+    object({
+      state: literal("ready"),
+      scope: scopeSchema,
+      rows: array(knowledgeConceptRowSchema),
+      total: number().int().nonnegative(),
+      page: number().int().nonnegative()
+    }),
+    unavailableSchema$1
+  ]);
+  const knowledgeFindingFilterSchema = _enum(["all", "recheck", "differing"]);
+  const knowledgeFindingsArgsSchema = strictObject({
+    scope: scopeSchema,
+    query: string().max(QUERY_MAX).optional(),
+    filter: knowledgeFindingFilterSchema.optional(),
+    page: number().int().min(0).max(1e4).optional()
+  });
+  const knowledgeRelationshipSchema = object({
+    from: knowledgeNamedSchema,
+    predicate: string(),
+    to: knowledgeNamedSchema
+  });
+  const knowledgeFindingRowSchema = object({
+    id: string(),
+    statement: string(),
+    basis: _enum(["observation", "inference"]),
+    /** Where it holds, in its author's words. */
+    conditions: string(),
+    about: array(knowledgeNamedSchema),
+    relationship: knowledgeRelationshipSchema.nullable(),
+    standing: knowledgeStandingSchema,
+    attention: knowledgeAttentionSchema,
+    /** Sources its current revision cites, and checks that support it with evidence. */
+    sources: number().int().nonnegative(),
+    checks: number().int().nonnegative()
+  });
+  discriminatedUnion("state", [
+    object({
+      state: literal("ready"),
+      scope: scopeSchema,
+      rows: array(knowledgeFindingRowSchema),
+      total: number().int().nonnegative(),
+      page: number().int().nonnegative()
+    }),
+    unavailableSchema$1
+  ]);
+  const knowledgeDirectionHeardSchema = strictObject({
+    from: _enum(["turn", "card", "crewmate-tab", "standing", "window"]),
+    /** The card's id and its title when it was heard, for `card`. */
+    card: string().min(1).max(200).optional(),
+    title: string().max(400).optional(),
+    /** The task's key, for `crewmate-tab` and `standing`. */
+    task: string().min(1).max(64).optional()
+  });
+  const knowledgeDirectionUntilSchema = object({
+    taskId: string().min(1),
+    key: string().min(1)
+  });
+  const knowledgeDirectionRowSchema = object({
+    id: string(),
+    kind: literal("direction"),
+    text: string(),
+    scope: scopeSchema,
+    scopeName: string(),
+    origin: string(),
+    authority: _enum(["instruction", "advice"]),
+    revision: number().int().positive(),
+    updatedAt: number(),
+    /** Where the captain's words for the current revision were heard; absent when they were not. */
+    heard: knowledgeDirectionHeardSchema.optional(),
+    /** The task whose finish retires the direction; absent when nothing but a change retires it. */
+    until: knowledgeDirectionUntilSchema.optional()
+  });
+  const knowledgeDirectionsArgsSchema = knowledgeConceptsArgsSchema;
+  discriminatedUnion("state", [
+    object({
+      state: literal("ready"),
+      scope: scopeSchema,
+      rows: array(knowledgeDirectionRowSchema),
+      total: number().int().nonnegative(),
+      page: number().int().nonnegative()
+    }),
+    unavailableSchema$1
+  ]);
+  const knowledgeDirectionArgsSchema = strictObject({
+    id: string().min(1).max(64),
+    page: number().int().min(0).max(1e4).optional()
+  });
+  const knowledgeDirectionSchema = knowledgeDirectionRowSchema.extend({
+    retired: boolean(),
+    createdAt: number(),
+    history: array(
+      object({
+        revision: number().int().positive(),
+        op: _enum(["publish", "revise", "retire"]),
+        text: string(),
+        origin: string(),
+        scope: scopeSchema,
+        evidence: string(),
+        at: number(),
+        heard: knowledgeDirectionHeardSchema.optional(),
+        until: knowledgeDirectionUntilSchema.optional()
+      })
+    ),
+    page: number().int().nonnegative(),
+    total: number().int().nonnegative()
+  });
+  discriminatedUnion("state", [
+    object({ state: literal("ready"), direction: knowledgeDirectionSchema }),
+    object({ state: literal("missing") }),
+    unavailableSchema$1
+  ]);
+  const directionChangeIdSchema = string().regex(/^(d:)?[a-z0-9][a-z0-9-]{0,63}$/);
+  const directionChangeTextSchema = string().min(1).max(4e3);
+  const directionChangeReasonSchema = string().min(1).max(400);
+  const directionChangeRevisionSchema = number().int().positive().optional();
+  const directionChangeUntilSchema = strictObject({ task: string().trim().min(1).max(64), key: string().min(1).optional() }).nullable().optional();
+  discriminatedUnion("op", [
+    strictObject({
+      op: literal("add"),
+      /** A new id of the caller's choosing; the app makes one when it is absent. */
+      id: directionChangeIdSchema.optional(),
+      text: directionChangeTextSchema,
+      /**
+       * `captain` for First mate only, read by the first mate alone;
+       * `everywhere`, read by every crewmate in every project too; or one
+       * project's id, read by its crewmates too.
+       */
+      scope: scopeSchema.optional(),
+      until: directionChangeUntilSchema,
+      reason: directionChangeReasonSchema,
+      heard: knowledgeDirectionHeardSchema.optional()
+    }),
+    strictObject({
+      op: literal("revise"),
+      id: directionChangeIdSchema,
+      text: directionChangeTextSchema,
+      /** A new scope, as add takes it; the id and history stay. Absent keeps the current one. */
+      scope: scopeSchema.optional(),
+      until: directionChangeUntilSchema,
+      expectedRevision: directionChangeRevisionSchema,
+      reason: directionChangeReasonSchema,
+      heard: knowledgeDirectionHeardSchema.optional()
+    }),
+    strictObject({
+      op: literal("retire"),
+      id: directionChangeIdSchema,
+      expectedRevision: directionChangeRevisionSchema,
+      reason: directionChangeReasonSchema,
+      heard: knowledgeDirectionHeardSchema.optional()
+    })
+  ]);
+  object({
+    op: _enum(["add", "revise", "retire"]),
+    direction: knowledgeDirectionRowSchema,
+    /** Whether the direction's previous revision was heard from the captain; absent on add. */
+    wasHeard: boolean().optional()
+  });
+  const knowledgeEntryArgsSchema = strictObject({
+    id: entryIdSchema,
+    /** An earlier revision to read instead of the current one. */
+    revision: number().int().positive().optional()
+  });
+  const knowledgeOriginSchema = discriminatedUnion("kind", [
+    object({
+      kind: literal("file"),
+      path: string(),
+      startLine: number().int(),
+      endLine: number().int(),
+      /** The working copy's commit when it was kept; null when it had none. */
+      commit: string().nullable(),
+      /** The file differed from that commit when it was kept. */
+      dirty: boolean()
+    }),
+    object({ kind: literal("report"), key: string(), event: number().int() }),
+    object({ kind: literal("quote"), citation: string() }),
+    object({
+      kind: literal("article"),
+      url: string(),
+      title: string(),
+      author: string().nullable(),
+      published: string().nullable(),
+      retrieved: number()
+    })
+  ]);
+  const knowledgeSourceSchema = object({
+    id: string(),
+    origin: knowledgeOriginSchema,
+    /** The text kept when it was cited, at most 32 KB. */
+    text: string(),
+    capturedAt: number(),
+    check: object({
+      state: _enum(["unchanged", "changed", "missing", "unknown", "kept"]),
+      detail: string()
+    })
+  });
+  const knowledgeCheckSchema = object({
+    id: string(),
+    /** The finding's revision it checked. */
+    revision: number().int().positive(),
+    verdict: _enum(["supports", "contradicts", "inconclusive"]),
+    method: string(),
+    conditions: string(),
+    /** Who checked it: Firstmate, or a crewmate by its task. */
+    by: string(),
+    at: number(),
+    sources: array(knowledgeSourceSchema)
+  });
+  const knowledgeRevisionSchema = object({
+    revision: number().int().positive(),
+    op: _enum(["publish", "revise", "link", "retire", "restore"]),
+    by: string(),
+    reason: string(),
+    at: number(),
+    /** A concept's title or a finding's statement, as that revision said it. */
+    title: string()
+  });
+  const knowledgeRelationSchema = object({
+    type: _enum(["contradicts", "supersedes", "duplicates"]),
+    reason: string(),
+    other: knowledgeNamedSchema,
+    /** This entry declares it (it contradicts, supersedes or duplicates the other). */
+    outgoing: boolean(),
+    by: string(),
+    at: number()
+  });
+  const knowledgeUseSchema = object({
+    revision: number().int().positive(),
+    by: string(),
+    /** The task's key, when the use was a task's. */
+    task: string().nullable(),
+    purpose: string(),
+    at: number()
+  });
+  const knowledgeEntryConnectionSchema = discriminatedUnion("kind", [
+    object({
+      kind: literal("claim"),
+      id: string(),
+      finding: string(),
+      from: knowledgeNamedSchema,
+      predicate: string(),
+      to: knowledgeNamedSchema,
+      standing: knowledgeStandingSchema
+    }),
+    object({
+      kind: literal("context"),
+      id: string(),
+      from: knowledgeNamedSchema,
+      to: knowledgeNamedSchema,
+      reason: string()
+    })
+  ]);
+  const knowledgeEntrySchema = object({
+    id: string(),
+    scope: scopeSchema,
+    kind: _enum(["concept", "finding"]),
+    /** The revision shown, and the entry's current one. */
+    revision: number().int().positive(),
+    current: number().int().positive(),
+    retired: boolean(),
+    /** A concept's title or a finding's statement. */
+    title: string(),
+    aliases: array(string()),
+    /** A concept's explanation; empty for a finding. */
+    explanation: string(),
+    basis: _enum(["observation", "inference"]).nullable(),
+    conditions: string(),
+    about: array(knowledgeNamedSchema),
+    relationship: knowledgeRelationshipSchema.nullable(),
+    /** A finding's standing and what it asks; null for a concept. */
+    standing: knowledgeStandingSchema.nullable(),
+    attention: knowledgeAttentionSchema.nullable(),
+    author: string(),
+    createdAt: number(),
+    /** When the shown revision was made. */
+    at: number(),
+    /** A concept's connections, claimed and read-together. */
+    connections: array(knowledgeEntryConnectionSchema),
+    /** A concept's active findings, newest first, at most `KNOWLEDGE_ENTRY_FINDINGS`. */
+    findings: array(
+      object({ id: string(), statement: string(), standing: knowledgeStandingSchema })
+    ),
+    findingsTotal: number().int().nonnegative(),
+    sources: array(knowledgeSourceSchema),
+    checks: array(knowledgeCheckSchema),
+    /** Earlier revisions, newest first, at most twenty, and how many older ones are not listed. */
+    revisions: array(knowledgeRevisionSchema),
+    olderRevisions: number().int().nonnegative(),
+    relations: array(knowledgeRelationSchema),
+    uses: object({
+      count: number().int().nonnegative(),
+      recent: array(knowledgeUseSchema)
+    })
+  });
+  discriminatedUnion("state", [
+    object({ state: literal("ready"), entry: knowledgeEntrySchema }),
+    object({ state: literal("missing") }),
+    unavailableSchema$1
+  ]);
+  const KNOWLEDGE_ID_IN_TEXT = "(?<![A-Za-z0-9_-])[cf]-[a-z0-9]{6}(?![A-Za-z0-9_-])";
+  const KNOWLEDGE_ID_EXACT = /^[cf]-[a-z0-9]{6}$/;
+  const KNOWLEDGE_REFS_MAX = 32;
+  const knowledgeRefsArgsSchema = strictObject({
+    ids: array(entryIdSchema).min(1).max(KNOWLEDGE_REFS_MAX)
+  });
+  const knowledgeRefSchema = object({
+    id: string(),
+    kind: _enum(["concept", "finding"]),
+    scope: scopeSchema,
+    /** A concept's title or a finding's statement, as its current revision says it. */
+    title: string(),
+    revision: number().int().positive(),
+    retired: boolean(),
+    /** A finding's standing now; null for a concept. */
+    standing: knowledgeStandingSchema.nullable()
+  });
+  discriminatedUnion("state", [
+    object({ state: literal("ready"), refs: array(knowledgeRefSchema) }),
+    unavailableSchema$1
+  ]);
+  const knowledgeUsesArgsSchema = strictObject({ task: string().min(1).max(64) });
+  const knowledgeTaskUseSchema = object({
+    id: string(),
+    kind: _enum(["concept", "finding"]),
+    scope: scopeSchema,
+    /** The revision the work used, and what it said then. */
+    revision: number().int().positive(),
+    title: string(),
+    current: number().int().positive(),
+    currentTitle: string(),
+    retired: boolean(),
+    /** A finding's standing now; null for a concept. */
+    standing: knowledgeStandingSchema.nullable(),
+    /** Why the work relied on it, in its own words. */
+    purpose: string(),
+    at: number()
+  });
+  discriminatedUnion("state", [
+    object({
+      state: literal("ready"),
+      uses: array(knowledgeTaskUseSchema),
+      total: number().int().nonnegative()
+    }),
+    unavailableSchema$1
+  ]);
+  const FRAME_LINK_HREF_MAX = 2048;
+  const OPEN_EXTERNAL_HREF_MAX = 4096;
+  const URL_IN_TEXT = "https?:\\/\\/[^\\s<>\"'`\\u3000-\\u303f\\uff01-\\uff0f\\uff1a-\\uff20\\uff3b-\\uff40\\uff5b-\\uff65]+";
+  const URL_RE = new RegExp(URL_IN_TEXT, "gi");
+  const URL_TRAILING_PUNCTUATION = ".,;:!?'";
+  const URL_CLOSERS = { ")": "(", "]": "[", "}": "{" };
+  const LOOPBACK_HOSTS = ["localhost", "127.0.0.1", "::1", "[::1]"];
+  const LOCALHOST_SUFFIX = ".localhost";
+  function unmatchedCloser(value, open2, close) {
+    let depth = 0;
+    for (const char of value) {
+      if (char === open2) depth += 1;
+      else if (char === close) depth -= 1;
+    }
+    return depth < 0;
+  }
+  function trimTrailingUrlPunctuation(raw) {
+    let url = raw;
+    let trailing = "";
+    while (url.length > 0) {
+      const last = url[url.length - 1];
+      if (!last) break;
+      const opener = URL_CLOSERS[last];
+      const strip = URL_TRAILING_PUNCTUATION.includes(last) || opener !== void 0 && unmatchedCloser(url, opener, last);
+      if (!strip) break;
+      url = url.slice(0, -1);
+      trailing = last + trailing;
+    }
+    return { url, trailing };
+  }
+  function isSafeCardHref(value) {
+    try {
+      const url = new URL(value);
+      if (url.protocol === "https:") return true;
+      if (url.protocol === "http:") {
+        const host = url.hostname.toLowerCase();
+        return LOOPBACK_HOSTS.includes(host) || host.endsWith(LOCALHOST_SUFFIX);
+      }
+      return false;
+    } catch {
+      return false;
+    }
+  }
+  function splitCardBodyUrls(body, max = OPEN_EXTERNAL_HREF_MAX) {
+    const parts = [];
+    let cursor = 0;
+    for (const match of body.matchAll(URL_RE)) {
+      const start = match.index ?? 0;
+      const { url } = trimTrailingUrlPunctuation(match[0]);
+      if (!url || url.length > max || !isSafeCardHref(url)) continue;
+      if (start > cursor) {
+        parts.push({ type: "text", value: body.slice(cursor, start) });
+      }
+      parts.push({ type: "url", value: url });
+      cursor = start + url.length;
+    }
+    if (cursor < body.length) {
+      parts.push({ type: "text", value: body.slice(cursor) });
+    }
+    return parts;
+  }
+  const TASK_KEY_IN_TEXT = "(?<![A-Za-z0-9_-])[A-Z0-9]{2,4}-[0-9]{1,9}(?![A-Za-z0-9_-])";
+  const TASK_KEY_EXACT = /^[A-Z0-9]{2,4}-[0-9]{1,9}$/;
+  const TASK_KEYS_MAX = 64;
+  function taskKeysIn(text) {
+    const keys = [];
+    for (const match of text.matchAll(new RegExp(TASK_KEY_IN_TEXT, "g"))) {
+      if (keys.includes(match[0])) continue;
+      keys.push(match[0]);
+      if (keys.length === TASK_KEYS_MAX) break;
+    }
+    return keys;
+  }
+  const NET_METHODS = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"];
+  const NET_BOUNDS = { responseMaxBytes: 1048576 };
+  const HEADER_NAME = /^[A-Za-z0-9-]{1,64}$/;
+  const RESERVED_REQUEST_HEADERS = [
+    "authorization",
+    "cookie",
+    "host",
+    "origin",
+    "proxy-authorization",
+    "referer",
+    "user-agent"
+  ];
+  const mediatedFetchRequestSchema = strictObject({
+    method: _enum(NET_METHODS).default("GET"),
+    /** Absolute path on the aliased origin; the host joins it to the origin. */
+    path: string().min(1).max(2048).regex(/^\/(?![/\\])/, "an absolute path"),
+    query: record(string().min(1).max(256), string().max(2048)).optional(),
+    headers: record(string().regex(HEADER_NAME), string().max(4096)).optional().refine(
+      (headers) => !headers || Object.keys(headers).every(
+        (name) => !RESERVED_REQUEST_HEADERS.includes(name.toLowerCase())
+      ),
+      "a reserved header"
+    ),
+    body: string().max(65536).optional()
+  });
+  const MEDIATED_FETCH_ERROR_CODES = [
+    /** No served grant names this plugin and alias. */
+    "capability_not_granted",
+    /** The alias is granted but the method is not. */
+    "method_not_granted",
+    "timeout",
+    "network",
+    "oversized",
+    "rate_limited"
+  ];
+  discriminatedUnion("ok", [
+    object({
+      ok: literal(true),
+      status: number().int().min(100).max(599),
+      headers: record(string(), string()),
+      /** Text, bounded by NET_BOUNDS.responseMaxBytes at the executor. */
+      body: string().max(NET_BOUNDS.responseMaxBytes)
+    }),
+    object({
+      ok: literal(false),
+      error: object({ code: _enum(MEDIATED_FETCH_ERROR_CODES), message: string().max(500) })
+    })
+  ]);
+  strictObject({
+    pluginId: string().min(2).max(64),
+    alias: string().min(1).max(32),
+    request: mediatedFetchRequestSchema
+  });
+  const FRAME_BRIDGE_VERSION = 2;
+  const ACTION_VALUE_MAX_BYTES = 4096;
+  const FRAME_MAX_SUBSCRIPTIONS = 32;
+  const FRAME_MAX_PICTURES = 1024;
+  const FRAME_PICTURE_SRC_MAX = 16 * 1024 * 1024;
+  const FRAME_FIND_TEXT_MAX = 16 * 1024 * 1024;
+  const FRAME_PICTURE_ALT_MAX = 4096;
+  const FRAME_PICTURE_WHERE_MAX = 60;
+  const FRAME_EXPAND_STATE_MAX = 4096;
+  const FRAME_DEMO_SOURCE = "app-frame://media/";
+  const FRAME_DEMO_SRC_MAX = 256;
+  const FRAME_DEMO_CAPTION_MAX = 4096;
+  const FRAME_DEMO_AT_MAX = 86400;
+  const FRAME_LOG_SRC_MAX = 256;
+  const FRAME_LOG_NAME_MAX = 512;
+  const DRAWING_SOURCE_PREFIX = "data:image/svg+xml;charset=utf-8,";
+  const DRAWING_LOOK = [
+    "fill",
+    "fill-opacity",
+    "fill-rule",
+    "stroke",
+    "stroke-width",
+    "stroke-opacity",
+    "stroke-dasharray",
+    "stroke-dashoffset",
+    "stroke-linecap",
+    "stroke-linejoin",
+    "stroke-miterlimit",
+    "paint-order",
+    "opacity",
+    "color",
+    "stop-color",
+    "stop-opacity",
+    "visibility",
+    "display",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "font-style",
+    "letter-spacing",
+    "text-anchor",
+    "dominant-baseline",
+    "text-decoration"
+  ];
+  const DRAWING_WORDS_LOOK = [
+    "color",
+    "background-color",
+    "opacity",
+    "visibility",
+    "display",
+    "box-sizing",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "font-style",
+    "line-height",
+    "letter-spacing",
+    "text-align",
+    "text-transform",
+    "text-decoration",
+    "white-space",
+    "overflow-wrap",
+    "margin-top",
+    "margin-right",
+    "margin-bottom",
+    "margin-left",
+    "padding-top",
+    "padding-right",
+    "padding-bottom",
+    "padding-left",
+    "border-top-width",
+    "border-right-width",
+    "border-bottom-width",
+    "border-left-width",
+    "border-top-style",
+    "border-right-style",
+    "border-bottom-style",
+    "border-left-style",
+    "border-top-color",
+    "border-right-color",
+    "border-bottom-color",
+    "border-left-color",
+    "border-radius",
+    "flex-direction",
+    "flex-wrap",
+    "align-items",
+    "justify-content",
+    "gap",
+    "list-style-type"
+  ];
+  const FRAME_DRAFT_MAX = 500;
+  const PICTURE_STRIP_SHOWN = 6;
+  const AS_BUILT_WORDS = "As built";
+  const DEFAULT_WORDS = "Default";
+  const correlationId = number().int().positive().max(Number.MAX_SAFE_INTEGER);
+  const fmMarker = literal(FRAME_BRIDGE_VERSION);
+  const FRAME_STORE_OPS = ["get", "set", "delete", "list"];
+  const FRAME_STORE_KEY_MAX = 128;
+  const FRAME_DATA_SRC_MAX = 256;
+  const frameRequestSchema = discriminatedUnion("verb", [
+    object({
+      verb: literal("subscribe"),
+      sub: correlationId,
+      read: string().min(1).max(64),
+      args: record(string(), unknown()).default({})
+    }),
+    object({ verb: literal("unsubscribe"), sub: correlationId }),
+    object({
+      verb: literal("action"),
+      action: string().min(1).max(200),
+      value: unknown().optional()
+    }),
+    object({
+      verb: literal("fetch"),
+      alias: string().min(1).max(32),
+      request: mediatedFetchRequestSchema
+    }),
+    object({
+      verb: literal("store"),
+      op: _enum(FRAME_STORE_OPS),
+      key: string().min(1).max(FRAME_STORE_KEY_MAX).optional(),
+      value: unknown().optional(),
+      prefix: string().max(FRAME_STORE_KEY_MAX).optional()
+    }),
+    // A card's own data file by the address its body names
+    // (docs/card-authoring.md, "Data by reference"): the host answers its text.
+    object({ verb: literal("data"), src: string().min(1).max(FRAME_DATA_SRC_MAX) })
+  ]);
+  const framePictureSchema = object({
+    src: string().min(1).max(FRAME_PICTURE_SRC_MAX),
+    alt: string().max(FRAME_PICTURE_ALT_MAX),
+    width: number().int().nonnegative(),
+    height: number().int().nonnegative(),
+    /**
+     * Where the part the picture is in starts in the body (`data-inf-target`), when the host marked
+     * the body's parts: what a place marked in the viewer is a note on.
+     */
+    part: number().int().nonnegative().optional(),
+    /** Which of that part's pictures this is, counted from 1; absent when the picture is the part. */
+    of: number().int().positive().optional(),
+    /**
+     * What the card calls the picture's place: the header cell above its table column, else the
+     * nearest heading before it (INF-7148). Absent when the card names neither.
+     */
+    where: string().min(1).max(FRAME_PICTURE_WHERE_MAX).optional()
+  });
+  const answerCount = number().int().nonnegative().max(CARD_MAX_ANSWERS);
+  const frameAnswerSchema = cardAnswerSchema.extend({
+    written: string().min(1).max(CARD_WRITTEN_MAX).optional()
+  });
+  const frameAnswersSchema = object({
+    answered: answerCount,
+    of: answerCount,
+    changed: answerCount,
+    picked: answerCount,
+    /** The questions the captain may skip and has left untouched, each sending its Default (INF-4425). */
+    defaults: answerCount.optional(),
+    /** Named questions with a control the frame can step to. */
+    steps: answerCount.optional(),
+    answers: array(frameAnswerSchema).max(CARD_MAX_ANSWERS)
+  });
+  const FRAME_TASK_GESTURES = ["rest", "leave", "open"];
+  const FRAME_TASK_KEY_PARTS = ["project", "number"];
+  const frameBoxSchema = object({
+    top: number().finite(),
+    right: number().finite(),
+    bottom: number().finite(),
+    left: number().finite()
+  });
+  const frameAnnotationTargetSchema = object({
+    start: number().int().nonnegative(),
+    kind: string().min(1).max(32),
+    excerpt: string().max(240),
+    span: object({
+      start: number().int().nonnegative(),
+      end: number().int().nonnegative(),
+      endPart: number().int().nonnegative().optional()
+    }).refine((s) => s.endPart !== void 0 || s.end > s.start).optional()
+  });
+  const frameMessageSchema = discriminatedUnion("type", [
+    object({
+      fm: fmMarker,
+      type: literal("annotate"),
+      document: string(),
+      target: frameAnnotationTargetSchema,
+      box: frameBoxSchema,
+      focus: boolean(),
+      /** Picked by keys in visual mode: after Queue, focus goes back to the words, not Point at. */
+      keys: boolean().optional()
+    }),
+    object({ fm: fmMarker, type: literal("point-exit"), document: string() }),
+    /** Visual mode ended in the frame (docs/keyboard.md, "Selecting words by keys"). */
+    object({ fm: fmMarker, type: literal("visual-exit"), document: string() }),
+    /** Visual or cursor mode moved in the document, for the host to keep in sight and sync state. */
+    object({
+      fm: fmMarker,
+      type: literal("visual-moved"),
+      document: string(),
+      top: number().finite().nonnegative().max(1e6),
+      height: number().finite().nonnegative().max(1e6),
+      mode: _enum(["cursor", "visual"]).optional(),
+      options: number().int().nonnegative().max(9).optional(),
+      field: boolean().optional(),
+      focus: _enum(["frame", "buttons", "card"]).optional(),
+      carry: boolean().optional()
+    }),
+    object({ fm: fmMarker, type: literal("selection-cleared"), document: string() }),
+    object({ fm: fmMarker, type: literal("pointer-down"), document: string() }),
+    object({
+      fm: fmMarker,
+      type: literal("revealed"),
+      document: string(),
+      seq: correlationId,
+      offerId: string().min(1).max(64),
+      top: number().finite().nonnegative().max(1e6).optional(),
+      height: number().finite().nonnegative().max(1e6).optional(),
+      /** The pictures the revealed part's picture opens with, when the host asked for them (`picture`). */
+      index: number().int().nonnegative().optional(),
+      pictures: array(framePictureSchema).min(1).max(FRAME_MAX_PICTURES).optional()
+    }),
+    /**
+     * Where a step through the body's questions went (docs/keyboard.md, "Moving
+     * between a card's questions"): the box of the question it landed on, or
+     * `end` when it stepped past the last one. `seq` answers the host's
+     * `question` of that number; without it, the step was the body's own
+     * Enter or Shift+Enter on a question.
+     */
+    object({
+      fm: fmMarker,
+      type: literal("questioned"),
+      document: string(),
+      seq: correlationId.optional(),
+      top: number().finite().nonnegative().max(1e6).optional(),
+      height: number().finite().nonnegative().max(1e6).optional(),
+      end: boolean().optional()
+    }),
+    /**
+     * The words the page shows, in reading order, answering the host's
+     * `find-read` of that number (docs/keyboard.md, "Finding in the shown card").
+     */
+    object({
+      fm: fmMarker,
+      type: literal("find-text"),
+      document: string(),
+      seq: correlationId,
+      text: string().max(FRAME_FIND_TEXT_MAX)
+    }),
+    /**
+     * The matches of the host's `find-mark` of that number are drawn: the
+     * current one's box in the document, absent when none is current there.
+     */
+    object({
+      fm: fmMarker,
+      type: literal("found"),
+      document: string(),
+      seq: correlationId,
+      /** The `find-mark` this answers, so a late answer never stands for a newer one. */
+      mark: correlationId,
+      top: number().finite().nonnegative().max(1e6).optional(),
+      height: number().finite().nonnegative().max(1e6).optional()
+    }),
+    object({
+      fm: fmMarker,
+      type: literal("ready"),
+      document: string().optional(),
+      reuseReads: boolean().optional()
+    }),
+    object({ fm: fmMarker, type: literal("request"), id: correlationId }).loose(),
+    object({
+      fm: fmMarker,
+      type: literal("resize"),
+      height: number().finite().nonnegative(),
+      document: string().optional(),
+      width: number().finite().nonnegative().optional(),
+      initialized: boolean().optional(),
+      live: boolean().optional(),
+      /** A held page's drawing: its scripts and animations wait for `activate`. */
+      held: boolean().optional()
+    }),
+    object({
+      fm: fmMarker,
+      type: literal("link"),
+      href: string().min(1).max(FRAME_LINK_HREF_MAX)
+    }),
+    /** A press on a `data-inf-draft` control: the start of an ask, for the message box. */
+    object({
+      fm: fmMarker,
+      type: literal("draft"),
+      document: string(),
+      text: string().min(1).max(FRAME_DRAFT_MAX).regex(/^[^\r\n]*$/)
+    }),
+    object({
+      fm: fmMarker,
+      type: literal("image"),
+      index: number().int().nonnegative(),
+      pictures: array(framePictureSchema).min(1).max(FRAME_MAX_PICTURES),
+      /**
+       * The body's own script asked for this drawing (`inf.picture`), rather
+       * than a press landing on it: a playable preview's drawings open only so.
+       */
+      asked: literal(true).optional()
+    }),
+    /**
+     * A part of the body asked to open full screen (`inf.expand`), or, in the
+     * full-screen copy, said where it stands now: which `[data-inf-expand]`
+     * element it is, and its own state as JSON, handed back on close.
+     */
+    object({
+      fm: fmMarker,
+      type: literal("expand"),
+      index: number().int().nonnegative(),
+      state: string().refine((text) => new TextEncoder().encode(text).length <= FRAME_EXPAND_STATE_MAX)
+    }),
+    object({
+      fm: fmMarker,
+      type: literal("demo"),
+      /** The recording's served name, as the body's `data-inf-demo` writes it. */
+      src: string().min(1).max(FRAME_DEMO_SRC_MAX),
+      poster: framePictureSchema,
+      caption: string().max(FRAME_DEMO_CAPTION_MAX),
+      /** The length the host wrote on the figure; the player reads the real one. */
+      durationMs: number().int().nonnegative(),
+      /** The Play button (true) or the poster (false), which opens it paused. */
+      play: boolean(),
+      /** The host's mark that the recording keeps a sound track; absent from an older frame, silent. */
+      sound: boolean().optional(),
+      /** Seconds into the recording the viewer opens at: where the card's own player stood, on Full screen. */
+      at: number().min(0).max(FRAME_DEMO_AT_MAX).optional()
+    }),
+    /**
+     * The card's own player started or stopped a recording that keeps a sound
+     * track: the window hushes its ambient music while it plays and stops a
+     * clip's strip, so one sound plays at a time.
+     */
+    object({ fm: fmMarker, type: literal("sounding"), on: boolean() }),
+    /** A press on a sound clip's Listen button, for the card's sound strip (docs/card-authoring.md "Sound clips"). */
+    object({
+      fm: fmMarker,
+      type: literal("sound"),
+      /** The clip's served name, as the body's `data-inf-sound` writes it. */
+      src: string().min(1).max(FRAME_DEMO_SRC_MAX),
+      caption: string().max(FRAME_DEMO_CAPTION_MAX),
+      /** The length the host wrote on the figure; the strip reads the real one. */
+      durationMs: number().int().nonnegative()
+    }),
+    /** A press on a `data-inf-log` line: a kept proof log, for the log reader (docs/card-authoring.md "Proof logs"). */
+    object({
+      fm: fmMarker,
+      type: literal("log"),
+      /** The log's served name, as the body's `data-inf-log` writes it. */
+      src: string().min(1).max(FRAME_LOG_SRC_MAX),
+      name: string().max(FRAME_LOG_NAME_MAX),
+      /** The size the host wrote on the line; the reader shows what it reads. */
+      bytes: number().int().nonnegative()
+    }),
+    object({ fm: fmMarker, type: literal("interaction"), document: string() }),
+    /** The frame's own window gained or lost the window's focus. */
+    object({
+      fm: fmMarker,
+      type: literal("focused"),
+      document: string(),
+      focused: boolean()
+    }),
+    /** A press began in the frame's own window. */
+    object({ fm: fmMarker, type: literal("pressed"), document: string() }),
+    object({ fm: fmMarker, type: literal("key"), document: string(), press: offeredKeySchema }),
+    object({ fm: fmMarker, type: literal("typing"), document: string(), typing: boolean() }),
+    /**
+     * The send key heard in the frame, offered back after the body's handlers;
+     * `asks` when it rested on a named question nothing used it on
+     * (docs/keyboard.md, "Moving between a card's questions").
+     */
+    object({
+      fm: fmMarker,
+      type: literal("send"),
+      document: string(),
+      asks: boolean(),
+      press: offeredKeySchema
+    }),
+    /** Whether focus in the frame rests on a named question. */
+    object({ fm: fmMarker, type: literal("asking"), document: string(), asking: boolean() }),
+    /** An Escape nothing in a card body used: the body asks to be left for its card. */
+    object({ fm: fmMarker, type: literal("escape"), document: string() }),
+    object({
+      fm: fmMarker,
+      type: literal("task"),
+      document: string(),
+      gesture: _enum(FRAME_TASK_GESTURES),
+      key: string().regex(TASK_KEY_EXACT),
+      /** The part the gesture was on; a frame from a build before #311 sends none, read as `number`. */
+      part: _enum(FRAME_TASK_KEY_PARTS).optional(),
+      /** Where the key sits in the frame's viewport; only a `rest` carries it. */
+      box: frameBoxSchema.optional()
+    }),
+    /** A click or Enter on a linked knowledge reference: open its entry. */
+    object({
+      fm: fmMarker,
+      type: literal("entry"),
+      document: string(),
+      id: string().regex(KNOWLEDGE_ID_EXACT)
+    }),
+    object({ fm: fmMarker, type: literal("pong"), seq: correlationId }),
+    frameAnswersSchema.extend({
+      fm: fmMarker,
+      type: literal("answers"),
+      /** Present when the reading answers the host's `collect` of that number. */
+      seq: correlationId.optional(),
+      /** A collect's question definitions, as the frame read them; validated by the host. */
+      questions: unknown().optional(),
+      questionsGap: cardQuestionsGapSchema.optional()
+    })
+  ]);
+  const FRAME_ANNOTATION_SCRIPT = `
+  var annotation = { enabled: false, mode: false, index: -1, current: null, queued: [], offered: false };
+  var annotationControl = 'a,button,input,select,textarea,summary,label,[role=button],[contenteditable],[data-inf-action],[data-inf-draft]';
+  function annotationParts() { return Array.from(document.querySelectorAll('[data-inf-target]')).filter(function(el) { return el.getClientRects().length && !el.matches(annotationControl); }); }
+  // Selected words are read, never pressed: words in a link (a task key's two parts among them), a button,
+  // a toggle's summary or an option's label belong to the part around them, while a press there keeps its
+  // own action. Only a field the person types in keeps its words to itself.
+  var annotationWordsControl = 'input,select,textarea,[contenteditable]';
+  function annotationPart(node, words) {
+    var el = node && (node.nodeType === 1 ? node : node.parentElement);
+    if (!el || el.closest(words ? annotationWordsControl : annotationControl)) return null;
+    return el.closest('[data-inf-target]');
+  }
+  function annotationBoundary(el, offset) {
+    var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), node, remaining = offset;
+    while ((node = walk.nextNode())) {
+      if (remaining <= node.textContent.length) return {node:node,offset:remaining};
+      remaining -= node.textContent.length;
+    }
+    return null;
+  }
+  function annotationRange(el, span) {
+    var last = span.endPart === undefined ? el : document.querySelector('[data-inf-target="' + span.endPart + '"]');
+    if (!last) return null;
+    var start = annotationBoundary(el,span.start), end = annotationBoundary(last,span.end);
+    if (!start || !end) return null;
+    var range = document.createRange();range.setStart(start.node,start.offset);range.setEnd(end.node,end.offset);
+    return range.collapsed ? null : range;
+  }
+  function paintAnnotations() {
+    document.querySelectorAll('[data-inf-point-lit],[data-inf-point-queued]').forEach(function(el) { el.removeAttribute('data-inf-point-lit'); el.removeAttribute('data-inf-point-queued'); });
+    var ranges = [], queued = [];
+    function paint(note, pending) {
+      var el = document.querySelector('[data-inf-target="' + note.start + '"]');
+      if (!el) return;
+      if (note.span) { var range = annotationRange(el, note.span); if (range) (pending ? queued : ranges).push(range); }
+      else el.setAttribute(pending ? 'data-inf-point-queued' : 'data-inf-point-lit', '');
+    }
+    annotation.queued.forEach(function(note) { paint(note, true); });
+    if (annotation.current) paint(annotation.current, false);
+    if (globalThis.CSS && CSS.highlights) {
+      CSS.highlights.set('inf-point', new Highlight(...ranges));
+      CSS.highlights.set('inf-point-queued', new Highlight(...queued));
+    }
+  }
+  // A row's own text runs its cells' words together ("Browser testsLinuxFailed"), so a whole row reads each
+  // cell's words apart; the host reads a row's words the same way to find the note's place (cardNoteWhere.ts).
+  function annotationWords(el) {
+    if (el.tagName !== 'TR') return el.textContent;
+    return Array.from(el.cells, function(cell) { return cell.textContent.replace(/\\s+/g, ' ').trim(); }).filter(Boolean).join(' \\u00b7 ');
+  }
+  // keys: picked by keys in visual mode, so the host gives focus back to the words after Queue.
+  function pickAnnotation(el, span, focusComment, keys) {
+    if (!el) return;
+    var range = span ? annotationRange(el, span) : null;
+    if (span && !range) return;
+    var rect = (range || el).getBoundingClientRect();
+    var text = range ? range.toString() : annotationWords(el) || el.getAttribute('alt') || el.getAttribute('aria-label') || 'Picture';
+    var note = { start: Number(el.getAttribute('data-inf-target')), kind: span ? 'text' : ({P:'paragraph',PRE:'code',BLOCKQUOTE:'quote',LI:'list item',DT:'list item',DD:'list item',TR:'table row',FIGURE:'figure',IMG:'picture',PICTURE:'picture',SVG:'drawing',CANVAS:'drawing',FIELDSET:'question',LABEL:'question',H1:'heading',H2:'heading',H3:'heading',H4:'heading',H5:'heading',H6:'heading'})[el.tagName] || 'question', excerpt: text.slice(0,240) };
+    if (span) note.span = span;
+    annotation.current = note; paintAnnotations();
+    post({ type: 'annotate', document: documentId, target: note, focus: focusComment !== false, keys: keys === true, box: { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right } });
+  }
+  document.addEventListener('pointermove', function(event) {
+    // A picked part stays lit while its note editor is open; a click on another part still picks it.
+    if (!annotation.enabled || !annotation.mode || annotation.current?.kind || window.getSelection()?.toString()) return;
+    var el = annotationPart(event.target);
+    annotation.current = el ? { start: Number(el.getAttribute('data-inf-target')) } : null;
+    paintAnnotations();
+  });
+  // A click on a queued note's mark, with Point at off, opens that note; controls keep their own click.
+  function queuedMark(event) {
+    if (event.target.closest?.(annotationControl)) return null;
+    for (var i = 0; i < annotation.queued.length; i++) {
+      var note = annotation.queued[i], el = document.querySelector('[data-inf-target="' + note.start + '"]');
+      var range = el && note.span ? annotationRange(el, note.span) : null;
+      if (range && Array.from(range.getClientRects()).some(function(r) { return event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom; })) return { el: el, span: note.span };
+    }
+    var part = annotationPart(event.target);
+    return part && annotation.queued.some(function(note) { return !note.span && note.start === Number(part.getAttribute('data-inf-target')); }) ? { el: part } : null;
+  }
+  document.addEventListener('click', function(event) {
+    if (!annotation.enabled || event.metaKey || event.ctrlKey) return;
+    if (window.getSelection()?.toString()) return;
+    if (!annotation.mode) {
+      var mark = queuedMark(event);
+      if (mark) { event.preventDefault(); event.stopImmediatePropagation(); pickAnnotation(mark.el, mark.span, true); }
+      return;
+    }
+    var el = annotationPart(event.target);
+    if (!el) return;
+    event.preventDefault(); event.stopImmediatePropagation(); pickAnnotation(el);
+  }, true);
+  function selectedAnnotation(focusComment, keys) {
+    if (!annotation.enabled) return false;
+    var selection = window.getSelection();
+    if (!selection || selection.isCollapsed || !selection.rangeCount) return false;
+    var range = selection.getRangeAt(0), el = annotationPart(range.startContainer, true);
+    var last = annotationPart(range.endContainer, true);
+    if (!el || !last) return false;
+    var prefix = document.createRange(); prefix.selectNodeContents(el); prefix.setEnd(range.startContainer,range.startOffset);
+    var start = prefix.toString().length;
+    prefix.selectNodeContents(last); prefix.setEnd(range.endContainer,range.endOffset);
+    var span = {start:start,end:prefix.toString().length};
+    if (last !== el) span.endPart = Number(last.getAttribute('data-inf-target'));
+    annotation.offered = focusComment !== true;
+    pickAnnotation(el, span, focusComment === true, keys);
+    return true;
+  }
+  document.addEventListener('pointerup', function() { selectedAnnotation(); });
+  document.addEventListener('keyup', function(event) { if (event.shiftKey) selectedAnnotation(); });
+  // A press in the card closes the host's note editor and its Copy and Annotate offer, keeping the note's words.
+  document.addEventListener('pointerdown', function(event) { if (event.isTrusted && annotation.enabled) post({ type: 'pointer-down', document: documentId }); }, true);
+  // The host's Copy and Annotate offer leaves with the selection it was offered for.
+  document.addEventListener('selectionchange', function() {
+    if (annotation.offered && window.getSelection()?.isCollapsed !== false) { annotation.offered = false; post({ type: 'selection-cleared', document: documentId }); }
+  });
+  document.addEventListener('keydown', function(event) {
+    if (annotation.enabled && window.getSelection()?.toString() && !event.target.closest?.(annotationControl) && (event.key === 'Enter' || (event.key === 'Tab' && !event.shiftKey)) && selectedAnnotation(true)) {
+      event.preventDefault(); event.stopImmediatePropagation();
+      return;
+    }
+    if (!annotation.enabled || !annotation.mode || event.target.closest?.(annotationControl)) return;
+    var parts = annotationParts();
+    if (event.key === 'ArrowDown' || event.key === 'ArrowRight' || event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+      event.preventDefault(); event.stopImmediatePropagation();
+      annotation.index = Math.max(0, Math.min(parts.length - 1, annotation.index + (event.key === 'ArrowDown' || event.key === 'ArrowRight' ? 1 : -1)));
+      var el = parts[annotation.index];
+      if (el) { annotation.current = {start:Number(el.getAttribute('data-inf-target'))}; paintAnnotations(); el.scrollIntoView({block:'nearest'}); }
+    } else if (event.key === 'Enter') {
+      event.preventDefault(); event.stopImmediatePropagation(); pickAnnotation(parts[annotation.index] || parts[0]);
+    } else if (event.key === 'Escape') {
+      event.preventDefault(); event.stopImmediatePropagation(); annotation.mode = false; annotation.current = null; paintAnnotations(); post({type:'point-exit',document:documentId});
+    }
+  }, true);
+  // A lit part is a rounded tint reaching 4 px past its words on every side, inside the body's 4 px inset (the
+  // card's own padding, here given to its top and foot too), so no edge cuts it and lighting moves no text; a queued
+  // part's 2 px bar sits in that inset where its line starts, so it mirrors in a right-to-left language; a box-shadow
+  // has no logical side, so a queued picture's bar flips by :dir(rtl). The Mac and the phone draw both alike (INF-3746).
+  // A queued row's bar sits on its first cell: Chromium lays out a positioned ::before on a tr as one more cell
+  // at the row's start, which pushed the row's own cells a column to the right (#1099).
+  var annotationStyle = document.createElement('style');
+  annotationStyle.textContent = 'body:has([data-inf-target]){padding-block:var(--space-1)}[data-inf-point-lit]{background:var(--accent-dim)!important;border-radius:var(--radius-xs);box-shadow:0 0 0 3px var(--accent-dim),0 0 0 4px var(--line-2)}[data-inf-point-queued]:not(tr),tr[data-inf-point-queued]>:first-child{position:relative}[data-inf-point-queued]:not(tr)::before,tr[data-inf-point-queued]>:first-child::before{content:"";position:absolute;inset-inline-start:calc(-1 * var(--space-1));top:2px;bottom:2px;width:2px;border-radius:2px;background:var(--accent);pointer-events:none}img[data-inf-point-queued]{box-shadow:-4px 0 0 -2px var(--accent)}img[data-inf-point-queued]:dir(rtl){box-shadow:4px 0 0 -2px var(--accent)}::highlight(inf-point),::highlight(inf-point-reveal){background:var(--accent-dim);text-decoration:underline;text-decoration-color:var(--accent)}::highlight(inf-point-queued){text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px}';
+  document.head.appendChild(annotationStyle);
+`;
+  const FRAME_EXPAND_SCRIPT = `  var expandable = function () { return Array.prototype.slice.call(document.querySelectorAll("[data-inf-expand]")); };
+  // inf.expand: false when the host opens none or the state is too large.
+  var expandPart = function (element, value) {
+    var index = expandable().indexOf(element);
+    if (!caps.expand || index < 0) return false;
+    var json = JSON.stringify(value === undefined ? null : value);
+    if (new TextEncoder().encode(json).length > ${FRAME_EXPAND_STATE_MAX}) return false;
+    post({ type: "expand", index: index, state: json });
+    return true;
+  };
+  // inf.expanded: in the full-screen copy, the state the part opened with; null anywhere else.
+  var expandedState = function (element) {
+    var stamp = document.querySelector("[data-inf-expanded]");
+    if (!stamp) return null;
+    try {
+      var opened = JSON.parse(stamp.getAttribute("data-inf-expanded"));
+      if (!opened || opened.index !== expandable().indexOf(element)) return null;
+      fillWindow(element);
+      return opened.state;
+    } catch (e) {
+      return null;
+    }
+  };
+  // A part's full-screen copy (stamped data-inf-expanded), once the part
+  // reads its state back: only that part shows, fixed to the window edge to
+  // edge, and the rest of the body leaves the screen and the Tab order. On a
+  // touch screen the part takes every finger; two fingers reach it as a
+  // trackpad pinch does, as Ctrl-scroll at their middle, and their moving
+  // together as a plain scroll (docs/card-authoring.md, "A part full screen").
+  var filled = false;
+  var fillWindow = function (part) {
+    if (filled) return;
+    filled = true;
+    var hideRest = function () {
+      for (var at = part; at !== document.body && at.parentElement; at = at.parentElement) {
+        Array.prototype.forEach.call(at.parentElement.children, function (other) {
+          if (other !== at && !/^(SCRIPT|STYLE)$/.test(other.tagName)) { other.inert = true; other.hidden = true; }
+        });
+      }
+    };
+    hideRest();
+    // A part's own inline script runs before the body after it is read:
+    // that rest leaves once the whole body is in.
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hideRest, { once: true });
+    Object.assign(part.style, { position: "fixed", inset: "0", margin: "0", border: "0", borderRadius: "0", touchAction: "none" });
+    var fingers = new Map();
+    var last = null;
+    var wheel = function (init) {
+      var under = document.elementFromPoint(init.clientX, init.clientY);
+      (under && part.contains(under) ? under : part).dispatchEvent(new WheelEvent("wheel", Object.assign({ bubbles: true, cancelable: true }, init)));
+    };
+    var track = function (event) {
+      if (event.pointerType !== "touch") return;
+      if (event.type === "pointerup" || event.type === "pointercancel") fingers.delete(event.pointerId);
+      else if (event.type === "pointerdown" || fingers.has(event.pointerId)) fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (fingers.size !== 2) { last = null; return; }
+      var two = Array.from(fingers.values());
+      var now = { d: Math.hypot(two[0].x - two[1].x, two[0].y - two[1].y) || 1, x: (two[0].x + two[1].x) / 2, y: (two[0].y + two[1].y) / 2 };
+      if (last) {
+        wheel({ clientX: now.x, clientY: now.y, deltaX: last.x - now.x, deltaY: last.y - now.y });
+        wheel({ clientX: now.x, clientY: now.y, ctrlKey: true, deltaY: -100 * Math.log(now.d / last.d) });
+      }
+      last = now;
+    };
+    ["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(function (type) { listen.call(part, type, track, true); });
+  };`;
+  const FRAME_FIND_SCRIPT = `
+  // current: the current match's range, where visual mode starts and n moves its end (FRAME_VISUAL_SCRIPT).
+  var finding = { seq: 0, nodes: [], starts: [], current: null };
+  var FIND_SKIP = "script,style,textarea,select,option,noscript,template";
+  var FIND_BLOCK = "p,li,dt,dd,td,th,pre,h1,h2,h3,h4,h5,h6,summary,figcaption,blockquote,legend,label,caption,text,foreignObject,div,section,article,aside,header,footer,nav,main,figure,details,fieldset,table,tr,ul,ol,dl,button";
+  function findShown(element) {
+    if (element.closest(FIND_SKIP)) return false;
+    if (getComputedStyle(element).visibility !== "visible") return false;
+    // Outward from the words: every box on the way is drawn, or only kept
+    // from drawing by a closed folded section, up to one that is drawn.
+    var folded = false;
+    for (var at = element; at; at = at.parentElement) {
+      if (getComputedStyle(at).display === "none") return false;
+      if (at.getClientRects().length) return at === element || folded;
+      var fold = at.parentElement;
+      if (fold && fold.tagName === "DETAILS" && !fold.open && at.tagName !== "SUMMARY") folded = true;
+    }
+    return false;
+  }
+  function readFind(seq) {
+    var walk = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
+    var node, text = "", nodes = [], starts = [], block = null, shown = new Map();
+    while ((node = walk.nextNode())) {
+      var element = node.parentElement;
+      if (!element || !node.data) continue;
+      var ok = shown.get(element);
+      if (ok === undefined) { ok = findShown(element); shown.set(element, ok); }
+      if (!ok) continue;
+      var at = element.closest(FIND_BLOCK);
+      if (nodes.length && at !== block) text += "\\u0000";
+      block = at;
+      nodes.push(node);
+      starts.push(text.length);
+      text += node.data;
+      if (text.length > ${FRAME_FIND_TEXT_MAX}) break;
+    }
+    // The last match holds until this read's mark replaces it, so v started meanwhile still starts on it.
+    finding = { seq: seq, nodes: nodes, starts: starts, current: finding.current, currentSpan: finding.currentSpan };
+    post({ type: "find-text", seq: seq, text: text.slice(0, ${FRAME_FIND_TEXT_MAX}) });
+  }
+  function findRanges(spans) {
+    var ranges = [], nodes = finding.nodes, starts = finding.starts, i = 0, last = -1;
+    for (var k = 0; k < spans.length; k++) {
+      var span = spans[k], range = null;
+      if (Array.isArray(span) && Number.isSafeInteger(span[0]) && Number.isSafeInteger(span[1]) && span[1] > span[0]) {
+        if (span[0] < last) i = 0;
+        last = span[0];
+        while (i < nodes.length && starts[i] + nodes[i].data.length <= span[0]) i++;
+        var j = i;
+        while (j < nodes.length && starts[j] + nodes[j].data.length < span[1]) j++;
+        if (j < nodes.length && span[0] >= starts[i] && span[1] > starts[j] && nodes[i].isConnected && nodes[j].isConnected) {
+          range = document.createRange();
+          try { range.setStart(nodes[i], span[0] - starts[i]); range.setEnd(nodes[j], span[1] - starts[j]); } catch (e) { range = null; }
+          if (range && range.collapsed) range = null;
+        }
+      }
+      ranges.push(range);
+    }
+    return ranges;
+  }
+  function clearFind() {
+    if (globalThis.CSS && CSS.highlights) { CSS.highlights.delete("inf-find"); CSS.highlights.delete("inf-find-current"); }
+  }
+  function markFind(data) {
+    if (!Array.isArray(data.spans) || !data.spans.length) { clearFind(); finding = { seq: 0, nodes: [], starts: [], current: null }; post({ type: "found", seq: data.seq, mark: data.mark }); return; }
+    if (data.seq !== finding.seq) { post({ type: "found", seq: data.seq, mark: data.mark }); return; }
+    // The matches of one read are resolved and drawn once, in one pass; a
+    // step to another match only moves the current one, drawn above them.
+    if (!finding.ranges || finding.ranges.length !== data.spans.length) {
+      finding.ranges = findRanges(data.spans);
+      if (globalThis.CSS && CSS.highlights) {
+        var every = new Highlight();
+        finding.ranges.forEach(function (range) { if (range) every.add(range); });
+        CSS.highlights.set("inf-find", every);
+      }
+    }
+    var current = Number.isSafeInteger(data.current) && data.current >= 0 ? finding.ranges[data.current] || null : null;
+    if (globalThis.CSS && CSS.highlights) {
+      var lit = new Highlight();
+      if (current) lit.add(current);
+      lit.priority = 1;
+      CSS.highlights.set("inf-find-current", lit);
+    }
+    // The window reads the find again, with the same match, when the host
+    // updates the page or the card's presentation draws again (cardFind.ts):
+    // only a step to another match moves visual mode's end.
+    var stepped = String(data.spans[data.current]) !== finding.currentSpan;
+    finding.current = current;
+    finding.currentSpan = current ? String(data.spans[data.current]) : null;
+    if (!current) { post({ type: "found", seq: data.seq, mark: data.mark }); return; }
+    if (visual.on && stepped) visualToMatch(current);
+    var opened = false, ancestor = current.startContainer.parentElement;
+    while (ancestor) { if (ancestor.tagName === "DETAILS" && !ancestor.open) { ancestor.open = true; opened = true; } ancestor = ancestor.parentElement; }
+    if (opened) resize();
+    requestAnimationFrame(function () {
+      var rect = current.getBoundingClientRect();
+      post({ type: "found", seq: data.seq, mark: data.mark, top: Math.max(0, rect.top + window.scrollY), height: Math.max(0, rect.height) });
+    });
+  }
+  var findStyle = document.createElement("style");
+  findStyle.textContent = "::highlight(inf-find){background:var(--accent-dim)}::highlight(inf-find-current){background:var(--accent);color:var(--bg-0)}";
+  document.head.appendChild(findStyle);
+`;
+  const FRAME_QUESTION_SCRIPT = `  // Moving between the body's questions (docs/keyboard.md, "Moving between a
+  // card's questions"): each question with a control a person can reach, in
+  // the order the body asks them. A preview's staged settings have none.
+  function reachable(control) {
+    if (control.closest("[inert]") || control.matches(":disabled") || kindOf(control) === "hidden" || getComputedStyle(control).visibility !== "visible") return false;
+    if (!boxless(control)) return true;
+    // A folded section can be opened on landing, but not a control hidden independently of it.
+    if (!control.closest("details:not([open])")) return false;
+    for (var node = control; node; node = node.parentElement) {
+      if (node.hidden || getComputedStyle(node).display === "none") return false;
+    }
+    return true;
+  }
+  function askable(groups) {
+    return (groups || questions()).filter(function (group) { return group.controls.some(reachable); });
+  }
+  // The Something else row whose field this is, and its question.
+  function rowOfField(field) {
+    var found = null;
+    questions().forEach(function (group) {
+      writeInRows(group).forEach(function (row) { if (form.fields.get(row) === field) found = { group: group, row: row }; });
+    });
+    return found;
+  }
+  function questionAt(element) {
+    if (!element || element.nodeType !== 1 || !element.hasAttribute) return null;
+    if (element.hasAttribute("data-inf-write-in-field")) {
+      var owned = rowOfField(element);
+      return owned ? owned.group.name : null;
+    }
+    var kind = element.name ? kindOf(element) : "";
+    return kind && kind !== "hidden" ? element.name : null;
+  }
+  // A step lands on the picked option, else the Recommended one, else the
+  // question's first control; a picked Something else lands on its row.
+  // Landing picks nothing.
+  function landing(group) {
+    var reach = group.controls.filter(reachable);
+    var picked = reach.find(function (control) {
+      var kind = kindOf(control);
+      return (kind === "radio" || kind === "checkbox") && control.checked;
+    });
+    return picked || reach.find(function (control) { return control.hasAttribute("data-inf-recommended"); }) || reach[0];
+  }
+  function stepQuestion(step, unpicked, wrap, restart, keyboard, seq) {
+    var list = askable();
+    var answer = { type: "questioned" };
+    if (seq) answer.seq = seq;
+    if (!list.length) { post(answer); return; }
+    var name = restart ? null : questionAt(document.activeElement) || form.current;
+    var at = -1;
+    for (var i = 0; i < list.length; i++) if (list[i].name === name) at = i;
+    var to;
+    if (unpicked) {
+      to = 0;
+      for (var n = 1; n <= list.length; n++) {
+        var index = (at + n + list.length) % list.length;
+        if (!hasAnswer(answerOf(list[index]))) { to = index; break; }
+      }
+    } else if (at < 0) to = step > 0 ? 0 : list.length - 1;
+    else {
+      to = at + step;
+      if (to >= list.length) {
+        if (!wrap) { answer.end = true; post(answer); return; }
+        to = 0;
+      }
+      if (to < 0) to = wrap ? list.length - 1 : 0;
+    }
+    var group = list[to];
+    form.current = group.name;
+    var control = landing(group);
+    // A plan's careful ticks are one group that holds every part's row, so a
+    // step there shows the row it lands in (docs/task-graph.md).
+    var box = holderOf(control) || control;
+    var row = control.closest("[data-inf-plan-part]");
+    if (row && box.contains(row)) box = row;
+    for (var ancestor = control.parentElement; ancestor; ancestor = ancestor.parentElement) if (ancestor.tagName === "DETAILS") ancestor.open = true;
+    if (keyboard) control.focus({ preventScroll: true });
+    resize();
+    requestAnimationFrame(function () {
+      document.querySelectorAll("[data-inf-revision-highlight]").forEach(function (el) { el.removeAttribute("data-inf-revision-highlight"); });
+      box.setAttribute("data-inf-revision-highlight", "");
+      setTimeout(function () { box.removeAttribute("data-inf-revision-highlight"); }, 1000);
+      var rect = box.getBoundingClientRect();
+      answer.top = Math.max(0, rect.top + window.scrollY);
+      answer.height = rect.height;
+      post(answer);
+    });
+  }
+  // A question's key the phone's web view did not deliver: pressed on the
+  // focused question control, where the keys below take it.
+  function pressQuestionKey(key, shift) {
+    if (typeof key !== "string" || !/^([1-9]|Enter)$/.test(key) || !document.hasFocus()) return;
+    var target = document.activeElement;
+    if (!questionAt(target) || target.hasAttribute("data-inf-write-in-field")) return;
+    var init = { key: key, code: key === "Enter" ? "Enter" : "Digit" + key, shiftKey: shift, bubbles: true, cancelable: true, composed: true };
+    target.dispatchEvent(new KeyboardEvent("keydown", init));
+    target.dispatchEvent(new KeyboardEvent("keyup", init));
+  }
+  // The send key, ⌘Enter or Ctrl+Enter, sends the card's reply from a
+  // question (docs/keyboard.md, "Moving between a card's questions"). Heard
+  // at capture, before any script of the body's, and offered back after
+  // every handler, whether it asks to send or not: the main process takes
+  // each native press back once, so none waits for an offer the body makes
+  // up. It asks only from a named question still open to answers, and only
+  // for a key nothing in the body used, that no input method composed and
+  // that is not a held key's repeat. The window then sends only a press the
+  // main process saw in this frame while it held the window's focus.
+  // The event's readings, the timer and the post are the ones the bridge
+  // held from its start (\`host\`, as for "focused"), so a body's script
+  // cannot hold the offer back to spend the press later.
+  var later = setTimeout;
+  var sendReads = {};
+  [[Event.prototype, ["target", "defaultPrevented"]], [KeyboardEvent.prototype, ["key", "code", "metaKey", "ctrlKey", "altKey", "shiftKey", "isComposing", "keyCode", "repeat"]]].forEach(function (pair) {
+    pair[1].forEach(function (name) { sendReads[name] = Object.getOwnPropertyDescriptor(pair[0], name).get; });
+  });
+  window.addEventListener("keydown", function (event) {
+    function read(name) { return apply(sendReads[name], event, []); }
+    if (!event.isTrusted || read("key") !== "Enter" || !(read("metaKey") || read("ctrlKey")) || read("altKey") || read("shiftKey")) return;
+    var target = read("target");
+    var press = { key: "Enter", code: read("code"), meta: read("metaKey"), ctrl: read("ctrlKey"), alt: false, shift: false, composing: read("isComposing"), repeat: read("repeat") };
+    var held = press.composing || read("keyCode") === 229 || press.repeat;
+    apply(later, window, [function () {
+      var name = questionAt(target);
+      var asks = !read("defaultPrevented") && !held && !form.locked && document.hasFocus() &&
+        !!name && askable().some(function (group) { return group.name === name; });
+      host.postMessage({ fm: VERSION, type: "send", document: documentId, asks: asks, press: press }, "*");
+    }]);
+  }, true);
+  // Whether focus rests on a question, for Chat to name the send key there.
+  var asking = false;
+  function sayAsking() {
+    var now = document.hasFocus() && !!questionAt(document.activeElement);
+    if (now === asking) return;
+    asking = now;
+    post({ type: "asking", asking: now });
+  }
+  document.addEventListener("focusin", sayAsking, true);
+  document.addEventListener("focusout", function () { queueMicrotask(sayAsking); }, true);
+  window.addEventListener("blur", sayAsking, true);
+  // The question last focused or touched is the one a step starts from.
+  ["focusin", "change"].forEach(function (type) {
+    document.addEventListener(type, function (event) {
+      var name = questionAt(event.target);
+      if (name) form.current = name;
+    }, true);
+  });
+  // After the body's own handlers, on a question's control: Enter takes the
+  // option it rests on and goes to the next question, Shift+Enter goes back
+  // and takes nothing, 1 to 9 take that option, and the arrows move between
+  // checkboxes without ticking them. A multi-line field keeps Enter for a
+  // new line; Up from a Something else field's first line goes to its row.
+  document.addEventListener("keydown", function (event) {
+    if (event.defaultPrevented || event.isComposing || event.metaKey || event.ctrlKey || event.altKey || form.locked) return;
+    var target = event.target;
+    if (!target || target.nodeType !== 1 || !target.hasAttribute) return;
+    if (target.hasAttribute("data-inf-write-in-field")) {
+      if (event.key !== "ArrowUp" || event.shiftKey || target.selectionStart !== 0 || target.selectionEnd !== 0) return;
+      var owned = rowOfField(target);
+      if (owned && owned.row.tagName !== "OPTION" && reachable(owned.row)) { event.preventDefault(); owned.row.focus(); }
+      return;
+    }
+    var kind = target.name ? kindOf(target) : "";
+    if (!kind || kind === "hidden" || target.tagName === "TEXTAREA") return;
+    if (event.key === "Enter") {
+      event.preventDefault();
+      if (event.repeat) return;
+      if (!event.shiftKey && kind === "radio" && !target.checked) {
+        target.click();
+        // A Something else row waits for its words in the field it opened.
+        if (isWriteIn(target)) return;
+      }
+      stepQuestion(event.shiftKey ? -1 : 1, false, false, false, true, 0);
+      return;
+    }
+    if (event.shiftKey || (kind !== "radio" && kind !== "checkbox")) return;
+    var options = [];
+    var all = document.getElementsByName(target.name);
+    for (var i = 0; i < all.length; i++) if (kindOf(all[i]) === kind && reachable(all[i])) options.push(all[i]);
+    if (event.key.length === 1 && event.key >= "1" && event.key <= "9") {
+      var option = options[Number(event.key) - 1];
+      if (!option) return;
+      event.preventDefault();
+      if (event.repeat) return;
+      option.focus();
+      if (kind === "checkbox" || !option.checked) option.click();
+      return;
+    }
+    var moves = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+    if (kind !== "checkbox" || !Object.prototype.hasOwnProperty.call(moves, event.key)) return;
+    var from = options.indexOf(target);
+    if (from < 0 || options.length < 2) return;
+    event.preventDefault();
+    options[(from + moves[event.key] + options.length) % options.length].focus();
+  });`;
+  const FRAME_TAG_SCRIPT = `  // A question the captain may skip (INF-4425): not required, with an option
+  // its author marked, on every card whatever its shape (INF-8777). A skip
+  // sends that option, so the app tags it Default rather than Recommended.
+  function skippable(group) {
+    return !group.required && !group.staged && tagged(group);
+  }
+  // Nothing picked or written in it, and never changed by the captain: a
+  // checkbox question emptied by hand is touched, and sends none.
+  function untouched(group) {
+    if (form.touched[group.name] || pickedWriteIn(group)) return false;
+    return !group.controls.some(function (control) {
+      var kind = kindOf(control);
+      if (kind === "radio" || kind === "checkbox") return control.checked;
+      if (kind === "select") return Array.prototype.some.call(control.options, function (option) { return option.selected && option.value !== ""; });
+      return false;
+    });
+  }
+  function skipped(group) {
+    return skippable(group) && untouched(group);
+  }
+  // The captain's first tick in a checkbox question they may skip adds to
+  // its Default rather than replacing it: a skip would have sent every
+  // Default row, so the first tick ticks them too, where the captain sees
+  // them and can untick any, so no tick silently drops a Default row.
+  function keepDefaults(target) {
+    if (kindOf(target) !== "checkbox" || !target.checked || form.touched[target.name]) return;
+    var group = questions().find(function (group) { return group.name === target.name; });
+    if (!group || !skippable(group)) return;
+    var first = !group.controls.some(function (control) { return control !== target && kindOf(control) === "checkbox" && control.checked; });
+    if (!first) return;
+    group.controls.forEach(function (control) {
+      if (kindOf(control) === "checkbox" && control.hasAttribute("data-inf-recommended")) control.checked = true;
+    });
+  }
+  // The app's own lines under a select, As built first, then Recommended.
+  var SELECT_TAGS = ["data-inf-as-built", "data-inf-recommendation"];
+  function isSelectTag(element) {
+    return element && SELECT_TAGS.some(function (attribute) { return element.hasAttribute(attribute); });
+  }
+  function tagSelect(select, mark, attribute, word) {
+    var options = Array.from(select.options).filter(function (option) { return option.hasAttribute(mark); });
+    var tag = null;
+    var end = select;
+    for (var next = select.nextElementSibling; isSelectTag(next); next = next.nextElementSibling) {
+      if (next.hasAttribute(attribute)) tag = next;
+      end = next;
+    }
+    if (!tag) {
+      if (!options.length) return;
+      tag = document.createElement("span");
+      tag.setAttribute(attribute, "");
+      (attribute === SELECT_TAGS[0] ? select : end).after(tag);
+    }
+    var text = options.length ? word + ": " + options.map(words).join(", ") : "";
+    if (tag.textContent !== text) tag.textContent = text;
+  }
+  // Recommended is the author's pick; As built (data-inf-current) is what the
+  // code does now. Both only tag: neither picks an option nor joins the
+  // answer. On a question the captain may skip, the author's pick is its
+  // Default (INF-4425): what a skip sends, drawn as a hollow ring while the
+  // question is untouched. A past card shows the ring nowhere, and keeps its
+  // tags when it is dressed again after its controls are locked.
+  function tagRecommendations() {
+    var groups = {};
+    questions(form.locked).forEach(function (group) { groups[group.name] = group; });
+    function label(control, mark, on) {
+      Array.from(control.labels || []).forEach(function (owner) {
+        if (on && !owner.hasAttribute(mark)) owner.setAttribute(mark, "");
+        else if (!on && owner.hasAttribute(mark)) owner.removeAttribute(mark);
+        else return;
+        rename(control);
+      });
+    }
+    // A tag is its label's ::after text, part of the control's accessible
+    // name. Chromium (Android System WebView 133 at least) does not name a
+    // control again when the ::after of a label wrapping it changes, so a tag
+    // landing after the frame's first accessibility pass stays out of what a
+    // screen reader hears until something else touches the control. An
+    // attribute change on the control itself makes Chromium name it again;
+    // aria-busy, flipped and put back in one task, leaves it as it was.
+    function rename(control) {
+      var busy = control.getAttribute("aria-busy");
+      control.setAttribute("aria-busy", busy === "true" ? "false" : "true");
+      if (busy === null) control.removeAttribute("aria-busy");
+      else control.setAttribute("aria-busy", busy);
+    }
+    document.querySelectorAll("input[data-inf-current]:is([type=radio], [type=checkbox])").forEach(function (control) {
+      label(control, "data-inf-current-label", true);
+    });
+    document.querySelectorAll("input:is([type=radio], [type=checkbox])").forEach(function (control) {
+      var marked = control.hasAttribute("data-inf-recommended");
+      var group = groups[control.name];
+      var asDefault = marked && Boolean(group) && skippable(group);
+      label(control, "data-inf-recommended-label", marked && !asDefault);
+      label(control, "data-inf-default-label", asDefault);
+      var ring = asDefault && !form.locked && untouched(group);
+      if (ring !== control.hasAttribute("data-inf-default-ring")) control.toggleAttribute("data-inf-default-ring", ring);
+    });
+    document.querySelectorAll("select").forEach(function (select) {
+      var group = groups[select.name];
+      tagSelect(select, "data-inf-current", "data-inf-as-built", ${JSON.stringify(AS_BUILT_WORDS)});
+      tagSelect(select, "data-inf-recommended", "data-inf-recommendation", group && skippable(group) ? ${JSON.stringify(DEFAULT_WORDS)} : "Recommended");
+    });
+    tagTradeoffs();
+  }
+  // The tradeoff chart (docs/card-authoring.md, "The tradeoff chart"): each
+  // option's mark on it follows the option it stands for - filled while that
+  // option is picked, and its Recommended pill worded Default where the
+  // option's own is. The marks come drawn from the markup; only these two
+  // states are the script's.
+  function tradeoffChoice(mark) {
+    var value = mark.getAttribute("data-inf-tradeoff-pick");
+    var scope = mark.closest("fieldset") || document;
+    return Array.from(scope.querySelectorAll("input:is([type=radio], [type=checkbox])")).find(function (control) {
+      return control.value === value;
+    }) || null;
+  }
+  function tagTradeoffs() {
+    document.querySelectorAll("[data-inf-tradeoff-pick]").forEach(function (mark) {
+      var control = tradeoffChoice(mark);
+      var picked = Boolean(control && control.checked);
+      if (picked !== mark.hasAttribute("data-inf-tradeoff-picked")) mark.toggleAttribute("data-inf-tradeoff-picked", picked);
+      var asDefault = Boolean(control && Array.from(control.labels || []).some(function (owner) { return owner.hasAttribute("data-inf-default-label"); }));
+      if (asDefault !== mark.hasAttribute("data-inf-tradeoff-default")) mark.toggleAttribute("data-inf-tradeoff-default", asDefault);
+      var focused = Boolean(control && control === document.activeElement && control.matches(":focus-visible"));
+      if (focused !== mark.hasAttribute("data-inf-tradeoff-focused")) mark.toggleAttribute("data-inf-tradeoff-focused", focused);
+    });
+  }
+  // A press on an option's mark picks the option, as a press on its row
+  // would; the option's own control stays the keyboard's way to it.
+  function pickTradeoff(event) {
+    var mark = event.target && event.target.closest ? event.target.closest("[data-inf-tradeoff-pick]") : null;
+    if (!mark || form.locked) return;
+    var control = tradeoffChoice(mark);
+    if (!control || control.disabled) return;
+    if (control.type === "radio" && control.checked) return;
+    control.click();
+  }
+  // The words of the option a skip sends, as a pick of it would read.
+  function defaultLabel(group, value) {
+    for (var i = 0; i < group.controls.length; i++) {
+      var control = group.controls[i];
+      var kind = kindOf(control);
+      if ((kind === "radio" || kind === "checkbox") && control.value === value) return labelOf(control);
+      if (kind === "select") {
+        for (var j = 0; j < control.options.length; j++) if (control.options[j].value === value) return words(control.options[j]);
+      }
+    }
+    return "";
+  }`;
+  const FRAME_FORM_SCRIPT = `  function kindOf(control) {
+    if (control.tagName === "SELECT") return "select";
+    if (control.tagName === "TEXTAREA") return "text";
+    var type = (control.getAttribute("type") || "text").toLowerCase();
+    if (type === "radio" || type === "checkbox" || type === "hidden") return type;
+    if (type === "submit" || type === "button" || type === "reset" || type === "image" || type === "file") return "";
+    return "text";
+  }
+  function words(node) {
+    return (node.textContent || "").replace(/\\s+/g, " ").trim().slice(0, 500);
+  }
+  function labelOf(control) {
+    var parts = [];
+    for (var i = 0; control.labels && i < control.labels.length; i++) parts.push(words(control.labels[i]));
+    return parts.join(" ").trim();
+  }
+  // A locked past card disables every control, so its own dressing asks
+  // for the disabled ones too.
+  function questions(withDisabled) {
+    var list = [];
+    var byName = {};
+    var controls = document.querySelectorAll("input[name], select[name], textarea[name]");
+    for (var i = 0; i < controls.length; i++) {
+      var control = controls[i];
+      var kind = kindOf(control);
+      if (!kind || (control.disabled && !withDisabled) || !control.name) continue;
+      if (kind === "hidden" && !form.first.has(control)) form.first.set(control, control.value);
+      var group = byName[control.name];
+      if (!group) {
+        group = byName[control.name] = { name: control.name, controls: [], required: false };
+        list.push(group);
+      }
+      group.controls.push(control);
+      if (control.required) group.required = true;
+    }
+    for (var name in form.staged) {
+      if (!byName[name]) {
+        byName[name] = { name: name, controls: [], required: false };
+        list.push(byName[name]);
+      }
+      byName[name].staged = true;
+    }
+    return list;
+  }
+  function recommended(control, fallback) {
+    var owner = control.tagName === "OPTION" ? control.closest("select") : control;
+    var marked = owner.tagName === "SELECT"
+      ? owner.querySelector("option[data-inf-recommended]")
+      : document.querySelector('input[name="' + CSS.escape(control.name) + '"][data-inf-recommended]');
+    return marked ? control.hasAttribute("data-inf-recommended") : fallback;
+  }
+  // A question's Something else row (FI3-1002): the author writes it as one
+  // more radio or checkbox of the question, or an <option> of its select,
+  // marked data-inf-write-in. It is never an option value: once picked the
+  // app opens a text field under it, and the words in it are the answer.
+  function isWriteIn(control) {
+    return control.hasAttribute("data-inf-write-in");
+  }
+  function rowPicked(row) {
+    return row.tagName === "OPTION" ? row.selected : row.checked;
+  }
+  function writeInRows(group) {
+    var rows = [];
+    group.controls.forEach(function (control) {
+      var kind = kindOf(control);
+      if ((kind === "radio" || kind === "checkbox") && isWriteIn(control)) rows.push(control);
+      else if (kind === "select") {
+        for (var i = 0; i < control.options.length; i++) if (isWriteIn(control.options[i])) rows.push(control.options[i]);
+      }
+    });
+    return rows;
+  }
+  function pickedWriteIn(group) {
+    return writeInRows(group).find(rowPicked) || null;
+  }
+  function writtenOf(row) {
+    var field = row && form.fields.get(row);
+    return field && rowPicked(row) ? field.value.trim().slice(0, WRITTEN_MAX) : "";
+  }
+  // A skip's Default is what the card proposed, never the captain's answer.
+  function hasAnswer(answer) {
+    return !answer.skipped && (answer.values.length > 0 || answer.written !== undefined);
+  }
+  function focusUnpicked() {
+    var group = questions().find(function (group) { return group.required && !hasAnswer(answerOf(group)); });
+    if (!group) return;
+    // A picked Something else with nothing written: its field is what waits.
+    var field = form.fields.get(pickedWriteIn(group));
+    var control = field && !field.hidden ? field : group.controls.find(function (control) { return !control.disabled && !boxless(control); });
+    if (control) { control.focus(); control.scrollIntoView({ block: "center", behavior: "smooth" }); }
+  }
+${FRAME_QUESTION_SCRIPT}
+  // A question that recommends rather than pre-picks: nothing is chosen
+  // until the captain chooses, so any answer it has is the captain's pick.
+  function tagged(group) {
+    return group.controls.some(function (control) { return control.hasAttribute("data-inf-recommended") || (kindOf(control) === "select" && control.querySelector("option[data-inf-recommended]")); });
+  }
+  function answerOf(group) {
+    if (group.staged) return { name: group.name, values: [form.staged[group.name]], changed: true, json: true };
+    if (form.unshown[group.name]) return form.unshown[group.name];
+    var values = [];
+    var labels = [];
+    var proposed = [];
+    function pick(value, label) {
+      if (value === "") return;
+      values.push(value);
+      labels.push(label);
+    }
+    // An option with no words bound to it is named by its value: the value
+    // is still the card's words, never a typed answer, so it keeps a label.
+    function choose(value, label) {
+      pick(value, label || value);
+    }
+    group.controls.forEach(function (control) {
+      var kind = kindOf(control);
+      if (kind === "radio" || kind === "checkbox") {
+        if (isWriteIn(control)) return;
+        if (control.checked) choose(control.value, labelOf(control));
+        if (recommended(control, control.defaultChecked) && control.value !== "") proposed.push(control.value);
+      } else if (kind === "select") {
+        var marked = false;
+        for (var i = 0; i < control.options.length; i++) {
+          var option = control.options[i];
+          if (isWriteIn(option)) continue;
+          if (option.selected) choose(option.value, words(option));
+          if (recommended(option, option.defaultSelected)) {
+            marked = true;
+            if (option.value !== "") proposed.push(option.value);
+          }
+        }
+        var first = control.options[0];
+        if (!marked && !control.multiple && first && first.value !== "" && !isWriteIn(first)) proposed.push(first.value);
+      } else {
+        pick(control.value, "");
+        var initial = kind === "hidden" ? form.first.get(control) : control.defaultValue;
+        if (initial) proposed.push(initial);
+      }
+    });
+    // The captain's own words are never what the author proposed.
+    var written = writtenOf(pickedWriteIn(group));
+    var changed = written !== "" || ((!tagged(group) || values.length > 0 || (form.touched[group.name] === true && group.controls.some(function (control) { return kindOf(control) === "checkbox"; }))) && JSON.stringify(values.slice().sort()) !== JSON.stringify(proposed.slice().sort()));
+    var answer = { name: group.name, values: values, changed: changed };
+    // A question the captain may skip and left untouched sends its Default
+    // (INF-4425), marked as a skip: every reader words it from this fact.
+    if (skipped(group)) {
+      answer = { name: group.name, values: proposed.slice(), changed: false, skipped: true };
+      labels = proposed.map(function (value) { return defaultLabel(group, value); });
+    }
+    if (labels.some(function (label) { return label !== ""; })) answer.labels = labels;
+    if (written) answer.written = written;
+    return answer;
+  }
+  function wording(text) {
+    var whole = (text || "").replace(/\\s+/g, " ").trim();
+    return { text: whole.slice(0, LABEL_MAX), cut: whole.length > LABEL_MAX };
+  }
+  // A node's own words: the text of a control it wraps - a select's
+  // options, a textarea's default - is an answer, never the question.
+  function spoken(node) {
+    var copy = node.cloneNode(true);
+    var inner = copy.querySelectorAll("select, textarea, script, style");
+    for (var i = 0; i < inner.length; i++) inner[i].remove();
+    return copy.textContent || "";
+  }
+  function byIds(ids) {
+    var parts = [];
+    (ids || "").split(/\\s+/).forEach(function (id) {
+      var node = id ? document.getElementById(id) : null;
+      if (node) parts.push(spoken(node));
+    });
+    return parts.join(" ");
+  }
+  function ownWording(node) {
+    if (node.hasAttribute("aria-labelledby")) return { raw: byIds(node.getAttribute("aria-labelledby")), basis: "labelledby" };
+    if (node.hasAttribute("aria-label")) return { raw: node.getAttribute("aria-label"), basis: "aria-label" };
+    if (node.tagName === "FIELDSET") {
+      for (var i = 0; i < node.children.length; i++) {
+        if (node.children[i].tagName === "LEGEND") return { raw: spoken(node.children[i]), basis: "legend" };
+      }
+    }
+    return null;
+  }
+  function holderOf(control) {
+    for (var node = control.parentElement; node && node !== document.body; node = node.parentElement) {
+      var role = node.getAttribute("role");
+      if (node.tagName === "FIELDSET" || role === "group" || role === "radiogroup") return node;
+    }
+    return null;
+  }
+  function promptOf(controls, lone) {
+    if (lone) {
+      var own = ownWording(controls[0]);
+      if (own && own.raw) return own;
+      var bound = [];
+      for (var i = 0; controls[0].labels && i < controls[0].labels.length; i++) bound.push(spoken(controls[0].labels[i]));
+      if (bound.join("").trim()) return { raw: bound.join(" "), basis: "label" };
+    }
+    var holders = controls.map(holderOf);
+    var holder = holders[0];
+    if (holders.every(function (each) { return each === holder; })) {
+      if (holder) return ownWording(holder) || { gap: "no-prompt" };
+    } else if (holders.some(function (each) { return each; })) return { gap: "conflicting-prompt" };
+    var first = controls.map(function (control) { return (control.getAttribute("aria-labelledby") || "").split(/\\s+/)[0]; });
+    if (!lone && first[0] && first.every(function (id) { return id === first[0]; })) return { raw: byIds(first[0]), basis: "labelledby" };
+    return { gap: "no-prompt" };
+  }
+  function boxless(node) {
+    return node.hidden || node.getClientRects().length === 0;
+  }
+  function defineQuestion(group) {
+    var gaps = [];
+    function gap(name) { if (gaps.indexOf(name) < 0) gaps.push(name); }
+    function label(text) {
+      var read = wording(text);
+      if (read.cut) gap("label-truncated");
+      return read.text || null;
+    }
+    var definition = { name: group.name, kind: "opaque", control: "staged", prompt: null, promptBasis: null, options: [], defaultBasis: "none", required: group.required, gaps: gaps, complete: false };
+    if (group.staged) {
+      gap("opaque");
+      return definition;
+    }
+    var all = [];
+    var named = document.getElementsByName(group.name);
+    for (var i = 0; i < named.length; i++) if (kindOf(named[i])) all.push(named[i]);
+    var kinds = [];
+    group.controls.forEach(function (control) {
+      var kind = kindOf(control);
+      if (kinds.indexOf(kind) < 0) kinds.push(kind);
+    });
+    var kind = kinds.length === 1 ? kinds[0] : "mixed";
+    var first = group.controls[0];
+    if (kind === "mixed") {
+      gap("mixed-controls");
+      definition.control = "mixed";
+    } else if (kind === "hidden") {
+      definition.control = "hidden";
+      if (form.first.get(first)) definition.defaultBasis = "authored";
+    } else if (kind === "radio" || kind === "checkbox") {
+      definition.control = kind;
+      definition.kind = kind === "radio" ? "single" : "multiple";
+      all.forEach(function (control) {
+        if (kindOf(control) !== kind) return;
+        if (isWriteIn(control)) {
+          definition.writeIn = true;
+          return;
+        }
+        definition.options.push({ value: control.value, label: label(labelOf(control)), authoredDefault: recommended(control, control.defaultChecked), disabled: control.disabled, hidden: boxless(control) });
+      });
+      if (definition.options.some(function (option) { return option.authoredDefault; })) definition.defaultBasis = "authored";
+    } else if (kind === "select") {
+      definition.control = first.multiple ? "select-multiple" : "select";
+      definition.kind = first.multiple ? "multiple" : "single";
+      group.controls.forEach(function (control) {
+        for (var i = 0; i < control.options.length; i++) {
+          var option = control.options[i];
+          if (isWriteIn(option)) {
+            definition.writeIn = true;
+            continue;
+          }
+          definition.options.push({ value: option.value, label: label(option.textContent), authoredDefault: recommended(option, option.defaultSelected), disabled: option.disabled, hidden: option.hidden });
+        }
+      });
+      if (definition.options.some(function (option) { return option.authoredDefault; })) definition.defaultBasis = "authored";
+      else if (!first.multiple && first.options[0] && first.options[0].value !== "") definition.defaultBasis = "implicit-first";
+    } else {
+      definition.control = first.tagName === "TEXTAREA" ? "textarea" : "text";
+      definition.kind = "text";
+      if (group.controls.some(function (control) { return control.defaultValue; })) definition.defaultBasis = "authored";
+    }
+    if (definition.kind === "opaque") {
+      gap("opaque");
+      return definition;
+    }
+    var values = definition.options.map(function (option) { return option.value; });
+    if (values.some(function (value, index) { return values.indexOf(value) !== index; })) gap("duplicate-values");
+    var lone = group.controls.length === 1 && (kind === "text" || kind === "select");
+    var prompt = promptOf(group.controls, lone);
+    if (prompt.gap || !wording(prompt.raw).text) gap(prompt.gap || "no-prompt");
+    else {
+      definition.prompt = label(prompt.raw);
+      definition.promptBasis = prompt.basis;
+    }
+    definition.complete = gaps.length === 0;
+    return definition;
+  }
+  function refreshSteps() {
+    if (!form.on) return;
+    var steps = askable().length;
+    if (steps !== form.steps) readForm(undefined, steps);
+  }
+  function readForm(seq, steps) {
+    var answers = [];
+    var answered = 0;
+    var changed = 0;
+    var picked = 0;
+    var defaults = 0;
+    var groups = questions();
+    groups.forEach(function (group) {
+      var answer = answerOf(group);
+      answers.push(answer);
+      if (answer.skipped) defaults += 1;
+      if (!group.required || hasAnswer(answer)) answered += 1;
+      if (answer.changed) changed += 1;
+      // The captain's own answers, which a close would lose: a change from
+      // the author's proposal, a pick where the author only recommended, or
+      // words written under Something else. An untouched prefilled field or
+      // authored default is not one.
+      if (tagged(group) ? hasAnswer(answer) : answer.changed) picked += 1;
+    });
+    form.steps = steps === undefined ? askable(groups).length : steps;
+    var message = { type: "answers", answered: answered, of: answers.length, steps: form.steps, changed: changed, picked: picked, defaults: defaults, answers: answers };
+    var key = JSON.stringify(message);
+    if (seq === undefined && key === form.last) return;
+    form.last = key;
+    if (seq !== undefined) {
+      message.seq = seq;
+      // What the questions offered rides only the reading a footer click
+      // asked for, never a draft (docs/card-evidence.md).
+      try {
+        var defined = groups.map(defineQuestion);
+        if (new TextEncoder().encode(JSON.stringify(defined)).byteLength > QUESTIONS_MAX_BYTES) message.questionsGap = "too-large";
+        else message.questions = defined;
+      } catch (error) {
+        message.questionsGap = "invalid";
+      }
+    }
+    post(message);
+  }
+  // The question the captain is typing in now: a text field of it, or its
+  // Something else field, holds focus in a document that has it. A pick
+  // under focus is no typing, and takes another window's change at once.
+  function typingIn(group) {
+    var focused = document.activeElement;
+    if (!focused || !document.hasFocus()) return false;
+    // A preview's setting has no control of its own: any field the preview
+    // takes words in holds it while the captain types there.
+    if (group.staged) return takesWords(focused);
+    if (group.controls.indexOf(focused) >= 0) return kindOf(focused) === "text";
+    return writeInRows(group).some(function (row) { return form.fields.get(row) === focused; });
+  }
+  function takesWords(element) {
+    return element.isContentEditable || (/^(INPUT|TEXTAREA)$/.test(element.tagName) && kindOf(element) === "text" && element.type !== "range" && element.type !== "color");
+  }
+  // Another window's change to a question being typed in waits, with the
+  // question's answer it arrived over, until typing there stops; the
+  // captain's own words since then keep it from showing.
+  function settleWaiting() {
+    var names = Object.keys(form.waiting);
+    if (names.length === 0 || form.locked) return;
+    var byName = {};
+    questions().forEach(function (group) { byName[group.name] = group; });
+    var due = [];
+    names.forEach(function (name) {
+      var group = byName[name];
+      if (group && typingIn(group)) return;
+      var waiting = form.waiting[name];
+      delete form.waiting[name];
+      if (group && JSON.stringify(answerOf(group)) === waiting.over) due.push(waiting.answer);
+    });
+    if (due.length > 0) fillForm(due, true);
+  }
+  // A draft by name: a new document's (\`live\` false), or another window's
+  // change to the body on screen (\`live\` true), which waits on the
+  // question being typed in and takes back a field emptied to its proposal.
+  function fillForm(answers, live) {
+    var byName = {};
+    questions().forEach(function (group) { byName[group.name] = group; });
+    var touched = [];
+    var applied = [];
+    var unshown = false;
+    answers.forEach(function (answer) {
+      if (!answer || !Array.isArray(answer.values)) return;
+      var group = byName[answer.name];
+      if (answer.json) {
+        // A preview's setting goes through the preview's own controls, by
+        // the function it staged the setting with, as if the captain set
+        // them; a preview that gave none keeps what it shows and sends.
+        var apply = form.appliers[answer.name];
+        if (!apply || typeof answer.values[0] !== "string") return;
+        if (live) delete form.waiting[answer.name];
+        if (live && group && typingIn(group)) {
+          // Words the captain types in the preview after this arrived are
+          // theirs, even where the preview stages them only later.
+          form.waiting[answer.name] = { answer: answer, over: JSON.stringify(answerOf(group)), staged: true };
+          return;
+        }
+        // What a press sends is only what the preview stages from it: one
+        // that refuses or fails on the setting keeps its own.
+        try {
+          applied.push({ apply: apply, value: JSON.parse(answer.values[0]) });
+        } catch (error) {}
+        return;
+      }
+      if (!group || group.staged) return;
+      if (live) delete form.waiting[answer.name];
+      if (live && typingIn(group)) {
+        form.waiting[answer.name] = { answer: answer, over: JSON.stringify(answerOf(group)) };
+        return;
+      }
+      delete form.unshown[answer.name];
+      // A skip is the card's own proposal: a live form leaves the question
+      // untouched, so it still shows and sends its Default; a past card
+      // draws the Default the skip sent.
+      if (answer.skipped && !form.locked) return;
+      if (!live && !answer.changed && group.controls.every(function (control) { var kind = kindOf(control); return kind === "text" || kind === "hidden"; })) return;
+      var values = answer.values.map(String);
+      // A restored change the captain made is still the captain's: an
+      // emptied checkbox question stays touched, so its default comes back
+      // neither as a ring nor as what a skip sends.
+      if (!answer.skipped && (answer.changed || values.length > 0)) form.touched[answer.name] = true;
+      // Words written under Something else come back under the new body's
+      // own Something else row; a body with none leaves them at its proposal.
+      var written = typeof answer.written === "string" ? answer.written : "";
+      var row = written ? writeInRows(group)[0] || null : null;
+      if (written && !row && values.length === 0) return;
+      var offered = group.controls.some(function (control) {
+        var kind = kindOf(control);
+        if (kind === "text" || kind === "hidden") return true;
+        if (kind !== "select") return values.indexOf(control.value) >= 0;
+        for (var i = 0; i < control.options.length; i++) {
+          if (values.indexOf(control.options[i].value) >= 0) return true;
+        }
+        return false;
+      });
+      if (values.length > 0 && !offered) {
+        // Another window's or the app's answer this body cannot show, such as
+        // a revised card's new option reaching the earlier body still on
+        // screen: its readings carry that answer until the captain touches
+        // the question, so they never send the earlier pick back as theirs.
+        if (live) {
+          form.unshown[answer.name] = answer;
+          unshown = true;
+        }
+        return;
+      }
+      var next = 0;
+      group.controls.forEach(function (control) {
+        var kind = kindOf(control);
+        if (kind === "radio" || kind === "checkbox") control.checked = isWriteIn(control) ? control === row : values.indexOf(control.value) >= 0;
+        else if (kind === "select") {
+          for (var i = 0; i < control.options.length; i++) {
+            var option = control.options[i];
+            option.selected = isWriteIn(option) ? option === row : values.indexOf(option.value) >= 0;
+          }
+        } else control.value = values[next++] || "";
+        touched.push(control);
+      });
+      var field = row && writeInField(row);
+      if (field) field.value = written;
+    });
+    form.filling = true;
+    try {
+      touched.forEach(function (control) {
+        control.dispatchEvent(new Event("input", { bubbles: true }));
+        control.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+    } finally {
+      form.filling = false;
+    }
+    form.applying = applied.length > 0;
+    try {
+      applied.forEach(function (setting) {
+        try {
+          setting.apply(setting.value);
+        } catch (error) {}
+      });
+    } finally {
+      form.applying = false;
+    }
+    if ((applied.length > 0 || unshown) && form.on) readForm();
+  }
+${FRAME_TAG_SCRIPT}
+  // The field under a Something else row: the app's own, with no name, so
+  // its words ride the row's question as "written" and never a question of
+  // their own. One line that grows to three (the frame stylesheet).
+  function writeInField(row) {
+    var field = form.fields.get(row);
+    if (field && field.isConnected) return field;
+    var owner = row.tagName === "OPTION" ? row.closest("select") : row;
+    if (!owner || !owner.name) return null;
+    field = document.createElement("textarea");
+    field.setAttribute("data-inf-write-in-field", owner === row ? "row" : "select");
+    field.rows = 1;
+    field.maxLength = WRITTEN_MAX;
+    field.placeholder = "Say what you want instead";
+    var named = [];
+    var all = document.getElementsByName(owner.name);
+    for (var i = 0; i < all.length; i++) if (kindOf(all[i])) named.push(all[i]);
+    var asked = promptOf(named, owner !== row);
+    var prompt = asked.gap ? "" : wording(asked.raw).text;
+    field.setAttribute("aria-label", prompt ? "Your own answer to: " + prompt : "Your own answer");
+    field.hidden = true;
+    form.fields.set(row, field);
+    var anchor = owner;
+    if (owner === row) {
+      var label = row.closest("label") || (row.labels && row.labels[row.labels.length - 1]);
+      if (label && (label.contains(row) || row.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING)) anchor = label;
+    } else {
+      while (isSelectTag(anchor.nextElementSibling)) anchor = anchor.nextElementSibling;
+    }
+    anchor.after(field);
+    return field;
+  }
+  // Each Something else row's field shows only while the row is picked, and
+  // keeps its words while it hides: they are sent only with the row.
+  function offerWriteIns() {
+    document.querySelectorAll('input[data-inf-write-in]:is([type="radio"], [type="checkbox"]), select option[data-inf-write-in]').forEach(function (row) {
+      var field = writeInField(row);
+      if (!field) return;
+      var shown = rowPicked(row);
+      if (field.hidden === shown) field.hidden = !shown;
+    });
+  }
+  // Picking Something else puts the captain in its field, ready to write. A
+  // pick the bridge restored (a revision's draft) moves no focus.
+  function focusWriteIn(event) {
+    var target = event.target;
+    if (form.filling || form.locked || !target || !target.hasAttribute) return;
+    var row = target.tagName === "SELECT"
+      ? Array.prototype.find.call(target.selectedOptions, isWriteIn)
+      : isWriteIn(target) && target.checked ? target : null;
+    var field = row && form.fields.get(row);
+    if (field && !field.hidden) field.focus();
+  }
+  // A locked card answers nothing more, but its demo still plays and its
+  // starters still start the captain's message: a Play button or a player's
+  // controls are a viewer and a starter sends nothing, so neither is an answer.
+  function lockForm() {
+    document.querySelectorAll("input:not([data-inf-player-seek]), select, textarea, button:not([data-inf-demo-play]):not([data-inf-draft]):not([data-inf-player-play]):not([data-inf-player-speed]):not([data-inf-player-full]), fieldset").forEach(function (control) {
+      if (!control.disabled) control.disabled = true;
+    });
+  }
+  function checkAllRows(all) {
+    var scope = all.closest("fieldset") || document;
+    return Array.prototype.filter.call(
+      scope.querySelectorAll('input[type="checkbox"][name]:not([data-inf-check-all]):not([data-inf-write-in])'),
+      function (row) { return !row.disabled; }
+    );
+  }
+  // Rows change one by one, by a pick or a draft's fill, so the box follows them.
+  function showCheckAll() {
+    document.querySelectorAll("input[data-inf-check-all]").forEach(function (all) {
+      var rows = checkAllRows(all);
+      var on = rows.length > 0 && rows.every(function (row) { return row.checked; });
+      if (all.checked !== on) all.checked = on;
+    });
+  }
+  // A checkbox's input comes before its change, and the watch that follows
+  // it shows the box from its rows: the rows follow the box first.
+  function checkAll(event) {
+    var all = event.target;
+    if (form.filling || form.locked || !all || !all.matches || !all.matches("input[data-inf-check-all]")) return;
+    var on = all.checked;
+    checkAllRows(all).forEach(function (row) {
+      if (row.checked === on) return;
+      row.checked = on;
+      row.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  }
+  function dressForm() {
+    tagRecommendations();
+    offerWriteIns();
+    showCheckAll();
+  }
+  function startForm() {
+    dressForm();
+    if (form.fill) fillForm(form.fill);
+    form.fill = null;
+    // A draft filled into a new document shows as the captain's own picks
+    // do - its rows' fields, its chart marks, no Default ring on a question
+    // it answers - since no watch heard that fill. A mark left unpicked
+    // over a picked radio drops every press on it.
+    dressForm();
+    if (form.locked) lockForm();
+    if (!form.on) {
+      form.on = true;
+      var watch = function () { dressForm(); if (form.locked) lockForm(); readForm(); };
+      // Whatever the captain changes in a question is theirs from then on.
+      var touch = function (event) {
+        var target = event.target;
+        if (form.filling || form.locked || !target || !target.name || !kindOf(target)) return;
+        keepDefaults(target);
+        form.touched[target.name] = true;
+        delete form.unshown[target.name];
+      };
+      document.addEventListener("input", checkAll, true);
+      document.addEventListener("input", touch, true);
+      // The captain's words in a preview's field outrank a setting waiting on them.
+      document.addEventListener("input", function (event) {
+        if (form.filling || form.applying || !event.target || !takesWords(event.target)) return;
+        Object.keys(form.waiting).forEach(function (name) {
+          if (form.waiting[name].staged) delete form.waiting[name];
+        });
+      }, true);
+      document.addEventListener("change", touch, true);
+      document.addEventListener("input", watch, true);
+      document.addEventListener("change", watch, true);
+      document.addEventListener("change", focusWriteIn);
+      document.addEventListener("click", pickTradeoff);
+      // A charted option's control is out of view; its mark shows the focus.
+      document.addEventListener("focusin", tagTradeoffs);
+      document.addEventListener("focusout", function () { setTimeout(tagTradeoffs, 0); });
+      // Focus leaves on the next turn, once the next element holds it.
+      document.addEventListener("focusout", function () { setTimeout(settleWaiting, 0); });
+      window.addEventListener("blur", settleWaiting);
+      // Visibility can change without changing a draft, including on an ancestor of a question.
+      var visibility = ["hidden", "class", "style", "open", "inert"];
+      new MutationObserver(function (changes) {
+        if (changes.some(function (change) { return visibility.indexOf(change.attributeName) < 0; })) watch();
+        else resize();
+      }).observe(document.documentElement, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: visibility.concat(["name", "value", "disabled", "required", "checked", "selected", "data-inf-recommended", "data-inf-current", "data-inf-write-in"])
+      });
+    }
+    readForm();
+  }`;
+  const FRAME_HOLD_SCRIPT = `  var BRIDGE = document.currentScript;
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  var hold = document.documentElement.hasAttribute("data-inf-held")
+    ? { scripts: [], seen: new WeakSet(), timelines: [], watch: null, style: null, form: false, waiting: false }
+    : null;
+  document.documentElement.removeAttribute("data-inf-held");
+  var loaded = false;
+  var settling = false;
+  window.addEventListener("load", function () { loaded = true; });
+  function holdNodes(nodes) {
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i];
+      if (node.nodeType !== 1) continue;
+      var found = node.localName === "script" || node.localName === "svg" ? [node] : [];
+      if (node.firstElementChild) found = found.concat(Array.prototype.slice.call(node.querySelectorAll("script, svg")));
+      found.forEach(function (element) {
+        if (element.localName === "svg") {
+          if (element.namespaceURI === SVG_NS && !element.ownerSVGElement && !element.animationsPaused()) {
+            element.pauseAnimations();
+            hold.timelines.push(element);
+          }
+          return;
+        }
+        if (element === BRIDGE || hold.seen.has(element)) return;
+        hold.seen.add(element);
+        hold.scripts.push({ element: element, type: element.getAttribute("type") });
+        element.setAttribute("type", "text/inf-held");
+      });
+    }
+  }
+  if (hold) {
+    hold.watch = new MutationObserver(function (records) {
+      records.forEach(function (record) { holdNodes(record.addedNodes); });
+    });
+    hold.watch.observe(document.documentElement, { childList: true, subtree: true });
+    hold.style = document.createElement("style");
+    hold.style.textContent = "*, *::before, *::after { animation-play-state: paused !important; }";
+    (document.head || document.documentElement).appendChild(hold.style);
+  }
+  // Released once the markup is read: at the end of DOMContentLoaded, so a
+  // listener a released script adds for it is run here, once, and never by
+  // the browser as well.
+  function activate() {
+    if (!hold || hold.waiting) return;
+    if (document.readyState === "loading") {
+      hold.waiting = true;
+      window.addEventListener("DOMContentLoaded", release, { once: true });
+      return;
+    }
+    release();
+  }
+  function release() {
+    if (!hold) return;
+    hold.watch.takeRecords().forEach(function (record) { holdNodes(record.addedNodes); });
+    hold.watch.disconnect();
+    var parts = hold;
+    hold = null;
+    parts.style.remove();
+    parts.timelines.forEach(function (svg) { svg.unpauseAnimations(); });
+    var late = { document: [], window: [], load: [] };
+    var shims = [document, window].map(function (target) {
+      var shim = function (type, listener, options) {
+        if (listener && this === target) {
+          if (type === "DOMContentLoaded") late[target === document ? "document" : "window"].push(listener);
+          else if (type === "load" && target === window && loaded) late.load.push(listener);
+        }
+        return listen.call(this, type, listener, options);
+      };
+      target.addEventListener = shim;
+      return { target: target, shim: shim };
+    });
+    var onload = window.onload;
+    parts.scripts.forEach(function (entry) {
+      var old = entry.element;
+      if (!old.isConnected) return;
+      var script = document.createElementNS(old.namespaceURI, "script");
+      for (var i = 0; i < old.attributes.length; i++) {
+        var attribute = old.attributes[i];
+        if (attribute.name !== "type") script.setAttributeNS(attribute.namespaceURI, attribute.name, attribute.value);
+      }
+      if (entry.type !== null) script.setAttribute("type", entry.type);
+      script.textContent = old.textContent;
+      old.replaceWith(script);
+    });
+    shims.forEach(function (entry) {
+      if (entry.target.addEventListener === entry.shim) delete entry.target.addEventListener;
+    });
+    var target = { document: document, window: window, load: window };
+    ["document", "window", "load"].forEach(function (phase) {
+      late[phase].forEach(function (listener) {
+        var event = new Event(phase === "load" ? "load" : "DOMContentLoaded");
+        try {
+          if (typeof listener === "function") listener.call(target[phase], event);
+          else if (typeof listener.handleEvent === "function") listener.handleEvent(event);
+        } catch (error) {
+          reportError(error);
+        }
+      });
+    });
+    if (loaded && window.onload !== onload && typeof window.onload === "function") {
+      try { window.onload(new Event("load")); } catch (error) { reportError(error); }
+    }
+    // The form's baseline is what the body shows once its scripts have run.
+    if (parts.form) startForm();
+    // What the scripts do in their first two frames is the drawing settling, not a live change.
+    settling = true;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { settling = false; }); });
+    reportDrawing();
+  }`;
+  const FRAME_KEYBOARD_SCRIPT = `  // The keyboard rests on a key as the pointer does, and leaving it lets go.
+  document.addEventListener("focusin", function (event) {
+    var target = event.target;
+    if (target && target.nodeType === 1 && target !== document.body) {
+      held.element = target;
+      held.start = null;
+    }
+    var link = keyLink(target);
+    if (link !== keys.rested) leaveKey();
+    if (!link || link !== target || link === keys.quiet || !link.matches(":focus-visible")) return;
+    // Once the window has brought the key into view, where its summary goes.
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      if (document.activeElement === link && keys.rested !== link) restKey(link);
+    }); });
+  }, true);
+  document.addEventListener("focusout", function (event) {
+    var target = event.target;
+    // Focus that moved in a page whose process was not yet told it holds the
+    // window's focus fired no focusin (Chromium sends it on the page's focus,
+    // which a move to another page can pass by): the element focus leaves is
+    // the one the page held, unless a press in the body moved it.
+    if (target !== held.element && !pressing && target && target.nodeType === 1 && target !== document.body) {
+      held.element = target;
+    }
+    if (target === held.element && typeof target.selectionStart === "number") {
+      held.start = target.selectionStart;
+      held.end = target.selectionEnd;
+      held.direction = target.selectionDirection;
+    } else if (target === held.element) {
+      held.start = null;
+    }
+    var link = keyLink(target);
+    if (!link) return;
+    if (link === keys.quiet) keys.quiet = null;
+    if (link === keys.rested) leaveKey();
+  }, true);
+  // A press elsewhere in the body leaves the field it held for whatever the
+  // press focuses, in the same task as the press.
+  var pressing = false;
+  document.addEventListener("pointerdown", function (event) {
+    if (held.element && !held.element.contains(event.target)) held.element = null;
+    pressing = true;
+    setTimeout(function () { pressing = false; });
+  }, true);
+  // The host gave the frame focus back (an overlay over the window closed):
+  // the field it held takes it again, its caret where it was - unless focus
+  // has moved on from the frame since (a command chosen in search moved it).
+  function returnFocus() {
+    var element = held.element;
+    if (!document.hasFocus()) return;
+    if (!element || !element.isConnected || element.disabled || boxless(element)) return;
+    element.focus({ preventScroll: true });
+    if (held.start !== null && typeof element.setSelectionRange === "function") {
+      try { element.setSelectionRange(held.start, held.end, held.direction || "none"); } catch (error) {}
+    }
+  }
+  // A movement command's key (docs/keyboard.md, "Moving by a key of your
+  // own"): pressed on the focused element for the body's own handlers, and
+  // when nothing there used it, done the way the browser does that key: a
+  // radio group's next choice, a field's caret, a list's next option, or a
+  // scroll. An Escape is the body's own and the bridge's below.
+  var MOVES = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1, Home: 0, End: 0, PageUp: 0, PageDown: 0, Escape: 0 };
+  function pressMove(key) {
+    if (typeof key !== "string" || !Object.prototype.hasOwnProperty.call(MOVES, key) || !document.hasFocus()) return;
+    // Visual mode moves the selection's moving end instead (FRAME_VISUAL_SCRIPT).
+    if (visual.on) { visualMove(key); return; }
+    var target = document.activeElement || document.body;
+    if (!target) return;
+    var init = { key: key, code: key, bubbles: true, cancelable: true, composed: true };
+    var down = new KeyboardEvent("keydown", init);
+    bridgeMade.add(down);
+    var unused = target.dispatchEvent(down);
+    target.dispatchEvent(new KeyboardEvent("keyup", init));
+    if (unused && key !== "Escape") moveTheBrowsersWay(target, key);
+  }
+  function moveTheBrowsersWay(target, key) {
+    var step = MOVES[key];
+    var name = target.localName;
+    if (name === "input" && target.type === "radio" && step !== 0 && target.name) {
+      var scope = target.form || document;
+      var group = Array.prototype.filter.call(scope.querySelectorAll('input[type="radio"]'), function (radio) {
+        return radio.name === target.name && !radio.disabled && !boxless(radio);
+      });
+      var at = group.indexOf(target);
+      var next = group[(at + step + group.length) % group.length];
+      if (next && next !== target) { next.focus(); next.click(); }
+      return;
+    }
+    if (name === "select" && !target.multiple && step !== 0) {
+      var index = Math.min(Math.max(target.selectedIndex + step, 0), target.options.length - 1);
+      if (index !== target.selectedIndex) {
+        target.selectedIndex = index;
+        target.dispatchEvent(new Event("input", { bubbles: true }));
+        target.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      return;
+    }
+    if ((name === "textarea" || name === "input") && typeof target.selectionStart === "number" && target.selectionStart !== null) {
+      var value = target.value;
+      var start = target.selectionStart;
+      var end = target.selectionEnd;
+      var caret;
+      if (key === "ArrowLeft") caret = start === end ? Math.max(0, start - 1) : start;
+      else if (key === "ArrowRight") caret = start === end ? Math.min(value.length, end + 1) : end;
+      else if (name === "textarea" && (key === "ArrowUp" || key === "ArrowDown")) {
+        var lineStart = value.lastIndexOf("\\n", start - 1) + 1;
+        var column = start - lineStart;
+        if (key === "ArrowUp") {
+          if (lineStart === 0) caret = 0;
+          else {
+            var above = value.lastIndexOf("\\n", lineStart - 2) + 1;
+            caret = Math.min(above + column, lineStart - 1);
+          }
+        } else {
+          var lineEnd = value.indexOf("\\n", start);
+          if (lineEnd === -1) caret = value.length;
+          else {
+            var belowEnd = value.indexOf("\\n", lineEnd + 1);
+            caret = Math.min(lineEnd + 1 + column, belowEnd === -1 ? value.length : belowEnd);
+          }
+        }
+      } else if (key === "ArrowUp" || key === "Home" || key === "PageUp") caret = 0;
+      else caret = value.length;
+      target.setSelectionRange(caret, caret);
+      return;
+    }
+    var vertical = key !== "ArrowLeft" && key !== "ArrowRight";
+    var box = target.nodeType === 1 ? target : null;
+    while (box && box !== document.body && box !== document.documentElement) {
+      var style = getComputedStyle(box);
+      var overflow = vertical ? style.overflowY : style.overflowX;
+      var room = vertical ? box.scrollHeight - box.clientHeight : box.scrollWidth - box.clientWidth;
+      if (room > 0 && (overflow === "auto" || overflow === "scroll")) break;
+      box = box.parentElement;
+    }
+    if (!box || box === document.body || box === document.documentElement) box = document.scrollingElement || document.documentElement;
+    var page = Math.max(40, box.clientHeight * 0.875);
+    if (key === "ArrowLeft") box.scrollBy({ left: -40 });
+    else if (key === "ArrowRight") box.scrollBy({ left: 40 });
+    else if (key === "ArrowUp") box.scrollBy({ top: -40 });
+    else if (key === "ArrowDown") box.scrollBy({ top: 40 });
+    else if (key === "PageUp") box.scrollBy({ top: -page });
+    else if (key === "PageDown") box.scrollBy({ top: page });
+    else if (key === "Home") box.scrollTo({ top: 0 });
+    else if (key === "End") box.scrollTo({ top: box.scrollHeight });
+  }
+  // After the body's own handlers: a picture opens on Enter or Space, and
+  // an Escape nothing in the body used leaves the body for its card.
+  document.addEventListener("keydown", function (event) {
+    if (event.defaultPrevented || event.isComposing) return;
+    var target = event.target;
+    if ((event.key === "Enter" || event.key === " ") && target && target.nodeType === 1 && target.hasAttribute("data-inf-picture")) {
+      event.preventDefault();
+      if (!event.repeat) {
+        if (target.localName === "svg") openDrawing(target);
+        else openPicture(target);
+      }
+      return;
+    }
+    if (event.key !== "Escape" || !caps.escape || event.repeat || quieted === event) return;
+    if (document.querySelector("dialog:modal, :popover-open")) return;
+    if (target && target.tagName === "INPUT" && target.type === "search" && target.value !== "") return;
+    post({ type: "escape" });
+  });`;
+  const FRAME_LINK_SCRIPT = `  function keyLink(target) {
+    return target && target.closest ? target.closest("a[data-inf-task]") : null;
+  }
+  function entryLink(target) {
+    return target && target.closest ? target.closest("a[data-inf-entry]") : null;
+  }
+  // The address the words start with, its trailing punctuation and any
+  // closing bracket it did not open left out (linkify's trimTrailingUrlPunctuation).
+  function addressIn(raw) {
+    var address = raw;
+    while (address.length > 0) {
+      var last = address.charAt(address.length - 1);
+      var opener = Object.prototype.hasOwnProperty.call(ADDRESS_CLOSERS, last) ? ADDRESS_CLOSERS[last] : null;
+      if (ADDRESS_TRAILING.indexOf(last) < 0 && !(opener && unmatched(address, opener, last))) break;
+      address = address.slice(0, -1);
+    }
+    return address;
+  }
+  function unmatched(value, open, close) {
+    var depth = 0;
+    for (var i = 0; i < value.length; i++) {
+      if (value.charAt(i) === open) depth += 1;
+      else if (value.charAt(i) === close) depth -= 1;
+    }
+    return depth < 0;
+  }
+  // The safe opener's rule (linkify's isSafeCardHref), and the bridge's length cap: an address either would refuse stays words.
+  function opens(address) {
+    if (address.length > ADDRESS_MAX) return false;
+    var url;
+    try { url = new URL(address); } catch (e) { return false; }
+    if (url.protocol === "https:") return true;
+    if (url.protocol !== "http:") return false;
+    var host = url.hostname.toLowerCase();
+    return LOOPBACK_HOSTS.indexOf(host) >= 0 || host.slice(-LOCALHOST_SUFFIX.length) === LOCALHOST_SUFFIX;
+  }
+  // Links the addresses in a text node; answers the text nodes left around them.
+  function linkAddresses(node) {
+    var text = node.nodeValue;
+    var parts = null;
+    var rest = [];
+    var at = 0;
+    var match;
+    ADDRESS_IN_TEXT.lastIndex = 0;
+    while ((match = ADDRESS_IN_TEXT.exec(text))) {
+      var address = addressIn(match[0]);
+      if (!address || !opens(address)) continue;
+      parts = parts || document.createDocumentFragment();
+      if (match.index > at) rest.push(parts.appendChild(document.createTextNode(text.slice(at, match.index))));
+      var link = document.createElement("a");
+      link.setAttribute("href", address);
+      link.setAttribute("data-inf-address", "");
+      link.textContent = address;
+      parts.appendChild(link);
+      at = match.index + address.length;
+    }
+    if (!parts) return [node];
+    if (at < text.length) rest.push(parts.appendChild(document.createTextNode(text.slice(at))));
+    node.parentNode.replaceChild(parts, node);
+    return rest;
+  }
+  function linkText(node) {
+    var text = node.nodeValue;
+    var parts = null;
+    var at = 0;
+    var match;
+    KEY_IN_TEXT.lastIndex = 0;
+    while ((match = KEY_IN_TEXT.exec(text))) {
+      var task = keys.known && keys.known[match[0]];
+      var entry = !task && entries.known && Object.prototype.hasOwnProperty.call(entries.known, match[0]) ? entries.known[match[0]] : null;
+      if (!task && !entry) continue;
+      parts = parts || document.createDocumentFragment();
+      if (match.index > at) parts.appendChild(document.createTextNode(text.slice(at, match.index)));
+      if (task) {
+        parts.appendChild(keyParts(match[0]));
+        at = match.index + match[0].length;
+        continue;
+      }
+      var link = document.createElement("a");
+      link.setAttribute("data-inf-entry", match[0]);
+      link.setAttribute("data-inf-standing", entry.tone);
+      link.setAttribute("aria-label", entry.label);
+      link.setAttribute("title", entry.label);
+      link.setAttribute("role", "link");
+      link.setAttribute("tabindex", "0");
+      link.textContent = match[0];
+      parts.appendChild(link);
+      at = match.index + match[0].length;
+    }
+    if (!parts) return false;
+    if (at < text.length) parts.appendChild(document.createTextNode(text.slice(at)));
+    node.parentNode.replaceChild(parts, node);
+    return true;
+  }
+  // A key as its two links (#311), each named by the whole key, so either
+  // Tab stop reads as the key; the span keeps the parts on one line.
+  function keyParts(key) {
+    var whole = document.createElement("span");
+    whole.setAttribute("data-inf-key", key);
+    var cut = key.indexOf("-");
+    [["project", key.slice(0, cut)], ["number", key.slice(cut)]].forEach(function (pair) {
+      var part = document.createElement("a");
+      part.setAttribute("data-inf-task", key);
+      part.setAttribute("data-inf-key-part", pair[0]);
+      part.setAttribute("role", "link");
+      part.setAttribute("tabindex", "0");
+      part.setAttribute("aria-label", key);
+      part.textContent = pair[1];
+      whole.appendChild(part);
+    });
+    return whole;
+  }
+  // A reference already linked takes its entry's words and mark as they stand now.
+  function refreshEntries() {
+    if (!entries.known || !document.body) return;
+    var changed = false;
+    document.querySelectorAll("a[data-inf-entry]").forEach(function (link) {
+      var id = link.getAttribute("data-inf-entry");
+      var entry = Object.prototype.hasOwnProperty.call(entries.known, id) ? entries.known[id] : null;
+      if (!entry) return;
+      if (link.getAttribute("data-inf-standing") !== entry.tone) {
+        link.setAttribute("data-inf-standing", entry.tone);
+        changed = true;
+      }
+      if (link.getAttribute("aria-label") !== entry.label) {
+        link.setAttribute("aria-label", entry.label);
+        link.setAttribute("title", entry.label);
+        changed = true;
+      }
+    });
+    // The same words in the same place: a mark is not the body changing.
+    if (changed) sizeWatch.takeRecords();
+  }
+  // The key lit by a rest elsewhere in the window (INF-237) takes the hover mark,
+  // everywhere it is written: a split key, or an author's own link to it.
+  function markLit() {
+    document.querySelectorAll("[data-inf-key], a[data-inf-task]:not([data-inf-key-part])").forEach(function (link) {
+      var on = keys.lit !== null && (link.getAttribute("data-inf-key") || link.getAttribute("data-inf-task")) === keys.lit;
+      if (on === link.hasAttribute("data-inf-lit")) return;
+      if (on) link.setAttribute("data-inf-lit", "");
+      else link.removeAttribute("data-inf-lit");
+    });
+    // A mark is not the body changing.
+    sizeWatch.takeRecords();
+  }
+  function linkWords() {
+    var named = keys.known || entries.known;
+    if ((!named && !addresses.on) || !document.body) return;
+    var found = [];
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (var node = walker.nextNode(); node; node = walker.nextNode()) {
+      var words = node.nodeValue;
+      if (!(named && words.indexOf("-") >= 0) && !(addresses.on && words.indexOf("://") >= 0)) continue;
+      if (!node.parentElement || node.parentElement.closest(UNLINKED)) continue;
+      found.push(node);
+    }
+    var linked = false;
+    found.forEach(function (text) {
+      var rest = addresses.on ? linkAddresses(text) : [text];
+      if (rest[0] !== text) linked = true;
+      if (named) rest.forEach(function (part) { if (linkText(part)) linked = true; });
+    });
+    if (!linked) return;
+    markLit();
+    // The same words in the same place: linking is not the body changing.
+    sizeWatch.takeRecords();
+    keyWatch.takeRecords();
+    resize();
+  }
+  // An author link longer than the bridge can carry becomes its own words, so it never looks openable.
+  function flattenLongLinks() {
+    if (!document.body) return false;
+    var changed = false;
+    document.querySelectorAll("a[href]").forEach(function (link) {
+      var href = link.getAttribute("href") || "";
+      if (href.length <= ADDRESS_MAX) return;
+      var parent = link.parentNode;
+      if (!parent) return;
+      while (link.firstChild) parent.insertBefore(link.firstChild, link);
+      parent.removeChild(link);
+      changed = true;
+    });
+    return changed;
+  }
+  var keyWatch = new MutationObserver(function () {
+    if (flattenLongLinks()) {
+      keyWatch.takeRecords();
+      sizeWatch.takeRecords();
+    }
+    if (keys.known || entries.known || addresses.on) linkWords();
+    tagPictures();
+    if (decorateDemos()) {
+      // A demo the body's own script added: its button is part of that change.
+      keyWatch.takeRecords();
+    }
+  });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () {
+    flattenLongLinks();
+    decorateDemos();
+  }, { once: true });
+  else decorateDemos();
+  keyWatch.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  flattenLongLinks();
+  function keyOf(link) {
+    return link.getAttribute("data-inf-task");
+  }
+  // Only the two parts the window knows; an author's own link is the number part.
+  function partOf(link) {
+    return link.getAttribute("data-inf-key-part") === "project" ? "project" : "number";
+  }
+  function sameKey(one, other) {
+    return !!one && !!other && one !== other && keyOf(one) === keyOf(other) && one.parentNode === other.parentNode;
+  }
+  function openKey(link) {
+    post({ type: "task", gesture: "open", key: keyOf(link), part: partOf(link) });
+  }
+  function openEntry(link) {
+    post({ type: "entry", id: link.getAttribute("data-inf-entry") });
+  }
+  function leaveKey() {
+    var link = keys.rested;
+    if (!link) return;
+    keys.rested = null;
+    post({ type: "task", gesture: "leave", key: keyOf(link) });
+  }
+  function restKey(link) {
+    keys.rested = link;
+    var box = link.getBoundingClientRect();
+    post({ type: "task", gesture: "rest", key: keyOf(link), part: partOf(link), box: { top: box.top, right: box.right, bottom: box.bottom, left: box.left } });
+  }
+  function quietKey() {
+    if (!keys.rested) return false;
+    keys.quiet = keys.rested;
+    leaveKey();
+    return true;
+  }
+  document.addEventListener("pointerover", function (event) {
+    var link = keyLink(event.target);
+    // Coming in from outside the frame: the host has let go of whatever
+    // rested, and the pointer has left any key it was asked to keep quiet.
+    if (!event.relatedTarget) keys.quiet = null;
+    // From one part of a key to its other part: the next rest replaces this one.
+    if (link !== keys.rested && !(sameKey(link, keys.rested) && link !== keys.quiet)) leaveKey();
+    if (!link || link === keys.quiet) return;
+    restKey(link);
+  });
+  document.addEventListener("pointerout", function (event) {
+    var link = keyLink(event.target);
+    if (!link || (event.relatedTarget && link.contains(event.relatedTarget))) return;
+    if (link === keys.quiet) keys.quiet = null;
+    // Onto the key's other part, whose pointerover rests there instead.
+    if (link === keys.rested && sameKey(link, keyLink(event.relatedTarget))) return;
+    if (link === keys.rested) leaveKey();
+  });
+  document.addEventListener("pointerdown", function (event) {
+    if (keyLink(event.target)) quietKey();
+  }, true);
+  var quieted = null;
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && quietKey()) quieted = event;
+    var link = keyLink(event.target);
+    if (event.key === "Enter" && link && link === event.target) {
+      event.preventDefault();
+      openKey(link);
+    }
+    var reference = entryLink(event.target);
+    if (event.key === "Enter" && reference && reference === event.target) {
+      event.preventDefault();
+      openEntry(reference);
+    }
+  }, true);`;
+  const FRAME_PLAYER_SCRIPT = `  var PLAYER_RATES = [0.5, 1, 1.5, 2];
+  // The shortest step the frame-by-frame keys take: a demo plays at most 30 frames a second.
+  var PLAYER_FRAME = 1 / 30;
+  var players = [];
+  function clock(seconds) {
+    var whole = Math.max(0, Math.floor(seconds || 0));
+    var rest = whole % 60;
+    return Math.floor(whole / 60) + ":" + (rest < 10 ? "0" : "") + rest;
+  }
+  function pauseAllPlayers(except) {
+    for (var i = 0; i < players.length; i++) {
+      if (players[i] !== except) players[i].pause();
+    }
+  }
+  listen.call(document, "visibilitychange", function () {
+    if (document.hidden) pauseAllPlayers(null);
+  });
+  function playerButton(root, name, label, text) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute(name, "");
+    button.setAttribute("aria-label", label);
+    button.textContent = text;
+    root.appendChild(button);
+    return button;
+  }
+  function drawPlayer(demo) {
+    var poster = demo.poster;
+    var root = document.createElement("div");
+    root.setAttribute("data-inf-player", "");
+    root.setAttribute("role", "group");
+    root.setAttribute("aria-label", "Demo player");
+    root.tabIndex = 0;
+    var video = document.createElement("video");
+    video.preload = "metadata";
+    video.playsInline = true;
+    video.muted = !demo.sound;
+    video.loop = false;
+    video.tabIndex = -1;
+    video.poster = poster.currentSrc || poster.src;
+    var wide = Number(poster.getAttribute("width")) || poster.naturalWidth;
+    var tall = Number(poster.getAttribute("height")) || poster.naturalHeight;
+    if (wide > 0 && tall > 0) video.style.aspectRatio = wide + " / " + tall;
+    root.appendChild(video);
+    var bar = document.createElement("div");
+    bar.setAttribute("data-inf-player-bar", "");
+    root.appendChild(bar);
+    var toggleButton = playerButton(bar, "data-inf-player-play", demo.sound ? "Play with sound" : "Play", "");
+    var seek = document.createElement("input");
+    seek.type = "range";
+    seek.min = "0";
+    seek.max = "1000";
+    seek.step = "1";
+    seek.value = "0";
+    seek.setAttribute("data-inf-player-seek", "");
+    seek.setAttribute("aria-label", "Seek");
+    bar.appendChild(seek);
+    var timeText = document.createElement("span");
+    timeText.setAttribute("data-inf-player-time", "");
+    bar.appendChild(timeText);
+    var speedButton = playerButton(bar, "data-inf-player-speed", "Speed 1x", "1x");
+    var fullButton = playerButton(bar, "data-inf-player-full", "Full screen", "");
+    var sounding = false;
+    // True only while a trusted press of this player starts a play.
+    var pressed = false;
+    var rate = 1;
+    var player = { pause: function () { video.pause(); } };
+    players.push(player);
+    function length() {
+      return Number.isFinite(video.duration) && video.duration > 0 ? video.duration : demoMs(demo.figure) / 1000;
+    }
+    function tell(on) {
+      if (!demo.sound || on === sounding) return;
+      sounding = on;
+      post({ type: "sounding", on: on });
+    }
+    function draw() {
+      var playing = !video.paused && !video.ended;
+      var label = video.ended ? "Replay" : playing ? "Pause" : demo.sound ? "Play with sound" : "Play";
+      toggleButton.setAttribute("aria-label", label);
+      toggleButton.setAttribute("data-state", video.ended ? "ended" : playing ? "playing" : "paused");
+      var total = length();
+      seek.value = total > 0 ? String(Math.round((video.currentTime / total) * 1000)) : "0";
+      seek.setAttribute("aria-valuetext", clock(video.currentTime) + " of " + clock(total));
+      timeText.textContent = clock(video.currentTime) + " / " + clock(total);
+    }
+    function seekTo(seconds) {
+      var total = length();
+      video.currentTime = Math.min(Math.max(0, seconds), total > 0 ? total : seconds);
+      draw();
+    }
+    function start() {
+      pauseAllPlayers(player);
+      if (video.ended) video.currentTime = 0;
+      pressed = true;
+      var started = video.play();
+      if (started && started.catch) started.catch(function () { pressed = false; });
+    }
+    function toggle() {
+      if (video.paused || video.ended) start();
+      else video.pause();
+    }
+    function fullScreen() {
+      var at = video.currentTime;
+      var playing = !video.paused && !video.ended;
+      video.pause();
+      showDemo(demo, playing, at);
+    }
+    // A play that no trusted press started - a body's own script calling it - is stopped.
+    listen.call(video, "play", function () {
+      if (!pressed) {
+        video.pause();
+        return;
+      }
+      pressed = false;
+      tell(true);
+      draw();
+    });
+    ["pause", "ended", "emptied", "abort"].forEach(function (type) {
+      listen.call(video, type, function () { tell(false); draw(); });
+    });
+    ["timeupdate", "loadedmetadata", "durationchange", "seeked"].forEach(function (type) {
+      listen.call(video, type, draw);
+    });
+    // Where the policy admits no media, or the file cannot be played, today's Play button opens the viewer.
+    listen.call(video, "error", function () {
+      tell(false);
+      var at = players.indexOf(player);
+      if (at >= 0) players.splice(at, 1);
+      root.remove();
+      poster.style.display = "";
+      addPlayButton(demo);
+    });
+    listen.call(toggleButton, "click", function (event) {
+      if (heardFromPerson(event)) toggle();
+    });
+    listen.call(video, "click", function (event) {
+      if (heardFromPerson(event)) toggle();
+    });
+    listen.call(seek, "input", function (event) {
+      if (heardFromPerson(event)) seekTo((Number(seek.value) / 1000) * length());
+    });
+    listen.call(speedButton, "click", function (event) {
+      if (!heardFromPerson(event)) return;
+      rate = PLAYER_RATES[(PLAYER_RATES.indexOf(rate) + 1) % PLAYER_RATES.length];
+      video.playbackRate = rate;
+      speedButton.textContent = rate + "x";
+      speedButton.setAttribute("aria-label", "Speed " + rate + "x");
+    });
+    listen.call(fullButton, "click", function (event) {
+      if (heardFromPerson(event)) fullScreen();
+    });
+    listen.call(root, "keydown", function (event) {
+      if (!heardFromPerson(event) || event.ctrlKey || event.metaKey || event.altKey) return;
+      var key = event.key;
+      var onButton = event.target !== root && event.target.tagName === "BUTTON";
+      var handled = true;
+      if (key === " " && onButton) return;
+      if (key === " " || key === "k" || key === "K") toggle();
+      else if (key === "ArrowLeft") seekTo(video.currentTime - 5);
+      else if (key === "ArrowRight") seekTo(video.currentTime + 5);
+      else if (key === "j" || key === "J") seekTo(video.currentTime - 10);
+      else if (key === "l" || key === "L") seekTo(video.currentTime + 10);
+      else if (key === "," && video.paused) seekTo(video.currentTime - PLAYER_FRAME);
+      else if (key === "." && video.paused) seekTo(video.currentTime + PLAYER_FRAME);
+      else if (key === "Home") seekTo(0);
+      else if (key === "End") seekTo(length());
+      else if (key === "f" || key === "F") fullScreen();
+      else handled = false;
+      if (handled) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    });
+    if (typeof IntersectionObserver === "function") {
+      new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          if (!entries[i].isIntersecting) video.pause();
+        }
+      }).observe(root);
+    }
+    poster.style.display = "none";
+    poster.insertAdjacentElement("afterend", root);
+    video.src = demo.src;
+    draw();
+  }
+`;
+  const DIAGRAM_WORDS_WAIT_MS = 500;
+  const FRAME_PICTURE_SCRIPT = `  var STRIP_SHOWN = ${PICTURE_STRIP_SHOWN};
+  function groupPictures(group) {
+    var pictures = [];
+    for (var i = 0; i < group.children.length; i++) {
+      if (group.children[i].tagName === "IMG") pictures.push(group.children[i]);
+    }
+    return pictures;
+  }
+  // The pictures of one part of the body, in reading order: its own pictures and
+  // drawings, never a drawing inside another.
+  function partPictures(holder) {
+    var found = holder.querySelectorAll("img, svg");
+    var pictures = [];
+    for (var i = 0; i < found.length; i++) {
+      if (!found[i].parentElement || !found[i].parentElement.closest("svg")) pictures.push(found[i]);
+    }
+    return pictures;
+  }
+  // The part of the body a picture is in, when the host marked its parts, and
+  // which of that part's pictures it is: a place marked in the viewer is a note
+  // on that part.
+  function withPart(element, picture) {
+    var holder = element.closest("[data-inf-target]");
+    var start = holder ? holder.getAttribute("data-inf-target") : null;
+    if (start === null || !/^\\d+$/.test(start)) return picture;
+    picture.part = Number(start);
+    if (holder !== element) {
+      var of = partPictures(holder).indexOf(element);
+      if (of >= 0) picture.of = of + 1;
+    }
+    return picture;
+  }
+  // The pictures a press on this one opens, and which of them it is: every
+  // picture of the body a press opens, in reading order (INF-7148), so a
+  // story's Before and After, each alone in its cell, are neighbours. A
+  // picture inside a control and a demo's poster are never in it: a press
+  // there does something else. Nor is the other theme's copy of a picture,
+  // which the frame stylesheet hides (data-inf-theme). Past the most one
+  // message carries, the set is the window around the pressed picture.
+  var MAX_PICTURES = ${FRAME_MAX_PICTURES};
+  function bodyPictures() {
+    var found = document.querySelectorAll("img");
+    var shownTheme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+    var pictures = [];
+    for (var i = 0; i < found.length; i++) {
+      var picture = found[i];
+      if (picture.closest(PICTURE_CONTROL)) continue;
+      var themed = picture.closest("[data-inf-theme]");
+      if (themed && themed.getAttribute("data-inf-theme") !== shownTheme) continue;
+      var demo = demoOf(picture.closest("figure[data-inf-demo]"));
+      if (demo && demo.poster === picture) continue;
+      pictures.push(picture);
+    }
+    return pictures;
+  }
+  function pictureSet(picture) {
+    var members = bodyPictures();
+    var index = members.indexOf(picture);
+    if (index < 0) {
+      members = [picture];
+      index = 0;
+    }
+    if (members.length > MAX_PICTURES) {
+      var start = Math.min(Math.max(index - Math.floor(MAX_PICTURES / 2), 0), members.length - MAX_PICTURES);
+      members = members.slice(start, start + MAX_PICTURES);
+      index -= start;
+    }
+    return { index: index, pictures: members.map(describePicture) };
+  }
+  var WHERE_MAX = ${FRAME_PICTURE_WHERE_MAX};
+  function wordsOf(element) {
+    return (element.textContent || "").replace(/\\s+/g, " ").trim();
+  }
+  // What the card calls a picture's place, so the viewer can say which of two
+  // near-identical pictures is After: the header cell above its table column,
+  // counting spanned columns, else the nearest heading before it.
+  function whereOf(picture) {
+    var cell = picture.closest("td, th");
+    var table = cell ? cell.closest("table") : null;
+    var head = table ? table.querySelector("thead tr") || table.rows[0] : null;
+    if (head && head !== cell.parentElement) {
+      var column = 0;
+      for (var before = cell.previousElementSibling; before; before = before.previousElementSibling) column += before.colSpan || 1;
+      var at = 0;
+      for (var header = head.firstElementChild; header; header = header.nextElementSibling) {
+        at += header.colSpan || 1;
+        if (column >= at) continue;
+        var named = header.tagName === "TH" ? wordsOf(header) : "";
+        if (named) return named.slice(0, WHERE_MAX);
+        break;
+      }
+    }
+    var headings = document.querySelectorAll("h1, h2, h3, h4, h5, h6");
+    var nearest = "";
+    for (var i = 0; i < headings.length; i++) {
+      if (!(headings[i].compareDocumentPosition(picture) & Node.DOCUMENT_POSITION_FOLLOWING)) break;
+      nearest = wordsOf(headings[i]);
+    }
+    return nearest.slice(0, WHERE_MAX);
+  }
+  function describePicture(picture) {
+    var described = {
+      src: picture.currentSrc || picture.src,
+      alt: picture.getAttribute("alt") || "",
+      width: picture.naturalWidth || 0,
+      height: picture.naturalHeight || 0
+    };
+    var where = whereOf(picture);
+    if (where) described.where = where;
+    return withPart(picture, described);
+  }
+  // The set a note's mark is shown in: the picture its place names in its part.
+  function partPictureSet(holder, of) {
+    var picture = of ? partPictures(holder)[of - 1] : holder;
+    if (!picture) return null;
+    if (picture.tagName === "IMG") {
+      var demo = demoOf(picture.closest("figure[data-inf-demo]"));
+      return demo && demo.poster === picture ? null : pictureSet(picture);
+    }
+    if (picture.namespaceURI === SVG_SPACE && outermostDrawing(picture) === picture && isDiagram(picture)) {
+      return { index: 0, pictures: [drawingPicture(picture)] };
+    }
+    return null;
+  }
+  function openPicture(picture) {
+    var demo = demoOf(picture.closest("figure[data-inf-demo]"));
+    if (demo && demo.poster === picture) {
+      showDemo(demo, false);
+      return;
+    }
+    var set = pictureSet(picture);
+    post({ type: "image", index: set.index, pictures: set.pictures });
+  }
+  var DEMO_SOURCE = ${JSON.stringify(FRAME_DEMO_SOURCE)};
+  var DEMO_CAPTION_MAX = ${FRAME_DEMO_CAPTION_MAX};
+  function demoOf(figure) {
+    if (!figure || !figure.hasAttribute("data-inf-demo")) return null;
+    var src = figure.getAttribute("data-inf-demo") || "";
+    var poster = figure.querySelector("img");
+    if (src.indexOf(DEMO_SOURCE) !== 0 || !poster) return null;
+    return { figure: figure, src: src, poster: poster, sound: figure.getAttribute("data-inf-demo-sound") === "true" };
+  }
+  function demoMs(figure) {
+    var ms = Math.round(Number(figure.getAttribute("data-inf-demo-duration")));
+    return ms > 0 && ms < 86400000 ? ms : 0;
+  }
+  function showDemo(demo, play, at) {
+    var caption = demo.figure.querySelector("figcaption");
+    var poster = demo.poster;
+    post({
+      type: "demo",
+      src: demo.src,
+      play: play,
+      sound: demo.sound,
+      at: at > 0 ? Math.min(at, ${FRAME_DEMO_AT_MAX}) : undefined,
+      durationMs: demoMs(demo.figure),
+      caption: caption ? (caption.textContent || "").replace(/\\s+/g, " ").trim().slice(0, DEMO_CAPTION_MAX) : "",
+      poster: {
+        src: poster.currentSrc || poster.src,
+        alt: poster.getAttribute("alt") || "",
+        width: poster.naturalWidth || 0,
+        height: poster.naturalHeight || 0
+      }
+    });
+  }
+  // Each verified demo gets its Play button, with the recording's length,
+  // under its poster, or - an MP4 in a frame whose policy names it - its player:
+  // drawn with the body, so it is part of its first drawing.
+  // A figure is done only once it has its button: the parser can pause after
+  // the figure's start tag, before its poster, and the next change draws it.
+  function decorateDemos() {
+    if (!document.body) return false;
+    var figures = document.querySelectorAll("figure[data-inf-demo]:not([data-inf-demo-ready])");
+    var drawn = false;
+    for (var i = 0; i < figures.length; i++) {
+      var demo = demoOf(figures[i]);
+      if (!demo) continue;
+      figures[i].setAttribute("data-inf-demo-ready", "");
+      // An MP4 plays in the card where the frame's policy names it; a GIF, and an MP4 elsewhere, keep the Play button that opens the viewer.
+      if (caps.recordings && /\\.mp4$/.test(demo.src)) drawPlayer(demo);
+      else addPlayButton(demo);
+      drawn = true;
+    }
+    return drawn;
+  }
+  // The host's word that this frame may play recordings came after the figures
+  // were decorated: each MP4's Play button gives way to its player.
+  function upgradeDemos() {
+    var figures = document.querySelectorAll("figure[data-inf-demo][data-inf-demo-ready]");
+    for (var i = 0; i < figures.length; i++) {
+      var demo = demoOf(figures[i]);
+      var button = figures[i].querySelector("[data-inf-demo-play]");
+      if (!demo || !button || !/\\.mp4$/.test(demo.src) || figures[i].querySelector("[data-inf-player]")) continue;
+      button.remove();
+      drawPlayer(demo);
+    }
+  }
+  function addPlayButton(demo) {
+    var seconds = Math.max(1, Math.round(demoMs(demo.figure) / 1000));
+    var button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("data-inf-demo-play", "");
+    button.setAttribute("aria-label", "Play the demo" + (demo.sound ? " with sound" : "") + ", " + seconds + (seconds === 1 ? " second" : " seconds"));
+    button.textContent = "Play · " + (seconds < 60 ? seconds + " s" : clock(seconds)) + (demo.sound ? " · sound" : "");
+    demo.poster.insertAdjacentElement("afterend", button);
+  }
+${FRAME_PLAYER_SCRIPT}
+  var PICTURE_CONTROL = "a, button, summary, label, [data-inf-action]";
+  var UNSHOWN_PICTURE = ".inf-pictures > img:nth-of-type(n+7)";
+  // A diagram (INF-3107): an inline drawing a press opens in the picture
+  // viewer, as a picture does - the outermost drawing in a figure, or one
+  // drawn the width of what holds it. A small mark beside words, a drawing
+  // inside a control and one in a caption are not diagrams.
+  var DRAWING_CONTROL = PICTURE_CONTROL + ", input, select, textarea, figcaption, [data-inf-tradeoff-pick]";
+  // A diagram's words: its drawn text, or an HTML text box inside it.
+  var DRAWING_WORDS = "text, foreignObject";
+  function outermostDrawing(element) {
+    var drawing = element && element.closest ? element.closest("svg") : null;
+    while (drawing && drawing.parentElement && drawing.parentElement.closest("svg")) {
+      drawing = drawing.parentElement.closest("svg");
+    }
+    return drawing;
+  }
+  function isDiagram(drawing) {
+    if (!drawing || drawing.closest(DRAWING_CONTROL)) return false;
+    var figure = drawing.closest("figure");
+    if (figure && !figure.hasAttribute("data-inf-demo")) return true;
+    var holder = drawing.parentElement;
+    if (!holder) return false;
+    var space = getComputedStyle(holder);
+    if (/^(inline|contents|none)/.test(space.display)) return false;
+    var room = holder.clientWidth - (parseFloat(space.paddingLeft) || 0) - (parseFloat(space.paddingRight) || 0);
+    return room > 0 && drawing.getBoundingClientRect().width >= room - 1;
+  }
+  // The diagram as it stands, whole on its own: every element keeps the
+  // look the card gave it - the theme's colors, the author's classes, the
+  // stylesheet's type - written on the element, with the card's own faces
+  // for the families it uses, at its own size, one unit to a pixel. No
+  // script and no handler goes with it; the host shows it as a picture,
+  // which runs nothing and loads nothing.
+  var SVG_SPACE = "http://www.w3.org/2000/svg";
+  var DRAWING_LOOK = ${JSON.stringify(DRAWING_LOOK)};
+  var DRAWING_WORDS_LOOK = ${JSON.stringify(DRAWING_WORDS_LOOK)};
+  function lookOf(element, names, families) {
+    var computed = getComputedStyle(element);
+    var look = "";
+    for (var i = 0; i < names.length; i++) {
+      var value = computed.getPropertyValue(names[i]);
+      if (value) look += names[i] + ":" + value + ";";
+    }
+    computed.fontFamily.split(",").forEach(function (family) {
+      families[family.trim().replace(/^["']|["']$/g, "").toLowerCase()] = true;
+    });
+    return look;
+  }
+  function facesFor(families) {
+    var faces = "";
+    for (var i = 0; i < document.styleSheets.length; i++) {
+      var rules;
+      try { rules = document.styleSheets[i].cssRules; } catch (error) { continue; }
+      for (var j = 0; j < rules.length; j++) {
+        var rule = rules[j];
+        if (rule.type !== 5) continue;
+        var family = rule.style.getPropertyValue("font-family").trim().replace(/^["']|["']$/g, "").toLowerCase();
+        if (families[family]) faces += rule.cssText + "\\n";
+      }
+    }
+    return faces;
+  }
+  function drawingPicture(drawing) {
+    var copy = drawing.cloneNode(true);
+    var from = [drawing].concat(Array.prototype.slice.call(drawing.querySelectorAll("*")));
+    var to = [copy].concat(Array.prototype.slice.call(copy.querySelectorAll("*")));
+    var families = {};
+    var scripts = [];
+    for (var i = 0; i < from.length; i++) {
+      var element = to[i];
+      if (element.localName === "script") { scripts.push(element); continue; }
+      for (var a = element.attributes.length - 1; a >= 0; a--) {
+        if (/^on/i.test(element.attributes[a].name)) element.removeAttribute(element.attributes[a].name);
+      }
+      element.removeAttribute("tabindex");
+      element.removeAttribute("data-inf-picture");
+      element.setAttribute("style", lookOf(from[i], from[i].namespaceURI === SVG_SPACE ? DRAWING_LOOK : DRAWING_WORDS_LOOK, families));
+      // A still the stage part drew over shows in the picture, since the live
+      // drawing beside it does not travel (docs/card-authoring.md, "The app's own stage").
+      if (from[i].hasAttribute("data-inf-stage-still")) element.style.removeProperty("display");
+    }
+    scripts.forEach(function (script) { script.remove(); });
+    var box = drawing.viewBox && drawing.viewBox.baseVal;
+    var drawn = drawing.getBoundingClientRect();
+    var width = box && box.width > 0 ? box.width : drawn.width;
+    var height = box && box.height > 0 ? box.height : drawn.height;
+    if (!(box && box.width > 0 && box.height > 0)) copy.setAttribute("viewBox", "0 0 " + width + " " + height);
+    copy.setAttribute("width", String(width));
+    copy.setAttribute("height", String(height));
+    var faces = facesFor(families);
+    if (faces) {
+      var sheet = document.createElementNS(SVG_SPACE, "style");
+      sheet.textContent = faces;
+      copy.insertBefore(sheet, copy.firstChild);
+    }
+    var figure = drawing.closest("figure");
+    var caption = figure ? figure.querySelector("figcaption") : null;
+    var words = caption ? caption.textContent : (figure && figure.getAttribute("aria-label")) || drawing.getAttribute("aria-label") || "";
+    return withPart(drawing, {
+      src: ${JSON.stringify(DRAWING_SOURCE_PREFIX)} + encodeURIComponent(new XMLSerializer().serializeToString(copy)),
+      alt: (words || "").replace(/\\s+/g, " ").trim().slice(0, ${FRAME_PICTURE_ALT_MAX}),
+      width: Math.max(1, Math.round(width)),
+      height: Math.max(1, Math.round(height))
+    });
+  }
+  function openDrawing(drawing) {
+    post({ type: "image", index: 0, pictures: [drawingPicture(drawing)] });
+  }
+  // A mouse click on a diagram's words opens it only once a second click,
+  // which would select them, has had its time (outside issue #466): a press,
+  // the frame's focus leaving, or words selected meanwhile keep it shut.
+  var wordsWait = null;
+  function stopWaitingOnWords() {
+    clearTimeout(wordsWait);
+    wordsWait = null;
+  }
+  function openAfterWords(drawing) {
+    stopWaitingOnWords();
+    var was = getSelection();
+    var ends = [was.anchorNode, was.anchorOffset, was.focusNode, was.focusOffset];
+    wordsWait = setTimeout(function () {
+      wordsWait = null;
+      var now = getSelection();
+      var moved = [now.anchorNode, now.anchorOffset, now.focusNode, now.focusOffset].some(function (end, at) {
+        return end !== ends[at];
+      });
+      if (moved && String(now)) return;
+      if (drawing.isConnected) openDrawing(drawing);
+    }, ${DIAGRAM_WORDS_WAIT_MS});
+  }
+  window.addEventListener("blur", function (event) {
+    if (event.target === window) stopWaitingOnWords();
+  });
+  function tagPictures() {
+    decorateSounds();
+    if (!caps.pictures || !document.body) return;
+    var pictures = document.querySelectorAll("img:not([data-inf-picture]):not([tabindex])");
+    var tagged = false;
+    for (var i = 0; i < pictures.length; i++) {
+      var picture = pictures[i];
+      if (picture.closest(PICTURE_CONTROL) || picture.matches(UNSHOWN_PICTURE)) continue;
+      picture.setAttribute("data-inf-picture", "");
+      picture.setAttribute("tabindex", "0");
+      tagged = true;
+    }
+    var drawings = document.querySelectorAll("svg:not([data-inf-picture]):not([tabindex])");
+    for (var d = 0; d < drawings.length; d++) {
+      var drawing = drawings[d];
+      if (outermostDrawing(drawing) !== drawing || !isDiagram(drawing)) continue;
+      drawing.setAttribute("data-inf-picture", "");
+      drawing.setAttribute("tabindex", "0");
+      tagged = true;
+    }
+    if (!tagged) return;
+    // The same pictures in the same place: a stop for the keyboard is not the body changing.
+    sizeWatch.takeRecords();
+  }
+  function moreTileIndex(group, x, y) {
+    var pictures = groupPictures(group);
+    if (pictures.length <= STRIP_SHOWN) return -1;
+    var tile = getComputedStyle(group, "::after");
+    if (tile.content === "none" || tile.display === "none") return -1;
+    var last = pictures[STRIP_SHOWN - 1];
+    var lastBox = last.getBoundingClientRect();
+    var box = group.getBoundingClientRect();
+    var width = parseFloat(tile.width) || 0;
+    var height = parseFloat(tile.height) || 0;
+    var left = lastBox.right + (parseFloat(getComputedStyle(group).columnGap) || 0);
+    var top = lastBox.top;
+    if (left + width > box.right + 0.5) {
+      left = box.left;
+      top = lastBox.bottom + (parseFloat(getComputedStyle(last).marginBottom) || 0);
+    }
+    return x >= left && x <= left + width && y >= top && y <= top + height ? STRIP_SHOWN : -1;
+  }`;
+  const WEBKIT_HIGHLIGHT_DELAY_MS = 120;
+  const FRAME_PRESS_SCRIPT = `  var press = { held: null, released: null, acted: false };
+  var PRESS_OWN = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image]), textarea, select, option, [contenteditable]:not([contenteditable=false]), video, audio, canvas, [draggable=true]";
+  var PRESS_CONTROL = "a[href], button, label, summary, input, [role=button], [data-inf-action], [data-inf-draft], [data-inf-log], [data-inf-demo-play], img, svg";
+  function takesOwnTouches(element) {
+    for (var at = element; at && at.nodeType === 1; at = at.parentElement) {
+      var action = getComputedStyle(at).touchAction;
+      if (action && action !== "auto" && action !== "manipulation") return true;
+    }
+    return false;
+  }
+  function pressMoved() {
+    press.held = null;
+    press.released = null;
+  }
+  function pressClick(held, at) {
+    var activation = navigator.userActivation;
+    if (activation && !activation.isActive && held.target.closest("[data-inf-picture]")) return;
+    press.acted = true;
+    var click = new MouseEvent("click", {
+      bubbles: true, cancelable: true, composed: true, view: window, detail: 1,
+      screenX: at.screenX, screenY: at.screenY, clientX: at.clientX, clientY: at.clientY
+    });
+    bridgeMade.add(click);
+    held.target.dispatchEvent(click);
+  }
+  window.addEventListener("pointerdown", function (event) {
+    press.acted = false;
+    press.held = null;
+    press.released = null;
+    var target = event.target;
+    if (!event.isTrusted || event.pointerType === "mouse" || !event.isPrimary || !target || target.nodeType !== 1) return;
+    if (target.closest(PRESS_OWN) || takesOwnTouches(target)) return;
+    var control = target.closest(PRESS_CONTROL);
+    var points = annotation.enabled && annotation.mode && !!annotationPart(target);
+    press.held = { id: event.pointerId, at: event.timeStamp, target: target, area: control || target, control: !!control, points: points, selection: String(getSelection()), clicked: false, touched: false };
+  }, true);
+  window.addEventListener("pointercancel", function (event) {
+    if (press.held && press.held.id === event.pointerId) press.held = null;
+  }, true);
+  ["touchstart", "touchmove"].forEach(function (type) {
+    window.addEventListener(type, function (event) {
+      if (!press.held || !event.isTrusted) return;
+      if (event.defaultPrevented) press.held = null;
+      else press.held.touched = true;
+    }, { passive: true });
+  });
+  window.addEventListener("pointerup", function (event) {
+    var held = press.held;
+    press.held = null;
+    if (!held || !event.isTrusted || event.pointerId !== held.id || held.clicked || !held.target.isConnected) return;
+    if (!held.points && event.timeStamp - held.at < ${WEBKIT_HIGHLIGHT_DELAY_MS}) return;
+    var under = document.elementFromPoint(event.clientX, event.clientY);
+    if (!under || !held.area.contains(under)) return;
+    var selection = String(getSelection());
+    if (!held.control && selection && selection !== held.selection) return;
+    if (held.points && selection) getSelection().removeAllRanges();
+    var at = { screenX: event.screenX, screenY: event.screenY, clientX: event.clientX, clientY: event.clientY };
+    if (held.touched) press.released = { held: held, at: at };
+    else pressClick(held, at);
+  }, true);
+  window.addEventListener("touchend", function (event) {
+    var released = press.released;
+    press.released = null;
+    if (!released || !event.isTrusted || event.defaultPrevented || released.held.clicked || !released.held.target.isConnected) return;
+    pressClick(released.held, released.at);
+  }, { passive: true });
+  window.addEventListener("touchcancel", function () { press.released = null; }, { passive: true });
+  window.addEventListener("click", function (event) {
+    if (!event.isTrusted) return;
+    if (press.held) press.held.clicked = true;
+    if (press.released) press.released.held.clicked = true;
+    if (!press.acted) return;
+    press.acted = false;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+  window.addEventListener("keydown", function () { press.acted = false; }, true);
+`;
+  const FRAME_SOUND_SCRIPT = `  // A clip's length as the strip's clock shows it, m:ss, and in words.
+  var soundClock = function (ms) {
+    var whole = Math.max(1, Math.round(ms / 1000));
+    return Math.floor(whole / 60) + ":" + String(whole % 60).padStart(2, "0");
+  };
+  var soundWords = function (ms) {
+    var whole = Math.max(1, Math.round(ms / 1000));
+    var minutes = Math.floor(whole / 60);
+    var seconds = whole % 60;
+    var said = [];
+    if (minutes) said.push(minutes + (minutes === 1 ? " minute" : " minutes"));
+    if (seconds) said.push(seconds + (seconds === 1 ? " second" : " seconds"));
+    return said.join(" ");
+  };
+  var decorateSounds = function () {
+    if (!caps.sound || !document.body) return;
+    var figures = document.querySelectorAll("figure[data-inf-sound]:not([data-inf-sound-ready])");
+    for (var i = 0; i < figures.length; i++) {
+      var figure = figures[i];
+      var src = figure.getAttribute("data-inf-sound") || "";
+      if (src.indexOf(${JSON.stringify(FRAME_DEMO_SOURCE)}) !== 0) continue;
+      figure.setAttribute("data-inf-sound-ready", "");
+      var ms = Math.round(Number(figure.getAttribute("data-inf-sound-duration")));
+      ms = ms > 0 ? ms : 0;
+      var button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("data-inf-sound-play", "");
+      button.setAttribute("aria-label", ms ? "Listen, " + soundWords(ms) : "Listen");
+      button.textContent = ms ? "Listen \\u00b7 " + soundClock(ms) : "Listen";
+      listen.call(button, "click", function (event) {
+        var at = event.currentTarget.closest("figure[data-inf-sound]");
+        if (!at) return;
+        var caption = at.querySelector("figcaption");
+        // One sound plays at a time: a recording playing beside a clip stops.
+        pauseAllPlayers(null);
+        post({
+          type: "sound",
+          src: at.getAttribute("data-inf-sound") || "",
+          caption: caption ? (caption.textContent || "").replace(/\\s+/g, " ").trim().slice(0, ${FRAME_DEMO_CAPTION_MAX}) : "",
+          durationMs: Math.max(0, Math.round(Number(at.getAttribute("data-inf-sound-duration"))) || 0)
+        });
+      });
+      figure.insertBefore(button, figure.firstChild);
+    }
+  };
+`;
+  const FRAME_VISUAL_SCRIPT = `
+  var visual = { on: false, mode: "off", vim: false, page: 400, a: null, c: null, goal: null, caret: null, cursor: null, kept: null, clicked: null, typingFrom: null, typingField: null };
+  var VISUAL_ANY = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down", Home: "first", End: "last", PageUp: "page-up", PageDown: "page-down" };
+  var VISUAL_VIM = { w: "word", b: "back", e: "end", "0": "line-start", "$": "line-end", "{": "part-back", "}": "part", o: "swap" };
+  var VISUAL_PARTS = "p,li,dt,dd,pre,blockquote,h1,h2,h3,h4,h5,h6,figcaption,summary,td,th,legend,label";
+  function visualWords() {
+    var walk = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
+    var node, text = "", nodes = [], starts = [], block = null, shown = new Map();
+    while ((node = walk.nextNode())) {
+      var element = node.parentElement;
+      if (!element || !node.data) continue;
+      var ok = shown.get(element);
+      // A charted option's label sits in a clipped 1 px box; its words on the chart stand for it.
+      if (ok === undefined) { ok = findShown(element) && element.getClientRects().length > 0 && !element.closest("[data-inf-tradeoff-charted]"); shown.set(element, ok); }
+      if (!ok) continue;
+      // The line break between two blocks lays out at no size, and a cursor drawn there is a 0 px block at the body's top-left.
+      if (!/\\S/.test(node.data)) { var drawn = document.createRange(); drawn.selectNodeContents(node); if (!drawn.getClientRects().length) continue; }
+      var at = element.closest(FIND_BLOCK);
+      if (nodes.length && at !== block) text += "\\n";
+      block = at;
+      nodes.push(node);
+      starts.push(text.length);
+      text += node.data;
+    }
+    return { text: text, nodes: nodes, starts: starts };
+  }
+  function visualHas(words, i) {
+    for (var k = 0; k < words.nodes.length; k++) {
+      if (i < words.starts[k]) return false;
+      if (i < words.starts[k] + words.nodes[k].data.length) return true;
+    }
+    return false;
+  }
+  // The nearest character at or after i (step 1), or at or before it (step -1).
+  function visualChar(words, i, step) {
+    for (var at = i; at >= 0 && at < words.text.length; at += step) if (visualHas(words, at)) return at;
+    return null;
+  }
+  function visualPoint(words, i) {
+    for (var k = 0; k < words.nodes.length; k++) {
+      var end = words.starts[k] + words.nodes[k].data.length;
+      if (i >= words.starts[k] && i <= end) return { node: words.nodes[k], offset: i - words.starts[k] };
+    }
+    return null;
+  }
+  // The index a DOM boundary falls at: in a text node read, or the first read after it.
+  function visualIndex(words, node, offset) {
+    var k = words.nodes.indexOf(node);
+    if (k >= 0) return words.starts[k] + Math.min(offset, node.data.length);
+    var range = document.createRange();
+    try { range.setStart(node, offset); } catch (e) { return null; }
+    for (k = 0; k < words.nodes.length; k++) if (range.comparePoint(words.nodes[k], 0) >= 0) return words.starts[k];
+    return words.text.length;
+  }
+  function visualAfter(words, i) {
+    var code = words.text.charCodeAt(i);
+    return code >= 0xd800 && code <= 0xdbff ? i + 2 : i + 1;
+  }
+  function visualIndexOf(words, point) {
+    return point && point.node.isConnected ? visualIndex(words, point.node, point.offset) : null;
+  }
+  function visualSegments(words) {
+    var out = [];
+    if (globalThis.Intl && Intl.Segmenter) {
+      var segments = new Intl.Segmenter(undefined, { granularity: "word" }).segment(words.text);
+      for (var part of segments) if (/\\S/.test(part.segment)) out.push([part.index, part.index + part.segment.length]);
+    } else {
+      var run = /\\S+/g, found;
+      while ((found = run.exec(words.text))) out.push([found.index, found.index + found[0].length]);
+    }
+    return out;
+  }
+  function visualLineMove(words, i, direction, granularity) {
+    var point = visualPoint(words, i), selection = window.getSelection();
+    if (!point || !selection) return null;
+    selection.collapse(point.node, point.offset);
+    selection.modify("move", direction, granularity);
+    return visualIndex(words, selection.focusNode, selection.focusOffset);
+  }
+  function visualCharBox(words, i) {
+    var start = visualPoint(words, i), end = visualPoint(words, visualAfter(words, i));
+    if (!start || !end) return null;
+    var range = document.createRange();
+    range.setStart(start.node, start.offset); range.setEnd(end.node, end.offset);
+    var rects = range.getClientRects();
+    return rects.length ? rects[rects.length - 1] : range.getBoundingClientRect();
+  }
+  function visualPartStarts(words) {
+    var parts = annotationParts();
+    if (!parts.length) parts = Array.from(document.body.querySelectorAll(VISUAL_PARTS)).filter(function (el) { return el.getClientRects().length; });
+    var starts = [];
+    parts.forEach(function (el) {
+      var range = document.createRange(); range.selectNodeContents(el);
+      var at = visualChar(words, visualIndex(words, range.startContainer, range.startOffset), 1);
+      if (at !== null && starts.indexOf(at) < 0) starts.push(at);
+    });
+    return starts.sort(function (x, y) { return x - y; });
+  }
+  // Vertical step that preserves visual.goal across shorter lines, as Vim's j and k do.
+  function visualLineStep(words, c, dir) {
+    var here = visualCharBox(words, c);
+    var goalX = visual.goal !== null ? visual.goal : (here ? here.left + here.width / 2 : null);
+    var target = null;
+    var moved = visualLineMove(words, c, dir < 0 ? "backward" : "forward", "line");
+    if (moved !== null) {
+      // When selection.modify lands at the end of a shorter block, moved points at the "\\n" after it: step back onto that line.
+      var cand = visualHas(words, moved)
+        ? moved
+        : moved > 0 && visualHas(words, moved - 1)
+          ? moved - 1
+          : visualChar(words, moved, 1);
+      if (cand !== null && cand !== c) {
+        var cBox = visualCharBox(words, cand);
+        // An empty box reads top 0, which always passes going up.
+        if (cBox && cBox.height && (!here || (dir > 0 ? cBox.top >= here.top + 4 : cBox.top <= here.top - 4))) target = cand;
+      }
+    }
+    if (target === null && here) {
+      for (var j = c + dir; j >= 0 && j < words.text.length; j += dir) {
+        if (!visualHas(words, j)) continue;
+        var jBox = visualCharBox(words, j);
+        if (!jBox || !jBox.height) continue;
+        if (dir > 0 ? jBox.top >= here.top + 4 : jBox.top <= here.top - 4) { target = j; break; }
+      }
+    }
+    if (target === null) { visual.goal = goalX; return c; }
+    var tBox = visualCharBox(words, target);
+    if (!tBox || goalX === null) { visual.goal = goalX; return target; }
+    var best = target, bestGap = Math.abs(tBox.left + tBox.width / 2 - goalX);
+    for (var s = -1; s <= 1; s += 2) {
+      for (var k = target + s; k >= 0 && k < words.text.length; k += s) {
+        if (!visualHas(words, k)) { if (words.text[k] === "\\n") break; continue; }
+        var kBox = visualCharBox(words, k);
+        if (!kBox || Math.abs(kBox.top - tBox.top) >= 4) break;
+        var gap = Math.abs(kBox.left + kBox.width / 2 - goalX);
+        if (gap < bestGap) { bestGap = gap; best = k; }
+      }
+    }
+    visual.goal = goalX;
+    return best;
+  }
+  function visualSolid(words, from, step) {
+    for (var at = from; at >= 0 && at < words.text.length; at += step) {
+      if (visualHas(words, at) && /\\S/.test(words.text[at])) return at;
+    }
+    return visualChar(words, from, step);
+  }
+  function visualMoveTo(words, c, how) {
+    var first = visualSolid(words, 0, 1), last = visualSolid(words, words.text.length - 1, -1), to = null, i;
+    if (how !== "up" && how !== "down") visual.goal = null;
+    if (how === "left") to = visualChar(words, c - 1, -1);
+    else if (how === "right") to = visualChar(words, visualAfter(words, c), 1);
+    else if (how === "first") to = first;
+    else if (how === "last") to = last;
+    else if (how === "up" || how === "down") {
+      to = visualLineStep(words, c, how === "down" ? 1 : -1);
+    } else if (how === "page-up" || how === "page-down") {
+      var from = visualCharBox(words, c), at = c, dir = how === "page-down" ? 1 : -1;
+      for (i = 0; i < 400; i++) {
+        var next = visualLineStep(words, at, dir);
+        if (next === null || next === at) break;
+        at = next;
+        var box = visualCharBox(words, at);
+        if (from && box && Math.abs(box.top - from.top) >= visual.page) break;
+      }
+      visual.goal = null;
+      to = at;
+    } else if (how === "line-start") {
+      var start = visualLineMove(words, c, "backward", "lineboundary");
+      to = start === null ? null : visualChar(words, start, 1);
+    } else if (how === "line-end") {
+      var end = visualLineMove(words, visualAfter(words, c), "forward", "lineboundary");
+      to = end === null ? null : visualChar(words, end - 1, -1);
+    } else if (how === "word" || how === "back" || how === "end") {
+      var segments = visualSegments(words);
+      for (i = 0; i < segments.length; i++) {
+        if (how === "word" && segments[i][0] > c) { to = segments[i][0]; break; }
+        if (how === "end" && segments[i][1] - 1 > c) { to = segments[i][1] - 1; break; }
+        if (how === "back" && segments[i][0] < c) to = segments[i][0];
+      }
+      if (to === null) to = how === "back" ? first : last;
+      else to = visualChar(words, to, how === "end" ? -1 : 1);
+    } else if (how === "part" || how === "part-back") {
+      var parts = visualPartStarts(words);
+      for (i = 0; i < parts.length; i++) {
+        if (how === "part" && parts[i] > c) { to = parts[i]; break; }
+        if (how === "part-back" && parts[i] < c) to = parts[i];
+      }
+      if (to === null) to = how === "part" ? last : first;
+    }
+    return to === null ? c : to;
+  }
+  function cursorReachableOptions(name, kind) {
+    var options = [], all = document.getElementsByName(name);
+    for (var i = 0; i < all.length; i++) if (kindOf(all[i]) === kind && reachable(all[i])) options.push(all[i]);
+    return options;
+  }
+  function cursorOptionAt(words, c) {
+    var pt = visualPoint(words, c), el = pt && pt.node.parentElement;
+    if (!el) return null;
+    var label = el.closest("label");
+    var ctrl = label && label.control ? label.control : null;
+    if (!ctrl) {
+      var mark = el.closest("[data-inf-tradeoff-pick]");
+      if (mark) ctrl = tradeoffChoice(mark);
+    }
+    if (!ctrl) {
+      var part = el.closest("[data-inf-plan-part]");
+      if (part) ctrl = part.querySelector('input[type="checkbox"], input[type="radio"]');
+    }
+    if (!ctrl || !ctrl.name || !reachable(ctrl)) return null;
+    var kind = kindOf(ctrl);
+    if (kind !== "radio" && kind !== "checkbox") return null;
+    return { control: ctrl, kind: kind, name: ctrl.name, options: cursorReachableOptions(ctrl.name, kind) };
+  }
+  function cursorQuestionAt(words, c) {
+    var opt = cursorOptionAt(words, c);
+    var list = askable();
+    if (opt) {
+      for (var i = 0; i < list.length; i++) if (list[i].name === opt.name) return { index: i, group: list[i], opt: opt };
+    }
+    var pt = visualPoint(words, c), el = pt && pt.node.parentElement;
+    if (!el) return null;
+    var label = el.closest("label");
+    if (label && label.control && label.control.name) {
+      for (var j = 0; j < list.length; j++) if (list[j].name === label.control.name) return { index: j, group: list[j], opt: null };
+    }
+    var holder = el.closest('fieldset, [role="group"], [role="radiogroup"]');
+    if (holder) {
+      for (var k = 0; k < list.length; k++) {
+        if (list[k].controls.some(function (ctrl) { return holderOf(ctrl) === holder; })) return { index: k, group: list[k], opt: null };
+      }
+    }
+    return null;
+  }
+  function cursorFieldAt(words, c) {
+    var opt = cursorOptionAt(words, c);
+    if (opt && isWriteIn(opt.control) && opt.control.checked) {
+      var wf = form.fields.get(opt.control);
+      if (wf && !wf.hidden && !wf.disabled) return wf;
+    }
+    var pt = visualPoint(words, c), el = pt && pt.node.parentElement;
+    if (!el) return null;
+    var label = el.closest("label");
+    var ctrl = label && label.control ? label.control : el.closest("input, textarea, select");
+    if (!ctrl || ctrl.disabled || boxless(ctrl)) return null;
+    var kind = kindOf(ctrl);
+    if (kind === "text" || kind === "select") return ctrl;
+    return null;
+  }
+  function cursorActionAt(words, c) {
+    var pt = visualPoint(words, c), el = pt && pt.node.parentElement;
+    if (!el) return null;
+    return el.closest("a[href], button, [data-inf-action], [data-inf-draft], [data-inf-log], [data-inf-task], [data-inf-entry], summary");
+  }
+  // The words a tradeoff chart draws for a charted option, where the cursor lands in its place.
+  function chartMarkOf(control) {
+    if (!control.hasAttribute("data-inf-tradeoff-charted")) return null;
+    var scope = control.closest("fieldset") || document;
+    var marks = scope.querySelectorAll("[data-inf-tradeoff-pick]");
+    for (var i = 0; i < marks.length; i++) if (tradeoffChoice(marks[i]) === control) return marks[i].querySelector("[data-inf-tradeoff-words]") || marks[i];
+    return null;
+  }
+  function cursorControlStart(words, control) {
+    var target = chartMarkOf(control) || (control.labels && control.labels[0]) || holderOf(control) || control;
+    var range = document.createRange();
+    range.selectNodeContents(target);
+    var idx = visualChar(words, visualIndex(words, range.startContainer, range.startOffset), 1);
+    if (idx !== null) {
+      while (idx < words.text.length && visualHas(words, idx) && !/\\S/.test(words.text[idx])) idx++;
+      if (visualHas(words, idx)) return idx;
+    }
+    return visualChar(words, 0, 1);
+  }
+  // Draw the solid --accent cursor block at character c; focus stays on the card or its body.
+  function cursorDraw(words, c, extra) {
+    if (visual.caret) { visual.caret.remove(); visual.caret = null; }
+    var selection = window.getSelection();
+    if (selection && selection.rangeCount && !selection.isCollapsed) selection.removeAllRanges();
+    var pt = visualPoint(words, c), box = visualCharBox(words, c);
+    if (!pt || !box) return false;
+    visual.on = true; visual.mode = "cursor"; visual.a = null; visual.c = pt;
+    if (!visual.cursor) {
+      visual.cursor = document.createElement("div");
+      visual.cursor.setAttribute("data-inf-cursor", "");
+      visual.cursor.setAttribute("aria-hidden", "true");
+      document.documentElement.appendChild(visual.cursor);
+    }
+    var parentEl = pt.node.parentElement;
+    var style = visual.cursor.style;
+    style.left = box.left + window.scrollX + "px";
+    style.top = box.top + window.scrollY + "px";
+    style.width = Math.max(box.width, 6) + "px";
+    style.height = box.height + "px";
+    style.lineHeight = box.height + "px";
+    if (parentEl) {
+      var cs = getComputedStyle(parentEl);
+      style.fontFamily = cs.fontFamily;
+      style.fontSize = cs.fontSize;
+      style.fontWeight = cs.fontWeight;
+    }
+    var ch = words.text.slice(c, visualAfter(words, c));
+    visual.cursor.textContent = /\\S/.test(ch) ? ch : " ";
+    var opt = cursorOptionAt(words, c);
+    var fld = !form.locked ? cursorFieldAt(words, c) : null;
+    var msg = { type: "visual-moved", top: Math.max(0, box.top + window.scrollY), height: Math.max(0, box.height), mode: "cursor", options: opt ? Math.min(opt.options.length, 9) : 0, field: !!(fld && fld.tagName !== "SELECT") };
+    if (extra && extra.focus) msg.focus = extra.focus;
+    if (extra && extra.carry) msg.carry = true;
+    post(msg);
+    return true;
+  }
+  // The selection drawn from the two characters, each inside it, its moving end at c.
+  function visualDraw(words, a, c, extra) {
+    if (visual.cursor) { visual.cursor.remove(); visual.cursor = null; }
+    var selection = window.getSelection();
+    var base = visualPoint(words, c >= a ? a : visualAfter(words, a));
+    var extent = visualPoint(words, c >= a ? visualAfter(words, c) : c);
+    if (!selection || !base || !extent) return false;
+    selection.setBaseAndExtent(base.node, base.offset, extent.node, extent.offset);
+    visual.on = true; visual.mode = "visual";
+    visual.a = visualPoint(words, a); visual.c = visualPoint(words, c);
+    var box = visualCharBox(words, c);
+    if (!visual.caret) {
+      visual.caret = document.createElement("div");
+      visual.caret.setAttribute("data-inf-visual-caret", "");
+      visual.caret.setAttribute("aria-hidden", "true");
+      document.documentElement.appendChild(visual.caret);
+    }
+    if (box) {
+      var style = visual.caret.style;
+      style.left = (c >= a ? box.right : box.left - 2) + window.scrollX + "px";
+      style.top = box.top + window.scrollY + "px";
+      style.height = box.height + "px";
+      var msg = { type: "visual-moved", top: Math.max(0, box.top + window.scrollY), height: Math.max(0, box.height), mode: "visual", options: 0 };
+      if (extra && extra.focus) msg.focus = extra.focus;
+      post(msg);
+    }
+    selectedAnnotation();
+    return true;
+  }
+  // Words an earlier mode left selected are not the pointer's: v starts on the find match or the words in view instead.
+  function visualKeptStill(range) {
+    var kept = visual.kept;
+    return !!kept && kept.compareBoundaryPoints(Range.START_TO_START, range) === 0 && kept.compareBoundaryPoints(Range.END_TO_END, range) === 0;
+  }
+  function visualNodeBox(node) {
+    var range = document.createRange();
+    range.selectNodeContents(node);
+    return range.getBoundingClientRect();
+  }
+  // Scan in document order, not by halving: side-by-side columns or SVG labels put later nodes higher,
+  // so box edges are not sorted by node order.
+  // visualWords already reads every element's box, so one more box per node keeps the same order of cost.
+  function visualFirstInView(words, top) {
+    for (var k = 0; k < words.nodes.length; k++) {
+      if (visualNodeBox(words.nodes[k]).bottom <= top) continue;
+      var start = words.starts[k], end = start + words.nodes[k].data.length;
+      for (var i = start; i < end; i++) {
+        if (!/\\S/.test(words.text[i])) continue;
+        var box = visualCharBox(words, i);
+        if (box && box.bottom > top) return i;
+      }
+    }
+    return visualSolid(words, 0, 1);
+  }
+  function visualLastInView(words, bottom) {
+    for (var k = words.nodes.length - 1; k >= 0; k--) {
+      if (visualNodeBox(words.nodes[k]).top > bottom) continue;
+      var start = words.starts[k], end = start + words.nodes[k].data.length;
+      for (var i = end - 1; i >= start; i--) {
+        if (!/\\S/.test(words.text[i])) continue;
+        var box = visualCharBox(words, i);
+        if (box && box.bottom <= bottom) return i;
+      }
+    }
+    return visualSolid(words, 0, 1);
+  }
+  function visualStart(data) {
+    var words = visualWords(), a = null, c = null;
+    var wantMode = data.mode === "cursor" ? "cursor" : "visual";
+    visual.vim = data.vim === true;
+    visual.page = Number(data.page) > 0 ? Number(data.page) : 400;
+    visual.goal = null;
+    visual.typingFrom = null; visual.typingField = null;
+    if (wantMode === "cursor" && data.atWordsEnd === true) {
+      var keptEnd = visual.kept && visual.kept.endContainer.isConnected ? visual.kept : null;
+      if (keptEnd) {
+        c = visualChar(words, visualIndex(words, keptEnd.endContainer, keptEnd.endOffset) - 1, -1);
+      }
+      if (c === null) {
+        var selEnd = window.getSelection();
+        if (selEnd && selEnd.rangeCount && document.body && document.body.contains(selEnd.anchorNode)) {
+          var sr = selEnd.getRangeAt(0);
+          c = visualChar(words, visualIndex(words, sr.endContainer, sr.endOffset) - 1, -1);
+        }
+      }
+      if (c === null) c = visualFirstInView(words, Number(data.top) || 0);
+      visual.kept = null;
+      visual.clicked = null;
+      if (c === null) { post({ type: "visual-exit" }); return; }
+      cursorDraw(words, c);
+      return;
+    }
+    if (wantMode === "visual" && visual.mode === "cursor") {
+      var curAt = visualIndexOf(words, visual.c);
+      if (curAt !== null && visualHas(words, curAt)) {
+        a = curAt;
+        c = data.initialMove ? visualMoveTo(words, curAt, data.initialMove) : curAt;
+        if (document.activeElement === document.body || !document.activeElement) { document.body.tabIndex = -1; document.body.focus({ preventScroll: true }); }
+        visualDraw(words, a, c, { focus: "frame" });
+        return;
+      }
+    }
+    var selection = window.getSelection();
+    var lit = annotation.mode && annotation.current && !annotation.current.span ? document.querySelector('[data-inf-target="' + annotation.current.start + '"]') : null;
+    if (lit) {
+      var part = document.createRange(); part.selectNodeContents(lit);
+      a = c = visualChar(words, visualIndex(words, part.startContainer, part.startOffset), 1);
+      // Point at hands over to the words: it ends as its own Escape ends it.
+      annotation.mode = false; annotation.current = null; paintAnnotations();
+      post({ type: "point-exit" });
+    } else if (wantMode === "visual" && selection && selection.rangeCount && !selection.isCollapsed && document.body && document.body.contains(selection.anchorNode) && !visualKeptStill(selection.getRangeAt(0))) {
+      var range = selection.getRangeAt(0);
+      var low = visualChar(words, visualIndex(words, range.startContainer, range.startOffset), 1);
+      var high = visualChar(words, visualIndex(words, range.endContainer, range.endOffset) - 1, -1);
+      var backward = selection.anchorNode === range.endContainer && selection.anchorOffset === range.endOffset;
+      a = backward ? high : low; c = backward ? low : high;
+    } else if (wantMode === "visual" && finding.current && finding.current.startContainer.isConnected) {
+      a = visualChar(words, visualIndex(words, finding.current.startContainer, finding.current.startOffset), 1);
+      c = visualChar(words, visualIndex(words, finding.current.endContainer, finding.current.endOffset) - 1, -1);
+    } else if (visual.clicked && visual.clicked.node.isConnected) {
+      var cl = visualIndexOf(words, visual.clicked);
+      a = c = cl !== null ? visualChar(words, cl, 1) : null;
+    } else if (selection && selection.rangeCount && selection.isCollapsed && document.body && document.body.contains(selection.anchorNode) && !visualKeptStill(selection.getRangeAt(0))) {
+      var cr = selection.getRangeAt(0);
+      a = c = visualChar(words, visualIndex(words, cr.startContainer, cr.startOffset), 1);
+    }
+    if (a === null || c === null) {
+      a = c = visualFirstInView(words, Number(data.top) || 0);
+    }
+    if (a === null || c === null) { post({ type: "visual-exit" }); return; }
+    visual.clicked = null;
+    if (wantMode === "cursor") {
+      if (data.initialMove) c = visualMoveTo(words, c, data.initialMove);
+      cursorDraw(words, c);
+      return;
+    }
+    if (document.activeElement === document.body || !document.activeElement) { document.body.tabIndex = -1; document.body.focus({ preventScroll: true }); }
+    visualDraw(words, a, c);
+  }
+  function visualLeaveToCursor(atIndex) {
+    var words = visualWords();
+    var c = atIndex !== undefined && atIndex !== null ? atIndex : visualIndexOf(words, visual.c);
+    if (visual.caret) { visual.caret.remove(); visual.caret = null; }
+    window.getSelection()?.removeAllRanges();
+    if (annotation.current && annotation.current.span) { annotation.current = null; paintAnnotations(); }
+    visual.kept = null;
+    visual.goal = null;
+    if (c === null || !visualHas(words, c)) { visualEnd(false, true); return; }
+    cursorDraw(words, c, { focus: "card" });
+  }
+  // keep: the selection stays drawn, as when / opens find or the note popover opens.
+  function visualEnd(keep, tell) {
+    if (!visual.on) return;
+    visual.on = false; visual.mode = "off"; visual.a = null; visual.c = null; visual.goal = null;
+    if (visual.caret) { visual.caret.remove(); visual.caret = null; }
+    if (visual.cursor) { visual.cursor.remove(); visual.cursor = null; }
+    var selection = window.getSelection();
+    visual.kept = keep && selection && selection.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
+    if (!keep) {
+      window.getSelection()?.removeAllRanges();
+      if (annotation.current && annotation.current.span) { annotation.current = null; paintAnnotations(); }
+    }
+    if (tell) post({ type: "visual-exit" });
+  }
+  // n and N: in visual mode, moving end jumps to match's end; in cursor mode, cursor jumps to match's start.
+  function visualToMatch(range) {
+    var words = visualWords();
+    if (visual.mode === "cursor") {
+      var start = visualChar(words, visualIndex(words, range.startContainer, range.startOffset), 1);
+      if (start !== null) { visual.goal = null; cursorDraw(words, start); }
+      return;
+    }
+    var a = visualIndexOf(words, visual.a);
+    var c = visualChar(words, visualIndex(words, range.endContainer, range.endOffset) - 1, -1);
+    if (a === null || c === null) return;
+    visualDraw(words, a, c);
+  }
+  // V: Point at lights the part holding the cursor or moving end, and the mode ends there.
+  function visualToPart() {
+    var point = visual.c, el = point && point.node.isConnected ? annotationPart(point.node, true) : null;
+    visualEnd(false, true);
+    if (!el) return;
+    annotation.index = annotationParts().indexOf(el);
+    annotation.current = { start: Number(el.getAttribute("data-inf-target")) };
+    paintAnnotations();
+    el.scrollIntoView({ block: "nearest" });
+  }
+  function visualAct(how) {
+    var words = visualWords();
+    if (visual.mode === "cursor") {
+      var cur = visualIndexOf(words, visual.c);
+      if (cur === null || !visualHas(words, cur)) { visualEnd(false, true); return; }
+      cursorDraw(words, visualMoveTo(words, cur, how));
+      return;
+    }
+    var a = visualIndexOf(words, visual.a), c = visualIndexOf(words, visual.c);
+    if (a === null || c === null || !visualHas(words, a) || !visualHas(words, c)) { visualEnd(false, true); return; }
+    if (how === "swap") { visual.goal = null; visualDraw(words, c, a); }
+    else visualDraw(words, a, visualMoveTo(words, c, how));
+  }
+  function cursorEnterTyping(words, field, fromIndex) {
+    visual.typingFrom = visualPoint(words, fromIndex);
+    visual.typingField = field;
+    field.focus({ preventScroll: true });
+    var rect = field.getBoundingClientRect();
+    post({ type: "visual-moved", top: Math.max(0, rect.top + window.scrollY), height: Math.max(0, rect.height), focus: "frame" });
+    visualEnd(false, true);
+  }
+  function cursorStepQuestion(step, fromButtons, top, focusCard) {
+    var list = askable();
+    if (!list.length) return;
+    var words = visualWords();
+    var to = -1;
+    if (fromButtons) {
+      to = step > 0 ? 0 : list.length - 1;
+    } else {
+      var cur = visual.mode === "cursor" ? visualIndexOf(words, visual.c) : null;
+      var qHere = cur !== null ? cursorQuestionAt(words, cur) : null;
+      if (qHere) {
+        to = qHere.index + step;
+      } else {
+        var from = cur !== null ? cur : visualFirstInView(words, Number(top) || 0);
+        if (step > 0) {
+          to = list.length;
+          for (var i = 0; i < list.length; i++) {
+            var s = cursorControlStart(words, landing(list[i]));
+            if (s !== null && from !== null && s > from) { to = i; break; }
+          }
+          if (to === list.length && cur === null) to = 0;
+        } else {
+          to = 0;
+          for (var j = list.length - 1; j >= 0; j--) {
+            var p = cursorControlStart(words, landing(list[j]));
+            if (p !== null && from !== null && p < from) { to = j; break; }
+          }
+        }
+      }
+    }
+    if (to >= list.length) {
+      post({ type: "visual-moved", top: 0, height: 0, focus: "buttons" });
+      visualEnd(false, true);
+      return;
+    }
+    if (to < 0) to = 0;
+    var group = list[to];
+    form.current = group.name;
+    var control = landing(group);
+    for (var ancestor = control.parentElement; ancestor; ancestor = ancestor.parentElement) if (ancestor.tagName === "DETAILS") ancestor.open = true;
+    resize();
+    words = visualWords();
+    var landAt = cursorControlStart(words, control);
+    if (landAt === null) return;
+    visual.goal = null;
+    cursorDraw(words, landAt, fromButtons || focusCard ? { focus: "card" } : undefined);
+  }
+  function cursorScroll(data) {
+    if (visual.mode !== "cursor") return;
+    var words = visualWords(), c = visualIndexOf(words, visual.c);
+    if (c === null) return;
+    var box = visualCharBox(words, c);
+    var top = Number(data.top) || 0, page = Number(data.page) > 0 ? Number(data.page) : visual.page;
+    if (box && box.top >= top - 1 && box.bottom <= top + page + 1) return;
+    var next = null;
+    if (!box || box.top < top - 1) {
+      next = visualFirstInView(words, top);
+    } else {
+      next = visualLastInView(words, top + page + 1);
+      if (next !== null) {
+        var lineTop = visualCharBox(words, next).top;
+        while (next > 0 && visualHas(words, next - 1)) {
+          var pb = visualCharBox(words, next - 1);
+          if (!pb || Math.abs(pb.top - lineTop) >= 4) break;
+          next--;
+        }
+      }
+    }
+    if (next !== null) { visual.goal = null; cursorDraw(words, next, { carry: true }); }
+  }
+  // A cursor key sent by the window while focus stays on the card or its body.
+  function cursorKey(data) {
+    if (visual.mode !== "cursor") return;
+    if (Number(data.page) > 0) visual.page = Number(data.page);
+    var words = visualWords(), c = visualIndexOf(words, visual.c);
+    if (c === null || !visualHas(words, c)) { visualEnd(false, true); return; }
+    var key = data.key, shift = data.shift === true, repeat = data.repeat === true;
+    if (key === "Escape") { if (!repeat) visualEnd(false, true); return; }
+    if (shift && (key === "ArrowLeft" || key === "ArrowRight" || key === "ArrowUp" || key === "ArrowDown")) {
+      var next = visualMoveTo(words, c, VISUAL_ANY[key]);
+      if (document.activeElement === document.body || !document.activeElement) { document.body.tabIndex = -1; document.body.focus({ preventScroll: true }); }
+      visualDraw(words, c, next, { focus: "frame" });
+      return;
+    }
+    if (key.length === 1 && key >= "1" && key <= "9" && !form.locked) {
+      var qInfo = cursorQuestionAt(words, c);
+      if (qInfo) {
+        var kind = qInfo.opt ? qInfo.opt.kind : (qInfo.group.controls[0] ? kindOf(qInfo.group.controls[0]) : "");
+        if (kind === "radio" || kind === "checkbox") {
+          var opts = cursorReachableOptions(qInfo.group.name, kind);
+          var chosen = opts[Number(key) - 1];
+          if (chosen) {
+            if (!repeat) {
+              if (kind === "checkbox" || !chosen.checked) chosen.click();
+            }
+            var dest = cursorControlStart(words, chosen);
+            if (isWriteIn(chosen) && chosen.checked) {
+              var wf = form.fields.get(chosen);
+              if (wf) { cursorEnterTyping(words, wf, dest !== null ? dest : c); return; }
+            }
+            if (dest !== null) cursorDraw(words, dest);
+            return;
+          }
+        }
+      }
+    }
+    var opt = cursorOptionAt(words, c);
+    if (key === " " && opt && !form.locked) {
+      if (!repeat) {
+        if (opt.kind === "checkbox" || !opt.control.checked) opt.control.click();
+        if (isWriteIn(opt.control) && opt.control.checked) {
+          var swf = form.fields.get(opt.control);
+          if (swf) { cursorEnterTyping(words, swf, c); return; }
+        }
+      }
+      cursorDraw(words, c);
+      return;
+    }
+    if (key === "Enter") {
+      if (repeat) return;
+      if (opt && !form.locked) {
+        if (opt.kind === "checkbox") { cursorStepQuestion(1, false, data.top); return; }
+        if (!opt.control.checked) opt.control.click();
+        if (isWriteIn(opt.control)) {
+          var ewf = form.fields.get(opt.control);
+          if (ewf) { cursorEnterTyping(words, ewf, c); return; }
+        }
+        cursorStepQuestion(1, false, data.top);
+        return;
+      }
+      var field = cursorFieldAt(words, c);
+      if (field && !form.locked) {
+        if (field.tagName === "SELECT") {
+          cursorEnterTyping(words, field, c);
+          try { if (typeof field.showPicker === "function") field.showPicker(); } catch (e) {}
+        } else {
+          cursorEnterTyping(words, field, c);
+        }
+        return;
+      }
+      var action = cursorActionAt(words, c);
+      if (action) {
+        if (action.matches("a[href], [data-inf-task], [data-inf-entry], [data-inf-log]")) {
+          var ar = action.getBoundingClientRect();
+          post({ type: "visual-moved", top: Math.max(0, ar.top + window.scrollY), height: Math.max(0, ar.height), focus: "frame" });
+          action.click();
+          cursorDraw(words, c, { focus: "card" });
+        } else {
+          action.click();
+        }
+        return;
+      }
+      return;
+    }
+    if (key === "i" && !form.locked) {
+      var iField = cursorFieldAt(words, c);
+      if (iField && iField.tagName !== "SELECT") {
+        if (!repeat) cursorEnterTyping(words, iField, c);
+        return;
+      }
+    }
+    var how = VISUAL_ANY[key] || (visual.vim && Object.prototype.hasOwnProperty.call(VISUAL_VIM, key) ? VISUAL_VIM[key] : null);
+    if (!how && key === "h") how = "left";
+    else if (!how && key === "j") how = "down";
+    else if (!how && key === "k") how = "up";
+    else if (!how && key === "l") how = "right";
+    else if (!how && key === "G") how = "last";
+    if (how && how !== "swap") visualAct(how);
+  }
+  // A movement command's key from the host, while the mode is on (pressMove).
+  function visualMove(key) {
+    if (key === "Escape") {
+      if (visual.mode === "visual") visualLeaveToCursor();
+      else visualEnd(false, true);
+    } else if (VISUAL_ANY[key]) visualAct(VISUAL_ANY[key]);
+  }
+  window.addEventListener("keydown", function (event) {
+    if (!event.isTrusted || event.isComposing) return;
+    // Returning from typing in a field entered from the cursor: Esc puts the cursor back; Enter in a one-line field goes on.
+    if (visual.typingField && event.target === visual.typingField) {
+      var tk = event.key;
+      if (tk === "Escape" && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        event.preventDefault(); event.stopImmediatePropagation();
+        if (!event.repeat) {
+          var fromPt = visual.typingFrom, fld = visual.typingField;
+          visual.typingFrom = null; visual.typingField = null;
+          fld.blur();
+          var tWords = visualWords(), backAt = visualIndexOf(tWords, fromPt);
+          cursorDraw(tWords, backAt !== null ? backAt : visualChar(tWords, 0, 1), { focus: "card" });
+        }
+        return;
+      }
+      if (tk === "Enter" && !event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey && visual.typingField.tagName !== "TEXTAREA") {
+        event.preventDefault(); event.stopImmediatePropagation();
+        if (!event.repeat) {
+          var efld = visual.typingField;
+          visual.typingFrom = null; visual.typingField = null;
+          efld.blur();
+          cursorStepQuestion(1, false, 0, true);
+        }
+        return;
+      }
+      return;
+    }
+    if (visual.mode !== "visual" || event.composedPath().some(typingControl)) return;
+    var key = event.key, bare = !event.metaKey && !event.ctrlKey && !event.altKey, how = null;
+    if (key === "Escape" || (event.ctrlKey && !event.metaKey && !event.altKey && (key === "[" || event.code === "BracketLeft"))) how = "leave";
+    else if (bare && VISUAL_ANY[key]) how = VISUAL_ANY[key];
+    else if (bare && key === "y") how = "copy";
+    else if (bare && visual.vim && Object.prototype.hasOwnProperty.call(VISUAL_VIM, key)) how = VISUAL_VIM[key];
+    else if (bare && !event.shiftKey && (key === "Enter" || key === "Tab") && annotation.enabled) how = "annotate";
+    if (!how) return;
+    // The bridge's own press and interaction listeners come after this one: say both before the key stops here.
+    framePressed(event); post({ type: "interaction" });
+    event.preventDefault(); event.stopImmediatePropagation();
+    if (how === "leave") { if (!event.repeat) visualLeaveToCursor(); }
+    else if (how === "copy") {
+      if (!event.repeat) {
+        var cWords = visualWords(), ca = visualIndexOf(cWords, visual.a), cc = visualIndexOf(cWords, visual.c);
+        document.execCommand("copy");
+        visualLeaveToCursor(ca !== null && cc !== null ? Math.min(ca, cc) : cc);
+      }
+    }
+    else if (how === "annotate") { if (!event.repeat && selectedAnnotation(true, true)) visualEnd(true, true); }
+    else visualAct(how);
+  }, true);
+  // Leaving the body ends visual mode with the words still selected: find, the popover, command search.
+  window.addEventListener("blur", function () {
+    visual.typingFrom = null; visual.typingField = null;
+    if (visual.mode === "visual") visualEnd(true, true);
+  });
+  document.addEventListener("pointerdown", function (event) {
+    if (!event.isTrusted) return;
+    visual.typingFrom = null; visual.typingField = null;
+    if (visual.mode === "visual") { visualEnd(true, true); visual.kept = null; }
+    else if (visual.mode === "cursor") { visualEnd(false, true); }
+  }, true);
+  document.addEventListener("pointerup", function (event) {
+    if (!event.isTrusted) return;
+    setTimeout(function () {
+      var sel = window.getSelection();
+      if (sel && sel.rangeCount && sel.isCollapsed && document.body && document.body.contains(sel.anchorNode)) {
+        visual.clicked = { node: sel.anchorNode, offset: sel.anchorOffset };
+      }
+    });
+  }, true);
+  var visualStyle = document.createElement("style");
+  visualStyle.textContent = "[data-inf-visual-caret]{position:absolute;width:2px;border-radius:1px;background:var(--accent);pointer-events:none;z-index:2147483647}[data-inf-cursor]{position:absolute;background:var(--accent);color:var(--bg-0);border-radius:2px;pointer-events:none;white-space:pre;text-align:center;overflow:hidden;z-index:2147483647}";
+  document.head.appendChild(visualStyle);
+`;
+  function transferReadValue(previous, next2) {
+    const reuse = [];
+    const compact = (before, after, key) => {
+      if (!Array.isArray(before)) return after;
+      const positions = /* @__PURE__ */ new Map();
+      before.forEach((item, index) => {
+        if (item !== null && typeof item === "object") positions.set(item, index);
+      });
+      const added = [];
+      const indices = after.map((item) => {
+        const index = item !== null && typeof item === "object" ? positions.get(item) : void 0;
+        if (index !== void 0) return index;
+        return -added.push(item);
+      });
+      if (added.length === after.length) return after;
+      reuse.push({ key, indices });
+      return added;
+    };
+    let value = next2;
+    if (Array.isArray(next2)) {
+      value = compact(previous, next2, null);
+    } else if (next2 && typeof next2 === "object" && previous && typeof previous === "object") {
+      const fields = { ...next2 };
+      for (const [key, field] of Object.entries(fields)) {
+        if (Array.isArray(field)) {
+          fields[key] = compact(previous[key], field, key);
+        }
+      }
+      if (reuse.length) value = fields;
+    }
+    return reuse.length ? { value, reuse } : { value };
+  }
+  const READ_VALUE_DECODER = `function (previous, message) {
+  var value = message.value;
+  (message.reuse || []).forEach(function (array) {
+    var before = array.key === null ? previous : previous[array.key];
+    var added = array.key === null ? value : value[array.key];
+    var items = array.indices.map(function (index) {
+      return index >= 0 ? before[index] : added[-index - 1];
+    });
+    if (array.key === null) value = items;
+    else Object.defineProperty(value, array.key, { value: items, enumerable: true, writable: true, configurable: true });
+  });
+  return value;
+}`;
+  const FRAME_BRIDGE_SCRIPT = `(function () {
+  var VERSION = ${FRAME_BRIDGE_VERSION};
+  var LABEL_MAX = ${CARD_QUESTION_LABEL_MAX};
+  var QUESTIONS_MAX_BYTES = ${CARD_QUESTIONS_MAX_BYTES};
+  var WRITTEN_MAX = ${CARD_WRITTEN_MAX};
+  ${FRAME_ANNOTATION_SCRIPT}
+  ${FRAME_FIND_SCRIPT}
+  ${FRAME_VISUAL_SCRIPT}
+  var nextId = 1;
+  var pending = {};
+  var subscriptions = {};
+  var receiveReadValue = ${READ_VALUE_DECODER};
+  var themeListeners = [];
+  var stateListeners = [];
+  var storeListeners = [];
+  var state = null;
+  var birthState = null;
+  var stateSeen = false;
+  var sized = false;
+  var initialized = false;
+  var documentId = Date.now().toString(36) + Math.random().toString(36).slice(2);
+  var capped = new WeakSet();
+  var theme = document.documentElement.getAttribute("data-theme") || "dark";
+  var form = { on: false, locked: false, fill: null, filling: false, applying: false, staged: {}, appliers: {}, waiting: {}, unshown: {}, touched: {}, first: new WeakMap(), last: "", steps: undefined, fields: new WeakMap(), current: null };
+  var KEY_IN_TEXT = new RegExp(${JSON.stringify(`${TASK_KEY_IN_TEXT}|${KNOWLEDGE_ID_IN_TEXT}`)}, "g");
+  var UNLINKED = "a, button, summary, input, select, option, textarea, script, style, svg, [role=button], [data-inf-action], [data-inf-draft], [contenteditable]";
+  var ADDRESS_IN_TEXT = new RegExp(${JSON.stringify(URL_IN_TEXT)}, "gi");
+  var ADDRESS_TRAILING = ${JSON.stringify(URL_TRAILING_PUNCTUATION)};
+  var ADDRESS_CLOSERS = ${JSON.stringify(URL_CLOSERS)};
+  var LOOPBACK_HOSTS = ${JSON.stringify(LOOPBACK_HOSTS)};
+  var LOCALHOST_SUFFIX = ${JSON.stringify(LOCALHOST_SUFFIX)};
+  var ADDRESS_MAX = ${FRAME_LINK_HREF_MAX};
+  var keys = { known: null, rested: null, quiet: null, lit: null };
+  var entries = { known: null };
+  var addresses = { on: false };
+  var caps = { pictures: false, escape: false, expand: false, sound: false, recordings: false };
+  var held = { element: null, start: null, end: null, direction: null };
+  var listen = EventTarget.prototype.addEventListener;
+  // The events the bridge itself dispatches for a person's own press or movement key
+  // (FRAME_PRESS_SCRIPT, FRAME_KEYBOARD_SCRIPT): the player takes these and a real
+  // event, never one a body's script made. The set is out of the body's reach.
+  var bridgeMade = new WeakSet();
+  function heardFromPerson(event) { return event.isTrusted || bridgeMade.has(event); }
+  // A hook in another spelling of the app's code names - Firstmate 3000's
+  // data-fm-action, fm-mono - reads as this build's own too, so a card
+  // written before the Infinitary rename works here (src/shared/codeNames.ts). Every
+  // element is read as it arrives and again as such an attribute changes; the
+  // author's own attributes and classes stay as written.
+  var OWN = ${JSON.stringify(OWN_SPELLING)};
+  var OTHERS = ${JSON.stringify(SPELLINGS.filter((spelling) => spelling !== OWN_SPELLING))};
+  function ownHook(name) {
+    for (var i = 0; i < OTHERS.length; i++) {
+      var prefix = "data-" + OTHERS[i] + "-";
+      if (name.indexOf(prefix) === 0) return "data-" + OWN + "-" + name.slice(prefix.length);
+    }
+    return null;
+  }
+  function respell(element, changed) {
+    if (!element || element.nodeType !== 1) return;
+    var names = changed ? [changed] : Array.prototype.map.call(element.attributes, function (a) { return a.name; });
+    names.forEach(function (name) {
+      var own = ownHook(name);
+      if (!own) return;
+      // Written only when it differs: a write records a change even when the
+      // value is the same, which would wake this observer again for ever.
+      var value = element.getAttribute(name);
+      if (value === null) {
+        if (element.hasAttribute(own)) element.removeAttribute(own);
+      } else if ((changed || !element.hasAttribute(own)) && element.getAttribute(own) !== value) {
+        element.setAttribute(own, value);
+      }
+    });
+    if (element.classList && (!changed || changed === "class")) {
+      Array.prototype.slice.call(element.classList).forEach(function (token) {
+        for (var i = 0; i < OTHERS.length; i++) {
+          var mine = OWN + "-" + token.slice(OTHERS[i].length + 1);
+          if (token.indexOf(OTHERS[i] + "-") === 0 && !element.classList.contains(mine)) element.classList.add(mine);
+        }
+      });
+    }
+  }
+  function respellTree(node) {
+    if (node.nodeType !== 1) return;
+    respell(node);
+    if (node.firstElementChild) Array.prototype.forEach.call(node.querySelectorAll("*"), function (child) { respell(child); });
+  }
+  respellTree(document.documentElement);
+  new MutationObserver(function (records) {
+    records.forEach(function (record) {
+      if (record.type === "attributes") {
+        if (record.attributeName === "class" || ownHook(record.attributeName)) respell(record.target, record.attributeName);
+      } else {
+        Array.prototype.forEach.call(record.addedNodes, respellTree);
+      }
+    });
+  }).observe(document.documentElement, { subtree: true, childList: true, attributes: true });
+${FRAME_HOLD_SCRIPT}
+  function capFigures() {
+    if (!sized) return;
+    var figures = document.querySelectorAll('svg[width="100%"]');
+    for (var i = 0; i < figures.length; i++) {
+      var figure = figures[i];
+      if (figure.parentElement && figure.parentElement.closest("svg")) continue;
+      if (figure.style.maxWidth && !capped.has(figure)) continue;
+      var box = figure.viewBox && figure.viewBox.baseVal;
+      if (!box || !(box.width > 0)) continue;
+      var cap = box.width + "px";
+      if (figure.style.maxWidth !== cap) figure.style.maxWidth = cap;
+      capped.add(figure);
+    }
+  }
+  // Resolves at a frame on which no font face is still loading: a face
+  // still loading is awaited, and the next frame looks again.
+  function fontsIn() {
+    return new Promise(function (resolve) {
+      requestAnimationFrame(function look() {
+        var loading = [];
+        document.fonts.forEach(function (face) {
+          if (face.status === "loading") loading.push(face.loaded.then(null, function () {}));
+        });
+        if (!loading.length) { resolve(); return; }
+        Promise.all(loading).then(function () { requestAnimationFrame(look); });
+      });
+    });
+  }
+  function post(message) {
+    message.fm = VERSION;
+    message.document = documentId;
+    parent.postMessage(message, "*");
+  }
+  var pendingMarkup;
+  function refreshMarkup(html) {
+    // The initial refresh can arrive before the original parser finishes.
+    // Let it finish before morphing, including when no body exists yet.
+    if (document.readyState === "loading") {
+      pendingMarkup = html;
+      return;
+    }
+    pendingMarkup = undefined;
+    if (!document.body) return;
+    var next = document.createElement("template");
+    next.innerHTML = html;
+    morphChildren(document.body, next.content);
+  }
+${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
+  document.addEventListener("DOMContentLoaded", function () {
+    if (pendingMarkup === undefined) return;
+    var html = pendingMarkup;
+    pendingMarkup = undefined;
+    refreshMarkup(html);
+  }, { once: true });
+  function blank(node) {
+    return node.nodeType === 3 && node.nodeValue.trim() === "";
+  }
+  function morphChildren(into, from) {
+    var at = into.firstChild;
+    var source = from.firstChild;
+    while (source) {
+      var following = source.nextSibling;
+      if (!at) {
+        into.appendChild(source);
+      } else if (at.nodeType === source.nodeType && at.nodeName === source.nodeName) {
+        if (at.nodeType === 1) {
+          morphAttributes(at, source);
+          morphChildren(at, source);
+        } else if (at.nodeValue !== source.nodeValue) {
+          at.nodeValue = source.nodeValue;
+        }
+        at = at.nextSibling;
+      } else if (blank(at)) {
+        // Whitespace the document was written with goes, and the same
+        // source meets the next node: the markup around it is not new.
+        var gone = at;
+        at = at.nextSibling;
+        into.removeChild(gone);
+        continue;
+      } else if (blank(source)) {
+        into.insertBefore(source, at);
+      } else {
+        var replaced = at;
+        at = at.nextSibling;
+        into.replaceChild(source, replaced);
+      }
+      source = following;
+    }
+    while (at) {
+      var rest = at.nextSibling;
+      into.removeChild(at);
+      at = rest;
+    }
+  }
+  function morphAttributes(element, source) {
+    var i;
+    for (i = element.attributes.length - 1; i >= 0; i--) {
+      var name = element.attributes[i].name;
+      // A reader owns a keyed disclosure's open state through live refreshes.
+      // A new identity (for example a changed version or evidence) resets it.
+      if (name === "open" && element.tagName === "DETAILS" &&
+          element.hasAttribute("data-inf-disclosure") &&
+          element.getAttribute("data-inf-disclosure") === source.getAttribute("data-inf-disclosure")) continue;
+      if (!source.hasAttribute(name)) element.removeAttribute(name);
+    }
+    for (i = 0; i < source.attributes.length; i++) {
+      var attribute = source.attributes[i];
+      if (element.getAttribute(attribute.name) !== attribute.value) element.setAttribute(attribute.name, attribute.value);
+    }
+  }
+  // Android's WebView (Chromium) at times keeps a stale list of an element's
+  // children in the accessibility tree once the parser and this bridge have
+  // built the body, so words on screen never reach TalkBack. Any change to
+  // aria-hidden makes Chromium drop the element's whole accessibility subtree
+  // and build it again from the document; "false" hides nothing, and the
+  // attribute is back as it was before anything draws.
+  function rebuildAccessibility(element) {
+    var was = element.getAttribute("aria-hidden");
+    element.setAttribute("aria-hidden", "false");
+    if (was === null) element.removeAttribute("aria-hidden");
+    else element.setAttribute("aria-hidden", was);
+  }
+  function bridgeError(code, message) {
+    var error = new Error(message);
+    error.name = "FrameBridgeError";
+    error.code = code;
+    return error;
+  }
+  function request(verb, payload) {
+    return new Promise(function (resolve, reject) {
+      var id = nextId++;
+      pending[id] = { resolve: resolve, reject: reject };
+      var message = { type: "request", id: id, verb: verb };
+      for (var key in payload) message[key] = payload[key];
+      post(message);
+    });
+  }
+  window.addEventListener("message", function (event) {
+    if (event.source !== parent) return;
+    var data = event.data;
+    if (!data || data.fm !== VERSION || typeof data.type !== "string") return;
+    if (data.type === "initialize") {
+      if (data.document !== documentId) return;
+      var born = document.readyState === "loading"
+        ? new Promise(function (resolve) { document.addEventListener("DOMContentLoaded", resolve, { once: true }); })
+        : Promise.resolve();
+      // A host whose pictures can arrive long after the body (a phone's
+      // come over its connection) has the drawing wait only for the fonts
+      // its layout asked for: WebKit resolves document.fonts.ready only
+      // after the page's load event, which waits for every picture
+      // (INF-1562).
+      var latePictures = data.latePictures === true;
+      var rebuild = data.rebuildAccessibility === true;
+      born.then(function () {
+        capFigures();
+        if (document.body) document.body.getBoundingClientRect();
+        return latePictures ? fontsIn() : document.fonts.ready;
+      }).then(function () {
+        requestAnimationFrame(function () { requestAnimationFrame(function () {
+          initialized = true;
+          if (rebuild) {
+            rebuildAccessibility(document.documentElement);
+            // The flip changes nothing drawn, so it is neither a live change nor a reason to measure again.
+            sizeWatch.takeRecords();
+          }
+          resize();
+        }); });
+      });
+    } else if (data.type === "response") {
+      if (data.document !== documentId) return;
+      var waiter = pending[data.id];
+      if (!waiter) return;
+      delete pending[data.id];
+      if (data.ok) waiter.resolve(data.result);
+      else waiter.reject(bridgeError(data.error.code, data.error.message));
+    } else if (data.type === "data") {
+      var subscription = subscriptions[data.sub];
+      if (!subscription) return;
+      if (data.error) {
+        if (subscription.onError) subscription.onError(bridgeError(data.error.code, data.error.message));
+      } else {
+        subscription.value = receiveReadValue(subscription.value, data);
+        subscription.onValue(subscription.value);
+      }
+    } else if (data.type === "ping") {
+      post({ type: "pong", seq: data.seq });
+    } else if (data.type === "state") {
+      if (!stateSeen) {
+        stateSeen = true;
+        birthState = data.state;
+      }
+      state = data.state;
+      stateListeners.slice().forEach(function (listener) { listener(state); });
+    } else if (data.type === "store") {
+      storeListeners.slice().forEach(function (listener) { listener(data.key); });
+    } else if (data.type === "form") {
+      form.fill = Array.isArray(data.fill) ? data.fill : null;
+      form.locked = data.readOnly === true;
+      if (hold) hold.form = true;
+      else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startForm);
+      else startForm();
+    } else if (data.type === "fill") {
+      // Another window's change to the draft: applied to the body on screen.
+      if (form.on && !form.locked && Array.isArray(data.answers)) fillForm(data.answers, true);
+    } else if (data.type === "tasks") {
+      var known = {};
+      var any = false;
+      (Array.isArray(data.keys) ? data.keys : []).forEach(function (key) {
+        if (typeof key === "string") { known[key] = true; any = true; }
+      });
+      keys.known = any ? known : null;
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", linkWords, { once: true });
+      else linkWords();
+    } else if (data.type === "lit") {
+      keys.lit = typeof data.key === "string" ? data.key : null;
+      markLit();
+    } else if (data.type === "entries") {
+      var named = {};
+      var some = false;
+      (Array.isArray(data.entries) ? data.entries : []).forEach(function (entry) {
+        if (entry && typeof entry.id === "string" && typeof entry.label === "string") {
+          named[entry.id] = { label: entry.label, tone: entry.tone === "ok" || entry.tone === "warn" ? entry.tone : "none" };
+          some = true;
+        }
+      });
+      entries.known = some ? named : null;
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", linkWords, { once: true });
+      else {
+        refreshEntries();
+        linkWords();
+      }
+    } else if (data.type === "keys") {
+      caps.pictures = data.pictures === true;
+      caps.escape = data.escape === true;
+      caps.expand = data.expand === true;
+      caps.sound = data.sound === true;
+      caps.recordings = data.recordings === true;
+      if (caps.recordings) upgradeDemos();
+      addresses.on = data.addresses === true;
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", tagPictures, { once: true });
+        if (addresses.on) document.addEventListener("DOMContentLoaded", linkWords, { once: true });
+      } else {
+        tagPictures();
+        if (addresses.on) linkWords();
+      }
+    } else if (data.type === "expanded") {
+      var back = expandable()[data.index];
+      var detail;
+      try { detail = back && JSON.parse(data.state); } catch (e) { return; }
+      if (back) back.dispatchEvent(new CustomEvent("inf-expanded", { detail: detail }));
+    } else if (data.type === "focus") {
+      returnFocus();
+    } else if (data.type === "move") {
+      pressMove(data.key);
+    } else if (data.type === "annotation") {
+      if (data.document !== documentId) return;
+      // Point at turned on in visual mode (V) lights the part holding the moving end, after the rest below.
+      var pointFromVisual = visual.on && data.mode === true && !annotation.mode;
+      annotation.enabled = true; annotation.mode = data.mode === true;
+      annotation.queued = data.queued || []; annotation.current = data.current || null;
+      paintAnnotations();
+      if (data.focus) { window.getSelection()?.removeAllRanges(); document.body.tabIndex = -1; document.body.focus(); }
+      else if (data.clear) window.getSelection()?.removeAllRanges();
+      if (pointFromVisual) visualToPart();
+    } else if (data.type === "visual") {
+      if (data.document !== documentId) return;
+      if (data.on === true) visualStart(data);
+      else if (data.leaveToCursor === true && visual.mode === "visual") visualLeaveToCursor();
+      else visualEnd(false, true);
+    } else if (data.type === "cursor-key") {
+      if (data.document !== documentId) return;
+      cursorKey(data);
+    } else if (data.type === "cursor-scroll") {
+      if (data.document !== documentId) return;
+      cursorScroll(data);
+    } else if (data.type === "cursor-question") {
+      if (data.document !== documentId) return;
+      cursorStepQuestion(data.step === -1 ? -1 : 1, data.fromButtons === true, data.top);
+    } else if (data.type === "annotate-selection") {
+      // The phone's own Annotate in the selection's menu: the words selected now open the popover with its comment ready.
+      if (data.document === documentId) selectedAnnotation(true);
+    } else if (data.type === "reveal") {
+      if (data.document !== documentId || !Number.isSafeInteger(data.seq) || !Number.isSafeInteger(data.start)) return;
+      var stamp = document.querySelector("[data-inf-revision-offer]");
+      if (!stamp || stamp.getAttribute("data-inf-revision-offer") !== data.offerId) return;
+      var targets = document.querySelectorAll('[data-inf-target="' + data.start + '"]');
+      var target = targets.length === 1 ? targets[0] : null;
+      if (!target) { post({ type: "revealed", seq: data.seq, offerId: data.offerId }); return; }
+      var ancestor = target.parentElement;
+      while (ancestor) { if (ancestor.tagName === "DETAILS") ancestor.open = true; ancestor = ancestor.parentElement; }
+      resize();
+      requestAnimationFrame(function () {
+        if (!target.isConnected) { post({type: "revealed", seq: data.seq, offerId: data.offerId}); return; }
+        var range = data.span ? annotationRange(target, data.span) : null;
+        if (data.span && !range) { post({type: "revealed", seq: data.seq, offerId: data.offerId}); return; }
+        var rect = (range || target).getBoundingClientRect();
+        if (!target.getClientRects().length) { post({type: "revealed", seq: data.seq, offerId: data.offerId}); return; }
+        document.querySelectorAll("[data-inf-revision-highlight]").forEach(function (el) { el.removeAttribute("data-inf-revision-highlight"); });
+        if (range && globalThis.CSS && CSS.highlights) {
+          CSS.highlights.set("inf-point-reveal", new Highlight(range));
+          setTimeout(function () { CSS.highlights.delete("inf-point-reveal"); }, 1000);
+        } else {
+          target.setAttribute("data-inf-revision-highlight", "");
+          setTimeout(function () { target.removeAttribute("data-inf-revision-highlight"); }, 1000);
+        }
+        if (data.keyboard) { if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1"); target.focus({preventScroll: true}); }
+        // A note on a place opens the viewer at its picture: the host asks which pictures that is.
+        var shown = caps.pictures && Number.isSafeInteger(data.picture) && data.picture >= 0 ? partPictureSet(target, data.picture) : null;
+        post({ type: "revealed", seq: data.seq, offerId: data.offerId, top: rect.top + window.scrollY, height: rect.height, index: shown ? shown.index : undefined, pictures: shown ? shown.pictures : undefined });
+      });
+    } else if (data.type === "find-read") {
+      if (data.document !== documentId || !Number.isSafeInteger(data.seq) || data.seq < 1) return;
+      readFind(data.seq);
+    } else if (data.type === "find-mark") {
+      if (data.document !== documentId || !Number.isSafeInteger(data.seq) || data.seq < 1 || !Number.isSafeInteger(data.mark) || data.mark < 1) return;
+      markFind(data);
+    } else if (data.type === "question") {
+      if (!Number.isSafeInteger(data.seq) || data.seq < 1) return;
+      stepQuestion(data.step === -1 ? -1 : 1, data.unpicked === true, data.wrap === true, data.restart === true, data.keyboard === true, data.seq);
+    } else if (data.type === "question-key") {
+      pressQuestionKey(data.key, data.shift === true);
+    } else if (data.type === "collect") {
+      readForm(data.seq);
+      if (data.focusUnpicked) focusUnpicked();
+    } else if (data.type === "width") {
+      sized = true;
+      document.documentElement.setAttribute("data-width", String(data.width));
+      if (data.maximized === "reading" || data.maximized === "preview") {
+        document.documentElement.setAttribute("data-inf-maximized", data.maximized);
+      } else {
+        document.documentElement.removeAttribute("data-inf-maximized");
+      }
+      capFigures();
+    } else if (data.type === "inset") {
+      // The box the card's chrome holds over this document's top right: the
+      // stylesheet's [data-inf-inset] spacer keeps the first lines clear of it.
+      var box = document.documentElement.style;
+      box.setProperty("--inf-inset-width", Math.max(0, Number(data.width) || 0) + "px");
+      box.setProperty("--inf-inset-height", Math.max(0, Number(data.height) || 0) + "px");
+    } else if (data.type === "text-scale") {
+      // A phone's Text Size changed while this page shows: its own rule reads the factor (docs/ios.md, "Text size").
+      if (typeof data.scale === "number" && isFinite(data.scale) && data.scale > 0) {
+        document.documentElement.style.setProperty("--inf-text-scale", String(data.scale));
+      }
+    } else if (data.type === "press-moved") {
+      // A phone's own scroller or swipe took the finger's press (FRAME_PRESS_SCRIPT).
+      pressMoved();
+    } else if (data.type === "activate") {
+      activate();
+    } else if (data.type === "markup") {
+      // A new revision ends visual mode, since the words it moved through are gone.
+      visualEnd(false, true);
+      if (typeof data.html === "string") refreshMarkup(data.html);
+    } else if (data.type === "theme") {
+      theme = data.theme;
+      document.documentElement.setAttribute("data-theme", theme);
+      if (document.body) document.body.setAttribute("data-theme", theme);
+      // The window's color theme (docs/themes.md): one sheet, last in the head, over the birth rule.
+      if (typeof data.colors === "string") {
+        var sheet = document.getElementById("inf-color-theme");
+        if (!sheet) {
+          sheet = document.createElement("style");
+          sheet.id = "inf-color-theme";
+        }
+        if (sheet.textContent !== data.colors) sheet.textContent = data.colors;
+        if (document.head && sheet.parentNode !== document.head) document.head.appendChild(sheet);
+      }
+      themeListeners.slice().forEach(function (listener) { listener(theme); });
+    }
+  });
+  var fm = {
+    version: VERSION,
+    get theme() { return theme; },
+    get state() { return state; },
+    get birthState() { return birthState; },
+    onTheme: function (listener) {
+      themeListeners.push(listener);
+      return function () {
+        themeListeners = themeListeners.filter(function (l) { return l !== listener; });
+      };
+    },
+    onState: function (listener) {
+      stateListeners.push(listener);
+      return function () {
+        stateListeners = stateListeners.filter(function (l) { return l !== listener; });
+      };
+    },
+    subscribe: function (read, args, onValue, onError) {
+      var sub = nextId++;
+      subscriptions[sub] = { onValue: onValue, onError: onError };
+      var ready = request("subscribe", { sub: sub, read: read, args: args === undefined ? {} : args });
+      ready.catch(function () { delete subscriptions[sub]; });
+      return {
+        ready: ready,
+        unsubscribe: function () {
+          if (!subscriptions[sub]) return Promise.resolve();
+          delete subscriptions[sub];
+          return request("unsubscribe", { sub: sub });
+        }
+      };
+    },
+    action: function (id, value) {
+      return request("action", value === undefined ? { action: String(id) } : { action: String(id), value: value });
+    },
+    fetch: function (alias, req) {
+      return request("fetch", { alias: String(alias), request: req });
+    },
+    store: function (req) {
+      return request("store", req);
+    },
+    // A data file the card's own body names by \`src\` (docs/card-authoring.md,
+    // "Data by reference"): the host answers its text, never another file.
+    data: function (src) {
+      return request("data", { src: String(src) });
+    },
+    onStore: function (listener) {
+      storeListeners.push(listener);
+      return function () {
+        storeListeners = storeListeners.filter(function (l) { return l !== listener; });
+      };
+    },
+    // One of the body's own drawings in the picture viewer, as it stands, when
+    // its script asks: a playable preview's drawings are its controls, which a
+    // press opens nothing from (INF-3107), so its own Full screen asks here.
+    picture: function (drawing) {
+      if (!caps.pictures || !drawing || drawing.localName !== "svg") return;
+      post({ type: "image", index: 0, pictures: [drawingPicture(drawing)], asked: true });
+    },
+    // A part full screen, and its state in the copy (FRAME_EXPAND_SCRIPT).
+    expand: expandPart,
+    expanded: expandedState,
+    stage: function (name, value, apply) {
+      var json = value === undefined ? undefined : JSON.stringify(value);
+      if (json === undefined) delete form.staged[String(name)];
+      else form.staged[String(name)] = json;
+      // The function to apply a setting stays until the setting is unstaged.
+      if (json === undefined) delete form.appliers[String(name)];
+      else if (typeof apply === "function") form.appliers[String(name)] = apply;
+      if (form.on) readForm();
+    }
+  };
+  Object.freeze(fm);
+  // The same bridge under every spelling's name: window.inf, and window.fm
+  // for a body written before the Infinitary rename.
+  ${SPELLINGS.map((spelling) => `window.${spelling} = fm;`).join(" ")}
+  ${SPELLINGS.map(
+    (spelling) => `window.${spelling}Action = function (id) { fm.action(id).catch(function () {}); };`
+  ).join(" ")}
+${FRAME_PICTURE_SCRIPT}
+${FRAME_PRESS_SCRIPT}
+  var pressed = { ends: [], x: 0, y: 0, mouse: false, drag: null };
+  function selectionEnds(selection) {
+    return [selection.anchorNode, selection.anchorOffset, selection.focusNode, selection.focusOffset];
+  }
+  function movedFromPress(event) {
+    return Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > 4;
+  }
+  function selectionMoved(ends) {
+    return ends.some(function (end, at) { return end !== pressed.ends[at]; });
+  }
+  document.addEventListener("pointerdown", function (event) {
+    stopWaitingOnWords();
+    var mouse = event.pointerType === "mouse";
+    var drawing = mouse && event.isTrusted && event.button === 0 && caps.pictures && !event.target.closest?.(DRAWING_CONTROL)
+      ? outermostDrawing(event.target) : null;
+    pressed = {
+      ends: selectionEnds(getSelection()), x: event.clientX, y: event.clientY, mouse: mouse,
+      drag: isDiagram(drawing)
+        ? { drawing: drawing, pointer: event.pointerId, range: null, backward: false, overWords: !!event.target.closest(DRAWING_WORDS) }
+        : null
+    };
+  }, true);
+  // Past the label, on a shape, Chromium may clear an SVG text selection or move its moving end to
+  // other words in the box, such as the heading above. It extends the selection only after a move's
+  // event, so the range an event reads is the last move's: keep it when that move was over words,
+  // and put it back at a release on a shape, before annotation reads the release.
+  document.addEventListener("pointermove", function (event) {
+    var drag = pressed.drag;
+    if (!drag || !event.isTrusted || event.pointerId !== drag.pointer || event.buttons !== 1) return;
+    var overWords = drag.overWords;
+    drag.overWords = !!(event.target.closest && event.target.closest(DRAWING_WORDS));
+    if (!overWords) return;
+    var selection = getSelection();
+    if (selection.isCollapsed || !selectionMoved(selectionEnds(selection))) return;
+    var range = selection.getRangeAt(0);
+    if (!drag.drawing.contains(range.startContainer) || !drag.drawing.contains(range.endContainer)) {
+      drag.range = null;
+      return;
+    }
+    drag.range = range.cloneRange();
+    drag.backward = selection.anchorNode === range.endContainer && selection.anchorOffset === range.endOffset;
+  }, true);
+  document.addEventListener("pointercancel", function (event) {
+    if (event.isTrusted && pressed.drag?.pointer === event.pointerId) pressed.drag = null;
+  }, true);
+  document.addEventListener("pointerup", function (event) {
+    var drag = pressed.drag;
+    if (!drag || !event.isTrusted || event.pointerId !== drag.pointer) return;
+    pressed.drag = null;
+    var range = drag.range;
+    if (!range || range.collapsed || !movedFromPress(event) || !event.target.closest
+      || event.target.closest(DRAWING_WORDS + ", " + DRAWING_CONTROL)
+      || outermostDrawing(event.target) !== drag.drawing) return;
+    var selection = getSelection();
+    if (!drag.drawing.contains(range.startContainer) || !drag.drawing.contains(range.endContainer)) return;
+    var start = [range.startContainer, range.startOffset], end = [range.endContainer, range.endOffset];
+    selection.setBaseAndExtent(...(drag.backward ? end.concat(start) : start.concat(end)));
+  }, true);
+  document.addEventListener("click", function (event) {
+    // Selection change notices are queued apart from a gesture; the click must read the ends in place.
+    // Only mouse travel counts: a held touch can move farther than this and still be a press.
+    var selecting = (pressed.mouse && movedFromPress(event)) || selectionMoved(selectionEnds(getSelection()));
+    var target = event.target;
+    var action = target && target.closest ? target.closest("[data-inf-action]") : null;
+    if (action) {
+      event.preventDefault();
+      window.infAction(action.getAttribute("data-inf-action"));
+      return;
+    }
+    var draft = target && target.closest ? target.closest("[data-inf-draft]") : null;
+    if (draft) {
+      event.preventDefault();
+      post({ type: "draft", text: draft.getAttribute("data-inf-draft") });
+      return;
+    }
+    var log = target && target.closest ? target.closest("[data-inf-log]") : null;
+    if (log) {
+      event.preventDefault();
+      post({
+        type: "log",
+        src: log.getAttribute("data-inf-log") || "",
+        name: (log.textContent || "").replace(/\\s+/g, " ").trim().slice(0, ${FRAME_LOG_NAME_MAX}),
+        bytes: Math.max(0, Math.round(Number(log.getAttribute("data-inf-log-bytes"))) || 0)
+      });
+      return;
+    }
+    var task = keyLink(target);
+    if (task) {
+      event.preventDefault();
+      openKey(task);
+      return;
+    }
+    var reference = entryLink(target);
+    if (reference) {
+      event.preventDefault();
+      openEntry(reference);
+      return;
+    }
+    var link = target && target.closest ? target.closest("a[href]") : null;
+    if (link) {
+      event.preventDefault();
+      var href = link.getAttribute("href") || "";
+      // Longer than the bridge's link message: the window would drop it, so the press does nothing here too.
+      if (href.length > ADDRESS_MAX) return;
+      post({ type: "link", href: href });
+      return;
+    }
+    if (event.defaultPrevented || !target || !target.closest) return;
+    var play = target.closest("[data-inf-demo-play]");
+    if (play) {
+      var playing = demoOf(play.closest("figure[data-inf-demo]"));
+      if (playing) showDemo(playing, true);
+      return;
+    }
+    var picture = target.closest("img");
+    if (picture) {
+      if (picture.closest("button, summary, label")) return;
+      openPicture(picture);
+      return;
+    }
+    if (caps.pictures && !target.closest(DRAWING_CONTROL)) {
+      var drawing = outermostDrawing(target);
+      if (drawing && isDiagram(drawing)) {
+        // The browser sends a drag's release to the drawing both ends sit in as a click: words that press selected stay, and nothing opens.
+        // Words selected before it do not count.
+        if (selecting && String(getSelection())) return;
+        // A mouse click on its words may be the first of a double- or triple-click that selects them.
+        // A finger's tap and a script's click, which counts no clicks, open it at once.
+        if (pressed.mouse && event.detail > 0 && target.closest(DRAWING_WORDS)) {
+          if (event.detail === 1) openAfterWords(drawing);
+          return;
+        }
+        openDrawing(drawing);
+        return;
+      }
+    }
+    if (target.classList.contains("inf-pictures")) {
+      var more = moreTileIndex(target, event.clientX, event.clientY);
+      if (more >= 0) openPicture(groupPictures(target)[more]);
+    }
+  });
+${FRAME_FORM_SCRIPT}
+  var lastReported = "";
+  var resizeQueued = false;
+  var liveChange = false;
+  function reading(height, width) {
+    return height + ":" + width + ":" + initialized + ":" + (hold !== null);
+  }
+  function resize() {
+    if (resizeQueued) return;
+    resizeQueued = true;
+    requestAnimationFrame(function () {
+      resizeQueued = false;
+      capFigures();
+      if (!document.body) return;
+      refreshSteps();
+      var height = document.body.getBoundingClientRect().height;
+      var width = document.documentElement.clientWidth;
+      var read = reading(height, width);
+      if (read === lastReported) return;
+      lastReported = read;
+      var message = { type: "resize", height: height, width: width, initialized: initialized, live: liveChange };
+      // A held page's drawing: prepared, its own behavior not started.
+      if (hold) message.held = true;
+      post(message);
+      liveChange = false;
+    });
+  }
+  // A released page reports its drawing at once, without waiting for a
+  // frame: a hidden frame's frames are throttled, and the stage shows the
+  // card on this report. What its scripts changed is that drawing.
+  function reportDrawing() {
+    capFigures();
+    if (!initialized || !document.body) {
+      lastReported = "";
+      resize();
+      return;
+    }
+    sizeWatch.takeRecords();
+    var height = document.body.getBoundingClientRect().height;
+    var width = document.documentElement.clientWidth;
+    lastReported = reading(height, width);
+    liveChange = false;
+    post({ type: "resize", height: height, width: width, initialized: true, live: false });
+  }
+  var sizeWatch = new MutationObserver(function () {
+    if (initialized && !settling) liveChange = true;
+    resize();
+  });
+  sizeWatch.observe(document.documentElement, { childList: true, subtree: true, attributes: true, characterData: true });
+${FRAME_LINK_SCRIPT}
+${FRAME_KEYBOARD_SCRIPT}
+  function typingControl(node) {
+    return node && node.nodeType === 1 && (node.isContentEditable || node.matches(${JSON.stringify(TYPING_CONTROL_SELECTOR)}));
+  }
+  window.addEventListener("focusin", function (event) {
+    post({ type: "typing", typing: event.composedPath().some(typingControl) });
+  }, true);
+  function reportTypingFocus() {
+    if (!document.hasFocus()) return;
+    var active = document.activeElement;
+    while (active && active.shadowRoot && active.shadowRoot.activeElement) active = active.shadowRoot.activeElement;
+    var typing = !active;
+    for (var node = active; node && !typing; node = node.parentNode || node.host) typing = !!typingControl(node);
+    post({ type: "typing", typing: typing });
+  }
+  window.addEventListener("focusout", function () {
+    // Null relatedTarget also occurs when an editing control is blurred into the body.
+    queueMicrotask(reportTypingFocus);
+  }, true);
+  // Observe at capture, offer after every handler: a body's own used key stays its own.
+  window.addEventListener("keydown", function (event) {
+    var typing = event.composedPath().some(typingControl);
+    setTimeout(function () {
+      if (!event.isTrusted || event.defaultPrevented || event.isComposing || event.keyCode === 229 || !document.hasFocus()) return;
+      if (typing) return;
+      post({ type: "key", press: { key: event.key, code: event.code, meta: event.metaKey, ctrl: event.ctrlKey, alt: event.altKey, shift: event.shiftKey, composing: false, repeat: event.repeat } });
+    });
+  }, true);
+  document.addEventListener("scroll", leaveKey, true);
+  new ResizeObserver(resize).observe(document.documentElement);
+  window.addEventListener("resize", resize);
+  window.addEventListener("load", resize);
+  ["click", "focusin", "input", "keydown"].forEach(function (type) {
+    document.addEventListener(type, function () { post({ type: "interaction" }); }, true);
+  });
+  // The window's focus moving between two frames passes the page by: each
+  // frame says when its own window gains or loses it. Heard before any
+  // script of the body's and sent through what the bridge held from its
+  // start, so the body cannot keep its frame from saying it.
+  var host = window.parent;
+  var apply = Reflect.apply;
+  var targetOf = Object.getOwnPropertyDescriptor(Event.prototype, "target").get;
+  ["focus", "blur"].forEach(function (type) {
+    window.addEventListener(type, function (event) {
+      if (apply(targetOf, event, []) !== window) return;
+      host.postMessage({ fm: VERSION, type: "focused", document: documentId, focused: type === "focus" }, "*");
+      if (type === "focus") reportTypingFocus();
+    }, true);
+  });
+  // A press beginning in the frame passes the page by too: the frame says
+  // so, the same way, before the press's own click or key is sent.
+  var repeatOf = Object.getOwnPropertyDescriptor(KeyboardEvent.prototype, "repeat").get;
+  window.addEventListener("pointerdown", function () {
+    host.postMessage({ fm: VERSION, type: "pressed", document: documentId }, "*");
+  }, true);
+  // Visual mode's key listener, ahead of this one, says the press itself (FRAME_VISUAL_SCRIPT).
+  function framePressed(event) {
+    if (apply(repeatOf, event, [])) return;
+    host.postMessage({ fm: VERSION, type: "pressed", document: documentId }, "*");
+  }
+  window.addEventListener("keydown", framePressed, true);
+  post({ type: "ready", reuseReads: true });
+})();`;
+  const FRAME_BRIDGE_SHA256 = "sha256-HfT0Ccq7LEL66V0c4OxKdByToN18nPJ0VilPfAmthdo=";
+  const APP_FRAME_SCHEME = "app-frame";
+  const CARD_PICTURE_HOST = "images";
+  const CARD_MEDIA_HOST = "media";
+  const CARD_DEMO_TYPES = {
+    mp4: "video/mp4",
+    gif: "image/gif"
+  };
+  const CARD_SOUND_TYPES = {
+    m4a: "audio/mp4",
+    mp3: "audio/mpeg",
+    wav: "audio/wav"
+  };
+  const CARD_MEDIA_TYPES = { ...CARD_DEMO_TYPES, ...CARD_SOUND_TYPES };
+  const CARD_DATA_HOST = "data";
+  const CARD_LOG_HOST = "logs";
+  const CARD_LOG_TYPES = {
+    txt: "text/plain; charset=utf-8",
+    log: "text/plain; charset=utf-8",
+    json: "application/json; charset=utf-8"
+  };
+  const CARD_PICTURE_TYPES = {
+    png: "image/png",
+    jpg: "image/jpeg",
+    webp: "image/webp"
+  };
+  const FILE_NAME = /^([A-Za-z0-9_-]{1,64})-([0-9a-f]{32})\.(png|jpg|webp)$/;
+  const MEDIA_FILE_NAME = /^([A-Za-z0-9_-]{1,64})-([0-9a-f]{32})\.(mp4|gif|m4a|mp3|wav)$/;
+  const DATA_FILE_NAME = /^([A-Za-z0-9_-]{1,64})-([0-9a-f]{32})\.json$/;
+  const LOG_FILE_NAME = /^([A-Za-z0-9_-]{1,64})-([0-9a-f]{64})\.(txt|log|json)$/;
+  function parseCardPictureFileName(name) {
+    const match = FILE_NAME.exec(name);
+    if (!match) return void 0;
+    const [, taskId2, , extension] = match;
+    if (!taskId2 || !extension) return void 0;
+    return {
+      taskId: taskId2,
+      fileName: name,
+      contentType: CARD_PICTURE_TYPES[extension]
+    };
+  }
+  function parseCardMediaFileName(name) {
+    const match = MEDIA_FILE_NAME.exec(name);
+    if (!match) return void 0;
+    const [, taskId2, , extension] = match;
+    if (!taskId2 || !extension) return void 0;
+    const kind = extension;
+    return { taskId: taskId2, fileName: name, kind, contentType: CARD_MEDIA_TYPES[kind] };
+  }
+  function parseCardLogFileName(name) {
+    const match = LOG_FILE_NAME.exec(name);
+    if (!match) return void 0;
+    const [, taskId2, , extension] = match;
+    if (!taskId2 || !extension) return void 0;
+    return { taskId: taskId2, fileName: name, contentType: CARD_LOG_TYPES[extension] };
+  }
+  function isReadableLogSource(src) {
+    const prefix = `${APP_FRAME_SCHEME}://${CARD_LOG_HOST}/`;
+    return src.startsWith(prefix) && parseCardLogFileName(src.slice(prefix.length)) !== void 0;
+  }
+  const LOG_SOURCE = new RegExp(`data-(?:${SPELLINGS.join("|")})-log="([^"]*)"`, "g");
+  function logSources(body) {
+    const found = /* @__PURE__ */ new Set();
+    for (const match of body.matchAll(LOG_SOURCE)) {
+      const src = match[1] ?? "";
+      if (isReadableLogSource(src)) found.add(src);
+    }
+    return found;
+  }
+  function parseCardDataFileName(name) {
+    const match = DATA_FILE_NAME.exec(name);
+    if (!match) return void 0;
+    const [, taskId2, hex2] = match;
+    if (!taskId2 || !hex2) return void 0;
+    return { taskId: taskId2, id: `${taskId2}-${hex2}`, fileName: name };
+  }
+  function cardDataName(src) {
+    const prefix = `${APP_FRAME_SCHEME}://${CARD_DATA_HOST}/`;
+    if (!src.startsWith(prefix)) return void 0;
+    const name = src.slice(prefix.length);
+    return parseCardDataFileName(name) ? name : void 0;
+  }
+  function cardDataNames(body) {
+    const prefix = `${APP_FRAME_SCHEME}://${CARD_DATA_HOST}/`;
+    const names = [];
+    for (const part of body.split(prefix).slice(1)) {
+      const name = /^[^"'\s>);]+/.exec(part)?.[0] ?? "";
+      if (parseCardDataFileName(name) && !names.includes(name)) names.push(name);
+    }
+    return names;
+  }
+  function playableDemoKind(src) {
+    const kind = servedMediaKind(src);
+    return kind === "mp4" || kind === "gif" ? kind : void 0;
+  }
+  function servedMediaKind(src) {
+    const prefix = `${APP_FRAME_SCHEME}://${CARD_MEDIA_HOST}/`;
+    return src.startsWith(prefix) ? parseCardMediaFileName(src.slice(prefix.length))?.kind : void 0;
+  }
+  function playableSoundKind(src) {
+    const kind = servedMediaKind(src);
+    return kind === "m4a" || kind === "mp3" || kind === "wav" ? kind : void 0;
+  }
+  const SOUND_SOURCE = /data-inf-sound="([^"]*)"/g;
+  function soundSources(body) {
+    const found = /* @__PURE__ */ new Set();
+    for (const match of body.matchAll(SOUND_SOURCE)) {
+      const src = match[1] ?? "";
+      if (playableSoundKind(src)) found.add(src);
+    }
+    return found;
+  }
+  const DEMO_ATTRIBUTE = new RegExp(`^data-(?:${SPELLINGS.join("|")})-demo$`);
+  function isPlayableDemoSource(src) {
+    return playableDemoKind(src) !== void 0;
+  }
+  function demoSources(body) {
+    const found = /* @__PURE__ */ new Set();
+    const parser = new Parser(
+      {
+        onopentag(name, attribs) {
+          if (name !== "figure") return;
+          for (const [attribute, src] of Object.entries(attribs)) {
+            if (DEMO_ATTRIBUTE.test(attribute) && isPlayableDemoSource(src)) found.add(src);
+          }
+        }
+      },
+      { decodeEntities: true }
+    );
+    parser.write(body);
+    parser.end();
+    return found;
+  }
+  const VIEWABLE_DATA_PICTURE = /^data:image\/(png|jpeg|gif|webp)[;,]/;
+  function isViewablePictureSource(src) {
+    if (VIEWABLE_DATA_PICTURE.test(src) || isDrawingSource(src)) return true;
+    const prefix = `${APP_FRAME_SCHEME}://${CARD_PICTURE_HOST}/`;
+    return src.startsWith(prefix) && parseCardPictureFileName(src.slice(prefix.length)) !== void 0;
+  }
+  function viewablePictures(index, pictures, drawings = true) {
+    const viewable = (src) => isViewablePictureSource(src) && (drawings || !isDrawingSource(src));
+    const clicked = pictures[index];
+    if (!clicked || !viewable(clicked.src)) return void 0;
+    const kept = pictures.filter((picture2) => viewable(picture2.src));
+    return { index: kept.indexOf(clicked), pictures: kept };
+  }
+  function isDrawingSource(src) {
+    return src.startsWith(DRAWING_SOURCE_PREFIX);
+  }
+  const FILE_VIEW_KEYS = [
+    "Escape",
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowUp",
+    "ArrowDown",
+    "PageUp",
+    "PageDown",
+    "Home",
+    "End",
+    "+",
+    "=",
+    "-",
+    "0",
+    " "
+  ];
+  const FILE_VIEW_ID = /^[0-9a-f]{32}$/;
+  const fileViewSchema = strictObject({
+    id: string().regex(FILE_VIEW_ID),
+    url: string(),
+    kind: _enum(VIEWABLE_KINDS),
+    /** The type the bytes say, which the frame is served the file as. */
+    type: string().min(1).max(64),
+    name: string().min(1).max(255),
+    bytes: number().int().positive()
+  });
+  const FILE_VIEW_REFUSALS = ["not-viewable", "too-large", "unreadable"];
+  union([
+    fileViewSchema,
+    strictObject({ refused: _enum(FILE_VIEW_REFUSALS) })
+  ]);
+  const finite = number().finite();
+  discriminatedUnion("type", [
+    strictObject({ type: literal("ready") }),
+    strictObject({
+      type: literal("pages"),
+      page: number().int().positive(),
+      pages: number().int().positive(),
+      /** The drawn size against the page's own, 1 for its size in points. */
+      zoom: finite.positive(),
+      fitted: boolean()
+    }),
+    strictObject({
+      type: literal("media"),
+      time: finite.nonnegative(),
+      duration: finite.nonnegative(),
+      paused: boolean(),
+      ended: boolean(),
+      /** Whether it has played sound: the ambient music steps aside while it plays. */
+      sound: boolean()
+    }),
+    strictObject({
+      type: literal("picture"),
+      width: number().int().positive(),
+      height: number().int().positive()
+    }),
+    strictObject({ type: literal("failed") }),
+    strictObject({
+      type: literal("key"),
+      key: _enum(FILE_VIEW_KEYS),
+      shift: boolean()
+    })
+  ]);
+  function searchWords(words2) {
+    return words2.split(/[,、，]/).map((word) => word.trim()).filter(Boolean);
+  }
+  const KEYBOARD_COMMANDS = {
+    // The window's own commands, in the order command search lists them.
+    "commands.search": {
+      get label() {
+        return commandCommandsSearch();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "k", meta: true }]
+    },
+    // The way back from wherever focus is, a card's or a panel's frame included.
+    "focus.main-message": {
+      get label() {
+        return commandFocusMainMessage();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "l", meta: true }]
+    },
+    // The card's one field (INF-924): a reply, or words for a choice.
+    "focus.card-reply": {
+      get label() {
+        return commandFocusCardReply();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "l", meta: true, shift: true }],
+      get searchWords() {
+        return searchWords(commandFocusCardReplyWords());
+      }
+    },
+    // The shown card's own places (docs/keyboard.md, "Cards and frames"):
+    // its body to read and answer, and its buttons. No key of their own yet:
+    // chosen by name, and a person may give them one.
+    "focus.card-body": {
+      get label() {
+        return commandFocusCardBody();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    // Focus only: a button is pressed by its own key, through the click's checks.
+    "focus.card-actions": {
+      get label() {
+        return commandFocusCardActions();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    // The shown card's footer choices (docs/keyboard.md): ⌘1 the default,
+    // so the recommended step is always the same key, then the rest from the
+    // right edge leftward. A digit with ⌘ never types, so a reply and a card
+    // body keep their characters. The button's own click still decides: an
+    // unanswered question is not sent, and a pending or disabled button does
+    // not run.
+    "cards.choice-1": {
+      get label() {
+        return commandCardsChoice1();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "close",
+      keys: [{ key: "1", meta: true }],
+      get searchWords() {
+        return searchWords(commandCardsChoice1Words());
+      }
+    },
+    "cards.choice-2": {
+      get label() {
+        return commandCardsChoice2();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "close",
+      keys: [{ key: "2", meta: true }],
+      get searchWords() {
+        return searchWords(commandCardsChoice2Words());
+      }
+    },
+    "cards.choice-3": {
+      get label() {
+        return commandCardsChoice3();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "close",
+      keys: [{ key: "3", meta: true }],
+      get searchWords() {
+        return searchWords(commandCardsChoice3Words());
+      }
+    },
+    "cards.choice-4": {
+      get label() {
+        return commandCardsChoice4();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "close",
+      keys: [{ key: "4", meta: true }],
+      get searchWords() {
+        return searchWords(commandCardsChoice4Words());
+      }
+    },
+    // The window's parts in turn (docs/keyboard.md, "Parts of the window"):
+    // F6 as other desktop apps move between their panes. A function key needs
+    // no modifier; on a Mac it may need Fn, so it can be changed like any key.
+    "regions.next": {
+      get label() {
+        return commandRegionsNext();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "F6" }]
+    },
+    "regions.previous": {
+      get label() {
+        return commandRegionsPrevious();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "F6", shift: true }]
+    },
+    // The part of the window in a direction from the one focus is in
+    // (docs/keyboard.md, "Parts of the window"), read from where each part is
+    // drawn now. No key of their own: chosen by name, or given one.
+    "regions.left": {
+      get label() {
+        return commandRegionsLeft();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandRegionsLeftWords());
+      }
+    },
+    "regions.down": {
+      get label() {
+        return commandRegionsDown();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandRegionsDownWords());
+      }
+    },
+    "regions.up": {
+      get label() {
+        return commandRegionsUp();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandRegionsUpWords());
+      }
+    },
+    "regions.right": {
+      get label() {
+        return commandRegionsRight();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandRegionsRightWords());
+      }
+    },
+    // A key of a person's own for the arrows, Home, End, the page keys and
+    // Escape (docs/keyboard.md, "Moving by a key of your own"): each presses
+    // its key where focus is, so it does what that key does there. The main
+    // process runs them, because only it can press a real key in the window's
+    // page. No key of their own: given one, or chosen by name.
+    "move.left": {
+      get label() {
+        return commandMoveLeft();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: true,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandMoveLeftWords());
+      }
+    },
+    "move.down": {
+      get label() {
+        return commandMoveDown();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: true,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandMoveDownWords());
+      }
+    },
+    "move.up": {
+      get label() {
+        return commandMoveUp();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: true,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandMoveUpWords());
+      }
+    },
+    "move.right": {
+      get label() {
+        return commandMoveRight();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: true,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandMoveRightWords());
+      }
+    },
+    "move.first": {
+      get label() {
+        return commandMoveFirst();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandMoveFirstWords());
+      }
+    },
+    "move.last": {
+      get label() {
+        return commandMoveLast();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandMoveLastWords());
+      }
+    },
+    "move.page-up": {
+      get label() {
+        return commandMovePageUp();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: true,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandMovePageUpWords());
+      }
+    },
+    "move.page-down": {
+      get label() {
+        return commandMovePageDown();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: true,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandMovePageDownWords());
+      }
+    },
+    cancel: {
+      get label() {
+        return commandCancel();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCancelWords());
+      }
+    },
+    "crew.browse": {
+      get label() {
+        return commandCrewBrowse();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "c", meta: true, shift: true }]
+    },
+    "computers.previous": {
+      get label() {
+        return commandComputersPrevious();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    "computers.next": {
+      get label() {
+        return commandComputersNext();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    // The top bar's project pill (docs/project-focus.md): its row opens with
+    // focus on the pills, and focus leaves by name.
+    "project-focus.open": {
+      get label() {
+        return commandProjectFocusOpen();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "p", meta: true, shift: true }],
+      get searchWords() {
+        return searchWords(commandProjectFocusOpenWords());
+      }
+    },
+    "project-focus.clear": {
+      get label() {
+        return commandProjectFocusClear();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandProjectFocusClearWords());
+      }
+    },
+    // The top line's switcher between kept first mates (docs/view.md, "Several first mates").
+    "first-mates.open": {
+      get label() {
+        return commandFirstMatesOpen();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "i", meta: true }],
+      get searchWords() {
+        return searchWords(commandFirstMatesOpenWords());
+      }
+    },
+    // ⇧⌘[ as a Mac reports it while ⌘ is down (`[` with Shift), and as the
+    // shifted character other input reports (`{` with Shift).
+    "cards.previous": {
+      get label() {
+        return commandCardsPrevious();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [
+        { key: "[", meta: true, shift: true },
+        { key: "{", meta: true, shift: true }
+      ]
+    },
+    "cards.next": {
+      get label() {
+        return commandCardsNext();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [
+        { key: "]", meta: true, shift: true },
+        { key: "}", meta: true, shift: true }
+      ]
+    },
+    // INF-4541: "N new" in keys - the next new card besides the shown one,
+    // beside ⇧⌘] for the next card; ⌥ held as a Mac reports it while ⌘ is down.
+    "cards.next-new": {
+      get label() {
+        return commandCardsNextNew();
+      },
+      get searchWords() {
+        return searchWords(commandCardsNextNewWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [
+        { key: "]", meta: true, alt: true, shift: true },
+        { key: "}", meta: true, alt: true, shift: true }
+      ]
+    },
+    // The list view of the main stage (docs/renderer.md, "The list view"),
+    // shared by every window; the key is the switch beside the pager's.
+    "cards.view": {
+      get label() {
+        return commandCardsView();
+      },
+      get searchWords() {
+        return searchWords(commandCardsViewWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "u", meta: true, shift: true }]
+    },
+    // The stage's views in their row, list, stack and conversation
+    // (docs/renderer.md, "The center views"). On a Ctrl system Ctrl+Alt and
+    // an arrow is the desktop's (`systemChord`), so there they have no key.
+    "views.left": {
+      get label() {
+        return commandViewsLeft();
+      },
+      get searchWords() {
+        return searchWords(commandViewsLeftWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "ArrowLeft", meta: true, alt: true }]
+    },
+    "views.right": {
+      get label() {
+        return commandViewsRight();
+      },
+      get searchWords() {
+        return searchWords(commandViewsRightWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "ArrowRight", meta: true, alt: true }]
+    },
+    "cards.minimize": {
+      get label() {
+        return commandCardsMinimize();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "m", meta: true, shift: true }]
+    },
+    // INF-4002: every entry on the stage gets what its own minus does, in one
+    // move; on an empty stage the same key brings back every card put aside.
+    // ⌥ means every, as ⌥⌘M minimizes every window of a Mac app.
+    "cards.minimize-all": {
+      get label() {
+        return commandCardsMinimizeAll();
+      },
+      get searchWords() {
+        return searchWords(commandCardsMinimizeAllWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "m", meta: true, alt: true, shift: true }]
+    },
+    "cards.done": {
+      get label() {
+        return commandCardsDone();
+      },
+      get searchWords() {
+        return searchWords(commandCardsDoneWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "close",
+      keys: []
+    },
+    // INF-3108: the shown decision's way to say no, the app's Decline or the
+    // author's own, chosen by name; ⌘1-⌘4 also reach it by its place.
+    "cards.decline": {
+      get label() {
+        return commandCardsDecline();
+      },
+      get searchWords() {
+        return searchWords(commandCardsDeclineWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "close",
+      keys: []
+    },
+    "cards.maximize": {
+      get label() {
+        return commandCardsMaximize();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsMaximizeWords());
+      }
+    },
+    // INF-5167's plan: ⌘F finds words in the shown card, as ⌘F finds in a
+    // page; ⇧⌘F stays Find a task. ⌘G and ⇧⌘G step through the matches, as
+    // on every Mac app.
+    "cards.find": {
+      get label() {
+        return commandCardsFind();
+      },
+      get searchWords() {
+        return searchWords(commandCardsFindWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "f", meta: true }]
+    },
+    "cards.find-next": {
+      get label() {
+        return commandCardsFindNext();
+      },
+      get searchWords() {
+        return searchWords(commandCardsFindWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "g", meta: true }]
+    },
+    "cards.find-previous": {
+      get label() {
+        return commandCardsFindPrevious();
+      },
+      get searchWords() {
+        return searchWords(commandCardsFindWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "g", meta: true, shift: true }]
+    },
+    // INF-8998's plan: Vim's / searches what is in front of the person, the
+    // shown card, or the tasks when no card is shown. One key runs one
+    // command, so this is its own command, with no key outside Vim and tmux.
+    "cards.find-or-task": {
+      get label() {
+        return commandCardsFindOrTask();
+      },
+      get searchWords() {
+        return searchWords(commandCardsFindWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    // Vim's normal-mode cursor in the shown card's body (docs/keyboard.md, "Selecting words by keys").
+    "cards.cursor": {
+      get label() {
+        return commandCardsCursor();
+      },
+      get searchWords() {
+        return searchWords(commandCardsCursorWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    // Vim's visual mode in the shown card's body (docs/keyboard.md, "Selecting words by keys").
+    "cards.select-words": {
+      get label() {
+        return commandCardsSelectWords();
+      },
+      get searchWords() {
+        return searchWords(commandCardsSelectWordsWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    "cards.next-revision": {
+      get label() {
+        return commandCardsNextRevision();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsNextRevisionWords());
+      }
+    },
+    // Moving between the questions a card's body asks (docs/keyboard.md,
+    // "Moving between a card's questions"): the footer's stepper in keys.
+    "cards.next-question": {
+      get label() {
+        return commandCardsNextQuestion();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "j", meta: true }],
+      get searchWords() {
+        return searchWords(commandCardsQuestionWords());
+      }
+    },
+    "cards.previous-question": {
+      get label() {
+        return commandCardsPreviousQuestion();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "j", meta: true, shift: true }],
+      get searchWords() {
+        return searchWords(commandCardsQuestionWords());
+      }
+    },
+    "cards.unanswered-question": {
+      get label() {
+        return commandCardsUnansweredQuestion();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsQuestionWords());
+      }
+    },
+    // The shown card's thread folded into the card's foot, or beside it again
+    // (docs/card-threads.md, "The shell"): ⌘\ as a sidebar is shown or hidden.
+    "cards.point-at": {
+      get label() {
+        return commandCardsPointAt();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "a", meta: true, shift: true }],
+      get searchWords() {
+        return searchWords(commandCardsPointAtWords());
+      }
+    },
+    // The picture viewer's Save to Downloads, on the picture it shows (the
+    // design skill's PictureViewer, "The picture's menu"), and the file
+    // viewer's, on the file it shows (FileViewer).
+    "viewer.save-picture": {
+      get label() {
+        return commandViewerSavePicture();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "s", meta: true }],
+      get searchWords() {
+        return searchWords(commandViewerSavePictureWords());
+      }
+    },
+    "cards.thread": {
+      get label() {
+        return commandCardsThread();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "\\", meta: true }],
+      get searchWords() {
+        return searchWords(commandCardsThreadWords());
+      }
+    },
+    // The shown card's jump down in its thread, while the captain reads above
+    // its foot (docs/card-threads.md, "Keeping your place"): chosen by name.
+    "cards.thread-new": {
+      get label() {
+        return commandCardsThreadNew();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsThreadNewWords());
+      }
+    },
+    // The shown card's sound strip (docs/card-authoring.md, "Sound clips"):
+    // its Play or Pause, chosen by name.
+    "cards.sound": {
+      get label() {
+        return commandCardsSound();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsSoundWords());
+      }
+    },
+    // The shown task card's tabs (docs/task-card-tabs.md): Info, Cards,
+    // Activity (INF-2261), the crewmate's session and the browser's pages,
+    // and on a card about a task its way to them (INF-358). No key of their
+    // own yet: chosen by name.
+    "cards.show-info": {
+      get label() {
+        return commandCardsShowInfo();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsShowInfoWords());
+      }
+    },
+    "cards.show-timeline": {
+      get label() {
+        return commandCardsShowTimeline();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsShowTimelineWords());
+      }
+    },
+    "cards.show-cards": {
+      get label() {
+        return commandCardsShowCards();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsShowCardsWords());
+      }
+    },
+    "cards.show-files": {
+      get label() {
+        return commandCardsShowFiles();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsShowFilesWords());
+      }
+    },
+    "cards.show-activity": {
+      get label() {
+        return commandCardsShowActivity();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsShowActivityWords());
+      }
+    },
+    "cards.show-crewmate": {
+      get label() {
+        return commandCardsShowCrewmate();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsShowCrewmateWords());
+      }
+    },
+    "browser.control": {
+      get label() {
+        return commandBrowserControl();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandBrowserControlWords());
+      }
+    },
+    // The shown browser's address field while the captain holds its page
+    // (docs/task-browser.md, "Typing an address"): ⌘L stays the way to the
+    // main message, so a browser's ⌘L, ⌘V, Enter never sends a link there.
+    "browser.address": {
+      get label() {
+        return commandBrowserAddress();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "l", meta: true, alt: true }],
+      get searchWords() {
+        return searchWords(commandBrowserAddressWords());
+      }
+    },
+    // From the request docked beside a browser's page back to the page
+    // (docs/task-browser.md, "Asking for help"); ⇧⌘L goes the other way, to
+    // the request's field. Chosen by name.
+    "browser.page": {
+      get label() {
+        return commandBrowserPage();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandBrowserPageWords());
+      }
+    },
+    // From a card docked beside a browser's page to the card itself, where its
+    // choices are (docs/task-browser.md, "A card beside the page"). Chosen by
+    // name.
+    "browser.card": {
+      get label() {
+        return commandBrowserCard();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandBrowserCardWords());
+      }
+    },
+    // The shown task record's Move to a computer (docs/helper.md, "Moving a
+    // started task"): opens its picker, which saves nothing until Move.
+    "task.move-computer": {
+      get label() {
+        return commandTaskMoveComputer();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandTaskMoveComputerWords());
+      }
+    },
+    // The shown task record's model menu (docs/task-record.md, "The model
+    // menu"): opens it, which switches nothing until a pick.
+    "task.switch-model": {
+      get label() {
+        return commandTaskSwitchModel();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandTaskSwitchModelWords());
+      }
+    },
+    // The shown task record's Close as done (INF-3169's plan, piece 3): opens
+    // its one confirm, which closes nothing until its own Close as done.
+    "task.close-done": {
+      get label() {
+        return commandTaskCloseDone();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandTaskCloseDoneWords());
+      }
+    },
+    // The shown task record's Edit tags (docs/task-tags.md): opens its menu
+    // of the project's tags, each ticked on or off.
+    "task.edit-tags": {
+      get label() {
+        return commandTaskEditTags();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandTaskEditTagsWords());
+      }
+    },
+    "cards.show-browser": {
+      get label() {
+        return commandCardsShowBrowser();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsShowBrowserWords());
+      }
+    },
+    "cards.next-tab": {
+      get label() {
+        return commandCardsNextTab();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsNextTabWords());
+      }
+    },
+    "cards.previous-tab": {
+      get label() {
+        return commandCardsPreviousTab();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsPreviousTabWords());
+      }
+    },
+    // Opens Herdr in a card, or puts the card away when it is up, from the key
+    // the terminal itself leaves to the window (docs/herdr.md, "The card").
+    "terminal.herdr": {
+      get label() {
+        return commandTerminalHerdr();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "`", ctrl: true, everywhere: true }],
+      get searchWords() {
+        return searchWords(commandTerminalHerdrWords());
+      }
+    },
+    // Fills the window with the Herdr card, or gives it back: the terminal
+    // leaves this key to the window too, so Full screen works from the keyboard.
+    "terminal.herdr-full-screen": {
+      get label() {
+        return commandTerminalHerdrFullScreen();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "`", ctrl: true, alt: true, everywhere: true }],
+      get searchWords() {
+        return searchWords(commandTerminalHerdrFullScreenWords());
+      }
+    },
+    "settings.open": {
+      get label() {
+        return commandSettingsOpen();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: ",", meta: true }]
+    },
+    // Chosen by name, and from the app menu's Keyboard Settings…, which no
+    // change of keys can take away.
+    "settings.keyboard": {
+      get label() {
+        return commandSettingsKeyboard();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    // Settings → Panels (INF-2344), chosen by name: no default key.
+    "settings.panels": {
+      get label() {
+        return commandSettingsPanels();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandSettingsPanelsWords());
+      }
+    },
+    // The update notice is also reached by name; opening it grants no installation consent.
+    "updates.show": {
+      get label() {
+        return commandUpdatesShow();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandUpdatesShowWords());
+      }
+    },
+    // INF-2245: the update notice's Update later, chosen by name while an
+    // update saves the crew's work; a person may give it a key.
+    "updates.later": {
+      get label() {
+        return commandUpdatesLater();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandUpdatesLaterWords());
+      }
+    },
+    // INF-2073: Settings → General's Check for updates, chosen by name; a person may give it a key.
+    "updates.check": {
+      get label() {
+        return commandUpdatesCheck();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandUpdatesCheckWords());
+      }
+    },
+    // INF-4012 direction 1: on a Mac that controls another, Settings → General's
+    // row for the first mate's computer's update, chosen by name; it asks before
+    // anything installs.
+    "updates.home": {
+      get label() {
+        return commandHomeUpdate();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandHomeUpdateWords());
+      }
+    },
+    // The newest release note again (docs/release-notes.md "Reading a note
+    // again"): chosen by name, and from the Help menu's What's New, like
+    // Keyboard settings; a person may give it a key.
+    "whats-new.show": {
+      get label() {
+        return commandWhatsNewShow();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandWhatsNewShowWords());
+      }
+    },
+    // /feedback in the main message box (docs/feedback.md): chosen by name,
+    // and from the Help menu's Send Feedback; a person may give it a key.
+    "feedback.start": {
+      get label() {
+        return commandFeedbackStart();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandFeedbackStartWords());
+      }
+    },
+    // The conversation at the front, at its newest round (docs/composer.md
+    // "The conversation"): chosen by name, so it opens after the line above
+    // the input has faded too. Its id is the one the reply note had, so a key
+    // the captain bound to it keeps working.
+    "firstmate.reply": {
+      get label() {
+        return commandFirstmateReply();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandFirstmateReplyWords());
+      }
+    },
+    // Taking back the newest message within a minute of sending it
+    // (docs/composer.md "The last turn"): chosen by name, with no default key.
+    "message.take-back": {
+      get label() {
+        return commandMessageTakeBack();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "close",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandMessageTakeBackWords());
+      }
+    },
+    "settings.runbooks": {
+      get label() {
+        return commandSettingsRunbooks();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandSettingsRunbooksWords());
+      }
+    },
+    "runbooks.open-folder": {
+      get label() {
+        return commandRunbooksOpenFolder();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandRunbooksOpenFolderWords());
+      }
+    },
+    // Settings → Usage (docs/usage.md), chosen by name: it has no default key.
+    "settings.usage": {
+      get label() {
+        return commandSettingsUsage();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandSettingsUsageWords());
+      }
+    },
+    // Settings → Automation (docs/automation.md), chosen by name: no default key.
+    "settings.automation": {
+      get label() {
+        return commandSettingsAutomation();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandSettingsAutomationWords());
+      }
+    },
+    // Settings → Integrations (docs/integrations.md), chosen by name: no default key.
+    "settings.integrations": {
+      get label() {
+        return commandSettingsIntegrations();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandSettingsIntegrationsWords());
+      }
+    },
+    "settings.secrets": {
+      get label() {
+        return commandSettingsSecrets();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandSettingsSecretsWords());
+      },
+      section: "secrets"
+    },
+    // INF-4718's plan, piece 2: starts the ask to move secrets from another tool
+    // in the message box, for the captain to name the tool; no default key.
+    "secrets.move": {
+      get label() {
+        return commandSecretsMove();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandSecretsMoveWords());
+      },
+      section: "secrets"
+    },
+    // INF-9424's plan, part 3: picks a kunchenguid/firstmate folder (or drafts
+    // the words alone in a view) and goes home with the migration ask drafted in
+    // the message box without sending; no default key.
+    "projects.move-from-firstmate": {
+      get label() {
+        return commandProjectsMoveFromFirstmate();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandProjectsMoveFromFirstmateWords());
+      }
+    },
+    // Every running automation paused at once, as Settings → Automation's
+    // Pause all does; it opens Automation so the change is seen. No default key.
+    "automation.pause-all": {
+      get label() {
+        return commandAutomationPauseAll();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandAutomationPauseAllWords());
+      }
+    },
+    // The ambient music on or off (docs/ambient-music.md), kept for this
+    // window like Settings → Appearance's switch. ⌥⌘P, P for play (INF-5053).
+    "ambient.toggle": {
+      get label() {
+        return commandAmbientToggle();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "p", meta: true, alt: true }],
+      get searchWords() {
+        return searchWords(commandAmbientToggleWords());
+      }
+    },
+    // The sound button's style list (docs/ambient-music.md), open on the
+    // chosen style; it turns the music on first if it was off. No default key.
+    "ambient.style": {
+      get label() {
+        return commandAmbientStyle();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandAmbientStyleWords());
+      }
+    },
+    // Settings → Appearance's Group crew animation by project switch
+    // (docs/crew-orbits.md, "Grouping by project"), flipped. No default key.
+    "crew-grouping.toggle": {
+      get label() {
+        return commandCrewGroupingToggle();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCrewGroupingToggleWords());
+      }
+    },
+    // Tokens or estimated dollars, everywhere in Usage at once; it opens
+    // Usage, so the switch is seen, and the core remembers the choice.
+    "usage.unit": {
+      get label() {
+        return commandUsageUnit();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandUsageUnitWords());
+      }
+    },
+    // Usage's Wrapped view (docs/usage.md, "Wrapped"): opens Usage with the
+    // picture to post. No default key.
+    "usage.wrapped": {
+      get label() {
+        return commandUsageWrapped();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandUsageWrappedWords());
+      }
+    },
+    // Every account's allowance read again, as the spent-allowance card's
+    // Recheck allowance and Subscriptions' Refresh do: a login switched
+    // elsewhere is read first (docs/quota.md "A changed login"). No default key.
+    "allowance.recheck": {
+      get label() {
+        return commandAllowanceRecheck();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandAllowanceRecheckWords());
+      }
+    },
+    // The allowance reader sheet on the first Claude Code access row of this
+    // Mac's, with focus on its command (docs/quota.md, "An allowance reader").
+    // No default key.
+    "allowance.reader": {
+      get label() {
+        return commandAllowanceReader();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandAllowanceReaderWords());
+      }
+    },
+    // The spending budget sheet on the first pay-per-use account of the first
+    // mate's computer that takes one, with focus on its amount
+    // (docs/quota.md, "A spending budget"). No default key.
+    "allowance.budget": {
+      get label() {
+        return commandAllowanceBudget();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandAllowanceBudgetWords());
+      }
+    },
+    // Check for new models on every account of this Mac's that has a free read,
+    // as each row's menu item does, opening Subscriptions so each row says how
+    // its check ended (docs/model-lists.md, "Checking one account now"). No default key.
+    "models.check": {
+      get label() {
+        return commandModelsCheck();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandModelsCheckWords());
+      }
+    },
+    // This Mac's own SSH connections to the Macs it added by their address,
+    // each it stopped trying tried once more (docs/devices.md, "Through the
+    // home's SSH"); chosen by name, and only where Devices shows.
+    "devices.try-again": {
+      get label() {
+        return commandDevicesTryAgain();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandDevicesTryAgainWords());
+      },
+      section: "devices"
+    },
+    // Control too, as the window always took it; the menu shows the first.
+    "size.larger": {
+      get label() {
+        return commandSizeLarger();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: true,
+      risk: "view",
+      keys: [
+        { key: "+", meta: true },
+        { key: "=", meta: true },
+        { key: "+", ctrl: true },
+        { key: "=", ctrl: true }
+      ]
+    },
+    "size.smaller": {
+      get label() {
+        return commandSizeSmaller();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: true,
+      risk: "view",
+      keys: [
+        { key: "-", meta: true },
+        { key: "-", ctrl: true }
+      ]
+    },
+    "size.reset": {
+      get label() {
+        return commandSizeReset();
+      },
+      scope: "window",
+      runs: "main",
+      repeat: true,
+      risk: "view",
+      keys: [
+        { key: "0", meta: true },
+        { key: "0", ctrl: true }
+      ]
+    },
+    "cards.go-to": {
+      get label() {
+        return commandCardsGoTo();
+      },
+      get searchWords() {
+        return searchWords(commandCardsGoToWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    // Chosen by name, with no default key, as Go to a card is.
+    "settings.find": {
+      get label() {
+        return commandSettingsFind();
+      },
+      get searchWords() {
+        return searchWords(commandSettingsFindWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    "message.delete-to-line-start": {
+      get label() {
+        return commandMessageDeleteToLineStart();
+      },
+      scope: "message-field",
+      repeat: true,
+      risk: "edit",
+      keys: [{ key: "u", ctrl: true }]
+    },
+    "message.delete-to-line-end": {
+      get label() {
+        return commandMessageDeleteToLineEnd();
+      },
+      scope: "message-field",
+      repeat: true,
+      risk: "edit",
+      keys: [{ key: "k", ctrl: true }]
+    },
+    "message.delete-word-before": {
+      get label() {
+        return commandMessageDeleteWordBefore();
+      },
+      scope: "message-field",
+      repeat: true,
+      risk: "edit",
+      keys: [{ key: "w", ctrl: true }]
+    },
+    "message.put-back-deleted": {
+      get label() {
+        return commandMessagePutBackDeleted();
+      },
+      scope: "message-field",
+      repeat: true,
+      risk: "edit",
+      keys: [{ key: "y", ctrl: true }]
+    },
+    "message.scroll-card-down": {
+      get label() {
+        return commandMessageScrollCardDown();
+      },
+      get searchWords() {
+        return searchWords(commandMessageScrollCardDownWords());
+      },
+      scope: "message-field",
+      repeat: true,
+      risk: "view",
+      keys: [{ key: "PageDown" }]
+    },
+    "message.scroll-card-up": {
+      get label() {
+        return commandMessageScrollCardUp();
+      },
+      get searchWords() {
+        return searchWords(commandMessageScrollCardUpWords());
+      },
+      scope: "message-field",
+      repeat: true,
+      risk: "view",
+      keys: [{ key: "PageUp" }]
+    },
+    "message.recall": {
+      get label() {
+        return commandMessageRecall();
+      },
+      scope: "main-message",
+      repeat: false,
+      risk: "edit",
+      keys: [{ key: "ArrowUp" }, { key: "p", ctrl: true }]
+    }
+  };
+  function isWindowCommand(id2) {
+    return KEYBOARD_COMMANDS[id2].scope === "window";
+  }
+  function isShellCommand(id2) {
+    const command = KEYBOARD_COMMANDS[id2];
+    return command.runs === "shell";
+  }
+  const COMMAND_IDS = Object.keys(KEYBOARD_COMMANDS);
+  COMMAND_IDS.filter(isShellCommand);
+  COMMAND_IDS.filter(
+    (id2) => isWindowCommand(id2) && !isShellCommand(id2)
+  );
+  function systemChord(chord, system) {
+    const { everywhere, ...plain } = chord;
+    if (system === "mac" || !chord.meta && !chord.ctrl) return plain;
+    if (chord.ctrl) return everywhere ? plain : null;
+    if (chord.alt && DESKTOP_ARROWS.has(chord.key)) return null;
+    return {
+      key: chord.key,
+      ctrl: true,
+      ...chord.alt ? { alt: true } : {},
+      ...chord.shift ? { shift: true } : {}
+    };
+  }
+  const DESKTOP_ARROWS = /* @__PURE__ */ new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]);
+  [...DESKTOP_ARROWS].map((key) => ({
+    key,
+    ctrl: true,
+    alt: true
+  }));
+  function systemKeys(keys, system) {
+    if (system === "mac")
+      return keys.map((binding) => {
+        const { everywhere, ...plain } = binding;
+        return plain;
+      });
+    const pressed2 = [];
+    for (const binding of keys) {
+      const first = systemChord(binding, system);
+      const second = binding.second ? systemChord(binding.second, system) : void 0;
+      if (!first || second === null) continue;
+      const next2 = {
+        ...first,
+        ...second ? { second } : {},
+        ...binding.when ? { when: binding.when } : {}
+      };
+      if (!pressed2.some((kept) => JSON.stringify(kept) === JSON.stringify(next2))) pressed2.push(next2);
+    }
+    return pressed2;
+  }
+  function catalogKeys(id2, system = "mac") {
+    return systemKeys(KEYBOARD_COMMANDS[id2].keys, system);
+  }
+  function catalogBindings(system) {
+    return Object.fromEntries(
+      COMMAND_IDS.map((id2) => [id2, catalogKeys(id2, system)])
+    );
+  }
+  catalogBindings("mac");
+  const PANEL_CARD_WIDTHS = ["regular", "wide", "full"];
+  const panelCardWidthSchema = _enum(PANEL_CARD_WIDTHS);
+  const PANEL_CARD_HEIGHTS = ["content", "fill"];
+  const panelCardHeightSchema = _enum(PANEL_CARD_HEIGHTS);
+  const PANEL_HEADER_ICONS = [
+    "open",
+    "search",
+    "add",
+    "list",
+    "note",
+    "filter",
+    "clock",
+    "chart"
+  ];
+  const panelHeaderIconSchema = _enum(PANEL_HEADER_ICONS);
+  const PANEL_HEADER_MAX = 3;
+  const PANEL_COMMANDS_MAX = 16;
+  const PANEL_CARD_VIEWS_MAX = 16;
+  const PANEL_CARD_DATA_MAX_BYTES = 3072;
+  const PANEL_CARD_KEPT_MAX_BYTES = 4096;
+  const PANEL_NAME_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+  const panelNameSchema = string().min(1).max(32).regex(PANEL_NAME_PATTERN, "kebab-case");
+  const PANEL_CARD_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/;
+  const panelCardIdSchema = string().regex(PANEL_CARD_ID_PATTERN, "a plain id");
+  const panelCardTitleSchema = string().min(1).max(80);
+  const storeValueSchema$1 = lazy(
+    () => union([
+      _null(),
+      boolean(),
+      number().finite(),
+      string(),
+      array(storeValueSchema$1),
+      record(string(), storeValueSchema$1)
+    ])
+  );
+  const panelCardDataSchema = storeValueSchema$1.refine(
+    (value) => JSON.stringify(value).length <= PANEL_CARD_DATA_MAX_BYTES,
+    `a card's data is at most ${PANEL_CARD_DATA_MAX_BYTES} bytes of JSON`
+  );
+  storeValueSchema$1.refine(
+    (value) => new TextEncoder().encode(JSON.stringify(value)).byteLength <= PANEL_CARD_KEPT_MAX_BYTES,
+    `a card keeps at most ${PANEL_CARD_KEPT_MAX_BYTES} bytes of JSON`
+  );
+  const panelCardDeclarationSchema = strictObject({
+    view: panelNameSchema,
+    title: panelCardTitleSchema,
+    width: panelCardWidthSchema.optional(),
+    height: panelCardHeightSchema.optional(),
+    data: panelCardDataSchema.optional()
+  });
+  const panelHeaderButtonSchema = strictObject({
+    id: panelNameSchema,
+    icon: panelHeaderIconSchema,
+    label: string().min(1).max(40),
+    emits: panelNameSchema.optional(),
+    data: panelCardDataSchema.optional()
+  });
+  const PANEL_COMMAND_WORDS_MAX = 8;
+  const PANEL_COMMAND_WORD_MAX = 24;
+  const panelCommandDeclarationSchema = strictObject({
+    id: panelNameSchema,
+    label: string().min(1).max(60),
+    emits: panelNameSchema.optional(),
+    presses: panelNameSchema.optional(),
+    asks: panelNameSchema.optional(),
+    data: panelCardDataSchema.optional(),
+    key: string().min(1).max(12).refine((key) => parseSuggestedKey(key) !== null, "a key as a Mac writes it, such as ⌘B").optional(),
+    words: array(string().min(1).max(PANEL_COMMAND_WORD_MAX).regex(/^\S+$/, "one word")).max(PANEL_COMMAND_WORDS_MAX).optional()
+  }).refine(
+    (command) => [command.emits, command.presses, command.asks].filter((name) => name !== void 0).length === 1,
+    "a command either emits a card, presses a header button or asks the panel"
+  );
+  strictObject({
+    id: panelCardIdSchema.optional(),
+    view: panelNameSchema,
+    title: panelCardTitleSchema,
+    width: panelCardWidthSchema.optional(),
+    height: panelCardHeightSchema.optional(),
+    data: panelCardDataSchema.optional()
+  });
+  const panelCardsDeclarationSchema = record(panelNameSchema, panelCardDeclarationSchema).refine(
+    (cards) => Object.keys(cards).length <= PANEL_CARD_VIEWS_MAX,
+    `at most ${PANEL_CARD_VIEWS_MAX} named cards`
+  );
+  const panelHeaderSchema = array(panelHeaderButtonSchema).max(PANEL_HEADER_MAX);
+  const panelCommandsSchema = array(panelCommandDeclarationSchema).max(PANEL_COMMANDS_MAX);
+  const MODIFIER_GLYPHS = {
+    "⌃": "ctrl",
+    "⌥": "alt",
+    "⇧": "shift",
+    "⌘": "meta"
+  };
+  function parseSuggestedKey(text) {
+    const chord = { key: "" };
+    let rest = text;
+    while (rest.length > 0) {
+      const modifier = MODIFIER_GLYPHS[rest[0]];
+      if (!modifier) break;
+      if (chord[modifier]) return null;
+      chord[modifier] = true;
+      rest = rest.slice(1);
+    }
+    if (/^F([1-9]|1[0-9]|2[0-4])$/.test(rest)) return { ...chord, key: rest };
+    if ([...rest].length !== 1 || /\s/.test(rest)) return null;
+    return { ...chord, key: /^[A-Za-z]$/.test(rest) ? rest.toLowerCase() : rest };
+  }
+  const BUILTIN_FRAME_PANELS = [
+    "activity",
+    "automation",
+    "knowledge",
+    "now",
+    "batches-panel"
+  ];
+  const FRAME_SANDBOX_TOKENS = ["allow-scripts"];
+  const FRAME_SANDBOX = FRAME_SANDBOX_TOKENS.join(" ");
+  const FRAME_FONT_SOURCE = `${APP_FRAME_SCHEME}:`;
+  const SRCDOC_FONT_SOURCE = `${APP_FRAME_SCHEME}://fonts`;
+  const FRAME_IMAGE_SOURCE = `data: ${APP_FRAME_SCHEME}:`;
+  function frameCsp(scriptHashes = [], fontSource = FRAME_FONT_SOURCE, recordings = []) {
+    const scripts = [FRAME_BRIDGE_SHA256, ...scriptHashes].map((hash) => `'${hash}'`).join(" ");
+    for (const address of recordings) {
+      if (!isRecordingAddress(address)) {
+        throw new Error("a frame's media source is a card recording's exact address");
+      }
+    }
+    const media = recordings.length > 0 ? `; media-src ${recordings.join(" ")}` : "";
+    return `default-src 'none'; style-src 'unsafe-inline'; font-src ${fontSource}; img-src ${FRAME_IMAGE_SOURCE}${media}; script-src ${scripts}`;
+  }
+  const RECORDING_PREFIX = `${APP_FRAME_SCHEME}://${CARD_MEDIA_HOST}/`;
+  function isRecordingAddress(address) {
+    return address.startsWith(RECORDING_PREFIX) && parseCardMediaFileName(address.slice(RECORDING_PREFIX.length))?.kind === "mp4";
+  }
+  frameCsp();
+  frameCsp([], SRCDOC_FONT_SOURCE);
+  const PANEL_CHANGES = {
+    "project-setup": [
+      "ruling",
+      "Adding a project stays on its own setup card and Settings → Projects (FI3-1531)"
+    ],
+    "project-remove": ["destructive", "Takes a project off the list and ends its planned work"],
+    "project-settings": true,
+    "project-move": true,
+    "project-name": true,
+    "project-tags": [
+      "destructive",
+      "Removing a tag takes it off every task for good; tags are not panel data yet"
+    ],
+    "project-tag-check": [
+      "not-a-setting",
+      "Starts or stops a run of decision model requests; nothing is set"
+    ],
+    "project-runs-on": true,
+    "device-invite": ["credential", "Makes a joining link for a new computer"],
+    "private-site-allow": ["consent", "Widens what every task browser may reach"],
+    "device-remove": ["destructive", "Removes a computer and the work it holds"],
+    "device-rename": true,
+    "device-ability": [
+      "consent",
+      "Decides whether another computer may control your first mate or take work"
+    ],
+    "device-update": ["other-computer", "Installs a new version on another computer"],
+    "device-sign-in": ["credential", "Signs another computer in to a subscription"],
+    "device-address": ["not-a-setting", "A link carries every address; nothing is chosen"],
+    "device-added-address": ["other-computer", "Changes where other computers look for this one"],
+    "device-tailscale": [
+      "consent",
+      // i18n-exempt: inventory reason read by panel-changes check, never shown
+      "Joins or leaves the person's Tailscale network; requires the captain's click in Settings -> Devices"
+    ],
+    theme: true,
+    font: true,
+    panel: true,
+    "voice-model": true,
+    "account-sign-in": ["credential", "A provider's sign-in"],
+    "custom-connection": ["credential", "A custom connection's key"],
+    "decision-key": ["credential", "A decision model's key"],
+    "panel-remove": ["destructive", "Removes a panel and its folder from the rail"],
+    "task-actions": ["crew-only", "A panel moves tasks through its own moves grant"],
+    settle: ["consent", "A merge or discard stays on its task's own card"],
+    "card-close": ["consent", "Closing a card stays the captain's on that card"],
+    "plugin-consent": ["consent", "A panel never answers its own or another panel's approval card"],
+    recovery: ["consent", "Recovery buttons stay on the recovery card"],
+    "ask-first-merge": ["consent", "An ask-first project's merge stays on its merge card"],
+    "show-card": ["crew-only", "A panel brings a card forward through its own pointing"],
+    "show-whats-new": true,
+    direction: [
+      "consent",
+      "A standing direction instructs every agent; only the captain's words or the first mate write one"
+    ],
+    "start-at-login": true,
+    "show-in-dock": true,
+    "release-page": true,
+    "integration-add": ["credential", "Connecting an integration signs in to it"],
+    "integration-add-mcp": ["consent", "Runs a program the captain names on this computer"],
+    "integration-remove": ["destructive", "Forgets an integration and its sign-in"],
+    "delete-outside": ["destructive", "Deletes saved Google content"],
+    "integration-settings": true,
+    "integration-action-rule": ["consent", "An action's allowance is the captain's consent"],
+    hooks: ["consent", "Only the captain's click in Settings turns a hook on"],
+    "integration-key": ["credential", "An integration's key"],
+    "integration-check": true,
+    "forge-commit-identity": [
+      "consent",
+      "Commit attribution requires an explicit identity from the person"
+    ],
+    "forge-sign-out": ["credential", "Ends a project host's sign-in"],
+    diagnostics: ["consent", "Diagnostics is the captain's consent to share"],
+    contribution: ["consent", "Contribution is the captain's consent to share"],
+    "sharing-ask": ["consent", "The sharing ask is the captain's own answer"],
+    purge: ["destructive", "Erases this conversation"],
+    "kept-files": ["destructive", "A shorter time deletes kept working files at once"],
+    "panels-switch": ["consent", "The panels switch is the captain's consent to run panels at all"],
+    dictation: true,
+    "firstmate-model": true,
+    "firstmate-account": true,
+    "crew-slots": true,
+    "crew-speed": true,
+    "crew-reasoning": true,
+    "crew-slots-reset": true,
+    "model-pins": true,
+    "decision-model": true,
+    "refresh-usage": true,
+    "account-rename": true,
+    "account-pause": true,
+    "account-prefer": true,
+    "account-use-on": true,
+    "account-keep-going": ["consent", "Keep going on credits spends money past the plan"],
+    "account-budget": ["consent", "Sets how much routed work may spend on a pay-per-use account"],
+    "account-use-reset": ["consent", "Spends one of an account's saved resets"],
+    "account-use-saved-resets": [
+      "consent",
+      "Lets work spend an account's saved resets with no click"
+    ],
+    "account-disconnect": ["credential", "Forgets an account's sign-in"],
+    "allowance-reader-offer": [
+      "not-a-setting",
+      "The first mate's own record of its offer to have a crewmate write a reader, not a setting"
+    ],
+    "spent-start": [
+      "consent",
+      "Answering the app's spent-start card stays the captain's, by its buttons or their words"
+    ],
+    "projects-folder": true,
+    "custom-connection-file": true,
+    "project-batch-answer": true,
+    "project-batch-control": true,
+    "cost-limit": true,
+    "summary-point": true,
+    "crew-actions": [
+      "consent",
+      "Crew actions is the captain's choice of how much the crew does without a yes"
+    ],
+    notifications: true,
+    runbook: true,
+    "runbook-copy": true,
+    "personal-resources": true,
+    "window-wash": true,
+    "window-size": true,
+    "crew-model-names": true,
+    "crew-labels": true,
+    "crew-grouping": true,
+    "side-by-side-views": true,
+    "ambient-music": true,
+    // Saves only: panelChange.ts refuses a panel's `remove`, since a panel never deletes.
+    "ambient-own-style": true,
+    "own-theme": [
+      "destructive",
+      "Saving under a saved theme's name replaces its colors for good, and remove deletes one"
+    ],
+    "ambient-away": true,
+    "card-size": true,
+    language: true,
+    "usage-unit": true,
+    "key-reminders": [
+      "window",
+      "The key reminder is kept by each window's own program, which a panel's change does not reach"
+    ],
+    "panel-collapse": true,
+    "automation-edit": true,
+    "automation-state": true,
+    "automation-pause-all": true,
+    "automation-notes": ["crew-only", "An automation's notes are written by its run's crewmate"],
+    "automation-delete": ["destructive", "Deletes an automation and its run history"],
+    "automation-apply": ["consent", "Applies a project file's change the captain looked at"],
+    "project-file-apply": [
+      "consent",
+      "Applies a change to a repository's settings file the captain looked at"
+    ],
+    "kept-job-remove": ["destructive", "Runs a kept job's remove"],
+    "device-change-address": ["other-computer", "Changes how this computer reaches another"],
+    "home-move": ["other-computer", "Moves the first mate's whole record to another computer"],
+    "standby-keep": ["other-computer", "Keeps a copy of the record on another computer"],
+    "device-forge-sign-in": ["credential", "Signs another computer in to GitHub"],
+    "keep-home": ["other-computer", "Chooses which of two first mates keeps the record"],
+    "kept-job-forget": ["destructive", "Forgets a kept job whose remove did not finish"],
+    "secrets-page": ["credential", "Secrets stay in Settings → Secrets"],
+    "show-task": ["crew-only", "A panel opens a task's record through its own pointing"],
+    "show-settings": ["crew-only", "A panel opens Settings through its own pointing"],
+    "update-channel": true,
+    "update-check": true,
+    "models-check": true,
+    "inbox-link": true,
+    "panel-retry": [
+      "consent",
+      "Starting a panel's stopped background work again is the captain's call on that panel"
+    ],
+    "panel-ask-again": ["consent", "A panel's integration ask is answered on its own card"],
+    "decision-use-off": true,
+    "private-site-remove": true,
+    "secret-end-read": ["credential", "A permission to read secrets"],
+    "device-keep": true,
+    "home-move-cancel": true,
+    "copy-stop": true,
+    "device-fix-work": true,
+    "device-try-again": true,
+    "device-restart": ["other-computer", "Restarts Accel on another computer"],
+    "kept-job-check": true
+  };
+  const PANEL_CHANGE_NAMES = Object.keys(PANEL_CHANGES).filter((name) => PANEL_CHANGES[name] === true);
+  const SQL_VIEWS = [
+    "v_version_v1",
+    "v_tasks_v1",
+    "v_task_events_v1",
+    "v_usage_v1",
+    "v_feed_v1",
+    "v_quota_windows_v1",
+    "v_routing_v1",
+    "v_placements_v1",
+    "v_projects_v1",
+    "v_repos_v1",
+    "v_task_time_v1"
+  ];
+  const SQL_VIEW_NAME_PATTERN = /^v_[a-z][a-z0-9_]*_v[1-9][0-9]*$/;
+  const sqlViewNameSchema = string().regex(SQL_VIEW_NAME_PATTERN, {
+    message: "a versioned view name, such as v_usage_v1"
+  });
+  const SQL_LIMITS = {
+    /** UTF-8 bytes of SQL text. */
+    textBytes: 4096,
+    params: 32,
+    /** UTF-8 bytes of one string param. */
+    paramBytes: 4096
+  };
+  function utf8Bytes(text) {
+    return new TextEncoder().encode(text).byteLength;
+  }
+  const sqlParamSchema = union([
+    string().refine((value) => utf8Bytes(value) <= SQL_LIMITS.paramBytes, "a param is at most 4 KB"),
+    number().finite(),
+    _null()
+  ]);
+  const sqlTextSchema = string().min(1).refine((value) => utf8Bytes(value) <= SQL_LIMITS.textBytes, "a query is at most 4 KB");
+  const sqlQuerySchema = strictObject({
+    sql: sqlTextSchema,
+    params: array(sqlParamSchema).max(SQL_LIMITS.params).optional()
+  });
+  strictObject({
+    sql: sqlTextSchema,
+    params: array(sqlParamSchema).max(SQL_LIMITS.params).optional(),
+    views: array(sqlViewNameSchema).max(64)
+  });
+  const SQL_REFUSAL_CODES = [
+    "sql_view_not_declared",
+    "sql_not_readonly",
+    "sql_invalid",
+    "sql_timeout",
+    "sql_too_large"
+  ];
+  const sqlValueSchema = union([string(), number(), _null()]);
+  const sqlRowsSchema = object({
+    columns: array(string()),
+    rows: array(record(string(), sqlValueSchema)),
+    truncated: boolean(),
+    elapsedMs: number()
+  });
+  const sqlRefusalSchema = object({
+    refused: _enum(SQL_REFUSAL_CODES),
+    message: string()
+  });
+  union([sqlRefusalSchema, sqlRowsSchema]);
+  function sameSqlAnswer(a, b) {
+    if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
+    const left = a;
+    const right = b;
+    if ("refused" in left || "refused" in right) {
+      return left.refused === right.refused && left.message === right.message;
+    }
+    return left.truncated === right.truncated && JSON.stringify(left.columns) === JSON.stringify(right.columns) && JSON.stringify(left.rows) === JSON.stringify(right.rows);
+  }
+  const KEBAB_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+  const pluginIdSchema = string().min(2).max(64).regex(KEBAB_ID, "kebab-case id");
+  const contributionIdSchema = string().min(1).max(64).regex(KEBAB_ID, "kebab-case id");
+  const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+  const cardChromeSchema = _enum(["decision", "note", "attention", "record"]);
+  const cardKindEntrySchema = strictObject({
+    /** The presentation this describes (`cardPresentation` in cards.ts), or a plugin's own. */
+    kind: contributionIdSchema,
+    chrome: cardChromeSchema,
+    body: strictObject({
+      /**
+       * Legacy compatibility field, accepted but no longer read: `plain` showed the body as linked
+       * text (a report mid-flight), `html` renders it in the frame as usual.
+       */
+      streaming: _enum(["plain", "html"])
+    })
+  });
+  const settingsSectionEntrySchema = strictObject({
+    id: contributionIdSchema,
+    /** Tab label, sentence case. */
+    label: string().min(1).max(24),
+    /** Lower sorts first; ties break on id. */
+    order: number().int().min(0).max(1e3),
+    /** Settings is one centred column. Default is the Intelligence wide shell. */
+    width: _enum(["standard", "wide"]).default("wide")
+  });
+  const railSideSchema = _enum(["left", "right"]);
+  const railYSchema = _enum(["top", "bottom"]);
+  const sidePanelPlacementSchema = strictObject({
+    x: railSideSchema,
+    y: railYSchema
+  });
+  const sidePanelSizeSchema = _enum(["content", "fill"]);
+  const sidePanelEntrySchema = strictObject({
+    id: contributionIdSchema,
+    /** Host-rendered panel title, sentence case. */
+    title: string().min(1).max(40),
+    /** A preference; the host decides final placement (D5). */
+    preferredPlacement: sidePanelPlacementSchema,
+    order: number().int().min(0).max(1e3),
+    size: sidePanelSizeSchema.default("content"),
+    /**
+     * The panel reads newest last. When the window gives it less room than its
+     * page asks, the host shows the page's end, so the newest line stays in
+     * sight without the page asking the window to scroll.
+     */
+    newestLast: boolean().default(false),
+    /**
+     * The panel's cards on the main card stack (docs/ui-plugins.md, "A
+     * panel's cards"): its card views, the cards its header buttons and
+     * commands put up by name, the buttons the host draws in its header, and
+     * the commands it adds to command search. Data the host reads and draws
+     * as its own chrome; a panel without them has none.
+     */
+    cardViews: array(string().regex(PANEL_NAME_PATTERN)).max(PANEL_CARD_VIEWS_MAX).optional(),
+    cards: panelCardsDeclarationSchema.optional(),
+    header: panelHeaderSchema.optional(),
+    commands: panelCommandsSchema.optional()
+  });
+  function uniqueIds(items, id2, ctx, slot) {
+    const seen = /* @__PURE__ */ new Set();
+    for (const item of items) {
+      const key = id2(item);
+      if (seen.has(key)) {
+        ctx.addIssue({ code: "custom", message: `duplicate ${slot} id "${key}"` });
+      }
+      seen.add(key);
+    }
+  }
+  const contributionsSchema = strictObject({
+    cardKinds: array(cardKindEntrySchema).default([]).superRefine((items, ctx) => uniqueIds(items, (item) => item.kind, ctx, "card-kind")),
+    settingsSections: array(settingsSectionEntrySchema).default([]).superRefine((items, ctx) => uniqueIds(items, (item) => item.id, ctx, "settings-section")),
+    sidePanels: array(sidePanelEntrySchema).default([]).superRefine((items, ctx) => uniqueIds(items, (item) => item.id, ctx, "side-panel"))
+  });
+  const STORAGE_KV_MAX_BYTES = 1048576;
+  function retiredGrantWords(key) {
+    return `"${key}" is retired: a panel reaches a service outside your projects only through an integration. Name the connection, its actions and why under "integrations".`;
+  }
+  const integrationWordSchema = string().min(1).max(64).regex(/^[^\s/][^/]*$/, "a name with no slash");
+  const eventWordSchema = string().min(1).max(48).regex(/^[^\s/][^/]*$/, "a name with no slash");
+  const panelIntegrationUseSchema = strictObject({
+    integration: integrationWordSchema,
+    actions: array(integrationWordSchema).optional(),
+    events: array(eventWordSchema).optional(),
+    why: string().trim().min(1)
+  }).superRefine((use, ctx) => {
+    if (!use.actions?.length && !use.events?.length)
+      ctx.addIssue({
+        code: "custom",
+        message: `"${use.integration}" names no action and no event`
+      });
+  });
+  const panelIntegrationsSchema = array(panelIntegrationUseSchema).superRefine((uses, ctx) => {
+    const seen = /* @__PURE__ */ new Set();
+    for (const use of uses) {
+      const key = use.integration.trim().toLowerCase();
+      if (seen.has(key))
+        ctx.addIssue({ code: "custom", message: `"${use.integration}" is named twice` });
+      seen.add(key);
+    }
+  });
+  const readNameSchema = string().min(1).max(64).regex(/^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)*$/, "dotted read-catalog name");
+  const actionNameSchema = string().min(1).max(64).regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/);
+  const capabilitiesSchema = strictObject({
+    /** Retired: refused with `retiredGrantWords`. */
+    net: never({ message: retiredGrantWords("net") }).optional(),
+    /** Retired: refused with `retiredGrantWords`. */
+    secrets: never({ message: retiredGrantWords("secrets") }).optional(),
+    /** The integrations it uses, each under that action's own rule in Settings. */
+    integrations: panelIntegrationsSchema.optional(),
+    storage: strictObject({
+      kv: strictObject({
+        maxBytes: number().int().positive().max(STORAGE_KV_MAX_BYTES)
+      })
+    }).optional(),
+    /** Read-catalog entry names (phase 1 names the catalog; the host validates). */
+    reads: array(readNameSchema).max(64).optional(),
+    /**
+     * The views of the app's record the plugin may query through the `sql`
+     * read, by their exact versioned names (`v_usage_v1`; src/shared/sql.ts).
+     * Naming at least one is what serves the read; `reads: ["sql"]` is not.
+     */
+    sql: array(sqlViewNameSchema).max(SQL_VIEWS.length).optional(),
+    /**
+     * It moves the captain's tasks - start, stop, continue, drop, queue,
+     * unqueue - each only on his click or key in it (docs/ui-plugins.md, "A
+     * panel's cards"). Never merge or discard.
+     */
+    moves: literal(true).optional(),
+    /**
+     * The app settings it may change, by the action catalog's line names,
+     * each only on the captain's own press in it (docs/ui-plugins.md,
+     * "Changing settings"); the host serves only the lines on its allowlist
+     * (`PANEL_CHANGES`, src/shared/panelChanges.ts).
+     */
+    actions: array(actionNameSchema).max(PANEL_CHANGE_NAMES.length).optional()
+  });
+  strictObject({
+    id: pluginIdSchema,
+    /** Human name; the host renders it as the attribution on every contribution. */
+    name: string().min(1).max(40),
+    version: string().regex(SEMVER, "semver"),
+    contributes: contributionsSchema,
+    capabilities: capabilitiesSchema
+  });
+  const PERSONAL_ID_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+  const PERSONAL_ID_MAX_LENGTH = 48;
+  const personalIdSchema = string().min(2).max(PERSONAL_ID_MAX_LENGTH).regex(PERSONAL_ID_PATTERN);
+  const PLUGIN_SOURCES = ["yours", "installed"];
+  const PERSONAL_STORE_KEY_MAX_LENGTH = 128;
+  const PANEL_READ_NAMES = [
+    "computers.resources",
+    "quota.snapshot",
+    "tasks.board",
+    "tasks.detail",
+    "tasks.search",
+    "feed.recent",
+    "forge.changes",
+    "automation.list",
+    "automation.kept",
+    "batches.list",
+    "knowledge.collections",
+    "knowledge.graph",
+    "knowledge.concepts",
+    "knowledge.directions",
+    "knowledge.findings",
+    "knowledge.entry",
+    "knowledge.direction",
+    "settings.current"
+  ];
+  const panelReadNameSchema = _enum(PANEL_READ_NAMES);
+  const panelSettingNameSchema$1 = _enum(
+    PANEL_CHANGE_NAMES
+  );
+  const storeValueSchema = lazy(
+    () => union([
+      _null(),
+      boolean(),
+      number().finite(),
+      string(),
+      array(storeValueSchema),
+      record(string(), storeValueSchema)
+    ])
+  );
+  const storeEntrySchema = object({
+    key: string(),
+    value: storeValueSchema,
+    updatedAt: number()
+  });
+  const personalPresenceSchema = union([
+    strictObject({ always: literal(true) }),
+    strictObject({
+      store: string().min(1).max(PERSONAL_STORE_KEY_MAX_LENGTH),
+      when: literal("nonEmpty")
+    }),
+    strictObject({ code: literal(true) })
+  ]);
+  const personalPlacementSchema = strictObject({
+    x: _enum(["left", "right"]),
+    y: _enum(["top", "bottom"])
+  });
+  const personalTitleSchema = string().min(1).max(40);
+  strictObject({
+    api: union([literal(1), literal(2)], {
+      message: "this panel is written for a version of the panel API this app does not serve"
+    }).optional(),
+    name: string().min(1).max(40).optional(),
+    version: string().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/, "semver").optional(),
+    title: personalTitleSchema.optional(),
+    placement: personalPlacementSchema.optional(),
+    order: number().int().min(0).max(1e3).optional(),
+    size: _enum(["content", "fill"]).optional(),
+    /** Reads newest last: the window keeps the panel's end in sight when it gives the panel less room than its page asks. */
+    newestLast: boolean().optional(),
+    presence: personalPresenceSchema.optional(),
+    cards: panelCardsDeclarationSchema.optional(),
+    header: panelHeaderSchema.optional(),
+    commands: panelCommandsSchema.optional(),
+    reads: array(panelReadNameSchema).max(PANEL_READ_NAMES.length).optional(),
+    moves: literal(true).optional(),
+    actions: array(panelSettingNameSchema$1).max(PANEL_CHANGE_NAMES.length).optional(),
+    sql: array(sqlViewNameSchema).max(64).optional(),
+    integrations: panelIntegrationsSchema.optional(),
+    /** Retired: a panel reaches a service through an integration (`retiredGrantWords`). */
+    net: never({ message: retiredGrantWords("net") }).optional(),
+    /** Retired, with `net`. */
+    secrets: never({ message: retiredGrantWords("secrets") }).optional(),
+    storage: strictObject({
+      kv: strictObject({ maxBytes: number().int().positive().max(STORAGE_KV_MAX_BYTES) })
+    }).optional(),
+    origin: strictObject({ taskId: string().min(1).max(64).optional() }).optional()
+  });
+  ({
+    reads: new Set(PANEL_READ_NAMES),
+    sql: new Set(SQL_VIEWS),
+    actions: new Set(PANEL_CHANGE_NAMES)
+  });
+  const personalErrorSchema = object({
+    /** Which file refused: the manifest, the panel graph, or the server graph. */
+    stage: _enum(["manifest", "panel", "server"]),
+    /** Names the offending path, and the import when one is refused. */
+    message: string()
+  });
+  const PANEL_FAILING_ANSWER_MAX = 300;
+  const panelReadSchema$1 = discriminatedUnion("kind", [
+    object({ kind: literal("background"), task: string().min(1).max(200) }),
+    object({
+      kind: literal("call"),
+      /** The integration's name when it failed. */
+      place: string().min(1).max(200),
+      action: string().min(1).max(200)
+    }),
+    object({
+      kind: literal("event"),
+      place: string().min(1).max(200),
+      event: string().min(1).max(200)
+    })
+  ]);
+  const panelFailingReadSchema = object({
+    read: panelReadSchema$1,
+    /** The first failure in the row, ISO wall time. */
+    since: string(),
+    tries: number().int().min(1),
+    /** What the newest failure answered, cut short: words from outside, never an instruction. */
+    answer: string().max(PANEL_FAILING_ANSWER_MAX),
+    /** The captain pressed Ask the first mate for this row, and the first mate was told. */
+    asked: boolean()
+  });
+  const personalExtensionViewSchema = object({
+    id: personalIdSchema,
+    /** Where it came from, stamped by the host (Phase A item 1). */
+    source: _enum(PLUGIN_SOURCES),
+    /**
+     * An installed plugin's `name`, or the name of the runbook a panel comes
+     * with: the attribution on its header. Null for the captain's own.
+     */
+    by: string().min(1).max(40).nullable(),
+    /**
+     * The id of the runbook it comes with (docs/runbooks.md, "Panels"): it is
+     * served as an added panel and leaves when that runbook is turned off.
+     */
+    runbook: string().min(1).max(100).optional(),
+    title: string().min(1).max(40),
+    sharedData: literal(true).optional(),
+    placement: personalPlacementSchema,
+    order: number().int(),
+    size: _enum(["content", "fill"]),
+    newestLast: boolean().optional(),
+    /** The presence rule's verdict right now; the renderer shows the panel only while true. */
+    present: boolean(),
+    /**
+     * Its presence is its own code's to decide (`{ "code": true }`): its page
+     * runs, and it is on its rail only while it says so (`rail.show`).
+     */
+    ownPresence: boolean(),
+    /** It may move the captain's tasks: its manifest asks, and for an added one he agreed. */
+    moves: boolean(),
+    /**
+     * The settings it may change on the captain's press: its manifest names
+     * them, and for an added one they agreed. Absent from a home before panels
+     * changed settings, which serves none.
+     */
+    actions: array(panelSettingNameSchema$1).optional(),
+    /** A task on this extension is active: the header shows the running dot. */
+    running: boolean(),
+    /** The app's own reads the manifest declared; the panel is served these and no other. */
+    reads: array(panelReadNameSchema),
+    /**
+     * The views of the app's record the manifest declared (`sql`), every one
+     * published by this version - a manifest naming one it does not publish is
+     * an error and mounts nothing. The panel's queries reach these and no other.
+     */
+    sql: array(sqlViewNameSchema),
+    /**
+     * Always null: it named a compiled panel the window imported in-process,
+     * which no panel is any more (INF-2205 piece C). Kept so an older reader
+     * still parses the snapshot; it reads `frame`.
+     */
+    panel: object({ url: string(), version: string() }).nullable(),
+    /**
+     * The compiled panel the frame realm draws contained (Phase A item 4;
+     * INF-2205 piece C), whatever its source: the version of the graph the
+     * frame will load. Null when it has no panel, or its panel failed.
+     */
+    frame: object({ version: string() }).nullable(),
+    /**
+     * Its card views (`cards/<view>.tsx`), compiled beside its panel: the
+     * views `cards.emit` may name. Empty for a panel with none.
+     */
+    cardViews: array(string().regex(PANEL_NAME_PATTERN)).max(PANEL_CARD_VIEWS_MAX),
+    /** The cards its header buttons and commands put up, by name, as its manifest declares them. */
+    cards: panelCardsDeclarationSchema,
+    /** The buttons the app draws in its header. */
+    header: panelHeaderSchema,
+    /** The commands it adds to command search. */
+    commands: panelCommandsSchema,
+    /** What `server.ts` exported, after clamping, or null when there is none (or it failed). */
+    server: object({
+      actions: array(string()),
+      background: array(object({ id: string(), everyMs: number() }))
+    }).nullable(),
+    error: personalErrorSchema.nullable(),
+    /**
+     * The app stopped its background work (INF-2205 piece B): it went silent
+     * or ended on its own. The stop holds across reloads and restarts until
+     * the captain's Retry; absent while nothing is stopped.
+     */
+    stopped: object({
+      reason: _enum(["unresponsive", "exited"]),
+      /** When it was noticed, ISO wall time. */
+      at: string(),
+      version: string()
+    }).optional(),
+    /**
+     * The app refused its `server.ts` before it ran, because it is written for
+     * a panel API this version no longer serves (INF-2470). The panel still
+     * draws; the window says its background work is paused, with Update panel.
+     * Absent while nothing is refused.
+     */
+    paused: object({
+      /** The panel API its manifest names; 1 when it names none. */
+      api: number().int().min(1),
+      /** The panel APIs this version serves a `server.ts`. */
+      serves: array(number().int().min(1)),
+      /** The captain pressed Update panel and the first mate was told, for this code. */
+      asked: boolean()
+    }).optional(),
+    /**
+     * Its integration calls waiting on the captain or turned down
+     * (docs/integrations.md, "Panels"): one line each, which the window draws
+     * with Ask again. Absent while none is.
+     */
+    integrationAsks: array(
+      object({
+        /** The integration's id, as Ask again names it. */
+        integration: string().min(1).max(200),
+        /** Its name when asked. */
+        place: string().min(1).max(200),
+        action: string().min(1).max(200),
+        /** The action's few words, such as "Read from GitHub". */
+        label: string().min(1).max(200),
+        /** Its approval card is up, or the captain chose Not now. */
+        state: _enum(["asking", "declined"])
+      })
+    ).optional(),
+    /**
+     * Its reads that keep failing (docs/personal-panels.md, "Reads that keep
+     * failing"): each one the app saw fail at least twice across an hour and
+     * not work since, which the window marks by the panel's name. Absent while
+     * none is.
+     */
+    failing: array(panelFailingReadSchema).optional()
+  });
+  const PERSONAL_REFUSED_MAX = 500;
+  object({
+    extensions: array(personalExtensionViewSchema),
+    /**
+     * The captain's own panels as the crewmates building them have them now
+     * (docs/personal-panels.md, "Built apart"): the working files, run apart
+     * from the rails, which keep each panel's last commit until the build's
+     * report. Absent while nothing is being built.
+     */
+    drafts: array(personalExtensionViewSchema).optional(),
+    /**
+     * The runbooks' panels left off the rails (docs/runbooks.md, "Panels"):
+     * each by its id, its runbook's id and name, and why, such as another
+     * panel holding its id. Absent when none is.
+     */
+    refused: array(
+      object({
+        id: string().min(1).max(100),
+        runbook: string().min(1).max(100),
+        by: string().max(100),
+        why: string().min(1).max(500)
+      })
+    ).max(PERSONAL_REFUSED_MAX).optional()
+  });
+  object({
+    extensionId: personalIdSchema,
+    key: string(),
+    /** The change was to the store of the extension's draft, never its panel's own. */
+    draft: literal(true).optional()
+  });
+  const storeKeySchema = string().min(1).max(PERSONAL_STORE_KEY_MAX_LENGTH);
+  const draftFlag = literal(true).optional();
+  discriminatedUnion("op", [
+    object({
+      op: literal("get"),
+      extensionId: personalIdSchema,
+      key: storeKeySchema,
+      draft: draftFlag
+    }),
+    object({
+      op: literal("set"),
+      extensionId: personalIdSchema,
+      key: storeKeySchema,
+      value: storeValueSchema,
+      draft: draftFlag
+    }),
+    object({
+      op: literal("delete"),
+      extensionId: personalIdSchema,
+      key: storeKeySchema,
+      draft: draftFlag
+    }),
+    object({
+      op: literal("list"),
+      extensionId: personalIdSchema,
+      prefix: string().max(PERSONAL_STORE_KEY_MAX_LENGTH).optional(),
+      draft: draftFlag
+    })
+  ]);
+  object({
+    /** `get`: the value, absent when the key is unset. */
+    value: storeValueSchema.optional(),
+    /** `list`: the entries under the prefix, key order. */
+    entries: array(storeEntrySchema).optional()
+  });
+  object({ draft: draftFlag });
+  discriminatedUnion("op", [
+    object({ op: literal("list") }),
+    object({ op: literal("show"), name: string().min(1).max(200) }),
+    object({
+      op: literal("call"),
+      name: string().min(1).max(200),
+      action: string().min(1).max(200),
+      input: unknown().optional()
+    })
+  ]);
+  union([
+    object({ text: string(), refused: _enum(["refused", "invalid"]).optional() }),
+    array(record(string(), unknown())),
+    record(string(), unknown())
+  ]);
+  union([
+    object({ ok: literal(true), result: unknown() }),
+    object({ ok: literal(false), error: string() })
+  ]);
+  const FRAME_TEMPLATE_MAX_BYTES = 524288;
+  const FRAME_TITLE_MAX = 120;
+  function withoutClosingTag(tag) {
+    const closing = new RegExp(`</${tag}`, "i");
+    return (text) => !closing.test(text);
+  }
+  const frameTemplateSchema = strictObject({
+    /** Body markup. Scripts inside it never run: only `script` is hash-pinned. */
+    html: string().max(FRAME_TEMPLATE_MAX_BYTES).refine(withoutClosingTag("body"), "a </body> tag"),
+    /** The template's script, run inside the frame after the markup is parsed. */
+    script: string().min(1).max(FRAME_TEMPLATE_MAX_BYTES).refine(withoutClosingTag("script"), "a <\/script> tag").optional()
+  });
+  const cardFrameTemplateSchema = strictObject({
+    html: string().max(FRAME_TEMPLATE_MAX_BYTES)
+  });
+  const frameThemeSchema = _enum(["dark", "light"]);
+  const frameMountBaseSchema = strictObject({
+    /** Names the frame in the host's chrome and in its document title. */
+    title: string().min(1).max(FRAME_TITLE_MAX),
+    theme: frameThemeSchema,
+    /** The design system's frame stylesheet: tokens, fonts, base rules. */
+    style: string().max(FRAME_TEMPLATE_MAX_BYTES).refine(withoutClosingTag("style"), "a </style> tag")
+  });
+  const pluginFrameMountRequestSchema = frameMountBaseSchema.extend({
+    template: frameTemplateSchema,
+    kind: _undefined().optional()
+  });
+  const cardFrameMountRequestSchema = frameMountBaseSchema.extend({
+    template: cardFrameTemplateSchema,
+    /**
+     * An agent-authored card body whose own inline script runs (WI-16). It is
+     * served from a host of its own, `app-frame://card-<id>/`, so the browser
+     * gives it a site - and a renderer process - of its own.
+     */
+    kind: literal("card")
+  });
+  const panelModuleSchema = discriminatedUnion("source", [
+    strictObject({
+      source: literal("builtin"),
+      id: _enum(BUILTIN_FRAME_PANELS),
+      view: string().regex(PANEL_NAME_PATTERN).optional()
+    }),
+    strictObject({
+      source: literal("installed"),
+      id: personalIdSchema,
+      /** The compiled graph's content hash (the compiler's 16 hex). */
+      version: string().regex(/^[0-9a-f]{16}$/),
+      /**
+       * One of its card views (`cards/<view>.tsx`) instead of its panel: the
+       * document draws that card for the stack (docs/ui-plugins.md, "A
+       * panel's cards"), from the same compiled graph.
+       */
+      view: string().regex(PANEL_NAME_PATTERN).optional()
+    }),
+    strictObject({
+      /**
+       * One of the captain's own panels (INF-2205 piece C): drawn here like
+       * any other, never in the app's own window. The shell reads its compiled
+       * graph out of the personal compile cache, asked of the core for exactly
+       * this version - the panel on its rail, or its draft (`draft`) while a
+       * crewmate builds it.
+       */
+      source: literal("personal"),
+      id: personalIdSchema,
+      version: string().regex(/^[0-9a-f]{16}$/),
+      draft: literal(true).optional(),
+      view: string().regex(PANEL_NAME_PATTERN).optional()
+    })
+  ]);
+  const panelFrameConfigSchema = strictObject({
+    id: string().min(1).max(64).regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/),
+    reads: array(_enum(PANEL_READ_NAMES)).max(PANEL_READ_NAMES.length),
+    sql: array(sqlViewNameSchema).max(64),
+    /**
+     * Set when the document draws one of the panel's cards: the card's id,
+     * which the runtime hands the view as `card.id`. Its data is pushed as
+     * view state, so a revised card is heard without a new document.
+     */
+    card: strictObject({ id: panelCardIdSchema }).optional(),
+    /**
+     * The captain agreed it may move his tasks: the runtime hands it
+     * `tasks`, whose one action the host declared for this mount alone.
+     */
+    moves: boolean().optional(),
+    /**
+     * The captain agreed it may change named settings (`actions`): the
+     * runtime hands it `settings`, whose one action the host declared for this
+     * mount alone; the window and the core check each change.
+     */
+    settings: boolean().optional(),
+    /**
+     * The panel may have background work of its own (`server.ts`, the
+     * captain's own panels only): the runtime hands it an `invoke` that asks
+     * the host's `server.invoke` action, which the host declared for this
+     * mount alone. Absent, `invoke` rejects at once.
+     */
+    server: boolean().optional()
+  });
+  const panelFrameMountRequestSchema = frameMountBaseSchema.extend({
+    /**
+     * A panel written in the plugin shape, drawn in the frame realm: the shell
+     * serves the lib and the panel's modules to a document of its own at
+     * `app-frame://panel-<id>/`.
+     */
+    kind: literal("panel"),
+    panel: panelModuleSchema,
+    config: panelFrameConfigSchema
+  });
+  union([
+    cardFrameMountRequestSchema,
+    panelFrameMountRequestSchema,
+    pluginFrameMountRequestSchema
+  ]);
+  const frameMountSchema = object({
+    mountId: string().min(1).max(64),
+    /** Where the iframe loads the document from. */
+    url: string().startsWith(`${APP_FRAME_SCHEME}://`)
+  });
+  const PANEL_MOUNT_REFUSALS = [
+    "other-version",
+    "first-mate-out-of-reach",
+    "not-served-now",
+    "too-large",
+    "no-entry",
+    "too-many-open"
+  ];
+  const panelMountRefusalSchema = _enum(PANEL_MOUNT_REFUSALS);
+  const frameMountRefusedSchema = strictObject({ refused: panelMountRefusalSchema });
+  union([frameMountSchema, frameMountRefusedSchema]);
+  function frameFontUrl(file) {
+    return `${APP_FRAME_SCHEME}://fonts/${file}`;
+  }
+  function escapeAttribute(text) {
+    return text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
+  }
+  const FRAME_LOCALE_ATTRIBUTE = "data-locale";
+  function languageAttributes(language2 = currentLanguage()) {
+    const locale = regionalLocale(language2);
+    return `lang="${escapeAttribute(language2)}" dir="${textDirection(language2)}"${locale ? ` ${FRAME_LOCALE_ATTRIBUTE}="${escapeAttribute(locale)}"` : ""}`;
+  }
+  function buildFrameDocument(parts) {
+    const theme = escapeAttribute(parts.theme);
+    return [
+      "<!doctype html>",
+      `<html ${languageAttributes(parts.language)} data-theme="${theme}"${parts.held ? " data-inf-held" : ""}>`,
+      "<head>",
+      `<meta http-equiv="Content-Security-Policy" content="${escapeAttribute(parts.csp)}">`,
+      '<meta charset="utf-8">',
+      ...parts.title ? [`<title>${escapeAttribute(parts.title)}</title>`] : [],
+      `<style>${parts.style}</style>`,
+      `<script>${FRAME_BRIDGE_SCRIPT}<\/script>`,
+      "</head>",
+      `<body data-theme="${theme}">`,
+      parts.html,
+      ...parts.script ? [`<script>${parts.script}<\/script>`] : [],
+      "</body>",
+      "</html>"
+    ].join("\n");
+  }
+  const map = /* @__PURE__ */ JSON.parse('{"style":".mz{border:1px solid var(--line-1);border-radius:var(--radius-m);background:var(--bg-1);overflow:hidden;margin:var(--space-3) 0;position:relative;font-size:var(--text-sm);[hidden]{display:none!important}>svg{display:block;width:100%;height:440px;outline:none;touch-action:none;cursor:grab;font-family:var(--font-mono);user-select:none}>svg:focus-visible{box-shadow:var(--focus-ring-inset)}.n>rect{pointer-events:all}.n rect{fill:var(--bg-2);stroke:var(--line-2);stroke-width:1.2}.n .lbl{fill:var(--fg-1);font-size:12px}.sub,.flabel{fill:var(--fg-3);font-size:10.5px}.n.open rect{stroke:var(--fg-3)}.n.k-ext rect{fill:none;stroke-dasharray:4 3}.n.k-ext .lbl{fill:var(--fg-2)}.n.k-mach rect{stroke:var(--fg-2);stroke-dasharray:1 3;stroke-width:1.6;stroke-linecap:round}.n.first rect{stroke:var(--fg-1)}.n.end rect{fill:none}.n.end rect.in{fill:var(--bg-2)}.chev{fill:none;stroke:var(--fg-3);stroke-width:1.4}.frame{fill:none;stroke:var(--line-2);stroke-dasharray:6 4}.e{fill:none;stroke:var(--fg-3);stroke-opacity:.45}.e.back{stroke-dasharray:4 4}.e.thin{display:none}.e.thin.lit{display:inline}.n rect.stack{fill:var(--bg-1);stroke:var(--line-1)}.el rect{fill:var(--bg-1);stroke:var(--line-1)}.el text{fill:var(--fg-2);font-size:10px}.el{display:none}.el.show{display:inline}.dim{opacity:.22}.e.lit{stroke:var(--accent);stroke-opacity:1}.n.sel rect{stroke:var(--accent);stroke-width:2}.s0{color:var(--ok)}.s1{color:var(--danger)}.s2{color:var(--warn)}.n.s0>rect:not(.stack){stroke:var(--ok);fill:var(--ok-dim)}.n.s1>rect{stroke:var(--danger);stroke-dasharray:4 3;fill:none}.n.s1 .lbl{text-decoration:line-through}.n.s2>rect:not(.stack){stroke:var(--warn)}.same{opacity:.35}.e.add{stroke:var(--ok);stroke-opacity:1}.e.rem{stroke:var(--danger);stroke-opacity:1;stroke-dasharray:4 3}.e.chg{stroke:var(--warn);stroke-opacity:1}.el.s2 text{fill:var(--warn)}.el.s0 text{fill:var(--ok)}.el.s1 text{fill:var(--danger)}.mp.s0 rect{stroke:var(--ok)}.mp.s0 circle{fill:var(--ok)}.mp.s1 rect{stroke:var(--danger);stroke-dasharray:4 3}.mp.s1 circle{fill:var(--danger)}.mp.s1 text{text-decoration:line-through}.mp.s2 rect{stroke:var(--warn)}.mp.s2 circle{fill:var(--warn)}.tag rect{fill:var(--bg-1);stroke:currentColor}.tag text{fill:currentColor;font-size:10px}.mp rect{fill:var(--bg-1);stroke:var(--line-2)}.mp circle{fill:var(--fg-3)}.mp text{fill:var(--fg-2);font-size:10px}.mp.go{cursor:pointer}.mp.go:hover rect{stroke:var(--fg-2)}.bar,.st,.step{display:flex;align-items:center}.bar{gap:6px;padding:6px 10px 0;border-block-start:1px solid var(--line-1)}button{font:inherit;line-height:1.5;color:var(--fg-2);background:none;border:1px solid var(--line-2);border-radius:var(--radius-s);padding:1px 8px;cursor:pointer;min-height:0}button:hover{background:var(--bg-3)}button:focus-visible{box-shadow:var(--focus-ring);outline:none}[aria-pressed=true],[aria-expanded=true]{color:var(--fg-1);background:var(--accent-dim);border-color:var(--accent)}button[aria-label]{inline-size:26px;padding:0;flex:none;font-size:15px;line-height:1.3}.crumbs{flex:1;min-width:0;direction:rtl;text-align:end;font:11px var(--font-mono);color:var(--fg-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crumbs>span{direction:ltr;unicode-bidi:isolate}.crumbs button{border:0;padding:0 2px}.crumbs [aria-current]{color:var(--fg-1)}.cmp{display:flex;gap:4px;min-width:0}.cmp button,.chg button,.live{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cmp button{max-width:16em}.zoom{display:flex;gap:2px;flex:none}.st{gap:8px;padding:4px 10px 6px;min-height:30px}.live{flex:1}.step{gap:4px;flex:none}[data-pos]{font:11px var(--font-mono);b{font-weight:500}}.more,.bad{padding:0 10px 8px}.mcmp,.chg p,.chg>div{margin:0 0 6px}.chg p{color:var(--fg-1)}.chg>div{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.chg h4{margin:0 0 4px;font-size:1em;font-weight:500}.chg button{display:block;margin:0 0 3px;font:11px var(--font-mono);border-color:currentColor;max-width:100%}.keys{color:var(--fg-3);margin:0}.bad{color:var(--warn)}.bad ul{margin:2px 0 0;padding-inline-start:18px}&.touch:after{content:\\"Tap to open\\";position:absolute;inset-inline-end:8px;inset-block-start:8px;padding:2px 7px;border-radius:var(--radius-s);background:var(--bg-3);color:var(--fg-2);font:var(--text-xs) / 1.4 var(--font-mono);pointer-events:none}}.mz.narrow{.live{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.chg>div{grid-template-columns:1fr}}.mz.touch{>svg{touch-action:auto;cursor:zoom-in}.zoom{display:none}}.mz.full{display:flex;flex-direction:column;>svg{flex:1;min-height:0;height:auto}[data-fs]{display:none}.more{max-height:40vh;overflow:auto}}.mz.full.touch{.zoom{display:flex}&:after{content:none}}","script":"(async()=>{const K=document.getElementById(\\"map\\"),j=t=>K.querySelector(t),O=j(\\"svg\\");O.tabIndex=0;const Gt=j(\\"[data-live]\\"),Jt=j(\\"[data-crumbs]\\"),gt=j(\\"[data-chg]\\"),Bt=j(\\"[data-bad]\\"),It=j(\\"[data-morebox]\\"),xe=j(\\"[data-more]\\"),ve=j(\\"[data-step]\\"),at=j(\\"[data-pos]\\"),Me=j(\\"[data-open]\\"),Oe=j(\\"[data-fs]\\"),tt=matchMedia(\\"(hover: none) and (pointer: coarse)\\").matches;K.classList.toggle(\\"touch\\",tt);const Tt=window.inf?.expanded?.(K)||null,z=!!Tt&&typeof Tt==\\"object\\";K.classList.toggle(\\"full\\",z);const Ee=matchMedia(\\"(prefers-reduced-motion: reduce)\\").matches,Ce=\\"http://www.w3.org/2000/svg\\",C=t=>t.toLocaleString(\\"en-US\\"),lt=[\\"added\\",\\"removed\\",\\"changed\\"],Zt=[],W=t=>Zt.push(t);let it={};try{const t=j(\\"script[data-map]\\"),n=t.getAttribute(\\"src\\");let o=t.textContent;if(n){if(!window.inf?.data)throw new Error(\\"only a card can read its data file\\");o=await window.inf.data(n)}else if(t.hasAttribute(\\"data-packed\\")){const l=Uint8Array.from(atob(o.trim()),i=>i.charCodeAt(0));o=await new Response(new Blob([l]).stream().pipeThrough(new DecompressionStream(\\"deflate-raw\\"))).text()}it=JSON.parse(o)}catch(t){W(`The map data could not be read: ${t.message}`)}const et=it.maps||{},Ae=it.counts||{},X=it.compare||[],ct=[],rt=[],J={},ft={},Se=(t,n)=>!n||t===n||t.startsWith(`${n}/`);function Nt(t,n,o){const l={},i={};for(const r of t.groups)i[r.name]=r;const u=(r,a)=>!r||typeof r.name!=\\"string\\"||!r.name?W(`A ${a} in ${t.where} has no name.`):(l[r.name]&&!o&&W(`${t.where} names ${r.name} twice.`),r.name),e=[];for(const r of n.parts||[]){if(!u(r,\\"part\\"))continue;(typeof r.path!=\\"string\\"||!Se(r.path,t.folder)||r.path===t.folder)&&W(`${r.name} in ${t.where} needs a folder inside ${t.folder||\\"the project\\"}.`);const a={kind:\\"part\\",name:r.name,about:r.about||\\"\\",path:r.path||\\"\\",lvl:t,g:null,sub:null,mach:[],gone:o};r.group&&(a.g=i[r.group]||null,!a.g&&!o&&W(`${r.name} in ${t.where} names a group, ${r.group}, the file does not list.`)),l[a.name]=a,e.push(a)}const m=[];for(const r of n.outside||[]){if(!u(r,\\"outside box\\"))continue;const a={kind:\\"out\\",name:r.name,about:r.about||\\"\\",path:r.path||\\"\\",lvl:t};l[a.name]=a,m.push(a)}const s=[];for(const r of n.links||[]){const a=l[r.from],c=l[r.to];if(!a||!c){o||W(`A link in ${t.where} names ${a?r.to:r.from}, which is not a part or outside box there.`);continue}s.push({a,b:c,why:r.why||\\"\\"})}return{names:l,ps:e,os:m,ls:s}}function zt(t,n,o,l){const i=Array.isArray(t.states)?t.states:[],u={kind:\\"mach\\",name:t.name,about:t.about||\\"\\",states:i,opens:t.opens||{},lvl:n,holder:o[t.in],tr:[]};!l&&(!u.holder||u.holder.kind!==\\"part\\")&&W(`The machine ${t.name} in ${n.where} needs \\"in\\" to name one of its parts.`);for(const e of t.moves||[]){if(!i.includes(e.from)||!i.includes(e.to)){l||W(`A move of ${t.name} goes from ${e.from} to ${e.to}, and both must be its states.`);continue}e.by&&!o[e.by]&&!l&&W(`A move of ${t.name} names ${e.by} as its maker, which is not a part or outside box in ${n.where}.`),u.tr.push([e.from,e.to,e.why||\\"\\",e.by||\\"\\"])}return u}function Pt(t,n,o,l){const i={kind:\\"lvl\\",folder:t,file:n,part:o,name:o?o.name:n.name||\\"Map\\",about:n.about||o?.about||\\"\\",place:n.place||null,where:t?`${t}/.architecture.json`:\\".architecture.json\\"};i.groups=(n.groups||[]).filter(a=>a&&a.name).map(a=>({kind:\\"grp\\",name:a.name,why:a.why||\\"\\",lvl:i}));const{names:u,ps:e,os:m,ls:s}=Nt(i,n,!1),r={};for(const[a,c]of Object.entries(i.place||{}))r[c]&&W(`${i.where} places ${a} and ${r[c]} in one spot.`),r[c]=a;Object.assign(i,{names:u,parts:e,outs:m,links:s,machs:[]});for(const a of n.machines||[]){if(!a||!a.name)continue;const c=zt(a,i,u,!1);ft[c.name]&&W(`Two machines are named ${c.name}.`),ft[c.name]=c,i.machs.push(c),rt.push(c),c.holder&&c.holder.kind===\\"part\\"&&c.holder.mach.push(c)}for(const a of e)ct.push(a),J[a.path]=a,et[a.path]&&!l.has(a.path)&&(a.sub=Pt(a.path,et[a.path],a,new Set([...l,a.path])));return i}const ht=\\"\\"in et?\\"\\":Object.keys(et).sort((t,n)=>t.length-n.length)[0];ht===void 0&&W(\\"No map files were given.\\");const Q=Pt(ht||\\"\\",et[ht]||{name:\\"Map\\",parts:[]},null,new Set([ht]));for(const t of Object.keys(et))t!==ht&&!J[t]&&W(`The map file in ${t} is not a part\'s folder on the map above it.`);for(const t of rt)for(const n of Object.values(t.opens))ft[n]||W(`${t.name} opens ${n}, which is not a machine on the map.`);const Vt=t=>t.sub?t.sub.parts:[];function te(t){const n=Ae[t.path],o=Vt(t).map(te).filter(Boolean);return t.files=n?n.files:o.length?o.reduce((l,i)=>l+i.files,0):void 0,t.lines=n?n.lines:o.length?o.reduce((l,i)=>l+i.lines,0):void 0,t.files===void 0?null:t}for(const t of Q.parts)te(t);const ee=t=>{const n=t.filter(o=>o.files!==void 0);return n.length?{files:n.reduce((o,l)=>o+l.files,0),lines:n.reduce((o,l)=>o+(l.lines||0),0)}:null},bt=t=>y<0||!t.gm?t.mach:[...t.mach,...t.gm],Wt=t=>[...bt(t),...Vt(t).flatMap(Wt)],nt=t=>yt(t.lvl).filter(n=>n.g===t);let y=-1;const je=t=>{let n=null;for(const o of ct)t.startsWith(`${o.path}/`)&&(!n||o.path.length>n.path.length)&&(n=o);return n},Kt=t=>t.lvl.part?[t,...Kt(t.lvl.part)]:[t],ne=(t,n)=>t.names[n]||(t.gp||[]).find(o=>o.name===n)||(t.go||[]).find(o=>o.name===n);function $t(t){y=t;const n=X[t]||{},o=[],l=e=>{o.push(e);for(const m of e.parts)m.sub&&l(m.sub)};l(Q);for(const e of ct)Object.assign(e,{st:\\"\\",ch:[0,0,0],fl:[],gm:[]});for(const e of o){Object.assign(e,{gp:[],go:[],gl:[],gm:[],wk:void 0});for(const m of e.outs)m.st=\\"\\";for(const m of e.links)delete m.st,delete m.old}if(t<0){for(const e of rt)Object.assign(e,{st:\\"\\",known:!1,sst:{},tst:[],goneSt:[],goneTr:[],o:m=>m});return}const i=n.was||{},u=new Set(n.untraced||[]);for(const e of o){const m=e.folder in i?i[e.folder]:e.file;if(e.wk=m,!m)continue;const s=Nt(e,m,!0);for(const a of s.ps)(!e.names[a.name]||e.names[a.name].kind!==\\"part\\")&&(Object.assign(a,{st:\\"-\\",ch:[0,0,0],fl:[],gm:[]}),a.g&&(a.g=e.groups.find(c=>c.name===a.g.name)||null),e.gp.push(a));for(const a of e.parts)s.names[a.name]||(a.st=\\"+\\");for(const a of s.os)(!e.names[a.name]||e.names[a.name].kind!==\\"out\\")&&e.go.push(Object.assign(a,{st:\\"-\\",gone:!0}));for(const a of e.outs)s.names[a.name]||(a.st=\\"+\\");const r=a=>ne(e,a.name);for(const a of e.links){const c=s.ls.find(d=>d.a.name===a.a.name&&d.b.name===a.b.name);a.st=c?c.why!==a.why?\\"~\\":\\"=\\":\\"+\\",a.old=c&&c.why}for(const a of s.ls){if(e.links.some(p=>p.a.name===a.a.name&&p.b.name===a.b.name))continue;const c=r(a.a),d=r(a.b);c&&d&&e.gl.push({a:c,b:d,why:a.why,st:\\"-\\"})}for(const a of m.machines||[]){if(!a||!a.name||u.has(a.name)||e.machs.some(p=>p.name===a.name))continue;const c=zt(a,e,s.names,!0),d=c.holder&&r(c.holder);!d||d.kind!==\\"part\\"||(Object.assign(c,{holder:d,gone:!0,st:\\"-\\",known:!0,opens:{},sst:Object.fromEntries(c.states.map(p=>[p,\\"-\\"])),tst:c.tr.map(()=>[\\"-\\"]),goneSt:[],goneTr:[],o:p=>p,cs:[[0,c.states.length,0],[0,c.tr.length,0]]}),c.ch=[0,c.states.length+c.tr.length,0],d.gm.push(c),e.gm.push(c))}}for(const[e,m,s,r]of n.files||[]){let a=je(e);for(const c of o.flatMap(d=>d.gp))e.startsWith(`${c.path}/`)&&(!a||c.path.length>a.path.length)&&(a=c);if(!(!a||!\\"+-~\\".includes(m))){a.fl.push({kind:\\"file\\",name:e.slice(a.path.length+1),st:m,add:s||0,del:r||0});for(const c of a.gone?[a,...a.lvl.part?Kt(a.lvl.part):[]]:Kt(a))c.ch[\\"+-~\\".indexOf(m)]++}}for(const e of ct)!e.st&&e.ch.some(Boolean)&&(e.st=e.files&&e.ch[0]===e.files?\\"+\\":\\"~\\");for(const e of rt){const m=e.lvl.wk,s=!!m&&!u.has(e.name);if(Object.assign(e,{st:\\"\\",known:s,sst:{},tst:e.tr.map(()=>[\\"\\"]),goneSt:[],goneTr:[],o:f=>f}),!s)continue;const r=(m.machines||[]).find(f=>f&&f.name===e.name),a=r?zt(r,e.lvl,Nt(e.lvl,m,!0).names,!0):{states:[],tr:[]},c=(n.names||{})[e.name]||{};e.o=f=>c[f]||f;const d=e.o;for(const f of e.states)e.sst[f]=a.states.includes(d(f))?d(f)!==f?\\"~\\":\\"\\":\\"+\\";e.goneSt=a.states.filter(f=>!e.states.some(k=>d(k)===f)),e.tst=e.tr.map(([f,k,M])=>{const h=a.tr.find(g=>g[0]===d(f)&&g[1]===d(k));return h?h[2]!==M?[\\"~\\",h[2]]:[\\"\\"]:[\\"+\\"]}),e.goneTr=a.tr.filter(f=>!e.tr.some(([k,M])=>d(k)===f[0]&&d(M)===f[1]));const p=(f,k)=>[0,k,0].map((M,h)=>M+f.filter(g=>g===\\"+-~\\"[h]).length);e.cs=[p(Object.values(e.sst),e.goneSt.length),p(e.tst.map(f=>f[0]),e.goneTr.length)],e.ch=[0,1,2].map(f=>e.cs[0][f]+e.cs[1][f]),r?e.ch.some(Boolean)&&(e.st=\\"~\\"):e.st=\\"+\\"}}$t(-1);const yt=t=>[...t.parts,...y<0?[]:t.gp],se=t=>[...t.links,...y<0?[]:t.gl],oe=t=>{const n=nt(t);return y<0||!n.length?\\"\\":n.every(o=>o.st===\\"+\\")?\\"+\\":n.every(o=>o.st===\\"-\\")?\\"-\\":n.some(o=>o.st)?\\"~\\":\\"\\"},ae=t=>nt(t).reduce((n,o)=>n.map((l,i)=>l+o.ch[i]),[0,0,0]),dt=(t,n)=>y<0||!t.st?n:t.kind===\\"file\\"?t.st===\\"~\\"?`+${C(t.add)} −${C(t.del)} lines`:`${C(t.st===\\"+\\"?t.add:t.del)} lines`:t.kind===\\"mach\\"?t.st===\\"~\\"?le(t.ch):n:le(t.ch)||n,le=t=>(t||[]).map((n,o)=>n&&`${C(n)} ${lt[o]}`).filter(Boolean).join(\\" · \\"),_=(t,n,o,l,i,u)=>Object.assign({ref:t,key:n,label:o,sub:l,kind:i,pull:0},u),Be=t=>t&&t.files!==void 0?`${C(t.files)} files`:\\"\\",ie=(t,n,o,l,i,u)=>{wt(t,n,o,0,u?`moves ${l.name}`:null);const e=t.get(`${n.key}>${o.key}`);u&&(e.label=`moves ${l.name}`),e.mv=e.mv||[],e.mv.push([l,i])},wt=(t,n,o,l,i,u,e)=>{const m=`${n.key}>${o.key}`;let s=t.get(m);s||(s={a:n,b:o,n:0,w:0,why:i,old:e,c:[0,0,0,0],unk:!1},t.set(m,s)),s.n+=l,s.w+=u===\\"-\\"?0:l,u?s.c[\\"+-~=\\".indexOf(u)]++:l&&y>=0&&(s.unk=!0)},Ie=t=>{if(y<0||t.unk||!t.n)return\\"\\";const[n,o,l]=t.c;return n&&!o&&!l&&!t.c[3]?\\"+\\":o&&!n&&!l&&!t.c[3]?\\"-\\":n||o||l?\\"~\\":\\"=\\"},ce=t=>_(t,t.name,t.name,dt(t,Be(t)),\\"part\\",{mach:Wt(t)}),Te=t=>{const n=nt(t);return _(t,`g:${t.name}`,t.name,dt({st:oe(t),ch:ae(t)},n.length===1?\\"1 part\\":`${n.length} parts`),\\"grp\\",{mach:n.flatMap(Wt)})};function Ne(t){const n=new Map,o=new Map,l=e=>n.has(e.key)?n.get(e.key):(n.set(e.key,e),e);let i=null;if(t.kind===\\"lvl\\"||t.kind===\\"grp\\"){const e=t.kind===\\"lvl\\"?t:t.lvl,m=t.kind===\\"lvl\\"&&e.groups.length>0,s=a=>a.kind===\\"part\\"&&(t.kind===\\"lvl\\"||a.g===t);if(t.kind===\\"lvl\\"&&e.part)for(const a of bt(e.part))l(_(a,`#${a.name}`,a.name,dt(a,`${a.states.length} states`),\\"mach\\"));if(m){for(const a of e.groups)nt(a).length&&l(Te(a));for(const a of yt(e))a.g||l(ce(a))}else for(const a of yt(e))s(a)&&l(ce(a));const r=a=>a.kind===\\"out\\"?l(_(a,`o:${a.name}`,a.name,a.about||\\"outside\\",\\"ext\\")):s(a)?n.get(m&&a.g?`g:${a.g.name}`:a.name):a.g?l(_(a.g,`@g:${a.g.name}`,a.g.name,\\"another group\\",\\"ext\\")):l(_(a,`@${a.name}`,a.name,\\"outside this group\\",\\"ext\\"));for(const a of se(e)){if(!s(a.a)&&!s(a.b))continue;const c=r(a.a),d=r(a.b);c&&d&&c!==d&&wt(o,c,d,1,a.why,a.st,a.old)}for(const a of e.machs){if(!a.holder||!s(a.holder))continue;const c={};for(const[d,p]of a.tr.entries())p[3]&&(c[p[3]]=c[p[3]]||[],c[p[3]].push(d));for(const[d,p]of Object.entries(c)){const f=e.names[d];if(!f)continue;const k=r(f),M=r(a.holder);k&&M&&k!==M&&ie(o,k,M,a,p,!0)}}}else if(t.kind===\\"part\\"){i={label:t.path};for(const s of bt(t))l(_(s,`#${s.name}`,s.name,dt(s,`${s.states.length} states`),\\"mach\\"));if(y>=0){const s={\\"+\\":0,\\"~\\":1,\\"-\\":2};for(const a of[...t.fl].sort((c,d)=>s[c.st]-s[d.st]||d.add+d.del-c.add-c.del))l(_(a,`f:${a.name}`,a.name,dt(a,\\"\\"),\\"file\\",{inFrame:!0}));const r=t.files===void 0?0:t.files-t.fl.filter(a=>a.st!==\\"-\\").length;r>0&&l(_(null,\\"=\\",r===1?\\"1 unchanged file\\":`${C(r)} unchanged files`,\\"\\",\\"file\\",{inFrame:!0,same:!0}))}const e=new Map,m=new Map;for(const s of se(t.lvl)){const r=y<0||s.st===void 0||s.st===\\"=\\"?\\"\\":s.st,a=(c,d,p)=>p.has(c.name)||p.set(c.name,[l(_(c,`${d}${c.name}`,c.name,d===\\"<\\"?\\"uses this part\\":\\"used by this part\\",\\"ext\\",{side:d})),r,y>=0&&s.st===\\"=\\"]);s.b===t&&s.a!==t&&a(s.a,\\"<\\",e),s.a===t&&s.b!==t&&a(s.b,\\">\\",m)}Object.assign(i,{ins:[...e.values()],outs:[...m.values()],more:[0,0]})}else if(t.kind===\\"mach\\"){const e=new Set(t.states.filter(r=>!t.tr.some(a=>a[0]===r)));t.states.forEach((r,a)=>{const c=ft[t.opens[r]],d=t.sst[r];l(_(c||null,r,r,d===\\"~\\"?`was ${t.o(r)}`:c?`opens ${c.name}`:a===0?\\"first state\\":e.has(r)?\\"final state\\":\\"\\",\\"state\\",{first:a===0,end:e.has(r),openable:!!c,st:d}))});for(const r of t.goneSt)l(_(null,`-${r}`,r,\\"\\",\\"state\\",{st:\\"-\\"}));t.tr.forEach(([r,a,c],d)=>{const[p,f]=t.tst[d]||[];n.has(r)&&n.has(a)&&wt(o,n.get(r),n.get(a),0,p===\\"~\\"?`${c} · was ${f}`:c,y<0||!t.known?null:p||\\"=\\")});const m=r=>n.get(t.states.find(a=>t.o(a)===r))||n.get(`-${r}`);for(const[r,a,c]of t.goneTr)m(r)&&m(a)&&wt(o,m(r),m(a),0,c,\\"-\\");const s={};for(const[r,a]of t.tr.entries())a[3]&&(s[a[3]]=s[a[3]]||[],s[a[3]].push(r));for(const[r,a]of Object.entries(s)){const c=ne(t.lvl,r);if(!c)continue;const d=l(_(c,`@by:${r}`,r,\\"makes moves\\",\\"ext\\"));for(const p of a)ie(o,d,n.get(t.tr[p][1]),t,[p])}}const u=[...o.values()];for(const e of u)e.st=t.kind===\\"mach\\"?y<0||!t.known||e.mv?\\"\\":e.c[1]?\\"-\\":e.c[0]?\\"+\\":e.c[2]?\\"~\\":\\"\\":e.mv?\\"\\":Ie(e),e.st===\\"=\\"&&(e.st=\\"\\"),e.same=y>=0&&!e.st&&!e.unk&&!e.mv&&(t.kind!==\\"mach\\"||t.known),e.label||(e.label=e.n>1?e.st===\\"~\\"?`${e.c[0]?`+${C(e.c[0])} `:\\"\\"}${e.c[1]?`−${C(e.c[1])} `:\\"\\"}${e.c[2]?`~${C(e.c[2])} `:\\"\\"}links`:`${C(e.n)} links`:e.st===\\"~\\"&&e.old!==void 0&&e.old!==e.why?`${e.why} · was ${e.old}`:e.why||\\"\\");for(const e of u)e.a!==e.b&&(e.b.pull+=e.w||1);return{ref:t,nodes:[...n.values()],edges:u,frame:i}}const ze=7.2,re=t=>t.length*6.2+26;function We(t){const n=Math.max(1,...t.nodes.map(o=>o.pull));for(const o of t.nodes){const l=Math.sqrt(o.pull/n),i=Math.max(o.label.length*1.08,(o.sub||\\"\\").length*.86),u=o.mach||[],e=y<0?0:u.filter(s=>s.st).length;o.mp=u.length>3?[`${u.length} state machines${e?`, ${e} changed`:\\"\\"}`]:u.map(s=>s.name),o.mc=o.mp.length===u.length?u.map(s=>y>=0&&s.st||\\"\\"):[e>0?\\"~\\":\\"\\"],o.mm=o.mp.length===u.length?u:null;const m=Math.max(0,...o.mp.map(re));o.w=Math.round(Math.max(84+56*l,i*ze+26,m+16)),o.hb=Math.round(40+16*l+(o.sub?8:0)),o.h=o.hb+(o.mp.length?o.mp.length*19+4:0)}}function Ke(t,n,o=0){const l=new Map(t.map((h,g)=>[h,g])),i=t.map(()=>[]),u=t.map(()=>[]);for(const h of n)h.a!==h.b&&(i[l.get(h.a)].push(h),u[l.get(h.b)].push(h));const e=new Set(t.keys()),m=[],s=[];t.forEach((h,g)=>{h.first&&(m.push(g),e.delete(g))});const r=(h,g)=>g[h].reduce((x,w)=>x+(e.has(l.get(g===i?w.b:w.a))?1+Math.log1p(w.w):0),0);for(;e.size;){let h=!0;for(;h;){h=!1;for(const w of[...e])r(w,i)?r(w,u)||(m.push(w),e.delete(w),h=!0):(s.unshift(w),e.delete(w),h=!0)}if(!e.size)break;let g=-1,x=-1/0;for(const w of e){const E=r(w,i)-r(w,u)-t[w].pull*1e-6;E>x&&(x=E,g=w)}m.push(g),e.delete(g)}const a=new Map([...m,...s].map((h,g)=>[h,g])),c=t.map(()=>0);for(const h of[...m,...s])for(const g of i[h]){const x=l.get(g.b);g.back=a.get(x)<a.get(h),g.back||(c[x]=Math.max(c[x],c[h]+1))}for(let h=0;h<t.length;h++){const g=i[h].filter(x=>!x.back).map(x=>c[l.get(x.b)]-1);g.length&&!u[h].some(x=>!x.back)&&(c[h]=Math.min(...g))}const d=Math.max(2,Math.min(6,Math.round(Math.sqrt(t.length*1.6)))-o);Math.max(...c)+1>d&&t.map((g,x)=>x).sort((g,x)=>c[g]-c[x]||a.get(g)-a.get(x)).forEach((g,x)=>{c[g]=Math.floor(x*d/t.length)});const p=[];for(const[h,g]of t.entries())p[c[h]]=p[c[h]]||[],p[c[h]].push(g);const f=[];for(const h of p.filter(Boolean))if(h.length>9){const g=Math.ceil(h.length/2);f.push(h.slice(0,g),h.slice(g))}else f.push(h);f.forEach((h,g)=>{for(const x of h)x.c=g});const k=h=>n.filter(g=>(g.a===h||g.b===h)&&g.a!==g.b).map(g=>g.a===h?g.b:g.a);for(let h=0;h<8;h++)for(const g of h%2?[...f].reverse():f){for(const w of g){const E=k(w).filter(T=>T.c!==w.c&&T.y!==void 0);w.bary=E.length?E.reduce((T,R)=>T+R.y,0)/E.length:w.y??0}g.sort((w,E)=>w.bary-E.bary||E.pull-w.pull);let x=0;for(const w of g)w.y=x+w.h/2,x+=w.h+22;for(const w of g)w.y-=x/2}let M=0;f.forEach((h,g)=>{const x=Math.max(...h.map(E=>E.w));for(const E of h)E.x=M+x/2;const w=n.filter(E=>!E.back&&E.a.c===g&&E.b.c===g+1&&E.label).map(E=>E.label.length*6+10);M+=x+Math.max(64,36+Math.max(0,...w))})}function _e(t){const n=t.nodes.filter(h=>h.kind!==\\"ext\\"),o=t.nodes.filter(h=>h.kind===\\"ext\\"),l=new Set(n),i=t.ref,u=i===Q||i.kind===\\"mach\\"?0:new Set(o.map(h=>t.edges.some(g=>g.a===h)?\\"L\\":\\"R\\")).size,e=i.kind===\\"lvl\\"&&i.place;e?Fe(n,t.edges,e):Ke(n,t.edges.filter(h=>l.has(h.a)&&l.has(h.b)),u);let m=1/0,s=1/0,r=-1/0,a=-1/0;for(const h of n)m=Math.min(m,h.x-h.w/2),s=Math.min(s,h.y-h.h/2),r=Math.max(r,h.x+h.w/2),a=Math.max(a,h.y+h.h/2);n.length||([m,s,r,a]=[0,0,160,40]);const c=i.kind===\\"grp\\"?`${Et(i.lvl)} › ${i.name}`:i.kind===\\"mach\\"?`${i.holder?i.holder.path:\\"\\"} › ${i.name}`:Et(i);t.frame={label:c,x:m-22,y:s-44,w:r-m+44,h:a-s+66,ins:[],outs:[],more:[0,0]};const d=t.frame,p=[],f=[];for(const h of o){let g=0,x=0,w=0,E=0;for(const T of t.edges)T.a===h&&l.has(T.b)&&(g+=T.w||1,w+=T.b.y,E++),T.b===h&&l.has(T.a)&&(x+=T.w||1,w+=T.a.y,E++);h.bary=E?w/E:0,(g>=x?p:f).push(h)}const k=(h,g,x)=>{h.sort((R,jt)=>R.bary-jt.bary||jt.pull-R.pull);const w=y<0?16:24,E=h.reduce((R,jt)=>R+jt.h+w,-w);let T=d.y+d.h/2-E/2;for(const R of h)R.x=x?g+R.w/2:g-R.w/2,R.y=T+R.h/2,T+=R.h+w},M=h=>Math.max(48,...t.edges.filter(g=>g.label&&h.includes(g.a)!==h.includes(g.b)&&!(l.has(g.a)&&l.has(g.b))).map(g=>g.label.length*6-8));k(p,d.x-M(p),!1),k(f,d.x+d.w+M(f),!0);for(const h of t.edges)(!l.has(h.a)||!l.has(h.b))&&(h.back=h.a.x>h.b.x)}function Fe(t,n,o){const l=[],i=[];let u=0;const e=f=>Array.isArray(f)&&Number.isInteger(f[0])&&Number.isInteger(f[1])&&f[0]>=0&&f[1]>=0,m=Math.max(0,...Object.values(o).filter(e).map(f=>f[1]+1)),s=new Set;for(const f of t){const k=o[f.label],M=e(k)&&!s.has(`${k}`),[h,g]=M?k:[0,m+u++];s.add(`${[h,g]}`),f.c=h,f.r=g,l[h]=Math.max(l[h]||0,f.w),i[g]=Math.max(i[g]||0,f.h)}const r=[],a=[];let c=0;for(let f=0;f<l.length;f++){r[f]=c+(l[f]||0)/2;const k=n.filter(M=>M.label&&M.a.c===f&&M.b.c===f+1&&M.a.r===M.b.r).map(M=>M.label.length*6+10);c+=(l[f]||0)+Math.max(64,36+Math.max(0,...k))}let d=0;for(let f=0;f<i.length;f++)a[f]=d+(i[f]||0)/2,d+=(i[f]||0)+(i[f]?44:0);for(const f of t)f.x=r[f.c],f.y=a[f.r];const p=new Set(t);for(const f of n){if(!p.has(f.a)||!p.has(f.b))continue;f.back=!1;const k=f.a.c===f.b.c&&t.some(M=>M.c===f.a.c&&(M.r-f.a.r)*(M.r-f.b.r)<0);f.down=!k&&f.a.r!==f.b.r&&(f.a.c===f.b.c||f.b.x<f.a.x)}}function De(t){const n=t.nodes.filter(c=>c.inFrame||c.kind===\\"mach\\"),o=Math.max(120,...n.map(c=>c.w))+14,l=Math.max(40,...n.map(c=>c.h))+20,i=2*(Math.max(0,...[...t.frame.ins,...t.frame.outs].map(([c])=>c.w))+56);let u=1,e=0;for(let c=1;c<=Math.max(1,n.length);c++){const d=Math.min(U()/(c*o+32+i),Z()/(Math.ceil(n.length/c)*l+70));d>e&&(e=d,u=c)}let m=0;for(let c=0;c*u<n.length;c++){const d=n.slice(c*u,c*u+u),p=Math.max(...d.map(f=>f.h));d.forEach((f,k)=>{f.x=k*o+o/2,f.y=m+p/2}),m+=p+20}const s=t.frame;Object.assign(s,{x:-16,y:-44,w:Math.max(1,Math.min(n.length,u))*o+32,h:Math.max(m,40)+46});const r=y<0?10:24,a=(c,d)=>{let p=s.y+s.h/2-c.reduce((f,[k])=>f+k.h+r,-r)/2;for(const[f]of c)f.x=d,f.y=p+f.h/2,p+=f.h+r};a(s.ins,s.x-56-Math.max(0,...s.ins.map(([c])=>c.w/2))),a(s.outs,s.x+s.w+56+Math.max(0,...s.outs.map(([c])=>c.w/2)))}const A=(t,n,o)=>{const l=document.createElementNS(Ce,t);for(const i in n)l.setAttribute(i,n[i]);return o&&o.appendChild(l),l},L=A(\\"g\\",{class:\\"scene\\"},O);let b=null,F=[],$=null;const v={x:0,y:0,k:1},U=()=>O.clientWidth||700,Z=()=>O.clientHeight||440,ut=()=>O.setAttribute(\\"viewBox\\",`${v.x} ${v.y} ${U()/v.k} ${Z()/v.k}`),_t=t=>t.kind===\\"state\\"?t.st:t.ref&&t.ref.kind===\\"grp\\"?oe(t.ref):t.ref&&t.ref.st,He=t=>t.kind===\\"mach\\"?t.ref.known:b.ref.kind===\\"mach\\"?b.ref.known:!(t.ref&&t.ref.kind===\\"out\\"&&!t.ref.lvl.wk),kt=t=>{if(y<0||!He(t))return\\"\\";const n=_t(t);return n?` s${\\"+-~\\".indexOf(n)}`:\\" same\\"},xt=t=>t.kind===\\"part\\"?t.sub||t:t.kind===\\"out\\"?J[t.path]&&xt(J[t.path]):t,Ft=t=>!t.gone&&(t.sub||bt(t).length||y>=0&&t.fl.length);function st(t){if(t.kind===\\"state\\")return!!t.openable;if(t.kind===\\"file\\"||!t.ref)return!1;if(t.kind===\\"grp\\"||t.kind===\\"mach\\")return!0;const n=t.ref;return n.kind===\\"grp\\"?!0:n.kind===\\"out\\"?!!(J[n.path]&&Ft(J[n.path])):n.kind===\\"part\\"&&!!Ft(n)}const mt=t=>Math.abs(t.a.x-t.b.x)<1,vt=(t,n)=>b.nodes.some(o=>o!==t&&Math.abs(o.x-t.x)<(o.w+t.w)/2&&(o.y-t.y)*n>0),Mt=t=>{const{a:n,b:o}=t,l=26+Math.abs(n.x-o.x)/12;return t.up?Math.min(n.y-n.h/2,o.y-o.h/2)-l:Math.max(n.y+n.h/2,o.y+o.h/2)+l};function Re(t){const n=t.a,o=t.b;if(t.down){const e=o.y>n.y?1:-1,m=n.y+e*n.h/2,s=o.y-e*o.h/2;return`M${n.x} ${m}C${n.x} ${(m+s)/2} ${o.x} ${(m+s)/2} ${o.x} ${s}`}if(mt(t)){const e=Math.max(n.x+n.w/2,o.x+o.w/2);return`M${n.x+n.w/2} ${n.y}C${e+46} ${n.y} ${e+46} ${o.y} ${o.x+o.w/2} ${o.y}`}if(t.back){const e=t.up?-1:1,m=Mt(t);return`M${n.x} ${n.y+e*n.h/2}C${n.x} ${m} ${o.x} ${m} ${o.x} ${o.y+e*o.h/2}`}const l=n.x+n.w/2,i=o.x-o.w/2;if(t.lane!==void 0){const e=Math.min(40,(i-l)/4);return`M${l} ${n.y}C${l+e} ${n.y} ${l+e} ${t.lane} ${l+2*e} ${t.lane}L${i-2*e} ${t.lane}C${i-e} ${t.lane} ${i-e} ${o.y} ${i} ${o.y}`}const u=Math.max(30,(i-l)/2);return`M${l} ${n.y}C${l+u} ${n.y} ${i-u} ${o.y} ${i} ${o.y}`}function Le(){for(const t of b.edges){if(delete t.lane,t.back||t.down||t.a===t.b||mt(t))continue;const n=t.a,o=t.b,l=n.x+n.w/2,i=o.x-o.w/2;if(i<=l)continue;const u=Math.max(30,(i-l)/2),e=[];for(let d=1;d<12;d++){const p=d/12,f=1-p;e.push([f*f*f*l+3*f*f*p*(l+u)+3*f*p*p*(i-u)+p*p*p*i,f*f*f*n.y+3*f*f*p*n.y+3*f*p*p*o.y+p*p*p*o.y])}const m=b.nodes.filter(d=>d!==n&&d!==o&&d.x+d.w/2>l&&d.x-d.w/2<i);if(!m.some(d=>e.some(([p,f])=>Math.abs(p-d.x)<d.w/2+4&&Math.abs(f-d.y)<d.h/2+4)))continue;const r=Math.min(...m.map(d=>d.y-d.h/2))-14,a=Math.max(...m.map(d=>d.y+d.h/2))+14,c=(n.y+o.y)/2;t.lane=Math.abs(r-c)<=Math.abs(a-c)?r:a}}const fe=(t,n)=>t?` ${{\\"+\\":\\"add\\",\\"-\\":\\"rem\\",\\"~\\":\\"chg\\"}[t]}`:n?\\" same\\":\\"\\";function Ye(){L.textContent=\\"\\";const t=b.frame;if(t){A(\\"rect\\",{class:\\"frame\\",x:t.x,y:t.y,width:t.w,height:t.h,rx:10},L),A(\\"text\\",{class:\\"flabel\\",x:t.x+12,y:t.y+20},L).textContent=t.label;const s=A(\\"g\\",{class:\\"edges\\"},L),r=(a,c,d,p)=>{const f=p?t.x+t.w:a.x+a.w/2,k=p?a.x-a.w/2:t.x,M=p?t.y+t.h/2:a.y,h=p?a.y:t.y+t.h/2,g=A(\\"path\\",{class:`e${fe(c,d)}`,d:`M${f} ${M}C${(f+k)/2} ${M} ${(f+k)/2} ${h} ${k} ${h}`,\\"stroke-width\\":1.2,\\"marker-end\\":\\"url(#mza)\\"},s);g._n=a};for(const[a,c,d]of t.ins||[])r(a,c,d,!1);for(const[a,c,d]of t.outs||[])r(a,c,d,!0)}const n=b.edges.length>2.5*b.nodes.length,o=new Set;if(n)for(const s of b.nodes){const r=c=>{let d=null;for(const p of b.edges)p[c]===s&&p.a!==p.b&&!p.back&&(!d||p.w>d.w)&&(d=p);return d},a=r(\\"a\\")||r(\\"b\\");a&&o.add(a)}for(const s of b.edges)(s.mv||s.st===\\"+\\"||s.st===\\"-\\")&&o.add(s);for(const s of b.edges)s.thin=n&&!o.has(s);b.busy=n,Le();for(const s of b.edges)s.up=!!s.back&&(vt(s.a,1)||vt(s.b,1))&&!vt(s.a,-1)&&!vt(s.b,-1);const l=A(\\"g\\",{class:\\"edges\\"},L);for(const s of b.edges)s.a!==s.b&&(s.el=A(\\"path\\",{class:`e${s.back?\\" back\\":\\"\\"}${s.thin?\\" thin\\":\\"\\"}${fe(s.st,s.same)}`,d:Re(s),\\"stroke-width\\":1+Math.log10(1+(s.w||1)),\\"marker-end\\":\\"url(#mza)\\",\\"data-from\\":s.a.label,\\"data-to\\":s.b.label},l));const i=A(\\"g\\",{class:\\"elabels\\"},L),u=b.nodes.map(s=>[s.x-s.w/2,s.y-s.h/2-(/ s\\\\d/.test(kt(s))?18:0),s.x+s.w/2,s.y+s.h/2]);t&&u.push([t.x,t.y,t.x+t.label.length*6.4+24,t.y+28]);const e=s=>u.some(r=>s[0]<r[2]+2&&s[2]>r[0]-2&&s[1]<r[3]+2&&s[3]>r[1]-2);for(const s of[...b.edges].sort((r,a)=>!!a.label-!!r.label)){if(s.a===s.b||!s.label)continue;const r=s.label,a=r.length*6+10;let c=s.back?(s.a.x+s.b.x)/2:(s.a.x+s.a.w/2+s.b.x-s.b.w/2)/2,d=s.back?Mt(s)+(s.up?6:-6):(s.a.y+s.b.y)/2;mt(s)&&(c=Math.max(s.a.x+s.a.w/2,s.b.x+s.b.w/2)+36+a/2,d=(s.a.y+s.b.y)/2),s.lane!==void 0&&(d=s.lane),s.down&&(c=(s.a.x+s.b.x)/2,d=(s.a.y+s.b.y)/2);let p=!1;if(!s.thin){for(const k of[0,14,-14,26,-26])if(!e([c-a/2,d+k-8,c+a/2,d+k+8])){d+=k,p=!0;break}p&&u.push([c-a/2,d-8,c+a/2,d+8])}s.lx=[c-a/2,d-8,c+a/2,d+8];const f=A(\\"g\\",{class:`el${p?\\" named\\":\\"\\"}${s.st?` s${\\"+-~\\".indexOf(s.st)}`:\\"\\"}`},i);A(\\"rect\\",{x:c-a/2,y:d-8,width:a,height:16,rx:4},f),A(\\"text\\",{x:c,y:d+4,\\"text-anchor\\":\\"middle\\"},f).textContent=r,s.lab=f}const m=A(\\"g\\",{class:\\"nodes\\"},L);for(const s of b.nodes){const r=A(\\"g\\",{class:`n k-${s.kind}${st(s)?\\" open\\":\\"\\"}${s.end?\\" end\\":\\"\\"}${s.first?\\" first\\":\\"\\"}${kt(s)}`,transform:`translate(${s.x-s.w/2} ${s.y-s.h/2})`,\\"data-box\\":s.label},m);(s.kind===\\"grp\\"||s.kind===\\"part\\"&&s.ref.sub)&&A(\\"rect\\",{class:\\"stack\\",x:4,y:4,width:s.w,height:s.h,rx:7},r),A(\\"rect\\",{width:s.w,height:s.h,rx:s.kind===\\"state\\"?s.h/2:7},r),s.end&&A(\\"rect\\",{class:\\"in\\",x:3,y:3,width:s.w-6,height:s.h-6,rx:(s.h-6)/2},r),A(\\"text\\",{class:\\"lbl\\",x:s.w/2,y:s.sub?s.hb/2-2:s.hb/2+4,\\"text-anchor\\":\\"middle\\"},r).textContent=s.label,s.sub&&(A(\\"text\\",{class:\\"sub\\",x:s.w/2,y:s.hb/2+13,\\"text-anchor\\":\\"middle\\"},r).textContent=s.sub),st(s)&&A(\\"path\\",{class:\\"chev\\",d:`M${s.w-13} ${s.hb/2-4}l4 4l-4 4`},r),s.mp.forEach((c,d)=>{const p=re(c),f=A(\\"g\\",{class:`mp${s.mm?\\" go\\":\\"\\"}${s.mc[d]?` s${\\"+-~\\".indexOf(s.mc[d])}`:\\"\\"}`,transform:`translate(${(s.w-p)/2} ${s.hb-4+d*19})`,\\"data-pill\\":c},r);A(\\"rect\\",{width:p,height:15,rx:7.5},f),A(\\"circle\\",{cx:9,cy:7.5,r:2.5},f),A(\\"text\\",{x:p/2+4,y:11,\\"text-anchor\\":\\"middle\\"},f).textContent=c,s.mm&&(f._m=s.mm[d])});const a=y>=0&&/ s\\\\d/.test(kt(s))&&_t(s);if(a){const c=lt[\\"+-~\\".indexOf(a)],d=A(\\"g\\",{class:\\"tag\\",transform:\\"translate(0 -16)\\"},r);A(\\"rect\\",{width:c.length*6.2+12,height:13,rx:3},d),A(\\"text\\",{x:6,y:10},d).textContent=c}s.el=r,r._n=s}P()}function P(){$&&(S=null);const t=new Set,n=!!$||!!S;if($){t.add($);for(const l of b.edges)(l.a===$||l.b===$)&&t.add(l.a).add(l.b)}S&&t.add(S.a).add(S.b);for(const l of b.nodes)l.el.classList.toggle(\\"dim\\",n&&!t.has(l)&&!($&&b.frame&&l.inFrame&&$.kind===\\"ext\\"));for(const l of b.nodes)l.el.classList.toggle(\\"sel\\",l===$);for(const l of b.edges){if(!l.el)continue;const i=S?l===S:$&&(l.a===$||l.b===$);l.el.classList.toggle(\\"lit\\",!!i),l.el.classList.toggle(\\"dim\\",n&&!i),l.lab&&l.lab.classList.toggle(\\"show\\",!!i||!n&&l.lab.classList.contains(\\"named\\"))}for(const l of L.querySelectorAll(\\".edges path\\"))l._n&&l.classList.toggle(\\"lit\\",l._n===$);const o=S?`${S.a.label} → ${S.b.label}${S.label?`: ${S.label}`:\\"\\"} · ${lt[\\"+-~\\".indexOf(S.st)]}`:Xe($);Gt.textContent=o,Me.hidden=!($&&st($)),$&&(B<0||H[B].n!==$)&&(B=H.findIndex(l=>l.n===$&&!l.e)),n||(B=-1),de(),z&&window.inf?.expand?.(K,we())}const Dt=t=>`${C(t)} file${t===1?\\"\\":\\"s\\"}`,Ot=t=>t&&t.files!==void 0?` · ${Dt(t.files)}${t.lines!==void 0?` · ${C(t.lines)} lines`:\\"\\"}`:\\"\\",he=t=>y>=0&&t&&t[0]+t[1]+t[2]?` · ${Dt(t[0])} added, ${C(t[1])} removed, ${C(t[2])} changed`:\\"\\",Qe=t=>{if(y<0||!t.known||!t.cs)return\\"\\";const n=(l,i,u)=>lt.map((e,m)=>l[m]&&`${C(l[m])} ${l[m]===1?i:u} ${e}`).filter(Boolean),o=[...n(t.cs[0],\\"state\\",\\"states\\"),...n(t.cs[1],\\"move\\",\\"moves\\")];return` · ${o.length?o.join(\\", \\"):\\"unchanged\\"}`};function Xe(t){const n=b.busy?\\" · strongest links shown, click a box for all of them\\":\\"\\";if(!t){const e=b.ref;if(e.kind===\\"mach\\"){const s=[...new Set(e.tr.map(r=>r[3]).filter(Boolean))];return`${e.states.length} states, ${e.tr.length} moves${e.about?` · ${e.about}`:\\"\\"}${s.length?` · moved by ${s.join(\\", \\")}`:\\"\\"}`}if(e.kind===\\"grp\\"){const s=nt(e);return`${e.why?`${e.why} · `:\\"\\"}${s.length===1?\\"1 part\\":`${s.length} parts`}${Ot(ee(s))}${n}`}if(e.kind===\\"part\\")return`${e.path}${e.about?`: ${e.about}`:\\"\\"}${Ot(e)}`;const m=e.parts;return`${m.length===1?\\"1 part\\":`${m.length} parts`}${e.groups.length?` in ${e.groups.length} groups`:\\"\\"}${Ot(e.part||ee(m))}${n}`}const o=b.edges.filter(e=>e.a===t&&e.b!==t),l=b.edges.filter(e=>e.b===t&&e.a!==t),i=t.ref;let u=t.label;t.kind===\\"file\\"&&i?u+=`: ${i.st===\\"~\\"?`${C(i.add)} lines added and ${C(i.del)} removed`:i.st===\\"+\\"?`added, ${C(i.add)} lines`:`removed, ${C(i.del)} lines`}`:t.kind===\\"file\\"?u+=\\": not changed\\":t.kind===\\"state\\"?u+=`: ${o.length===1?\\"1 way out\\":`${o.length} ways out`}, ${l.length===1?\\"1 way in\\":`${l.length} ways in`}`:t.kind===\\"mach\\"?u+=`: ${i.states.join(\\", \\")}${Qe(i)}`:i&&i.kind===\\"grp\\"?u+=`: ${i.why?`${i.why} · `:\\"\\"}${nt(i).map(e=>e.name).join(\\", \\")}${he(ae(i))}`:i&&(i.kind===\\"part\\"||i.kind===\\"out\\")&&(u+=`${i.about?`: ${i.about}`:\\"\\"}${i.kind===\\"part\\"?`${Ot(i)}${i.gone?\\" · removed\\":he(i.ch)}`:i.st===\\"+\\"?\\" · added\\":i.st===\\"-\\"?\\" · removed\\":\\"\\"}`),t.mach&&t.mach.length&&(u+=` · holds ${t.mach.map(e=>e.name).join(\\", \\")}`);for(const e of b.edges)if(e.mv&&(e.a===t||e.b===t))for(const[m,s]of e.mv)u+=` · ${e.a.label} moves ${m.name}: ${s.map(r=>m.tr[r][2]).join(\\", \\")}`;if(t.kind!==\\"state\\"&&t.kind!==\\"file\\"){const e=[...o.map(m=>m.n===1&&m.why&&`uses ${m.b.label} for ${m.why}`),...l.map(m=>m.n===1&&m.why&&`${m.a.label} uses it for ${m.why}`)].filter(Boolean);(o.length||l.length)&&(u+=` · uses ${o.length}, used by ${l.length} here${e.length?` (${e.slice(0,4).join(\\"; \\")})`:\\"\\"}`)}return st(t)&&(u+=\\" · Enter to go in\\"),u}const Et=t=>t.kind===\\"lvl\\"&&t.part?t.part.name:t.name;function Ue(){Jt.textContent=\\"\\";const t=D(\\"span\\",\\"\\",Jt);F.forEach((n,o)=>{o&&t.append(\\" › \\");const l=D(\\"button\\",Et(n),t);o===F.length-1&&l.setAttribute(\\"aria-current\\",\\"true\\"),l.onclick=()=>q(F.slice(0,o+1))})}const D=(t,n,o)=>{const l=document.createElement(t);return n&&(l.textContent=n),o.append(l),l};let H=[],B=-1,S=null;function qe(){if(gt.textContent=\\"\\",gt.hidden=y<0,H=[],B=-1,S=null,y<0)return;const t=[0,0,0];let n=0,o=0;for(const[,s,r,a]of X[y].files||[])\\"+-~\\".includes(s)&&(t[\\"+-~\\".indexOf(s)]++,n+=r||0,o+=a||0);D(\\"p\\",`${X[y].label}: ${Dt(t[0])} added, ${C(t[1])} removed, ${C(t[2])} changed · ${C(n)} lines added, ${C(o)} removed`,gt);const l=D(\\"div\\",\\"\\",gt),i=b.frame,u=i&&b.ref.kind===\\"part\\"?b.ref.name:\\"\\",e=[...b.edges.filter(s=>s.st&&!s.mv),...u?[...i.ins.map(([s,r])=>({a:s,b:{label:u},st:r})),...i.outs.map(([s,r])=>({a:{label:u},b:s,st:r}))]:[]],m=s=>b.ref.kind!==\\"mach\\"||s.kind===\\"state\\";[\\"Added\\",\\"Removed\\",\\"Changed\\"].forEach((s,r)=>{const a=b.nodes.filter(h=>m(h)&&/ s\\\\d/.test(kt(h))&&_t(h)===\\"+-~\\"[r]).map(h=>({label:h.label,n:h,s:r})),c=e.filter(h=>h.st===\\"+-~\\"[r]).map(h=>({label:`${h.a.label} → ${h.b.label}`,n:h.a.x===void 0?h.b:h.a,e:h.el?h:null,s:r})),d=D(\\"div\\",\\"\\",l);d.className=`s${r}`;const[p,f,k,M]=b.ref.kind===\\"mach\\"?[\\"state\\",\\"states\\",\\"move\\",\\"moves\\"]:[\\"box\\",\\"boxes\\",\\"link\\",\\"links\\"];D(\\"h4\\",`${s} here: ${a.length||c.length?[a.length&&`${C(a.length)} ${a.length===1?p:f}`,c.length&&`${C(c.length)} ${c.length===1?k:M}`].filter(Boolean).join(\\", \\"):\\"none\\"}`,d);for(const h of[...a,...c]){const g=H.push(h)-1,x=D(\\"button\\",h.label,d);x.onclick=()=>ot(g)}})}function de(){if(ve.hidden=y<0,y<0)return;if(at.textContent=\\"\\",B>=0||!H.length){at.textContent=H.length?`${B+1} of ${H.length}`:\\"no changes here\\";return}const t=[0,0,0];for(const n of H)t[n.s]++;t.forEach((n,o)=>{n&&(at.childNodes.length&&at.append(\\" · \\"),D(\\"b\\",`${C(n)} ${lt[o]}`,at).className=`s${o}`)})}function ot(t){if(!H.length)return;B=(t+H.length)%H.length;const n=H[B];S=n.e,$=S?null:n.n,P(),Rt(S?S.el:$&&$.el)}function ue(){let t=1/0,n=1/0,o=-1/0,l=-1/0;const i=(e,m,s,r)=>{t=Math.min(t,e),n=Math.min(n,m),o=Math.max(o,s),l=Math.max(l,r)};for(const e of b.nodes)i(e.x-e.w/2,e.y-e.h/2-18,e.x+e.w/2,e.y+e.h/2);b.frame&&i(b.frame.x,b.frame.y,b.frame.x+b.frame.w,b.frame.y+b.frame.h);const u=e=>!(b.busy&&e.el&&e.el.classList.contains(\\"thin\\"));for(const e of b.edges)e.lx&&e.lab&&e.lab.classList.contains(\\"named\\")&&i(...e.lx);for(const e of b.edges)e.lane!==void 0&&u(e)&&i(e.a.x,e.lane-4,e.b.x,e.lane+4);for(const e of b.edges)mt(e)&&!e.down&&u(e)&&i(e.a.x,Math.min(e.a.y,e.b.y),Math.max(e.a.x+e.a.w/2,e.b.x+e.b.w/2)+40,Math.max(e.a.y,e.b.y));for(const e of b.edges)e.back&&!mt(e)&&u(e)&&i(Math.min(e.a.x,e.b.x),Mt(e)-8,Math.max(e.a.x,e.b.x),Mt(e)+8);return[t,n,o,l]}function Ct(){const[t,n,o,l]=ue();if(tt&&!z){const u=Math.min(1.25,(U()-32)/(o-t));O.style.height=`${Math.max(150,Math.min(290,(l-n)*u+64))}px`}const i=Math.min(1.25,(U()-40)/(o-t),(Z()-40)/(l-n));v.k=i,v.x=(t+o)/2-U()/i/2,v.y=(n+l)/2-Z()/i/2,ut()}function pt(t,n,o){const l=Math.max(.15,Math.min(4,v.k*t)),i=v.x+(n??U()/2)/v.k,u=v.y+(o??Z()/2)/v.k;v.k=l,v.x=i-(n??U()/2)/l,v.y=u-(o??Z()/2)/l,ut()}function Ge(t){b=Ne(t),We(b),b.frame?De(b):_e(b),$=null,Ye(),Ct(),Ue(),qe(),de()}function q(t,n){if(F=t,L.style.transition=\\"\\",Ge(t[t.length-1]),n){const o=b.nodes.find(l=>l.ref===n||l.ref&&l.ref.sub===n);o&&($=o,P())}Ee||(L.style.opacity=0,requestAnimationFrame(()=>{L.style.transition=\\"opacity var(--dur-med, 180ms)\\",L.style.opacity=1}))}const me=t=>t.g&&t.lvl.groups.length?[...I(t.lvl),t.g]:I(t.lvl);function I(t){return t.kind===\\"lvl\\"?t.part?[...me(t.part),t]:[t]:t.kind===\\"grp\\"?[...I(t.lvl),t]:t.kind===\\"part\\"?[...me(t),t]:t.kind===\\"mach\\"?t.holder?[...I(t.holder.sub||t.holder),t]:[...I(t.lvl),t]:[Q]}function At(t){if(!t||!st(t))return;const n=t.ref;if(t.kind===\\"ext\\"||t.kind===\\"state\\"){q(I(n.kind===\\"grp\\"?n:xt(n)));return}q([...F,xt(n)])}function pe(){F.length>1&&q(F.slice(0,-1),F[F.length-1])}const ge=t=>{for(let n=t.target;n&&n!==O;n=n.parentNode)if(n._n)return n._n;return null},Je=t=>{for(let n=t.target;n&&n!==O;n=n.parentNode)if(n._m)return n._m;return null};let N=null,Ht=null,St=!1;O.addEventListener(\\"pointerdown\\",t=>{if(t.button)return;if(N?.finger&&t.pointerType===\\"touch\\"){N=null;return}Ht=ge(t);const n=t.pointerType===\\"touch\\";n||O.focus({preventScroll:!0}),N={x:t.clientX,y:t.clientY,cx:v.x,cy:v.y,moved:!1,finger:n,n:Ht,m:Je(t)},n||O.setPointerCapture(t.pointerId)}),O.addEventListener(\\"pointermove\\",t=>{if(!N)return;const n=t.clientX-N.x,o=t.clientY-N.y;Math.abs(n)+Math.abs(o)>(N.finger?8:3)&&(N.moved=!0),!(!N.moved||N.finger&&!z)&&(v.x=N.cx-n/v.k,v.y=N.cy-o/v.k,ut())}),O.addEventListener(\\"pointercancel\\",()=>{N=null}),O.addEventListener(\\"pointerup\\",()=>{const t=N;N=null,!(!t||t.moved)&&(St=t.finger&&!z,!St&&(t.m?q(I(t.m)):t.finger&&t.n&&t.n===$&&st(t.n)?At(t.n):($=t.n,P())))}),O.addEventListener(\\"click\\",t=>{t.preventDefault(),St&&!z&&Lt(),St=!1}),O.addEventListener(\\"dblclick\\",t=>{tt||At(ge(t)||Ht)}),O.addEventListener(\\"wheel\\",t=>{if(!t.ctrlKey&&!t.metaKey&&!z)return;if(t.preventDefault(),!t.ctrlKey&&!t.metaKey)return v.x+=t.deltaX/v.k,v.y+=t.deltaY/v.k,ut();const n=O.getBoundingClientRect();pt(Math.exp(-t.deltaY*(t.ctrlKey?.01:.002)),t.clientX-n.left,t.clientY-n.top)},{passive:!1});function Rt(t){if(!t||tt&&!z)return;const n=t._n,o=n?{x:n.x-n.w/2,y:n.y-n.h/2,width:n.w,height:n.h}:t.getBBox(),l=()=>U()/v.k,i=()=>Z()/v.k,u=o.x+o.width,e=o.y+o.height;v.k>=.6&&o.x>=v.x&&u<=v.x+l()&&o.y>=v.y&&e<=v.y+i()||(v.k<.6&&(v.k=Math.min(1,(U()-40)/o.width,(Z()-40)/o.height)),v.x=o.x+o.width/2-l()/2,v.y=o.y+o.height/2-i()/2,ut())}const Ze=(t,n)=>{const o=b.nodes;if(!$){$=[...o].sort((u,e)=>u.x-e.x||u.y-e.y)[0]||null;return}let l=null,i=1/0;for(const u of o){if(u===$)continue;const e=u.x-$.x,m=u.y-$.y,s=e*t+m*n;if(s<=1)continue;const r=s+2.5*Math.abs(e*n-m*t);r<i&&(i=r,l=u)}l&&($=l)};function Pe(){const[t,n,o,l]=ue(),i=[O.getAttribute(\\"viewBox\\"),O.getAttribute(\\"aria-label\\")];O.setAttribute(\\"viewBox\\",`${t-24} ${n-24} ${o-t+48} ${l-n+48}`),O.setAttribute(\\"aria-label\\",`${F.map(Et).join(\\" › \\")}${y>=0?`, with ${X[y].label}`:\\"\\"}: ${Gt.textContent}`),window.inf?.picture?.(O),O.setAttribute(\\"viewBox\\",i[0]),O.setAttribute(\\"aria-label\\",i[1])}function Lt(){z||(tt||Oe.focus({preventScroll:!0}),window.inf?.expand?.(K,we())||Pe())}O.addEventListener(\\"keydown\\",t=>{const n=t.key;if(t.metaKey||t.ctrlKey||t.altKey||z&&n===\\"Escape\\")return;const o={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};if(o[n])Ze(...o[n]),P(),$&&Rt($.el);else if(n===\\"Enter\\")At($);else if(n===\\"Escape\\"||n===\\"Backspace\\"){if(!$&&!S&&F.length<2)return;$||S?($=null,S=null,P()):pe()}else if(n===\\"+\\"||n===\\"=\\")pt(1.25);else if(n===\\"-\\")pt(.8);else if(n===\\"0\\")Ct();else if((n===\\"f\\"||n===\\"F\\")&&!z)Lt();else if(n===\\"]\\"&&y>=0)ot(B+1);else if(n===\\"[\\"&&y>=0)ot(B<0?-1:B-1);else return;t.preventDefault()});const G=(t,n)=>{j(t).onclick=n};G(\\"[data-up]\\",pe),G(\\"[data-fit]\\",Ct),G(\\"[data-zo]\\",()=>pt(.8)),G(\\"[data-zi]\\",()=>pt(1.25)),G(\\"[data-fs]\\",Lt),G(\\"[data-open]\\",()=>At($)),G(\\"[data-next]\\",()=>ot(B+1)),G(\\"[data-prev]\\",()=>ot(B<0?-1:B-1)),G(\\"[data-more]\\",()=>{It.hidden=!It.hidden,xe.setAttribute(\\"aria-expanded\\",String(!It.hidden))}),j(\\"[data-keys]\\").textContent=tt?\\"\\":`Click or arrows choose · Enter goes in · ${z?\\"Backspace up · [ ] step through changes · scroll moves · ⌘-scroll zooms · Esc closes\\":\\"Esc back · [ ] step through changes · ⌘-scroll zooms · F full screen\\"}`;const Yt=()=>{let t=null;const n=i=>{if(!t)t=i;else{let u=0;for(;u<t.length&&t[u]===i[u];)u++;t=t.slice(0,u)}},o=[],l=i=>{o.push(i);for(const u of i.parts)u.sub&&l(u.sub)};l(Q);for(const i of ct)i.fl.length&&n(I(i.sub||i));for(const i of o){for(const u of i.gp)n(u.g?I(u.g):I(i));for(const u of[...i.links.filter(e=>e.st&&e.st!==\\"=\\"),...i.gl])n(u.a.g&&u.a.g===u.b.g?I(u.a.g):I(i));for(const u of i.gm)n(I(u))}for(const i of rt)i.st&&n(I(i));return t&&t.length?t:[Q]},Qt=j(\\"[data-cmps]\\"),Ve=[...X.keys()].map(t=>{const n=X[t].label||`Comparison ${t+1}`,o=D(\\"button\\",n,Qt);return o.setAttribute(\\"aria-pressed\\",\\"false\\"),o.onclick=()=>tn(y===t?-1:t),o}),Xt=()=>{for(const[t,n]of Ve.entries())n.setAttribute(\\"aria-pressed\\",String(t===y))};Qt.hidden=!X.length;function tn(t){if($t(t),Xt(),y>=0)return q(Yt());const n=l=>l.gone||l.kind===\\"part\\"&&!Ft(l);let o=F;for(;o.length>1&&n(o[o.length-1]);)o=o.slice(0,-1);q(o)}let Ut=0,be=0;new ResizeObserver(()=>{if(K.clientWidth===Ut&&(!z||K.clientHeight===be))return;Ut=K.clientWidth,be=K.clientHeight;const t=Ut<560;K.classList.toggle(\\"narrow\\",t),j(t?\\"[data-mcmp]\\":\\".bar\\").insertBefore(Qt,t?null:j(\\".zoom\\")),b&&Ct()}).observe(K);const Y=it.open||{},V=[...Zt];Number.isInteger(Y.changes)&&X[Y.changes]&&($t(Y.changes),Xt());function $e(t){const n=t.gm.find(l=>l.name===Y.at);if(n)return n;const o=t.gp.find(l=>l.path===Y.at);if(o)return o.g||t;for(const l of t.parts){const i=l.sub&&$e(l.sub);if(i)return i}return null}const qt=Y.at===void 0?null:Y.at===\\"\\"?Q:J[Y.at]?xt(J[Y.at]):ft[Y.at]||y>=0&&$e(Q)||null;if(Y.at!==void 0&&!qt&&V.push(`\\"open\\" names ${Y.at}, which is not a part\'s folder or a machine on the map.`),V.length){Bt.hidden=!1,D(\\"p\\",V.length===1?\\"This map has a problem to fix in its map files:\\":`This map has ${V.length} problems to fix in its map files:`,Bt);const t=D(\\"ul\\",\\"\\",Bt);for(const n of V.slice(0,8))D(\\"li\\",n,t);V.length>8&&D(\\"li\\",`and ${V.length-8} more`,t)}function ye(t){return t.kind===\\"lvl\\"?`L:${t.folder}`:t.kind===\\"grp\\"?`G:${t.lvl.folder}/${t.name}`:t.kind===\\"part\\"?`P:${t.path}`:`M:${t.name}`}function en(t){const n=o=>[o,...o.groups,...yt(o),...o.machs,...y<0?[]:o.gm].find(l=>ye(l)===t)||o.parts.reduce((l,i)=>l||i.sub&&n(i.sub),null);return typeof t==\\"string\\"?n(Q):null}function we(){return{place:F.map(ye),changes:y,chosen:$?$.key:null,step:B}}function ke(t){if(!t||typeof t!=\\"object\\")return;const n=Number.isInteger(t.changes)&&X[t.changes]?t.changes:-1;n!==y&&($t(n),Xt());const o=Array.isArray(t.place)?t.place.map(en):[],l=o.filter(Boolean).pop();q(o.length&&o.every(Boolean)?o:l?I(l):y>=0?Yt():[Q]),Number.isInteger(t.step)&&t.step>=0&&H[t.step]?ot(t.step):($=b.nodes.find(i=>i.key===t.chosen)||null,P(),$&&Rt($.el))}if(K.addEventListener(\\"inf-expanded\\",t=>ke(t.detail)),z){ke(Tt);const t=()=>document.activeElement===document.body&&O.focus({preventScroll:!0});t(),window.addEventListener(\\"focus\\",t)}else q(qt?I(qt):y>=0?Yt():[Q])})();"}');
+  const stage = /* @__PURE__ */ JSON.parse('{"style":"[data-inf-stage]{position:relative;pointer-events:none}[data-inf-stage] canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block}","script":"(function(){\\"use strict\\";const ye={ring:.8,arcDeg:110,line:1.2,alpha:.6,turnRadPerS:.5},R=Math.PI*2,P=t=>Math.max(0,Math.min(1,t)),X=t=>t*t*(3-2*t),go=t=>1-(1-t)*(1-t);function mt(t,e,n){const s=(t-e)/n;return s<=0||s>=1?0:Math.sin(s*Math.PI)}function It(t,e,n,s,o){return P((t-e)/n)*(1-P((t-s)/o))}function ae(t){return Math.sin(t*1.7)*.5+Math.sin(t*2.9+1.3)*.3+Math.sin(t*4.7+4.1)*.2}class vt{constructor(e=0,n=3,s=.8){this.freq=n,this.zeta=s,this.x=e}freq;zeta;x;v=0;step(e,n){const s=R*this.freq,o=Math.max(1,Math.ceil(n*s/.5)),a=n/o;for(let i=0;i<o;i++)this.v+=(-2*this.zeta*s*this.v-s*s*(this.x-e))*a,this.x+=this.v*a;return this.x}}class mo{next=1.5+Math.random()*3;t=-1;again=!1;update(e,n){if(this.t<0)return n||(this.next-=e,this.next<=0&&(this.t=0,this.again=Math.random()<.22)),0;this.t+=e;const s=.16;return this.t>=s?this.again?(this.again=!1,this.t=0,0):(this.t=-1,this.next=2.4+Math.random()*4.2,0):Math.sin(this.t/s*Math.PI)}}const Ce=2.2;class Mo{sx=new vt(0,Ce,.9);sy=new vt(0,Ce,.9);tx=0;ty=0;next=1+Math.random()*2;hold=null;pull=null;update(e){let n,s;if(this.hold)n=this.hold.x,s=this.hold.y;else{if(this.next-=e,this.next<=0){this.next=1.2+Math.random()*2.6;const o=Math.random()*R,a=Math.random()*.7;this.tx=Math.cos(o)*a,this.ty=Math.sin(o)*a*.6,Math.random()<.3&&(this.tx=0,this.ty=0)}n=this.tx,s=this.ty}return this.pull&&(n+=(this.pull.x-n)*this.pull.w,s+=(this.pull.y-s)*this.pull.w),this.sx.step(n,e),this.sy.step(s,e),{x:this.sx.x,y:this.sy.x}}look(e,n){this.hold={x:e,y:n}}free(){this.hold=null}attract(e,n,s){const o=P(s);this.pull=o>0?{x:e,y:n,w:o}:null}setResponse(e){this.sx.freq=e,this.sy.freq=e}}const Un={reach:1,gain:1.2,yScale:.85,holdSeconds:2.5,releaseSeconds:1.2,captureSeconds:.25,trackHz:3.2};class yo{px=0;py=0;present=!1;sinceMove=Number.POSITIVE_INFINITY;w=0;tx=0;ty=0;opts;constructor(e={}){this.opts={...Un,...e}}configure(e){this.opts={...this.opts,...e}}move(e,n){this.px=e,this.py=n,this.present=!0,this.sinceMove=0}leave(){this.present=!1}update(e){this.sinceMove+=e;const n=this.opts,s=this.present&&this.sinceMove<n.holdSeconds,o=(s?n.captureSeconds:n.releaseSeconds)/3;this.w+=((s?1:0)-this.w)*(1-Math.exp(-e/Math.max(o,.001))),this.w<.001&&(this.w=0);const a=Math.hypot(this.px,this.py);if(a>1e-6){const i=a/Math.max(n.reach,.001),c=i/Math.sqrt(1+i*i)*n.gain;this.tx=this.px/a*c,this.ty=this.py/a*c*n.yScale}else this.tx=0,this.ty=0;return{x:this.tx,y:this.ty,weight:this.w,phase:s?\\"engaged\\":this.present?\\"resting\\":\\"absent\\"}}}const sn={tokenMin:100,tokenMax:5e5,minBoost:.1,maxBoost:1.4,durationMs:2e3,pulses:4,depth:1,glowSpill:.12};function on(t,e=sn){if(!(t>=0))return 0;const n=t/Math.max(1,e.durationMs);if(n>=1)return 0;const s=n<.07?n/.07*(n/.07)*(3-2*n/.07):1,o=(1-n)**1.7,a=1+e.depth*Math.sin(n*e.pulses*Math.PI*2)*(1-n);return s*o*a}function an(t,e){return .62+.34*Math.sin(e/103+t*2.17)+.12*Math.sin(e/41+t*4.91)}function wo(t,e,n,s){return Math.max(n,on(s-t)*e)}const dt={ringPx:40,tiltDeg:40,speedDegS:26,secondRingPastParts:10,partArcPx:30,ringStepPx:26,secondTiltDropDeg:18,firstNodeRad:-.3,secondNodeRad:1.1,collapse:\\"fold\\",crewGapPx:25,gemSpinRadS:.5};function xo(t){return t.filter(e=>e.state===\\"live\\")}function bo(t){if(t.state===\\"done\\")return 1;if(t.share!==void 0)return t.share;const e=t.parts.filter(n=>n.state===\\"done\\").length;return t.parts.length?e/t.parts.length:0}const Xn=Math.PI*2,Qn=Math.PI/180;function So(t,e=dt.crewGapPx){if(t<=0)return[];const n=e/dt.crewGapPx,s=t>dt.secondRingPastParts?[Math.ceil(t/2),Math.floor(t/2)]:[t],o=[];let a=0;for(const[i,c]of s.entries()){const r=Math.max(dt.ringPx,c*dt.partArcPx/Xn,i>0?a+dt.ringStepPx:0);a=r,o.push({radius:r*n,tilt:Math.max(0,dt.tiltDeg-i*dt.secondTiltDropDeg)*Qn,node:i===0?dt.firstNodeRad:dt.secondNodeRad,count:c})}return o}function Zn(t,e){const n=t.radius*Math.cos(e),s=t.radius*Math.sin(e),o=s*Math.cos(t.tilt),a=Math.cos(t.node),i=Math.sin(t.node);return{x:n*a-o*i,y:n*i+o*a,z:s*Math.sin(t.tilt)}}function ko(t,e,n=dt.crewGapPx,s=0){const o=So(t.length,n),a=new Map,i=s*dt.speedDegS*Qn;let c=0;for(const[r,h]of o.entries())for(let l=0;l<h.count;l++){const d=t[c++];if(!d)continue;const u=Xn*l/h.count+(r===0?i:.5-i),m=Zn(h,u);a.set(d.id,{x:e.x+m.x,y:e.y+m.y,z:m.z,ring:r})}return{places:a,rings:o}}const lt={startRadiusPx:150,capRadiusPx:256,orbitStepPx:46,seatsPerOrbit:24,firstTiltDeg:42,tiltStepDeg:23,firstNode:-.42,nodeStepDeg:46,speedDegPerSec:8,innerFasterShare:.75,phaseStep:.53},re=Math.PI/180;function Jn(t){return{radius:lt.capRadiusPx-t*lt.orbitStepPx,capacity:lt.seatsPerOrbit,inclination:8+((lt.firstTiltDeg-8+t*lt.tiltStepDeg)%74+74)%74,node:lt.firstNode+t*lt.nodeStepDeg*re,speedDegPerSec:lt.speedDegPerSec*(t%2===1?-1:1)*(1+lt.innerFasterShare*t),phase:t*lt.phaseStep}}const j=[Jn(0),Jn(1)];function Po(t,e){const n=t.length+e.length,s=[];let o=0,a=0;for(let i=0;i<n;i++)(a<e.length&&i>=Math.floor((a+.5)*n/e.length)||o>=t.length)&&a<e.length?s.push(e[a++]):s.push(t[o++]);return s}function Ut(t,e){const n=j[t];if(!n)throw new Error(\\"Unknown orbital plane\\");let s=0;if(e.forEach((i,c)=>{i>0&&(s=c)}),t<s)return n.radius;const o=e[t]??0;if(o<=1)return lt.startRadiusPx;const a=lt.startRadiusPx+(n.radius-lt.startRadiusPx)*(o-1)/(n.capacity-1);return Math.min(n.radius,a)}function ts(t,e){const n=j[t];if(!n)throw new Error(\\"Unknown orbital plane\\");return-(e/1e3)*re*n.speedDegPerSec}function es(t,e,n,s=0){const o=j[t];if(!o)throw new Error(\\"Unknown orbital plane\\");const a=n??o.radius,i=o.inclination*re*(1-s),c=a*Math.cos(e),r=a*Math.sin(e)*Math.cos(i);return{x:c*Math.cos(o.node)-r*Math.sin(o.node),y:c*Math.sin(o.node)+r*Math.cos(o.node),z:a*Math.sin(e)*Math.sin(i)}}const E={threshold:48,innerRadiusPx:92,outerRadiusPx:272,sweepTurns:.725,armSteps:240,tiltDeg:40,node:lt.firstNode,armStarts:[.4,.4+Math.PI],speedDegPerSec:8,minGlyphShare:.44,roomGlyphs:.9,glideInMs:1500,shimmer:.25,glideOutMs:600,dust:{motes:520,seed:7,spreadRad:.1,spreadPx:9,spreadGrowPx:18,innerCutPx:70}};function rn(t){return t>E.threshold}const ns=(()=>{const t=E.sweepTurns*2*Math.PI,e=E.outerRadiusPx-E.innerRadiusPx,n=[0];for(let o=1;o<=E.armSteps;o++){const a=E.innerRadiusPx+e*(o-.5)/E.armSteps;n.push((n[o-1]??0)+Math.hypot(e/E.armSteps,a*t/E.armSteps))}const s=n[E.armSteps]??0;return{length:s,turnAt(o){const a=Math.max(0,Math.min(1,o))*s;let i=0,c=E.armSteps;for(;c-i>1;){const h=i+c>>1;(n[h]??0)<a?i=h:c=h}const r=(n[c]??0)-(n[i]??0)||1;return(i+(a-(n[i]??0))/r)/E.armSteps}}})();function ss(t){return-(t/1e3)*re*E.speedDegPerSec}function os(t,e,n,s=1,o=0){const a=ns.turnAt(e),i=(E.armStarts[t%2]??0)+a*E.sweepTurns*2*Math.PI+n,c=(E.innerRadiusPx+(E.outerRadiusPx-E.innerRadiusPx)*a)*s;return cn(i,c,o)}function cn(t,e,n=0){const s=E.tiltDeg*re*(1-n),o=e*Math.cos(t),a=e*Math.sin(t)*Math.cos(s);return{x:o*Math.cos(E.node)-a*Math.sin(E.node),y:o*Math.sin(E.node)+a*Math.cos(E.node),z:e*Math.sin(t)*Math.sin(s)}}function Ao(t,e,n,s){if(s<=0)return 1;const o=ns.length/Math.max(1,t)*e*Math.cos(E.tiltDeg*re);return 1+(Math.max(E.minGlyphShare,Math.min(1,o/(n*E.roomGlyphs)))-1)*Math.min(1,s)}const Ro=(()=>{let t=E.dust.seed;const e=()=>(t=t*16807%2147483647,(t-1)/2147483646),n=()=>Math.sqrt(-2*Math.log(e()+1e-9))*Math.cos(2*Math.PI*e());return Array.from({length:E.dust.motes},(s,o)=>{const a=e()*1.16-.08;return{arm:o%2,u:a,turn:n()*E.dust.spreadRad,offsetPx:n()*(E.dust.spreadPx+E.dust.spreadGrowPx*Math.abs(a)),sizePx:.5+e(),alpha:.16+e()*.4,twinkle:e()*2*Math.PI,tint:e()}})})(),we=Math.PI/180,ht={clearOfOrbitPx:50,edgePx:240,rays:1.4,sideRay:.62,rayWidth:1.15,glow:.22,light:.82,twinkle:.5,twinkleLight:.18,twinkleLength:.12,twinkleRate:1.3,lift:.25,depth:.62,placeRate:6,blendRate:4.5},as=[-135,45,-45,135],Io=[.4,.82,.3,.74,.46,.88,.28,.7,.42,.84,.34,.78,.4],vo=[0,1.5,-2,1,-1.5,2,-1,.5,-2,1.5,0,-1,2],Eo=12,To=11,rs=16,ln=41;function Co(t,e,n){const s=j[t];if(!s)return 0;const o=e-s.node,a=n*Math.cos(s.inclination*we);return n*a/Math.hypot(a*Math.cos(o),n*Math.sin(o))}function No(t,e){if(t<=0)return{points:[],joins:[]};const n=u=>e.reduce((m,g)=>Math.max(m,Co(g.plane,u,g.radius)),0)+ht.clearOfOrbitPx,s=u=>ht.edgePx/Math.max(Math.abs(Math.cos(u)),Math.abs(Math.sin(u))),o=u=>s(u*we)-n(u*we),a=(u,m)=>{let g=u;const p=Math.round((g-45)/90)*90+45;let M=g*we,w=n(M),x=s(M);for(let b=0;b<14&&(M=g*we,w=n(M),x=s(M),!(x-w>=10));b++)g+=(p-g)*.25;const k=w+m*Math.max(0,x-w);return{x:Math.cos(M)*k,y:Math.sin(M)*k}},i=(u,m,g)=>{let p=u,M=u;for(;p-2>=m&&o(p-2)>=rs;)p-=2;for(;M+2<=g&&o(M+2)>=rs;)M+=2;return[p,M]},c=[],r=[];let h=t;for(const u of as){const m=c[0],g=u===-45&&m?Math.min(u,Math.max(u-ln,m[1]+14)):u-ln,p=u===-135?-44:u+ln,M=i(u,g,p);c.push(M);const w=Math.min(h,Math.floor((M[1]-M[0])/To)+1);r.push(w),h-=w}for(let u=0;h>0;u++,h--)r[u%2]=(r[u%2]??0)+1;const l=[],d=[];return as.forEach((u,m)=>{const[g,p]=c[m]??[u,u],M=r[m]??0;if(M===0)return;const w=Math.min(Eo,(p-g)/Math.max(1,M-1)),x=[];let k=0,b=0;for(let S=0;S<M;S++){const v=u+(b+1)*w<=p+.01,q=u-(k+1)*w>=g-.01;S===0?x.push(0):S%2===1&&v||!q?x.push(++b):x.push(-++k)}const I=Math.min(Math.max(u,g-Math.min(...x)*w),p-Math.max(...x)*w),A=l.length;for(const S of x){const v=((S<0?S-1:S)%13+13)%13;l.push(a(I+S*w+(vo[v]??0)*Math.min(1,w/8),Io[v]??.5))}const O=x.map((S,v)=>v).sort((S,v)=>(x[S]??0)-(x[v]??0));for(let S=1;S<O.length;S++)d.push([A+(O[S-1]??0),A+(O[S]??0)])}),{points:l,joins:d}}function Fo(t,e,n){return n?0:ht.twinkle*Math.sin(e/1e3*ht.twinkleRate+t*11)}const Pt=1/Math.sqrt(3),_o=[[Pt,Pt,Pt],[Pt,-Pt,-Pt],[-Pt,Pt,-Pt],[-Pt,-Pt,Pt]],zo=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]],is=(t,e)=>Math.hypot(t[0]-e[0],t[1]-e[1],t[2]-e[2]),cs=([t,e,n])=>{const s=Math.hypot(t,e,n);return[t/s,e/s,n/s]};function ls(t){let e=Number.POSITIVE_INFINITY;for(let s=0;s<t.length;s++)for(let o=s+1;o<t.length;o++)e=Math.min(e,is(t[s],t[o]));const n=[];for(let s=0;s<t.length;s++)for(let o=s+1;o<t.length;o++)is(t[s],t[o])<e*1.01&&n.push([s,o]);return n}const hs=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],hn=(1+Math.sqrt(5))/2,Ne=[-1,1].flatMap(t=>[-1,1].flatMap(e=>[[0,t,e*hn],[t,e*hn,0],[e*hn,0,t]].map(cs))),un=ls(Ne);(()=>{const t=[...un],e=[],n=(s,o)=>e.some(([a,i])=>a===s&&i===o||a===o&&i===s);for(;t.length>0;){let s=0,o=-1;for(const[a,[i,c]]of t.entries()){let r=0;for(let h=0;h<Ne.length;h++)n(i,h)&&n(c,h)&&(r+=3);e.some(([h,l])=>h===i||l===i||h===c||l===c)&&r++,r>o&&(o=r,s=a)}e.push(...t.splice(s,1))}return e})();function Oo(){const t=[...Ne],e=new Map,n=(c,r)=>{const h=`${Math.min(c,r)}:${Math.max(c,r)}`,l=e.get(h);if(l!==void 0)return l;const d=t[c],u=t[r];return t.push(cs([d[0]+u[0],d[1]+u[1],d[2]+u[2]])),e.set(h,t.length-1),t.length-1},s=new Set(un.map(([c,r])=>`${c}:${r}`)),o=(c,r)=>s.has(`${Math.min(c,r)}:${Math.max(c,r)}`),a=new Map,i=(c,r)=>a.set(`${Math.min(c,r)}:${Math.max(c,r)}`,[c,r]);for(let c=0;c<12;c++)for(let r=c+1;r<12;r++)for(let h=r+1;h<12;h++){if(!o(c,r)||!o(r,h)||!o(c,h))continue;const l=n(c,r),d=n(r,h),u=n(h,c);for(const[m,g]of[[c,l],[l,r],[r,d],[d,h],[h,u],[u,c],[l,d],[d,u],[u,l]])i(m,g)}return{v:t,e:[...a.values()],ink:[.62,.62,.66*.8],nodes:12}}const us={v:_o,e:zo,ink:[1,1,1]},Go={low:us,medium:{v:hs,e:ls(hs),ink:[.92,.95,.9]},high:{v:Ne,e:un,ink:[.8,.82,.66]},premium:Oo()};function Do(t){return t?Go[t]:us}const Yt=[255,244,224],Lo=900,fs=.3;function Ot(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function K(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${Math.max(0,Math.min(1,e))})`}function fn(t,e,n=0,s=0,o=0){const a=Math.max(0,Math.min(1,e)),i=Math.max(0,Math.min(1,n)),c=Math.max(0,Math.min(1,s)),r=Math.max(0,Math.min(1,o)),h=.55+.45*a,l=h+(ie.strength-h)*i;return{color:Ot(t.accent,t.hot,Math.max(a,i*r)),strength:l+(Gt.wire-l)*c}}const ie={strength:.6,ring:.8,arc:1.1,dashes:12,dashShare:.55},Gt={ring:.9,lo:.25,hi:.85,swell:.06,halo:.12,haloReach:1.3,wire:.55,line:1.2};function Bo(t,e,n,s,o){const a=(e.captain??0)*e.alpha*e.unfold;if(a<=.01)return;const i=e.captainBreath??.5,c=e.size*Gt.haloReach,r=Gt.halo*(.4+.6*i)*a;if(r>.005){const l=t.createRadialGradient(n,s,0,n,s,c);l.addColorStop(0,K(o.accent,r)),l.addColorStop(1,K(o.accent,0)),t.fillStyle=l,t.beginPath(),t.arc(n,s,c,0,R),t.fill()}const h=e.size*Gt.ring*(1+Gt.swell*(i-.5));t.globalAlpha=1,t.lineCap=\\"round\\",t.strokeStyle=K(o.accent,(Gt.lo+(Gt.hi-Gt.lo)*i)*a*o.boost),t.lineWidth=Gt.line,t.beginPath(),t.arc(n,s,h,0,R),t.stroke()}function Wo(t,e,n,s,o){const a=(e.wait??0)*e.alpha*e.unfold;if(a<=.01)return;if(e.batch){const r=ye.arcDeg*Math.PI/360,h=e.batchTurn??0;t.globalAlpha=1,t.lineCap=\\"round\\",t.lineWidth=ye.line,t.strokeStyle=K(o.accent,ye.alpha*a*o.boost);for(const l of[0,Math.PI])t.beginPath(),t.arc(n,s,e.size*ye.ring,l-r+h,l+r+h),t.stroke();return}const i=e.size*ie.ring,c=R*i/ie.dashes;t.lineCap=\\"butt\\",t.globalAlpha=1,t.strokeStyle=K(o.accent,(e.waitArc===void 0?.6:.3)*a*o.boost),t.lineWidth=1,t.setLineDash([c*ie.dashShare,c*(1-ie.dashShare)]),t.beginPath(),t.arc(n,s,i,0,R),t.stroke(),t.setLineDash([]),e.waitArc!==void 0&&(t.lineCap=\\"round\\",t.strokeStyle=K(Ot(o.accent,Yt,.2),.9*a),t.lineWidth=1.4,t.beginPath(),t.arc(n,s,i,e.waitArc,e.waitArc+ie.arc),t.stroke())}function jo(t,e){return Ot(fn(e,t.work,t.wait,t.captain,t.job).color,Yt,ht.lift)}function Vo(t,e,n,s,o){const a=(e.star??0)*e.alpha*e.unfold;if(a<=.01)return;const i=e.twinkle??0,c=jo(e,o),r=a*(ht.light+ht.twinkleLight*i)*o.boost,h=e.size,l=ht.rays*h*(1+ht.twinkleLength*i);t.globalAlpha=1;const d=t.createRadialGradient(n,s,0,n,s,h);d.addColorStop(0,K(c,ht.glow*r)),d.addColorStop(1,K(c,0)),t.fillStyle=d,t.beginPath(),t.arc(n,s,h,0,R),t.fill();const u=ht.rayWidth;for(const[m,g,p]of[[0,-1,1],[0,1,1],[-1,0,ht.sideRay],[1,0,ht.sideRay]]){const M=n+m*l*p,w=s+g*l*p,x=t.createLinearGradient(n,s,M,w);x.addColorStop(0,K(c,r)),x.addColorStop(.4,K(c,r*.5)),x.addColorStop(1,K(c,0)),t.fillStyle=x,t.beginPath(),t.moveTo(n-g*u,s+m*u),t.lineTo(M,w),t.lineTo(n+g*u,s-m*u),t.closePath(),t.fill()}}function $o(t){return Ot(t.accent,Yt,.4)}function Ho(t,e,n,s,o,a){const i=Ot(fn(a,n.work,n.wait,n.captain,n.job).color,Yt,.25),c=e.length-1;t.lineCap=\\"round\\";for(let r=0;r<c;r++){const h=e[r],l=e[r+1];if(!h||!l)continue;const d=1-r/c;t.strokeStyle=K(i,.42*d*d*n.alpha*n.unfold*a.boost),t.lineWidth=Math.max(.6,n.size*.2*d),t.beginPath(),t.moveTo(s+h.x,o+h.y),t.lineTo(s+l.x,o+l.y),t.stroke()}}function ds(t,e,n,s,o,a){const i=e.nudge>.001?e.nudge*3:0,c=n+e.x+(i?ae(a/1e3*14+e.seed)*i:0),r=s+e.y+(i?ae(a/1e3*13+e.seed*1.7)*i:0),h=e.size,l=h*.4,d=$o(o);if(e.streak&&e.unfold>.01&&Ho(t,e.streak,e,n,s,o),e.spark>.01){for(let V=0;V<e.trail.length;V++){const B=e.trail[V];B&&(t.fillStyle=K(d,(.55-V*.15)*e.spark*e.alpha),t.beginPath(),t.arc(n+B.x,s+B.y,(2.2-V*.4)*(h/30),0,R),t.fill())}const C=2.8*e.spark*(h/30)+.6,L=t.createRadialGradient(c,r,0,c,r,C*4);L.addColorStop(0,K(o.accent,.35*e.spark*e.alpha)),L.addColorStop(1,K(o.accent,0)),t.fillStyle=L,t.beginPath(),t.arc(c,r,C*4,0,R),t.fill(),t.fillStyle=K(d,.95*e.spark*e.alpha),t.beginPath(),t.arc(c,r,C,0,R),t.fill()}if(e.unfold<=.01)return;Vo(t,e,c,r,o),Bo(t,e,c,r,o),Wo(t,e,c,r,o);const u=e.work,m=e.flicker,g=fn(o,u,e.wait,e.captain,e.job),p=m*sn.glowSpill,M=(.14*u+.5*p)*e.alpha*e.unfold,w=h*(.95+.2*p);if(M>.005){const C=t.createRadialGradient(c,r,0,c,r,w);C.addColorStop(0,K(g.color,M)),C.addColorStop(1,K(g.color,0)),t.fillStyle=C,t.beginPath(),t.arc(c,r,w,0,R),t.fill()}const x=Ot(g.color,Yt,Math.min(1,e.flash*.5+p*.4)),k=Math.cos(e.spin),b=Math.sin(e.spin),I=Math.cos(e.spin*.6),A=Math.sin(e.spin*.6),O=e.unfold,S=Do(e.tier),[v,q,xt]=S.ink,G=S.v.map(([C,L,V])=>{const B=C*k-V*b,f=C*b+V*k,T=L*I-f*A,z=3/(3-(L*A+f*I));return[c+B*z*l*O,r+T*z*l*O,z]}),D=g.strength*e.alpha*o.boost,pt=Math.max(1,Math.min(1.6,1.4*(h/30)))*q;t.lineWidth=pt,t.lineCap=\\"round\\",t.strokeStyle=K(x,1);const gt=Math.floor(e.seed*8);for(let C=0;C<S.e.length;C++){const[L,V]=S.e[C],B=G[L],f=G[V];if(!B||!f)continue;let T=Math.max(.35,Math.min(.9,.4+((B[2]+f[2])/2-.85)*.9))*D*v;if(m>0){const et=m*an(C+gt,a);t.strokeStyle=K(Ot(x,Yt,Math.min(1,et*.7)),1),T*=1+.9*et}t.globalAlpha=Math.min(1,T),t.beginPath(),t.moveTo(B[0],B[1]),t.lineTo(f[0],f[1]),t.stroke()}if(u>.05&&O>.9){const C=a/Lo+e.seed,L=C-Math.floor(C);if(L<fs){const V=Math.sin(L/fs*Math.PI)*u*e.alpha,B=S.e[Math.floor(C)%S.e.length],f=B?G[B[0]]:void 0,T=B?G[B[1]]:void 0;f&&T&&(t.globalAlpha=V,t.strokeStyle=K(Ot(g.color,Yt,.75),1),t.lineWidth=pt*.6,t.beginPath(),t.moveTo(f[0],f[1]),t.lineTo(T[0],T[1]),t.stroke(),t.lineWidth=pt)}}t.fillStyle=K(x,1);const st=S.nodes??G.length;for(let C=0;C<st;C++){const L=G[C];if(!L)continue;let V=1+.5*u*Math.max(0,Math.sin(a/300+C*1.3+e.seed)),B=Math.max(.5,Math.min(1,.5+(L[2]-.85)*.8))*D*v;if(m>0){const f=m*an(C+gt+20,a);t.fillStyle=K(Ot(x,Yt,Math.min(1,f*.6)),1),V+=.15*m,B*=1+.45*f}t.globalAlpha=Math.min(1,B),t.beginPath(),t.arc(L[0],L[1],1.2*(h/28)*V*(.4+.6*O)*xt,0,R),t.fill()}t.globalAlpha=1}const dn={durationMs:6e3,warpSpeed:1},Xt={inAt:.03,inFor:.17,outAt:.8,outFor:.16,jumpAt:.14,exitAt:.78},Yo={tunnel:9,sphere:5,corkscrew:4},qo=t=>It(t,Xt.inAt,Xt.inFor,Xt.outAt,Xt.outFor);function Ko(t){const e=X(P((t-Xt.inAt)/.11))*.16,n=X(P((t-Xt.jumpAt)/.07));return(e+.84*n)*(1-X(P((t-Xt.exitAt)/.09)))}const ps=1.15,Fe=600;(()=>{const t=new Float64Array(Fe+1),e=dn.durationMs/1e3;let n=0;for(let s=1;s<=Fe;s++)n+=Ko((s-.5)/Fe)*ps*dn.warpSpeed*e/Fe,t[s]=n;return t})();const Uo=(t,e)=>1+Yo[t]*ps*dn.warpSpeed*e;function Xo(t,e){const n=qo(t);return e*1.12*X(P(n*1.4))*(1+.22*mt(t,.45,.13))}const Qo=(t,e)=>Math.sqrt((e*1.3)**2+.72*t*t),Zo=.3;function Jo(t,e,n){const o=-(64+Math.min(35,253/Math.max(e,1))*t),a=Qo(o,n.coreR)*.62,i=n.tv*2.2+n.t*.8-t*Math.min(.78,9/Math.max(e,1));return{x:o+Zo*a*Math.sin(i),y:-a*Math.cos(i),z:Math.sin(i)}}const ta=(t,e)=>[ae(t*14+e*3.1),ae(t*13+e*5.7)],_e={radiusPx:64,degPerSec:24,maxCompanions:3};function ea(t,e){const n=j[t];if(!n)throw new Error(\\"Unknown orbital plane\\");const s=n.inclination*Math.PI/180,o=Math.cos(n.node),a=Math.sin(n.node),i=[o*Math.cos(e)-a*Math.cos(s)*Math.sin(e),a*Math.cos(e)+o*Math.cos(s)*Math.sin(e),Math.sin(s)*Math.sin(e)],c=[a*Math.sin(s),-o*Math.sin(s),Math.cos(s)];return{radial:i,normal:c}}function na(t,e,n,s=_e.radiusPx){const{radial:o,normal:a}=ea(t,e);return[s*(o[0]*Math.cos(n)+a[0]*Math.sin(n)),s*(o[1]*Math.cos(n)+a[1]*Math.sin(n)),s*(o[2]*Math.cos(n)+a[2]*Math.sin(n))]}function sa(t,e,n,s){const o=s?0:n/1e3*(Math.PI/180)*_e.degPerSec;return 1.2+t/Math.max(1,e)*Math.PI*2+o}function oa(t,e,n){const s=new Map(t);for(const[a,i]of e){const c=s.get(i);if(c?.blockerId!==a&&!c?.arrows.includes(a))continue;const r=c.arrows.filter(h=>h!==a);c.mode===\\"tether\\"&&r.length>0?s.set(i,{...c,arrows:r}):s.delete(i)}const o=new Map;for(const[a,i]of e){if(s.has(a)||a===i||!n(a)||!n(i))continue;const c=o.get(i)??[];c.push(a),o.set(i,c)}for(const[a,i]of o){i.sort();const c=[...s.values()].filter(d=>d.mode===\\"satellite\\"&&d.blockerId===a).sort((d,u)=>d.index-u.index),r=c.length+i.length,l=!(s.get(a)?.mode===\\"satellite\\")&&r<=_e.maxCompanions;if(l)for(const[d,u]of c.entries())s.set(u.waiterId,{...u,index:d,count:r});i.forEach((d,u)=>{s.set(d,{waiterId:d,mode:l?\\"satellite\\":\\"tether\\",blockerId:a,index:c.length+u,count:l?r:1,arrows:[a]})})}return s}function aa(t,e){for(const[n,s]of t)e.has(n)?s.arrows.length>0?t.set(n,{...s,mode:\\"tether\\",index:0,count:1}):t.delete(n):s.mode===\\"satellite\\"&&e.has(s.blockerId)&&t.set(n,{...s,mode:\\"tether\\",index:0,count:1})}function ra(t){const{cues:e,seats:n,scenes:s,crew:o,now:a,settled:i}=t,c=new Map,r=new Map,h=new Set(n.keys()),l=new Map,d=[];for(const[u,m]of e){if(m.mode!==\\"satellite\\"||t.blending){c.set(u,{x:0,y:0,z:0,arrows:m.arrows});continue}const g=r.get(m.blockerId)??[];g.push(u),r.set(m.blockerId,g)}for(const[u,m]of r){const g=o.get(u),p=g?s.get(u):void 0;if(g?.phase!==\\"orbiting\\"||!p){for(const x of m)c.set(x,{x:0,y:0,z:0,arrows:[u]});continue}const M=m.flatMap(x=>{const k=e.get(x),b=o.get(x);if(!k||!b||b.phase!==\\"orbiting\\")return[];const I=na(g.plane,g.angle.x,sa(k.index,k.count,a,i),_e.radiusPx*(t.circle?.(g.plane)??1));return[{id:x,x:p.x+I[0],y:p.y+I[1],z:I[2]}]}),w=!m.some(x=>t.fallback.has(x))&&M.length===m.length;if(!w)d.push(...m);else for(const x of m)h.add(x),l.set(x,{blocker:u,origin:{x:p.x,y:p.y,z:p.z}});for(const x of m){const k=M.find(I=>I.id===x),b=s.get(x);c.set(x,w&&k&&b?{x:k.x-b.x,y:k.y-b.y,z:k.z-(b.z??0),arrows:[u]}:{x:0,y:0,z:0,arrows:[u]})}}for(const[u,m]of n){const g=s.get(u);g&&c.set(u,{x:m.x-g.x,y:m.y-g.y,z:m.z-g.z,arrows:e.get(u)?.arrows??[]})}return{wanted:c,offMain:h,circleBases:l,failed:d}}function gs(t,e,n){const s=j[e]?.speedDegPerSec??E.speedDegPerSec;return{key:t,offset:n*E.speedDegPerSec/s}}const ms=t=>(t%R+R)%R;class ia{constructor(e){this.glyph=e}glyph;blend=0;shimmer=0;large=!1;from=0;at=Number.NEGATIVE_INFINITY;along=new Map;first=[];cuts=[];seatCounts=[];tick={now:0,settled:!0,dt:0,time:0,counts:[],mix:1};advance(e,n,s){this.tick=s;const o=!this.large&&!s.settled&&rn(e.length)&&!rn(e.reduce((a,i)=>a+ +(i.phase!==\\"spawning\\"),0));this.step(e.length,o,s.now,s.settled),this.large||this.blend>0?this.seat(n(),s.dt,s.settled):this.first.length&&(this.along.clear(),this.first=[],this.cuts=[],this.seatCounts=[])}blendScene(e,n,s,o,a,i){const c=this.blend*i;if(c<=0)return e;const r=Math.max(0,Math.min(j.length-1,Math.floor(n))),h=Math.min(j.length-1,r+1),l=P(n-r),d=Ut(r,this.tick.counts),u=Ut(h,this.tick.counts),m=d+(u-d)*l||1,g=this.scene(n,this.alongOf(o.key),this.tick.time,o.offset,s/m,a);return{x:e.x+(g.x-e.x)*c,y:e.y+(g.y-e.y)*c,z:e.z+(g.z-e.z)*c,depth:e.depth+(g.depth-e.depth)*c}}rimPoint(e,n,s,o,a){const i=this.blend*o;if(i<=0)return e;const c=Ut(0,this.tick.counts)||1,r=cn(n,E.outerRadiusPx*s/c,a);return{x:e.x+(r.x-e.x)*i,y:e.y+(r.y-e.y)*i,z:e.z+(r.z-e.z)*i,depth:e.depth}}glyphShare(e,n){return Ao(this.seats(e),this.glyph.share,this.glyph.px,n)}circleShare(e){return this.glyphShare(e,this.blend*this.tick.mix)}crewFrame(e,n){return n>0?{galaxy:{blend:n,seats:this.seats(e)}}:{}}frame(e,n,s,o){if(e<=0)return{};const a=o({x:0,y:0,depth:.5}),i=o({x:1,y:0,depth:.5}),c=Math.hypot(i.x-a.x,i.y-a.y)||1;return{galaxy:{blend:e,dust:this.dust(e,this.tick.time,n,s,c,o)}}}step(e,n,s,o){const a=rn(e);if(o){this.large=a,this.from=this.blend=a?1:0,this.at=Number.NEGATIVE_INFINITY,this.shimmer=0;return}if(a!==this.large&&(!a||!n)&&(this.large=a,this.from=this.blend,this.at=s),this.large){const i=P((s-this.at)/E.glideInMs);this.blend=this.from+(1-this.from)*X(i),this.shimmer=this.from<1?E.shimmer*Math.sin(Math.PI*i):0}else this.blend=this.from*(1-X(P((s-this.at)/E.glideOutMs))),this.shimmer=0}seat(e,n,s){this.seatCounts=e.map(o=>o.length),e.forEach((o,a)=>{if(o.length===0){this.first[a]=void 0;return}const c=o.find(h=>h.key===this.first[a])?.slot??this.cuts[a]??j[a]?.phase??0,r=[...o].sort((h,l)=>ms(h.slot-c)-ms(l.slot-c));this.first[a]=r[0]?.key,this.cuts[a]=r[0]?.slot??c,r.forEach((h,l)=>{const d=(l+.5)/r.length,u=this.along.get(h.key);u?s?(u.x=d,u.v=0):u.step(d,n):this.along.set(h.key,new vt(d,.8,1))})})}forget(e){return this.along.delete(e)}alongOf(e){return this.along.get(e)?.x??.5}seats(e){return this.seatCounts[e]??0}scene(e,n,s,o,a,i){const c=ss(s)+o,r=Math.max(0,Math.min(j.length-1,Math.floor(e))),h=Math.min(j.length-1,r+1),l=P(e-r),d=os(r,n,c,a,i),u=l===0?d:os(h,n,c,a,i),m=d.z+(u.z-d.z)*l;return{x:d.x+(u.x-d.x)*l,y:d.y+(u.y-d.y)*l,z:m,depth:.5+m/512}}dust(e,n,s,o,a,i){if(e<.01)return[];const c=E.sweepTurns*R,r=E.outerRadiusPx-E.innerRadiusPx,h=ss(n),l=[];for(const d of Ro){const u=E.innerRadiusPx+r*d.u+d.offsetPx;if(u<E.dust.innerCutPx)continue;const m=(E.armStarts[d.arm]??0)+d.u*c+h+d.turn,g=cn(m,u),p=i({x:g.x,y:g.y,depth:.5+g.z/512}),M=o?1:.75+.25*Math.sin(s/1e3*1.3+d.twinkle);l.push({x:p.x,y:p.y,size:d.sizePx*Math.max(.6,a),alpha:d.alpha*e*M,tint:d.tint})}return l}}const Qt={shower:{durationMs:6500,meteors:50,trail:1,wish:!0},storm:{durationMs:6500,meteors:200,trail:1},fireball:{durationMs:7e3,fragments:30,trail:1},stars:90,crewLight:.6,reachPx:276},W={radiant:[.5,-.62],showerFrom:.15,showerFor:.66,brightAt:.5,brightFor:.16,stormDeg:118,stormFrom:.09,stormFor:.72,landAt:.58,landSpread:.22,landFor:.06,from:[-1.05,-.5],to:[1.05,.22],crossAt:.2,crossFor:.44,flares:[[.36,.5],[.58,.7],[.86,1]]},H=Qt.reachPx,ca=280*.27,Ms=H*1.2,la=t=>t-Math.floor(t),xe=(t,e=1e6)=>Math.round(t*e)/e,Zt=t=>Object.fromEntries(Object.entries(t).map(([e,n])=>[e,typeof n==\\"number\\"?xe(n):n])),F=(t,e)=>xe(la(Math.sin(t*127.1+e*311.7)*43758.5453),1e4),ha=t=>Qt[t].durationMs/1e3,pn=(t,e)=>1-X(P((Math.hypot(t,e)/H-.72)/.28)),ze=[xe(Math.cos(W.stormDeg*Math.PI/180)),xe(Math.sin(W.stormDeg*Math.PI/180))],ua=(()=>{const t=[],e=W.radiant[0]*H,n=W.radiant[1]*H;for(let r=0;r<Qt.shower.meteors;r++){const h=H*Math.sqrt(F(r,51))*.96,l=F(r,52)*R,d=Math.cos(l)*h,u=Math.sin(l)*h,m=Math.hypot(d-e,u-n)||1,g=(d-e)/m,p=(u-n)/m,M=18.7+m*(.5+.45*F(r,53)),w=F(r,55)**2.2;t.push({x0:d-g*M/2,y0:u-p*M/2,ux:g,uy:p,L:M,t0:r===0?.085:r===1?.885:W.showerFrom+W.showerFor*((F(r,56)+F(r,57))/2)**.9,life:.45+.5*F(r,54),lifeF:0,mag:.5+.7*w,w:1.6+2*w,flare:w>.45?.5:0,linger:w>.4?.4+.7*w:0,near:!1})}const s=.33*H,o=-.5*H,a=-.66*H,i=.36*H,c=Math.hypot(a-s,i-o);return t.push({x0:s,y0:o,ux:(a-s)/c,uy:(i-o)/c,L:c,t0:W.brightAt,life:1,lifeF:W.brightFor,mag:1.5,w:4.6,flare:.9,linger:1.3,near:!1}),t.map(Zt)})(),Oe=(t,e,n,s)=>t===0?e:t===1?n:s,fa=(()=>{const t=[],e=-ze[0]*H*5,n=-ze[1]*H*5;for(let s=0;s<Qt.storm.meteors;s++){const o=F(s,61),a=o<.58?0:o<.9?1:2,i=F(s,64),c=H*Math.sqrt(F(s,62)),r=F(s,63)*R;let h=Math.cos(r)*c,l=Math.sin(r)*c;const d=Math.hypot(h-e,l-n),u=(h-e)/d,m=(l-n)/d;if(a===2){const p=h*-m+l*u,M=ca*1.25;if(Math.abs(p)<M){const w=(p<0?-M:M)-p;h+=-m*w,l+=u*w}}const g=H*Oe(a,.36+.26*i,.6+.4*i,1+.5*i);t.push({x0:h-u*g/2,y0:l-m*g/2,ux:u,uy:m,L:g,t0:W.stormFrom+W.stormFor*((F(s,65)+F(s,66))/2),life:Oe(a,.6+.3*i,.44+.2*i,.32+.14*i),lifeF:0,mag:Oe(a,.42+.22*i,.62+.3*i,.95+.3*i),w:Oe(a,1.3,2,3),flare:0,linger:a===2?.35:0,near:a===2})}return t.map(Zt)})(),At=(()=>{const t=W.from[0]*H,e=W.from[1]*H,n=Math.hypot(W.to[0]-W.from[0],W.to[1]-W.from[1])*H;return Zt({x0:t,y0:e,len:n,ux:(W.to[0]-W.from[0])*H/n,uy:(W.to[1]-W.from[1])*H/n})})();[[.07,-.42,.5,.5],[.135,.3,.42,.42],[.76,.2,.46,.5]].map(([t,e,n,s])=>({x0:-At.ux*n*H*.5-At.uy*e*H,y0:-At.uy*n*H*.5+At.ux*e*H,ux:At.ux,uy:At.uy,L:n*H,t0:t,life:.55,lifeF:0,mag:s,w:1.3,flare:0,linger:0,near:!1})).map(Zt),Array.from({length:Qt.fireball.fragments},(t,e)=>{const n=F(e,71);return{u:n<.2?.36+.03*F(e,72):n<.4?.58+.03*F(e,72):.14+.7*F(e,72),v:.82+.18*F(e,73),drag:.9+1.6*F(e,74),side:(F(e,75)-.5)*2*(8+20*F(e,76)),life:.8+.9*F(e,77),w:1.4+1.7*F(e,78),a:.65+.35*F(e,79),turn:0}}).map(Zt),Array.from({length:9},(t,e)=>({u:W.flares[2][0],v:.6+.7*F(e,82),drag:2,side:0,life:.6+.6*F(e,83),w:1.4+1.4*F(e,84),a:1,turn:(F(e,81)-.5)*.8})).map(Zt),Array.from({length:Math.floor(At.len/1.5)+1},(t,e)=>[xe(F(e,85)*2-1),F(e,86),F(e,87),F(e,88)]),Array.from({length:Qt.stars},(t,e)=>{const n=H*Math.sqrt(F(e,91))*.98,s=F(e,92)*R;return Zt({x:Math.cos(s)*n,y:Math.sin(s)*n,m:F(e,93)**3})});function da(t,e,n){const s=t.lifeF?t.lifeF*n:t.life,o=(e-t.t0)*n/s;if(o<=0)return null;const a=o<1?t.L*o*(1.12-.12*o):t.L,i=o<1?P(o/.1)*(.8+.2*Math.sin(o*Math.PI))*(1-P((o-.88)/.12))+t.flare*mt(o,.66,.3):0;return{x:t.x0+t.ux*a,y:t.y0+t.uy*a,lum:i,u:o,life:s}}const pa=t=>At.len*t*(1.1-.1*t),ga=t=>W.flares.reduce((e,[n,s])=>e+s*mt(t,n-.035,.09),0),ma=t=>t<=0||t>=1?0:P(t/.07)*(.94+.8*ga(t))*(1-P((t-.9)/.1)),Ma=t=>(t-W.crossAt)/W.crossFor;function ya(t,e){const n=W.landAt+t/15*W.landSpread;return{tl:n,dn:(e-n)/W.landFor}}function wa(t,e,n){const s=[];for(let o=0;o<16;o++){const{dn:a}=ya(e[o]??0,t);if(a<=0||a>=1)continue;const i=(1-a)**1.6;s.push({i:o,x:(n[2*o]??0)-ze[0]*Ms*i,y:(n[2*o+1]??0)-ze[1]*Ms*i,dn:a})}return s}function xa(t,e,n=[]){const s=[],o={x:0,y:0,v:0,r:0},a=(c,r,h,l)=>{h>.05&&s.push({x:c,y:r,v:h,r:l}),h>o.v&&Object.assign(o,{x:c,y:r,v:h,r:l})},i=ha(t);if(t===\\"fireball\\"){const c=Ma(e);if(c>0&&c<1){const r=pa(c),h=At.x0+At.ux*r,l=At.y0+At.uy*r;a(h,l,Math.min(1.6,ma(c))*pn(h,l),230)}return{lights:s,watch:o}}for(const c of t===\\"shower\\"?ua:fa){if(c.mag<=.8)continue;const r=da(c,e,i);if(!r||r.u>=1)continue;const h=pn(r.x,r.y);a(r.x,r.y,Math.min(1.4,c.mag*r.lum*h)*(c.lifeF?1:.5),c.lifeF?150:46)}for(const c of n)a(c.x,c.y,.6*pn(c.x,c.y),60);return{lights:s,watch:o}}function ba(t,e,n){let s=0;for(const o of t)s=Math.max(s,o.v*P(1-Math.hypot(e-o.x,n-o.y)/o.r)**2);return s}const gn=[255,246,230],mn=(t,e)=>`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${Math.max(0,Math.min(1,e))})`,Sa=(t,e)=>t.bg[0]+t.bg[1]+t.bg[2]>380?t.wire:[t.wire[0]+(gn[0]-t.wire[0])*e,t.wire[1]+(gn[1]-t.wire[1])*e,t.wire[2]+(gn[2]-t.wire[2])*e];function ka(t,e,n,s,o,a){if(!(a<.012)){t.lineWidth=1;for(const[i,c]of[[1,0],[0,1]]){const r=t.createLinearGradient(n-i*o,s-c*o,n+i*o,s+c*o);r.addColorStop(0,mn(e.wire,0)),r.addColorStop(.5,mn(Sa(e,.8),a)),r.addColorStop(1,mn(e.wire,0)),t.strokeStyle=r,t.beginPath(),t.moveTo(n-i*o,s-c*o),t.lineTo(n+i*o,s+c*o),t.stroke()}}}function Pa(t,e,n){for(const s of e)ka(t,n,s.x,s.y,9+9*(1-s.q),(1-s.q)**1.5*n.boost)}const Mn=6;function Aa(t,e,n,s){const{k:o,sp:a,et:i}=s;if(o<=.001)return;if(s.variant===\\"tunnel\\"){const[b,I]=ta(s.t*.5,t.seed);t.x+=b*2.9*a,t.y+=I*2.9*a,o>.5&&(t.depth=.5+Math.abs(t.depth-.5));const A=Math.hypot(t.x,t.y)||1;ys(t,t.x/A,t.y/A,21*a);return}if(s.variant===\\"corkscrew\\"){const b=X(P(o*1.7-e/Math.max(n,1)*.7));if(b<=0)return;const I=Jo(e,n,s);t.x+=(I.x-t.x)*b,t.y+=(I.y-t.y)*b,t.depth+=((I.z+1)/2-t.depth)*b,t.size*=1+.25*I.z*b,t.alpha*=1-.4*b*P(-I.z),ys(t,-1,0,19*a*b);return}const c=Math.max(1,n-1),r=.11,h=.17+.22*e/c,l=.56+.2*e/c;if(i<h)return;const d=Math.hypot(t.x,t.y),u=Math.atan2(t.y,t.x),m=Math.max(Xo(i,s.coreR),1),g=i<l,p=P((i-(g?h:l))/r);if(g&&p>=1){t.alpha=0;return}if(!g&&p>=1)return;const M=1.8,w=b=>{const I=d*(g?1-b:b),A=u+M*(g?b:b-1);return{x:Math.cos(A)*I,y:Math.sin(A)*I,r:I}},x=w(X(p)),k=P(1-x.r/m);t.x=x.x,t.y=x.y,t.depth=1,t.size*=1-.8*k,t.alpha*=!g&&p<=0?0:1-k*.85,t.streak=[{x:x.x,y:x.y}];for(let b=1;b<Mn;b++){const I=w(X(P(p-b*.035)));t.streak.push({x:I.x,y:I.y})}}function ys(t,e,n,s){if(!(s<1)){t.streak=[];for(let o=0;o<Mn;o++){const a=o/(Mn-1)*s;t.streak.push({x:t.x+e*a,y:t.y+n*a})}}}function Ra(t){const e=t.variant===\\"storm\\"?wa(t.et,t.rank,t.home):[];return xa(t.variant,t.et,e).lights}function Ia(t,e,n){const s=Math.min(1,ba(n,t.x,t.y)*Qt.crewLight*1.5)*e.release;s>t.flash&&(t.flash=s)}const Jt=t=>t*t,yn=t=>1-(1-t)**3;function wn(t,e,n){const s=e.x-t.x,o=e.y-t.y,a=Math.hypot(s,o)||1,i=s/a,c=o/a,r=-c,h=i,l=n*.8;return{from:t,c1:{x:t.x+(i*Math.cos(l)+r*Math.sin(l))*a*.38,y:t.y+(c*Math.cos(l)+h*Math.sin(l))*a*.38},c2:{x:e.x-i*a*.22+r*n*a*.1,y:e.y-c*a*.22+h*n*a*.1},to:e}}function xn(t,e){const n=1-e,s=n*n*n,o=3*n*n*e,a=3*n*e*e,i=e*e*e;return{x:s*t.from.x+o*t.c1.x+a*t.c2.x+i*t.to.x,y:s*t.from.y+o*t.c1.y+a*t.c2.y+i*t.to.y}}function bn(t){const e=Math.hypot(t.x,t.y);return e>0?{x:t.x/e,y:t.y/e}:{x:1,y:0}}function va(t,e,n){const s=e.x*e.x+n.x*n.x,o=e.y*e.y+n.y*n.y,a=e.x*e.y+n.x*n.y,i=(s+o)/2,c=Math.hypot((s-o)/2,a);return{x:t.x,y:t.y,major:Math.sqrt(i+c),minor:Math.sqrt(Math.max(0,i-c)),angle:Math.atan2(2*a,s-o)/2}}const ws=360;function Ea(t,e,n){const s=o=>o.map(a=>a.id).join();return s(t.parts)===s(e)&&t.share===n?!1:(t.parts=e,t.share=n,!0)}function xs(t,e,n){t.leaving=e,t.leaveAt=n,t.packets=[]}function Ta(t,e){for(const n of t)if(!n.leaving&&n.parts.some(s=>s.id===e))return n}function Ca(t,e,n,s,o,a,i,c=1){const r=n+(Ut(0,o)-n)*s,h=i({x:0,y:0,depth:.5},r),l=i({x:1,y:0,depth:.5},r),d=Math.hypot(l.x-h.x,l.y-h.y)||1;return[...t].map(u=>{const m=u.rootAngle.x+ts(0,e),g={...a(0,m,r,u.id),radius:r},p=e/1e3,{places:M,rings:w}=ko(u.parts,g,dt.crewGapPx/d*c,p);return{program:u,root:g,places:M,rings:w,seconds:p}})}function Na(t){const e=new Map;for(const n of t)if(!n.program.leaving)for(const s of n.program.parts){const o=n.places.get(s.id);s.state===\\"live\\"&&o&&e.set(s.id,{x:o.x,y:o.y,z:n.root.z+o.z})}return e}const bs=48;function Fa(t,e,n,s,o,a,i,c){const r=[],h=new Map(e.filter(u=>u.phase!==\\"leaving\\").map(u=>[u.id,u])),l=new Map(e.map(u=>[u.id,u])),d=[];for(const{program:u,root:m,places:g,rings:p,seconds:M}of t){const w=u.leaving?s?1:(n-u.leaveAt)/(u.leaving===\\"home\\"?o.homeMs+o.packetMs:o.awayMs):0;if(w>=1){d.push(u.id);continue}const x=u.leaving===\\"home\\",k=o.homeMs/(o.homeMs+o.packetMs),b=x&&dt.collapse===\\"fold\\"?X(P(w/k)):0,I=u.leaving?x?1:1-Jt(P(w)):1,A=a(m,m.radius),O=[];for(const G of u.leaving?[]:u.parts){const D=g.has(G.id)?h.get(G.id):void 0;D&&O.push({id:G.id,x:D.x,y:D.y})}const S=x?Jt(P((w-k)/(1-k))):0,v={x:A.x*(1-S),y:A.y*(1-S)},q=[];for(const G of u.packets){const D=[];for(const T of G.route){const et=T===u.id?v:l.get(T);et&&D.push({x:et.x,y:et.y})}G.home&&D.push({x:0,y:0});const pt=Math.max(1,D.length-1),gt=o.packetMs*(.6+.4*pt),st=s?1:P((n-G.at)/gt);if(st>=1||D.length<2){G.home?c():u.litAt=n;continue}q.push(G);const C=X(st)*pt,L=Math.min(pt-1,Math.floor(C)),V=D[L],B=D[L+1],f=C-L;i.push({direction:\\"report\\",x:V.x+(B.x-V.x)*f,y:V.y+(B.y-V.y)*f,t:st,alpha:Math.sin(st*Math.PI)**.5})}u.packets=q;const xt=[];if(b<1)for(const G of p){const D={...G,radius:G.radius*(1-b)},pt=[];for(let gt=0;gt<=bs;gt++){const st=Zn(D,gt/bs*Math.PI*2),C=a({x:m.x+st.x,y:m.y+st.y,depth:m.depth},m.radius);pt.push({x:C.x*(1-S),y:C.y*(1-S),near:st.z>0})}xt.push(pt)}x&&w>0&&S>0&&i.push({direction:\\"report\\",x:v.x,y:v.y,t:S,alpha:1-S}),r.push({id:u.id,x:v.x,y:v.y,depth:A.depth,alpha:I*(1-S),lit:s?0:P(1-(n-u.litAt)/ws),gem:x?1:u.share,spin:M*dt.gemSpinRadS,nodes:b>=1?[]:O,rings:xt})}return{frames:r,ended:d}}function _a(t,e,n,s,o,a,i){{i.fill(0);return}}function za(t,e,n,s,o,a){return{x:n[0],y:n[1],depthMul:1}}const Ge={peak:36,spinShare:.25,streakSeconds:.06,streakMaxRad:1.5},Oa=.02;function Ga(t,e){const n=Math.min(Ge.streakMaxRad,Math.abs(t)*Ge.streakSeconds)*e;return n<Oa?0:n}const Ct={durationMs:6e3,flash:1,sparks:80,crewKickPx:40,reachPx:264,rays:44,shards:32,kickMs:750},De={bounceAt:.22,flashFor:.11,frontFor:.3},Da=t=>t-Math.floor(t),tt=(t,e)=>Da(Math.sin(t*127.1+e*311.7)*43758.5453),Sn=2.399963,La=t=>De.bounceAt+De.frontFor*(1-(1-P(t))**(1/4));function Ba(t){const e=(t-De.bounceAt)/De.flashFor;return e<0||e>=1?0:(1-e)**2*Ct.flash}Array.from({length:Ct.sparks},(t,e)=>{const n=1-2*tt(e,8),s=.5+.5*n,o=tt(e,10)>.7;return{a:e*Sn+tt(e,7)*1.3,f:(.68+.32*Math.sqrt(tt(e,13)))*Math.sqrt(1-n*n),near:s,size:(.65+1.2*tt(e,10))*(.8+.4*s),alpha:(.4+.6*tt(e,9))*(.6+.4*s),big:o,glint:o&&tt(e,12)<.5}}),Array.from({length:Ct.rays+4},(t,e)=>{const n=e<4;return{a:n?e/4*R+.12:e*Sn+tt(e,30)*.6,len:n?e%2?.84:1:.34+.6*tt(e,31),alpha:n?1:.4+.5*tt(e,32),width:n?2:.7+1.1*tt(e,33)}}),Array.from({length:Ct.shards},(t,e)=>({a:e*Sn+tt(e,40)*1.1,r:.2+.42*tt(e,41),spin:(tt(e,42)-.5)*9,turn:tt(e,43)*R,half:.6+.6*tt(e,44),alpha:.5+.4*tt(e,45)})),Array.from({length:16},(t,e)=>({far:.9+.6*tt(e,11),delay:.006*tt(e,1)}));const Wa=.394;function ja(t,e){const n=Ct.reachPx;if(t>=n||Ct.crewKickPx<=0)return 0;const s=(e.et-La(t/n))*Ct.durationMs/Ct.kickMs;if(s<=0||s>=2)return 0;const o=Math.sin(Math.PI*s)*Math.exp(-2.4*s)/Wa;return Ct.crewKickPx*o*(1-.5*t/n)*e.release}function Va(t,e){const n=Math.hypot(t.x,t.y);let s=Ba(e.et)*.7*e.release;const o=ja(n,e);o!==0&&n>0&&(t.x+=t.x/n*o,t.y+=t.y/n*o,s=Math.max(s,o/Ct.crewKickPx)),s>t.flash&&(t.flash=Math.min(1,s))}const kn={radius:190,tilt:.58,glyph:30,ringPeriodMs:64e3,spawnMs:720,swirl:1.1,staggerMs:150,idleOffset:.06,homeMs:620,awayMs:720,packetMs:520},Pn=25,$a=240,Le={homeDistancePx:147,acrossPx:320,acrossMs:1e3};function An(t,e){const n=(Le.acrossMs-kn.spawnMs)*(e-Le.homeDistancePx)/(Le.acrossPx-Le.homeDistancePx);return t+Math.max(0,n)}const Ha=.09,Ss=5,Ya=600,ks=12,Ps=t=>({key:t.id,get slot(){return t.planeSlot},set slot(e){t.planeSlot=e}}),As=t=>({key:`mark:${t.id}`,get slot(){return t.rootSlot},set slot(e){t.rootSlot=e}}),qa=1.6,Ka=3200;function Rs(t,e){const n=Math.max(0,t-Ss);return e.radius*Math.min(1.25,1+n*.035)}function Ua(t){const e=Math.max(0,t-Ss);return Math.max(.6,1-e*.05)}function ce(t,e){t.x=e,t.v=0}function le(t,e,n,s){s?ce(t,e):t.step(e,n)}const Be=[\\"x\\",\\"y\\",\\"z\\"],Rn=t=>Math.hypot(t.companion.x.x,t.companion.y.x,t.companion.z.x);class Xa{constructor(e,n={...kn},s=Math.random,o=\\"ring\\",a){this.tuning=n,this.random=s,this.formation=o,this.projection=a,this.last=e}tuning;random;formation;projection;crew=new Map;reviews=new Map;dependencies=new Map;programs=new Map;offMain=new Set;captainWaits=new Set;pinned=[];stars=new Set;seatsChanged=!1;frameFallback=new Set;nextOrder=0;lastSpawnAt=Number.NEGATIVE_INFINITY;cues=[];last;crowded=!1;planeBlend=new vt(0,.8,1);fleet=new ia({px:Pn,share:1});lead=0;warpFlat=0;warpShrink=1;listeners=new Set;version=0;subscribe=e=>(this.listeners.add(e),()=>{this.listeners.delete(e)});bump(){this.version+=1;for(const e of this.listeners)e()}present(){return this.roster().map(e=>e.id)}removeCrew(e){this.crew.delete(e),this.fleet.forget(e)}has(e){return this.crew.has(e)}statusOf(e){return this.crew.get(e)?.status}waitOf(e){return this.crew.get(e)?.wait}phaseOf(e){return this.crew.get(e)?.phase}discard(e){const n=this.crew.get(e);n&&(this.removeCrew(e),n.phase!==\\"leaving\\"&&(this.fillPlaneVacancies(),this.respacePlanes()),this.bump())}setDependencies(e){const n=new Map(e.map(s=>[s.waiterId,s]));if(n.size===this.dependencies.size){let s=!0;for(const[o,a]of n){const i=this.dependencies.get(o);if(!i||i.mode!==a.mode||i.blockerId!==a.blockerId||i.index!==a.index||i.count!==a.count||i.arrows.join()!==a.arrows.join()){s=!1;break}}if(s)return}this.dependencies=n,this.bump()}setReview(e,n){this.reviews.get(e)===n||!n&&!this.reviews.has(e)||(n?this.reviews.set(e,n):this.reviews.delete(e),this.bump())}setPrograms(e,n){let s=!1,o=!1;const a=new Set;for(const i of e){a.add(i.id);const c=this.programs.get(i.id),r=xo(i.parts),h=bo(i);if(!c){if(i.state!==\\"live\\"||r.length===0)continue;const l=this.openPlaneSlot(0);this.programs.set(i.id,{id:i.id,parts:r,share:h,rootSlot:l,rootAngle:new vt(l,.7,1),leaving:null,leaveAt:0,litAt:Number.NEGATIVE_INFINITY,packets:[]}),s=!0,o=!0;continue}c.leaving||(i.state===\\"live\\"&&Ea(c,r,h)&&(s=!0),i.state!==\\"live\\"&&(xs(c,i.state===\\"done\\"?\\"home\\":\\"away\\",n),s=!0,o=!0))}for(const i of this.programs.values())a.has(i.id)||i.leaving||(xs(i,\\"away\\",n),s=!0,o=!0);o&&this.respacePlanes(),s&&this.bump()}spawn(e,n,s,o=!1,a,i=null){const c=this.crew.get(e);if(c&&c.phase!==\\"leaving\\"){c.leaveAfter&&(delete c.leaveAfter,this.bump());return}c&&this.removeCrew(e);const r=o?s:Math.max(s,this.lastSpawnAt+this.tuning.staggerMs);o||(this.lastSpawnAt=r);const h=this.roster().length+1,l=Rs(h,this.tuning),d=j.map((w,x)=>this.roster().filter(k=>k.plane===x).length),u=d.findIndex((w,x)=>w<(j[x]?.capacity??0)),m=u<0?d.indexOf(Math.min(...d)):u,g=n===\\"working\\"&&i!==null,p=n===\\"working\\"&&!g,M={id:e,status:n,phase:o?\\"orbiting\\":\\"spawning\\",leaveMode:null,spawnAt:r,sendoffCued:o,leaveAt:0,leaveFromR:l,angle:new vt(0,.7,1),radius:new vt(l*(p?1:1+this.tuning.idleOffset),.8,1),work:p?1:0,wait:i,waitBlend:g?1:0,jobBlend:g&&i===\\"job\\"?1:0,captainBlend:this.captainWaits.has(e)?1:0,captainSince:s,seed:this.random()*1e3,spin:this.random()*R,spinVel:p?1.5:.35,nudgeAt:Number.NEGATIVE_INFINITY,flashAt:Number.NEGATIVE_INFINITY,flickerAt:Number.NEGATIVE_INFINITY,flickerBoost:0,packets:[],order:this.nextOrder++,plane:m,planePosition:new vt(m,.8,1),planeSlot:this.openPlaneSlot(m),companion:{x:new vt(0,.8,1),y:new vt(0,.8,1),z:new vt(0,.8,1)},star:0,starX:Number.NaN,starY:Number.NaN,...a?{tier:a}:{}};this.crew.set(e,M),this.respacePlanes(),this.layout(),ce(M.angle,this.slotAngle(M,s+this.lead)),this.bump()}setStatus(e,n){const s=this.crew.get(e);!s||s.status===n||(s.status=n,this.bump())}setWait(e,n){const s=this.crew.get(e);!s||s.wait===n||(s.wait=n,this.bump())}setCaptainWaits(e){const n=new Set(e);n.size===this.captainWaits.size&&[...n].every(s=>this.captainWaits.has(s))||(this.captainWaits=n,this.bump())}setPinned(e){const n=[...new Set(e)];if(n.length===this.pinned.length&&n.every((o,a)=>this.pinned[a]===o))return;const s=new Set(n);for(const o of this.roster())!this.stars.has(o.id)||s.has(o.id)||(o.planeSlot=this.openPlaneSlot(o.plane),this.stars.delete(o.id));this.pinned=n,this.stars=s,this.respacePlanes(),this.bump()}setTier(e,n){const s=this.crew.get(e);!s||s.tier===n||(n?s.tier=n:delete s.tier,this.bump())}signal(e,n,s){const o=this.crew.get(e);if(n===\\"report\\"){const a=o&&o.phase!==\\"leaving\\"?Ta(this.programs.values(),e):void 0,i=this.programs.get(e);if(a?a.packets.push({route:[e,a.id],at:s,home:!1}):!o&&i&&!i.leaving&&i.packets.push({route:[e],at:s,home:!0}),a||!o&&i){this.bump();return}}if(!(!o||o.phase===\\"leaving\\")){if(o.packets.push({direction:n,at:s}),n===\\"steer\\"){const a=o.angle.x,i=Rn(o)>.5,c=this.planeBlend.x===0&&!this.projection?{x:Math.cos(a),y:Math.sin(a)}:this.position(o,a,this.projection?o.radius.x:1),r=i&&o.drawn?bn(o.drawn):this.projection?bn(c):c;this.cues.push({kind:\\"sendoff\\",dx:r.x,dy:r.y,strength:.5})}this.bump()}}nudge(e,n){const s=this.crew.get(e);s&&(s.nudgeAt=n,this.bump())}flicker(e,n,s){const o=this.crew.get(e);!o||o.phase===\\"leaving\\"||(o.flickerBoost=wo(o.flickerAt,o.flickerBoost,n,s),o.flickerAt=s)}leave(e,n,s){const o=this.crew.get(e);if(!(!o||o.phase===\\"leaving\\")){if(o.packets.some(a=>a.direction===\\"steer\\")){o.leaveAfter=n,this.bump();return}this.depart(o,n,s)}}depart(e,n,s){if(delete e.leaveAfter,e.phase=\\"leaving\\",e.leaveMode=n,e.leaveAt=s,e.leaveFromR=e.radius.x,e.packets=[],delete e.drawn,delete e.path,delete e.tripMs,this.projection&&n===\\"home\\"){const o=this.position(e,e.angle.x,e.radius.x);e.path=wn({x:o.x,y:o.y},{x:0,y:0},-1),e.tripMs=An(this.tuning.homeMs,Math.hypot(o.x,o.y))}this.fillPlaneVacancies(),this.respacePlanes(),this.bump()}leaveMs(e){return e.tripMs??(e.leaveMode===\\"home\\"?this.tuning.homeMs:this.tuning.awayMs)}takeCues(){const e=this.cues;return this.cues=[],e}roster(){return[...this.crew.values()].filter(e=>e.phase!==\\"leaving\\").sort((e,n)=>e.order-n.order)}ringPhase(e){return-(e/this.tuning.ringPeriodMs)*R}slotRate(e){return this.crowded?-(Math.PI/180)*(j[e.plane]?.speedDegPerSec??0)/1e3:-R/this.tuning.ringPeriodMs}slotAngle(e,n){if(this.crowded){const c=e.planeSlot+ts(e.plane,n);return c+Math.round((e.angle.x-c)/R)*R}const s=this.roster(),o=Math.max(1,s.length),a=Math.max(0,s.indexOf(e)),i=this.ringPhase(n)+a/o*R;return i+Math.round((e.angle.x-i)/R)*R}seatedRoots(){return this.formation!==\\"adaptive\\"?[]:[...this.programs.values()].filter(e=>!e.leaving).sort((e,n)=>e.id.localeCompare(n.id))}planeSeats(e,n){const s=n.filter(o=>o.plane===e&&!this.offMain.has(o.id)&&!this.stars.has(o.id)).map(Ps);return e===0?[...s,...this.seatedRoots().map(As)]:s}fillPlaneVacancies(){const e=this.roster();for(let n=0;n<j.length-1;n++){let s=e.filter(o=>o.plane===n).length;for(;s<(j[n]?.capacity??0);){let o;for(let a=n+1;a<j.length&&!o;a++)o=e.find(i=>i.plane===a);if(!o)break;o.planeSlot=this.openPlaneSlot(n),o.plane=n,s++}}}respacePlanes(){const e=this.roster();for(let n=0;n<j.length;n++){const s=this.planeSeats(n,e).sort((r,h)=>(r.slot%R+R)%R-(h.slot%R+R)%R),o=s.length;if(o===0)continue;let a=0,i=0;s.forEach((r,h)=>{const l=r.slot-h/o*R;a+=Math.sin(l),i+=Math.cos(l)});const c=Math.atan2(a,i);s.forEach((r,h)=>{const l=c+h/o*R;r.slot=l+Math.round((r.slot-l)/R)*R})}}seatVisible(e){for(const n of this.roster())this.offMain.has(n.id)&&!e.has(n.id)&&(n.planeSlot=this.openPlaneSlot(n.plane),this.offMain.delete(n.id));this.offMain=e}openPlaneSlot(e){const n=this.planeSeats(e,this.roster()).map(a=>(a.slot%R+R)%R).sort((a,i)=>a-i);let s=j[e]?.phase??0,o=0;for(let a=0;a<n.length;a++){const i=n[a]??0,c=(n[(a+1)%n.length]??0)+(a===n.length-1?R:0);c-i>o&&(o=c-i,s=(i+c)/2)}return s}scenePoint(e,n,s,o){const a=this.planeBlend.x,i=s*this.warpShrink,c=this.warpFlat,r={x:Math.cos(n)*i,y:Math.sin(n)*i*(this.tuning.tilt+(1-this.tuning.tilt)*c),z:0,depth:.5+.5*Math.sin(n)};if(a===0)return r;const h=Math.max(0,Math.min(j.length-1,Math.floor(e))),l=Math.min(j.length-1,h+1),d=P(e-h),u=es(h,n,i,c),m=d===0?u:es(l,n,i,c),g={x:u.x+(m.x-u.x)*d,y:u.y+(m.y-u.y)*d,z:u.z+(m.z-u.z)*d},p={x:r.x+(g.x-r.x)*a,y:r.y+(g.y-r.y)*a,z:g.z*a,depth:r.depth+(.5+g.z/512-r.depth)*a};return o?this.fleet.blendScene(p,e,i,o,c,a):p}crewScene(e,n,s){const o=gs(e.id,e.plane,n-e.angle.x);return this.scenePoint(e.planePosition.x,n,s,o)}projectScene(e,n){return this.projection?this.projection(e,n):e}position(e,n,s){return this.projectScene(this.crewScene(e,n,s),s)}orbitPaths(e,n,s,o){const a=n*(1+this.tuning.idleOffset);return(s===0?[...e].slice(0,1):[...e]).map(c=>{const r=a+(Ut(c,o)-a)*s,h=this.projectScene({x:0,y:0,depth:.5},r),l=d=>{const u=this.scenePoint(c,d,r),m=this.projectScene(this.fleet.rimPoint(u,d,r,s,this.warpFlat),r);return{x:m.x-h.x,y:m.y-h.y}};return va(h,l(0),l(Math.PI/2))})}planeCounts(e){const n=j.map(()=>0);for(const s of e)n[s.plane]=(n[s.plane]??0)+1;return n}layout(){const e=this.roster(),n=e.length,s=this.formation===\\"adaptive\\"&&(n>0||this.programs.size>0);return s&&!this.crowded&&this.spacePlaneSlots(e),this.crowded=s,{ringR:Rs(n,this.tuning),glyphK:Ua(n),roster:e}}spacePlaneSlots(e){for(let n=0;n<j.length;n++){const s=e.filter(i=>i.plane===n&&!this.offMain.has(i.id)&&!this.stars.has(i.id)).map(Ps),o=n===0?this.seatedRoots().map(As):[],a=Po(s,o);a.forEach((i,c)=>{i.slot=c/a.length*R+(j[n]?.phase??0)})}}settleBootRoster(e){this.layout(),this.crowded&&(this.spacePlaneSlots(this.roster()),this.update(e,!0),this.bump())}update(e,n=!1,s=0,o=null,a=null,i=null){this.frameFallback.clear();const c=new Map(this.roster().map(d=>[d.id,d.planeSlot])),r=new Map([...this.programs].map(([d,u])=>[d,u.rootSlot])),h=new Set(this.offMain);let l;do if(this.seatsChanged=!1,l=this.updateFrame(e,n,s,o,n||this.projection?null:a,n||this.projection?null:i),this.seatsChanged){const d=this.offMain;for(const u of this.roster())u.planeSlot=c.get(u.id)??u.planeSlot;for(const[u,m]of this.programs)m.rootSlot=r.get(u)??m.rootSlot;this.offMain=new Set(h),this.seatVisible(d),this.respacePlanes()}while(this.seatsChanged);return l}updateFrame(e,n,s,o,a,i){const c=Math.min(Math.max(0,e-this.last)/1e3,.05);this.last=e;for(const f of this.crew.values())f.leaveAfter&&(n||!f.packets.some(T=>T.direction===\\"steer\\"))&&this.depart(f,f.leaveAfter,e);const r=this.tuning,{ringR:h,glyphK:l,roster:d}=this.layout(),u=n?0:P(s),m=n||this.projection?null:o;this.warpFlat=m?.variant===\\"tunnel\\"?m.k:0,this.warpShrink=m?1-(m.variant===\\"tunnel\\"?.12:m.variant===\\"sphere\\"?.05:0)*m.k:1;const g=1+(Ge.peak-1)*u+(m?Uo(m.variant,m.sp)-1:0),p=(g-1)*c*1e3;this.lead+=p;const M=this.crowded?1:0;le(this.planeBlend,M,c,n),Math.abs(this.planeBlend.x-M)<1e-5&&ce(this.planeBlend,M);const w=this.planeBlend.x,x=this.planeCounts(d),k=n&&this.crowded?0:e+this.lead;this.fleet.advance(this.formation===\\"adaptive\\"?d:[],()=>j.map((f,T)=>this.planeSeats(T,d)),{now:e,settled:n,dt:c,time:k,counts:x,mix:w});const b=this.fleet.blend*w,I=h*Ha,A=[],O=new Map,S=[],v=new Map,q=[],xt=new Set;let G=0,D=0;for(const f of this.crew.values()){le(f.planePosition,f.plane,c,n),f.phase!==\\"leaving\\"&&(f.status===\\"working\\"?G+=1:D+=1),p>0&&(f.angle.x+=this.slotRate(f)*p);const T=f.status===\\"working\\"&&f.wait!==null,et=f.status===\\"working\\"&&!T?1:0,z=T?1:0,Rt=n?1:Math.min(c*4,1);f.work+=(et-f.work)*Rt,f.waitBlend+=(z-f.waitBlend)*Rt,T&&(f.jobBlend+=((f.wait===\\"job\\"?1:0)-f.jobBlend)*Rt);const Qe=this.captainWaits.has(f.id)?1:0;Qe&&f.captainBlend<.001&&(f.captainSince=e),f.captainBlend+=(Qe-f.captainBlend)*Rt;const Nt=.35+1.15*f.work;f.spinVel+=(Nt-f.spinVel)*Math.min(c*3,1),f.spin+=f.spinVel*c*(1+(g-1)*Ge.spinShare);const qt=1+r.idleOffset*(1-f.work),Bt=h*qt,Mt=Bt+(Ut(f.plane,x)-Bt)*w;let Wt,ut,Ft=1,bt=1,_t=0;const ne=[];let jt=null;if(f.phase===\\"spawning\\"){const Z=this.slotAngle(f,k);if(!f.sendoffCued&&e>=f.spawnAt-$a){f.sendoffCued=!0;const rt=this.position(f,Z,this.projection?Mt:1),Tt=this.projection?bn(rt):rt;this.cues.push({kind:\\"sendoff\\",dx:Tt.x,dy:Tt.y,strength:1})}if(this.projection){const rt=this.position(f,Z,Mt),Tt={x:rt.x,y:rt.y};f.path?f.path=wn(f.path.from,Tt,1):(f.path=wn({x:0,y:0},Tt,1),f.tripMs=An(r.spawnMs,Math.hypot(Tt.x,Tt.y)))}const at=f.tripMs??r.spawnMs,$t=n?1:P((e-f.spawnAt)/at);if(e<f.spawnAt&&!n){f.angle.x=Z,f.radius.x=Mt;continue}$t>=1&&(f.phase=\\"orbiting\\",ce(f.angle,Z),ce(f.radius,Mt),delete f.path,delete f.tripMs),f.angle.x=Z,f.radius.x=Mt;const Me=yn($t);if(Ft=P($t/.15),bt=X(P(($t-.35)/.65)),_t=1-bt,f.path){if(Wt=Z,ut=Mt,jt=xn(f.path,Me),_t>.01)for(let rt=1;rt<=3;rt++)ne.push(xn(f.path,yn(P($t-rt*.035))))}else if(ut=I+(Mt-I)*Me,Wt=Z+r.swirl*(1-Me),_t>.01)for(let rt=1;rt<=3;rt++){const Tt=P($t-rt*.035),tn=yn(Tt),Ie=I+(Mt-I)*tn,eo=Z+r.swirl*(1-tn),ve=this.position(f,eo,Ie);ne.push({x:ve.x,y:ve.y})}}else if(f.phase===\\"leaving\\"){const Z=f.leaveMode??\\"away\\",at=n?1:P((e-f.leaveAt)/this.leaveMs(f));if(f.angle.step(f.angle.x,c),Wt=f.angle.x,Z===\\"home\\"?(ut=f.leaveFromR+(I-f.leaveFromR)*Jt(at),f.path&&(ut=f.leaveFromR,jt=xn(f.path,Jt(at))),bt=1-X(P(at/.66)),Ft=1-Jt(P((at-.75)/.25)),_t=P((at-.4)/.4)*(1-Jt(P((at-.85)/.15)))):(ut=f.leaveFromR+40*go(at),bt=1-X(at),Ft=1-Jt(at)),at>=1){q.push(f.id),Z===\\"home\\"&&this.cues.push({kind:\\"receive\\"});continue}}else{const Z=this.slotAngle(f,k);le(f.angle,Z,c,n),le(f.radius,Mt,c,n),Wt=f.angle.x,ut=f.radius.x}const Kt=this.crewScene(f,Wt,ut);O.set(f.id,{x:Kt.x,y:Kt.y,z:Kt.z,depth:Kt.depth,radius:ut});const Ze=this.projectScene(Kt,ut),ge=jt?{x:jt.x,y:jt.y,depth:Ze.depth}:Ze,se=ge.depth,ot=(1-f.work)*Math.sin(e/1e3*1.1+f.seed)*3*bt*(1-w);let Vt;const Je=this.slotRate(f),oe=f.phase===\\"orbiting\\"?Ga(Je*1e3*g,u):0;if(oe>0){Vt=[];for(let Z=0;Z<=ks;Z++){const at=this.position(f,Wt-Math.sign(Je)*oe*(Z/ks),ut);Vt.push({x:at.x,y:at.y+ot})}}const me=n?0:P(1-(e-f.nudgeAt)/Ya),Ae=n?0:P(1-(e-f.flashAt)/ws),Re=n?0:on(e-f.flickerAt)*f.flickerBoost;f.phase!==\\"leaving\\"&&xt.add(f.plane),A.push({id:f.id,status:f.status,phase:f.phase,leaveMode:f.leaveMode,...this.formation===\\"adaptive\\"?{plane:f.plane}:{},x:ge.x,y:ge.y+ot,depth:se,size:(r.glyph*l+(Pn-r.glyph*l)*w)*(.84+.32*se)*this.fleet.glyphShare(f.plane,b),...this.fleet.crewFrame(f.plane,b),alpha:Ft*(.78+.22*se+(-.1+.1*se)*w),unfold:bt,spark:_t,trail:ne,...Vt?{streak:Vt}:{},work:f.work,...f.waitBlend>.001?{wait:f.waitBlend,...f.jobBlend>.001?{job:f.jobBlend}:{},...f.wait===\\"batch\\"||f.wait===\\"batch-running\\"?{batch:!0,batchTurn:!n&&f.wait===\\"batch-running\\"?e/1e3*ye.turnRadPerS+f.seed:0}:n?{}:{waitArc:e/1e3*qa+f.seed}}:{},...f.captainBlend>.001?{captain:f.captainBlend,...n?{}:{captainBreath:.5-.5*Math.cos(R*(e-f.captainSince)/Ka)}}:{},spin:f.spin,nudge:me*Math.sin(me*Math.PI),flash:Math.max(Ae,this.fleet.shimmer),flicker:Re,...f.tier?{tier:f.tier}:{},seed:f.seed}),v.set(f.id,{c:f,wobble:ot})}for(const f of q)this.removeCrew(f);q.length>0&&this.bump();for(const f of this.programs.values())le(f.rootAngle,f.rootSlot,c,n);const pt=(f,T)=>this.projectScene(f,T),gt=this.formation!==\\"adaptive\\"||w<.999?[]:Ca(this.programs.values(),k,h,w,x,(f,T,et,z)=>this.scenePoint(f,T,et,gs(`mark:${z}`,0,0)),pt,this.fleet.circleShare(0)),st=Na(gt),C=this.applyCompanions(A,O,e,n,c,st),L=this.applyStars(A,x,e,n,c,st),{frames:V,ended:B}=Fa(gt,A,e,n,r,pt,S,()=>this.cues.push({kind:\\"receive\\"}));for(const f of B){const T=this.programs.get(f);this.programs.delete(f),this.fleet.forget(`mark:${f}`),T?.leaving===\\"home\\"&&!n&&this.cues.push({kind:\\"receive\\"})}if(B.length>0&&this.bump(),m||a||i){const f=A.filter(et=>et.phase===\\"orbiting\\"&&!st.has(et.id)&&(et.star??0)<.5),T=i?Ra(i):[];for(const[et,z]of f.entries())m&&Aa(z,et,f.length,m),a&&Va(z,a),i&&Ia(z,i,T)}for(const f of A){const T=v.get(f.id);T&&(T.c.drawn={x:f.x,y:f.y-T.wobble},this.ridePackets(T.c,T.c.drawn,e,n,S))}return{crew:w>0?A.sort((f,T)=>f.depth-T.depth):A,orbits:this.orbitPaths(xt,h,w,x),packets:S,links:C,programs:V,...L.length>0?{starJoins:L}:{},...this.fleet.frame(b,e,n,f=>this.projectScene(f,0)),formation:this.crowded?\\"planes\\":\\"ring\\",planeBlend:w,travel:g,ringRadius:h,ringTilt:r.tilt,count:G+D,working:G,idle:D}}applyStars(e,n,s,o,a,i){if(this.formation!==\\"adaptive\\")return[];const c=this.pinned.filter(g=>{const p=this.crew.get(g);return p!==void 0&&p.phase!==\\"leaving\\"&&!i.has(g)}),r=n.flatMap((g,p)=>g>0?[{plane:p,radius:Ut(p,n)*(1+this.tuning.idleOffset)}]:[]),h=No(c.length,r),l=new Map(c.map((g,p)=>[g,h.points[p]])),d=o?1:Math.min(a*ht.blendRate,1),u=o?1:Math.min(a*ht.placeRate,1),m=new Set;for(const g of e){const p=this.crew.get(g.id);if(!p)continue;const M=l.get(p.id);if(p.phase!==\\"leaving\\"){const A=M&&p.phase===\\"orbiting\\"?1:0;p.star+=(A-p.star)*d,A===0&&p.star<.001&&(p.star=0),M&&(p.star<.02||Number.isNaN(p.starX)?(p.starX=M.x,p.starY=M.y):(p.starX+=(M.x-p.starX)*u,p.starY+=(M.y-p.starY)*u))}if(p.star<=0||Number.isNaN(p.starX))continue;const w=p.phase===\\"leaving\\"&&!o?1-P((s-p.leaveAt)/this.leaveMs(p)):1,k=p.star*p.star*(3-2*p.star)*w,b=this.projectScene({x:p.starX,y:p.starY,depth:ht.depth},0),I=g.depth+(b.depth-g.depth)*k;g.x+=(b.x-g.x)*k,g.y+=(b.y-g.y)*k,g.size*=(.84+.32*I)/(.84+.32*g.depth),g.depth=I,k>.5&&delete g.streak,g.star=k,o||(g.twinkle=Fo(p.seed,s,o)),k>.01&&m.add(p.id)}return h.joins.flatMap(([g,p])=>{const M=c[g],w=c[p];return M&&w&&m.has(M)&&m.has(w)?[{fromId:M,toId:w}]:[]})}ridePackets(e,n,s,o,a){const i=[],c=this.projection?An(this.tuning.packetMs,Math.hypot(n.x,n.y)):this.tuning.packetMs;for(const r of e.packets){const h=o?1:P((s-r.at)/c);if(h>=1){r.direction===\\"report\\"?this.cues.push({kind:\\"receive\\"}):e.flashAt=s;continue}i.push(r);const l=n.x,d=n.y,u=r.direction===\\"report\\"?{x:l,y:d}:{x:0,y:0},m=r.direction===\\"report\\"?{x:0,y:0}:{x:l,y:d},g=m.x-u.x,p=m.y-u.y,M=(u.x+m.x)/2-p*.12,w=(u.y+m.y)/2+g*.12,x=X(h),k=(1-x)*(1-x),b=2*(1-x)*x,I=x*x;a.push({direction:r.direction,x:k*u.x+b*M+I*m.x,y:k*u.y+b*w+I*m.y,t:h,alpha:Math.sin(h*Math.PI)**.5})}e.packets=i}applyCompanions(e,n,s,o,a,i=new Map){const c=[],r=oa(this.dependencies,this.reviews,p=>this.crew.get(p)?.phase===\\"orbiting\\");if(aa(r,i),r.size===0&&i.size===0&&this.offMain.size===0&&![...this.crew.values()].some(p=>Be.some(M=>p.companion[M].x)))return c;const h=new Map(e.map(p=>[p.id,p])),l=new Set(this.frameFallback);for(const[p,M]of r)(this.stars.has(p)||M.mode===\\"satellite\\"&&this.stars.has(M.blockerId))&&l.add(p);const{wanted:d,offMain:u,circleBases:m,failed:g}=ra({circle:p=>this.fleet.circleShare(p),cues:r,seats:i,scenes:n,crew:this.crew,blending:this.planeBlend.x<.999,fallback:l,now:s,settled:o});for(const p of g)this.frameFallback.add(p);(u.size!==this.offMain.size||[...u].some(p=>!this.offMain.has(p)))&&(this.seatVisible(u),this.seatsChanged=!0);for(const p of e){const M=this.crew.get(p.id),w=n.get(p.id);if(!M||!w)continue;const x=M.phase===\\"leaving\\"?{x:0,y:0,z:0,arrows:[]}:d.get(p.id)??{x:0,y:0,z:0,arrows:[]},k=m.get(p.id),b=M.companionBase;if(!o&&k&&b?.blocker===k.blocker&&M.phase===\\"orbiting\\")for(const A of Be)M.companion[A].x+=k.origin[A]-b.origin[A]-(w[A]-b.slot[A]);if(M.companionBase=k?{...k,slot:{x:w.x,y:w.y,z:w.z}}:void 0,M.phase!==\\"spawning\\"){for(const A of Be)le(M.companion[A],x[A],a,o);if(!o&&!x.x&&!x.y&&!x.z&&Rn(M)<.05)for(const A of Be)ce(M.companion[A],0)}if(Rn(M)>.5&&p.phase!==\\"spawning\\"){const A=this.projectScene(w,w.radius),O=this.projectScene({x:w.x+M.companion.x.x,y:w.y+M.companion.y.x,depth:w.depth+M.companion.z.x/512},w.radius),S=M.phase===\\"leaving\\"&&!o?1-P((s-M.leaveAt)/this.leaveMs(M)):1;p.x+=(O.x-A.x)*S,p.y+=(O.y-A.y)*S,p.size*=(.84+.32*O.depth)/(.84+.32*p.depth),p.depth=O.depth,delete p.streak}if(M.phase===\\"orbiting\\")for(const A of x.arrows){if(!h.has(A))continue;const O=this.reviews.get(p.id)===A?\\"review\\":\\"wait\\";c.push({fromId:p.id,toId:A,kind:O})}}return c}}const Is={riseS:1.2,fallS:2.4},Qa=[0,Math.PI/6],Za=.85;function Ja(t,e,n){const s=e-t;return t+Math.max(-n/Is.fallS,Math.min(n/Is.riseS,s))}function tr(){return{ring:0,listenAt:0,wasListening:!1}}function er(t,e,n,s){t.wasListening=e,t.ring=Ja(t.ring,0,n)}function We(t,e){return t.ring*(e===0?1:Za)}function nr(t,e,n,s,o,a,i,c){const r=(h,l)=>`rgba(${Math.round(h[0])},${Math.round(h[1])},${Math.round(h[2])},${l})`;t.save(),t.lineJoin=\\"round\\",n.forEach((h,l)=>{const d=Math.min(1,We(e,l))*o;if(d<.02)return;const u=()=>{t.beginPath(),h.forEach((m,g)=>{const p=s[m];g===0?t.moveTo(p[0],p[1]):t.lineTo(p[0],p[1])}),t.closePath()};for(const[m,g,p]of[[7,a,.2*d],[3.2,a,.34*d],[1.5,i,Math.min(1,.95*d)]])t.lineWidth=m*c,t.strokeStyle=r(g,p),u(),t.stroke()}),t.restore()}const N={tightness:.45,inMs:900,outMs:1100,rhythmS:2.4,release:.7,pump:.1,spinKeep:.55,lid:.45,outerDim:.35,ringFrom:1.5,ringTight:.95,ringGrow:.7,throwShare:.45,moteInMs:110,moteHoldMs:625,moteLifeMs:750,moteLifeSpread:300,arrivalMs:400},sr=t=>1+(1.70158+1)*(t-1)**3+1.70158*(t-1)**2;function vs(t){return .5-.5*Math.cos(R*t/N.rhythmS)}function or(t,e){if(t<0)return null;const n=e===null?Number.POSITIVE_INFINITY:Math.max(e,N.inMs);if(t<N.inMs)return{phase:\\"in\\",k:X(t/N.inMs),t,holdS:0,u:0,vis:P(t/(N.inMs*.3)),lift:0,holdEnd:n};if(t<n){const i=(t-N.inMs)/1e3;return{phase:\\"hold\\",k:1-N.pump*vs(i),t,holdS:i,u:0,vis:1,lift:0,holdEnd:n}}const s=(t-n)/N.outMs;if(s>=1)return null;const o=(n-N.inMs)/1e3;return{phase:\\"out\\",k:(1-N.pump*vs(o))*(1-sr(s)),t,holdS:o,u:s,vis:1-X(s),lift:Math.sin(Math.PI*s)*N.release,holdEnd:n}}function ar(t){return null}class rr{seen;at=Number.NEGATIVE_INFINITY;endedAt=0;constructor(e){this.seen=e}update(e,n,s){const o=this.endedAt===null;(s!==this.seen||n&&!o)&&(this.seen=s,this.at=e,this.endedAt=null),!n&&this.endedAt===null&&(this.endedAt=e-this.at)}frame(e){return or(e-this.at,this.endedAt)}}function In(t){const e=Math.sin(t*12.9898+78.233)*43758.5453;return e-Math.floor(e)}function ir(t){return N.moteLifeMs+N.moteLifeSpread*In(t+.5)}function cr(t){const e=[];let n=0;const s=Math.min(t.t,t.holdEnd),o=(c,r)=>{const h=t.t-r,l=ir(c);h<0||(h<l?e.push({slot:c,u:h/l}):n=Math.max(n,Math.exp(-(h-l)/N.arrivalMs)))},a=N.moteLifeMs+N.moteLifeSpread+N.arrivalMs*3,i=Math.ceil(N.inMs/N.moteInMs);for(let c=0;c<i;c++){const r=c*N.moteInMs;if(r>s)break;t.t-r<a&&o(c,r)}if(s>N.inMs){const c=Math.max(0,Math.floor((t.t-a-N.inMs)/N.moteHoldMs));for(let r=c;;r++){const h=N.inMs+r*N.moteHoldMs;if(h>s)break;o(1e3+r,h)}}return{motes:e,arrival:n}}function vn(t){const e=P(t);return{scale:1-(1-N.tightness)*t,spin:1-(1-N.spinKeep)*e,lid:N.lid*e,outer:1-N.outerDim*e,look:[.12*(1-e),.4-.3*e]}}const En=[255,246,230];function lr(t,e){const{ctx:n,frame:s,c:o,R0:a,colors:i}=t,c=P(t.k),r=t.gate,h=s.vis*r;if(h<=.01&&c<=.01)return;const l=a*vn(t.k).scale;if(n.save(),c>.01){const p=t.still?.6:.35+.65*e,M=o-.04*l,w=n.createRadialGradient(o,M,0,o,M,l*.5);w.addColorStop(0,te(je(i.bright,En,.3),.26*c*p)),w.addColorStop(1,te(i.bright,0)),n.fillStyle=w,n.beginPath(),n.arc(o,M,l*.5,0,R),n.fill()}const d=s.phase===\\"out\\"?X(s.u)*a*N.ringGrow:0,u=a*(N.ringFrom*(1-c)+N.ringTight*N.tightness*c)+d,m=s.phase===\\"in\\"?P(s.t/(N.inMs*N.throwShare))*R:R,g=t.size/280;if(n.lineCap=\\"round\\",n.strokeStyle=te(je(i.dim,i.bright,.6),Math.min(1,.5*h*i.boost)),n.lineWidth=1.3*g,n.beginPath(),n.arc(o,o,u,-Math.PI/2,-Math.PI/2+m),n.stroke(),s.phase===\\"hold\\"&&!t.still){const p=-Math.PI/2+R*s.holdS/N.rhythmS,M=je(i.bright,En,.5);n.strokeStyle=te(M,Math.min(1,.12*i.boost*r)),n.lineWidth=6*g,n.beginPath(),n.arc(o,o,u,p-.35,p+.35),n.stroke(),n.strokeStyle=te(M,Math.min(1,.95*i.boost*r)),n.lineWidth=2*g,n.beginPath(),n.arc(o,o,u,p-.3,p+.3),n.stroke()}n.restore()}function hr(t,e){if(t.still||e.length===0)return;const{ctx:n,c:s,pts:o,colors:a}=t,i=t.gate,c=t.R0*vn(t.k).scale,r=s,h=s-.04*c,l=je(a.bright,En,.3),d=t.size/280;n.save(),n.lineCap=\\"round\\",n.lineWidth=1*d;for(const u of e){const m=ur(o,u.slot),g=m[0]-s,p=m[1]-s,M=Math.hypot(g,p)||1,w=(M+t.R0*.35)*(1+.4*In(u.slot+.25)),x=s+g/M*w,k=s+p/M*w,b=u.u**1.6,I=Math.max(0,u.u-.1)**1.6,A=i*t.frame.vis*(1-b*.6),O=x+(r-x)*b,S=k+(h-k)*b;n.strokeStyle=te(l,.45*A),n.beginPath(),n.moveTo(x+(r-x)*I,k+(h-k)*I),n.lineTo(O,S),n.stroke(),n.fillStyle=te(l,.9*A),n.beginPath(),n.arc(O,S,1.8*d*(1-.5*b),0,R),n.fill()}n.restore()}function ur(t,e){const n=t.filter(o=>o[3]>0),s=n.length>0?n:t;return s[Math.floor(In(e)*s.length)%s.length]}function je(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function te(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${Math.max(0,e)})`}const Y=(t,e,n,s={})=>({x:t,y:e,mag:n,...s});Y(-6.8,-7.4,.5),Y(.7,-6.3,1.6),Y(-3.2,1.9,1.8),Y(-2.05,1.2,1.7),Y(-1,.3,2.2),Y(-4.9,9.7,2.1),Y(3.4,8.2,.1,{white:!0}),Y(-1.8,-9.9,3.4),Y(-1.9,5.9,2.8),Y(-1.8,5.4,4,{nebula:!0}),Y(-1.8,4.8,4.6),Y(9.5,-7,3.2),Y(9.2,-5.6,3.7),Y(8.4,-2.4,3.7),Y(9.3,-8.9,4.4),Y(-8.6,-9.6,4.1),Y(11.2,-5.75,1.8),Y(11.5,-.4,2.4),Y(4.2,2.3,2.4),Y(1.2,-1,3.3),Y(-4.2,0,1.8),Y(-8.4,1.1,2.2),Y(-9.1,.3,4),Y(-11.7,6.7,1.9);const Es=900,Ts=600,fr={look:0,glow:0,exhale:0};function dr(t,e=1){if(!(t>=0)||t>=Es)return fr;const n=t/Es,s=P(e);return{look:It(n,0,.12,.55,.3)*s,glow:It(n,.04,.16,.5,.4)*s,exhale:mt(n,.2,.32)*s}}const pr={glow:0};function gr(t){if(!(t>=0)||t>=Ts)return pr;const e=t/Ts,n=.2;return{glow:e<n?e/n:(1-(e-n)/(1-n))**2}}const Q={turn:.45,innerCounter:.6,tilt:.34,apex:1.18,equator:.98,inner:.5,bandPeriod:3,bandWidth:.28,bandGain:1.1,apexGlow:1},Cs=1100,mr=.5,Ns=3.4;function Mr(t){const e=[];for(const n of[t.equator,t.inner])n.forEach((s,o)=>{e.push([s,n[(o+1)%n.length]])});for(const n of t.equator)e.push([n,t.apexes[0]]),e.push([n,t.apexes[1]]);return e}function yr(t,e){const n=new Map,s=e*Q.turn,o=Math.cos(Q.tilt),a=Math.sin(Q.tilt),i=(h,l,d,u)=>{n.set(h,[l,d*o+u*a,-d*a+u*o])},c=t.equator.length;t.equator.forEach((h,l)=>{const d=s+l/c*Math.PI*2;i(h,Math.cos(d)*Q.equator,0,Math.sin(d)*Q.equator)});const r=t.inner.length;t.inner.forEach((h,l)=>{const d=-s*Q.innerCounter+(l+.5)/r*Math.PI*2;i(h,Math.cos(d)*Q.inner,0,Math.sin(d)*Q.inner)}),i(t.apexes[0],0,-1.18,0),i(t.apexes[1],0,Q.apex,0);for(const h of t.sinks)n.set(h,[0,0,0]);return n}function wr(t,e,n){const s=Ns/(Ns-t[2]);return{x:e+t[0]*n*s,y:e+t[1]*n*s,scale:s}}function xr(t,e,n,s,o,a,i){if(t<=.001)return;const c=X(P(t));for(const[r,h]of yr(e,a)){const l=n[r],d=wr(h,s,o);l[0]+=(d.x-l[0])*c,l[1]+=(d.y-l[1])*c,l[2]+=(d.scale-l[2])*c,l[3]+=(h[2]*.6-l[3])*c,i[r]=P(.5+h[2]/(2*Q.apex))}}function br(t){const e=n=>[t[0]+(255-t[0])*n,t[1]+(255-t[1])*n,t[2]+(255-t[2])*n];return{cool:e(.55),coolCore:e(.85)}}function Sr(t,e){return{wire:t*(1-e),core:t*(1-e*(1-mr))}}function kr(t){const e=(t%Q.bandPeriod+Q.bandPeriod)%Q.bandPeriod/Q.bandPeriod,n=Q.bandWidth/(2*Q.apex);return-n*2+e*(1+n*4)}function Pr(t){if(t<0||t>=Cs)return null;const e=Q.bandWidth/(2*Q.apex);return 1+e*2-t/Cs*(1+e*4)}function Fs(t,e){const n=(t-e)*2*Q.apex/Q.bandWidth;return Math.exp(-n*n)}const Tn=8;function Ar(t){const{ctx:e,k:n,pts:s,depth:o,colors:a}=t;if(n<=.01)return;const i=X(P(n)),c=kr(t.ageSec),r=Pr(t.sinceAnswerMs),h=s[t.layout.apexes[0]],l=s[t.layout.apexes[1]],d=l[1]-h[1]||1;e.save(),e.lineCap=\\"round\\";for(const[u,m]of t.edges){const g=s[u],p=s[m],M=((o[u]??.5)+(o[m]??.5))/2,w=(.24+.56*M)*i*a.boost,x=.2+.6*M;e.strokeStyle=Cn(Rr(a.dim,a.cool,x),Math.min(1,w)),e.lineWidth=1.4,e.beginPath(),e.moveTo(g[0],g[1]),e.lineTo(p[0],p[1]),e.stroke();for(let k=0;k<Tn;k++){const b=k/Tn,I=(k+1)/Tn,A=g[1]+(p[1]-g[1])*((b+I)/2),O=P((l[1]-A)/d),v=(r===null?Fs(O,c):Fs(O,r))*Q.bandGain*i*(.55+.45*M);if(v<.02)continue;const q=g[0]+(p[0]-g[0])*b,xt=g[1]+(p[1]-g[1])*b,G=g[0]+(p[0]-g[0])*I,D=g[1]+(p[1]-g[1])*I;e.lineWidth=3,e.strokeStyle=Cn(a.cool,Math.min(1,v*.35)),e.beginPath(),e.moveTo(q,xt),e.lineTo(G,D),e.stroke(),e.lineWidth=1.3,e.strokeStyle=Cn(a.coolCore,Math.min(1,v)),e.beginPath(),e.moveTo(q,xt),e.lineTo(G,D),e.stroke()}}e.restore()}function Rr(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function Cn(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${e})`}const Nn=4;function _s(t,e,n){return 14*t*(e/280)*n}function zs(t,e,n){if(t&&t.mask.width===e&&t.mask.height===n)return t;const s=document.createElement(\\"canvas\\");s.width=e,s.height=n;const o=document.createElement(\\"canvas\\");return o.width=e*2,o.height=n,{mask:s,blur:o}}function Ir(t,e,n,s){Os(t,e,{dpr:n,blurPx:s,tint:\\"rgb(255,236,200)\\",alpha:1},o=>{o.globalAlpha=1/Nn,o.beginPath(),o.arc(4,4,2,0,Math.PI*2),o.fill()})}function Os(t,e,n,s){const{mask:o,blur:a}=e,i=o.getContext(\\"2d\\"),c=a.getContext(\\"2d\\");if(!i||!c)return;const r=o.width,h=o.height;i.setTransform(1,0,0,1,0,0),i.globalCompositeOperation=\\"source-over\\",i.globalAlpha=1,i.clearRect(0,0,r,h),i.setTransform(n.dpr,0,0,n.dpr,0,0),i.globalCompositeOperation=\\"lighter\\",i.strokeStyle=n.tint,i.fillStyle=n.tint,s(i),i.globalCompositeOperation=\\"source-over\\",i.globalAlpha=1,c.setTransform(1,0,0,1,0,0),c.globalCompositeOperation=\\"source-over\\",c.globalAlpha=1,c.clearRect(0,0,a.width,a.height),c.shadowColor=n.tint,c.shadowBlur=n.blurPx,c.shadowOffsetX=r,c.drawImage(o,0,0),c.shadowBlur=0,c.shadowOffsetX=0,c.shadowColor=\\"rgba(0,0,0,0)\\",t.setTransform(1,0,0,1,0,0),t.globalAlpha=Math.min(1,n.alpha);for(let l=0;l<Nn;l++)t.drawImage(a,r,0,r,h,0,0,r,h);t.setTransform(n.dpr,0,0,n.dpr,0,0),t.globalAlpha=1}const Gs=1400,vr={strength:0,spread:0};function Er(t){if(!(t>=0)||t>=Gs)return vr;const e=t/Gs,n=.18,s=e<n?e/n:(1-(e-n)/(1-n))**2,o=1-(1-e)**3;return{strength:s,spread:o}}function Tr(){return typeof window>\\"u\\"||typeof window.matchMedia!=\\"function\\"?null:window.matchMedia(\\"(prefers-reduced-motion: reduce)\\")}function he(){return Tr()?.matches??!1}const Cr=[\\"nod\\",\\"salute\\",\\"tick\\",\\"tuck\\",\\"aww\\"],Ds=t=>Cr.includes(t),be={pitch:0,spin:0,rot:0,tx:0,ty:0,sx:1,sy:1,gaze:null,pointer:!0,lid:0,happy:0,suppressBlink:!1,glow:0};function Nr(t){return mt(t,.05,.3)+mt(t,.36,.24)*.6}function Fr(t){const n=P(t)-1;return 1+(1.9+1)*n*n*n+1.9*n*n}function _r(t){return Fr((t-.2)/.24)}function zr(t){return mt(t,0,.26)}const Ls={x:1.12,y:.74},Bs=.44,Or=[{x:-.5,y:-.02},{x:-.14,y:.36},{x:.6,y:-.52}],Fn={from:.17,to:.43};function _n(t){const e=Or[t];return{x:Ls.x+e.x*Bs,y:Ls.y+e.y*Bs}}const Gr=(()=>{const t=_n(0),e=_n(1),n=_n(2),s=Math.hypot(e.x-t.x,e.y-t.y),o=Math.hypot(n.x-e.x,n.y-e.y);return{a:t,b:e,c:n,l1:s,l2:o,total:s+o}})();function Dr(t){return X(P((t-Fn.from)/(Fn.to-Fn.from)))}function Lr(t){const{a:e,b:n,c:s,l1:o,total:a}=Gr,i=t*a;if(i<=o){const r=i/o;return{x:e.x+(n.x-e.x)*r,y:e.y+(n.y-e.y)*r}}const c=(i-o)/(a-o);return{x:n.x+(s.x-n.x)*c,y:n.y+(s.y-n.y)*c}}function Br(t){return null}function Wr(t){return null}function zn(t){return{x:Math.max(-1,Math.min(1,t.x*.85)),y:Math.max(-1,Math.min(1,t.y*.8))}}function jr(t,e){switch(t){case\\"nod\\":{const n=Nr(e);return{...be,pitch:-.5*n,ty:.045*n,sx:1+.02*n,sy:1-.04*n,gaze:{x:0,y:.25+.55*n},happy:It(e,.1,.08,.68,.1),glow:mt(e,.05,.3)*.8}}case\\"salute\\":{const n=zr(e),s=mt(e,.2,.36);return{...be,spin:-.2*n+Math.PI/2*_r(e),pitch:.16*s,ty:.012*n-.03*s,sx:1+.045*n-.02*s,sy:1-.06*n+.05*s,gaze:{x:0,y:.1-.3*s},pointer:!1,lid:.5*It(e,.02,.08,.36,.1),suppressBlink:!0,glow:s}}case\\"tick\\":{const n=Br(),s=Dr(e),o=It(e,.08,.14,.62,.2),a=Lr(.55),i=n!==null?zn(n):s>0?zn(a):{x:0,y:.15};return{...be,rot:.06*o,ty:.018*mt(e,.4,.2),gaze:i,pointer:!1,happy:It(e,.47,.06,.84,.1),glow:mt(e,.41,.2)*.9}}case\\"tuck\\":{const n=Wr(),s=mt(e,.53,.22);return{...be,sx:1-.05*s,sy:1-.05*s,pitch:.18*It(e,.06,.14,.36,.18),gaze:n?{x:zn(n).x,y:Math.max(-1,n.y*1.1)}:{x:0,y:.1},pointer:!1,lid:mt(e,.6,.26),suppressBlink:!0,glow:s}}case\\"aww\\":{const n=It(e,.05,.15,.8,.18),s=Math.sin((e-.12)*R*2.1)*.035*It(e,.12,.12,.74,.16);return{...be,rot:-.07*n+s,ty:.012*n,sx:1-.045*n,sy:1-.045*n,gaze:{x:-.55,y:.55},pointer:!1,happy:It(e,.06,.1,.84,.12),glow:n*.6}}}}function Vr(t){const{ctx:e}=t;e.save(),e.lineCap=\\"round\\",e.lineJoin=\\"round\\",e.restore()}const On={dropSeconds:.11,riseSeconds:.23,settle:.01};class $r{rate=1;target=1;stage=0;lag=0;last=null;advance(e){if(this.last===null)return this.last=e,this.stage=e-this.lag,this.stage;const n=e-this.last;if(n<=0)return this.stage;if(this.last=e,this.rate===1&&this.target===1)return this.stage=e-this.lag,this.stage;const s=(this.target<this.rate?On.dropSeconds:On.riseSeconds)*1e3,o=this.rate-this.target,a=Math.exp(-n/s);return this.stage+=this.target*n+o*s*(1-a),this.rate=this.target+o*a,Math.abs(this.rate-this.target)<On.settle&&(this.rate=this.target),this.lag=e-this.stage,this.stage}settle(){this.rate=1,this.target=1}read(e){return this.last===null||this.rate===1&&this.target===1?e-this.lag:this.stage+Math.max(0,e-this.last)*this.rate}}const Hr=new $r;function Yr(){return Hr.read(performance.now())}const Gn={idle:{sa:.05,sb:.03,pulse:.05,glow:.35,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1,jitter:0},listening:{sa:0,sb:0,pulse:0,glow:1,shimmer:0,breath:0,flat:1,scale:1,lidBase:0,eyeScale:1.22,jitter:0},working:{sa:1.15,sb:.78,pulse:.9,glow:1,shimmer:.5,breath:0,flat:0,scale:1,lidBase:.32,eyeScale:.95,jitter:0},greet:{sa:.05,sb:.04,pulse:.1,glow:.8,shimmer:0,breath:0,flat:0,scale:1.06,lidBase:0,eyeScale:1.1,jitter:0},celebrate:{sa:.9,sb:.6,pulse:.8,glow:1,shimmer:0,breath:0,flat:0,scale:1.1,lidBase:0,eyeScale:1.1,jitter:0},ponder:{sa:.05,sb:.16,pulse:.1,glow:.5,shimmer:0,breath:0,flat:0,scale:1,lidBase:.28,eyeScale:1,jitter:0},confused:{sa:0,sb:0,pulse:.2,glow:.6,shimmer:0,breath:0,flat:0,scale:1,lidBase:.1,eyeScale:1,jitter:1},fidget:{sa:.09,sb:.06,pulse:.1,glow:.5,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1,jitter:0},salute:{sa:.04,sb:.03,pulse:.25,glow:.7,shimmer:0,breath:0,flat:0,scale:1.02,lidBase:0,eyeScale:1.14,jitter:0},nod:{sa:.04,sb:.03,pulse:.1,glow:.6,shimmer:0,breath:0,flat:0,scale:1.02,lidBase:0,eyeScale:1.06,jitter:0},tick:{sa:.05,sb:.04,pulse:.1,glow:.6,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1.06,jitter:0},tuck:{sa:.05,sb:.04,pulse:.15,glow:.55,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1.1,jitter:0},aww:{sa:.03,sb:.02,pulse:.05,glow:.75,shimmer:0,breath:0,flat:0,scale:.98,lidBase:0,eyeScale:1.05,jitter:0}};function qr(t){return{enabled:!1,priority:\\"natural\\",pupilShift:0,options:{}}}function Kr(t,e,n,s){return n===\\"always\\"?!0:s?s.pointer:!0}const Ur={sa:.02,sb:.02,pulse:.15,shimmer:0,lidBase:.12,eyeScale:1.05};function Ws(t,e){const n=t.trim();if(n[0]===\\"#\\"){const s=Number.parseInt(n.slice(1),16);return`rgba(${s>>16&255},${s>>8&255},${s&255},${e})`}return n.indexOf(\\"rgb(\\")===0?n.replace(\\"rgb(\\",\\"rgba(\\").replace(\\")\\",`,${e})`):n}function Ve(t){const e=t.trim();if(e[0]===\\"#\\"){const s=Number.parseInt(e.slice(1),16);return[s>>16&255,s>>8&255,s&255]}const n=e.match(/[\\\\d.]+/g);return n?[Number(n[0]),Number(n[1]),Number(n[2])]:[127,220,255]}function ue(t,e,n){return`rgb(${Math.round(t[0]+(e[0]-t[0])*n)},${Math.round(t[1]+(e[1]-t[1])*n)},${Math.round(t[2]+(e[2]-t[2])*n)})`}function yt(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function Dt(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${e})`}function Xr(){const t=[];for(let n=0;n<16;n++)t.push([n&1?1:-1,n&2?1:-1,n&4?1:-1,n&8?1:-1]);const e=[];for(let n=0;n<16;n++)for(let s=n+1;s<16;s++){let o=0;for(let a=0;a<4;a++)t[n]?.[a]!==t[s]?.[a]&&o++;o===1&&e.push([n,s])}return{v:t,e}}const{v:Lt,e:wt}=Xr(),Et=[[0,1,5,4,12,8],[9,11,10,14,15,13],[2,3,7,6]],fe=new Array(16);Et.forEach((t,e)=>{t.forEach((n,s)=>{fe[n]={ri:e,k:s,n:t.length}})});const js=[1,.62],Vs=wt.map(([t,e])=>{const n=fe[t],s=fe[e];return n.ri===s.ri&&n.ri<2&&((n.k+1)%n.n===s.k||(s.k+1)%s.n===n.k)}),Se=new Array(16);Et[2]?.forEach((t,e)=>{Se[t]=e}),Et[1]?.forEach((t,e)=>{Se[t]=4+e}),Et[0]?.forEach((t,e)=>{Se[t]=10+e});const Qr={order:[...Array(16).keys()].sort((t,e)=>(Se[t]??0)-(Se[e]??0))},ke={equator:Et[0],inner:Et[1],apexes:[Et[2]?.[0],Et[2]?.[1]],sinks:Et[2].slice(2)},Zr=Mr(ke),$e=new Uint8Array(wt.length),He=new Float64Array(wt.length),Ye=new Float64Array(wt.length),Dn=new Uint8Array(wt.length),qe=new Float64Array(wt.length),Ln=new Float64Array(Lt.length),$s=new Float64Array(Lt.length),Hs=new Float64Array(Lt.length),Ke=new Uint8Array(Lt.length),ee=new Float64Array(Lt.length),Bn=new Float64Array(16),Jr=new Float64Array(16),de={scale:new Float64Array(16),fade:new Float64Array(16),white:new Float64Array(16)},Ys=new Float64Array(wt.length),qs=new Float64Array(wt.length),Ks=new Float64Array(Lt.length),Us=new Float64Array(Lt.length),Xs=new Float64Array(wt.length),Wn=new Float64Array(Lt.length),Qs=new Float64Array(16);function ti(t,e,n,s){const o=window.devicePixelRatio||1;return e.width=t*o,e.height=t*o,{size:t,accent:\\"\\",dim:\\"\\",hot:\\"\\",bg:\\"\\",accRgb:[127,220,255],dimRgb:[93,104,132],hotRgb:[255,162,87],bgRgb:[5,7,13],boost:1,haloBoost:1,lastRead:0,a:.4,b:.9,last:Yr(),lastReal:performance.now(),cur:{...Gn.idle},heat:0,blink:new mo,gaze:new Mo,lid:0,wink:0,happy:0,eye:{x:0,y:0},pointer:new yo,glow:null,noticeAt:Number.NEGATIVE_INFINITY,sendoffAt:Number.NEGATIVE_INFINITY,sendoffDir:{dx:1,dy:0},sendoffStrength:1,receiveAt:Number.NEGATIVE_INFINITY,crystal:0,crystalRaw:!1,crystalAt:Number.NEGATIVE_INFINITY,answerAt:Number.NEGATIVE_INFINITY,flickerAt:Number.NEGATIVE_INFINITY,flickerBoost:0,cinch:new rr(s),cinchGate:0,stormHome:new Float64Array(32),meteorFollow:0,calm:tr()}}function Zs(t,e,n,s){const o=n===null;t.lineWidth=1.4;for(let a=0;a<wt.length;a++){if($e[a])continue;const[i,c]=wt[a],r=e[i],h=e[c],l=Ys[a];n&&(t.strokeStyle=ue(yt(n.dim,n.bright,Ye[a]),n.cool,l));const d=o?qs[a]:1;if(!(d<=.01)&&(t.globalAlpha=He[a]*s*d,t.beginPath(),t.moveTo(r[0],r[1]),t.lineTo(h[0],h[1]),t.stroke(),Dn[a])){const u=o?Xs[a]:1;t.globalAlpha=qe[a]*s*u,n&&(t.strokeStyle=ue(yt(n.bright,[255,244,224],.75),n.coolCore,l)),t.lineWidth=.7,t.beginPath(),t.moveTo(r[0],r[1]),t.lineTo(h[0],h[1]),t.stroke(),t.lineWidth=1.4}}for(let a=0;a<e.length;a++){const i=e[a],c=Hs[a],r=o?Us[a]:1;if(Ln[a]*r<=.01)continue;const h=Ks[a];if(t.globalAlpha=Ln[a]*s*r,n&&(t.fillStyle=ue(yt(n.dim,n.bright,Math.max($s[a],.35)),n.cool,h)),t.beginPath(),t.arc(i[0],i[1],c,0,Math.PI*2),t.fill(),Ke[a]){const l=o?r*Wn[a]:1;t.globalAlpha=ee[a]*s*l,n&&(t.fillStyle=ue(yt(n.bright,[255,248,235],.8),n.coolCore,h)),t.beginPath(),t.arc(i[0],i[1],c*.45,0,Math.PI*2),t.fill()}}}function ei(t,e,n,s,o,a,i,c){const r=e.getContext(\\"2d\\");if(!r)return;const h=window.devicePixelRatio||1,l=t.size;if(t.glow||(t.glow=zs(null,e.width,e.height),Ir(r,t.glow,h,_s(1,l,h))),t.lastRead===0||s-t.lastRead>400){const y=getComputedStyle(e);t.accent=(y.getPropertyValue(\\"--wire-accent\\")||y.getPropertyValue(\\"--accent\\")||t.accent).trim(),t.dim=(y.getPropertyValue(\\"--wire-dim\\")||y.getPropertyValue(\\"--fg-3\\")||t.dim).trim(),t.hot=(y.getPropertyValue(\\"--wire-hot\\")||t.hot).trim(),t.bg=(y.getPropertyValue(\\"--bg-0\\")||t.bg).trim(),t.boost=Number.parseFloat(y.getPropertyValue(\\"--wire-boost\\"))||1,t.haloBoost=Number.parseFloat(y.getPropertyValue(\\"--halo-boost\\"))||1,t.accRgb=Ve(t.accent),t.dimRgb=Ve(t.dim),t.hotRgb=Ve(t.hot),t.bgRgb=Ve(t.bg||\\"#05070d\\"),t.lastRead=s}const d=Math.min((n-t.last)/1e3,.05);t.last=n;const u=Math.min(Math.max(0,s-t.lastReal)/1e3,.05);t.lastReal=s;const m=n/1e3,g=o.state,p=o.emoteT,M=null,w=Ds(g)?jr(g,p):null,x=0,k=0,b=1,I=Gn[g]??Gn.idle,A=he(),O=o.crystalActive&&g===\\"working\\"?1:0;t.crystal=A?O:t.crystal+(O-t.crystal)*Math.min(d*3,1),o.crystalActive!==t.crystalRaw&&(t.crystalRaw=o.crystalActive,o.crystalActive?t.crystalAt=n:t.answerAt=n);const S=t.crystal,v=t.cur;for(const y of Object.keys(v)){const U=I[y]+((Ur[y]??I[y])-I[y])*S;v[y]+=(U-v[y])*Math.min(d*4,1)}t.heat+=(0-t.heat)*Math.min(d*3,1);const q=A?ar():t.cinch.frame(n),xt=0;t.cinchGate=A?xt:t.cinchGate+(xt-t.cinchGate)*Math.min(d*3,1);const G=q?q.k*t.cinchGate:0,D=vn(G),pt=P(G),gt=q?q.lift*t.cinchGate:0,st=q&&!A?cr(q):{motes:[],arrival:0},C=A?0:t.flickerBoost*on(n-t.flickerAt),L=C*sn.glowSpill;er(t.calm,g===\\"listening\\",d);const V=1;t.a+=(v.sa*D.spin*V+0+0)*d,t.b+=(v.sb*D.spin*V+0)*d,t.meteorFollow=0,w?.gaze?t.gaze.look(w.gaze.x,w.gaze.y):t.gaze.free(),t.pointer.configure(c.options);const B=t.pointer.update(u),f=c.enabled&&Kr(g,M,c.priority,w)?B.weight:0,T=dr(n-t.sendoffAt,t.sendoffStrength);T.look>f?t.gaze.attract(t.sendoffDir.dx*.9,t.sendoffDir.dy*.8,T.look):t.gaze.attract(B.x,B.y,f);const et=c.options.trackHz??Un.trackHz;t.gaze.setResponse(Ce+(et-Ce)*Math.max(f,T.look)),t.eye=t.gaze.update(u),t.lid=Math.max(v.lidBase,t.blink.update(u,w?.suppressBlink??!1)),w&&(t.lid=Math.max(t.lid,w.lid)),t.lid=Math.max(t.lid,D.lid),q?.phase===\\"out\\"&&(t.lid=Math.max(t.lid,mt(q.u,.1,.65)*t.cinchGate)),t.wink=0,t.happy=Math.max(w?.happy??0,0);const z=l/2,{accRgb:Rt,dimRgb:Qe,hotRgb:Nt,bgRgb:qt,boost:Bt}=t,Mt=(qt[0]+qt[1]+qt[2])/3>128,Wt=t.heat,{wire:ut,core:Ft}=Sr(Wt,S),{cool:bt,coolCore:_t}=br(Rt),ne=yt(Rt,Nt,ut),jt=yt(Qe,[Nt[0]*.55,Nt[1]*.5,Nt[2]*.45],ut),Kt=ue(yt(Rt,Nt,ut),bt,S),Ze=yt(yt(Rt,Nt,ut),bt,S),ge=(1+v.breath*Math.sin(n/650)+0*v.breath*1.6)*(1+.035*T.exhale),se=l*.27*ge*v.scale*1,ot=se*D.scale,Vt=0,Je=0;let oe=0,me=0,Ae=0,Re=1,Z=1;w&&(oe=w.rot,me=w.tx*l,Ae=w.ty*l,Re=w.sx,Z=w.sy);const at=Math.cos(oe),$t=Math.sin(oe),Me=(y,U)=>{const $=(y-z)*Re,_=(U-z)*Z;return[z+me+$*at-_*$t,z+Ae+$*$t+_*at]};r.setTransform(h,0,0,h,0,0),r.clearRect(0,0,l,l);const rt=Er(n-t.noticeAt),Tt=gr(n-t.receiveAt),tn=b*1*(1-.7*k)*(1+3*x)*(t.haloBoost*v.glow*1*(.1+Wt*.16+v.breath*.6*(.5+.5*Math.sin(n/650)))+rt.strength*.3+T.glow*.22+Tt.glow*.2+(w?.glow??0)*.18+pt*.08*(.4+.6*st.arrival)+gt*.3+L*.5+We(t.calm,0)*.25*v.flat),Ie=r.createRadialGradient(z,z,0,z,z,l/2);Ie.addColorStop(0,Ws(Kt,tn)),Ie.addColorStop(1,Ws(Kt,0)),r.fillStyle=Ie,r.fillRect(0,0,l,l);const ve=Je+0+(w?.spin??0),no=Math.cos(t.a+ve),so=Math.sin(t.a+ve),oo=Math.cos(t.b+(w?.pitch??0)),ao=Math.sin(t.b+(w?.pitch??0)),$n=v.jitter*Math.sin(p*Math.PI)*.09,St=Lt.map(([y=0,U=0,$=0,_=0],ct)=>{const ft=y*no-_*so,zt=y*so+_*no,J=U*oo-$*ao,kt=U*ao+$*oo,nt=2.6/(2.6-zt*.55),Ht=ft*nt,nn=J*nt,Kn=3.4/(3.4-kt*nt*.5);let fo=z+Ht*Kn*ot*.5,po=z+nn*Kn*ot*.5;return $n>.001&&(fo+=ae(m*14+ct*3.1)*$n*ot,po+=ae(m*13+ct*5.7)*$n*ot),[fo,po,(nt+Kn)/2,zt]}),it=v.flat*v.flat*(3-2*v.flat);if(it>.001){const y=l*.4*ge;for(let U=0;U<16;U++){const $=fe[U],_=St[U];if($.ri===2){_[0]+=(z-_[0])*it,_[1]+=(z-_[1])*it;continue}const ct=Qa[$.ri]+$.k/$.n*Math.PI*2-Math.PI/2;_[0]+=(z+Math.cos(ct)*js[$.ri]*y-_[0])*it,_[1]+=(z+Math.sin(ct)*js[$.ri]*y-_[1])*it}}_a(Vt,Qr,St,z,ot,m,Bn),de.scale.fill(1),de.fade.fill(1),de.white.fill(0);const ro=0;Jr.fill(0);const io=[];if(xr(S,ke,St,z,ot,m,Qs),oe!==0||me!==0||Ae!==0||Re!==1||Z!==1)for(const y of St){const[U,$]=Me(y[0],y[1]);y[0]=U,y[1]=$}const Ee=ut,hi=1-P(S*1.6);for(let y=0;y<wt.length;y++){const[U,$]=wt[y],_=St[U],ct=St[$],ft=(_[2]+ct[2])/2-.9,zt=(1-Math.min(Bn[U]??0,Bn[$]??0)*.97)*b;let J=Math.max(.3,Math.min(.9,.35+ft*.5))*Bt;if(v.shimmer>0&&(J*=1-v.shimmer*.3*(.5+.5*Math.sin(n/240+y*2.7))),Vs[y])J+=(Math.min(1,.85*Bt)-J)*it;else if(J*=1-it,J*zt<.02){$e[y]=1;continue}if(J*=hi,_[3]>0&&ct[3]>0&&(J*=D.outer),J*=(1+.5*gt)*(1+.5*ro),J<.02){$e[y]=1;continue}$e[y]=0;const kt=Math.max(Math.max(0,Math.min(1,.5+(_[3]+ct[3])*.35)),it*.9),nt=C>0?C*an(y,n):0;if(Ye[y]=Math.max(kt,Math.min(1,nt*.8),ro,.6*x),He[y]=Math.min(1,J*(.85+.15*kt)*(1+.85*nt))*zt,Dn[y]=(Ee>.02||nt>.08)&&kt>.5?1:0,qe[y]=Math.min(1,J)*Math.max(Ee,nt*1.1)*.85*zt,Vs[y]&&it>.01){const Ht=We(t.calm,fe[U].ri)*it;Ht>.01&&(Ye[y]=Math.min(1,Ye[y]+Ht),He[y]=Math.min(1,He[y]*(1+.6*Ht)),Mt||(Dn[y]=1,qe[y]=Math.max(qe[y],Math.min(1,.75*Ht))))}Ys[y]=S,qs[y]=1/(1+.85*nt),Xs[y]=nt>0?Ee/Math.max(Ee,nt*1.1):1}for(let y=0;y<St.length;y++){const U=St[y],$=fe[y],_=y===ke.apexes[0]||y===ke.apexes[1],ct=!_&&$.ri===2,ft=($.ri===2?1-it:1)*(ct?1-S:1),zt=1+v.pulse*.6*Math.max(0,Math.sin(n/300+y*.8)),J=Math.max(Math.max(0,Math.min(1,.5+U[3]*.6)),it);$s[y]=J,Hs[y]=(2.1+.7*J)*zt*(l/280)*de.scale[y],Ln[y]=Math.min(1,Math.max(.65,Math.min(1,.6+(U[2]-.9)*.5))*Bt)*ft*de.fade[y]*b*(1+.4*gt);const kt=(Ft>.02||C>.2)&&J>.4&&ft>.5,nt=_?S:0;Ke[y]=kt||nt>.02?1:0,ee[y]=Math.max(kt?Math.max(Ft,C*.5)*ft:0,nt*ft);const Ht=ee[y];if(C>0&&Ht>0){const Te=Ft>.02&&J>.4&&ft>.5?Ft*ft:0;Wn[y]=Math.min(1,Math.max(Te,nt*ft)/Ht)}else Wn[y]=1;const nn=de.white[y];if(nn>.02&&(Ke[y]=1,ee[y]=Math.max(ee[y],nn*ft*b)),$.ri<2&&it>.01&&!Mt){const Te=We(t.calm,$.ri)*it;Te>.01&&(Ke[y]=1,ee[y]=Math.max(ee[y],Math.min(1,.85*Te)))}Ks[y]=S,Us[y]=_?1-S+S*Q.apexGlow:1-S}Ar({ctx:r,k:S,layout:ke,edges:Zr,pts:St,depth:Qs,ageSec:A?3:(n-t.crystalAt)/1e3,sinceAnswerMs:o.crystalActive?Number.POSITIVE_INFINITY:n-t.answerAt,colors:{dim:jt,cool:bt,coolCore:_t,boost:Bt}});const en=q?{ctx:r,frame:q,k:G,gate:t.cinchGate,c:z,R0:se,size:l,pts:St,still:A,colors:{dim:jt,bright:ne,boost:Bt}}:null;en&&lr(en,st.arrival);const Hn=Math.min(1.6,(Math.max(Ee,S*.55)+L)*t.haloBoost);Hn>.02&&(t.glow=zs(t.glow,e.width,e.height),Os(r,t.glow,{dpr:h,blurPx:_s(Hn,l,h),tint:ue(yt(Nt,[255,236,200],.3),_t,S*.7),alpha:Math.min(1,.9*Hn)},y=>Zs(y,St,null,1/Nn))),Zs(r,St,{dim:jt,bright:ne,cool:bt,coolCore:_t},1),r.globalAlpha=1,it>.01&&nr(r,t.calm,[Et[0],Et[1]],St,it,Mt?Rt:bt,Mt?Rt:_t,l/280),io.length>0&&Pa(r,io,{wire:ne,bg:qt,boost:Bt}),en&&hr(en,st.motes),rt.strength>.005&&(r.strokeStyle=Dt(Ze,.6*rt.strength),r.lineWidth=1.4*(l/280),r.beginPath(),r.arc(z,z,Math.min(l*.48,ot*(1.1+.65*rt.spread)),0,R),r.stroke());const Yn=yt(yt(Rt,Nt,Ft),bt,.4*S),qn=yt(Yn,[255,246,230],Math.min(.95,.45+L*.3)),co=1,ui=(1-Vt*.18)*v.eyeScale*1*1,lo=t.eye.x*ot*.1,ho=t.eye.y*ot*.08,fi=Math.sin(t.a)*ot*.05*(1-it),di=Math.sin(t.b*.8)*ot*.04*(1-it),uo=[];for(const y of[-1,1]){const U=Me(z+(y*ot*.34+lo+fi)*co,z+(-ot*.1+ho+di)*co);uo.push({side:y,...za(Vt,y,U),alpha:1,z:0})}const pi=y=>{const $=(1-Math.max(t.lid,y.side===1?t.wink:0))*v.eyeScale,_=ot*.085*ui*y.depthMul,ct=y.alpha*b,ft=r.createRadialGradient(y.x,y.y,0,y.x,y.y,_*3.2);if(ft.addColorStop(0,Dt(qt,.75)),ft.addColorStop(1,Dt(qt,0)),r.fillStyle=ft,r.beginPath(),r.arc(y.x,y.y,_*3.2,0,R),r.fill(),r.lineCap=\\"round\\",t.happy>.5)r.strokeStyle=Dt(qn,.95*ct),r.lineWidth=Math.max(1.4,_*.5),r.beginPath(),r.arc(y.x,y.y+_*.7,_*1.15,Math.PI*1.15,Math.PI*1.85),r.stroke();else if($<.12)r.strokeStyle=Dt(qn,.8*ct),r.lineWidth=Math.max(1.2,_*.4),r.beginPath(),r.moveTo(y.x-_,y.y),r.lineTo(y.x+_,y.y),r.stroke();else{const zt=_*1.35*Math.max(.1,$),J=_*(2.1+L*.5),kt=r.createRadialGradient(y.x,y.y,0,y.x,y.y,J);kt.addColorStop(0,Dt(qn,.95*ct)),kt.addColorStop(.45,Dt(Yn,.5*ct)),kt.addColorStop(1,Dt(Yn,0)),r.fillStyle=kt,r.beginPath(),r.arc(y.x,y.y,J,0,R),r.fill();const nt=c.pupilShift*(1-Vt);r.fillStyle=Dt([255,248,235],.95*ct),r.beginPath(),r.ellipse(y.x+lo*nt,y.y+ho*nt,_*.62,zt*.62,0,0,R),r.fill()}};for(const y of uo)pi(y);r.globalAlpha=1,w&&Ds(g)&&Vr({ctx:r})}function Js(t,e){const n=Math.round(e*(window.devicePixelRatio||1));return t.width===n&&t.height===n?!1:(t.width=n,t.height=n,!0)}const pe={sendoffFirstmate:.56,sendoffOrbit:.37,sendoffGlyph:.11,crewmateGlyph:.8,sendoffDelayMs:500,workingSpin:1.5},ni=qr();function si(t){return{state:\\"idle\\",busy:!1,phase:t,emoteT:0,variant:null,clip:\\"none\\",blendT:1,crystalActive:!1,folding:!1}}function jn(t,e){const n=t.trim();if(n[0]===\\"#\\"&&n.length>=7){const o=Number.parseInt(n.slice(1,7),16);return[o>>16&255,o>>8&255,o&255]}const s=n.match(/[\\\\d.]+/g);return s&&s.length>=3?[Number(s[0]),Number(s[1]),Number(s[2])]:e}function Ue(t,e){const n=getComputedStyle(t);return{accent:jn(n.getPropertyValue(\\"--wire-accent\\")||n.getPropertyValue(\\"--accent\\"),e?.accent??[127,220,255]),hot:jn(n.getPropertyValue(\\"--wire-hot\\")||n.getPropertyValue(\\"--hot\\"),e?.hot??[255,162,87]),quiet:jn(n.getPropertyValue(\\"--fg-3\\"),e?.quiet??[148,156,168]),boost:Number.parseFloat(n.getPropertyValue(\\"--wire-boost\\"))||1}}function Pe(t,e){const n=document.createElement(\\"canvas\\");return n.setAttribute(\\"aria-hidden\\",\\"true\\"),n.style.zIndex=String(e),n.style.width=\\"0px\\",n.style.height=\\"0px\\",t.append(n),n}function Xe(t,e){const n=`${e}px`;return t.style.width!==n&&(t.style.width=n,t.style.height=n),Js(t,e)}function Vn(t,e){const n=t.getContext(\\"2d\\");if(!n)return null;const s=window.devicePixelRatio||1;return n.setTransform(s,0,0,s,0,0),n.clearRect(0,0,e,e),n}class to{constructor(e){this.canvas=e}canvas;sim=null;since=performance.now();restyle(){this.sim&&(this.sim.lastRead=0)}sendoff(e,n,s,o){if(!this.sim)return;const a=Math.hypot(n,s)||1;this.sim.sendoffAt=e,this.sim.sendoffDir={dx:n/a,dy:s/a},this.sim.sendoffStrength=o}draw(e,n){const s=Xe(this.canvas,e);if(!this.sim||this.sim.size!==e||s){const o=this.sim;this.sim=ti(e,this.canvas,0,0),Js(this.canvas,e),o&&(this.sim.sendoffAt=o.sendoffAt,this.sim.sendoffDir=o.sendoffDir,this.sim.sendoffStrength=o.sendoffStrength)}ei(this.sim,this.canvas,n,n,si(n-this.since),0,0,ni)}}function oi(t){const e=new to(Pe(t,0));return{host:t,draw:n=>e.draw(t.clientWidth,n),restyle:()=>e.restyle()}}function ai(t){const e=Pe(t,0),n=Math.random()*1e3;let s=Math.random()*Math.PI*2,o=Number.NaN,a=null;return{host:t,draw(i,c){const r=t.clientWidth,h=r*pe.crewmateGlyph,l=Math.ceil(r*2);Xe(e,l);const d=Vn(e,l);d&&(a??=Ue(t),!c&&Number.isFinite(o)&&(s+=pe.workingSpin*Math.min((i-o)/1e3,.05)),o=i,ds(d,ri(0,0,h,s,n),l/2,l/2,a,i))},restyle(){a=Ue(t,a??void 0)}}}function ri(t,e,n,s,o){return{id:\\"crewmate\\",status:\\"working\\",phase:\\"orbiting\\",leaveMode:null,x:t,y:e,depth:1,size:n,alpha:1,unfold:1,spark:0,trail:[],work:1,spin:s,nudge:0,flash:0,flicker:0,seed:o}}function ii(t,e){const n=Pe(t,0),s=new to(Pe(t,1)),o=Pe(t,2),a=performance.now(),i=new Xa(a,{...kn,radius:lt.startRadiusPx},Math.random,\\"adaptive\\");i.spawn(\\"crewmate\\",\\"working\\",e?a:a+pe.sendoffDelayMs,e);let c=null;return{host:t,draw(r,h){const l=t.clientWidth,d=i.update(r,h);for(const M of i.takeCues())M.kind===\\"sendoff\\"&&s.sendoff(r,M.dx,M.dy,M.strength);s.draw(Math.round(l*pe.sendoffFirstmate),r),Xe(n,l),Xe(o,l);const u=Vn(n,l),m=Vn(o,l);if(!u||!m)return;c??=Ue(t);const g=l*pe.sendoffOrbit/lt.startRadiusPx,p=l*pe.sendoffGlyph/Pn;for(const M of d.crew){const w=M.depth>=.5||M.spark>.7?m:u,{streak:x,...k}=M;ds(w,{...k,x:M.x*g,y:M.y*g,size:M.size*p,trail:M.trail.map(b=>({x:b.x*g,y:b.y*g}))},l/2,l/2,c,r)}},restyle(){s.restyle(),c=Ue(t,c??void 0)}}}function ci(t){return t.offsetParent!==null&&getComputedStyle(t).visibility!==\\"hidden\\"}function li(t=document){const e=[...t.querySelectorAll(\\"[data-inf-stage]\\")];if(!e.length)return;for(const l of t.querySelectorAll(\\"[data-inf-stage-still]\\"))l.style.display=\\"none\\";const n=he(),s=[];for(const l of e){l.hidden=!1;const d=l.dataset.infStage;d===\\"firstmate\\"?s.push(oi(l)):d===\\"crewmate\\"?s.push(ai(l)):d===\\"sendoff\\"&&s.push(ii(l,n))}const o=new Set(s.map(l=>l.host));let a=0;const i=()=>{if(a=0,he())return;const l=performance.now();for(const d of s)o.has(d.host)&&ci(d.host)&&d.draw(l,!1);o.size&&(a=requestAnimationFrame(i))},c=()=>{if(he()){cancelAnimationFrame(a),a=0;const l=performance.now();for(const d of s)d.draw(l,!0)}else!a&&o.size&&(a=requestAnimationFrame(i))};if(typeof IntersectionObserver==\\"function\\"){const l=new IntersectionObserver(d=>{for(const u of d){const m=u.target;u.isIntersecting?o.add(m):o.delete(m)}c()});for(const d of s)l.observe(d.host)}typeof ResizeObserver==\\"function\\"&&new ResizeObserver(()=>{he()&&c()}).observe(t.body);const r=()=>{for(const l of s)l.restyle();he()&&c()};window.inf?.onTheme?.(r),window.matchMedia?.(\\"(prefers-reduced-motion: reduce)\\").addEventListener?.(\\"change\\",c),c()}li()})();"}');
+  const replay = /* @__PURE__ */ JSON.parse('{"style":".rp{display:grid;gap:var(--space-2);font-size:var(--text-sm);color:var(--fg-2);outline:none}.rp:focus-visible{box-shadow:var(--focus-ring);border-radius:var(--radius-m)}.rp-stage{border:1px solid var(--line-1);border-radius:var(--radius-m);background:var(--bg-1);overflow:hidden}.rp-stage canvas{display:block;inline-size:100%}.rp-title{color:var(--fg-1);font-size:14px}.rp-bar{display:flex;align-items:center;gap:var(--space-2)}.rp-bar button{font:inherit;line-height:1.5;color:var(--fg-2);background:none;border:1px solid var(--line-2);border-radius:var(--radius-s);padding:1px 10px;cursor:pointer;min-height:0}.rp-bar button:hover:not(:disabled){background:var(--bg-3)}.rp-bar button:focus-visible{box-shadow:var(--focus-ring);outline:none}.rp-bar button:disabled{opacity:.4;cursor:default}.rp-bar [aria-pressed=true]{color:var(--fg-1);background:var(--accent-dim);border-color:var(--accent)}.rp-bar input[type=range]{flex:1;min-inline-size:0;accent-color:var(--accent)}.rp-live{color:var(--fg-1);min-block-size:1.5em}.rp-live small{color:var(--fg-3);font:11px var(--font-mono);margin-inline-start:var(--space-2)}.rp-counts{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-3);margin:0;padding:0;list-style:none;font:11px var(--font-mono);color:var(--fg-3)}.rp-counts li{display:inline-flex;align-items:center;gap:6px}.rp-counts b{color:var(--fg-1);font-weight:500}.rp-keys{margin:0;font:11px var(--font-mono);color:var(--fg-3)}.rp-bad{color:var(--danger);margin:0}","script":"(function(){\\"use strict\\";const q=[\\"ok\\",\\"warn\\",\\"danger\\",\\"idle\\",\\"accent\\"],$=e=>typeof e==\\"object\\"&&e!==null&&!Array.isArray(e),T=e=>typeof e==\\"string\\"&&e.trim()!==\\"\\"&&e.length<=200,p={notObject:()=>\\"the file must be a JSON object.\\",version:()=>\'\\"version\\" must be 1, the shape this app draws.\',layout:()=>\'\\"layout\\" must be \\"grid\\" (a square per item) or \\"timeline\\" (a row per item over time).\',title:()=>\'\\"title\\" must be words of at most 200 characters.\',noItems:()=>\'\\"items\\" must list at least one item, each { \\"id\\": text, \\"label\\"?: text }.\',tooManyItems:(e,t,s)=>`a ${e} draws at most ${t} items and this file has ${s}${e===\\"timeline\\"?\'; use \\"layout\\": \\"grid\\" or replay a part of the run\':\\"\\"}.`,itemId:e=>`items[${e}] needs an \\"id\\" of words.`,itemLabel:e=>`items[${e}].label must be words of at most 200 characters.`,repeatedId:(e,t)=>`items[${e}] repeats the id \\"${t}\\".`,noStates:()=>\'\\"states\\" must name each state as \\"<key>\\": { \\"label\\": text, \\"tone\\": ... }.\',tooManyStates:e=>`\\"states\\" names at most 8 states and this file names ${e}.`,stateLabel:e=>`states.${e} needs a \\"label\\" of words.`,stateTone:e=>`states.${e}.tone must be one of ${q.join(\\", \\")}.`,initial:e=>`\\"initial\\" must name one of the states: ${e.join(\\", \\")}.`,noSteps:()=>\'\\"steps\\" must list at least one step, each { \\"label\\": text, \\"changes\\": [...] }.\',tooManySteps:e=>`a replay holds at most 5000 steps and this file has ${e}.`,stepLabel:e=>`steps[${e}] needs a \\"label\\" of words.`,stepChanges:e=>`steps[${e}] needs \\"changes\\", a list of { \\"item\\": id, \\"state\\": key }, possibly empty.`,changeItem:(e,t)=>`steps[${e}].changes[${t}].item must be the id of one of the items.`,changeState:(e,t,s)=>`steps[${e}].changes[${t}].state must name one of the states: ${s.join(\\", \\")}.`,notJson:e=>`not JSON: ${e}`};function Q(e){const t=f=>({problem:f});if(!$(e))return t(p.notObject());if(e.version!==1)return t(p.version());if(e.layout!==\\"grid\\"&&e.layout!==\\"timeline\\")return t(p.layout());if(e.title!==void 0&&!T(e.title))return t(p.title());const{items:s,states:a,steps:h}=e;if(!Array.isArray(s)||s.length===0)return t(p.noItems());const w=e.layout===\\"timeline\\"?400:1e4;if(s.length>w)return t(p.tooManyItems(e.layout,w,s.length));const b=new Set;for(const[f,l]of s.entries()){if(!$(l)||!T(l.id))return t(p.itemId(f));if(l.label!==void 0&&!T(l.label))return t(p.itemLabel(f));if(b.has(l.id))return t(p.repeatedId(f,l.id));b.add(l.id)}if(!$(a)||Object.keys(a).length===0)return t(p.noStates());const y=Object.keys(a);if(y.length>8)return t(p.tooManyStates(y.length));for(const f of y){const l=a[f];if(!$(l)||!T(l.label))return t(p.stateLabel(f));if(!q.includes(l.tone))return t(p.stateTone(f))}if(typeof e.initial!=\\"string\\"||!y.includes(e.initial))return t(p.initial(y));if(!Array.isArray(h)||h.length===0)return t(p.noSteps());if(h.length>5e3)return t(p.tooManySteps(h.length));for(const[f,l]of h.entries()){if(!$(l)||!T(l.label))return t(p.stepLabel(f));if(!Array.isArray(l.changes))return t(p.stepChanges(f));for(const[P,M]of l.changes.entries()){if(!$(M)||typeof M.item!=\\"string\\"||!b.has(M.item))return t(p.changeItem(f,P));if(typeof M.state!=\\"string\\"||!y.includes(M.state))return t(p.changeState(f,P,y))}}return{replay:e}}function Z(e){try{return Q(JSON.parse(e))}catch(t){return{problem:p.notJson(t instanceof Error?t.message:String(t))}}}class F{constructor(t){this.replay=t,this.keys=Object.keys(t.states),this.slot=new Map(this.keys.map((s,a)=>[s,a])),this.index=new Map(t.items.map((s,a)=>[s.id,a])),this.first=this.slot.get(t.initial)??0,this.states=new Uint8Array(t.items.length).fill(this.first),this.counts=this.keys.map(()=>0),this.counts[this.first]=t.items.length}replay;keys;states;counts;position=0;slot;index;first;goTo(t){const s=Math.max(0,Math.min(this.replay.steps.length,Math.trunc(t)));for((s<this.position||s>this.position+1)&&(this.states.fill(this.first),this.position=0);this.position<s;)this.apply(this.replay.steps[this.position++]);this.position=s,this.counts.fill(0);for(const a of this.states)this.counts[a]=(this.counts[a]??0)+1}apply(t){for(const s of t?.changes??[])this.states[this.index.get(s.item)??0]=this.slot.get(s.state)??0}}const O=window.inf,tt={ok:\\"✓\\",warn:\\"!\\",danger:\\"✕\\",idle:\\"○\\",accent:\\"●\\"},et=260,st=420,u=(e,t,s)=>{const a=document.createElement(e);return t&&(a.className=t),s!==void 0&&(a.textContent=s),a};function it(e){const t=getComputedStyle(document.body).getPropertyValue(e).trim(),s=Number.parseFloat(t);return Number.isFinite(s)?t.endsWith(\\"ms\\")?s:s*1e3:0}function ot(e,t){const s=new F(t),a=t.items.length,h=t.steps.length,w=s.keys,b=w.map(i=>t.states[i]?.tone??\\"idle\\"),y=u(\\"div\\",\\"rp\\");y.tabIndex=0,y.setAttribute(\\"role\\",\\"group\\"),y.setAttribute(\\"aria-label\\",t.title??\\"Replay\\"),t.title&&y.append(u(\\"div\\",\\"rp-title\\",t.title));const f=u(\\"div\\",\\"rp-stage\\"),l=u(\\"canvas\\");l.setAttribute(\\"aria-hidden\\",\\"true\\"),f.append(l);const P=u(\\"div\\",\\"rp-live\\");P.setAttribute(\\"role\\",\\"status\\");const M=u(\\"ul\\",\\"rp-counts\\"),J=u(\\"div\\",\\"rp-bar\\"),N=v(\\"Start\\",\\"⏮\\",\\"Start (Home)\\"),X=v(\\"Previous step\\",\\"‹\\",\\"Previous step (←)\\"),R=v(\\"Play\\",\\"▶\\",\\"Play once (Space)\\"),j=v(\\"Next step\\",\\"›\\",\\"Next step (→)\\"),W=v(\\"End\\",\\"⏭\\",\\"End (End)\\"),A=u(\\"input\\");A.type=\\"range\\",A.min=\\"0\\",A.max=String(h),A.step=\\"1\\",A.setAttribute(\\"aria-label\\",\\"Step\\"),J.append(N,X,R,j,W,A);const rt=u(\\"p\\",\\"rp-keys\\",\\"← → step · Home start · End end · Space play once\\");y.append(f,J,P,M,rt);function v(i,o,d){const n=u(\\"button\\",void 0,o);return n.type=\\"button\\",n.setAttribute(\\"aria-label\\",i),n.title=d,n}let I=[];const B=()=>{const i=getComputedStyle(document.body);I=b.map(o=>i.getPropertyValue(`--${o}`).trim()||\\"currentColor\\")},at=()=>getComputedStyle(document.body).getPropertyValue(\\"--fg-1\\").trim()||\\"currentColor\\",c={width:0,height:0,size:0,cols:0};function D(){const i=Math.max(120,Math.floor(f.clientWidth||600));if(c.width=i,t.layout===\\"grid\\"){const o=Math.max(3,Math.min(28,Math.floor(Math.sqrt(i*et/a))));c.size=o,c.cols=Math.max(1,Math.floor(i/o)),c.height=Math.ceil(a/c.cols)*o}else c.size=Math.max(1,Math.min(18,Math.floor(st/a))),c.height=Math.max(40,a*c.size)}let L;function G(){const i=u(\\"canvas\\");i.width=h+1,i.height=a;const o=i.getContext(\\"2d\\");if(!o)return;const d=o.createImageData(i.width,i.height),n=I.map(r=>{const m=u(\\"canvas\\").getContext(\\"2d\\");if(!m)return[128,128,128];m.fillStyle=r,m.fillRect(0,0,1,1);const[x=0,S=0,E=0]=m.getImageData(0,0,1,1).data;return[x,S,E]}),g=new F(t);for(let r=0;r<=h;r+=1){g.goTo(r);for(let m=0;m<a;m+=1){const[x=0,S=0,E=0]=n[g.states[m]??0]??[],Y=(m*i.width+r)*4;d.data[Y]=x,d.data[Y+1]=S,d.data[Y+2]=E,d.data[Y+3]=255}}return o.putImageData(d,0,0),i}const H=new Set;function z(){const i=window.devicePixelRatio||1;l.width=Math.floor(c.width*i),l.height=Math.floor(c.height*i),l.style.height=`${c.height}px`;const o=l.getContext(\\"2d\\");if(!o)return;o.setTransform(i,0,0,i,0,0),o.clearRect(0,0,c.width,c.height);const d=at();if(t.layout===\\"grid\\"){const{size:n,cols:g}=c,r=n>=6?1:0;for(let m=0;m<a;m+=1){const x=s.states[m]??0,S=m%g*n,E=Math.floor(m/g)*n;o.fillStyle=I[x]??\\"\\",o.strokeStyle=I[x]??\\"\\",b[x]===\\"idle\\"?(o.globalAlpha=.55,o.lineWidth=1,o.strokeRect(S+r+.5,E+r+.5,n-2*r-1,n-2*r-1),o.globalAlpha=1):b[x]===\\"accent\\"?(o.globalAlpha=.3,o.fillRect(S+r,E+r,n-2*r,n-2*r),o.globalAlpha=1,o.lineWidth=1.5,o.strokeRect(S+r+.75,E+r+.75,n-2*r-1.5,n-2*r-1.5)):o.fillRect(S+r,E+r,n-2*r,n-2*r),H.has(m)&&(o.strokeStyle=d,o.lineWidth=1.5,o.strokeRect(S+.75,E+.75,n-1.5,n-1.5))}}else if(L){o.imageSmoothingEnabled=!1,o.globalAlpha=.25,o.drawImage(L,0,0,L.width,L.height,0,0,c.width,c.height),o.globalAlpha=1;const n=Math.max(1,s.position+1);o.drawImage(L,0,0,n,L.height,0,0,n/(h+1)*c.width,c.height),o.fillStyle=d,o.fillRect(Math.min(c.width-2,n/(h+1)*c.width),0,2,c.height)}}function U(){const i=s.position===0?void 0:t.steps[s.position-1];P.replaceChildren(document.createTextNode(i?i.label:\\"Start: before the first step\\"),u(\\"small\\",void 0,`step ${s.position} of ${h}`)),M.replaceChildren(...w.map((o,d)=>{const n=u(\\"li\\");n.style.color=I[d]??\\"\\",n.append(u(\\"span\\",void 0,tt[b[d]??\\"idle\\"]),u(\\"b\\",void 0,String(s.counts[d]??0)));const g=u(\\"span\\",void 0,t.states[o]?.label??o);return g.style.color=\\"var(--fg-3)\\",n.append(g),n})),A.value=String(s.position),A.setAttribute(\\"aria-valuetext\\",`step ${s.position} of ${h}`),N.disabled=X.disabled=s.position===0,j.disabled=W.disabled=s.position===h}let k=0;function V(){k&&cancelAnimationFrame(k),k=0,R.setAttribute(\\"aria-pressed\\",\\"false\\"),R.textContent=\\"▶\\",R.setAttribute(\\"aria-label\\",\\"Play\\")}function C(i){const o=s.position;if(s.goTo(i),H.clear(),t.layout===\\"grid\\"&&s.position===o+1&&s.position>0){const d=new Map(t.items.map((n,g)=>[n.id,g]));for(const n of t.steps[s.position-1]?.changes??[])H.add(d.get(n.item)??0)}U(),z()}function _(i){V(),C(i)}function K(){if(k)return V();const i=it(\\"--dur-med\\");if(i===0)return _(h);s.position>=h&&C(0);const o=Math.max(1,Math.min(i*2,8e3/h)),d=s.position,n=performance.now();R.setAttribute(\\"aria-pressed\\",\\"true\\"),R.textContent=\\"❚❚\\",R.setAttribute(\\"aria-label\\",\\"Pause\\");const g=r=>{const m=Math.min(h,d+Math.floor((r-n)/o));if(m!==s.position&&C(m),m>=h)return V();k=requestAnimationFrame(g)};k=requestAnimationFrame(g)}N.addEventListener(\\"click\\",()=>_(0)),X.addEventListener(\\"click\\",()=>_(s.position-1)),j.addEventListener(\\"click\\",()=>_(s.position+1)),W.addEventListener(\\"click\\",()=>_(h)),R.addEventListener(\\"click\\",K),A.addEventListener(\\"input\\",()=>_(Number(A.value))),y.addEventListener(\\"keydown\\",i=>{const o=i.target instanceof HTMLButtonElement||i.target===A,n={ArrowRight:s.position+1,ArrowDown:s.position+1,ArrowLeft:s.position-1,ArrowUp:s.position-1,Home:0,End:h}[i.key];n!==void 0&&i.target!==A?(i.preventDefault(),_(n)):i.key===\\" \\"&&!o&&(i.preventDefault(),K())}),l.addEventListener(\\"pointermove\\",i=>{if(t.layout!==\\"grid\\")return;const o=l.getBoundingClientRect(),d=Math.floor((i.clientX-o.left)/c.size),g=Math.floor((i.clientY-o.top)/c.size)*c.cols+d,r=d<c.cols&&g>=0&&g<a?t.items[g]:void 0;l.title=r?`${r.label??r.id}: ${t.states[w[s.states[g]??0]??\\"\\"]?.label??\\"\\"}`:\\"\\"});function lt(){B(),t.layout===\\"timeline\\"&&(L=G()),D(),U(),z()}new ResizeObserver(()=>{const i=Math.floor(f.clientWidth);i&&i!==c.width&&(D(),z())}).observe(f),O?.onTheme?.(lt);for(const i of Array.from(e.children))i.tagName!==\\"SCRIPT\\"&&i.tagName!==\\"STYLE\\"&&(i.setAttribute(\\"hidden\\",\\"\\"),i.style.display=\\"none\\");e.append(y),B(),t.layout===\\"timeline\\"&&(L=G()),D(),C(h)}async function nt(e){const t=e?.closest(\\"figure\\"),s=t?.querySelector(\'script[type=\\"application/json\\"][src]\');if(!t||!s)return;const a=b=>{const y=u(\\"p\\",\\"rp-bad\\",`The replay data could not be read: ${b}`);t.append(y)};let h;try{if(!O?.data)throw new Error(\\"only a card can read its data file\\");h=await O.data(s.getAttribute(\\"src\\")??\\"\\")}catch(b){return a(b instanceof Error?b.message:String(b))}const w=Z(h);if(\\"problem\\"in w)return a(w.problem);ot(t,w.replay)}nt(document.currentScript)})();"}');
+  const sources = {
+    map,
+    stage,
+    replay
+  };
+  const APP_PART_SOURCES = sources;
+  const APP_ONLY_PARTS = ["stage"];
+  Object.keys(APP_PART_SOURCES).filter(
+    (name) => !APP_ONLY_PARTS.includes(name)
+  );
+  const REFERENCE = /<script data-inf-part="([a-z][a-z0-9-]*)"><\/script>/g;
+  function withAppParts(html) {
+    if (!html.includes("data-inf-part")) return html;
+    return html.replace(REFERENCE, (reference, name) => {
+      const part = Object.hasOwn(APP_PART_SOURCES, name) ? APP_PART_SOURCES[name] : void 0;
+      return part ? `<style>${part.style}</style><script>${part.script}<\/script>` : reference;
+    });
+  }
   const NON_COPY = /* @__PURE__ */ new Set(["script", "style", "template"]);
   const ELEMENT_TYPES = /* @__PURE__ */ new Set([
     Tag,
@@ -246503,8 +246759,8 @@ a:hover {
   .inf-pictures > figcaption { order: 1; flex: 0 0 100%; margin: 0 0 var(--space-2); }
   /* A demo (docs/card-authoring.md "Demo recordings"): its poster shows like
      any picture, and the bridge draws one Play button under it, with the
-     recording's length, which opens the viewer playing it. Nothing in the
-     body moves. */
+     recording's length, which opens the viewer playing it (an MP4 whose frame
+     names it gets the player below instead). */
   [data-inf-demo-play] {
     display: flex; align-items: center; gap: var(--space-2); width: max-content;
     margin: var(--space-2) 0 0; background: var(--bg-2);
@@ -246513,6 +246769,50 @@ a:hover {
     content: ""; flex: none; width: 0; height: 0;
     border-style: solid; border-width: 5px 0 5px 8px;
     border-color: transparent transparent transparent currentColor;
+  }
+  /* A demo MP4's player (docs/card-authoring.md "Demo recordings"): the
+     bridge draws the recording where its poster stood, with a bar of Play,
+     a seek bar, the time, the speed and Full screen under it. */
+  [data-inf-player] {
+    margin: var(--space-2) 0 0; border-radius: var(--radius-s);
+    background: var(--bg-1); overflow: hidden;
+    width: fit-content; max-width: 100%; min-width: min(100%, 22rem);
+  }
+  [data-inf-player] video { display: block; max-width: 100%; height: auto; background: var(--bg-1); }
+  [data-inf-player-bar] {
+    display: flex; align-items: center; gap: var(--space-2);
+    padding: var(--space-1) var(--space-2); background: var(--bg-2);
+    font-variant-numeric: tabular-nums;
+  }
+  [data-inf-player-bar] button { flex: none; min-width: 2.25rem; }
+  [data-inf-player-seek] { flex: 1 1 auto; min-width: 0; accent-color: var(--accent); }
+  [data-inf-player-time] { flex: none; color: var(--fg-2); }
+  /* The buttons' icons are drawn shapes, never glyphs: a play triangle, a pair
+     of bars for pause (the triangle again once it ended, its label says Replay)
+     and four corners for full screen. */
+  [data-inf-player-play]::before, [data-inf-player-full]::before {
+    content: ""; display: block; margin: 0 auto;
+  }
+  [data-inf-player-play]::before {
+    width: 0; height: 0; border-style: solid; border-width: 6px 0 6px 10px;
+    border-color: transparent transparent transparent currentColor;
+  }
+  [data-inf-player-play][data-state="playing"]::before {
+    width: 10px; height: 12px; border: 0;
+    background: linear-gradient(90deg, currentColor 0 3px, transparent 3px 7px, currentColor 7px 10px);
+  }
+  [data-inf-player-full]::before {
+    width: 12px; height: 12px;
+    background:
+      linear-gradient(currentColor, currentColor) 0 0 / 5px 2px,
+      linear-gradient(currentColor, currentColor) 0 0 / 2px 5px,
+      linear-gradient(currentColor, currentColor) 100% 0 / 5px 2px,
+      linear-gradient(currentColor, currentColor) 100% 0 / 2px 5px,
+      linear-gradient(currentColor, currentColor) 0 100% / 5px 2px,
+      linear-gradient(currentColor, currentColor) 0 100% / 2px 5px,
+      linear-gradient(currentColor, currentColor) 100% 100% / 5px 2px,
+      linear-gradient(currentColor, currentColor) 100% 100% / 2px 5px;
+    background-repeat: no-repeat;
   }
   /* A sound clip (docs/card-authoring.md "Sound clips"): the bridge draws a
      Listen button with the clip's length at the start of its figure, above

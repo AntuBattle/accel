@@ -12,6 +12,14 @@
  */
 
 export const MAX_DEMO_SECONDS = 30;
+/**
+ * How long a recording may run: a change story's stays at `MAX_DEMO_SECONDS`;
+ * a card body's recording runs as long as its size cap lets it, so it names
+ * no length (docs/card-authoring.md "Demo recordings").
+ */
+export type DemoLimits = { maxSeconds: number };
+export const STORY_DEMO_LIMITS: DemoLimits = { maxSeconds: MAX_DEMO_SECONDS };
+export const CARD_BODY_DEMO_LIMITS: DemoLimits = { maxSeconds: Number.POSITIVE_INFINITY };
 export const MAX_DEMO_FRAME_RATE = 30;
 export const MAX_DEMO_LONG_SIDE = 1920;
 export const MAX_DEMO_SHORT_SIDE = 1080;
@@ -365,22 +373,34 @@ export function aacTrack(bytes: Buffer, mdiaChildren: Box[], media: Box[]): { se
  */
 export function readDemoVideo(
   bytes: Buffer,
-  /** The longest it may run; a card's demo keeps the default, a crewmate's own recording is held to its own cap. */
-  maxSeconds: number = MAX_DEMO_SECONDS,
+  limits: DemoLimits = STORY_DEMO_LIMITS,
 ): DemoVideoRead {
   try {
-    return { ok: true, video: demoVideo(bytes, maxSeconds) };
+    if (bytes.length < 8 || bytes.toString("latin1", 4, 8) !== "ftyp") {
+      refuse("is not an MP4: it does not start with an ftyp box");
+    }
+    const top = boxes(bytes, 0, bytes.length);
+    return {
+      ok: true,
+      video: demoVideo(bytes, { top, media: top.filter((box) => box.type === "mdat") }, limits),
+    };
   } catch (error) {
     if (error instanceof Refusal) return { ok: false, reason: error.message };
     throw error;
   }
 }
 
-function demoVideo(bytes: Buffer, maxSeconds: number): DemoVideo {
-  if (bytes.length < 8 || bytes.toString("latin1", 4, 8) !== "ftyp") {
-    refuse("is not an MP4: it does not start with an ftyp box");
-  }
-  const top = boxes(bytes, 0, bytes.length);
+/**
+ * Where a file's boxes lie: its top-level boxes in `bytes`, and the media
+ * data boxes by their offsets in the file. For a whole file in memory the two
+ * agree; `readDemoVideoFile` holds only the boxes but the media data, whose
+ * samples are checked against file offsets alone.
+ */
+export type DemoLayout = { top: Box[]; media: Box[] };
+
+/** The boxes' own bytes: the whole file in memory, or its top-level boxes but the media data. */
+export function demoVideo(bytes: Buffer, layout: DemoLayout, limits: DemoLimits): DemoVideo {
+  const { top } = layout;
   const ftyp = top[0] as Box;
   need(ftyp, 8);
   const brands = [bytes.toString("latin1", ftyp.content, ftyp.content + 4)];
@@ -393,7 +413,7 @@ function demoVideo(bytes: Buffer, maxSeconds: number): DemoVideo {
   if (top.some((box) => FRAGMENTED.has(box.type))) {
     refuse("is a fragmented MP4: encode it as one plain .mp4 file (with -movflags +faststart)");
   }
-  const media = top.filter((box) => box.type === "mdat");
+  const { media } = layout;
   if (media.length === 0) refuse("is not a structurally valid MP4: it holds no media data");
   const moovBox = only(top, "moov", "movie box");
   const moov = boxes(bytes, moovBox.content, moovBox.end);
@@ -477,9 +497,9 @@ function demoVideo(bytes: Buffer, maxSeconds: number): DemoVideo {
 
   const seconds = Math.max(movie.duration / movie.timescale, track.duration / track.timescale);
   if (!(seconds > 0)) refuse("is not a structurally valid MP4: it states no duration");
-  if (seconds > maxSeconds) {
+  if (seconds > limits.maxSeconds) {
     refuse(
-      `runs ${seconds.toFixed(1)} seconds: a demo runs at most ${maxSeconds}, so trim it to the action`,
+      `runs ${seconds.toFixed(1)} seconds: a demo runs at most ${limits.maxSeconds}, so trim it to the action`,
     );
   }
   const stts = only(stbl, "stts", "time-to-sample table");

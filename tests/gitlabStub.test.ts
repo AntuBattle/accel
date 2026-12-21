@@ -8,7 +8,7 @@ import { GITLAB_PRIVATE_MEDIA_REFUSAL } from "../src/core/forge/providers/gitlab
 import { readGitLabOpenChanges } from "../src/core/forge/providers/gitlab/changes";
 import { GitLabForge } from "../src/core/forge/providers/gitlab/gitlabForge";
 import { ChangePresentations } from "../src/core/orchestrator/changePresentations";
-import type { MediaProbe } from "../src/core/pi/cardImages";
+import { type MediaProbe, probeBytes } from "../src/core/pi/cardImages";
 import { stageChangePresentation } from "../src/core/pi/changePresentation";
 import { openDatabase } from "../src/core/storage/db";
 import { seedTask } from "../src/core/tasks/seedTask";
@@ -778,7 +778,8 @@ describe("a saved story through the real GitLab forge and the stand-in", () => {
       projectText: "Closes #24",
     };
     // The host's isolated player decodes what the recording's boxes state, as for a sound recording.
-    const probe: MediaProbe = async ({ bytes }) => {
+    const probe: MediaProbe = async (recording) => {
+      const bytes = await probeBytes(recording);
       const read = readDemoVideo(bytes);
       return read.ok
         ? { ok: true, ...read.video }

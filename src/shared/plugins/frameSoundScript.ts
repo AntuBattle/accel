@@ -43,6 +43,8 @@ export const FRAME_SOUND_SCRIPT = `  // A clip's length as the strip's clock sho
         var at = event.currentTarget.closest("figure[data-inf-sound]");
         if (!at) return;
         var caption = at.querySelector("figcaption");
+        // One sound plays at a time: a recording playing beside a clip stops.
+        pauseAllPlayers(null);
         post({
           type: "sound",
           src: at.getAttribute("data-inf-sound") || "",

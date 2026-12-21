@@ -94,10 +94,10 @@ import {
   MERGE_CARD_FILES,
   PLAN_STEPS_IN_BODY,
   pastCardFor,
+  readsKinds,
   SENT_FILES,
   SENT_PICTURES,
   threadAnswerFor,
-  withoutFileKinds,
 } from "./cardCompatibility";
 import { describeCatchUp, watchCatchUp } from "./catchUpLog";
 import type { Client, Run } from "./connectionState";
@@ -1074,8 +1074,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           channel === "inf:cards:list"
             ? legacyCardSnapshot(value, client.cardReads)
             : threadAnswerFor(channel, value, client.cardReads, client.sharedCards);
-        const kinds =
-          client.cardReads.fileKinds || !carriesFileKinds(channel) ? read : withoutFileKinds(read);
+        const kinds = carriesFileKinds(channel) ? readsKinds(client.cardReads, read) : read;
         reply({
           ok: true,
           value: client.role === "view" ? terminalStepFor(kinds, terminalReadsOf(client)) : kinds,

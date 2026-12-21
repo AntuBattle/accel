@@ -164,8 +164,8 @@ export const FRAME_BASE_STYLE = `
   .inf-pictures > figcaption { order: 1; flex: 0 0 100%; margin: 0 0 var(--space-2); }
   /* A demo (docs/card-authoring.md "Demo recordings"): its poster shows like
      any picture, and the bridge draws one Play button under it, with the
-     recording's length, which opens the viewer playing it. Nothing in the
-     body moves. */
+     recording's length, which opens the viewer playing it (an MP4 whose frame
+     names it gets the player below instead). */
   [data-inf-demo-play] {
     display: flex; align-items: center; gap: var(--space-2); width: max-content;
     margin: var(--space-2) 0 0; background: var(--bg-2);
@@ -174,6 +174,50 @@ export const FRAME_BASE_STYLE = `
     content: ""; flex: none; width: 0; height: 0;
     border-style: solid; border-width: 5px 0 5px 8px;
     border-color: transparent transparent transparent currentColor;
+  }
+  /* A demo MP4's player (docs/card-authoring.md "Demo recordings"): the
+     bridge draws the recording where its poster stood, with a bar of Play,
+     a seek bar, the time, the speed and Full screen under it. */
+  [data-inf-player] {
+    margin: var(--space-2) 0 0; border-radius: var(--radius-s);
+    background: var(--bg-1); overflow: hidden;
+    width: fit-content; max-width: 100%; min-width: min(100%, 22rem);
+  }
+  [data-inf-player] video { display: block; max-width: 100%; height: auto; background: var(--bg-1); }
+  [data-inf-player-bar] {
+    display: flex; align-items: center; gap: var(--space-2);
+    padding: var(--space-1) var(--space-2); background: var(--bg-2);
+    font-variant-numeric: tabular-nums;
+  }
+  [data-inf-player-bar] button { flex: none; min-width: 2.25rem; }
+  [data-inf-player-seek] { flex: 1 1 auto; min-width: 0; accent-color: var(--accent); }
+  [data-inf-player-time] { flex: none; color: var(--fg-2); }
+  /* The buttons' icons are drawn shapes, never glyphs: a play triangle, a pair
+     of bars for pause (the triangle again once it ended, its label says Replay)
+     and four corners for full screen. */
+  [data-inf-player-play]::before, [data-inf-player-full]::before {
+    content: ""; display: block; margin: 0 auto;
+  }
+  [data-inf-player-play]::before {
+    width: 0; height: 0; border-style: solid; border-width: 6px 0 6px 10px;
+    border-color: transparent transparent transparent currentColor;
+  }
+  [data-inf-player-play][data-state="playing"]::before {
+    width: 10px; height: 12px; border: 0;
+    background: linear-gradient(90deg, currentColor 0 3px, transparent 3px 7px, currentColor 7px 10px);
+  }
+  [data-inf-player-full]::before {
+    width: 12px; height: 12px;
+    background:
+      linear-gradient(currentColor, currentColor) 0 0 / 5px 2px,
+      linear-gradient(currentColor, currentColor) 0 0 / 2px 5px,
+      linear-gradient(currentColor, currentColor) 100% 0 / 5px 2px,
+      linear-gradient(currentColor, currentColor) 100% 0 / 2px 5px,
+      linear-gradient(currentColor, currentColor) 0 100% / 5px 2px,
+      linear-gradient(currentColor, currentColor) 0 100% / 2px 5px,
+      linear-gradient(currentColor, currentColor) 100% 100% / 5px 2px,
+      linear-gradient(currentColor, currentColor) 100% 100% / 2px 5px;
+    background-repeat: no-repeat;
   }
   /* A sound clip (docs/card-authoring.md "Sound clips"): the bridge draws a
      Listen button with the clip's length at the start of its figure, above

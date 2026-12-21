@@ -7,7 +7,7 @@ import {
   movingBoxBytes,
   mp4,
 } from "../../tests/helpers/mp4Fixture";
-import { readDemoVideo } from "./videoFormat";
+import { CARD_BODY_DEMO_LIMITS, readDemoVideo } from "./videoFormat";
 
 function reason(bytes: Buffer): string {
   const read = readDemoVideo(bytes);
@@ -99,6 +99,18 @@ describe("readDemoVideo", () => {
       /is 2560 × 1440: a demo is at most 1920 × 1080/,
     );
     expect(reason(mp4({ width: 1200, height: 1200 }))).toMatch(/is 1200 × 1200/);
+  });
+
+  // The captain: "I want to be able to play the video" - a card body's recording may run past a change story's 30 s.
+  it("lets a card body's recording run as long as it likes while a change story's stays at 30 seconds", () => {
+    const long = mp4({ seconds: 120 });
+    expect(reason(long)).toMatch(/runs 120.0 seconds: a demo runs at most 30/);
+    const read = readDemoVideo(long, CARD_BODY_DEMO_LIMITS);
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.video.durationMs).toBe(120_000);
+    // The other limits stay: a long recording is no larger in size or rate.
+    const fast = readDemoVideo(mp4({ seconds: 120, fps: 60 }), CARD_BODY_DEMO_LIMITS);
+    expect(fast.ok).toBe(false);
   });
 
   it("refuses samples that lie outside the media data", () => {

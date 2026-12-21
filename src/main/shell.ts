@@ -912,8 +912,13 @@ export class Shell {
         fetchTypeface: (fileName: string) => view.typeface(fileName),
       };
     }
-    if (mode?.kind === "beside") return { root: mode.beside.crewmatesDir() };
-    return { root: mode?.kind === "home" ? mode.core.paths.crewmatesDir : "" };
+    // A recording too large to have come home is asked of the home, which reads it where it was made.
+    const fetchMedia = async (fileName: string, offset: number, length: number) => {
+      const piece = await this.dispatch("inf:cards:media", [fileName, offset, length]);
+      return { data: new Uint8Array(Buffer.from(piece.data, "base64")), size: piece.size };
+    };
+    if (mode?.kind === "beside") return { root: mode.beside.crewmatesDir(), fetchMedia };
+    return { root: mode?.kind === "home" ? mode.core.paths.crewmatesDir : "", fetchMedia };
   }
 
   /**

@@ -114,7 +114,15 @@ export function cardMediaHandlers(services: CoreServices): MediaHandlers {
       try {
         handle = await open(path, "r");
       } catch {
-        throw new Error("No card recording has that name.");
+        // A recording too large to come home stays on the computer that made it.
+        const kept = await services.cardFiles.mediaPiece(name, offset, length).catch(() => {
+          throw new Error("No card recording has that name.");
+        });
+        return {
+          contentType: recording.contentType,
+          size: kept.size,
+          data: kept.data.toString("base64"),
+        };
       }
       try {
         const { size } = await handle.stat();

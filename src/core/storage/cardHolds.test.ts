@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { encodePng } from "../../../tests/e2e/pictureFixtures";
 import { movingBoxBytes } from "../../../tests/helpers/mp4Fixture";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { type MediaProbe, verifyCardImages } from "../pi/cardImages";
+import { type MediaProbe, probeBytes, verifyCardImages } from "../pi/cardImages";
 import { readSoundClip } from "../soundFormat";
 import { readDemoVideo } from "../videoFormat";
 import { taskCardRowsWithHolds } from "./cardHolds";
@@ -21,7 +21,8 @@ const sha256 = (bytes: Buffer | string) => createHash("sha256").update(bytes).di
  * The host's probe as each kept file's own bytes state it: the real one
  * plays it in a window, which this layer has none of.
  */
-const probe: MediaProbe = async ({ bytes, contentType }) => {
+const probe: MediaProbe = async ({ contentType, ...recording }) => {
+  const bytes = await probeBytes(recording);
   if (contentType.startsWith("audio/")) {
     const read = readSoundClip(bytes);
     return read.ok

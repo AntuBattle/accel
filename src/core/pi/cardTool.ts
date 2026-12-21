@@ -1296,7 +1296,12 @@ async function emitCard(
   // Pictures are markup (card pictures, phase 2): every <img> naming a
   // working-copy path is verified, copied under the task and rewritten
   // before the lint reads the card, so the lint never sees a path.
-  const { body, pictures } = await verifyCardImages(sourceBody, options.pictures);
+  const { body, pictures } = await verifyCardImages(
+    sourceBody,
+    options.pictures,
+    undefined,
+    "card",
+  );
   // Files for the captain are kept where the crewmate runs; the card holds their references.
   const files = firstmate ? [] : await keepCardFiles(params.files ?? [], options.files);
   const planParts =

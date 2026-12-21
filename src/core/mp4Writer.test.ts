@@ -45,7 +45,7 @@ describe("writeDemoMp4", () => {
     ).toThrow(/key picture/);
   });
 
-  it("writes a recording past a card demo's 30 seconds that holds to a longer cap only when given one", () => {
+  it("writes a recording past a change story demo's 30 seconds that holds to a longer cap only when given one", () => {
     // 31 seconds at 24 a second from the real recording's pictures, repeated: structure, not picture, is read.
     const samples = Array.from(
       { length: 31 * 24 },
@@ -54,7 +54,7 @@ describe("writeDemoMp4", () => {
     const out = writeDemoMp4({ ...MOVING_BOX, fps: 24, avcC: real.avcC, samples });
     const refused = readDemoVideo(out);
     expect(!refused.ok && refused.reason).toMatch(/runs 31\.0 seconds: a demo runs at most 30/);
-    const longer = readDemoVideo(out, 600);
+    const longer = readDemoVideo(out, { maxSeconds: 600 });
     expect(longer.ok && longer.video.durationMs).toBe(31_000);
   });
 });

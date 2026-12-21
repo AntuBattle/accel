@@ -21,8 +21,14 @@ export const useCardSound = create<{
   demo: boolean;
 }>(() => ({ sound: null, playing: false, demo: false }));
 
-export function setDemoSounding(on: boolean): void {
-  useCardSound.setState({ demo: on });
+/** The players with sound now, each by its own key: one stopping never un-hushes another. */
+const soundingDemos = new Set<unknown>();
+
+/** `owner` is a player's own key (a frame, the viewer); it must say `false` when it goes. */
+export function setDemoSounding(owner: unknown, on: boolean): void {
+  if (on) soundingDemos.add(owner);
+  else soundingDemos.delete(owner);
+  useCardSound.setState({ demo: soundingDemos.size > 0 });
 }
 
 let presses = 0;

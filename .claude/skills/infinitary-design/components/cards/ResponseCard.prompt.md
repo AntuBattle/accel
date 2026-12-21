@@ -129,11 +129,15 @@ A click on any picture, or on a group's `+N` tile, opens the picture viewer over
 
 **A demo.**
 A `figure[data-inf-demo]` is a recording of the app being used, where the motion is the point: a body shows only its poster, a still from the recording, sized like any picture, with its `figcaption` under it.
-Between the two the frame draws one Play button: `Play · 12 s` with a small play triangle before it, in the body's own button look (`--text-sm` in `--fg-1`, a `--line-2` border, `--radius-m`) on `--bg-2`, `--space-2` under the poster, at its content's width, with the body's focus ring.
+Between the two a GIF's frame draws one Play button: `Play · 12 s` with a small play triangle before it, in the body's own button look (`--text-sm` in `--fg-1`, a `--line-2` border, `--radius-m`) on `--bg-2`, `--space-2` under the poster, at its content's width, with the body's focus ring.
 Its name says the length in words: "Play the demo, 12 seconds".
 A demo that keeps its sound - only one about something that needs to be heard - says so before the press: `Play · 12 s · sound`, named "Play the demo with sound, 12 seconds".
 The button opens the viewer playing the recording; the poster, as a picture would, opens the viewer resting on the poster.
-Nothing in the body moves: the recording plays only in the viewer, and only on that press.
+An MP4 demo plays in the body: the bridge draws a player where the Play button stood, one row under the poster of a `<video>` resting on that poster, in the body's own button look: Play or Pause, a seek bar in `--accent`, the time in mono `--text-xs` / `--fg-3` (`0:04 / 0:12`), a speed button (`1x`, stepping 0.5x, 1x, 1.5x, 2x) and Full screen, which opens the viewer at the same moment.
+The player is one Tab stop with the body's focus ring, and each control is a stop of its own; while it has focus `Space` or `K` plays and pauses, `←` `→` seek 5 seconds, `J` `L` 10, `,` `.` step one frame when paused, `Home` `End` go to the start and the end, and `F` opens Full screen.
+Nothing plays on arrival or on a scroll, and it never loops: only a press plays it, one pass, and the window hidden or the card leaving the front pauses it; one with sound stops any other sound.
+A body whose policy cannot play it keeps today's Play button, `Play · 12 s`, which opens the viewer.
+An outside video, YouTube or any address, is never drawn: it is a link to the default browser.
 A GIF demo, the fallback when no MP4 could be made, shows the same poster and the same Play button; the GIF itself never loads in the body.
 A card carrying a settle effect or a validated review shows the host-rendered `.inf-facts` strip that the body never repeats: the card's foot (INF-3709's plan, after the captain found eleven equal cells beside the buttons too much, with no arrangement).
 The foot is at most three parts, each the card's full width: the status line, what needs the captain, and the buttons row.

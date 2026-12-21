@@ -170,6 +170,8 @@ export type FrameMountSpec = {
    * no Listen button.
    */
   onSound?: (sound: FrameSound) => void;
+  /** The card's own player started (true) or stopped a recording that keeps its sound. */
+  onSounding?: (on: boolean) => void;
   /**
    * The task keys a card body or a task's record writes that name recorded
    * tasks (FI3-594, FI3-1271): pushed to every document after its `ready`
@@ -182,6 +184,11 @@ export type FrameMountSpec = {
    * (INF-7045), where a panel's words stay as written.
    */
   addresses?: true;
+  /**
+   * A card body's mount whose policy names the card's own recordings
+   * (`frameCsp`): the bridge draws a player in each MP4 figure.
+   */
+  recordings?: true;
   /**
    * The one of those keys a rest elsewhere in the window lights (INF-237),
    * or null: pushed with the keys and again to every new document.
@@ -722,7 +729,8 @@ export class FrameController {
           this.spec.onEscape ||
           this.spec.onExpand ||
           this.spec.onSound ||
-          this.spec.addresses
+          this.spec.addresses ||
+          this.spec.recordings
         ) {
           this.port.post({
             fm: V,
@@ -732,6 +740,7 @@ export class FrameController {
             ...(this.spec.onExpand ? { expand: true as const } : {}),
             ...(this.spec.onSound ? { sound: true as const } : {}),
             ...(this.spec.addresses ? { addresses: true as const } : {}),
+            ...(this.spec.recordings ? { recordings: true as const } : {}),
           });
         }
         if (this.spec.taskKeys) {
@@ -921,9 +930,13 @@ export class FrameController {
           durationMs,
           play,
           sound: message.sound === true,
+          ...(message.at !== undefined ? { at: message.at } : {}),
         });
         return;
       }
+      case "sounding":
+        this.spec.onSounding?.(message.on);
+        return;
       case "sound": {
         const { src, caption, durationMs } = message;
         this.spec.onSound?.({ src, caption, durationMs });

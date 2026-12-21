@@ -5,6 +5,7 @@ import { allowanceOfferOf } from "@shared/captainAllowances";
 import { cardPictureFiles } from "@shared/cardPictures";
 import {
   type Card,
+  type CardDemo,
   type CardMutation,
   MERGE_NOT_NOW_ID,
   type MergeEffect,
@@ -162,6 +163,21 @@ export type CrewmateCardsHost = PlanEventCheck & {
 };
 
 /**
+ * A recording too large to have come home (`CardDemo.path`) is held by the computer the task
+ * runs on, which the home names itself: a computer a crewmate claimed is dropped.
+ */
+export function withKeptRecordingsOn<Picture extends { demo?: CardDemo }>(
+  pictures: readonly Picture[],
+  heldOn: { computer?: string },
+): Picture[] {
+  return pictures.map((picture) => {
+    if (!picture.demo?.path) return picture;
+    const { computer: _claimed, ...demo } = picture.demo;
+    return { ...picture, demo: { ...demo, ...heldOn } };
+  });
+}
+
+/**
  * A crewmate's own cards as the crew takes them (docs/card-authoring.md,
  * docs/card-threads.md "Shared cards"): its emit_card - its own card, or a
  * contribution to someone else's - the completion card the host finishes
@@ -219,6 +235,8 @@ export class CrewmateCards {
     // A computer from before shared cards would read the typed result as
     // its own card shown: it is refused before anything is written.
     const machine = this.host.machineOf(task.id);
+    // What a kept copy says of where it lies: nothing on the home itself.
+    const heldOn = machine === LOCAL_MACHINE_ID ? {} : { computer: machine };
     if (input.files?.length) {
       if (target.kind !== "new" && target.kind !== "own")
         throw new Error(
@@ -227,10 +245,11 @@ export class CrewmateCards {
       // The home names the computer holding each kept copy: the one this task runs on.
       input = {
         ...input,
-        files: input.files.map(({ computer: _claimed, ...file }) =>
-          machine === LOCAL_MACHINE_ID ? file : { ...file, computer: machine },
-        ),
+        files: input.files.map(({ computer: _claimed, ...file }) => ({ ...file, ...heldOn })),
       };
+    }
+    if (input.pictures?.some((picture) => picture.demo?.path)) {
+      input = { ...input, pictures: withKeptRecordingsOn(input.pictures, heldOn) };
     }
     if (
       target.kind !== "new" &&

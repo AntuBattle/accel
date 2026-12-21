@@ -34233,6 +34233,16 @@
                       "sha256": {
                         "type": "string",
                         "pattern": "^[0-9a-f]{64}$"
+                      },
+                      "path": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096
+                      },
+                      "computer": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
                       }
                     },
                     "required": [
@@ -36025,6 +36035,16 @@
                         "sha256": {
                           "type": "string",
                           "pattern": "^[0-9a-f]{64}$"
+                        },
+                        "path": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        },
+                        "computer": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
                         }
                       },
                       "required": [
@@ -141423,6 +141443,16 @@
                             "sha256": {
                               "type": "string",
                               "pattern": "^[0-9a-f]{64}$"
+                            },
+                            "path": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 4096
+                            },
+                            "computer": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
                             }
                           },
                           "required": [
@@ -145524,6 +145554,16 @@
                             "sha256": {
                               "type": "string",
                               "pattern": "^[0-9a-f]{64}$"
+                            },
+                            "path": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 4096
+                            },
+                            "computer": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
                             }
                           },
                           "required": [
@@ -146950,6 +146990,16 @@
                                 "sha256": {
                                   "type": "string",
                                   "pattern": "^[0-9a-f]{64}$"
+                                },
+                                "path": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 4096
+                                },
+                                "computer": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 128
                                 }
                               },
                               "required": [
@@ -163569,6 +163619,16 @@
                       "sha256": {
                         "type": "string",
                         "pattern": "^[0-9a-f]{64}$"
+                      },
+                      "path": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096
+                      },
+                      "computer": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
                       }
                     },
                     "required": [

@@ -441,7 +441,7 @@ The pair is what a card's demo figure takes (`docs/card-authoring.md`, "Demo rec
 - **The file.**
   Silent H.264 at 24 frames a second, constant, at the page's size up to 1280×800, scaled down past that, with even sides.
   The core samples the newest picture on a clock that counts only the time a picture was being recorded, so a page that stands still repeats its last picture at the same rate and a stretch that was paused is not in the video.
-  A small muxer (`src/core/mp4Writer.ts`) writes one plain, non-fragmented MP4 with its index first, and the file must pass `readDemoVideo`, with the recording's own ten-minute cap in place of a card demo's 30 seconds, and the media probe before it lands; a recording past 30 seconds is saved whole and `record stop` says a card's demo figure takes at most 30.
+  A small muxer (`src/core/mp4Writer.ts`) writes one plain, non-fragmented MP4 with its index first, and the file must pass `readDemoVideo`, with the recording's own ten-minute cap in place of a change story demo's 30 seconds, and the media probe before it lands; a recording past 30 seconds is saved whole and `record stop` says a change story's demo takes at most 30 seconds while a card body's recording may run longer.
   Nothing uploads, and nothing in the file or the command reaches a network.
 - **The encoder.**
   WebCodecs in a hidden, sandboxed window of the app's own Chromium (`src/main/demoEncoder.ts`), closed as the media probe's is: no preload, no app bridge, an in-memory session that refuses every permission, download and request but its own page, whose policy allows no request at all; the host takes the encoded samples out of it every half second.

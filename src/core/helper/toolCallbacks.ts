@@ -225,6 +225,15 @@ export function toolCallbacks(
               `Card sound refused: ${HOME.the} runs an older Accel that cannot play a card's sound clips; say it in words until it is updated.`,
             );
           }
+          // A recording kept here is read by the home from this computer (`card-kept-recordings.md`).
+          if (
+            card.pictures?.some((picture) => picture.demo?.path) &&
+            !listsChange(options.homeChanges?.() ?? null, contractChange("card-kept-recordings"))
+          ) {
+            throw new Error(
+              `Card recording refused: ${HOME.the} runs an older Accel that cannot read a recording kept on this computer; keep it within 16 MB or wait until it is updated.`,
+            );
+          }
           if (
             (card.planParts?.length ?? 0) > OLDER_HOME_PLAN_PARTS_MAX &&
             !listsChange(options.homeChanges?.() ?? null, PLAN_PARTS_UNCAPPED)

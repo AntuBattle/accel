@@ -1,3 +1,4 @@
+import { Parser } from "htmlparser2";
 import { SPELLINGS } from "./codeNames";
 import { APP_FRAME_SCHEME } from "./csp";
 import { DRAWING_SOURCE_PREFIX } from "./plugins/bridge";
@@ -411,7 +412,7 @@ export function cardSoundNames(body: string): string[] {
 }
 
 /** A `data-inf-demo` the host wrote, or one in another spelling (`@shared/codeNames`). */
-const DEMO_SOURCE = new RegExp(`data-(?:${SPELLINGS.join("|")})-demo="([^"]*)"`, "g");
+const DEMO_ATTRIBUTE = new RegExp(`^data-(?:${SPELLINGS.join("|")})-demo$`);
 
 /** Whether the viewer may play a recording a frame named (`playableDemoKind`). */
 export function isPlayableDemoSource(src: string): boolean {
@@ -425,11 +426,22 @@ export function isPlayableDemoSource(src: string): boolean {
  */
 export function demoSources(body: string): Set<string> {
   const found = new Set<string>();
-  // In either spelling of the hook (`@shared/codeNames`).
-  for (const match of body.matchAll(DEMO_SOURCE)) {
-    const src = match[1] ?? "";
-    if (isPlayableDemoSource(src)) found.add(src);
-  }
+  // Read as the card check reads a body (`verifyCardImages`): a figure counts only where the
+  // card check finds one, so the same words in prose, a comment, a script, a quoted attribute
+  // or a text-only element such as a textarea or title name nothing.
+  const parser = new Parser(
+    {
+      onopentag(name, attribs) {
+        if (name !== "figure") return;
+        for (const [attribute, src] of Object.entries(attribs)) {
+          if (DEMO_ATTRIBUTE.test(attribute) && isPlayableDemoSource(src)) found.add(src);
+        }
+      },
+    },
+    { decodeEntities: true },
+  );
+  parser.write(body);
+  parser.end();
   return found;
 }
 

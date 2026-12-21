@@ -105,6 +105,8 @@ export type ViewerDemo = {
   play: boolean;
   /** The host's mark that the recording keeps a sound track: playing it calls `onSound`. */
   sound?: boolean | undefined;
+  /** Seconds into an MP4 it opens at: where the card's own player stood when Full screen was pressed. */
+  at?: number | undefined;
 };
 
 /**
@@ -837,6 +839,7 @@ export function PictureViewer({
             onLoadedMetadata={(event) => {
               const video = event.currentTarget;
               if (Number.isFinite(video.duration)) setLength(video.duration);
+              if (demo.at && demo.at < video.duration) video.currentTime = demo.at;
               if (video.videoWidth > 0 && video.videoHeight > 0) {
                 setRecorded({ width: video.videoWidth, height: video.videoHeight });
               }

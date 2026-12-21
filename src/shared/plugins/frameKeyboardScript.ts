@@ -89,7 +89,9 @@ export const FRAME_KEYBOARD_SCRIPT = `  // The keyboard rests on a key as the po
     var target = document.activeElement || document.body;
     if (!target) return;
     var init = { key: key, code: key, bubbles: true, cancelable: true, composed: true };
-    var unused = target.dispatchEvent(new KeyboardEvent("keydown", init));
+    var down = new KeyboardEvent("keydown", init);
+    bridgeMade.add(down);
+    var unused = target.dispatchEvent(down);
     target.dispatchEvent(new KeyboardEvent("keyup", init));
     if (unused && key !== "Escape") moveTheBrowsersWay(target, key);
   }

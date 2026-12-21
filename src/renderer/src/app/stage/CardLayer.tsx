@@ -128,6 +128,9 @@ import {
 } from "./viewColumns";
 import { listSlides, slideList, useViewTurn, viewStageMove } from "./viewTurn";
 
+/** The picture viewer is one player with sound at most; its own key in the hush. */
+const viewerSoundOwner = {};
+
 /** Depth's one move: the stack's page duration, for its scale and its fade alike. */
 const DEPTH_EASE = "opacity var(--dur-page) var(--ease-out), scale var(--dur-page) var(--ease-out)";
 
@@ -1636,7 +1639,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           noteCardId={viewing.noteCardId}
           lit={viewing.mark}
           onSound={stopAnyCardSound}
-          onSounding={setDemoSounding}
+          onSounding={(on) => setDemoSounding(viewerSoundOwner, on)}
           onClose={() => {
             setViewer(null);
             giveFocusBack(viewing.opener);
