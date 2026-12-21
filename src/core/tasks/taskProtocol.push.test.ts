@@ -690,7 +690,10 @@ describe("a board pushed from nothing", () => {
     // Five writes after each turn of each board: three turns for one or two
     // rows (one target for one row), five for three or four, seven for five.
     expect(cases).toBe(5 * (3 + 2 * 3 + 2 * 5 + 2 * 5 + 2 * 7));
-  });
+    // Each of the 215 cases builds its own record; the fastest of nine runs on
+    // a loaded Linux computer took 6.3 s, past the 5 s default, so the budget
+    // is five times that, rounded up (docs/test-cohorts.md, "Budgets").
+  }, 35_000);
 
   it("starts again when the rows vanish wholesale between the parts", async () => {
     const f = turnByTurn();

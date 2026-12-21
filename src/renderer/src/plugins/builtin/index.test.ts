@@ -1,4 +1,5 @@
 import { CARD_PRESENTATIONS, cardSchema } from "@shared/cards";
+import { DEFAULT_DICTATION } from "@shared/dictation";
 import { frameTemplateSchema } from "@shared/plugins/frameDocument";
 import { READ_NAMES } from "@shared/reads";
 import { APP_PANEL_FOLDERS } from "@shared/surfaces";
@@ -222,7 +223,13 @@ describe("startGatedPanels reconnect re-asks (INF-9434)", () => {
     vi.stubGlobal("window", {
       infinitary: {
         knowledge: { enabled: knowledgeEnabled },
-        settings: { getRunbooks },
+        // What a fresh profile answers to the voice reads the window makes again at each return
+        // of its link (src/renderer/src/app/store.ts, `readVoiceAgain`).
+        settings: { getRunbooks, getDictation: vi.fn(async () => DEFAULT_DICTATION) },
+        voice: {
+          status: vi.fn(async () => ({ modelReady: false, firstUse: true })),
+          recognizer: vi.fn(async () => ({ where: "window" })),
+        },
         events: { on: vi.fn(() => () => {}) },
         automation: {
           list: vi.fn(async () => ({ state: "ready", rules: [] })),
