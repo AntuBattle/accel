@@ -799,7 +799,6 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         fileOrigins: isPhoneSystem(hello.system) || listsChange(hello.changes, MERGE_CARD_FILES),
         // An older desktop reads a card's file strictly; a phone ignores the kind.
         fileKinds: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_FILE_KIND),
-        // An older desktop reads a recording strictly; a phone ignores where it is kept.
         // A view without the command's mark, the phone included, gets the line without it.
         through: viewHas(hello, "from-the-command"),
         // An older desktop or phone reads answers strictly: a view gets the mark once its hello lists it.

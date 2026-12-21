@@ -427,8 +427,8 @@ export function isPlayableDemoSource(src: string): boolean {
 export function demoSources(body: string): Set<string> {
   const found = new Set<string>();
   // Read as the card check reads a body (`verifyCardImages`): a figure counts only where the
-  // browser would make an element, so the same words in prose, a comment, a script, a quoted
-  // attribute or a text-only element such as a textarea or title name nothing.
+  // card check finds one, so the same words in prose, a comment, a script, a quoted attribute
+  // or a text-only element such as a textarea or title name nothing.
   const parser = new Parser(
     {
       onopentag(name, attribs) {
