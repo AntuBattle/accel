@@ -236939,9 +236939,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     at: number().int().nonnegative().max(NOTE_MOMENT_MS_MAX).optional(),
     box: placeBoxSchema.optional(),
     lines: array(array(placePointSchema).min(1).max(NOTE_LINE_POINTS_MAX)).min(1).max(NOTE_PLACE_LINES_MAX).optional()
-  }).refine(
-    (place) => place.box !== void 0 || place.lines !== void 0 || place.at !== void 0
-  ).refine((place) => place.recording === void 0 || place.at !== void 0);
+  }).refine((place) => place.box !== void 0 || place.lines !== void 0 || place.at !== void 0).refine((place) => place.recording === void 0 || place.at !== void 0);
   const notePageSchema = object({
     url: string().max(2048),
     title: string().max(240),
