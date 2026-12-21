@@ -45,7 +45,7 @@ describe("writeDemoMp4", () => {
     ).toThrow(/key picture/);
   });
 
-  it("writes a recording past a card demo's 30 seconds that holds to a longer cap only when given one", () => {
+  it("writes a recording past a change story demo's 30 seconds that holds to a longer cap only when given one", () => {
     // 31 seconds at 24 a second from the real recording's pictures, repeated: structure, not picture, is read.
     const samples = Array.from(
       { length: 31 * 24 },
