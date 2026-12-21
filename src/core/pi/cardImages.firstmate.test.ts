@@ -1,9 +1,9 @@
-import { mkdir, readdir, readFile, symlink, truncate, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { crc32, deflateSync } from "node:zlib";
 import { FIRSTMATE_PICTURE_OWNER, parseCardMediaFileName } from "@shared/cardPictures";
 import { describe, expect, it } from "vitest";
-import { movingBoxBytes } from "../../../tests/helpers/mp4Fixture";
+import { box, movingBoxBytes } from "../../../tests/helpers/mp4Fixture";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { CARD_BODY_DEMO_LIMITS, readDemoVideo } from "../videoFormat";
 import { firstmateCardPictureRoot, type MediaProbe, verifyCardImages } from "./cardImages";
@@ -136,16 +136,45 @@ describe("the first mate's card pictures", () => {
     expect(media && "path" in media ? media.path : undefined).toBeUndefined();
   });
 
-  it("refuses a recording larger than comes home, which only a crewmate's card can stream", async () => {
+  it("keeps a recording over 16 MB where it is on the home, as a crewmate's card does", async () => {
     const home = await homeRoot();
     const recording = join(home.evidenceDir, "long.mp4");
     const poster = join(home.evidenceDir, "poster.png");
-    await writeFile(recording, movingBoxBytes());
-    await truncate(recording, 17 * 1024 * 1024);
+    const big = Buffer.concat([movingBoxBytes(), box("free", Buffer.alloc(17 * 1024 * 1024))]);
+    await writeFile(recording, big);
     await writeFile(poster, png(48, 27));
 
-    await expect(verifyCardImages(demo(recording, poster), home.root)).rejects.toThrow(
-      /no larger than 16MB/,
+    const { pictures } = await verifyCardImages(
+      demo(recording, poster),
+      home.root,
+      undefined,
+      "card",
+    );
+
+    const kept = pictures[0]?.demo;
+    expect(kept?.path).toBeTruthy();
+    expect((await readFile(kept?.path ?? "")).equals(big)).toBe(true);
+  });
+
+  it("checks a card naming a task's file before the first mate's folder exists", async () => {
+    const home = await homeRoot();
+    await rm(home.evidenceDir, { recursive: true, force: true });
+    const shot = join(home.taskEvidence, "after.png");
+    await writeFile(shot, png(5, 5));
+
+    const { pictures } = await verifyCardImages(img(shot), home.root);
+
+    expect(pictures).toHaveLength(1);
+  });
+
+  it("refuses a file in a task's folder other than its evidence folder", async () => {
+    const home = await homeRoot();
+    await mkdir(join(home.crewmatesDir, "abcd1234", "evidence-old"), { recursive: true });
+    const near = join(home.crewmatesDir, "abcd1234", "evidence-old", "a.png");
+    await writeFile(near, png(2, 2));
+
+    await expect(verifyCardImages(img(near), home.root)).rejects.toThrow(
+      /must stay inside an evidence folder/,
     );
   });
 });

@@ -386,6 +386,7 @@ describe("the plan-to-build handoff reaches every agent that acts on it", () => 
       0,
       firstmatePrompt.indexOf(Object.values(FIRSTMATE_GUIDES)[0] ?? ""),
     );
+    missing([everyCrewmate[0] as string], ["firstmate"]);
     expect(fixed).not.toContain(everyCrewmate[1]);
     expect(FIRSTMATE_GUIDES.media).toContain(everyCrewmate[1]);
     for (const [name, guide] of Object.entries(FIRSTMATE_GUIDES)) {

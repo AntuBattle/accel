@@ -1291,7 +1291,7 @@ async function emitCard(
       RISK_MISSING_REFUSAL,
     );
   }
-  // Only a crewmate's schema offers live reads; the first mate's cards stay static.
+  // Only a crewmate's schema offers live reads and files for the captain.
   const live = firstmate ? {} : cardReadsOf(params.reads, params.sql);
   // Pictures are markup (card pictures, phase 2): every <img> naming a
   // working-copy path is verified, copied under the task and rewritten
