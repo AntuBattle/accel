@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "card-authoring-hash-after-video-rule",
+      "reason": "Re-pin the word-for-word test of the card authoring rules after the crew's video and replay rule changed their text; a test change with no result a person notices."
+    }
+  ]
+}
