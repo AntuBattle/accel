@@ -203,6 +203,10 @@ test("Full screen opens the picture viewer at the player's place, and Esc return
   await pressKey(player, "Home");
   await pressKey(player, "End");
   await expect(player.locator("[data-inf-player-time]")).toHaveText(`${LENGTH} / ${LENGTH}`);
+  // Playing when Full screen is pressed, so the pause below is the press's, not the recording's own end.
+  await pressKey(player, "Home");
+  await pressKey(player, "k");
+  await expect.poll(async () => (await cardPlayerState(frame)).paused).toBe(false);
   await pressKey(player.locator("[data-inf-player-full]"), "Enter");
   await expect(viewer(page)).toBeVisible();
   await expect(viewer(page).locator("[data-picture-caption]")).toHaveText(DEMO_CAPTION);
@@ -276,16 +280,25 @@ test("the player's other keys: Space and K play and pause, the arrows and J and 
   expect(pausedAfter).toEqual([true, true]);
   expect(await cardPlayerState(frame)).toMatchObject({ paused: true });
 
-  // The window hidden pauses a playing player, and only a press plays it again.
+  // The window hidden pauses a playing player, and only a press plays it again. The handler
+  // pauses at once, so each state is read in the same turn as its event: the 3 s recording's
+  // own end can never stand in for the pause.
+  await pressKey(player, "Home");
   await pressKey(player, "k");
   await expect.poll(async () => (await cardPlayerState(frame)).paused).toBe(false);
-  await inCard(frame).evaluate(() => {
+  const hidden = await inCard(frame).evaluate((video: HTMLVideoElement) => {
+    const before = { paused: video.paused, ended: video.ended };
     Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
     document.dispatchEvent(new Event("visibilitychange"));
-  });
-  await expect.poll(async () => (await cardPlayerState(frame)).paused).toBe(true);
-  await inCard(frame).evaluate(() => {
+    const whileHidden = { paused: video.paused, ended: video.ended };
     Reflect.deleteProperty(document, "hidden");
+    document.dispatchEvent(new Event("visibilitychange"));
+    return { before, whileHidden, shownAgain: video.paused };
+  });
+  expect(hidden).toEqual({
+    before: { paused: false, ended: false },
+    whileHidden: { paused: true, ended: false },
+    shownAgain: true,
   });
 });
 
