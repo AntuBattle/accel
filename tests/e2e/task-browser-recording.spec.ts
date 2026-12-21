@@ -108,8 +108,15 @@ test("record start and record stop save a silent H.264 MP4 and a poster that pas
             evidenceDir: () => input.evidence,
             // Only the recording's own ten-minute cap runs on a short clock, when a step asks for it.
             timer: (ms: number, fn: () => void) => {
-              const cap = (globalThis as typeof globalThis & { __capMs?: number }).__capMs;
-              const handle = setTimeout(fn, ms === input.capMs && cap ? cap : ms);
+              if (ms === input.capMs) {
+                // The recording's own cap callback is kept, never started on a real clock; a step fires it.
+                const flags = globalThis as typeof globalThis & { __capFire?: () => void };
+                flags.__capFire = fn;
+                return () => {
+                  if (flags.__capFire === fn) flags.__capFire = undefined;
+                };
+              }
+              const handle = setTimeout(fn, ms);
               handle.unref?.();
               return () => clearTimeout(handle);
             },
@@ -137,11 +144,11 @@ test("record start and record stop save a silent H.264 MP4 and a poster that pas
           if (args.step === "pictures") return String(pictures.count);
           if (args.step === "flag") {
             const flags = globalThis as typeof globalThis & {
-              __capMs?: number;
+              __capFire?: () => void;
               __oversize?: boolean;
             };
             const [name, value] = args.arg.split("=");
-            if (name === "cap") flags.__capMs = Number(value) || undefined;
+            if (name === "cap") flags.__capFire?.();
             else flags.__oversize = value === "on";
             return "";
           }
@@ -254,16 +261,15 @@ test("record start and record stop save a silent H.264 MP4 and a poster that pas
     });
 
     await test.step("a recording stops itself at its time limit and says so", async () => {
-      // The real cap and the real encoder; only the clock the cap reads is shortened, to four seconds.
-      await run("flag", "cap=4000");
+      // The real cap callback and the real encoder; the journey fires the cap once a picture is in, instead of waiting ten minutes.
       await run("start", why);
       const before = await pictureCount();
       await expect.poll(pictureCount, { timeout: 60_000 }).toBeGreaterThan(before);
+      await run("flag", "cap=fire");
       await expect
         .poll(() => run("start", why), { timeout: 60_000 })
         .toContain("waits to be saved");
       const capped = await run("stop", "capped");
-      await run("flag", "cap=0");
       transcript.push(capped);
       expect(capped).toContain("Saved the recording as");
       expect(capped).toContain("10-minute limit and stopped itself");
