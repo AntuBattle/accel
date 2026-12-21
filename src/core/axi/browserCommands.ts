@@ -510,7 +510,7 @@ export function browserCommands(
     record: command(
       "record <start|stop> [name] [--reason <why>]",
       // i18n-exempt: a command's usage or refusal, read in the crewmate's shell
-      "Record what the page shows into a silent MP4 and a PNG poster in your evidence folder, for a card's data-inf-demo figure. record start begins; record stop <name> saves name.mp4 and name.png. It runs at 24 frames a second up to 1280x800, stops itself at 10 minutes, pauses while the captain holds the browser, and ends at a page the browser refuses. Without --reason it also ends when the captain hands the browser back, which makes it signed in; start again with --reason. Once the captain has handed the browser back it needs --reason on start, and it pauses while the page holds text you did not type or a key.",
+      "Record what the page shows into a silent MP4 and a PNG poster in your evidence folder, for a card's data-inf-demo figure, when the page's behavior over time is the answer (a still screenshot otherwise); a card plays it whole at any length. record start begins; record stop <name> saves name.mp4 and name.png. It runs at 24 frames a second up to 1280x800, stops itself at 10 minutes, pauses while the captain holds the browser, and ends at a page the browser refuses. Without --reason it also ends when the captain hands the browser back, which makes it signed in; start again with --reason. Once the captain has handed the browser back it needs --reason on start, and it pauses while the page holds text you did not type or a key.",
       async (args, browser) => {
         const spec = "record <start|stop> [name] [--reason <why>]";
         const [verb, name, ...rest] = args.positional;
