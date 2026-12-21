@@ -12,6 +12,10 @@
  * `<video>`, so a `play` that no press of the player started is paused at
  * once. A press is a real event or one the bridge made for a touch or a
  * movement key of the captain's own (`heardFromPerson`), never one a script made.
+ * Note, or N, pauses it and asks the host to open its frame in the picture viewer
+ * for a note at that moment (docs/card-threads.md, "Noting a moment"); the host
+ * sends back only the times and numbers of the notes it holds (`moments`), which
+ * the seek bar shows as numbered markers a press seeks to, never the captain's words.
  * One pass, never looping; it pauses when the window hides
  * or the player leaves the view; one with sound pauses the others, and tells
  * the host (`sounding`) so no clip's strip or other sound plays beside it.
@@ -24,6 +28,11 @@ export const FRAME_PLAYER_SCRIPT = `  var PLAYER_RATES = [0.5, 1, 1.5, 2];
     var whole = Math.max(0, Math.floor(seconds || 0));
     var rest = whole % 60;
     return Math.floor(whole / 60) + ":" + (rest < 10 ? "0" : "") + rest;
+  }
+  // The notes the host holds at a moment, as { part, of, at, number }: times and numbers only.
+  var momentNotes = [];
+  function redrawMoments() {
+    for (var i = 0; i < players.length; i++) players[i].moments();
   }
   function pauseAllPlayers(except) {
     for (var i = 0; i < players.length; i++) {
@@ -64,6 +73,9 @@ export const FRAME_PLAYER_SCRIPT = `  var PLAYER_RATES = [0.5, 1, 1.5, 2];
     bar.setAttribute("data-inf-player-bar", "");
     root.appendChild(bar);
     var toggleButton = playerButton(bar, "data-inf-player-play", demo.sound ? "Play with sound" : "Play", "");
+    var track = document.createElement("div");
+    track.setAttribute("data-inf-player-track", "");
+    bar.appendChild(track);
     var seek = document.createElement("input");
     seek.type = "range";
     seek.min = "0";
@@ -72,17 +84,22 @@ export const FRAME_PLAYER_SCRIPT = `  var PLAYER_RATES = [0.5, 1, 1.5, 2];
     seek.value = "0";
     seek.setAttribute("data-inf-player-seek", "");
     seek.setAttribute("aria-label", "Seek");
-    bar.appendChild(seek);
+    track.appendChild(seek);
+    var markers = document.createElement("div");
+    markers.setAttribute("data-inf-player-moments", "");
+    track.appendChild(markers);
     var timeText = document.createElement("span");
     timeText.setAttribute("data-inf-player-time", "");
     bar.appendChild(timeText);
     var speedButton = playerButton(bar, "data-inf-player-speed", "Speed 1x", "1x");
+    var noteButton = playerButton(bar, "data-inf-player-note", "Note this moment", "");
+    noteButton.hidden = true;
     var fullButton = playerButton(bar, "data-inf-player-full", "Full screen", "");
     var sounding = false;
     // True only while a trusted press of this player starts a play.
     var pressed = false;
     var rate = 1;
-    var player = { pause: function () { video.pause(); } };
+    var player = { pause: function () { video.pause(); }, moments: drawMoments };
     players.push(player);
     function length() {
       return Number.isFinite(video.duration) && video.duration > 0 ? video.duration : demoMs(demo.figure) / 1000;
@@ -101,6 +118,36 @@ export const FRAME_PLAYER_SCRIPT = `  var PLAYER_RATES = [0.5, 1, 1.5, 2];
       seek.value = total > 0 ? String(Math.round((video.currentTime / total) * 1000)) : "0";
       seek.setAttribute("aria-valuetext", clock(video.currentTime) + " of " + clock(total));
       timeText.textContent = clock(video.currentTime) + " / " + clock(total);
+    }
+    // Where this recording sits in the card, as a note names it: its part and which of its pictures.
+    function place() {
+      return withPart(poster, {});
+    }
+    function drawMoments() {
+      noteButton.hidden = !caps.moments;
+      markers.textContent = "";
+      var mine = place();
+      var total = length();
+      if (!caps.moments || !(total > 0)) return;
+      for (var i = 0; i < momentNotes.length; i++) {
+        var held = momentNotes[i];
+        if (held.part !== mine.part || (held.of || 0) !== (mine.of || 0)) continue;
+        var marker = document.createElement("button");
+        marker.type = "button";
+        marker.setAttribute("data-inf-player-moment", "");
+        marker.setAttribute("aria-label", "Note " + held.number + " at " + clock(held.at / 1000));
+        marker.textContent = String(held.number);
+        marker.style.left = Math.min(100, (held.at / 1000 / total) * 100) + "%";
+        marker.setAttribute("data-at", String(held.at));
+        if (held.sent) marker.setAttribute("data-sent", "");
+        markers.appendChild(marker);
+      }
+    }
+    function note() {
+      if (!caps.moments) return;
+      var at = video.currentTime;
+      video.pause();
+      showDemo(demo, false, at, true);
     }
     function seekTo(seconds) {
       var total = length();
@@ -122,7 +169,7 @@ export const FRAME_PLAYER_SCRIPT = `  var PLAYER_RATES = [0.5, 1, 1.5, 2];
       var at = video.currentTime;
       var playing = !video.paused && !video.ended;
       video.pause();
-      showDemo(demo, playing, at);
+      showDemo(demo, playing, at, false);
     }
     // A play that no trusted press started - a body's own script calling it - is stopped.
     listen.call(video, "play", function () {
@@ -139,6 +186,9 @@ export const FRAME_PLAYER_SCRIPT = `  var PLAYER_RATES = [0.5, 1, 1.5, 2];
     });
     ["timeupdate", "loadedmetadata", "durationchange", "seeked"].forEach(function (type) {
       listen.call(video, type, draw);
+    });
+    ["loadedmetadata", "durationchange"].forEach(function (type) {
+      listen.call(video, type, drawMoments);
     });
     // Where the policy admits no media, or the file cannot be played, today's Play button opens the viewer.
     listen.call(video, "error", function () {
@@ -165,6 +215,14 @@ export const FRAME_PLAYER_SCRIPT = `  var PLAYER_RATES = [0.5, 1, 1.5, 2];
       speedButton.textContent = rate + "x";
       speedButton.setAttribute("aria-label", "Speed " + rate + "x");
     });
+    listen.call(noteButton, "click", function (event) {
+      if (heardFromPerson(event)) note();
+    });
+    listen.call(markers, "click", function (event) {
+      var marker = event.target.closest ? event.target.closest("[data-inf-player-moment]") : null;
+      if (!marker || !heardFromPerson(event)) return;
+      seekTo(Number(marker.getAttribute("data-at")) / 1000);
+    });
     listen.call(fullButton, "click", function (event) {
       if (heardFromPerson(event)) fullScreen();
     });
@@ -184,6 +242,7 @@ export const FRAME_PLAYER_SCRIPT = `  var PLAYER_RATES = [0.5, 1, 1.5, 2];
       else if (key === "Home") seekTo(0);
       else if (key === "End") seekTo(length());
       else if (key === "f" || key === "F") fullScreen();
+      else if ((key === "n" || key === "N") && caps.moments) note();
       else handled = false;
       if (handled) {
         event.preventDefault();
@@ -201,5 +260,6 @@ export const FRAME_PLAYER_SCRIPT = `  var PLAYER_RATES = [0.5, 1, 1.5, 2];
     poster.insertAdjacentElement("afterend", root);
     video.src = demo.src;
     draw();
+    drawMoments();
   }
 `;

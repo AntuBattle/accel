@@ -366,6 +366,8 @@
   "cardNoteMarkHintLine": "在圖片上畫線 · 畫線需要指標裝置",
   "cardNoteMarkLabel": "已指向 {kind} 中的標記 {mark}：「{excerpt}」",
   "cardNoteMarkedPicture": "帶標記的圖片",
+  "cardNoteMomentHint": "{time} 處的畫面 · 拖出一個框或按一下某處來標記，或按 N 只為此刻寫備註",
+  "cardNoteMomentLabel": "已指向 {kind} 中的時刻 {mark}（{time}）：「{excerpt}」",
   "cardNoteNotSent": "尚未送出",
   "cardNotePageHint": "頁面已定格 · 按一下某處、拖出一個框或畫線 · 方向鍵在頁面各部分之間移動，Enter 寫備註",
   "cardNotePagePicture": "即將送出的圖片",

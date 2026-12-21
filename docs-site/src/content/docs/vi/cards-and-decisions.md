@@ -35,7 +35,7 @@ source:
   "#replays-in-a-card":
     "33bfe864aca90a7a"
   "#merge-cards":
-    "de0fdf9cd9f0b153"
+    "596b90aeb1b0fa5d"
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
@@ -278,6 +278,7 @@ Một màn hình mới chỉ có Sau.
 Nhấp vào một bức ảnh để xem lớn hơn, và để [chỉ vào một chỗ trên ảnh](#pointing-at-a-picture).
 Trong chế độ xem lớn, các phím mũi tên hoặc các mũi tên ở hai bên sẽ đi qua mọi ảnh trên thẻ, nên ảnh Trước và Sau của một màn hình chỉ cách nhau một phím.
 Bản ghi minh họa phát ngay trong thẻ: nhấn Phát, kéo thanh đến bất kỳ thời điểm nào và chọn tốc độ từ 0,5x đến 2x. Space hoặc K phát và tạm dừng, phím mũi tên nhảy 5 giây, J và L nhảy 10 giây, dấu phẩy và dấu chấm tiến một khung hình, còn F mở toàn màn hình. Nó không tự bắt đầu hay lặp lại, và video từ trang web khác vẫn là một liên kết mở trong trình duyệt của bạn.
+Trong khi phát, nhấn «Ghi chú khoảnh khắc này» hoặc N để dừng ở khung hình đó, đánh dấu một chỗ và viết điều bạn chưa hiểu. Thủy thủ đoàn đọc thời điểm cùng với lời bạn viết, và các dấu số trên thanh đưa bạn trở lại từng ghi chú.
 
 **Hình vẽ rủi ro.**
 Ở góc trên bên phải thẻ, một hình vẽ nhỏ chấm điểm thay đổi theo bảy khía cạnh: Phạm vi ảnh hưởng, Hành vi, Hoàn tác, Bằng chứng, Độ nhạy cảm, Mức độ mới và Phụ thuộc.

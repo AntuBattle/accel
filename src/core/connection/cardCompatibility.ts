@@ -154,15 +154,28 @@ export const CARD_DRAFTS_CHANGE = contractChange(CARD_DRAFTS);
 /** A note's place in a picture, and the page a note marks (`card-note-places.md`). */
 export const CARD_NOTE_PLACES = contractChange("card-note-places");
 
+/** A note's time in a recording and the recording's name (`card-note-moments.md`). */
+export const CARD_NOTE_MOMENTS = contractChange("card-note-moments");
+
 /**
  * A line's notes for a reader that draws notes and reads no place: each note with a place is
- * folded into the line's words, numbered as the whole reply numbers its marks, and the rest stay notes.
+ * folded into the line's words, numbered as the whole reply numbers its marks, and the rest stay
+ * notes. A reader that reads places and no moments (`moments` false) has only the notes at a
+ * moment of a recording folded, since a place with a time and no box would fail its strict read.
  */
-function withoutPlaces(text: unknown, notes: readonly CardNote[]): Record<string, unknown> {
+function withoutPlaces(
+  text: unknown,
+  notes: readonly CardNote[],
+  momentsOnly = false,
+): Record<string, unknown> {
   const marks = markNumbers(notes);
-  const plain = notes.filter((note) => !note.place && !note.page);
+  const folds = (note: CardNote) =>
+    momentsOnly
+      ? note.place?.at !== undefined
+      : note.place !== undefined || note.page !== undefined;
+  const plain = notes.filter((note) => !folds(note));
   const folded = notes.flatMap((note, index) =>
-    note.place || note.page ? [noteText(note, marks[index])] : [],
+    folds(note) ? [noteText(note, marks[index])] : [],
   );
   if (folded.length === 0) return { notes };
   return {
@@ -264,6 +277,7 @@ export function threadLinesFor(
     through?: boolean;
     skipped?: boolean;
     places?: boolean;
+    moments?: boolean;
     sent?: boolean;
     sentFiles?: boolean;
   },
@@ -318,7 +332,11 @@ export function threadLinesFor(
           ? notes
             ? reads.places === false && Array.isArray(notes)
               ? withoutPlaces(line.text, notes as CardNote[])
-              : { notes }
+              : reads.moments === false &&
+                  Array.isArray(notes) &&
+                  (notes as CardNote[]).some((note) => note.place?.at !== undefined)
+                ? withoutPlaces(line.text, notes as CardNote[], true)
+                : { notes }
             : {}
           : notes && Array.isArray(notes)
             ? {
@@ -523,6 +541,8 @@ export type CardReads = {
   skipped: boolean;
   /** Whether the view reads a note's place and page (`card-note-places.md`). */
   places: boolean;
+  /** Whether the view reads a place's time in a recording (`card-note-moments.md`); absent, it does. */
+  moments?: boolean;
   /** A card's declared live reads and views (`CARD_LIVE_READS`). */
   liveReads: boolean;
   /** A card answered by the crewmate that asked (`CARD_ANSWERED_BY_CREWMATE`). */
@@ -639,6 +659,7 @@ function readsEveryLineField(reads: CardReads, sharedCards: boolean): boolean {
     reads.through &&
     reads.skipped &&
     reads.places &&
+    reads.moments !== false &&
     reads.sent &&
     reads.sentFiles === true
   );
@@ -658,6 +679,7 @@ export function threadAnswerFor(
     through: reads.through,
     skipped: reads.skipped,
     places: reads.places,
+    moments: reads.moments !== false,
     sent: reads.sent,
     sentFiles: reads.sentFiles === true,
   });

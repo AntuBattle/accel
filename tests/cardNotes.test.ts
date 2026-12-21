@@ -4,8 +4,11 @@ import {
   cardNotesSchema,
   MARKED_PICTURES_LINE,
   markNumbers,
+  momentClock,
   NOTE_LINE_POINTS_MAX,
+  NOTE_MOMENT_MS_MAX,
   NOTE_PLACE_LINES_MAX,
+  NOTE_RECORDING_NAME_MAX,
   type NotePlace,
   noteTexts,
   PAGE_NOTE_KEY,
@@ -222,6 +225,66 @@ describe("a note's place in a picture (accepted Point at plan)", () => {
       `Pointed at text: “${ANNOTATION_RANGE}”\n${ANNOTATION_COMMENT}`,
       `Pointed at drawing: “${ANNOTATION_DRAWING_CAPTION}” (mark 1, box 450,25 280×70 in the 750×120 picture)\nSay which card`,
     ]);
+  });
+});
+
+/**
+ * Intent: the captain's ask to "make notes at certain points of the video" - a note names the
+ * recording and the time in milliseconds, with a mark or the moment alone, and the crewmate reads
+ * the time beside the place (INA-28's moment-notes part).
+ */
+describe("a note at a moment of a card's recording (INA-28 moment-notes)", () => {
+  const FRAME = { width: 1280, height: 720, recording: "checkout demo" };
+  const momentNote = (place: Partial<NotePlace>, comment: string): CardNote => ({
+    ...drawingNote({}, comment),
+    kind: "recording",
+    excerpt: "checkout demo",
+    place: { ...FRAME, ...place } as NotePlace,
+  });
+  const refused = (place: object) =>
+    !cardNotesSchema.safeParse([
+      { ...momentNote({ at: 42_000 }, ""), place: { ...FRAME, ...place } },
+    ]).success;
+
+  it("holds a moment alone, or with a box, and refuses a time out of bounds or a name with no time", () => {
+    const box = { x: 40, y: 133, width: 47, height: 18 };
+    const notes = [
+      momentNote({ at: 42_000 }, "Why this page?"),
+      momentNote({ at: 42_000, box }, ""),
+    ];
+    expect(cardNotesSchema.parse(notes)).toEqual(notes);
+    expect(refused({ at: 0 })).toBe(false);
+    expect(refused({ at: NOTE_MOMENT_MS_MAX })).toBe(false);
+    expect(refused({ at: NOTE_MOMENT_MS_MAX + 1 })).toBe(true);
+    expect(refused({ at: -1 })).toBe(true);
+    expect(refused({ at: 1500.5 })).toBe(true);
+    // A recording's name means nothing without its moment, and a bare frame size marks nothing.
+    expect(refused({ at: undefined, box })).toBe(true);
+    expect(refused({ at: undefined })).toBe(true);
+    expect(refused({ at: 1000, recording: "x".repeat(NOTE_RECORDING_NAME_MAX + 1) })).toBe(true);
+  });
+
+  it("writes the time as the player shows it, past an hour too", () => {
+    expect([0, 42_000, 59_999, 62_000, 3_723_000].map(momentClock)).toEqual([
+      "0:00",
+      "0:42",
+      "0:59",
+      "1:02",
+      "1:02:03",
+    ]);
+  });
+
+  it("tells the crewmate the time, the recording and the mark, and a moment alone promises no marked picture", () => {
+    const box = { x: 40, y: 133, width: 47, height: 18 };
+    const marked = momentNote({ at: 42_000, box }, "What is this field?");
+    const kept = momentNote({ at: 5_000 }, "Slow down here");
+    const lines = pointedAtLines([marked, kept]);
+    expect(lines.slice(1)).toEqual([
+      `- recording "checkout demo", mark 1, at 0:42 of the checkout demo, box 40,133 47×18 in the 1280×720 frame, body line 4, the captain wrote: "What is this field?"`,
+      `- recording "checkout demo", moment 2, at 0:05 of the checkout demo in the 1280×720 frame, body line 4, the captain wrote: "Slow down here"`,
+      MARKED_PICTURES_LINE,
+    ]);
+    expect(pointedAtLines([kept])).not.toContain(MARKED_PICTURES_LINE);
   });
 });
 

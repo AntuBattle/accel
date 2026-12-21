@@ -84,6 +84,7 @@ import {
 } from "./prototypeSrcdoc";
 import { type RevealBody, revealInCard, useRevisionNavigation } from "./RevisionNavigation";
 import { type TaskLinks, taskKeyGesture, useTaskLinks } from "./taskLinks";
+import { useMomentsHome, usePlacesHome } from "./useAnnotationHome";
 
 const MIN_BODY_HEIGHT = 48;
 
@@ -174,6 +175,8 @@ type BodyProps = {
       cardId?: string | undefined;
       /** The note whose mark the viewer opens at. */
       mark?: PictureMark | undefined;
+      /** The player's Note: open the demo's frame at this moment, in milliseconds, for a note. */
+      moment?: { at: number } | undefined;
     },
     opener: HTMLElement | null,
     title?: string,
@@ -678,12 +681,26 @@ function cardFrameSpec(
       if (!admitted() || !kind || !demoSources(props.body).has(demo.src)) return;
       const poster = viewablePictures(0, [demo.poster]);
       if (!poster) return;
-      const { src, caption, durationMs, sound, at } = demo;
+      const { src, caption, durationMs, sound, at, part, of } = demo;
+      // The player's Note opens the frame at its moment for a note, where the card takes one.
+      const noting = demo.note === true && at !== undefined && kind === "mp4";
       fromCaptain(() =>
         props.onPicture?.(
           {
             ...poster,
-            demo: { src, kind, caption, durationMs, sound, at, play: demo.play && pressed },
+            cardId: props.cardId,
+            demo: {
+              src,
+              kind,
+              caption,
+              durationMs,
+              sound,
+              at,
+              part,
+              of,
+              play: demo.play && pressed && !noting,
+            },
+            ...(noting ? { moment: { at: Math.round(at * 1000) } } : {}),
           },
           frameRef.current,
         ),
@@ -1195,6 +1212,8 @@ function ScriptedCardBody(props: SrcdocProps) {
   }, [title, template, attempt, fontsDrawn]);
 
   const documentKey = state.phase === "mounted" ? state.mount.url : undefined;
+  const placesHome = usePlacesHome();
+  const momentsHome = useMomentsHome();
   const drawing = useDrawnAtWidth(frameRef, documentKey);
   useSoundOwner(frameRef);
   const controllerRef = useFrameController(
@@ -1227,6 +1246,8 @@ function ScriptedCardBody(props: SrcdocProps) {
       ),
       // The mount's policy names this body's own recordings (`frameMounts`).
       recordings: true,
+      // The card takes a note at a moment of a recording: the player offers Note and N.
+      ...(props.cardId && placesHome && momentsHome ? { moments: true as const } : {}),
     },
     theme,
     documentKey,

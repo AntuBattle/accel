@@ -4,6 +4,7 @@ import {
   type PlaceBox,
   type PlacePoint,
   placeBounds,
+  placeMarked,
 } from "./cardNotes";
 
 /**
@@ -204,11 +205,13 @@ function badgeAt(place: NotePlace, unit: number): { x: number; y: number } {
  */
 export function marksSvg(
   size: PictureSize,
-  marks: readonly DrawnMark[],
+  every: readonly DrawnMark[],
   look: MarkLook,
   unit = markUnit(size),
 ): string {
   let shapes = "";
+  // A moment kept alone has nothing to draw on its frame.
+  const marks = every.filter((mark) => placeMarked(mark.place));
   for (const mark of marks) {
     if (mark.place.box) shapes += boxShapes(mark.place.box, unit, look, mark.lit === true);
     for (const line of mark.place.lines ?? []) shapes += lineShapes(line, unit, look);

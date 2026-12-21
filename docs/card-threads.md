@@ -799,3 +799,27 @@ A draft's notes are never folded: a desktop view that keeps card drafts and does
 `tests/cardNotes.test.ts` holds the place's bounds, the numbering and the author's lines, `src/core/orchestrator/cardNoteWhere.test.ts` a note's place in words on a run card and a plain card, and `cardCompatibility.test.ts` the fold for a view that reads no place.
 `tests/browser/card-picture-marks.test.tsx` marks a drawing by keys in the real viewer, marks over the note being written, opens the viewer from the queued note, reads the note of a replaced picture, and reads the pictures a reply carries: one per marked picture, at its own size, with its marks drawn in.
 A journey in `tests/e2e/card-annotations.spec.ts` marks a card's picture by pointer and its drawing by keys, and reads the crewmate's side: each numbered place and one picture per marked picture.
+
+### Noting a moment
+
+A recording on a card is noted at a moment, so a crewmate can explain what the captain did not follow.
+In the card's own player and in the viewer's player, Note and its key `N` pause the recording and open the viewer on the frame it shows then, with Point at on, so the box, spot and line tools mark it as they mark a picture.
+The note popover takes the words; `N` on the open frame keeps the moment alone, a note with no mark.
+Note is offered on a card that takes a reply whose home lists `card-note-places` and `card-note-moments`, for an MP4 the card's own player draws; a GIF and an outside link offer none.
+
+The window draws the frame (`src/renderer/src/cards/recordingFrame.ts`): it plays the recording in a player of its own, seeks to the moment and draws the frame at the recording's own size.
+The frame scheme's media answers allow that read for the window alone (`readableByWindow`, `frameProtocol.ts`); the card's frame still names its own recordings and no connection.
+
+A note's `place` gains `at`, the moment in milliseconds (at most `NOTE_MOMENT_MS_MAX`, a day), and `recording`, the name the card gives it (at most `NOTE_RECORDING_NAME_MAX` characters), beside `picture`, which of its part's pictures it is; `width` and `height` are the frame's size.
+A place with a time and neither `box` nor `lines` keeps the moment alone and is numbered as a mark is, but draws nothing and promises no marked picture.
+The seek bar shows a numbered marker at each queued and sent note's time, and a press seeks there.
+The card's frame is told those times and numbers alone, never the captain's words (`FrameMoment`, `bridge.ts`).
+
+On send, the author reads the line with the time, as `mark 1, at 0:42 of the checkout demo, box 40,133 47×18 in the 1280×720 frame`; a moment alone reads `moment 2, at 0:05 of the checkout demo in the 1280×720 frame`.
+A marked frame rides the reply as one picture at its own size with its marks drawn in, drawn at the send from the frame the window kept when it was marked, within the reply's 25 MB of pictures.
+A moment follows the card's draft to every other window and across a restart, as a place does.
+
+The time is the named contract change `card-note-moments` (`src/shared/contract-changes/card-note-moments.md`).
+A view that lists `card-note-places` and not this change reads each note at a moment folded into the line's words, the mark a view draws staying a note.
+
+`tests/cardNotes.test.ts` holds the time's bounds and the author's lines, `cardCompatibility.test.ts` the fold, `tests/browser/card-moment-note.test.tsx` the frame noted by keys, and the journey in `tests/e2e/card-annotations.spec.ts` the crewmate's side.

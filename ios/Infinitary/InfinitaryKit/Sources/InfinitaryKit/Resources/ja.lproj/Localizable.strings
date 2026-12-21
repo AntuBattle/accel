@@ -855,6 +855,8 @@
 "cardNoteMarkHintLine" = "画像の上に線を描く · 線にはポインターが必要";
 "cardNoteMarkLabel" = "%2$@のマーク %3$@ を指し示し：「%1$@」";
 "cardNoteMarkedPicture" = "マーク付きの画像";
+"cardNoteMomentHint" = "%1$@ のフレーム · ドラッグで枠、クリックで一点を指定、N でこの場面だけにメモ";
+"cardNoteMomentLabel" = "%2$@の場面 %3$@（%4$@）を指し示し：「%1$@」";
 "cardNoteNotSent" = "未送信";
 "cardNotePageHint" = "ページは静止中 · クリックで一点、ドラッグで枠、または線を描く · 矢印キーでページ内を移動、Enter でメモを書く";
 "cardNotePagePicture" = "送信される画像";
@@ -7176,7 +7178,9 @@
 "uiPictureViewerHintOne" = "%1$@ · 1:1 · ドラッグまたはスクロールで移動";
 "uiPictureViewerHintOwn" = "%1$@ · 元のサイズで表示";
 "uiPictureViewerMenu" = "画像の操作";
+"uiPictureViewerMomentAt" = "メモ %1$@（%2$@）";
 "uiPictureViewerNext" = "次の画像";
+"uiPictureViewerNote" = "この場面にメモ";
 "uiPictureViewerPartFrom" = "%1$@（全画面）";
 "uiPictureViewerPause" = "一時停止";
 "uiPictureViewerPicturesFrom" = "%1$@ の画像";

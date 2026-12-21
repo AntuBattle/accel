@@ -2704,6 +2704,15 @@
                           "exclusiveMinimum": 0,
                           "maximum": 9007199254740991
                         },
+                        "recording": {
+                          "type": "string",
+                          "maxLength": 120
+                        },
+                        "at": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 86400000
+                        },
                         "box": {
                           "type": "object",
                           "properties": {
@@ -37502,6 +37511,15 @@
                               "exclusiveMinimum": 0,
                               "maximum": 9007199254740991
                             },
+                            "recording": {
+                              "type": "string",
+                              "maxLength": 120
+                            },
+                            "at": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 86400000
+                            },
                             "box": {
                               "type": "object",
                               "properties": {
@@ -37931,6 +37949,15 @@
                                 "type": "integer",
                                 "exclusiveMinimum": 0,
                                 "maximum": 9007199254740991
+                              },
+                              "recording": {
+                                "type": "string",
+                                "maxLength": 120
+                              },
+                              "at": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 86400000
                               },
                               "box": {
                                 "type": "object",
@@ -38764,6 +38791,15 @@
                             "exclusiveMinimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "recording": {
+                            "type": "string",
+                            "maxLength": 120
+                          },
+                          "at": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 86400000
+                          },
                           "box": {
                             "type": "object",
                             "properties": {
@@ -39520,6 +39556,15 @@
                         "exclusiveMinimum": 0,
                         "maximum": 9007199254740991
                       },
+                      "recording": {
+                        "type": "string",
+                        "maxLength": 120
+                      },
+                      "at": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 86400000
+                      },
                       "box": {
                         "type": "object",
                         "properties": {
@@ -39881,6 +39926,15 @@
                           "exclusiveMinimum": 0,
                           "maximum": 9007199254740991
                         },
+                        "recording": {
+                          "type": "string",
+                          "maxLength": 120
+                        },
+                        "at": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 86400000
+                        },
                         "box": {
                           "type": "object",
                           "properties": {
@@ -40239,6 +40293,15 @@
                               "type": "integer",
                               "exclusiveMinimum": 0,
                               "maximum": 9007199254740991
+                            },
+                            "recording": {
+                              "type": "string",
+                              "maxLength": 120
+                            },
+                            "at": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 86400000
                             },
                             "box": {
                               "type": "object",
@@ -41644,6 +41707,15 @@
                               "exclusiveMinimum": 0,
                               "maximum": 9007199254740991
                             },
+                            "recording": {
+                              "type": "string",
+                              "maxLength": 120
+                            },
+                            "at": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 86400000
+                            },
                             "box": {
                               "type": "object",
                               "properties": {
@@ -42073,6 +42145,15 @@
                                 "type": "integer",
                                 "exclusiveMinimum": 0,
                                 "maximum": 9007199254740991
+                              },
+                              "recording": {
+                                "type": "string",
+                                "maxLength": 120
+                              },
+                              "at": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 86400000
                               },
                               "box": {
                                 "type": "object",
@@ -43581,6 +43662,15 @@
                           "exclusiveMinimum": 0,
                           "maximum": 9007199254740991
                         },
+                        "recording": {
+                          "type": "string",
+                          "maxLength": 120
+                        },
+                        "at": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 86400000
+                        },
                         "box": {
                           "type": "object",
                           "properties": {
@@ -44010,6 +44100,15 @@
                             "type": "integer",
                             "exclusiveMinimum": 0,
                             "maximum": 9007199254740991
+                          },
+                          "recording": {
+                            "type": "string",
+                            "maxLength": 120
+                          },
+                          "at": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 86400000
                           },
                           "box": {
                             "type": "object",
@@ -44918,6 +45017,15 @@
                               "exclusiveMinimum": 0,
                               "maximum": 9007199254740991
                             },
+                            "recording": {
+                              "type": "string",
+                              "maxLength": 120
+                            },
+                            "at": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 86400000
+                            },
                             "box": {
                               "type": "object",
                               "properties": {
@@ -45220,6 +45328,15 @@
                             "type": "integer",
                             "exclusiveMinimum": 0,
                             "maximum": 9007199254740991
+                          },
+                          "recording": {
+                            "type": "string",
+                            "maxLength": 120
+                          },
+                          "at": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 86400000
                           },
                           "box": {
                             "type": "object",
@@ -127617,6 +127734,15 @@
                                   "exclusiveMinimum": 0,
                                   "maximum": 9007199254740991
                                 },
+                                "recording": {
+                                  "type": "string",
+                                  "maxLength": 120
+                                },
+                                "at": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 86400000
+                                },
                                 "box": {
                                   "type": "object",
                                   "properties": {
@@ -164294,6 +164420,15 @@
                             "exclusiveMinimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "recording": {
+                            "type": "string",
+                            "maxLength": 120
+                          },
+                          "at": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 86400000
+                          },
                           "box": {
                             "type": "object",
                             "properties": {
@@ -165040,6 +165175,15 @@
                       "type": "integer",
                       "exclusiveMinimum": 0,
                       "maximum": 9007199254740991
+                    },
+                    "recording": {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    "at": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 86400000
                     },
                     "box": {
                       "type": "object",

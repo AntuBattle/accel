@@ -190,7 +190,23 @@ export const FRAME_BASE_STYLE = `
     font-variant-numeric: tabular-nums;
   }
   [data-inf-player-bar] button { flex: none; min-width: 2.25rem; }
+  [data-inf-player-track] { position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; }
   [data-inf-player-seek] { flex: 1 1 auto; min-width: 0; accent-color: var(--accent); }
+  /* The notes held at a moment (docs/card-threads.md "Noting a moment"): numbered
+     markers over the seek bar, each a press that seeks there. */
+  [data-inf-player-moments] { position: absolute; inset: 0; pointer-events: none; }
+  [data-inf-player-moment] {
+    position: absolute; top: 0; transform: translate(-50%, -55%); pointer-events: auto;
+    min-width: 1.1rem; height: 1.1rem; padding: 0 var(--space-1); border-radius: var(--radius-s);
+    border: 1px solid var(--bg-2); background: var(--accent); color: var(--bg-0);
+    font: inherit; font-size: var(--text-xs); line-height: 1;
+  }
+  [data-inf-player-moment][data-sent] { background: var(--fg-3); }
+  [data-inf-player-note]::before {
+    content: ""; display: block; margin: 0 auto; width: 12px; height: 9px;
+    border: 2px solid currentColor; border-radius: 2px;
+    background: linear-gradient(currentColor, currentColor) 2px 2px / 4px 1px no-repeat;
+  }
   [data-inf-player-time] { flex: none; color: var(--fg-2); }
   /* The buttons' icons are drawn shapes, never glyphs: a play triangle, a pair
      of bars for pause (the triangle again once it ended, its label says Replay)

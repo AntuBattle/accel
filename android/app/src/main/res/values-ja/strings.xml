@@ -1008,6 +1008,8 @@
     <string name="cardNoteMarkHintLine">画像の上に線を描く · 線にはポインターが必要</string>
     <string name="cardNoteMarkLabel">%2$sのマーク %3$s を指し示し：「%1$s」</string>
     <string name="cardNoteMarkedPicture">マーク付きの画像</string>
+    <string name="cardNoteMomentHint">%1$s のフレーム · ドラッグで枠、クリックで一点を指定、N でこの場面だけにメモ</string>
+    <string name="cardNoteMomentLabel">%2$sの場面 %3$s（%4$s）を指し示し：「%1$s」</string>
     <string name="cardNoteNotSent">未送信</string>
     <string name="cardNotePageHint">ページは静止中 · クリックで一点、ドラッグで枠、または線を描く · 矢印キーでページ内を移動、Enter でメモを書く</string>
     <string name="cardNotePagePicture">送信される画像</string>
@@ -7923,7 +7925,9 @@
     <string name="uiPictureViewerHintOne">%1$s · 1:1 · ドラッグまたはスクロールで移動</string>
     <string name="uiPictureViewerHintOwn">%1$s · 元のサイズで表示</string>
     <string name="uiPictureViewerMenu">画像の操作</string>
+    <string name="uiPictureViewerMomentAt">メモ %1$s（%2$s）</string>
     <string name="uiPictureViewerNext">次の画像</string>
+    <string name="uiPictureViewerNote">この場面にメモ</string>
     <string name="uiPictureViewerPartFrom">%1$s（全画面）</string>
     <string name="uiPictureViewerPause">一時停止</string>
     <string name="uiPictureViewerPicturesFrom">%1$s の画像</string>

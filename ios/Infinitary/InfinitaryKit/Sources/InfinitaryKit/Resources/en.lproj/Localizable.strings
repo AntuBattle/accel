@@ -855,6 +855,8 @@
 "cardNoteMarkHintLine" = "Draw on the picture · a line needs a pointer";
 "cardNoteMarkLabel" = "Pointed at mark %3$@ in %2$@: “%1$@”";
 "cardNoteMarkedPicture" = "Marked picture";
+"cardNoteMomentHint" = "Frame at %1$@ · drag a box or press a spot to mark it, or press N to note the moment alone";
+"cardNoteMomentLabel" = "Pointed at moment %3$@, %4$@, in %2$@: “%1$@”";
 "cardNoteNotSent" = "Not sent";
 "cardNotePageHint" = "The page is held still · press a spot, drag a box or draw · arrows step through the page, Enter writes the note";
 "cardNotePagePicture" = "The picture that will be sent";
@@ -7176,7 +7178,9 @@
 "uiPictureViewerHintOne" = "%1$@ · 1:1 · drag or scroll to move";
 "uiPictureViewerHintOwn" = "%1$@ · shown at its own size";
 "uiPictureViewerMenu" = "Picture actions";
+"uiPictureViewerMomentAt" = "Note %1$@ at %2$@";
 "uiPictureViewerNext" = "Next picture";
+"uiPictureViewerNote" = "Note this moment";
 "uiPictureViewerPartFrom" = "%1$@, full screen";
 "uiPictureViewerPause" = "Pause";
 "uiPictureViewerPicturesFrom" = "Pictures from %1$@";

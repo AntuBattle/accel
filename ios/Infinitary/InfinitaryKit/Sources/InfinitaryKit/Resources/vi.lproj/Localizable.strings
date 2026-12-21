@@ -855,6 +855,8 @@
 "cardNoteMarkHintLine" = "Vẽ trên ảnh · nét vẽ tay cần con trỏ";
 "cardNoteMarkLabel" = "Đã chỉ vào dấu %3$@ trong %2$@: “%1$@”";
 "cardNoteMarkedPicture" = "Ảnh đã đánh dấu";
+"cardNoteMomentHint" = "Khung hình tại %1$@ · kéo tạo khung hoặc nhấn vào một điểm để đánh dấu, hoặc nhấn N để chỉ ghi chú khoảnh khắc";
+"cardNoteMomentLabel" = "Đã chỉ vào khoảnh khắc %3$@, %4$@, trong %2$@: “%1$@”";
 "cardNoteNotSent" = "Chưa gửi";
 "cardNotePageHint" = "Trang đang được giữ đứng yên · nhấn vào một điểm, kéo khung hoặc vẽ · phím mũi tên di chuyển qua trang, Enter viết ghi chú";
 "cardNotePagePicture" = "Ảnh sẽ được gửi";
@@ -7176,7 +7178,9 @@
 "uiPictureViewerHintOne" = "%1$@ · 1:1 · kéo hoặc cuộn để di chuyển";
 "uiPictureViewerHintOwn" = "%1$@ · hiển thị đúng kích thước thật";
 "uiPictureViewerMenu" = "Thao tác với ảnh";
+"uiPictureViewerMomentAt" = "Ghi chú %1$@ tại %2$@";
 "uiPictureViewerNext" = "Ảnh tiếp theo";
+"uiPictureViewerNote" = "Ghi chú khoảnh khắc này";
 "uiPictureViewerPartFrom" = "%1$@, toàn màn hình";
 "uiPictureViewerPause" = "Tạm dừng";
 "uiPictureViewerPicturesFrom" = "Ảnh từ %1$@";

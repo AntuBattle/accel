@@ -176,15 +176,20 @@ export const FRAME_PICTURE_SCRIPT = `  var STRIP_SHOWN = ${PICTURE_STRIP_SHOWN};
     var ms = Math.round(Number(figure.getAttribute("data-inf-demo-duration")));
     return ms > 0 && ms < 86400000 ? ms : 0;
   }
-  function showDemo(demo, play, at) {
+  function showDemo(demo, play, at, note) {
     var caption = demo.figure.querySelector("figcaption");
     var poster = demo.poster;
+    // Which recording of the body's parts this is, for a note at a moment in it.
+    var held = withPart(poster, {});
     post({
       type: "demo",
       src: demo.src,
       play: play,
       sound: demo.sound,
       at: at > 0 ? Math.min(at, ${FRAME_DEMO_AT_MAX}) : undefined,
+      note: note === true ? true : undefined,
+      part: held.part,
+      of: held.of,
       durationMs: demoMs(demo.figure),
       caption: caption ? (caption.textContent || "").replace(/\\s+/g, " ").trim().slice(0, DEMO_CAPTION_MAX) : "",
       poster: {

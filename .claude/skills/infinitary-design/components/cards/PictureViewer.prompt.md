@@ -81,6 +81,11 @@ A recording offers Save to Downloads alone, its own MP4 or GIF.
 What happened shows for a few seconds where the foot's hint is, in the same mono: "Picture copied", "saved in Downloads as Card title.png", or that it could not be done.
 `Esc` closes the menu and leaves the viewer open; the viewer's keys wait while the menu is open, and a right-button press never starts a drag at 1:1.
 
+**Noting a moment.**
+A card's recording is noted at a moment (`docs/card-threads.md`, "Noting a moment"): beside the seek slider the player carries Note, a speech-bubble `IconButton` with its key `N`, where the card takes a reply.
+Note pauses the recording and replaces it with the frame it shows then, at the recording's own size, with Point at on; the foot's hint reads `Frame at 0:42 · drag a box or press a spot to mark it, or press N to note the moment alone`, and `N` there opens the popover with no mark.
+Under the slider a queued note's moment is a numbered marker in `--accent`, a sent one's in `--fg-3`; a press on a marker seeks there.
+
 **A demo.**
 A demo is a recording of the app being used, shown in the body as its poster (`ResponseCard.prompt.md`, "A demo"); the viewer is where it plays.
 Its Play button opens the viewer playing it, one pass from the start; a press on its poster opens the viewer resting on the poster, paused.

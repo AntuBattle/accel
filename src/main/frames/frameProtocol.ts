@@ -141,6 +141,20 @@ function moduleResponse(bytes: Uint8Array): Response {
   });
 }
 
+/**
+ * A recording's answer, readable by a `<video crossorigin="anonymous">` of the app's own window:
+ * the window draws the frame a note marks (docs/card-threads.md, "Noting a moment"), and a
+ * drawing surface refuses a frame from another origin unless the answer allows it. A card's frame
+ * could ask for nothing more than it is shown: its policy names its own recordings alone
+ * (`frameCsp`) and its connections none.
+ */
+function readableByWindow(answer: Response): Response {
+  if (answer.status !== 200 && answer.status !== 206) return answer;
+  const headers = new Headers(answer.headers);
+  headers.set("access-control-allow-origin", "*");
+  return new Response(answer.body, { status: answer.status, headers });
+}
+
 /** A recording's bytes on this Mac, a range at a time from its file. */
 async function localMedia(path: string, range: string | null, contentType: string) {
   const info = await stat(path);
@@ -323,17 +337,16 @@ export async function answerFrameRequest(
       if ("root" in source) {
         const path = join(source.root, recording.taskId, "cards", recording.fileName);
         const here = await localMedia(path, range, recording.contentType).catch(() => undefined);
-        if (here) return here;
+        if (here) return readableByWindow(here);
         if (!source.fetchMedia) return new Response(null, { status: 404 });
-        return await remoteMedia(
-          recording.fileName,
-          source.fetchMedia,
-          range,
-          recording.contentType,
+        return readableByWindow(
+          await remoteMedia(recording.fileName, source.fetchMedia, range, recording.contentType),
         );
       }
       if (!source.fetchMedia) return new Response(null, { status: 404 });
-      return await remoteMedia(recording.fileName, source.fetchMedia, range, recording.contentType);
+      return readableByWindow(
+        await remoteMedia(recording.fileName, source.fetchMedia, range, recording.contentType),
+      );
     } catch {
       return new Response(null, { status: 404 });
     }

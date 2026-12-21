@@ -410,6 +410,8 @@
   "cardNoteMarkHintLine": "Dessinez sur l’image · un trait demande un pointeur",
   "cardNoteMarkLabel": "Désigné : repère {mark} dans {kind}, « {excerpt} »",
   "cardNoteMarkedPicture": "Image avec ses repères",
+  "cardNoteMomentHint": "Image à {time} · tracez un cadre ou appuyez sur un point pour la repérer, ou appuyez sur N pour noter seulement le moment",
+  "cardNoteMomentLabel": "Désigné : moment {mark}, {time}, dans {kind}, « {excerpt} »",
   "cardNoteNotSent": "Non envoyée",
   "cardNotePageHint": "La page est figée · appuyez sur un point, tracez un cadre ou dessinez · les flèches parcourent la page, Enter écrit la note",
   "cardNotePagePicture": "L’image qui sera envoyée",

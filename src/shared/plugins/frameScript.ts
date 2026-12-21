@@ -236,7 +236,7 @@ export const FRAME_BRIDGE_SCRIPT = `(function () {
   var keys = { known: null, rested: null, quiet: null, lit: null };
   var entries = { known: null };
   var addresses = { on: false };
-  var caps = { pictures: false, escape: false, expand: false, sound: false, recordings: false };
+  var caps = { pictures: false, escape: false, expand: false, sound: false, recordings: false, moments: false };
   var held = { element: null, start: null, end: null, direction: null };
   var listen = EventTarget.prototype.addEventListener;
   // The events the bridge itself dispatches for a person's own press or movement key
@@ -535,7 +535,9 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       caps.expand = data.expand === true;
       caps.sound = data.sound === true;
       caps.recordings = data.recordings === true;
+      caps.moments = data.moments === true;
       if (caps.recordings) upgradeDemos();
+      redrawMoments();
       addresses.on = data.addresses === true;
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", tagPictures, { once: true });
@@ -544,6 +546,12 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
         tagPictures();
         if (addresses.on) linkWords();
       }
+    } else if (data.type === "moments") {
+      // Only times and numbers: the captain's words never reach the frame.
+      momentNotes = (Array.isArray(data.moments) ? data.moments : []).filter(function (held) {
+        return held && Number.isSafeInteger(held.part) && Number.isSafeInteger(held.at) && Number.isSafeInteger(held.number);
+      });
+      redrawMoments();
     } else if (data.type === "expanded") {
       var back = expandable()[data.index];
       var detail;
@@ -1010,4 +1018,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-HfT0Ccq7LEL66V0c4OxKdByToN18nPJ0VilPfAmthdo=";
+export const FRAME_BRIDGE_SHA256 = "sha256-2p5aaG5NfMaKeRII5lyiMzeryxNgwG0fDliKvV8yrHQ=";

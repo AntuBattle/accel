@@ -6,6 +6,7 @@ import {
   type CardNote,
   EMPTY_NOTE,
   MARKED_PICTURES_LINE,
+  momentClock,
   NOTE_COMMENT_LABEL,
   NOTE_EDIT,
   NOTE_REMOVE,
@@ -25,6 +26,8 @@ import {
   ANNOTATION_TITLE,
   ANNOTATION_WORDS,
 } from "../fixtures/cardAnnotations";
+import { DEMO_CARD_TITLE } from "./crewCards";
+import { DEMO_CAPTION, DEMO_RECORDING } from "./demoFixtures";
 import { cardBody, cardBodyElement } from "./frames";
 import { launchApp } from "./launch";
 import { type Rect, within } from "./layout";
@@ -46,6 +49,7 @@ import {
   cardPictures,
   PICTURE_CARD_TITLES,
 } from "./scenarios/cardPictures";
+import { DEMO_PROMPT_MARKER, demoCard } from "./scenarios/demoCard";
 import { newestPictures } from "./scenarios/pictureRetry";
 import {
   cardReply,
@@ -562,6 +566,89 @@ test("the crewmate receives marks made by pointer and by keys, one marked pictur
     await expect(viewer.locator("[data-picture-caption]")).toHaveText(WIDE_PICTURE.alt);
     await expect(viewer.locator("[data-picture-count]")).toHaveText("2 / 3");
     await expect(marks).toHaveAttribute("data-picture-marks", "1");
+  } finally {
+    await a.close();
+  }
+});
+
+const MOMENT_COMMENT = "Why does the box slide here?";
+
+/**
+ * Intent: the captain's "make notes at certain points of the video to have the AI understand what
+ * I have not understood". Note on the card's own player pauses its recording and opens that frame
+ * with Point at on; a box marked by keys is sent with the time, and the crewmate reads the line
+ * with the recording's name and the moment, and gets the frame it marked at its own size.
+ */
+test("a note at a moment of the card's video reaches the crewmate with its time and the marked frame", async () => {
+  const a = await launchApp({ withMockProvider: true, scenarios: [demoCard] });
+  try {
+    const { page } = a;
+    const prompt = promptInput(page);
+    await prompt.fill(`${SPAWN_PROMPT_MARKER} ${DEMO_PROMPT_MARKER}`);
+    await pressKey(prompt, "Enter");
+    await expect(shownCard(page, DEMO_CARD_TITLE)).toBeVisible({ timeout: 45_000 });
+    await showCard(page, DEMO_CARD_TITLE);
+    const frame = cardBody(page, DEMO_CARD_TITLE);
+    const player = frame.locator("[data-inf-player]");
+    const viewer = page.getByRole("dialog", { name: `Pictures from ${DEMO_CARD_TITLE}` });
+    const pop = page.getByRole("dialog", { name: new RegExp(`^${ANNOTATE} `) });
+    const comment = pop.getByRole("textbox", { name: NOTE_COMMENT_LABEL });
+    const reads = () =>
+      (a.mockProvider?.requestBodies() ?? []).filter(
+        (request) =>
+          request.includes(DEMO_PROMPT_MARKER) &&
+          latestUserText(request).includes(`${POINTED_AT}:`) &&
+          newestPictures(request).length > 0,
+      );
+
+    // N on the player pauses at the recording's end and opens that frame with Point at on.
+    await pressKey(player, "End");
+    await pressKey(player, "n");
+    await expect(viewer).toBeVisible();
+    await expect(viewer.locator("[data-viewer-point-at]")).toHaveAttribute("aria-pressed", "true");
+    await expect(viewer.locator("[data-picture-caption]")).toHaveText(DEMO_CAPTION);
+    for (const key of ["ArrowRight", "Enter"]) await page.keyboard.press(key);
+    await expect(pop).toBeVisible();
+    await untilFocused(comment);
+    await typeInto(comment, MOMENT_COMMENT);
+    await pressKey(comment, "Enter");
+    await page.keyboard.press("Escape");
+    await expect(viewer).toHaveCount(0);
+
+    // The seek bar's numbered marker is in the card, and holds times and numbers alone.
+    await expect(player.locator("[data-inf-player-moment]")).toHaveText("1");
+    await expect(frame.locator("body")).not.toContainText(MOMENT_COMMENT);
+    await expect(page.getByText(queuedNotesWords(1), { exact: true })).toBeVisible();
+
+    const send = page.getByRole("button", { name: new RegExp(`^${sendNotesLabel(1)}`) });
+    await pressKey(send, "Enter");
+    await expect.poll(() => reads().length).toBeGreaterThan(0);
+    const request = reads()[0] ?? "";
+    const sent = readSavedData(
+      a.userDataDir,
+      (db) =>
+        db
+          .prepare(
+            "SELECT m.notes_json FROM card_messages m JOIN cards c ON c.id=m.card_id WHERE c.title=? AND m.who='captain'",
+          )
+          .all(DEMO_CARD_TITLE) as { notes_json: string }[],
+    );
+    const [note] = JSON.parse(sent[0]?.notes_json ?? "[]") as CardNote[];
+    expect(note).toMatchObject({ kind: "recording", comment: MOMENT_COMMENT });
+    expect(note?.place).toMatchObject({
+      width: DEMO_RECORDING.width,
+      height: DEMO_RECORDING.height,
+      recording: DEMO_CAPTION,
+    });
+    const at = note?.place?.at ?? -1;
+    expect(Math.abs(at - DEMO_RECORDING.durationMs)).toBeLessThan(1000);
+    // The crewmate reads the time beside the mark, and one marked frame comes with it.
+    const served = latestUserText(request);
+    expect(served).toContain(`mark 1, at ${momentClock(at)} of the ${DEMO_CAPTION}`);
+    expect(served).toMatch(/, box \d+,\d+ \d+×\d+ in the/);
+    expect(served).toContain(`in the ${DEMO_RECORDING.width}×${DEMO_RECORDING.height} frame`);
+    expect(served).toContain(MARKED_PICTURES_LINE);
+    expect(newestPictures(request)).toHaveLength(1);
   } finally {
     await a.close();
   }

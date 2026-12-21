@@ -476,6 +476,8 @@
   "cardNoteMarkHintLine": "ارسم على الصورة · الخط يحتاج إلى مؤشر",
   "cardNoteMarkLabel": "أُشير إلى العلامة {mark} في {kind}: «{excerpt}»",
   "cardNoteMarkedPicture": "الصورة مع علاماتها",
+  "cardNoteMomentHint": "الإطار عند {time} · اسحب لرسم إطار أو اضغط على موضع لتحديده، أو اضغط N لتدوين اللحظة وحدها",
+  "cardNoteMomentLabel": "أُشير إلى اللحظة {mark}، {time}، في {kind}: «{excerpt}»",
   "cardNoteNotSent": "لم تُرسل",
   "cardNotePageHint": "الصفحة مثبّتة · اضغط على موضع أو اسحب إطارًا أو ارسم · الأسهم تنتقل بين أجزاء الصفحة، Enter يكتب الملاحظة",
   "cardNotePagePicture": "الصورة التي ستُرسل",

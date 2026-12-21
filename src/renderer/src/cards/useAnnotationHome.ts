@@ -17,6 +17,18 @@ export function usePlacesHome(): boolean {
 }
 
 /**
+ * A note at a moment of a card's recording needs a home that reads the time (`card-note-moments.md`):
+ * a view of an older home offers Note and N on no recording, since that home would drop the time.
+ */
+export function useMomentsHome(): boolean {
+  return useShellStore(
+    (s) =>
+      s.thisMac?.role !== "view" ||
+      (s.thisMac.notePlaces === true && s.thisMac.noteMoments === true),
+  );
+}
+
+/**
  * A button's press carries the field's pictures, files and notes only to a home that reads them
  * (`choice-attachments.md`); against an older home the buttons wait until they went as a reply.
  */

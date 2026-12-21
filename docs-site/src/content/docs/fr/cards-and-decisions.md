@@ -35,7 +35,7 @@ source:
   "#replays-in-a-card":
     "33bfe864aca90a7a"
   "#merge-cards":
-    "de0fdf9cd9f0b153"
+    "596b90aeb1b0fa5d"
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
@@ -278,6 +278,7 @@ Un nouvel écran ne montre que Après.
 Cliquez sur une image pour l’agrandir, et pour [désigner un endroit dessus](#pointing-at-a-picture).
 Dans la grande vue, les touches fléchées ou les flèches sur ses côtés parcourent toutes les images de la carte : l’Avant et l’Après d’un écran ne sont qu’à une touche l’un de l’autre.
 Un enregistrement de démo se lit directement dans la carte : appuie sur Lecture, fais glisser la barre vers n'importe quel moment et choisis une vitesse de 0,5x à 2x. Espace ou K lance et met en pause, les flèches sautent de 5 secondes, J et L de 10, la virgule et le point avancent d'une image, et F l'ouvre en plein écran. Elle ne démarre jamais seule et ne boucle pas ; une vidéo d'un autre site reste un lien qui s'ouvre dans ton navigateur.
+Pendant la lecture, appuie sur « Noter ce moment » ou sur N pour t’arrêter sur cette image, y marquer un endroit et écrire ce que tu n’as pas compris. L’équipage lit l’instant avec tes mots, et des repères numérotés sur la barre te ramènent à chaque note.
 
 **Le dessin du risque.**
 En haut à droite de la carte, un petit dessin évalue le changement sur sept points : Étendue des effets, Comportement, Annulation, Éléments, Sensibilité, Nouveauté et Dépendances.
