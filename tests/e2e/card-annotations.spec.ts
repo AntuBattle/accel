@@ -644,7 +644,8 @@ test("a note at a moment of the card's video reaches the crewmate with its time 
     expect(Math.abs(at - DEMO_RECORDING.durationMs)).toBeLessThan(1000);
     // The crewmate reads the time beside the mark, and one marked frame comes with it.
     const served = latestUserText(request);
-    expect(served).toContain(`mark 1, at ${momentClock(at)} of the ${DEMO_CAPTION}, box `);
+    expect(served).toContain(`mark 1, at ${momentClock(at)} of the ${DEMO_CAPTION}`);
+    expect(served).toMatch(/, box \d+,\d+ \d+×\d+ in the/);
     expect(served).toContain(`in the ${DEMO_RECORDING.width}×${DEMO_RECORDING.height} frame`);
     expect(served).toContain(MARKED_PICTURES_LINE);
     expect(newestPictures(request)).toHaveLength(1);
