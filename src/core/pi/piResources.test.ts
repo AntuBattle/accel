@@ -373,7 +373,6 @@ describe("the plan-to-build handoff reaches every agent that acts on it", () => 
     ];
     const everyCrewmate = [
       "Declare asking true on a question card",
-      // INF-2715: the Firstmate's own cards are static, so a card script is the crew's alone.
       "An inline <script> (no src) may add behavior",
     ];
     reaches(plannerOnly, ["planner"]);
@@ -381,7 +380,18 @@ describe("the plan-to-build handoff reaches every agent that acts on it", () => 
     reaches(builderOnly, ["builder"]);
     missing(builderOnly, ["firstmate", "planner"]);
     reaches(everyCrewmate, ["planner", "builder"]);
-    missing(everyCrewmate, ["firstmate"]);
+    // INA-37: the first mate reads the script rule in its media guide, never in its fixed prompt.
+    const [, firstmatePrompt] = firstmateAgent;
+    const fixed = firstmatePrompt.slice(
+      0,
+      firstmatePrompt.indexOf(Object.values(FIRSTMATE_GUIDES)[0] ?? ""),
+    );
+    missing([everyCrewmate[0] as string], ["firstmate"]);
+    expect(fixed).not.toContain(everyCrewmate[1]);
+    expect(FIRSTMATE_GUIDES.media).toContain(everyCrewmate[1]);
+    for (const [name, guide] of Object.entries(FIRSTMATE_GUIDES)) {
+      if (name !== "media") expect(guide, name).not.toContain(everyCrewmate[1]);
+    }
     // INF-416 piece H: reading the saved plan by key stays in the core, not a second time in HANDOFF.
     const [, firstmate] = firstmateAgent;
     expect(firstmate).toContain(
@@ -659,9 +669,7 @@ describe("the card contract is re-homed by kind (contract v3.6, captain lock 1)"
     expect(buildCrewmateSystemPrompt("pi")).not.toContain(
       "or Verified says in one sentence why not",
     );
-    expect(FIRSTMATE_PROMPT_CORE).toContain(
-      "Your own cards carry static SVG figures, and you draw them",
-    );
+    expect(FIRSTMATE_PROMPT_CORE).toContain("Your own cards carry SVG figures, and you draw them");
     expect(FIRSTMATE_PROMPT_CORE).not.toContain("are yours to draw");
   });
 

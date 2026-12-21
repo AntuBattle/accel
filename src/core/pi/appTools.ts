@@ -68,6 +68,8 @@ export type AppToolsDelegate = {
   installedKeys?: () => KeymapSnapshot | null;
   /** The runbooks, which `runbooks.crew` and a runbook's `firstmate.guide` read; absent reads that none are connected. */
   runbooks?: ReadHost["runbooks"];
+  /** The first mate's evidence folder, which its media guide names. */
+  firstmateEvidenceDir?: string;
   /** The person's personal skills, which `personal.skill` reads; absent reads that none are served. */
   personal?: ReadHost["personal"];
 };

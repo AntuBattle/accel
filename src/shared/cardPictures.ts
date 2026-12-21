@@ -137,6 +137,12 @@ const TASK_ID = /^[A-Za-z0-9_-]{1,64}$/;
  * upgrade still shows its pictures after it.
  */
 export const RELEASE_NOTES_PICTURE_OWNER = "release-notes";
+/**
+ * The owner the first mate's cards keep their pictures and recordings under
+ * (`crewmates/firstmate/cards`, docs/card-authoring.md "The first mate's
+ * pictures"): not a task either, and removed by the Settings purge.
+ */
+export const FIRSTMATE_PICTURE_OWNER = "firstmate";
 const FILE_NAME = /^([A-Za-z0-9_-]{1,64})-([0-9a-f]{32})\.(png|jpg|webp)$/;
 const MEDIA_FILE_NAME = /^([A-Za-z0-9_-]{1,64})-([0-9a-f]{32})\.(mp4|gif|m4a|mp3|wav)$/;
 const TYPEFACE_FILE_NAME = /^([A-Za-z0-9_-]{1,64})-([0-9a-f]{32})\.(woff2|woff|ttf|otf)$/;

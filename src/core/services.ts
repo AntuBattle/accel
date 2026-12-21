@@ -1200,6 +1200,7 @@ export async function createServices(
       {
         run: (input) => jobs.run(input),
         folder: paths.firstmateShellDir,
+        evidenceFolder: paths.firstmateEvidenceDir,
         approval: () => crewApproval(LOCAL_MACHINE_ID),
         gate: (action, words, signal, approval) =>
           firstmateGate.decideFirstmate(LOCAL_MACHINE_ID, action, words, signal, approval),

@@ -14,7 +14,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { mkdir, readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
-import { basename, extname, isAbsolute, join, relative, resolve } from "node:path";
+import { basename, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { namesAppPart } from "@shared/appParts";
@@ -35,6 +35,7 @@ import {
   cardPictureUrl,
   cardTypefaceFileName,
   cardTypefaceUrl,
+  FIRSTMATE_PICTURE_OWNER,
   isPictureTaskId,
 } from "@shared/cardPictures";
 import type { CardDemo, CardPicture } from "@shared/cards";
@@ -217,6 +218,18 @@ export type CardPictureRoot = {
    * working copy.
    */
   evidenceDir?: string;
+  /**
+   * The home's `crewmates` folder: an absolute path may also name a file in
+   * any task's `evidence` folder under it, so the first mate shows a
+   * crewmate's recording or picture without copying it first.
+   */
+  taskFoldersDir?: string;
+  /**
+   * The first mate's root: it has no working copy, so a relative path is
+   * refused and `worktree` is its evidence folder, made at the first check so
+   * a card names a file before its shell has run.
+   */
+  firstmate?: true;
   /** The host's decoder for demo recordings; absent, a card that names one is refused. */
   probe?: MediaProbe;
   /** The host's font loader for project fonts; absent, a card that names one is refused. */
@@ -246,6 +259,33 @@ export function cardPictureRoot(spec: {
         ...(spec.typefaceProbe ? { typefaceProbe: spec.typefaceProbe } : {}),
       }
     : undefined;
+}
+
+/**
+ * The root the first mate's cards name files from: its own evidence folder
+ * and every task's on the home, by absolute path; no working copy, so a
+ * relative path is refused. Its kept copies live under `FIRSTMATE_PICTURE_OWNER`.
+ */
+export function firstmateCardPictureRoot(spec: {
+  /** `userData/firstmate/evidence`. */
+  evidenceDir: string;
+  /** `crewmates/firstmate/cards`. */
+  picturesDir: string;
+  /** The home's `crewmates` folder, whose tasks' `evidence` folders a card may also name from. */
+  taskFoldersDir: string;
+  mediaProbe?: MediaProbe;
+  typefaceProbe?: TypefaceProbe;
+}): CardPictureRoot {
+  return {
+    worktree: spec.evidenceDir,
+    dir: spec.picturesDir,
+    taskId: FIRSTMATE_PICTURE_OWNER,
+    evidenceDir: spec.evidenceDir,
+    taskFoldersDir: spec.taskFoldersDir,
+    firstmate: true,
+    ...(spec.mediaProbe ? { probe: spec.mediaProbe } : {}),
+    ...(spec.typefaceProbe ? { typefaceProbe: spec.typefaceProbe } : {}),
+  };
 }
 
 export type VerifiedCardBody = { body: string; pictures: CardPicture[] };
@@ -425,7 +465,21 @@ function isUrl(src: string): boolean {
 
 type Verified = { file: string; bytes: Buffer; format: Format; size: Sized };
 
-type PictureHomes = { worktree: string; evidence?: string };
+type PictureHomes = {
+  worktree: string;
+  evidence?: string;
+  firstmate?: true;
+  /** The real `crewmates` folder: any task's `evidence` folder under it is a home too. */
+  taskFolders?: string;
+};
+
+/** Whether a real file lies in `<taskFolders>/<task>/evidence/`, the one place a task keeps evidence. */
+function inTaskEvidence(taskFolders: string, file: string): boolean {
+  const rel = relative(taskFolders, file);
+  if (rel === "" || rel.startsWith("..") || isAbsolute(rel)) return false;
+  const [task, folder, ...rest] = rel.split(sep);
+  return isPictureTaskId(task ?? "") && folder === "evidence" && rest.length > 0;
+}
 
 /**
  * The real file a path names, held to its home: a relative path inside the
@@ -437,8 +491,13 @@ export async function containedFile(
   homes: PictureHomes,
   what: string,
 ): Promise<string> {
-  if (isAbsolute(src) && !homes.evidence) {
+  if (isAbsolute(src) && !homes.evidence && !homes.firstmate) {
     throw new Error(`${what}: src must be a path relative to the task's working copy.`);
+  }
+  if (!isAbsolute(src) && homes.firstmate) {
+    throw new Error(
+      `${what}: there is no working copy here, so src must be an absolute path inside your evidence folder or a task's.`,
+    );
   }
   let file: string;
   try {
@@ -447,12 +506,13 @@ export async function containedFile(
     throw new Error(`${what}: file not found: ${src}`);
   }
   const allowed = isAbsolute(src)
-    ? homes.evidence !== undefined && isInside(homes.evidence, file)
+    ? (homes.evidence !== undefined && isInside(homes.evidence, file)) ||
+      (homes.taskFolders !== undefined && inTaskEvidence(homes.taskFolders, file))
     : isInside(homes.worktree, file);
   if (!allowed) {
     throw new Error(
       isAbsolute(src)
-        ? `${what}: an absolute path must stay inside the task's evidence folder.`
+        ? `${what}: an absolute path must stay inside ${homes.firstmate ? "an evidence folder" : "the task's evidence folder"}.`
         : `${what}: path must stay inside the task's working copy.`,
     );
   }
@@ -460,7 +520,7 @@ export async function containedFile(
 }
 
 async function verifyPicture(src: string, alt: string, homes: PictureHomes): Promise<Verified> {
-  if (isAbsolute(src) && !homes.evidence) {
+  if (isAbsolute(src) && !homes.evidence && !homes.firstmate) {
     throw new Error(
       "Card picture refused: src must be a path relative to the task's working copy.",
     );
@@ -531,12 +591,12 @@ async function verifyDemo(
   const what = "Card demo refused";
   const file = await containedFile(src, homes, what);
   const info = await stat(file);
-  const cap = recordings === "card" ? MAX_CARD_BODY_DEMO_BYTES : MAX_DEMO_BYTES;
+  const streams = recordings === "card";
+  const cap = streams ? MAX_CARD_BODY_DEMO_BYTES : MAX_DEMO_BYTES;
   if (!info.isFile() || info.size > cap) {
-    const words =
-      recordings === "card"
-        ? `${MAX_CARD_BODY_DEMO_BYTES / 1024 / 1024 / 1024}GB`
-        : `${MAX_DEMO_BYTES / 1024 / 1024}MB`;
+    const words = streams
+      ? `${MAX_CARD_BODY_DEMO_BYTES / 1024 / 1024 / 1024}GB`
+      : `${MAX_DEMO_BYTES / 1024 / 1024}MB`;
     throw new Error(
       `${what}: ${src} must be a regular file no larger than ${words}; shorten it or lower its quality.`,
     );
@@ -920,9 +980,10 @@ function rewrittenTag(image: FoundImage, src: string, size: Sized): string {
 
 /**
  * Verify, copy and rewrite every picture, demo recording and project font a
- * card body names. `root` is absent where there is no working copy to name a
- * file from (the Firstmate's own cards): a body there may still carry
- * `data:` pictures, and one that names a path is refused.
+ * card body names. `root` is absent where there is no folder to name a file
+ * from: a body there may still carry `data:` pictures, and one that names a
+ * path is refused. The first mate's root names its evidence folders by
+ * absolute path.
  *
  * Every file is verified before any is copied, so a refused card leaves
  * nothing behind; each copy is written from the bytes that were verified, so
@@ -1031,12 +1092,21 @@ export async function verifyCardImages(
     );
   }
 
+  if (root.firstmate) await mkdir(root.worktree, { recursive: true });
   const worktree = await realpath(root.worktree);
   // A missing evidence folder just means there is nothing to name from it.
   const evidence = root.evidenceDir
     ? await realpath(root.evidenceDir).catch(() => undefined)
     : undefined;
-  const homes: PictureHomes = { worktree, ...(evidence ? { evidence } : {}) };
+  const taskFolders = root.taskFoldersDir
+    ? await realpath(root.taskFoldersDir).catch(() => undefined)
+    : undefined;
+  const homes: PictureHomes = {
+    worktree,
+    ...(evidence ? { evidence } : {}),
+    ...(taskFolders ? { taskFolders } : {}),
+    ...(root.firstmate ? { firstmate: true as const } : {}),
+  };
   const tooMuch = () =>
     new Error(
       `Card picture refused: a card's pictures, recordings, sound clips, fonts and data files may total at most ${MAX_CARD_PICTURE_BYTES / 1024 / 1024}MB; show fewer or smaller ones.`,

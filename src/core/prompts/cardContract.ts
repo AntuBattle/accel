@@ -78,7 +78,13 @@ type InstructionReader = "firstmate" | "crewmate" | "answer" | "basis" | Firstma
  * (INF-10098, `firstmateGuides.ts`): the first mate reads it whole when its
  * moment comes, so every request does not carry it.
  */
-type FirstmateGuideReader = "plans" | "tradeoffs" | "questions" | "figures" | "outside-actions";
+type FirstmateGuideReader =
+  | "plans"
+  | "tradeoffs"
+  | "questions"
+  | "figures"
+  | "media"
+  | "outside-actions";
 type InstructionPart = string | { readers: readonly InstructionReader[]; text: string };
 const PROMPT_READERS: readonly InstructionReader[] = ["firstmate", "crewmate"];
 const readBy = (readers: readonly InstructionReader[], text: string): InstructionPart => ({
@@ -132,13 +138,15 @@ const CARD_AUTHORING_PARTS: readonly InstructionPart[] = [
     "Ask only for the captain's part: what they want, a consent, a sign-in. What the crew decided or already does is a fact with its owner, never a button; a recommended next move on work they did not ask for goes in your report, not on a card.",
   ),
   "Every body is a semantic HTML fragment rendered in a sandboxed frame with the app stylesheet; no network.",
-  // The Firstmate's own cards are static (its prompt's opening), and its fixed
-  // context has no room for scripts it does not write (INF-2715).
-  crewOnly(
+  // The first mate reads the script and motion rules in its media guide, not
+  // in its fixed context (INA-37, FI3-566's cut).
+  readBy(
+    ["crewmate", "media"],
     "An inline <script> (no src) may add behavior, including inf.action(id, value) for a declared action, and loads nothing.",
   ),
   'A <button data-inf-draft="words"> starts the captain\'s message with its words on their press.',
-  crewOnly(
+  readBy(
+    ["crewmate", "media"],
     "A figure plays only when a press shows what one still drawing cannot hold - the same thing in two places or more states than panels would fit - and a figure with one value the reader would vary takes one control that redraws it. Every other figure stays still, a timeline, a chart, numbered steps and a flow among them; a cursor or highlight sweeping a drawing that already shows every state adds nothing. Previews are exempt: they draw something that does not exist yet. Motion runs on the captain's press or drag, one pass, never on arrival and never in a loop; a moving figure's script sits inside its <figure>; the resting markup is the whole explanation without the script, its labels in the markup where the size check reads them, and when the duration tokens (--dur-med, --dur-slow) read zero every move is a cut.",
   ),
   "An answer explaining how something works, comparing options, or showing state, shape or layout is drawn: that sentence, then the figures carrying it.",
@@ -208,8 +216,15 @@ export const CARD_AUTHORING = renderInstructions(CARD_AUTHORING_PARTS);
 export const CREWMATE_CARD_AUTHORING = renderInstructions(CARD_AUTHORING_PARTS, "crewmate");
 /** An answer task's preview rules, served in its answer-shape section. */
 export const ANSWER_CARD_AUTHORING = renderInstructions(CARD_AUTHORING_PARTS, "answer");
-/** Firstmate authors static SVG, not previews, motion, demos or working-copy pictures. */
+/** The first mate's fixed card rules: no previews, motion, scripts, demos or working-copy pictures; the media guide holds what it needs of them. */
 export const FIRSTMATE_CARD_AUTHORING = renderInstructions(CARD_AUTHORING_PARTS, "firstmate");
+/**
+ * The first mate's media guide (docs/card-authoring.md, "The first mate's
+ * pictures"): read before a card with a picture, recording, sound clip, data
+ * file or script. Its script and motion rules are the crewmate's own
+ * passages; the rest says where its files are and what stays a crewmate's.
+ */
+export const FIRSTMATE_MEDIA_GUIDE = `${renderInstructions(CARD_AUTHORING_PARTS, "media")} Save a picture, recording or sound clip with your shell into your evidence folder, or name one in a task's evidence folder on this computer (the task's by-key tasks read gives its path). A card names a file by absolute path, never a relative one, which is refused, and never by a URL. A picture is <img src="/path/shot.png" alt="what it proves"> beside the sentence it illustrates (PNG, JPEG or WebP, up to 8 MB); several in one <figure class="inf-pictures"> are a group. A recording is <figure data-inf-demo="/path/demo.mp4"> holding one <img> poster, a frame of it, and a <figcaption> naming the action and its result: an H.264 MP4 that plays in the card with its own controls; one over 16 MB stays where it was made and is read from there by range, up to 1 GB. A sound clip is <figure data-inf-sound="/path/clip.m4a"> (M4A, MP3 or WAV, up to 16 MB), a project font an @font-face url() naming its file, and data for a script <script type="application/json" src="/path/data.json"></script> (up to 8 MB). A card holds up to 64 MB of these, and a refusal names the file to fix. A video from the web, such as one on YouTube, is a link, never a figure. Live reads, sql and files for the captain stay a crewmate's, so a card of yours has none.`;
 /** The first mate's tradeoffs guide: the tradeoff chart a question carries. */
 export const FIRSTMATE_TRADEOFFS_GUIDE = renderInstructions(CARD_AUTHORING_PARTS, "tradeoffs");
 /** The first mate's questions guide: how a card's question fields are built. */

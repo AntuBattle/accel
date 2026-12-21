@@ -162,6 +162,13 @@ export type AppPaths = {
   firstmateHomeDir: string;
   /** The scratch folder the first mate's shell runs in, under the cache so no record move carries it. */
   firstmateShellDir: string;
+  /**
+   * The first mate's own evidence folder: its shell writes pictures and
+   * recordings here and its cards name them by absolute path
+   * (docs/card-authoring.md, "The first mate's pictures"). Its kept copies
+   * live under the reserved owner `firstmate` (`crewmateCardPicturesDir`).
+   */
+  firstmateEvidenceDir: string;
   /** The Firstmate agent's rolling session dir (captain decision Q4). */
   firstmateSessionsDir: string;
   /** The Claude-served seat's own transcript copies and sidecars (W1 S6). */
@@ -224,6 +231,7 @@ export function appPathsFor(userData: string): AppPaths {
     defaultWorkspaceDir: join(userData, "default-workspace"),
     firstmateHomeDir: join(userData, "firstmate", "home"),
     firstmateShellDir: join(userData, "cache", "firstmate-shell"),
+    firstmateEvidenceDir: join(userData, "firstmate", "evidence"),
     firstmateSessionsDir: join(userData, "firstmate", "sessions"),
     firstmateClaudeDir: join(userData, "firstmate", "claude"),
     firstmateAntigravityDir: join(userData, "firstmate", "antigravity"),

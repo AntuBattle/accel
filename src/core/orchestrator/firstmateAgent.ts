@@ -3,8 +3,10 @@ import type { FirstmateAgentOptions, FirstmateTurnOutcome } from "./firstmateAge
 export type { FirstmateAgentOptions, FirstmateTurnOutcome } from "./firstmateAgentOptions";
 
 import { createHash, randomUUID } from "node:crypto";
+import { rm } from "node:fs/promises";
 import type { ActionName } from "@shared/actions";
 import type { AttachmentRef } from "@shared/attachments";
+import { FIRSTMATE_PICTURE_OWNER } from "@shared/cardPictures";
 import { AUTOMATIC_EMOTE_WORDS, type HostReplyEmote } from "@shared/emotes";
 import { isFeedbackRequest } from "@shared/feedback";
 import type { LastTurnReply } from "@shared/lastTurn";
@@ -22,6 +24,7 @@ import { withAppToolWords } from "../axi/appToolWords";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import type { CoreDispatch } from "../dispatcher";
 import type { MessageFile } from "../overflow";
+import { crewmateCardPicturesDir } from "../paths";
 import { FIRSTMATE_CONTRACT_VERSION, firstmatePromptSha } from "../pi/piResources";
 import type { ModelSession } from "../session/session";
 import { type AskRecord, askReceipt, FEEDBACK_FROM_APP_VIA } from "../storage/askStore";
@@ -959,10 +962,19 @@ export class FirstmateAgent {
     void this.drainInbox();
   }
 
-  /** The purge control resets the rolling session (captain decision Q4). */
+  /**
+   * The purge control resets the rolling session (captain decision Q4) and
+   * removes what its cards keep: its evidence folder and its kept pictures
+   * and recordings.
+   */
   async reset(): Promise<void> {
     this.lane.clearCoalesceTimer();
     await this.seat.forget();
+    const { paths } = this.options;
+    await Promise.all([
+      rm(paths.firstmateEvidenceDir, { recursive: true, force: true }),
+      rm(crewmateCardPicturesDir(paths, FIRSTMATE_PICTURE_OWNER), { recursive: true, force: true }),
+    ]);
     this.options.inbox.deleteFor(FIRSTMATE_RECIPIENT);
     this.delivery.lanePurged();
   }

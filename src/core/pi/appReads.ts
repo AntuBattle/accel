@@ -49,6 +49,13 @@ type AppRead = {
   run: (dispatch: CoreDispatch, args: unknown, host: ReadHost) => Promise<unknown>;
 };
 
+/** A guide's text; the media guide also names where the first mate's own evidence folder is. */
+function guideText(name: FirstmateGuideName, evidenceDir: string | undefined): string {
+  const text = FIRSTMATE_GUIDES[name];
+  // i18n-exempt: served to the model, which reads English
+  return name === "media" && evidenceDir ? `Your evidence folder is ${evidenceDir}. ${text}` : text;
+}
+
 /** What a read knows of the home beyond its requests. */
 export type ReadHost = {
   /** The home's system (`host.app.platform`); a Mac's unless named. */
@@ -57,6 +64,8 @@ export type ReadHost = {
   installedKeys?: () => KeymapSnapshot | null;
   /** The runbooks, which `runbooks.crew` and a runbook's `firstmate.guide` read; absent with none connected. */
   runbooks?: Pick<Runbooks, "crewPart" | "firstmateGuide">;
+  /** The first mate's evidence folder, which its media guide names; absent leaves the guide's path out. */
+  firstmateEvidenceDir?: string;
   /** The person's personal skills, which `personal.skill` reads; absent with none served. */
   personal?: { skill(name: string): { skill: string; text: string } };
 };
@@ -269,7 +278,10 @@ export const APP_READS = {
       const { name } = guideArgs.parse(args);
       const own = name.trim().toLowerCase();
       if (Object.hasOwn(FIRSTMATE_GUIDES, own))
-        return { guide: own, text: FIRSTMATE_GUIDES[own as FirstmateGuideName] };
+        return {
+          guide: own,
+          text: guideText(own as FirstmateGuideName, host.firstmateEvidenceDir),
+        };
       if (!host.runbooks)
         throw new Error(
           `No guide "${name}". Guides: ${Object.keys(FIRSTMATE_GUIDES).join(", ")}; runbooks are not connected.`,

@@ -1,3 +1,4 @@
+import { FIRSTMATE_PICTURE_OWNER } from "@shared/cardPictures";
 import type { FmEvent } from "@shared/events";
 import type { AntigravityHome } from "../antigravity/antigravityHome";
 import type { Batches } from "../batches/batches";
@@ -9,11 +10,12 @@ import type { StepRunner } from "../freeze/passSteps";
 import type { HostCapabilities } from "../host";
 import type { IntegrationsService } from "../integrations/service";
 import type { KnowledgeService } from "../knowledge/knowledgeService";
-import type { AppPaths } from "../paths";
+import { type AppPaths, crewmateCardPicturesDir } from "../paths";
 import { appPanelGates } from "../personal/appPanelsServed";
 import type { HomePersonal } from "../personal/homePersonal";
 import type { PersonalExtensions } from "../personal/personalExtensions";
 import type { AccountVault } from "../pi/accountVault";
+import { firstmateCardPictureRoot } from "../pi/cardImages";
 import type { PiAuthService } from "../pi/piAuth";
 import { parseAccountKey } from "../placed/placedAccounts";
 import type { WorkDevices } from "../placed/workDevices";
@@ -196,6 +198,13 @@ export function startHomeFirstmate({
       }),
     runbooks,
     globalPersonal,
+    cardPictures: firstmateCardPictureRoot({
+      evidenceDir: paths.firstmateEvidenceDir,
+      picturesDir: crewmateCardPicturesDir(paths, FIRSTMATE_PICTURE_OWNER),
+      taskFoldersDir: paths.crewmatesDir,
+      ...(host.mediaProbe ? { mediaProbe: host.mediaProbe } : {}),
+      ...(host.typefaceProbe ? { typefaceProbe: host.typefaceProbe } : {}),
+    }),
     paths,
     platform: host.app.platform,
     ...(host.installedKeys ? { installedKeys: host.installedKeys } : {}),

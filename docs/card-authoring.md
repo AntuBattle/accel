@@ -5,7 +5,7 @@ Each kind lives in `src/core/prompts/cardContract.ts`:
 
 - **`CARD_AUTHORING`** - what a card IS and how it should look.
   Every persona renders its reader’s text exactly once (`buildCrewmateSystemPrompt` on Pi and Claude; `buildFirstmateSystemPrompt`) and no descriptor repeats a sentence of it.
-  A crewmate's prompt carries `CREWMATE_CARD_AUTHORING`, the full text but for a playable preview's two passages, which an answer task reads once in its brief's answer-shape section as `ANSWER_CARD_AUTHORING`, since only an answer draws a preview (INF-6570's budget card, the captain's choice); the first mate’s `FIRSTMATE_CARD_AUTHORING` omits playable previews, moving-figure rules, demos, working-copy pictures and preview styles, because its cards are static SVG (FI3-566, the captain’s approved cut).
+  A crewmate's prompt carries `CREWMATE_CARD_AUTHORING`, the full text but for a playable preview's two passages, which an answer task reads once in its brief's answer-shape section as `ANSWER_CARD_AUTHORING`, since only an answer draws a preview (INF-6570's budget card, the captain's choice); the first mate’s `FIRSTMATE_CARD_AUTHORING` omits playable previews, moving-figure rules, scripts, demos, working-copy pictures and preview styles, because its fixed context has no room for them (FI3-566, the captain’s approved cut); the script, motion and file rules it needs for a picture, recording or script are its `media` guide (`FIRSTMATE_MEDIA_GUIDE`, "The first mate's pictures", below).
   The system prompt is the only channel that arrives whole on every backend, and it is where the deliverable is already defined.
 - **`CARD_MECHANICS`** - how to CALL the tool.
   It stays in the `emit_card` description, under the 2,048-character cap the Claude client silently truncates at; `claudeToolSurface.test.ts` is the guard that what the transport serves equals the source.
@@ -487,7 +487,7 @@ The frame does, and only the frame (`docs/live-prototype-security.md` is the sec
   The frame scheme's `images` host serves exactly those names (`src/main/frames/frameProtocol.ts`), so no picture's bytes ride the body, SQLite or the `inf:cards` push, and the card row records each picture's id, alt, size and group (`cards.pictures`).
   A `data:` picture and any other URL are left as written; the frame loads the first and nothing else.
   A scheme is two characters or more, so a Windows path such as `C:\...\evidence\shot.png` is a path the rules above judge, never a URL left as written, which the frame would show blank with no refusal (INF-9011).
-  The first mate has no working copy, so a path in one of its cards is refused.
+  The first mate names its files by absolute path ("The first mate's pictures", below).
 - **Groups.**
   Several `<img>` inside `<figure class="inf-pictures">` are one group, laid out by the frame stylesheet alone (`FRAME_BASE_STYLE`): the first leads under the plain `img` rule (never past the body's width; over 360 px tall, shrunk to fit 360 px and letterboxed on `--bg-1`, whole), the rest are 88 x 60 thumbnails cropped to their top, five shown and a mono `+N` tile counting the rest, and the author's `<figcaption>` is the group's caption.
   A lone picture is a group of its own; a card holds as many groups as the answer needs.
@@ -540,7 +540,7 @@ The frame does, and only the frame (`docs/live-prototype-security.md` is the sec
   A GIF is drawn only once Play is pressed, as an `<img>` of the served copy laid over its poster, at a fresh address each press so it starts from its first frame; its control reads Play, Stop and Replay, Stop takes the animation away, and once its verified length has played the poster returns with Replay.
   An outside video, YouTube or any address, is a link to the default browser, never a demo: a URL in `data-inf-demo` stays refused.
   The viewer plays only a recording the card's body names, starts it at once only on the captain's own press (the window's user activation, which a body's script cannot give), pauses an MP4 and stops a GIF when the window is hidden and never loops either; its keys are its controls' own (the design skill's `PictureViewer.prompt.md`, "A demo").
-  The first mate has no working copy, so a demo in one of its cards is refused like a picture; an `app-frame://media/` address copied from another card is refused too, since a demo names a file, never a URL.
+  The first mate names a recording as it names a picture ("The first mate's pictures", below); an `app-frame://media/` address copied from another card is refused too, since a demo names a file, never a URL.
 - **Sound clips.**
   A crewmate may attach sound to any card when what it shows needs to be heard, such as narration a local voice tool made: `<figure data-inf-sound="<path to the clip>">` holding a `<figcaption>` that says what the clip is, and nothing that plays.
   Its path follows the picture rules - relative to the working copy, or absolute inside the task's evidence folder - and is never a URL.
@@ -569,7 +569,7 @@ The frame does, and only the frame (`docs/live-prototype-security.md` is the sec
   A font named by a URL - `data:`, `https:` or another card's `app-frame://typefaces/` address - is left as written; the frame loads only the last, which reaches a font the captain already has.
   The copies never ride the body, SQLite, the `inf:cards` push or the human-supervision export, which copies pictures only; they stay beside the task's pictures until the Settings purge.
   Only a preview carries one, since an `@font-face` needs a `<style>` sheet and a sheet makes a body a preview.
-  The first mate has no working copy, so a path in one of its cards is refused.
+  The first mate names its files by absolute path ("The first mate's pictures", below).
   A crewmate on a computer that runs work has its fonts checked and loaded there, and each kept copy goes home before the card (`inf:work:typeface`, `docs/helper.md`), to a home on protocol 8.9 or later; a paired view asks the home for one by name (`inf:cards:typeface`, `docs/view.md`).
   A system typeface a project names but does not ship (Apple's rounded face, say) is not a file, so a preview cannot load it.
 - **Data by reference.**
@@ -580,7 +580,7 @@ The frame does, and only the frame (`docs/live-prototype-security.md` is the sec
   No host of the frame scheme serves that address: the window answers the bridge's `data` request only for a name the card's own body carries (`FrameMountSpec.data`), reading the home's copy by its name (`inf:cards:data`), and refuses anything else with `capability_not_granted`, or a file the home cannot hand over with `data_failed`.
   A JSON block named by a URL, such as another card's `app-frame://data/` address, is left as written, and the bridge answers it as a name the body carries, as with pictures.
   The copies never ride the body, SQLite or the `inf:cards` push; they stay beside the task's pictures until the Settings purge.
-  The first mate has no working copy, so a path in one of its cards is refused.
+  The first mate names its files by absolute path ("The first mate's pictures", below).
   A crewmate on a computer that runs work has each file checked there and sent home before the card as a card's media (`inf:work:media`).
   A paired view and the phone read the home's copy by name (`inf:cards:data`, `docs/view.md`, `docs/ios.md`); a view or phone too old to know the verb draws the card with its script unable to read the file.
 - **Parts by reference.**
@@ -1603,3 +1603,23 @@ A record also keeps the sections the captain opened, per task, and hands them to
 Bringing it back focuses the card at the default size; after a restart it returns with its picks and without an unsent reply.
 The first mate’s asked `show-card` action uses `inf:cards:show`: an open card returns, and a closed card opens read-only.
 The first mate has no action that puts a card aside.
+
+## The first mate's pictures
+
+INA-37, part firstmate-media of INA-28's plan: "I want the video and the interaction to be in the card itself."
+The first mate's cards carry pictures, recordings, sound clips, fonts, data files and inline scripts as a crewmate's do, with these differences.
+
+- **Where its files are.**
+  Its own evidence folder is `firstmate/evidence` in the data folder (`AppPaths.firstmateEvidenceDir`), made at the first card check or its shell's first call, and its shell writes there.
+  A card also names a file in any task's `evidence` folder under `crewmates/` on the home, to show a crewmate's recording or picture.
+  A path is absolute: the first mate has no working copy, so a relative one is refused.
+- **The same checks.**
+  `verifyCardImages` runs with `firstmateCardPictureRoot` (`src/core/pi/cardImages.ts`): real-path containment in those folders (a link out is refused), the same formats, size caps and 64 MB card total, and the same decoders.
+  A recording follows a crewmate's card rules: one over 16 MB is kept where it is on the home and read by range, up to 1 GB.
+- **Where kept copies live.**
+  Under the reserved owner `firstmate` (`FIRSTMATE_PICTURE_OWNER`, `crewmates/firstmate/cards/`), as the release notes' owner is reserved; the same frame hosts serve them and the Settings purge removes them with the folder (`FirstmateAgent.reset`).
+- **Its rules.**
+  They are the `media` guide, read when a card carries a picture, recording, sound clip, data file or script, so the fixed context grows only by the words naming it (`tests/firstmate-fixed-context.test.ts`).
+  Live reads, sql and files for the captain stay a crewmate's.
+
+Tests: `cardImages.firstmate.test.ts`, `piResources.test.ts` "serves only the reader-specific rules to the reader that acts on them", `firstmateGuides.test.ts`.

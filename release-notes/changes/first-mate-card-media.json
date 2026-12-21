@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "first-mate-card-media",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "The first mate's cards can show pictures and play recordings",
+      "body": "When the first mate answers with a card, it can now show a picture or a short recording it made itself, or one a crewmate saved, and the recording plays inside the card. Before, only a crewmate's card could.",
+      "noPicture": "The change shows only when the first mate chooses to put a picture or recording on a card; no fixed screen changes.",
+      "noDocsSite": "No docs-site page describes what the first mate puts on its own cards; the card pages already show how a recording plays.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
