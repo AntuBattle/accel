@@ -151,6 +151,42 @@ describe("annotation compatibility", () => {
       "(mark 1, box 450,25 280×70 in the 750×120 picture)",
     );
   });
+
+  /** Intent: the accepted moment-notes part - a view without the time reads the note as a line with it. */
+  it("folds a note at a moment into the line's words for a view that reads places and no times", () => {
+    const value = thread(),
+      message = value.messages[0],
+      plain = message?.notes?.[0];
+    const drawing = cardNavigationParts(`${ANNOTATION_BODY}\n${ANNOTATION_DRAWING}`).at(-1);
+    if (!message || !plain || !drawing) throw new Error("missing reply or drawing");
+    const base = {
+      start: drawing.start,
+      key: drawing.key,
+      excerpt: "checkout demo",
+      line: 4,
+    };
+    const boxed: CardNote = {
+      ...base,
+      kind: "drawing",
+      comment: "Say which card",
+      place: { width: 750, height: 120, box: { x: 450, y: 25, width: 280, height: 70 } },
+    };
+    const moment: CardNote = {
+      ...base,
+      kind: "recording",
+      comment: "Slow down here",
+      place: { width: 1280, height: 720, recording: "checkout demo", at: 42_000 },
+    };
+    const placed = { ...value, messages: [{ ...message, notes: [plain, boxed, moment] }] };
+    const reads = { sharing: true, annotations: true, through: true, skipped: true, places: true };
+    expect(threadLinesFor(placed, { ...reads, moments: true })).toEqual(placed);
+    const older = threadLinesFor(placed, { ...reads, moments: false }) as typeof placed;
+    // The mark a view draws stays a note, and the moment it cannot read becomes a line numbered as the reply numbers it.
+    expect(older.messages[0]?.notes).toEqual([plain, boxed]);
+    expect(older.messages[0]?.text).toBe(
+      `${ANNOTATION_WORDS}\nPointed at recording: “checkout demo” (moment 2, at 0:42 of the checkout demo in the 1280×720 frame)\nSlow down here`,
+    );
+  });
 });
 
 // INF-5531 piece 1 (`card-live-reads.md`): an older desktop view reads a card

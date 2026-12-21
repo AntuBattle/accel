@@ -82,6 +82,7 @@ import {
   CARD_DRAFTS_CHANGE,
   CARD_FILE_KIND,
   CARD_LIVE_READS,
+  CARD_NOTE_MOMENTS,
   CARD_NOTE_PLACES,
   cardPushFor,
   carriesFileKinds,
@@ -805,6 +806,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         skipped: listsChange(hello.changes, CARD_ANSWER_SKIPPED),
         // A view that draws no place, the phone included, reads each such note as a line of words.
         places: listsChange(hello.changes, CARD_NOTE_PLACES),
+        // A view that reads places and no times in a recording gets each such note as a line of words.
+        moments: listsChange(hello.changes, CARD_NOTE_MOMENTS),
         // An older desktop reads a card strictly; a phone ignores the lists until it answers them.
         liveReads: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_LIVE_READS),
         // An older view reads who answers as a closed set, or draws a plain field beside a masked one.
@@ -1130,6 +1133,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           through: false,
           skipped: false,
           places: false,
+          moments: false,
           liveReads: false,
           answeredByCrewmate: false,
           sent: false,

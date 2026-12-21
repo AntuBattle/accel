@@ -32543,6 +32543,73 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Marked picture`;
   }
+  function cardNoteMomentHint(input2) {
+    const time2 = input2.time;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإطار عند ${time2} · اسحب لرسم إطار أو اضغط على موضع لتحديده، أو اضغط N لتدوين اللحظة وحدها`;
+      case "de":
+        return `Bild bei ${time2} · Rahmen ziehen oder Stelle drücken, oder N drücken, um nur den Moment zu notieren`;
+      case "es":
+        return `Fotograma en ${time2} · arrastra un recuadro o pulsa un punto para marcarlo, o pulsa N para anotar solo el momento`;
+      case "fr":
+        return `Image à ${time2} · tracez un cadre ou appuyez sur un point pour la repérer, ou appuyez sur N pour noter seulement le moment`;
+      case "ja":
+        return `${time2} のフレーム · ドラッグで枠、クリックで一点を指定、N でこの場面だけにメモ`;
+      case "ko":
+        return `${time2}의 장면 · 드래그해 상자를 그리거나 한 곳을 눌러 표시하고, N을 누르면 이 순간에만 메모`;
+      case "pt-BR":
+        return `Quadro em ${time2} · arraste uma caixa ou pressione um ponto para marcar, ou pressione N para anotar só o momento`;
+      case "ru":
+        return `Кадр на ${time2} · растяните рамку или нажмите на место, чтобы отметить его, или нажмите N, чтобы пометить только момент`;
+      case "vi":
+        return `Khung hình tại ${time2} · kéo tạo khung hoặc nhấn vào một điểm để đánh dấu, hoặc nhấn N để chỉ ghi chú khoảnh khắc`;
+      case "zh-Hans":
+        return `${time2} 处的画面 · 拖出一个框或点按一处来标记，或按 N 只为此刻写备注`;
+      case "zh-Hant":
+        return `${time2} 處的畫面 · 拖出一個框或按一下某處來標記，或按 N 只為此刻寫備註`;
+      case "en-XA":
+        return `[Ƒŕáɱé áţ ${time2} · ðŕáĝ á ƀöẋ öŕ þŕéšš á šþöţ ţö ɱáŕķ îţ, öŕ þŕéšš Ñ ţö ñöţé ţĥé ɱöɱéñţ áļöñé ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Frame at ‬${time2}‮ · drag a box or press a spot to mark it, or press N to note the moment alone‬`;
+    }
+    return `Frame at ${time2} · drag a box or press a spot to mark it, or press N to note the moment alone`;
+  }
+  function cardNoteMomentLabel(input2) {
+    const excerpt = input2.excerpt;
+    const kind = input2.kind;
+    const mark = input2.mark;
+    const time2 = input2.time;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُشير إلى اللحظة ${mark}، ${time2}، في ${kind}: «${excerpt}»`;
+      case "de":
+        return `Gezeigt auf Moment ${mark}, ${time2}, in ${kind}: „${excerpt}“`;
+      case "es":
+        return `Señalado el momento ${mark}, ${time2}, en ${kind}: «${excerpt}»`;
+      case "fr":
+        return `Désigné : moment ${mark}, ${time2}, dans ${kind}, « ${excerpt} »`;
+      case "ja":
+        return `${kind}の場面 ${mark}（${time2}）を指し示し：「${excerpt}」`;
+      case "ko":
+        return `${kind}의 순간 ${mark}(${time2})을(를) 가리킴: “${excerpt}”`;
+      case "pt-BR":
+        return `Apontado para o momento ${mark}, ${time2}, em ${kind}: “${excerpt}”`;
+      case "ru":
+        return `Указано на момент ${mark}, ${time2}, в элементе ${kind}: «${excerpt}»`;
+      case "vi":
+        return `Đã chỉ vào khoảnh khắc ${mark}, ${time2}, trong ${kind}: “${excerpt}”`;
+      case "zh-Hans":
+        return `已指向${kind}中的时刻 ${mark}（${time2}）：“${excerpt}”`;
+      case "zh-Hant":
+        return `已指向 ${kind} 中的時刻 ${mark}（${time2}）：「${excerpt}」`;
+      case "en-XA":
+        return `[Þöîñţéð áţ ɱöɱéñţ ${mark}, ${time2}, îñ ${kind}: “${excerpt}” ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Pointed at moment ‬${mark}‮, ‬${time2}‮, in ‬${kind}‮: “‬${excerpt}‮”‬`;
+    }
+    return `Pointed at moment ${mark}, ${time2}, in ${kind}: “${excerpt}”`;
+  }
   function cardNoteNotSent() {
     switch (currentLanguage()) {
       case "ar":
@@ -211876,6 +211943,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Picture actions`;
   }
+  function uiPictureViewerMomentAt(input2) {
+    const number2 = input2.number;
+    const time2 = input2.time;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الملاحظة ${number2} عند ${time2}`;
+      case "de":
+        return `Notiz ${number2} bei ${time2}`;
+      case "es":
+        return `Nota ${number2} en ${time2}`;
+      case "fr":
+        return `Note ${number2} à ${time2}`;
+      case "ja":
+        return `メモ ${number2}（${time2}）`;
+      case "ko":
+        return `메모 ${number2}, ${time2}`;
+      case "pt-BR":
+        return `Nota ${number2} em ${time2}`;
+      case "ru":
+        return `Пометка ${number2} на ${time2}`;
+      case "vi":
+        return `Ghi chú ${number2} tại ${time2}`;
+      case "zh-Hans":
+        return `备注 ${number2}，${time2}`;
+      case "zh-Hant":
+        return `備註 ${number2}，${time2}`;
+      case "en-XA":
+        return `[Ñöţé ${number2} áţ ${time2} ~~~]`;
+      case "ar-XB":
+        return `‮Note ‬${number2}‮ at ‬${time2}`;
+    }
+    return `Note ${number2} at ${time2}`;
+  }
   function uiPictureViewerNext() {
     switch (currentLanguage()) {
       case "ar":
@@ -211906,6 +212006,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Next picture‬`;
     }
     return `Next picture`;
+  }
+  function uiPictureViewerNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اكتب ملاحظة عن هذه اللحظة`;
+      case "de":
+        return `Diesen Moment notieren`;
+      case "es":
+        return `Anotar este momento`;
+      case "fr":
+        return `Noter ce moment`;
+      case "ja":
+        return `この場面にメモ`;
+      case "ko":
+        return `이 순간에 메모`;
+      case "pt-BR":
+        return `Anotar este momento`;
+      case "ru":
+        return `Пометить этот момент`;
+      case "vi":
+        return `Ghi chú khoảnh khắc này`;
+      case "zh-Hans":
+        return `为此刻写备注`;
+      case "zh-Hant":
+        return `為此刻寫備註`;
+      case "en-XA":
+        return `[Ñöţé ţĥîš ɱöɱéñţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Note this moment‬`;
+    }
+    return `Note this moment`;
   }
   function uiPictureViewerPartFrom(input2) {
     const title = input2.title;
@@ -221578,6 +221709,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardNoteMarkHintLine,
     cardNoteMarkLabel,
     cardNoteMarkedPicture,
+    cardNoteMomentHint,
+    cardNoteMomentLabel,
     cardNoteNotSent,
     cardNotePageHint,
     cardNotePagePicture,
@@ -226931,7 +227064,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiPictureViewerHintOne,
     uiPictureViewerHintOwn,
     uiPictureViewerMenu,
+    uiPictureViewerMomentAt,
     uiPictureViewerNext,
+    uiPictureViewerNote,
     uiPictureViewerPartFrom,
     uiPictureViewerPause,
     uiPictureViewerPicturesFrom,
@@ -227945,6 +228080,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardNoteMarkHintLine": [],
     "cardNoteMarkLabel": ["excerpt", "kind", "mark"],
     "cardNoteMarkedPicture": [],
+    "cardNoteMomentHint": ["time"],
+    "cardNoteMomentLabel": ["excerpt", "kind", "mark", "time"],
     "cardNoteNotSent": [],
     "cardNotePageHint": [],
     "cardNotePagePicture": [],
@@ -233298,7 +233435,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiPictureViewerHintOne": ["size"],
     "uiPictureViewerHintOwn": ["size"],
     "uiPictureViewerMenu": [],
+    "uiPictureViewerMomentAt": ["number", "time"],
     "uiPictureViewerNext": [],
+    "uiPictureViewerNote": [],
     "uiPictureViewerPartFrom": ["title"],
     "uiPictureViewerPause": [],
     "uiPictureViewerPicturesFrom": ["title"],
@@ -234271,6 +234410,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   const NOTE_LINE_POINTS_MAX = 256;
   const NOTE_PLACE_LINES_MAX = 8;
+  const NOTE_MOMENT_MS_MAX = 864e5;
+  const NOTE_RECORDING_NAME_MAX = 120;
   const pixel = number().int().nonnegative();
   const placeBoxSchema = object({ x: pixel, y: pixel, width: pixel, height: pixel });
   const placePointSchema = object({
@@ -234283,9 +234424,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     width: number().int().positive(),
     height: number().int().positive(),
     picture: number().int().positive().optional(),
+    recording: string().max(NOTE_RECORDING_NAME_MAX).optional(),
+    at: number().int().nonnegative().max(NOTE_MOMENT_MS_MAX).optional(),
     box: placeBoxSchema.optional(),
     lines: array(array(placePointSchema).min(1).max(NOTE_LINE_POINTS_MAX)).min(1).max(NOTE_PLACE_LINES_MAX).optional()
-  }).refine((place) => place.box !== void 0 || place.lines !== void 0);
+  }).refine(
+    (place) => place.box !== void 0 || place.lines !== void 0 || place.at !== void 0
+  ).refine((place) => place.recording === void 0 || place.at !== void 0);
   const notePageSchema = object({
     url: string().max(2048),
     title: string().max(240),
@@ -238599,7 +238744,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       /** The host's mark that the recording keeps a sound track; absent from an older frame, silent. */
       sound: boolean().optional(),
       /** Seconds into the recording the viewer opens at: where the card's own player stood, on Full screen. */
-      at: number().min(0).max(FRAME_DEMO_AT_MAX).optional()
+      at: number().min(0).max(FRAME_DEMO_AT_MAX).optional(),
+      /** The player's Note: open the frame at `at` for a note at that moment. */
+      note: literal(true).optional(),
+      /** Where the recording's part starts in the body, and which of the part's pictures it is (the poster). */
+      part: number().int().nonnegative().optional(),
+      of: number().int().positive().optional()
     }),
     /**
      * The card's own player started or stopped a recording that keeps a sound
@@ -240516,6 +240666,11 @@ ${FRAME_TAG_SCRIPT}
     var rest = whole % 60;
     return Math.floor(whole / 60) + ":" + (rest < 10 ? "0" : "") + rest;
   }
+  // The notes the host holds at a moment, as { part, of, at, number }: times and numbers only.
+  var momentNotes = [];
+  function redrawMoments() {
+    for (var i = 0; i < players.length; i++) players[i].moments();
+  }
   function pauseAllPlayers(except) {
     for (var i = 0; i < players.length; i++) {
       if (players[i] !== except) players[i].pause();
@@ -240555,6 +240710,9 @@ ${FRAME_TAG_SCRIPT}
     bar.setAttribute("data-inf-player-bar", "");
     root.appendChild(bar);
     var toggleButton = playerButton(bar, "data-inf-player-play", demo.sound ? "Play with sound" : "Play", "");
+    var track = document.createElement("div");
+    track.setAttribute("data-inf-player-track", "");
+    bar.appendChild(track);
     var seek = document.createElement("input");
     seek.type = "range";
     seek.min = "0";
@@ -240563,17 +240721,22 @@ ${FRAME_TAG_SCRIPT}
     seek.value = "0";
     seek.setAttribute("data-inf-player-seek", "");
     seek.setAttribute("aria-label", "Seek");
-    bar.appendChild(seek);
+    track.appendChild(seek);
+    var markers = document.createElement("div");
+    markers.setAttribute("data-inf-player-moments", "");
+    track.appendChild(markers);
     var timeText = document.createElement("span");
     timeText.setAttribute("data-inf-player-time", "");
     bar.appendChild(timeText);
     var speedButton = playerButton(bar, "data-inf-player-speed", "Speed 1x", "1x");
+    var noteButton = playerButton(bar, "data-inf-player-note", "Note this moment", "");
+    noteButton.hidden = true;
     var fullButton = playerButton(bar, "data-inf-player-full", "Full screen", "");
     var sounding = false;
     // True only while a trusted press of this player starts a play.
     var pressed = false;
     var rate = 1;
-    var player = { pause: function () { video.pause(); } };
+    var player = { pause: function () { video.pause(); }, moments: drawMoments };
     players.push(player);
     function length() {
       return Number.isFinite(video.duration) && video.duration > 0 ? video.duration : demoMs(demo.figure) / 1000;
@@ -240592,6 +240755,36 @@ ${FRAME_TAG_SCRIPT}
       seek.value = total > 0 ? String(Math.round((video.currentTime / total) * 1000)) : "0";
       seek.setAttribute("aria-valuetext", clock(video.currentTime) + " of " + clock(total));
       timeText.textContent = clock(video.currentTime) + " / " + clock(total);
+    }
+    // Where this recording sits in the card, as a note names it: its part and which of its pictures.
+    function place() {
+      return withPart(poster, {});
+    }
+    function drawMoments() {
+      noteButton.hidden = !caps.moments;
+      markers.textContent = "";
+      var mine = place();
+      var total = length();
+      if (!caps.moments || !(total > 0)) return;
+      for (var i = 0; i < momentNotes.length; i++) {
+        var held = momentNotes[i];
+        if (held.part !== mine.part || (held.of || 0) !== (mine.of || 0)) continue;
+        var marker = document.createElement("button");
+        marker.type = "button";
+        marker.setAttribute("data-inf-player-moment", "");
+        marker.setAttribute("aria-label", "Note " + held.number + " at " + clock(held.at / 1000));
+        marker.textContent = String(held.number);
+        marker.style.left = Math.min(100, (held.at / 1000 / total) * 100) + "%";
+        marker.setAttribute("data-at", String(held.at));
+        if (held.sent) marker.setAttribute("data-sent", "");
+        markers.appendChild(marker);
+      }
+    }
+    function note() {
+      if (!caps.moments) return;
+      var at = video.currentTime;
+      video.pause();
+      showDemo(demo, false, at, true);
     }
     function seekTo(seconds) {
       var total = length();
@@ -240613,7 +240806,7 @@ ${FRAME_TAG_SCRIPT}
       var at = video.currentTime;
       var playing = !video.paused && !video.ended;
       video.pause();
-      showDemo(demo, playing, at);
+      showDemo(demo, playing, at, false);
     }
     // A play that no trusted press started - a body's own script calling it - is stopped.
     listen.call(video, "play", function () {
@@ -240630,6 +240823,9 @@ ${FRAME_TAG_SCRIPT}
     });
     ["timeupdate", "loadedmetadata", "durationchange", "seeked"].forEach(function (type) {
       listen.call(video, type, draw);
+    });
+    ["loadedmetadata", "durationchange"].forEach(function (type) {
+      listen.call(video, type, drawMoments);
     });
     // Where the policy admits no media, or the file cannot be played, today's Play button opens the viewer.
     listen.call(video, "error", function () {
@@ -240656,6 +240852,14 @@ ${FRAME_TAG_SCRIPT}
       speedButton.textContent = rate + "x";
       speedButton.setAttribute("aria-label", "Speed " + rate + "x");
     });
+    listen.call(noteButton, "click", function (event) {
+      if (heardFromPerson(event)) note();
+    });
+    listen.call(markers, "click", function (event) {
+      var marker = event.target.closest ? event.target.closest("[data-inf-player-moment]") : null;
+      if (!marker || !heardFromPerson(event)) return;
+      seekTo(Number(marker.getAttribute("data-at")) / 1000);
+    });
     listen.call(fullButton, "click", function (event) {
       if (heardFromPerson(event)) fullScreen();
     });
@@ -240675,6 +240879,7 @@ ${FRAME_TAG_SCRIPT}
       else if (key === "Home") seekTo(0);
       else if (key === "End") seekTo(length());
       else if (key === "f" || key === "F") fullScreen();
+      else if ((key === "n" || key === "N") && caps.moments) note();
       else handled = false;
       if (handled) {
         event.preventDefault();
@@ -240692,6 +240897,7 @@ ${FRAME_TAG_SCRIPT}
     poster.insertAdjacentElement("afterend", root);
     video.src = demo.src;
     draw();
+    drawMoments();
   }
 `;
   const DIAGRAM_WORDS_WAIT_MS = 500;
@@ -240841,15 +241047,20 @@ ${FRAME_TAG_SCRIPT}
     var ms = Math.round(Number(figure.getAttribute("data-inf-demo-duration")));
     return ms > 0 && ms < 86400000 ? ms : 0;
   }
-  function showDemo(demo, play, at) {
+  function showDemo(demo, play, at, note) {
     var caption = demo.figure.querySelector("figcaption");
     var poster = demo.poster;
+    // Which recording of the body's parts this is, for a note at a moment in it.
+    var held = withPart(poster, {});
     post({
       type: "demo",
       src: demo.src,
       play: play,
       sound: demo.sound,
       at: at > 0 ? Math.min(at, ${FRAME_DEMO_AT_MAX}) : undefined,
+      note: note === true ? true : undefined,
+      part: held.part,
+      of: held.of,
       durationMs: demoMs(demo.figure),
       caption: caption ? (caption.textContent || "").replace(/\\s+/g, " ").trim().slice(0, DEMO_CAPTION_MAX) : "",
       poster: {
@@ -242051,7 +242262,7 @@ ${FRAME_PLAYER_SCRIPT}
   var keys = { known: null, rested: null, quiet: null, lit: null };
   var entries = { known: null };
   var addresses = { on: false };
-  var caps = { pictures: false, escape: false, expand: false, sound: false, recordings: false };
+  var caps = { pictures: false, escape: false, expand: false, sound: false, recordings: false, moments: false };
   var held = { element: null, start: null, end: null, direction: null };
   var listen = EventTarget.prototype.addEventListener;
   // The events the bridge itself dispatches for a person's own press or movement key
@@ -242350,7 +242561,9 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       caps.expand = data.expand === true;
       caps.sound = data.sound === true;
       caps.recordings = data.recordings === true;
+      caps.moments = data.moments === true;
       if (caps.recordings) upgradeDemos();
+      redrawMoments();
       addresses.on = data.addresses === true;
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", tagPictures, { once: true });
@@ -242359,6 +242572,12 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
         tagPictures();
         if (addresses.on) linkWords();
       }
+    } else if (data.type === "moments") {
+      // Only times and numbers: the captain's words never reach the frame.
+      momentNotes = (Array.isArray(data.moments) ? data.moments : []).filter(function (held) {
+        return held && Number.isSafeInteger(held.part) && Number.isSafeInteger(held.at) && Number.isSafeInteger(held.number);
+      });
+      redrawMoments();
     } else if (data.type === "expanded") {
       var back = expandable()[data.index];
       var detail;
@@ -242818,7 +243037,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-HfT0Ccq7LEL66V0c4OxKdByToN18nPJ0VilPfAmthdo=";
+  const FRAME_BRIDGE_SHA256 = "sha256-2p5aaG5NfMaKeRII5lyiMzeryxNgwG0fDliKvV8yrHQ=";
   const APP_FRAME_SCHEME = "app-frame";
   const CARD_PICTURE_HOST = "images";
   const CARD_MEDIA_HOST = "media";
@@ -246785,7 +247004,23 @@ a:hover {
     font-variant-numeric: tabular-nums;
   }
   [data-inf-player-bar] button { flex: none; min-width: 2.25rem; }
+  [data-inf-player-track] { position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; }
   [data-inf-player-seek] { flex: 1 1 auto; min-width: 0; accent-color: var(--accent); }
+  /* The notes held at a moment (docs/card-threads.md "Noting a moment"): numbered
+     markers over the seek bar, each a press that seeks there. */
+  [data-inf-player-moments] { position: absolute; inset: 0; pointer-events: none; }
+  [data-inf-player-moment] {
+    position: absolute; top: 0; transform: translate(-50%, -55%); pointer-events: auto;
+    min-width: 1.1rem; height: 1.1rem; padding: 0 var(--space-1); border-radius: var(--radius-s);
+    border: 1px solid var(--bg-2); background: var(--accent); color: var(--bg-0);
+    font: inherit; font-size: var(--text-xs); line-height: 1;
+  }
+  [data-inf-player-moment][data-sent] { background: var(--fg-3); }
+  [data-inf-player-note]::before {
+    content: ""; display: block; margin: 0 auto; width: 12px; height: 9px;
+    border: 2px solid currentColor; border-radius: 2px;
+    background: linear-gradient(currentColor, currentColor) 2px 2px / 4px 1px no-repeat;
+  }
   [data-inf-player-time] { flex: none; color: var(--fg-2); }
   /* The buttons' icons are drawn shapes, never glyphs: a play triangle, a pair
      of bars for pause (the triangle again once it ended, its label says Replay)
@@ -248710,13 +248945,15 @@ ${startersHtml()}`;
        * What this Mac's cards ask of the first mate there, read from its latest
        * welcome so showing, seeing or answering a card asks nothing more
        * (docs/view.md, "What the cards there read"): notes on a card
-       * (`card-annotations`), a note's place (`card-note-places`), a button
+       * (`card-annotations`), a note's place (`card-note-places`) and its moment in a recording
+       * (`card-note-moments`), a button
        * that carries the field (`choice-attachments`), the Crewmate tab's
        * files (`crewmate-tab-files`), the exact update seen
        * (`card-current-update-seen`) and shared card drafts (`card-drafts`).
        */
       cardAnnotations: literal(true).optional(),
       notePlaces: literal(true).optional(),
+      noteMoments: literal(true).optional(),
       choiceAttachments: literal(true).optional(),
       crewmateFiles: literal(true).optional(),
       seenUpdates: literal(true).optional(),

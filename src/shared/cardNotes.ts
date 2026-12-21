@@ -12,6 +12,14 @@ export const NOTE_LINE_POINTS_MAX = 256;
 /** One note's place holds at most this many drawn lines, for the same frame. */
 export const NOTE_PLACE_LINES_MAX = 8;
 
+/**
+ * The latest moment a note can name in a recording: a day, the same bound the frame holds a
+ * recording's length to (`demoMs`, `framePictureScript.ts`).
+ */
+export const NOTE_MOMENT_MS_MAX = 86_400_000;
+/** What a recording is called in a note's words, at most this long. */
+export const NOTE_RECORDING_NAME_MAX = 120;
+
 const pixel = z.number().int().nonnegative();
 const placeBoxSchema = z.object({ x: pixel, y: pixel, width: pixel, height: pixel });
 const placePointSchema = z.object({
@@ -26,12 +34,18 @@ const placePointSchema = z.object({
  * a box, where a box with no size is a spot, or lines drawn freehand. `width` and `height` are
  * the picture's size, so a reader knows what the numbers are measured in. `picture` says which
  * of the part's pictures it is, counted from 1, where the picture is inside its part.
+ *
+ * A place in a card's recording (docs/card-threads.md, "Noting a moment") is a place in the frame
+ * shown at `at` milliseconds, `recording` being what the card calls it; with neither a box nor
+ * lines it keeps the moment alone, and `width` and `height` are the frame's size.
  */
 export const notePlaceSchema = z
   .object({
     width: z.number().int().positive(),
     height: z.number().int().positive(),
     picture: z.number().int().positive().optional(),
+    recording: z.string().max(NOTE_RECORDING_NAME_MAX).optional(),
+    at: z.number().int().nonnegative().max(NOTE_MOMENT_MS_MAX).optional(),
     box: placeBoxSchema.optional(),
     lines: z
       .array(z.array(placePointSchema).min(1).max(NOTE_LINE_POINTS_MAX))
@@ -39,7 +53,11 @@ export const notePlaceSchema = z
       .max(NOTE_PLACE_LINES_MAX)
       .optional(),
   })
-  .refine((place) => place.box !== undefined || place.lines !== undefined);
+  .refine(
+    (place) => place.box !== undefined || place.lines !== undefined || place.at !== undefined,
+  )
+  // A recording's name means nothing without the moment it is noted at.
+  .refine((place) => place.recording === undefined || place.at !== undefined);
 export type NotePlace = z.infer<typeof notePlaceSchema>;
 export type PlaceBox = z.infer<typeof placeBoxSchema>;
 export type PlacePoint = z.infer<typeof placePointSchema>;
@@ -127,6 +145,11 @@ export function markNumbers(notes: readonly CardNote[]): (number | undefined)[] 
   return notes.map((note) => (note.place ? ++next : undefined));
 }
 
+/** Whether a place draws a mark on its picture; one that keeps a moment alone does not. */
+export function placeMarked(place: NotePlace): boolean {
+  return place.box !== undefined || place.lines !== undefined;
+}
+
 /** One place by what it marks, whatever order its fields were written in: what tells two marks on a picture apart. */
 export function placeKey(place: NotePlace | undefined): string {
   if (!place) return "";
@@ -135,9 +158,21 @@ export function placeKey(place: NotePlace | undefined): string {
     place.width,
     place.height,
     place.picture ?? 0,
+    place.at ?? -1,
     box ? [box.x, box.y, box.width, box.height] : null,
     (place.lines ?? []).map((line) => line.map((point) => [point.x, point.y, point.w ?? 0])),
   ]);
+}
+
+/** A moment in a recording as the player writes it: `0:42`, or `1:02:07` past an hour. */
+export function momentClock(ms: number): string {
+  const whole = Math.max(0, Math.floor(ms / 1000));
+  const seconds = String(whole % 60).padStart(2, "0");
+  const hours = Math.floor(whole / 3600);
+  const minutes = Math.floor(whole / 60) % 60;
+  return hours > 0
+    ? `${hours}:${String(minutes).padStart(2, "0")}:${seconds}`
+    : `${minutes}:${seconds}`;
 }
 
 export function placeBounds(place: NotePlace): PlaceBox {
@@ -159,10 +194,14 @@ export function placeBounds(place: NotePlace): PlaceBox {
 
 /** A place as the crew reads it: English, since the words are served to a model. */
 export function placeWords(place: NotePlace, mark: number | undefined): string {
+  const moment = place.at !== undefined;
   // i18n-exempt: served to a model
-  const which = place.picture === undefined ? "" : `, picture ${place.picture} of its part`;
+  const which =
+    place.picture === undefined
+      ? ""
+      : `, ${moment ? "recording" : "picture"} ${place.picture} of its part`;
   // i18n-exempt: served to a model
-  const within = `in the ${place.width}×${place.height} picture${which}`;
+  const within = `in the ${place.width}×${place.height} ${moment ? "frame" : `picture${which}`}`;
   const box = place.box;
   const lines = place.lines?.length ?? 0;
   // i18n-exempt: served to a model
@@ -180,7 +219,14 @@ export function placeWords(place: NotePlace, mark: number | undefined): string {
       ? `spot at ${box.x},${box.y}`
       : `box ${box.x},${box.y} ${box.width}×${box.height}`;
   // i18n-exempt: served to a model
-  return `${mark === undefined ? "" : `mark ${mark}, `}${[boxed, drawn].filter(Boolean).join(" and ")} ${within}`;
+  const when = moment
+    ? `at ${momentClock(place.at as number)} of ${place.recording ? `the ${place.recording}` : "the recording"}${which}`
+    : "";
+  const marked = [boxed, drawn].filter(Boolean).join(" and ");
+  // A moment with no mark is a moment, not a mark: nothing is drawn for it.
+  // i18n-exempt: served to a model
+  const name = mark === undefined ? "" : `${marked ? "mark" : "moment"} ${mark}, `;
+  return `${name}${[when, marked].filter(Boolean).join(", ")} ${within}`;
 }
 
 /** What a page note names besides its place: the page's address, and what its outline reads under the mark. */
@@ -214,7 +260,7 @@ export function pointedAtLines(notes: readonly CardNote[]): string[] {
         : `: ${EMPTY_NOTE}`;
       return `- ${note.kind} ${JSON.stringify(note.excerpt)}${page?.address ?? ""}${span}${place}${where}${comment}`;
     }),
-    ...(marks.some((mark) => mark !== undefined) ? [MARKED_PICTURES_LINE] : []),
+    ...(notes.some((note) => note.place && placeMarked(note.place)) ? [MARKED_PICTURES_LINE] : []),
   ];
 }
 
@@ -262,15 +308,23 @@ export function queuedNotesWords(count: number): string {
   return m.cardNoteQueued({ count });
 }
 
-/** Reader-facing fallback for a view that cannot draw structured notes; a note with a place names its mark. */
-export function noteLabel(note: Pick<CardNote, "kind" | "excerpt">, mark?: number): string {
-  return mark === undefined
-    ? m.cardNoteLabel({ kind: note.kind, excerpt: note.excerpt })
-    : m.cardNoteMarkLabel({
-        mark: formatNumber(mark),
-        kind: note.kind,
-        excerpt: note.excerpt,
-      });
+/**
+ * Reader-facing fallback for a view that cannot draw structured notes; a note with a place names
+ * its mark, and one at a moment of a recording its time.
+ */
+export function noteLabel(
+  note: Pick<CardNote, "kind" | "excerpt"> & { place?: Pick<NotePlace, "at"> | undefined },
+  mark?: number,
+): string {
+  if (mark === undefined) return m.cardNoteLabel({ kind: note.kind, excerpt: note.excerpt });
+  if (note.place?.at !== undefined)
+    return m.cardNoteMomentLabel({
+      mark: formatNumber(mark),
+      time: momentClock(note.place.at),
+      kind: note.kind,
+      excerpt: note.excerpt,
+    });
+  return m.cardNoteMarkLabel({ mark: formatNumber(mark), kind: note.kind, excerpt: note.excerpt });
 }
 /**
  * A note as the saved reply and the crew read it: always the source language (docs/i18n.md, "What stays

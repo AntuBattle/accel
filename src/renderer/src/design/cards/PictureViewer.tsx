@@ -48,7 +48,15 @@ export type ViewerPicture = {
   of?: number | undefined;
   /** What the card calls the picture's place, such as its column's header, when it names one. */
   where?: string | undefined;
+  /** The picture is a frame of a card's recording: the moment it shows, and what the card calls the recording. */
+  moment?: ViewerMoment | undefined;
 };
+
+/** A frame's moment in its recording, in milliseconds, and the recording's name for a note's words. */
+export type ViewerMoment = { at: number; recording: string };
+
+/** A note held at a moment of the recording the viewer plays: its time in milliseconds and its number. */
+export type ViewerMomentMark = { at: number; number: number; sent?: boolean | undefined };
 
 /**
  * Point at in the viewer (the design skill's PictureViewer, "Pointing at a
@@ -107,6 +115,9 @@ export type ViewerDemo = {
   sound?: boolean | undefined;
   /** Seconds into an MP4 it opens at: where the card's own player stood when Full screen was pressed. */
   at?: number | undefined;
+  /** Where the recording's part starts in the card's body, and which of its pictures the poster is, for a note at a moment. */
+  part?: number | undefined;
+  of?: number | undefined;
 };
 
 /**
@@ -149,6 +160,13 @@ export type PictureViewerProps = {
   marking?: ((picture: ViewerPicture) => ViewerMarking | undefined) | undefined;
   /** Copy and Save for the picture's menu. */
   menu?: ViewerMenu | undefined;
+  /**
+   * Note, or N, on a playing demo: the recording pauses and the caller opens its frame at this
+   * second for a note (docs/card-threads.md, "Noting a moment"). Absent, the demo takes none.
+   */
+  onNote?: ((seconds: number) => void) | undefined;
+  /** The notes held at a moment of the demo, drawn on its seek bar as numbered markers. */
+  moments?: readonly ViewerMomentMark[] | undefined;
   onClose: () => void;
 };
 
@@ -204,6 +222,8 @@ export function PictureViewer({
   onSounding,
   marking,
   menu,
+  onNote,
+  moments,
   onClose,
 }: PictureViewerProps) {
   const [index, setIndex] = useState(() => Math.min(Math.max(first, 0), pictures.length - 1));
@@ -386,6 +406,13 @@ export function PictureViewer({
     else video.pause();
   }, [ended, failed, gif, startGif, stopGif]);
 
+  const pressNote = useCallback(() => {
+    const video = videoRef.current;
+    if (!video || failed || !onNote) return;
+    video.pause();
+    onNote(video.currentTime);
+  }, [failed, onNote]);
+
   const seek = useCallback((to: number) => {
     const video = videoRef.current;
     if (!video) return;
@@ -502,9 +529,39 @@ export function PictureViewer({
         event.stopPropagation();
         return;
       }
-      // A demo's keys are its controls' own; only Esc and the Tab ring are the viewer's.
-      if (demo && event.key !== "Escape" && event.key !== "Tab") return;
+      // A demo's keys are its controls' own; only Esc, the Tab ring and Note are the viewer's.
+      const noting = event.key === "n" || event.key === "N";
+      if (
+        demo &&
+        event.key !== "Escape" &&
+        event.key !== "Tab" &&
+        !(noting && onNote && !event.ctrlKey && !event.metaKey && !event.altKey)
+      )
+        return;
       let handled = true;
+      // N on a frame of a recording notes its moment alone; on a playing recording it opens the frame.
+      // N means nothing to a button, so a focused control keeps it too.
+      if (noting && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        if (demo && onNote) {
+          pressNote();
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        if (!demo && point && picture.moment && size && marksLayer.current) {
+          const place: NotePlace = { width: size.width, height: size.height };
+          point.mark(
+            place,
+            placeClientBox(
+              { ...place, box: { x: 0, y: 0, width: size.width, height: size.height } },
+              marksLayer.current.getBoundingClientRect(),
+            ),
+          );
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+      }
       // Point at on: the arrows move a box, Shift with them sizes it, Enter
       // writes its note and Esc turns Point at off, leaving the viewer open.
       if (point?.on && size) {
@@ -596,6 +653,9 @@ export function PictureViewer({
     keyBox,
     menuAt,
     openMenuByKey,
+    onNote,
+    pressNote,
+    picture,
   ]);
 
   // A queued mark opened from its note is written again where it is drawn, once it is drawn.
@@ -634,6 +694,8 @@ export function PictureViewer({
     said
   ) : !size ? (
     ""
+  ) : point?.on && picture.moment ? (
+    m.cardNoteMomentHint({ time: clock(picture.moment.at / 1000) })
   ) : point?.on ? (
     point.tool === "line" ? (
       m.cardNoteMarkHintLine()
@@ -1113,29 +1175,87 @@ export function PictureViewer({
               </svg>
             </IconButton>
             {gif ? null : (
-              <input
-                type="range"
-                data-demo-seek=""
-                aria-label={m.uiPictureViewerSeek()}
-                aria-valuetext={m.uiPictureViewerSeekValue({
-                  time: clock(time),
-                  length: clock(length),
-                })}
-                min={0}
-                max={length || 0}
-                step="any"
-                value={Math.min(time, length || 0)}
+              <div
+                style={{ position: "relative", flex: 1, minWidth: 0, display: "flex" }}
+                data-demo-track=""
+              >
+                <input
+                  type="range"
+                  data-demo-seek=""
+                  aria-label={m.uiPictureViewerSeek()}
+                  aria-valuetext={m.uiPictureViewerSeekValue({
+                    time: clock(time),
+                    length: clock(length),
+                  })}
+                  min={0}
+                  max={length || 0}
+                  step="any"
+                  value={Math.min(time, length || 0)}
+                  disabled={failed}
+                  onChange={(event) => seek(Number(event.currentTarget.value))}
+                  onKeyDown={(event) => {
+                    // A second a press: a demo is short, and the slider's own step is a hair.
+                    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+                      event.preventDefault();
+                      seek(time + (event.key === "ArrowRight" ? 1 : -1));
+                    }
+                  }}
+                  style={{ flex: 1, minWidth: 0, accentColor: "var(--accent)" }}
+                />
+                {length > 0 && moments?.length ? (
+                  <div
+                    data-demo-moments=""
+                    style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+                  >
+                    {moments.map((held) => (
+                      <button
+                        key={`${held.at}-${held.number}-${held.sent ? "sent" : "queued"}`}
+                        type="button"
+                        data-demo-moment={held.number}
+                        aria-label={m.uiPictureViewerMomentAt({
+                          number: formatNumber(held.number),
+                          time: clock(held.at / 1000),
+                        })}
+                        onClick={() => seek(held.at / 1000)}
+                        style={{
+                          position: "absolute",
+                          top: 0,
+                          left: `${Math.min(100, (held.at / 1000 / length) * 100)}%`,
+                          transform: "translate(-50%, -60%)",
+                          pointerEvents: "auto",
+                          minWidth: "1.1rem",
+                          height: "1.1rem",
+                          padding: "0 var(--space-1)",
+                          border: "1px solid var(--bg-2)",
+                          borderRadius: "var(--radius-s)",
+                          background: held.sent ? "var(--fg-3)" : "var(--accent)",
+                          color: "var(--bg-0)",
+                          fontSize: "var(--text-xs)",
+                          lineHeight: 1,
+                          cursor: "pointer",
+                        }}
+                      >
+                        {formatNumber(held.number)}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            )}
+            {gif || !onNote ? null : (
+              <IconButton
+                label={m.uiPictureViewerNote()}
+                keys="N"
+                aria-keyshortcuts="N"
                 disabled={failed}
-                onChange={(event) => seek(Number(event.currentTarget.value))}
-                onKeyDown={(event) => {
-                  // A second a press: a demo is short, and the slider's own step is a hair.
-                  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-                    event.preventDefault();
-                    seek(time + (event.key === "ArrowRight" ? 1 : -1));
-                  }
-                }}
-                style={{ flex: 1, minWidth: 0, accentColor: "var(--accent)" }}
-              />
+                onClick={pressNote}
+                data-demo-note=""
+                style={{ flex: "none", color: "var(--fg-1)" }}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" {...icon} aria-hidden="true">
+                  <path d="M4 5h16v11H9l-5 4z" />
+                </svg>
+              </IconButton>
             )}
             <span
               data-demo-time=""

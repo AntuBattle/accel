@@ -855,6 +855,8 @@
 "cardNoteMarkHintLine" = "Auf dem Bild zeichnen · eine Linie braucht einen Zeiger";
 "cardNoteMarkLabel" = "Gezeigt auf Markierung %3$@ in %2$@: „%1$@“";
 "cardNoteMarkedPicture" = "Bild mit Markierungen";
+"cardNoteMomentHint" = "Bild bei %1$@ · Rahmen ziehen oder Stelle drücken, oder N drücken, um nur den Moment zu notieren";
+"cardNoteMomentLabel" = "Gezeigt auf Moment %3$@, %4$@, in %2$@: „%1$@“";
 "cardNoteNotSent" = "Nicht gesendet";
 "cardNotePageHint" = "Die Seite steht still · Stelle drücken, Rahmen ziehen oder zeichnen · Pfeile gehen durch die Seite, Enter schreibt die Notiz";
 "cardNotePagePicture" = "Das Bild, das gesendet wird";
@@ -7176,7 +7178,9 @@
 "uiPictureViewerHintOne" = "%1$@ · 1:1 · ziehen oder scrollen zum Verschieben";
 "uiPictureViewerHintOwn" = "%1$@ · in eigener Größe angezeigt";
 "uiPictureViewerMenu" = "Bildaktionen";
+"uiPictureViewerMomentAt" = "Notiz %1$@ bei %2$@";
 "uiPictureViewerNext" = "Nächstes Bild";
+"uiPictureViewerNote" = "Diesen Moment notieren";
 "uiPictureViewerPartFrom" = "%1$@, Vollbild";
 "uiPictureViewerPause" = "Pausieren";
 "uiPictureViewerPicturesFrom" = "Bilder aus %1$@";

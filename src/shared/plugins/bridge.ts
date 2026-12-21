@@ -268,6 +268,24 @@ export type FrameDemo = {
   sound?: boolean;
   /** Seconds the viewer opens at, from the card's player's Full screen; absent, the start. */
   at?: number;
+  /** The player's Note: the frame at `at` opens for a note at that moment. */
+  note?: true;
+  /** Where the recording's part starts in the body, and which of the part's pictures its poster is. */
+  part?: number;
+  of?: number;
+};
+
+/**
+ * The notes a card holds at a moment of its recordings, as the host hands them to the frame:
+ * where each is (the part and which of its pictures), when, and its number. Never its words.
+ */
+export type FrameMoment = {
+  part: number;
+  of?: number;
+  at: number;
+  number: number;
+  /** The note already went to the crewmate in a reply. */
+  sent?: true;
 };
 
 /** A `sound` message's fields, as the host hands them on (`FrameMountSpec.onSound`). */
@@ -526,6 +544,11 @@ export const frameMessageSchema = z.discriminatedUnion("type", [
     sound: z.boolean().optional(),
     /** Seconds into the recording the viewer opens at: where the card's own player stood, on Full screen. */
     at: z.number().min(0).max(FRAME_DEMO_AT_MAX).optional(),
+    /** The player's Note: open the frame at `at` for a note at that moment. */
+    note: z.literal(true).optional(),
+    /** Where the recording's part starts in the body, and which of the part's pictures it is (the poster). */
+    part: z.number().int().nonnegative().optional(),
+    of: z.number().int().positive().optional(),
   }),
   /**
    * The card's own player started or stopped a recording that keeps a sound
@@ -845,9 +868,16 @@ export type HostMessage =
       sound?: true;
       addresses?: true;
       recordings?: true;
+      /** The card takes a note at a moment of a recording: the player offers Note and N. */
+      moments?: true;
     }
   /** A part that opened full screen is back: its state as the full-screen copy left it, as JSON. */
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "expanded"; index: number; state: string }
+  /**
+   * The notes held at a moment of the card's recordings (docs/card-threads.md, "Noting a
+   * moment"): the seek bar shows each as a numbered marker. Times and numbers only.
+   */
+  | { fm: typeof FRAME_BRIDGE_VERSION; type: "moments"; moments: FrameMoment[] }
   /** The host just gave the frame focus back: the element that last had it takes it again. */
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "focus" }
   /**

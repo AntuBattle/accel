@@ -1058,6 +1058,8 @@
     <string name="cardNoteMarkHintLine">Auf dem Bild zeichnen · eine Linie braucht einen Zeiger</string>
     <string name="cardNoteMarkLabel">Gezeigt auf Markierung %3$s in %2$s: „%1$s“</string>
     <string name="cardNoteMarkedPicture">Bild mit Markierungen</string>
+    <string name="cardNoteMomentHint">Bild bei %1$s · Rahmen ziehen oder Stelle drücken, oder N drücken, um nur den Moment zu notieren</string>
+    <string name="cardNoteMomentLabel">Gezeigt auf Moment %3$s, %4$s, in %2$s: „%1$s“</string>
     <string name="cardNoteNotSent">Nicht gesendet</string>
     <string name="cardNotePageHint">Die Seite steht still · Stelle drücken, Rahmen ziehen oder zeichnen · Pfeile gehen durch die Seite, Enter schreibt die Notiz</string>
     <string name="cardNotePagePicture">Das Bild, das gesendet wird</string>
@@ -8171,7 +8173,9 @@
     <string name="uiPictureViewerHintOne">%1$s · 1:1 · ziehen oder scrollen zum Verschieben</string>
     <string name="uiPictureViewerHintOwn">%1$s · in eigener Größe angezeigt</string>
     <string name="uiPictureViewerMenu">Bildaktionen</string>
+    <string name="uiPictureViewerMomentAt">Notiz %1$s bei %2$s</string>
     <string name="uiPictureViewerNext">Nächstes Bild</string>
+    <string name="uiPictureViewerNote">Diesen Moment notieren</string>
     <string name="uiPictureViewerPartFrom">%1$s, Vollbild</string>
     <string name="uiPictureViewerPause">Pausieren</string>
     <string name="uiPictureViewerPicturesFrom">Bilder aus %1$s</string>

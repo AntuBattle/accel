@@ -1108,6 +1108,8 @@
     <string name="cardNoteMarkHintLine">Dibuja sobre la imagen · una línea necesita un puntero</string>
     <string name="cardNoteMarkLabel">Señalada la marca %3$s en %2$s: «%1$s»</string>
     <string name="cardNoteMarkedPicture">Imagen marcada</string>
+    <string name="cardNoteMomentHint">Fotograma en %1$s · arrastra un recuadro o pulsa un punto para marcarlo, o pulsa N para anotar solo el momento</string>
+    <string name="cardNoteMomentLabel">Señalado el momento %3$s, %4$s, en %2$s: «%1$s»</string>
     <string name="cardNoteNotSent">Sin enviar</string>
     <string name="cardNotePageHint">La página está detenida · pulsa un punto, arrastra un recuadro o dibuja · las flechas recorren la página, Enter escribe la nota</string>
     <string name="cardNotePagePicture">La imagen que se enviará</string>
@@ -8419,7 +8421,9 @@
     <string name="uiPictureViewerHintOne">%1$s · 1:1 · arrastra o desplázate para moverla</string>
     <string name="uiPictureViewerHintOwn">%1$s · se muestra a su propio tamaño</string>
     <string name="uiPictureViewerMenu">Acciones de la imagen</string>
+    <string name="uiPictureViewerMomentAt">Nota %1$s en %2$s</string>
     <string name="uiPictureViewerNext">Imagen siguiente</string>
+    <string name="uiPictureViewerNote">Anotar este momento</string>
     <string name="uiPictureViewerPartFrom">%1$s, pantalla completa</string>
     <string name="uiPictureViewerPause">Pausar</string>
     <string name="uiPictureViewerPicturesFrom">Imágenes de %1$s</string>

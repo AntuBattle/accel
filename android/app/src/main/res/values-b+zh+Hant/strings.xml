@@ -1008,6 +1008,8 @@
     <string name="cardNoteMarkHintLine">在圖片上畫線 · 畫線需要指標裝置</string>
     <string name="cardNoteMarkLabel">已指向 %2$s 中的標記 %3$s：「%1$s」</string>
     <string name="cardNoteMarkedPicture">帶標記的圖片</string>
+    <string name="cardNoteMomentHint">%1$s 處的畫面 · 拖出一個框或按一下某處來標記，或按 N 只為此刻寫備註</string>
+    <string name="cardNoteMomentLabel">已指向 %2$s 中的時刻 %3$s（%4$s）：「%1$s」</string>
     <string name="cardNoteNotSent">尚未送出</string>
     <string name="cardNotePageHint">頁面已定格 · 按一下某處、拖出一個框或畫線 · 方向鍵在頁面各部分之間移動，Enter 寫備註</string>
     <string name="cardNotePagePicture">即將送出的圖片</string>
@@ -7923,7 +7925,9 @@
     <string name="uiPictureViewerHintOne">%1$s · 1:1 · 拖曳或捲動即可移動</string>
     <string name="uiPictureViewerHintOwn">%1$s · 以原始大小顯示</string>
     <string name="uiPictureViewerMenu">圖片操作</string>
+    <string name="uiPictureViewerMomentAt">備註 %1$s，%2$s</string>
     <string name="uiPictureViewerNext">下一張圖片</string>
+    <string name="uiPictureViewerNote">為此刻寫備註</string>
     <string name="uiPictureViewerPartFrom">%1$s（全螢幕）</string>
     <string name="uiPictureViewerPause">暫停</string>
     <string name="uiPictureViewerPicturesFrom">來自 %1$s 的圖片</string>

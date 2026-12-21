@@ -855,6 +855,8 @@
 "cardNoteMarkHintLine" = "ارسم على الصورة · الخط يحتاج إلى مؤشر";
 "cardNoteMarkLabel" = "أُشير إلى العلامة %3$@ في %2$@: «%1$@»";
 "cardNoteMarkedPicture" = "الصورة مع علاماتها";
+"cardNoteMomentHint" = "الإطار عند %1$@ · اسحب لرسم إطار أو اضغط على موضع لتحديده، أو اضغط N لتدوين اللحظة وحدها";
+"cardNoteMomentLabel" = "أُشير إلى اللحظة %3$@، %4$@، في %2$@: «%1$@»";
 "cardNoteNotSent" = "لم تُرسل";
 "cardNotePageHint" = "الصفحة مثبّتة · اضغط على موضع أو اسحب إطارًا أو ارسم · الأسهم تنتقل بين أجزاء الصفحة، Enter يكتب الملاحظة";
 "cardNotePagePicture" = "الصورة التي ستُرسل";
@@ -7176,7 +7178,9 @@
 "uiPictureViewerHintOne" = "%1$@ · 1:1 · اسحب أو مرّر للتحريك";
 "uiPictureViewerHintOwn" = "%1$@ · معروضة بحجمها الأصلي";
 "uiPictureViewerMenu" = "إجراءات الصورة";
+"uiPictureViewerMomentAt" = "الملاحظة %1$@ عند %2$@";
 "uiPictureViewerNext" = "الصورة التالية";
+"uiPictureViewerNote" = "اكتب ملاحظة عن هذه اللحظة";
 "uiPictureViewerPartFrom" = "%1$@، ملء الشاشة";
 "uiPictureViewerPause" = "إيقاف مؤقت";
 "uiPictureViewerPicturesFrom" = "صور من %1$@";

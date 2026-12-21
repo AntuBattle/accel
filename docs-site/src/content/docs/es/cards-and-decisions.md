@@ -35,7 +35,7 @@ source:
   "#replays-in-a-card":
     "33bfe864aca90a7a"
   "#merge-cards":
-    "de0fdf9cd9f0b153"
+    "596b90aeb1b0fa5d"
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
@@ -278,6 +278,7 @@ Una pantalla nueva solo muestra Después.
 Haz clic en una imagen para verla más grande y para [señalar un lugar en ella](#pointing-at-a-picture).
 En la vista grande, las teclas de flecha o las flechas a sus lados recorren todas las imágenes de la tarjeta, así que el Antes y el Después de una pantalla están a una tecla de distancia.
 Una grabación de demo se reproduce en la propia tarjeta: pulsa Reproducir, arrastra la barra a cualquier momento y elige una velocidad de 0,5x a 2x. Espacio o K reproduce y pausa, las flechas saltan 5 segundos, J y L 10, la coma y el punto avanzan un fotograma, y F la abre a pantalla completa. Nunca empieza sola ni se repite, y un vídeo de otro sitio web sigue siendo un enlace que se abre en tu navegador.
+Mientras se reproduce, pulsa «Anotar este momento» o N para pausar en ese fotograma, marcar un lugar y escribir lo que no entendiste. La tripulación lee el tiempo junto con tus palabras, y unas marcas numeradas en la barra te llevan de vuelta a cada nota.
 
 **El dibujo del riesgo.**
 En la esquina superior derecha de la tarjeta, un pequeño dibujo evalúa el cambio en siete aspectos: Alcance del cambio, Comportamiento, Deshacer, Evidencia, Sensibilidad, Novedad y Dependencias.

@@ -1008,6 +1008,8 @@
     <string name="cardNoteMarkHintLine">Vẽ trên ảnh · nét vẽ tay cần con trỏ</string>
     <string name="cardNoteMarkLabel">Đã chỉ vào dấu %3$s trong %2$s: “%1$s”</string>
     <string name="cardNoteMarkedPicture">Ảnh đã đánh dấu</string>
+    <string name="cardNoteMomentHint">Khung hình tại %1$s · kéo tạo khung hoặc nhấn vào một điểm để đánh dấu, hoặc nhấn N để chỉ ghi chú khoảnh khắc</string>
+    <string name="cardNoteMomentLabel">Đã chỉ vào khoảnh khắc %3$s, %4$s, trong %2$s: “%1$s”</string>
     <string name="cardNoteNotSent">Chưa gửi</string>
     <string name="cardNotePageHint">Trang đang được giữ đứng yên · nhấn vào một điểm, kéo khung hoặc vẽ · phím mũi tên di chuyển qua trang, Enter viết ghi chú</string>
     <string name="cardNotePagePicture">Ảnh sẽ được gửi</string>
@@ -7923,7 +7925,9 @@
     <string name="uiPictureViewerHintOne">%1$s · 1:1 · kéo hoặc cuộn để di chuyển</string>
     <string name="uiPictureViewerHintOwn">%1$s · hiển thị đúng kích thước thật</string>
     <string name="uiPictureViewerMenu">Thao tác với ảnh</string>
+    <string name="uiPictureViewerMomentAt">Ghi chú %1$s tại %2$s</string>
     <string name="uiPictureViewerNext">Ảnh tiếp theo</string>
+    <string name="uiPictureViewerNote">Ghi chú khoảnh khắc này</string>
     <string name="uiPictureViewerPartFrom">%1$s, toàn màn hình</string>
     <string name="uiPictureViewerPause">Tạm dừng</string>
     <string name="uiPictureViewerPicturesFrom">Ảnh từ %1$s</string>

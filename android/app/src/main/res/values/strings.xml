@@ -1058,6 +1058,8 @@
     <string name="cardNoteMarkHintLine">Draw on the picture · a line needs a pointer</string>
     <string name="cardNoteMarkLabel">Pointed at mark %3$s in %2$s: “%1$s”</string>
     <string name="cardNoteMarkedPicture">Marked picture</string>
+    <string name="cardNoteMomentHint">Frame at %1$s · drag a box or press a spot to mark it, or press N to note the moment alone</string>
+    <string name="cardNoteMomentLabel">Pointed at moment %3$s, %4$s, in %2$s: “%1$s”</string>
     <string name="cardNoteNotSent">Not sent</string>
     <string name="cardNotePageHint">The page is held still · press a spot, drag a box or draw · arrows step through the page, Enter writes the note</string>
     <string name="cardNotePagePicture">The picture that will be sent</string>
@@ -8171,7 +8173,9 @@
     <string name="uiPictureViewerHintOne">%1$s · 1:1 · drag or scroll to move</string>
     <string name="uiPictureViewerHintOwn">%1$s · shown at its own size</string>
     <string name="uiPictureViewerMenu">Picture actions</string>
+    <string name="uiPictureViewerMomentAt">Note %1$s at %2$s</string>
     <string name="uiPictureViewerNext">Next picture</string>
+    <string name="uiPictureViewerNote">Note this moment</string>
     <string name="uiPictureViewerPartFrom">%1$s, full screen</string>
     <string name="uiPictureViewerPause">Pause</string>
     <string name="uiPictureViewerPicturesFrom">Pictures from %1$s</string>

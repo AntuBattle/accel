@@ -235,6 +235,7 @@ A new screen shows only After.
 Click a picture to see it larger, and to [point at a place on it](#pointing-at-a-picture).
 In the larger view, the arrow keys or the arrows at its sides go through every picture on the card, so a screen's Before and After are one key apart.
 A demo recording plays right in the card: press Play, drag the bar to any moment, and pick a speed from 0.5x to 2x. Space or K plays and pauses, the arrow keys jump 5 seconds, J and L jump 10, comma and period step one frame, and F opens it full screen. It never starts by itself or loops, and a video from another website stays a link that opens in your browser.
+While it plays, press Note this moment or N to pause on that frame, mark a place on it and write what you did not follow. The crew reads the time with your words, and numbered markers on the bar take you back to each note.
 
 **The risk drawing.**
 At the card's top right, a small drawing rates the change on seven things: Blast radius, Behavior, Undo, Evidence, Sensitivity, Novelty and Dependencies.

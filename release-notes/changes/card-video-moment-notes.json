@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "card-video-moment-notes",
+      "kind": "feature",
+      "area": "cards",
+      "title": "Note a moment of a card's video",
+      "body": "While a card's video plays, press Note or N to pause on the frame you are watching, mark it with a box, a spot or a line, and write what you did not follow. The crew reads the time with your words and gets the marked frame back, and numbered markers on the seek bar take you to each note.",
+      "noPicture": "The change shows only while a card's video plays, and a still would not show the markers, so no hero picture is kept.",
+      "docsSite": ["cards-and-decisions"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

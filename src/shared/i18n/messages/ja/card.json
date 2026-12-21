@@ -366,6 +366,8 @@
   "cardNoteMarkHintLine": "画像の上に線を描く · 線にはポインターが必要",
   "cardNoteMarkLabel": "{kind}のマーク {mark} を指し示し：「{excerpt}」",
   "cardNoteMarkedPicture": "マーク付きの画像",
+  "cardNoteMomentHint": "{time} のフレーム · ドラッグで枠、クリックで一点を指定、N でこの場面だけにメモ",
+  "cardNoteMomentLabel": "{kind}の場面 {mark}（{time}）を指し示し：「{excerpt}」",
   "cardNoteNotSent": "未送信",
   "cardNotePageHint": "ページは静止中 · クリックで一点、ドラッグで枠、または線を描く · 矢印キーでページ内を移動、Enter でメモを書く",
   "cardNotePagePicture": "送信される画像",

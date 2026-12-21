@@ -30,6 +30,7 @@ import {
 import { useCardPresentation } from "../../cards/cardPresentation";
 import { useCardVisualStage } from "../../cards/cardVisual";
 import { ExpandedPart } from "../../cards/ExpandedPart";
+import { type MomentPicture, momentSet } from "../../cards/momentSet";
 import { usePastCard } from "../../cards/PastCard";
 import type { ExpandRequest } from "../../cards/PrototypeBody";
 import { setDemoSounding, stopAnyCardSound } from "../../cards/playingSound";
@@ -1160,12 +1161,27 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
       log?: ViewerLog;
       cardId?: string | undefined;
       mark?: PictureMark | undefined;
+      moment?: { at: number } | undefined;
     },
     opener: HTMLElement | null,
     recordTitle?: string,
   ) => {
     const title = shownTitle(recordTitle);
     if (!card || !cardId) return;
+    // The player's Note: the recording's frame at that moment opens for a note, with Point at on;
+    // where the window cannot draw it, the recording itself opens at the moment, paused.
+    if (set.demo && set.moment && set.pictures[0]) {
+      const { moment, ...rest } = set;
+      const noteSet = { cardId, title: title ?? "", ...rest, noteCardId, opener };
+      void momentSet(set.demo, set.pictures[0], moment.at).then((frame) =>
+        setViewer(
+          frame
+            ? { ...noteSet, ...frame, demo: undefined, pointAt: true }
+            : { ...noteSet, demo: { ...set.demo, play: false } as ViewerDemo },
+        ),
+      );
+      return;
+    }
     if (!set.pictures.some((picture) => isDrawingSource(picture.src))) {
       setViewer({ cardId, title: title ?? "", ...set, noteCardId, opener });
       return;
@@ -1630,14 +1646,32 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
       )}
       {viewing && !viewing.log && (
         <CardPictureViewer
-          // A note's mark opens the viewer again at its own picture.
-          key={viewing.mark ? `${viewing.index}-${placeKey(viewing.mark.note.place)}` : "pictures"}
+          // A note's mark opens the viewer again at its own picture; a frame noted is its own viewer.
+          key={
+            viewing.mark
+              ? `${viewing.index}-${placeKey(viewing.mark.note.place)}`
+              : viewing.pointAt
+                ? "moment"
+                : "pictures"
+          }
           title={viewing.title}
           pictures={viewing.pictures}
           index={viewing.index}
           demo={viewing.demo}
           noteCardId={viewing.noteCardId}
           lit={viewing.mark}
+          pointAt={viewing.pointAt}
+          onMoment={(seconds) => {
+            const { demo } = viewing;
+            const poster = viewing.pictures[0];
+            if (!demo || !poster) return;
+            void momentSet(demo, poster, Math.round(seconds * 1000)).then((frame) => {
+              if (frame)
+                setViewer((open) =>
+                  open === viewing ? { ...viewing, ...frame, demo: undefined, pointAt: true } : open,
+                );
+            });
+          }}
           onSound={stopAnyCardSound}
           onSounding={(on) => setDemoSounding(viewerSoundOwner, on)}
           onClose={() => {
@@ -1658,9 +1692,11 @@ type OpenPictures = {
   cardId: string;
   title: string;
   index: number;
-  pictures: FramePicture[];
+  pictures: MomentPicture[];
   /** A demo the viewer plays over its poster, the set's one picture. */
-  demo?: ViewerDemo;
+  demo?: ViewerDemo | undefined;
+  /** Point at is on as the viewer opens: it opened on a frame of a recording for a note. */
+  pointAt?: boolean;
   /** A proof log, read in the log reader instead of the viewer; the set has no pictures. */
   log?: ViewerLog;
   /** The card whose body the pictures are in, where a place marked in one joins its notes. */

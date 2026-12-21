@@ -366,6 +366,8 @@
   "cardNoteMarkHintLine": "Vẽ trên ảnh · nét vẽ tay cần con trỏ",
   "cardNoteMarkLabel": "Đã chỉ vào dấu {mark} trong {kind}: “{excerpt}”",
   "cardNoteMarkedPicture": "Ảnh đã đánh dấu",
+  "cardNoteMomentHint": "Khung hình tại {time} · kéo tạo khung hoặc nhấn vào một điểm để đánh dấu, hoặc nhấn N để chỉ ghi chú khoảnh khắc",
+  "cardNoteMomentLabel": "Đã chỉ vào khoảnh khắc {mark}, {time}, trong {kind}: “{excerpt}”",
   "cardNoteNotSent": "Chưa gửi",
   "cardNotePageHint": "Trang đang được giữ đứng yên · nhấn vào một điểm, kéo khung hoặc vẽ · phím mũi tên di chuyển qua trang, Enter viết ghi chú",
   "cardNotePagePicture": "Ảnh sẽ được gửi",

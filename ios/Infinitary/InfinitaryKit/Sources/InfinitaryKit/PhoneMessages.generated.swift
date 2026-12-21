@@ -910,6 +910,8 @@ public enum PhoneMessages {
     public static func `cardNoteMarkHintLine`() -> String { PhoneWords.format("cardNoteMarkHintLine", []) }
     public static func `cardNoteMarkLabel`(`excerpt`: String, `kind`: String, `mark`: String) -> String { PhoneWords.format("cardNoteMarkLabel", [`excerpt`, `kind`, `mark`]) }
     public static func `cardNoteMarkedPicture`() -> String { PhoneWords.format("cardNoteMarkedPicture", []) }
+    public static func `cardNoteMomentHint`(`time`: String) -> String { PhoneWords.format("cardNoteMomentHint", [`time`]) }
+    public static func `cardNoteMomentLabel`(`excerpt`: String, `kind`: String, `mark`: String, `time`: String) -> String { PhoneWords.format("cardNoteMomentLabel", [`excerpt`, `kind`, `mark`, `time`]) }
     public static func `cardNoteNotSent`() -> String { PhoneWords.format("cardNoteNotSent", []) }
     public static func `cardNotePageHint`() -> String { PhoneWords.format("cardNotePageHint", []) }
     public static func `cardNotePagePicture`() -> String { PhoneWords.format("cardNotePagePicture", []) }
@@ -7429,7 +7431,9 @@ public enum PhoneMessages {
     public static func `uiPictureViewerHintOne`(`size`: String) -> String { PhoneWords.format("uiPictureViewerHintOne", [`size`]) }
     public static func `uiPictureViewerHintOwn`(`size`: String) -> String { PhoneWords.format("uiPictureViewerHintOwn", [`size`]) }
     public static func `uiPictureViewerMenu`() -> String { PhoneWords.format("uiPictureViewerMenu", []) }
+    public static func `uiPictureViewerMomentAt`(`number`: String, `time`: String) -> String { PhoneWords.format("uiPictureViewerMomentAt", [`number`, `time`]) }
     public static func `uiPictureViewerNext`() -> String { PhoneWords.format("uiPictureViewerNext", []) }
+    public static func `uiPictureViewerNote`() -> String { PhoneWords.format("uiPictureViewerNote", []) }
     public static func `uiPictureViewerPartFrom`(`title`: String) -> String { PhoneWords.format("uiPictureViewerPartFrom", [`title`]) }
     public static func `uiPictureViewerPause`() -> String { PhoneWords.format("uiPictureViewerPause", []) }
     public static func `uiPictureViewerPicturesFrom`(`title`: String) -> String { PhoneWords.format("uiPictureViewerPicturesFrom", [`title`]) }
@@ -8602,6 +8606,8 @@ extension PhoneWords {
         "cardNoteMarkHintLine": [],
         "cardNoteMarkLabel": ["excerpt", "kind", "mark"],
         "cardNoteMarkedPicture": [],
+        "cardNoteMomentHint": ["time"],
+        "cardNoteMomentLabel": ["excerpt", "kind", "mark", "time"],
         "cardNoteNotSent": [],
         "cardNotePageHint": [],
         "cardNotePagePicture": [],
@@ -15121,7 +15127,9 @@ extension PhoneWords {
         "uiPictureViewerHintOne": ["size"],
         "uiPictureViewerHintOwn": ["size"],
         "uiPictureViewerMenu": [],
+        "uiPictureViewerMomentAt": ["number", "time"],
         "uiPictureViewerNext": [],
+        "uiPictureViewerNote": [],
         "uiPictureViewerPartFrom": ["title"],
         "uiPictureViewerPause": [],
         "uiPictureViewerPicturesFrom": ["title"],

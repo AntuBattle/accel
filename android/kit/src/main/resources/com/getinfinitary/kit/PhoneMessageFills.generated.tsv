@@ -904,6 +904,8 @@ cardNoteMarkHintBox
 cardNoteMarkHintLine		
 cardNoteMarkLabel	excerpt,kind,mark	
 cardNoteMarkedPicture		
+cardNoteMomentHint	time	
+cardNoteMomentLabel	excerpt,kind,mark,time	
 cardNoteNotSent		
 cardNotePageHint		
 cardNotePagePicture		
@@ -7423,7 +7425,9 @@ uiPictureViewerHintFitted	size
 uiPictureViewerHintOne	size	
 uiPictureViewerHintOwn	size	
 uiPictureViewerMenu		
+uiPictureViewerMomentAt	number,time	
 uiPictureViewerNext		
+uiPictureViewerNote		
 uiPictureViewerPartFrom	title	
 uiPictureViewerPause		
 uiPictureViewerPicturesFrom	title	

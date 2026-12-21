@@ -855,6 +855,8 @@
 "cardNoteMarkHintLine" = "사진 위에 선 그리기 · 선은 포인터가 필요해요";
 "cardNoteMarkLabel" = "%2$@의 표시 %3$@을(를) 가리킴: “%1$@”";
 "cardNoteMarkedPicture" = "표시한 사진";
+"cardNoteMomentHint" = "%1$@의 장면 · 드래그해 상자를 그리거나 한 곳을 눌러 표시하고, N을 누르면 이 순간에만 메모";
+"cardNoteMomentLabel" = "%2$@의 순간 %3$@(%4$@)을(를) 가리킴: “%1$@”";
 "cardNoteNotSent" = "보내지 않음";
 "cardNotePageHint" = "페이지가 멈춰 있어요 · 한 곳을 누르거나 상자를 드래그하거나 선 그리기 · 화살표로 페이지 안을 이동, Enter로 메모 쓰기";
 "cardNotePagePicture" = "보낼 사진";
@@ -7178,7 +7180,9 @@
 "uiPictureViewerHintOne" = "%1$@ · 1:1 · 드래그하거나 스크롤해서 이동";
 "uiPictureViewerHintOwn" = "%1$@ · 원래 크기로 표시";
 "uiPictureViewerMenu" = "사진 작업";
+"uiPictureViewerMomentAt" = "메모 %1$@, %2$@";
 "uiPictureViewerNext" = "다음 사진";
+"uiPictureViewerNote" = "이 순간에 메모";
 "uiPictureViewerPartFrom" = "%1$@, 전체 화면";
 "uiPictureViewerPause" = "일시 정지";
 "uiPictureViewerPicturesFrom" = "%1$@의 사진";

@@ -15,7 +15,7 @@ import {
   type PersonalStoreResponse,
   personalStoreRequestSchema,
 } from "@shared/personal/manifest";
-import type { FrameAnnotationTarget } from "@shared/plugins/bridge";
+import type { FrameAnnotationTarget, FrameMoment } from "@shared/plugins/bridge";
 import {
   ACTION_VALUE_MAX_BYTES,
   FRAME_BRIDGE_VERSION,
@@ -189,6 +189,11 @@ export type FrameMountSpec = {
    * (`frameCsp`): the bridge draws a player in each MP4 figure.
    */
   recordings?: true;
+  /**
+   * A card body's mount whose card takes a note at a moment of a recording
+   * (docs/card-threads.md, "Noting a moment"): the player offers Note and N.
+   */
+  moments?: true;
   /**
    * The one of those keys a rest elsewhere in the window lights (INF-237),
    * or null: pushed with the keys and again to every new document.
@@ -741,6 +746,7 @@ export class FrameController {
             ...(this.spec.onSound ? { sound: true as const } : {}),
             ...(this.spec.addresses ? { addresses: true as const } : {}),
             ...(this.spec.recordings ? { recordings: true as const } : {}),
+            ...(this.spec.recordings && this.spec.moments ? { moments: true as const } : {}),
           });
         }
         if (this.spec.taskKeys) {
@@ -931,6 +937,9 @@ export class FrameController {
           play,
           sound: message.sound === true,
           ...(message.at !== undefined ? { at: message.at } : {}),
+          ...(message.note ? { note: true as const } : {}),
+          ...(message.part !== undefined ? { part: message.part } : {}),
+          ...(message.of !== undefined ? { of: message.of } : {}),
         });
         return;
       }
@@ -982,6 +991,12 @@ export class FrameController {
         return;
       }
     }
+  }
+
+  /** The notes the card holds at a moment of its recordings, for the seek bar's markers: times and numbers only. */
+  moments(moments: FrameMoment[]): void {
+    if (!this.ready || !this.spec.moments) return;
+    this.port.post({ fm: V, type: "moments", moments });
   }
 
   annotate(

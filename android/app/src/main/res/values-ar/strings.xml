@@ -1258,6 +1258,8 @@
     <string name="cardNoteMarkHintLine">ارسم على الصورة · الخط يحتاج إلى مؤشر</string>
     <string name="cardNoteMarkLabel">أُشير إلى العلامة %3$s في %2$s: «%1$s»</string>
     <string name="cardNoteMarkedPicture">الصورة مع علاماتها</string>
+    <string name="cardNoteMomentHint">الإطار عند %1$s · اسحب لرسم إطار أو اضغط على موضع لتحديده، أو اضغط N لتدوين اللحظة وحدها</string>
+    <string name="cardNoteMomentLabel">أُشير إلى اللحظة %3$s، %4$s، في %2$s: «%1$s»</string>
     <string name="cardNoteNotSent">لم تُرسل</string>
     <string name="cardNotePageHint">الصفحة مثبّتة · اضغط على موضع أو اسحب إطارًا أو ارسم · الأسهم تنتقل بين أجزاء الصفحة، Enter يكتب الملاحظة</string>
     <string name="cardNotePagePicture">الصورة التي ستُرسل</string>
@@ -9163,7 +9165,9 @@
     <string name="uiPictureViewerHintOne">%1$s · 1:1 · اسحب أو مرّر للتحريك</string>
     <string name="uiPictureViewerHintOwn">%1$s · معروضة بحجمها الأصلي</string>
     <string name="uiPictureViewerMenu">إجراءات الصورة</string>
+    <string name="uiPictureViewerMomentAt">الملاحظة %1$s عند %2$s</string>
     <string name="uiPictureViewerNext">الصورة التالية</string>
+    <string name="uiPictureViewerNote">اكتب ملاحظة عن هذه اللحظة</string>
     <string name="uiPictureViewerPartFrom">%1$s، ملء الشاشة</string>
     <string name="uiPictureViewerPause">إيقاف مؤقت</string>
     <string name="uiPictureViewerPicturesFrom">صور من %1$s</string>

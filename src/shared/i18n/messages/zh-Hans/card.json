@@ -366,6 +366,8 @@
   "cardNoteMarkHintLine": "在图片上画线 · 画线需要指针设备",
   "cardNoteMarkLabel": "已指向{kind}中的标记 {mark}：“{excerpt}”",
   "cardNoteMarkedPicture": "带标记的图片",
+  "cardNoteMomentHint": "{time} 处的画面 · 拖出一个框或点按一处来标记，或按 N 只为此刻写备注",
+  "cardNoteMomentLabel": "已指向{kind}中的时刻 {mark}（{time}）：“{excerpt}”",
   "cardNoteNotSent": "未发送",
   "cardNotePageHint": "页面已定格 · 点按一处、拖出一个框或画线 · 方向键在页面各部分之间移动，Enter 写备注",
   "cardNotePagePicture": "将要发送的图片",

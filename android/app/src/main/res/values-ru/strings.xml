@@ -1158,6 +1158,8 @@
     <string name="cardNoteMarkHintLine">Рисуйте на изображении · линию можно нарисовать только мышью или трекпадом</string>
     <string name="cardNoteMarkLabel">Указано на отметку %3$s в элементе %2$s: «%1$s»</string>
     <string name="cardNoteMarkedPicture">Изображение с отметками</string>
+    <string name="cardNoteMomentHint">Кадр на %1$s · растяните рамку или нажмите на место, чтобы отметить его, или нажмите N, чтобы пометить только момент</string>
+    <string name="cardNoteMomentLabel">Указано на момент %3$s, %4$s, в элементе %2$s: «%1$s»</string>
     <string name="cardNoteNotSent">Не отправлено</string>
     <string name="cardNotePageHint">Страница остановлена · нажмите на место, растяните рамку или рисуйте · стрелки листают страницу, Enter — написать пометку</string>
     <string name="cardNotePagePicture">Изображение, которое будет отправлено</string>
@@ -8667,7 +8669,9 @@
     <string name="uiPictureViewerHintOne">%1$s · 1:1 · перетащите или прокрутите, чтобы сдвинуть</string>
     <string name="uiPictureViewerHintOwn">%1$s · в собственном размере</string>
     <string name="uiPictureViewerMenu">Действия с изображением</string>
+    <string name="uiPictureViewerMomentAt">Пометка %1$s на %2$s</string>
     <string name="uiPictureViewerNext">Следующее изображение</string>
+    <string name="uiPictureViewerNote">Пометить этот момент</string>
     <string name="uiPictureViewerPartFrom">%1$s, во весь экран</string>
     <string name="uiPictureViewerPause">Пауза</string>
     <string name="uiPictureViewerPicturesFrom">Изображения: %1$s</string>

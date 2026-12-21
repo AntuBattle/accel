@@ -388,6 +388,8 @@
   "cardNoteMarkHintLine": "Draw on the picture · a line needs a pointer",
   "cardNoteMarkLabel": "Pointed at mark {mark} in {kind}: “{excerpt}”",
   "cardNoteMarkedPicture": "Marked picture",
+  "cardNoteMomentHint": "Frame at {time} · drag a box or press a spot to mark it, or press N to note the moment alone",
+  "cardNoteMomentLabel": "Pointed at moment {mark}, {time}, in {kind}: “{excerpt}”",
   "cardNoteNotSent": "Not sent",
   "cardNotePageHint": "The page is held still · press a spot, drag a box or draw · arrows step through the page, Enter writes the note",
   "cardNotePagePicture": "The picture that will be sent",

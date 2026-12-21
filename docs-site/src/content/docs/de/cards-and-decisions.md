@@ -35,7 +35,7 @@ source:
   "#replays-in-a-card":
     "33bfe864aca90a7a"
   "#merge-cards":
-    "de0fdf9cd9f0b153"
+    "596b90aeb1b0fa5d"
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
@@ -278,6 +278,7 @@ Ein neuer Bildschirm zeigt nur Nachher.
 Klick auf ein Bild, um es größer zu sehen und um [auf eine Stelle darin zu zeigen](#pointing-at-a-picture).
 In der großen Ansicht gehen die Pfeiltasten oder die Pfeile an ihren Seiten durch alle Bilder der Karte, sodass Vorher und Nachher eines Bildschirms nur eine Taste auseinanderliegen.
 Eine Demo-Aufnahme läuft direkt in der Karte: Drücke Wiedergabe, ziehe die Leiste an eine beliebige Stelle und wähle eine Geschwindigkeit von 0,5x bis 2x. Leertaste oder K startet und pausiert, die Pfeiltasten springen 5 Sekunden, J und L 10, Komma und Punkt gehen ein Bild weiter, und F öffnet sie im Vollbild. Sie startet nie von selbst und läuft nie in Schleife; ein Video von einer anderen Website bleibt ein Link, der in deinem Browser öffnet.
+Während es läuft, drücke „Diesen Moment notieren“ oder N, um auf diesem Bild anzuhalten, eine Stelle darauf zu markieren und aufzuschreiben, was du nicht verstanden hast. Die Crew liest die Zeit zusammen mit deinen Worten, und nummerierte Markierungen in der Leiste führen dich zu jeder Notiz zurück.
 
 **Die Risikozeichnung.**
 Oben rechts auf der Karte bewertet eine kleine Zeichnung die Änderung nach sieben Punkten: Reichweite, Verhalten, Rückgängig, Belege, Sensibilität, Neuheit und Abhängigkeiten.

@@ -1,4 +1,4 @@
-import { CARD_NOTE_PLACES } from "@core/connection/cardCompatibility";
+import { CARD_NOTE_MOMENTS, CARD_NOTE_PLACES } from "@core/connection/cardCompatibility";
 import { contractChange, listsChange } from "@core/connection/contractChanges";
 import { CARD_DRAFTS } from "@shared/cardDrafts";
 import { homeTakesChoiceAttachments } from "@shared/choiceCarried";
@@ -13,6 +13,7 @@ export type HomeCardReads = Pick<
   Extract<ThisMac, { role: "view" }>,
   | "cardAnnotations"
   | "notePlaces"
+  | "noteMoments"
   | "choiceAttachments"
   | "crewmateFiles"
   | "seenUpdates"
@@ -32,6 +33,7 @@ export function homeCardReads(
   return {
     ...(hasSince16(version, changes, "card-annotations") ? { cardAnnotations: true } : {}),
     ...(listsChange(changes, CARD_NOTE_PLACES) ? { notePlaces: true } : {}),
+    ...(listsChange(changes, CARD_NOTE_MOMENTS) ? { noteMoments: true } : {}),
     ...(homeTakesChoiceAttachments(true, changes) ? { choiceAttachments: true } : {}),
     ...(listsChange(changes, CREWMATE_TAB_FILES) ? { crewmateFiles: true } : {}),
     ...(readsSeenUpdate(version ?? undefined, changes ?? undefined) ? { seenUpdates: true } : {}),

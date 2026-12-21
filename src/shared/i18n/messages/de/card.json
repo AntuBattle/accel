@@ -388,6 +388,8 @@
   "cardNoteMarkHintLine": "Auf dem Bild zeichnen · eine Linie braucht einen Zeiger",
   "cardNoteMarkLabel": "Gezeigt auf Markierung {mark} in {kind}: „{excerpt}“",
   "cardNoteMarkedPicture": "Bild mit Markierungen",
+  "cardNoteMomentHint": "Bild bei {time} · Rahmen ziehen oder Stelle drücken, oder N drücken, um nur den Moment zu notieren",
+  "cardNoteMomentLabel": "Gezeigt auf Moment {mark}, {time}, in {kind}: „{excerpt}“",
   "cardNoteNotSent": "Nicht gesendet",
   "cardNotePageHint": "Die Seite steht still · Stelle drücken, Rahmen ziehen oder zeichnen · Pfeile gehen durch die Seite, Enter schreibt die Notiz",
   "cardNotePagePicture": "Das Bild, das gesendet wird",

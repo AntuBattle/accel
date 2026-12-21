@@ -1,8 +1,8 @@
-import { type CardNote, placeKey } from "@shared/cardNotes";
+import { type CardNote, markNumbers, placeKey } from "@shared/cardNotes";
 import { notePartIn, noteTarget, pickedNote, sameNoteTarget } from "@shared/cardNoteTargets";
 import { cardNavigationParts } from "@shared/cardParts";
 import { CARD_REPLY_MAX_CHARS } from "@shared/cards";
-import type { FrameAnnotationTarget, FramePicture } from "@shared/plugins/bridge";
+import type { FrameAnnotationTarget, FrameMoment, FramePicture } from "@shared/plugins/bridge";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { useShellStore } from "../app/store";
 import type { FrameController } from "../plugins/frames/frameController";
@@ -207,6 +207,36 @@ export function useAnnotationBridge(
     let previousMode = false;
     const target = (note: CardNote): FrameAnnotationTarget | undefined =>
       noteTarget(latest.current.parts, note, latest.current.originalToRendered);
+    // The seek bar's markers: each note at a moment of a recording, its sent ones too, as times and
+    // numbers alone - the captain's words never reach the card's frame.
+    const moments = (): FrameMoment[] => {
+      const s = useShellStore.getState();
+      const held = (notes: readonly CardNote[], sent: boolean): FrameMoment[] => {
+        const numbers = markNumbers(notes);
+        return notes.flatMap((note, at) => {
+          const part = note.place?.at === undefined ? undefined : partOfNote(note);
+          const number = numbers[at];
+          if (part === undefined || number === undefined || note.place?.at === undefined) return [];
+          return [
+            {
+              part,
+              ...(note.place.picture ? { of: note.place.picture } : {}),
+              at: note.place.at,
+              number,
+              ...(sent ? { sent: true as const } : {}),
+            },
+          ];
+        });
+      };
+      return [
+        ...(s.threads[cardId] ?? []).flatMap((message) =>
+          message.who === "captain" && message.notes ? held(message.notes, true) : [],
+        ),
+        ...held(s.replyNotes[cardId] ?? [], false),
+      ];
+    };
+    const partOfNote = (note: CardNote) =>
+      notePartIn(latest.current.parts, note, latest.current.originalToRendered);
     const sync = (clear = false) => {
       const s = useShellStore.getState();
       const mode = s.pointAtCard === cardId;
@@ -218,6 +248,7 @@ export function useAnnotationBridge(
         return t ? [t] : [];
       });
       controller.current?.annotate(mode, queued, current, mode && !previousMode, clear);
+      controller.current?.moments(moments());
       if (mode && !previousMode) frame.current?.focus();
       previousMode = mode;
     };
@@ -347,6 +378,7 @@ export function useAnnotationBridge(
       if (
         (state.pointAtCard === cardId) === (previous.pointAtCard === cardId) &&
         state.replyNotes[cardId] === previous.replyNotes[cardId] &&
+        state.threads[cardId] === previous.threads[cardId] &&
         sameNoteTarget(pick, before)
       )
         return;

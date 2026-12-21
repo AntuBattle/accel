@@ -410,6 +410,8 @@
   "cardNoteMarkHintLine": "Desenhe na imagem · uma linha precisa de um ponteiro",
   "cardNoteMarkLabel": "Apontado para a marca {mark} em {kind}: “{excerpt}”",
   "cardNoteMarkedPicture": "Imagem marcada",
+  "cardNoteMomentHint": "Quadro em {time} · arraste uma caixa ou pressione um ponto para marcar, ou pressione N para anotar só o momento",
+  "cardNoteMomentLabel": "Apontado para o momento {mark}, {time}, em {kind}: “{excerpt}”",
   "cardNoteNotSent": "Não enviada",
   "cardNotePageHint": "A página está parada · pressione um ponto, arraste uma caixa ou desenhe · as setas percorrem a página, Enter escreve a nota",
   "cardNotePagePicture": "A imagem que será enviada",
