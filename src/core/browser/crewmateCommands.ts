@@ -201,6 +201,10 @@ export type BrowserCaptureInput = {
   /** What the task needs the picture for; asked once the browser may hold the captain's sign-in. */
   reason?: string;
 };
+/** `record start`, with the reason a signed-in browser needs, or `record stop` with the file's name. */
+export type BrowserRecordInput =
+  | { action: "start"; reason?: string }
+  | { action: "stop"; name?: string };
 /**
  * Stop the browser, or with `page` close only a page another page opened,
  * or with `withdraw` take back a waiting request for the captain's help and

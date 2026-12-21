@@ -25,6 +25,7 @@ One command in its shell, `accel-browser-axi`, on Pi and the Claude client alike
 - `click`, `hover`, `drag`, `fill` (typing into a field, replacing what it holds, or choosing a list's option), `fillform`, `press` and `scroll` use the page with real input.
 - `upload` gives a page that asked for a file one from the task's working copy ("A page that asks for a file").
 - `screenshot` photographs the visible page, the whole page, or with `--uid` one element's visible part, into the task's evidence folder, where the crewmate opens it with its read tool; once the captain has handed the browser back it needs `--reason` ("A signed-in page").
+- `record start` and `record stop <name>` record what the page shows into a silent MP4 and a PNG poster in the task's evidence folder, ready for a card's demo figure ("Recording a demo").
 - A file a page downloads is saved in the task's evidence folder, and the next answer says where ("A download").
 - `stop` stops the browser, and `closepage` closes only a second page; `pages`, `console` and `network` read the browser's pages and the page's lists.
 
@@ -425,8 +426,38 @@ The host reads that from typed facts - the captain returned control, the browser
 - Every address the crewmate reads - the page's, where it moved, a link's, a refused popup's - is read without its query and fragment, where sites keep tokens and codes, and Open again starts from that bare address.
 - Every answer's help from such a browser says to keep only the results the task needs, such as a booking reference, a status or a total, and never passwords, codes, card numbers or whole account pages, in a card, a report or a picture.
 
-No raw trace of the page is ever recorded, signed in or not, and the view's pictures go to the watching viewer alone and are never kept.
+No raw trace of the page is ever recorded, signed in or not, and the view's pictures go to the watching viewer alone and are kept only by a recording the crewmate starts ("Recording a demo").
 The captain's own view shows the whole address.
+
+## Recording a demo
+
+`accel-browser-axi record start` records what the page shows, and `record stop <name>` saves `<name>.mp4` and `<name>.png` in the task's evidence folder.
+The pair is what a card's demo figure takes (`docs/card-authoring.md`, "Demo recordings"): the poster is a frame of the recording, at its size.
+
+- **Where the pictures come from.**
+  The page's own picture stream, which the view already uses, on the computer that runs the browser, whichever engine runs the page (`HostBrowserPage.watch`, `PageRecorder` in `src/core/browser/pageRecorder.ts`).
+  It follows the browser's current page.
+  A computer that runs work encodes and checks the file itself, with its own encoder, and saves it in the task's evidence folder there.
+- **The file.**
+  Silent H.264 at 24 frames a second, constant, at the page's size up to 1280×800, scaled down past that, with even sides.
+  The core samples the newest picture on a clock that counts only the time a picture was being recorded, so a page that stands still repeats its last picture at the same rate and a stretch that was paused is not in the video.
+  A small muxer (`src/core/mp4Writer.ts`) writes one plain, non-fragmented MP4 with its index first, and the file must pass `readDemoVideo`, with the recording's own ten-minute cap in place of a card demo's 30 seconds, and the media probe before it lands; a recording past 30 seconds is saved whole and `record stop` says a card's demo figure takes at most 30.
+  Nothing uploads, and nothing in the file or the command reaches a network.
+- **The encoder.**
+  WebCodecs in a hidden, sandboxed window of the app's own Chromium (`src/main/demoEncoder.ts`), closed as the media probe's is: no preload, no app bridge, an in-memory session that refuses every permission, download and request but its own page, whose policy allows no request at all; the host takes the encoded samples out of it every half second.
+  It tries High, then Main, then Baseline, 8-bit 4:2:0, and Chromium picks the encoder: OpenH264 on Linux, the system's on a Mac and Windows.
+  Where no profile answers, `record start` refuses with that reason and names `screenshot` instead; a computer with no window of the app's refuses the same way.
+- **The same rules as a picture.**
+  Once the captain has handed the browser back, or the browser uses a sign-in the captain saved, `record start` needs `--reason` and the task's timeline gets one line naming the site and the reason ("A signed-in page").
+  In such a browser no picture drawn while the page held text the crewmate did not type or showed a key is encoded: a picture goes into the recording only after two looks in a row found nothing held before the look that took it, and that look found nothing held either, so a picture that arrives while the look that clears a hold is still reading never goes in (a hold shorter than the time between two looks can go unseen); while one is held, pictures are dropped, the recording pauses, and it resumes with the first clean picture.
+  A recording started before the browser was signed in, which has no reason and no timeline line, ends when the browser becomes signed in, keeping what it saw; `record stop` saves it and says to start again with `--reason`.
+  A signed-in recording starts with no clean look on record, so its first picture waits for two; a recording that ends before any picture was recorded saves nothing, and `record stop` says no picture was recorded and why it ended: that the page did not change when the crewmate stopped it, otherwise the end's own reason, with what paused it.
+  The look reads the page's outline without numbering the crewmate's refs.
+- **While the captain holds the browser** the recording pauses, whether or not it is signed in; a recording started without `--reason` ends at the hand-back, since the returned browser counts as signed in, and `record stop` says to start again with `--reason`.
+- **What ends it.**
+  `record stop`; ten minutes of recording, when it stops itself; the browser becoming signed in under a recording that has no reason (a kept sign-in, a granted sign-in or the captain's hand-back); a page the browser refuses to open (`Browser.topRefused`, the top-level refusals the captain did not make); and the browser stopping.
+  Each keeps what was seen, and `record stop` saves it and says why it ended and what paused it.
+  A second `record start` while one runs or waits to be saved is refused in words.
 
 ## The view
 

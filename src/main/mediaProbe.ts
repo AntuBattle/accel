@@ -51,6 +51,11 @@ const HOST = "probe";
 /** The probe's windows, which are never the app's (`appWindows`). */
 const probeWindows = new WeakSet<BrowserWindow>();
 
+/** A hidden window of the same closed kind (the recording encoder's) that is never the app's either. */
+export function registerProbeWindow(win: BrowserWindow): void {
+  probeWindows.add(win);
+}
+
 export function isMediaProbeWindow(win: BrowserWindow): boolean {
   return probeWindows.has(win);
 }
@@ -80,23 +85,40 @@ type ProbeFile = { bytes: Buffer; contentType: string };
  */
 let current: { token: string; files: readonly ProbeFile[]; page: ProbePage } | undefined;
 
-let prepared: Session | undefined;
-
-function probeSession(): Session {
-  if (prepared) return prepared;
-  const ses = electronSession.fromPartition(PARTITION, { cache: false });
+/**
+ * A session no hidden window can reach the outside through: every permission,
+ * device, download and request is refused but the app-frame address of `host`,
+ * which `serve` answers. The probe's and the recording encoder's windows both
+ * load through one, so a later tightening reaches both.
+ */
+export function closedSession(
+  partition: string,
+  host: string,
+  serve: (request: Request, url: URL) => Response | Promise<Response>,
+): Session {
+  const ses = electronSession.fromPartition(partition, { cache: false });
   ses.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
   ses.setPermissionCheckHandler(() => false);
   ses.setDevicePermissionHandler(() => false);
   ses.on("will-download", (event) => event.preventDefault());
-  // No request leaves the window: only the one file and its page answer.
   ses.webRequest.onBeforeRequest({ urls: ["<all_urls>"] }, (details, callback) => {
-    callback({ cancel: !details.url.startsWith(`${APP_FRAME_SCHEME}://${HOST}/`) });
+    callback({ cancel: !details.url.startsWith(`${APP_FRAME_SCHEME}://${host}/`) });
   });
   ses.protocol.handle(APP_FRAME_SCHEME, async (request) => {
     const url = new URL(request.url);
+    if (url.host !== host) return new Response(null, { status: 404 });
+    return serve(request, url);
+  });
+  return ses;
+}
+
+let prepared: Session | undefined;
+
+function probeSession(): Session {
+  if (prepared) return prepared;
+  prepared = closedSession(PARTITION, HOST, async (request, url) => {
     const playing = current;
-    if (url.host !== HOST || !playing) return new Response(null, { status: 404 });
+    if (!playing) return new Response(null, { status: 404 });
     if (url.pathname === `/${playing.token}/page`) {
       return new Response(playing.page.html, {
         headers: {
@@ -117,8 +139,7 @@ function probeSession(): Session {
       async ({ start, end }) => new Uint8Array(file.bytes.subarray(start, end + 1)),
     );
   });
-  prepared = ses;
-  return ses;
+  return prepared;
 }
 
 /**

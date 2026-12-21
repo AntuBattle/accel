@@ -118,6 +118,7 @@ export function crewmateToolDelegate(): Required<
       },
       close: async () => ({ text: answer("browser.close", "browser stopped")() }),
       pages: async () => ({ text: answer("browser.pages", "one page")() }),
+      record: async (input) => ({ text: answer("browser.record", "recording")(input) }),
     },
     knowledge: {
       read: (input) => answer("knowledge.read", "knowledge read")(input),

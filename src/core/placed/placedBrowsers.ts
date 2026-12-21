@@ -1100,6 +1100,7 @@ export class PlacedBrowsers implements PlacedBrowserSink {
       inspect: refuse,
       act: refuse,
       capture: refuse,
+      record: refuse,
       close: refuse,
       pages: refuse,
     };

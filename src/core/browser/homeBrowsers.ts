@@ -34,7 +34,7 @@ export function startHomeBrowsers({
   emit,
   audit,
 }: {
-  host: Pick<HostCapabilities, "app" | "browser">;
+  host: Pick<HostCapabilities, "app" | "browser" | "mediaProbe" | "demoEncoder">;
   paths: AppPaths;
   tasks: Pick<TaskService, "get" | "note" | "listActive" | "onChange">;
   workDevices: HomeDevices["work"];

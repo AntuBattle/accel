@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { boxes, only } from "../../src/core/videoFormat";
 
 /**
  * MP4 containers built box by box, for the demo recording checks
@@ -318,4 +319,39 @@ export function withSpaceBeforeMedia(recording: Buffer, bytes: number): Buffer {
     at += size;
   }
   throw new Error("the recording holds no media data");
+}
+
+/**
+ * A real recording's H.264 settings record and samples, read back out of its
+ * boxes: the pictures an encoder would hand the recording writer.
+ */
+export function takeSamples(bytes: Buffer): {
+  avcC: Uint8Array;
+  samples: { data: Uint8Array; key: boolean }[];
+} {
+  const top = boxes(bytes, 0, bytes.length);
+  const moov = only(top, "moov", "movie");
+  const trak = only(boxes(bytes, moov.content, moov.end), "trak", "track");
+  const mdia = only(boxes(bytes, trak.content, trak.end), "mdia", "media");
+  const minf = only(boxes(bytes, mdia.content, mdia.end), "minf", "info");
+  const stblBox = only(boxes(bytes, minf.content, minf.end), "stbl", "table");
+  const stbl = boxes(bytes, stblBox.content, stblBox.end);
+  const find = (type: string) => only(stbl, type, type);
+  const avcStart = bytes.indexOf("avcC", 0, "latin1") - 4;
+  const avcSize = bytes.readUInt32BE(avcStart);
+  const stsz = find("stsz");
+  const count = bytes.readUInt32BE(stsz.content + 8);
+  const stss = find("stss");
+  const keys = new Set<number>();
+  for (let i = 0; i < bytes.readUInt32BE(stss.content + 4); i++) {
+    keys.add(bytes.readUInt32BE(stss.content + 8 + 4 * i));
+  }
+  let at = bytes.readUInt32BE(find("stco").content + 8);
+  const samples: { data: Uint8Array; key: boolean }[] = [];
+  for (let i = 0; i < count; i++) {
+    const size = bytes.readUInt32BE(stsz.content + 12 + 4 * i);
+    samples.push({ data: bytes.subarray(at, at + size), key: keys.has(i + 1) });
+    at += size;
+  }
+  return { avcC: bytes.subarray(avcStart + 8, avcStart + avcSize), samples };
 }

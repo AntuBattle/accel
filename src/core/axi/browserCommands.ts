@@ -507,6 +507,40 @@ export function browserCommands(
       },
       { "--uid": "value", "--full-page": "switch", "--reason": "value" },
     ),
+    record: command(
+      "record <start|stop> [name] [--reason <why>]",
+      // i18n-exempt: a command's usage or refusal, read in the crewmate's shell
+      "Record what the page shows into a silent MP4 and a PNG poster in your evidence folder, for a card's data-inf-demo figure. record start begins; record stop <name> saves name.mp4 and name.png. It runs at 24 frames a second up to 1280x800, stops itself at 10 minutes, pauses while the captain holds the browser, and ends at a page the browser refuses. Without --reason it also ends when the captain hands the browser back, which makes it signed in; start again with --reason. Once the captain has handed the browser back it needs --reason on start, and it pauses while the page holds text you did not type or a key.",
+      async (args, browser) => {
+        const spec = "record <start|stop> [name] [--reason <why>]";
+        const [verb, name, ...rest] = args.positional;
+        const reason = args.flags["--reason"];
+        if ((verb !== "start" && verb !== "stop") || rest.length > 0)
+          // i18n-exempt: a command's usage or refusal, read in the crewmate's shell
+          invalid("record needs start or stop", usage("record", spec));
+        if (verb === "start") {
+          // i18n-exempt: a command's usage or refusal, read in the crewmate's shell
+          if (name !== undefined) invalid("record start takes no name", usage("record", spec));
+          return ask(
+            browser,
+            "record",
+            "record",
+            { action: "start", ...(typeof reason === "string" ? { reason } : {}) },
+            [],
+          );
+        }
+        // i18n-exempt: a command's usage or refusal, read in the crewmate's shell
+        if (reason !== undefined) invalid("record stop takes no --reason", usage("record", spec));
+        return ask(
+          browser,
+          "record",
+          "record",
+          { action: "stop", ...(name !== undefined ? { name } : {}) },
+          [],
+        );
+      },
+      { "--reason": "value" },
+    ),
     pages: command(
       "pages",
       "List the browser's pages: its own, and one a page opened.",

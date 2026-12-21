@@ -80,6 +80,8 @@ export type ComputerBrowsersOptions = {
    * browser opens.
    */
   installedOnly?: () => Promise<boolean>;
+  /** This computer's encoder and decoder for a task's browser recording; absent, `record start` is refused here. */
+  recorder?: import("../browser/pageRecorder").RecorderOptions;
   /** Starts the process one command runs in (`src/main/host/axiProcess.ts`). */
   spawner: HostChildSpawner;
   /** The launcher's folder (`resources/axi-bin`). */
@@ -207,6 +209,7 @@ export class ComputerBrowsers {
           ),
         ),
       evidenceDir: options.evidenceDir,
+      ...(options.recorder ? { recorder: options.recorder } : {}),
       ...(options.workingCopy ? { workingCopy: options.workingCopy } : {}),
       ...(options.lookup ? { lookup: options.lookup } : {}),
       // What happens to a task's browser is news on its record at the home.

@@ -1,5 +1,6 @@
 import type { HostCapabilities } from "@core/host";
 import { app } from "electron";
+import { createDemoEncoder } from "../demoEncoder";
 import { createMediaProbe, createTypefaceProbe } from "../mediaProbe";
 import { memoryPressureStandIn, readResourceMemory } from "./resourceMemory";
 
@@ -11,10 +12,11 @@ import { memoryPressureStandIn, readResourceMemory } from "./resourceMemory";
  */
 export function hostProbes(): Pick<
   HostCapabilities,
-  "mediaProbe" | "typefaceProbe" | "resourceMemory"
+  "mediaProbe" | "demoEncoder" | "typefaceProbe" | "resourceMemory"
 > {
   return {
     mediaProbe: createMediaProbe(),
+    demoEncoder: createDemoEncoder(),
     typefaceProbe: createTypefaceProbe(),
     resourceMemory: (gate) =>
       readResourceMemory(memoryPressureStandIn(process.env, app.isPackaged), gate),

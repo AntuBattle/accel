@@ -478,8 +478,8 @@ type DemoRead = {
 type VerifiedDemo = { file: string; bytes: Buffer; read: DemoRead };
 
 /** A probe's decoded size and length agree with what the boxes state, within rounding. */
-function probeAgrees(
-  video: DemoRead,
+export function probeAgrees(
+  video: { width: number; height: number; durationMs: number },
   probe: { width: number; height: number; durationMs: number },
 ) {
   const sized = probe.width === video.width && probe.height === video.height;

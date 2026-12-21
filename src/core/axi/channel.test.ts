@@ -74,6 +74,7 @@ function standIn(title: string): CrewmateBrowser & { calls: { op: string; input:
       image: { data: "AAAA", mimeType: "image/png" },
       picture: { path: "/evidence/page-1.png", width: 1280, height: 800, what: "the visible page" },
     })),
+    record: record("record", async () => ({ text: "Recorded the page." })),
     close: record("close", async () => ({ text: "Stopped this task's browser." })),
     pages: record("pages", async () => ({
       text: "One page is open.",

@@ -974,6 +974,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "the prompts keep their first messages and the replies their last; the session records keep every message",
     ),
   },
+  "src/core/browser/pageRecorder.ts": {
+    RECORDING_MAX_MS: record("ends the recording and keeps what it saw; `record stop` says it reached ten minutes, then start another"),
+    RECORDING_MAX_WIDTH: record("the picture is scaled down to 1280 wide, the largest a demo figure takes comfortably"),
+    RECORDING_MAX_HEIGHT: record("the picture is scaled down to 800 high, the largest a demo figure takes comfortably"),
+  },
   "src/core/videoFormat.ts": {
     MAX_DEMO_LONG_SIDE: physical("refused in words naming 1920 by 1080; scale it down"),
     MAX_DEMO_SHORT_SIDE: physical("refused in words naming 1920 by 1080; scale it down"),
