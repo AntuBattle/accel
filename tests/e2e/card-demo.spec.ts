@@ -264,12 +264,16 @@ test("the player's other keys: Space and K play and pause, the arrows and J and 
   await expect.poll(async () => (await cardPlayerState(frame)).time).toBeCloseTo(1 / 30, 2);
 
   // A script's own key and click on the player start nothing; only a person's do.
-  await inCard(frame).evaluate((video: HTMLVideoElement) => {
+  // `play()` clears `paused` at once, so each event is read right after it: a second toggle
+  // could not hide a first that started.
+  const pausedAfter = await inCard(frame).evaluate((video: HTMLVideoElement) => {
     const root = video.closest("[data-inf-player]");
     root?.dispatchEvent(new KeyboardEvent("keydown", { key: "k", bubbles: true }));
+    const afterKey = video.paused;
     root?.querySelector<HTMLButtonElement>("[data-inf-player-play]")?.click();
+    return [afterKey, video.paused];
   });
-  await page.waitForTimeout(500);
+  expect(pausedAfter).toEqual([true, true]);
   expect(await cardPlayerState(frame)).toMatchObject({ paused: true });
 
   // The window hidden pauses a playing player, and only a press plays it again.
