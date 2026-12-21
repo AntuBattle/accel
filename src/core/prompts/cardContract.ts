@@ -2,6 +2,7 @@ import { PANEL_READ_NAMES } from "@shared/personal/manifest";
 import { RISK_DIMENSIONS, RISK_WHY_MAX, RISK_WORDS } from "@shared/risk";
 import { SQL_VIEWS } from "@shared/sql";
 import { type AppToolWordsMode, appTool } from "../axi/appToolWords";
+import { browserCommand } from "../browser/commandWords";
 
 /** The acknowledgement clause shared by the report fields and card guidance. */
 export const ORDINARY_NOTE_READ_ACK =
@@ -148,6 +149,11 @@ const CARD_AUTHORING_PARTS: readonly InstructionPart[] = [
     "Each part of an explanation gets its own figure, never one crowded drawing, and a figure carries its names and numbers, the deciding one at display size.",
   ),
   crewOnly("Crewmate answers, plans, decisions and notes may include demos."),
+  // The captain's INA-28 ask: the video and its interaction live in the card.
+  // The limits are the in-card player's (docs/card-authoring.md, "Demo recordings").
+  crewOnly(
+    `Pick the form by what the answer needs. Behavior over time a still cannot hold is a short demo, 5-15 seconds. A walkthrough the captain asked for, or behavior that runs long, is a whole video, played in the card with its own controls. A web page's behavior is recorded with ${browserCommand("record start")} and ${browserCommand("record stop <name>")}. State across many steps, from records, is a replay part: an empty <script data-inf-part="replay"></script> and <script type="application/json" src="the data file's path"></script> inside the <figure> holding the still that explains the run; the file is {"version":1,"layout":"grid" or "timeline","items":[{"id","label"}],"states":{key:{"label","tone": ok, warn, danger, idle or accent}},"initial":the state key every item starts in,"steps":[{"label","changes":[{"item":an item id,"state":a state key}]}]} and the card check names the first thing to fix. Anything else is a still figure. A video lives in the card only as a <figure data-inf-demo>; a video elsewhere, such as a YouTube address, is a link, never played.`,
+  ),
   "The open body holds the answer, figures, one sentence beside each, and questions; the rest - reasons, steps, caveats, a builder's spec, evidence, paths - folds in <details> whose <summary> names it.",
   readBy(
     ["crewmate", "figures"],

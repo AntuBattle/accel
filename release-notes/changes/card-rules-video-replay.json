@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "card-rules-video-replay",
+      "reason": "Tell the crew when a demo, a whole video, a recorded page or a replay beats a still; a change to what a crewmate is told with no result a person notices directly."
+    }
+  ]
+}
