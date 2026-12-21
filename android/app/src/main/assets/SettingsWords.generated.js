@@ -21532,13 +21532,15 @@ ${events}` : prompt;
        * What this Mac's cards ask of the first mate there, read from its latest
        * welcome so showing, seeing or answering a card asks nothing more
        * (docs/view.md, "What the cards there read"): notes on a card
-       * (`card-annotations`), a note's place (`card-note-places`), a button
+       * (`card-annotations`), a note's place (`card-note-places`) and its moment in a recording
+       * (`card-note-moments`), a button
        * that carries the field (`choice-attachments`), the Crewmate tab's
        * files (`crewmate-tab-files`), the exact update seen
        * (`card-current-update-seen`) and shared card drafts (`card-drafts`).
        */
       cardAnnotations: literal(true).optional(),
       notePlaces: literal(true).optional(),
+      noteMoments: literal(true).optional(),
       choiceAttachments: literal(true).optional(),
       crewmateFiles: literal(true).optional(),
       seenUpdates: literal(true).optional(),

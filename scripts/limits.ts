@@ -1059,6 +1059,8 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/shared/cardNotes.ts": {
     NOTE_LINE_POINTS_MAX: physical("a longer line is thinned evenly as it is drawn; its start and end are kept"),
     NOTE_PLACE_LINES_MAX: physical("refused as an invalid note; the window writes one line to a note"),
+    NOTE_MOMENT_MS_MAX: physical("a moment past a day is refused as an invalid note; the frame holds a recording's length to a day"),
+    NOTE_RECORDING_NAME_MAX: physical("the window cuts the recording's name to this many characters before it names the note's place"),
   },
   "src/shared/cardNoteWhere.ts": {
     NOTE_WHERE_PHRASE_MAX: record(
