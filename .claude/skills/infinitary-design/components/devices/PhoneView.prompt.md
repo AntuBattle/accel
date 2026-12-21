@@ -224,7 +224,7 @@ Portrait and iPad retain the stacked layout; a landscape card must show its full
 Dictation is the keyboard's own.
 While the keyboard is open, a native Done button takes the Settings button's leading slot and supports Shift-Command-K without sending or clearing the draft.
 Its command belongs to the persistent navigation bar, not the keyboard's transient accessory view.
-Tasks uses the desktop's five groups, search, status/key/title/project rows and records with their actions at the foot.
+Tasks uses the desktop's six groups, search, status/key/title/project rows and records with their actions at the foot.
 
 ## On the computer
 
@@ -253,9 +253,9 @@ Buttons come back once Infinitary on this phone is updated.", or "on your comput
 Where the Mac answers its own update from afar (`home-update`, `docs/ios.md` "Updating the computer"), the same place under the message box carries its update while the versions differ, an update moves or the last one failed: one centered `caption` `secondary` line, "Mac mini has 0.7.2-alpha.590 ready.", over one secondary choice button (`PhoneChoiceStyle`), Update Mac mini; while it saves, "Saving work on Mac mini." with whose running work it waits for, over Update later.
 Update first asks in the system's confirmation sheet, titled "Update Mac mini to 0.7.2-alpha.590?", whose message names the running work that finishes first, the background jobs that stop, and that nobody can undo it from the phone; its buttons are Update Mac mini and Not now.
 Settings → General carries the same line and buttons as a row under the phone's own version, always, titled "Infinitary on Mac mini".
-The Tasks tab follows the desktop’s five groups: Waiting on you, Working, Queued, Backlog and Done, with search across its current list and earlier tasks.
+The Tasks tab follows the desktop’s six groups: Waiting on you, Waiting on other work, Working, Queued, Backlog and Done, with search across its current list and earlier tasks.
 Each group header is a micro uppercase tracked label with its count, as on the Mac.
-The first three groups start expanded; Backlog and Done start collapsed, with their counts and disclosure chevrons.
+The first four groups start expanded; Backlog and Done start collapsed, with their counts and disclosure chevrons.
 A row starts with its status mark, mono key, title, then the project in mono; dividers start past the mark, and active parent trees stay together.
 An unstarted task adds the home’s quiet mono wait line below its title, wrapping in full, and its record carries the same line.
 The search waits above the list until it is pulled down from the top; Shift-Command-F opens it, and VoiceOver always shows it.

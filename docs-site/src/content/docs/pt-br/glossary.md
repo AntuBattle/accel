@@ -129,7 +129,7 @@ source:
   "#task":
     "bc882632075774be"
   "#task-board":
-    "b4b120a22e0f5ee7"
+    "44d02264f3f5853a"
   "#thread":
     "8c87d9a34ac8bb94"
   "#w":
@@ -455,7 +455,7 @@ Veja [Tarefas e tripulantes](/pt-br/tasks-and-crewmates/).
 
 ### Quadro de tarefas {#task-board}
 
-Uma visão mais completa das suas tarefas: **Aguardando você** no topo, depois as colunas Backlog, Na fila e Trabalhando.
+Uma visão mais completa das suas tarefas: **Aguardando você** no topo, depois as colunas Backlog, Na fila, Trabalhando e Aguardando outro trabalho.
 Pressione **Abrir o quadro de tarefas** no cabeçalho de Tarefas.
 Veja [Tarefas e tripulantes](/pt-br/tasks-and-crewmates/#the-task-board).
 

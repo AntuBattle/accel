@@ -753,7 +753,7 @@ Files is a record view too, drawn by the window itself (`TaskFilesView`) under t
 ### The parts tree
 
 A parent's record shows its whole tree under its goal, not only its direct parts (INA-29, the captain: "a proper hierarchical task view").
-`TaskDetail.tree`, read with the record (`treeOf`, `src/core/tasks/taskDetail.ts`), holds every task under it at any depth, each after its parent and among its siblings in filing order (`TaskTreeNode`): parent, key, title, short title, status, close reason, Tasks group (`nowGroupOf`), status mark, status word, wait line and its own part count.
+`TaskDetail.tree`, read with the record (`treeOf`, `src/core/tasks/taskDetail.ts`), holds every task under it at any depth, each after its parent and among its siblings in filing order (`TaskTreeNode`): parent, key, title, short title, status, close reason, Tasks group (`nowGroupOf`, except that a step waiting on other work reads `queued`, since the group list is published and closed), status mark, status word, wait line and its own part count.
 It also holds the captain's choices on the cards of the record and of those tasks (`TaskTreeChoice`, `choicesOf`, `src/core/tasks/taskTree.ts`): each card's title, the label of the button pressed and the labels picked for the body's own questions, read from the `card_resolved` events the captain ended; a card ended with none of its buttons and no answer names no choice.
 A task with no parts carries no tree, and a home from before sends none (`contract-changes/task-parts-tree.md`), so the record keeps its flat parts; a phone reads the same field and ignores what it does not draw.
 

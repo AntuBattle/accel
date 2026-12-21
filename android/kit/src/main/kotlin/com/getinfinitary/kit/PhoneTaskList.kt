@@ -39,7 +39,7 @@ class PhoneTaskList(
                 is group -> group.title
                 earlier -> PhoneTaskRowWords.earlier
             }
-        /** The Mac's `OPEN_BY_DEFAULT`: Pinned, Waiting on you, Working, Queued and Earlier always show their rows, with no count. */
+        /** The Mac's `OPEN_BY_DEFAULT`: Pinned, Waiting on you, Waiting on other work, Working, Queued and Earlier always show their rows, with no count. */
         val folds: Boolean get() = this == group(PhoneTaskGroup.backlog) || this == group(PhoneTaskGroup.landed)
     }
 
@@ -123,9 +123,9 @@ class PhoneTaskList(
             return if (at == 0 || rows[at - 1].rest != rest) rest else null
         }
 
-        /** The home's dated wait line, under a Queued row only, and under a pinned one that would list there, as on the Mac. */
+        /** The home's dated wait line, under a Queued or Waiting on other work row only, and under a pinned one that would list there, as on the Mac. */
         fun waitLine(of: PhoneTask): String? =
-            if (home(of) == PhoneTaskGroup.queued && of.status == "open") of.queueWait?.line else null
+            if ((home(of) == PhoneTaskGroup.queued || home(of) == PhoneTaskGroup.waitingOnWork) && of.status == "open") of.queueWait?.line else null
     }
 
     /**

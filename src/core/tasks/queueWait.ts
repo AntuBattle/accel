@@ -34,6 +34,17 @@ export function waitingStep(
 }
 
 /**
+ * A step for the captain whose recorded state is blocked: its prerequisites, a
+ * tag or an outside event have not cleared, so its card is held down and
+ * nothing waits on the captain (docs/required-actions.md, "A step's waits").
+ */
+export function blockedStep(
+  record: Pick<TaskRecord, "status" | "kind" | "delivery"> | undefined,
+): boolean {
+  return waitingStep(record) && record?.delivery?.captainAction?.state === "blocked";
+}
+
+/**
  * The gate an outside event's wait leaves behind once it lifts: a step for
  * the captain goes back to waiting on its own card (docs/required-actions.md,
  * "A step's waits"), and any other task to no gate.
@@ -64,11 +75,15 @@ export function crewFilingStateOf(
   return record.verdict?.trim() ? "yours" : "unread";
 }
 
-/** Only unstarted work reads a start wait; callers can avoid fetching its unused inputs. */
+/** Only unstarted work, or a blocked step, reads a start wait; callers can avoid fetching its unused inputs. */
 export function hasStartQueueWait(
-  record: Pick<TaskRecord, "status" | "kind" | "activity">,
+  record: Pick<TaskRecord, "status" | "kind" | "activity" | "delivery">,
 ): boolean {
-  return record.status === "open" && record.kind === "work" && record.activity !== "starting";
+  return (
+    record.status === "open" &&
+    (record.kind === "work" || blockedStep(record)) &&
+    record.activity !== "starting"
+  );
 }
 
 /**

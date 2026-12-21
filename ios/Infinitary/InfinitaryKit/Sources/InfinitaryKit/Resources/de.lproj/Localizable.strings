@@ -2736,6 +2736,7 @@
 "nowPanelBoardEmptyLanded" = "Diese Woche nichts fertig";
 "nowPanelBoardEmptyQueued" = "Nichts eingereiht";
 "nowPanelBoardEmptyWaiting" = "Nichts wartet auf dich";
+"nowPanelBoardEmptyWaitingOnWork" = "Nichts wartet auf andere Arbeit";
 "nowPanelBoardEmptyWorking" = "Nichts in Arbeit";
 "nowPanelBoardFindLabel" = "Auf dem Aufgabenboard suchen";
 "nowPanelBoardFindPlaceholder" = "Aufgabe suchen";
@@ -2769,6 +2770,7 @@
 "nowPanelBoardMoveHeld" = "Sie wird zurückgehalten, daher kann Ziehen sie nicht starten. „Starten“ in ihrem Protokoll kann es.";
 "nowPanelBoardMoveNoMergeCard" = "Für sie liegt keine Karte zum Zusammenführen bereit, daher kann sie hier nichts abschließen.";
 "nowPanelBoardMoveNotWaiting" = "Nur eine anstehende Entscheidung bringt eine Aufgabe nach „Wartet auf dich“.";
+"nowPanelBoardMoveNotWaitingOnWork" = "Nur die eigenen Wartebedingungen eines Schritts bringen ihn zu „Wartet auf andere Arbeit“.";
 "nowPanelBoardMoveParentStart" = "Ihre Teile sind schon geplant. Starte einen Teil, nicht den Container.";
 "nowPanelBoardMoveParentToBacklog" = "Ihre Teile sind die Arbeit. Verschieb einen Teil, nicht den Container.";
 "nowPanelBoardMoveParentToQueue" = "Ihre Teile sind die Arbeit. Reih einen Teil ein, nicht den Container.";
@@ -2779,6 +2781,7 @@
 "nowPanelBoardMoveStarting" = "Sie startet gerade.";
 "nowPanelBoardMoveToBacklog" = "Sie wartet jetzt auf dein Wort. Was sie blockiert oder zurückhält, bleibt bestehen.";
 "nowPanelBoardMoveWaitsForYou" = "Sie wartet auf dich. Öffne ihr Protokoll; Verschieben kann dieses Warten nicht beantworten.";
+"nowPanelBoardMoveWaitsOnWork" = "Dieser Schritt wartet zuerst auf andere Arbeit.";
 "nowPanelBoardMovedQueuedBlocked" = "%1$@ nach „Eingereiht“ verschoben. Sie startet von selbst, sobald %2$@ fertig ist.";
 "nowPanelBoardMovedQueuedHeld" = "%1$@ nach „Eingereiht“ verschoben. Sie startet von selbst, sobald sie nicht mehr zurückgehalten wird.";
 "nowPanelBoardMovedStartedToBacklog" = "%1$@ ins Backlog verschoben. Ihre Arbeit bleibt erhalten; „Starten“ setzt sie fort.";
@@ -3459,7 +3462,9 @@
 "phoneRowMoveStopDetail" = "Beendet ihren Durchgang, behält ihre Arbeit · sofort";
 "phoneRowMoveUnqueueDetail" = "Wartet wieder auf dein Wort · sofort";
 "phoneRowMoveWaitingNeedsDecision" = "Nur eine anstehende Entscheidung bringt eine Aufgabe nach „Wartet auf dich“.";
+"phoneRowMoveWaitingOnWorkNotTarget" = "Nur die eigenen Wartebedingungen eines Schritts bringen ihn zu „Wartet auf andere Arbeit“.";
 "phoneRowMoveWaitsForYou" = "Sie wartet auf dich. Öffne ihr Protokoll; Verschieben kann dieses Warten nicht beantworten.";
+"phoneRowMoveWaitsOnWork" = "Dieser Schritt wartet zuerst auf andere Arbeit.";
 "phoneSSHKeyStorageFailed" = "Der Schlüssel dieses Telefons konnte nicht gelesen oder gespeichert werden. Entsperre dein Telefon und versuch es erneut.";
 "phoneSampleBand" = "Das ist ein Beispiel mit erfundener Arbeit.";
 "phoneSampleCardFridayBody" = "Mitglieder öffnen ihn am häufigsten am Ende der Woche. Soll die Crew ihn ab jetzt freitags senden?";
@@ -6990,6 +6995,7 @@
 "taskGroupQueued" = "eingereiht";
 "taskGroupWaiting" = "wartet auf dich";
 "taskGroupWaitingOnOthers" = "wartet auf andere";
+"taskGroupWaitingOnWork" = "wartet auf andere Arbeit";
 "taskGroupWorking" = "in Arbeit";
 "taskHandedToFirstmate" = "%1$@ an deinen ersten Offizier übergeben.";
 "taskHoldAsksFirst" = "das Fragen vorher";

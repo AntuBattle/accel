@@ -253,7 +253,8 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
                  waiting: waitingCardId != nil,
                  starting: startAttempt?.phase == "preparing" || startAttempt?.phase == "checking" || (status == "active" && activity == "starting"),
                  onRequest: startPolicy == "on-request", minimized: minimizedCardId != nil || answerNoteId != nil,
-                 backlog: backlogSince != nil, handed: firstmate == "handed")
+                 backlog: backlogSince != nil, handed: firstmate == "handed",
+                 stepWaits: requiredAction?.state == "blocked")
     }
     public struct StartAttempt: Decodable, Sendable {
         public let phase: String
@@ -546,7 +547,7 @@ public struct PhoneBoard: Decodable, Sendable {
         return Dictionary(uniqueKeysWithValues: tasks.compactMap { task in
             guard let group = task.group else { return nil }
             if group == .landed, let weekStart, (task.closedAt ?? 0) < weekStart { return nil }
-            return (task.id, working.contains(task.id) && group != .waiting ? .working : group)
+            return (task.id, working.contains(task.id) && group != .waiting && group != .waitingOnWork ? .working : group)
         })
     }
 }

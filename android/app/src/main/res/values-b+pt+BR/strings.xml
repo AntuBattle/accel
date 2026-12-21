@@ -3264,6 +3264,7 @@
     <string name="nowPanelBoardEmptyLanded">Nada concluído nesta semana</string>
     <string name="nowPanelBoardEmptyQueued">Nada na fila</string>
     <string name="nowPanelBoardEmptyWaiting">Nada aguarda você</string>
+    <string name="nowPanelBoardEmptyWaitingOnWork">Nada aguardando outro trabalho</string>
     <string name="nowPanelBoardEmptyWorking">Nada em andamento</string>
     <string name="nowPanelBoardFindLabel">Buscar no quadro de tarefas</string>
     <string name="nowPanelBoardFindPlaceholder">Buscar uma tarefa</string>
@@ -3302,6 +3303,7 @@
     <string name="nowPanelBoardMoveHeld">Ela está retida, então arrastar não pode iniciá-la. O Iniciar do registro dela pode.</string>
     <string name="nowPanelBoardMoveNoMergeCard">Não há cartão de mesclagem aberto para ela, então nada pode concluí-la daqui.</string>
     <string name="nowPanelBoardMoveNotWaiting">Só uma decisão pronta põe uma tarefa em Aguardando você.</string>
+    <string name="nowPanelBoardMoveNotWaitingOnWork">Somente as próprias esperas de uma etapa a colocam em \"Aguardando outro trabalho\".</string>
     <string name="nowPanelBoardMoveParentStart">As partes dela já estão planejadas. Inicie uma parte, não o contêiner.</string>
     <string name="nowPanelBoardMoveParentToBacklog">As partes dela são o trabalho. Mova uma parte, não o contêiner.</string>
     <string name="nowPanelBoardMoveParentToQueue">As partes dela são o trabalho. Ponha uma parte na fila, não o contêiner.</string>
@@ -3312,6 +3314,7 @@
     <string name="nowPanelBoardMoveStarting">Ela está iniciando.</string>
     <string name="nowPanelBoardMoveToBacklog">Agora ela aguarda a sua palavra. Os bloqueios e as retenções dela continuam.</string>
     <string name="nowPanelBoardMoveWaitsForYou">Ela aguarda você. Abra o registro dela; movê-la não pode responder a essa espera.</string>
+    <string name="nowPanelBoardMoveWaitsOnWork">Esta etapa aguarda primeiro a conclusão de outro trabalho.</string>
     <string name="nowPanelBoardMovedQueuedBlocked">%1$s foi para Na fila. Ela inicia sozinha quando %2$s terminar.</string>
     <string name="nowPanelBoardMovedQueuedHeld">%1$s foi para Na fila. Ela inicia sozinha quando a retenção acabar.</string>
     <string name="nowPanelBoardMovedStartedToBacklog">%1$s foi para o Backlog. O trabalho dela fica guardado; Iniciar retoma.</string>
@@ -4142,7 +4145,9 @@
     <string name="phoneRowMoveStopDetail">Para o turno dela, guarda o trabalho · na hora</string>
     <string name="phoneRowMoveUnqueueDetail">Volta a aguardar a sua palavra · na hora</string>
     <string name="phoneRowMoveWaitingNeedsDecision">Só uma decisão pronta põe uma tarefa em Aguardando você.</string>
+    <string name="phoneRowMoveWaitingOnWorkNotTarget">Somente as próprias esperas de uma etapa a colocam em \"Aguardando outro trabalho\".</string>
     <string name="phoneRowMoveWaitsForYou">Ela aguarda você. Abra o registro dela; movê-la não pode responder a essa espera.</string>
+    <string name="phoneRowMoveWaitsOnWork">Esta etapa aguarda primeiro a conclusão de outro trabalho.</string>
     <string name="phoneSSHKeyStorageFailed">Não foi possível ler nem guardar a chave deste celular. Desbloqueie o celular e tente de novo.</string>
     <string name="phoneSampleBand">Este é um exemplo com trabalho inventado.</string>
     <string name="phoneSampleCardFridayBody">Os sócios abrem mais no fim da semana. A tripulação deve enviar às sextas daqui em diante?</string>
@@ -8208,6 +8213,7 @@
     <string name="taskGroupQueued">na fila</string>
     <string name="taskGroupWaiting">aguardando você</string>
     <string name="taskGroupWaitingOnOthers">aguardando outras pessoas</string>
+    <string name="taskGroupWaitingOnWork">aguardando outro trabalho</string>
     <string name="taskGroupWorking">trabalhando</string>
     <string name="taskHandedToFirstmate">%1$s foi entregue ao seu imediato.</string>
     <string name="taskHoldAsksFirst">a consulta prévia</string>

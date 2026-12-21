@@ -47,6 +47,7 @@ import type { ScheduleRecord } from "../storage/scheduleStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { standingDependencyWaits } from "../tasks/dependencyWaits";
 import { FIRSTMATE_TASK_CLOSE_WORDS, liveFirstmateTasks } from "../tasks/firstmateTasks";
+import { blockedStep } from "../tasks/queueWait";
 import { type TaskCardClick, TaskService } from "../tasks/taskService";
 import { waitedTaskWords } from "../tasks/taskWaits";
 import { cardEmitter } from "./cardEmit";
@@ -1394,9 +1395,11 @@ function scheduleTextOf(record: ScheduleRecord): string {
 }
 
 /** The status word an index row shows: the record's, or its activity while active. */
-function indexStatus(record: TaskRecord): string {
+export function indexStatus(record: TaskRecord): string {
   if (record.status === "active") return record.activity ?? "active";
   if (record.status === "open") {
+    // i18n-exempt: index text served to the model, which stays English.
+    if (blockedStep(record)) return "waiting on its prerequisites";
     if (record.kind === "decision") return "waiting on you";
     if (record.gate?.kind === "captain") return "waiting on you";
     return "open";
@@ -1405,9 +1408,11 @@ function indexStatus(record: TaskRecord): string {
 }
 
 /** Index order: needs-you first, then live before closed, then priority, then recency. */
-function indexRank(record: TaskRecord): number {
+export function indexRank(record: TaskRecord): number {
   const needsYou =
-    record.status === "open" && (record.kind === "decision" || record.gate?.kind === "captain");
+    record.status === "open" &&
+    !blockedStep(record) &&
+    (record.kind === "decision" || record.gate?.kind === "captain");
   if (needsYou) return 0;
   if (record.status === "active") return 1;
   if (record.status === "open") return 2;

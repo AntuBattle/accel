@@ -28,6 +28,7 @@
   "taskGroupQueued": "в очереди",
   "taskGroupWaiting": "ждёт вас",
   "taskGroupWaitingOnOthers": "ждёт других",
+  "taskGroupWaitingOnWork": "ждёт другой работы",
   "taskGroupWorking": "в работе",
   "taskHandedToFirstmate": "Задача {task} передана вашему старпому.",
   "taskHoldAsksFirst": "сначала спросить",

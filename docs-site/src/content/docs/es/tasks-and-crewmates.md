@@ -3,11 +3,11 @@ source:
   start:
     "806201a37b5f0720"
   "#where-a-task-stands":
-    "efaed21c967abc09"
+    "c2bcf12b98df140d"
   "#the-mark-beside-each-task":
     "ebf508fa38b04a21"
   "#the-task-board":
-    "3e251e34b174a872"
+    "484c814e7051b1b0"
   "#a-tasks-card":
     "4364e2928c2d27d5"
   "#a-task-split-into-parts":
@@ -46,6 +46,8 @@ Las pruebas y otros archivos de trabajo de un tripulante se conservan una semana
 Tareas, a la derecha de la ventana, enumera tus tareas según en qué punto están:
 
 - **Esperándote**: una tarjeta de la tarea necesita tu decisión.
+- **Esperando otro trabajo**: un paso para ti que no puede empezar hasta que terminen otras tareas.
+  Pasa a **Esperándote** cuando aparece su tarjeta.
 - **Trabajando**: un tripulante está en ella ahora.
   Una tarea que solo otra persona puede mover, como los mantenedores de otro proyecto, aparece al final bajo **esperando a otros**, y una que pospusiste hasta que tú lo digas aparece bajo **pospuesto por ti**; ninguna cuenta como trabajando.
   Una tarea que pospusiste sale de **pospuesto por ti** en cuanto vuelve a trabajar por su cuenta.
@@ -108,10 +110,10 @@ Para leer en palabras el estado de una tarea y su motivo, deja el puntero sobre 
 ## El tablero de tareas {#the-task-board}
 
 Para una vista más completa, presiona **Abrir el tablero de tareas** en el encabezado de Tareas.
-El tablero muestra Esperándote arriba, y luego tres columnas: Pendientes, En cola y Trabajando.
+El tablero muestra Esperándote arriba, y luego cuatro columnas: Pendientes, En cola, Trabajando y Esperando otro trabajo.
 
-<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="El tablero de tareas: una fila con las etiquetas del proyecto, una tarea que te espera arriba, y luego las columnas Backlog, Queued y Working." width="876" height="493" />
-<img class="picture-light" src="/pictures/task-board-light.webp" alt="El tablero de tareas: una fila con las etiquetas del proyecto, una tarea que te espera arriba, y luego las columnas Backlog, Queued y Working." width="876" height="493" />
+<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="El tablero de tareas: dos tareas que te esperan arriba, y luego las columnas Backlog, En cola, En curso y Esperando otro trabajo." width="1118" height="629" />
+<img class="picture-light" src="/pictures/task-board-light.webp" alt="El tablero de tareas: dos tareas que te esperan arriba, y luego las columnas Backlog, En cola, En curso y Esperando otro trabajo." width="1118" height="629" />
 
 Sus vistas también enumeran todos los pendientes, Terminadas · 7 d y el trabajo abandonado esta semana.
 Escribe una clave o un título en **Buscar una tarea** para filtrar todas las columnas, incluido el trabajo terminado más antiguo.

@@ -33,6 +33,8 @@ data class SceneTask(
     val startAttemptPhase: String? = null,
     val startPolicy: String? = null,
     val requiredAction: Boolean = false,
+    /** The step's recorded state is blocked: it waits on work, not on the captain (`stepWaitsOnWork`). */
+    val stepWaits: Boolean = false,
     val backlogSince: Double? = null,
     val firstmate: String? = null,
 ) {
@@ -49,7 +51,7 @@ data class SceneTask(
             waiting = waitingCardId != null,
             starting = startAttemptPhase == "preparing" || startAttemptPhase == "checking" || (status == "active" && activity == "starting"),
             onRequest = startPolicy == "on-request", minimized = answerNoteId != null,
-            backlog = backlogSince != null, handed = firstmate == "handed",
+            backlog = backlogSince != null, handed = firstmate == "handed", stepWaits = stepWaits,
         )
 
     /** The words the Tasks list gives the task's state, as the iPhone's `PhoneTask.state`. */
@@ -111,7 +113,7 @@ class SceneBoard(
         val out = LinkedHashMap<String, PhoneTaskGroup>()
         for (task in tasks) {
             val group = task.group ?: continue
-            out[task.id] = if (task.id in working && group != PhoneTaskGroup.`waiting`) PhoneTaskGroup.`working` else group
+            out[task.id] = if (task.id in working && group != PhoneTaskGroup.`waiting` && group != PhoneTaskGroup.`waitingOnWork`) PhoneTaskGroup.`working` else group
         }
         out
     }
@@ -132,7 +134,7 @@ class SceneBoard(
                     place = t.place?.let { SceneTask.Place(it.where, it.name) },
                     blockedBy = t.blockedBy, pinnedAt = t.pinnedAt, priority = t.priority, waitingCardId = t.waitingCardId,
                     answerNoteId = t.answerNoteId, startAttemptPhase = t.startAttempt?.phase, startPolicy = t.startPolicy,
-                    requiredAction = t.requiredAction != null, backlogSince = t.backlogSince, firstmate = t.firstmate,
+                    requiredAction = t.requiredAction != null, stepWaits = t.requiredAction?.state == "blocked", backlogSince = t.backlogSince, firstmate = t.firstmate,
                 )
             }
             val projects = board.projects.map { Project(it.id, it.name, it.repo != null, it.repo?.kind) }

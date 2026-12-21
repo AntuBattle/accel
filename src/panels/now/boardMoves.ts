@@ -158,6 +158,9 @@ export function boardMoveOf(
       text: m.nowPanelBoardMoveNotWaiting(),
     };
   }
+  if (target === "waitingOnWork") {
+    return { kind: "refused", text: m.nowPanelBoardMoveNotWaitingOnWork() };
+  }
   if (target === "drop") return dropMoveOf(task);
   if (target === "landed") {
     return context.completionCardId
@@ -170,6 +173,9 @@ export function boardMoveOf(
           kind: "refused",
           text: m.nowPanelBoardMoveNoMergeCard(),
         };
+  }
+  if (from === "waitingOnWork") {
+    return { kind: "refused", text: m.nowPanelBoardMoveWaitsOnWork() };
   }
   if (from === "waiting") {
     return {

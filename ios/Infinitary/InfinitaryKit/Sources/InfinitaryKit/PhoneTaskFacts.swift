@@ -145,6 +145,10 @@ public struct PhoneTaskFacts: Sendable {
         let onRequest = task.startPolicy == "on-request"
         if task.status == "done" { return reading("done", task.requiredAction?.result ?? (task.closedReason == "answered" ? PhoneMessages.phoneTaskFactsClosedAnswered() : "")) }
         if task.status == "dropped" { return reading("dropped", task.requiredAction?.result ?? (task.closedReason == "failed" ? PhoneMessages.phoneTaskFactsClosedFailed() : "")) }
+        // Waiting on work, not on the captain: the Mac's `stepWaitsOnWork` (src/shared/taskPresentation.ts).
+        if task.status == "open", task.requiredAction?.state == "blocked", task.waitingCardId == nil, task.answerNoteId == nil, task.minimizedCardId == nil {
+            return reading("queued", task.queueWait?.line ?? PhoneMessages.phoneTaskFactsWaitingPrerequisites())
+        }
         if let required = task.requiredAction { return reading("waiting", required.state == "blocked" ? PhoneMessages.phoneTaskFactsWaitingPrerequisites() : "") }
         // A note's answer waits on the captain, with how long (`answerWaitWords`, src/shared/cardLeave.ts).
         if task.answerNoteId != nil {

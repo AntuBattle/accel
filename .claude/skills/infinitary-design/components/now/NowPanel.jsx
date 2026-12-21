@@ -11,7 +11,7 @@ import {StatusDot} from "../core/StatusDot.jsx";
 // else in the rail: no chips, meters, models, or ages. Clicking a row is a
 // pointing gesture (it opens the task's record card, or brings its decision
 // card forward); the panel never mutates a task.
-const GROUP_LABEL={waiting:"waiting on you",working:"working",queued:"queued",backlog:"backlog",landed:"done · 7d"};
+const GROUP_LABEL={waiting:"waiting on you",waitingOnWork:"waiting on other work",working:"working",queued:"queued",backlog:"backlog",landed:"done · 7d"};
 const OPEN_BY_DEFAULT={waiting:true,working:true};
 export function NowRow({task,onOpen}){
   const depth=Math.min(task.depth||0,3);

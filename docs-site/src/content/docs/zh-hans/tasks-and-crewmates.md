@@ -3,11 +3,11 @@ source:
   start:
     "806201a37b5f0720"
   "#where-a-task-stands":
-    "efaed21c967abc09"
+    "c2bcf12b98df140d"
   "#the-mark-beside-each-task":
     "ebf508fa38b04a21"
   "#the-task-board":
-    "3e251e34b174a872"
+    "484c814e7051b1b0"
   "#a-tasks-card":
     "4364e2928c2d27d5"
   "#a-task-split-into-parts":
@@ -46,6 +46,8 @@ description: 什么是任务，它如何从待办列表走到完成，在哪里�
 窗口右侧的“任务”按状态列出你的任务：
 
 - **等你处理**：任务上有一张卡片需要你决定。
+- **等待其他工作**：需要你处理、但要等其他任务完成后才能开始的一步。
+  它的卡片出现后，会移到“等你处理”。
 - **工作中**：现在有一名船员在做它。
   只有别人能推进的任务（比如另一个项目的维护者）排在最后，列在 **等待他人** 下；你推迟到你发话的任务列在 **你已推迟** 下；两者都不算工作中。
   你推迟的任务一旦自己重新开始工作，就会离开 **你已推迟**。
@@ -108,10 +110,10 @@ description: 什么是任务，它如何从待办列表走到完成，在哪里�
 ## 任务看板 {#the-task-board}
 
 要查看更完整的视图，请点击“任务”标题处的“**打开任务看板**”。
-看板顶部是“等你处理”，下面是三列：待办列表、排队中和工作中。
+看板顶部是“等你处理”，下面是四列：待办列表、排队中、工作中和等待其他工作。
 
-<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="任务看板：一排项目的标签，顶部有一个等你处理的任务，下面是待办列表、排队中和工作中三列。" width="876" height="493" />
-<img class="picture-light" src="/pictures/task-board-light.webp" alt="任务看板：一排项目的标签，顶部有一个等你处理的任务，下面是待办列表、排队中和工作中三列。" width="876" height="493" />
+<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="任务看板：顶部有两个等你处理的任务，下面是待办列表、排队中、工作中和等待其他工作四列。" width="1118" height="629" />
+<img class="picture-light" src="/pictures/task-board-light.webp" alt="任务看板：顶部有两个等你处理的任务，下面是待办列表、排队中、工作中和等待其他工作四列。" width="1118" height="629" />
 
 它的视图还会列出整个待办列表、已完成 · 7 天，以及本周放弃的工作。
 在“**查找任务**”中输入编号或标题，可以缩小每个分栏的范围，包括更早完成的工作。

@@ -2736,6 +2736,7 @@
 "nowPanelBoardEmptyLanded" = "Rien de terminé cette semaine";
 "nowPanelBoardEmptyQueued" = "Rien en attente";
 "nowPanelBoardEmptyWaiting" = "Rien ne vous attend";
+"nowPanelBoardEmptyWaitingOnWork" = "Rien n'attend d'autres travaux";
 "nowPanelBoardEmptyWorking" = "Rien en cours";
 "nowPanelBoardFindLabel" = "Rechercher dans le tableau des tâches";
 "nowPanelBoardFindPlaceholder" = "Rechercher une tâche";
@@ -2769,6 +2770,7 @@
 "nowPanelBoardMoveHeld" = "Elle est retenue, donc un glissement ne peut pas la démarrer. Démarrer dans sa fiche le peut.";
 "nowPanelBoardMoveNoMergeCard" = "Aucune carte de fusion n’est affichée pour elle, donc rien ne peut la terminer d’ici.";
 "nowPanelBoardMoveNotWaiting" = "Seule une décision prête place une tâche dans En attente de vous.";
+"nowPanelBoardMoveNotWaitingOnWork" = "Seules les attentes propres d'une étape la placent dans « En attente d'autres travaux ».";
 "nowPanelBoardMoveParentStart" = "Ses parties sont déjà planifiées. Démarrez une partie, pas le conteneur.";
 "nowPanelBoardMoveParentToBacklog" = "Ses parties sont le travail. Déplacez une partie, pas le conteneur.";
 "nowPanelBoardMoveParentToQueue" = "Ses parties sont le travail. Mettez en file une partie, pas le conteneur.";
@@ -2779,6 +2781,7 @@
 "nowPanelBoardMoveStarting" = "Elle démarre.";
 "nowPanelBoardMoveToBacklog" = "Elle attend maintenant votre feu vert. Ses blocages et retenues restent.";
 "nowPanelBoardMoveWaitsForYou" = "Elle vous attend. Ouvrez sa fiche ; la déplacer ne peut pas répondre à cette attente.";
+"nowPanelBoardMoveWaitsOnWork" = "Cette étape attend d'abord la fin d'autres travaux.";
 "nowPanelBoardMovedQueuedBlocked" = "%1$@ déplacée dans En attente. Elle démarre d’elle-même une fois %2$@ terminé.";
 "nowPanelBoardMovedQueuedHeld" = "%1$@ déplacée dans En attente. Elle démarre d’elle-même à la fin de sa retenue.";
 "nowPanelBoardMovedStartedToBacklog" = "%1$@ déplacée dans Réserve. Son travail est conservé ; Démarrer le reprend.";
@@ -3459,7 +3462,9 @@
 "phoneRowMoveStopDetail" = "Arrête son tour, garde son travail · immédiatement";
 "phoneRowMoveUnqueueDetail" = "Attend de nouveau votre feu vert · immédiatement";
 "phoneRowMoveWaitingNeedsDecision" = "Seule une décision prête place une tâche dans En attente de vous.";
+"phoneRowMoveWaitingOnWorkNotTarget" = "Seules les attentes propres d'une étape la placent dans « En attente d'autres travaux ».";
 "phoneRowMoveWaitsForYou" = "Elle vous attend. Ouvrez sa fiche ; la déplacer ne peut pas répondre à cette attente.";
+"phoneRowMoveWaitsOnWork" = "Cette étape attend d'abord la fin d'autres travaux.";
 "phoneSSHKeyStorageFailed" = "Impossible de lire ou de conserver la clé de ce téléphone. Déverrouillez votre téléphone et réessayez.";
 "phoneSampleBand" = "Ceci est un exemple, avec un travail inventé.";
 "phoneSampleCardFridayBody" = "Les membres l’ouvrent surtout en fin de semaine. L’équipage doit-il l’envoyer le vendredi désormais ?";
@@ -6990,6 +6995,7 @@
 "taskGroupQueued" = "en attente";
 "taskGroupWaiting" = "en attente de vous";
 "taskGroupWaitingOnOthers" = "en attente d'autres personnes";
+"taskGroupWaitingOnWork" = "en attente d'autres travaux";
 "taskGroupWorking" = "en cours";
 "taskHandedToFirstmate" = "%1$@ a été confiée à votre second.";
 "taskHoldAsksFirst" = "la demande préalable";

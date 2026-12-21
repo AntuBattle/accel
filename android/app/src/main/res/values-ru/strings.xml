@@ -3369,6 +3369,7 @@
     <string name="nowPanelBoardEmptyLanded">На этой неделе ничего не завершено</string>
     <string name="nowPanelBoardEmptyQueued">В очереди пусто</string>
     <string name="nowPanelBoardEmptyWaiting">Вас ничего не ждёт</string>
+    <string name="nowPanelBoardEmptyWaitingOnWork">Ничто не ждёт другой работы</string>
     <string name="nowPanelBoardEmptyWorking">В работе пусто</string>
     <string name="nowPanelBoardFindLabel">Поиск по доске задач</string>
     <string name="nowPanelBoardFindPlaceholder">Найти задачу</string>
@@ -3408,6 +3409,7 @@
     <string name="nowPanelBoardMoveHeld">Она задержана, поэтому перетаскивание её не запустит. Это может сделать «Запустить» в её журнале.</string>
     <string name="nowPanelBoardMoveNoMergeCard">Для неё нет карточки слияния, поэтому завершить её отсюда нельзя.</string>
     <string name="nowPanelBoardMoveNotWaiting">В «Ждёт вас» задачу переносит только готовое решение.</string>
+    <string name="nowPanelBoardMoveNotWaitingOnWork">В «Ждёт другой работы» шаг попадает только по его собственным ожиданиям.</string>
     <string name="nowPanelBoardMoveParentStart">Её части уже запланированы. Запустите часть, а не родительскую задачу.</string>
     <string name="nowPanelBoardMoveParentToBacklog">Работа — в её частях. Переместите часть, а не родительскую задачу.</string>
     <string name="nowPanelBoardMoveParentToQueue">Работа — в её частях. Поставьте в очередь часть, а не родительскую задачу.</string>
@@ -3418,6 +3420,7 @@
     <string name="nowPanelBoardMoveStarting">Она запускается.</string>
     <string name="nowPanelBoardMoveToBacklog">Теперь она ждёт вашего слова. Её блокировки и задержки сохраняются.</string>
     <string name="nowPanelBoardMoveWaitsForYou">Она ждёт вас. Откройте её журнал: перемещение не ответит на это ожидание.</string>
+    <string name="nowPanelBoardMoveWaitsOnWork">Этот шаг сначала ждёт завершения другой работы.</string>
     <string name="nowPanelBoardMovedQueuedBlocked">Задача %1$s теперь в очереди. Запустится сама после завершения %2$s.</string>
     <string name="nowPanelBoardMovedQueuedHeld">Задача %1$s теперь в очереди. Запустится сама, когда задержка закончится.</string>
     <string name="nowPanelBoardMovedStartedToBacklog">Задача %1$s перемещена в бэклог. Её работа сохранена; «Запустить» продолжит её.</string>
@@ -4278,7 +4281,9 @@
     <string name="phoneRowMoveStopDetail">Прерывает её ход, работа сохраняется · сразу</string>
     <string name="phoneRowMoveUnqueueDetail">Снова ждёт вашего слова · сразу</string>
     <string name="phoneRowMoveWaitingNeedsDecision">В «Ждёт вас» задачу помещает только готовое решение.</string>
+    <string name="phoneRowMoveWaitingOnWorkNotTarget">В «Ждёт другой работы» шаг попадает только по его собственным ожиданиям.</string>
     <string name="phoneRowMoveWaitsForYou">Она ждёт вас. Откройте её журнал: перемещение не ответит на это ожидание.</string>
+    <string name="phoneRowMoveWaitsOnWork">Этот шаг сначала ждёт завершения другой работы.</string>
     <string name="phoneSSHKeyStorageFailed">Не удалось прочитать или сохранить ключ этого телефона. Разблокируйте телефон и повторите попытку.</string>
     <string name="phoneSampleBand">Это пример с выдуманной работой.</string>
     <string name="phoneSampleCardFridayBody">Участники чаще всего открывают рассылку в конце недели. Пусть экипаж теперь отправляет её по пятницам?</string>
@@ -8451,6 +8456,7 @@
     <string name="taskGroupQueued">в очереди</string>
     <string name="taskGroupWaiting">ждёт вас</string>
     <string name="taskGroupWaitingOnOthers">ждёт других</string>
+    <string name="taskGroupWaitingOnWork">ждёт другой работы</string>
     <string name="taskGroupWorking">в работе</string>
     <string name="taskHandedToFirstmate">Задача %1$s передана вашему старпому.</string>
     <string name="taskHoldAsksFirst">сначала спросить</string>

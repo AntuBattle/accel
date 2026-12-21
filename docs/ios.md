@@ -834,7 +834,7 @@ Command-Return sends from either message field; native controls retain hardware-
 Send, and Command-Return through its shortcut, sends only what the button would, so a press that arrives before the emptied box draws, as a repeated key can, sends nothing (INF-7097).
 
 The Tasks tab is the Mac's Tasks panel in a phone's hands (INF-2928, the captain's direction A): its groups, order, rows, search and tap are the Mac's (`src/panels/now/rows.ts`), ported in `PhoneTaskList`.
-Its five groups come from `src/shared/nowPanel.ts`, generated as a finite native lookup with eight inputs, so the phone does not own another grouping rule.
+Its six groups, Waiting on other work among them for a step whose recorded state is blocked, come from `src/shared/nowPanel.ts`, generated as a finite native lookup with nine inputs, so the phone does not own another grouping rule.
 A task handed to the first mate lists under Working, reads Working · With your first mate, offers no Start or Queue and counts as working in the Filter and the widget, as on the Mac (INF-8452); one only assigned to the first mate waits in Backlog and says your first mate does it when you press Start.
 The phone keeps a working parent and its live parts together, hides dropped rows and closed ordinary operations from the groups, and keeps them searchable.
 Only the groups with tasks show.
@@ -855,7 +855,7 @@ An urgent, high or low open or active task adds the Mac's priority mark between 
 Working lists last the tasks resting at its end, under the Mac's "waiting on others" and "put off by you" sub-lines, each row's word naming who holds it, and the Filter's counts leave them out (`PhoneTaskList.rest`, the Mac's `workingRestOf`).
 A title takes up to two lines on an iPhone, which has no pointer to show the rest, and one on an iPad, as on the Mac.
 After the title a row names neither its project nor where the task runs, as on the Mac; only when that computer cannot take work does it end with out of reach, takes no new work or connecting, kept whole beside a long title, while its spoken label still names the project and the computer.
-Only a Queued row shows the home’s dated `queueWait` line below its title, without deciding readiness on the phone; a wait the Mac saved with its fact (`said`) is worded in the phone’s language with its start time, and any other keeps the Mac’s line.
+Only a Queued row, or a row under Waiting on other work, shows the home’s dated `queueWait` line below its title, without deciding readiness on the phone; a wait the Mac saved with its fact (`said`) is worded in the phone’s language with its start time, and any other keeps the Mac’s line.
 The row words come from `src/panels/now/words.ts` through the generated `PhoneTaskRowWords`, and `PhoneTaskListTests` replays the desktop panel's own reading of one board, recorded by `scripts/generate-phone-scene.ts`.
 A card put aside on the Mac lists its task under Waiting on you by the Mac's `presentTask` rule, which `PhoneBoard.presenting` follows; a card with no task gets its own row titled by the card.
 A tap follows the Mac's order (`openTask`), which `PhoneBoard.opening` holds: a row whose task has cards put aside first brings them all back on every Mac.

@@ -28,6 +28,7 @@
   "taskGroupQueued": "đang xếp hàng",
   "taskGroupWaiting": "đang chờ bạn",
   "taskGroupWaitingOnOthers": "đang chờ người khác",
+  "taskGroupWaitingOnWork": "đang chờ công việc khác",
   "taskGroupWorking": "đang làm",
   "taskHandedToFirstmate": "Đã giao {task} cho thuyền phó của bạn.",
   "taskHoldAsksFirst": "hỏi trước",

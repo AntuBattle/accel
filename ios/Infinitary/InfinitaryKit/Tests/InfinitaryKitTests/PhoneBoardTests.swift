@@ -31,6 +31,34 @@ struct PhoneBoardTests {
         return try PhoneCard(.object(value))
     }
 
+    private func step(_ state: String) -> [String: Any] {
+        var row = task("t-step-\(state)", key: "INA-12", title: "Install the new build", status: "open")
+        row["kind"] = "operation"
+        row["startPolicy"] = "on-request"
+        row["requiredAction"] = ["cardId": "c-step", "state": state, "result": "Waiting on you"]
+        if state == "blocked" { row["queueWait"] = ["line": "Waiting for INA-11, INA-9, INA-14 · since Dec 18, 5:58 PM"] }
+        return row
+    }
+
+    /// INA-16's plan, part blocked-step-state, with the captain's pick of a group of its own: a step whose recorded
+    /// state is blocked waits on work, so it lists under Waiting on other work and counts nowhere as waiting on the
+    /// captain, while a ready or put-off step stays under Waiting on you (`stepWaitsOnWork`).
+    @Test func aBlockedStepListsUnderWaitingOnOtherWorkAndIsNotCounted() throws {
+        let raw = try board([step("blocked"), step("ready"), step("deferred")])
+        #expect(raw.groups["t-step-blocked"] == .waitingOnWork)
+        #expect(raw.groups["t-step-ready"] == .waiting)
+        #expect(raw.groups["t-step-deferred"] == .waiting)
+        #expect(PhoneProjectFocus.pills(raw).waiting == 2)
+        let blocked = try #require(raw.tasks.first { $0.id == "t-step-blocked" })
+        let facts = PhoneTaskFacts(blocked, modelName: { $0 })
+        #expect(facts.status.mark == "queued")
+        #expect(facts.status.reason == "Waiting for INA-11, INA-9, INA-14 · since Dec 18, 5:58 PM")
+        let list = PhoneTaskList(board: raw, cards: [])
+        let section = try #require(list.parts.first { $0.section == .group(.waitingOnWork) })
+        #expect(section.rows.map(\.id) == ["t-step-blocked"])
+        #expect(section.waitLine(of: blocked) == blocked.queueWait?.line)
+    }
+
     @Test func aCardPutAsideListsItsTaskUnderWaitingOnYou() throws {
         let raw = try board([
             task("t-chart", key: "INF-12", title: "Chart the northern entrance", status: "active", activity: "idle"),

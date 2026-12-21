@@ -158,6 +158,12 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
             if (task.status == "dropped") {
                 return reading("dropped", task.requiredAction?.result ?: (if (task.closedReason == "failed") PhoneMessages.phoneTaskFactsClosedFailed() else ""))
             }
+            // Waiting on work, not on the captain: the Mac's `stepWaitsOnWork` (src/shared/taskPresentation.ts).
+            if (task.status == "open" && task.requiredAction?.state == "blocked" && task.waitingCardId == null &&
+                task.answerNoteId == null && task.minimizedCardId == null
+            ) {
+                return reading("queued", task.queueWait?.line ?: PhoneMessages.phoneTaskFactsWaitingPrerequisites())
+            }
             task.requiredAction?.let { required ->
                 return reading("waiting", if (required.state == "blocked") PhoneMessages.phoneTaskFactsWaitingPrerequisites() else "")
             }

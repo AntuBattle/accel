@@ -3,11 +3,11 @@ source:
   start:
     "806201a37b5f0720"
   "#where-a-task-stands":
-    "efaed21c967abc09"
+    "c2bcf12b98df140d"
   "#the-mark-beside-each-task":
     "ebf508fa38b04a21"
   "#the-task-board":
-    "3e251e34b174a872"
+    "484c814e7051b1b0"
   "#a-tasks-card":
     "4364e2928c2d27d5"
   "#a-task-split-into-parts":
@@ -46,6 +46,8 @@ Die Belege und anderen Arbeitsdateien eines Crewmitglieds bleiben eine Woche nac
 Aufgaben, rechts im Fenster, listet deine Aufgaben danach auf, wo sie stehen:
 
 - **Wartet auf dich**: Eine Karte der Aufgabe braucht deine Entscheidung.
+- **Wartet auf andere Arbeit**: Ein Schritt für dich, der erst starten kann, wenn andere Aufgaben fertig sind.
+  Er wechselt zu **Wartet auf dich**, sobald seine Karte erscheint.
 - **Arbeitet**: Ein Crewmitglied arbeitet gerade daran.
   Eine Aufgabe, die nur jemand anderes weiterbringen kann, etwa die Maintainer eines anderen Projekts, steht zuletzt unter **wartet auf andere**, und eine, die du bis zu deinem Wort verschoben hast, unter **von dir verschoben**; keine von beiden zählt bei „Arbeitet“ mit.
   Eine Aufgabe, die du verschoben hast, verlässt **von dir verschoben**, sobald sie von selbst wieder an die Arbeit geht.
@@ -108,10 +110,10 @@ Um den Status einer Aufgabe und seinen Grund in Worten zu lesen, halte den Zeige
 ## Das Aufgabenboard {#the-task-board}
 
 Für eine ausführlichere Ansicht drück in der Kopfzeile von Aufgaben auf **Aufgabenboard öffnen**.
-Das Board zeigt oben „Wartet auf dich“, darunter drei Spalten: Backlog, Eingereiht und Arbeitet.
+Das Board zeigt oben „Wartet auf dich“, darunter vier Spalten: Backlog, Eingereiht, Arbeitet und Wartet auf andere Arbeit.
 
-<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="Das Aufgabenboard: eine Reihe mit den Tags des Projekts, oben eine Aufgabe, die auf dich wartet, darunter die Spalten Backlog, Eingereiht und Arbeitet." width="876" height="493" />
-<img class="picture-light" src="/pictures/task-board-light.webp" alt="Das Aufgabenboard: eine Reihe mit den Tags des Projekts, oben eine Aufgabe, die auf dich wartet, darunter die Spalten Backlog, Eingereiht und Arbeitet." width="876" height="493" />
+<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="Das Aufgabenboard: oben zwei Aufgaben, die auf dich warten, darunter die Spalten Backlog, Eingereiht, Arbeitet und Wartet auf andere Arbeit." width="1118" height="629" />
+<img class="picture-light" src="/pictures/task-board-light.webp" alt="Das Aufgabenboard: oben zwei Aufgaben, die auf dich warten, darunter die Spalten Backlog, Eingereiht, Arbeitet und Wartet auf andere Arbeit." width="1118" height="629" />
 
 Seine Ansichten listen auch das ganze Backlog, Fertig · 7 T. und die in dieser Woche aufgegebene Arbeit auf.
 Gib in **Aufgabe suchen** ein Kürzel oder einen Titel ein, um jede Spalte einzugrenzen, auch ältere fertige Arbeit.

@@ -3,11 +3,11 @@ source:
   start:
     "806201a37b5f0720"
   "#where-a-task-stands":
-    "efaed21c967abc09"
+    "c2bcf12b98df140d"
   "#the-mark-beside-each-task":
     "ebf508fa38b04a21"
   "#the-task-board":
-    "3e251e34b174a872"
+    "484c814e7051b1b0"
   "#a-tasks-card":
     "4364e2928c2d27d5"
   "#a-task-split-into-parts":
@@ -46,6 +46,8 @@ Les preuves et autres fichiers de travail d’un équipier restent une semaine a
 Tâches, à droite de la fenêtre, classe vos tâches selon leur état :
 
 - **En attente de vous** : une carte de la tâche demande votre décision.
+- **En attente d’autres travaux** : une étape pour vous qui ne peut pas démarrer avant la fin d’autres tâches.
+  Elle passe sous **En attente de vous** dès que sa carte apparaît.
 - **En cours** : un équipier s’en occupe maintenant.
   Une tâche que seule une autre personne peut faire avancer, comme les mainteneurs d’un autre projet, apparaît en dernier sous **en attente d'autres personnes**, et une tâche que vous avez reportée jusqu’à votre signal apparaît sous **reporté par vous** ; aucune ne compte comme en cours.
   Une tâche que vous avez reportée quitte **reporté par vous** dès qu’elle se remet au travail d’elle-même.
@@ -108,10 +110,10 @@ Pour lire en toutes lettres l’état d’une tâche et sa raison, laissez le po
 ## Le tableau des tâches {#the-task-board}
 
 Pour une vue plus complète, appuyez sur **Ouvrir le tableau des tâches** dans l’en-tête de Tâches.
-Le tableau affiche En attente de vous en haut, puis trois colonnes : Réserve, En attente et En cours.
+Le tableau affiche En attente de vous en haut, puis quatre colonnes : Réserve, En attente, En cours et En attente d’autres travaux.
 
-<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="Le tableau des tâches : une rangée des étiquettes du projet, une tâche en attente de vous en haut, puis les colonnes Réserve, En attente et En cours." width="876" height="493" />
-<img class="picture-light" src="/pictures/task-board-light.webp" alt="Le tableau des tâches : une rangée des étiquettes du projet, une tâche en attente de vous en haut, puis les colonnes Réserve, En attente et En cours." width="876" height="493" />
+<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="Le tableau des tâches : deux tâches en attente de vous en haut, puis les colonnes Réserve, En attente, En cours et En attente d'autres travaux." width="1118" height="629" />
+<img class="picture-light" src="/pictures/task-board-light.webp" alt="Le tableau des tâches : deux tâches en attente de vous en haut, puis les colonnes Réserve, En attente, En cours et En attente d'autres travaux." width="1118" height="629" />
 
 Ses vues listent aussi toute la réserve, Terminées · 7 j et le travail écarté cette semaine.
 Tapez une clé ou un titre dans **Rechercher une tâche** pour restreindre chaque colonne, y compris le travail terminé plus ancien.

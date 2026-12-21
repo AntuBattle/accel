@@ -16,7 +16,7 @@ import type { TaskDelivery, TaskRecord, TaskStatus } from "../storage/taskRecord
 import type { TaskSelection, TaskSelectionInput } from "../storage/taskSelection";
 import type { TagReader } from "../workspace/tagReader";
 import { alreadyAllowed } from "./alreadyAllowed";
-import { crewFilingStateOf, queueWaitOf } from "./queueWait";
+import { blockedStep, crewFilingStateOf, queueWaitOf } from "./queueWait";
 import type { ReportEntry } from "./reportEntry";
 import { servedHoldWords } from "./servedHold";
 import { TaskService } from "./taskService";
@@ -649,7 +649,8 @@ function toRow(
   const repo = record.repoId ? repoName(record.repoId) : undefined;
   const change = record.delivery ? taskChangeOf(record.delivery) : null;
   const waiting =
-    (record.status === "open" && record.kind === "work" && !tasks.starts.startAttemptOf(record.id)
+    ((blockedStep(record) || (record.status === "open" && record.kind === "work")) &&
+    !tasks.starts.startAttemptOf(record.id)
       ? inLanguage(SOURCE_LANGUAGE, () =>
           queueWaitOf(
             record,

@@ -33,6 +33,7 @@ export function boardTargetAt(x: number, y: number): BoardTarget | null {
     case "backlog":
     case "queued":
     case "working":
+    case "waitingOnWork":
     case "landed":
     case "drop":
       return drop;

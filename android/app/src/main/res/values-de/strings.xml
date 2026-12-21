@@ -3159,6 +3159,7 @@
     <string name="nowPanelBoardEmptyLanded">Diese Woche nichts fertig</string>
     <string name="nowPanelBoardEmptyQueued">Nichts eingereiht</string>
     <string name="nowPanelBoardEmptyWaiting">Nichts wartet auf dich</string>
+    <string name="nowPanelBoardEmptyWaitingOnWork">Nichts wartet auf andere Arbeit</string>
     <string name="nowPanelBoardEmptyWorking">Nichts in Arbeit</string>
     <string name="nowPanelBoardFindLabel">Auf dem Aufgabenboard suchen</string>
     <string name="nowPanelBoardFindPlaceholder">Aufgabe suchen</string>
@@ -3196,6 +3197,7 @@
     <string name="nowPanelBoardMoveHeld">Sie wird zurückgehalten, daher kann Ziehen sie nicht starten. „Starten“ in ihrem Protokoll kann es.</string>
     <string name="nowPanelBoardMoveNoMergeCard">Für sie liegt keine Karte zum Zusammenführen bereit, daher kann sie hier nichts abschließen.</string>
     <string name="nowPanelBoardMoveNotWaiting">Nur eine anstehende Entscheidung bringt eine Aufgabe nach „Wartet auf dich“.</string>
+    <string name="nowPanelBoardMoveNotWaitingOnWork">Nur die eigenen Wartebedingungen eines Schritts bringen ihn zu „Wartet auf andere Arbeit“.</string>
     <string name="nowPanelBoardMoveParentStart">Ihre Teile sind schon geplant. Starte einen Teil, nicht den Container.</string>
     <string name="nowPanelBoardMoveParentToBacklog">Ihre Teile sind die Arbeit. Verschieb einen Teil, nicht den Container.</string>
     <string name="nowPanelBoardMoveParentToQueue">Ihre Teile sind die Arbeit. Reih einen Teil ein, nicht den Container.</string>
@@ -3206,6 +3208,7 @@
     <string name="nowPanelBoardMoveStarting">Sie startet gerade.</string>
     <string name="nowPanelBoardMoveToBacklog">Sie wartet jetzt auf dein Wort. Was sie blockiert oder zurückhält, bleibt bestehen.</string>
     <string name="nowPanelBoardMoveWaitsForYou">Sie wartet auf dich. Öffne ihr Protokoll; Verschieben kann dieses Warten nicht beantworten.</string>
+    <string name="nowPanelBoardMoveWaitsOnWork">Dieser Schritt wartet zuerst auf andere Arbeit.</string>
     <string name="nowPanelBoardMovedQueuedBlocked">%1$s nach „Eingereiht“ verschoben. Sie startet von selbst, sobald %2$s fertig ist.</string>
     <string name="nowPanelBoardMovedQueuedHeld">%1$s nach „Eingereiht“ verschoben. Sie startet von selbst, sobald sie nicht mehr zurückgehalten wird.</string>
     <string name="nowPanelBoardMovedStartedToBacklog">%1$s ins Backlog verschoben. Ihre Arbeit bleibt erhalten; „Starten“ setzt sie fort.</string>
@@ -4006,7 +4009,9 @@
     <string name="phoneRowMoveStopDetail">Beendet ihren Durchgang, behält ihre Arbeit · sofort</string>
     <string name="phoneRowMoveUnqueueDetail">Wartet wieder auf dein Wort · sofort</string>
     <string name="phoneRowMoveWaitingNeedsDecision">Nur eine anstehende Entscheidung bringt eine Aufgabe nach „Wartet auf dich“.</string>
+    <string name="phoneRowMoveWaitingOnWorkNotTarget">Nur die eigenen Wartebedingungen eines Schritts bringen ihn zu „Wartet auf andere Arbeit“.</string>
     <string name="phoneRowMoveWaitsForYou">Sie wartet auf dich. Öffne ihr Protokoll; Verschieben kann dieses Warten nicht beantworten.</string>
+    <string name="phoneRowMoveWaitsOnWork">Dieser Schritt wartet zuerst auf andere Arbeit.</string>
     <string name="phoneSSHKeyStorageFailed">Der Schlüssel dieses Telefons konnte nicht gelesen oder gespeichert werden. Entsperre dein Telefon und versuch es erneut.</string>
     <string name="phoneSampleBand">Das ist ein Beispiel mit erfundener Arbeit.</string>
     <string name="phoneSampleCardFridayBody">Mitglieder öffnen ihn am häufigsten am Ende der Woche. Soll die Crew ihn ab jetzt freitags senden?</string>
@@ -7965,6 +7970,7 @@
     <string name="taskGroupQueued">eingereiht</string>
     <string name="taskGroupWaiting">wartet auf dich</string>
     <string name="taskGroupWaitingOnOthers">wartet auf andere</string>
+    <string name="taskGroupWaitingOnWork">wartet auf andere Arbeit</string>
     <string name="taskGroupWorking">in Arbeit</string>
     <string name="taskHandedToFirstmate">%1$s an deinen ersten Offizier übergeben.</string>
     <string name="taskHoldAsksFirst">das Fragen vorher</string>

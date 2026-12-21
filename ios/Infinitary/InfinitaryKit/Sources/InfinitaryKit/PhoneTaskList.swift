@@ -28,7 +28,7 @@ public struct PhoneTaskList: Sendable {
             case .earlier: PhoneTaskRowWords.earlier
             }
         }
-        /// The Mac's `OPEN_BY_DEFAULT`: Pinned, Waiting on you, Working, Queued and Earlier always show their rows, with no count.
+        /// The Mac's `OPEN_BY_DEFAULT`: Pinned, Waiting on you, Waiting on other work, Working, Queued and Earlier always show their rows, with no count.
         public var folds: Bool { self == .group(.backlog) || self == .group(.landed) }
     }
 
@@ -88,9 +88,9 @@ public struct PhoneTaskList: Sendable {
             guard let rest = row.rest, let at = rows.firstIndex(where: { $0.id == row.id }) else { return nil }
             return at == 0 || rows[at - 1].rest != rest ? rest : nil
         }
-        /// The home's dated wait line, under a Queued row only, and under a pinned one that would list there, as on the Mac.
+        /// The home's dated wait line, under a Queued or Waiting on other work row only, and under a pinned one that would list there, as on the Mac.
         public func waitLine(of task: PhoneTask) -> String? {
-            home(of: task) == .queued && task.status == "open" ? task.queueWait?.line : nil
+            (home(of: task) == .queued || home(of: task) == .waitingOnWork) && task.status == "open" ? task.queueWait?.line : nil
         }
     }
 

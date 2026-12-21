@@ -60,7 +60,7 @@ describe("the status command's task counts", () => {
       unknown
     >;
     expect(home.tasks).toBe(
-      "0 waiting on you · 1 working · 2 idle · 2 waiting on others · 1 put off by you · 0 queued · 0 in the backlog · 0 done this week",
+      "0 waiting on you · 0 waiting on other work · 1 working · 2 idle · 2 waiting on others · 1 put off by you · 0 queued · 0 in the backlog · 0 done this week",
     );
     expect(home.working).toEqual([{ key: "INF-1", title: "Task 1", activity: "idle" }]);
   });
@@ -80,7 +80,26 @@ describe("the status command's task counts", () => {
       unknown
     >;
     expect(home.tasks).toBe(
-      "0 waiting on you · 1 working · 0 idle · 0 queued · 0 in the backlog · 1 done this week",
+      "0 waiting on you · 0 waiting on other work · 1 working · 0 idle · 0 queued · 0 in the backlog · 1 done this week",
+    );
+  });
+
+  // INA-16's plan: a blocked step lists in its own lane, outside Waiting on you.
+  it("counts a blocked step as waiting on other work, not on you", async () => {
+    const step = (id: string, state: "blocked" | "ready") =>
+      ({
+        ...task(id, undefined),
+        status: "open",
+        activity: null,
+        requiredAction: { cardId: "c", state, result: "" },
+      }) as unknown as TaskView;
+    const connection = connectionWith([step("1", "blocked"), step("2", "ready")]);
+    const home = (await captainAxi("0.0.0", async () => connection).home(connection)) as Record<
+      string,
+      unknown
+    >;
+    expect(home.tasks).toBe(
+      "1 waiting on you · 1 waiting on other work · 0 working · 0 idle · 0 queued · 0 in the backlog · 0 done this week",
     );
   });
 });

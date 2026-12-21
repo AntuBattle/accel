@@ -4,6 +4,7 @@ import type { CrewStop } from "@shared/tasks";
 import type { TaskWait } from "@shared/taskWaits";
 import type { AccountHold, WorkPosture } from "@shared/workPosture";
 import type { TaskRecord } from "../storage/taskRecords";
+import { blockedStep } from "./queueWait";
 
 /** The posture owner supplies these from the same snapshot, including simultaneous jobs and holds. */
 export type TaskWaitFacts = {
@@ -154,10 +155,14 @@ export function taskWaitsOf(input: {
         : {}),
       next: { kind: "start", at: gate.until },
     });
+  // A blocked step's card is held down, so it has no decision or Start to wait
+  // for yet; its record lists the prerequisite, tag or event wait it is blocked on.
+  const onWork = blockedStep(record);
   if (
-    decision ||
-    (record.status === "open" && gate?.kind === "captain") ||
-    (posture?.state === "idle" && posture.reason === "captain")
+    !onWork &&
+    (decision ||
+      (record.status === "open" && gate?.kind === "captain") ||
+      (posture?.state === "idle" && posture.reason === "captain"))
   )
     waits.push({
       id: "decision",
@@ -169,8 +174,9 @@ export function taskWaitsOf(input: {
   // one: its record names what its parts do (INF-6805's plan, item 2). A task
   // handed to the first mate is being done and waits for no Start either.
   if (
-    (record.status === "open" && record.startPolicy === "on-request" && !parts && !handed) ||
-    (record.status === "active" && record.backlogSince != null)
+    !onWork &&
+    ((record.status === "open" && record.startPolicy === "on-request" && !parts && !handed) ||
+      (record.status === "active" && record.backlogSince != null))
   )
     waits.push({
       id: "backlog",

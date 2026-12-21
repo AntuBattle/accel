@@ -3,11 +3,11 @@ source:
   start:
     "806201a37b5f0720"
   "#where-a-task-stands":
-    "efaed21c967abc09"
+    "c2bcf12b98df140d"
   "#the-mark-beside-each-task":
     "ebf508fa38b04a21"
   "#the-task-board":
-    "3e251e34b174a872"
+    "484c814e7051b1b0"
   "#a-tasks-card":
     "4364e2928c2d27d5"
   "#a-task-split-into-parts":
@@ -46,6 +46,8 @@ description: 任務是什麼、它如何從待辦清單走到完成、在哪裡�
 視窗右側的「任務」會依目前的狀態列出你的任務：
 
 - **等你處理**：任務上有一張卡片需要你做決定。
+- **等待其他工作**：需要你處理、但要等其他任務完成後才能開始的一步。
+  它的卡片出現後，會移到「等你處理」。
 - **工作中**：現在有一位船員正在處理它。
   只有別人能推進的任務（例如另一個專案的維護者）排在最後，列在 **等待他人** 下；你延後到你發話的任務列在 **你已延後** 下；兩者都不算工作中。
   你延後的任務一旦自己重新開始工作，就會離開 **你已延後**。
@@ -108,10 +110,10 @@ description: 任務是什麼、它如何從待辦清單走到完成、在哪裡�
 ## 任務看板 {#the-task-board}
 
 想看得更完整，按「任務」頁首的 **開啟任務看板**。
-看板頂端顯示「等你處理」，下面是三欄：待辦清單、排入佇列和工作中。
+看板頂端顯示「等你處理」，下面是四欄：待辦清單、排入佇列、工作中和等待其他工作。
 
-<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="任務看板：一排專案的標籤，頂端有一項在等你的任務，下面是待辦清單、排入佇列和工作中三欄。" width="876" height="493" />
-<img class="picture-light" src="/pictures/task-board-light.webp" alt="任務看板：一排專案的標籤，頂端有一項在等你的任務，下面是待辦清單、排入佇列和工作中三欄。" width="876" height="493" />
+<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="任務看板：頂端有兩項在等你的任務，下面是待辦清單、排入佇列、工作中和等待其他工作四欄。" width="1118" height="629" />
+<img class="picture-light" src="/pictures/task-board-light.webp" alt="任務看板：頂端有兩項在等你的任務，下面是待辦清單、排入佇列、工作中和等待其他工作四欄。" width="1118" height="629" />
 
 它的檢視也會列出整個待辦清單、已完成 · 7 天，以及這一週放棄的工作。
 在 **搜尋任務** 裡輸入編號或標題，就能縮小每一欄的範圍，包括較早完成的工作。

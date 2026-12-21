@@ -91,8 +91,8 @@ import * as m from "../messages.generated";
  * under the app's title row, one row of its own (the count, the project
  * chips, Find) and the views - Board, Backlog, Done · 7d, and Earlier
  * matches while Find has words - then Waiting on you, at most three tiles
- * of it, above the view: the Board's three columns of work not yet done,
- * Backlog, Queued and Working, five tiles a page, or one lane as a list
+ * of it, above the view: the Board's four columns of work not yet done,
+ * Backlog, Queued, Working and Waiting on other work, five tiles a page, or one lane as a list
  * of twenty rows a page. The foot's Dropped · N opens dropped work as a
  * list too. Nothing draws more than a page, and every count is the whole
  * lane's. It reads the same board the Tasks panel paints, and names its
@@ -156,6 +156,7 @@ const LANES: readonly BoardLane[] = [
   "backlog",
   "queued",
   "working",
+  "waitingOnWork",
   "landed",
   "dropped",
   "earlier",

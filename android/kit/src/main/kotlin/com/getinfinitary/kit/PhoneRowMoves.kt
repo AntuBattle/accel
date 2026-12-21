@@ -12,7 +12,7 @@ import kotlin.math.max
 object PhoneRowMoves {
     /** The board's lane a task's tile sits in: its Tasks group, Dropped for dropped work, or an earlier search match. */
     enum class Lane(val raw: String) {
-        waiting("waiting"), working("working"), queued("queued"), backlog("backlog"), landed("landed"), dropped("dropped"), earlier("earlier");
+        waiting("waiting"), waitingOnWork("waitingOnWork"), working("working"), queued("queued"), backlog("backlog"), landed("landed"), dropped("dropped"), earlier("earlier");
 
         companion object {
             fun of(raw: String): Lane? = entries.firstOrNull { it.raw == raw }
@@ -21,7 +21,7 @@ object PhoneRowMoves {
 
     /** Where a move sends the task: a lane, or the Drop task tray. */
     enum class Target(val raw: String) {
-        waiting("waiting"), working("working"), queued("queued"), backlog("backlog"), landed("landed"), drop("drop");
+        waiting("waiting"), waitingOnWork("waitingOnWork"), working("working"), queued("queued"), backlog("backlog"), landed("landed"), drop("drop");
 
         companion object {
             fun of(raw: String): Target? = entries.firstOrNull { it.raw == raw }
@@ -98,11 +98,13 @@ object PhoneRowMoves {
         if (!movable(from)) return Move.refused(PhoneMessages.phoneRowMoveClosedStays())
         if (to.raw == from.raw) return Move.none(PhoneMessages.phoneRowMoveAlreadyHere())
         if (to == Target.waiting) return Move.refused(PhoneMessages.phoneRowMoveWaitingNeedsDecision())
+        if (to == Target.waitingOnWork) return Move.refused(PhoneMessages.phoneRowMoveWaitingOnWorkNotTarget())
         if (to == Target.drop) return dropMove(task)
         if (to == Target.landed) {
             completionCard(task)?.let { return Move.card(it, PhoneMessages.phoneRowMoveBringsMergeCard()) }
             return Move.refused(PhoneMessages.phoneRowMoveNoMergeCard())
         }
+        if (from == Lane.waitingOnWork) return Move.refused(PhoneMessages.phoneRowMoveWaitsOnWork())
         if (from == Lane.waiting) {
             return Move.refused(if (task.waitingCardId != null) PhoneMessages.phoneRowMoveAnswerCardFirst() else PhoneMessages.phoneRowMoveWaitsForYou())
         }

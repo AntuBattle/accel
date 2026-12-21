@@ -43,6 +43,7 @@ An otherwise revised offer with identical requirements preserves its deferred st
 Prerequisites use existing blocks links; dropped prerequisites never clear a wait.
 A card may leave `prerequisites` out of a step that has none, as a plan's step before any of its tasks exist; the app reads it as an empty list (`declaredRequiredActionsSchema`).
 The blocked action stays visible in its record, but its card appears only when prerequisites finish successfully.
+While it is blocked it waits on work, not on the captain, so no surface lists or counts it under Waiting on you: Tasks lists it in its own group, Waiting on other work, with the wait line a queued task reads (`Waiting for INA-11, INA-9 · since ...`), and it moves to Waiting on you when its card goes up (`stepWaitsOnWork`, `src/shared/taskPresentation.ts`).
 
 ## The step's own card
 
@@ -114,7 +115,8 @@ The step's gate waits with no time and the event's words while its card is held,
 A merge card's step takes no `waits_for`, since only `start_plan` watches one, and its refusal names `hold` for a filed step.
 
 A cleared wait only raises the step's card: a step never starts a crewmate.
-While it waits the step stays under Waiting on you in Tasks.
+While it waits the step lists under Waiting on other work in Tasks, with what it waits for, and it moves to Waiting on you when its card goes up.
+A step put off with Not now, a question and an answer note stay under Waiting on you, and a step whose prerequisite was dropped keeps needing the captain's attention, since that wait can never clear.
 
 ## A step on a website
 

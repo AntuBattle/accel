@@ -13,6 +13,8 @@ A crewmate's evidence and other working files stay a week after the task closes,
 Tasks, on the right of the window, lists your tasks by where they stand:
 
 - **Waiting on you**: a card on the task needs your decision.
+- **Waiting on other work**: a step for you that cannot start until other tasks finish.
+  It moves to **Waiting on you** once its card goes up.
 - **Working**: a crewmate is on it now.
   A task only someone else can move, such as another project's maintainers, lists last under **waiting on others**, and one you put off until you say lists under **put off by you**; neither counts as working.
   A task you put off leaves **put off by you** once it goes back to work on its own.
@@ -75,10 +77,10 @@ To read a task's status and its reason in words, rest the pointer on its row, or
 ## The task board
 
 For a fuller view, press **Open task board** in the Tasks header.
-The board shows Waiting on you at the top, then three columns: Backlog, Queued and Working.
+The board shows Waiting on you at the top, then four columns: Backlog, Queued, Working and Waiting on other work.
 
-<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="The task board: a row of the project's tags, one task waiting on you at the top, then the Backlog, Queued and Working columns." width="876" height="493" />
-<img class="picture-light" src="/pictures/task-board-light.webp" alt="The task board: a row of the project's tags, one task waiting on you at the top, then the Backlog, Queued and Working columns." width="876" height="493" />
+<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="The task board: two tasks waiting on you at the top, then the Backlog, Queued, Working and Waiting on other work columns." width="1118" height="629" />
+<img class="picture-light" src="/pictures/task-board-light.webp" alt="The task board: two tasks waiting on you at the top, then the Backlog, Queued, Working and Waiting on other work columns." width="1118" height="629" />
 
 Its views also list the whole backlog, Done · 7d, and work dropped this week.
 Type a key or title in **Find a task** to narrow every lane, including older done work.

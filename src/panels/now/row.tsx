@@ -173,9 +173,12 @@ export const Row = memo(function Row({
           </span>
         )}
       </span>
-      {(group === "queued" || home === "queued") && task.queueWait && task.status === "open" && (
-        <span data-now-queue-wait="">{task.queueWait.line}</span>
-      )}
+      {(group === "queued" ||
+        home === "queued" ||
+        group === "waitingOnWork" ||
+        home === "waitingOnWork") &&
+        task.queueWait &&
+        task.status === "open" && <span data-now-queue-wait="">{task.queueWait.line}</span>}
       {bar && <PartsBar segments={segments} restedPart={barRest.restedPart} />}
       {trailing.outOfReach && (
         // The row names neither its project nor its computer; it says only

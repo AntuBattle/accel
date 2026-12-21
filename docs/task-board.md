@@ -1,6 +1,6 @@
 # The task board
 
-The task board shows every task the Tasks panel reads, on the stage beside the cards, as a focused board: Waiting on you above the work not yet done in three columns, Backlog, Queued and Working, with the whole backlog, this week's done work, dropped work and older finds in short paged lists.
+The task board shows every task the Tasks panel reads, on the stage beside the cards, as a focused board: Waiting on you above the work not yet done in four columns, Backlog, Queued, Working and Waiting on other work, with the whole backlog, this week's done work, dropped work and older finds in short paged lists.
 However many tasks there are, it draws a page of each lane at a time and counts every lane whole, so a busy week never becomes one long scroll.
 Its look is the design skill's `components/now/TaskBoard.prompt.md`.
 
@@ -44,7 +44,7 @@ It reads the whole board, the week's closed rows included, so while it shows the
 Each ordinary task appears once, under its own shared group (`nowGroupOf`, `src/shared/nowPanel.ts`), named with the panel's words, in one of its lanes:
 
 - Waiting on you, with "Decisions, not another stage" beside its label.
-- Backlog, Queued, Working and Done · 7d; Backlog also counts crew filings the captain has not opened (`· N new`) and tasks that could not start (`· N could not start`).
+- Backlog, Queued, Working, Waiting on other work and Done · 7d; Waiting on other work holds the steps whose recorded state is blocked, so nothing there waits on the captain (`docs/required-actions.md`, "A step's waits"), and no tile can be dragged into it or out of it, Drop task included, since a step is the first mate's to cancel; Backlog also counts crew filings the captain has not opened (`· N new`) and tasks that could not start (`· N could not start`).
 - Dropped · 7d: work dropped in the board's seven days, read-only.
 
 Work closed before the seven days is still on the board as the parent of open or recently closed work, such as a plan whose parts are still open, for a put-aside card, or for the Tasks panel's Pinned.
@@ -64,11 +64,11 @@ Working lists last the tasks resting at its end, waiting on others and then put 
 An empty lane says so in its place ("Nothing queued").
 Unstarted list rows name their wait and its recorded time from the shared `queueWait`; kanban tiles use the optional grouped wait projection described below.
 
-Under the app's title row the board has one row of its own: the count of every task in Waiting on you and the four lanes of work, the project chips (All projects, then each project's key, only when two or more projects have tiles), and Find (words over a task's key, title and goal, for this board alone).
+Under the app's title row the board has one row of its own: the count of every task in Waiting on you and the five lanes of work, the project chips (All projects, then each project's key, only when two or more projects have tiles), and Find (words over a task's key, title and goal, for this board alone).
 The chip and Find narrow every lane before it is paged, and every count is the whole narrowed lane's, never only the tiles drawn.
 
 Under that row, while one project's tags apply (the pressed project, or the only project with tags; `docs/task-tags.md`), sits the tag row in the chips' look: All tags, each tag alphabetically with its count, even at 0, then No tag (`boardTagChipsOf`).
-A count is how many tiles of Waiting on you and the four lanes pressing it would show, after the project chip and Find.
+A count is how many tiles of Waiting on you and the five lanes pressing it would show, after the project chip and Find.
 The pressed tag narrows every view as the chip and Find do; it is the board's own, apart from the Tasks panel's, and stays until All tags lets go of it or the project chip moves to a project that lacks it.
 The row is one Tab stop: ← and → move along it, Home and End go to its ends, and Enter or Space presses.
 
@@ -78,19 +78,19 @@ Under that row are the views, a row of buttons: Board, Backlog with its count (a
 The pressed one is the view shown; Board opens first.
 Every view but By tag draws Waiting on you above it, at most three of its tasks as one-line rows, and Show all N when there are more, which opens Waiting on you as a list of its own.
 
-- **Board**: the work not yet done in three columns, Backlog, Queued and Working, five tiles a page.
+- **Board**: the work not yet done in four columns, Backlog, Queued, Working and Waiting on other work, five tiles a page.
   Each column shows its range ("6–10 of 12") and Previous and Next in its foot once it has a second page; the Backlog view opens the whole backlog as a list.
   Done · 7d is not a column: its view button, with its count, opens it.
   Five is a page, never a limit on how much work runs.
 - **Backlog**, **Done · 7d**, Waiting on you's own list, **Dropped · 7d** (the foot's Dropped · N) and **Earlier matches**: one lane as a list, twenty one-line rows a page - the key, the title and the status - with Previous and Next above the rows and the range with Previous and Next below them, the rows scrolling between while the list has the room.
   A child whose parent is on another page stands alone there as part of it, so paging never hides or repeats a task.
   At either end of a lane, Previous or Next stays, dim, so focus stays on it.
-- **By tag**: a table, "Tasks by tag", of each of the project's tags, then No tag, against Waiting on you, Backlog, Queued, Working and Done · 7d (`boardTagRowsOf`).
+- **By tag**: a table, "Tasks by tag", of each of the project's tags, then No tag, against Waiting on you, Backlog, Queued, Working, Waiting on other work and Done · 7d (`boardTagRowsOf`).
   Its counts are whole, never paged: a task with two tags counts in both rows, and the project chip and Find narrow them.
   Its rows are one Tab stop: ↑ and ↓ move, Home and End go to the ends, and Enter or a click opens the Board view with that tag pressed.
   Opening By tag lets go of the board's tag, and the tag row steps aside while the table shows.
 
-Nothing draws more than a page of a lane: with 60 in the backlog and 300 done this week, the Board draws at most eighteen tiles and a list at most twenty-three.
+Nothing draws more than a page of a lane: with 60 in the backlog and 300 done this week, the Board draws at most twenty-three tiles and a list at most twenty-three.
 After a live change a lane's page is clamped to the pages it still has.
 
 ### Find and the earlier matches
@@ -151,6 +151,7 @@ A move counts only from the captain's own click or key in the board's page, and 
 - Working, or Start now on a Backlog row's menu, is the record's Start (`start-task`): it asks once, and refuses blocked, held, parent, queued, started and closed work.
   Started work in the backlog is the exception: Start asks once and picks it up again.
 - Waiting on you is never a target: only a reachable ready decision puts a task there.
+- Waiting on other work is never a target either: only a step whose recorded state is blocked lists there, and it takes no move at all.
 - Done · 7d is not a column on the Board, so it takes no drop.
   Show the card, on a waiting tile's menu, brings the task's waiting card forward, its merge card included; the card's own button merges, the board never does.
 - The Drop task tray, in the foot only while a tile is in the air, is the record's Drop task: `drop-task` on never-started work with the effects its record lists (`dropAskOf`, from `tasks.detail`), `stop-task` once started, whichever the row's `moves` allow; it asks once in the record's words and refuses open parts.

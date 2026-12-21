@@ -205851,6 +205851,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `waiting on others`;
   }
+  function taskGroupWaitingOnWork() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار عمل آخر`;
+      case "de":
+        return `wartet auf andere Arbeit`;
+      case "es":
+        return `esperando otro trabajo`;
+      case "fr":
+        return `en attente d'autres travaux`;
+      case "ja":
+        return `他の作業待ち`;
+      case "ko":
+        return `다른 작업을 기다림`;
+      case "pt-BR":
+        return `aguardando outro trabalho`;
+      case "ru":
+        return `ждёт другой работы`;
+      case "vi":
+        return `đang chờ công việc khác`;
+      case "zh-Hans":
+        return `等待其他工作`;
+      case "zh-Hant":
+        return `等待其他工作`;
+      case "en-XA":
+        return `[ŵáîţîñĝ öñ öţĥéŕ ŵöŕķ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮waiting on other work‬`;
+    }
+    return `waiting on other work`;
+  }
   function taskGroupWorking() {
     switch (currentLanguage()) {
       case "ar":
@@ -226950,6 +226981,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskGroupQueued,
     taskGroupWaiting,
     taskGroupWaitingOnOthers,
+    taskGroupWaitingOnWork,
     taskGroupWorking,
     taskHandedToFirstmate,
     taskHoldAsksFirst,
@@ -233316,6 +233348,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskGroupQueued": [],
     "taskGroupWaiting": [],
     "taskGroupWaitingOnOthers": [],
+    "taskGroupWaitingOnWork": [],
     "taskGroupWorking": [],
     "taskHandedToFirstmate": ["task"],
     "taskHoldAsksFirst": [],
@@ -251093,6 +251126,10 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** Every lane, in `TASK_TIME_LANES` order, empty ones included. */
     lanes: array(taskTimeLaneSchema)
   });
+  const WAITING_FOR_PREREQUISITES = "Waiting for prerequisites";
+  function stepWaitsOnWork(task) {
+    return task.status === "open" && task.requiredAction?.state === "blocked" && !task.waitingCardId && !task.answerNoteId && !task.minimizedCardId;
+  }
   const STARTED_BACKLOG_REASON = "Started · its work waits for your Start";
   const words = {
     backlog: "Backlog",
@@ -251135,10 +251172,12 @@ ${FRAME_KEYBOARD_SCRIPT}
         task.requiredAction?.result ?? (task.closedReason === "failed" ? "Failed" : "")
       );
     }
+    if (stepWaitsOnWork(task))
+      return reading("queued", task.queueWait?.line ?? WAITING_FOR_PREREQUISITES);
     if (task.requiredAction)
       return reading(
         "waiting",
-        task.requiredAction.state === "blocked" ? "Waiting for prerequisites" : ""
+        task.requiredAction.state === "blocked" ? WAITING_FOR_PREREQUISITES : ""
       );
     if (task.answerNoteId)
       return {
@@ -252011,7 +252050,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     shortTitle: string().optional(),
     status: taskStatusSchema,
     closedReason: taskClosedReasonSchema.nullable(),
-    /** The Tasks panel group (`nowGroupOf`); null for work the panel never lists, such as a dropped part. */
+    /** The Tasks panel group (`nowGroupOf`), with a step waiting on other work as `queued` since this list is published and closed; null for work the panel never lists, such as a dropped part. */
     group: _enum(["waiting", "working", "queued", "backlog", "landed"]).nullable(),
     /** The status mark's name, as the row's reading gives it (`taskStatusOf`). */
     mark: _enum([
@@ -255375,7 +255414,7 @@ ${autoHeight ? PANEL_AUTO_HEIGHT_STYLE : PANEL_FILL_STYLE}`;
   function presentProjects(projects, tasks) {
     const counts = /* @__PURE__ */ new Map();
     for (const task of tasks) {
-      if (task.answerNoteId || task.waitingCardId || task.minimizedCardId || task.requiredAction && (task.status === "open" || task.status === "active")) {
+      if (task.answerNoteId || task.waitingCardId || task.minimizedCardId || task.requiredAction && (task.status === "open" || task.status === "active") && !stepWaitsOnWork(task)) {
         counts.set(task.projectId, (counts.get(task.projectId) ?? 0) + 1);
       }
     }

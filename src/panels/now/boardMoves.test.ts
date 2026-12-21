@@ -139,6 +139,22 @@ describe("the task board's moves", () => {
     }
   });
 
+  // A blocked step's card is held down, so no tile goes into or out of its column.
+  it("refuses every move into or out of Waiting on other work, Drop task included", () => {
+    const step = task({
+      requiredAction: { cardId: "card-1", state: "blocked", result: "" },
+      flags: { blocked: true, held: false, needsYou: false, ready: false },
+    });
+    expect(lane(step)).toBe("waitingOnWork");
+    for (const target of ["backlog", "queued", "working"] as const) {
+      expect(move(step, target).kind, target).toBe("refused");
+    }
+    expect(move(step, "waitingOnWork").kind).toBe("none");
+    expect(move(backlog, "waitingOnWork").kind).toBe("refused");
+    // taskMovesOf gives an open step no move at all, Drop task included.
+    expect(move(step, "drop").kind).toBe("refused");
+  });
+
   // INF-2062: the captain moves a started task back to the backlog, and Start picks it up again.
   it("moves started work to Backlog at once, keeping its work, and asks before starting it again", () => {
     expect(move(working, "backlog")).toEqual({

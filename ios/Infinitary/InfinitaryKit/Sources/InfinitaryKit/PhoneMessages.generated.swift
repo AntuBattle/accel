@@ -2846,6 +2846,7 @@ public enum PhoneMessages {
     public static func `nowPanelBoardEmptyLanded`() -> String { PhoneWords.format("nowPanelBoardEmptyLanded", []) }
     public static func `nowPanelBoardEmptyQueued`() -> String { PhoneWords.format("nowPanelBoardEmptyQueued", []) }
     public static func `nowPanelBoardEmptyWaiting`() -> String { PhoneWords.format("nowPanelBoardEmptyWaiting", []) }
+    public static func `nowPanelBoardEmptyWaitingOnWork`() -> String { PhoneWords.format("nowPanelBoardEmptyWaitingOnWork", []) }
     public static func `nowPanelBoardEmptyWorking`() -> String { PhoneWords.format("nowPanelBoardEmptyWorking", []) }
     public static func `nowPanelBoardFindLabel`() -> String { PhoneWords.format("nowPanelBoardFindLabel", []) }
     public static func `nowPanelBoardFindPlaceholder`() -> String { PhoneWords.format("nowPanelBoardFindPlaceholder", []) }
@@ -2880,6 +2881,7 @@ public enum PhoneMessages {
     public static func `nowPanelBoardMoveHeld`() -> String { PhoneWords.format("nowPanelBoardMoveHeld", []) }
     public static func `nowPanelBoardMoveNoMergeCard`() -> String { PhoneWords.format("nowPanelBoardMoveNoMergeCard", []) }
     public static func `nowPanelBoardMoveNotWaiting`() -> String { PhoneWords.format("nowPanelBoardMoveNotWaiting", []) }
+    public static func `nowPanelBoardMoveNotWaitingOnWork`() -> String { PhoneWords.format("nowPanelBoardMoveNotWaitingOnWork", []) }
     public static func `nowPanelBoardMoveParentStart`() -> String { PhoneWords.format("nowPanelBoardMoveParentStart", []) }
     public static func `nowPanelBoardMoveParentToBacklog`() -> String { PhoneWords.format("nowPanelBoardMoveParentToBacklog", []) }
     public static func `nowPanelBoardMoveParentToQueue`() -> String { PhoneWords.format("nowPanelBoardMoveParentToQueue", []) }
@@ -2890,6 +2892,7 @@ public enum PhoneMessages {
     public static func `nowPanelBoardMoveStarting`() -> String { PhoneWords.format("nowPanelBoardMoveStarting", []) }
     public static func `nowPanelBoardMoveToBacklog`() -> String { PhoneWords.format("nowPanelBoardMoveToBacklog", []) }
     public static func `nowPanelBoardMoveWaitsForYou`() -> String { PhoneWords.format("nowPanelBoardMoveWaitsForYou", []) }
+    public static func `nowPanelBoardMoveWaitsOnWork`() -> String { PhoneWords.format("nowPanelBoardMoveWaitsOnWork", []) }
     public static func `nowPanelBoardMovedQueuedBlocked`(`key`: String, `waitsOn`: String) -> String { PhoneWords.format("nowPanelBoardMovedQueuedBlocked", [`key`, `waitsOn`]) }
     public static func `nowPanelBoardMovedQueuedHeld`(`key`: String) -> String { PhoneWords.format("nowPanelBoardMovedQueuedHeld", [`key`]) }
     public static func `nowPanelBoardMovedStartedToBacklog`(`key`: String) -> String { PhoneWords.format("nowPanelBoardMovedStartedToBacklog", [`key`]) }
@@ -3600,7 +3603,9 @@ public enum PhoneMessages {
     public static func `phoneRowMoveStopDetail`() -> String { PhoneWords.format("phoneRowMoveStopDetail", []) }
     public static func `phoneRowMoveUnqueueDetail`() -> String { PhoneWords.format("phoneRowMoveUnqueueDetail", []) }
     public static func `phoneRowMoveWaitingNeedsDecision`() -> String { PhoneWords.format("phoneRowMoveWaitingNeedsDecision", []) }
+    public static func `phoneRowMoveWaitingOnWorkNotTarget`() -> String { PhoneWords.format("phoneRowMoveWaitingOnWorkNotTarget", []) }
     public static func `phoneRowMoveWaitsForYou`() -> String { PhoneWords.format("phoneRowMoveWaitsForYou", []) }
+    public static func `phoneRowMoveWaitsOnWork`() -> String { PhoneWords.format("phoneRowMoveWaitsOnWork", []) }
     public static func `phoneSSHKeyStorageFailed`() -> String { PhoneWords.format("phoneSSHKeyStorageFailed", []) }
     public static func `phoneSampleBand`() -> String { PhoneWords.format("phoneSampleBand", []) }
     public static func `phoneSampleCardFridayBody`() -> String { PhoneWords.format("phoneSampleCardFridayBody", []) }
@@ -7238,6 +7243,7 @@ public enum PhoneMessages {
     public static func `taskGroupQueued`() -> String { PhoneWords.format("taskGroupQueued", []) }
     public static func `taskGroupWaiting`() -> String { PhoneWords.format("taskGroupWaiting", []) }
     public static func `taskGroupWaitingOnOthers`() -> String { PhoneWords.format("taskGroupWaitingOnOthers", []) }
+    public static func `taskGroupWaitingOnWork`() -> String { PhoneWords.format("taskGroupWaitingOnWork", []) }
     public static func `taskGroupWorking`() -> String { PhoneWords.format("taskGroupWorking", []) }
     public static func `taskHandedToFirstmate`(`task`: String) -> String { PhoneWords.format("taskHandedToFirstmate", [`task`]) }
     public static func `taskHoldAsksFirst`() -> String { PhoneWords.format("taskHoldAsksFirst", []) }
@@ -10532,6 +10538,7 @@ extension PhoneWords {
         "nowPanelBoardEmptyLanded": [],
         "nowPanelBoardEmptyQueued": [],
         "nowPanelBoardEmptyWaiting": [],
+        "nowPanelBoardEmptyWaitingOnWork": [],
         "nowPanelBoardEmptyWorking": [],
         "nowPanelBoardFindLabel": [],
         "nowPanelBoardFindPlaceholder": [],
@@ -10566,6 +10573,7 @@ extension PhoneWords {
         "nowPanelBoardMoveHeld": [],
         "nowPanelBoardMoveNoMergeCard": [],
         "nowPanelBoardMoveNotWaiting": [],
+        "nowPanelBoardMoveNotWaitingOnWork": [],
         "nowPanelBoardMoveParentStart": [],
         "nowPanelBoardMoveParentToBacklog": [],
         "nowPanelBoardMoveParentToQueue": [],
@@ -10576,6 +10584,7 @@ extension PhoneWords {
         "nowPanelBoardMoveStarting": [],
         "nowPanelBoardMoveToBacklog": [],
         "nowPanelBoardMoveWaitsForYou": [],
+        "nowPanelBoardMoveWaitsOnWork": [],
         "nowPanelBoardMovedQueuedBlocked": ["key", "waitsOn"],
         "nowPanelBoardMovedQueuedHeld": ["key"],
         "nowPanelBoardMovedStartedToBacklog": ["key"],
@@ -11286,7 +11295,9 @@ extension PhoneWords {
         "phoneRowMoveStopDetail": [],
         "phoneRowMoveUnqueueDetail": [],
         "phoneRowMoveWaitingNeedsDecision": [],
+        "phoneRowMoveWaitingOnWorkNotTarget": [],
         "phoneRowMoveWaitsForYou": [],
+        "phoneRowMoveWaitsOnWork": [],
         "phoneSSHKeyStorageFailed": [],
         "phoneSampleBand": [],
         "phoneSampleCardFridayBody": [],
@@ -14924,6 +14935,7 @@ extension PhoneWords {
         "taskGroupQueued": [],
         "taskGroupWaiting": [],
         "taskGroupWaitingOnOthers": [],
+        "taskGroupWaitingOnWork": [],
         "taskGroupWorking": [],
         "taskHandedToFirstmate": ["task"],
         "taskHoldAsksFirst": [],

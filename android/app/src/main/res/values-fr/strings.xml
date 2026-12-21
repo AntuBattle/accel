@@ -3264,6 +3264,7 @@
     <string name="nowPanelBoardEmptyLanded">Rien de terminé cette semaine</string>
     <string name="nowPanelBoardEmptyQueued">Rien en attente</string>
     <string name="nowPanelBoardEmptyWaiting">Rien ne vous attend</string>
+    <string name="nowPanelBoardEmptyWaitingOnWork">Rien n\'attend d\'autres travaux</string>
     <string name="nowPanelBoardEmptyWorking">Rien en cours</string>
     <string name="nowPanelBoardFindLabel">Rechercher dans le tableau des tâches</string>
     <string name="nowPanelBoardFindPlaceholder">Rechercher une tâche</string>
@@ -3302,6 +3303,7 @@
     <string name="nowPanelBoardMoveHeld">Elle est retenue, donc un glissement ne peut pas la démarrer. Démarrer dans sa fiche le peut.</string>
     <string name="nowPanelBoardMoveNoMergeCard">Aucune carte de fusion n’est affichée pour elle, donc rien ne peut la terminer d’ici.</string>
     <string name="nowPanelBoardMoveNotWaiting">Seule une décision prête place une tâche dans En attente de vous.</string>
+    <string name="nowPanelBoardMoveNotWaitingOnWork">Seules les attentes propres d\'une étape la placent dans « En attente d\'autres travaux ».</string>
     <string name="nowPanelBoardMoveParentStart">Ses parties sont déjà planifiées. Démarrez une partie, pas le conteneur.</string>
     <string name="nowPanelBoardMoveParentToBacklog">Ses parties sont le travail. Déplacez une partie, pas le conteneur.</string>
     <string name="nowPanelBoardMoveParentToQueue">Ses parties sont le travail. Mettez en file une partie, pas le conteneur.</string>
@@ -3312,6 +3314,7 @@
     <string name="nowPanelBoardMoveStarting">Elle démarre.</string>
     <string name="nowPanelBoardMoveToBacklog">Elle attend maintenant votre feu vert. Ses blocages et retenues restent.</string>
     <string name="nowPanelBoardMoveWaitsForYou">Elle vous attend. Ouvrez sa fiche ; la déplacer ne peut pas répondre à cette attente.</string>
+    <string name="nowPanelBoardMoveWaitsOnWork">Cette étape attend d\'abord la fin d\'autres travaux.</string>
     <string name="nowPanelBoardMovedQueuedBlocked">%1$s déplacée dans En attente. Elle démarre d’elle-même une fois %2$s terminé.</string>
     <string name="nowPanelBoardMovedQueuedHeld">%1$s déplacée dans En attente. Elle démarre d’elle-même à la fin de sa retenue.</string>
     <string name="nowPanelBoardMovedStartedToBacklog">%1$s déplacée dans Réserve. Son travail est conservé ; Démarrer le reprend.</string>
@@ -4142,7 +4145,9 @@
     <string name="phoneRowMoveStopDetail">Arrête son tour, garde son travail · immédiatement</string>
     <string name="phoneRowMoveUnqueueDetail">Attend de nouveau votre feu vert · immédiatement</string>
     <string name="phoneRowMoveWaitingNeedsDecision">Seule une décision prête place une tâche dans En attente de vous.</string>
+    <string name="phoneRowMoveWaitingOnWorkNotTarget">Seules les attentes propres d\'une étape la placent dans « En attente d\'autres travaux ».</string>
     <string name="phoneRowMoveWaitsForYou">Elle vous attend. Ouvrez sa fiche ; la déplacer ne peut pas répondre à cette attente.</string>
+    <string name="phoneRowMoveWaitsOnWork">Cette étape attend d\'abord la fin d\'autres travaux.</string>
     <string name="phoneSSHKeyStorageFailed">Impossible de lire ou de conserver la clé de ce téléphone. Déverrouillez votre téléphone et réessayez.</string>
     <string name="phoneSampleBand">Ceci est un exemple, avec un travail inventé.</string>
     <string name="phoneSampleCardFridayBody">Les membres l’ouvrent surtout en fin de semaine. L’équipage doit-il l’envoyer le vendredi désormais ?</string>
@@ -8208,6 +8213,7 @@
     <string name="taskGroupQueued">en attente</string>
     <string name="taskGroupWaiting">en attente de vous</string>
     <string name="taskGroupWaitingOnOthers">en attente d\'autres personnes</string>
+    <string name="taskGroupWaitingOnWork">en attente d\'autres travaux</string>
     <string name="taskGroupWorking">en cours</string>
     <string name="taskHandedToFirstmate">%1$s a été confiée à votre second.</string>
     <string name="taskHoldAsksFirst">la demande préalable</string>
