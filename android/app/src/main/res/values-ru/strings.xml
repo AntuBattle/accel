@@ -3973,6 +3973,7 @@
     <string name="phoneLookDark">Тёмная</string>
     <string name="phoneLookDevice">Как на устройстве</string>
     <string name="phoneLookLight">Светлая</string>
+    <string name="phoneMediaFrameFailed">Не удалось прочитать кадр в этот момент.</string>
     <string name="phoneMediaLoadingRecording">Загрузка записи</string>
     <string name="phoneMediaNextPicture">Следующее изображение</string>
     <plurals name="phoneMediaPicturePosition">

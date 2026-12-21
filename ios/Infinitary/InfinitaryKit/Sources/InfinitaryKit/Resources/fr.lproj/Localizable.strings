@@ -3238,6 +3238,7 @@
 "phoneLookDark" = "Sombre";
 "phoneLookDevice" = "Appareil";
 "phoneLookLight" = "Clair";
+"phoneMediaFrameFailed" = "L’image de ce moment n’a pas pu être lue.";
 "phoneMediaLoadingRecording" = "Chargement de l’enregistrement";
 "phoneMediaNextPicture" = "Image suivante";
 "phoneMediaPlayAgain" = "Rejouer";

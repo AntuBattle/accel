@@ -3607,6 +3607,7 @@
     <string name="phoneLookDark">Tối</string>
     <string name="phoneLookDevice">Theo thiết bị</string>
     <string name="phoneLookLight">Sáng</string>
+    <string name="phoneMediaFrameFailed">Không thể đọc khung hình tại thời điểm này.</string>
     <string name="phoneMediaLoadingRecording">Đang tải bản ghi</string>
     <string name="phoneMediaNextPicture">Ảnh tiếp theo</string>
     <plurals name="phoneMediaPicturePosition">

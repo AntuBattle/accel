@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.getinfinitary.kit.PhoneCardNotes
 import com.getinfinitary.kit.PhoneChoiceCarry
+import com.getinfinitary.kit.PhoneMarks
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.get
 import com.getinfinitary.kit.text
@@ -74,11 +75,12 @@ class CardFieldPhotos {
  * notes, which go in the press's value beside its answers (`choice-attachments`) and leave the field once the computer
  * accepts it.
  */
-internal class CardHeld(val photos: List<PhonePhoto>, val notes: List<JsonElement>) {
+internal class CardHeld(val photos: List<PhonePhoto>, val notes: List<JsonElement>, private val marked: List<JsonObject> = emptyList()) {
     val isEmpty: Boolean get() = photos.isEmpty() && notes.isEmpty()
 
     fun addTo(value: MutableMap<String, JsonElement>) {
-        if (photos.isNotEmpty()) value["images"] = JsonArray(photos.map { it.wire })
+        // The pictures the notes' marks were drawn on go beside the person's own photos, each marked as it was queued.
+        if (photos.isNotEmpty() || marked.isNotEmpty()) value["images"] = JsonArray(photos.map { it.wire } + marked)
         if (notes.isNotEmpty()) value["notes"] = JsonArray(notes)
     }
 
@@ -102,10 +104,10 @@ internal class CardHeld(val photos: List<PhonePhoto>, val notes: List<JsonElemen
      * words, then each note's label and comment, or the composer's words for a picture alone.
      */
     fun sending(words: String): String =
-        (listOf(words) + notes.map { note ->
-            PhoneCardWords.noteLabel(note["kind"].text.orEmpty(), note["excerpt"].text.orEmpty()) + "\n" +
+        (listOf(words) + PhoneMarks.numbers(notes).let { marks -> notes.mapIndexed { at, note ->
+            CardNoteWords.label(note, marks[at]) + "\n" +
                 (note["comment"].text?.takeIf { it.isNotEmpty() } ?: PhoneCardWords.emptyNote)
-        }).filter { it.isNotEmpty() }.joinToString("\n").ifEmpty { if (photos.isNotEmpty()) PhoneMessages.`phoneComposerPictureOnly`() else "" }
+        } }).filter { it.isNotEmpty() }.joinToString("\n").ifEmpty { if (photos.isNotEmpty()) PhoneMessages.`phoneComposerPictureOnly`() else "" }
 
     companion object {
         val empty = CardHeld(emptyList(), emptyList())

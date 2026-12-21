@@ -171,6 +171,9 @@ class CardBody(
     private var handedBack: PhoneCardPlace? = null
     /** The card takes notes and shows, so the selection's menu offers Annotate (INF-3296's phone piece). */
     var annotates = false
+    /** The card marks places on its pictures (`card-note-places`) and notes moments of its recordings (`card-note-moments`). */
+    var places = false
+    var moments = false
     /** The selection's menu whose Annotate was pressed, which closes once the frame has read the words it was offered for. */
     private var annotating: ActionMode? = null
     private val reveals = mutableMapOf<Int, CompletableDeferred<NoteReveal>>()
@@ -317,6 +320,10 @@ class CardBody(
             // The WebView at times keeps stale parts of the page's and the body's accessibility trees, which then miss
             // words on screen; each is rebuilt once as the body first reports drawn (docs/android.md, "Home").
             "rebuildsAccessibility" to JsonPrimitive(true),
+            // Recordings play in the card itself, from range reads (CardMediaStream); the frame's CSP names each one.
+            "recordings" to JsonPrimitive(true),
+            "places" to JsonPrimitive(annotates && places && covering == null),
+            "moments" to JsonPrimitive(annotates && moments && covering == null),
         )
         if (covering == null) {
             val facts = mutableMapOf<String, JsonElement>("actions" to JsonArray(card.actions))
@@ -408,6 +415,16 @@ class CardBody(
         if (current != null) state["current"] = current
         if (clear) state["clear"] = JsonPrimitive(true)
         evaluateJavascript("window.phoneCard.annotate(${PhoneJson.write(JsonObject(state))})", null)
+    }
+
+    /**
+     * The notes held at a moment of the card's recordings: the queued ones and each sent reply's, for the frame's player
+     * to number on its timeline. The frame hears times and numbers, never a comment.
+     */
+    fun moments(queued: List<JsonElement>, sent: List<List<JsonElement>>) {
+        if (closed || covering != null || !ready || !moments) return
+        val state = JsonObject(mapOf("queued" to JsonArray(queued), "sent" to JsonArray(sent.map { JsonArray(it) })))
+        evaluateJavascript("window.phoneCard.moments(${PhoneJson.write(state)})", null)
     }
 
     /** Lights a note's part or words in the body and says where they sit. */
@@ -618,7 +635,9 @@ class CardBody(
                 PhoneCardPage.Answer.Runtime -> pages.shouldInterceptRequest(request.url)
                 // The design system's fonts from the app's own copy, and the card's pictures, typefaces and recordings
                 // from the computer, by their minted names alone (the frame's CSP allows images and fonts from this scheme).
-                PhoneCardPage.Answer.Asset -> served(address, assets, loading)
+                PhoneCardPage.Answer.Asset ->
+                    if (CardMediaStream.isRecording(address)) CardMediaStream.serve(address, request.requestHeaders["Range"], assets, loading)
+                    else served(address, assets, loading)
                 PhoneCardPage.Answer.Nothing -> null
             }
             // Nothing else loads, and the body's frame sent to a web address stays on the body.
@@ -770,7 +789,7 @@ class CardBody(
          */
         private val PAGE = """
             <!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' $ORIGIN/assets/cards/; style-src 'unsafe-inline'; frame-src about: http: https:; img-src data: app-frame:; font-src app-frame:; base-uri 'none'; form-action 'none'">
+            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' $ORIGIN/assets/cards/; style-src 'unsafe-inline'; frame-src about: http: https:; img-src data: app-frame:; media-src app-frame:; font-src app-frame:; base-uri 'none'; form-action 'none'">
             <style>html,body{margin:0;padding:0;background:transparent}iframe{width:100%;border:0}</style>
             <script>(function(){var port=window.$BRIDGE;var asks=new Map();var next=0;
             port.onmessage=function(event){var answer=JSON.parse(event.data);var ask=asks.get(answer.id);if(!ask)return;asks.delete(answer.id);

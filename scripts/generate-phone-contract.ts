@@ -129,6 +129,11 @@ try {
   // INF-3296's phone piece: typed notes on a card's reply and thread, which the phone offers once its home has them.
   // Major 16 folded this name and the three below in; each is retained for a home on major 15, which lists it.
   const annotationsChange = "card-annotations";
+  // The Android phone marks a place in a picture and notes a moment of a recording once its hello lists both changes.
+  const notePlacesChange = "card-note-places";
+  if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${notePlacesChange}.md`))) throw new Error(`No contract change ${notePlacesChange}`);
+  const noteMomentsChange = "card-note-moments";
+  if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${noteMomentsChange}.md`))) throw new Error(`No contract change ${noteMomentsChange}`);
   // INF-3764: the board read without its closed rows, which the phone asks first once its home has it.
   const boardWithoutClosedChange = "board-without-closed";
   // INF-4239 piece 4: the phone draws an ask's masked fields, so its hello lists the change and the home sends Keep.
@@ -437,7 +442,7 @@ try {
     ktConst("connectionPath", contract.connection.path),
     ktConst("maxFrameBytes", contract.connection.maxFrameBytes),
     ...Object.entries({
-      frameParts: partsChange, cardAnnotations: annotationsChange, boardWithoutClosed: boardWithoutClosedChange,
+      frameParts: partsChange, cardAnnotations: annotationsChange, cardNotePlaces: notePlacesChange, cardNoteMoments: noteMomentsChange, boardWithoutClosed: boardWithoutClosedChange,
       secretsAsk: secretsAskChange, secretsBring: secretsBringChange, secretBringCardPrefix: bringCardPrefix,
       cardAnswerSkipped: answerSkippedChange, cardAnsweredByCrewmate: answeredByCrewmateChange, settingsCurrent: settingsCurrentChange,
       cardDrafts: cardDraftsChange, choiceAttachments: choiceAttachmentsChange, catchUpShown: catchUpShownChange,

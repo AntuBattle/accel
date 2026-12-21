@@ -260,6 +260,7 @@
   "phoneLookDark": "Тёмная",
   "phoneLookDevice": "Как на устройстве",
   "phoneLookLight": "Светлая",
+  "phoneMediaFrameFailed": "Не удалось прочитать кадр в этот момент.",
   "phoneMediaLoadingRecording": "Загрузка записи",
   "phoneMediaNextPicture": "Следующее изображение",
   "phoneMediaPicturePosition": {

@@ -3238,6 +3238,7 @@
 "phoneLookDark" = "深色";
 "phoneLookDevice" = "跟隨裝置";
 "phoneLookLight" = "淺色";
+"phoneMediaFrameFailed" = "無法讀取這一刻的畫面。";
 "phoneMediaLoadingRecording" = "正在載入錄製內容";
 "phoneMediaNextPicture" = "下一張圖片";
 "phoneMediaPlayAgain" = "再播一次";

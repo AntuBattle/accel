@@ -245,6 +245,7 @@
   "phoneLookDark": "深色",
   "phoneLookDevice": "跟随设备",
   "phoneLookLight": "浅色",
+  "phoneMediaFrameFailed": "无法读取这一刻的画面。",
   "phoneMediaLoadingRecording": "正在载入录制内容",
   "phoneMediaNextPicture": "下一张图片",
   "phoneMediaPicturePosition": {

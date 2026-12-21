@@ -1,13 +1,13 @@
 import { type Card, cardAnswersSchema, cardQuestionsSchema, isPlayableBody, splitSettleFacts, takesTaskFacts } from "../../../src/shared/cards";
-import { cardDataName, cardDataNames, demoSources, isReadableLogSource, logSources, playableSoundKind, soundSources, viewablePictures } from "../../../src/shared/cardPictures";
-import { ACTION_VALUE_MAX_BYTES, frameMessageSchema, frameRequestSchema, type FrameAnswers } from "../../../src/shared/plugins/bridge";
-import { FRAME_SANDBOX, frameCsp } from "../../../src/shared/plugins/containment";
+import { cardDataName, cardDataNames, demoSources, isDrawingSource, isReadableLogSource, logSources, playableSoundKind, soundSources, viewablePictures } from "../../../src/shared/cardPictures";
+import { ACTION_VALUE_MAX_BYTES, frameMessageSchema, frameRequestSchema, type FrameAnswers, type FrameMoment } from "../../../src/shared/plugins/bridge";
+import { cardRecordingSources, FRAME_SANDBOX, frameCsp } from "../../../src/shared/plugins/containment";
 import { buildFrameDocument, type FrameTheme } from "../../../src/shared/plugins/frameDocument";
 import { isSafeCardHref } from "../../../src/shared/linkify";
 import { taskKeysIn } from "../../../src/shared/taskKeys";
 import { cardBodyHtml, cardBodyMarkup, cardStylesheet, expandedStamp } from "../../../src/renderer/src/cards/prototypeSrcdoc";
-import { type CardNote, cardNoteSchema, cardNotesSchema } from "../../../src/shared/cardNotes";
-import { noteTarget, pickedNote } from "../../../src/shared/cardNoteTargets";
+import { type CardNote, cardNoteSchema, cardNotesSchema, markNumbers } from "../../../src/shared/cardNotes";
+import { noteTarget, notePartIn, pickedNote } from "../../../src/shared/cardNoteTargets";
 import { cardNavigationParts, type NavigationPart } from "../../../src/shared/cardParts";
 import { setCurrentLanguage } from "../../../src/shared/i18n/current";
 import { wordSaidBody } from "../../../src/shared/i18n/said";
@@ -26,7 +26,7 @@ declare global {
     webkit: { messageHandlers: { cardHost: NativeHost } };
     phoneCard: {
       mount(input: Input): Promise<void>; collect(): Promise<FrameAnswers>; theme(value: FrameTheme, colorTheme?: PhoneColorTheme): void; ping(seq: number): void;
-      annotate(state: Annotation): void; annotateSelection(): void; reveal(note: unknown): Promise<Revealed>;
+      annotate(state: Annotation): void; annotateSelection(): void; reveal(note: unknown): Promise<Revealed>; moments(state: Moments): void;
       question(ask: QuestionAsk): Promise<Questioned>; questionKey(key: string, shift: boolean): void;
       expanded(index: number, state: string): void; textScale(value: number): void; pressMoved(): void;
       fill(answers: unknown): boolean;
@@ -58,6 +58,11 @@ type Input = {
    * body each have theirs rebuilt once as the body first reports drawn (docs/android.md, "Home").
    */
   rebuildsAccessibility?: boolean;
+  /**
+   * Android's card page draws a card's recordings in place and takes a note at a moment of one, and names each picture's
+   * own note for a mark (docs/android.md, "Cards"). The iPhone's page sets none, so its frame keeps today's Play button.
+   */
+  recordings?: boolean; moments?: boolean; places?: boolean;
 } & CardReads;
 /**
  * INF-5531 piece 2: the live reads and views the open card's crewmate declared, which its body's own script may
@@ -71,6 +76,11 @@ type CardReads = { reads?: string[]; sql?: string[] };
  */
 /** `clear` drops the words selected in the body, as a text note just queued from them leaves no selection behind. */
 type Annotation = { mode: boolean; queued: unknown[]; current?: unknown; clear?: boolean };
+/**
+ * The notes the card holds at a moment of its recordings, as the native chrome has them: the queued ones and each sent
+ * reply's, whose numbers the reply that carried them gave. The frame hears each one's time and number alone.
+ */
+type Moments = { queued: unknown[]; sent: unknown[][] };
 /** Where a revealed note sits in the body, or why it cannot show. */
 type Revealed = { top: number; height: number } | "missing" | "unavailable";
 /**
@@ -95,6 +105,8 @@ let input: Input;
 let handedBack: { index: number; state: string } | undefined;
 let bodyDrawn = false;
 let linked: string[] = [];
+/** The moments the frame was last told, which a body drawn again hears at its start. */
+let heldMoments: FrameMoment[] = [];
 /** The body whose first drawing had this page's accessibility tree rebuilt (`rebuildsAccessibility`). */
 let rebuiltFor: string | undefined;
 /**
@@ -142,6 +154,26 @@ function declared(value: CardReads): FrameReadDeclaration {
   return { pluginId: "host", ...frameReads(value.reads ?? [], value.sql ?? []) };
 }
 
+/**
+ * The note a picture of a part of the card's body starts, in the identity the body's own pick gives it, or none where the
+ * frame named no part: the viewer marks a place on a picture and adds only its place and comment.
+ */
+function partNoteFor(start: number, kind: string, excerpt: string): CardNote | undefined {
+  if (!notes) return undefined;
+  return pickedNote({ picked: { start, kind, excerpt: excerpt.slice(0, 240) }, parts: notes.parts, source: notes.source, queued: [], originalToRendered: notes.toRendered });
+}
+/** A picture of the viewer's set with the note a mark on it begins, where the frame named its part. */
+function markable<T extends { src: string; alt: string; part?: number }>(picture: T): T & { note?: CardNote } {
+  if (picture.part === undefined) return picture;
+  const note = partNoteFor(picture.part, isDrawingSource(picture.src) ? "drawing" : "picture", picture.alt || "picture");
+  return note ? { ...picture, note } : picture;
+}
+/** The note a moment of a recording begins, from the recording's part and which of its pictures it is. */
+function momentNote(part: number, of: number | undefined, name: string): { note: CardNote; of?: number } | undefined {
+  const note = partNoteFor(part, "recording", name || "recording");
+  return note ? { note, ...(of !== undefined ? { of } : {}) } : undefined;
+}
+
 window.addEventListener("message", (event: MessageEvent) => {
   if (!frame || event.source !== frame.contentWindow) return;
   const parsed = frameMessageSchema.safeParse(event.data);
@@ -159,7 +191,9 @@ window.addEventListener("message", (event: MessageEvent) => {
     // A card that may still be answered plays its sound clips in the strip under its body, so the bridge draws their
     // Listen buttons there; a past card and a part's cover draw the caption alone (docs/card-authoring.md "Sound clips").
     // INF-7045: a card body's addresses written as words are links, as on the Mac.
-    send({ type: "keys", pictures: true, escape: false, expand: true, addresses: true, ...(input.readOnly || input.expanded ? {} : { sound: true }) });
+    send({ type: "keys", pictures: true, escape: false, expand: true, addresses: true, ...(input.readOnly || input.expanded ? {} : { sound: true }),
+      ...(input.recordings ? { recordings: true } : {}), ...(input.moments && !input.readOnly && !input.expanded ? { moments: true } : {}) });
+    if (input.moments) send({ type: "moments", moments: heldMoments });
     send({ type: "width", width: input.width });
     // A Text Size change while the body loaded reaches it before it draws.
     send({ type: "text-scale", scale });
@@ -231,7 +265,7 @@ window.addEventListener("message", (event: MessageEvent) => {
       // INF-3107: a tapped diagram comes as a picture of its own; a playable preview's drawings open
       // nothing from a tap, only when its own script asks (`inf.picture`).
       const set = viewablePictures(message.index, message.pictures, message.asked === true || !isPlayableBody(input.body));
-      if (set) void native({ type: "image", ...set }).catch(() => {});
+      if (set) void native({ type: "image", ...set, ...(input.places ? { pictures: set.pictures.map(markable) } : {}) }).catch(() => {});
       break;
     }
     case "expand":
@@ -242,7 +276,10 @@ window.addEventListener("message", (event: MessageEvent) => {
       break;
     case "demo":
       if (document.hasFocus() && navigator.userActivation.isActive && demoSources(input.body).has(message.src) && viewablePictures(0, [message.poster]))
-        void native({ type: "demo", src: message.src, poster: message.poster, caption: message.caption, play: message.play }).catch(() => {});
+        void native({ type: "demo", src: message.src, poster: message.poster, caption: message.caption, play: message.play,
+          ...(message.at !== undefined ? { at: message.at } : {}),
+          // A moment is noted only on the captain's own press of the player's Note, and only where native code takes one.
+          ...(message.note === true && input.moments && message.part !== undefined ? { note: momentNote(message.part, message.of, message.caption || message.poster.alt) } : {}) }).catch(() => {});
       break;
     // A sound clip plays in the native strip under the body: only a clip this card's body names, on the captain's own press.
     case "sound":
@@ -322,12 +359,19 @@ window.phoneCard = {
     notes = { parts: cardNavigationParts(drawn), source: cardBodyHtml(value.body), toRendered, queued: [] };
     pointing = false;
     selectionAsked = false;
+    heldMoments = [];
     // DOMParser is inert. Hash the script text the browser actually parses, never an event attribute.
     const body = cardBodyMarkup(drawn, cardBodyHtml(shown) === shown && !cover ? marks : []).html;
     const parsed = new DOMParser().parseFromString(body, "text/html");
     const scripts = Array.from(parsed.querySelectorAll("script:not([src])"), (script) => script.textContent ?? "");
     const hashes = await native({ type: "hash", scripts }) as string[];
-    const document = buildFrameDocument({ csp: `${frameCsp(hashes)}; base-uri 'none'; form-action 'none'`,
+    // Only a card's own recordings are named, each by its exact address, and only where this page plays them in place.
+    const recordings = value.recordings ? cardRecordingSources(body) : [];
+    // Android's WebView parses `app-frame://media/x.mp4` as a scheme and a path with no host, so a source naming the exact
+    // address matches nothing (pictures are allowed by the scheme alone for the same reason). The recordings are checked
+    // by `cardRecordingSources` and the scheme's own handler, which answers only a minted name in the card's namespace.
+    const policy = recordings.length > 0 ? frameCsp(hashes, undefined, recordings).replace(/media-src [^;]*/, "media-src app-frame:") : frameCsp(hashes);
+    const document = buildFrameDocument({ csp: `${policy}; base-uri 'none'; form-action 'none'`,
       theme: value.theme, style: `${cardStylesheet()}${phoneTextRule(scale)}${phonePressRule()}${phoneThemeRule(value.theme, value.colorTheme)}`, html: body });
     frame = window.document.createElement("iframe");
     frame.title = "Card body";
@@ -375,6 +419,24 @@ window.phoneCard = {
     if (!documentID) return;
     selectionAsked = true;
     send({ type: "annotate-selection", document: documentID });
+  },
+  moments(state) {
+    if (!notes || !input.moments) return;
+    const queued = cardNotesSchema.safeParse(state.queued);
+    const sent = state.sent.map((list) => cardNotesSchema.safeParse(list));
+    const held: FrameMoment[] = [];
+    const take = (list: readonly CardNote[], wasSent: boolean) => {
+      const numbers = markNumbers(list);
+      list.forEach((note, at) => {
+        const part = notePartIn(notes!.parts, note, notes!.toRendered);
+        if (note.place?.at === undefined || numbers[at] === undefined || part === undefined) return;
+        held.push({ part, ...(note.place.picture !== undefined ? { of: note.place.picture } : {}), at: note.place.at, number: numbers[at]!, ...(wasSent ? { sent: true as const } : {}) });
+      });
+    };
+    for (const list of sent) if (list.success) take(list.data, true);
+    if (queued.success) take(queued.data, false);
+    heldMoments = held;
+    if (documentID) send({ type: "moments", moments: held });
   },
   question(ask) {
     if (!documentID || !frame) return Promise.resolve("none");

@@ -44,7 +44,7 @@ import kotlin.math.min
  * restored on the computer.
  */
 @RunWith(AndroidJUnit4::class)
-class CardsMediaJourney : Journey() {
+class CardsMediaJourney : RevealingJourney() {
     // One test: the join link works once, so every step reads the one home the first step joined.
     @Test fun cardMediaAndBody() {
         launchFresh()
@@ -144,9 +144,14 @@ class CardsMediaJourney : Journey() {
     }
 
     private fun playTheDemo() {
-        reveal("the body's demo", By.text(DEMO), By.desc(DEMO)).click()
+        // The recording plays in the card (docs/android.md, "Home"), whose Full screen opens the sheet at the moment it left.
+        reveal("the card's player Play", By.text("Play")).click()
+        reveal("the player's end", By.text("Replay"), timeout = PLAYER_MS)
+        reveal("the player's Full screen", By.text("Full screen")).click()
         requireVisible(By.text(RECORDING_TITLE), "the recording sheet")
-        requireVisible(By.text(FINISHED), "The body's Play plays the recording to its end", PLAYER_MS)
+        // The toggle takes a press once the sheet has read the recording, which is when it reads Play.
+        requireVisible(By.res("recording-toggle").desc("Play"), "the sheet player ready to play", PLAYER_MS).click()
+        requireVisible(By.text(FINISHED), "The sheet plays the recording to its end", PLAYER_MS)
         tap(By.text(PLAY_AGAIN))
         assertTrue("Play again plays the recording once more\n${dump()}", waitForGone(By.text(FINISHED)))
         requireVisible(By.text(FINISHED), "The recording played to its end again", PLAYER_MS)
@@ -437,90 +442,12 @@ class CardsMediaJourney : Journey() {
         }
     }
 
-    private fun dp(value: Int): Int = (value * instrumentation.targetContext.resources.displayMetrics.density).toInt()
-
     /** One step towards the card whose page matches: true once it is on the stage. The pager's chevrons wrap. */
     private fun pageTo(column: BySelector): Boolean {
         if (exists(column)) return true
         runCatching { device.findObject(By.res("card-pager"))?.children?.lastOrNull { it.isClickable }?.click() }
         device.waitForIdle()
         return exists(column)
-    }
-
-    /**
-     * Finds what matches on the shown card, scrolling the card down and then up until it shows, and fails with the
-     * screen's contents. Something arriving later, such as an answer, is looked for again until `timeout`.
-     */
-    private fun reveal(why: String, vararg selectors: BySelector, timeout: Long = WAIT_MS): UiObject2 {
-        val deadline = SystemClock.uptimeMillis() + timeout
-        while (true) {
-            revealOrNull(selectors.toList())?.let { return it }
-            if (SystemClock.uptimeMillis() >= deadline) break
-            SystemClock.sleep(POLL_MS)
-        }
-        throw AssertionError("Never showed on the card: $why\n${dump()}")
-    }
-
-    /** A vertical scroll never pages the row, so the card is scrolled only up and down. */
-    private fun revealOrNull(selectors: List<BySelector>): UiObject2? {
-        onTheCard(selectors)?.let { return it }
-        for (direction in listOf(Direction.DOWN, Direction.UP)) {
-            for (step in 0 until MOST_SCROLLS) {
-                if (!scrollCard(direction)) break
-                onTheCard(selectors)?.let { return it }
-            }
-        }
-        return null
-    }
-
-    /**
-     * Scrolls the shown card half its height, true when the words on it moved. The drag runs slowly down the card's own
-     * edge, outside its body: Chromium sets a range input to wherever a touch lands, and a quick drag would fling.
-     */
-    private fun scrollCard(direction: Direction): Boolean {
-        val column = shownColumn() ?: return false
-        val bounds = column.visibleBounds
-        val before = shownWords(column)
-        val x = bounds.left + dp(6)
-        val low = bounds.top + bounds.height() * 3 / 4
-        val high = bounds.top + bounds.height() / 4
-        if (direction == Direction.DOWN) device.swipe(x, low, x, high, SCROLL_STEPS) else device.swipe(x, high, x, low, SCROLL_STEPS)
-        device.waitForIdle()
-        // A swipe that moved nothing sends no accessibility event, so waitForIdle returns at the lift, while the row's pager
-        // still settles the swipe's leftover fling (34 to 51 ms measured): a press in that window goes to the pager, which
-        // drags it along its own axis and leaves the card where it was. The next swipe starts after that settle.
-        SystemClock.sleep(SETTLE_MS)
-        return shownWords(shownColumn() ?: return false) != before
-    }
-
-    private fun shownWords(column: UiObject2): List<String> = runCatching {
-        column.findObjects(By.text(ANY_WORDS)).map { "${it.text}@${it.visibleBounds.top}" }
-    }.getOrDefault(emptyList())
-
-    /**
-     * The first match whose middle is inside the shown card. The body's web view is as tall as its page, so the page
-     * reports every part of the body on screen even when the card has scrolled it away; a tap there would miss.
-     */
-    private fun onTheCard(selectors: List<BySelector>): UiObject2? = runCatching {
-        val room = shownColumn()?.visibleBounds ?: Rect(0, 0, device.displayWidth, device.displayHeight)
-        selectors.asSequence().flatMap { device.findObjects(it).asSequence() }.firstOrNull { node ->
-            val bounds = node.visibleBounds
-            !bounds.isEmpty && room.contains(bounds.centerX(), bounds.centerY())
-        }
-    }.getOrNull()
-
-    /**
-     * The shown card's own column: the widest scroll view on the row. It is read by its class, since a column whose
-     * content still fits, such as one whose body has not drawn, reads as not scrollable.
-     */
-    private fun shownColumn(): UiObject2? = runCatching {
-        device.findObject(By.res("card-row"))?.findObjects(By.clazz("android.widget.ScrollView"))
-            ?.filter { it.resourceName != "card-row" }
-            ?.maxByOrNull { it.visibleBounds.width() }
-    }.getOrNull()
-
-    private fun toTop() {
-        for (step in 0 until MOST_SCROLLS) if (!scrollCard(Direction.UP)) break
     }
 
     /** The picture between the diagram viewer's title and its caption. */
@@ -599,15 +526,11 @@ class CardsMediaJourney : Journey() {
         const val REACH_CHANGE_MS = 40_000L
         const val PLAYER_MS = 15_000L
         const val LOG_MS = 20_000L
-        const val POLL_MS = 250L
         const val HELD_PRESS_MS = 1_500L
         const val TAP_HOLD_MS = 40L
         const val TAP_GAP_MS = 100L
         const val FLING_STEPS = 8
-        const val SCROLL_STEPS = 60
         /** About four times the row pager's longest measured settle after a vertical swipe's lift. */
-        const val SETTLE_MS = 200L
-        const val MOST_SCROLLS = 16
         const val INK_GAP = 0.5
 
         const val ACT = "inf:cards:act"
@@ -635,9 +558,7 @@ class CardsMediaJourney : Journey() {
         const val DAY_WORDS = "Chart for daylight sailing"
         const val NIGHT_WORDS = "Chart for night sailing"
 
-        val ANY_WORDS: Pattern = Pattern.compile("(?s).+")
         val LISTEN: Pattern = Pattern.compile("Listen.*")
-        val DEMO: Pattern = Pattern.compile("Play the demo, .*|Play · .*")
         val LOG_FIRST_BLOCK: Pattern = Pattern.compile("00001\\s+Measured the sample ferry arrival.*", Pattern.DOTALL)
     }
 }

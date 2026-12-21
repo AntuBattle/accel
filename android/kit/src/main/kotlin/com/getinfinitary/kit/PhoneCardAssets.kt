@@ -36,6 +36,69 @@ class PhoneCardAssets(
         return asset
     }
 
+    /** What an MP4 recording is to a player: its size and type. */
+    class Recording(val size: Long, val contentType: String)
+
+    /**
+     * The size and type of a card's MP4 recording by its served name, read from its first piece. A recording up to
+     * [RECORDING_BYTES] is read a piece at a time as a player asks for places in it ([readRecording]), never whole,
+     * so it takes the memory of a few pieces however long it runs.
+     */
+    suspend fun recordingOf(address: String): Recording {
+        val (host, name) = served(address) ?: throw PhoneError.InvalidReply
+        if (host != MEDIA || !name.endsWith(".mp4")) throw PhoneError.InvalidReply
+        recordings[name]?.let { return it }
+        block(name, 0)
+        return recordings.getValue(name)
+    }
+
+    /**
+     * Up to `length` bytes of the recording from `position` into `into` at `offset`, or -1 at its end. Each piece is
+     * asked once while it stays among the last [KEPT_PIECES] read, so a player's overlapping asks cost one read.
+     */
+    suspend fun readRecording(address: String, position: Long, into: ByteArray, offset: Int, length: Int): Int {
+        val size = recordingOf(address).size
+        if (position < 0 || length < 0) throw PhoneError.InvalidReply
+        if (position >= size) return -1
+        val name = served(address)!!.second
+        var copied = 0
+        var at = position
+        while (copied < length && at < size) {
+            val data = block(name, at / PIECE_BYTES)
+            val within = (at % PIECE_BYTES).toInt()
+            val count = minOf(length - copied, data.size - within)
+            if (count <= 0) throw PhoneError.InvalidReply
+            System.arraycopy(data, within, into, offset + copied, count)
+            copied += count
+            at += count
+        }
+        return copied
+    }
+
+    private val recordings = HashMap<String, Recording>()
+    private val pieces = object : LinkedHashMap<String, ByteArray>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ByteArray>) = size > KEPT_PIECES
+    }
+
+    /** Piece `index` of a recording, counted in [PIECE_BYTES], whose size must hold still from one piece to the next. */
+    private suspend fun block(name: String, index: Long): ByteArray {
+        val key = "$name#$index"
+        pieces[key]?.let { return it }
+        val part = read(PhoneCardRequest.`media`, listOf(JsonPrimitive(name), JsonPrimitive(index * PIECE_BYTES), JsonPrimitive(PIECE_BYTES)))
+        val total = part["size"].numeric ?: throw PhoneError.InvalidReply
+        if (total <= 0 || total > RECORDING_BYTES || total != Math.floor(total)) throw PhoneError.InvalidReply
+        val data = decode(part["data"]) ?: throw PhoneError.InvalidReply
+        val known = recordings[name]
+        if (known != null && known.size != total.toLong()) throw PhoneError.InvalidReply
+        if (index * PIECE_BYTES >= total.toLong() || data.size > PIECE_BYTES) throw PhoneError.InvalidReply
+        // Every piece but the last is whole: a short one in the middle would leave a hole the player reads as bytes.
+        val expected = minOf(PIECE_BYTES.toLong(), total.toLong() - index * PIECE_BYTES).toInt()
+        if (data.size != expected) throw PhoneError.InvalidReply
+        if (known == null) recordings[name] = Recording(total.toLong(), part["contentType"].text.orEmpty())
+        pieces[key] = data
+        return data
+    }
+
     /** A recording or sound clip, read in pieces of at most [PIECE_BYTES] whose size must hold still. */
     private suspend fun recording(name: String): Asset {
         val bytes = ByteArrayOutputStream()
@@ -98,11 +161,15 @@ class PhoneCardAssets(
     companion object {
         const val PIECE_BYTES = 1_048_576
         const val MEDIA_BYTES = 16 * 1024 * 1024
+        /** The most an MP4 recording a card's body plays holds, as the computer keeps it (`MAX_CARD_BODY_DEMO_BYTES`). */
+        const val RECORDING_BYTES = 1024L * 1024 * 1024
+        /** How many pieces of recordings stay in memory, so the most held is this many [PIECE_BYTES]. */
+        const val KEPT_PIECES = 8
         const val FILE_BYTES = 8 * 1024 * 1024
         const val CACHE_BYTES = 32 * 1024 * 1024
         const val DRAWING_PREFIX = "data:image/svg+xml;charset=utf-8,"
         private const val FONTS = "fonts"
-        private const val MEDIA = "media"
+        const val MEDIA = "media"
         private val FONT = Regex("^[a-z0-9-]+\\.woff2$")
         private val DATA = Regex("^[A-Za-z0-9_-]{1,64}-[0-9a-f]{32}\\.json$")
         private val FACE = Regex("app-frame://fonts/[a-z0-9-]+\\.woff2")

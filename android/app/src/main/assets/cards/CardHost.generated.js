@@ -234467,6 +234467,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     where: noteWhereSchema.optional()
   });
   const cardNotesSchema = array(cardNoteSchema);
+  function markNumbers(notes2) {
+    let next2 = 0;
+    return notes2.map((note) => note.place ? ++next2 : void 0);
+  }
   const cardReadsSchema = array(string().min(1).max(64)).max(64);
   const cardViewsSchema = array(string().min(1).max(64)).max(64);
   const cardLiveReadsShape = {
@@ -245056,6 +245060,9 @@ ${FRAME_KEYBOARD_SCRIPT}
   const RECORDING_PREFIX = `${APP_FRAME_SCHEME}://${CARD_MEDIA_HOST}/`;
   function isRecordingAddress(address) {
     return address.startsWith(RECORDING_PREFIX) && parseCardMediaFileName(address.slice(RECORDING_PREFIX.length))?.kind === "mp4";
+  }
+  function cardRecordingSources(html) {
+    return [...demoSources(html)].filter(isRecordingAddress);
   }
   frameCsp();
   frameCsp([], SRCDOC_FONT_SOURCE);
@@ -259518,6 +259525,7 @@ svg { ${pinned} }
   let handedBack;
   let bodyDrawn = false;
   let linked = [];
+  let heldMoments = [];
   let rebuiltFor;
   function rebuildAccessibility(element) {
     const was = element.getAttribute("aria-hidden");
@@ -259544,6 +259552,19 @@ svg { ${pinned} }
   function declared(value) {
     return { pluginId: "host", ...frameReads(value.reads ?? [], value.sql ?? []) };
   }
+  function partNoteFor(start, kind, excerpt) {
+    if (!notes) return void 0;
+    return pickedNote({ picked: { start, kind, excerpt: excerpt.slice(0, 240) }, parts: notes.parts, source: notes.source, queued: [], originalToRendered: notes.toRendered });
+  }
+  function markable(picture2) {
+    if (picture2.part === void 0) return picture2;
+    const note = partNoteFor(picture2.part, isDrawingSource(picture2.src) ? "drawing" : "picture", picture2.alt || "picture");
+    return note ? { ...picture2, note } : picture2;
+  }
+  function momentNote(part, of, name) {
+    const note = partNoteFor(part, "recording", name || "recording");
+    return note ? { note, ...of !== void 0 ? { of } : {} } : void 0;
+  }
   window.addEventListener("message", (event) => {
     if (!frame || event.source !== frame.contentWindow) return;
     const parsed = frameMessageSchema.safeParse(event.data);
@@ -259556,7 +259577,17 @@ svg { ${pinned} }
       void native({ type: "ready" }).catch(() => {
       });
       send({ type: "form", fill: cardAnswersSchema.parse(input.fill ?? []), readOnly: input.readOnly });
-      send({ type: "keys", pictures: true, escape: false, expand: true, addresses: true, ...input.readOnly || input.expanded ? {} : { sound: true } });
+      send({
+        type: "keys",
+        pictures: true,
+        escape: false,
+        expand: true,
+        addresses: true,
+        ...input.readOnly || input.expanded ? {} : { sound: true },
+        ...input.recordings ? { recordings: true } : {},
+        ...input.moments && !input.readOnly && !input.expanded ? { moments: true } : {}
+      });
+      if (input.moments) send({ type: "moments", moments: heldMoments });
       send({ type: "width", width: input.width });
       send({ type: "text-scale", scale });
       if (linked.length > 0) send({ type: "tasks", keys: linked });
@@ -259651,7 +259682,7 @@ svg { ${pinned} }
       case "image": {
         if (!document.hasFocus() || !navigator.userActivation.isActive) return;
         const set = viewablePictures(message.index, message.pictures, message.asked === true || !isPlayableBody(input.body));
-        if (set) void native({ type: "image", ...set }).catch(() => {
+        if (set) void native({ type: "image", ...set, ...input.places ? { pictures: set.pictures.map(markable) } : {} }).catch(() => {
         });
         break;
       }
@@ -259662,7 +259693,16 @@ svg { ${pinned} }
         break;
       case "demo":
         if (document.hasFocus() && navigator.userActivation.isActive && demoSources(input.body).has(message.src) && viewablePictures(0, [message.poster]))
-          void native({ type: "demo", src: message.src, poster: message.poster, caption: message.caption, play: message.play }).catch(() => {
+          void native({
+            type: "demo",
+            src: message.src,
+            poster: message.poster,
+            caption: message.caption,
+            play: message.play,
+            ...message.at !== void 0 ? { at: message.at } : {},
+            // A moment is noted only on the captain's own press of the player's Note, and only where native code takes one.
+            ...message.note === true && input.moments && message.part !== void 0 ? { note: momentNote(message.part, message.of, message.caption || message.poster.alt) } : {}
+          }).catch(() => {
           });
         break;
       // A sound clip plays in the native strip under the body: only a clip this card's body names, on the captain's own press.
@@ -259755,12 +259795,15 @@ svg { ${pinned} }
       notes = { parts: cardNavigationParts(drawn), source: cardBodyHtml(value.body), toRendered, queued: [] };
       pointing = false;
       selectionAsked = false;
+      heldMoments = [];
       const body = cardBodyMarkup(drawn, cardBodyHtml(shown) === shown && !cover ? marks : []).html;
       const parsed = new DOMParser().parseFromString(body, "text/html");
       const scripts = Array.from(parsed.querySelectorAll("script:not([src])"), (script) => script.textContent ?? "");
       const hashes = await native({ type: "hash", scripts });
+      const recordings = value.recordings ? cardRecordingSources(body) : [];
+      const policy = recordings.length > 0 ? frameCsp(hashes, void 0, recordings).replace(/media-src [^;]*/, "media-src app-frame:") : frameCsp(hashes);
       const document2 = buildFrameDocument({
-        csp: `${frameCsp(hashes)}; base-uri 'none'; form-action 'none'`,
+        csp: `${policy}; base-uri 'none'; form-action 'none'`,
         theme: value.theme,
         style: `${cardStylesheet()}${phoneTextRule(scale)}${phonePressRule()}${phoneThemeRule(value.theme, value.colorTheme)}`,
         html: body
@@ -259825,6 +259868,24 @@ svg { ${pinned} }
       if (!documentID) return;
       selectionAsked = true;
       send({ type: "annotate-selection", document: documentID });
+    },
+    moments(state) {
+      if (!notes || !input.moments) return;
+      const queued = cardNotesSchema.safeParse(state.queued);
+      const sent = state.sent.map((list) => cardNotesSchema.safeParse(list));
+      const held = [];
+      const take = (list, wasSent) => {
+        const numbers = markNumbers(list);
+        list.forEach((note, at) => {
+          const part = notePartIn(notes.parts, note, notes.toRendered);
+          if (note.place?.at === void 0 || numbers[at] === void 0 || part === void 0) return;
+          held.push({ part, ...note.place.picture !== void 0 ? { of: note.place.picture } : {}, at: note.place.at, number: numbers[at], ...wasSent ? { sent: true } : {} });
+        });
+      };
+      for (const list of sent) if (list.success) take(list.data, true);
+      if (queued.success) take(queued.data, false);
+      heldMoments = held;
+      if (documentID) send({ type: "moments", moments: held });
     },
     question(ask) {
       if (!documentID || !frame) return Promise.resolve("none");

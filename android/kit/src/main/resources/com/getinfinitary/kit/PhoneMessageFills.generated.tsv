@@ -3359,6 +3359,7 @@ phoneJoinYourComputer
 phoneLookDark		
 phoneLookDevice		
 phoneLookLight		
+phoneMediaFrameFailed		
 phoneMediaLoadingRecording		
 phoneMediaNextPicture		
 phoneMediaPicturePosition	count,position	count

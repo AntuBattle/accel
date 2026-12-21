@@ -250,6 +250,7 @@
   "phoneLookDark": "Dark",
   "phoneLookDevice": "Device",
   "phoneLookLight": "Light",
+  "phoneMediaFrameFailed": "The frame at this moment could not be read.",
   "phoneMediaLoadingRecording": "Loading recording",
   "phoneMediaNextPicture": "Next picture",
   "phoneMediaPicturePosition": {

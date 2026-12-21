@@ -88,6 +88,10 @@ export const ANDROID_PARTS = [
   { name: "cards-form", test: "com.getinfinitary.app.journeys.CardsFormJourney", iphone: "cards-form" },
   { name: "talk-tasks", test: "com.getinfinitary.app.journeys.TalkTasksJourney", iphone: "talk-tasks", devices: ["tablet"], why: "a tablet's natural pose is the wide layout, where Home counts a new card beside its pager, and on its side the strip comes back with the notice" },
   { name: "cards-media", test: "com.getinfinitary.app.journeys.CardsMediaJourney", iphone: "cards-media" },
+  // The captain's video and notes on a card, built for Android first (the iPhone waits on Xcode): the shared bridge
+  // player fed by byte range, and a finger's box on a picture or a frame of the recording.
+  { name: "cards-video", test: "com.getinfinitary.app.journeys.CardsVideoJourney" },
+  { name: "cards-marks", test: "com.getinfinitary.app.journeys.CardsMarksJourney" },
   { name: "cards-top-bar", test: "com.getinfinitary.app.journeys.CardsTopBarJourney", iphone: "cards-top-bar" },
   { name: "cards-revised-scroll", test: "com.getinfinitary.app.journeys.CardsRevisedScrollJourney", iphone: "cards-revised-scroll" },
   { name: "cards-merge", test: "com.getinfinitary.app.journeys.CardsMergeJourney", iphone: "cards-merge" },

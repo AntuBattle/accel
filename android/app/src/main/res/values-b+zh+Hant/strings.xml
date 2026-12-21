@@ -3607,6 +3607,7 @@
     <string name="phoneLookDark">深色</string>
     <string name="phoneLookDevice">跟隨裝置</string>
     <string name="phoneLookLight">淺色</string>
+    <string name="phoneMediaFrameFailed">無法讀取這一刻的畫面。</string>
     <string name="phoneMediaLoadingRecording">正在載入錄製內容</string>
     <string name="phoneMediaNextPicture">下一張圖片</string>
     <plurals name="phoneMediaPicturePosition">

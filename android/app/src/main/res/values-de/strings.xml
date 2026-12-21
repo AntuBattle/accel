@@ -3729,6 +3729,7 @@
     <string name="phoneLookDark">Dunkel</string>
     <string name="phoneLookDevice">Gerät</string>
     <string name="phoneLookLight">Hell</string>
+    <string name="phoneMediaFrameFailed">Das Bild an dieser Stelle konnte nicht gelesen werden.</string>
     <string name="phoneMediaLoadingRecording">Aufnahme wird geladen</string>
     <string name="phoneMediaNextPicture">Nächstes Bild</string>
     <plurals name="phoneMediaPicturePosition">
