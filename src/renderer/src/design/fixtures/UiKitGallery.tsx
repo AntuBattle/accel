@@ -60,9 +60,9 @@ export const STAGE_ONLY_EXPORTS: readonly string[] = [
  * Library exports that draw nothing of their own, so there is nothing to
  * compare inside and outside a panel: the task status words, the shared
  * grouping, the keyboard's focus ring and the in-place reveal a panel that
- * draws tasks uses beside `TaskStatusMark` (FI3-1014 piece 6), the
- * app's own words for a task's search, a feed line's age and Drop task's
- * question (piece 7), the overflow-title helpers a panel may use, and what
+ * draws tasks uses beside `TaskStatusMark` (FI3-1014 piece 6), how the
+ * app folds and matches a task's search words, a feed line's age and Drop
+ * task's question (piece 7), the overflow-title helpers a panel may use, and what
  * an automation rule says, which Settings and the Automation panel share.
  * The blocked-by and wait projections and the shared minute clock draw nothing themselves.
  * The pin button's Pin and Unpin words, and which pinned work is past the board's week, draw nothing.
@@ -85,6 +85,8 @@ export const HELPER_EXPORTS: readonly string[] = [
   "dropWaitingLine",
   "feedRelativeAge",
   "foldForSearch",
+  "matchesEveryWord",
+  "searchWords",
   "listEdges",
   "NOW_GROUPS",
   "NOW_GROUP_LABELS",

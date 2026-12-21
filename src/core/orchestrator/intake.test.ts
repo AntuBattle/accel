@@ -686,6 +686,9 @@ describe("new work", () => {
     expect(h.tasks.get(carded.id)?.status).toBe("open");
 
     h.supervisor.closeCard(cardId, { kind: "firstmate" });
+    // The first sweep serves the goal check and the next one closes it.
+    await h.supervisor.watch.sweepGates(Date.now());
+    expect(h.tasks.get(carded.id)?.status).toBe("open");
     await h.supervisor.watch.sweepGates(Date.now());
     expect(h.tasks.get(carded.id)).toMatchObject({ status: "done", closedReason: "finished" });
   });
