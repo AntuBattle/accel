@@ -690,10 +690,7 @@ export function cardPushFor(
       payload: readsKinds(reads, legacyCardSnapshot(frame.payload, reads)),
     });
   }
-  if (
-    !carriesFileKinds(entry.channel) ||
-    !(text.includes('"kind"') || text.includes('"demo"'))
-  )
+  if (!carriesFileKinds(entry.channel) || !(text.includes('"kind"') || text.includes('"demo"')))
     return text;
   const frame = JSON.parse(text);
   return JSON.stringify({ ...frame, payload: readsKinds(reads, frame.payload) });
