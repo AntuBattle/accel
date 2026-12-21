@@ -837,9 +837,10 @@ it("keeps the full authoring and handoff sources word for word", () => {
   // INF-13270's approved plan (the captain's "Approve and build") names any loss beside a change's gain, and has a card recommending for or against a change
   // say how serious the problem is and what people would notice, lose or risk.
   // Accel's visible-brand rename (accel/rebrand.ts) names the app Accel in a preview's look sentence.
+  // INA-36 (#13, the captain's INA-28 ask) adds the crew's rule picking a demo, a whole video, a recorded page, a replay part or a still.
   const hash = (text: string) => createHash("sha256").update(text).digest("hex");
   expect(hash(CARD_AUTHORING)).toBe(
-    "e5d2d4c01db55ab03f5c7f61b91f54fbc9ca9b038be78784589efe62ffa926bc",
+    "4120d28fe42e447bbc0b94c2e3889fa27346b97f9cd70fb41245e5cfb316163a",
   );
   // INF-416 piece H drops HANDOFF's restatement of reading the saved plan by key; the core still says it.
   // INF-976 widens the first mate's check before a start to filing, read off the built-on work.
