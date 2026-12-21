@@ -53,9 +53,7 @@ export const notePlaceSchema = z
       .max(NOTE_PLACE_LINES_MAX)
       .optional(),
   })
-  .refine(
-    (place) => place.box !== undefined || place.lines !== undefined || place.at !== undefined,
-  )
+  .refine((place) => place.box !== undefined || place.lines !== undefined || place.at !== undefined)
   // A recording's name means nothing without the moment it is noted at.
   .refine((place) => place.recording === undefined || place.at !== undefined);
 export type NotePlace = z.infer<typeof notePlaceSchema>;

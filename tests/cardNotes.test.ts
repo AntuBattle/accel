@@ -7,8 +7,8 @@ import {
   momentClock,
   NOTE_LINE_POINTS_MAX,
   NOTE_MOMENT_MS_MAX,
-  NOTE_RECORDING_NAME_MAX,
   NOTE_PLACE_LINES_MAX,
+  NOTE_RECORDING_NAME_MAX,
   type NotePlace,
   noteTexts,
   PAGE_NOTE_KEY,
@@ -242,12 +242,16 @@ describe("a note at a moment of a card's recording (INA-28 moment-notes)", () =>
     place: { ...FRAME, ...place } as NotePlace,
   });
   const refused = (place: object) =>
-    !cardNotesSchema.safeParse([{ ...momentNote({ at: 42_000 }, ""), place: { ...FRAME, ...place } }])
-      .success;
+    !cardNotesSchema.safeParse([
+      { ...momentNote({ at: 42_000 }, ""), place: { ...FRAME, ...place } },
+    ]).success;
 
   it("holds a moment alone, or with a box, and refuses a time out of bounds or a name with no time", () => {
     const box = { x: 40, y: 133, width: 47, height: 18 };
-    const notes = [momentNote({ at: 42_000 }, "Why this page?"), momentNote({ at: 42_000, box }, "")];
+    const notes = [
+      momentNote({ at: 42_000 }, "Why this page?"),
+      momentNote({ at: 42_000, box }, ""),
+    ];
     expect(cardNotesSchema.parse(notes)).toEqual(notes);
     expect(refused({ at: 0 })).toBe(false);
     expect(refused({ at: NOTE_MOMENT_MS_MAX })).toBe(false);

@@ -1668,7 +1668,9 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
             void momentSet(demo, poster, Math.round(seconds * 1000)).then((frame) => {
               if (frame)
                 setViewer((open) =>
-                  open === viewing ? { ...viewing, ...frame, demo: undefined, pointAt: true } : open,
+                  open === viewing
+                    ? { ...viewing, ...frame, demo: undefined, pointAt: true }
+                    : open,
                 );
             });
           }}

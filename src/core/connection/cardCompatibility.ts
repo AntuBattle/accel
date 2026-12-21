@@ -170,7 +170,9 @@ function withoutPlaces(
 ): Record<string, unknown> {
   const marks = markNumbers(notes);
   const folds = (note: CardNote) =>
-    momentsOnly ? note.place?.at !== undefined : note.place !== undefined || note.page !== undefined;
+    momentsOnly
+      ? note.place?.at !== undefined
+      : note.place !== undefined || note.page !== undefined;
   const plain = notes.filter((note) => !folds(note));
   const folded = notes.flatMap((note, index) =>
     folds(note) ? [noteText(note, marks[index])] : [],

@@ -23,7 +23,8 @@ export function usePlacesHome(): boolean {
 export function useMomentsHome(): boolean {
   return useShellStore(
     (s) =>
-      s.thisMac?.role !== "view" || (s.thisMac.notePlaces === true && s.thisMac.noteMoments === true),
+      s.thisMac?.role !== "view" ||
+      (s.thisMac.notePlaces === true && s.thisMac.noteMoments === true),
   );
 }
 

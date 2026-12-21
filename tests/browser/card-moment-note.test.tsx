@@ -89,18 +89,24 @@ test("a frame of a recording is noted by keys: N keeps its moment alone, a box k
   await userEvent.fill(comment, "Why this page?");
   await userEvent.keyboard("{Enter}");
   await expect.poll(() => useShellStore.getState().replyNotes[card.id]?.length).toBe(1);
-  expect(document.querySelector("[data-picture-marks]")?.getAttribute("data-picture-marks")).toBe("");
+  expect(document.querySelector("[data-picture-marks]")?.getAttribute("data-picture-marks")).toBe(
+    "",
+  );
 
   // The box tool marks the same frame: the keys move a box, Enter writes its note, and the
   // moment rides with the mark and takes the next number.
-  await userEvent.click(document.querySelector<HTMLElement>("[data-viewer-point-at]") as HTMLElement);
+  await userEvent.click(
+    document.querySelector<HTMLElement>("[data-viewer-point-at]") as HTMLElement,
+  );
   await expect.poll(pressed).toBe("true");
   await userEvent.keyboard("{ArrowRight}{Enter}");
   await expect.element(comment).toBeVisible();
   const marked = useShellStore.getState().annotationPick?.note;
   expect(marked?.place).toMatchObject({ ...FRAME, ...MOMENT });
   expect(marked?.place?.box).toBeDefined();
-  expect(markNumbers([...(useShellStore.getState().replyNotes[card.id] ?? []), marked as CardNote])).toEqual([1, 2]);
+  expect(
+    markNumbers([...(useShellStore.getState().replyNotes[card.id] ?? []), marked as CardNote]),
+  ).toEqual([1, 2]);
 
   await userEvent.keyboard("{Escape}");
   root.unmount();

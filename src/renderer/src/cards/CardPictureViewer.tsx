@@ -143,10 +143,7 @@ export function CardPictureViewer({
     const numbers = markNumbers(notes);
     const writing = pick !== null && here(pick.note);
     const marks: DrawnMark[] = notes.flatMap((note, at) =>
-      here(note) &&
-      note.place &&
-      placeMarked(note.place) &&
-      !(writing && sameNote(note, pick.note))
+      here(note) && note.place && placeMarked(note.place) && !(writing && sameNote(note, pick.note))
         ? [
             {
               number: numbers[at] as number,
