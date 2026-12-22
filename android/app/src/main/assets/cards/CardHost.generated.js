@@ -69224,6 +69224,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Stopped: nothing under it went ahead`;
   }
+  function feedCrewCommandStopped(input2) {
+    const used = input2.used;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُوقف أمر من أوامر الطاقم استخدم ${used} GB: الذاكرة المتاحة قليلة`;
+      case "de":
+        return `Befehl der Crew mit ${used} GB gestoppt: Arbeitsspeicher wurde knapp`;
+      case "es":
+        return `Se detuvo un comando de la tripulación que usaba ${used} GB: quedaba poca memoria`;
+      case "fr":
+        return `Commande de l’équipage utilisant ${used} Go arrêtée : la mémoire venait à manquer`;
+      case "ja":
+        return `${used} GB を使っていたクルーのコマンドを停止：メモリ不足`;
+      case "ko":
+        return `${used} GB를 사용하던 크루 명령 중지: 메모리 부족`;
+      case "pt-BR":
+        return `Comando da tripulação usando ${used} GB interrompido: a memória ficou pouca`;
+      case "ru":
+        return `Остановлена команда экипажа, занимавшая ${used} ГБ: не хватало памяти`;
+      case "vi":
+        return `Đã dừng một lệnh của đội đang dùng ${used} GB: sắp hết bộ nhớ`;
+      case "zh-Hans":
+        return `已停止船员的一条命令，它占用了 ${used} GB：内存不足`;
+      case "zh-Hant":
+        return `已停止船員的一個指令，它佔用了 ${used} GB：記憶體不足`;
+      case "en-XA":
+        return `[Šţöþþéð á çŕéŵ çöɱɱáñð ţĥáţ ûšéð ${used} ĜƁ: ɱéɱöŕý ŕáñ šĥöŕţ ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stopped a crew command that used ‬${used}‮ GB: memory ran short‬`;
+    }
+    return `Stopped a crew command that used ${used} GB: memory ran short`;
+  }
   function feedDeliveryBatched() {
     switch (currentLanguage()) {
       case "ar":
@@ -69924,6 +69956,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Handed to your first mate, which does it with its own tools‬`;
     }
     return `Handed to your first mate, which does it with its own tools`;
+  }
+  function feedHeavyRunStoppedOverAsk(input2) {
+    const asked = input2.asked;
+    const used = input2.used;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُوقف تشغيل ثقيل استخدم ${used} GB بعد أن طلب ${asked} GB`;
+      case "de":
+        return `Aufwendigen Lauf mit ${used} GB gestoppt: angefragt waren ${asked} GB`;
+      case "es":
+        return `Se detuvo una ejecución pesada que usaba ${used} GB y pidió ${asked} GB`;
+      case "fr":
+        return `Exécution lourde utilisant ${used} Go arrêtée : elle avait demandé ${asked} Go`;
+      case "ja":
+        return `${asked} GB を要求して ${used} GB を使った重い実行を停止`;
+      case "ko":
+        return `${asked} GB를 요청하고 ${used} GB를 사용한 무거운 실행 중지`;
+      case "pt-BR":
+        return `Execução pesada usando ${used} GB interrompida: ela pediu ${asked} GB`;
+      case "ru":
+        return `Остановлен тяжёлый запуск: занял ${used} ГБ, запрошено ${asked} ГБ`;
+      case "vi":
+        return `Đã dừng một tác vụ nặng dùng ${used} GB trong khi yêu cầu ${asked} GB`;
+      case "zh-Hans":
+        return `已停止一次繁重运行：占用 ${used} GB，申请的是 ${asked} GB`;
+      case "zh-Hant":
+        return `已停止一次繁重執行：佔用 ${used} GB，申請的是 ${asked} GB`;
+      case "en-XA":
+        return `[Šţöþþéð á ĥéáṽý ŕûñ ţĥáţ ûšéð ${used} ĜƁ áñð ášķéð ƒöŕ ${asked} ĜƁ ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stopped a heavy run that used ‬${used}‮ GB and asked for ‬${asked}‮ GB‬`;
+    }
+    return `Stopped a heavy run that used ${used} GB and asked for ${asked} GB`;
+  }
+  function feedHeavyRunStoppedShort(input2) {
+    const asked = input2.asked;
+    const used = input2.used;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُوقف تشغيل ثقيل استخدم ${used} GB من أصل ${asked} GB طلبها: الذاكرة المتاحة قليلة`;
+      case "de":
+        return `Aufwendigen Lauf mit ${used} von angefragten ${asked} GB gestoppt: Arbeitsspeicher wurde knapp`;
+      case "es":
+        return `Se detuvo una ejecución pesada que usaba ${used} GB de los ${asked} GB pedidos: quedaba poca memoria`;
+      case "fr":
+        return `Exécution lourde utilisant ${used} Go sur les ${asked} Go demandés arrêtée : la mémoire venait à manquer`;
+      case "ja":
+        return `要求した ${asked} GB のうち ${used} GB を使っていた重い実行を停止：メモリ不足`;
+      case "ko":
+        return `요청한 ${asked} GB 중 ${used} GB를 사용하던 무거운 실행 중지: 메모리 부족`;
+      case "pt-BR":
+        return `Execução pesada usando ${used} GB dos ${asked} GB pedidos interrompida: a memória ficou pouca`;
+      case "ru":
+        return `Остановлен тяжёлый запуск, занимавший ${used} ГБ из запрошенных ${asked} ГБ: не хватало памяти`;
+      case "vi":
+        return `Đã dừng một tác vụ nặng đang dùng ${used} GB trong ${asked} GB đã yêu cầu: sắp hết bộ nhớ`;
+      case "zh-Hans":
+        return `已停止一次繁重运行：占用了所申请 ${asked} GB 中的 ${used} GB，内存不足`;
+      case "zh-Hant":
+        return `已停止一次繁重執行：佔用了所申請 ${asked} GB 中的 ${used} GB，記憶體不足`;
+      case "en-XA":
+        return `[Šţöþþéð á ĥéáṽý ŕûñ ţĥáţ ûšéð ${used} ĜƁ öƒ ţĥé ${asked} ĜƁ îţ ášķéð ƒöŕ: ɱéɱöŕý ŕáñ šĥöŕţ ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stopped a heavy run that used ‬${used}‮ GB of the ‬${asked}‮ GB it asked for: memory ran short‬`;
+    }
+    return `Stopped a heavy run that used ${used} GB of the ${asked} GB it asked for: memory ran short`;
   }
   function feedMerged() {
     switch (currentLanguage()) {
@@ -222803,6 +222901,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedComputerWorkOn,
     feedContainerFinished,
     feedContainerStopped,
+    feedCrewCommandStopped,
     feedDeliveryBatched,
     feedDeliveryInPlace,
     feedDeliveryLocal,
@@ -222825,6 +222924,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedFirstmateStepFiledWhy,
     feedGuidanceKeepsPlace,
     feedHandedToFirstmate,
+    feedHeavyRunStoppedOverAsk,
+    feedHeavyRunStoppedShort,
     feedMerged,
     feedMergesOnItsOwn,
     feedModelCreditsRanOut,
@@ -229174,6 +229275,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedComputerWorkOn": ["name", "where"],
     "feedContainerFinished": [],
     "feedContainerStopped": [],
+    "feedCrewCommandStopped": ["used"],
     "feedDeliveryBatched": [],
     "feedDeliveryInPlace": [],
     "feedDeliveryLocal": [],
@@ -229196,6 +229298,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedFirstmateStepFiledWhy": ["change", "why"],
     "feedGuidanceKeepsPlace": ["task"],
     "feedHandedToFirstmate": [],
+    "feedHeavyRunStoppedOverAsk": ["asked", "used"],
+    "feedHeavyRunStoppedShort": ["asked", "used"],
     "feedMerged": [],
     "feedMergesOnItsOwn": [],
     "feedModelCreditsRanOut": [],
@@ -250674,13 +250778,28 @@ ${startersHtml()}`;
   const computerLoadReadingSchema = loadSnapshotSchema.extend({
     status: _enum(["fresh", "unknown"])
   });
-  const LOAD_ENDINGS = ["released", "cancelled", "left", "lapsed", "refused"];
+  const LOAD_ENDINGS = [
+    "released",
+    "cancelled",
+    "left",
+    "lapsed",
+    "refused",
+    "stopped"
+  ];
   const wholeSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+  const LOAD_STOP_REASONS = ["over-ask", "memory-short"];
+  const loadStopSchema = object({
+    why: _enum(LOAD_STOP_REASONS),
+    usedBytes: wholeSchema
+  });
   const loadEndedRunSchema = object({
     id: string().uuid(),
     taskId: string().min(1),
     how: _enum(LOAD_ENDINGS),
-    demand: loadDemandSchema,
+    /** Absent for a stopped command that never joined the line, which declared nothing. */
+    demand: loadDemandSchema.optional(),
+    /** Why the line stopped it, when it did (`load-run-stopped.md`). */
+    stopped: loadStopSchema.optional(),
     /** The highest summed resident memory its readings measured while it ran; absent when none did. */
     peakBytes: wholeSchema.optional(),
     /** How many readings measured it running; 0 when none did. */

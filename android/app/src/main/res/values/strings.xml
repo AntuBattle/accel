@@ -2236,6 +2236,7 @@
     <string name="feedComputerWorkOn">%1$s can take work again.%2$s</string>
     <string name="feedContainerFinished">Done: everything under it is finished</string>
     <string name="feedContainerStopped">Stopped: nothing under it went ahead</string>
+    <string name="feedCrewCommandStopped">Stopped a crew command that used %1$s GB: memory ran short</string>
     <string name="feedDeliveryBatched">batched pull request</string>
     <string name="feedDeliveryInPlace">built in place</string>
     <string name="feedDeliveryLocal">merged locally</string>
@@ -2258,6 +2259,8 @@
     <string name="feedFirstmateStepFiledWhy">Filed for your first mate when %1$s merged, as its merge card listed: %2$s</string>
     <string name="feedGuidanceKeepsPlace">Your merge of \"%1$s\" is kept, and its change keeps its place. It merges once its crewmate says your newer words leave the work you approved as it was.</string>
     <string name="feedHandedToFirstmate">Handed to your first mate, which does it with its own tools</string>
+    <string name="feedHeavyRunStoppedOverAsk">Stopped a heavy run that used %2$s GB and asked for %1$s GB</string>
+    <string name="feedHeavyRunStoppedShort">Stopped a heavy run that used %2$s GB of the %1$s GB it asked for: memory ran short</string>
     <string name="feedMerged">Merged</string>
     <string name="feedMergesOnItsOwn">merges on its own</string>
     <string name="feedModelCreditsRanOut">this model needs extra usage, and it is used up - it goes on once extra usage has room again or the plan resets</string>

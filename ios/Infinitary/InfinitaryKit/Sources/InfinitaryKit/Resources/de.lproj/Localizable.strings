@@ -1921,6 +1921,7 @@
 "feedComputerWorkOn" = "%1$@ kann wieder Arbeit übernehmen.%2$@";
 "feedContainerFinished" = "Erledigt: Alles darunter ist abgeschlossen";
 "feedContainerStopped" = "Gestoppt: Nichts darunter wurde weitergeführt";
+"feedCrewCommandStopped" = "Befehl der Crew mit %1$@ GB gestoppt: Arbeitsspeicher wurde knapp";
 "feedDeliveryBatched" = "gebündelter Pull Request";
 "feedDeliveryInPlace" = "direkt im Ordner gebaut";
 "feedDeliveryLocal" = "lokal zusammengeführt";
@@ -1943,6 +1944,8 @@
 "feedFirstmateStepFiledWhy" = "Für deinen ersten Offizier angelegt, als %1$@ zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte: %2$@";
 "feedGuidanceKeepsPlace" = "Dein Zusammenführen von „%1$@“ bleibt bestehen, und seine Änderung behält ihren Platz. Sie wird zusammengeführt, sobald sein Crewmitglied sagt, dass deine neueren Worte die genehmigte Arbeit unverändert lassen.";
 "feedHandedToFirstmate" = "An deinen ersten Offizier übergeben, der sie mit seinen eigenen Werkzeugen erledigt";
+"feedHeavyRunStoppedOverAsk" = "Aufwendigen Lauf mit %2$@ GB gestoppt: angefragt waren %1$@ GB";
+"feedHeavyRunStoppedShort" = "Aufwendigen Lauf mit %2$@ von angefragten %1$@ GB gestoppt: Arbeitsspeicher wurde knapp";
 "feedMerged" = "Zusammengeführt";
 "feedMergesOnItsOwn" = "führt selbst zusammen";
 "feedModelCreditsRanOut" = "dieses Modell braucht zusätzliche Nutzung, und die ist aufgebraucht - es geht weiter, sobald die zusätzliche Nutzung wieder Raum hat oder der Tarif zurückgesetzt wird";

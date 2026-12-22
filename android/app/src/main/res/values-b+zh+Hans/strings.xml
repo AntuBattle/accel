@@ -2158,6 +2158,7 @@
     <string name="feedComputerWorkOn">%1$s 可以重新接工作了。%2$s</string>
     <string name="feedContainerFinished">完成：其下的所有任务都已结束</string>
     <string name="feedContainerStopped">已停止：其下没有任何任务继续</string>
+    <string name="feedCrewCommandStopped">已停止船员的一条命令，它占用了 %1$s GB：内存不足</string>
     <string name="feedDeliveryBatched">批量拉取请求</string>
     <string name="feedDeliveryInPlace">就地构建</string>
     <string name="feedDeliveryLocal">本地合并</string>
@@ -2180,6 +2181,8 @@
     <string name="feedFirstmateStepFiledWhy">%1$s 合并时，按其合并卡片所列，记为大副的任务：%2$s</string>
     <string name="feedGuidanceKeepsPlace">你对“%1$s”的合并仍然保留，它的改动也保留原位。等船员说你的新话不改变你批准的工作后，它就会合并。</string>
     <string name="feedHandedToFirstmate">已交给大副，由大副用自己的工具完成</string>
+    <string name="feedHeavyRunStoppedOverAsk">已停止一次繁重运行：占用 %2$s GB，申请的是 %1$s GB</string>
+    <string name="feedHeavyRunStoppedShort">已停止一次繁重运行：占用了所申请 %1$s GB 中的 %2$s GB，内存不足</string>
     <string name="feedMerged">已合并</string>
     <string name="feedMergesOnItsOwn">自动合并</string>
     <string name="feedModelCreditsRanOut">这个模型需要额外用量，而它已用完 - 额外用量重新有余量或套餐重置后会继续</string>

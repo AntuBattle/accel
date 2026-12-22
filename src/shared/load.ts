@@ -86,13 +86,32 @@ export type ComputerLoadReading = z.infer<typeof computerLoadReadingSchema>;
  * `cancelled` when its task cancelled it, `left` when it left before its
  * wrapper was told to start it (its caller or group ended, or its task moved,
  * while it waited or before its wrapper collected its admission), `lapsed`
- * when it left while its admission had lapsed uncollected, and `refused` when
- * it could never fit its computer.
+ * when it left while its admission had lapsed uncollected, `refused` when it
+ * could never fit its computer, and `stopped` when the line stopped it.
  */
-export const LOAD_ENDINGS = ["released", "cancelled", "left", "lapsed", "refused"] as const;
+export const LOAD_ENDINGS = [
+  "released",
+  "cancelled",
+  "left",
+  "lapsed",
+  "refused",
+  "stopped",
+] as const;
 export type LoadEnding = (typeof LOAD_ENDINGS)[number];
 
 const wholeSchema = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+
+/**
+ * Why the line stopped a program (docs/heavy-runs.md, "Stopping a run"):
+ * its run grew too far past what it declared, or the computer ran short.
+ */
+export const LOAD_STOP_REASONS = ["over-ask", "memory-short"] as const;
+export type LoadStopReason = (typeof LOAD_STOP_REASONS)[number];
+export const loadStopSchema = z.object({
+  why: z.enum(LOAD_STOP_REASONS),
+  usedBytes: wholeSchema,
+});
+export type LoadStop = z.infer<typeof loadStopSchema>;
 
 /**
  * A run that left its line, as the computer that owns the line answers it to
@@ -105,7 +124,10 @@ export const loadEndedRunSchema = z.object({
   id: z.string().uuid(),
   taskId: z.string().min(1),
   how: z.enum(LOAD_ENDINGS),
-  demand: loadDemandSchema,
+  /** Absent for a stopped command that never joined the line, which declared nothing. */
+  demand: loadDemandSchema.optional(),
+  /** Why the line stopped it, when it did (`load-run-stopped.md`). */
+  stopped: loadStopSchema.optional(),
   /** The highest summed resident memory its readings measured while it ran; absent when none did. */
   peakBytes: wholeSchema.optional(),
   /** How many readings measured it running; 0 when none did. */

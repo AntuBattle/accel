@@ -2158,6 +2158,7 @@
     <string name="feedComputerWorkOn">%1$s 컴퓨터가 다시 작업을 맡을 수 있어요.%2$s</string>
     <string name="feedContainerFinished">완료: 하위 작업이 모두 끝났어요</string>
     <string name="feedContainerStopped">중지: 하위 작업이 하나도 진행되지 않았어요</string>
+    <string name="feedCrewCommandStopped">%1$s GB를 사용하던 크루 명령 중지: 메모리 부족</string>
     <string name="feedDeliveryBatched">일괄 끌어오기 요청</string>
     <string name="feedDeliveryInPlace">그 자리에서 만듦</string>
     <string name="feedDeliveryLocal">로컬에서 병합</string>
@@ -2180,6 +2181,8 @@
     <string name="feedFirstmateStepFiledWhy">%1$s 병합 때 병합 카드에 적힌 대로 일등항해사의 일로 등록함: %2$s</string>
     <string name="feedGuidanceKeepsPlace">\"%1$s\" 병합은 유지되고, 그 변경은 자리를 지켜요. 선원이 선장님의 새 말이 승인한 작업을 바꾸지 않는다고 답하면 병합돼요.</string>
     <string name="feedHandedToFirstmate">일등항해사에게 넘김. 일등항해사가 자기 도구로 해요</string>
+    <string name="feedHeavyRunStoppedOverAsk">%1$s GB를 요청하고 %2$s GB를 사용한 무거운 실행 중지</string>
+    <string name="feedHeavyRunStoppedShort">요청한 %1$s GB 중 %2$s GB를 사용하던 무거운 실행 중지: 메모리 부족</string>
     <string name="feedMerged">병합됨</string>
     <string name="feedMergesOnItsOwn">알아서 병합</string>
     <string name="feedModelCreditsRanOut">이 모델에는 추가 사용량이 필요한데 모두 썼어요 - 추가 사용량에 여유가 다시 생기거나 요금제가 초기화되면 다시 진행돼요</string>

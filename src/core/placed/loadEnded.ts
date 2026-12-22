@@ -5,7 +5,9 @@ import {
   type LoadDemand,
   type LoadEndedRun,
   type LoadEnding,
+  type LoadStop,
   loadDemandSchema,
+  loadStopSchema,
 } from "@shared/load";
 import { z } from "zod";
 
@@ -24,7 +26,8 @@ const endedSchema = z.object({
   id: z.string().uuid(),
   taskId: z.string().min(1),
   how: z.enum(LOAD_ENDINGS),
-  demand: loadDemandSchema,
+  demand: loadDemandSchema.optional(),
+  stopped: loadStopSchema.optional(),
   peakBytes: z.number().int().nonnegative().optional(),
   readings: z.number().int().nonnegative(),
   joined: z.number().int().nonnegative().optional(),
@@ -52,12 +55,14 @@ export function lineEndedOf(
   ran: boolean,
   peak: { peakBytes?: number; readings?: number },
   ended: number,
+  stopped?: LoadStop,
 ): LineEnded {
   return {
     id: held.id,
     taskId: held.taskId,
     how,
     demand: held.demand,
+    ...(stopped ? { stopped } : {}),
     ...(peak.peakBytes === undefined ? {} : { peakBytes: peak.peakBytes }),
     readings: peak.readings ?? 0,
     ...(held.joined === undefined ? {} : { joined: held.joined }),
@@ -82,7 +87,8 @@ export function endedRunOf(ended: LineEnded, now: number): LoadEndedRun {
     id: ended.id,
     taskId: ended.taskId,
     how: ended.how,
-    demand: ended.demand,
+    ...(ended.demand ? { demand: ended.demand } : {}),
+    ...(ended.stopped ? { stopped: ended.stopped } : {}),
     ...(ended.peakBytes === undefined ? {} : { peakBytes: ended.peakBytes }),
     readings: ended.readings,
     endedAgoMs: Math.max(0, now - ended.ended),

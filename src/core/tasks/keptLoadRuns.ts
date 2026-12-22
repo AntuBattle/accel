@@ -1,4 +1,12 @@
-import { LOAD_ENDINGS, type LoadEndedRun, loadDemandSchema } from "@shared/load";
+import { formatNumber } from "@shared/i18n/format";
+import { said, saidLine } from "@shared/i18n/said";
+import {
+  LOAD_ENDINGS,
+  type LoadEndedRun,
+  type LoadStop,
+  loadDemandSchema,
+  loadStopSchema,
+} from "@shared/load";
 import { z } from "zod";
 import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskWriter } from "./taskWriter";
@@ -14,7 +22,8 @@ export const keptLoadRunSchema = z.object({
   id: z.string().uuid(),
   computer: z.string().min(1).nullable(),
   how: z.enum(LOAD_ENDINGS),
-  demand: loadDemandSchema,
+  demand: loadDemandSchema.optional(),
+  stopped: loadStopSchema.optional(),
   peakBytes: wholeMs.optional(),
   readings: z.number().int().nonnegative(),
   joined: wholeMs.optional(),
@@ -37,7 +46,8 @@ export function keptLoadRunOf(run: LoadEndedRun, computer: string | null, at: nu
     id: run.id,
     computer,
     how: run.how,
-    demand: run.demand,
+    ...(run.demand ? { demand: run.demand } : {}),
+    ...(run.stopped ? { stopped: run.stopped } : {}),
     ...(run.peakBytes === undefined ? {} : { peakBytes: run.peakBytes }),
     readings: run.readings,
     ...(joined !== undefined && joined >= 0 ? { joined } : {}),
@@ -62,6 +72,29 @@ export function keptLoadRunInEvent(
   if (event.kind !== "note" || !event.ref?.startsWith(KEPT_LOAD_RUN_PREFIX)) return undefined;
   const parsed = keptLoadRunSchema.safeParse(event.data?.heavyRun);
   return parsed.success ? parsed.data : undefined;
+}
+
+/** The one Activity and Timeline line a stopped program leaves on its task. */
+function stopLine(taskId: string, run: KeptLoadRun, stopped: LoadStop) {
+  const gb = (bytes: number) =>
+    formatNumber(bytes / 1024 ** 3, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const used = gb(stopped.usedBytes);
+  const line = saidLine(
+    !run.demand
+      ? said("feedCrewCommandStopped", { used })
+      : stopped.why === "over-ask"
+        ? said("feedHeavyRunStoppedOverAsk", { used, asked: gb(run.demand.memoryBytes) })
+        : said("feedHeavyRunStoppedShort", { used, asked: gb(run.demand.memoryBytes) }),
+  );
+  return {
+    taskId,
+    at: run.ended,
+    actor: "host" as const,
+    kind: "note" as const,
+    text: line.text,
+    data: { ...line, feedLine: true, news: false },
+    feed: true,
+  };
 }
 
 /**
@@ -91,6 +124,7 @@ export function keepLoadRuns(
         ref,
         feed: false,
       });
+      if (run.stopped) writer.addEvent(stopLine(taskId, run, run.stopped));
     }
   })();
   return settled;

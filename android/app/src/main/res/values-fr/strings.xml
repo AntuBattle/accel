@@ -2314,6 +2314,7 @@
     <string name="feedComputerWorkOn">%1$s peut de nouveau prendre du travail.%2$s</string>
     <string name="feedContainerFinished">Terminée : tout ce qu’elle contient est fini</string>
     <string name="feedContainerStopped">Arrêtée : rien de ce qu’elle contient n’a abouti</string>
+    <string name="feedCrewCommandStopped">Commande de l’équipage utilisant %1$s Go arrêtée : la mémoire venait à manquer</string>
     <string name="feedDeliveryBatched">demande de tirage groupée</string>
     <string name="feedDeliveryInPlace">construit sur place</string>
     <string name="feedDeliveryLocal">fusion locale</string>
@@ -2336,6 +2337,8 @@
     <string name="feedFirstmateStepFiledWhy">Enregistrée pour votre second quand %1$s a été fusionnée, comme sa carte de fusion l’indiquait : %2$s</string>
     <string name="feedGuidanceKeepsPlace">Ta fusion de « %1$s » est conservée, et sa modification garde sa place. Elle sera fusionnée dès que son équipier dira que tes nouveaux mots laissent le travail approuvé tel quel.</string>
     <string name="feedHandedToFirstmate">Remise à votre second, qui la fait avec ses propres outils</string>
+    <string name="feedHeavyRunStoppedOverAsk">Exécution lourde utilisant %2$s Go arrêtée : elle avait demandé %1$s Go</string>
+    <string name="feedHeavyRunStoppedShort">Exécution lourde utilisant %2$s Go sur les %1$s Go demandés arrêtée : la mémoire venait à manquer</string>
     <string name="feedMerged">Fusionnée</string>
     <string name="feedMergesOnItsOwn">fusionne seul</string>
     <string name="feedModelCreditsRanOut">ce modèle a besoin d’utilisation supplémentaire, et elle est épuisée - le travail reprend dès que l’utilisation supplémentaire a de nouveau de la marge ou que le forfait se réinitialise</string>

@@ -2158,6 +2158,7 @@
     <string name="feedComputerWorkOn">%1$s が再び作業を引き受けられるようになりました。%2$s</string>
     <string name="feedContainerFinished">完了：配下の作業はすべて終わりました</string>
     <string name="feedContainerStopped">停止：配下の作業はどれも進みませんでした</string>
+    <string name="feedCrewCommandStopped">%1$s GB を使っていたクルーのコマンドを停止：メモリ不足</string>
     <string name="feedDeliveryBatched">一括プルリクエスト</string>
     <string name="feedDeliveryInPlace">その場で作成</string>
     <string name="feedDeliveryLocal">ローカルでマージ</string>
@@ -2180,6 +2181,8 @@
     <string name="feedFirstmateStepFiledWhy">%1$s のマージ時に、マージカードの記載どおり一等航海士の作業として登録: %2$s</string>
     <string name="feedGuidanceKeepsPlace">「%1$s」のマージは保たれ、その変更は順番を失いません。担当の乗組員があなたの新しい言葉で承認済みの作業は変わらないと答えると、マージされます。</string>
     <string name="feedHandedToFirstmate">一等航海士に渡しました。一等航海士が自分のツールで行います</string>
+    <string name="feedHeavyRunStoppedOverAsk">%1$s GB を要求して %2$s GB を使った重い実行を停止</string>
+    <string name="feedHeavyRunStoppedShort">要求した %1$s GB のうち %2$s GB を使っていた重い実行を停止：メモリ不足</string>
     <string name="feedMerged">マージ済み</string>
     <string name="feedMergesOnItsOwn">自動でマージ</string>
     <string name="feedModelCreditsRanOut">このモデルには追加使用量が必要ですが、使い切っています - 追加使用量に余裕が戻るか、プランがリセットされると再開します</string>

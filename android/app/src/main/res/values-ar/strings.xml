@@ -2548,6 +2548,7 @@
     <string name="feedComputerWorkOn">يمكن لـ %1$s أخذ العمل مجددًا.%2$s</string>
     <string name="feedContainerFinished">اكتملت: انتهى كل ما تحتها</string>
     <string name="feedContainerStopped">توقفت: لم يمضِ شيء مما تحتها</string>
+    <string name="feedCrewCommandStopped">أُوقف أمر من أوامر الطاقم استخدم %1$s GB: الذاكرة المتاحة قليلة</string>
     <string name="feedDeliveryBatched">طلب سحب مجمّع</string>
     <string name="feedDeliveryInPlace">بناء في المكان</string>
     <string name="feedDeliveryLocal">دمج محلي</string>
@@ -2570,6 +2571,8 @@
     <string name="feedFirstmateStepFiledWhy">سُجّلت لنائب القبطان عند دمج %1$s، كما ذكرت بطاقة الدمج: %2$s</string>
     <string name="feedGuidanceKeepsPlace">دمجك لـ\"%1$s\" محفوظ، ويبقى تغييره في مكانه. يُدمج حالما يقول فرد الطاقم إن كلماتك الأحدث تُبقي العمل الذي وافقت عليه كما هو.</string>
     <string name="feedHandedToFirstmate">سُلّمت إلى نائب القبطان، الذي ينفّذها بأدواته الخاصة</string>
+    <string name="feedHeavyRunStoppedOverAsk">أُوقف تشغيل ثقيل استخدم %2$s GB بعد أن طلب %1$s GB</string>
+    <string name="feedHeavyRunStoppedShort">أُوقف تشغيل ثقيل استخدم %2$s GB من أصل %1$s GB طلبها: الذاكرة المتاحة قليلة</string>
     <string name="feedMerged">دُمجت</string>
     <string name="feedMergesOnItsOwn">يدمج تلقائيًا</string>
     <string name="feedModelCreditsRanOut">يحتاج هذا النموذج إلى استخدام إضافي، وقد نفد - يستمر العمل عندما يتوفر الاستخدام الإضافي من جديد أو تتجدد الباقة</string>
