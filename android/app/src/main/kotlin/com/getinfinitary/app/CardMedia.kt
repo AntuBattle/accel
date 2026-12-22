@@ -2,6 +2,10 @@ package com.getinfinitary.app
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.ImageDecoder
+import android.media.MediaDataSource
+import android.media.MediaMetadataRetriever
 import android.graphics.SurfaceTexture
 import android.media.AudioAttributes
 import android.media.MediaPlayer
@@ -48,6 +52,7 @@ import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -93,6 +98,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonObject
+import java.nio.ByteBuffer
 import kotlinx.serialization.json.JsonElement
 import kotlin.math.abs
 import kotlin.math.max
@@ -104,13 +113,19 @@ import kotlin.math.roundToInt
  * screen, and a recording or a proof log in a sheet of its own. Each reads its file from the computer by its served name.
  */
 @Composable
-fun CardPresentation(presentation: JsonElement, session: PhoneSession, onClose: () -> Unit) {
+fun CardPresentation(
+    presentation: JsonElement,
+    session: PhoneSession,
+    queued: List<JsonElement> = emptyList(),
+    onNote: ((JsonElement, Bitmap) -> Unit)? = null,
+    onClose: () -> Unit,
+) {
     val context = LocalContext.current
     val assets = remember(presentation) { CardBody.assets(context, session) }
     when (presentation["type"].text) {
         "log" -> CardLogSheet(presentation, assets, onClose)
-        "demo" -> CardRecordingSheet(presentation, assets, onClose)
-        else -> CardPictureViewer(presentation, assets, onClose)
+        "demo" -> CardRecordingSheet(presentation, assets, onClose, queued, onNote)
+        else -> CardPictureViewer(presentation, assets, onClose, queued = queued, onNote = onNote)
     }
 }
 
@@ -164,7 +179,14 @@ internal fun ViewerHead(title: String, onDone: () -> Unit, done: String = PhoneM
  * turns, and Done, Back, Escape or a swipe down while fitted to close. Several pictures page with Previous and Next.
  */
 @Composable
-fun CardPictureViewer(presentation: JsonElement, assets: PhoneCardAssets, onClose: () -> Unit, title: String? = null) {
+fun CardPictureViewer(
+    presentation: JsonElement,
+    assets: PhoneCardAssets,
+    onClose: () -> Unit,
+    title: String? = null,
+    queued: List<JsonElement> = emptyList(),
+    onNote: ((JsonElement, Bitmap) -> Unit)? = null,
+) {
     val palette = LocalPalette.current
     val dark = LocalDark.current
     val pictures = presentation["pictures"].list
@@ -181,12 +203,31 @@ fun CardPictureViewer(presentation: JsonElement, assets: PhoneCardAssets, onClos
             ViewerHead(title ?: if (drawing) PhoneMessages.`phoneMediaTitleDiagram`() else PhoneMessages.`phoneMediaTitlePicture`(), onClose)
             if (source == null) return@Column
             val alt = picture["alt"].text.orEmpty()
-            // A picture's own key, where its caller gives one, keeps its view, and so its zoom, when pages join before it.
-            key(picture["key"].text ?: index.toString()) {
-                PassiveCardMedia(
-                    source, alt, assets, CardMediaZoom(picture["width"].numeric ?: 0.0, picture["height"].numeric ?: 0.0, drawing),
-                    onClose, Modifier.weight(1f).fillMaxWidth().testTag("card-picture"),
+            // A raster picture of a part of the card's body can be marked: the viewer's Point at shows it in a marking view.
+            val note = picture["note"]?.takeIf { it is JsonObject }
+            val markable = onNote != null && note != null && !drawing
+            var marking by remember(index) { mutableStateOf(false) }
+            val bitmap = produceState<Bitmap?>(null, source, marking) { value = if (marking) readPicture(assets, source) else null }.value
+            if (markable) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space3), horizontalArrangement = Arrangement.End) {
+                    PhoneButton(PhoneMessages.`cardNotePointAt`(), primary = marking, tag = "picture-point") { marking = !marking }
+                }
+            }
+            if (marking && bitmap != null && note != null) {
+                CardMarkFlow(
+                    bitmap, note, picture = index + 1, atMs = null, queued = queued,
+                    onQueue = { written, shown -> onNote?.invoke(written, shown); marking = false },
+                    onCancel = { marking = false },
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
                 )
+            } else {
+                // A picture's own key, where its caller gives one, keeps its view, and so its zoom, when pages join before it.
+                key(picture["key"].text ?: index.toString()) {
+                    PassiveCardMedia(
+                        source, alt, assets, CardMediaZoom(picture["width"].numeric ?: 0.0, picture["height"].numeric ?: 0.0, drawing),
+                        onClose, Modifier.weight(1f).fillMaxWidth().testTag("card-picture"),
+                    )
+                }
             }
             Text(alt, style = PhoneFonts.caption.ownDirection(), color = palette.text, textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(PhoneTheme.space3).testTag("card-picture-caption"))
@@ -364,24 +405,45 @@ private class PassiveMediaView(context: Context, private val assets: PhoneCardAs
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CardRecordingSheet(presentation: JsonElement, assets: PhoneCardAssets, onClose: () -> Unit) {
+fun CardRecordingSheet(
+    presentation: JsonElement,
+    assets: PhoneCardAssets,
+    onClose: () -> Unit,
+    queued: List<JsonElement> = emptyList(),
+    onNote: ((JsonElement, Bitmap) -> Unit)? = null,
+) {
     val palette = LocalPalette.current
-    var recording by remember { mutableStateOf<PhoneCardAssets.Asset?>(null) }
+    var clip by remember { mutableStateOf<RangedMedia?>(null) }
+    var gif by remember { mutableStateOf(false) }
     var failure by remember { mutableStateOf<String?>(null) }
     var attempt by remember { mutableIntStateOf(0) }
+    var frame by remember { mutableStateOf<Pair<Bitmap, Long>?>(null) }
     LaunchedEffect(attempt) {
         val source = presentation["src"].text ?: return@LaunchedEffect
         failure = null
         try {
-            // The native player reads only these checked bytes, never a network or file address.
-            val asset = assets.load(source)
-            if (asset.contentType != "video/mp4" && asset.contentType != "image/gif") throw PhoneError.InvalidReply
-            recording = asset
+            // The native player reads only these checked bytes, a piece at a time, never a network or file address.
+            if (source.endsWith(".mp4")) {
+                val recording = assets.recordingOf(source)
+                if (recording.contentType != "video/mp4") throw PhoneError.InvalidReply
+                clip = RangedMedia(assets, source, recording.size)
+            } else {
+                val asset = assets.load(source)
+                if (asset.contentType != "image/gif") throw PhoneError.InvalidReply
+                gif = true
+            }
         } catch (error: CancellationException) {
             throw error
         } catch (_: Throwable) {
             failure = PhoneMessages.`phoneMediaRecordingLoadFailed`()
         }
+    }
+    // The in-card player's Note opens this sheet at the moment it was pressed, to mark that frame and write the note.
+    val moment = presentation["note"]?.takeIf { it is JsonObject }
+    val noteAt = ((presentation["at"].numeric ?: 0.0) * 1000).toLong()
+    LaunchedEffect(clip) {
+        val shown = clip ?: return@LaunchedEffect
+        if (moment != null && onNote != null) readFrame(shown, noteAt)?.let { frame = it to noteAt } ?: run { failure = PhoneMessages.`phoneMediaFrameFailed`() }
     }
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberBottomSheetState(SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)), containerColor = palette.background) {
         Column(
@@ -391,11 +453,21 @@ fun CardRecordingSheet(presentation: JsonElement, assets: PhoneCardAssets, onClo
             verticalArrangement = Arrangement.spacedBy(PhoneTheme.space3),
         ) {
             ViewerHead(PhoneMessages.`phoneMediaTitleRecording`(), onClose)
-            val shown = recording
+            val shown = clip
             val failed = failure
+            val marked = frame
             when {
-                shown != null && shown.contentType == "video/mp4" -> MemoryRecordingPlayer(shown.bytes, presentation["play"].flag)
-                shown != null -> GifRecording(presentation, assets)
+                marked != null && moment != null -> CardMarkFlow(
+                    marked.first, moment["note"] ?: moment, picture = null, atMs = marked.second, queued = queued,
+                    onQueue = { written, bitmap -> onNote?.invoke(written, bitmap); onClose() },
+                    onCancel = onClose,
+                    modifier = Modifier.fillMaxWidth().height(520.dp),
+                )
+                shown != null -> {
+                    if (moment == null) RangedRecordingPlayer(shown, presentation["play"].flag, noteAt)
+                    else CircularProgressIndicator(color = palette.accent, modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                }
+                gif -> GifRecording(presentation, assets)
                 failed != null -> {
                     Text(failed, style = PhoneFonts.callout, color = palette.warning, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = PhoneTheme.space4))
                     PhoneButton(PhoneMessages.`phoneCommonRetry`(), tag = "recording-retry") { attempt += 1 }
@@ -408,6 +480,53 @@ fun CardRecordingSheet(presentation: JsonElement, assets: PhoneCardAssets, onClo
             Text(presentation["caption"].text.orEmpty(), style = PhoneFonts.caption.ownDirection(), color = palette.text, textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = PhoneTheme.space4))
         }
+    }
+}
+
+/**
+ * A recording read from the computer a piece at a time as the system player asks for places in it, so a recording up to
+ * 1 GB plays without the phone holding the file. The player's thread waits on the main thread, where the session lives.
+ */
+internal class RangedMedia(private val assets: PhoneCardAssets, private val address: String, private val length: Long) : MediaDataSource() {
+    override fun readAt(position: Long, buffer: ByteArray, offset: Int, size: Int): Int =
+        try {
+            runBlocking { withContext(Dispatchers.Main) { assets.readRecording(address, position, buffer, offset, size) } }
+        } catch (error: Exception) {
+            throw java.io.IOException("The recording could not be read.")
+        }
+
+    override fun getSize(): Long = length
+    override fun close() {}
+}
+
+/** The frame of a recording at `ms`, at most 2,048 pixels on its long side, or null where the recording shows none. */
+private suspend fun readFrame(clip: RangedMedia, ms: Long): Bitmap? = withContext(Dispatchers.IO) {
+    val retriever = MediaMetadataRetriever()
+    try {
+        retriever.setDataSource(clip)
+        val frame = retriever.getFrameAtTime(ms * 1000, MediaMetadataRetriever.OPTION_CLOSEST) ?: return@withContext null
+        val (width, height) = PhonePhoto.fitted(frame.width, frame.height)
+        if (width == frame.width) frame else Bitmap.createScaledBitmap(frame, width, height, true)
+    } catch (_: Exception) {
+        null
+    } finally {
+        retriever.release()
+    }
+}
+
+/** A raster picture of the card, read through the card's assets and decoded at most 2,048 pixels on its long side. */
+private suspend fun readPicture(assets: PhoneCardAssets, source: String): Bitmap? = withContext(Dispatchers.IO) {
+    try {
+        val bytes = assets.load(source).bytes
+        ImageDecoder.decodeBitmap(ImageDecoder.createSource(ByteBuffer.wrap(bytes))) { decoder, info, _ ->
+            val (width, height) = PhonePhoto.fitted(info.size.width, info.size.height)
+            decoder.setTargetSize(width, height)
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+        }
+    } catch (error: CancellationException) {
+        throw error
+    } catch (_: Throwable) {
+        null
     }
 }
 
@@ -427,14 +546,14 @@ private fun GifRecording(presentation: JsonElement, assets: PhoneCardAssets) {
 }
 
 /**
- * An MP4 recording in the system player, which reads only the bytes it is handed and writes nothing to disk; it starts
+ * An MP4 recording in the system player, which reads only the pieces it is handed and writes nothing to disk; it starts
  * at once when the body's Play opened it, says when it finished and offers Play again, and pauses when the app leaves
  * the screen.
  */
 @Composable
-private fun MemoryRecordingPlayer(bytes: ByteArray, play: Boolean) {
+private fun RangedRecordingPlayer(clip: RangedMedia, play: Boolean, startAt: Long) {
     val palette = LocalPalette.current
-    val player = remember(bytes) { MediaPlayer() }
+    val player = remember(clip) { MediaPlayer() }
     var state by remember { mutableStateOf(CardSound.State.Loading) }
     var aspect by remember { mutableFloatStateOf(16f / 9f) }
     var time by remember { mutableDoubleStateOf(0.0) }
@@ -446,17 +565,21 @@ private fun MemoryRecordingPlayer(bytes: ByteArray, play: Boolean) {
         player.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MOVIE).build())
         player.setOnPreparedListener {
             length = it.duration / 1000.0
+            if (startAt > 0) { it.seekTo(startAt.toInt().coerceAtMost(it.duration)); time = startAt / 1000.0 }
             if (play) { it.start(); state = CardSound.State.Playing } else state = CardSound.State.Paused
         }
         player.setOnVideoSizeChangedListener { _, width, height -> if (width > 0 && height > 0) aspect = width.toFloat() / height }
         player.setOnCompletionListener { time = length; state = CardSound.State.Ended; finished = true }
         player.setOnErrorListener { _, _, _ -> state = CardSound.State.Failed; true }
-        try {
-            player.setDataSource(MemoryMedia(bytes))
-            player.prepareAsync()
-        } catch (_: Exception) {
-            state = CardSound.State.Failed
-        }
+        // setDataSource waits on the player's reads, which wait on the main thread, so it never runs there.
+        Thread {
+            try {
+                player.setDataSource(clip)
+                player.prepareAsync()
+            } catch (_: Exception) {
+                state = CardSound.State.Failed
+            }
+        }.start()
         onDispose { live[0] = false; player.release() }
     }
     LaunchedEffect(state) {

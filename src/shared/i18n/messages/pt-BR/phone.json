@@ -255,6 +255,7 @@
   "phoneLookDark": "Escuro",
   "phoneLookDevice": "Dispositivo",
   "phoneLookLight": "Claro",
+  "phoneMediaFrameFailed": "Não foi possível ler o quadro deste momento.",
   "phoneMediaLoadingRecording": "Carregando a gravação",
   "phoneMediaNextPicture": "Próxima imagem",
   "phoneMediaPicturePosition": {

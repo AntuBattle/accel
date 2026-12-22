@@ -4217,6 +4217,7 @@
     <string name="phoneLookDark">داكن</string>
     <string name="phoneLookDevice">الجهاز</string>
     <string name="phoneLookLight">فاتح</string>
+    <string name="phoneMediaFrameFailed">تعذّرت قراءة الإطار عند هذه اللحظة.</string>
     <string name="phoneMediaLoadingRecording">جارٍ تحميل التسجيل</string>
     <string name="phoneMediaNextPicture">الصورة التالية</string>
     <plurals name="phoneMediaPicturePosition">

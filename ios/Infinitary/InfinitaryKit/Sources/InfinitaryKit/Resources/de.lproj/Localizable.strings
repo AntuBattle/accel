@@ -3238,6 +3238,7 @@
 "phoneLookDark" = "Dunkel";
 "phoneLookDevice" = "Gerät";
 "phoneLookLight" = "Hell";
+"phoneMediaFrameFailed" = "Das Bild an dieser Stelle konnte nicht gelesen werden.";
 "phoneMediaLoadingRecording" = "Aufnahme wird geladen";
 "phoneMediaNextPicture" = "Nächstes Bild";
 "phoneMediaPlayAgain" = "Erneut abspielen";

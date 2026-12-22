@@ -3607,6 +3607,7 @@
     <string name="phoneLookDark">ダーク</string>
     <string name="phoneLookDevice">デバイス</string>
     <string name="phoneLookLight">ライト</string>
+    <string name="phoneMediaFrameFailed">この場面のフレームを読み取れませんでした。</string>
     <string name="phoneMediaLoadingRecording">録画を読み込み中</string>
     <string name="phoneMediaNextPicture">次の画像</string>
     <plurals name="phoneMediaPicturePosition">

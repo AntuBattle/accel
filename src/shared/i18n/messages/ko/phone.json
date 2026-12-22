@@ -245,6 +245,7 @@
   "phoneLookDark": "다크",
   "phoneLookDevice": "기기 설정",
   "phoneLookLight": "라이트",
+  "phoneMediaFrameFailed": "이 시점의 프레임을 읽을 수 없어요.",
   "phoneMediaLoadingRecording": "녹화본 불러오는 중",
   "phoneMediaNextPicture": "다음 사진",
   "phoneMediaPicturePosition": {

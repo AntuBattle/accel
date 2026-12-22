@@ -225,7 +225,7 @@ A press in a body that sends its frame to a web address goes nowhere and the bod
 A frame sent to an address of another kind, such as a `data:` address, still leaves the body: the page's policy refuses it, Chromium's error page takes the body's place, and the watchdog (`PhoneCardWatchdog`) then stops the body, which no longer answers, and offers Retry.
 Safe Browsing is off for a body's page, since it loads nothing from the web, and its warning page would otherwise take the body's place.
 A read waits until the computer is in reach and asks again after a reconnect, so a card drawn before its pictures could be read still shows them.
-A recording or clip arrives in 1 MB pieces up to 16 MB, any other file up to 8 MB, and a body keeps up to 32 MB of what it read, in memory only.
+A clip arrives in 1 MB pieces up to 16 MB, any other file up to 8 MB, and a body keeps up to 32 MB of what it read, in memory only; an MP4 recording is read by range instead, as "A recording plays" says.
 A body's `inf.data(src)` reaches native code only for a data file the body names; native code checks the minted name again and reads the computer's copy as text, up to 8 MB, each time it is asked (`inf:cards:data`, `docs/card-authoring.md`, "Data by reference").
 A card's own script reads live what its crewmate declared, as on the iPhone (`docs/ui-plugins.md`, "A card's reads"): native code grants the card's `reads` and `sql` to its body only while the card is neither past nor ended, and never to a cover (the kit's `PhoneCardReads`).
 The page's `ask` goes to the computer only on a read's channel (`PhonePanelRequest.cardReads`) through `PhoneSession.panelAsk`, and while the body grants any read it hears the session's pushes and reloads (`PhoneSession.hearReads`), so it redraws as the record changes.
@@ -235,7 +235,18 @@ A part that opens live, such as the architecture map, opens instead in a full-sc
 The cover is a second host of the same body, with no choices, draft or sound, opened at that place with its frame filling the cover; a drag moves the map, a pinch zooms and a tap chooses a box, and Done, Back or Escape hands the last place back to the card's map, which goes there.
 The cover and its last place are kept in the activity's saved state, so turning the phone or a change to dark rebuilds the cover where its part stood instead of closing it.
 The card's body under the cover is drawn again then too, and a place handed back before that body is ready waits for it: the card body keeps it until its page mounts, and the page until the body first draws (`cardHost.ts`), since the bridge finds the part only once the body is in.
-A recording plays in its sheet with Android's media player from memory, writing nothing to disk.
+A recording plays in the card itself, by the bridge's own player at touch sizes (`recordings` in the page's mount, which names each recording's exact address in the frame's `media-src` and no other).
+`CardMediaStream` answers the frame's request for a recording by its `Range` header (`PhoneMediaRange`): 206 with `Content-Range` and `Accept-Ranges` for a span, 200 for none, 416 for a span past the end, each streamed as the player asks, so no read holds the file.
+
+Android's WebView parses `app-frame://media/x.mp4` as a scheme and a path with no host, so a `media-src` naming the exact address matches nothing.
+The card page and the frame therefore allow `media-src app-frame:` by scheme alone, as `img-src` does; only a name the host minted for the card is ever answered (`CardMediaStream.isRecording`).
+`PhoneCardAssets.readRecording` reads 1 MiB pieces through `inf:cards:media`, keeps the last eight, refuses a size that changes between pieces, and holds a recording to 1 GiB.
+Full screen opens the recording's sheet at the place the player stood, which plays through Android's media player over the same ranged reads (`RangedMedia`), writing nothing to disk; a GIF keeps its poster and Play.
+A tap on a raster picture's Point at, or the player's Note, opens the marking view (`CardMarkFlow`): the tools Box or spot and Freehand line, a finger's drag, press or line, and on a hardware keyboard the arrows to show and move a box and Shift with them to size it (`PhoneMarks`, the Mac's `cardNoteMarks.ts`), then the note editor.
+A diagram takes no marks on Android, which cannot draw a card's SVG natively.
+A recording's frame is read with `MediaMetadataRetriever` over the same ranged source, at most 2,048 px on its long side.
+The notes join the card's queue with their `place`; each marked picture stays in memory (`MarkedSources`) and the reply carries it once, drawn with every mark of the reply numbered, beside the person's photos.
+The phone lists `card-note-places` and `card-note-moments` in its hello; a computer that lacks them folds such notes into words and the viewer offers no Point at (`PhoneSession.cardPlaces`, `cardMoments`).
 A sound clip plays in the strip under the body (Play, Pause or Replay, a seek slider and the time), pauses when the app leaves the screen, and stops when its card leaves the front or can no longer be answered.
 A proof log opens in a sheet of its own, in the mono face and selectable, drawn in blocks of whole lines so a half-megabyte log scrolls.
 Home says Out of reach and Catching up as the iPhone does, and gives one soft haptic when the computer accepts a footer choice, a note's button or a reply, or comes back after Out of reach; a choice made inside a card's body plays none.
@@ -623,6 +634,7 @@ Once a production move is live in Play, `GOOGLE_PLAY_PAGE` in `src/shared/sitePa
 
 Every part of the iPhone's check (`PHONE_PARTS` in `scripts/phone-test-plan.ts`) has a row here.
 The Android column names the part's Android journey once it exists, or the phase that builds it until then; `weak-link` drives no screen on either phone, so its row names a kit test (`kit` in `ANDROID_PARTS`).
+`cards-video` and `cards-marks` are Android's own parts and have no iPhone part, so they have no row: the iPhone's player and marks wait for a Mac with Xcode.
 A part the iPhone gains adds a row in the same change, and a part the Android app gains replaces its phase with its journey or kit test.
 If the journey needs a feature another task has not built, keep the phase first in the Android cell, then write `pending` and the owning task's key.
 That task adds the passing emulator journey with its feature and replaces the pending entry with the journey's class name.

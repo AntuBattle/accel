@@ -119,6 +119,7 @@ import androidx.lifecycle.compose.currentStateAsState
 import com.getinfinitary.kit.PhoneCard
 import com.getinfinitary.kit.PhoneCardDeparture
 import com.getinfinitary.kit.PhoneCardDrafts
+import com.getinfinitary.kit.PhoneCardNotes
 import com.getinfinitary.kit.PhoneCardFile
 import com.getinfinitary.kit.PhoneCardPlace
 import com.getinfinitary.kit.PhoneCardRequest
@@ -595,7 +596,8 @@ private fun CardPage(
     // so a press calls `fieldNow` and `replyNow` to read the field and its words when pressed, never values captured when
     // it was drawn. They read the drafts themselves: the states collected from them catch up only after the press that
     // changed them, such as a note's Ctrl+Return, which queues the note and sends it in one press.
-    fun fieldNow(): CardHeld = if (card.isPast) CardHeld.empty else CardHeld(fieldPhotos[card.id], drafts.notes.value[card.id].orEmpty())
+    fun drawnHeld(photos: List<PhonePhoto>, notes: List<JsonElement>) = CardHeld(photos, notes, MarkedSources.render(card.id, notes))
+    fun fieldNow(): CardHeld = if (card.isPast) CardHeld.empty else drawnHeld(fieldPhotos[card.id], drafts.notes.value[card.id].orEmpty())
     fun replyNow(): String = drafts.words.value[card.id].orEmpty()
     // The iPhone's carry: whatever button is pressed takes them, or, on a computer without `choice-attachments`, every
     // button waits for them to go as a reply first. A past card's field holds neither.
@@ -766,13 +768,17 @@ private fun CardPage(
     val replyRoom = with(LocalDensity.current) { if (replyFocused && typed != null && scroll.viewportSize > 0) scroll.viewportSize.toDp() else Dp.Infinity }
     // The card's reply takes notes on its body, by the home's own say.
     val takesNotes = !card.isPast && session.cardNotes && CardBody.supported
-    SideEffect { notes.takes = takesNotes; notes.shown = shown; notes.changing = busy }
+    val sentNotes = messages.filter { it["who"].text == "captain" }.map { it["notes"].list }.filter { it.isNotEmpty() }
+    SideEffect {
+        notes.takes = takesNotes; notes.shown = shown; notes.changing = busy
+        notes.places = session.cardPlaces; notes.moments = session.cardMoments; notes.sent = sentNotes
+    }
     LaunchedEffect(takesNotes, shown) {
         if (!takesNotes) notes.pick = null
         if (!takesNotes || !shown) notes.pointAt = false
     }
     // INF-4353: a body kept loaded beside the shown card hears how the notes stand once it shows, and on every change since.
-    LaunchedEffect(takesNotes, shown, notes.pointAt, notes.pick?.note, queuedNotes) { notes.sync() }
+    LaunchedEffect(takesNotes, shown, notes.pointAt, notes.pick?.note, queuedNotes, sentNotes) { notes.sync() }
     LaunchedEffect(notes.revealed) {
         val shownNote = notes.revealed ?: return@LaunchedEffect
         showInBody(shownNote.top.toDouble(), maxOf(1f, shownNote.height).toDouble())
@@ -1202,6 +1208,8 @@ private fun CardPage(
                                 if (!card.isPast) body.detach = drafts.attach(card.id) { body.fill(it) }
                             }
                         made = body
+                        // The page mounts after it loads, which is after this: what it takes is told now, not at its ready.
+                        notes.arm(body)
                         parked?.rebind(events, scope)
                         keeper?.drawing(card.id, body)
                         drawnBody.set(body)
@@ -1284,7 +1292,15 @@ private fun CardPage(
             Choices(back = true)
         }
     }
-    presentation?.let { CardPresentation(it, session) { presentation = null } }
+    presentation?.let { shown ->
+        // A mark or a moment queued in a viewer joins the card's notes, as a note queued from the card's own page does.
+        CardPresentation(shown, session, queued = queuedNotes, onNote = if (takesNotes && session.cardPlaces) { written, bitmap ->
+            MarkedSources.keep(card.id, written, bitmap)
+            drafts.note(card.id, PhoneCardNotes.queuing(written, drafts.notes.value[card.id].orEmpty()))
+            notes.joinedFromViewer()
+            presentation = null
+        } else null) { presentation = null }
+    }
     expansion?.let { opened ->
         CardDiagramCover(card, opened, session) { place ->
             expansion = null

@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.getinfinitary.kit.PhoneCard
 import com.getinfinitary.kit.PhoneFormats
+import com.getinfinitary.kit.PhoneMarks
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneSentFile
 import com.getinfinitary.kit.PhoneSentPictures
@@ -71,7 +72,8 @@ internal fun PastCarried(session: PhoneSession, card: PhoneCard) {
         val notes = carried["notes"].list
         if (notes.isNotEmpty()) {
             Column(Modifier.fillMaxWidth().testTag("past-sent-notes"), verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
-                notes.forEach { PastNote(it) }
+                val marks = PhoneMarks.numbers(notes)
+                notes.forEachIndexed { at, note -> PastNote(note, marks[at]) }
             }
         }
         val names = carried["pictures"].list.mapNotNull { it.text }
@@ -86,12 +88,12 @@ internal fun PastCarried(session: PhoneSession, card: PhoneCard) {
 
 /** One note the choice carried: a bar, the line naming what it points at, then its comment, as a sent note reads in its thread. */
 @Composable
-private fun PastNote(note: JsonElement) {
+private fun PastNote(note: JsonElement, mark: Int?) {
     val palette = LocalPalette.current
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
         Box(Modifier.width(2.dp).fillMaxHeight().background(palette.lineStrong, RoundedCornerShape(1.dp)))
         Column(Modifier.padding(start = PhoneTheme.space3), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(PhoneCardWords.noteLabel(note["kind"].text.orEmpty(), note["excerpt"].text.orEmpty()), style = PhoneFonts.caption, color = palette.secondary)
+            Text(CardNoteWords.label(note, mark), style = PhoneFonts.caption, color = palette.secondary)
             Text(note["comment"].text?.takeIf { it.isNotEmpty() } ?: PhoneCardWords.emptyNote, style = PhoneFonts.caption, color = palette.text)
         }
     }

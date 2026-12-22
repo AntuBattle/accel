@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import com.getinfinitary.kit.PhoneCardDrafts
 import com.getinfinitary.kit.PhoneCardNotes
 import com.getinfinitary.kit.PhoneLimits
+import com.getinfinitary.kit.PhoneMarks
 import com.getinfinitary.kit.get
 import com.getinfinitary.kit.text
 import kotlinx.coroutines.delay
@@ -105,6 +106,9 @@ internal class CardNotes(private val cardId: String, private val drafts: PhoneCa
     var joined by mutableIntStateOf(0)
         private set
 
+    /** A note queued in a viewer joins the queue, which the card then shows. */
+    fun joinedFromViewer() { joined += 1 }
+
     /** The card brought the queued notes into view for the Queues counted so far. */
     fun followed() { joined = 0 }
 
@@ -112,17 +116,30 @@ internal class CardNotes(private val cardId: String, private val drafts: PhoneCa
     var takes = false
     var shown = false
     var changing = false
+    /** Whether this phone and its computer both take places and moments in notes (`card-note-places`, `card-note-moments`). */
+    var places = false
+    var moments = false
+    /** The notes of the captain's sent replies, in order, whose moments the frame's player keeps numbered. */
+    var sent: List<List<JsonElement>> = emptyList()
 
     data class Revealed(val top: Float, val height: Float, val seq: Int)
 
     val queued: List<JsonElement> get() = drafts.notes.value[cardId].orEmpty()
 
+    /** What the body takes, before it mounts. */
+    fun arm(body: CardBody) {
+        body.annotates = takes && shown
+        body.places = places
+        body.moments = moments
+    }
+
     /** Tells the body how the notes stand, which it lights: Point at, every queued note and the one being written. */
     fun sync() {
         val body = body() ?: return
-        body.annotates = takes && shown
+        arm(body)
         if (!takes) { body.annotate(false, emptyList(), null); return }
         body.annotate(pointAt && pick == null && shown, queued, pick?.note)
+        body.moments(queued, sent)
     }
 
     /** The frame's pick: the note editor opens under it, unless a comment is being written in one already open. */
@@ -318,8 +335,9 @@ internal fun QueuedNotes(
     }
     Column(Modifier.fillMaxWidth().bringIntoViewRequester(inView).padding(bottom = PhoneTheme.space2), verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
         Text(PhoneCardWords.queuedNotes(notes.size), style = PhoneFonts.mono, color = palette.accent, modifier = Modifier.testTag("queued-notes-count"))
-        for (note in notes) {
-            NoteRow(note, queued = true, commentLines = 2, modifier = Modifier.testTag("queued-note"), label = { words ->
+        val marks = PhoneMarks.numbers(notes)
+        notes.forEachIndexed { at, note ->
+            NoteRow(note, marks[at], queued = true, commentLines = 2, modifier = Modifier.testTag("queued-note"), label = { words ->
                 Text(words, style = PhoneFonts.caption, color = palette.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }) {
                 failures[PhoneCardNotes.id(note)]?.let {
@@ -344,8 +362,9 @@ internal fun ThreadNotes(notes: List<JsonElement>, onReveal: (suspend (JsonEleme
     val scope = rememberCoroutineScope()
     val results = remember(notes) { mutableStateMapOf<Int, CardBody.NoteReveal>() }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+        val marks = PhoneMarks.numbers(notes)
         notes.forEachIndexed { index, note ->
-            NoteRow(note, queued = false, commentLines = null, label = { words ->
+            NoteRow(note, marks[index], queued = false, commentLines = null, label = { words ->
                 Box(
                     Modifier.fillMaxWidth().heightIn(min = 48.dp)
                         .clickable(enabled = onReveal != null, role = Role.Button) { onReveal?.let { reveal -> scope.launch { results[index] = reveal(note) } } }
@@ -371,6 +390,7 @@ internal fun ThreadNotes(notes: List<JsonElement>, onReveal: (suspend (JsonEleme
 @Composable
 private fun NoteRow(
     note: JsonElement,
+    mark: Int?,
     queued: Boolean,
     /** The lines the comment takes at most; null shows it whole, as a sent note in its thread does. */
     commentLines: Int?,
@@ -381,7 +401,7 @@ private fun NoteRow(
     val palette = LocalPalette.current
     Column(modifier.fillMaxWidth().noteBar(if (queued) palette.accent else palette.lineStrong).padding(start = PhoneTheme.space3),
         verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        label(PhoneCardWords.noteLabel(note["kind"].text.orEmpty(), note["excerpt"].text.orEmpty()))
+        label(CardNoteWords.label(note, mark))
         Text(
             note["comment"].text?.takeIf { it.isNotEmpty() } ?: PhoneCardWords.emptyNote, style = PhoneFonts.caption, color = palette.text,
             maxLines = commentLines ?: Int.MAX_VALUE, overflow = TextOverflow.Ellipsis,

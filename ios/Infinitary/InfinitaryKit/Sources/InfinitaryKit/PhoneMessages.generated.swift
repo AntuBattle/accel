@@ -3365,6 +3365,7 @@ public enum PhoneMessages {
     public static func `phoneLookDark`() -> String { PhoneWords.format("phoneLookDark", []) }
     public static func `phoneLookDevice`() -> String { PhoneWords.format("phoneLookDevice", []) }
     public static func `phoneLookLight`() -> String { PhoneWords.format("phoneLookLight", []) }
+    public static func `phoneMediaFrameFailed`() -> String { PhoneWords.format("phoneMediaFrameFailed", []) }
     public static func `phoneMediaLoadingRecording`() -> String { PhoneWords.format("phoneMediaLoadingRecording", []) }
     public static func `phoneMediaNextPicture`() -> String { PhoneWords.format("phoneMediaNextPicture", []) }
     public static func `phoneMediaPicturePosition`(`count`: Int, `position`: String) -> String { PhoneWords.format("phoneMediaPicturePosition", [`count`, `position`]) }
@@ -11061,6 +11062,7 @@ extension PhoneWords {
         "phoneLookDark": [],
         "phoneLookDevice": [],
         "phoneLookLight": [],
+        "phoneMediaFrameFailed": [],
         "phoneMediaLoadingRecording": [],
         "phoneMediaNextPicture": [],
         "phoneMediaPicturePosition": ["count", "position"],

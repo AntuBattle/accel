@@ -3729,6 +3729,7 @@
     <string name="phoneLookDark">Dark</string>
     <string name="phoneLookDevice">Device</string>
     <string name="phoneLookLight">Light</string>
+    <string name="phoneMediaFrameFailed">The frame at this moment could not be read.</string>
     <string name="phoneMediaLoadingRecording">Loading recording</string>
     <string name="phoneMediaNextPicture">Next picture</string>
     <plurals name="phoneMediaPicturePosition">

@@ -270,6 +270,7 @@
   "phoneLookDark": "داكن",
   "phoneLookDevice": "الجهاز",
   "phoneLookLight": "فاتح",
+  "phoneMediaFrameFailed": "تعذّرت قراءة الإطار عند هذه اللحظة.",
   "phoneMediaLoadingRecording": "جارٍ تحميل التسجيل",
   "phoneMediaNextPicture": "الصورة التالية",
   "phoneMediaPicturePosition": {

@@ -201,6 +201,9 @@ class PhoneSession(
     /** Called each time the computer comes in reach, once its first reads answered. */
     var onReached: (() -> Unit)? = null
     var cardNotes = false; private set
+    /** The computer reads a note's place in a picture (`card-note-places`), and its time in a recording once it reads that too. */
+    var cardPlaces = false; private set
+    var cardMoments = false; private set
     private var homeKeepsDrafts = false
     /** The computer's contract major is below this phone's, so a reads-only phone names the computer as the side to update. */
     private var olderComputer = false
@@ -864,6 +867,8 @@ class PhoneSession(
         val folded = major >= PhoneContract.foldedInto16Since
         sceneObservations = major >= PhoneContract.sceneObservationsSince || PhoneContract.sceneObservations in changes
         cardNotes = folded || PhoneContract.cardAnnotations in changes
+        cardPlaces = cardNotes && PhoneContract.cardNotePlaces in changes
+        cardMoments = cardPlaces && PhoneContract.cardNoteMoments in changes
         homeLeavesClosed = folded || PhoneContract.boardWithoutClosed in changes
         closedRowsWanted = false
         homeHearsWhileReading = folded || PhoneContract.messagesWhileReading in changes
@@ -1738,6 +1743,9 @@ class PhoneSession(
             PhoneContract.choiceAttachments,
             // A card line's notes come as notes for the thread to draw; a phone without this reads them folded into words.
             PhoneContract.cardAnnotations,
+            // A note's place in a picture, and its time in a recording: a computer that does not read them is sent each
+            // folded into the line's words, and a phone that lists them draws the marks and the moments themselves.
+            PhoneContract.cardNotePlaces, PhoneContract.cardNoteMoments,
             // A panel that reads the computer's settings is sent to a phone that says it reads them.
             PhoneContract.settingsCurrent,
             PhoneGoogleWords.signInReturn,

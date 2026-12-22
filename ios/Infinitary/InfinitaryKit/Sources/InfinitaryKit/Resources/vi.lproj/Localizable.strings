@@ -3238,6 +3238,7 @@
 "phoneLookDark" = "Tối";
 "phoneLookDevice" = "Theo thiết bị";
 "phoneLookLight" = "Sáng";
+"phoneMediaFrameFailed" = "Không thể đọc khung hình tại thời điểm này.";
 "phoneMediaLoadingRecording" = "Đang tải bản ghi";
 "phoneMediaNextPicture" = "Ảnh tiếp theo";
 "phoneMediaPlayAgain" = "Phát lại";

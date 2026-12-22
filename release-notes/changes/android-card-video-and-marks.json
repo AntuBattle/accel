@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "android-card-video-and-marks",
+      "kind": "feature",
+      "area": "cards",
+      "title": "Play a card's video and mark it on your Android phone",
+      "body": "A card's video plays right in the card on Android, even a long one, and Full screen opens it in its own sheet. Press Note while it plays to mark the frame with a box, a spot or a line, or mark a picture the same way, and write what you did not follow. The crew gets your words with the marked picture.",
+      "noPicture": "The change shows only while a card's video plays or is marked, and a still would not show it, so no hero picture is kept.",
+      "noDocsSite": "The cards page describes the player and the notes for every app, and nothing it says about them changes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

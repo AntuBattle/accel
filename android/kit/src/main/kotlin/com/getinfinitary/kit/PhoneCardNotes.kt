@@ -11,9 +11,9 @@ import kotlinx.serialization.json.JsonPrimitive
  * only its comment.
  */
 object PhoneCardNotes {
-    /** One part, or one range of words in it, is one note, whatever its comment says. */
+    /** One part, or one range of words in it, or one place marked on a picture, is one note, whatever its comment says. */
     fun same(a: JsonElement?, b: JsonElement?): Boolean =
-        a["key"] == b["key"] && a["start"] == b["start"] && a["span"].orNone == b["span"].orNone
+        a["key"] == b["key"] && a["start"] == b["start"] && a["span"].orNone == b["span"].orNone && a["place"].orNone == b["place"].orNone
 
     /** The queue with this note in it: a note on a target already queued takes that note's place, so a mark keeps its number. */
     fun queuing(note: JsonElement, queue: List<JsonElement>): List<JsonElement> {
@@ -29,7 +29,7 @@ object PhoneCardNotes {
 
     /** A key for what a note points at, which a note's state, such as an Edit that could not show its part, is kept by. */
     fun id(note: JsonElement): String =
-        "${note["key"].text.orEmpty()}|${note["start"].numeric ?: 0}|${note["span"]["start"].numeric ?: -1}|${note["span"]["end"].numeric ?: -1}"
+        "${note["key"].text.orEmpty()}|${note["start"].numeric ?: 0}|${note["span"]["start"].numeric ?: -1}|${note["span"]["end"].numeric ?: -1}|${note["place"].orNone ?: ""}"
 
     private val JsonElement?.orNone: JsonElement? get() = takeUnless { it is JsonNull }
 }

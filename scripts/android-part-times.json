@@ -64,7 +64,9 @@
     "keyboard-scrolling": 66485,
     "sample": 36950,
     "move-reach": 60000,
-    "push-doze": 60000
+    "push-doze": 60000,
+    "cards-video": 61300,
+    "cards-marks": 127301
   },
   "phone-low": {
     "scene-tier": 99000

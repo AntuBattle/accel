@@ -15,6 +15,8 @@ object PhoneContract {
     const val maxFrameBytes = 67108864
     const val frameParts = "frame-parts"
     const val cardAnnotations = "card-annotations"
+    const val cardNotePlaces = "card-note-places"
+    const val cardNoteMoments = "card-note-moments"
     const val boardWithoutClosed = "board-without-closed"
     const val secretsAsk = "secrets-ask"
     const val secretsBring = "secrets-bring"
