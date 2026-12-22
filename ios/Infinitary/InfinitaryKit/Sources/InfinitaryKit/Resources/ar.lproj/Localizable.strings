@@ -1921,6 +1921,7 @@
 "feedComputerWorkOn" = "يمكن لـ %1$@ أخذ العمل مجددًا.%2$@";
 "feedContainerFinished" = "اكتملت: انتهى كل ما تحتها";
 "feedContainerStopped" = "توقفت: لم يمضِ شيء مما تحتها";
+"feedCrewCommandStopped" = "أُوقف أمر من أوامر الطاقم استخدم %1$@ GB: الذاكرة المتاحة قليلة";
 "feedDeliveryBatched" = "طلب سحب مجمّع";
 "feedDeliveryInPlace" = "بناء في المكان";
 "feedDeliveryLocal" = "دمج محلي";
@@ -1943,6 +1944,8 @@
 "feedFirstmateStepFiledWhy" = "سُجّلت لنائب القبطان عند دمج %1$@، كما ذكرت بطاقة الدمج: %2$@";
 "feedGuidanceKeepsPlace" = "دمجك لـ\"%1$@\" محفوظ، ويبقى تغييره في مكانه. يُدمج حالما يقول فرد الطاقم إن كلماتك الأحدث تُبقي العمل الذي وافقت عليه كما هو.";
 "feedHandedToFirstmate" = "سُلّمت إلى نائب القبطان، الذي ينفّذها بأدواته الخاصة";
+"feedHeavyRunStoppedOverAsk" = "أُوقف تشغيل ثقيل استخدم %2$@ GB بعد أن طلب %1$@ GB";
+"feedHeavyRunStoppedShort" = "أُوقف تشغيل ثقيل استخدم %2$@ GB من أصل %1$@ GB طلبها: الذاكرة المتاحة قليلة";
 "feedMerged" = "دُمجت";
 "feedMergesOnItsOwn" = "يدمج تلقائيًا";
 "feedModelCreditsRanOut" = "يحتاج هذا النموذج إلى استخدام إضافي، وقد نفد - يستمر العمل عندما يتوفر الاستخدام الإضافي من جديد أو تتجدد الباقة";

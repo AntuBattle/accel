@@ -22246,13 +22246,28 @@ ${events}` : prompt;
   const computerLoadReadingSchema = loadSnapshotSchema.extend({
     status: _enum(["fresh", "unknown"])
   });
-  const LOAD_ENDINGS = ["released", "cancelled", "left", "lapsed", "refused"];
+  const LOAD_ENDINGS = [
+    "released",
+    "cancelled",
+    "left",
+    "lapsed",
+    "refused",
+    "stopped"
+  ];
   const wholeSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+  const LOAD_STOP_REASONS = ["over-ask", "memory-short"];
+  const loadStopSchema = object({
+    why: _enum(LOAD_STOP_REASONS),
+    usedBytes: wholeSchema
+  });
   const loadEndedRunSchema = object({
     id: string().uuid(),
     taskId: string().min(1),
     how: _enum(LOAD_ENDINGS),
-    demand: loadDemandSchema,
+    /** Absent for a stopped command that never joined the line, which declared nothing. */
+    demand: loadDemandSchema.optional(),
+    /** Why the line stopped it, when it did (`load-run-stopped.md`). */
+    stopped: loadStopSchema.optional(),
     /** The highest summed resident memory its readings measured while it ran; absent when none did. */
     peakBytes: wholeSchema.optional(),
     /** How many readings measured it running; 0 when none did. */

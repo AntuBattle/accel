@@ -1921,6 +1921,7 @@
 "feedComputerWorkOn" = "%1$@ can take work again.%2$@";
 "feedContainerFinished" = "Done: everything under it is finished";
 "feedContainerStopped" = "Stopped: nothing under it went ahead";
+"feedCrewCommandStopped" = "Stopped a crew command that used %1$@ GB: memory ran short";
 "feedDeliveryBatched" = "batched pull request";
 "feedDeliveryInPlace" = "built in place";
 "feedDeliveryLocal" = "merged locally";
@@ -1943,6 +1944,8 @@
 "feedFirstmateStepFiledWhy" = "Filed for your first mate when %1$@ merged, as its merge card listed: %2$@";
 "feedGuidanceKeepsPlace" = "Your merge of \"%1$@\" is kept, and its change keeps its place. It merges once its crewmate says your newer words leave the work you approved as it was.";
 "feedHandedToFirstmate" = "Handed to your first mate, which does it with its own tools";
+"feedHeavyRunStoppedOverAsk" = "Stopped a heavy run that used %2$@ GB and asked for %1$@ GB";
+"feedHeavyRunStoppedShort" = "Stopped a heavy run that used %2$@ GB of the %1$@ GB it asked for: memory ran short";
 "feedMerged" = "Merged";
 "feedMergesOnItsOwn" = "merges on its own";
 "feedModelCreditsRanOut" = "this model needs extra usage, and it is used up - it goes on once extra usage has room again or the plan resets";

@@ -776,6 +776,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "the oldest lines drop so the file on disk stays small; the newest half is kept",
     ),
   },
+  "src/core/placed/loadStop.ts": {
+    // The approved heavy-run plan sets a run's limit at its declaration plus 3 GB.
+    RUN_LIMIT_BYTES: {
+      rests: "consent",
+      way: "the run is stopped in words naming what it used and declared; declare more or fix the leak and run it again",
+    },
+  },
   "src/core/placed/loadEnded.ts": {
     ENDED_KEPT_MAX: physical(
       "the oldest unkept runs drop so the saved file stays small while no home answers; their stretch reads Nothing recorded",
@@ -1406,6 +1413,10 @@ export const BASELINE: Record<string, Record<string, string>> = {
   },
   "src/core/pi/cardTool.ts": {
     STABLE_CARD_ID_MAX: "refused in words naming 64; choose a shorter kebab-case id",
+  },
+  "src/core/placed/loadStop.ts": {
+    UNDECLARED_MIN_BYTES:
+      "a smaller command that never joined the line is neither counted nor stopped, so an idle shell is never picked",
   },
   "src/core/quota/fetchQuota.ts": {
     CLAUDE_RATE_LIMIT_BACKOFF_MS: "waited out (or a longer retry-after); the last reading serves",

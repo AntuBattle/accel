@@ -15,6 +15,7 @@ import {
   type LoadEnding,
   type LoadRun,
   type LoadSnapshot,
+  type LoadStop,
   loadDemandSchema,
   loadOrders,
   loadPriority,
@@ -42,7 +43,9 @@ import {
   type LoadReceipt,
   LoadRunCalls,
   PEAK_WAIT_MS,
+  STOPPED_WHY,
 } from "./loadRunCalls";
+import { type CrewProcesses, type StopHold, StopRules } from "./loadStop";
 import { awaitsLinux, memoryUsedBytes } from "./memoryUsed";
 import { type ProcessReading, readProcesses } from "./processResources";
 import { processRoots } from "./processRoots";
@@ -105,14 +108,23 @@ export const ENDED_KEPT_MS = 2 * 60_000;
 /** One journal line: what the line did, to which run, and what it compared against. */
 export type LoadJournalEntry = {
   at: string;
-  event: "wait" | "admit" | "blocked" | "exited" | "lapse" | "release" | "refuse" | "unread";
+  event:
+    | "wait"
+    | "admit"
+    | "blocked"
+    | "exited"
+    | "lapse"
+    | "release"
+    | "refuse"
+    | "stop"
+    | "unread";
   taskId: string;
   hold?: string;
   demand?: LoadDemand;
   /** What the line had left to give when it compared, or null without a fresh normal reading. */
   capacity?: LoadDemand | null;
-  /** installed: judged against installed memory with nothing running; override: a recorded override passed it. */
-  basis?: "capacity" | "installed" | "override";
+  /** override: a recorded override passed it. */
+  basis?: "capacity" | "override";
   /** Blocked front's passing rule: window while smaller runs may pass (PASSING_WINDOW_MS), closed after it. */
   passing?: "window" | "closed";
   pressure?: string;
@@ -260,6 +272,8 @@ export class LoadLine {
   private readonly uncollected = new Set<string>();
   /** Holds their task is cancelling: whichever pass sees the group end first, it keeps no place. */
   private readonly cancelling = new Set<string>();
+  private readonly rules = new StopRules();
+  private readonly stopping = new Map<string, { stopped: LoadStop; groups: number[] }>();
   /**
    * When each hold's wrapper last asked, on this host lifetime's clock. Its group was alive
    * then, so a process table whose reading began earlier proves nothing about its end: the
@@ -332,7 +346,15 @@ export class LoadLine {
       claimHoldMs?: number;
       /** Times each pass of its watch for the freeze recorder (`PassSteps.run`), tallied. */
       step?: StepRunner;
-      /** Sends a cancelled run's whole group a signal (`stopLoadGroup`). */
+      /**
+       * Asks for a reading while a run is running and none has arrived, for a
+       * computer that otherwise reads only when its home asks: the memory
+       * limits hold while the home is out of reach.
+       */
+      sample?: () => Promise<unknown>;
+      /** Who started what here, for the memory limits (`processRoots` and this process). */
+      crew?: () => CrewProcesses;
+      /** Sends a cancelled or stopped run's whole group a signal (`stopLoadGroup`). */
       stopGroup?: (group: number, signal: "SIGTERM" | "SIGKILL") => void;
     },
   ) {
@@ -357,6 +379,10 @@ export class LoadLine {
       peaks: this.peaks,
       verified: this.verified,
       leftRuns: () => this.leftRuns,
+      stopHolds: () => this.stopHolds(),
+      crew: () => this.crew(),
+      stopping: this.stopping,
+      stopStarted: (taskId, held, stopped) => this.stopStarted(taskId, held, stopped),
     });
     for (const held of this.held) {
       this.track(held);
@@ -563,6 +589,7 @@ export class LoadLine {
           why: "its program exited; the reservation drops to what its processes use",
         });
       }
+      this.enforceLimits(processes);
       this.admit();
     } catch (error) {
       // A failed declaration store must not turn the independent Use reading unknown.
@@ -570,6 +597,78 @@ export class LoadLine {
     }
     // A reading can change a waiting run's reason without changing the saved line.
     this.notify();
+  }
+
+  private crew(): CrewProcesses {
+    return (
+      this.options.crew?.() ?? {
+        roots: processRoots.read(),
+        protected: processRoots.protected(),
+        self: process.pid,
+      }
+    );
+  }
+
+  private stopHolds(): StopHold[] {
+    return this.held.map((held) => ({
+      id: held.id,
+      taskId: held.taskId,
+      memoryBytes: held.demand.memoryBytes,
+      group: held.pid,
+      running: held.state === "running",
+      ...(held.admitted === undefined ? {} : { admitted: held.admitted }),
+    }));
+  }
+
+  /** Reads this pass's table against the memory limits and stops what they pick (`StopRules`). */
+  private enforceLimits(processes: ProcessReading[] | null): void {
+    const current = this.observation();
+    if (!processes || !current || !this.latest) {
+      this.rules.forget();
+      return;
+    }
+    const decisions = this.rules.read({
+      at: this.latest.at,
+      memory: current.value.memory,
+      rows: processes,
+      holds: this.stopHolds(),
+      crew: this.crew(),
+      leaving: new Set([...this.cancelling, ...this.stopping.keys()]),
+      stopping: new Set([...this.stopping.values()].flatMap(({ groups }) => groups)),
+    });
+    // A signal refused or a store that failed leaves the run; a later reading picks again.
+    for (const decision of decisions)
+      void this.runCalls.stop(decision).catch((error: unknown) =>
+        this.journal({
+          event: "stop",
+          taskId: decision.unit.taskId,
+          why: (error as Error).message,
+        }),
+      );
+  }
+
+  /**
+   * A run's ending is kept when it leaves the line (`commit`). A command that
+   * never joined has no hold to leave, so its ending is kept here.
+   */
+  private stopStarted(taskId: string, held: Held | undefined, stopped: LoadStop): void {
+    this.journal({
+      event: "stop",
+      taskId,
+      ...(held ? { hold: held.id, demand: held.demand, ...this.runCalls.peakFields(held) } : {}),
+      residentBytes: stopped.usedBytes,
+      why:
+        stopped.why === "over-ask"
+          ? // i18n-exempt: a journal line for reading later, never shown in the window
+            "its processes used more than the run limit over what it declared"
+          : // i18n-exempt: a journal line for reading later, never shown in the window
+            "the computer's memory ran short",
+    });
+    if (held) return;
+    this.unkept.add([
+      { id: randomUUID(), taskId, how: "stopped", stopped, readings: 0, ended: this.wallNow() },
+    ]);
+    this.options.changed?.();
   }
 
   /** Moves each running hold's quiet stretch on by one process table (`nextQuietStretch`). */
@@ -1116,10 +1215,6 @@ export class LoadLine {
         remaining.memoryBytes += credited;
       }
     }
-    // With nothing running, the front run's memory ask is judged against installed
-    // memory less the same margin, not today's free reading (INF-2165 direction A).
-    // Pressure and a fresh reading still gate it through capacity().
-    const installed = most ?? 0;
     let front: string | undefined;
     let frontPassing = false;
     let blocked: string | undefined;
@@ -1135,31 +1230,25 @@ export class LoadLine {
     const compared = (): LoadDemand | null =>
       remaining === null
         ? null
-        : running === 0
-          ? { cpu: round(remaining.cpu), memoryBytes: installed }
-          : { cpu: round(remaining.cpu), memoryBytes: Math.floor(remaining.memoryBytes) };
+        : { cpu: round(remaining.cpu), memoryBytes: Math.floor(remaining.memoryBytes) };
     const started = new Map<string, number>();
     // Most urgent first, then least held, then in the order they joined; a running run is never in this order.
     for (const held of order) {
       const priority = priorities.get(held.taskId) ?? NORMAL_PRIORITY;
       const overridden = this.options.overridden?.(held.taskId) === true;
-      const measured =
+      // A lone run is not held for processors, only until its memory fits.
+      const roomy =
         remaining !== null &&
-        running > 0 &&
-        held.demand.cpu <= remaining.cpu &&
+        (running === 0 || held.demand.cpu <= remaining.cpu) &&
         held.demand.memoryBytes <= remaining.memoryBytes;
-      // Behind a blocked front only measured room counts: the lone-run rule is the front's.
-      // Only a run of the front's own priority, whose task holds no more, passes it.
+      // Behind a blocked front only a run of the front's own priority, whose task
+      // holds no more, passes it.
       const fits =
-        remaining !== null &&
-        (front !== undefined
-          ? frontPassing &&
-            measured &&
+        roomy &&
+        (front === undefined ||
+          (frontPassing &&
             priority === frontPriority &&
-            (holdings.get(held.taskId) ?? 0) <= (holdings.get(frontTask) ?? 0)
-          : running === 0
-            ? held.demand.memoryBytes <= installed
-            : measured);
+            (holdings.get(held.taskId) ?? 0) <= (holdings.get(frontTask) ?? 0)));
       const entry = {
         taskId: held.taskId,
         hold: held.id,
@@ -1204,7 +1293,7 @@ export class LoadLine {
       entries.push({
         ...entry,
         event: "admit",
-        basis: !fits ? "override" : running === 0 ? "installed" : "capacity",
+        basis: fits ? "capacity" : "override",
         ...(fits && front !== undefined ? { passed: front } : {}),
       });
       if (remaining) {
@@ -1369,9 +1458,14 @@ export class LoadLine {
       // Read before the bookkeeping below forgets why it left. Only a granted
       // hold's wrapper was told to start; an admission none collected never ran.
       const ran = held.state === "running" && this.granted.has(held.id);
+      const stopped = this.cancelling.has(held.id)
+        ? undefined
+        : this.stopping.get(held.id)?.stopped;
       const how: LoadEnding = this.cancelling.has(held.id)
         ? "cancelled"
-        : (ending ?? (this.uncollected.has(held.id) ? "lapsed" : ran ? "released" : "left"));
+        : stopped
+          ? "stopped"
+          : (ending ?? (this.uncollected.has(held.id) ? "lapsed" : ran ? "released" : "left"));
       this.roots.get(held.id)?.();
       this.roots.delete(held.id);
       this.verified.delete(held.id);
@@ -1401,7 +1495,7 @@ export class LoadLine {
       }
       // Whichever pass sees a cancelled run's group end first releases it, and
       // the cancel then finds nothing left to release: the reason stays the cancel.
-      const reason = this.cancelling.has(held.id) ? CANCELLED_WHY : why;
+      const reason = this.cancelling.has(held.id) ? CANCELLED_WHY : stopped ? STOPPED_WHY : why;
       const peak = this.runCalls.peakFields(held);
       this.peaks.delete(held.id);
       if (held.state === "running")
@@ -1412,6 +1506,7 @@ export class LoadLine {
           readings: peak.readings ?? 0,
           ...(peak.peakBytes === undefined ? {} : { peakBytes: peak.peakBytes }),
           ended: true,
+          ...(stopped ? { stopped } : {}),
           ...(held.caller ? { caller: held.caller } : {}),
           until: now + ENDED_KEPT_MS,
         });
@@ -1423,7 +1518,7 @@ export class LoadLine {
         ...peak,
         why: held.state === "waiting" ? `it left the line: ${reason}` : reason,
       });
-      ended.push(lineEndedOf(held, how, ran, peak, this.wallNow()));
+      ended.push(lineEndedOf(held, how, ran, peak, this.wallNow(), stopped));
     }
     this.unkept.add(ended);
     this.leftRuns = this.leftRuns.filter((run) => run.until > now);
@@ -1507,6 +1602,10 @@ export class LoadLine {
         const exists = this.options.groupExists ?? loadGroupExists;
         this.commit(this.held.filter((held) => exists(held.pid)));
         this.admit();
+        const age = this.latest ? this.now() - this.latest.at : Infinity;
+        if (age >= 2 * RESOURCE_REFRESH_MS && this.held.some((held) => held.state === "running"))
+          // A reading that fails leaves the limits idle until one arrives.
+          void this.options.sample?.().catch(() => {});
         if (!this.active && this.timer) {
           clearInterval(this.timer);
           this.timer = undefined;

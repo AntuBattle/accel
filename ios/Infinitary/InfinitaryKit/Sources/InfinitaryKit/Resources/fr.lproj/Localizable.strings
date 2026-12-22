@@ -1921,6 +1921,7 @@
 "feedComputerWorkOn" = "%1$@ peut de nouveau prendre du travail.%2$@";
 "feedContainerFinished" = "Terminée : tout ce qu’elle contient est fini";
 "feedContainerStopped" = "Arrêtée : rien de ce qu’elle contient n’a abouti";
+"feedCrewCommandStopped" = "Commande de l’équipage utilisant %1$@ Go arrêtée : la mémoire venait à manquer";
 "feedDeliveryBatched" = "demande de tirage groupée";
 "feedDeliveryInPlace" = "construit sur place";
 "feedDeliveryLocal" = "fusion locale";
@@ -1943,6 +1944,8 @@
 "feedFirstmateStepFiledWhy" = "Enregistrée pour votre second quand %1$@ a été fusionnée, comme sa carte de fusion l’indiquait : %2$@";
 "feedGuidanceKeepsPlace" = "Ta fusion de « %1$@ » est conservée, et sa modification garde sa place. Elle sera fusionnée dès que son équipier dira que tes nouveaux mots laissent le travail approuvé tel quel.";
 "feedHandedToFirstmate" = "Remise à votre second, qui la fait avec ses propres outils";
+"feedHeavyRunStoppedOverAsk" = "Exécution lourde utilisant %2$@ Go arrêtée : elle avait demandé %1$@ Go";
+"feedHeavyRunStoppedShort" = "Exécution lourde utilisant %2$@ Go sur les %1$@ Go demandés arrêtée : la mémoire venait à manquer";
 "feedMerged" = "Fusionnée";
 "feedMergesOnItsOwn" = "fusionne seul";
 "feedModelCreditsRanOut" = "ce modèle a besoin d’utilisation supplémentaire, et elle est épuisée - le travail reprend dès que l’utilisation supplémentaire a de nouveau de la marge ou que le forfait se réinitialise";

@@ -1921,6 +1921,7 @@
 "feedComputerWorkOn" = "%1$@ 可以重新接工作了。%2$@";
 "feedContainerFinished" = "完成：其下的所有任务都已结束";
 "feedContainerStopped" = "已停止：其下没有任何任务继续";
+"feedCrewCommandStopped" = "已停止船员的一条命令，它占用了 %1$@ GB：内存不足";
 "feedDeliveryBatched" = "批量拉取请求";
 "feedDeliveryInPlace" = "就地构建";
 "feedDeliveryLocal" = "本地合并";
@@ -1943,6 +1944,8 @@
 "feedFirstmateStepFiledWhy" = "%1$@ 合并时，按其合并卡片所列，记为大副的任务：%2$@";
 "feedGuidanceKeepsPlace" = "你对“%1$@”的合并仍然保留，它的改动也保留原位。等船员说你的新话不改变你批准的工作后，它就会合并。";
 "feedHandedToFirstmate" = "已交给大副，由大副用自己的工具完成";
+"feedHeavyRunStoppedOverAsk" = "已停止一次繁重运行：占用 %2$@ GB，申请的是 %1$@ GB";
+"feedHeavyRunStoppedShort" = "已停止一次繁重运行：占用了所申请 %1$@ GB 中的 %2$@ GB，内存不足";
 "feedMerged" = "已合并";
 "feedMergesOnItsOwn" = "自动合并";
 "feedModelCreditsRanOut" = "这个模型需要额外用量，而它已用完 - 额外用量重新有余量或套餐重置后会继续";

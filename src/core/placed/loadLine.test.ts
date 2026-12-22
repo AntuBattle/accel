@@ -200,38 +200,52 @@ describe("queued identity checks", () => {
 });
 
 describe("accepted counted-once admission", () => {
-  // Re-typed for INF-2165 direction A (captain approved): a lone run is judged
-  // against installed memory less the margin, not today's free reading, but
-  // still needs a fresh reading and normal pressure.
-  it("starts a lone run at zero idle and no free memory, but still requires a fresh reading and normal pressure", async () => {
+  // A lone run is not held for processors, but the captain's answer for it is
+  // "Wait until its memory fits": the free reading less the 10 percent margin.
+  it("starts a lone run at zero idle only once its memory fits, with a fresh reading and normal pressure", async () => {
     const { line, claim, clock } = setup();
     expect((await claim(0)).reason).toBe("unavailable");
-    const empty = { ...reading, memory: { ...reading.memory, availableBytes: 0 } };
-    line.observe({ ...empty, memory: { ...empty.memory, memoryPressure: "warning" } }, null);
+    const available = (gib: number): typeof reading => ({
+      ...reading,
+      memory: { ...reading.memory, availableBytes: gib * 1024 ** 3 },
+    });
+    // 4 GiB free less the 2.4 GiB margin fits the 1 GiB ask; 3 GiB free does not.
+    const fits = available(4);
+    line.observe({ ...fits, memory: { ...fits.memory, memoryPressure: "warning" } }, null);
     expect(line.snapshot().runs[0]?.reason).toBe("pressure");
-    line.observe({ ...empty, memory: { ...empty.memory, memoryPressure: "critical" } }, null);
+    line.observe({ ...fits, memory: { ...fits.memory, memoryPressure: "critical" } }, null);
     expect(line.snapshot().runs[0]?.reason).toBe("pressure");
     // A reading taken longer ago than the freshness allowance starts nothing.
     clock.now = RESOURCE_MAX_AGE_MS + 1;
-    line.observe(empty, null, 0);
+    line.observe(fits, null, 0);
     expect(line.snapshot().runs[0]).toMatchObject({ state: "waiting", reason: "unavailable" });
-    line.observe(empty, null, clock.now);
+    line.observe(available(3), null, clock.now);
+    expect(line.snapshot().runs[0]).toMatchObject({ state: "waiting", reason: "capacity" });
+    line.observe(fits, null, clock.now);
     expect(line.snapshot().runs[0]?.state).toBe("running");
     expect((await claim(1)).state).toBe("waiting");
-    console.info("Lone-run proof", JSON.stringify(line.snapshot()));
   });
 
-  // INF-2165's worked case: the MacBook's 24 GB with 5.4 GB free admits a lone 4 GB run.
-  // Re-typed for INF-6381 (captain approved): an ask above installed memory less the
-  // 10 percent margin could never start and held the line behind it, so it is refused.
-  it("judges a lone run's memory ask against installed memory less the margin", async () => {
+  // The captain's "Wait until its memory fits", on INF-2165's MacBook: 24 GB with
+  // 5.4 GB free leaves 3 GB after the margin, so a lone 4 GB run waits.
+  // INF-6381 (captain approved): an ask above installed memory less the margin
+  // could never start and held the line behind it, so it is refused.
+  it("holds a lone run until its ask fits the free memory, and refuses one that never could", async () => {
     const { line, claim } = setup();
     const macBook = { ...reading, memory: { ...reading.memory, availableBytes: 5.4 * 1024 ** 3 } };
     line.observe(macBook, null);
-    expect((await claim(0, 4, 4 * 1024 ** 3)).state).toBe("running");
+    expect(await claim(0, 4, 4 * 1024 ** 3)).toMatchObject({
+      state: "waiting",
+      reason: "capacity",
+    });
+    line.observe(
+      { ...reading, memory: { ...reading.memory, availableBytes: 6.5 * 1024 ** 3 } },
+      null,
+    );
+    expect(line.snapshot().runs[0]?.state).toBe("running");
     const other = setup();
-    other.line.observe(reading, null);
     const total = reading.memory.totalBytes;
+    other.line.observe({ ...reading, memory: { ...reading.memory, availableBytes: total } }, null);
     const most = Math.floor(total * 0.9);
     await expect(other.claim(0, 1, most + 1024 ** 2)).rejects.toThrow(
       `Declare at most ${Math.floor(most / 1024 ** 2)} MiB`,
@@ -848,7 +862,7 @@ describe("reservations that nothing uses", () => {
       ["blocked", "next"],
     ]);
     const [, admitted, , blocked, pressured] = journal;
-    expect(admitted).toMatchObject({ hold: front.id, basis: "installed", running: 0 });
+    expect(admitted).toMatchObject({ hold: front.id, basis: "capacity", running: 0 });
     expect(admitted?.capacity?.memoryBytes).toBeGreaterThanOrEqual(8 * gib);
     expect(blocked).toMatchObject({ demand: next.demand, running: 1, pressure: "normal" });
     expect(blocked?.capacity?.memoryBytes).toBeLessThan(next.demand.memoryBytes);

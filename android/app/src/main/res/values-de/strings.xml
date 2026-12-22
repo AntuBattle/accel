@@ -2236,6 +2236,7 @@
     <string name="feedComputerWorkOn">%1$s kann wieder Arbeit übernehmen.%2$s</string>
     <string name="feedContainerFinished">Erledigt: Alles darunter ist abgeschlossen</string>
     <string name="feedContainerStopped">Gestoppt: Nichts darunter wurde weitergeführt</string>
+    <string name="feedCrewCommandStopped">Befehl der Crew mit %1$s GB gestoppt: Arbeitsspeicher wurde knapp</string>
     <string name="feedDeliveryBatched">gebündelter Pull Request</string>
     <string name="feedDeliveryInPlace">direkt im Ordner gebaut</string>
     <string name="feedDeliveryLocal">lokal zusammengeführt</string>
@@ -2258,6 +2259,8 @@
     <string name="feedFirstmateStepFiledWhy">Für deinen ersten Offizier angelegt, als %1$s zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte: %2$s</string>
     <string name="feedGuidanceKeepsPlace">Dein Zusammenführen von „%1$s“ bleibt bestehen, und seine Änderung behält ihren Platz. Sie wird zusammengeführt, sobald sein Crewmitglied sagt, dass deine neueren Worte die genehmigte Arbeit unverändert lassen.</string>
     <string name="feedHandedToFirstmate">An deinen ersten Offizier übergeben, der sie mit seinen eigenen Werkzeugen erledigt</string>
+    <string name="feedHeavyRunStoppedOverAsk">Aufwendigen Lauf mit %2$s GB gestoppt: angefragt waren %1$s GB</string>
+    <string name="feedHeavyRunStoppedShort">Aufwendigen Lauf mit %2$s von angefragten %1$s GB gestoppt: Arbeitsspeicher wurde knapp</string>
     <string name="feedMerged">Zusammengeführt</string>
     <string name="feedMergesOnItsOwn">führt selbst zusammen</string>
     <string name="feedModelCreditsRanOut">dieses Modell braucht zusätzliche Nutzung, und die ist aufgebraucht - es geht weiter, sobald die zusätzliche Nutzung wieder Raum hat oder der Tarif zurückgesetzt wird</string>

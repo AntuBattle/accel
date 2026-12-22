@@ -1998,6 +1998,7 @@ feedComputerWorkOff	name,where
 feedComputerWorkOn	name,where	
 feedContainerFinished		
 feedContainerStopped		
+feedCrewCommandStopped	used	
 feedDeliveryBatched		
 feedDeliveryInPlace		
 feedDeliveryLocal		
@@ -2020,6 +2021,8 @@ feedFirstmateStepFiled	change
 feedFirstmateStepFiledWhy	change,why	
 feedGuidanceKeepsPlace	task	
 feedHandedToFirstmate		
+feedHeavyRunStoppedOverAsk	asked,used	
+feedHeavyRunStoppedShort	asked,used	
 feedMerged		
 feedMergesOnItsOwn		
 feedModelCreditsRanOut		

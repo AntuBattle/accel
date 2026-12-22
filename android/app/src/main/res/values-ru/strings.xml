@@ -2392,6 +2392,7 @@
     <string name="feedComputerWorkOn">Компьютер %1$s снова может брать задачи.%2$s</string>
     <string name="feedContainerFinished">Готово: всё, что в неё входит, завершено</string>
     <string name="feedContainerStopped">Остановлена: ничего из того, что в неё входит, не выполнено</string>
+    <string name="feedCrewCommandStopped">Остановлена команда экипажа, занимавшая %1$s ГБ: не хватало памяти</string>
     <string name="feedDeliveryBatched">пакетный пул-реквест</string>
     <string name="feedDeliveryInPlace">собрано прямо в папке</string>
     <string name="feedDeliveryLocal">слито локально</string>
@@ -2414,6 +2415,8 @@
     <string name="feedFirstmateStepFiledWhy">Записано для вашего старпома после слияния %1$s, как было указано в его карточке слияния: %2$s</string>
     <string name="feedGuidanceKeepsPlace">Ваше слияние «%1$s» сохранено, и его изменение остаётся на своём месте. Оно будет слито, как только член экипажа скажет, что ваши новые слова оставляют одобренную работу как есть.</string>
     <string name="feedHandedToFirstmate">Передано вашему старпому: он сделает это своими инструментами</string>
+    <string name="feedHeavyRunStoppedOverAsk">Остановлен тяжёлый запуск: занял %2$s ГБ, запрошено %1$s ГБ</string>
+    <string name="feedHeavyRunStoppedShort">Остановлен тяжёлый запуск, занимавший %2$s ГБ из запрошенных %1$s ГБ: не хватало памяти</string>
     <string name="feedMerged">Слита</string>
     <string name="feedMergesOnItsOwn">сливает сам</string>
     <string name="feedModelCreditsRanOut">этой модели нужно дополнительное использование, а оно исчерпано — работа продолжится, когда дополнительное использование снова станет доступно или лимит тарифа обновится</string>
