@@ -102,7 +102,7 @@ describe("an admission no claim collected", () => {
     // Started alone: the lapsed run no longer counts as running.
     expect(f.journal("behind").at(-1)).toMatchObject({
       event: "admit",
-      basis: "installed",
+      basis: "capacity",
       running: 0,
     });
   });
