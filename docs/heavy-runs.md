@@ -101,7 +101,7 @@ Admission consumes the existing completed resource sample, not another CPU sampl
 The observation's age starts before sampling and must remain within the existing freshness allowance.
 Missing or stale readings admit nothing.
 The shared `resourceCapacity` owner retains the existing placement margins: 80 percent of observed idle processor capacity, and available memory minus the greater of 512 MiB or 10 percent of installed memory.
-With no admitted run, the first waiting request starts whatever the processor load, but only when its memory declaration fits the same measured room: available memory less the margin (the captain's "Wait until its memory fits", which replaces the earlier rule that a lone run starts regardless of available memory).
+With no admitted run, the first waiting request starts whatever the processor load, but only when its memory declaration fits the same measured room: available memory less the margin (the captain's choice, "Wait until its memory fits").
 So nothing starts while available memory is under the margin, on every system, beside a Mac's pressure warning.
 It still needs a fresh reading with a memory figure and normal pressure.
 A claim that declares more memory than that, read from a fresh reading, can never start, so the line refuses it at once with words naming the most it may declare in MiB, unless a recorded override passes its task (INF-6381).
