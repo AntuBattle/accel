@@ -120,9 +120,30 @@ describe("the peak of a run that starts programs in groups of their own", () => 
     // A test runner in the run's group, and the browser it starts in another.
     f.world.rows.push(row(402, 401, 401, GIB), row(404, 402, 404, 3 * GIB));
     f.read(31, 16);
+    // The run's own group ends, so the peak is answered at once.
+    f.world.rows = f.world.rows.filter((each) => each.group !== 401);
     expect(await f.line.forTask("task-a").peak(400)).toMatchObject({
       peakBytes: 4 * GIB + MIB,
     });
+  });
+});
+
+// The approved plan leaves the line's order as it was.
+describe("the order of waiting runs", () => {
+  it("counts each running run's group alone, not what it started in other groups", async () => {
+    const f = setup();
+    f.world.rows.push(row(401, 400, 401), row(403, 400, 403));
+    f.world.rows.push(row(601, 400, 601), row(603, 400, 603));
+    f.read(31, 20);
+    const claim = (task: string, pid: number, gib: number) =>
+      f.line.forTask(task).claim({ pid, demand: { cpu: 1, memoryBytes: gib * GIB } });
+    expect((await claim("task-a", 401, 1)).state).toBe("running");
+    expect((await claim("task-b", 601, 1)).state).toBe("running");
+    f.world.rows.push(row(402, 401, 402, 3 * GIB));
+    f.read(31, 16);
+    expect((await claim("task-a", 403, 20)).state).toBe("waiting");
+    // Both tasks hold 1 GiB by this order, so the run that joined first stays first.
+    expect(await claim("task-b", 603, 20)).toMatchObject({ state: "waiting", ahead: 1 });
   });
 });
 

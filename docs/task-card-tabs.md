@@ -70,9 +70,10 @@ The iPhone and iPad record has the same tab in the same place, with Open in plac
 The Timeline tab (`TaskTimelineView`, `src/renderer/src/cards/TaskTimelineView.tsx`) draws the task detail's `time` (`docs/task-record.md`, "Where a task's time went"): the whole's length from created to closed or to now, the clock's two ends, then one row per lane in a fixed order - Working, Checks, Review, Waiting on you, Waiting in line, Merging, Nothing recorded - each with its stretches as bars on one shared track and its total in mono.
 Lanes may overlap, so the totals can add up to more than the whole, and the tab says so under the lanes.
 Hovering or focusing a lane lists its stretches with their times under the clock.
+A run the line stopped (`docs/heavy-runs.md`, "Stopping a run") marks its lane where it ended, with a line under the lanes saying when; the detail carries these as `timeStops`, beside `time`.
 A task whose record holds no Activity line, or whose home sends no `time`, draws no Timeline tab.
 The record's sandboxed body stays mounted but drawn at no height while Timeline shows, as it does for Files.
-The iPhone and iPad record and the Android record have the same tab in the same place, read from the same detail read, where a press on a lane lists its stretches (`docs/ios.md`, "Talk and tasks"; `docs/android.md`).
+The iPhone and iPad record and the Android record have the same tab in the same place, read from the same detail read, where a press on a lane lists its stretches; they draw no Stopped mark (`docs/ios.md`, "Talk and tasks"; `docs/android.md`).
 
 ## The Crewmate tab
 

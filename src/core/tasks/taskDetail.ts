@@ -23,6 +23,7 @@ import { openWorkUnderFinished, settlePartsStatus } from "./partsStatus";
 import { type ConcernedEventView, condenseActivity } from "./recordActivity";
 import type { TaskProtocolOptions } from "./taskProtocolOptions";
 import { TaskService } from "./taskService";
+import { taskTimeStops } from "./taskTimeRead";
 import { choicesOf, treeNodesOf } from "./taskTree";
 import { crewFilingOrigin, graphFor, type LiveFacts, tiersOf, viewOf } from "./taskView";
 
@@ -142,6 +143,7 @@ export function taskDetailOf(
   const browser = options.browser?.(id);
   const cost = options.cost?.(record);
   const time = options.time?.(record, timeline);
+  const timeStops = time ? taskTimeStops(timeline, time) : [];
   const hold = holdOf(record);
   const cards = options.cards.forTask?.(id, cardIdsOf(timeline)) ?? [];
   const cardTitle = (cardId: string) => cards.find((card) => card.id === cardId)?.title;
@@ -250,6 +252,7 @@ export function taskDetailOf(
     events,
     ...(options.timeline ? { timeline: options.timeline.history(id) } : {}),
     ...(time ? { time } : {}),
+    ...(timeStops.length ? { timeStops } : {}),
     activityLog: condenseActivity(events, modelLabel, {
       cardTitle,
       concerned,

@@ -6,7 +6,7 @@
       "area": "crewmates",
       "title": "A crew program that takes too much memory is stopped",
       "body": "Accel now stops a crewmate's heavy run that uses 3 GB more memory than it asked for. When your computer is almost out of memory, it stops one crew program at a time. Your own programs, Accel itself and containers are never stopped. A heavy run also waits until its memory fits, even when nothing else is running.",
-      "noPicture": "The change shows as one line on a task's Activity, only after a program was stopped.",
+      "noPicture": "It shows only after a program was stopped, as one line on a task's Activity and a mark on its Timeline.",
       "noDocsSite": "No docs site page describes heavy runs or their memory.",
       "provenance": { "origin": "change" }
     }

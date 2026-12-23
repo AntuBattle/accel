@@ -111,7 +111,7 @@ export function keepLoadRuns(
         at: run.ended,
         actor: "host",
         kind: "note",
-        // i18n-exempt: a timeline evidence line Activity never shows; the facts are in data
+        // i18n-exempt: the evidence line of a run that was not stopped, whose facts are in data; a stopped one is said in the person's language
         text: stop?.text ?? `A heavy run left its line (${run.how}).`,
         data: {
           ...stop,

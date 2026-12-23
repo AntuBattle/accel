@@ -3,6 +3,7 @@ import type { CheckSnapshot } from "@shared/checkSnapshot";
 import type { LoadRun } from "@shared/load";
 import type { TaskTime, TaskTimeLane } from "@shared/taskTime";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import { CardService } from "../orchestrator/cardService";
 import { CardStore } from "../storage/cardStore";
 import { openInMemoryDatabase } from "../storage/db";
@@ -10,7 +11,7 @@ import type { MergeAuthorization } from "../storage/taskRecordTypes";
 import { condenseActivity } from "./recordActivity";
 import { seedTask } from "./seedTask";
 import { TaskService } from "./taskService";
-import { taskTimeFrom } from "./taskTimeRead";
+import { taskTimeFrom, taskTimeStops } from "./taskTimeRead";
 
 // The plan for outside request #457, part time-on-record: where a task's
 // time went, worked out at each read from the records the app keeps, each
@@ -496,7 +497,23 @@ describe("a task's time, read from its records", () => {
       runningTurnFrom: null,
       now: at(90),
     });
-    expect(time.lanes.flatMap((lane) => lane.stoppedAt ?? [])).toEqual([at(40)]);
+    expect(taskTimeStops(tasks.timeline("soundings"), time)).toEqual([
+      { lane: "checks", at: at(40) },
+    ]);
+    // The shape a window from before the mark reads strictly; a new key in it would be refused.
+    const before = z.strictObject({
+      from: z.number(),
+      to: z.number(),
+      open: z.boolean(),
+      lanes: z.array(
+        z.strictObject({
+          lane: z.string(),
+          spans: z.array(z.strictObject({ from: z.number(), to: z.number() })),
+          totalMs: z.number(),
+        }),
+      ),
+    });
+    expect(before.safeParse(time).error).toBeUndefined();
   });
 
   // The plan for outside request #457, part heavy-runs-kept: a run that ended

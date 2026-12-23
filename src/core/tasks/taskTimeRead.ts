@@ -3,6 +3,8 @@ import { checkSnapshotSchema, checkSnapshotSummary } from "@shared/checkSnapshot
 import type { LoadRun } from "@shared/load";
 import { typedFailureOf } from "@shared/plainProblem";
 import {
+  type TaskTimeStop,
+  RECORD_LANE,
   type TaskTime,
   type TaskTimeSpan,
   type TimeRecordSpan,
@@ -166,16 +168,22 @@ function keptRunSpans(events: TaskTimeSources["events"]): TimeRecordSpan[] {
         : [{ record: "heavy-run-wait" as const, from: run.joined, to: waitEnd }]),
       ...(run.admitted === undefined
         ? []
-        : [
-            {
-              record: "heavy-run" as const,
-              from: run.admitted,
-              to: run.ended,
-              ...(run.how === "stopped" ? { stopped: true as const } : {}),
-            },
-          ]),
+        : [{ record: "heavy-run" as const, from: run.admitted, to: run.ended }]),
     ];
   });
+}
+
+/** When the line stopped a run within the task's time, by the lane that draws the run. */
+export function taskTimeStops(events: TaskTimeSources["events"], time: TaskTime): TaskTimeStop[] {
+  return events
+    .flatMap((event) => {
+      const run = keptLoadRunInEvent(event);
+      return run?.how === "stopped" && run.admitted !== undefined
+        ? [{ lane: RECORD_LANE["heavy-run"], at: Math.min(run.ended, time.to) }]
+        : [];
+    })
+    .filter((stop) => stop.at >= time.from)
+    .sort((a, b) => a.at - b.at);
 }
 
 /**
