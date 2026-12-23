@@ -105,7 +105,7 @@ The shared `resourceCapacity` owner retains the existing placement margins: 80 p
 With no admitted run, the first waiting request starts whatever the processor load, but only when its memory declaration fits the same measured room: available memory less the margin (the captain's choice, "Wait until its memory fits").
 So nothing starts while available memory is under the margin, on every system, beside a Mac's pressure warning.
 It still needs a fresh reading with a memory figure and normal pressure.
-A claim that declares more memory than that, read from a fresh reading, can never start, so the line refuses it at once with words naming the most it may declare in MiB, unless a recorded override passes its task (INF-6381).
+A claim that declares more than installed memory less the margin, read from a fresh reading, can never start, so the line refuses it at once with words naming the most it may declare in MiB, unless a recorded override passes its task (INF-6381).
 A waiting run that can never fit, such as one saved before this rule or claimed without a fresh reading, leaves the line at the next fresh reading, and its next claim is refused.
 Further requests need 80 percent of whole-computer observed idle processors, minus the full processor declarations of admitted starts not yet covered by a qualifying aggregate interval.
 There is no admitted-group CPU add-back or persistent maximum-of-declared-and-measured charge after coverage.
@@ -115,7 +115,7 @@ An interval must begin strictly after the host verifies launch; a larger sample 
 Duplicate, out-of-order or retired-lifetime intervals cannot advance coverage or refresh capacity.
 A new sampler lifetime requires new coverage; missing per-group CPU counters alone do not defeat trustworthy aggregate readings.
 Until coverage the full startup declaration remains, even when aggregate use already includes some startup work.
-A covered living group still counts as admitted for the no-admitted-run exception.
+A covered living group still counts as admitted for the lone-run rule.
 Later processor bursts may slow running work; admission neither predicts them nor stops existing work for them.
 Memory counts each admitted run once (INF-2165).
 The available-memory reading already lacks a running group's resident memory, so the line adds that measured resident memory back to the headroom and then reserves the larger of the run's declared and resident memory.
@@ -138,7 +138,7 @@ The line reads each task's priority on every pass, from the home's task record o
 So a run of a more urgent task that joins later waits ahead of runs that joined before it, and a task whose priority changes moves its waiting runs at the next pass; the home reconsiders its own line and sends each computer's order again at once when a priority in a line changes.
 Priority orders only waiting runs: a running run is never stopped, paused or put back in line for the priorities of the runs behind it.
 The saved holds keep their shape and their arrival order; the order by priority and holding is worked out on each pass and never saved.
-The first in line is the most urgent waiting run whose task holds the least, and of those the one that joined first, and it alone has the no-admitted-run rule above.
+The first in line is the most urgent waiting run whose task holds the least, and of those the one that joined first, and it alone has the lone-run rule above.
 Runs pass it with one bounded exception (INF-9271, the captain's 5 minutes).
 While the run first in line does not fit, a later run of the same priority that fits the measured room beside the running runs may start ahead of it, during the first `PASSING_WINDOW_MS` (5 minutes) after that run became first in line.
 A less urgent run never passes it (INF-10591, the captain's "only runs of its own priority pass it, for 5 minutes as now"), and neither does a run whose task holds more than the first in line's task, counting the runs that pass starts (INF-11418).
@@ -376,7 +376,7 @@ Containers are never stopped, since their runtime owns their programs.
 An override passes admission, never a memory limit.
 
 The stop goes as a cancel's does: the table is read again to check each group's identity, then each group takes a termination signal, and a kill after `CANCEL_GRACE_MS`.
-A stopped run leaves the line keeping no place, ends as `stopped`, and its task's Activity and Timeline carry one line.
+A stopped run leaves the line keeping no place, ends as `stopped`, its task's Activity carries one line, and its task's Timeline marks the run as Stopped.
 Its wrapper's last line says what it used and declared, and to declare more or fix a leak before running it again.
 A command that never joined the line has no wrapper to tell, so its task's Activity carries the line.
 On Windows only a declared run can be stopped, since a command outside the line has no job of its own.
@@ -448,7 +448,7 @@ The file keeps at most `ENDED_KEPT_MAX` (1,000) runs, oldest dropping first, so 
 
 Each answer to an order that names what the home kept (`endedKept`, empty or not) carries up to `ENDED_PER_ANSWER` (100) of them, oldest first, as lengths read when it answers: how long ago it ended, how long it waited, and how long it ran (`ended`, `load-ended-runs.md`).
 The home places each on its own clock from when the answer arrived, so no two computers' clocks are compared (`keptLoadRunOf`, `src/core/tasks/keptLoadRuns.ts`), and keeps it on its task through the task record's writer (`TaskService.keepLoadRuns`) as a host note whose `ref` names the run and whose `data.heavyRun` holds the facts and the computer, null for the home's own.
-That note is timeline evidence, never a row of Activity or a feed line, and `journal: true` keeps compaction from folding it.
+That note is timeline evidence, a row of Activity and a feed line only when the line stopped the run, and `journal: true` keeps compaction from folding it.
 A run its task already holds is not kept again, so a run answered twice, late or after a restart is kept once.
 The next order names the runs the home kept, or whose task it does not have (`endedKept`), and that line drops them; a run the home failed to keep is named nowhere and comes again in the next answer.
 The home's own line hands its ended runs to the same keeper on each two-second pass (`ComputerLoads.refresh`).
