@@ -2004,6 +2004,7 @@ public enum PhoneMessages {
     public static func `feedComputerWorkOn`(`name`: String, `where`: String) -> String { PhoneWords.format("feedComputerWorkOn", [`name`, `where`]) }
     public static func `feedContainerFinished`() -> String { PhoneWords.format("feedContainerFinished", []) }
     public static func `feedContainerStopped`() -> String { PhoneWords.format("feedContainerStopped", []) }
+    public static func `feedCrewCommandStopped`(`used`: String) -> String { PhoneWords.format("feedCrewCommandStopped", [`used`]) }
     public static func `feedDeliveryBatched`() -> String { PhoneWords.format("feedDeliveryBatched", []) }
     public static func `feedDeliveryInPlace`() -> String { PhoneWords.format("feedDeliveryInPlace", []) }
     public static func `feedDeliveryLocal`() -> String { PhoneWords.format("feedDeliveryLocal", []) }
@@ -2026,6 +2027,8 @@ public enum PhoneMessages {
     public static func `feedFirstmateStepFiledWhy`(`change`: String, `why`: String) -> String { PhoneWords.format("feedFirstmateStepFiledWhy", [`change`, `why`]) }
     public static func `feedGuidanceKeepsPlace`(`task`: String) -> String { PhoneWords.format("feedGuidanceKeepsPlace", [`task`]) }
     public static func `feedHandedToFirstmate`() -> String { PhoneWords.format("feedHandedToFirstmate", []) }
+    public static func `feedHeavyRunStoppedOverAsk`(`asked`: String, `used`: String) -> String { PhoneWords.format("feedHeavyRunStoppedOverAsk", [`asked`, `used`]) }
+    public static func `feedHeavyRunStoppedShort`(`asked`: String, `used`: String) -> String { PhoneWords.format("feedHeavyRunStoppedShort", [`asked`, `used`]) }
     public static func `feedMerged`() -> String { PhoneWords.format("feedMerged", []) }
     public static func `feedMergesOnItsOwn`() -> String { PhoneWords.format("feedMergesOnItsOwn", []) }
     public static func `feedModelCreditsRanOut`() -> String { PhoneWords.format("feedModelCreditsRanOut", []) }
@@ -2692,6 +2695,30 @@ public enum PhoneMessages {
     public static func `localYesUpdateThere`() -> String { PhoneWords.format("localYesUpdateThere", []) }
     public static func `localYesWaitingOn`(`computer`: String) -> String { PhoneWords.format("localYesWaitingOn", [`computer`]) }
     public static func `localYesWhy`() -> String { PhoneWords.format("localYesWhy", []) }
+    public static func `memoryWarningAsked`() -> String { PhoneWords.format("memoryWarningAsked", []) }
+    public static func `memoryWarningCritical`(`computer`: String) -> String { PhoneWords.format("memoryWarningCritical", [`computer`]) }
+    public static func `memoryWarningFree`(`available`: String, `computer`: String, `total`: String) -> String { PhoneWords.format("memoryWarningFree", [`available`, `computer`, `total`]) }
+    public static func `memoryWarningGrew`(`seconds`: String, `size`: String) -> String { PhoneWords.format("memoryWarningGrew", [`seconds`, `size`]) }
+    public static func `memoryWarningGrowth`() -> String { PhoneWords.format("memoryWarningGrowth", []) }
+    public static func `memoryWarningJustSeen`() -> String { PhoneWords.format("memoryWarningJustSeen", []) }
+    public static func `memoryWarningKeep`() -> String { PhoneWords.format("memoryWarningKeep", []) }
+    public static func `memoryWarningMemory`() -> String { PhoneWords.format("memoryWarningMemory", []) }
+    public static func `memoryWarningNotAsked`() -> String { PhoneWords.format("memoryWarningNotAsked", []) }
+    public static func `memoryWarningNothingStopped`() -> String { PhoneWords.format("memoryWarningNothingStopped", []) }
+    public static func `memoryWarningOther`(`count`: String, `program`: String, `size`: String) -> String { PhoneWords.format("memoryWarningOther", [`count`, `program`, `size`]) }
+    public static func `memoryWarningOthersHeading`() -> String { PhoneWords.format("memoryWarningOthersHeading", []) }
+    public static func `memoryWarningOver`(`asked`: String, `limit`: String, `program`: String, `task`: String, `used`: String) -> String { PhoneWords.format("memoryWarningOver", [`asked`, `limit`, `program`, `task`, `used`]) }
+    public static func `memoryWarningProgram`() -> String { PhoneWords.format("memoryWarningProgram", []) }
+    public static func `memoryWarningRunsHeading`() -> String { PhoneWords.format("memoryWarningRunsHeading", []) }
+    public static func `memoryWarningShort`(`available`: String, `computer`: String, `floor`: String, `total`: String) -> String { PhoneWords.format("memoryWarningShort", [`available`, `computer`, `floor`, `total`]) }
+    public static func `memoryWarningStop`(`program`: String, `task`: String) -> String { PhoneWords.format("memoryWarningStop", [`program`, `task`]) }
+    public static func `memoryWarningTask`() -> String { PhoneWords.format("memoryWarningTask", []) }
+    public static func `memoryWarningTitle`(`computer`: String) -> String { PhoneWords.format("memoryWarningTitle", [`computer`]) }
+    public static func `memoryWarningUnknownProgram`() -> String { PhoneWords.format("memoryWarningUnknownProgram", []) }
+    public static func `memoryWarningWayAsk`() -> String { PhoneWords.format("memoryWarningWayAsk", []) }
+    public static func `memoryWarningWayClose`() -> String { PhoneWords.format("memoryWarningWayClose", []) }
+    public static func `memoryWarningWayStop`() -> String { PhoneWords.format("memoryWarningWayStop", []) }
+    public static func `memoryWarningWays`() -> String { PhoneWords.format("memoryWarningWays", []) }
     public static func `menuBrowserCopy`() -> String { PhoneWords.format("menuBrowserCopy", []) }
     public static func `menuBrowserPaste`() -> String { PhoneWords.format("menuBrowserPaste", []) }
     public static func `menuBrowserSelectAll`() -> String { PhoneWords.format("menuBrowserSelectAll", []) }
@@ -7346,6 +7373,7 @@ public enum PhoneMessages {
     public static func `taskTimeNow`() -> String { PhoneWords.format("taskTimeNow", []) }
     public static func `taskTimeOverlap`() -> String { PhoneWords.format("taskTimeOverlap", []) }
     public static func `taskTimeSpanRead`(`duration`: String, `from`: String, `to`: String) -> String { PhoneWords.format("taskTimeSpanRead", [`duration`, `from`, `to`]) }
+    public static func `taskTimeStoppedAt`(`at`: String) -> String { PhoneWords.format("taskTimeStoppedAt", [`at`]) }
     public static func `taskTimeTitle`() -> String { PhoneWords.format("taskTimeTitle", []) }
     public static func `taskTimeUnderMinute`() -> String { PhoneWords.format("taskTimeUnderMinute", []) }
     public static func `taskTimeWholeClosed`(`duration`: String) -> String { PhoneWords.format("taskTimeWholeClosed", [`duration`]) }
@@ -9701,6 +9729,7 @@ extension PhoneWords {
         "feedComputerWorkOn": ["name", "where"],
         "feedContainerFinished": [],
         "feedContainerStopped": [],
+        "feedCrewCommandStopped": ["used"],
         "feedDeliveryBatched": [],
         "feedDeliveryInPlace": [],
         "feedDeliveryLocal": [],
@@ -9723,6 +9752,8 @@ extension PhoneWords {
         "feedFirstmateStepFiledWhy": ["change", "why"],
         "feedGuidanceKeepsPlace": ["task"],
         "feedHandedToFirstmate": [],
+        "feedHeavyRunStoppedOverAsk": ["asked", "used"],
+        "feedHeavyRunStoppedShort": ["asked", "used"],
         "feedMerged": [],
         "feedMergesOnItsOwn": [],
         "feedModelCreditsRanOut": [],
@@ -10389,6 +10420,30 @@ extension PhoneWords {
         "localYesUpdateThere": [],
         "localYesWaitingOn": ["computer"],
         "localYesWhy": [],
+        "memoryWarningAsked": [],
+        "memoryWarningCritical": ["computer"],
+        "memoryWarningFree": ["available", "computer", "total"],
+        "memoryWarningGrew": ["seconds", "size"],
+        "memoryWarningGrowth": [],
+        "memoryWarningJustSeen": [],
+        "memoryWarningKeep": [],
+        "memoryWarningMemory": [],
+        "memoryWarningNotAsked": [],
+        "memoryWarningNothingStopped": [],
+        "memoryWarningOther": ["count", "program", "size"],
+        "memoryWarningOthersHeading": [],
+        "memoryWarningOver": ["asked", "limit", "program", "task", "used"],
+        "memoryWarningProgram": [],
+        "memoryWarningRunsHeading": [],
+        "memoryWarningShort": ["available", "computer", "floor", "total"],
+        "memoryWarningStop": ["program", "task"],
+        "memoryWarningTask": [],
+        "memoryWarningTitle": ["computer"],
+        "memoryWarningUnknownProgram": [],
+        "memoryWarningWayAsk": [],
+        "memoryWarningWayClose": [],
+        "memoryWarningWayStop": [],
+        "memoryWarningWays": [],
         "menuBrowserCopy": [],
         "menuBrowserPaste": [],
         "menuBrowserSelectAll": [],
@@ -15043,6 +15098,7 @@ extension PhoneWords {
         "taskTimeNow": [],
         "taskTimeOverlap": [],
         "taskTimeSpanRead": ["duration", "from", "to"],
+        "taskTimeStoppedAt": ["at"],
         "taskTimeTitle": [],
         "taskTimeUnderMinute": [],
         "taskTimeWholeClosed": ["duration"],

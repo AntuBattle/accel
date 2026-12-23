@@ -22246,13 +22246,28 @@ ${events}` : prompt;
   const computerLoadReadingSchema = loadSnapshotSchema.extend({
     status: _enum(["fresh", "unknown"])
   });
-  const LOAD_ENDINGS = ["released", "cancelled", "left", "lapsed", "refused"];
+  const LOAD_ENDINGS = [
+    "released",
+    "cancelled",
+    "left",
+    "lapsed",
+    "refused",
+    "stopped"
+  ];
   const wholeSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+  const LOAD_STOP_REASONS = ["over-ask", "memory-short"];
+  const loadStopSchema = object({
+    why: _enum(LOAD_STOP_REASONS),
+    usedBytes: wholeSchema
+  });
   const loadEndedRunSchema = object({
     id: string().uuid(),
     taskId: string().min(1),
     how: _enum(LOAD_ENDINGS),
-    demand: loadDemandSchema,
+    /** Absent for a stopped command that never joined the line, which declared nothing. */
+    demand: loadDemandSchema.optional(),
+    /** The limit it had crossed when the person stopped it (`load-run-stopped.md`). */
+    stopped: loadStopSchema.optional(),
     /** The highest summed resident memory its readings measured while it ran; absent when none did. */
     peakBytes: wholeSchema.optional(),
     /** How many readings measured it running; 0 when none did. */
@@ -22263,6 +22278,37 @@ ${events}` : prompt;
     waitedMs: wholeSchema.optional(),
     /** From its admission to its end; absent when its wrapper was never told to start it or its admission time was never saved. */
     ranMs: wholeSchema.optional()
+  });
+  const loadWarningSchema = object({
+    totalBytes: wholeSchema,
+    /** Absent when this computer's reading gives no figure for it. */
+    availableBytes: wholeSchema.optional(),
+    /** The computer itself is short of memory, whatever any run declared. */
+    short: boolean(),
+    /** The system reports critical memory pressure. */
+    critical: boolean(),
+    /** The crew's runs and commands, those over their declaration first, then the largest. */
+    runs: array(
+      object({
+        /** What a stop names: the run's id, or a program's number and start outside the line. */
+        key: string().min(1),
+        taskId: string().min(1),
+        /** Its largest program's name; empty when it could not be read. */
+        program: string(),
+        /** Absent for a command that never joined the line. */
+        declaredBytes: wholeSchema.optional(),
+        usedBytes: wholeSchema,
+        grownBytes: number().int(),
+        /** How long `grownBytes` took. */
+        grownMs: wholeSchema,
+        /** Past its declaration by more than the run limit. */
+        over: boolean()
+      })
+    ),
+    /** Other programs using the most memory, by name; listed only when the computer is short. */
+    others: array(
+      object({ program: string(), usedBytes: wholeSchema, count: number().int().positive() })
+    )
   });
   const LOAD_ORDER = "inf:computer:load";
   ({
@@ -22276,7 +22322,9 @@ ${events}` : prompt;
            * The ended runs the home kept from that computer's earlier answers
            * (`load-ended-runs.md`), which it then stops answering.
            */
-          endedKept: array(string().uuid()).optional()
+          endedKept: array(string().uuid()).optional(),
+          /** The runs from that computer's warning that the person chose to stop. */
+          stop: array(object({ key: string().min(1), why: _enum(LOAD_STOP_REASONS) })).optional()
         })
       ]),
       response: loadSnapshotSchema.extend({
@@ -22284,7 +22332,8 @@ ${events}` : prompt;
          * Runs that left this computer's line and that no order has named kept
          * yet; an older home reads past them, and an older computer sends none.
          */
-        ended: array(loadEndedRunSchema).optional()
+        ended: array(loadEndedRunSchema).optional(),
+        warning: loadWarningSchema.optional()
       })
     }
   });

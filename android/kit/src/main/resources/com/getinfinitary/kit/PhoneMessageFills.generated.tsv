@@ -1998,6 +1998,7 @@ feedComputerWorkOff	name,where
 feedComputerWorkOn	name,where	
 feedContainerFinished		
 feedContainerStopped		
+feedCrewCommandStopped	used	
 feedDeliveryBatched		
 feedDeliveryInPlace		
 feedDeliveryLocal		
@@ -2020,6 +2021,8 @@ feedFirstmateStepFiled	change
 feedFirstmateStepFiledWhy	change,why	
 feedGuidanceKeepsPlace	task	
 feedHandedToFirstmate		
+feedHeavyRunStoppedOverAsk	asked,used	
+feedHeavyRunStoppedShort	asked,used	
 feedMerged		
 feedMergesOnItsOwn		
 feedModelCreditsRanOut		
@@ -2686,6 +2689,30 @@ localYesUpdate	from,to
 localYesUpdateThere		
 localYesWaitingOn	computer	
 localYesWhy		
+memoryWarningAsked		
+memoryWarningCritical	computer	
+memoryWarningFree	available,computer,total	
+memoryWarningGrew	seconds,size	
+memoryWarningGrowth		
+memoryWarningJustSeen		
+memoryWarningKeep		
+memoryWarningMemory		
+memoryWarningNotAsked		
+memoryWarningNothingStopped		
+memoryWarningOther	count,program,size	
+memoryWarningOthersHeading		
+memoryWarningOver	asked,limit,program,task,used	
+memoryWarningProgram		
+memoryWarningRunsHeading		
+memoryWarningShort	available,computer,floor,total	
+memoryWarningStop	program,task	
+memoryWarningTask		
+memoryWarningTitle	computer	
+memoryWarningUnknownProgram		
+memoryWarningWayAsk		
+memoryWarningWayClose		
+memoryWarningWayStop		
+memoryWarningWays		
 menuBrowserCopy		
 menuBrowserPaste		
 menuBrowserSelectAll		
@@ -7340,6 +7367,7 @@ taskTimeMinutes	minutes
 taskTimeNow		
 taskTimeOverlap		
 taskTimeSpanRead	duration,from,to	
+taskTimeStoppedAt	at	
 taskTimeTitle		
 taskTimeUnderMinute		
 taskTimeWholeClosed	duration	

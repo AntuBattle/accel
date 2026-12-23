@@ -144,6 +144,7 @@
   "taskTimeNow": "الآن",
   "taskTimeOverlap": "قد تتداخل المسارات، لذا قد تزيد مجاميعها على المدة الكاملة.",
   "taskTimeSpanRead": "من {from} إلى {to}، {duration}",
+  "taskTimeStoppedAt": "أُوقف عند {at}",
   "taskTimeTitle": "أين ذهب وقت هذه المهمة",
   "taskTimeUnderMinute": "أقل من دقيقة",
   "taskTimeWholeClosed": "{duration} من الإنشاء إلى الإغلاق",

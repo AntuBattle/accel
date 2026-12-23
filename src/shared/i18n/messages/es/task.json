@@ -138,6 +138,7 @@
   "taskTimeNow": "Ahora",
   "taskTimeOverlap": "Los carriles pueden solaparse, así que sus totales pueden sumar más que el total.",
   "taskTimeSpanRead": "De {from} a {to}, {duration}",
+  "taskTimeStoppedAt": "Detenido a las {at}",
   "taskTimeTitle": "En qué se fue el tiempo de esta tarea",
   "taskTimeUnderMinute": "menos de 1 min",
   "taskTimeWholeClosed": "{duration} desde la creación hasta el cierre",

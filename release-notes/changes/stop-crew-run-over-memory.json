@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "stop-crew-run-over-memory",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "A warning when crew programs take too much memory",
+      "body": "A card now warns you when a crewmate's heavy run uses 3 GB more memory than it asked for, or your computer is almost out of memory. It shows what holds the memory and offers to stop a run. Nothing stops unless you choose it. A heavy run also waits until its memory fits, even when nothing else is running.",
+      "noPicture": "The card appears only while memory is past a limit, so there is no earlier view to compare.",
+      "noDocsSite": "No docs site page describes heavy runs or their memory.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

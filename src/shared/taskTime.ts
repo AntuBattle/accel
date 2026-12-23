@@ -94,6 +94,12 @@ export const taskTimeSchema = z.strictObject({
 });
 export type TaskTime = z.infer<typeof taskTimeSchema>;
 
+export const taskTimeStopSchema = z.object({
+  lane: z.enum(TASK_TIME_LANES),
+  at: z.number(),
+});
+export type TaskTimeStop = z.infer<typeof taskTimeStopSchema>;
+
 /** Spans joined where they overlap or touch, oldest first, empty ones dropped. */
 export function joinSpans(spans: readonly TaskTimeSpan[]): TaskTimeSpan[] {
   const sorted = spans.filter((span) => span.to > span.from).sort((a, b) => a.from - b.from);
