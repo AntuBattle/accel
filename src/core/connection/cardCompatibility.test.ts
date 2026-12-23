@@ -1057,7 +1057,7 @@ describe("a recording kept on the computer that made it, as a view or phone read
 // warning without its stop button, and can still keep the run going.
 describe("memory warning compatibility", () => {
   const card = cardSchema.parse({
-    id: "memory-warning:home:1795636800000:1",
+    id: "memory-limit:home:1795636800000:1",
     author: "host",
     priority: 30,
     title: "Memory warning on Work Mac",

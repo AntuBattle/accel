@@ -2589,6 +2589,7 @@
 "localYesWhy" = "Votre organisation demande un accord sur cet ordinateur avant qu’un autre appareil le pilote.";
 "memoryWarningAsked" = "Demandée";
 "memoryWarningCritical" = "%1$@ signale une pression mémoire critique.";
+"memoryWarningFree" = "%2$@ a %1$@ de mémoire libre sur %3$@.";
 "memoryWarningGrew" = "%2$@ en %1$@ s";
 "memoryWarningGrowth" = "Croissance";
 "memoryWarningJustSeen" = "à peine vu";

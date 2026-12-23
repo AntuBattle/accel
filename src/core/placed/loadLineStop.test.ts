@@ -102,7 +102,7 @@ describe("a run past its ask plus 3 GiB", () => {
       others: [],
     });
     expect(f.signals).toEqual([]);
-    await f.line.stopWarned(f.line.warning()?.runs[0]?.key as string);
+    await f.line.stopWarned(f.line.warning()?.runs[0]?.key as string, "over-ask");
     expect(f.signals).toEqual([[401, "SIGTERM"]]);
     expect(f.line.endedRuns()).toMatchObject([
       { how: "stopped", stopped: { why: "over-ask", usedBytes: used }, peakBytes: used },
@@ -131,7 +131,7 @@ describe("a computer short of memory", () => {
     expect(warning?.runs[0]).not.toHaveProperty("declaredBytes");
     expect(f.signals).toEqual([]);
 
-    await f.line.stopWarned(warning?.runs[0]?.key as string);
+    await f.line.stopWarned(warning?.runs[0]?.key as string, "memory-short");
     expect(f.world.rows.map((each) => each.pid)).toEqual([100, 500]);
     // A command that never joined the line has no run to end, so its ending is kept alone.
     expect(f.line.endedRuns()).toMatchObject([
@@ -162,7 +162,7 @@ describe("a process number reborn after the warning", () => {
     await vi.waitFor(() => expect(f.line.warning()).toBeDefined());
     const key = f.line.warning()?.runs[0]?.key as string;
     f.world.rows[2] = { ...row(403, 400, 403, 5 * GIB), started: "born-later" };
-    await f.line.stopWarned(key);
+    await f.line.stopWarned(key, "memory-short");
     expect(f.signals).toEqual([]);
     expect(f.line.endedRuns()).toEqual([]);
   });
@@ -195,7 +195,7 @@ describe("a work computer's answer to the load order", () => {
     await vi.waitFor(() => expect(answer([order]).warning).toBeDefined());
     const key = answer([order]).warning?.runs[0]?.key as string;
     expect(signals).toEqual([]);
-    answer([{ ...order, stop: [key] }]);
+    answer([{ ...order, stop: [{ key, why: "memory-short" }] }]);
     await vi.waitFor(() => expect(signals).toContain(403));
   });
 });

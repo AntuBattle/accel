@@ -1,6 +1,7 @@
 {
   "memoryWarningAsked": "申請量",
   "memoryWarningCritical": "{computer} 回報記憶體壓力已達嚴重程度。",
+  "memoryWarningFree": "{computer} 共 {total} 記憶體，還剩 {available}。",
   "memoryWarningGrew": "{seconds} 秒內 {size}",
   "memoryWarningGrowth": "成長",
   "memoryWarningJustSeen": "剛發現",
@@ -12,7 +13,7 @@
   "memoryWarningOthersHeading": "使用最多記憶體的其他程式",
   "memoryWarningOver": "{task}（{program}）使用 {used}：比申請的 {asked} 多出超過 {limit}。",
   "memoryWarningProgram": "程式",
-  "memoryWarningRunsHeading": "團隊使用情況",
+  "memoryWarningRunsHeading": "船員使用情況",
   "memoryWarningShort": "{computer} 共 {total} 記憶體，僅剩 {available}，低於應保留的 {floor}。",
   "memoryWarningStop": "停止 {task}：{program}",
   "memoryWarningTask": "任務",

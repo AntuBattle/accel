@@ -26,7 +26,7 @@ export function startHomeMemoryWarnings({
       computerId === null
         ? homeName() || m.placeThisComputer()
         : (pairing.list().find((device) => device.id === computerId)?.name ?? computerId),
-    stop: (computerId, key) => computerLoads.stopWarned(computerId, key),
+    stop: (computerId, key, why) => computerLoads.stopWarned(computerId, key, why),
   });
   warnings.restore([...supervisor.cards.values()]);
   supervisor.hostOps.setMemoryWarnings(warnings);

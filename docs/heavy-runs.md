@@ -151,6 +151,7 @@ A computer that runs work reads priorities only from its home's order, so until 
 A macOS warning or critical pressure reading suspends new admissions, passing ones included; normal pressure and fresh capacity allow the same line to advance.
 The resource-pressure Activity and first-mate wake carry the [file change service footprint](fseventsd.md) separately from resident memory when the Mac reports it.
 Each memory warning is one thing with an ID: memory, the computer, and when the warning began on the home's clock (`memory-warning:<computer or home>:<began, ms>`).
+The card a crossed line limit raises is another thing, with its own ID prefix, `memory-limit:` ("A memory warning").
 A warning opens only on sustained pressure, the captain's numbers (INF-8213): a computer with no open warning opens one at a fresh warning or critical reading that comes at least 2 minutes after the first high reading of its stretch, or at a fresh critical reading at least 1 minute after the stretch's first critical one.
 A stretch is the fresh warning and critical readings since the last fresh normal one; missing or stale readings neither end nor extend it.
 The warning began at the stretch's first high reading, which gives its ID and the wake's since, and the wake says pressure has held since then; it is critical only when critical readings held their minute.
@@ -370,15 +371,16 @@ The home puts each computer's crossing on one card (`src/core/placed/memoryWarni
 The card says which limit was crossed and by what, then lists the crew's runs and commands, those past their declaration first, with the task, the program, the memory held, the declared amount and the growth over up to `GROWTH_SPAN_MS`.
 On a short computer it also names the other programs holding the most memory.
 Programs are named by their file name alone, never by arguments, environment or folder.
-Under Ways out it offers to stop one of the two runs listed first, to close other programs, or to have the task declare more; Keep running is the default choice.
+Under Ways out it offers to stop one of the first two runs past their limit, or of the first two listed while the computer is short, to close other programs, or to have the task declare more; Keep running is the default choice.
+Each stop button is named by its run, so a press on an older drawing of the card never stops another run.
 A card is redrawn when what it says changes.
 After Keep running the computer is quiet until another run or limit is crossed.
 A chosen stop that leaves a limit crossed for `STOP_SETTLE_MS` raises the warning again.
 The card is withdrawn once readings have found nothing for `WARNING_CLEAR_MS`, and a restart withdraws the cards from before it.
 
 A work computer's crossing rides its answer to the load order (`warning`), and the chosen stop goes back in the next order (`stop`, `load-memory-warning.md`).
-So a computer out of reach warns once it answers again, and a stop chosen while it was away is not saved for later.
-An older computer sends no warning, and an older window or phone shows the card with only Keep running.
+So a computer out of reach warns once it answers again, and a stop chosen while it is out of reach is dropped.
+An older computer sends no warning, and an older window shows the card with only Keep running.
 
 A warning names, and a stop reaches, only crew programs.
 A program is a task's when a parent of it is that task's shell, hook or agent session, or it is in a declared run's group or below one.

@@ -2697,6 +2697,7 @@ public enum PhoneMessages {
     public static func `localYesWhy`() -> String { PhoneWords.format("localYesWhy", []) }
     public static func `memoryWarningAsked`() -> String { PhoneWords.format("memoryWarningAsked", []) }
     public static func `memoryWarningCritical`(`computer`: String) -> String { PhoneWords.format("memoryWarningCritical", [`computer`]) }
+    public static func `memoryWarningFree`(`available`: String, `computer`: String, `total`: String) -> String { PhoneWords.format("memoryWarningFree", [`available`, `computer`, `total`]) }
     public static func `memoryWarningGrew`(`seconds`: String, `size`: String) -> String { PhoneWords.format("memoryWarningGrew", [`seconds`, `size`]) }
     public static func `memoryWarningGrowth`() -> String { PhoneWords.format("memoryWarningGrowth", []) }
     public static func `memoryWarningJustSeen`() -> String { PhoneWords.format("memoryWarningJustSeen", []) }
@@ -10421,6 +10422,7 @@ extension PhoneWords {
         "localYesWhy": [],
         "memoryWarningAsked": [],
         "memoryWarningCritical": ["computer"],
+        "memoryWarningFree": ["available", "computer", "total"],
         "memoryWarningGrew": ["seconds", "size"],
         "memoryWarningGrowth": [],
         "memoryWarningJustSeen": [],

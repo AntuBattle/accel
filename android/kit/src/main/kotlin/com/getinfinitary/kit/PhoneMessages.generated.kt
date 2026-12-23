@@ -2697,6 +2697,7 @@ object PhoneMessages {
     fun `localYesWhy`(): String = PhoneWords.format("localYesWhy", listOf())
     fun `memoryWarningAsked`(): String = PhoneWords.format("memoryWarningAsked", listOf())
     fun `memoryWarningCritical`(`computer`: String): String = PhoneWords.format("memoryWarningCritical", listOf(`computer`))
+    fun `memoryWarningFree`(`available`: String, `computer`: String, `total`: String): String = PhoneWords.format("memoryWarningFree", listOf(`available`, `computer`, `total`))
     fun `memoryWarningGrew`(`seconds`: String, `size`: String): String = PhoneWords.format("memoryWarningGrew", listOf(`seconds`, `size`))
     fun `memoryWarningGrowth`(): String = PhoneWords.format("memoryWarningGrowth", listOf())
     fun `memoryWarningJustSeen`(): String = PhoneWords.format("memoryWarningJustSeen", listOf())

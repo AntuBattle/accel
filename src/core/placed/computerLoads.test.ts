@@ -681,12 +681,24 @@ describe("a work computer's memory warning", () => {
     expect(heard).toEqual([["mini", warning]]);
 
     f.ask.mockClear();
-    f.reader.stopWarned("mini", "run-key");
+    f.reader.stopWarned("mini", "run-key", "memory-short");
     await vi.waitFor(() => expect(f.ask).toHaveBeenCalledTimes(1));
     await f.reader.refresh("mini", true);
-    expect(f.ask.mock.calls.map(([, , args]) => (args as [{ stop?: string[] }])[0].stop)).toEqual([
-      ["run-key"],
+    expect(f.ask.mock.calls.map(([, , args]) => (args as [{ stop?: unknown }])[0].stop)).toEqual([
+      [{ key: "run-key", why: "memory-short" }],
       undefined,
     ]);
+  });
+
+  it("drops a stop chosen while the computer is out of reach, not sending it on return", async () => {
+    const f = fixture();
+    f.contact("gone");
+    f.ask.mockClear();
+    f.reader.stopWarned("mini", "run-key", "over-ask");
+    f.contact("in-reach");
+    await f.reader.refresh("mini", true);
+    expect(f.ask.mock.calls.length).toBeGreaterThan(0);
+    for (const [, , args] of f.ask.mock.calls)
+      expect(args).not.toEqual([expect.objectContaining({ stop: expect.anything() })]);
   });
 });

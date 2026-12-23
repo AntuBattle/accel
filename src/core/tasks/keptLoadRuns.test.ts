@@ -5,7 +5,7 @@ import { seedTask } from "./seedTask";
 import { TaskService } from "./taskService";
 
 // The approved plan for stopping a run: "The task's Timeline shows a new ending,
-// Stopped, and Activity gets one line. No card is raised."
+// Stopped, and Activity gets one line."
 const GIB = 1024 ** 3;
 const run = (n: number, extra: object) => ({
   taskId: "soundings",

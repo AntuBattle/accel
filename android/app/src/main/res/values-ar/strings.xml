@@ -3416,6 +3416,7 @@
     <string name="localYesWhy">تطلب مؤسستك موافقة على هذا الحاسوب قبل أن يتحكم فيه جهاز آخر.</string>
     <string name="memoryWarningAsked">المطلوب</string>
     <string name="memoryWarningCritical">يبلّغ %1$s عن ضغط حرج على الذاكرة.</string>
+    <string name="memoryWarningFree">الذاكرة الحرة على %2$s هي %1$s من %3$s.</string>
     <string name="memoryWarningGrew">%2$s خلال %1$s ث</string>
     <string name="memoryWarningGrowth">الزيادة</string>
     <string name="memoryWarningJustSeen">رُصد للتو</string>
@@ -3433,7 +3434,7 @@
     <string name="memoryWarningTask">المهمة</string>
     <string name="memoryWarningTitle">تحذير الذاكرة على %1$s</string>
     <string name="memoryWarningUnknownProgram">برنامج غير معروف</string>
-    <string name="memoryWarningWayAsk">اطلب من الضابط الأول أن تعلن المهمة ذاكرة أكثر أو أن تصلح التسرب.</string>
+    <string name="memoryWarningWayAsk">اطلب من نائب القبطان أن تعلن المهمة ذاكرة أكثر أو أن تصلح التسرب.</string>
     <string name="memoryWarningWayClose">أغلق البرامج الأخرى التي لا تحتاج إليها.</string>
     <string name="memoryWarningWayStop">أوقف تشغيلًا واحدًا بزرّه. ينتهي ذلك التشغيل وحده ويُبلَّغ بالسبب.</string>
     <string name="memoryWarningWays">الحلول</string>

@@ -3004,6 +3004,7 @@
     <string name="localYesWhy">Deine Organisation verlangt eine Zustimmung an diesem Computer, bevor ein anderes Gerät ihn steuert.</string>
     <string name="memoryWarningAsked">Angefragt</string>
     <string name="memoryWarningCritical">%1$s meldet kritischen Speicherdruck.</string>
+    <string name="memoryWarningFree">%2$s hat %1$s von %3$s Speicher frei.</string>
     <string name="memoryWarningGrew">%2$s in %1$s s</string>
     <string name="memoryWarningGrowth">Zuwachs</string>
     <string name="memoryWarningJustSeen">gerade erfasst</string>
@@ -3021,7 +3022,7 @@
     <string name="memoryWarningTask">Aufgabe</string>
     <string name="memoryWarningTitle">Speicherwarnung auf %1$s</string>
     <string name="memoryWarningUnknownProgram">unbekanntes Programm</string>
-    <string name="memoryWarningWayAsk">Den First Mate bitten, dass die Aufgabe mehr Speicher angibt oder das Leck behebt.</string>
+    <string name="memoryWarningWayAsk">Den ersten Offizier bitten, dass die Aufgabe mehr Speicher angibt oder das Leck behebt.</string>
     <string name="memoryWarningWayClose">Andere Programme schließen, die du nicht brauchst.</string>
     <string name="memoryWarningWayStop">Einen Lauf über seine Schaltfläche beenden. Nur dieser Lauf endet, und er erfährt den Grund.</string>
     <string name="memoryWarningWays">Auswege</string>

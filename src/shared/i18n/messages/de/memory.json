@@ -1,6 +1,7 @@
 {
   "memoryWarningAsked": "Angefragt",
   "memoryWarningCritical": "{computer} meldet kritischen Speicherdruck.",
+  "memoryWarningFree": "{computer} hat {available} von {total} Speicher frei.",
   "memoryWarningGrew": "{size} in {seconds} s",
   "memoryWarningGrowth": "Zuwachs",
   "memoryWarningJustSeen": "gerade erfasst",
@@ -18,7 +19,7 @@
   "memoryWarningTask": "Aufgabe",
   "memoryWarningTitle": "Speicherwarnung auf {computer}",
   "memoryWarningUnknownProgram": "unbekanntes Programm",
-  "memoryWarningWayAsk": "Den First Mate bitten, dass die Aufgabe mehr Speicher angibt oder das Leck behebt.",
+  "memoryWarningWayAsk": "Den ersten Offizier bitten, dass die Aufgabe mehr Speicher angibt oder das Leck behebt.",
   "memoryWarningWayClose": "Andere Programme schließen, die du nicht brauchst.",
   "memoryWarningWayStop": "Einen Lauf über seine Schaltfläche beenden. Nur dieser Lauf endet, und er erfährt den Grund.",
   "memoryWarningWays": "Auswege"

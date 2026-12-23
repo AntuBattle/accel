@@ -33,20 +33,28 @@ function setup() {
   const cards: Omit<Card, "author" | "priority" | "status" | "createdAt" | "replies">[] = [];
   const withdrawn: string[] = [];
   const chosen = new Map<string, string>();
-  const stopped: [string | null, string][] = [];
+  const stopped: [string | null, string, string][] = [];
   const warnings = new MemoryWarningCards({
     raise: (card) => cards.push(card),
     withdraw: (id) => withdrawn.push(id),
     chosen: (id) => chosen.get(id),
     task: () => ({ key: "INA-4", title: "Import the soundings" }),
     computerName: () => "Work Mac",
-    stop: (computerId, key) => stopped.push([computerId, key]),
+    stop: (computerId, key, why) => stopped.push([computerId, key, why]),
     now: () => clock.now,
     clock: () => 1_795_636_800_000,
   });
   const last = () => cards.at(-1) as (typeof cards)[number];
-  return { clock, cards, withdrawn, chosen, stopped, warnings, last };
+  const press = (actionId: string) => {
+    const effect = last().actions.find((action) => action.id === actionId)?.effect;
+    chosen.set(last().id, actionId);
+    warnings.stop(effect?.kind === "host" ? effect.arg : undefined);
+  };
+  return { clock, cards, withdrawn, chosen, stopped, warnings, last, press };
 }
+
+const [first] = warning().runs as [LoadWarning["runs"][number]];
+const second = { ...first, key: "run-b", program: "chrome", over: false };
 
 describe("a memory warning card", () => {
   it("names the task, run, program, size, growth, why and ways out, with keeping on as default", () => {
@@ -61,6 +69,7 @@ describe("a memory warning card", () => {
       "vitest",
       "+3 GB in 20 s",
       "Stop one run with its button.",
+      "Work Mac has 12 GB of 31 GB memory free.",
     ])
       expect(body).toContain(fact);
     expect(actions.map((action) => [action.label, action.default ?? false])).toEqual([
@@ -93,9 +102,33 @@ describe("a memory warning card", () => {
     const arg = effect?.kind === "host" ? effect.arg : undefined;
     f.warnings.stop(arg);
     expect(f.stopped).toEqual([]);
-    f.chosen.set(f.last().id, "stop-1");
+    f.chosen.set(f.last().id, "stop-run-a");
     f.warnings.stop(arg);
-    expect(f.stopped).toEqual([["mini", "run-a"]]);
+    expect(f.stopped).toEqual([["mini", "run-a", "over-ask"]]);
+  });
+
+  it("stops the run the button named after two runs swapped places", () => {
+    const f = setup();
+    const other = { ...second, over: true };
+    f.warnings.observe(null, warning({ runs: [first, other] }));
+    const [pressed] = f.last().actions;
+    f.warnings.observe(null, warning({ runs: [other, first] }));
+    expect(f.cards).toHaveLength(2);
+    f.press(pressed!.id);
+    expect(f.stopped).toEqual([[null, "run-a", "over-ask"]]);
+  });
+
+  it("offers a run within its ask only while the computer is short, and says which limit", () => {
+    const f = setup();
+    const runs = [first, second];
+    f.warnings.observe(null, warning({ runs }));
+    expect(f.last().actions.map((action) => action.label)).toEqual([
+      "Stop INA-4: vitest",
+      "Keep running",
+    ]);
+    f.warnings.observe(null, warning({ runs, short: true, availableBytes: GIB }));
+    f.press("stop-run-b");
+    expect(f.stopped).toEqual([[null, "run-b", "memory-short"]]);
   });
 
   it("is one card per computer, redrawn only when what it says changes", () => {
@@ -123,7 +156,7 @@ describe("a memory warning card", () => {
   it("warns again when a chosen stop left the limit crossed", () => {
     const f = setup();
     f.warnings.observe(null, warning());
-    f.chosen.set(f.last().id, "stop-1");
+    f.chosen.set(f.last().id, "stop-run-a");
     f.warnings.observe(null, warning());
     f.clock.now = STOP_SETTLE_MS - 1;
     f.warnings.observe(null, warning());
@@ -148,37 +181,66 @@ describe("a memory warning card", () => {
 
 // The captain: stopping a named run happens "only on the captain's click".
 describe("over every sequence of readings, choices and presses", () => {
-  const EVENTS = ["over", "short", "calm", "wait", "keep", "stop-1", "press", "stale"] as const;
+  const over = { ...second, over: true };
+  const READINGS = {
+    ab: warning({ runs: [first, over] }),
+    ba: warning({ runs: [over, first] }),
+    short: warning({ short: true, runs: [second] }),
+  };
+  const EVENTS = [
+    "ab",
+    "ba",
+    "short",
+    "calm",
+    "wait",
+    "keep",
+    "first",
+    "second",
+    "press",
+    "stale",
+  ] as const;
 
-  // Bounded: all 8^5 sequences. A press sends the newest card's button argument,
-  // and `stale` the first card's, as an old window might.
+  // Bounded: all 10^5 sequences. `first` and `second` choose the newest card's button
+  // in that place, which the reading that raised the card puts its run in. A press
+  // sends the newest card's button argument, and `stale` the first card's, as an old
+  // window might.
   it("stops only the run whose button was chosen on the card that names it", () => {
     const bad: unknown[] = [];
     let stops = 0;
-    const [run] = warning().runs;
     for (let index = 0; index < EVENTS.length ** 5 && !bad.length; index++) {
       const sequence = Array.from(
         { length: 5 },
         (_, at) => EVENTS[Math.floor(index / EVENTS.length ** at) % EVENTS.length]!,
       );
       const f = setup();
+      const raisedBy: LoadWarning[] = [];
+      const meant = new Map<string, string>();
       for (const event of sequence) {
-        const card = event === "stale" ? f.cards[0] : f.cards.at(-1);
-        if (event === "over") f.warnings.observe(null, warning({ runs: [run!] }));
-        else if (event === "short")
-          f.warnings.observe(null, warning({ short: true, runs: [{ ...run!, key: "run-b" }] }));
-        else if (event === "calm") f.warnings.observe(null, undefined);
+        const at = event === "stale" ? 0 : f.cards.length - 1;
+        const card = f.cards[at];
+        if (event === "ab" || event === "ba" || event === "short") {
+          f.warnings.observe(null, READINGS[event]);
+          if (f.cards.length > raisedBy.length) raisedBy.push(READINGS[event]);
+        } else if (event === "calm") f.warnings.observe(null, undefined);
         else if (event === "wait") f.clock.now += WARNING_CLEAR_MS;
-        else if (event === "keep" || event === "stop-1") {
-          if (card) f.chosen.set(card.id, event);
+        else if (event === "keep") {
+          if (!card) continue;
+          f.chosen.set(card.id, "keep");
+          meant.delete(card.id);
+        } else if (event === "first" || event === "second") {
+          const place = event === "first" ? 0 : 1;
+          const run = raisedBy[at]?.runs[place];
+          if (!card || !run) continue;
+          f.chosen.set(card.id, card.actions[place]!.id);
+          meant.set(card.id, run.key);
         } else {
-          const effect = card?.actions.find((action) => action.id === "stop-1")?.effect;
+          const effect = card?.actions.find((action) => action.effect)?.effect;
           if (effect?.kind !== "host") continue;
           const before = f.stopped.length;
           f.warnings.stop(effect.arg);
           const added = f.stopped.slice(before);
-          const { keys } = JSON.parse(effect.arg ?? "") as { keys: Record<string, string> };
-          const expected = f.chosen.get(card!.id) === "stop-1" ? [[null, keys["stop-1"]]] : [];
+          const run = raisedBy[at]!.runs.find((each) => each.key === meant.get(card!.id));
+          const expected = run ? [[null, run.key, run.over ? "over-ask" : "memory-short"]] : [];
           stops += added.length;
           if (JSON.stringify(added) !== JSON.stringify(expected)) bad.push({ sequence, added });
         }

@@ -3004,6 +3004,7 @@
     <string name="localYesWhy">Your organization asks for a yes on this computer before another device drives it.</string>
     <string name="memoryWarningAsked">Asked for</string>
     <string name="memoryWarningCritical">%1$s reports critical memory pressure.</string>
+    <string name="memoryWarningFree">%2$s has %1$s of %3$s memory free.</string>
     <string name="memoryWarningGrew">%2$s in %1$s s</string>
     <string name="memoryWarningGrowth">Growth</string>
     <string name="memoryWarningJustSeen">just seen</string>

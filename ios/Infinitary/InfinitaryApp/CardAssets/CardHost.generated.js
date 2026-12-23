@@ -69236,19 +69236,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "fr":
         return `Vous avez arrêté une commande de l'équipage qui utilisait ${used} Go`;
       case "ja":
-        return `${used} GB を使っていたクルーのコマンドを停止しました`;
+        return `${used} GB を使っていた乗組員のコマンドを停止しました`;
       case "ko":
-        return `${used}GB를 사용하던 크루 명령을 중지했습니다`;
+        return `${used}GB를 사용하던 선원 명령을 중지했습니다`;
       case "pt-BR":
         return `Você interrompeu um comando da tripulação que usava ${used} GB`;
       case "ru":
         return `Вы остановили команду экипажа, занимавшую ${used} ГБ`;
       case "vi":
-        return `Bạn đã dừng một lệnh của đội đang dùng ${used} GB`;
+        return `Bạn đã dừng một lệnh của thủy thủ đoàn đang dùng ${used} GB`;
       case "zh-Hans":
-        return `你停止了一个占用 ${used} GB 的团队命令`;
+        return `你停止了一个占用 ${used} GB 的船员命令`;
       case "zh-Hant":
-        return `你停止了一個使用 ${used} GB 的團隊指令`;
+        return `你停止了一個使用 ${used} GB 的船員指令`;
       case "en-XA":
         return `[Ýöû šţöþþéð á çŕéŵ çöɱɱáñð ţĥáţ ûšéð ${used} ĜƁ ~~~~~~~~~~~~~~]`;
       case "ar-XB":
@@ -84443,6 +84443,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${computer} reports critical memory pressure.`;
   }
+  function memoryWarningFree(input2) {
+    const available = input2.available;
+    const computer = input2.computer;
+    const total = input2.total;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الذاكرة الحرة على ${computer} هي ${available} من ${total}.`;
+      case "de":
+        return `${computer} hat ${available} von ${total} Speicher frei.`;
+      case "es":
+        return `${computer} tiene libres ${available} de ${total} de memoria.`;
+      case "fr":
+        return `${computer} a ${available} de mémoire libre sur ${total}.`;
+      case "ja":
+        return `${computer} の空きメモリは ${total} 中 ${available} です。`;
+      case "ko":
+        return `${computer}의 여유 메모리는 ${total} 중 ${available}입니다.`;
+      case "pt-BR":
+        return `${computer} tem ${available} de ${total} de memória livre.`;
+      case "ru":
+        return `На ${computer} свободно ${available} из ${total} памяти.`;
+      case "vi":
+        return `${computer} còn trống ${available} trên ${total} bộ nhớ.`;
+      case "zh-Hans":
+        return `${computer} 共 ${total} 内存，还剩 ${available}。`;
+      case "zh-Hant":
+        return `${computer} 共 ${total} 記憶體，還剩 ${available}。`;
+      case "en-XA":
+        return `[${computer} ĥáš ${available} öƒ ${total} ɱéɱöŕý ƒŕéé. ~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ has ‬${available}‮ of ‬${total}‮ memory free.‬`;
+    }
+    return `${computer} has ${available} of ${total} memory free.`;
+  }
   function memoryWarningGrew(input2) {
     const seconds = input2.seconds;
     const size = input2.size;
@@ -84805,19 +84839,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "fr":
         return `Ce qu'utilise l'équipage`;
       case "ja":
-        return `クルーの使用状況`;
+        return `乗組員の使用状況`;
       case "ko":
-        return `크루의 사용 현황`;
+        return `선원들의 사용 현황`;
       case "pt-BR":
         return `O que a tripulação está usando`;
       case "ru":
-        return `Что занимает команда`;
+        return `Что занимает экипаж`;
       case "vi":
-        return `Đội đang dùng những gì`;
+        return `Thủy thủ đoàn đang dùng những gì`;
       case "zh-Hans":
-        return `团队占用情况`;
+        return `船员占用情况`;
       case "zh-Hant":
-        return `團隊使用情況`;
+        return `船員使用情況`;
       case "en-XA":
         return `[Ŵĥáţ ţĥé çŕéŵ îš ûšîñĝ ~~~~~~~~]`;
       case "ar-XB":
@@ -84912,7 +84946,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ru":
         return `Задача`;
       case "vi":
-        return `Nhiệm vụ`;
+        return `Tác vụ`;
       case "zh-Hans":
         return `任务`;
       case "zh-Hant":
@@ -84990,23 +85024,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function memoryWarningWayAsk() {
     switch (currentLanguage()) {
       case "ar":
-        return `اطلب من الضابط الأول أن تعلن المهمة ذاكرة أكثر أو أن تصلح التسرب.`;
+        return `اطلب من نائب القبطان أن تعلن المهمة ذاكرة أكثر أو أن تصلح التسرب.`;
       case "de":
-        return `Den First Mate bitten, dass die Aufgabe mehr Speicher angibt oder das Leck behebt.`;
+        return `Den ersten Offizier bitten, dass die Aufgabe mehr Speicher angibt oder das Leck behebt.`;
       case "es":
         return `Pide al primer oficial que la tarea declare más memoria o corrija la fuga.`;
       case "fr":
         return `Demandez au second de faire déclarer plus de mémoire à la tâche ou de corriger la fuite.`;
       case "ja":
-        return `ファーストメイトに、タスクがより多くのメモリを申告するか漏れを直すよう頼みます。`;
+        return `一等航海士に、タスクがより多くのメモリを申告するか漏れを直すよう頼みます。`;
       case "ko":
-        return `일등 항해사에게 작업이 메모리를 더 선언하거나 누수를 고치게 해 달라고 요청합니다.`;
+        return `일등항해사에게 작업이 메모리를 더 선언하거나 누수를 고치게 해 달라고 요청합니다.`;
       case "pt-BR":
         return `Peça ao imediato que a tarefa declare mais memória ou corrija o vazamento.`;
       case "ru":
-        return `Попросите старшего помощника, чтобы задача объявила больше памяти или устранила утечку.`;
+        return `Попросите старпома, чтобы задача объявила больше памяти или устранила утечку.`;
       case "vi":
-        return `Nhờ thuyền phó yêu cầu nhiệm vụ khai báo thêm bộ nhớ hoặc sửa chỗ rò rỉ.`;
+        return `Nhờ thuyền phó yêu cầu tác vụ khai báo thêm bộ nhớ hoặc sửa chỗ rò rỉ.`;
       case "zh-Hans":
         return `请大副让该任务声明更多内存或修复泄漏。`;
       case "zh-Hant":
@@ -224123,6 +224157,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     localYesWhy,
     memoryWarningAsked,
     memoryWarningCritical,
+    memoryWarningFree,
     memoryWarningGrew,
     memoryWarningGrowth,
     memoryWarningJustSeen,
@@ -230521,6 +230556,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "localYesWhy": [],
     "memoryWarningAsked": [],
     "memoryWarningCritical": ["computer"],
+    "memoryWarningFree": ["available", "computer", "total"],
     "memoryWarningGrew": ["seconds", "size"],
     "memoryWarningGrowth": [],
     "memoryWarningJustSeen": [],
@@ -251668,8 +251704,8 @@ ${startersHtml()}`;
            * (`load-ended-runs.md`), which it then stops answering.
            */
           endedKept: array(string().uuid()).optional(),
-          /** Keys from that computer's warning that the person chose to stop. */
-          stop: array(string().min(1)).optional()
+          /** The runs from that computer's warning that the person chose to stop. */
+          stop: array(object({ key: string().min(1), why: _enum(LOAD_STOP_REASONS) })).optional()
         })
       ]),
       response: loadSnapshotSchema.extend({

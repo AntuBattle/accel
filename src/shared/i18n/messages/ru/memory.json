@@ -1,6 +1,7 @@
 {
   "memoryWarningAsked": "Запрошено",
   "memoryWarningCritical": "{computer} сообщает о критической нехватке памяти.",
+  "memoryWarningFree": "На {computer} свободно {available} из {total} памяти.",
   "memoryWarningGrew": "{size} за {seconds} с",
   "memoryWarningGrowth": "Рост",
   "memoryWarningJustSeen": "только замечено",
@@ -12,13 +13,13 @@
   "memoryWarningOthersHeading": "Другие программы, занимающие больше всего памяти",
   "memoryWarningOver": "{task} ({program}) занимает {used}: более чем на {limit} сверх запрошенных {asked}.",
   "memoryWarningProgram": "Программа",
-  "memoryWarningRunsHeading": "Что занимает команда",
+  "memoryWarningRunsHeading": "Что занимает экипаж",
   "memoryWarningShort": "На {computer} свободно {available} из {total} памяти, меньше положенных {floor}.",
   "memoryWarningStop": "Остановить {task}: {program}",
   "memoryWarningTask": "Задача",
   "memoryWarningTitle": "Предупреждение о памяти на {computer}",
   "memoryWarningUnknownProgram": "неизвестная программа",
-  "memoryWarningWayAsk": "Попросите старшего помощника, чтобы задача объявила больше памяти или устранила утечку.",
+  "memoryWarningWayAsk": "Попросите старпома, чтобы задача объявила больше памяти или устранила утечку.",
   "memoryWarningWayClose": "Закройте другие ненужные программы.",
   "memoryWarningWayStop": "Остановите один запуск его кнопкой. Завершится только он, и ему сообщат причину.",
   "memoryWarningWays": "Что можно сделать"

@@ -1,6 +1,7 @@
 {
   "memoryWarningAsked": "Demandée",
   "memoryWarningCritical": "{computer} signale une pression mémoire critique.",
+  "memoryWarningFree": "{computer} a {available} de mémoire libre sur {total}.",
   "memoryWarningGrew": "{size} en {seconds} s",
   "memoryWarningGrowth": "Croissance",
   "memoryWarningJustSeen": "à peine vu",

@@ -24,6 +24,7 @@ import {
 import { readyPresentation } from "@shared/changePresentation";
 import { isFeedbackRequest } from "@shared/feedback";
 import { choiceWords } from "@shared/holds";
+import { MEMORY_LIMIT_CARD } from "@shared/hostOps";
 import * as m from "@shared/i18n/messages.generated";
 import { notAllowedAsks, unreadableRowAnswers } from "@shared/integrations";
 import type { InvokeRequest } from "@shared/ipc";
@@ -508,7 +509,9 @@ export class CardActions {
       // A Secrets card drawn again, as when a use joined or left its rows, offers
       // new passes: a click on its older offer answers no row, and the card
       // shows its current list (docs/secrets.md, "Uses that wait together").
-      if (card.author === "host" && card.id.startsWith(SECRET_USE_CARD)) {
+      // A memory warning likewise drops the button of a run it no longer offers.
+      const redrawn = [SECRET_USE_CARD, MEMORY_LIMIT_CARD];
+      if (card.author === "host" && redrawn.some((prefix) => card.id.startsWith(prefix))) {
         this.core.cards.showOpenCard(card.id);
         throw new CardChoiceUnavailableError("action-changed");
       }

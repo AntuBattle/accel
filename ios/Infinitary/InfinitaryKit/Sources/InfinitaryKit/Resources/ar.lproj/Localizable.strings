@@ -2589,6 +2589,7 @@
 "localYesWhy" = "تطلب مؤسستك موافقة على هذا الحاسوب قبل أن يتحكم فيه جهاز آخر.";
 "memoryWarningAsked" = "المطلوب";
 "memoryWarningCritical" = "يبلّغ %1$@ عن ضغط حرج على الذاكرة.";
+"memoryWarningFree" = "الذاكرة الحرة على %2$@ هي %1$@ من %3$@.";
 "memoryWarningGrew" = "%2$@ خلال %1$@ ث";
 "memoryWarningGrowth" = "الزيادة";
 "memoryWarningJustSeen" = "رُصد للتو";
@@ -2606,7 +2607,7 @@
 "memoryWarningTask" = "المهمة";
 "memoryWarningTitle" = "تحذير الذاكرة على %1$@";
 "memoryWarningUnknownProgram" = "برنامج غير معروف";
-"memoryWarningWayAsk" = "اطلب من الضابط الأول أن تعلن المهمة ذاكرة أكثر أو أن تصلح التسرب.";
+"memoryWarningWayAsk" = "اطلب من نائب القبطان أن تعلن المهمة ذاكرة أكثر أو أن تصلح التسرب.";
 "memoryWarningWayClose" = "أغلق البرامج الأخرى التي لا تحتاج إليها.";
 "memoryWarningWayStop" = "أوقف تشغيلًا واحدًا بزرّه. ينتهي ذلك التشغيل وحده ويُبلَّغ بالسبب.";
 "memoryWarningWays" = "الحلول";

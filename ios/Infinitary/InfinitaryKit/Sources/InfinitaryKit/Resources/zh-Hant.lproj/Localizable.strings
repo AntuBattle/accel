@@ -1921,7 +1921,7 @@
 "feedComputerWorkOn" = "%1$@ 可以重新接工作了。%2$@";
 "feedContainerFinished" = "完成：底下的項目都已結束";
 "feedContainerStopped" = "已停止：底下沒有任何項目繼續進行";
-"feedCrewCommandStopped" = "你停止了一個使用 %1$@ GB 的團隊指令";
+"feedCrewCommandStopped" = "你停止了一個使用 %1$@ GB 的船員指令";
 "feedDeliveryBatched" = "批次 pull request";
 "feedDeliveryInPlace" = "就地建置";
 "feedDeliveryLocal" = "本機合併";
@@ -2589,6 +2589,7 @@
 "localYesWhy" = "你的組織要求其他裝置操作這台電腦之前，先在這台電腦上取得許可。";
 "memoryWarningAsked" = "申請量";
 "memoryWarningCritical" = "%1$@ 回報記憶體壓力已達嚴重程度。";
+"memoryWarningFree" = "%2$@ 共 %3$@ 記憶體，還剩 %1$@。";
 "memoryWarningGrew" = "%1$@ 秒內 %2$@";
 "memoryWarningGrowth" = "成長";
 "memoryWarningJustSeen" = "剛發現";
@@ -2600,7 +2601,7 @@
 "memoryWarningOthersHeading" = "使用最多記憶體的其他程式";
 "memoryWarningOver" = "%4$@（%3$@）使用 %5$@：比申請的 %1$@ 多出超過 %2$@。";
 "memoryWarningProgram" = "程式";
-"memoryWarningRunsHeading" = "團隊使用情況";
+"memoryWarningRunsHeading" = "船員使用情況";
 "memoryWarningShort" = "%2$@ 共 %4$@ 記憶體，僅剩 %1$@，低於應保留的 %3$@。";
 "memoryWarningStop" = "停止 %2$@：%1$@";
 "memoryWarningTask" = "任務";

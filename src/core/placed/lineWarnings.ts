@@ -1,11 +1,10 @@
-import type { LoadStopReason, LoadWarning } from "@shared/load";
+import type { LoadWarning } from "@shared/load";
 import type { ResourceMemory } from "@shared/resources";
 import {
   availableBytes,
   type LimitReading,
   LimitRules,
   type MemoryCrossing,
-  type StopUnit,
   unitKey,
 } from "./loadStop";
 import type { ProcessReading } from "./processResources";
@@ -24,8 +23,6 @@ export class LineWarnings {
   private latest = 0;
   /** Program names already read, by each program's number and start. */
   private names = new Map<string, string>();
-  /** The runs past their declaration on the latest reading, by the key a stop names. */
-  private past = new Set<string>();
 
   constructor(
     private readonly options: {
@@ -41,11 +38,6 @@ export class LineWarnings {
     return this.warned;
   }
 
-  /** The limit a unit the person chose to stop was past. */
-  why(unit: StopUnit): LoadStopReason {
-    return this.past.has(unitKey(unit)) ? "over-ask" : "memory-short";
-  }
-
   /** A pass that proves nothing, such as one without a process table. */
   forget(): void {
     this.latest++;
@@ -58,10 +50,8 @@ export class LineWarnings {
     const crossing = this.rules.read(reading);
     if (!crossing) {
       this.warned = undefined;
-      this.past = new Set();
       return;
     }
-    this.past = new Set(crossing.units.filter((unit) => unit.over).map(unitKey));
     void this.describe(read, reading.memory, crossing, reading.rows).catch((error: unknown) =>
       this.options.unread(crossing.units[0]?.taskId ?? "", (error as Error).message),
     );

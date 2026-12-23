@@ -2158,7 +2158,7 @@
     <string name="feedComputerWorkOn">%1$s có thể nhận công việc trở lại.%2$s</string>
     <string name="feedContainerFinished">Xong: mọi mục bên dưới đã hoàn tất</string>
     <string name="feedContainerStopped">Đã dừng: không có mục nào bên dưới tiếp tục</string>
-    <string name="feedCrewCommandStopped">Bạn đã dừng một lệnh của đội đang dùng %1$s GB</string>
+    <string name="feedCrewCommandStopped">Bạn đã dừng một lệnh của thủy thủ đoàn đang dùng %1$s GB</string>
     <string name="feedDeliveryBatched">pull request theo lô</string>
     <string name="feedDeliveryInPlace">xây dựng tại chỗ</string>
     <string name="feedDeliveryLocal">gộp cục bộ</string>
@@ -2901,6 +2901,7 @@
     <string name="localYesWhy">Tổ chức của bạn yêu cầu sự đồng ý trên máy tính này trước khi thiết bị khác điều khiển nó.</string>
     <string name="memoryWarningAsked">Đã yêu cầu</string>
     <string name="memoryWarningCritical">%1$s báo áp lực bộ nhớ ở mức nghiêm trọng.</string>
+    <string name="memoryWarningFree">%2$s còn trống %1$s trên %3$s bộ nhớ.</string>
     <string name="memoryWarningGrew">%2$s trong %1$s giây</string>
     <string name="memoryWarningGrowth">Mức tăng</string>
     <string name="memoryWarningJustSeen">vừa thấy</string>
@@ -2912,13 +2913,13 @@
     <string name="memoryWarningOthersHeading">Các chương trình khác dùng nhiều bộ nhớ nhất</string>
     <string name="memoryWarningOver">%4$s (%3$s) đang dùng %5$s: hơn mức %1$s đã yêu cầu trên %2$s.</string>
     <string name="memoryWarningProgram">Chương trình</string>
-    <string name="memoryWarningRunsHeading">Đội đang dùng những gì</string>
+    <string name="memoryWarningRunsHeading">Thủy thủ đoàn đang dùng những gì</string>
     <string name="memoryWarningShort">%2$s còn trống %1$s trên %4$s bộ nhớ, dưới mức %3$s cần giữ.</string>
     <string name="memoryWarningStop">Dừng %2$s: %1$s</string>
-    <string name="memoryWarningTask">Nhiệm vụ</string>
+    <string name="memoryWarningTask">Tác vụ</string>
     <string name="memoryWarningTitle">Cảnh báo bộ nhớ trên %1$s</string>
     <string name="memoryWarningUnknownProgram">chương trình không rõ</string>
-    <string name="memoryWarningWayAsk">Nhờ thuyền phó yêu cầu nhiệm vụ khai báo thêm bộ nhớ hoặc sửa chỗ rò rỉ.</string>
+    <string name="memoryWarningWayAsk">Nhờ thuyền phó yêu cầu tác vụ khai báo thêm bộ nhớ hoặc sửa chỗ rò rỉ.</string>
     <string name="memoryWarningWayClose">Đóng các chương trình khác bạn không cần.</string>
     <string name="memoryWarningWayStop">Dừng một lượt chạy bằng nút của nó. Chỉ lượt đó kết thúc và được cho biết lý do.</string>
     <string name="memoryWarningWays">Cách xử lý</string>

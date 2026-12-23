@@ -4,6 +4,7 @@ import {
   type LoadEndedRun,
   type LoadRun,
   type LoadSnapshot,
+  type LoadStopReason,
   type LoadWarning,
   loadEndedRunSchema,
   loadPriority,
@@ -59,7 +60,7 @@ export class ComputerLoads {
    */
   private readonly endedKept = new Map<string, string[]>();
   /** The stops the person chose that each computer's next order carries. */
-  private readonly stops = new Map<string, Set<string>>();
+  private readonly stops = new Map<string, Map<string, LoadStopReason>>();
   private warned: ((computerId: string | null, warning?: LoadWarning) => void) | undefined;
 
   constructor(
@@ -200,14 +201,14 @@ export class ComputerLoads {
   }
 
   /** Carries the person's choice to stop one run a warning named to the computer that runs it. */
-  stopWarned(computerId: string | null, key: string): void {
+  stopWarned(computerId: string | null, key: string, why: LoadStopReason): void {
     if (computerId === null) {
       // A stop that fails leaves the run, which the next warning names again.
-      void this.options.local.stopWarned?.(key).catch(() => {});
+      void this.options.local.stopWarned?.(key, why).catch(() => {});
       return;
     }
-    const stops = this.stops.get(computerId) ?? new Set<string>();
-    this.stops.set(computerId, stops.add(key));
+    const stops = this.stops.get(computerId) ?? new Map<string, LoadStopReason>();
+    this.stops.set(computerId, stops.set(key, why));
     void this.refresh(computerId, true);
   }
 
@@ -226,12 +227,12 @@ export class ComputerLoads {
       return true;
     }
     const { work } = this.options;
-    if (
-      !work.inReach(computerId) ||
-      !this.supports(computerId) ||
-      (!now && this.asking.has(computerId))
-    )
+    if (!work.inReach(computerId) || !this.supports(computerId)) {
+      // No order goes out, so a chosen stop is dropped rather than sent on return.
+      this.stops.delete(computerId);
       return false;
+    }
+    if (!now && this.asking.has(computerId)) return false;
     const generation = this.generations.get(computerId) ?? 0;
     const order = (this.sent.get(computerId) ?? 0) + 1;
     this.sent.set(computerId, order);
@@ -242,7 +243,7 @@ export class ComputerLoads {
       this.sentPriorities.set(computerId, priorities);
       // Sent once: a choice that could not be delivered is asked again by the
       // next warning, never carried out after the computer comes back.
-      const stop = [...(this.stops.get(computerId) ?? [])];
+      const stop = [...(this.stops.get(computerId) ?? [])].map(([key, why]) => ({ key, why }));
       this.stops.delete(computerId);
       const request = work.ask(computerId, LOAD_ORDER, [
         {

@@ -88,7 +88,7 @@
   "feedComputerWorkOn": "{name} 컴퓨터가 다시 작업을 맡을 수 있어요.{where}",
   "feedContainerFinished": "완료: 하위 작업이 모두 끝났어요",
   "feedContainerStopped": "중지: 하위 작업이 하나도 진행되지 않았어요",
-  "feedCrewCommandStopped": "{used}GB를 사용하던 크루 명령을 중지했습니다",
+  "feedCrewCommandStopped": "{used}GB를 사용하던 선원 명령을 중지했습니다",
   "feedDeliveryBatched": "일괄 끌어오기 요청",
   "feedDeliveryInPlace": "그 자리에서 만듦",
   "feedDeliveryLocal": "로컬에서 병합",

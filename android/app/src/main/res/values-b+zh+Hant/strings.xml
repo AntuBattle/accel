@@ -2158,7 +2158,7 @@
     <string name="feedComputerWorkOn">%1$s 可以重新接工作了。%2$s</string>
     <string name="feedContainerFinished">完成：底下的項目都已結束</string>
     <string name="feedContainerStopped">已停止：底下沒有任何項目繼續進行</string>
-    <string name="feedCrewCommandStopped">你停止了一個使用 %1$s GB 的團隊指令</string>
+    <string name="feedCrewCommandStopped">你停止了一個使用 %1$s GB 的船員指令</string>
     <string name="feedDeliveryBatched">批次 pull request</string>
     <string name="feedDeliveryInPlace">就地建置</string>
     <string name="feedDeliveryLocal">本機合併</string>
@@ -2901,6 +2901,7 @@
     <string name="localYesWhy">你的組織要求其他裝置操作這台電腦之前，先在這台電腦上取得許可。</string>
     <string name="memoryWarningAsked">申請量</string>
     <string name="memoryWarningCritical">%1$s 回報記憶體壓力已達嚴重程度。</string>
+    <string name="memoryWarningFree">%2$s 共 %3$s 記憶體，還剩 %1$s。</string>
     <string name="memoryWarningGrew">%1$s 秒內 %2$s</string>
     <string name="memoryWarningGrowth">成長</string>
     <string name="memoryWarningJustSeen">剛發現</string>
@@ -2912,7 +2913,7 @@
     <string name="memoryWarningOthersHeading">使用最多記憶體的其他程式</string>
     <string name="memoryWarningOver">%4$s（%3$s）使用 %5$s：比申請的 %1$s 多出超過 %2$s。</string>
     <string name="memoryWarningProgram">程式</string>
-    <string name="memoryWarningRunsHeading">團隊使用情況</string>
+    <string name="memoryWarningRunsHeading">船員使用情況</string>
     <string name="memoryWarningShort">%2$s 共 %4$s 記憶體，僅剩 %1$s，低於應保留的 %3$s。</string>
     <string name="memoryWarningStop">停止 %2$s：%1$s</string>
     <string name="memoryWarningTask">任務</string>
