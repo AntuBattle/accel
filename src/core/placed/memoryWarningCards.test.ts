@@ -145,3 +145,49 @@ describe("a memory warning card", () => {
     expect(f.withdrawn).toEqual([f.cards[0]?.id]);
   });
 });
+
+// The captain: stopping a named run happens "only on the captain's click".
+describe("over every sequence of readings, choices and presses", () => {
+  const EVENTS = ["over", "short", "calm", "wait", "keep", "stop-1", "press", "stale"] as const;
+
+  // Bounded: all 8^5 sequences. A press sends the newest card's button argument,
+  // and `stale` the first card's, as an old window might.
+  it("stops only the run whose button was chosen on the card that names it", () => {
+    const bad: unknown[] = [];
+    let stops = 0;
+    const [run] = warning().runs;
+    for (let index = 0; index < EVENTS.length ** 5 && !bad.length; index++) {
+      const sequence = Array.from(
+        { length: 5 },
+        (_, at) => EVENTS[Math.floor(index / EVENTS.length ** at) % EVENTS.length]!,
+      );
+      const f = setup();
+      for (const event of sequence) {
+        const card = event === "stale" ? f.cards[0] : f.cards.at(-1);
+        if (event === "over") f.warnings.observe(null, warning({ runs: [run!] }));
+        else if (event === "short")
+          f.warnings.observe(null, warning({ short: true, runs: [{ ...run!, key: "run-b" }] }));
+        else if (event === "calm") f.warnings.observe(null, undefined);
+        else if (event === "wait") f.clock.now += WARNING_CLEAR_MS;
+        else if (event === "keep" || event === "stop-1") {
+          if (card) f.chosen.set(card.id, event);
+        } else {
+          const effect = card?.actions.find((action) => action.id === "stop-1")?.effect;
+          if (effect?.kind !== "host") continue;
+          const before = f.stopped.length;
+          f.warnings.stop(effect.arg);
+          const added = f.stopped.slice(before);
+          const { keys } = JSON.parse(effect.arg ?? "") as { keys: Record<string, string> };
+          const expected = f.chosen.get(card!.id) === "stop-1" ? [[null, keys["stop-1"]]] : [];
+          stops += added.length;
+          if (JSON.stringify(added) !== JSON.stringify(expected)) bad.push({ sequence, added });
+        }
+      }
+      // Nothing but a press asks for a stop.
+      if (!sequence.includes("press") && !sequence.includes("stale") && f.stopped.length)
+        bad.push({ sequence, stopped: f.stopped });
+    }
+    expect(bad.slice(0, 3)).toEqual([]);
+    expect(stops).toBeGreaterThan(0);
+  });
+});
