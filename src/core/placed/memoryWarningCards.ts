@@ -1,6 +1,6 @@
 import { escapeHtml } from "@shared/cardBodyMarkup";
 import type { Card } from "@shared/cards";
-import { MEMORY_LIMIT_CARD, STOP_WARNED_RUN_OP } from "@shared/hostOps";
+import { MEMORY_ALERT_CARD, STOP_WARNED_RUN_OP } from "@shared/hostOps";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { LOAD_STOP_REASONS, type LoadStopReason, type LoadWarning } from "@shared/load";
@@ -61,7 +61,7 @@ export class MemoryWarningCards {
   /** A card from before this start has no line behind it: its buttons would name nothing. */
   restore(cards: Iterable<Card>): void {
     for (const card of cards)
-      if (card.author === "host" && card.id.startsWith(MEMORY_LIMIT_CARD))
+      if (card.author === "host" && card.id.startsWith(MEMORY_ALERT_CARD))
         this.options.withdraw(card.id);
   }
 
@@ -95,7 +95,7 @@ export class MemoryWarningCards {
     if (episode?.shown === shown) return;
     const id =
       episode?.id ??
-      `${MEMORY_LIMIT_CARD}${computerId ?? "home"}:${(this.options.clock ?? Date.now)()}:${++this.raised}`;
+      `${MEMORY_ALERT_CARD}${computerId ?? "home"}:${(this.options.clock ?? Date.now)()}:${++this.raised}`;
     this.episodes.set(computerId, {
       id,
       shown,

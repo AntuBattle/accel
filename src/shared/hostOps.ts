@@ -62,7 +62,7 @@ export const STOP_WARNED_RUN_OP = "stop-warned-run" as const;
  * Starts that card's id. Apart from the resource feed's `memory-warning:`, whose
  * cards it must not take down, and it marks a card redrawn with other buttons.
  */
-export const MEMORY_LIMIT_CARD = "memory-limit:";
+export const MEMORY_ALERT_CARD = "memory-limit:";
 
 export const HOST_OPS = [
   STOP_WARNED_RUN_OP,
