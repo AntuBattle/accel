@@ -7837,6 +7837,7 @@
     <string name="taskTimeNow">Bây giờ</string>
     <string name="taskTimeOverlap">Các làn có thể chồng lên nhau nên tổng của chúng có thể dài hơn toàn bộ.</string>
     <string name="taskTimeSpanRead">Từ %2$s đến %3$s, %1$s</string>
+    <string name="taskTimeStoppedAt">Đã dừng lúc %1$s</string>
     <string name="taskTimeTitle">Thời gian của việc này đã đi đâu</string>
     <string name="taskTimeUnderMinute">dưới 1 phút</string>
     <string name="taskTimeWholeClosed">%1$s từ lúc tạo đến lúc đóng</string>

@@ -111,6 +111,14 @@ export function TaskTimelineView({ time }: { time: TaskTime }) {
                     }}
                   />
                 ))}
+                {lane.stoppedAt?.map((at) => (
+                  <span
+                    key={at}
+                    className="stop"
+                    data-time-stop=""
+                    style={{ insetInlineStart: `${((at - time.from) / span) * 100}%` }}
+                  />
+                ))}
               </span>
               <span className="total" data-time-total="" aria-hidden="true">
                 {total}
@@ -121,8 +129,8 @@ export function TaskTimelineView({ time }: { time: TaskTime }) {
       </ul>
       <p className="stretches" data-time-stretches="" aria-live="polite">
         {detail
-          ? detail.spans
-              .map((stretch) =>
+          ? [
+              ...detail.spans.map((stretch) =>
                 m.taskTimeSpanRead({
                   from: momentWords(stretch.from, time),
                   to:
@@ -131,10 +139,20 @@ export function TaskTimelineView({ time }: { time: TaskTime }) {
                       : momentWords(stretch.to, time),
                   duration: timeWords(stretch.to - stretch.from),
                 }),
-              )
-              .join(" · ")
+              ),
+              ...(detail.stoppedAt ?? []).map((at) =>
+                m.taskTimeStoppedAt({ at: momentWords(at, time) }),
+              ),
+            ].join(" · ")
           : null}
       </p>
+      {time.lanes.flatMap((lane) =>
+        (lane.stoppedAt ?? []).map((at) => (
+          <p key={`${lane.lane}-${at}`} className="stopped" data-time-stopped="">
+            {m.taskTimeStoppedAt({ at: momentWords(at, time) })}
+          </p>
+        )),
+      )}
       <p className="overlap">{m.taskTimeOverlap()}</p>
     </div>
   );

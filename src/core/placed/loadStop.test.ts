@@ -35,6 +35,7 @@ const hold: StopHold = {
   taskId: "task-a",
   memoryBytes: 200 * MIB,
   group: 401,
+  started: "born-401",
   running: true,
   admitted: 401,
 };
@@ -112,7 +113,7 @@ describe("a computer short of memory", () => {
     ];
     const holds = [
       { ...hold, memoryBytes: GIB },
-      { ...hold, id: "second", group: 402, memoryBytes: GIB, admitted: 402 },
+      { ...hold, id: "second", group: 402, started: "born-402", memoryBytes: GIB, admitted: 402 },
     ];
     const rules = new StopRules();
     const stopped = [];
@@ -139,15 +140,24 @@ describe("a computer short of memory", () => {
       ]),
     };
     const holds = [
-      { ...hold, memoryBytes: 4 * GIB },
-      { ...hold, id: "b", taskId: "task-b", group: 601, memoryBytes: GIB, admitted: 601 },
+      { ...hold, memoryBytes: GIB },
+      {
+        ...hold,
+        id: "b",
+        taskId: "task-b",
+        group: 601,
+        started: "born-601",
+        memoryBytes: 2 * GIB,
+        admitted: 601,
+      },
     ];
     const picked = (held: StopHold[]) => {
       const rules = new StopRules();
       rules.read({ ...reading(0, rows, held, 1), crew: both });
       return rules.read({ ...reading(2000, rows, held, 1), crew: both })[0]?.unit.hold;
     };
-    expect(picked(holds)).toBe("b");
+    // Task a is 3 GiB over and task b 1 GiB, though b's run is the newer.
+    expect(picked(holds)).toBe("run");
     // Neither task over: the newest run goes.
     expect(picked(holds.map((run) => ({ ...run, memoryBytes: 8 * GIB })))).toBe("b");
   });
@@ -162,6 +172,33 @@ describe("a computer short of memory", () => {
     expect(decision?.unit.hold).toBeUndefined();
     // The command, with the task's shell that started it.
     expect(decision?.unit.groups.map((group) => group.group)).toEqual([400, 403]);
+  });
+});
+
+// The plan: a program's identity is checked by its start time.
+describe("a saved run whose group number another program may hold", () => {
+  const huge = 8 * GIB;
+  const stops = (rules: StopRules, at: number, rows: ProcessReading[], held: StopHold) =>
+    rules.read(reading(at, rows, [held], 1));
+
+  it("is not stopped when neither its leader nor a followed process is in the group", () => {
+    // After a restart: a leaderless group of the captain's, and another whose leader took the number.
+    for (const rows of [
+      [...APP, row(450, 1, 401, huge)],
+      [...APP, { ...row(401, 1, 401, huge), started: "born-later" }],
+    ]) {
+      const rules = new StopRules();
+      expect(stops(rules, 0, rows, hold)).toEqual([]);
+      expect(stops(rules, 2000, rows, hold)).toEqual([]);
+    }
+  });
+
+  it("is stopped once its leader ended while a process followed from it stays", () => {
+    const rules = new StopRules();
+    const rows = [...APP, row(450, 1, 401, huge)];
+    const held = { ...hold, followed: new Set(["450:born-450"]) };
+    stops(rules, 0, rows, held);
+    expect(stops(rules, 2000, rows, held)).toMatchObject([{ unit: { hold: "run" } }]);
   });
 });
 

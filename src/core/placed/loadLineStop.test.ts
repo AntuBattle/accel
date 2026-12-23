@@ -51,9 +51,11 @@ function setup() {
     crew: () => ({ roots: new Map([[400, "task-a"]]), protected: new Set(), self: 100 }),
   });
   lines.push(line);
-  const read = (totalGib: number, availableGib: number) => {
+  const read = (totalGib: number, availableGib: number, rows = world.rows, idle = 1) => {
     clock.now += 2000;
-    line.observe(sample(totalGib, availableGib), world.rows, clock.now);
+    const observation = sample(totalGib, availableGib);
+    if (observation.status === "sampled") observation.cpu.idleFraction = idle;
+    line.observe(observation, rows, clock.now);
   };
   const journal = (): LoadJournalEntry[] =>
     readFileSync(join(folder, JOURNAL_FILE), "utf8")
@@ -102,6 +104,54 @@ describe("a stopped run", () => {
     expect(f.line.endedRuns()[0]).not.toHaveProperty("demand");
     // The captain's own program, far the largest, is never touched.
     expect(f.signals.map(([group]) => group)).not.toContain(500);
+  });
+});
+
+// The captain, on what counts toward the limit: "Everything the run starts, and
+// show crewmates that same total".
+describe("the peak of a run that starts programs in groups of their own", () => {
+  it("counts them, as the run limit does", async () => {
+    const f = setup();
+    f.world.rows.push(row(401, 400, 401));
+    f.read(31, 20);
+    await f.line
+      .forTask("task-a")
+      .claim({ pid: 401, demand: { cpu: 1, memoryBytes: 2 * GIB }, caller: 400 });
+    // A test runner in the run's group, and the browser it starts in another.
+    f.world.rows.push(row(402, 401, 401, GIB), row(404, 402, 404, 3 * GIB));
+    f.read(31, 16);
+    expect(await f.line.forTask("task-a").peak(400)).toMatchObject({
+      peakBytes: 4 * GIB + MIB,
+    });
+  });
+});
+
+// The plan: the identity is checked again before a signal.
+describe("a process number reborn between the pick and the signal", () => {
+  it("is not signalled", async () => {
+    const f = setup();
+    const picked = [...f.world.rows, row(403, 400, 403, 5 * GIB)];
+    // By the re-read the number is a new program's.
+    f.world.rows.push({ ...row(403, 400, 403, 5 * GIB), started: "born-later" });
+    f.read(31, 1, picked);
+    f.read(31, 1, picked);
+    await vi.waitFor(() => expect(f.line.endedRuns()).toHaveLength(1));
+    // The command's own group is as it was; the reborn number's group is left alone.
+    expect(f.signals).toEqual([[400, "SIGTERM"]]);
+    expect(f.world.rows.map((each) => each.pid)).toEqual([100, 500, 403]);
+  });
+});
+
+// The plan leaves the passing rules as they were: only a run that would be alone skips processors.
+describe("a smaller run behind a front that waits for memory", () => {
+  it("still waits for a processor, though nothing runs", async () => {
+    const f = setup();
+    f.world.rows.push(row(401, 400, 401), row(402, 400, 402));
+    f.read(16, 4, f.world.rows, 0);
+    const claim = (pid: number, gib: number) =>
+      f.line.forTask("task-a").claim({ pid, demand: { cpu: 1, memoryBytes: gib * GIB } });
+    expect((await claim(401, 6)).state).toBe("waiting");
+    expect((await claim(402, 1)).state).toBe("waiting");
   });
 });
 

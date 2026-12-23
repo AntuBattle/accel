@@ -6531,6 +6531,7 @@
   {"said":{"m":"taskTimeNow"},"words":"Now"},
   {"said":{"m":"taskTimeOverlap"},"words":"Lanes can overlap, so their totals can add up to more than the whole."},
   {"said":{"m":"taskTimeSpanRead","a":{"duration":"‹duration›","from":"‹from›","to":"‹to›"}},"words":"‹from› to ‹to›, ‹duration›"},
+  {"said":{"m":"taskTimeStoppedAt","a":{"at":"‹at›"}},"words":"Stopped at ‹at›"},
   {"said":{"m":"taskTimeTitle"},"words":"Where this task's time went"},
   {"said":{"m":"taskTimeUnderMinute"},"words":"under 1m"},
   {"said":{"m":"taskTimeWholeClosed","a":{"duration":"‹duration›"}},"words":"‹duration› from created to closed"},

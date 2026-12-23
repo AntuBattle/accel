@@ -8082,6 +8082,7 @@
     <string name="taskTimeNow">Now</string>
     <string name="taskTimeOverlap">Lanes can overlap, so their totals can add up to more than the whole.</string>
     <string name="taskTimeSpanRead">%2$s to %3$s, %1$s</string>
+    <string name="taskTimeStoppedAt">Stopped at %1$s</string>
     <string name="taskTimeTitle">Where this task\'s time went</string>
     <string name="taskTimeUnderMinute">under 1m</string>
     <string name="taskTimeWholeClosed">%1$s from created to closed</string>

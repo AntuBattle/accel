@@ -138,6 +138,7 @@
   "taskTimeNow": "Agora",
   "taskTimeOverlap": "As faixas podem se sobrepor, então os totais podem somar mais que o todo.",
   "taskTimeSpanRead": "De {from} a {to}, {duration}",
+  "taskTimeStoppedAt": "Interrompido às {at}",
   "taskTimeTitle": "Para onde foi o tempo desta tarefa",
   "taskTimeUnderMinute": "menos de 1 min",
   "taskTimeWholeClosed": "{duration} da criação ao encerramento",

@@ -209346,6 +209346,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${from} to ${to}, ${duration2}`;
   }
+  function taskTimeStoppedAt(input2) {
+    const at = input2.at;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُوقف عند ${at}`;
+      case "de":
+        return `Gestoppt um ${at}`;
+      case "es":
+        return `Detenido a las ${at}`;
+      case "fr":
+        return `Arrêté à ${at}`;
+      case "ja":
+        return `${at} に停止`;
+      case "ko":
+        return `${at}에 중지됨`;
+      case "pt-BR":
+        return `Interrompido às ${at}`;
+      case "ru":
+        return `Остановлено в ${at}`;
+      case "vi":
+        return `Đã dừng lúc ${at}`;
+      case "zh-Hans":
+        return `${at} 已停止`;
+      case "zh-Hant":
+        return `${at} 已停止`;
+      case "en-XA":
+        return `[Šţöþþéð áţ ${at} ~~~~]`;
+      case "ar-XB":
+        return `‮Stopped at ‬${at}`;
+    }
+    return `Stopped at ${at}`;
+  }
   function taskTimeTitle() {
     switch (currentLanguage()) {
       case "ar":
@@ -227315,6 +227347,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskTimeNow,
     taskTimeOverlap,
     taskTimeSpanRead,
+    taskTimeStoppedAt,
     taskTimeTitle,
     taskTimeUnderMinute,
     taskTimeWholeClosed,
@@ -233689,6 +233722,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskTimeNow": [],
     "taskTimeOverlap": [],
     "taskTimeSpanRead": ["duration", "from", "to"],
+    "taskTimeStoppedAt": ["at"],
     "taskTimeTitle": [],
     "taskTimeUnderMinute": [],
     "taskTimeWholeClosed": ["duration"],
@@ -251719,7 +251753,9 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** Its spans, oldest first, each overlap within the lane joined into one. */
     spans: array(taskTimeSpanSchema),
     /** The sum of its spans, in milliseconds. */
-    totalMs: number().nonnegative()
+    totalMs: number().nonnegative(),
+    /** When a run in this lane ended Stopped, oldest first; joined spans keep no ending of their own. */
+    stoppedAt: array(number()).optional()
   });
   const taskTimeSchema = strictObject({
     /** When the task was created. */

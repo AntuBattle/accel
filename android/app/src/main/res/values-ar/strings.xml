@@ -9062,6 +9062,7 @@
     <string name="taskTimeNow">الآن</string>
     <string name="taskTimeOverlap">قد تتداخل المسارات، لذا قد تزيد مجاميعها على المدة الكاملة.</string>
     <string name="taskTimeSpanRead">من %2$s إلى %3$s، %1$s</string>
+    <string name="taskTimeStoppedAt">أُوقف عند %1$s</string>
     <string name="taskTimeTitle">أين ذهب وقت هذه المهمة</string>
     <string name="taskTimeUnderMinute">أقل من دقيقة</string>
     <string name="taskTimeWholeClosed">%1$s من الإنشاء إلى الإغلاق</string>

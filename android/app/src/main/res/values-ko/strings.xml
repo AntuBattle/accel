@@ -7837,6 +7837,7 @@
     <string name="taskTimeNow">지금</string>
     <string name="taskTimeOverlap">레인은 겹칠 수 있어 합계가 전체보다 길 수 있습니다.</string>
     <string name="taskTimeSpanRead">%2$s~%3$s, %1$s</string>
+    <string name="taskTimeStoppedAt">%1$s에 중지됨</string>
     <string name="taskTimeTitle">이 작업의 시간이 쓰인 곳</string>
     <string name="taskTimeUnderMinute">1분 미만</string>
     <string name="taskTimeWholeClosed">생성부터 종료까지 %1$s</string>

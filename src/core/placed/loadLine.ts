@@ -45,7 +45,7 @@ import {
   PEAK_WAIT_MS,
   STOPPED_WHY,
 } from "./loadRunCalls";
-import { type CrewProcesses, type StopHold, StopRules } from "./loadStop";
+import { type CrewProcesses, runMembers, type StopHold, StopRules, stopUnits } from "./loadStop";
 import { awaitsLinux, memoryUsedBytes } from "./memoryUsed";
 import { type ProcessReading, readProcesses } from "./processResources";
 import { processRoots } from "./processRoots";
@@ -273,6 +273,8 @@ export class LoadLine {
   /** Holds their task is cancelling: whichever pass sees the group end first, it keeps no place. */
   private readonly cancelling = new Set<string>();
   private readonly rules = new StopRules();
+  /** Each hold's group as last proven its run's, in this app's lifetime (`runMembers`). */
+  private followed = new Map<string, Set<string>>();
   private readonly stopping = new Map<string, { stopped: LoadStop; groups: number[] }>();
   /**
    * When each hold's wrapper last asked, on this host lifetime's clock. Its group was alive
@@ -565,8 +567,18 @@ export class LoadLine {
             this.measuredMemory.set(id, (this.measuredMemory.get(id) ?? 0) + row.residentBytes);
         }
         this.measureQuiet(processes, owners, this.latest.at);
+        // A peak counts what the run limit counts (`stopUnits`), so a run that
+        // declares its last peak is judged on the same programs. Admission still
+        // counts the group alone.
+        const whole = new Map(
+          this.held.some((held) => held.state === "running")
+            ? stopUnits(processes, this.stopHolds(), this.crew()).flatMap((unit) =>
+                unit.hold === undefined ? [] : [[unit.hold, unit.usedBytes] as const],
+              )
+            : [],
+        );
         for (const held of this.held) {
-          const bytes = this.measuredMemory.get(held.id);
+          const bytes = whole.get(held.id) ?? this.measuredMemory.get(held.id);
           if (held.state !== "running" || this.uncollected.has(held.id) || bytes === undefined)
             continue;
           const peak = this.peaks.get(held.id) ?? { bytes: 0, readings: 0, reads: [] };
@@ -615,6 +627,8 @@ export class LoadLine {
       taskId: held.taskId,
       memoryBytes: held.demand.memoryBytes,
       group: held.pid,
+      started: held.started,
+      followed: this.followed.get(held.id),
       running: held.state === "running",
       ...(held.admitted === undefined ? {} : { admitted: held.admitted }),
     }));
@@ -622,6 +636,14 @@ export class LoadLine {
 
   /** Reads this pass's table against the memory limits and stops what they pick (`StopRules`). */
   private enforceLimits(processes: ProcessReading[] | null): void {
+    // An unreadable table keeps what was followed: a survivor's identity still proves its group.
+    if (processes)
+      this.followed = new Map(
+        this.stopHolds().flatMap((hold) => {
+          const members = runMembers(hold, processes);
+          return members ? [[hold.id, members] as const] : [];
+        }),
+      );
     const current = this.observation();
     if (!processes || !current || !this.latest) {
       this.rules.forget();
@@ -1237,9 +1259,11 @@ export class LoadLine {
       const priority = priorities.get(held.taskId) ?? NORMAL_PRIORITY;
       const overridden = this.options.overridden?.(held.taskId) === true;
       // A lone run is not held for processors, only until its memory fits.
+      // A run passing a blocked front is not the lone one, though nothing runs.
+      const lone = running === 0 && front === undefined;
       const roomy =
         remaining !== null &&
-        (running === 0 || held.demand.cpu <= remaining.cpu) &&
+        (lone || held.demand.cpu <= remaining.cpu) &&
         held.demand.memoryBytes <= remaining.memoryBytes;
       // Behind a blocked front only a run of the front's own priority, whose task
       // holds no more, passes it.

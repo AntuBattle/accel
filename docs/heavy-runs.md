@@ -28,6 +28,7 @@ The waiting wrapper prints line facts on standard error, leaving the admitted pr
 They include `waitedMinutes`, the whole minutes since the run joined the line; the wrapper prints the whole answer again only when the rest of it changes, and otherwise one `waitedMinutes` line at each fifth minute, so a long quiet wait still says how long it has waited.
 When a run that waited starts, the wrapper prints one `state: running` line naming the whole minutes it waited, counted to its admission, before the program starts, so a crewmate reading the last line never takes a started run for one still waiting; a run admitted at its first claim prints no start line.
 When a run's program has started and then ends, however it ends, the outer wrapper prints one last line on standard error after everything the program printed: the run's peak memory as the line measured it beside its declaration, such as `peak memory 3994 MiB measured of 2048 MiB declared (summed resident memory of the run's processes, highest of 41 readings, one every 2 seconds)`.
+Those processes are the ones the run limit counts ("Stopping a run").
 The line keeps each running hold's highest summed resident memory from every reading that lists its group, the same figure measured Use counts, and how many readings measured it; the figure is in memory only, so after a restart a run counts from its first reading.
 A run that ended before any reading measured it says `peak memory not measured`, naming its declaration, and never prints a made-up figure.
 The wrapper asks with `peak --caller` and its own process number, the run's recorded caller (on Windows the number it named in its claims), the app answers it without a command process, as it answers claims ([AXI commands](axi-commands.md), "The command process"), and the line answers only the asking task's run.
@@ -357,7 +358,7 @@ The line stops a crew task's running program at two limits, read from each pass'
 
 - Run limit: a declared run whose processes use more than its declaration plus `RUN_LIMIT_BYTES` (3 GiB) is stopped.
   Its processes are its group and the groups that group's programs started, such as a browser a test runner launches in a group of its own.
-  The run's peak line counts its group alone, so a stopped line can name more than a peak did.
+  The run's peak line and its kept record count the same programs, so a declaration made from the last peak is judged on what that peak counted; admission still reserves and measures the group alone.
 - Computer limit: when available memory is under 5 percent of installed memory or under 1 GiB, whichever is larger, or a Mac reads critical pressure, the line stops one crew program.
   It adds up each task's crew programs, takes away what its running runs declared, and stops the largest of the task furthest over; with no task over, the newest goes.
   A command that never joined the line counts as declaring nothing, from `UNDECLARED_MIN_BYTES` (256 MiB) up, so an idle shell is never picked.

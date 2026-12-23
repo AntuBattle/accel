@@ -7099,6 +7099,7 @@
 "taskTimeNow" = "Jetzt";
 "taskTimeOverlap" = "Bahnen können sich überschneiden, daher können ihre Summen mehr als die Gesamtzeit ergeben.";
 "taskTimeSpanRead" = "%2$@ bis %3$@, %1$@";
+"taskTimeStoppedAt" = "Gestoppt um %1$@";
 "taskTimeTitle" = "Wohin die Zeit dieser Aufgabe ging";
 "taskTimeUnderMinute" = "unter 1 Min";
 "taskTimeWholeClosed" = "%1$@ von der Erstellung bis zum Abschluss";

@@ -65,7 +65,13 @@ export const RECORD_LANE: Readonly<Record<TaskTimeRecord, RecordedLane>> = {
 };
 
 /** One record's span, in epoch milliseconds; `to` is null while it still runs. */
-export type TimeRecordSpan = { record: TaskTimeRecord; from: number; to: number | null };
+export type TimeRecordSpan = {
+  record: TaskTimeRecord;
+  from: number;
+  to: number | null;
+  /** The record ended because the line stopped its run. */
+  stopped?: true;
+};
 
 export const taskTimeSpanSchema = z.strictObject({
   from: z.number(),
@@ -79,6 +85,8 @@ export const taskTimeLaneSchema = z.strictObject({
   spans: z.array(taskTimeSpanSchema),
   /** The sum of its spans, in milliseconds. */
   totalMs: z.number().nonnegative(),
+  /** When a run in this lane ended Stopped, oldest first; joined spans keep no ending of their own. */
+  stoppedAt: z.array(z.number()).optional(),
 });
 export type TaskTimeLaneRead = z.infer<typeof taskTimeLaneSchema>;
 
@@ -124,6 +132,7 @@ export function taskTimeOf(input: {
   const { from } = input;
   const to = Math.max(input.from, input.to);
   const byLane = new Map<TaskTimeLane, TaskTimeSpan[]>();
+  const stops = new Map<TaskTimeLane, number[]>();
   for (const record of input.records) {
     const start = Math.max(from, record.from);
     const end = Math.min(to, record.to ?? to);
@@ -132,6 +141,7 @@ export function taskTimeOf(input: {
     const spans = byLane.get(lane) ?? [];
     spans.push({ from: start, to: end });
     byLane.set(lane, spans);
+    if (record.stopped) stops.set(lane, [...(stops.get(lane) ?? []), end]);
   }
   const covered = joinSpans([...byLane.values()].flat());
   const nothing: TaskTimeSpan[] = [];
@@ -148,7 +158,8 @@ export function taskTimeOf(input: {
     open: input.open,
     lanes: TASK_TIME_LANES.map((lane) => {
       const spans = joinSpans(byLane.get(lane) ?? []);
-      return { lane, spans, totalMs: totalOf(spans) };
+      const stoppedAt = stops.get(lane)?.sort((a, b) => a - b);
+      return { lane, spans, totalMs: totalOf(spans), ...(stoppedAt ? { stoppedAt } : {}) };
     }),
   };
 }

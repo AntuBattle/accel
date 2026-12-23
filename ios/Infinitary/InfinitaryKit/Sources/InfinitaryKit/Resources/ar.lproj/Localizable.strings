@@ -7099,6 +7099,7 @@
 "taskTimeNow" = "الآن";
 "taskTimeOverlap" = "قد تتداخل المسارات، لذا قد تزيد مجاميعها على المدة الكاملة.";
 "taskTimeSpanRead" = "من %2$@ إلى %3$@، %1$@";
+"taskTimeStoppedAt" = "أُوقف عند %1$@";
 "taskTimeTitle" = "أين ذهب وقت هذه المهمة";
 "taskTimeUnderMinute" = "أقل من دقيقة";
 "taskTimeWholeClosed" = "%1$@ من الإنشاء إلى الإغلاق";

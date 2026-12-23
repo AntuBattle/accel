@@ -140,6 +140,7 @@
   "taskTimeNow": "Сейчас",
   "taskTimeOverlap": "Дорожки могут перекрываться, поэтому их суммы могут превышать общее время.",
   "taskTimeSpanRead": "С {from} до {to}, {duration}",
+  "taskTimeStoppedAt": "Остановлено в {at}",
   "taskTimeTitle": "Куда ушло время этой задачи",
   "taskTimeUnderMinute": "меньше 1 мин",
   "taskTimeWholeClosed": "{duration} от создания до закрытия",

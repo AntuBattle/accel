@@ -7099,6 +7099,7 @@
 "taskTimeNow" = "Сейчас";
 "taskTimeOverlap" = "Дорожки могут перекрываться, поэтому их суммы могут превышать общее время.";
 "taskTimeSpanRead" = "С %2$@ до %3$@, %1$@";
+"taskTimeStoppedAt" = "Остановлено в %1$@";
 "taskTimeTitle" = "Куда ушло время этой задачи";
 "taskTimeUnderMinute" = "меньше 1 мин";
 "taskTimeWholeClosed" = "%1$@ от создания до закрытия";

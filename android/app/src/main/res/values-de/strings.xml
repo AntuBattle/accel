@@ -8082,6 +8082,7 @@
     <string name="taskTimeNow">Jetzt</string>
     <string name="taskTimeOverlap">Bahnen können sich überschneiden, daher können ihre Summen mehr als die Gesamtzeit ergeben.</string>
     <string name="taskTimeSpanRead">%2$s bis %3$s, %1$s</string>
+    <string name="taskTimeStoppedAt">Gestoppt um %1$s</string>
     <string name="taskTimeTitle">Wohin die Zeit dieser Aufgabe ging</string>
     <string name="taskTimeUnderMinute">unter 1 Min</string>
     <string name="taskTimeWholeClosed">%1$s von der Erstellung bis zum Abschluss</string>

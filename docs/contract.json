@@ -88656,6 +88656,12 @@
                     "totalMs": {
                       "type": "number",
                       "minimum": 0
+                    },
+                    "stoppedAt": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
                     }
                   },
                   "required": [

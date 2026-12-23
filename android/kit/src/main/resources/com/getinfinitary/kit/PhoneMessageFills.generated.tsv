@@ -7343,6 +7343,7 @@ taskTimeMinutes	minutes
 taskTimeNow		
 taskTimeOverlap		
 taskTimeSpanRead	duration,from,to	
+taskTimeStoppedAt	at	
 taskTimeTitle		
 taskTimeUnderMinute		
 taskTimeWholeClosed	duration	

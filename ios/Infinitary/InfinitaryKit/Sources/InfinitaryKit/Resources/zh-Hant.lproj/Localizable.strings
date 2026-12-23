@@ -7099,6 +7099,7 @@
 "taskTimeNow" = "現在";
 "taskTimeOverlap" = "各泳道可以重疊，所以合計可能多於總時長。";
 "taskTimeSpanRead" = "%2$@ 至 %3$@，%1$@";
+"taskTimeStoppedAt" = "%1$@ 已停止";
 "taskTimeTitle" = "這個任務的時間花在哪裡";
 "taskTimeUnderMinute" = "不到 1 分";
 "taskTimeWholeClosed" = "從建立到關閉共 %1$@";

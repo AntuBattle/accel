@@ -8327,6 +8327,7 @@
     <string name="taskTimeNow">Ahora</string>
     <string name="taskTimeOverlap">Los carriles pueden solaparse, así que sus totales pueden sumar más que el total.</string>
     <string name="taskTimeSpanRead">De %2$s a %3$s, %1$s</string>
+    <string name="taskTimeStoppedAt">Detenido a las %1$s</string>
     <string name="taskTimeTitle">En qué se fue el tiempo de esta tarea</string>
     <string name="taskTimeUnderMinute">menos de 1 min</string>
     <string name="taskTimeWholeClosed">%1$s desde la creación hasta el cierre</string>

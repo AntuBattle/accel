@@ -45,6 +45,10 @@ export type StopHold = {
   memoryBytes: number;
   /** Its group, which is its leader's process number. */
   group: number;
+  /** Its leader's start. A saved hold outlives its app, and a later program may take the number. */
+  started: string;
+  /** Its group's processes on the last table that proved the group was still the run's. */
+  followed?: ReadonlySet<string>;
   running: boolean;
   /** When the line admitted it, on the wall clock that process births are read on. */
   admitted?: number;
@@ -85,6 +89,23 @@ export function computerIsShort(memory: ResourceMemory): boolean {
   return (
     available !== undefined && available < Math.max(SHORT_BYTES, memory.totalBytes * SHORT_SHARE)
   );
+}
+
+/**
+ * The processes now in a run's group, when the group is still the run's: its
+ * leader with the saved start is in it, or a process followed from an earlier
+ * such table. A number another program has taken holds neither.
+ */
+export function runMembers(
+  hold: StopHold,
+  rows: readonly ProcessReading[],
+): Set<string> | undefined {
+  const members = rows.filter((row) => !row.exited && row.group === hold.group);
+  const keys = members.map((row) => `${row.pid}:${row.started}`);
+  const proven =
+    members.some((row) => row.pid === hold.group && row.started === hold.started) ||
+    keys.some((key) => hold.followed?.has(key));
+  return proven ? new Set(keys) : undefined;
 }
 
 /** The groups no signal may reach: any holding the app, a parent of it, or a protected root. */
@@ -138,7 +159,9 @@ export function stopUnits(
   const living = rows.filter((row) => !row.exited);
   const byPid = new Map(living.map((row) => [row.pid, row]));
   const forbidden = forbiddenGroups(rows, byPid, crew);
-  const heldGroups = new Map(holds.map((hold) => [hold.group, hold]));
+  const heldGroups = new Map(
+    holds.filter((hold) => runMembers(hold, rows)).map((hold) => [hold.group, hold]),
+  );
   const members = new Map<number, ProcessReading[]>();
   for (const row of living) {
     const group = members.get(row.group);
@@ -247,7 +270,8 @@ export class StopRules {
   private last = -Infinity;
 
   read(reading: StopReading): StopDecision[] {
-    const { at, holds } = reading;
+    const { at } = reading;
+    const holds = reading.holds.filter((hold) => runMembers(hold, reading.rows));
     if (at <= this.last) return [];
     if (at - this.last > RESOURCE_MAX_AGE_MS) this.forget();
     this.last = at;
