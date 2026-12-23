@@ -2695,6 +2695,29 @@ public enum PhoneMessages {
     public static func `localYesUpdateThere`() -> String { PhoneWords.format("localYesUpdateThere", []) }
     public static func `localYesWaitingOn`(`computer`: String) -> String { PhoneWords.format("localYesWaitingOn", [`computer`]) }
     public static func `localYesWhy`() -> String { PhoneWords.format("localYesWhy", []) }
+    public static func `memoryWarningAsked`() -> String { PhoneWords.format("memoryWarningAsked", []) }
+    public static func `memoryWarningCritical`(`computer`: String) -> String { PhoneWords.format("memoryWarningCritical", [`computer`]) }
+    public static func `memoryWarningGrew`(`seconds`: String, `size`: String) -> String { PhoneWords.format("memoryWarningGrew", [`seconds`, `size`]) }
+    public static func `memoryWarningGrowth`() -> String { PhoneWords.format("memoryWarningGrowth", []) }
+    public static func `memoryWarningJustSeen`() -> String { PhoneWords.format("memoryWarningJustSeen", []) }
+    public static func `memoryWarningKeep`() -> String { PhoneWords.format("memoryWarningKeep", []) }
+    public static func `memoryWarningMemory`() -> String { PhoneWords.format("memoryWarningMemory", []) }
+    public static func `memoryWarningNotAsked`() -> String { PhoneWords.format("memoryWarningNotAsked", []) }
+    public static func `memoryWarningNothingStopped`() -> String { PhoneWords.format("memoryWarningNothingStopped", []) }
+    public static func `memoryWarningOther`(`count`: String, `program`: String, `size`: String) -> String { PhoneWords.format("memoryWarningOther", [`count`, `program`, `size`]) }
+    public static func `memoryWarningOthersHeading`() -> String { PhoneWords.format("memoryWarningOthersHeading", []) }
+    public static func `memoryWarningOver`(`asked`: String, `limit`: String, `program`: String, `task`: String, `used`: String) -> String { PhoneWords.format("memoryWarningOver", [`asked`, `limit`, `program`, `task`, `used`]) }
+    public static func `memoryWarningProgram`() -> String { PhoneWords.format("memoryWarningProgram", []) }
+    public static func `memoryWarningRunsHeading`() -> String { PhoneWords.format("memoryWarningRunsHeading", []) }
+    public static func `memoryWarningShort`(`available`: String, `computer`: String, `floor`: String, `total`: String) -> String { PhoneWords.format("memoryWarningShort", [`available`, `computer`, `floor`, `total`]) }
+    public static func `memoryWarningStop`(`program`: String, `task`: String) -> String { PhoneWords.format("memoryWarningStop", [`program`, `task`]) }
+    public static func `memoryWarningTask`() -> String { PhoneWords.format("memoryWarningTask", []) }
+    public static func `memoryWarningTitle`(`computer`: String) -> String { PhoneWords.format("memoryWarningTitle", [`computer`]) }
+    public static func `memoryWarningUnknownProgram`() -> String { PhoneWords.format("memoryWarningUnknownProgram", []) }
+    public static func `memoryWarningWayAsk`() -> String { PhoneWords.format("memoryWarningWayAsk", []) }
+    public static func `memoryWarningWayClose`() -> String { PhoneWords.format("memoryWarningWayClose", []) }
+    public static func `memoryWarningWayStop`() -> String { PhoneWords.format("memoryWarningWayStop", []) }
+    public static func `memoryWarningWays`() -> String { PhoneWords.format("memoryWarningWays", []) }
     public static func `menuBrowserCopy`() -> String { PhoneWords.format("menuBrowserCopy", []) }
     public static func `menuBrowserPaste`() -> String { PhoneWords.format("menuBrowserPaste", []) }
     public static func `menuBrowserSelectAll`() -> String { PhoneWords.format("menuBrowserSelectAll", []) }
@@ -10396,6 +10419,29 @@ extension PhoneWords {
         "localYesUpdateThere": [],
         "localYesWaitingOn": ["computer"],
         "localYesWhy": [],
+        "memoryWarningAsked": [],
+        "memoryWarningCritical": ["computer"],
+        "memoryWarningGrew": ["seconds", "size"],
+        "memoryWarningGrowth": [],
+        "memoryWarningJustSeen": [],
+        "memoryWarningKeep": [],
+        "memoryWarningMemory": [],
+        "memoryWarningNotAsked": [],
+        "memoryWarningNothingStopped": [],
+        "memoryWarningOther": ["count", "program", "size"],
+        "memoryWarningOthersHeading": [],
+        "memoryWarningOver": ["asked", "limit", "program", "task", "used"],
+        "memoryWarningProgram": [],
+        "memoryWarningRunsHeading": [],
+        "memoryWarningShort": ["available", "computer", "floor", "total"],
+        "memoryWarningStop": ["program", "task"],
+        "memoryWarningTask": [],
+        "memoryWarningTitle": ["computer"],
+        "memoryWarningUnknownProgram": [],
+        "memoryWarningWayAsk": [],
+        "memoryWarningWayClose": [],
+        "memoryWarningWayStop": [],
+        "memoryWarningWays": [],
         "menuBrowserCopy": [],
         "menuBrowserPaste": [],
         "menuBrowserSelectAll": [],

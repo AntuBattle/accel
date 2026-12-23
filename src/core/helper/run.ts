@@ -321,8 +321,6 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   if (orgTelemetry) options.processesGone?.((gone) => orgTelemetry.processGone(gone));
   const { line: loadLine, answer: answerLoad } = workLoadLine({
     stateFile: join(dataDir, "load", "holds.json"),
-    // Only ever called from the line's own timer, after `resources` below exists.
-    sample: () => resources.read(undefined, { fseventsd: false }),
   });
   // The one PlacedTasks of this run, which the conversations write through,
   // so the open tasks it keeps in memory see every close (docs/helper.md).

@@ -12,6 +12,7 @@ import {
   FSEVENTSD_AUTO_OFF_OP,
   FSEVENTSD_AUTO_RESTART_OP,
   FSEVENTSD_RESTART_OP,
+  STOP_WARNED_RUN_OP,
 } from "@shared/hostOps";
 import * as m from "@shared/i18n/messages.generated";
 import { said, saidLine } from "@shared/i18n/said";
@@ -206,6 +207,13 @@ export class HostOps {
     | { check: (id: string | undefined) => void; start: (id: string | undefined) => void }
     | undefined;
 
+  private memoryWarnings: { stop: (arg: string | undefined) => void } | undefined;
+
+  /** A memory warning card's button (docs/heavy-runs.md, "A memory warning"). */
+  setMemoryWarnings(handler: { stop: (arg: string | undefined) => void }): void {
+    this.memoryWarnings = handler;
+  }
+
   setFseventsdOff(handler: NonNullable<HostOps["fseventsdOff"]>): void {
     this.fseventsdOff = handler;
   }
@@ -275,6 +283,9 @@ export class HostOps {
         return {};
       case FSEVENTSD_AUTO_OFF_OP:
         void this.fseventsdOff?.start(effect.arg);
+        return {};
+      case STOP_WARNED_RUN_OP:
+        this.memoryWarnings?.stop(effect.arg);
         return {};
       case "secrets-decision":
         // A use card's rows are read off the click's answers (docs/secrets.md, "Uses that wait together").

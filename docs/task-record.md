@@ -197,7 +197,7 @@ Each kind of record gives spans, and a fixed table (`RECORD_LANE`) puts each kin
 | --- | --- | --- |
 | A crewmate's turn | its kept sessions, from a message it was sent to its last line before the next (`CrewTurnSpans`, `src/core/tasks/crewTurnSpans.ts`, through the Crewmate tab's own capped session followers; each file's turns are kept with the inode and size they were read at, beyond that cap, so an unchanged file is not parsed again); while the open task's `activity` is `running`, the running turn also runs from its start on the supervisor's turn clock to now | Working |
 | Pull request checks | `ci` events, from a pending reading to the next one that is not | Checks |
-| A declared heavy run | the computer's line, from its start while it runs; once it ended, the run kept on the task (`keptLoadRuns.ts`), from its admission to its end, marked Stopped where the line stopped it (`timeStops`) | Checks |
+| A declared heavy run | the computer's line, from its start while it runs; once it ended, the run kept on the task (`keptLoadRuns.ts`), from its admission to its end, marked Stopped where a memory warning's stop ended it (`timeStops`) | Checks |
 | A review task | a review child, from its creation to its close | Review |
 | A card with choices | the card's observations, from its offer to its choice or exit | Waiting on you |
 | Waiting to start | creation to the first `dispatched` event | Waiting in line |
@@ -562,7 +562,7 @@ Every event kind has one place: a `row` of its own, `folded` under the row it le
 | `landed` | row | |
 | `merged` | row | The host's receipt reads as the pull request the task opened (`Merged pull request #965.`), not its address. |
 | `triaged` | row | |
-| `note` | row | One its writer declared bookkeeping folds. A heavy run kept on its task (`ref` `heavy-run:<run>`, `data.heavyRun`) is evidence the Timeline tab reads; only one the line stopped is also a row. |
+| `note` | row | One its writer declared bookkeeping folds. A heavy run kept on its task (`ref` `heavy-run:<run>`, `data.heavyRun`) is evidence the Timeline tab reads; only one stopped from a memory warning is also a row. |
 | `compacted` | row | |
 | `interrupted` | row | |
 | `decided` | evidence | The first mate's sorting decisions, for the export and the offline readers. |

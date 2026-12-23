@@ -33999,6 +33999,7 @@
                           "op": {
                             "type": "string",
                             "enum": [
+                              "stop-warned-run",
                               "restart-fseventsd",
                               "restart-fseventsd-automatic",
                               "turn-off-fseventsd-automatic",
@@ -35801,6 +35802,7 @@
                             "op": {
                               "type": "string",
                               "enum": [
+                                "stop-warned-run",
                                 "restart-fseventsd",
                                 "restart-fseventsd-automatic",
                                 "turn-off-fseventsd-automatic",
@@ -141377,6 +141379,7 @@
                                 "op": {
                                   "type": "string",
                                   "enum": [
+                                    "stop-warned-run",
                                     "restart-fseventsd",
                                     "restart-fseventsd-automatic",
                                     "turn-off-fseventsd-automatic",
@@ -163529,6 +163532,7 @@
                           "op": {
                             "type": "string",
                             "enum": [
+                              "stop-warned-run",
                               "restart-fseventsd",
                               "restart-fseventsd-automatic",
                               "turn-off-fseventsd-automatic",
@@ -198850,6 +198854,13 @@
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   }
+                },
+                "stop": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
                 }
               },
               "required": [
@@ -199068,6 +199079,111 @@
                   "endedAgoMs"
                 ]
               }
+            },
+            "warning": {
+              "type": "object",
+              "properties": {
+                "totalBytes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "availableBytes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "short": {
+                  "type": "boolean"
+                },
+                "critical": {
+                  "type": "boolean"
+                },
+                "runs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "taskId": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "program": {
+                        "type": "string"
+                      },
+                      "declaredBytes": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "usedBytes": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "grownBytes": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "grownMs": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "over": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "taskId",
+                      "program",
+                      "usedBytes",
+                      "grownBytes",
+                      "grownMs",
+                      "over"
+                    ]
+                  }
+                },
+                "others": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "program": {
+                        "type": "string"
+                      },
+                      "usedBytes": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "count": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "program",
+                      "usedBytes",
+                      "count"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "totalBytes",
+                "short",
+                "critical",
+                "runs",
+                "others"
+              ]
             }
           },
           "required": [

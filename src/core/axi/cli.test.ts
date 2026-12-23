@@ -240,7 +240,7 @@ describe("the isolated task AXI runtime", () => {
       commands?: { command: string; description: string }[];
     };
     expect(parsed.description).toContain(
-      "The line stops a run whose processes use 3072 MiB more than it declared, and one crew program at a time when the computer's memory runs short; it never pauses or slows running work. cancel stops only one of this task's own runs.",
+      "When a run's processes use 3072 MiB more than it declared, or the computer's memory runs short, the person is warned and may choose to stop a run; the line never stops, pauses or slows running work on its own. cancel stops only one of this task's own runs.",
     );
     const run = parsed.commands?.find((entry) => entry.command === "run")?.description;
     expect(run).toContain("Wait in this computer's line, which this task shows,");

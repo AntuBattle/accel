@@ -2689,6 +2689,29 @@ localYesUpdate	from,to
 localYesUpdateThere		
 localYesWaitingOn	computer	
 localYesWhy		
+memoryWarningAsked		
+memoryWarningCritical	computer	
+memoryWarningGrew	seconds,size	
+memoryWarningGrowth		
+memoryWarningJustSeen		
+memoryWarningKeep		
+memoryWarningMemory		
+memoryWarningNotAsked		
+memoryWarningNothingStopped		
+memoryWarningOther	count,program,size	
+memoryWarningOthersHeading		
+memoryWarningOver	asked,limit,program,task,used	
+memoryWarningProgram		
+memoryWarningRunsHeading		
+memoryWarningShort	available,computer,floor,total	
+memoryWarningStop	program,task	
+memoryWarningTask		
+memoryWarningTitle	computer	
+memoryWarningUnknownProgram		
+memoryWarningWayAsk		
+memoryWarningWayClose		
+memoryWarningWayStop		
+memoryWarningWays		
 menuBrowserCopy		
 menuBrowserPaste		
 menuBrowserSelectAll		

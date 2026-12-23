@@ -3,15 +3,17 @@ import { describe, expect, it } from "vitest";
 import {
   type CrewProcesses,
   computerIsShort,
+  LimitRules,
+  type LimitReading,
   type StopHold,
-  type StopReading,
-  StopRules,
   stopUnits,
+  unitKey,
+  unitNamed,
 } from "./loadStop";
 import type { ProcessReading } from "./processResources";
 
-// The captain: a gate that "looks for resources and kills whatever is ov[er]".
-// INF-79's approved plan, part 1, sets the two limits and what is never stopped.
+// The captain: "a warning and not an automatic kill ... what is taking up memory".
+// INF-79's approved plan, part 1, sets the two limits and what a stop may reach.
 const GIB = 1024 ** 3;
 const MIB = 1024 ** 2;
 // The computer the crash was on: 31 GiB installed, so 1.55 GiB is the floor.
@@ -44,7 +46,7 @@ const reading = (
   rows: ProcessReading[],
   holds: StopHold[] = [hold],
   available = 20,
-): StopReading => ({
+): LimitReading => ({
   at,
   memory: memory(available),
   rows,
@@ -57,36 +59,36 @@ const reading = (
 describe("a run over what it asked for", () => {
   const over = 200 * MIB + 3 * GIB;
 
-  it("is stopped on the second reading past its ask plus 3 GiB, not the first", () => {
-    const rules = new StopRules();
+  it("is warned about on the second reading past its ask plus 3 GiB, not the first", () => {
+    const rules = new LimitRules();
     const at = (bytes: number) => [...APP, row(401, 400, 401, bytes)];
-    expect(rules.read(reading(0, at(over)))).toEqual([]);
-    expect(rules.read(reading(2000, at(over)))).toEqual([]);
-    expect(rules.read(reading(4000, at(over + 1)))).toEqual([]);
-    expect(rules.read(reading(6000, at(over + 1)))).toMatchObject([
-      { why: "over-ask", unit: { hold: "run", usedBytes: over + 1 } },
-    ]);
+    expect(rules.read(reading(0, at(over)))).toBeUndefined();
+    expect(rules.read(reading(2000, at(over)))).toBeUndefined();
+    expect(rules.read(reading(4000, at(over + 1)))).toBeUndefined();
+    expect(rules.read(reading(6000, at(over + 1)))).toMatchObject({
+      short: false,
+      units: [{ hold: "run", over: true, usedBytes: over + 1, grownBytes: 1, grownMs: 6000 }],
+    });
   });
 
   it("counts what the run started in groups of its own, as a browser test does", () => {
-    const rules = new StopRules();
+    const rules = new LimitRules();
     const rows = [...APP, row(401, 400, 401, GIB), row(402, 401, 402, 3 * GIB)];
     rules.read(reading(0, rows));
-    expect(rules.read(reading(2000, rows))).toMatchObject([
-      { why: "over-ask", unit: { hold: "run", usedBytes: 4 * GIB } },
-    ]);
+    expect(rules.read(reading(2000, rows))).toMatchObject({
+      units: [{ hold: "run", over: true, usedBytes: 4 * GIB }],
+    });
   });
 
-  it("is left alone when a reading between is missing or old", () => {
+  it("is not warned about when a reading between is missing or old", () => {
     const rows = [...APP, row(401, 400, 401, 8 * GIB)];
-    const missing = new StopRules();
+    const missing = new LimitRules();
     missing.read(reading(0, rows));
     missing.forget();
-    expect(missing.read(reading(2000, rows))).toEqual([]);
-    const old = new StopRules();
+    expect(missing.read(reading(2000, rows))).toBeUndefined();
+    const old = new LimitRules();
     old.read(reading(0, rows));
-    expect(old.read(reading(RESOURCE_MAX_AGE_MS + 1, rows))).toEqual([]);
-    expect(old.read(reading(1, rows))).toEqual([]);
+    expect(old.read(reading(RESOURCE_MAX_AGE_MS + 1, rows))).toBeUndefined();
   });
 });
 
@@ -102,103 +104,68 @@ describe("a computer short of memory", () => {
     expect(computerIsShort({ totalBytes: 8 * GIB, freeBytes: 0 })).toBe(false);
   });
 
-  // With 1 GiB available, exactly one crew run stops, and never a program outside every crew task.
-  it("stops one crew run, then waits 10 seconds before another", () => {
+  it("names the crew's runs, one over its ask first and then the largest, never an outside program", () => {
     const rows = [
       ...APP,
-      row(401, 400, 401, 2 * GIB),
-      row(402, 400, 402, 3 * GIB),
+      row(401, 400, 401, 5 * GIB),
+      row(402, 400, 402, 6 * GIB),
       // The captain's own program, far the largest.
       row(500, 1, 500, 20 * GIB),
     ];
     const holds = [
       { ...hold, memoryBytes: GIB },
-      { ...hold, id: "second", group: 402, started: "born-402", memoryBytes: GIB, admitted: 402 },
+      { ...hold, id: "second", group: 402, started: "born-402", memoryBytes: 8 * GIB },
     ];
-    const rules = new StopRules();
-    const stopped = [];
-    for (let at = 0; at <= 14_000; at += 2000)
-      for (const { unit } of rules.read(reading(at, rows, holds, 1))) stopped.push([at, unit.hold]);
-    expect(stopped).toEqual([
-      [2000, "second"],
-      [12_000, "second"],
+    const rules = new LimitRules();
+    expect(rules.read(reading(0, rows, holds, 1))).toBeUndefined();
+    const crossing = rules.read(reading(2000, rows, holds, 1));
+    expect(crossing?.short).toBe(true);
+    expect(crossing?.units.map((unit) => [unit.hold, unit.over])).toEqual([
+      ["run", true],
+      ["second", false],
     ]);
   });
 
-  it("takes from the task furthest over its asks, else the newest run", () => {
-    const rows = [
-      ...APP,
-      row(600, 100, 600),
-      row(401, 400, 401, 4 * GIB),
-      row(601, 600, 601, 3 * GIB),
-    ];
-    const both = {
-      ...crew,
-      roots: new Map([
-        [400, "task-a"],
-        [600, "task-b"],
-      ]),
-    };
-    const holds = [
-      { ...hold, memoryBytes: GIB },
-      {
-        ...hold,
-        id: "b",
-        taskId: "task-b",
-        group: 601,
-        started: "born-601",
-        memoryBytes: 2 * GIB,
-        admitted: 601,
-      },
-    ];
-    const picked = (held: StopHold[]) => {
-      const rules = new StopRules();
-      rules.read({ ...reading(0, rows, held, 1), crew: both });
-      return rules.read({ ...reading(2000, rows, held, 1), crew: both })[0]?.unit.hold;
-    };
-    // Task a is 3 GiB over and task b 1 GiB, though b's run is the newer.
-    expect(picked(holds)).toBe("run");
-    // Neither task over: the newest run goes.
-    expect(picked(holds.map((run) => ({ ...run, memoryBytes: 8 * GIB })))).toBe("b");
-  });
-
-  it("counts a command that never joined the line as asking for nothing", () => {
-    const rows = [...APP, row(401, 400, 401, 2 * GIB), row(403, 400, 403, 5 * GIB)];
-    const rules = new StopRules();
-    const holds = [{ ...hold, memoryBytes: 2 * GIB }];
-    rules.read(reading(0, rows, holds, 1));
-    const [decision] = rules.read(reading(2000, rows, holds, 1));
-    expect(decision).toMatchObject({ why: "memory-short", unit: { askedBytes: 0 } });
-    expect(decision?.unit.hold).toBeUndefined();
-    // The command, with the task's shell that started it.
-    expect(decision?.unit.groups.map((group) => group.group)).toEqual([400, 403]);
+  it("names a command that never joined the line so that only that program answers to it", () => {
+    const rows = [...APP, row(403, 400, 403, 5 * GIB)];
+    const rules = new LimitRules();
+    rules.read(reading(0, rows, [], 1));
+    const [unit] = rules.read(reading(2000, rows, [], 1))?.units ?? [];
+    expect(unit).toMatchObject({ askedBytes: 0, over: false });
+    const key = unitKey(unit as NonNullable<typeof unit>);
+    expect(unitNamed(stopUnits(rows, [], crew), key)).toBeDefined();
+    // The shell and the command ended and their numbers were taken again.
+    const reborn = rows.map((each) =>
+      each.pid >= 400 ? { ...each, started: "born-later" } : each,
+    );
+    expect(unitNamed(stopUnits(reborn, [], crew), key)).toBeUndefined();
   });
 });
 
 // The plan: a program's identity is checked by its start time.
 describe("a saved run whose group number another program may hold", () => {
   const huge = 8 * GIB;
-  const stops = (rules: StopRules, at: number, rows: ProcessReading[], held: StopHold) =>
-    rules.read(reading(at, rows, [held], 1));
+  const warns = (rules: LimitRules, at: number, rows: ProcessReading[], held: StopHold) =>
+    rules.read(reading(at, rows, [held]));
 
-  it("is not stopped when neither its leader nor a followed process is in the group", () => {
+  it("is not warned about when neither its leader nor a followed process is in the group", () => {
     // After a restart: a leaderless group of the captain's, and another whose leader took the number.
     for (const rows of [
       [...APP, row(450, 1, 401, huge)],
       [...APP, { ...row(401, 1, 401, huge), started: "born-later" }],
     ]) {
-      const rules = new StopRules();
-      expect(stops(rules, 0, rows, hold)).toEqual([]);
-      expect(stops(rules, 2000, rows, hold)).toEqual([]);
+      const rules = new LimitRules();
+      expect(warns(rules, 0, rows, hold)).toBeUndefined();
+      expect(warns(rules, 2000, rows, hold)).toBeUndefined();
     }
   });
 
-  it("is stopped once its leader ended while a process followed from it stays", () => {
-    const rules = new StopRules();
+  it("is still the run once its leader ended while a process followed from it stays", () => {
+    const rules = new LimitRules();
     const rows = [...APP, row(450, 1, 401, huge)];
     const held = { ...hold, followed: new Set(["450:born-450"]) };
-    stops(rules, 0, rows, held);
-    expect(stops(rules, 2000, rows, held)).toMatchObject([{ unit: { hold: "run" } }]);
+    warns(rules, 0, rows, held);
+    expect(warns(rules, 2000, rows, held)).toMatchObject({ units: [{ hold: "run", over: true }] });
   });
 });
 

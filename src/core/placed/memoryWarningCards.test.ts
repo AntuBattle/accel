@@ -1,0 +1,147 @@
+import type { Card } from "@shared/cards";
+import type { LoadWarning } from "@shared/load";
+import { describe, expect, it } from "vitest";
+import { MemoryWarningCards, STOP_SETTLE_MS, WARNING_CLEAR_MS } from "./memoryWarningCards";
+
+// The captain: "just want a warning card with the analysis, everything that is happening and
+// why, what is taking up memory and the suggested solutions, not an automatic kill"; a named
+// run is stopped only on the captain's click.
+const GIB = 1024 ** 3;
+const warning = (over: Partial<LoadWarning> = {}): LoadWarning => ({
+  totalBytes: 31 * GIB,
+  availableBytes: 12 * GIB,
+  short: false,
+  critical: false,
+  runs: [
+    {
+      key: "run-a",
+      taskId: "task-a",
+      program: "vitest",
+      declaredBytes: 2 * GIB,
+      usedBytes: 6 * GIB,
+      grownBytes: 3 * GIB,
+      grownMs: 20_000,
+      over: true,
+    },
+  ],
+  others: [],
+  ...over,
+});
+
+function setup() {
+  const clock = { now: 0 };
+  const cards: Omit<Card, "author" | "priority" | "status" | "createdAt" | "replies">[] = [];
+  const withdrawn: string[] = [];
+  const chosen = new Map<string, string>();
+  const stopped: [string | null, string][] = [];
+  const warnings = new MemoryWarningCards({
+    raise: (card) => cards.push(card),
+    withdraw: (id) => withdrawn.push(id),
+    chosen: (id) => chosen.get(id),
+    task: () => ({ key: "INA-4", title: "Import the soundings" }),
+    computerName: () => "Work Mac",
+    stop: (computerId, key) => stopped.push([computerId, key]),
+    now: () => clock.now,
+    clock: () => 1_795_636_800_000,
+  });
+  const last = () => cards.at(-1) as (typeof cards)[number];
+  return { clock, cards, withdrawn, chosen, stopped, warnings, last };
+}
+
+describe("a memory warning card", () => {
+  it("names the task, run, program, size, growth, why and ways out, with keeping on as default", () => {
+    const f = setup();
+    f.warnings.observe(null, warning());
+    const { title, body, actions } = f.last();
+    expect(title).toBe("Memory warning on Work Mac");
+    for (const fact of [
+      "INA-4 (vitest) uses 6 GB: more than 3 GB over the 2 GB it asked for.",
+      "Nothing was stopped.",
+      "INA-4 Import the soundings",
+      "vitest",
+      "+3 GB in 20 s",
+      "Stop one run with its button.",
+    ])
+      expect(body).toContain(fact);
+    expect(actions.map((action) => [action.label, action.default ?? false])).toEqual([
+      ["Stop INA-4: vitest", false],
+      ["Keep running", true],
+    ]);
+    expect(f.stopped).toEqual([]);
+  });
+
+  it("says why a short computer is short and what else holds its memory", () => {
+    const f = setup();
+    f.warnings.observe(
+      null,
+      warning({
+        short: true,
+        availableBytes: GIB,
+        runs: [],
+        others: [{ program: "video-editor", usedBytes: 20 * GIB, count: 3 }],
+      }),
+    );
+    expect(f.last().body).toContain("Work Mac has 1 GB of 31 GB memory free, under the 1.6 GB");
+    expect(f.last().body).toContain("video-editor: 20 GB, processes: 3");
+    expect(f.last().actions.map((action) => action.id)).toEqual(["keep"]);
+  });
+
+  it("stops the run its button names, and only once the button was chosen", () => {
+    const f = setup();
+    f.warnings.observe("mini", warning());
+    const effect = f.last().actions[0]?.effect;
+    const arg = effect?.kind === "host" ? effect.arg : undefined;
+    f.warnings.stop(arg);
+    expect(f.stopped).toEqual([]);
+    f.chosen.set(f.last().id, "stop-1");
+    f.warnings.stop(arg);
+    expect(f.stopped).toEqual([["mini", "run-a"]]);
+  });
+
+  it("is one card per computer, redrawn only when what it says changes", () => {
+    const f = setup();
+    f.warnings.observe(null, warning());
+    f.warnings.observe(null, warning({ availableBytes: 11 * GIB }));
+    expect(f.cards).toHaveLength(1);
+    const [run] = warning().runs;
+    f.warnings.observe(null, warning({ runs: [{ ...run!, usedBytes: 8 * GIB }] }));
+    expect(f.cards.map((card) => card.id)).toEqual([f.cards[0]?.id, f.cards[0]?.id]);
+  });
+
+  it("stays quiet after keep running until something new crosses a limit", () => {
+    const f = setup();
+    f.warnings.observe(null, warning());
+    f.chosen.set(f.last().id, "keep");
+    const [run] = warning().runs;
+    f.warnings.observe(null, warning({ runs: [{ ...run!, usedBytes: 9 * GIB }] }));
+    expect(f.cards).toHaveLength(1);
+    f.warnings.observe(null, warning({ short: true }));
+    expect(f.cards).toHaveLength(2);
+    expect(f.cards[1]?.id).not.toBe(f.cards[0]?.id);
+  });
+
+  it("warns again when a chosen stop left the limit crossed", () => {
+    const f = setup();
+    f.warnings.observe(null, warning());
+    f.chosen.set(f.last().id, "stop-1");
+    f.warnings.observe(null, warning());
+    f.clock.now = STOP_SETTLE_MS - 1;
+    f.warnings.observe(null, warning());
+    expect(f.cards).toHaveLength(1);
+    f.clock.now = STOP_SETTLE_MS;
+    f.warnings.observe(null, warning());
+    expect(f.cards).toHaveLength(2);
+  });
+
+  it("comes down once readings have found nothing for a while", () => {
+    const f = setup();
+    f.warnings.observe(null, warning());
+    f.warnings.observe(null, undefined);
+    f.clock.now = WARNING_CLEAR_MS - 1;
+    f.warnings.observe(null, undefined);
+    expect(f.withdrawn).toEqual([]);
+    f.clock.now = WARNING_CLEAR_MS;
+    f.warnings.observe(null, undefined);
+    expect(f.withdrawn).toEqual([f.cards[0]?.id]);
+  });
+});

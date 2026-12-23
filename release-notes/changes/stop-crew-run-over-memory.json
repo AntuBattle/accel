@@ -4,9 +4,9 @@
       "id": "stop-crew-run-over-memory",
       "kind": "improvement",
       "area": "crewmates",
-      "title": "A crew program that takes too much memory is stopped",
-      "body": "Accel now stops a crewmate's heavy run that uses 3 GB more memory than it asked for. When your computer is almost out of memory, it stops one crew program at a time. Your own programs, Accel itself and containers are never stopped. A heavy run also waits until its memory fits, even when nothing else is running.",
-      "noPicture": "It shows only after a program was stopped, as one line on a task's Activity and a mark on its Timeline.",
+      "title": "A warning when crew programs take too much memory",
+      "body": "A card now warns you when a crewmate's heavy run uses 3 GB more memory than it asked for, or your computer is almost out of memory. It shows what holds the memory and offers to stop a run. Nothing stops unless you choose it. A heavy run also waits until its memory fits, even when nothing else is running.",
+      "noPicture": "The card appears only while memory is past a limit, so there is no earlier view to compare.",
       "noDocsSite": "No docs site page describes heavy runs or their memory.",
       "provenance": { "origin": "change" }
     }

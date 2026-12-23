@@ -3,7 +3,7 @@
 The accepted load design (INF-1621 piece 2) puts heavy programs in one admission line on the computer that runs them.
 It does not put crewmates in a load queue or change task placement.
 The caller runs work directly only when it knows before launch that the whole run needs little CPU and memory.
-For heavy or possibly heavy work, the caller judges and declares the entire run's processor and memory needs before launch, independent of process count; the app never estimates a request, and it stops a running process only past the two memory limits ("Stopping a run").
+For heavy or possibly heavy work, the caller judges and declares the entire run's processor and memory needs before launch, independent of process count; the app never estimates a request, and it stops a running process only when its task cancels it or the person chooses to ("A memory warning").
 `LoadLine` (`src/core/placed/loadLine.ts`) is the one writer of declarations, admission and saved group ownership on each computer.
 The home owns its local line and each work computer owns its own line.
 
@@ -19,7 +19,7 @@ Bash's job control moves that child into its group from both sides of the fork, 
 So the child forks with its error output on `/dev/null` and the caller's on the first descriptor the caller left closed, and takes it back before it prints anything; the program gets the caller's descriptors as they were.
 The caller's program and arguments stay in that shell, never crossing the task channel.
 After fresh admission the group leader becomes a small native supervisor, which creates the payload once in the same group with inherited input, output, error, environment, arguments and working directory.
-The supervisor forwards termination and interrupt signals, waits for the payload and returns its exit status; it never stops a payload for load or a missing receipt; only the line stops a run, at a memory limit.
+The supervisor forwards termination and interrupt signals, waits for the payload and returns its exit status; it never stops a payload for load, memory or a missing receipt.
 It exports the inherited hold before payload creation; verified nesting execs in that same group without creating another supervisor or changing its startup charge.
 A shell asynchronous payload would inherit ignored interrupt handling, so `scripts/load-supervisor.c` owns fork, signal forwarding and waiting instead.
 The build compiles this helper for both Mac chips or the current Linux architecture, following the existing native git-launcher pattern, and ships it outside the archive in `load-bin`; Windows builds none ("On Windows").
@@ -28,7 +28,7 @@ The waiting wrapper prints line facts on standard error, leaving the admitted pr
 They include `waitedMinutes`, the whole minutes since the run joined the line; the wrapper prints the whole answer again only when the rest of it changes, and otherwise one `waitedMinutes` line at each fifth minute, so a long quiet wait still says how long it has waited.
 When a run that waited starts, the wrapper prints one `state: running` line naming the whole minutes it waited, counted to its admission, before the program starts, so a crewmate reading the last line never takes a started run for one still waiting; a run admitted at its first claim prints no start line.
 When a run's program has started and then ends, however it ends, the outer wrapper prints one last line on standard error after everything the program printed: the run's peak memory as the line measured it beside its declaration, such as `peak memory 3994 MiB measured of 2048 MiB declared (summed resident memory of the run's processes, highest of 41 readings, one every 2 seconds)`.
-Those processes are the ones the run limit counts ("Stopping a run").
+Those processes are the ones the run limit counts ("A memory warning").
 The line keeps each running hold's highest summed resident memory from every reading that lists its group, the same figure measured Use counts, and how many readings measured it; the figure is in memory only, so after a restart a run counts from its first reading.
 A run that ended before any reading measured it says `peak memory not measured`, naming its declaration, and never prints a made-up figure.
 The wrapper asks with `peak --caller` and its own process number, the run's recorded caller (on Windows the number it named in its claims), the app answers it without a command process, as it answers claims ([AXI commands](axi-commands.md), "The command process"), and the line answers only the asking task's run.
@@ -182,7 +182,7 @@ A wake saved before `movable` offers its own run's destinations the same way.
 With no such computer the first mate shows no card unless a run holding the line looks stuck.
 The notice stops no work and changes no automatic placement.
 
-The pressure warning itself kills, pauses, slows or moves no running program; the line's memory limits are separate ("Stopping a run").
+The pressure warning itself kills, pauses, slows or moves no running program; the line's memory limits are separate ("A memory warning").
 The disk floor below is independent of memory pressure.
 With Computer cleanup enabled, on a memory warning or a finished-task line blockage, the first mate offers a read-only cleanup look on the reporting computer before spending the captain’s plan’s allowance, and starts it only on yes.
 The runbook owns that procedure, not the pressure wake: disabling it withdraws the offer guidance and the skill for new looks, without cancelling running conversations or suppressing the pressure facts.
@@ -328,7 +328,7 @@ A running run's wrapper then exits with its program's status 143 itself, and its
 Git Bash starts that wrapper from a stand-in program outside the job, which reports a wrapper ended from outside as exiting 0, so ending the leader at once would leave the outer wrapper unable to say the run was cancelled.
 A waiting wrapper has no program: one the termination catches between requests asks the line again, prints the refusal saying its task cancelled the run and its program never started, and exits with that refusal's status, so its outer wrapper prints no ended line; one caught during a request exits with that request's status 143, and its outer wrapper prints the ended line for a run that waited.
 The cancelled run leaves the line and keeps no place in it, and the answer says whether its program had started and which signal ended it.
-While its task is open, the app stops a run only here and at a memory limit ("Stopping a run"); it never pauses or slows one.
+While its task is open, the app stops a run only here and at the person's choice on a memory warning ("A memory warning"); it never pauses or slows one.
 
 The same `cancel` takes one of the task's own background jobs, by the eight-character id its shell answered when the command became a job; a run's id is a whole UUID, so the two never meet (`JOB_ID`, `src/core/jobs/jobManager.ts`).
 A Pi crewmate's job receipt names the command when its shell has the load command, and a timed wait's steer about a still-running job names the job's id and the cancel; a Claude client's background work, which the job manager never runs, is named by neither.
@@ -352,35 +352,47 @@ The group waits for the answer in short foreground pauses rather than in `wait`,
 An outer wrapper that ends, or gives no answer for about ten seconds, lets the program start without one, and WINCH is ignored by default, so an answer that comes after the program started changes nothing.
 A program's own crash or broken pipe is its own exit status and prints nothing.
 
-## Stopping a run
+## A memory warning
 
-The line stops a crew task's running program at two limits, read from each pass's process table and memory figure (`StopRules` in `src/core/placed/loadStop.ts`).
+The line stops nothing for memory by itself: past a limit it warns the person, who may choose a stop.
+Each pass reads two limits from its process table and memory figure (`LimitRules` in `src/core/placed/loadStop.ts`).
 
-- Run limit: a declared run whose processes use more than its declaration plus `RUN_LIMIT_BYTES` (3 GiB) is stopped.
+- Run limit: a declared run whose processes use more than its declaration plus `RUN_LIMIT_BYTES` (3 GiB).
   Its processes are its group and the groups that group's programs started, such as a browser a test runner launches in a group of its own.
   The run's peak line and its kept record count the same programs, so a declaration made from the last peak is judged on what that peak counted; admission reserves and measures the group alone, and the line's order reads the group alone too.
-- Computer limit: when available memory is under 5 percent of installed memory or under 1 GiB, whichever is larger, or a Mac reads critical pressure, the line stops one crew program.
-  It adds up each task's crew programs, takes away what its running runs declared, and stops the largest of the task furthest over; with no task over, the newest goes.
-  A command that never joined the line counts as declaring nothing, from `UNDECLARED_MIN_BYTES` (256 MiB) up, so an idle shell is never picked.
-  It stops another only `STOP_GAP_MS` (10 seconds) later, if memory is still short.
+- Computer limit: available memory is under 5 percent of installed memory or under 1 GiB, whichever is larger, or a Mac reads critical pressure.
 
 Each limit must hold in two readings in a row, `CONFIRM_SPAN_MS` apart or more.
 A missing reading, a reading older than the freshness allowance and a gap start the count again.
 A Windows reading whose WSL 2 machine has no Linux figures yet reads no computer as short.
 
-Only crew programs are signalled.
+The home puts each computer's crossing on one card (`src/core/placed/memoryWarningCards.ts`).
+The card says which limit was crossed and by what, then lists the crew's runs and commands, those past their declaration first, with the task, the program, the memory held, the declared amount and the growth over up to `GROWTH_SPAN_MS`.
+On a short computer it also names the other programs holding the most memory.
+Programs are named by their file name alone, never by arguments, environment or folder.
+Under Ways out it offers to stop one of the two runs listed first, to close other programs, or to have the task declare more; Keep running is the default choice.
+A card is redrawn when what it says changes.
+After Keep running the computer is quiet until another run or limit is crossed.
+A chosen stop that leaves a limit crossed for `STOP_SETTLE_MS` raises the warning again.
+The card is withdrawn once readings have found nothing for `WARNING_CLEAR_MS`, and a restart withdraws the cards from before it.
+
+A work computer's crossing rides its answer to the load order (`warning`), and the chosen stop goes back in the next order (`stop`, `load-memory-warning.md`).
+So a computer out of reach warns once it answers again, and a stop chosen while it was away is not saved for later.
+An older computer sends no warning, and an older window or phone shows the card with only Keep running.
+
+A warning names, and a stop reaches, only crew programs.
 A program is a task's when a parent of it is that task's shell, hook or agent session, or it is in a declared run's group or below one.
 A program whose line of parents is broken is nobody's, even one working in a task's folder.
-A group holding the app, a parent of it, an agent session or a page server is never signalled, nor is anything of the first mate's, and a waiting run's group is never picked.
+A group holding the app, a parent of it, an agent session or a page server is never signalled, nor is anything of the first mate's, and a waiting run's group is never named.
+A command that never joined the line counts as declaring nothing, from `UNDECLARED_MIN_BYTES` (256 MiB) up, so an idle shell is never offered.
 Containers are never stopped, since their runtime owns their programs.
-An override passes admission, never a memory limit.
+An override passes admission, never a memory warning.
 
-The stop goes as a cancel's does: the table is read again to check each group's identity, then each group takes a termination signal, and a kill after `CANCEL_GRACE_MS`.
+The chosen stop goes as a cancel's does: the table is read again to check each group's identity, then each group takes a termination signal, and a kill after `CANCEL_GRACE_MS`.
 A stopped run leaves the line keeping no place, ends as `stopped`, its task's Activity carries one line, and its task's Timeline marks the run as Stopped.
-Its wrapper's last line says what it used and declared, and to declare more or fix a leak before running it again.
+Its wrapper's last line says the person stopped it, what it used and declared, and to declare more or fix a leak before running it again.
 A command that never joined the line has no wrapper to tell, so its task's Activity carries the line.
-On Windows only a declared run can be stopped, since a command outside the line has no job of its own.
-A work computer asks for a reading itself while a run is running and none arrives, so the limits hold while its home is out of reach.
+On Windows only a declared run can be named, since a command outside the line has no job of its own.
 
 ## A task that moves
 
@@ -442,13 +454,13 @@ It stores no command, arguments, environment, process identity or credentials.
 
 When a run leaves its line, the line keeps what the task's time needs of it in `load/ended.json` beside its saved holds, built by one function on every computer, the home's own included (`lineEndedOf` and `endedRunOf` in `src/core/placed/loadEnded.ts`), on Mac, Linux and Windows alike.
 It keeps the task, the run's id, how it left, its declared processors and memory, its peak (`peakBytes` and `readings`, as its release entry writes them), and when it joined, was admitted and left on that computer's own clock; never its command, arguments, environment or process.
-How it left is `released` when its group ended after its wrapper was told to start it, `cancelled` when its task cancelled it, `stopped` when the line stopped it at a memory limit (with the limit and what it used; a command that never joined the line has a `stopped` ending with no declaration), `left` when it left before its wrapper was told to start it (its caller or group ended, or its task moved, while it waited or before its wrapper collected its admission), `lapsed` when it left while its admission had lapsed uncollected, and `refused` when it could never fit its computer.
+How it left is `released` when its group ended after its wrapper was told to start it, `cancelled` when its task cancelled it, `stopped` when the person stopped it from a memory warning (with the limit it was past and what it used; a command that never joined the line has a `stopped` ending with no declaration), `left` when it left before its wrapper was told to start it (its caller or group ended, or its task moved, while it waited or before its wrapper collected its admission), `lapsed` when it left while its admission had lapsed uncollected, and `refused` when it could never fit its computer.
 An admission no wrapper collected never ran, so only a run whose wrapper was told to start keeps an admission time.
 The file keeps at most `ENDED_KEPT_MAX` (1,000) runs, oldest dropping first, so a home that never keeps them, such as one on an older app, cannot grow it for good; its save is best-effort like the journal's.
 
 Each answer to an order that names what the home kept (`endedKept`, empty or not) carries up to `ENDED_PER_ANSWER` (100) of them, oldest first, as lengths read when it answers: how long ago it ended, how long it waited, and how long it ran (`ended`, `load-ended-runs.md`).
 The home places each on its own clock from when the answer arrived, so no two computers' clocks are compared (`keptLoadRunOf`, `src/core/tasks/keptLoadRuns.ts`), and keeps it on its task through the task record's writer (`TaskService.keepLoadRuns`) as a host note whose `ref` names the run and whose `data.heavyRun` holds the facts and the computer, null for the home's own.
-That note is timeline evidence, a row of Activity and a feed line only when the line stopped the run, and `journal: true` keeps compaction from folding it.
+That note is timeline evidence, a row of Activity and a feed line only when the run was stopped, and `journal: true` keeps compaction from folding it.
 A run its task already holds is not kept again, so a run answered twice, late or after a restart is kept once.
 The next order names the runs the home kept, or whose task it does not have (`endedKept`), and that line drops them; a run the home failed to keep is named nowhere and comes again in the next answer.
 The home's own line hands its ended runs to the same keeper on each two-second pass (`ComputerLoads.refresh`).
@@ -495,9 +507,10 @@ It exercises queue order, a fitting run passing a blocked first in line only dur
 `src/core/tasks/keptLoadRuns.bounded.test.ts` checks on the real line, home receiver and task writer that every run that ends is kept on its task exactly once, in every order of answers, lost answers, lost orders and restarts up to its bound.
 `tests/e2e/task-heavy-run-kept.spec.ts` walks it in the app: a run on the first mate's computer kept once with no command, read on the Timeline tab as Checks and Waiting in line and still there after a restart, and a run that ended on a joined computer before its app started, kept once that computer is in reach and gone from its saved list.
 `src/core/placed/loadLine.test.ts` covers how long a run has waited, read at the home as its owner counted it, and its join time across a restart, an update and a failed save, an exited program's reservation dropping to its leftovers' use, a bounded check that a waiting or running run leaves the line once its group holds exited processes alone, in every leader and group state up to two other processes, with how many living processes a run whose program ended left and its words, a waiter whose caller ended leaving the line, a run admitted after a reading began staying through that reading with its nested claim riding it, and the journal's entries and size.
-`src/core/placed/loadStop.test.ts` covers the two memory limits' figures and who a stop picks.
-`src/core/placed/loadStop.bounded.test.ts` checks that only a crew task's processes are signalled over every table of four more programs, that nothing stops within the limits or on one reading over every six readings, and that a short computer stops at most one run in any 10 seconds over every nine readings.
-`src/core/placed/loadLineStop.test.ts` covers a stop's signals and record on the real line, a work computer's own reading, and every free figure on 8, 16 and 32 GiB computers against the start rule.
+`src/core/placed/loadStop.test.ts` covers the two memory limits' figures and what a warning names.
+`src/core/placed/loadStop.bounded.test.ts` checks that a warning names only a crew task's processes over every table of four more programs, and that nothing warns within the limits or on one reading over every six readings.
+`src/core/placed/loadLineStop.test.ts` covers on the real line that a crossing signals nothing, a chosen stop's signals and record, a work computer's warning and stop through the load order, and every free figure on 8, 16 and 32 GiB computers against the start rule.
+`src/core/placed/memoryWarningCards.test.ts` covers the card's words and choices, when it is redrawn, quieted and withdrawn, and that a stop follows only the chosen button.
 `src/core/placed/loadLineOrder.test.ts` covers the line's order: a run too big for its computer refused and released, the warning a waiting run asking over half of an empty computer gets and its words, the 5-minute passing window and its journal entry, its bound under a stream of small runs, runs starting by priority with a less urgent run never passing and a put-back first in line keeping its window time, a seeded property check of the ordering rules with generated priorities and priority changes, the run whose task holds the least starting first and passing the first in line only for a task holding no more, with a seeded property check of that order over generated arrivals of several runs per task, ends, readings, measured memory above declarations and clocks, what "ahead" counts, and a dropped wait's place.
 `src/core/placed/quietRun.test.ts` covers a running run's quiet stretch from recorded process tables, beginning again when its processes work and absent while their processor time cannot be read, and the crewmate's one wake with what the run holds and how many wait, only while another run waits, never for a closed task or a run its lane already heard.
 `src/core/placed/computerLoads.test.ts` covers the priorities the home sends a computer, those of its placed tasks not at normal, the order sent again when one changes, a low task's first run there never passing a normal first in line, no new window after a restart once the home's order arrives, a priority written to the task record reordering the home's own line at once, and a work computer's line ranking by them while an order without them keeps arrival order.

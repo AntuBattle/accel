@@ -116,7 +116,7 @@ export function peakLine(peak: LoadPeak): string {
   return peak.stopped ? `${line}\n${stoppedLine(peak.stopped, peak.demand.memoryBytes)}` : line;
 }
 
-/** Why the line stopped a run and what to do before running it again. */
+/** That the person stopped a run, why it had been warned about, and what to do before running it again. */
 function stoppedLine({ why, usedBytes }: LoadStop, declaredBytes: number): string {
   // i18n-exempt: part of a line the crewmate's shell reads, served to a model in English
   const used = `its processes used ${Math.ceil(usedBytes / MIB)} MiB`;
@@ -129,7 +129,7 @@ function stoppedLine({ why, usedBytes }: LoadStop, declaredBytes: number): strin
       : // i18n-exempt: a line the crewmate's shell reads, served to a model in English
         `this computer's memory ran short while ${used} of ${declared}`;
   // i18n-exempt: a line the crewmate's shell reads, served to a model in English
-  return `stopped: Accel stopped this run because ${cause}. Before running it again, declare more memory or fix what leaks.`;
+  return `stopped: the person stopped this run from a memory warning; ${cause}. Before running it again, declare more memory or fix what leaks.`;
 }
 
 export function loadAxi(
@@ -140,7 +140,7 @@ export function loadAxi(
     name: LOAD_COMMAND,
     // i18n-exempt: command help served to a model in English
     description:
-      "This task's declared heavy runs, in this computer's line. The line stops a run whose processes use 3072 MiB more than it declared, and one crew program at a time when the computer's memory runs short; it never pauses or slows running work. cancel stops only one of this task's own runs.",
+      "This task's declared heavy runs, in this computer's line. When a run's processes use 3072 MiB more than it declared, or the computer's memory runs short, the person is warned and may choose to stop a run; the line never stops, pauses or slows running work on its own. cancel stops only one of this task's own runs.",
     version,
     connect,
     // i18n-exempt: served to the crew in English
