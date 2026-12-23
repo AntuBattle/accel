@@ -21,13 +21,7 @@ const momentWords = (at: number, whole: TaskTime) =>
  * clock from created to closed or now, each lane's total in mono, and the
  * focused or hovered lane's stretches under the clock.
  */
-export function TaskTimelineView({
-  time,
-  stops = [],
-}: {
-  time: TaskTime;
-  stops?: TaskTimeStop[];
-}) {
+export function TaskTimelineView({ time, stops = [] }: { time: TaskTime; stops?: TaskTimeStop[] }) {
   const [focused, setFocused] = useState(0);
   const [hovered, setHovered] = useState<number | null>(null);
   const [listFocused, setListFocused] = useState(false);
