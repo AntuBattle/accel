@@ -568,8 +568,8 @@ export class LoadLine {
         }
         this.measureQuiet(processes, owners, this.latest.at);
         // A peak counts what the run limit counts (`stopUnits`), so a run that
-        // declares its last peak is judged on the same programs. Admission still
-        // counts the group alone.
+        // declares its last peak is judged on the same programs. Admission and
+        // the line's order (`reads`) still count the group alone.
         const whole = new Map(
           this.held.some((held) => held.state === "running")
             ? stopUnits(processes, this.stopHolds(), this.crew()).flatMap((unit) =>
@@ -578,13 +578,14 @@ export class LoadLine {
             : [],
         );
         for (const held of this.held) {
-          const bytes = whole.get(held.id) ?? this.measuredMemory.get(held.id);
-          if (held.state !== "running" || this.uncollected.has(held.id) || bytes === undefined)
+          const group = this.measuredMemory.get(held.id);
+          if (held.state !== "running" || this.uncollected.has(held.id) || group === undefined)
             continue;
+          const bytes = whole.get(held.id) ?? group;
           const peak = this.peaks.get(held.id) ?? { bytes: 0, readings: 0, reads: [] };
           peak.bytes = Math.max(peak.bytes, bytes);
           peak.readings++;
-          addReading(peak.reads, bytes);
+          addReading(peak.reads, group);
           this.peaks.set(held.id, peak);
         }
       }

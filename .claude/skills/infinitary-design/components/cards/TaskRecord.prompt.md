@@ -174,6 +174,7 @@ A row is a 132px label in `--text-sm` `--fg-2`, a 10px track on `--bg-1`, sunk i
 Each stretch is a bar on the track at its place on the clock, at least 2px wide, in `--accent` for Working, `--fg-2` for Checks, `--idle` for Review, `--warn` for Waiting on you, `--fg-3` for Waiting in line, `--accent-dim` outlined 1px inside in `--accent` for Merging and a dashed `--line-2` outline for Nothing recorded; lanes may overlap, so bars in two rows can share a moment.
 An empty lane keeps its row, its track bare and its total `0m`.
 The rows are one list and one Tab stop: ↑ and ↓ move between lanes, Home and End to the ends, a hovered lane's row lifts to `--bg-3`, and the focused or hovered lane lists its stretches under the clock in `--text-xs` mono `--fg-3` (`9:05 AM to 9:40 AM, 35m`).
+A run the line stopped for memory leaves a 3px `--danger` mark across its lane's track, ending where the run ended, and under the lanes a line in `--danger` `--text-xs`, indented past the labels, saying `Stopped at 9:40 AM`; the lane's stretches list says it too. The phones draw neither.
 A line in `--text-xs` `--fg-3` ends the view: `Lanes can overlap, so their totals can add up to more than the whole.`
 
 **The Files tab** (INF-9315's plan, the captain's place: a tab).

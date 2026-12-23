@@ -358,7 +358,7 @@ The line stops a crew task's running program at two limits, read from each pass'
 
 - Run limit: a declared run whose processes use more than its declaration plus `RUN_LIMIT_BYTES` (3 GiB) is stopped.
   Its processes are its group and the groups that group's programs started, such as a browser a test runner launches in a group of its own.
-  The run's peak line and its kept record count the same programs, so a declaration made from the last peak is judged on what that peak counted; admission still reserves and measures the group alone.
+  The run's peak line and its kept record count the same programs, so a declaration made from the last peak is judged on what that peak counted; admission reserves and measures the group alone, and the line's order reads the group alone too.
 - Computer limit: when available memory is under 5 percent of installed memory or under 1 GiB, whichever is larger, or a Mac reads critical pressure, the line stops one crew program.
   It adds up each task's crew programs, takes away what its running runs declared, and stops the largest of the task furthest over; with no task over, the newest goes.
   A command that never joined the line counts as declaring nothing, from `UNDECLARED_MIN_BYTES` (256 MiB) up, so an idle shell is never picked.

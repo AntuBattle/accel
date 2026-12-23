@@ -88656,12 +88656,6 @@
                     "totalMs": {
                       "type": "number",
                       "minimum": 0
-                    },
-                    "stoppedAt": {
-                      "type": "array",
-                      "items": {
-                        "type": "number"
-                      }
                     }
                   },
                   "required": [
@@ -88678,6 +88672,33 @@
               "open",
               "lanes"
             ]
+          },
+          "timeStops": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lane": {
+                  "type": "string",
+                  "enum": [
+                    "working",
+                    "checks",
+                    "review",
+                    "waiting-on-you",
+                    "waiting-in-line",
+                    "merging",
+                    "nothing-recorded"
+                  ]
+                },
+                "at": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "lane",
+                "at"
+              ]
+            }
           },
           "said": {
             "anyOf": [

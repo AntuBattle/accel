@@ -1,6 +1,6 @@
 import { formatDateTime, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import type { TaskTime } from "@shared/taskTime";
+import type { TaskTime, TaskTimeLane, TaskTimeStop } from "@shared/taskTime";
 import { type KeyboardEvent, useRef, useState } from "react";
 import { laneWords, timeWords } from "./taskTimeWords";
 import "./taskTimeline.css";
@@ -21,12 +21,20 @@ const momentWords = (at: number, whole: TaskTime) =>
  * clock from created to closed or now, each lane's total in mono, and the
  * focused or hovered lane's stretches under the clock.
  */
-export function TaskTimelineView({ time }: { time: TaskTime }) {
+export function TaskTimelineView({
+  time,
+  stops = [],
+}: {
+  time: TaskTime;
+  stops?: TaskTimeStop[];
+}) {
   const [focused, setFocused] = useState(0);
   const [hovered, setHovered] = useState<number | null>(null);
   const [listFocused, setListFocused] = useState(false);
   const rows = useRef<(HTMLLIElement | null)[]>([]);
   const span = Math.max(1, time.to - time.from);
+  const stopsIn = (lane: TaskTimeLane) =>
+    stops.filter((stop) => stop.lane === lane).map((stop) => stop.at);
   const whole = timeWords(time.to - time.from);
   // The length sits wherever the language puts it in the sentence, drawn in mono.
   const [wholeBefore, wholeAfter = ""] = (
@@ -111,7 +119,7 @@ export function TaskTimelineView({ time }: { time: TaskTime }) {
                     }}
                   />
                 ))}
-                {lane.stoppedAt?.map((at) => (
+                {stopsIn(lane.lane).map((at) => (
                   <span
                     key={at}
                     className="stop"
@@ -140,19 +148,17 @@ export function TaskTimelineView({ time }: { time: TaskTime }) {
                   duration: timeWords(stretch.to - stretch.from),
                 }),
               ),
-              ...(detail.stoppedAt ?? []).map((at) =>
+              ...stopsIn(detail.lane).map((at) =>
                 m.taskTimeStoppedAt({ at: momentWords(at, time) }),
               ),
             ].join(" · ")
           : null}
       </p>
-      {time.lanes.flatMap((lane) =>
-        (lane.stoppedAt ?? []).map((at) => (
-          <p key={`${lane.lane}-${at}`} className="stopped" data-time-stopped="">
-            {m.taskTimeStoppedAt({ at: momentWords(at, time) })}
-          </p>
-        )),
-      )}
+      {stops.map(({ lane, at }) => (
+        <p key={`${lane}-${at}`} className="stopped" data-time-stopped="">
+          {m.taskTimeStoppedAt({ at: momentWords(at, time) })}
+        </p>
+      ))}
       <p className="overlap">{m.taskTimeOverlap()}</p>
     </div>
   );
