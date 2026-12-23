@@ -446,7 +446,7 @@ describe("a task's time, read from its records", () => {
   });
 
   // The approved plan for stopping a run: "The task's Timeline shows a new ending, Stopped".
-  it("marks in Checks when the line stopped a run, and marks no other ending", () => {
+  it("marks in Checks when a run was stopped, and marks no other ending", () => {
     const { tasks, setClock } = world();
     setClock(0);
     seedTask(tasks, {

@@ -39,9 +39,12 @@ describe("a stopped run kept on its task", () => {
     tasks.keepLoadRuns(runs);
     const kept = tasks.timeline("soundings").filter((event) => keptLoadRunInEvent(event));
     expect(kept.map((event) => [event.feed, event.text])).toEqual([
-      [true, "Stopped a heavy run that used 6.0 GB and asked for 2.0 GB"],
-      [true, "Stopped a heavy run that used 4.0 GB of the 2.0 GB it asked for: memory ran short"],
-      [true, "Stopped a crew command that used 1.0 GB: memory ran short"],
+      [true, "You stopped a heavy run that used 6.0 GB and asked for 2.0 GB"],
+      [
+        true,
+        "You stopped a heavy run that used 4.0 GB of the 2.0 GB it asked for, with memory short",
+      ],
+      [true, "You stopped a crew command that used 1.0 GB"],
     ]);
   });
 });

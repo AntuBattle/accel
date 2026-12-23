@@ -80,6 +80,7 @@ import { PiAuthService } from "./pi/piAuth";
 import { attachComputerNotices } from "./placed/computerNotices";
 import { startHomeAutomaticPlacement } from "./placed/homeAutomaticPlacement";
 import { startHomeFseventsd } from "./placed/homeFseventsd";
+import { startHomeMemoryWarnings } from "./placed/homeMemoryWarnings";
 import { servePlacedToCrew } from "./placed/homePlacedCrew";
 import { startHomePlacedSessions } from "./placed/homePlacedSessions";
 import type { PlacedBrowsers } from "./placed/placedBrowsers";
@@ -1291,6 +1292,7 @@ export async function createServices(
     standIns,
     homeDevices,
   });
+  startHomeMemoryWarnings({ homeName, supervisor, tasks, homeDevices });
   attachComputerNotices(homeDevices, {
     tasks,
     moves: supervisor.moves,

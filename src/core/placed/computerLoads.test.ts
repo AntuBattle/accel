@@ -661,3 +661,32 @@ describe("a computer's line ranked by the home's priorities", () => {
     ]);
   });
 });
+
+// The captain: a warning, and a run stopped only on the captain's click. A work computer's
+// line is heard from and told through its home's load order.
+describe("a work computer's memory warning", () => {
+  it("is heard from its answer, and the chosen stop goes in one order only", async () => {
+    const f = fixture();
+    const warning = {
+      totalBytes: 32 * 1024 ** 3,
+      short: true,
+      critical: false,
+      runs: [],
+      others: [{ program: "video-editor", usedBytes: 1024 ** 3, count: 2 }],
+    };
+    f.ask.mockImplementation(async () => ({ ...snapshot, warning }));
+    const heard: unknown[] = [];
+    f.reader.onWarning((computerId, found) => heard.push([computerId, found]));
+    await f.reader.refresh("mini");
+    expect(heard).toEqual([["mini", warning]]);
+
+    f.ask.mockClear();
+    f.reader.stopWarned("mini", "run-key");
+    await vi.waitFor(() => expect(f.ask).toHaveBeenCalledTimes(1));
+    await f.reader.refresh("mini", true);
+    expect(f.ask.mock.calls.map(([, , args]) => (args as [{ stop?: string[] }])[0].stop)).toEqual([
+      ["run-key"],
+      undefined,
+    ]);
+  });
+});

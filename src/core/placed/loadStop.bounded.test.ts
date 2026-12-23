@@ -1,9 +1,9 @@
 import { RESOURCE_MAX_AGE_MS, type ResourceMemory } from "@shared/resources";
 import { describe, expect, it } from "vitest";
-import { type StopHold, StopRules, stopUnits } from "./loadStop";
+import { LimitRules, type StopHold, stopUnits } from "./loadStop";
 import type { ProcessReading } from "./processResources";
 
-// Bounded checks of the stop rules: every case up to the bound each test names.
+// Bounded checks of the memory limits: every case up to the bound each test names.
 const GIB = 1024 ** 3;
 function row(pid: number, parent: number, group: number, bytes = GIB): ProcessReading {
   return { pid, parent, group, started: `born-${pid}`, bornMs: pid, residentBytes: bytes };
@@ -143,13 +143,13 @@ describe("the limits over successive readings", () => {
 
   /** Feeds one reading every 2 s; an `old` one comes long after, so nothing before it counts. */
   function play(kinds: readonly Kind[]) {
-    const rules = new StopRules();
+    const rules = new LimitRules();
     let at = 0;
     return kinds.map((kind) => {
       at += kind === "old" ? RESOURCE_MAX_AGE_MS + 2000 : 2000;
       if (kind === "missing") {
         rules.forget();
-        return { at, kind, decisions: [] };
+        return { at, kind, crossing: undefined };
       }
       const rows = [
         row(100, 1, 100),
@@ -158,7 +158,7 @@ describe("the limits over successive readings", () => {
         row(401, 400, 401, 4 * GIB + (grownIn(kind) ? 1 : 0)),
         row(402, 400, 402, GIB),
       ];
-      const decisions = rules.read({
+      const crossing = rules.read({
         at,
         memory: memory(shortIn(kind)),
         rows,
@@ -167,46 +167,35 @@ describe("the limits over successive readings", () => {
         leaving: new Set(),
         stopping: new Set(),
       });
-      return { at, kind, decisions };
+      return { at, kind, crossing };
     });
   }
 
-  it("never stops within the limits or on one reading, over every 6 readings", () => {
+  it("warns exactly when both of the last two readings crossed a limit, over every 6 readings", () => {
     const bad: unknown[] = [];
-    let stops = 0;
+    let warned = 0;
     for (const kinds of lists<Kind>(["calm", "grown", "short", "both", "missing", "old"], 6)) {
       const played = play(kinds);
-      for (const [index, { decisions }] of played.entries())
-        for (const { why } of decisions) {
-          stops++;
-          const limit = why === "over-ask" ? grownIn : shortIn;
-          const now = played[index]?.kind as Kind;
-          const before = played[index - 1]?.kind;
-          // Both readings show it, and nothing missing or old lies between them.
-          if (!limit(now) || now === "old" || !before || !limit(before)) bad.push({ kinds, index });
-        }
-      if (bad.length) break;
-    }
-    expect(bad.slice(0, 1)).toEqual([]);
-    expect(stops).toBeGreaterThan(10_000);
-  });
-
-  it("stops at most one run for a short computer in any 10 seconds, over every 9 readings", () => {
-    const bad: unknown[] = [];
-    let second = 0;
-    for (const kinds of lists<Kind>(["calm", "short", "both", "missing"], 9)) {
-      const stops = play(kinds).flatMap(({ at, decisions }) =>
-        decisions.map(({ why }) => ({ at, why })),
-      );
-      for (const [index, stop] of stops.entries()) {
-        if (stop.why !== "memory-short") continue;
-        if (stops.slice(0, index).some((earlier) => stop.at - earlier.at < 10_000))
-          bad.push({ kinds, stops });
-        if (index > 0) second++;
+      for (const [index, { crossing }] of played.entries()) {
+        const now = played[index]?.kind as Kind;
+        const before = played[index - 1]?.kind;
+        // Nothing missing or old lies between the two readings.
+        const twice = (limit: (kind: Kind) => boolean) =>
+          now !== "old" && before !== undefined && limit(now) && limit(before);
+        const short = twice(shortIn);
+        const over = twice(grownIn);
+        const named = (crossing?.units ?? []).filter((unit) => unit.over).map((unit) => unit.hold);
+        if (
+          (crossing !== undefined) !== (short || over) ||
+          (crossing?.short ?? false) !== short ||
+          named.join() !== (over ? "run" : "")
+        )
+          bad.push({ kinds, index, crossing });
+        if (crossing) warned++;
       }
       if (bad.length) break;
     }
     expect(bad.slice(0, 1)).toEqual([]);
-    expect(second).toBeGreaterThan(0);
+    expect(warned).toBeGreaterThan(10_000);
   });
 });

@@ -61,7 +61,7 @@ export function keptLoadRunOf(run: LoadEndedRun, computer: string | null, at: nu
  * "A run that ended"): a host `note` whose `data.heavyRun` holds its typed
  * facts and whose `ref` names the run, so the same run reported again finds
  * itself and is kept once. It is timeline evidence, a row of Activity only
- * when the line stopped the run, and `journal: true` keeps compaction from folding it into a count.
+ * when the run was stopped from a memory warning, and `journal: true` keeps compaction from folding it into a count.
  */
 export const KEPT_LOAD_RUN_PREFIX = "heavy-run:";
 

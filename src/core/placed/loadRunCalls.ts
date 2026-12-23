@@ -62,7 +62,7 @@ export type LoadPeak = {
   peakBytes?: number;
   readings: number;
   ended: boolean;
-  /** Why the line stopped the run, when it did. */
+  /** The limit the run was past, when the person stopped it from a warning. */
   stopped?: LoadStop;
 };
 
@@ -76,9 +76,9 @@ const CANCEL_POLL_MS = 100;
 // i18n-exempt: the cancelled run's journal and release reason, never shown in the window
 export const CANCELLED_WHY = "its task cancelled it";
 // i18n-exempt: the stopped run's journal and release reason, never shown in the window
-export const STOPPED_WHY = "the line stopped it over a memory limit";
+export const STOPPED_WHY = "the person stopped it from a memory warning";
 // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
-const STOPPED_GONE = "Accel stopped this run over a memory limit, so it left the line.";
+const STOPPED_GONE = "The person stopped this run from a memory warning, so it left the line.";
 
 /**
  * What the line's run calls (cancel, peak, receipt) read and change of it.
@@ -184,7 +184,7 @@ export class LoadRunCalls {
   }
 
   /**
-   * Stops what a memory limit picked: its groups take a termination signal, then
+   * Stops what the person chose: its groups take a termination signal, then
    * a kill after `CANCEL_GRACE_MS`, as a cancel's do. Ownership and each group's
    * identity are read again first, since the pick was made on an older table.
    */

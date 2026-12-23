@@ -1097,7 +1097,7 @@ const taskDetailObject = taskViewSchema.extend({
    */
   time: taskTimeSchema.optional(),
   /**
-   * When the line stopped a run in one of `time`'s lanes, oldest first
+   * When a memory warning's stop ended a run in one of `time`'s lanes, oldest first
    * (`load-run-stopped.md`). Beside `time`, whose lanes older views read
    * strictly; absent when none was stopped.
    */

@@ -4,12 +4,13 @@ import type { ResourceObservation } from "@shared/resources";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { peakLine } from "../axi/loadCommands";
-import { JOURNAL_FILE, type LoadJournalEntry, LoadLine } from "./loadLine";
+import { JOURNAL_FILE, type LoadJournalEntry, LoadLine, workLoadLine } from "./loadLine";
 import type { ProcessReading } from "./processResources";
 
-// The captain: a gate that "looks for resources and kills whatever is ov[er]",
-// and for a lone run "Wait until its memory fits". The line's own part: it
-// signals what the limits pick and records how the run ended.
+// The captain: "a warning and not an automatic kill", stopping a run "only on
+// the captain's click", and for a lone run "Wait until its memory fits". The
+// line's own part: it names what is past a limit, stops only what it is told
+// to, and records how that run ended.
 const GIB = 1024 ** 3;
 const MIB = 1024 ** 2;
 const sample = (totalGib: number, availableGib: number): ResourceObservation => ({
@@ -27,6 +28,14 @@ const sample = (totalGib: number, availableGib: number): ResourceObservation => 
 function row(pid: number, parent: number, group: number, bytes = MIB): ProcessReading {
   return { pid, parent, group, started: `born-${pid}`, bornMs: pid, residentBytes: bytes };
 }
+const NAMES = new Map([
+  [401, "node"],
+  [402, "chrome"],
+  [403, "gradle"],
+  [500, "video-editor"],
+]);
+const names = async (pids: readonly number[]) =>
+  new Map(pids.flatMap((pid) => (NAMES.has(pid) ? [[pid, NAMES.get(pid) as string]] : [])));
 const lines: LoadLine[] = [];
 afterEach(() => {
   for (const line of lines.splice(0)) line.dispose();
@@ -43,6 +52,7 @@ function setup() {
     now: () => clock.now,
     wallClock: () => 1_000 + clock.now,
     processes: async () => world.rows,
+    names,
     groupExists: (group) => world.rows.some((each) => each.group === group),
     stopGroup: (group, signal) => {
       signals.push([group, signal]);
@@ -65,8 +75,8 @@ function setup() {
   return { line, world, signals, read, journal };
 }
 
-describe("a stopped run", () => {
-  it("is signalled once it grows past its ask plus 3 GiB, and ends as stopped", async () => {
+describe("a run past its ask plus 3 GiB", () => {
+  it("is warned about and left running, and stops only when the person chooses it", async () => {
     const f = setup();
     f.world.rows.push(row(401, 400, 401), row(402, 401, 401));
     f.read(31, 20);
@@ -75,35 +85,118 @@ describe("a stopped run", () => {
       .claim({ pid: 401, demand: { cpu: 1, memoryBytes: 200 * MIB }, caller: 400 });
     expect(run.state).toBe("running");
     f.world.rows[f.world.rows.length - 1] = row(402, 401, 401, 4 * GIB);
-    f.read(31, 16);
-    expect(f.signals).toEqual([]);
-    f.read(31, 16);
-    await vi.waitFor(() => expect(f.line.snapshot().runs).toEqual([]));
-    expect(f.signals).toEqual([[401, "SIGTERM"]]);
+    for (let reading = 0; reading < 20; reading++) f.read(31, 16);
     const used = 4 * GIB + MIB;
+    await vi.waitFor(() => expect(f.line.warning()).toBeDefined());
+    expect(f.line.warning()).toMatchObject({
+      short: false,
+      runs: [
+        {
+          taskId: "task-a",
+          program: "chrome",
+          declaredBytes: 200 * MIB,
+          usedBytes: used,
+          over: true,
+        },
+      ],
+      others: [],
+    });
+    expect(f.signals).toEqual([]);
+    await f.line.stopWarned(f.line.warning()?.runs[0]?.key as string);
+    expect(f.signals).toEqual([[401, "SIGTERM"]]);
     expect(f.line.endedRuns()).toMatchObject([
       { how: "stopped", stopped: { why: "over-ask", usedBytes: used }, peakBytes: used },
     ]);
     const peak = await f.line.forTask("task-a").peak(400);
-    expect(peak).toMatchObject({ ended: true, stopped: { why: "over-ask", usedBytes: used } });
     expect(peakLine(peak)).toContain(
-      "Accel stopped this run because its processes used 4097 MiB, more than 3072 MiB over the 200 MiB declared.",
+      "the person stopped this run from a memory warning; its processes used 4097 MiB, more than 3072 MiB over the 200 MiB declared.",
     );
     expect(f.journal().filter((entry) => entry.event === "stop")).toHaveLength(1);
   });
+});
 
-  it("records a command that never joined the line, which has no run to end", async () => {
+describe("a computer short of memory", () => {
+  it("has nothing stopped, and names the crew's command and the other programs", async () => {
     const f = setup();
     f.world.rows.push(row(403, 400, 403, 5 * GIB));
-    f.read(31, 1);
-    f.read(31, 1);
-    await vi.waitFor(() => expect(f.world.rows.map((each) => each.pid)).toEqual([100, 500]));
+    for (let reading = 0; reading < 20; reading++) f.read(31, 1);
+    await vi.waitFor(() => expect(f.line.warning()).toBeDefined());
+    const warning = f.line.warning();
+    expect(warning).toMatchObject({
+      short: true,
+      availableBytes: GIB,
+      runs: [{ taskId: "task-a", program: "gradle", over: false }],
+      others: [{ program: "video-editor", usedBytes: 20 * GIB, count: 1 }],
+    });
+    expect(warning?.runs[0]).not.toHaveProperty("declaredBytes");
+    expect(f.signals).toEqual([]);
+
+    await f.line.stopWarned(warning?.runs[0]?.key as string);
+    expect(f.world.rows.map((each) => each.pid)).toEqual([100, 500]);
+    // A command that never joined the line has no run to end, so its ending is kept alone.
     expect(f.line.endedRuns()).toMatchObject([
       { taskId: "task-a", how: "stopped", stopped: { why: "memory-short" }, readings: 0 },
     ]);
     expect(f.line.endedRuns()[0]).not.toHaveProperty("demand");
-    // The captain's own program, far the largest, is never touched.
-    expect(f.signals.map(([group]) => group)).not.toContain(500);
+  });
+
+  it("drops the warning once memory is free", async () => {
+    const f = setup();
+    f.world.rows.push(row(403, 400, 403, 5 * GIB));
+    f.read(31, 1);
+    f.read(31, 1);
+    await vi.waitFor(() => expect(f.line.warning()).toBeDefined());
+    f.read(31, 20);
+    expect(f.line.warning()).toBeUndefined();
+  });
+});
+
+// The plan: the identity is checked before a signal.
+describe("a process number reborn after the warning", () => {
+  it("is not signalled", async () => {
+    const f = setup();
+    // The task's shell shares Accel's group, so its command is named by itself.
+    f.world.rows = [row(100, 1, 100), row(400, 100, 100), row(403, 400, 403, 5 * GIB)];
+    f.read(31, 1);
+    f.read(31, 1);
+    await vi.waitFor(() => expect(f.line.warning()).toBeDefined());
+    const key = f.line.warning()?.runs[0]?.key as string;
+    f.world.rows[2] = { ...row(403, 400, 403, 5 * GIB), started: "born-later" };
+    await f.line.stopWarned(key);
+    expect(f.signals).toEqual([]);
+    expect(f.line.endedRuns()).toEqual([]);
+  });
+});
+
+// A work computer's line is read and told what to stop through its home's order.
+describe("a work computer's answer to the load order", () => {
+  it("carries the warning, and stops the run a later order names", async () => {
+    const world = { rows: [row(100, 1, 100), row(400, 100, 400), row(403, 400, 403, 5 * GIB)] };
+    const signals: number[] = [];
+    const clock = { now: 0 };
+    const { line, answer } = workLoadLine({
+      stateFile: join(scratchDir("work-line-"), "holds.json"),
+      now: () => clock.now,
+      processes: async () => world.rows,
+      names,
+      groupExists: (group) => world.rows.some((each) => each.group === group),
+      stopGroup: (group) => {
+        signals.push(group);
+        world.rows = world.rows.filter((each) => each.group !== group);
+      },
+      crew: () => ({ roots: new Map([[400, "task-a"]]), protected: new Set(), self: 100 }),
+    });
+    lines.push(line);
+    for (let reading = 0; reading < 2; reading++) {
+      clock.now += 2000;
+      line.observe(sample(31, 1), world.rows, clock.now);
+    }
+    const order = { overrides: [] };
+    await vi.waitFor(() => expect(answer([order]).warning).toBeDefined());
+    const key = answer([order]).warning?.runs[0]?.key as string;
+    expect(signals).toEqual([]);
+    answer([{ ...order, stop: [key] }]);
+    await vi.waitFor(() => expect(signals).toContain(403));
   });
 });
 
@@ -147,22 +240,6 @@ describe("the order of waiting runs", () => {
   });
 });
 
-// The plan: the identity is checked again before a signal.
-describe("a process number reborn between the pick and the signal", () => {
-  it("is not signalled", async () => {
-    const f = setup();
-    const picked = [...f.world.rows, row(403, 400, 403, 5 * GIB)];
-    // By the re-read the number is a new program's.
-    f.world.rows.push({ ...row(403, 400, 403, 5 * GIB), started: "born-later" });
-    f.read(31, 1, picked);
-    f.read(31, 1, picked);
-    await vi.waitFor(() => expect(f.line.endedRuns()).toHaveLength(1));
-    // The command's own group is as it was; the reborn number's group is left alone.
-    expect(f.signals).toEqual([[400, "SIGTERM"]]);
-    expect(f.world.rows.map((each) => each.pid)).toEqual([100, 500, 403]);
-  });
-});
-
 // The plan leaves the passing rules as they were: only a run that would be alone skips processors.
 describe("a smaller run behind a front that waits for memory", () => {
   it("still waits for a processor, though nothing runs", async () => {
@@ -173,36 +250,6 @@ describe("a smaller run behind a front that waits for memory", () => {
       f.line.forTask("task-a").claim({ pid, demand: { cpu: 1, memoryBytes: gib * GIB } });
     expect((await claim(401, 6)).state).toBe("waiting");
     expect((await claim(402, 1)).state).toBe("waiting");
-  });
-});
-
-// A work computer reads only when its home asks, so the line asks for itself.
-describe("a running run with no reading", () => {
-  it("has the line ask for one, and not before a run runs", async () => {
-    vi.useFakeTimers();
-    try {
-      let asked = 0;
-      const clock = { now: 0 };
-      const line = new LoadLine({
-        stateFile: join(scratchDir("sample-line-"), "holds.json"),
-        now: () => clock.now,
-        processes: async () => [row(401, 1, 401)],
-        groupExists: () => true,
-        sample: async () => {
-          asked++;
-        },
-      });
-      lines.push(line);
-      await line.forTask("task-a").claim({ pid: 401, demand: { cpu: 1, memoryBytes: GIB } });
-      await vi.advanceTimersByTimeAsync(4000);
-      expect(asked).toBe(0);
-      line.observe(sample(16, 16), null, 0);
-      clock.now = 4000;
-      await vi.advanceTimersByTimeAsync(2000);
-      expect(asked).toBeGreaterThan(0);
-    } finally {
-      vi.useRealTimers();
-    }
   });
 });
 

@@ -173,7 +173,7 @@ function keptRunSpans(events: TaskTimeSources["events"]): TimeRecordSpan[] {
   });
 }
 
-/** When the line stopped a run within the task's time, by the lane that draws the run. */
+/** When a memory warning's stop ended a run within the task's time, by the lane that draws the run. */
 export function taskTimeStops(events: TaskTimeSources["events"], time: TaskTime): TaskTimeStop[] {
   return events
     .flatMap((event) => {

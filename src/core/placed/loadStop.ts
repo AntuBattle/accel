@@ -4,9 +4,9 @@ import { awaitsLinux, memoryUsedBytes } from "./memoryUsed";
 import type { ProcessReading } from "./processResources";
 
 /**
- * When the line stops a running program, and which (docs/heavy-runs.md,
- * "Stopping a run"). Pure: it reads one process table and answers who to stop;
- * the line signals.
+ * When a memory limit is crossed, and by what (docs/heavy-runs.md, "A memory
+ * warning"). Pure: it reads one process table and answers what the warning
+ * names. Nothing is signalled unless the person chooses to stop one of its runs.
  */
 
 const GIB = 1024 ** 3;
@@ -20,8 +20,8 @@ const SHORT_BYTES = GIB;
  * two seconds, and a second reading moments after the first says nothing new.
  */
 export const CONFIRM_SPAN_MS = 1_500;
-/** Between stops for a short computer, so the memory the last one freed shows first. */
-export const STOP_GAP_MS = 10_000;
+/** How far back a warning looks to say how fast a run grew. */
+export const GROWTH_SPAN_MS = 60_000;
 /**
  * A command that never joined the line counts only from this size: a shell or a
  * waiting wrapper asked for nothing either, and stopping it would free nothing.
@@ -38,7 +38,7 @@ export type CrewProcesses = {
   self: number;
 };
 
-/** A run the line holds, as the stop rules read it. */
+/** A run the line holds, as the limits read it. */
 export type StopHold = {
   id: string;
   taskId: string;
@@ -68,6 +68,7 @@ export type StopUnit = {
   groups: StopGroup[];
 };
 
+/** A stop the person chose, with the limit the unit was past. */
 export type StopDecision = { why: LoadStopReason; unit: StopUnit };
 
 /**
@@ -81,14 +82,17 @@ export function availableBytes(memory: ResourceMemory): number | undefined {
   return used === undefined ? undefined : memory.totalBytes - used;
 }
 
+/** Below this much available memory the computer counts as short. */
+export function shortFloorBytes(totalBytes: number): number {
+  return Math.max(SHORT_BYTES, totalBytes * SHORT_SHARE);
+}
+
 export function computerIsShort(memory: ResourceMemory): boolean {
   if (memory.memoryPressure === "critical") return true;
   // Windows' figure alone counts the WSL machine's cache as used, so it reads short when it is not.
   if (awaitsLinux(memory)) return false;
   const available = availableBytes(memory);
-  return (
-    available !== undefined && available < Math.max(SHORT_BYTES, memory.totalBytes * SHORT_SHARE)
-  );
+  return available !== undefined && available < shortFloorBytes(memory.totalBytes);
 }
 
 /**
@@ -226,27 +230,27 @@ export function stopUnits(
 }
 
 /**
- * Which unit a short computer stops: the task furthest over what it asked for
- * loses its largest; with no task over, the newest goes.
+ * What a stop names a unit by: its run's id, or the identity of one of its
+ * programs, which a later program that takes the number does not have.
  */
-export function pickForShortage(
-  units: readonly StopUnit[],
-  holds: readonly StopHold[],
-): StopUnit | undefined {
-  const excess = new Map<string, number>();
-  for (const unit of units)
-    excess.set(unit.taskId, (excess.get(unit.taskId) ?? 0) + unit.usedBytes);
-  for (const hold of holds) {
-    const used = excess.get(hold.taskId);
-    if (hold.running && used !== undefined) excess.set(hold.taskId, used - hold.memoryBytes);
-  }
-  const [over] = [...excess].filter(([, bytes]) => bytes > 0).sort((a, b) => b[1] - a[1]);
-  return over
-    ? units.filter((unit) => unit.taskId === over[0]).sort((a, b) => b.usedBytes - a.usedBytes)[0]
-    : [...units].sort((a, b) => b.born - a.born)[0];
+export function unitKey(unit: StopUnit): string {
+  if (unit.hold !== undefined) return unit.hold;
+  const [first] = unit.groups;
+  const leader = first?.members.find((member) => member.pid === first.group) ?? first?.members[0];
+  return `${leader?.pid}:${leader?.started}`;
 }
 
-export type StopReading = {
+export function unitNamed(units: readonly StopUnit[], key: string): StopUnit | undefined {
+  return units.find(
+    (unit) =>
+      unit.hold === key ||
+      unit.groups.some(({ members }) =>
+        members.some((member) => `${member.pid}:${member.started}` === key),
+      ),
+  );
+}
+
+export type LimitReading = {
   /** When its table was read, on the line's monotonic clock. */
   at: number;
   memory: ResourceMemory;
@@ -259,68 +263,84 @@ export type StopReading = {
   stopping: ReadonlySet<number>;
 };
 
+/** What is past a limit: the crew's units, those over their declaration first. */
+export type MemoryCrossing = {
+  short: boolean;
+  units: (StopUnit & { over: boolean; grownBytes: number; grownMs: number })[];
+};
+
 /**
  * The two limits over successive readings. It keeps only how long each has
- * held, so a restart, a gap or an old reading starts the count again.
+ * held and each unit's recent sizes, so a restart, a gap or an old reading
+ * starts both again.
  */
-export class StopRules {
+export class LimitRules {
   private readonly over = new Map<string, number>();
+  private readonly sizes = new Map<string, { at: number; bytes: number }[]>();
   private short: number | undefined;
-  private stopped = -Infinity;
   private last = -Infinity;
 
-  read(reading: StopReading): StopDecision[] {
+  read(reading: LimitReading): MemoryCrossing | undefined {
     const { at } = reading;
-    const holds = reading.holds.filter((hold) => runMembers(hold, reading.rows));
-    if (at <= this.last) return [];
     if (at - this.last > RESOURCE_MAX_AGE_MS) this.forget();
-    this.last = at;
-    const decisions: StopDecision[] = [];
+    this.last = Math.max(this.last, at);
+    const holds = reading.holds.filter((hold) => runMembers(hold, reading.rows));
     const short = computerIsShort(reading.memory);
     if (!short) this.short = undefined;
     else this.short ??= at;
     if (!short && !holds.some((hold) => hold.running)) {
       this.over.clear();
-      return decisions;
+      this.sizes.clear();
+      return undefined;
     }
     const units = stopUnits(reading.rows, holds, reading.crew).filter(
       (unit) =>
         !(unit.hold !== undefined && reading.leaving.has(unit.hold)) &&
         !unit.groups.some(({ group }) => reading.stopping.has(group)),
     );
+    const grown = new Map<string, { grownBytes: number; grownMs: number }>();
+    for (const unit of units) {
+      const key = unitKey(unit);
+      const sizes = (this.sizes.get(key) ?? []).filter((size) => at - size.at <= GROWTH_SPAN_MS);
+      sizes.push({ at, bytes: unit.usedBytes });
+      this.sizes.set(key, sizes);
+      const [first] = sizes;
+      grown.set(key, {
+        grownBytes: unit.usedBytes - (first?.bytes ?? unit.usedBytes),
+        grownMs: Math.round(at - (first?.at ?? at)),
+      });
+    }
+    for (const key of this.sizes.keys()) if (!grown.has(key)) this.sizes.delete(key);
     // A run's own processes are its group and what that group started in groups of their own.
-    const grown = units.filter(
-      (unit) => unit.hold !== undefined && unit.usedBytes > unit.askedBytes + RUN_LIMIT_BYTES,
+    const past = new Set(
+      units.flatMap((unit) =>
+        unit.hold !== undefined && unit.usedBytes > unit.askedBytes + RUN_LIMIT_BYTES
+          ? [unit.hold]
+          : [],
+      ),
     );
-    for (const id of this.over.keys())
-      if (!grown.some((unit) => unit.hold === id)) this.over.delete(id);
-    for (const unit of grown) {
-      const id = unit.hold as string;
-      const since = this.over.get(id);
-      if (since === undefined) this.over.set(id, at);
-      else if (at - since >= CONFIRM_SPAN_MS) {
-        decisions.push({ why: "over-ask", unit });
-        this.over.delete(id);
-      }
-    }
-    if (decisions.length) this.stopped = at;
-    else if (
-      this.short !== undefined &&
-      at - this.short >= CONFIRM_SPAN_MS &&
-      at - this.stopped >= STOP_GAP_MS
-    ) {
-      const unit = pickForShortage(units, holds);
-      if (unit) {
-        decisions.push({ why: "memory-short", unit });
-        this.stopped = at;
-      }
-    }
-    return decisions;
+    for (const id of this.over.keys()) if (!past.has(id)) this.over.delete(id);
+    for (const id of past) if (!this.over.has(id)) this.over.set(id, at);
+    const confirmed = (since: number | undefined) =>
+      since !== undefined && at - since >= CONFIRM_SPAN_MS;
+    const shortNow = confirmed(this.short);
+    const named = units.map((unit) => ({
+      ...unit,
+      over: unit.hold !== undefined && confirmed(this.over.get(unit.hold)),
+      ...(grown.get(unitKey(unit)) ?? { grownBytes: 0, grownMs: 0 }),
+    }));
+    if (!shortNow && !named.some((unit) => unit.over)) return undefined;
+    return {
+      short: shortNow,
+      units: named.sort((a, b) => Number(b.over) - Number(a.over) || b.usedBytes - a.usedBytes),
+    };
   }
 
   /** A reading that proves nothing, such as one without a process table. */
   forget(): void {
     this.over.clear();
+    this.sizes.clear();
     this.short = undefined;
+    this.last = -Infinity;
   }
 }

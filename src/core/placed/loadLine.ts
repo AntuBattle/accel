@@ -16,6 +16,7 @@ import {
   type LoadRun,
   type LoadSnapshot,
   type LoadStop,
+  type LoadWarning,
   loadDemandSchema,
   loadOrders,
   loadPriority,
@@ -24,6 +25,7 @@ import {
 import {
   RESOURCE_MAX_AGE_MS,
   RESOURCE_REFRESH_MS,
+  type ResourceMemory,
   type ResourceObservation,
 } from "@shared/resources";
 import { z } from "zod";
@@ -45,9 +47,19 @@ import {
   PEAK_WAIT_MS,
   STOPPED_WHY,
 } from "./loadRunCalls";
-import { type CrewProcesses, runMembers, type StopHold, StopRules, stopUnits } from "./loadStop";
+import {
+  availableBytes,
+  type CrewProcesses,
+  LimitRules,
+  type MemoryCrossing,
+  runMembers,
+  type StopHold,
+  stopUnits,
+  unitKey,
+  unitNamed,
+} from "./loadStop";
 import { awaitsLinux, memoryUsedBytes } from "./memoryUsed";
-import { type ProcessReading, readProcesses } from "./processResources";
+import { type ProcessReading, readProcesses, readProgramNames } from "./processResources";
 import { processRoots } from "./processRoots";
 import { nextQuietStretch, type QuietStretch } from "./quietStretch";
 import { emptyCapacity, pressureBlocksAdmission, resourceCapacity } from "./resourceCapacity";
@@ -64,6 +76,10 @@ const CALLER_GONE = "The run's caller has ended, so the run left the line; nothi
 // i18n-exempt: a journal line for reading later, never shown in the window
 const MOVING_WHY = "its task is moving to another computer";
 const MIB = 1024 ** 2;
+/** How many runs, other programs, and names of other processes a memory warning reads. */
+const WARNED_RUNS = 5;
+const WARNED_PROGRAMS = 3;
+const NAMED_OTHERS = 40;
 /**
  * How long a run that fits may start ahead of a bigger run first in line,
  * counted from when that run became first (INF-9271, the captain's 5 minutes).
@@ -117,6 +133,7 @@ export type LoadJournalEntry = {
     | "release"
     | "refuse"
     | "stop"
+    | "warning"
     | "unread";
   taskId: string;
   hold?: string;
@@ -272,7 +289,15 @@ export class LoadLine {
   private readonly uncollected = new Set<string>();
   /** Holds their task is cancelling: whichever pass sees the group end first, it keeps no place. */
   private readonly cancelling = new Set<string>();
-  private readonly rules = new StopRules();
+  private readonly rules = new LimitRules();
+  /** What the latest reading found past a limit, once its programs' names are read. */
+  private warned: LoadWarning | undefined;
+  /** Which reading `warned` answers, so a slower read of names never replaces a newer one. */
+  private warnedRead = 0;
+  /** Program names already read, by each program's number and start. */
+  private names = new Map<string, string>();
+  /** The runs past their declaration on the latest reading, by the key a stop names. */
+  private past = new Set<string>();
   /** Each hold's group as last proven its run's, in this app's lifetime (`runMembers`). */
   private followed = new Map<string, Set<string>>();
   private readonly stopping = new Map<string, { stopped: LoadStop; groups: number[] }>();
@@ -317,6 +342,7 @@ export class LoadLine {
     private readonly options: {
       stateFile: string;
       processes?: () => Promise<ProcessReading[] | null>;
+      names?: (pids: readonly number[]) => Promise<Map<number, string>>;
       groupExists?: (group: number) => boolean;
       /**
        * Windows starts no group for the wrapper, so the line makes its asking
@@ -348,12 +374,6 @@ export class LoadLine {
       claimHoldMs?: number;
       /** Times each pass of its watch for the freeze recorder (`PassSteps.run`), tallied. */
       step?: StepRunner;
-      /**
-       * Asks for a reading while a run is running and none has arrived, for a
-       * computer that otherwise reads only when its home asks: the memory
-       * limits hold while the home is out of reach.
-       */
-      sample?: () => Promise<unknown>;
       /** Who started what here, for the memory limits (`processRoots` and this process). */
       crew?: () => CrewProcesses;
       /** Sends a cancelled or stopped run's whole group a signal (`stopLoadGroup`). */
@@ -602,7 +622,7 @@ export class LoadLine {
           why: "its program exited; the reservation drops to what its processes use",
         });
       }
-      this.enforceLimits(processes);
+      this.readLimits(processes);
       this.admit();
     } catch (error) {
       // A failed declaration store must not turn the independent Use reading unknown.
@@ -635,8 +655,28 @@ export class LoadLine {
     }));
   }
 
-  /** Reads this pass's table against the memory limits and stops what they pick (`StopRules`). */
-  private enforceLimits(processes: ProcessReading[] | null): void {
+  /** What is past a memory limit on the latest readings, for the person's warning. */
+  warning(): LoadWarning | undefined {
+    return this.warned;
+  }
+
+  /**
+   * Stops the one run or command the person chose from a warning. It is named by
+   * what proves its identity, so one that has ended stops nothing.
+   */
+  async stopWarned(key: string): Promise<void> {
+    this.check();
+    const rows = await (this.options.processes ?? readProcesses)();
+    this.check();
+    if (rows === null) return;
+    const unit = unitNamed(stopUnits(rows, this.stopHolds(), this.crew()), key);
+    if (!unit) return;
+    const why = this.past.has(unitKey(unit)) ? "over-ask" : "memory-short";
+    await this.runCalls.stop({ why, unit });
+  }
+
+  /** Reads this pass's table against the memory limits and keeps what the warning names. */
+  private readLimits(processes: ProcessReading[] | null): void {
     // An unreadable table keeps what was followed: a survivor's identity still proves its group.
     if (processes)
       this.followed = new Map(
@@ -646,28 +686,99 @@ export class LoadLine {
         }),
       );
     const current = this.observation();
+    const read = ++this.warnedRead;
     if (!processes || !current || !this.latest) {
       this.rules.forget();
+      this.warned = undefined;
       return;
     }
-    const decisions = this.rules.read({
+    const { memory } = current.value;
+    const crossing = this.rules.read({
       at: this.latest.at,
-      memory: current.value.memory,
+      memory,
       rows: processes,
       holds: this.stopHolds(),
       crew: this.crew(),
       leaving: new Set([...this.cancelling, ...this.stopping.keys()]),
       stopping: new Set([...this.stopping.values()].flatMap(({ groups }) => groups)),
     });
-    // A signal refused or a store that failed leaves the run; a later reading picks again.
-    for (const decision of decisions)
-      void this.runCalls.stop(decision).catch((error: unknown) =>
-        this.journal({
-          event: "stop",
-          taskId: decision.unit.taskId,
-          why: (error as Error).message,
-        }),
-      );
+    if (!crossing) {
+      this.warned = undefined;
+      this.past = new Set();
+      return;
+    }
+    this.past = new Set(crossing.units.filter((unit) => unit.over).map(unitKey));
+    void this.describe(read, memory, crossing, processes).catch((error: unknown) =>
+      this.journal({
+        event: "warning",
+        taskId: crossing.units[0]?.taskId ?? "",
+        why: (error as Error).message,
+      }),
+    );
+  }
+
+  private async describe(
+    read: number,
+    memory: ResourceMemory,
+    crossing: MemoryCrossing,
+    rows: readonly ProcessReading[],
+  ): Promise<void> {
+    const byPid = new Map(rows.map((row) => [row.pid, row]));
+    const counted = new Set<number>();
+    const shown = crossing.units.slice(0, WARNED_RUNS).map((unit) => {
+      const [largest] = unit.groups
+        .flatMap(({ members }) => members.flatMap((member) => byPid.get(member.pid) ?? []))
+        .sort((a, b) => b.residentBytes - a.residentBytes);
+      return { unit, largest };
+    });
+    for (const unit of crossing.units)
+      for (const { members } of unit.groups) for (const { pid } of members) counted.add(pid);
+    const others = crossing.short
+      ? rows
+          .filter((row) => !row.exited && !counted.has(row.pid))
+          .sort((a, b) => b.residentBytes - a.residentBytes)
+          .slice(0, NAMED_OTHERS)
+      : [];
+    const wanted = [...shown.flatMap(({ largest }) => (largest ? [largest] : [])), ...others];
+    const key = (row: ProcessReading) => `${row.pid}:${row.started}`;
+    const unread = wanted.filter((row) => !this.names.has(key(row)));
+    const found = await (this.options.names ?? readProgramNames)(unread.map((row) => row.pid));
+    if (this.stopped || read !== this.warnedRead) return;
+    for (const row of unread) this.names.set(key(row), found.get(row.pid) ?? "");
+    const name = (row: ProcessReading | undefined) => (row && this.names.get(key(row))) ?? "";
+    this.names = new Map(wanted.map((row) => [key(row), name(row)]));
+    const programs = new Map<string, { usedBytes: number; count: number }>();
+    for (const row of others) {
+      const program = name(row);
+      if (!program) continue;
+      const sum = programs.get(program) ?? { usedBytes: 0, count: 0 };
+      programs.set(program, {
+        usedBytes: sum.usedBytes + row.residentBytes,
+        count: sum.count + 1,
+      });
+    }
+    const available = availableBytes(memory);
+    this.warned = {
+      totalBytes: memory.totalBytes,
+      ...(available === undefined ? {} : { availableBytes: Math.max(0, available) }),
+      short: crossing.short,
+      critical: memory.memoryPressure === "critical",
+      runs: shown.map(({ unit, largest }) => ({
+        key: unitKey(unit),
+        taskId: unit.taskId,
+        program: name(largest),
+        ...(unit.hold === undefined ? {} : { declaredBytes: unit.askedBytes }),
+        usedBytes: unit.usedBytes,
+        grownBytes: unit.grownBytes,
+        grownMs: unit.grownMs,
+        over: unit.over,
+      })),
+      others: [...programs]
+        .map(([program, sum]) => ({ program, ...sum }))
+        .sort((a, b) => b.usedBytes - a.usedBytes)
+        .slice(0, WARNED_PROGRAMS),
+    };
+    this.options.changed?.();
   }
 
   /**
@@ -683,9 +794,9 @@ export class LoadLine {
       why:
         stopped.why === "over-ask"
           ? // i18n-exempt: a journal line for reading later, never shown in the window
-            "its processes used more than the run limit over what it declared"
+            "the person stopped it: its processes used more than the run limit over what it declared"
           : // i18n-exempt: a journal line for reading later, never shown in the window
-            "the computer's memory ran short",
+            "the person stopped it: the computer's memory ran short",
     });
     if (held) return;
     this.unkept.add([
@@ -1627,10 +1738,6 @@ export class LoadLine {
         const exists = this.options.groupExists ?? loadGroupExists;
         this.commit(this.held.filter((held) => exists(held.pid)));
         this.admit();
-        const age = this.latest ? this.now() - this.latest.at : Infinity;
-        if (age >= 2 * RESOURCE_REFRESH_MS && this.held.some((held) => held.state === "running"))
-          // A reading that fails leaves the limits idle until one arrives.
-          void this.options.sample?.().catch(() => {});
         if (!this.active && this.timer) {
           clearInterval(this.timer);
           this.timer = undefined;
@@ -1677,7 +1784,10 @@ function round(value: number): number {
  */
 export function workLoadLine(
   options: Omit<ConstructorParameters<typeof LoadLine>[0], "overridden" | "moving" | "priority">,
-): { line: LoadLine; answer: (args: unknown) => LoadSnapshot & { ended?: LoadEndedRun[] } } {
+): {
+  line: LoadLine;
+  answer: (args: unknown) => LoadSnapshot & { ended?: LoadEndedRun[]; warning?: LoadWarning };
+} {
   let overrides = new Set<string>();
   let moving = new Set<string>();
   let priorities = new Map<string, number>();
@@ -1701,8 +1811,15 @@ export function workLoadLine(
       // home sends none and gets none, so they wait for a home that keeps them
       // instead of riding every two-second answer to it.
       if (request.endedKept) line.endedKept(request.endedKept);
+      // A run that cannot be stopped now stays in the warning, which asks the person again.
+      for (const key of request.stop ?? []) void line.stopWarned(key).catch(() => {});
       line.reconsider();
-      return request.endedKept ? { ...line.snapshot(), ended: line.endedRuns() } : line.snapshot();
+      const warning = line.warning();
+      return {
+        ...line.snapshot(),
+        ...(request.endedKept ? { ended: line.endedRuns() } : {}),
+        ...(warning ? { warning } : {}),
+      };
     },
   };
 }

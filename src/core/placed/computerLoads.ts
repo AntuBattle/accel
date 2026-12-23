@@ -4,10 +4,12 @@ import {
   type LoadEndedRun,
   type LoadRun,
   type LoadSnapshot,
+  type LoadWarning,
   loadEndedRunSchema,
   loadPriority,
   loadRunsKey,
   loadSnapshotSchema,
+  loadWarningSchema,
   NORMAL_PRIORITY,
 } from "@shared/load";
 import { RESOURCE_MAX_AGE_MS, RESOURCE_READ_TIMEOUT_MS } from "@shared/resources";
@@ -56,11 +58,14 @@ export class ComputerLoads {
    * kept, named in its next order so that line stops answering them.
    */
   private readonly endedKept = new Map<string, string[]>();
+  /** The stops the person chose that each computer's next order carries. */
+  private readonly stops = new Map<string, Set<string>>();
+  private warned: ((computerId: string | null, warning?: LoadWarning) => void) | undefined;
 
   constructor(
     private readonly options: {
       local: Pick<LoadLine, "snapshot" | "reconsider" | "taskIds"> &
-        Partial<Pick<LoadLine, "endedRuns" | "endedKept">>;
+        Partial<Pick<LoadLine, "endedRuns" | "endedKept" | "warning" | "stopWarned">>;
       work: Pick<WorkDevices, "ask" | "inReach" | "takesCurrentWork" | "onWorkDevice">;
       overrides: (computerId: string) => string[];
       /** Tasks whose move off this computer waits: their waiting runs leave its line. */
@@ -187,6 +192,26 @@ export class ComputerLoads {
   }
 
   /**
+   * Hears what each line's latest reading or answer found past a memory limit,
+   * nothing when it found none; the computer is null for this one.
+   */
+  onWarning(listener: (computerId: string | null, warning?: LoadWarning) => void): void {
+    this.warned = listener;
+  }
+
+  /** Carries the person's choice to stop one run a warning named to the computer that runs it. */
+  stopWarned(computerId: string | null, key: string): void {
+    if (computerId === null) {
+      // A stop that fails leaves the run, which the next warning names again.
+      void this.options.local.stopWarned?.(key).catch(() => {});
+      return;
+    }
+    const stops = this.stops.get(computerId) ?? new Set<string>();
+    this.stops.set(computerId, stops.add(key));
+    void this.refresh(computerId, true);
+  }
+
+  /**
    * Called by the existing two-second resource feed, not a second sampling loop.
    * Resolves true once this order's reply is kept.
    */
@@ -197,6 +222,7 @@ export class ComputerLoads {
       this.localTasks = undefined;
       this.options.local.reconsider();
       this.keepLocalEnded();
+      this.warned?.(null, this.options.local.warning?.());
       return true;
     }
     const { work } = this.options;
@@ -214,8 +240,13 @@ export class ComputerLoads {
     try {
       const priorities = this.prioritiesFor(computerId);
       this.sentPriorities.set(computerId, priorities);
+      // Sent once: a choice that could not be delivered is asked again by the
+      // next warning, never carried out after the computer comes back.
+      const stop = [...(this.stops.get(computerId) ?? [])];
+      this.stops.delete(computerId);
       const request = work.ask(computerId, LOAD_ORDER, [
         {
+          ...(stop.length > 0 ? { stop } : {}),
           overrides: this.options.overrides(computerId),
           moving: this.options.moving(computerId),
           // Only tasks not at normal, so an order for a line of normal runs reads as before.
@@ -274,6 +305,9 @@ export class ComputerLoads {
     const snapshot = loadSnapshotSchema.parse(raw);
     this.kept.set(computerId, order);
     this.keepEnded(computerId, raw);
+    // Read on its own, so a warning this build cannot read never loses the reading.
+    const warning = loadWarningSchema.safeParse((raw as { warning?: unknown } | null)?.warning);
+    this.warned?.(computerId, warning.success ? warning.data : undefined);
     const waiters = this.waiting.get(computerId) ?? [];
     this.waiting.set(
       computerId,

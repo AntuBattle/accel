@@ -16,6 +16,7 @@ import {
   FSEVENTSD_AUTO_OFF_OP,
   FSEVENTSD_AUTO_RESTART_OP,
   FSEVENTSD_RESTART_OP,
+  STOP_WARNED_RUN_OP,
 } from "@shared/hostOps";
 import { withoutPlanStepsPanel } from "@shared/planStepsInBody";
 import { secretKeepFields } from "@shared/secrets";
@@ -515,10 +516,16 @@ function appearanceFor(appearance: unknown, unread: readonly string[]): unknown 
 
 export const FSEVENTSD_RESOURCE_READING = contractChange("fseventsd-resource-reading");
 export const FSEVENTSD_AUTO_RESTART = contractChange("fseventsd-auto-restart");
+export const LOAD_MEMORY_WARNING = contractChange("load-memory-warning");
 
-function withoutFseventsdAction<T>(actions: T, ops: readonly string[]): T {
+function withoutOps<T>(actions: T, ops: readonly string[]): T {
   if (!Array.isArray(actions)) return actions;
   return actions.filter((action) => !ops.includes(action?.effect?.op)) as T;
+}
+
+/** The host actions a view does not read, which its snapshot leaves out. */
+function unreadOps(reads: CardReads): string[] {
+  return [...unreadFseventsdOps(reads), ...(reads.memoryWarning ? [] : [STOP_WARNED_RUN_OP])];
 }
 
 function unreadFseventsdOps(reads: CardReads): string[] {
@@ -556,6 +563,8 @@ export type CardReads = {
   fseventsd?: boolean;
   /** Whether the view reads the automatic restart's op (`fseventsd-auto-restart.md`). */
   fseventsdAutomatic?: boolean;
+  /** Whether the view reads a memory warning's stop (`load-memory-warning.md`). */
+  memoryWarning?: boolean;
   /** Whether the view reads `kind: "replied"` and `cardId` on `Card.asked` (`CARD_ASKED_REPLIED`). */
   askedReplied?: boolean;
   modelEffort?: boolean;
@@ -595,7 +604,7 @@ export function legacyCardSnapshot(value: unknown, reads: CardReads): unknown {
       ...(!reads.planSteps && typeof card.body === "string"
         ? { body: withoutPlanStepsPanel(card.body) }
         : {}),
-      actions: withoutFseventsdAction(actions, unreadFseventsdOps(reads)),
+      actions: withoutOps(actions, unreadOps(reads)),
       ...(reads.updates ? { currentUpdateId, currentUpdateSeen } : {}),
       ...(reads.ended ? { ended } : {}),
       ...(reads.files && files
@@ -634,6 +643,7 @@ function readsEveryCardField(reads: CardReads): boolean {
     reads.planSteps === true &&
     reads.fseventsd === true &&
     reads.fseventsdAutomatic === true &&
+    reads.memoryWarning === true &&
     reads.askedReplied === true &&
     reads.modelEffort === true
   );
