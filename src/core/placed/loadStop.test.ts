@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   type CrewProcesses,
   computerIsShort,
-  LimitRules,
   type LimitReading,
+  LimitRules,
   type StopHold,
   stopUnits,
   unitKey,
