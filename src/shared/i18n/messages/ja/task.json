@@ -134,6 +134,7 @@
   "taskTimeNow": "現在",
   "taskTimeOverlap": "レーンは重なることがあるため、合計が全体より長くなることがあります。",
   "taskTimeSpanRead": "{from}〜{to}、{duration}",
+  "taskTimeStoppedAt": "{at} に停止",
   "taskTimeTitle": "このタスクの時間の使われ方",
   "taskTimeUnderMinute": "1分未満",
   "taskTimeWholeClosed": "作成から終了まで {duration}",

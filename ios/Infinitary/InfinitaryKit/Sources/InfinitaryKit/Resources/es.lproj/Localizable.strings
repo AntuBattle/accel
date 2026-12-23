@@ -7099,6 +7099,7 @@
 "taskTimeNow" = "Ahora";
 "taskTimeOverlap" = "Los carriles pueden solaparse, así que sus totales pueden sumar más que el total.";
 "taskTimeSpanRead" = "De %2$@ a %3$@, %1$@";
+"taskTimeStoppedAt" = "Detenido a las %1$@";
 "taskTimeTitle" = "En qué se fue el tiempo de esta tarea";
 "taskTimeUnderMinute" = "menos de 1 min";
 "taskTimeWholeClosed" = "%1$@ desde la creación hasta el cierre";

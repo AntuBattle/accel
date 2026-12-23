@@ -7349,6 +7349,7 @@ public enum PhoneMessages {
     public static func `taskTimeNow`() -> String { PhoneWords.format("taskTimeNow", []) }
     public static func `taskTimeOverlap`() -> String { PhoneWords.format("taskTimeOverlap", []) }
     public static func `taskTimeSpanRead`(`duration`: String, `from`: String, `to`: String) -> String { PhoneWords.format("taskTimeSpanRead", [`duration`, `from`, `to`]) }
+    public static func `taskTimeStoppedAt`(`at`: String) -> String { PhoneWords.format("taskTimeStoppedAt", [`at`]) }
     public static func `taskTimeTitle`() -> String { PhoneWords.format("taskTimeTitle", []) }
     public static func `taskTimeUnderMinute`() -> String { PhoneWords.format("taskTimeUnderMinute", []) }
     public static func `taskTimeWholeClosed`(`duration`: String) -> String { PhoneWords.format("taskTimeWholeClosed", [`duration`]) }
@@ -15049,6 +15050,7 @@ extension PhoneWords {
         "taskTimeNow": [],
         "taskTimeOverlap": [],
         "taskTimeSpanRead": ["duration", "from", "to"],
+        "taskTimeStoppedAt": ["at"],
         "taskTimeTitle": [],
         "taskTimeUnderMinute": [],
         "taskTimeWholeClosed": ["duration"],

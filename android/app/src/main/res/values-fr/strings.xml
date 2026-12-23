@@ -8327,6 +8327,7 @@
     <string name="taskTimeNow">Maintenant</string>
     <string name="taskTimeOverlap">Les couloirs peuvent se chevaucher, donc leurs totaux peuvent dépasser la durée totale.</string>
     <string name="taskTimeSpanRead">De %2$s à %3$s, %1$s</string>
+    <string name="taskTimeStoppedAt">Arrêté à %1$s</string>
     <string name="taskTimeTitle">Où est passé le temps de cette tâche</string>
     <string name="taskTimeUnderMinute">moins d’1 min</string>
     <string name="taskTimeWholeClosed">%1$s de la création à la clôture</string>

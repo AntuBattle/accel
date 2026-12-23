@@ -166,7 +166,14 @@ function keptRunSpans(events: TaskTimeSources["events"]): TimeRecordSpan[] {
         : [{ record: "heavy-run-wait" as const, from: run.joined, to: waitEnd }]),
       ...(run.admitted === undefined
         ? []
-        : [{ record: "heavy-run" as const, from: run.admitted, to: run.ended }]),
+        : [
+            {
+              record: "heavy-run" as const,
+              from: run.admitted,
+              to: run.ended,
+              ...(run.how === "stopped" ? { stopped: true as const } : {}),
+            },
+          ]),
     ];
   });
 }

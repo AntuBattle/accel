@@ -444,6 +444,61 @@ describe("a task's time, read from its records", () => {
     expect(minutesOf(time, "nothing-recorded")).toEqual([[0, 20]]);
   });
 
+  // The approved plan for stopping a run: "The task's Timeline shows a new ending, Stopped".
+  it("marks in Checks when the line stopped a run, and marks no other ending", () => {
+    const { tasks, setClock } = world();
+    setClock(0);
+    seedTask(tasks, {
+      id: "soundings",
+      title: "Take the soundings",
+      intent: { goal: "Take the soundings.", userWords: "Take the soundings for me." },
+      status: "idle",
+    });
+    const run = {
+      computer: null,
+      demand: { cpu: 2, memoryBytes: 2 * 1024 ** 3 },
+      readings: 3,
+      joined: at(10),
+    };
+    setClock(60);
+    tasks.keepLoadRuns([
+      {
+        taskId: "soundings",
+        run: {
+          ...run,
+          id: "5d2c1b0a-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+          how: "released",
+          admitted: at(10),
+          ended: at(20),
+        },
+      },
+      {
+        taskId: "soundings",
+        run: {
+          ...run,
+          id: "6e3d2c1b-0a9f-4b8c-9d7e-6f5a4b3c2d1e",
+          how: "stopped",
+          stopped: { why: "over-ask", usedBytes: 6 * 1024 ** 3 },
+          admitted: at(30),
+          ended: at(40),
+        },
+      },
+    ]);
+    const record = tasks.get("soundings");
+    if (!record) throw new Error("no record");
+    const time = taskTimeFrom({
+      record,
+      events: tasks.timeline("soundings"),
+      children: [],
+      observations: [],
+      turns: [],
+      runs: [],
+      runningTurnFrom: null,
+      now: at(90),
+    });
+    expect(time.lanes.flatMap((lane) => lane.stoppedAt ?? [])).toEqual([at(40)]);
+  });
+
   // The plan for outside request #457, part heavy-runs-kept: a run that ended
   // is kept on its task as timeline evidence, never an Activity row, and the
   // read takes it into Checks while it ran and Waiting in line while it waited.

@@ -8572,6 +8572,7 @@
     <string name="taskTimeNow">Сейчас</string>
     <string name="taskTimeOverlap">Дорожки могут перекрываться, поэтому их суммы могут превышать общее время.</string>
     <string name="taskTimeSpanRead">С %2$s до %3$s, %1$s</string>
+    <string name="taskTimeStoppedAt">Остановлено в %1$s</string>
     <string name="taskTimeTitle">Куда ушло время этой задачи</string>
     <string name="taskTimeUnderMinute">меньше 1 мин</string>
     <string name="taskTimeWholeClosed">%1$s от создания до закрытия</string>

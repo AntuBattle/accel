@@ -7837,6 +7837,7 @@
     <string name="taskTimeNow">現在</string>
     <string name="taskTimeOverlap">レーンは重なることがあるため、合計が全体より長くなることがあります。</string>
     <string name="taskTimeSpanRead">%2$s〜%3$s、%1$s</string>
+    <string name="taskTimeStoppedAt">%1$s に停止</string>
     <string name="taskTimeTitle">このタスクの時間の使われ方</string>
     <string name="taskTimeUnderMinute">1分未満</string>
     <string name="taskTimeWholeClosed">作成から終了まで %1$s</string>

@@ -7099,6 +7099,7 @@
 "taskTimeNow" = "Now";
 "taskTimeOverlap" = "Lanes can overlap, so their totals can add up to more than the whole.";
 "taskTimeSpanRead" = "%2$@ to %3$@, %1$@";
+"taskTimeStoppedAt" = "Stopped at %1$@";
 "taskTimeTitle" = "Where this task's time went";
 "taskTimeUnderMinute" = "under 1m";
 "taskTimeWholeClosed" = "%1$@ from created to closed";

@@ -7099,6 +7099,7 @@
 "taskTimeNow" = "Maintenant";
 "taskTimeOverlap" = "Les couloirs peuvent se chevaucher, donc leurs totaux peuvent dépasser la durée totale.";
 "taskTimeSpanRead" = "De %2$@ à %3$@, %1$@";
+"taskTimeStoppedAt" = "Arrêté à %1$@";
 "taskTimeTitle" = "Où est passé le temps de cette tâche";
 "taskTimeUnderMinute" = "moins d’1 min";
 "taskTimeWholeClosed" = "%1$@ de la création à la clôture";

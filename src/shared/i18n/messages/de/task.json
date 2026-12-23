@@ -136,6 +136,7 @@
   "taskTimeNow": "Jetzt",
   "taskTimeOverlap": "Bahnen können sich überschneiden, daher können ihre Summen mehr als die Gesamtzeit ergeben.",
   "taskTimeSpanRead": "{from} bis {to}, {duration}",
+  "taskTimeStoppedAt": "Gestoppt um {at}",
   "taskTimeTitle": "Wohin die Zeit dieser Aufgabe ging",
   "taskTimeUnderMinute": "unter 1 Min",
   "taskTimeWholeClosed": "{duration} von der Erstellung bis zum Abschluss",

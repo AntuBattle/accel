@@ -96,6 +96,20 @@
 .fm-task-timeline .bar[data-bar="nothing-recorded"] {
   border: 1px dashed var(--line-2);
 }
+.fm-task-timeline .stop {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  margin-inline-start: -3px;
+  background: var(--danger);
+}
+.fm-task-timeline .stopped {
+  margin-inline-start: 132px;
+  padding-inline: var(--space-2);
+  color: var(--danger);
+  font-size: var(--text-xs);
+}
 .fm-task-timeline .total {
   padding-inline-end: var(--space-1);
   color: var(--fg-2);

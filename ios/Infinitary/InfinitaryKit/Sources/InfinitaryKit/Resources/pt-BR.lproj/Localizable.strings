@@ -7099,6 +7099,7 @@
 "taskTimeNow" = "Agora";
 "taskTimeOverlap" = "As faixas podem se sobrepor, então os totais podem somar mais que o todo.";
 "taskTimeSpanRead" = "De %2$@ a %3$@, %1$@";
+"taskTimeStoppedAt" = "Interrompido às %1$@";
 "taskTimeTitle" = "Para onde foi o tempo desta tarefa";
 "taskTimeUnderMinute" = "menos de 1 min";
 "taskTimeWholeClosed" = "%1$@ da criação ao encerramento";

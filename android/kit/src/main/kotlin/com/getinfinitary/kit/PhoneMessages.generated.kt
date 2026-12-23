@@ -7349,6 +7349,7 @@ object PhoneMessages {
     fun `taskTimeNow`(): String = PhoneWords.format("taskTimeNow", listOf())
     fun `taskTimeOverlap`(): String = PhoneWords.format("taskTimeOverlap", listOf())
     fun `taskTimeSpanRead`(`duration`: String, `from`: String, `to`: String): String = PhoneWords.format("taskTimeSpanRead", listOf(`duration`, `from`, `to`))
+    fun `taskTimeStoppedAt`(`at`: String): String = PhoneWords.format("taskTimeStoppedAt", listOf(`at`))
     fun `taskTimeTitle`(): String = PhoneWords.format("taskTimeTitle", listOf())
     fun `taskTimeUnderMinute`(): String = PhoneWords.format("taskTimeUnderMinute", listOf())
     fun `taskTimeWholeClosed`(`duration`: String): String = PhoneWords.format("taskTimeWholeClosed", listOf(`duration`))

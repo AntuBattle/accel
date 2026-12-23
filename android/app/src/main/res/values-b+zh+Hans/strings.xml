@@ -7837,6 +7837,7 @@
     <string name="taskTimeNow">现在</string>
     <string name="taskTimeOverlap">各泳道可以重叠，所以合计可能多于总时长。</string>
     <string name="taskTimeSpanRead">%2$s 至 %3$s，%1$s</string>
+    <string name="taskTimeStoppedAt">%1$s 已停止</string>
     <string name="taskTimeTitle">这个任务的时间花在哪里</string>
     <string name="taskTimeUnderMinute">不到 1 分</string>
     <string name="taskTimeWholeClosed">从创建到关闭共 %1$s</string>

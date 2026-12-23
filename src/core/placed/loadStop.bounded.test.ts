@@ -30,6 +30,8 @@ describe("only a crew task's processes are ever signalled", () => {
     row(400, 100, 400),
     row(500, 1, 500),
     row(600, 100, 600),
+    // The captain's program left in a group whose leader ended.
+    row(800, 1, 799),
   ];
   const crew = {
     roots: new Map([
@@ -42,7 +44,7 @@ describe("only a crew task's processes are ever signalled", () => {
     self: 100,
   };
   // Never to be signalled whatever is arranged around them.
-  const NEVER = [50, 100, 200, 300, 500, 600];
+  const NEVER = [50, 100, 200, 300, 500, 600, 800];
 
   // Each of 4 more programs has any of 8 parents and either a group of its own
   // or its parent's, with no run, a waiting run or a running run on the first.
@@ -68,9 +70,15 @@ describe("only a crew task's processes are ever signalled", () => {
         taskId: "task-a",
         memoryBytes: 1,
         group: 1000,
+        started: "born-1000",
         running: true,
       };
-      const variants = first.group === 1000 ? [[], [held], [{ ...held, running: false }]] : [[]];
+      // Saved by an earlier app, their numbers since taken by the captain's programs.
+      const stale = [500, 799].map((group) => ({ ...held, group, started: "born-before" }));
+      const variants =
+        first.group === 1000
+          ? [[], [held], [{ ...held, running: false }], stale, [held, ...stale]]
+          : [stale];
       for (const holds of variants) {
         tables++;
         for (const unit of stopUnits(rows, holds, crew))
@@ -104,7 +112,8 @@ describe("only a crew task's processes are ever signalled", () => {
       at && at.pid !== 100;
       at = rows.find((each) => each.pid === at?.parent)
     ) {
-      if (holds.some((hold) => hold.group === at?.group)) return true;
+      if (holds.some((hold) => hold.started !== "born-before" && hold.group === at?.group))
+        return true;
       if (at.pid === 300) return false;
       if (at.pid === 200 || at.pid === 400 || at.pid === 600) return true;
     }
@@ -118,9 +127,10 @@ describe("the limits over successive readings", () => {
     taskId: "task-a",
     memoryBytes: GIB,
     group: 401,
+    started: "born-401",
     running: true,
   };
-  const OTHER: StopHold = { ...RUN, id: "other", group: 402 };
+  const OTHER: StopHold = { ...RUN, id: "other", group: 402, started: "born-402" };
   const crew = { roots: new Map([[400, "task-a"]]), protected: new Set<number>(), self: 100 };
   type Kind = "calm" | "grown" | "short" | "both" | "missing" | "old";
   const memory = (short: boolean): ResourceMemory => ({
