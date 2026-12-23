@@ -206,8 +206,8 @@ describe("what a signal may reach", () => {
   it("leaves the app, agent sessions, the first mate's and unowned programs out", () => {
     const rows = [
       ...APP,
-      // An agent session in the app's own group, and the first mate's shell.
-      row(200, 100, 50, 4 * GIB),
+      // A task's agent session, leading a group of its own, and the first mate's shell.
+      row(200, 100, 200, 4 * GIB),
       row(300, 100, 300, 4 * GIB),
       // A detached program whose parents are gone, and the captain's.
       row(700, 1, 700, 4 * GIB),
