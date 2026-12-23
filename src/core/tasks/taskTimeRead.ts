@@ -3,10 +3,10 @@ import { checkSnapshotSchema, checkSnapshotSummary } from "@shared/checkSnapshot
 import type { LoadRun } from "@shared/load";
 import { typedFailureOf } from "@shared/plainProblem";
 import {
-  type TaskTimeStop,
   RECORD_LANE,
   type TaskTime,
   type TaskTimeSpan,
+  type TaskTimeStop,
   type TimeRecordSpan,
   taskTimeOf,
 } from "@shared/taskTime";
