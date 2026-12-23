@@ -1,6 +1,7 @@
 {
   "memoryWarningAsked": "要求",
   "memoryWarningCritical": "{computer} がメモリ圧迫の危険な状態を報告しています。",
+  "memoryWarningFree": "{computer} の空きメモリは {total} 中 {available} です。",
   "memoryWarningGrew": "{seconds} 秒で {size}",
   "memoryWarningGrowth": "増加",
   "memoryWarningJustSeen": "検出直後",
@@ -12,13 +13,13 @@
   "memoryWarningOthersHeading": "メモリを多く使っている他のプログラム",
   "memoryWarningOver": "{task}（{program}）の使用量は {used} で、要求した {asked} を {limit} 以上超えています。",
   "memoryWarningProgram": "プログラム",
-  "memoryWarningRunsHeading": "クルーの使用状況",
+  "memoryWarningRunsHeading": "乗組員の使用状況",
   "memoryWarningShort": "{computer} の空きメモリは {total} 中 {available} で、確保すべき {floor} を下回っています。",
   "memoryWarningStop": "{task} を停止：{program}",
   "memoryWarningTask": "タスク",
   "memoryWarningTitle": "{computer} のメモリ警告",
   "memoryWarningUnknownProgram": "不明なプログラム",
-  "memoryWarningWayAsk": "ファーストメイトに、タスクがより多くのメモリを申告するか漏れを直すよう頼みます。",
+  "memoryWarningWayAsk": "一等航海士に、タスクがより多くのメモリを申告するか漏れを直すよう頼みます。",
   "memoryWarningWayClose": "不要な他のプログラムを閉じます。",
   "memoryWarningWayStop": "ボタンで実行を 1 つ停止します。停止するのはその実行だけで、理由も伝えられます。",
   "memoryWarningWays": "対処方法"

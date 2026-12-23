@@ -2691,6 +2691,7 @@ localYesWaitingOn	computer
 localYesWhy		
 memoryWarningAsked		
 memoryWarningCritical	computer	
+memoryWarningFree	available,computer,total	
 memoryWarningGrew	seconds,size	
 memoryWarningGrowth		
 memoryWarningJustSeen		

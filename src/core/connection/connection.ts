@@ -819,7 +819,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         planSteps: listsChange(hello.changes, PLAN_STEPS_IN_BODY),
         fseventsd: listsChange(hello.changes, FSEVENTSD_RESOURCE_READING),
         fseventsdAutomatic: listsChange(hello.changes, FSEVENTSD_AUTO_RESTART),
-        memoryWarning: listsChange(hello.changes, LOAD_MEMORY_WARNING),
+        memoryWarning:
+          isPhoneSystem(hello.system) || listsChange(hello.changes, LOAD_MEMORY_WARNING),
         modelEffort:
           isPhoneSystem(hello.system) || listsChange(hello.changes, FIRSTMATE_CARD_EFFORT),
         askedReplied: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_ASKED_REPLIED),

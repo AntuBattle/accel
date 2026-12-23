@@ -3107,6 +3107,7 @@
     <string name="localYesWhy">Votre organisation demande un accord sur cet ordinateur avant qu’un autre appareil le pilote.</string>
     <string name="memoryWarningAsked">Demandée</string>
     <string name="memoryWarningCritical">%1$s signale une pression mémoire critique.</string>
+    <string name="memoryWarningFree">%2$s a %1$s de mémoire libre sur %3$s.</string>
     <string name="memoryWarningGrew">%2$s en %1$s s</string>
     <string name="memoryWarningGrowth">Croissance</string>
     <string name="memoryWarningJustSeen">à peine vu</string>

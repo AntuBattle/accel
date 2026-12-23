@@ -3107,6 +3107,7 @@
     <string name="localYesWhy">Sua organização pede uma permissão neste computador antes que outro dispositivo o controle.</string>
     <string name="memoryWarningAsked">Pedida</string>
     <string name="memoryWarningCritical">%1$s indica pressão crítica de memória.</string>
+    <string name="memoryWarningFree">%2$s tem %1$s de %3$s de memória livre.</string>
     <string name="memoryWarningGrew">%2$s em %1$s s</string>
     <string name="memoryWarningGrowth">Crescimento</string>
     <string name="memoryWarningJustSeen">acabou de aparecer</string>

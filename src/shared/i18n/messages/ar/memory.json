@@ -1,6 +1,7 @@
 {
   "memoryWarningAsked": "المطلوب",
   "memoryWarningCritical": "يبلّغ {computer} عن ضغط حرج على الذاكرة.",
+  "memoryWarningFree": "الذاكرة الحرة على {computer} هي {available} من {total}.",
   "memoryWarningGrew": "{size} خلال {seconds} ث",
   "memoryWarningGrowth": "الزيادة",
   "memoryWarningJustSeen": "رُصد للتو",
@@ -18,7 +19,7 @@
   "memoryWarningTask": "المهمة",
   "memoryWarningTitle": "تحذير الذاكرة على {computer}",
   "memoryWarningUnknownProgram": "برنامج غير معروف",
-  "memoryWarningWayAsk": "اطلب من الضابط الأول أن تعلن المهمة ذاكرة أكثر أو أن تصلح التسرب.",
+  "memoryWarningWayAsk": "اطلب من نائب القبطان أن تعلن المهمة ذاكرة أكثر أو أن تصلح التسرب.",
   "memoryWarningWayClose": "أغلق البرامج الأخرى التي لا تحتاج إليها.",
   "memoryWarningWayStop": "أوقف تشغيلًا واحدًا بزرّه. ينتهي ذلك التشغيل وحده ويُبلَّغ بالسبب.",
   "memoryWarningWays": "الحلول"

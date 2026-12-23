@@ -2506,6 +2506,7 @@
   {"said":{"m":"localYesWhy"},"words":"Your organization asks for a yes on this computer before another device drives it."},
   {"said":{"m":"memoryWarningAsked"},"words":"Asked for"},
   {"said":{"m":"memoryWarningCritical","a":{"computer":"‹computer›"}},"words":"‹computer› reports critical memory pressure."},
+  {"said":{"m":"memoryWarningFree","a":{"available":"‹available›","computer":"‹computer›","total":"‹total›"}},"words":"‹computer› has ‹available› of ‹total› memory free."},
   {"said":{"m":"memoryWarningGrew","a":{"seconds":"‹seconds›","size":"‹size›"}},"words":"‹size› in ‹seconds› s"},
   {"said":{"m":"memoryWarningGrowth"},"words":"Growth"},
   {"said":{"m":"memoryWarningJustSeen"},"words":"just seen"},

@@ -1,9 +1,9 @@
 import { escapeHtml } from "@shared/cardBodyMarkup";
 import type { Card } from "@shared/cards";
-import { STOP_WARNED_RUN_OP } from "@shared/hostOps";
+import { MEMORY_LIMIT_CARD, STOP_WARNED_RUN_OP } from "@shared/hostOps";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import type { LoadWarning } from "@shared/load";
+import { LOAD_STOP_REASONS, type LoadStopReason, type LoadWarning } from "@shared/load";
 import { z } from "zod";
 import { RUN_LIMIT_BYTES, shortFloorBytes } from "./loadStop";
 
@@ -16,7 +16,6 @@ import { RUN_LIMIT_BYTES, shortFloorBytes } from "./loadStop";
 type CardInput = Omit<Card, "author" | "priority" | "status" | "createdAt" | "replies">;
 type ComputerId = string | null;
 
-const ID_PREFIX = "memory-warning:";
 /** Stop buttons beside Keep running: a card offers at most three choices. */
 const STOP_BUTTONS = 2;
 /** How long readings must find nothing before the card is taken down, so one low reading does not flap it. */
@@ -27,7 +26,8 @@ export const STOP_SETTLE_MS = 20_000;
 const warnedRunArgSchema = z.object({
   card: z.string(),
   computerId: z.string().nullable(),
-  keys: z.record(z.string(), z.string()),
+  /** Each stop button's run, and the limit the card showed it past. */
+  stops: z.record(z.string(), z.object({ key: z.string(), why: z.enum(LOAD_STOP_REASONS) })),
 });
 
 type Episode = {
@@ -52,7 +52,7 @@ export class MemoryWarningCards {
       chosen: (id: string) => string | undefined;
       task: (taskId: string) => MemoryWarningTask;
       computerName: (computerId: ComputerId) => string;
-      stop: (computerId: ComputerId, key: string) => void;
+      stop: (computerId: ComputerId, key: string, why: LoadStopReason) => void;
       now?: () => number;
       clock?: () => number;
     },
@@ -61,7 +61,8 @@ export class MemoryWarningCards {
   /** A card from before this start has no line behind it: its buttons would name nothing. */
   restore(cards: Iterable<Card>): void {
     for (const card of cards)
-      if (card.author === "host" && card.id.startsWith(ID_PREFIX)) this.options.withdraw(card.id);
+      if (card.author === "host" && card.id.startsWith(MEMORY_LIMIT_CARD))
+        this.options.withdraw(card.id);
   }
 
   observe(computerId: ComputerId, warning: LoadWarning | undefined): void {
@@ -94,7 +95,7 @@ export class MemoryWarningCards {
     if (episode?.shown === shown) return;
     const id =
       episode?.id ??
-      `${ID_PREFIX}${computerId ?? "home"}:${(this.options.clock ?? Date.now)()}:${++this.raised}`;
+      `${MEMORY_LIMIT_CARD}${computerId ?? "home"}:${(this.options.clock ?? Date.now)()}:${++this.raised}`;
     this.episodes.set(computerId, {
       id,
       shown,
@@ -112,10 +113,10 @@ export class MemoryWarningCards {
     }
     const parsed = warnedRunArgSchema.safeParse(raw);
     if (!parsed.success) return;
-    const { card, computerId, keys } = parsed.data;
+    const { card, computerId, stops } = parsed.data;
     const chosen = this.options.chosen(card);
-    const key = chosen === undefined ? undefined : keys[chosen];
-    if (key !== undefined) this.options.stop(computerId, key);
+    const stop = chosen === undefined ? undefined : stops[chosen];
+    if (stop) this.options.stop(computerId, stop.key, stop.why);
   }
 
   private card(id: string, computerId: ComputerId, warning: LoadWarning): CardInput {
@@ -126,16 +127,7 @@ export class MemoryWarningCards {
     const limit = size(RUN_LIMIT_BYTES);
     const why = [
       ...(warning.critical ? [m.memoryWarningCritical({ computer })] : []),
-      ...(warning.short && warning.availableBytes !== undefined
-        ? [
-            m.memoryWarningShort({
-              computer,
-              available: size(warning.availableBytes),
-              total: size(warning.totalBytes),
-              floor: size(shortFloorBytes(warning.totalBytes)),
-            }),
-          ]
-        : []),
+      ...freeMemory(computer, warning),
       ...warning.runs.flatMap((run) =>
         run.over && run.declaredBytes !== undefined
           ? [
@@ -188,7 +180,16 @@ export class MemoryWarningCards {
           )
           .join("")}</ul>`
       : "";
-    const stoppable = warning.runs.slice(0, STOP_BUTTONS);
+    // A run within its ask is offered only while the computer itself is short. Its
+    // button is named by the run, so a press on an older drawing never reaches another.
+    const stoppable = warning.runs
+      .filter((run) => run.over || warning.short)
+      .slice(0, STOP_BUTTONS)
+      .map((run) => ({
+        run,
+        action: `stop-${run.key}`,
+        why: (run.over ? "over-ask" : "memory-short") satisfies LoadStopReason,
+      }));
     const ways = [
       ...(stoppable.length ? [m.memoryWarningWayStop()] : []),
       ...(warning.short ? [m.memoryWarningWayClose()] : []),
@@ -198,7 +199,9 @@ export class MemoryWarningCards {
     const arg = JSON.stringify({
       card: id,
       computerId,
-      keys: Object.fromEntries(stoppable.map((run, at) => [`stop-${at + 1}`, run.key])),
+      stops: Object.fromEntries(
+        stoppable.map(({ run, action, why }) => [action, { key: run.key, why }]),
+      ),
     });
     return {
       id,
@@ -206,8 +209,8 @@ export class MemoryWarningCards {
       title: m.memoryWarningTitle({ computer }),
       body,
       actions: [
-        ...stoppable.map((run, at) => ({
-          id: `stop-${at + 1}`,
+        ...stoppable.map(({ run, action }) => ({
+          id: action,
           label: m.memoryWarningStop({
             task: taskName(run.taskId),
             program: program(run.program),
@@ -218,6 +221,17 @@ export class MemoryWarningCards {
       ],
     };
   }
+}
+
+/** How much memory is free, said as a shortage only when it is under the floor. */
+function freeMemory(computer: string, warning: LoadWarning): string[] {
+  const { availableBytes, totalBytes } = warning;
+  if (availableBytes === undefined) return [];
+  const facts = { computer, available: size(availableBytes), total: size(totalBytes) };
+  const floor = shortFloorBytes(totalBytes);
+  return warning.short && availableBytes < floor
+    ? [m.memoryWarningShort({ ...facts, floor: size(floor) })]
+    : [m.memoryWarningFree(facts)];
 }
 
 function size(bytes: number): string {

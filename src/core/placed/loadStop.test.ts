@@ -13,7 +13,7 @@ import {
 import type { ProcessReading } from "./processResources";
 
 // The captain: "a warning and not an automatic kill ... what is taking up memory".
-// INF-79's approved plan, part 1, sets the two limits and what a stop may reach.
+// INA-79's approved plan, part 1, sets the two limits and what a stop may reach.
 const GIB = 1024 ** 3;
 const MIB = 1024 ** 2;
 // The computer the crash was on: 31 GiB installed, so 1.55 GiB is the floor.

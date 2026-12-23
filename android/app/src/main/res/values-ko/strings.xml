@@ -2158,7 +2158,7 @@
     <string name="feedComputerWorkOn">%1$s 컴퓨터가 다시 작업을 맡을 수 있어요.%2$s</string>
     <string name="feedContainerFinished">완료: 하위 작업이 모두 끝났어요</string>
     <string name="feedContainerStopped">중지: 하위 작업이 하나도 진행되지 않았어요</string>
-    <string name="feedCrewCommandStopped">%1$sGB를 사용하던 크루 명령을 중지했습니다</string>
+    <string name="feedCrewCommandStopped">%1$sGB를 사용하던 선원 명령을 중지했습니다</string>
     <string name="feedDeliveryBatched">일괄 끌어오기 요청</string>
     <string name="feedDeliveryInPlace">그 자리에서 만듦</string>
     <string name="feedDeliveryLocal">로컬에서 병합</string>
@@ -2901,6 +2901,7 @@
     <string name="localYesWhy">조직에서 다른 기기가 이 컴퓨터를 조작하기 전에 이 컴퓨터에서 허용을 받도록 하고 있어요.</string>
     <string name="memoryWarningAsked">요청</string>
     <string name="memoryWarningCritical">%1$s에서 심각한 메모리 압박이 보고되었습니다.</string>
+    <string name="memoryWarningFree">%2$s의 여유 메모리는 %3$s 중 %1$s입니다.</string>
     <string name="memoryWarningGrew">%1$s초 동안 %2$s</string>
     <string name="memoryWarningGrowth">증가</string>
     <string name="memoryWarningJustSeen">방금 확인</string>
@@ -2912,13 +2913,13 @@
     <string name="memoryWarningOthersHeading">메모리를 가장 많이 쓰는 다른 프로그램</string>
     <string name="memoryWarningOver">%4$s(%3$s)이(가) %5$s를 사용 중입니다. 요청한 %1$s보다 %2$s 넘게 많습니다.</string>
     <string name="memoryWarningProgram">프로그램</string>
-    <string name="memoryWarningRunsHeading">크루의 사용 현황</string>
+    <string name="memoryWarningRunsHeading">선원들의 사용 현황</string>
     <string name="memoryWarningShort">%2$s의 여유 메모리는 %4$s 중 %1$s로, 남겨 두어야 할 %3$s보다 적습니다.</string>
     <string name="memoryWarningStop">%2$s 중지: %1$s</string>
     <string name="memoryWarningTask">작업</string>
     <string name="memoryWarningTitle">%1$s의 메모리 경고</string>
     <string name="memoryWarningUnknownProgram">알 수 없는 프로그램</string>
-    <string name="memoryWarningWayAsk">일등 항해사에게 작업이 메모리를 더 선언하거나 누수를 고치게 해 달라고 요청합니다.</string>
+    <string name="memoryWarningWayAsk">일등항해사에게 작업이 메모리를 더 선언하거나 누수를 고치게 해 달라고 요청합니다.</string>
     <string name="memoryWarningWayClose">필요 없는 다른 프로그램을 닫습니다.</string>
     <string name="memoryWarningWayStop">버튼으로 실행 하나를 중지합니다. 그 실행만 끝나며 이유가 전달됩니다.</string>
     <string name="memoryWarningWays">해결 방법</string>

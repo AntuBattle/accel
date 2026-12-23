@@ -22323,8 +22323,8 @@ ${events}` : prompt;
            * (`load-ended-runs.md`), which it then stops answering.
            */
           endedKept: array(string().uuid()).optional(),
-          /** Keys from that computer's warning that the person chose to stop. */
-          stop: array(string().min(1)).optional()
+          /** The runs from that computer's warning that the person chose to stop. */
+          stop: array(object({ key: string().min(1), why: _enum(LOAD_STOP_REASONS) })).optional()
         })
       ]),
       response: loadSnapshotSchema.extend({

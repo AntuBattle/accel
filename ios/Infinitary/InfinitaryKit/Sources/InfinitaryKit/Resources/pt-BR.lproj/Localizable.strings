@@ -2589,6 +2589,7 @@
 "localYesWhy" = "Sua organização pede uma permissão neste computador antes que outro dispositivo o controle.";
 "memoryWarningAsked" = "Pedida";
 "memoryWarningCritical" = "%1$@ indica pressão crítica de memória.";
+"memoryWarningFree" = "%2$@ tem %1$@ de %3$@ de memória livre.";
 "memoryWarningGrew" = "%2$@ em %1$@ s";
 "memoryWarningGrowth" = "Crescimento";
 "memoryWarningJustSeen" = "acabou de aparecer";

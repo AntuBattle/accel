@@ -206,8 +206,10 @@ export const loadOrders = {
          * (`load-ended-runs.md`), which it then stops answering.
          */
         endedKept: z.array(z.string().uuid()).optional(),
-        /** Keys from that computer's warning that the person chose to stop. */
-        stop: z.array(z.string().min(1)).optional(),
+        /** The runs from that computer's warning that the person chose to stop. */
+        stop: z
+          .array(z.object({ key: z.string().min(1), why: z.enum(LOAD_STOP_REASONS) }))
+          .optional(),
       }),
     ]),
     response: loadSnapshotSchema.extend({

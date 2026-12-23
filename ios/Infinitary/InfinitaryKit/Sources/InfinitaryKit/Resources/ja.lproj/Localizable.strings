@@ -1921,7 +1921,7 @@
 "feedComputerWorkOn" = "%1$@ が再び作業を引き受けられるようになりました。%2$@";
 "feedContainerFinished" = "完了：配下の作業はすべて終わりました";
 "feedContainerStopped" = "停止：配下の作業はどれも進みませんでした";
-"feedCrewCommandStopped" = "%1$@ GB を使っていたクルーのコマンドを停止しました";
+"feedCrewCommandStopped" = "%1$@ GB を使っていた乗組員のコマンドを停止しました";
 "feedDeliveryBatched" = "一括プルリクエスト";
 "feedDeliveryInPlace" = "その場で作成";
 "feedDeliveryLocal" = "ローカルでマージ";
@@ -2589,6 +2589,7 @@
 "localYesWhy" = "組織の設定により、ほかのデバイスがこのコンピューターを操作する前に、このコンピューターでの許可が必要です。";
 "memoryWarningAsked" = "要求";
 "memoryWarningCritical" = "%1$@ がメモリ圧迫の危険な状態を報告しています。";
+"memoryWarningFree" = "%2$@ の空きメモリは %3$@ 中 %1$@ です。";
 "memoryWarningGrew" = "%1$@ 秒で %2$@";
 "memoryWarningGrowth" = "増加";
 "memoryWarningJustSeen" = "検出直後";
@@ -2600,13 +2601,13 @@
 "memoryWarningOthersHeading" = "メモリを多く使っている他のプログラム";
 "memoryWarningOver" = "%4$@（%3$@）の使用量は %5$@ で、要求した %1$@ を %2$@ 以上超えています。";
 "memoryWarningProgram" = "プログラム";
-"memoryWarningRunsHeading" = "クルーの使用状況";
+"memoryWarningRunsHeading" = "乗組員の使用状況";
 "memoryWarningShort" = "%2$@ の空きメモリは %4$@ 中 %1$@ で、確保すべき %3$@ を下回っています。";
 "memoryWarningStop" = "%2$@ を停止：%1$@";
 "memoryWarningTask" = "タスク";
 "memoryWarningTitle" = "%1$@ のメモリ警告";
 "memoryWarningUnknownProgram" = "不明なプログラム";
-"memoryWarningWayAsk" = "ファーストメイトに、タスクがより多くのメモリを申告するか漏れを直すよう頼みます。";
+"memoryWarningWayAsk" = "一等航海士に、タスクがより多くのメモリを申告するか漏れを直すよう頼みます。";
 "memoryWarningWayClose" = "不要な他のプログラムを閉じます。";
 "memoryWarningWayStop" = "ボタンで実行を 1 つ停止します。停止するのはその実行だけで、理由も伝えられます。";
 "memoryWarningWays" = "対処方法";

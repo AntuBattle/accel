@@ -780,7 +780,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     // The approved heavy-run plan sets a run's limit at its declaration plus 3 GB.
     RUN_LIMIT_BYTES: {
       rests: "consent",
-      way: "the run is stopped in words naming what it used and declared; declare more or fix the leak and run it again",
+      way: "the person is warned, naming what the run used and declared, and may stop it; declare more or fix the leak and run it again",
     },
   },
   "src/core/placed/loadEnded.ts": {

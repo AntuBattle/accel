@@ -2589,6 +2589,7 @@
 "localYesWhy" = "Ваша организация требует согласия на этом компьютере, прежде чем им будет управлять другое устройство.";
 "memoryWarningAsked" = "Запрошено";
 "memoryWarningCritical" = "%1$@ сообщает о критической нехватке памяти.";
+"memoryWarningFree" = "На %2$@ свободно %1$@ из %3$@ памяти.";
 "memoryWarningGrew" = "%2$@ за %1$@ с";
 "memoryWarningGrowth" = "Рост";
 "memoryWarningJustSeen" = "только замечено";
@@ -2600,13 +2601,13 @@
 "memoryWarningOthersHeading" = "Другие программы, занимающие больше всего памяти";
 "memoryWarningOver" = "%4$@ (%3$@) занимает %5$@: более чем на %2$@ сверх запрошенных %1$@.";
 "memoryWarningProgram" = "Программа";
-"memoryWarningRunsHeading" = "Что занимает команда";
+"memoryWarningRunsHeading" = "Что занимает экипаж";
 "memoryWarningShort" = "На %2$@ свободно %1$@ из %4$@ памяти, меньше положенных %3$@.";
 "memoryWarningStop" = "Остановить %2$@: %1$@";
 "memoryWarningTask" = "Задача";
 "memoryWarningTitle" = "Предупреждение о памяти на %1$@";
 "memoryWarningUnknownProgram" = "неизвестная программа";
-"memoryWarningWayAsk" = "Попросите старшего помощника, чтобы задача объявила больше памяти или устранила утечку.";
+"memoryWarningWayAsk" = "Попросите старпома, чтобы задача объявила больше памяти или устранила утечку.";
 "memoryWarningWayClose" = "Закройте другие ненужные программы.";
 "memoryWarningWayStop" = "Остановите один запуск его кнопкой. Завершится только он, и ему сообщат причину.";
 "memoryWarningWays" = "Что можно сделать";

@@ -88,7 +88,7 @@
   "feedComputerWorkOn": "{name} có thể nhận công việc trở lại.{where}",
   "feedContainerFinished": "Xong: mọi mục bên dưới đã hoàn tất",
   "feedContainerStopped": "Đã dừng: không có mục nào bên dưới tiếp tục",
-  "feedCrewCommandStopped": "Bạn đã dừng một lệnh của đội đang dùng {used} GB",
+  "feedCrewCommandStopped": "Bạn đã dừng một lệnh của thủy thủ đoàn đang dùng {used} GB",
   "feedDeliveryBatched": "pull request theo lô",
   "feedDeliveryInPlace": "xây dựng tại chỗ",
   "feedDeliveryLocal": "gộp cục bộ",

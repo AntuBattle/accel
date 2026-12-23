@@ -16,6 +16,7 @@ import {
   type LoadRun,
   type LoadSnapshot,
   type LoadStop,
+  type LoadStopReason,
   type LoadWarning,
   loadDemandSchema,
   loadOrders,
@@ -647,14 +648,14 @@ export class LoadLine {
    * Stops the one run or command the person chose from a warning. It is named by
    * what proves its identity, so one that has ended stops nothing.
    */
-  async stopWarned(key: string): Promise<void> {
+  async stopWarned(key: string, why: LoadStopReason): Promise<void> {
     this.check();
     const rows = await (this.options.processes ?? readProcesses)();
     this.check();
     if (rows === null) return;
     const unit = unitNamed(stopUnits(rows, this.stopHolds(), this.crew()), key);
     if (!unit) return;
-    await this.runCalls.stop({ why: this.warnings.why(unit), unit });
+    await this.runCalls.stop({ why, unit });
   }
 
   /** Reads this pass's table against the memory limits and keeps what the warning names. */
@@ -1714,7 +1715,7 @@ export function workLoadLine(
       // instead of riding every two-second answer to it.
       if (request.endedKept) line.endedKept(request.endedKept);
       // A run that cannot be stopped now stays in the warning, which asks the person again.
-      for (const key of request.stop ?? []) void line.stopWarned(key).catch(() => {});
+      for (const { key, why } of request.stop ?? []) void line.stopWarned(key, why).catch(() => {});
       line.reconsider();
       const warning = line.warning();
       return {

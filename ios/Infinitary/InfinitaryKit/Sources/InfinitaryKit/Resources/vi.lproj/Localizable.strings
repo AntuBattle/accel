@@ -1921,7 +1921,7 @@
 "feedComputerWorkOn" = "%1$@ có thể nhận công việc trở lại.%2$@";
 "feedContainerFinished" = "Xong: mọi mục bên dưới đã hoàn tất";
 "feedContainerStopped" = "Đã dừng: không có mục nào bên dưới tiếp tục";
-"feedCrewCommandStopped" = "Bạn đã dừng một lệnh của đội đang dùng %1$@ GB";
+"feedCrewCommandStopped" = "Bạn đã dừng một lệnh của thủy thủ đoàn đang dùng %1$@ GB";
 "feedDeliveryBatched" = "pull request theo lô";
 "feedDeliveryInPlace" = "xây dựng tại chỗ";
 "feedDeliveryLocal" = "gộp cục bộ";
@@ -2589,6 +2589,7 @@
 "localYesWhy" = "Tổ chức của bạn yêu cầu sự đồng ý trên máy tính này trước khi thiết bị khác điều khiển nó.";
 "memoryWarningAsked" = "Đã yêu cầu";
 "memoryWarningCritical" = "%1$@ báo áp lực bộ nhớ ở mức nghiêm trọng.";
+"memoryWarningFree" = "%2$@ còn trống %1$@ trên %3$@ bộ nhớ.";
 "memoryWarningGrew" = "%2$@ trong %1$@ giây";
 "memoryWarningGrowth" = "Mức tăng";
 "memoryWarningJustSeen" = "vừa thấy";
@@ -2600,13 +2601,13 @@
 "memoryWarningOthersHeading" = "Các chương trình khác dùng nhiều bộ nhớ nhất";
 "memoryWarningOver" = "%4$@ (%3$@) đang dùng %5$@: hơn mức %1$@ đã yêu cầu trên %2$@.";
 "memoryWarningProgram" = "Chương trình";
-"memoryWarningRunsHeading" = "Đội đang dùng những gì";
+"memoryWarningRunsHeading" = "Thủy thủ đoàn đang dùng những gì";
 "memoryWarningShort" = "%2$@ còn trống %1$@ trên %4$@ bộ nhớ, dưới mức %3$@ cần giữ.";
 "memoryWarningStop" = "Dừng %2$@: %1$@";
-"memoryWarningTask" = "Nhiệm vụ";
+"memoryWarningTask" = "Tác vụ";
 "memoryWarningTitle" = "Cảnh báo bộ nhớ trên %1$@";
 "memoryWarningUnknownProgram" = "chương trình không rõ";
-"memoryWarningWayAsk" = "Nhờ thuyền phó yêu cầu nhiệm vụ khai báo thêm bộ nhớ hoặc sửa chỗ rò rỉ.";
+"memoryWarningWayAsk" = "Nhờ thuyền phó yêu cầu tác vụ khai báo thêm bộ nhớ hoặc sửa chỗ rò rỉ.";
 "memoryWarningWayClose" = "Đóng các chương trình khác bạn không cần.";
 "memoryWarningWayStop" = "Dừng một lượt chạy bằng nút của nó. Chỉ lượt đó kết thúc và được cho biết lý do.";
 "memoryWarningWays" = "Cách xử lý";

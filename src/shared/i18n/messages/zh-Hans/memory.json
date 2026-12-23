@@ -1,6 +1,7 @@
 {
   "memoryWarningAsked": "申请量",
   "memoryWarningCritical": "{computer} 报告内存压力已达严重程度。",
+  "memoryWarningFree": "{computer} 共 {total} 内存，还剩 {available}。",
   "memoryWarningGrew": "{seconds} 秒内 {size}",
   "memoryWarningGrowth": "增长",
   "memoryWarningJustSeen": "刚发现",
@@ -12,7 +13,7 @@
   "memoryWarningOthersHeading": "占用内存最多的其他程序",
   "memoryWarningOver": "{task}（{program}）占用 {used}：比申请的 {asked} 多出超过 {limit}。",
   "memoryWarningProgram": "程序",
-  "memoryWarningRunsHeading": "团队占用情况",
+  "memoryWarningRunsHeading": "船员占用情况",
   "memoryWarningShort": "{computer} 共 {total} 内存，仅剩 {available}，低于应保留的 {floor}。",
   "memoryWarningStop": "停止 {task}：{program}",
   "memoryWarningTask": "任务",

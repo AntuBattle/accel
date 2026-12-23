@@ -88,7 +88,7 @@
   "feedComputerWorkOn": "{name} が再び作業を引き受けられるようになりました。{where}",
   "feedContainerFinished": "完了：配下の作業はすべて終わりました",
   "feedContainerStopped": "停止：配下の作業はどれも進みませんでした",
-  "feedCrewCommandStopped": "{used} GB を使っていたクルーのコマンドを停止しました",
+  "feedCrewCommandStopped": "{used} GB を使っていた乗組員のコマンドを停止しました",
   "feedDeliveryBatched": "一括プルリクエスト",
   "feedDeliveryInPlace": "その場で作成",
   "feedDeliveryLocal": "ローカルでマージ",
