@@ -256330,9 +256330,7 @@ ${startersHtml()}`;
     /** Its spans, oldest first, each overlap within the lane joined into one. */
     spans: array(taskTimeSpanSchema),
     /** The sum of its spans, in milliseconds. */
-    totalMs: number().nonnegative(),
-    /** When a run in this lane ended Stopped, oldest first; joined spans keep no ending of their own. */
-    stoppedAt: array(number()).optional()
+    totalMs: number().nonnegative()
   });
   const taskTimeSchema = strictObject({
     /** When the task was created. */
@@ -256343,6 +256341,10 @@ ${startersHtml()}`;
     open: boolean(),
     /** Every lane, in `TASK_TIME_LANES` order, empty ones included. */
     lanes: array(taskTimeLaneSchema)
+  });
+  const taskTimeStopSchema = object({
+    lane: _enum(TASK_TIME_LANES),
+    at: number()
   });
   const WAITING_FOR_PREREQUISITES = "Waiting for prerequisites";
   function stepWaitsOnWork(task) {
@@ -257402,6 +257404,12 @@ ${startersHtml()}`;
      * went"). Absent from an older home.
      */
     time: taskTimeSchema.optional(),
+    /**
+     * When the line stopped a run in one of `time`'s lanes, oldest first
+     * (`load-run-stopped.md`). Beside `time`, whose lanes older views read
+     * strictly; absent when none was stopped.
+     */
+    timeStops: array(taskTimeStopSchema).optional(),
     /**
      * The last sentence the crewmate wrote in its session, with its time
      * (`CrewActions.said`): its Now line between its notes (INF-557). Absent
