@@ -98,6 +98,7 @@ const MAP_PART_FILE = "skills/advanced-architecture/parts/map.html";
 /** The captain's common-to-niche order, shared by every reader and joined guidance. */
 export const BUILTIN_RUNBOOK_ORDER = [
   "sequences",
+  "features",
   "delivery",
   "testing",
   "care",

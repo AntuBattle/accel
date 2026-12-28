@@ -1,13 +1,13 @@
 ---
 source:
   start:
-    "363a59988a0fbe60"
+    "8030ee17f65bc2ae"
   "#where-runbooks-live":
     "aa84e75e33b67321"
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "c2a98d4013104fb3"
+    "3371da47b96191bb"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -28,8 +28,8 @@ Ein Leitfaden ist eine geschriebene Anleitung, der dein erster Offizier und dein
 Er besteht aus Worten, Beispielen und Bildern und führt auf deinem Computer nichts aus.
 Infinitary bringt eigene Leitfäden mit, und du kannst weitere erstellen oder hinzufügen.
 
-<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Einstellungen, Bereich „Leitfäden“: die Liste „Mitgeliefert“ mit Gängige Abläufe, Lieferurteil, Testregeln, Sorgfaltsstufen, Commit- und PR-Namen, Programme und Kleine Projekte, jeweils mit einer kurzen Beschreibung, einer Schaltfläche „Ansehen“ und einem eingeschalteten Schalter." width="1168" height="618" />
-<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Einstellungen, Bereich „Leitfäden“: die Liste „Mitgeliefert“ mit Gängige Abläufe, Lieferurteil, Testregeln, Sorgfaltsstufen, Commit- und PR-Namen, Programme und Kleine Projekte, jeweils mit einer kurzen Beschreibung, einer Schaltfläche „Ansehen“ und einem eingeschalteten Schalter." width="1168" height="618" />
+<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Einstellungen, Bereich „Leitfäden“: die Liste „Mitgeliefert“ mit Gängige Abläufe, Funktionen, Lieferurteil, Testregeln, Sorgfaltsstufen, Commit- und PR-Namen, Programme und Kleine Projekte, jeweils mit einer kurzen Beschreibung, einer Schaltfläche „Ansehen“ und einem eingeschalteten Schalter." width="1168" height="618" />
+<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Einstellungen, Bereich „Leitfäden“: die Liste „Mitgeliefert“ mit Gängige Abläufe, Funktionen, Lieferurteil, Testregeln, Sorgfaltsstufen, Commit- und PR-Namen, Programme und Kleine Projekte, jeweils mit einer kurzen Beschreibung, einer Schaltfläche „Ansehen“ und einem eingeschalteten Schalter." width="1168" height="618" />
 
 ## Wo die Leitfäden liegen {#where-runbooks-live}
 
@@ -61,6 +61,8 @@ Sechs sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**, 
 **Computer aufräumen** ist nur bei einer neuen Installation anfangs aus: Wenn du Infinitary schon vorher benutzt hast, bleibt es so eingestellt, wie du es hattest.
 
 - **Gängige Abläufe**: wie dein erster Offizier an Planung, Bau, Fehlerbehebung und Recherche herangeht.
+- **Funktionen**: große Aufträge beginnen mit einem Interview, dann folgen eine Spezifikation, die du freigibst, und die nötigen Aufgaben.
+  Siehe [Was du verlangen kannst](/de/what-you-can-ask-for/#a-big-feature).
 - **Lieferurteil**: wie Crewmitglieder Überprüfungen und Reparaturen beurteilen und wann eine Änderung bereit zum Zusammenführen ist, bei Arbeit, die über einen Pull Request läuft.
 - **Testregeln**: was getestet wird, wenn ein Crewmitglied ein Projekt plant oder ändert.
 - **Sorgfaltsstufen**: was jede Stufe von einer Änderung verlangt: **Schnell**, **Standard** und **Sorgfältig**.

@@ -100,9 +100,11 @@ export async function plannerWithPlanCard(
   prepare?: (
     h: ReturnType<typeof setup>,
   ) => Record<string, unknown> | undefined | Promise<Record<string, unknown> | undefined>,
+  options: Parameters<typeof setup>[1] = {},
 ) {
   const crewmate = fakeCrewmate();
   const h = setup(crewmate, {
+    ...options,
     classifier: {
       classify: async () =>
         ({ kind: "research", source: "classifier:test", version: "kc1" }) as const,

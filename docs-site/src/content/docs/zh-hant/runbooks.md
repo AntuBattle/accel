@@ -1,13 +1,13 @@
 ---
 source:
   start:
-    "363a59988a0fbe60"
+    "8030ee17f65bc2ae"
   "#where-runbooks-live":
     "aa84e75e33b67321"
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "c2a98d4013104fb3"
+    "3371da47b96191bb"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -28,8 +28,8 @@ description: 大副和船員針對各種工作遵循的書面指引，以及如�
 它裡面是文字、範例和圖片，不會在你的電腦上執行任何東西。
 Infinitary 內建一些作業手冊，你也可以製作或加入更多。
 
-<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="設定的作業手冊部分：內建清單裡有常用工作流程、交付判斷、測試規則、謹慎度等級、提交與 PR 命名、程序和休閒專案，每一項都有簡短說明、一個檢視按鈕和一個開啟中的開關。" width="1168" height="618" />
-<img class="picture-light" src="/pictures/runbooks-light.webp" alt="設定的作業手冊部分：內建清單裡有常用工作流程、交付判斷、測試規則、謹慎度等級、提交與 PR 命名、程序和休閒專案，每一項都有簡短說明、一個檢視按鈕和一個開啟中的開關。" width="1168" height="618" />
+<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="設定的作業手冊部分：內建清單裡有常用工作流程、功能開發、交付判斷、測試規則、謹慎度等級、提交與 PR 命名、程序和休閒專案，每一項都有簡短說明、一個檢視按鈕和一個開啟中的開關。" width="1168" height="618" />
+<img class="picture-light" src="/pictures/runbooks-light.webp" alt="設定的作業手冊部分：內建清單裡有常用工作流程、功能開發、交付判斷、測試規則、謹慎度等級、提交與 PR 命名、程序和休閒專案，每一項都有簡短說明、一個檢視按鈕和一個開啟中的開關。" width="1168" height="618" />
 
 ## 作業手冊在哪裡 {#where-runbooks-live}
 
@@ -61,6 +61,8 @@ Infinitary 內建一些作業手冊，你也可以製作或加入更多。
 **電腦清理** 只有在新安裝時一開始是關閉的；如果你之前就在用 Infinitary，它會保留你原本的設定。
 
 - **常用工作流程**：大副如何進行規劃、建置、修正和研究。
+- **功能開發**：大型需求先進行訪談，接著是由你核准的規格書和所需任務。
+  請參閱[你可以請它做什麼](/zh-hant/what-you-can-ask-for/#a-big-feature)。
 - **交付判斷**：對於經由 pull request 進行的工作，船員如何判斷檢查、修復，以及變更何時可以合併。
 - **測試規則**：船員規劃或變更專案時要測試什麼。
 - **謹慎度等級**：每個等級對變更的要求：**快速**、**預設** 和 **謹慎**。

@@ -44,6 +44,14 @@ Ask for a prototype or a mock-up, and the card holds a preview you can try and a
 To compare, ask for several prototypes side by side, and name the model for each one if you like: "Show me two takes on the sign-up page, one from Claude and one from Codex."
 Your first mate also plans first on its own when an ask is unclear or touches several screens.
 
+## A big feature
+
+Ask for something that takes more than one merge, such as "add sign-in with tracking consent", and your first mate opens one task for the feature.
+A crewmate interviews you on one card, a round of questions at a time, each with its recommended answer. It looks facts up itself.
+Press Ctrl+Enter (⌘↵ on a Mac) on a question to send a round, or choose **Stop and write the spec** at any point.
+The next card is the spec. **Accept and merge** saves it in your repository, merges that file, and files the tasks in the order the card shows. **Keep for later** writes nothing to your repository.
+Say "interview me" to start this way for any ask, or "just build it" to skip it.
+
 ## Research
 
 "Compare three ways to add search to the website, with what each would cost."
@@ -108,6 +116,6 @@ See [Automation](/automation/#kept-running).
 
 ## The guidance behind these
 
-Your first mate follows built-in guidance, called runbooks, for some of these kinds: **Common workflows**, **Lessons**, **Casual projects** and **Computer cleanup**.
+Your first mate follows built-in guidance, called runbooks, for some of these kinds: **Common workflows**, **Features**, **Lessons**, **Casual projects** and **Computer cleanup**.
 You can read each one or turn it off in Settings → **Runbooks**.
 See [Runbooks](/runbooks/).

@@ -8,6 +8,8 @@ source:
     "874d102d02fd1a48"
   "#a-plan-before-building":
     "5e49c9f051684600"
+  "#a-big-feature":
+    "b864ab7dc685cd26"
   "#research":
     "906ba319089d713f"
   "#a-schedule":
@@ -23,7 +25,7 @@ source:
   "#a-job-kept-running":
     "cc1604b082ef3e64"
   "#the-guidance-behind-these":
-    "13640fdeeae2b303"
+    "a6e9cc2942dd41b9"
 title: Lo que puedes pedir
 description: Los tipos de pedidos que asumen tu primer oficial y tu tripulación, con un ejemplo de cada uno y lo que vuelve.
 ---
@@ -68,6 +70,14 @@ Una tarjeta que recomienda a favor o en contra de un cambio dice junto a su reco
 Pide un prototipo o una maqueta, y la tarjeta contiene una vista previa que puedes probar y ajustar antes de que se construya nada.
 Para comparar, pide varios prototipos uno al lado del otro y, si quieres, nombra el modelo de cada uno: «Muéstrame dos versiones de la página de registro, una de Claude y otra de Codex».
 Tu primer oficial también planea primero por su cuenta cuando un pedido no está claro o toca varias pantallas.
+
+## Una función grande {#a-big-feature}
+
+Pide algo que necesite más de una fusión, como «añade un inicio de sesión con consentimiento de rastreo», y tu primer oficial abre una tarea para la función.
+Un tripulante te entrevista en una sola tarjeta, una ronda de preguntas cada vez, cada una con su respuesta recomendada. Los datos los busca por su cuenta.
+Pulsa Ctrl+Enter (⌘↵ en un Mac) sobre una pregunta para enviar la ronda, o elige **Stop and write the spec** cuando quieras.
+La siguiente tarjeta es la especificación. **Accept and merge** la guarda en tu repositorio, fusiona ese archivo y crea las tareas en el orden que muestra la tarjeta. **Keep for later** no escribe nada en tu repositorio.
+Di «entrevístame» para empezar así con cualquier encargo, o «constrúyelo sin más» para saltártelo.
 
 ## Investigación {#research}
 
@@ -133,6 +143,6 @@ Consulta [Automatización](/es/automation/#kept-running).
 
 ## La guía detrás de todo esto {#the-guidance-behind-these}
 
-Para algunos de estos tipos, tu primer oficial sigue una guía integrada, llamada manuales: **Common workflows**, **Lessons**, **Casual projects** y **Computer cleanup**.
+Para algunos de estos tipos, tu primer oficial sigue una guía integrada, llamada manuales: **Common workflows**, **Funciones**, **Lessons**, **Casual projects** y **Computer cleanup**.
 Puedes leer cada uno o desactivarlo en Configuración → **Manuales**.
 Consulta [Manuales](/es/runbooks/).

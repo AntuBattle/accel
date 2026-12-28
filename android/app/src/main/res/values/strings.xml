@@ -6936,6 +6936,8 @@
     <string name="settingsRunbookComputerCleanupName">Computer cleanup</string>
     <string name="settingsRunbookDeliveryDescription">How crewmates judge checks, repairs and readiness to merge.</string>
     <string name="settingsRunbookDeliveryName">Delivery judgment</string>
+    <string name="settingsRunbookFeaturesDescription">Big asks start with an interview, then a spec you approve and the tasks it needs.</string>
+    <string name="settingsRunbookFeaturesName">Features</string>
     <string name="settingsRunbookFeedbackDescription">Turns /feedback into an issue for Accel\'s maker that you review before it is published.</string>
     <string name="settingsRunbookFeedbackName">Feedback</string>
     <string name="settingsRunbookFormalVerificationDescription">Check by machine, across many cases, each rule a change makes that must hold in every case. Experimental.</string>

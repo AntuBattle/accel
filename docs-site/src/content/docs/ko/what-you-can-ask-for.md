@@ -8,6 +8,8 @@ source:
     "874d102d02fd1a48"
   "#a-plan-before-building":
     "5e49c9f051684600"
+  "#a-big-feature":
+    "b864ab7dc685cd26"
   "#research":
     "906ba319089d713f"
   "#a-schedule":
@@ -23,7 +25,7 @@ source:
   "#a-job-kept-running":
     "cc1604b082ef3e64"
   "#the-guidance-behind-these":
-    "13640fdeeae2b303"
+    "a6e9cc2942dd41b9"
 title: 요청할 수 있는 일
 description: 일등항해사와 선원들이 맡는 요청의 종류와, 각각의 예시와 돌아오는 결과예요.
 ---
@@ -68,6 +70,14 @@ description: 일등항해사와 선원들이 맡는 요청의 종류와, 각각�
 프로토타입이나 목업을 요청하면, 무엇이든 만들기 전에 써 보고 조정할 수 있는 미리 보기가 카드에 담겨요.
 비교하고 싶으면 프로토타입 여러 개를 나란히 요청하고, 원하면 각각을 만들 모델을 지정할 수 있어요. "가입 페이지 두 가지 안을 보여 줘. 하나는 Claude, 하나는 Codex로."
 요청이 분명하지 않거나 여러 화면에 걸쳐 있으면 일등항해사가 스스로 먼저 계획해요.
+
+## 큰 기능 {#a-big-feature}
+
+“추적 동의가 있는 로그인을 추가해 줘”처럼 병합 한 번으로 끝나지 않는 일을 부탁하면 일등항해사가 그 기능의 작업을 하나 열어요.
+선원이 카드 한 장에서 한 번에 한 차례씩 질문해요. 질문마다 추천 답이 있고, 사실은 선원이 직접 찾아봐요.
+질문에서 Ctrl+Enter(Mac에서는 ⌘↵)를 누르면 그 차례가 전송돼요. 언제든 **Stop and write the spec**을 고를 수 있어요.
+다음 카드는 명세서예요. **Accept and merge**는 명세서를 저장소에 저장하고 그 파일을 병합한 뒤, 카드에 보이는 순서대로 작업을 등록해요. **Keep for later**는 저장소에 아무것도 쓰지 않아요.
+어떤 요청이든 “인터뷰해 줘”라고 하면 이렇게 시작하고, “바로 만들어 줘”라고 하면 건너뛰어요.
 
 ## 조사 {#research}
 
@@ -133,6 +143,6 @@ description: 일등항해사와 선원들이 맡는 요청의 종류와, 각각�
 
 ## 이 뒤에 있는 안내 {#the-guidance-behind-these}
 
-일등항해사는 이 중 몇 가지 종류에 대해 런북이라는 기본 안내를 따라요: **Common workflows**, **Lessons**, **Casual projects**, **Computer cleanup**이에요.
+일등항해사는 이 중 몇 가지 종류에 대해 런북이라는 기본 안내를 따라요: **Common workflows**, **기능**, **Lessons**, **Casual projects**, **Computer cleanup**이에요.
 설정 → **런북**에서 각각을 읽거나 끌 수 있어요.
 [런북](/ko/runbooks/)을 보세요.

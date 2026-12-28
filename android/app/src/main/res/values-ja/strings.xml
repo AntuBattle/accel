@@ -6709,6 +6709,8 @@
     <string name="settingsRunbookComputerCleanupName">コンピューターの片付け</string>
     <string name="settingsRunbookDeliveryDescription">乗組員がチェック、修復、マージの準備ができたかをどう判断するか。</string>
     <string name="settingsRunbookDeliveryName">届け方の判断</string>
+    <string name="settingsRunbookFeaturesDescription">大きな依頼はまず聞き取りから始まり、承認する仕様書と必要なタスクが続きます。</string>
+    <string name="settingsRunbookFeaturesName">機能開発</string>
     <string name="settingsRunbookFeedbackDescription">/feedback を Accel の作り手への Issue にし、公開前にあなたが確認します。</string>
     <string name="settingsRunbookFeedbackName">フィードバック</string>
     <string name="settingsRunbookFormalVerificationDescription">変更が定める、どの場合にも成り立つべき規則を、機械で多くの場合にわたって確かめます。試験的な機能です。</string>

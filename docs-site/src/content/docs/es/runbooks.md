@@ -1,13 +1,13 @@
 ---
 source:
   start:
-    "363a59988a0fbe60"
+    "8030ee17f65bc2ae"
   "#where-runbooks-live":
     "aa84e75e33b67321"
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "c2a98d4013104fb3"
+    "3371da47b96191bb"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -28,8 +28,8 @@ Un manual es una guía escrita que tu primer oficial y tu tripulación siguen pa
 Contiene palabras, ejemplos e imágenes, y no ejecuta nada en tu computadora.
 Infinitary trae sus propios manuales, y puedes crear o agregar más.
 
-<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Configuración, sección Manuales: la lista Built in con Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs y Casual projects, cada uno con una descripción corta, un botón View y un interruptor activado." width="1168" height="618" />
-<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Configuración, sección Manuales: la lista Built in con Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs y Casual projects, cada uno con una descripción corta, un botón View y un interruptor activado." width="1168" height="618" />
+<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Configuración, sección Manuales: la lista Built in con Common workflows, Features, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs y Casual projects, cada uno con una descripción corta, un botón View y un interruptor activado." width="1168" height="618" />
+<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Configuración, sección Manuales: la lista Built in con Common workflows, Features, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs y Casual projects, cada uno con una descripción corta, un botón View y un interruptor activado." width="1168" height="618" />
 
 ## Dónde viven los manuales {#where-runbooks-live}
 
@@ -61,6 +61,8 @@ Seis empiezan desactivados hasta que los activas: **Batched pull requests**, **P
 **Computer cleanup** empieza desactivado solo en una instalación nueva: si ya usabas Infinitary, conserva el ajuste que tenías.
 
 - **Common workflows**: cómo aborda tu primer oficial la planificación, la construcción, las correcciones y la investigación.
+- **Funciones**: los encargos grandes empiezan con una entrevista; después vienen una especificación que apruebas y las tareas que necesita.
+  Consulta [Qué puedes pedir](/es/what-you-can-ask-for/#a-big-feature).
 - **Delivery judgment**: cómo juzgan los tripulantes las comprobaciones, las reparaciones y cuándo un cambio está listo para fusionarse, en el trabajo que pasa por una solicitud de incorporación de cambios.
 - **Testing rules**: qué probar cuando un tripulante planea o cambia un proyecto.
 - **Rigor levels**: lo que cada nivel pide de un cambio: **Rápido**, **Predeterminado** y **Cuidadoso**.

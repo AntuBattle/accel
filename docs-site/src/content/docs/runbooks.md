@@ -7,8 +7,8 @@ A runbook is written guidance your first mate and crew follow for a kind of work
 It holds words, examples and pictures, and runs nothing on your computer.
 Infinitary comes with runbooks of its own, and you can make or add more.
 
-<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Settings, Runbooks section: the Built in list with Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs and Casual projects, each with a short description, a View button and a switch that is on." width="1168" height="618" />
-<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Settings, Runbooks section: the Built in list with Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs and Casual projects, each with a short description, a View button and a switch that is on." width="1168" height="618" />
+<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Settings, Runbooks section: the Built in list with Common workflows, Features, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs and Casual projects, each with a short description, a View button and a switch that is on." width="1168" height="618" />
+<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Settings, Runbooks section: the Built in list with Common workflows, Features, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs and Casual projects, each with a short description, a View button and a switch that is on." width="1168" height="618" />
 
 ## Where runbooks live
 
@@ -40,6 +40,8 @@ Six start off until you turn them on: **Batched pull requests**, **Pull request 
 **Computer cleanup** starts off only on a new install: if you used Infinitary before, it keeps the setting you had.
 
 - **Common workflows**: how your first mate approaches planning, building, fixing and research.
+- **Features**: big asks start with an interview, then a spec you approve and the tasks it needs.
+  See [What you can ask for](/what-you-can-ask-for/#a-big-feature).
 - **Delivery judgment**: how crewmates judge checks, repairs and when a change is ready to merge, for work that goes through a pull request.
 - **Testing rules**: what to test when a crewmate plans or changes a project.
 - **Rigor levels**: what each level asks of a change: **Quick**, **Default** and **Careful**.

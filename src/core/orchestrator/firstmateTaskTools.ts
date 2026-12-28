@@ -201,7 +201,10 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
           about = record.id;
           if (input.policies?.autonomy !== undefined && supervisor.mergeDirections?.enabled()) {
             const cited = captainWordsIn(host.authority(), input.from, (from) =>
-              supervisor.overrides.citedCaptainWords(record.id, from, { partOf: true }),
+              supervisor.overrides.citedCaptainWords(record.id, from, {
+                partOf: true,
+                filedBy: true,
+              }),
             );
             if (
               input.direction ||
@@ -210,7 +213,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
                 : input.policies.autonomy !== false || input.from)
             )
               throw new TaskGraphRefusal(
-                "Not updated: the merge decision model applies standing directions at the merge offer. Enable autonomy only on the captain's explicit words for this task, from this turn or a cited task message.",
+                "Not updated: the merge decision model applies standing directions at the merge offer. Enable autonomy only on the captain's explicit words for this task, from this turn or a cited task message, or, for a part a plan filed, their click on that plan's card (from: its card id).",
               );
           }
           // A task that combines others also waits for each listed task still

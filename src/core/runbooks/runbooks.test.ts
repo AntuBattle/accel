@@ -1102,8 +1102,9 @@ describe("runbooks over existing prompt and skill doors", () => {
       readFileSync(join(root, "lessons/skills/lessons/parts/quiz.html"), "utf8"),
     );
     books.set("lessons", false);
-    // A skill rides its runbook, not a care: the care runbook's, the programs', the secrets move's, the kunchenguid/firstmate move's and the feedback report's stay.
+    // A skill rides its runbook, not a care: the care runbook's, the features', the programs', the secrets move's, the kunchenguid/firstmate move's and the feedback report's stay.
     expect(books.crew(code).skills.map((skill) => skill.name)).toEqual([
+      "features",
       "careful-change",
       "programs",
       "bring-secrets",

@@ -1,13 +1,13 @@
 ---
 source:
   start:
-    "363a59988a0fbe60"
+    "8030ee17f65bc2ae"
   "#where-runbooks-live":
     "aa84e75e33b67321"
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "c2a98d4013104fb3"
+    "3371da47b96191bb"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -28,8 +28,8 @@ Quy trình là hướng dẫn bằng văn bản mà thuyền phó và thủy th�
 Quy trình chứa lời văn, ví dụ và ảnh, và không chạy gì trên máy tính của bạn.
 Infinitary có sẵn các quy trình riêng, và bạn có thể tạo hoặc thêm quy trình khác.
 
-<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Cài đặt, mục Quy trình: danh sách Tích hợp sẵn gồm Quy trình làm việc thường gặp, Đánh giá bàn giao, Quy tắc kiểm thử, Các mức độ kỹ lưỡng, Đặt tên commit và PR, Chương trình và Dự án cá nhân nhỏ, mỗi mục có một mô tả ngắn, nút Xem và một công tắc đang bật." width="1168" height="618" />
-<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Cài đặt, mục Quy trình: danh sách Tích hợp sẵn gồm Quy trình làm việc thường gặp, Đánh giá bàn giao, Quy tắc kiểm thử, Các mức độ kỹ lưỡng, Đặt tên commit và PR, Chương trình và Dự án cá nhân nhỏ, mỗi mục có một mô tả ngắn, nút Xem và một công tắc đang bật." width="1168" height="618" />
+<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Cài đặt, mục Quy trình: danh sách Tích hợp sẵn gồm Quy trình làm việc thường gặp, Tính năng, Đánh giá bàn giao, Quy tắc kiểm thử, Các mức độ kỹ lưỡng, Đặt tên commit và PR, Chương trình và Dự án cá nhân nhỏ, mỗi mục có một mô tả ngắn, nút Xem và một công tắc đang bật." width="1168" height="618" />
+<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Cài đặt, mục Quy trình: danh sách Tích hợp sẵn gồm Quy trình làm việc thường gặp, Tính năng, Đánh giá bàn giao, Quy tắc kiểm thử, Các mức độ kỹ lưỡng, Đặt tên commit và PR, Chương trình và Dự án cá nhân nhỏ, mỗi mục có một mô tả ngắn, nút Xem và một công tắc đang bật." width="1168" height="618" />
 
 ## Nơi chứa các quy trình {#where-runbooks-live}
 
@@ -61,6 +61,8 @@ Sáu quy trình bắt đầu ở trạng thái tắt cho đến khi bạn bật 
 **Dọn dẹp máy tính** chỉ bắt đầu ở trạng thái tắt khi cài mới: nếu bạn đã dùng Infinitary trước đây, nó giữ cài đặt bạn đã có.
 
 - **Quy trình làm việc thường gặp**: cách thuyền phó tiếp cận việc lập kế hoạch, xây dựng, sửa lỗi và nghiên cứu.
+- **Tính năng**: yêu cầu lớn bắt đầu bằng một buổi phỏng vấn, rồi đến bản đặc tả bạn duyệt và các tác vụ cần làm.
+  Xem [Bạn có thể yêu cầu gì](/vi/what-you-can-ask-for/#a-big-feature).
 - **Đánh giá bàn giao**: cách các thủy thủ đánh giá các kiểm tra, các bản sửa và khi nào một thay đổi sẵn sàng để gộp, cho công việc đi qua pull request.
 - **Quy tắc kiểm thử**: cần kiểm thử gì khi một thủy thủ lập kế hoạch hoặc thay đổi một dự án.
 - **Các mức độ kỹ lưỡng**: mỗi mức đòi hỏi gì ở một thay đổi: **Nhanh**, **Mặc định** và **Cẩn thận**.

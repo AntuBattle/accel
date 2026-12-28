@@ -6709,6 +6709,8 @@
     <string name="settingsRunbookComputerCleanupName">Dọn dẹp máy tính</string>
     <string name="settingsRunbookDeliveryDescription">Cách thủy thủ đoàn đánh giá các kiểm tra, việc sửa chữa và mức độ sẵn sàng để gộp.</string>
     <string name="settingsRunbookDeliveryName">Đánh giá bàn giao</string>
+    <string name="settingsRunbookFeaturesDescription">Yêu cầu lớn bắt đầu bằng một buổi phỏng vấn, rồi đến bản đặc tả bạn duyệt và các tác vụ cần làm.</string>
+    <string name="settingsRunbookFeaturesName">Tính năng</string>
     <string name="settingsRunbookFeedbackDescription">Chuyển /feedback thành một issue gửi tới người tạo ra Accel để bạn rà soát trước khi đăng.</string>
     <string name="settingsRunbookFeedbackName">Phản hồi</string>
     <string name="settingsRunbookFormalVerificationDescription">Kiểm tra tự động bằng máy, qua nhiều trường hợp, từng quy tắc mà một thay đổi đặt ra và phải đúng trong mọi tình huống. Thử nghiệm.</string>

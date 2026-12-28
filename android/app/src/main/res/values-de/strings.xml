@@ -6936,6 +6936,8 @@
     <string name="settingsRunbookComputerCleanupName">Computer aufräumen</string>
     <string name="settingsRunbookDeliveryDescription">Wie Crewmitglieder Prüfungen, Reparaturen und die Bereitschaft zum Mergen beurteilen.</string>
     <string name="settingsRunbookDeliveryName">Lieferurteil</string>
+    <string name="settingsRunbookFeaturesDescription">Große Aufträge beginnen mit einem Interview, dann folgen eine Spezifikation, die du freigibst, und die nötigen Aufgaben.</string>
+    <string name="settingsRunbookFeaturesName">Funktionen</string>
     <string name="settingsRunbookFeedbackDescription">Macht aus /feedback ein Issue für den Hersteller von Accel, das du prüfst, bevor es veröffentlicht wird.</string>
     <string name="settingsRunbookFeedbackName">Feedback</string>
     <string name="settingsRunbookFormalVerificationDescription">Prüfe maschinell über viele Fälle jede Regel, die eine Änderung aufstellt und die in jedem Fall gelten muss. Experimentell.</string>

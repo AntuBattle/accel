@@ -565,14 +565,16 @@ export class CaptainOverrides {
    * also cites his words on a card of a task it is part of, or that task's
    * standing override, a merge click there staying one (INF-1939 friction
    * 5). The host checks only that the words are his and on this task, or
-   * one it is part of, and reads none of them. `mergeClick` says the words are his
+   * one it is part of, and reads none of them. With `filedBy`, which only the
+   * autonomy edit passes, a part a plan filed also cites his click on that
+   * plan's card. `mergeClick` says the words are his
    * click on a merge, a typed fact of the card's action or the standing
    * record, never read from the words (INF-1966).
    */
   citedCaptainWords(
     taskId: string,
     from: string,
-    reach: { partOf?: boolean } = {},
+    reach: { partOf?: boolean; filedBy?: boolean } = {},
   ):
     | { ok: true; words: string; mergeClick?: true; direction?: CitedDirection }
     | { ok: false; text: string } {
@@ -616,6 +618,9 @@ export class CaptainOverrides {
         const onOwner = this.typedWords(owner, cited);
         if (onOwner.ok) found = onOwner;
       }
+    }
+    if (!found.ok && found.missing === "elsewhere" && reach.filedBy) {
+      found = this.approvingPlanClick(taskId, cited) ?? found;
     }
     if (found.ok) {
       const { at: _at, line: _line, actionId: _actionId, ...words } = found;
@@ -840,6 +845,26 @@ export class CaptainOverrides {
     if (card.taskId !== taskId) return { ok: false, missing: "elsewhere", card: card.title };
     const words = this.captainWordsOnCard(card);
     return words ? { ok: true, ...words } : { ok: false, missing: "silent", card: card.title };
+  }
+
+  /**
+   * The captain's click on the card of the plan that filed this part
+   * (docs/delivery-rigor.md, "The autonomy hold"), read from the plan's own
+   * record of what `start_plan` filed. A click closes the card, so no later
+   * reply can qualify it. A reply alone, a decline and a merge click never
+   * count.
+   */
+  private approvingPlanClick(taskId: string, cardId: string) {
+    const card = this.host.cards.get(cardId) ?? this.host.cards.stored(cardId);
+    const plan = card?.taskId ? this.options.tasks.get(card.taskId) : undefined;
+    const offer = plan?.delivery?.requiredActionOffer;
+    const filed = offer?.chain?.filed;
+    if (!card || !plan || offer?.cardId !== card.id || !filed) return undefined;
+    if (!filed.parts.some((part) => filed.tasks[part.id] === taskId)) return undefined;
+    const words = this.typedWords(plan.id, card.id);
+    if (!words.ok || words.mergeClick) return undefined;
+    const action = card.actions.find((entry) => entry.id === words.actionId);
+    return action && !action.declines ? words : undefined;
   }
 
   /**

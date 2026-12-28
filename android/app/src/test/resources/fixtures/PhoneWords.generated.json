@@ -5385,6 +5385,8 @@
   {"said":{"m":"settingsRunbookComputerCleanupName"},"words":"Computer cleanup"},
   {"said":{"m":"settingsRunbookDeliveryDescription"},"words":"How crewmates judge checks, repairs and readiness to merge."},
   {"said":{"m":"settingsRunbookDeliveryName"},"words":"Delivery judgment"},
+  {"said":{"m":"settingsRunbookFeaturesDescription"},"words":"Big asks start with an interview, then a spec you approve and the tasks it needs."},
+  {"said":{"m":"settingsRunbookFeaturesName"},"words":"Features"},
   {"said":{"m":"settingsRunbookFeedbackDescription"},"words":"Turns /feedback into an issue for Accel's maker that you review before it is published."},
   {"said":{"m":"settingsRunbookFeedbackName"},"words":"Feedback"},
   {"said":{"m":"settingsRunbookFormalVerificationDescription"},"words":"Check by machine, across many cases, each rule a change makes that must hold in every case. Experimental."},

@@ -173473,6 +173473,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Delivery judgment`;
   }
+  function settingsRunbookFeaturesDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تبدأ الطلبات الكبيرة بمقابلة، ثم مواصفة توافق عليها والمهام التي تحتاجها.`;
+      case "de":
+        return `Große Aufträge beginnen mit einem Interview, dann folgen eine Spezifikation, die du freigibst, und die nötigen Aufgaben.`;
+      case "es":
+        return `Los encargos grandes empiezan con una entrevista; después vienen una especificación que apruebas y las tareas que necesita.`;
+      case "fr":
+        return `Les grandes demandes commencent par un entretien, puis viennent une spécification à approuver et les tâches nécessaires.`;
+      case "ja":
+        return `大きな依頼はまず聞き取りから始まり、承認する仕様書と必要なタスクが続きます。`;
+      case "ko":
+        return `큰 요청은 인터뷰로 시작하고, 승인할 명세서와 필요한 작업이 이어집니다.`;
+      case "pt-BR":
+        return `Pedidos grandes começam com uma entrevista, depois vêm uma especificação que você aprova e as tarefas necessárias.`;
+      case "ru":
+        return `Крупные поручения начинаются с интервью, затем идут спецификация, которую вы одобряете, и нужные задачи.`;
+      case "vi":
+        return `Yêu cầu lớn bắt đầu bằng một buổi phỏng vấn, rồi đến bản đặc tả bạn duyệt và các tác vụ cần làm.`;
+      case "zh-Hans":
+        return `大型需求先进行访谈，然后是由你批准的规格说明和所需任务。`;
+      case "zh-Hant":
+        return `大型需求先進行訪談，接著是由你核准的規格書和所需任務。`;
+      case "en-XA":
+        return `[Ɓîĝ ášķš šţáŕţ ŵîţĥ áñ îñţéŕṽîéŵ, ţĥéñ á šþéç ýöû áþþŕöṽé áñð ţĥé ţášķš îţ ñééðš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Big asks start with an interview, then a spec you approve and the tasks it needs.‬`;
+    }
+    return `Big asks start with an interview, then a spec you approve and the tasks it needs.`;
+  }
+  function settingsRunbookFeaturesName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الميزات`;
+      case "de":
+        return `Funktionen`;
+      case "es":
+        return `Funciones`;
+      case "fr":
+        return `Fonctionnalités`;
+      case "ja":
+        return `機能開発`;
+      case "ko":
+        return `기능`;
+      case "pt-BR":
+        return `Funcionalidades`;
+      case "ru":
+        return `Функции`;
+      case "vi":
+        return `Tính năng`;
+      case "zh-Hans":
+        return `功能开发`;
+      case "zh-Hant":
+        return `功能開發`;
+      case "en-XA":
+        return `[Ƒéáţûŕéš ~~~]`;
+      case "ar-XB":
+        return `‮Features‬`;
+    }
+    return `Features`;
+  }
   function settingsRunbookFeedbackDescription() {
     switch (currentLanguage()) {
       case "ar":
@@ -225889,6 +225951,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsRunbookComputerCleanupName,
     settingsRunbookDeliveryDescription,
     settingsRunbookDeliveryName,
+    settingsRunbookFeaturesDescription,
+    settingsRunbookFeaturesName,
     settingsRunbookFeedbackDescription,
     settingsRunbookFeedbackName,
     settingsRunbookFormalVerificationDescription,
@@ -232260,6 +232324,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsRunbookComputerCleanupName": [],
     "settingsRunbookDeliveryDescription": [],
     "settingsRunbookDeliveryName": [],
+    "settingsRunbookFeaturesDescription": [],
+    "settingsRunbookFeaturesName": [],
     "settingsRunbookFeedbackDescription": [],
     "settingsRunbookFeedbackName": [],
     "settingsRunbookFormalVerificationDescription": [],

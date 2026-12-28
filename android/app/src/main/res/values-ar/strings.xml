@@ -7844,6 +7844,8 @@
     <string name="settingsRunbookComputerCleanupName">تنظيف الحاسوب</string>
     <string name="settingsRunbookDeliveryDescription">كيف يحكم أفراد الطاقم على الفحوص والإصلاحات والجاهزية للدمج.</string>
     <string name="settingsRunbookDeliveryName">تقدير التسليم</string>
+    <string name="settingsRunbookFeaturesDescription">تبدأ الطلبات الكبيرة بمقابلة، ثم مواصفة توافق عليها والمهام التي تحتاجها.</string>
+    <string name="settingsRunbookFeaturesName">الميزات</string>
     <string name="settingsRunbookFeedbackDescription">يحوّل /feedback إلى بلاغ لصانع Accel تراجعه قبل نشره.</string>
     <string name="settingsRunbookFeedbackName">الملاحظات</string>
     <string name="settingsRunbookFormalVerificationDescription">افحص آليًا، عبر حالات كثيرة، كل قاعدة يضعها التغيير ويجب أن تصح في كل حالة. تجريبي.</string>

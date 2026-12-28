@@ -8,6 +8,8 @@ source:
     "874d102d02fd1a48"
   "#a-plan-before-building":
     "5e49c9f051684600"
+  "#a-big-feature":
+    "b864ab7dc685cd26"
   "#research":
     "906ba319089d713f"
   "#a-schedule":
@@ -23,7 +25,7 @@ source:
   "#a-job-kept-running":
     "cc1604b082ef3e64"
   "#the-guidance-behind-these":
-    "13640fdeeae2b303"
+    "a6e9cc2942dd41b9"
 title: O que você pode pedir
 description: Os tipos de pedido que seu imediato e sua tripulação assumem, com um exemplo de cada e o que volta para você.
 ---
@@ -68,6 +70,14 @@ Um cartão que recomenda a favor ou contra uma mudança diz ao lado da recomenda
 Peça um protótipo ou um esboço, e o cartão traz uma prévia que você pode experimentar e ajustar antes de qualquer coisa ser construída.
 Para comparar, peça vários protótipos lado a lado e, se quiser, diga o modelo de cada um: “Me mostre duas versões da página de cadastro, uma do Claude e outra do Codex.”
 Seu imediato também planeja primeiro por conta própria quando um pedido não está claro ou mexe em várias telas.
+
+## Uma funcionalidade grande {#a-big-feature}
+
+Peça algo que precise de mais de um merge, como “adicione login com consentimento de rastreamento”, e seu imediato abre uma tarefa para a funcionalidade.
+Um tripulante entrevista você em um só cartão, uma rodada de perguntas por vez, cada uma com a resposta recomendada. Os fatos ele mesmo procura.
+Pressione Ctrl+Enter (⌘↵ no Mac) em uma pergunta para enviar a rodada, ou escolha **Stop and write the spec** quando quiser.
+O próximo cartão é a especificação. **Accept and merge** salva o arquivo no seu repositório, faz o merge dele e cria as tarefas na ordem mostrada. **Keep for later** não grava nada no repositório.
+Diga “me entreviste” para começar assim em qualquer pedido, ou “só construa” para pular.
 
 ## Pesquisa {#research}
 
@@ -133,6 +143,6 @@ Veja [Automação](/pt-br/automation/#kept-running).
 
 ## As orientações por trás disso {#the-guidance-behind-these}
 
-Seu imediato segue orientações incluídas, chamadas manuais, em alguns desses tipos: **Common workflows**, **Lessons**, **Casual projects** e **Computer cleanup**.
+Seu imediato segue orientações incluídas, chamadas manuais, em alguns desses tipos: **Common workflows**, **Funcionalidades**, **Lessons**, **Casual projects** e **Computer cleanup**.
 Você pode ler cada um ou desativá-lo em Ajustes → **Manuais**.
 Veja [Manuais](/pt-br/runbooks/).
