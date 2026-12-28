@@ -70,6 +70,13 @@ const reading: ResourceObservation = {
     fileBackedBytes: 6_852_624 * 1024,
   },
 };
+// A run alone in the line waits until its ask fits the available memory less a
+// tenth of what is installed. These cases are about what an admitted run holds,
+// and ask up to 8 GiB, more than the recording had available.
+const roomy: ResourceObservation = {
+  ...reading,
+  memory: { ...reading.memory, availableBytes: 16 * 1024 ** 3 },
+};
 const execFileAsync = promisify(execFile);
 const module = pathToFileURL(join(repoRoot, "scripts", "heavy-run-place.ts")).href;
 const computerLine = computerLines();
@@ -173,7 +180,7 @@ describe("a local heavy run in this computer's load line", () => {
         // No reading yet: the line keeps the run waiting, and its global setup every test.
         await expect.poll(runs).toEqual([{ taskId: "journeys", state: "waiting", demand }]);
         expect(run.started()).toBe("");
-        line.observe(reading, null);
+        line.observe(roomy, null);
         await expect.poll(run.started).toBe("held\n");
         // INF-1700: dash ended the hold at admission. A stale snapshot could pass
         // until the line checked the group, so witness that real check while the
@@ -596,7 +603,7 @@ describe("repo checks and local Vitest runs in this computer's load line", () =>
   // used. The run's own work is now the hold's program, in the group the line measures.
   it("a self-placing run does its work as its own hold's program, in the held process group", async () => {
     const { line, shell, runs } = await computerLine();
-    line.observe(reading, null);
+    line.observe(roomy, null);
     const program = `
 import { execFileSync } from "node:child_process";
 import { takeHeavyRunPlace, thisRun } from ${JSON.stringify(module)};
@@ -778,7 +785,7 @@ vitest.close();
   // takes its own, smaller place.
   it("a check:changed wrapped in accel-load-axi run says it takes its own place and names its size", async () => {
     const { line, shell, runs } = await computerLine();
-    line.observe(reading, null);
+    line.observe(roomy, null);
     const repo = checkChangedRepo();
     repo.git("checkout", "-q", "main");
     repo.write("src/other.ts", "export const a = 2;\n");
