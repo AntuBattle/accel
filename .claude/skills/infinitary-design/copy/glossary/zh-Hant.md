@@ -84,6 +84,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | evidence / source | 證據 / 來源 | A finding's support and what it cites. |
 | exclusive full screen (a game's display mode) | 獨佔全螢幕 | As games name it in their display settings. |
 | extra usage (Claude's credits past the allowance) | 額外用量 | |
+| feature (a big change with its own spec) | 功能 | |
 | feed / activity | 動態 | The Activity label. |
 | feedback (/feedback, to Infinitary's maker) | 意見回饋 | 「傳送意見回饋」; the card's button is 「送出意見回饋」. |
 | file (to the backlog) | 排入 | Only for the backlog, as in 排入的原因. |
@@ -214,6 +215,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | shortcut | 快速鍵 | Taiwan's word; 快捷鍵 is mainland. |
 | sign in again | 重新登入 | Standard. |
 | sign-in / sign in | 登入 | Taiwan's word; 登錄 is mainland. |
+| spec (the design document of a feature) | 規格書 | |
 | standing direction | 長期指引 | A direction meant to last; 指引 alone where the context is clear. |
 | standing reply (your words kept on a task, which pass its holds) | 有效回覆 | |
 | start | 開始 | Standard. |

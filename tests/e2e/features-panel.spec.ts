@@ -15,11 +15,9 @@ import { seedDelivery } from "../helpers/taskDelivery";
 import { panelBody } from "./frames";
 import { seedRepo } from "./githubStub";
 import { launchApp, SHORT_TICK } from "./launch";
-import { windowShot, regionShot } from "./pictures";
-import { setThemeViaSettings } from "./theme";
 import { shownPanelCardBody } from "./panelCards";
 import { seedProject } from "./projectSeed";
-import { shownCard } from "./stack";
+import { cardLeave, shownCard } from "./stack";
 import { pressKey, runFromSearch } from "./windowKeys";
 
 /**
@@ -194,9 +192,6 @@ test("the Features panel lists each feature's state and opens its spec beside it
         new RegExp(words.featuresPanelWaiting()),
       );
       await expect(row("Dark mode")).toHaveCount(0);
-      await page.waitForTimeout(800);
-      await windowShot(page, "/home/antonio/.config/accel/crewmates/d16d8a46/evidence/window-rail.png");
-      await regionShot(panel, "/home/antonio/.config/accel/crewmates/d16d8a46/evidence/panel.png");
     });
 
     const card = shownPanelCardBody(page, PANEL, "details");
@@ -212,9 +207,6 @@ test("the Features panel lists each feature's state and opens its spec beside it
         "Say what is tracked",
       ])
         await expect(card.locator("[data-features-task]", { hasText: title })).toBeVisible();
-      await page.waitForTimeout(800);
-      await windowShot(page, "/home/antonio/.config/accel/crewmates/d16d8a46/evidence/window-card.png");
-      await regionShot(shownCard(page), "/home/antonio/.config/accel/crewmates/d16d8a46/evidence/card-spec.png");
     });
 
     await test.step("a part dropped shows without a reload", async () => {
@@ -232,20 +224,16 @@ test("the Features panel lists each feature's state and opens its spec beside it
 
     await test.step("before its file is on main, the accepted spec card opens instead", async () => {
       // The header's command names no feature: it opens one still being worked on.
-      await shownCard(page).getByRole("button", { name: "Minimize" }).click();
+      await cardLeave(page).click();
       await runFromSearch(app, page, panelCommandId(PANEL, "open"));
       await expect(card.locator("[data-features-card]")).not.toHaveAttribute(
         "data-features-card",
         "f-theme",
       );
-      await shownCard(page).getByRole("button", { name: "Minimize" }).click();
+      await cardLeave(page).click();
       await row("Audit log").getByRole("button").click();
-      await page.waitForTimeout(800);
-      await regionShot(shownCard(page), "/home/antonio/.config/accel/crewmates/d16d8a46/evidence/card-before-file.png");
       await card.getByRole("button", { name: words.featuresPanelOpenSpecCard() }).click();
       await expect(shownCard(page)).toContainText("Spec: audit log");
-      await page.waitForTimeout(800);
-      await windowShot(page, "/home/antonio/.config/accel/crewmates/d16d8a46/evidence/window-past-card.png");
     });
   } finally {
     await launched.close();

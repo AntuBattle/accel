@@ -89,6 +89,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | evidence | bằng chứng | "Bằng chứng khác nhau", "Mở bằng chứng". |
 | exclusive full screen (a game's display mode) | toàn màn hình độc quyền | As games name it in their display settings. |
 | extra usage (Claude's credits past the allowance) | mức dùng thêm | |
+| feature (a big change with its own spec) | tính năng | |
 | feed / activity | Hoạt động | |
 | feedback (/feedback, to Infinitary's maker) | phản hồi | "Gửi phản hồi". |
 | fetch (a server's list of models) | lấy danh sách | "Lấy từ máy chủ", "Đang lấy…". |
@@ -220,6 +221,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | sign in / sign in again | đăng nhập / đăng nhập lại | |
 | sign-in | đăng nhập | "tài khoản đăng nhập GitHub của bạn", "đăng nhập {place} của ứng dụng". |
 | Something else (a card question's last option) | Điều khác | |
+| spec (the design document of a feature) | bản đặc tả | |
 | standing direction | chỉ dẫn cố định | As the card's "Có, và đặt làm chỉ dẫn cố định". |
 | standing reply (your words kept on a task, which pass its holds) | phản hồi cố định | |
 | start | bắt đầu / khởi chạy | "Đã khởi chạy", "Bắt đầu dự án mới". |
