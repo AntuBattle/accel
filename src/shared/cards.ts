@@ -559,8 +559,8 @@ export function onStage(card: Pick<Card, "awaiting" | "sentBackAt">): boolean {
 
 /**
  * Whether this version's answers are sent and its next one is awaited. An
- * author who answers without revising ends the wait, and the version takes
- * answers again.
+ * author who answers in the thread without revising ends the wait at their
+ * turn's end, and the version takes answers again.
  */
 export function answersPending(
   card: Pick<Card, "answersSent" | "offerId" | "awaiting">,

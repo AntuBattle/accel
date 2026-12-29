@@ -174,6 +174,7 @@ export function takesRow(card: Card, task: TaskRecord | undefined): boolean {
       !action.until &&
       !action.care &&
       !action.passes &&
+      !action.sendsAnswers &&
       (!action.effect || (action.effect.kind === "request_write" && !action.effect.pick)),
   );
   if (!plain) return false;

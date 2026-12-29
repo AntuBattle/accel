@@ -22,12 +22,14 @@ import { TaskService } from "../tasks/taskService";
  * A bounded check: every order, up to STEPS long, of a press on the round
  * shown (twice in a row is the double press, or the second window), a press a
  * window still showing the round before makes, the author's turn ending, the
- * next round, and a restart, each run on the real core. The expected answer is
- * the rule's own: a round takes the first press made on it and no other.
+ * next round, the author answering with no next round, and a restart, each run
+ * on the real core. The expected answer is the rule's own: a round takes the
+ * first press made on it and no other, until its author answers that press
+ * without a next round and ends their turn; then it takes one more.
  */
 
 const STEPS = 4;
-const OPS = ["press", "stale", "turnEnd", "nextRound", "restart"] as const;
+const OPS = ["press", "stale", "turnEnd", "nextRound", "answer", "restart"] as const;
 type Op = (typeof OPS)[number];
 
 fakeCrewTimersEachTest();
@@ -111,6 +113,19 @@ async function interview() {
       await endTurn(live, taskId);
       return true;
     },
+    /** The author answers the press in the thread, shows no new round and ends the turn. */
+    async answer(): Promise<boolean> {
+      if (!live) return false;
+      const asked = supervisor.cards
+        .thread(cardId)
+        .messages.findLast((message) => message.who === "captain");
+      if (!asked) return false;
+      // An author answers only what reached them: the press starts their turn first.
+      await tick();
+      h.specs.at(-1)?.onReply?.({ cardId, text: "I need a moment.", answersMessage: asked.id });
+      await endTurn(live, taskId);
+      return true;
+    },
     async restart() {
       supervisor.disposeAll();
       live = undefined;
@@ -172,7 +187,11 @@ async function run(order: Op[]) {
       if (before !== undefined) press(before);
     } else if (op === "turnEnd") await world.turnEnd();
     else if (op === "restart") await world.restart();
-    else await world.nextRound();
+    else if (op === "answer") {
+      const current = offers.at(-1) ?? "";
+      // Only a press still owed its round has anything to answer.
+      if (taken.has(current) && (await world.answer())) taken.delete(current);
+    } else await world.nextRound();
     const card = world.shown();
     expect(card?.status).toBe("ready");
     // A round reaches the screen when its author's turn ends, or at a restart.
@@ -204,5 +223,5 @@ describe("a Send answers press", () => {
         throw new Error(`order ${order.join(" > ")}: ${(caught as Error).message}`);
       }
     }
-  }, 120_000);
+  }, 300_000);
 });

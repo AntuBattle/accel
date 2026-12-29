@@ -1279,7 +1279,7 @@ async function emitCard(
   const keptOpen = (params.actions ?? []).find((action) => Object.hasOwn(action, "keeps_open"));
   if (keptOpen) {
     throw new Error(
-      `Card refused: action "${keptOpen.id}" passes keeps_open, which is retired. Every action closes the card, and the captain asks for changes by reply: drop keeps_open, and drop an action that only asked for a revision.`,
+      `Card refused: action "${keptOpen.id}" passes keeps_open, which is retired. Every action closes the card, and the captain asks for changes by reply; only a send_answers one leaves it up: drop keeps_open, and drop an action that only asked for a revision.`,
     );
   }
   const id = parseStableCardId(params.id);

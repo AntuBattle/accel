@@ -141,7 +141,9 @@ The reply and the card's `answersSent`, the version's `offerId`, are written in 
 - a second bare press, from any window or phone or after a restart, sends nothing;
 - a press that carries words or files is refused, so the window that typed them keeps them.
 
-The wait ends when the revision is shown, or when the author's turn ends with no revision, which leaves the version taking answers again.
+The wait ends when the revision is shown.
+It also ends when the author answers in the thread without revising and their turn then ends, which leaves the version taking answers again.
+A turn that ends with no revision and no answer leaves the wait standing.
 A press from a window still showing an earlier round is refused and sends nothing.
 
 A card declares at most one such action, with no `declines`, `until` or `danger`.
@@ -435,7 +437,7 @@ A card whose request never went out is still recorded as refused.
 
 ## A decision its author withdrew
 
-Every action closes its card, so a decision its author withdraws with `close_card` holds no action the captain chose.
+Every action but Send answers closes its card, and that one records no choice, so a decision its author withdraws with `close_card` holds no action the captain chose.
 A reply in its thread is not on that record, so the host says only that no action was chosen.
 INF-2828 is why the host says so: a crewmate wrote the captain's approval of its vault consent card itself, reported it, withdrew the card, and the first mate started the session that reads the vault on that report.
 `close_card` on a decision answers its author with the record's ending (`WITHDRAWN_UNCHOSEN`): the captain chose none of its actions, and its record ends as the withdrawal.
