@@ -146,6 +146,13 @@ describe("a newer version of a placed model", () => {
     expect(slots.offers()).toEqual([]);
   });
 
+  it("asks nothing when another account brings a version older than the placed one", () => {
+    const { slots, read } = build([account([FABLE, NEW])]);
+    slots.setSlotMembership(key(NEW), "high", true);
+    read([account([FABLE, NEW]), account([OLD], "acct-b")]);
+    expect(slots.offers()).toEqual([]);
+  });
+
   it("drops the question when the person places the newer one themselves", () => {
     const { slots, read } = build();
     read([account(AFTER)]);
