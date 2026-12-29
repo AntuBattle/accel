@@ -1,3 +1,4 @@
+import { constants, setPriority } from "node:os";
 import { basename } from "node:path";
 import koffi from "koffi";
 import type { ProcessReading } from "./processResources";
@@ -602,6 +603,15 @@ function jobMembers(job: Handle): number[] | null {
   return null;
 }
 
+/** Best effort: a run Windows will not reprioritize still runs, at the priority it had. */
+function lowerPriority(pid: number): void {
+  try {
+    setPriority(pid, constants.priority.PRIORITY_BELOW_NORMAL);
+  } catch {
+    console.warn("A heavy run keeps normal priority: Windows would not lower it.");
+  }
+}
+
 /**
  * The Windows job objects the app makes in place of process groups: one for
  * each crewmate shell, each Claude crewmate's command, each heavy run and
@@ -621,9 +631,10 @@ export class WindowsJobs {
    * app read (`started`; absent, whatever birth it has): every program it
    * starts from now on is in its group. The answer is the leader's birth,
    * or undefined when the app cannot reach it, it has ended, or a job the app
-   * keeps under its number still holds a program.
+   * keeps under its number still holds a program. `belowNormal` also lowers the
+   * leader's priority class, which the programs it starts from then on inherit.
    */
-  lead(pid: number, started?: string): string | undefined {
+  lead(pid: number, started?: string, belowNormal = false): string | undefined {
     const held = this.jobs.get(pid);
     if (held && held.started === started) return started;
     try {
@@ -653,6 +664,7 @@ export class WindowsJobs {
           this.jobs.delete(pid);
           this.jobs.set(pid, { handle: job, started: birth });
           joinStarted(job, pid);
+          if (belowNormal) lowerPriority(pid);
           return birth;
         },
       );

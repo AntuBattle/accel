@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "heavy-runs-yield",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "Your own programs go first while your crew builds and tests",
+      "body": "A crewmate's heavy run now takes the processor after the programs you are using, so your computer stays more responsive while it works. On Linux it also runs apart from the app, so when Linux ends one of its programs for memory, the app stays open.",
+      "noPicture": "No view changes: what changes is how the computer shares its processors and memory with a crewmate's runs.",
+      "noDocsSite": "No docs site page describes heavy runs or how the computer shares itself with them.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

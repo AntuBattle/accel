@@ -140,7 +140,7 @@ export function loadAxi(
     name: LOAD_COMMAND,
     // i18n-exempt: command help served to a model in English
     description:
-      "This task's declared heavy runs, in this computer's line. When a run's processes use 3072 MiB more than it declared, or the computer's memory runs short, the person is warned and may choose to stop a run; the line never stops, pauses or slows running work on its own. cancel stops only one of this task's own runs.",
+      "This task's declared heavy runs, in this computer's line. When a run's processes use 3072 MiB more than it declared, or the computer's memory runs short, the person is warned and may choose to stop a run; the line never stops or pauses running work on its own. A running program takes processors after the person's own programs, so it can take longer while they are busy. cancel stops only one of this task's own runs.",
     version,
     connect,
     // i18n-exempt: served to the crew in English

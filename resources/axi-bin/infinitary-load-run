@@ -160,6 +160,37 @@ if [ "${1:-}" = _group ]; then
   shift 3
 fi
 
+# Linux: sets `own` to the words the supervisor is started through, so a run
+# gets processors after the person's programs and lives outside the app's
+# systemd scope. In that scope a kernel memory kill of one of its programs stops
+# the whole app (OOMPolicy=stop). The scope limits no memory and, where systemd
+# takes it, lets the rest of the run go on after such a kill: the app warns
+# about memory and only the person stops a run.
+place_run() {
+  own=()
+  case ${OSTYPE:-} in linux*) ;; *) return 0 ;; esac
+  # A description of its own, or systemd writes the program and its arguments
+  # into the system journal.
+  local scope=(systemd-run --user --scope --quiet --collect --description="Accel heavy run" -p CPUWeight=20)
+  # A systemd that has this option can rewrite $NAME and $$ inside the
+  # program's arguments; one without it passes them as written.
+  case $(systemd-run --help 2>/dev/null) in *--expand-environment*) scope+=(--expand-environment=no) ;; esac
+  # Tried on a program of our own first, since a refusal after the exec below
+  # would fail the run. cpu.weight exists only where the weight takes effect.
+  local try='[ -e "/sys/fs/cgroup$(sed -n s/^0:://p /proc/self/cgroup)/cpu.weight" ] && echo weighed || echo scoped'
+  local placed=
+  if placed=$("${scope[@]}" -p OOMPolicy=continue -- /bin/sh -c "$try" </dev/null 2>/dev/null); then
+    scope+=(-p OOMPolicy=continue)
+  else
+    placed=$("${scope[@]}" -- /bin/sh -c "$try" </dev/null 2>/dev/null) || placed=
+  fi
+  case $placed in
+    weighed) own=("${scope[@]}" --) ;;
+    scoped) own=(nice -n 10 "${scope[@]}" --) ;;
+    *) own=(nice -n 10) ;;
+  esac
+}
+
 # Signals the outer wrapper only while it is still this group's parent: a
 # wrapper that already ended may have left its number to an unrelated program.
 # The program starts only once the outer wrapper has taken the signal and
@@ -384,6 +415,9 @@ while :; do
           *) printf 'state: running after %s minutes in line; the program starts now\n' "$waited" >&2 ;;
         esac
       fi
+      # Before the started signal, so a signal during the tries ends a run
+      # whose program never started.
+      [ -n "$windows" ] || place_run
       started_signal
       export INFINITARY_LOAD_HOLD=$hold
       # Windows has no native supervisor or launch receipt: the program runs
@@ -394,7 +428,9 @@ while :; do
       supervisor=${0%/*}/../load-bin/infinitary-load-supervisor
       [ -x "$supervisor" ] || supervisor=${0%/*}/../../vendor/load-bin/infinitary-load-supervisor
       [ -x "$supervisor" ] || invalid 'The native run supervisor is missing; nothing started.'
-      exec "$supervisor" "$0" "$hold" "$@"
+      # Each of these execs the next, so the supervisor keeps this process
+      # number and group.
+      exec "${own[@]}" "$supervisor" "$0" "$hold" "$@"
       ;;
     waiting)
       step=
