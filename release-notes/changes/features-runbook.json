@@ -7,8 +7,8 @@
       "title": "Big features start with an interview and a spec",
       "body": "Ask for something that takes more than one merge and a crewmate interviews you on one card, with a recommended answer for each question. You then read the spec. Accept it to save it in your repository and file the tasks it needs, or keep it for later.",
       "picture": {
-        "dark": "features-runbook-interview-dark.webp",
-        "light": "features-runbook-interview-light.webp",
+        "dark": "features-runbook-dark.webp",
+        "light": "features-runbook-light.webp",
         "alt": "An interview card asking how long before asking for consent again, with a recommended answer, an own-words choice and a Stop and write the spec button"
       },
       "docsSite": ["what-you-can-ask-for", "runbooks"],

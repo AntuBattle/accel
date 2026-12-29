@@ -102,7 +102,11 @@ describe("a captain's click on a plan card names the merge of what that plan fil
           });
         await play(h, card, history);
         const part = filedPart(h);
-        const other = seedTask(h.tasks, { id: "other", title: "Read the gauge", status: "queued" }).id;
+        const other = seedTask(h.tasks, {
+          id: "other",
+          title: "Read the gauge",
+          status: "queued",
+        }).id;
         const counts = (taskId: string, filedBy: boolean) =>
           h.supervisor.overrides.citedCaptainWords(taskId, card, { partOf: true, filedBy }).ok;
         const clickCounts = cited === "plan card" && COUNTS.includes(name as never);
