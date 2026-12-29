@@ -153,6 +153,30 @@ async function countedClaudeStore() {
     fails: undefined as string | undefined,
   };
   let clock = Date.parse("2026-12-03T09:00:00Z");
+  /** A stand-in first mate: its client holds a real lease on the folder. */
+  const seat = {
+    accountId: undefined as string | undefined,
+    /** Pending while a turn runs. */
+    turn: undefined as Promise<void> | undefined,
+    letGo: () => {},
+    /** How many reads had run each time it let go, and each time it came back. */
+    heldAt: [] as number[],
+    backAt: [] as number[],
+  };
+  const openSeat = async (accountId: string) => {
+    seat.accountId = accountId;
+    seat.letGo = await acquireSessionLease(configDir);
+  };
+  const startTurn = () => {
+    let end = () => {};
+    seat.turn = new Promise<void>((resolve) => {
+      end = () => {
+        seat.turn = undefined;
+        resolve();
+      };
+    });
+    return end;
+  };
   const store = createAccountStore(
     { accountsDir: join(dir, "accounts") },
     {
@@ -169,6 +193,20 @@ async function countedClaudeStore() {
       },
       rail: { protectedIds: () => [] },
       now: () => clock,
+      firstmateOnAccount: () =>
+        seat.accountId
+          ? { accountId: seat.accountId, turnRunning: seat.turn !== undefined }
+          : undefined,
+      // As `FirstmateSeat.holdSeatFor`: waits out a running turn, lets the
+      // client go, and takes it back on release.
+      holdSeat: async () => {
+        await seat.turn;
+        seat.letGo();
+        seat.heldAt.push(client.reads.length);
+        return () => {
+          seat.backAt.push(client.reads.length);
+        };
+      },
     },
   );
   const account = await store.vault.add(CLAUDE_PROVIDER_ID, "oauth", bridge);
@@ -182,6 +220,9 @@ async function countedClaudeStore() {
     accountId: account.id,
     configDir,
     client,
+    seat,
+    openSeat,
+    startTurn,
     servedIds,
     advance,
     now: () => clock,
@@ -303,6 +344,58 @@ describe("Check for new models on one account", () => {
     release();
   });
 
+  it("lets an idle first mate's client go, reads, and hands the account back", async () => {
+    const store = await countedClaudeStore();
+    await store.openSeat(store.accountId);
+
+    expect(await store.checkAccount(store.accountId)).toBe("checked");
+    expect(store.seat.heldAt).toEqual([0]);
+    expect(store.seat.backAt).toEqual([1]);
+    expect(store.servedIds()).toContain("claude-opus-5-5");
+  });
+
+  it("answers after-turn while the first mate's turn runs, and reads when it ends", async () => {
+    const store = await countedClaudeStore();
+    await store.openSeat(store.accountId);
+    const endTurn = store.startTurn();
+
+    expect(await store.checkAccount(store.accountId)).toBe("after-turn");
+    // A second press during the same turn queues nothing more.
+    expect(await store.checkAccount(store.accountId)).toBe("after-turn");
+    expect(store.client.reads).toHaveLength(0);
+
+    endTurn();
+    await vi.waitFor(() => expect(store.seat.backAt).toEqual([1]));
+    expect(store.seat.heldAt).toEqual([0]);
+    expect(store.servedIds()).toContain("claude-opus-5-5");
+  });
+
+  it("leaves the first mate alone while another session holds the account too", async () => {
+    const store = await countedClaudeStore();
+    await store.openSeat(store.accountId);
+    const crewmate = await acquireSessionLease(store.configDir);
+
+    expect(await store.checkAccount(store.accountId)).toBe("busy");
+    expect(store.seat.heldAt).toEqual([]);
+    expect(store.client.reads).toHaveLength(0);
+
+    // The press is still owed once the crewmate lets go.
+    crewmate();
+    await store.served.retryDeferred();
+    expect(store.seat.heldAt).toEqual([0]);
+    expect(store.client.reads).toHaveLength(1);
+  });
+
+  it("never lets the first mate go for a read nobody pressed for", async () => {
+    const store = await countedClaudeStore();
+    await store.openSeat(store.accountId);
+
+    await store.refreshCatalogs({ clientLists: true });
+    await store.served.retryDeferred();
+    expect(store.seat.heldAt).toEqual([]);
+    expect(store.client.reads).toHaveLength(0);
+  });
+
   it("names a missing client, and any other failure as failed", async () => {
     const store = await countedClaudeStore();
     store.client.fails = CLAUDE_CLIENT_MISSING_TEXT;
@@ -317,6 +410,66 @@ describe("Check for new models on one account", () => {
     await store.vault.setEnabled(store.accountId, false);
     expect(await store.checkAccount(store.accountId)).toBe("none");
     expect(store.client.reads).toHaveLength(0);
+  });
+});
+
+/**
+ * INA-77: "keep the list each Claude session already receives when it opens
+ * ... as that account's read, through the same guards".
+ */
+describe("the list a Claude session opened with", () => {
+  /** What the client adds for an asked model no other row covers. */
+  const askedRow = (id: string): ClaudeModelRow => ({
+    value: id,
+    resolvedModel: id,
+    displayName: id,
+  });
+
+  it("is kept as the account's read while the session holds the store", async () => {
+    const store = await countedClaudeStore();
+    await store.openSeat(store.accountId);
+
+    await store.noteClaudeSessionModels(store.accountId, [SONNET_5_6, ...CLIENT_ROWS], undefined);
+    expect(store.servedIds()).toContain("claude-sonnet-5-6");
+    expect(store.client.reads).toHaveLength(0);
+    expect(store.seat.heldAt).toEqual([]);
+  });
+
+  it("adds no model for the row the client appends for the one the session asked for", async () => {
+    const store = await countedClaudeStore();
+    await store.served.refresh(store.accountId);
+
+    await store.noteClaudeSessionModels(
+      store.accountId,
+      [SONNET_5_6, ...CLIENT_ROWS, askedRow("claude-opus-9-9")],
+      "claude-opus-9-9",
+    );
+    expect(store.servedIds()).toContain("claude-sonnet-5-6");
+    expect(store.servedIds()).not.toContain("claude-opus-9-9");
+  });
+
+  it("is left aside when it carries that row and nothing was read before", async () => {
+    const store = await countedClaudeStore();
+
+    await store.noteClaudeSessionModels(
+      store.accountId,
+      [...CLIENT_ROWS, askedRow("claude-opus-9-9")],
+      "claude-opus-9-9",
+    );
+    expect(store.served.read(store.accountId)).toBeUndefined();
+  });
+
+  it("changes nothing when it is the client's built-in picker", async () => {
+    const store = await countedClaudeStore();
+    await store.served.refresh(store.accountId);
+    const before = store.servedIds();
+
+    await store.noteClaudeSessionModels(
+      store.accountId,
+      [{ value: "opus", resolvedModel: "claude-opus-5-5", displayName: "Opus 5.5" }],
+      undefined,
+    );
+    expect(store.servedIds()).toEqual(before);
   });
 });
 

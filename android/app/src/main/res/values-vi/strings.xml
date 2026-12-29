@@ -7088,6 +7088,7 @@
     <string name="settingsSubscriptionsMenuUseResetDetail">Codex đăng nhập và dùng lượt sắp hết hạn sớm nhất</string>
     <string name="settingsSubscriptionsMenuUseResets">Tự động dùng lượt đặt lại đã lưu</string>
     <string name="settingsSubscriptionsMenuUseResetsDetail">Chỉ khi có việc đang chờ và không còn tài khoản nào còn chỗ</string>
+    <string name="settingsSubscriptionsModelCheckAfterTurn">Sẽ kiểm tra khi lượt của thuyền phó của bạn kết thúc.</string>
     <string name="settingsSubscriptionsModelCheckBusy">Chưa kiểm tra: tài khoản này đang bận. Ứng dụng sẽ tự kiểm tra lại sau.</string>
     <string name="settingsSubscriptionsModelCheckDone">Vừa kiểm tra xong</string>
     <string name="settingsSubscriptionsModelCheckFailed">Kiểm tra không thành công. Ứng dụng sẽ tự thử lại sau.</string>

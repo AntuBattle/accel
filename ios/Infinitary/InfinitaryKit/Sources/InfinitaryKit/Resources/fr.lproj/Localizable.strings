@@ -6392,6 +6392,7 @@
 "settingsSubscriptionsMenuUseResetDetail" = "Codex se connecte et utilise celle qui expire en premier";
 "settingsSubscriptionsMenuUseResets" = "Utiliser les réinitialisations enregistrées d’office";
 "settingsSubscriptionsMenuUseResetsDetail" = "Seulement quand du travail attend et qu’aucun compte n’a d’allocation";
+"settingsSubscriptionsModelCheckAfterTurn" = "La vérification aura lieu à la fin du tour de votre second.";
 "settingsSubscriptionsModelCheckBusy" = "Non vérifié : ce compte est occupé. La vérification sera relancée automatiquement plus tard.";
 "settingsSubscriptionsModelCheckDone" = "Vérifié à l’instant";
 "settingsSubscriptionsModelCheckFailed" = "La vérification a échoué. Elle sera relancée automatiquement plus tard.";

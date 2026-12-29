@@ -1078,9 +1078,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return (await services.allowanceOpened?.()) ?? services.quota.latest() ?? null;
     },
 
-    "inf:models:check": async (accountId) => ({
-      outcome: (await services.checkModels?.(accountId)) ?? "none",
-    }),
+    "inf:models:check": async (accountId) => {
+      const result = (await services.checkModels?.(accountId)) ?? "none";
+      return result === "after-turn" ? { outcome: "busy", afterTurn: true } : { outcome: result };
+    },
 
     "inf:quota:models": () => services.quota.latestModels() ?? null,
 

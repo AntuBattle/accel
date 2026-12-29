@@ -19,7 +19,7 @@ source:
   "#choose-which-account-does-what":
     "6a1e6a723f6a7bfc"
   "#new-models":
-    "b1f2cf4c64080fe7"
+    "a9f8e1fef43080ad"
   "#crew-speed":
     "5ecb43eed8fed359"
   "#when-an-allowance-runs-out":
@@ -225,6 +225,8 @@ Infinitary 会在启动时、大约每四小时、你的方案变更后不久，
 Amazon Bedrock 和自定义 API 连接不会这样检查。
 要立即检查某个账户，打开它的 **⋯** 菜单并选择 **检查新模型**。
 这不占用额度，之后该行会显示 **刚刚已检查**，或说明无法检查的原因。
+对于大副使用的 Claude 账户，检查在大副的两轮之间进行；如果某一轮正在进行，则在这一轮结束后运行。
+当船员正在使用某个 Claude 账户工作时，该账户处于忙碌状态，新模型仍会在会话开始时显示。
 
 ## 船员速度 {#crew-speed}
 

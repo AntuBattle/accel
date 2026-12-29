@@ -7088,6 +7088,7 @@
     <string name="settingsSubscriptionsMenuUseResetDetail">Codex가 로그인해 가장 먼저 만료되는 재설정을 사용해요</string>
     <string name="settingsSubscriptionsMenuUseResets">저장된 재설정 자동 사용</string>
     <string name="settingsSubscriptionsMenuUseResetsDetail">작업이 기다리고 남은 사용 한도가 있는 계정이 없을 때만</string>
+    <string name="settingsSubscriptionsModelCheckAfterTurn">일등항해사의 차례가 끝나면 확인해요.</string>
     <string name="settingsSubscriptionsModelCheckBusy">확인하지 못함: 이 계정이 사용 중입니다. 나중에 자동으로 다시 확인합니다.</string>
     <string name="settingsSubscriptionsModelCheckDone">방금 확인함</string>
     <string name="settingsSubscriptionsModelCheckFailed">확인에 실패했습니다. 나중에 자동으로 다시 확인합니다.</string>

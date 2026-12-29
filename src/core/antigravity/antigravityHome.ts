@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CutOff } from "@shared/authFailure";
-import type { ModelCheckOutcome } from "@shared/modelCheck";
+import type { ModelCheckOutcome, ModelCheckResult } from "@shared/modelCheck";
 import type { QuotaSnapshotView } from "@shared/quota";
 import type { AntigravityMoved } from "@shared/signIns";
 import type { ServedModels } from "../models/servedModels";
@@ -277,8 +277,8 @@ export class AntigravityHome {
    */
   checkModels(
     accountId: string,
-    otherwise: (accountId: string) => Promise<ModelCheckOutcome>,
-  ): Promise<ModelCheckOutcome> {
+    otherwise: (accountId: string) => Promise<ModelCheckResult>,
+  ): Promise<ModelCheckResult> {
     return this.vault?.get(accountId)?.providerId === ANTIGRAVITY_PROVIDER_ID
       ? this.checkAccount(accountId)
       : otherwise(accountId);

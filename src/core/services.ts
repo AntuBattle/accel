@@ -225,6 +225,9 @@ export async function createServices(
   // A sign-in or sign-out first holds the Firstmate's seat off the account
   // it rewrites (W1 S9); late-bound because the agent is built below.
   let holdSeat: ((accountId: string) => Promise<() => void>) | undefined;
+  let firstmateOnAccount:
+    | (() => { accountId: string; turnRunning: boolean } | undefined)
+    | undefined;
   // The store and the runtime catalog reads (docs/model-lists.md), built as
   // every computer that runs work builds its own. The rail protects the
   // slot record's starter and kept ids, read once a read lands, long after
@@ -236,6 +239,7 @@ export async function createServices(
       pi: piBackend,
       backends: [claudeBackend],
       holdSeat: async (accountId) => (await holdSeat?.(accountId)) ?? (() => {}),
+      firstmateOnAccount: () => firstmateOnAccount?.(),
       signOutCodex: (home) => signOutCodexHome(home, host.app.version),
       packaged: host.app.packaged,
       claudeConfigDir: () => defaultClaudeConfigDir(),
@@ -246,7 +250,7 @@ export async function createServices(
     },
     claude: { access: () => claudeBackend.access(), keychain: host.keychain, mayAsk: true },
   });
-  const { vault, served, checkAccount, readStale, antigravity } = own;
+  const { vault, served, checkAccount, noteClaudeSessionModels, readStale, antigravity } = own;
   startTimings.mark("pi-accounts");
   await vault.warm();
   startTimings.mark("account-warm");
@@ -542,6 +546,7 @@ export async function createServices(
     recordClaudeRateLimit: (accountId, reading) => recordClaudeRateLimit(accountId, reading),
     onLimitRefused: (accountId) => homeQuota.limitRefused(accountId),
     noteCutOff,
+    noteClaudeSessionModels,
     addBypassCard: () => supervisor.cards.hostCards.addClaudeBypassCard(),
     ...(claudeWorkSettings ? { resolveWorkSettings: claudeWorkSettings } : {}),
   });
@@ -1321,6 +1326,7 @@ export async function createServices(
     taskWrites: () => taskWriteCount,
   });
   holdSeat = (accountId) => firstmate.holdSeatFor(accountId);
+  firstmateOnAccount = () => firstmate.onAccount();
   if (!options.paused) {
     scheduler.start(ticker);
     projectFiles.start(ticker);

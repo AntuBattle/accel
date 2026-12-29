@@ -163,7 +163,7 @@ export class FirstmateSeat {
   set paused(paused: FirstmatePaused | undefined) {
     this.options.settings.setFirstmatePaused(paused ?? null);
   }
-  /** Sign-ins and sign-outs rewriting an account's store, which hold the seat off it. */
+  /** Sign-ins, sign-outs and model-list checks using an account's store, which hold the seat off it. */
   private readonly storeHolds = new Map<string, number>();
   /** The attached seat: its session's identity on the digest, provider and model. */
   boundSeat: { identity: string; provider: string; model: string } | undefined;
@@ -706,7 +706,7 @@ export class FirstmateSeat {
     }
     const flagship = this.options.flagship;
     if (!flagship) return session;
-    // A sign-in or sign-out is rewriting the bound account's store: the
+    // A sign-in, sign-out or model-list check is using the bound account's store: the
     // seat waits it out, its turns kept on the inbox.
     if (this.boundAccountId && this.storeHolds.has(this.boundAccountId)) return undefined;
     // An explicit pin change in Settings applies at this idle boundary.
@@ -1228,7 +1228,17 @@ export class FirstmateSeat {
   }
 
   /**
-   * A sign-in or sign-out is about to rewrite an account's store (W1 S9):
+   * The account the seat's client runs on, and whether a turn of it runs: a
+   * model-list check asks the seat to let go of that account's store.
+   */
+  onAccount(): { accountId: string; turnRunning: boolean } | undefined {
+    const accountId = this.boundAccountId;
+    if (!accountId || this.boundLocal) return undefined;
+    return { accountId, turnRunning: this.host.running() || this.session?.isStreaming() === true };
+  }
+
+  /**
+   * A sign-in or sign-out, or a model-list check, is about to use an account's store (W1 S9):
    * the seat stays off that account until the returned release, and a
    * client holding its store lets go first - at an idle boundary, never
    * mid-turn, so this waits out a running turn. The release drains.

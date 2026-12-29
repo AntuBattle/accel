@@ -6628,6 +6628,7 @@ public enum PhoneMessages {
     public static func `settingsSubscriptionsMenuUseResetDetail`() -> String { PhoneWords.format("settingsSubscriptionsMenuUseResetDetail", []) }
     public static func `settingsSubscriptionsMenuUseResets`() -> String { PhoneWords.format("settingsSubscriptionsMenuUseResets", []) }
     public static func `settingsSubscriptionsMenuUseResetsDetail`() -> String { PhoneWords.format("settingsSubscriptionsMenuUseResetsDetail", []) }
+    public static func `settingsSubscriptionsModelCheckAfterTurn`() -> String { PhoneWords.format("settingsSubscriptionsModelCheckAfterTurn", []) }
     public static func `settingsSubscriptionsModelCheckBusy`() -> String { PhoneWords.format("settingsSubscriptionsModelCheckBusy", []) }
     public static func `settingsSubscriptionsModelCheckDone`() -> String { PhoneWords.format("settingsSubscriptionsModelCheckDone", []) }
     public static func `settingsSubscriptionsModelCheckFailed`() -> String { PhoneWords.format("settingsSubscriptionsModelCheckFailed", []) }
@@ -14355,6 +14356,7 @@ extension PhoneWords {
         "settingsSubscriptionsMenuUseResetDetail": [],
         "settingsSubscriptionsMenuUseResets": [],
         "settingsSubscriptionsMenuUseResetsDetail": [],
+        "settingsSubscriptionsModelCheckAfterTurn": [],
         "settingsSubscriptionsModelCheckBusy": [],
         "settingsSubscriptionsModelCheckDone": [],
         "settingsSubscriptionsModelCheckFailed": [],

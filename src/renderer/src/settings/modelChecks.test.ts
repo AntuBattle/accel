@@ -74,6 +74,16 @@ describe("the line a check leaves under its row", () => {
     expect(check).toHaveBeenCalledTimes(1);
   });
 
+  // INA-77: "while a turn runs, say the check runs when it ends".
+  it("says the check runs when the first mate's turn ends", async () => {
+    const pressed = checkModels(CLAUDE);
+    answer({ outcome: "busy", afterTurn: true });
+    await pressed;
+    expect(useModelChecks.getState().lines[CLAUDE.id]).toMatchObject({
+      text: "It checks when your first mate's turn ends.",
+    });
+  });
+
   it("names the provider whose program is missing", async () => {
     const pressed = checkModels(CLAUDE);
     answer({ outcome: "missing" });

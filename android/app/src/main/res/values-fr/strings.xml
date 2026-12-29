@@ -7550,6 +7550,7 @@
     <string name="settingsSubscriptionsMenuUseResetDetail">Codex se connecte et utilise celle qui expire en premier</string>
     <string name="settingsSubscriptionsMenuUseResets">Utiliser les réinitialisations enregistrées d’office</string>
     <string name="settingsSubscriptionsMenuUseResetsDetail">Seulement quand du travail attend et qu’aucun compte n’a d’allocation</string>
+    <string name="settingsSubscriptionsModelCheckAfterTurn">La vérification aura lieu à la fin du tour de votre second.</string>
     <string name="settingsSubscriptionsModelCheckBusy">Non vérifié : ce compte est occupé. La vérification sera relancée automatiquement plus tard.</string>
     <string name="settingsSubscriptionsModelCheckDone">Vérifié à l’instant</string>
     <string name="settingsSubscriptionsModelCheckFailed">La vérification a échoué. Elle sera relancée automatiquement plus tard.</string>

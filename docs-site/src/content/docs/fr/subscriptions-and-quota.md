@@ -19,7 +19,7 @@ source:
   "#choose-which-account-does-what":
     "6a1e6a723f6a7bfc"
   "#new-models":
-    "b1f2cf4c64080fe7"
+    "a9f8e1fef43080ad"
   "#crew-speed":
     "5ecb43eed8fed359"
   "#when-an-allowance-runs-out":
@@ -225,6 +225,8 @@ Une vérification n’envoie aucun prompt, elle ne consomme donc rien de votre a
 Les connexions Amazon Bedrock et d’API personnalisée ne sont pas vérifiées ainsi.
 Pour vérifier un compte tout de suite, ouvrez son menu **⋯** et choisissez **Rechercher de nouveaux modèles**.
 Cela n’utilise pas l’allocation, et la ligne indique ensuite **Vérifié à l’instant** ou pourquoi la vérification n’a pas pu se faire.
+Sur le compte Claude qu’utilise votre second, la vérification fonctionne entre ses tours ; pendant un tour, elle s’exécute à la fin de celui-ci.
+Tant qu’un membre d’équipage travaille sur un compte Claude, ce compte est occupé, et les nouveaux modèles apparaissent quand même au démarrage des sessions.
 
 ## Vitesse de l’équipage {#crew-speed}
 

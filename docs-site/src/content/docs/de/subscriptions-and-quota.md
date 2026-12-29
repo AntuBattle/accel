@@ -19,7 +19,7 @@ source:
   "#choose-which-account-does-what":
     "6a1e6a723f6a7bfc"
   "#new-models":
-    "b1f2cf4c64080fe7"
+    "a9f8e1fef43080ad"
   "#crew-speed":
     "5ecb43eed8fed359"
   "#when-an-allowance-runs-out":
@@ -225,6 +225,8 @@ Eine Prüfung sendet keinen Prompt und verbraucht daher nichts von deinem Kontin
 Amazon Bedrock und Verbindungen über eine eigene API werden so nicht geprüft.
 Um ein Konto sofort zu prüfen, öffne sein Menü **⋯** und wähle **Nach neuen Modellen suchen**.
 Das verbraucht kein Kontingent, und die Zeile sagt danach **Gerade geprüft** oder warum die Prüfung nicht laufen konnte.
+Beim Claude-Konto, das dein erster Offizier nutzt, läuft die Prüfung zwischen seinen Durchgängen; während eines Durchgangs läuft sie, sobald er endet.
+Solange ein Crewmitglied auf einem Claude-Konto arbeitet, ist das Konto belegt, und neue Modelle erscheinen trotzdem, wenn Sitzungen starten.
 
 ## Crew-Tempo {#crew-speed}
 

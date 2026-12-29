@@ -174,6 +174,8 @@ A check sends no prompt, so it uses none of your allowance.
 Amazon Bedrock and custom API connections are not checked this way.
 To check one account right away, open its **⋯** menu and choose **Check for new models**.
 It uses no allowance, and the row then says **Checked just now** or why the check could not run.
+On the Claude account your first mate uses, the check works between the first mate's turns; during a turn, it runs when the turn ends.
+While a crewmate is working on a Claude account, that account is busy, and new models still show up as sessions start.
 
 ## Crew speed
 

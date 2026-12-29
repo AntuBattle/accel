@@ -41,6 +41,7 @@ export function startHomeSessionFactories({
   recordClaudeRateLimit,
   onLimitRefused,
   noteCutOff,
+  noteClaudeSessionModels,
   addBypassCard,
   resolveWorkSettings,
 }: {
@@ -58,6 +59,8 @@ export function startHomeSessionFactories({
   onLimitRefused: NonNullable<Parameters<typeof createClaudeSessionFactory>[0]["onLimitRefused"]>;
   /** The home's one rule for a typed cut-off a session met (`HomeQuota.noteCutOff`). */
   noteCutOff: (accountId: string, cutOff: CutOff) => void;
+  /** Keeps each session's opening model list (`AccountStore.noteClaudeSessionModels`). */
+  noteClaudeSessionModels: AccountStore["noteClaudeSessionModels"];
   /** Late-bound: the crew whose stack holds the card is built after the factories. */
   addBypassCard: () => void;
   /** The Claude settings reader each session's admission and mode read; a journey's stand-in. */
@@ -82,6 +85,7 @@ export function startHomeSessionFactories({
         clock,
         onRateLimit: recordClaudeRateLimit,
         onLimitRefused,
+        onModels: (accountId, rows, asked) => void noteClaudeSessionModels(accountId, rows, asked),
         onServed: (accountId) => vault.noteAccepted(accountId),
         onLoginMissing: (accountId) => {
           void checkMissingLogin(vault, accountId, noteCutOff).catch((error: unknown) =>

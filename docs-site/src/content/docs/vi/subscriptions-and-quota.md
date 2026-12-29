@@ -19,7 +19,7 @@ source:
   "#choose-which-account-does-what":
     "6a1e6a723f6a7bfc"
   "#new-models":
-    "b1f2cf4c64080fe7"
+    "a9f8e1fef43080ad"
   "#crew-speed":
     "5ecb43eed8fed359"
   "#when-an-allowance-runs-out":
@@ -225,6 +225,8 @@ Một lần kiểm tra không gửi yêu cầu nào, nên không dùng chút h�
 Amazon Bedrock và các kết nối API tùy chỉnh không được kiểm tra theo cách này.
 Để kiểm tra một tài khoản ngay lập tức, mở menu **⋯** của tài khoản và chọn **Kiểm tra mô hình mới**.
 Việc này không dùng hạn mức, và sau đó hàng sẽ ghi **Vừa kiểm tra xong** hoặc lý do lần kiểm tra không chạy được.
+Với tài khoản Claude mà thuyền phó của bạn đang dùng, việc kiểm tra chạy giữa các lượt của thuyền phó; nếu đang trong một lượt, nó sẽ chạy khi lượt đó kết thúc.
+Khi một thành viên thủy thủ đoàn đang làm việc trên tài khoản Claude, tài khoản đó đang bận, và mô hình mới vẫn xuất hiện khi các phiên bắt đầu.
 
 ## Tốc độ thủy thủ đoàn {#crew-speed}
 

@@ -19,7 +19,7 @@ source:
   "#choose-which-account-does-what":
     "6a1e6a723f6a7bfc"
   "#new-models":
-    "b1f2cf4c64080fe7"
+    "a9f8e1fef43080ad"
   "#crew-speed":
     "5ecb43eed8fed359"
   "#when-an-allowance-runs-out":
@@ -226,6 +226,8 @@ Infinitary는 시작할 때, 약 4시간마다, 요금제가 바뀐 직후, 그�
 Amazon Bedrock과 사용자 지정 API 연결은 이렇게 확인하지 않아요.
 계정 하나를 바로 확인하려면 그 계정의 **⋯** 메뉴를 열고 **새 모델 확인**을 고르세요.
 사용 한도를 쓰지 않으며, 행에 **방금 확인함** 또는 확인하지 못한 이유가 표시돼요.
+일등항해사가 쓰는 Claude 계정은 일등항해사의 차례 사이에 확인해요. 차례가 진행 중이면 차례가 끝날 때 확인해요.
+선원이 Claude 계정에서 작업하는 동안에는 그 계정이 사용 중이며, 새 모델은 세션이 시작될 때 계속 나타나요.
 
 ## 선원 속도 {#crew-speed}
 

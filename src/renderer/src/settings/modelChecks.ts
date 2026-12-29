@@ -75,8 +75,11 @@ export async function checkModels(account: Pick<AccountView, "id" | "providerId"
   setLine(accountId, { state: "running" });
   let done: ModelCheckLine;
   try {
-    const { outcome } = await window.infinitary.models.check(accountId);
-    done = { state: "done", outcome, text: checkLineText(outcome, providerName) };
+    const { outcome, afterTurn } = await window.infinitary.models.check(accountId);
+    const text = afterTurn
+      ? m.settingsSubscriptionsModelCheckAfterTurn()
+      : checkLineText(outcome, providerName);
+    done = { state: "done", outcome, text };
   } catch (error) {
     done = {
       state: "done",

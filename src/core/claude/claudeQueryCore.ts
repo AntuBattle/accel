@@ -1,4 +1,4 @@
-import type { Options, Query, SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
+import type { ModelInfo, Options, Query, SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
 import type { FmEvent } from "@shared/events";
 import { servedTextBlocks } from "@shared/servedFrame";
 import type { SessionClock } from "../session/bounds";
@@ -58,6 +58,11 @@ export type ClaudeQueryFactory = (params: {
 export const CLAUDE_MODEL_PROVIDER = "anthropic-claude";
 
 export type ClaudeSessionDeps = {
+  /**
+   * The model list a session's client answered as it opened, with the model
+   * the session asked it for (`claudeOpeningRows`). No request of its own.
+   */
+  onModels?: (accountId: string, rows: ModelInfo[], asked: string | undefined) => void;
   /**
    * The terminal's own Claude config folder (`~/.claude`): the folder an
    * account without one of its own runs in.
@@ -138,6 +143,25 @@ export type ClaudeSessionDeps = {
 
 export function configDirFor(deps: ClaudeSessionDeps, accountId: string): string {
   return deps.configDirOf?.(accountId) ?? deps.configDir;
+}
+
+/**
+ * Hands on the list the client answered this query's opening with, when the
+ * app keeps it (docs/model-lists.md, "A session's own list").
+ */
+export function reportModels(
+  deps: ClaudeSessionDeps,
+  query: Query,
+  accountId: string,
+  asked: string | undefined,
+): void {
+  const report = deps.onModels;
+  if (!report) return;
+  void query
+    .supportedModels()
+    .then((rows) => report(accountId, rows, asked))
+    // i18n-exempt: a log line, not shown
+    .catch((error: unknown) => noteTo(deps)(`the model list was not kept: ${String(error)}`));
 }
 
 export function noteTo(deps: ClaudeSessionDeps): (line: string) => void {

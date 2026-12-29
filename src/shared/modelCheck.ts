@@ -30,7 +30,18 @@ export const MODEL_CHECK_OUTCOMES = [
 ] as const;
 export type ModelCheckOutcome = (typeof MODEL_CHECK_OUTCOMES)[number];
 
-export const modelCheckSchema = z.object({ outcome: z.enum(MODEL_CHECK_OUTCOMES) });
+/**
+ * How the account store ends a check: an outcome, or `after-turn` - the
+ * store is busy only with the first mate's running turn, and the read runs
+ * when it ends.
+ */
+export type ModelCheckResult = ModelCheckOutcome | "after-turn";
+
+/** The answer on the wire: `after-turn` travels as `busy` with `afterTurn`. */
+export const modelCheckSchema = z.object({
+  outcome: z.enum(MODEL_CHECK_OUTCOMES),
+  afterTurn: z.boolean().optional(),
+});
 export type ModelCheck = z.infer<typeof modelCheckSchema>;
 
 /**

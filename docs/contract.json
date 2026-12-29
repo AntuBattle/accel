@@ -65598,6 +65598,9 @@
               "failed",
               "none"
             ]
+          },
+          "afterTurn": {
+            "type": "boolean"
           }
         },
         "required": [
