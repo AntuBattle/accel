@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CONTRACT_CHANGES } from "@core/connection/contractChanges";
 import * as m from "@shared/i18n/messages.generated";
@@ -64,8 +65,19 @@ describe("the window beside a command's first mate", () => {
     await expect
       .poll(() => at.pushes.filter((push) => push.channel === "inf:event").map((p) => p.payload))
       .toEqual([piece]);
-    // Card pictures are read from the command's folder; dictation follows its switch.
-    expect(at.shell.pictures()).toEqual({ root: "/run/crewmates" });
+    // Card pictures are read from the command's folder. A recording too large to be kept there
+    // stays on the computer that made it (INA-28), so its bytes are asked of that first mate.
+    const recording = readFileSync("tests/fixtures/demo/moving-box.mp4");
+    command.there.recording = recording;
+    const pictures = at.shell.pictures();
+    expect(pictures).toEqual({ root: "/run/crewmates", fetchMedia: expect.any(Function) });
+    const name = `t1-${"a".repeat(32)}.mp4`;
+    expect(await pictures.fetchMedia?.(name, 100, 200)).toEqual({
+      data: new Uint8Array(recording.subarray(100, 300)),
+      size: recording.length,
+    });
+    expect(command.asked("inf:cards:media")).toEqual([[name, 100, 200]]);
+    // Dictation follows the command's switch.
     expect(at.shell.dictationEnabled()).toBe(true);
     await at.shell.dispatch("inf:settings:dictation:set", [{ enabled: false, key: "AltRight" }]);
     expect(at.shell.dictationEnabled()).toBe(false);
