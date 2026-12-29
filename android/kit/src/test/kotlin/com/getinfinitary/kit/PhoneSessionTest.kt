@@ -210,8 +210,9 @@ class PhoneSessionTest {
     @Test fun aSentRoundWaitsOnTheCardUntilItsNextVersion() {
         assertTrue(PhoneCard.staysUp(PhoneJson.obj("id" to JsonPrimitive("send"), "sendsAnswers" to JsonPrimitive(true))))
         assertFalse(PhoneCard.staysUp(PhoneJson.obj("id" to JsonPrimitive("stop"))))
-        fun card(offer: String, sent: String?, awaiting: String?) = PhoneCard(PhoneJson.obj(
-            "id" to JsonPrimitive("c-interview"), "offerId" to JsonPrimitive(offer),
+        fun card(offer: String, sent: String?, awaiting: String?) = PhoneCard.read(PhoneJson.obj(
+            "id" to JsonPrimitive("c-interview"), "offerId" to JsonPrimitive(offer), "title" to JsonPrimitive("Sign-in questions"),
+            "author" to JsonPrimitive("crewmate"), "body" to JsonPrimitive(""), "actions" to JsonArray(emptyList()),
             "answersSent" to (sent?.let(::JsonPrimitive) ?: JsonNull), "awaiting" to (awaiting?.let(::JsonPrimitive) ?: JsonNull),
         ))
         assertTrue(card("round-1", sent = "round-1", awaiting = "answer").answersPending)
