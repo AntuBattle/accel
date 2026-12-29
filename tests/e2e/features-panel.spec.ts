@@ -17,7 +17,7 @@ import { seedRepo } from "./githubStub";
 import { launchApp, SHORT_TICK } from "./launch";
 import { shownPanelCardBody } from "./panelCards";
 import { seedProject } from "./projectSeed";
-import { cardLeave, shownCard } from "./stack";
+import { cardLeave, clickInBody, shownCard } from "./stack";
 import { pressKey, runFromSearch } from "./windowKeys";
 
 /**
@@ -43,6 +43,7 @@ import { pressKey, runFromSearch } from "./windowKeys";
 const PANEL = "features-panel";
 const REPO = "repo-meterlab";
 const PATH = "docs/specs/sign-in-consent.md";
+const AUDIT_CARD = "Spec: audit log";
 
 const SPEC = `# Sign-in consent
 
@@ -144,7 +145,7 @@ async function launchFeatures() {
   // Spec ready and accepted, its file not on main yet: the panel opens the card.
   feature("f-audit", "Audit log", "docs/specs/audit-log.md");
   task("i-audit", "Interview: audit log", { parentId: "f-audit", status: "idle" });
-  specCard("card-audit", "i-audit", "Spec: audit log");
+  specCard("card-audit", "i-audit", AUDIT_CARD);
   offer("i-audit", "card-audit", false);
   cards.resolve("card-audit", "accept");
 
@@ -231,9 +232,9 @@ test("the Features panel lists each feature's state and opens its spec beside it
         "f-theme",
       );
       await cardLeave(page).click();
-      await row("Audit log").getByRole("button").click();
-      await card.getByRole("button", { name: words.featuresPanelOpenSpecCard() }).click();
-      await expect(shownCard(page)).toContainText("Spec: audit log");
+      await clickInBody(row("Audit log").getByRole("button"));
+      await clickInBody(card.getByRole("button", { name: words.featuresPanelOpenSpecCard() }));
+      await expect(shownCard(page, AUDIT_CARD)).toBeVisible();
     });
   } finally {
     await launched.close();
