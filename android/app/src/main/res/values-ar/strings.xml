@@ -1244,6 +1244,16 @@
     <string name="cardMoveBackStay">البقاء على %1$s</string>
     <string name="cardMoveBackStayHere">البقاء على المزوّد الحالي</string>
     <string name="cardMoveBackTitle">هل تعيد نائب القبطان إلى %1$s؟</string>
+    <string name="cardNewerModelAddChoices">الإبقاء على الاثنين يمنح %1$s المستويات والاستدلال والسرعة نفسها ويترك %2$s بجانبه.</string>
+    <string name="cardNewerModelAddTitle">إضافة %1$s بجانب %2$s؟</string>
+    <string name="cardNewerModelBody">أضاف %4$s النموذج %2$s. تستخدم %3$s في %1$s. لن يتغير شيء حتى تختار.</string>
+    <string name="cardNewerModelChoices">الاستبدال يمنح %1$s المستويات والاستدلال والسرعة نفسها ويزيل %2$s. الإبقاء على الاثنين يترك %2$s بجانبه.</string>
+    <string name="cardNewerModelKeepBoth">الإبقاء على الاثنين</string>
+    <string name="cardNewerModelLeave">عدم استخدامه</string>
+    <string name="cardNewerModelOnlyOlder">هناك حساب يوفر %1$s دون النموذج الأحدث، لذا يبقى %1$s في كلتا الحالتين.</string>
+    <string name="cardNewerModelReplace">استبدال %1$s</string>
+    <string name="cardNewerModelSettings">يمكنك أيضاً تغيير ذلك في الإعدادات ← الذكاء ← النماذج.</string>
+    <string name="cardNewerModelTitle">استخدام %1$s بدلاً من %2$s؟</string>
     <string name="cardNoteAnnotate">إضافة ملاحظة</string>
     <string name="cardNoteCancel">إلغاء</string>
     <string name="cardNoteCommentLabel">تعليق على هذا الجزء</string>
@@ -2575,7 +2585,10 @@
     <string name="feedHeavyRunStoppedShort">أوقفت مع شح الذاكرة تشغيلًا ثقيلًا كان يستخدم %2$s غيغابايت من %1$s غيغابايت التي طلبها</string>
     <string name="feedMerged">دُمجت</string>
     <string name="feedMergesOnItsOwn">يدمج تلقائيًا</string>
+    <string name="feedModelAsks">أضاف %4$s النموذج %2$s. تسأل بطاقة إن كان سيحل محل %3$s في المستويات: %1$s.</string>
     <string name="feedModelCreditsRanOut">يحتاج هذا النموذج إلى استخدام إضافي، وقد نفد - يستمر العمل عندما يتوفر الاستخدام الإضافي من جديد أو تتجدد الباقة</string>
+    <string name="feedModelJoined">انضم %2$s إلى %3$s في المستويات: %1$s.</string>
+    <string name="feedModelReplaced">حل %2$s محل %3$s في المستويات: %1$s.</string>
     <string name="feedMoved">نُقلت إلى نموذج أقوى: تستمر باسم %1$s</string>
     <string name="feedMovedOnTier">نُقلت إلى نموذج أقوى: %2$s؛ تستمر باسم %1$s</string>
     <string name="feedNoChecksEnded">المشروع %3$s · يطلب فحوصات طلبات السحب من جديد: عمل %2$s على %1$s.</string>
@@ -7277,7 +7290,9 @@
     <string name="settingsLevelsHintMedium">البناء أو الإصلاح وفق خطة أو مواصفات أو إعادة إنتاج مُتحقَّق منها</string>
     <string name="settingsLevelsHintPremium">لا يختار الطاقم هذا النموذج تلقائيًا؛ قد يعود الاختيار التلقائي لنائب القبطان إليه بعد نماذج المهام الصعبة والعادية.</string>
     <string name="settingsLevelsNew">جديد</string>
+    <string name="settingsLevelsNewJoined">جديد هنا - يتولى %1$s بجانب %2$s.</string>
     <string name="settingsLevelsNewNotInUse">جديد هنا - لا يُستخدم حتى تمنحه مستوى.</string>
+    <string name="settingsLevelsNewReplaced">جديد هنا - حل محل %2$s في %1$s.</string>
     <string name="settingsLevelsNewUsedAt">جديد هنا - يتولى %1$s.</string>
     <string name="settingsLevelsNotInUse">غير مستخدمة</string>
     <string name="settingsLevelsNotInUseHint">لا تُختار أبدًا من تلقاء نفسها. اسحب أحدها إلى مستوى لوضعه فيه.</string>

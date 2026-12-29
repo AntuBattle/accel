@@ -994,6 +994,16 @@
     <string name="cardMoveBackStay">留在 %1$s</string>
     <string name="cardMoveBackStayHere">留在当前提供方</string>
     <string name="cardMoveBackTitle">把你的大副移回 %1$s？</string>
+    <string name="cardNewerModelAddChoices">“两个都保留”会让%1$s沿用相同的级别、推理和速度，%2$s继续并列使用。</string>
+    <string name="cardNewerModelAddTitle">要在%2$s旁添加%1$s吗？</string>
+    <string name="cardNewerModelBody">%4$s新增了%2$s。你目前用%3$s处理%1$s。在你选择之前不会有任何改变。</string>
+    <string name="cardNewerModelChoices">“替换”会让%1$s沿用相同的级别、推理和速度，并移出%2$s。“两个都保留”则让%2$s继续并列使用。</string>
+    <string name="cardNewerModelKeepBoth">两个都保留</string>
+    <string name="cardNewerModelLeave">暂不使用</string>
+    <string name="cardNewerModelOnlyOlder">有账户只提供%1$s而没有新模型，因此无论如何都会保留%1$s。</string>
+    <string name="cardNewerModelReplace">替换%1$s</string>
+    <string name="cardNewerModelSettings">你也可以在设置 → 智能 → 模型中更改。</string>
+    <string name="cardNewerModelTitle">用%1$s代替%2$s吗？</string>
     <string name="cardNoteAnnotate">批注</string>
     <string name="cardNoteCancel">取消</string>
     <string name="cardNoteCommentLabel">对这个部分的评论</string>
@@ -2185,7 +2195,10 @@
     <string name="feedHeavyRunStoppedShort">内存不足时，你停止了一次占用申请量 %1$s GB 中 %2$s GB 的重型运行</string>
     <string name="feedMerged">已合并</string>
     <string name="feedMergesOnItsOwn">自动合并</string>
+    <string name="feedModelAsks">%4$s新增了%2$s。有一张卡片询问它是否接替%3$s，级别：%1$s。</string>
     <string name="feedModelCreditsRanOut">这个模型需要额外用量，而它已用完 - 额外用量重新有余量或套餐重置后会继续</string>
+    <string name="feedModelJoined">%2$s已与%3$s并列使用，级别：%1$s。</string>
+    <string name="feedModelReplaced">%2$s已替换%3$s，级别：%1$s。</string>
     <string name="feedMoved">已换用更强的模型：由 %1$s 继续</string>
     <string name="feedMovedOnTier">已换用更强的模型：%2$s；由 %1$s 继续</string>
     <string name="feedNoChecksEnded">项目 %3$s · 重新要求拉取请求检查：%2$s 在 %1$s 上运行了。</string>
@@ -6212,7 +6225,9 @@
     <string name="settingsLevelsHintMedium">根据经过验证的计划、规格或复现来构建或修复</string>
     <string name="settingsLevelsHintPremium">船员不会自动选择此模型；大副的自动选择可能在困难和普通任务的模型之后使用它。</string>
     <string name="settingsLevelsNew">新</string>
+    <string name="settingsLevelsNewJoined">新加入 - 处理%1$s，与%2$s并列。</string>
     <string name="settingsLevelsNewNotInUse">新加入 - 在你为它指定级别之前不会使用。</string>
+    <string name="settingsLevelsNewReplaced">新加入 - 已在%1$s中替换%2$s。</string>
     <string name="settingsLevelsNewUsedAt">新加入 - 处理%1$s。</string>
     <string name="settingsLevelsNotInUse">未使用</string>
     <string name="settingsLevelsNotInUseHint">不会被单独选中。把一个拖到某个级别即可放入。</string>

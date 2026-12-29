@@ -19,7 +19,7 @@ source:
   "#choose-which-account-does-what":
     "6a1e6a723f6a7bfc"
   "#new-models":
-    "a9f8e1fef43080ad"
+    "5f9020c3ba012959"
   "#crew-speed":
     "5ecb43eed8fed359"
   "#when-an-allowance-runs-out":
@@ -227,6 +227,11 @@ Para comprobar una cuenta al momento, abre su menú **⋯** y elige **Buscar mod
 No usa asignación, y la fila dice después **Comprobado ahora mismo** o por qué no se pudo comprobar.
 En la cuenta de Claude que usa tu primer oficial, la comprobación funciona entre sus turnos; durante un turno, se ejecuta cuando este termina.
 Mientras un tripulante trabaja en una cuenta de Claude, esa cuenta está ocupada, y los modelos nuevos siguen apareciendo al iniciarse las sesiones.
+
+Cuando el modelo nuevo es una versión más reciente de uno que colocaste en un nivel, una tarjeta pregunta qué hacer y nada cambia hasta que elijas.
+**Reemplazar** da al modelo nuevo los mismos niveles, razonamiento y velocidad, y quita el anterior.
+**Conservar ambos** añade el modelo nuevo junto al anterior, y **Dejarlo fuera** mantiene tus niveles como están.
+Si otra de tus cuentas solo ofrece el modelo anterior, el anterior se queda.
 
 ## Velocidad de la tripulación {#crew-speed}
 

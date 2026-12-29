@@ -19,7 +19,7 @@ source:
   "#choose-which-account-does-what":
     "6a1e6a723f6a7bfc"
   "#new-models":
-    "a9f8e1fef43080ad"
+    "5f9020c3ba012959"
   "#crew-speed":
     "5ecb43eed8fed359"
   "#when-an-allowance-runs-out":
@@ -227,6 +227,11 @@ Um ein Konto sofort zu prüfen, öffne sein Menü **⋯** und wähle **Nach neue
 Das verbraucht kein Kontingent, und die Zeile sagt danach **Gerade geprüft** oder warum die Prüfung nicht laufen konnte.
 Beim Claude-Konto, das dein erster Offizier nutzt, läuft die Prüfung zwischen seinen Durchgängen; während eines Durchgangs läuft sie, sobald er endet.
 Solange ein Crewmitglied auf einem Claude-Konto arbeitet, ist das Konto belegt, und neue Modelle erscheinen trotzdem, wenn Sitzungen starten.
+
+Ist das neue Modell eine neuere Version eines Modells, das du in eine Stufe gelegt hast, fragt eine Karte, was geschehen soll, und nichts ändert sich, bevor du wählst.
+**Ersetzen** gibt dem neuen Modell dieselben Stufen, denselben Denkaufwand und dieselbe Geschwindigkeit und nimmt das ältere heraus.
+**Beide behalten** fügt das neue Modell neben dem älteren hinzu, und **Nicht verwenden** lässt deine Stufen, wie sie sind.
+Bietet ein anderes deiner Konten nur das ältere Modell an, bleibt das ältere.
 
 ## Crew-Tempo {#crew-speed}
 

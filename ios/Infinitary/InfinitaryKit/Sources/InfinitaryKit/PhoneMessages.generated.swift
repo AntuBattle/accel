@@ -896,6 +896,16 @@ public enum PhoneMessages {
     public static func `cardMoveBackStay`(`provider`: String) -> String { PhoneWords.format("cardMoveBackStay", [`provider`]) }
     public static func `cardMoveBackStayHere`() -> String { PhoneWords.format("cardMoveBackStayHere", []) }
     public static func `cardMoveBackTitle`(`provider`: String) -> String { PhoneWords.format("cardMoveBackTitle", [`provider`]) }
+    public static func `cardNewerModelAddChoices`(`model`: String, `older`: String) -> String { PhoneWords.format("cardNewerModelAddChoices", [`model`, `older`]) }
+    public static func `cardNewerModelAddTitle`(`model`: String, `older`: String) -> String { PhoneWords.format("cardNewerModelAddTitle", [`model`, `older`]) }
+    public static func `cardNewerModelBody`(`levels`: String, `model`: String, `older`: String, `provider`: String) -> String { PhoneWords.format("cardNewerModelBody", [`levels`, `model`, `older`, `provider`]) }
+    public static func `cardNewerModelChoices`(`model`: String, `older`: String) -> String { PhoneWords.format("cardNewerModelChoices", [`model`, `older`]) }
+    public static func `cardNewerModelKeepBoth`() -> String { PhoneWords.format("cardNewerModelKeepBoth", []) }
+    public static func `cardNewerModelLeave`() -> String { PhoneWords.format("cardNewerModelLeave", []) }
+    public static func `cardNewerModelOnlyOlder`(`older`: String) -> String { PhoneWords.format("cardNewerModelOnlyOlder", [`older`]) }
+    public static func `cardNewerModelReplace`(`older`: String) -> String { PhoneWords.format("cardNewerModelReplace", [`older`]) }
+    public static func `cardNewerModelSettings`() -> String { PhoneWords.format("cardNewerModelSettings", []) }
+    public static func `cardNewerModelTitle`(`model`: String, `older`: String) -> String { PhoneWords.format("cardNewerModelTitle", [`model`, `older`]) }
     public static func `cardNoteAnnotate`() -> String { PhoneWords.format("cardNoteAnnotate", []) }
     public static func `cardNoteCancel`() -> String { PhoneWords.format("cardNoteCancel", []) }
     public static func `cardNoteCommentLabel`() -> String { PhoneWords.format("cardNoteCommentLabel", []) }
@@ -2031,7 +2041,10 @@ public enum PhoneMessages {
     public static func `feedHeavyRunStoppedShort`(`asked`: String, `used`: String) -> String { PhoneWords.format("feedHeavyRunStoppedShort", [`asked`, `used`]) }
     public static func `feedMerged`() -> String { PhoneWords.format("feedMerged", []) }
     public static func `feedMergesOnItsOwn`() -> String { PhoneWords.format("feedMergesOnItsOwn", []) }
+    public static func `feedModelAsks`(`levels`: String, `model`: String, `older`: String, `provider`: String) -> String { PhoneWords.format("feedModelAsks", [`levels`, `model`, `older`, `provider`]) }
     public static func `feedModelCreditsRanOut`() -> String { PhoneWords.format("feedModelCreditsRanOut", []) }
+    public static func `feedModelJoined`(`levels`: String, `model`: String, `older`: String) -> String { PhoneWords.format("feedModelJoined", [`levels`, `model`, `older`]) }
+    public static func `feedModelReplaced`(`levels`: String, `model`: String, `older`: String) -> String { PhoneWords.format("feedModelReplaced", [`levels`, `model`, `older`]) }
     public static func `feedMoved`(`key`: String) -> String { PhoneWords.format("feedMoved", [`key`]) }
     public static func `feedMovedOnTier`(`key`: String, `tier`: String) -> String { PhoneWords.format("feedMovedOnTier", [`key`, `tier`]) }
     public static func `feedNoChecksEnded`(`change`: String, `check`: String, `name`: String) -> String { PhoneWords.format("feedNoChecksEnded", [`change`, `check`, `name`]) }
@@ -5788,7 +5801,9 @@ public enum PhoneMessages {
     public static func `settingsLevelsHintMedium`() -> String { PhoneWords.format("settingsLevelsHintMedium", []) }
     public static func `settingsLevelsHintPremium`() -> String { PhoneWords.format("settingsLevelsHintPremium", []) }
     public static func `settingsLevelsNew`() -> String { PhoneWords.format("settingsLevelsNew", []) }
+    public static func `settingsLevelsNewJoined`(`levels`: String, `model`: String) -> String { PhoneWords.format("settingsLevelsNewJoined", [`levels`, `model`]) }
     public static func `settingsLevelsNewNotInUse`() -> String { PhoneWords.format("settingsLevelsNewNotInUse", []) }
+    public static func `settingsLevelsNewReplaced`(`levels`: String, `model`: String) -> String { PhoneWords.format("settingsLevelsNewReplaced", [`levels`, `model`]) }
     public static func `settingsLevelsNewUsedAt`(`levels`: String) -> String { PhoneWords.format("settingsLevelsNewUsedAt", [`levels`]) }
     public static func `settingsLevelsNotInUse`() -> String { PhoneWords.format("settingsLevelsNotInUse", []) }
     public static func `settingsLevelsNotInUseHint`() -> String { PhoneWords.format("settingsLevelsNotInUseHint", []) }
@@ -8624,6 +8639,16 @@ extension PhoneWords {
         "cardMoveBackStay": ["provider"],
         "cardMoveBackStayHere": [],
         "cardMoveBackTitle": ["provider"],
+        "cardNewerModelAddChoices": ["model", "older"],
+        "cardNewerModelAddTitle": ["model", "older"],
+        "cardNewerModelBody": ["levels", "model", "older", "provider"],
+        "cardNewerModelChoices": ["model", "older"],
+        "cardNewerModelKeepBoth": [],
+        "cardNewerModelLeave": [],
+        "cardNewerModelOnlyOlder": ["older"],
+        "cardNewerModelReplace": ["older"],
+        "cardNewerModelSettings": [],
+        "cardNewerModelTitle": ["model", "older"],
         "cardNoteAnnotate": [],
         "cardNoteCancel": [],
         "cardNoteCommentLabel": [],
@@ -9759,7 +9784,10 @@ extension PhoneWords {
         "feedHeavyRunStoppedShort": ["asked", "used"],
         "feedMerged": [],
         "feedMergesOnItsOwn": [],
+        "feedModelAsks": ["levels", "model", "older", "provider"],
         "feedModelCreditsRanOut": [],
+        "feedModelJoined": ["levels", "model", "older"],
+        "feedModelReplaced": ["levels", "model", "older"],
         "feedMoved": ["key"],
         "feedMovedOnTier": ["key", "tier"],
         "feedNoChecksEnded": ["change", "check", "name"],
@@ -13516,7 +13544,9 @@ extension PhoneWords {
         "settingsLevelsHintMedium": [],
         "settingsLevelsHintPremium": [],
         "settingsLevelsNew": [],
+        "settingsLevelsNewJoined": ["levels", "model"],
         "settingsLevelsNewNotInUse": [],
+        "settingsLevelsNewReplaced": ["levels", "model"],
         "settingsLevelsNewUsedAt": ["levels"],
         "settingsLevelsNotInUse": [],
         "settingsLevelsNotInUseHint": [],

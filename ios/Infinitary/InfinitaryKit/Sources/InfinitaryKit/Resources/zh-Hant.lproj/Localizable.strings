@@ -841,6 +841,16 @@
 "cardMoveBackStay" = "留在 %1$@";
 "cardMoveBackStayHere" = "留在目前提供方";
 "cardMoveBackTitle" = "把你的大副移回 %1$@？";
+"cardNewerModelAddChoices" = "「兩個都保留」會讓%1$@沿用相同的等級、推理和速度，%2$@繼續並列使用。";
+"cardNewerModelAddTitle" = "要在%2$@旁加入%1$@嗎？";
+"cardNewerModelBody" = "%4$@新增了%2$@。你目前用%3$@處理%1$@。在你選擇之前不會有任何改變。";
+"cardNewerModelChoices" = "「取代」會讓%1$@沿用相同的等級、推理和速度，並移出%2$@。「兩個都保留」則讓%2$@繼續並列使用。";
+"cardNewerModelKeepBoth" = "兩個都保留";
+"cardNewerModelLeave" = "暫不使用";
+"cardNewerModelOnlyOlder" = "有帳號只提供%1$@而沒有新模型，因此無論如何都會保留%1$@。";
+"cardNewerModelReplace" = "取代%1$@";
+"cardNewerModelSettings" = "你也可以在設定 → 智慧 → 模型中變更。";
+"cardNewerModelTitle" = "要用%1$@取代%2$@嗎？";
 "cardNoteAnnotate" = "加註";
 "cardNoteCancel" = "取消";
 "cardNoteCommentLabel" = "對這個部分留言";
@@ -1948,7 +1958,10 @@
 "feedHeavyRunStoppedShort" = "記憶體不足時，你停止了一次使用申請量 %1$@ GB 中 %2$@ GB 的重型執行";
 "feedMerged" = "已合併";
 "feedMergesOnItsOwn" = "自行合併";
+"feedModelAsks" = "%4$@新增了%2$@。有一張卡片詢問它是否接替%3$@，等級：%1$@。";
 "feedModelCreditsRanOut" = "這個模型需要額外用量，而它已用完 - 額外用量重新有餘裕或方案重置後會繼續";
+"feedModelJoined" = "%2$@已與%3$@並列使用，等級：%1$@。";
+"feedModelReplaced" = "%2$@已取代%3$@，等級：%1$@。";
 "feedMoved" = "已改用更強的模型：由 %1$@ 接續";
 "feedMovedOnTier" = "已改用更強的模型：%2$@；由 %1$@ 接續";
 "feedNoChecksEnded" = "專案 %3$@ · 重新要求 pull request 檢查：%2$@ 在 %1$@ 上執行了。";
@@ -5570,7 +5583,9 @@
 "settingsLevelsHintMedium" = "依照經過驗證的計畫、規格或重現來建置或修正";
 "settingsLevelsHintPremium" = "船員不會自動選擇此模型；大副的自動選擇可能在困難和一般任務的模型之後使用它。";
 "settingsLevelsNew" = "新";
+"settingsLevelsNewJoined" = "新加入 - 處理%1$@，與%2$@並列。";
 "settingsLevelsNewNotInUse" = "新加入 - 在你為它指定等級之前不會使用。";
+"settingsLevelsNewReplaced" = "新加入 - 已在%1$@中取代%2$@。";
 "settingsLevelsNewUsedAt" = "新加入 - 處理%1$@。";
 "settingsLevelsNotInUse" = "未使用";
 "settingsLevelsNotInUseHint" = "不會單獨被選中。把其中一個拖到某個等級即可放入。";

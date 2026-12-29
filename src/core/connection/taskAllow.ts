@@ -20,6 +20,9 @@ const EVENT_SCREEN_OFFER = contractChange("event-screen-offer");
 /** A rule's run card's Send my picks and Not now (`run-card.md`). */
 const RUN_CARD = contractChange("run-card");
 
+/** A newer model version card's choices (`newer-model-card.md`). */
+const NEWER_MODEL_CARD = contractChange("newer-model-card");
+
 /** A card's Open Wrapped, an open effect on the Wrapped view (`card-open-wrapped.md`). */
 const CARD_OPEN_WRAPPED = contractChange("card-open-wrapped");
 
@@ -75,6 +78,16 @@ export function readsEventScreenOffer(changes?: readonly string[], system?: stri
  */
 export function readsRunCard(changes?: readonly string[], system?: string): boolean {
   return isPhoneSystem(system) || listsChange(changes, RUN_CARD);
+}
+
+/**
+ * Whether a view reads the newer-version card's choices (`newer-model-card.md`):
+ * a desktop view that lists the change; the phone reads a host effect's
+ * operation as text. One without it reads the card's words, which name
+ * Settings, with no button.
+ */
+export function readsNewerModelCard(changes?: readonly string[], system?: string): boolean {
+  return isPhoneSystem(system) || listsChange(changes, NEWER_MODEL_CARD);
 }
 
 /**
@@ -150,6 +163,8 @@ export interface ActionReads {
   autoSavedResets?: boolean;
   /** Send my picks and Not now on a run card (`readsRunCard`); absent reads as true. */
   runCard?: boolean;
+  /** A newer model version card's choices (`readsNewerModelCard`); absent reads as true. */
+  newerModelCard?: boolean;
   /** Open Wrapped, an open effect on the Wrapped view (`readsOpenWrapped`); absent reads as true. */
   openWrapped?: boolean;
   /** Stay on the move-back offer (`readsMoveBackStay`); absent reads as true. */
@@ -173,6 +188,7 @@ export function actionReadsFor(hello: {
     savedReset: readsSavedReset(hello.changes),
     autoSavedResets: readsAutoSavedResets(hello.changes),
     runCard: readsRunCard(hello.changes, hello.system),
+    newerModelCard: readsNewerModelCard(hello.changes, hello.system),
     openWrapped: readsOpenWrapped(hello.changes),
     moveBackStay: readsMoveBackStay(hello.changes, hello.system),
     offerAnswers: readsOfferAnswers(hello.changes, hello.system),
@@ -188,6 +204,7 @@ const SECRET_BRING_MARK = '"op":"secrets-bring"';
 const SAVED_RESET_MARK = '"op":"use-saved-reset"';
 const AUTO_SAVED_RESETS_MARK = '"op":"use-saved-resets"';
 const RUN_CARD_MARK = '"op":"answer-run-card"';
+const NEWER_MODEL_MARK = '"op":"answer-newer-model"';
 const OPEN_WRAPPED_MARK = '"target":"wrapped"';
 const MOVE_BACK_STAY_MARK = '"op":"decline-move-back"';
 const OFFER_ANSWERS_MARK = '"op":"decline-offer"';
@@ -217,6 +234,12 @@ function unread(action: unknown, reads: ActionReads): boolean {
     return true;
   if (reads.runCard === false && effect.kind === "host" && effect.op === "answer-run-card")
     return true;
+  if (
+    reads.newerModelCard === false &&
+    effect.kind === "host" &&
+    effect.op === "answer-newer-model"
+  )
+    return true;
   if (reads.openWrapped === false && effect.kind === "open" && effect.target === "wrapped")
     return true;
   if (reads.moveBackStay === false && effect.kind === "host" && effect.op === "decline-move-back")
@@ -244,6 +267,7 @@ export function withoutUnreadActions(value: unknown, reads: ActionReads): unknow
     reads.savedReset !== false &&
     reads.autoSavedResets !== false &&
     reads.runCard !== false &&
+    reads.newerModelCard !== false &&
     reads.openWrapped !== false &&
     reads.moveBackStay !== false &&
     reads.offerAnswers !== false
@@ -283,6 +307,7 @@ export function frameWithoutUnreadActions(text: string, reads: ActionReads): str
     (reads.savedReset === false && text.includes(SAVED_RESET_MARK)) ||
     (reads.autoSavedResets === false && text.includes(AUTO_SAVED_RESETS_MARK)) ||
     (reads.runCard === false && text.includes(RUN_CARD_MARK)) ||
+    (reads.newerModelCard === false && text.includes(NEWER_MODEL_MARK)) ||
     (reads.openWrapped === false && text.includes(OPEN_WRAPPED_MARK)) ||
     (reads.moveBackStay === false && text.includes(MOVE_BACK_STAY_MARK)) ||
     (reads.offerAnswers === false && text.includes(OFFER_ANSWERS_MARK));

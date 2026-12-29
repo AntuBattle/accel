@@ -841,6 +841,16 @@
 "cardMoveBackStay" = "%1$@에 머물기";
 "cardMoveBackStayHere" = "현재 제공자에 머물기";
 "cardMoveBackTitle" = "일등항해사를 %1$@(으)로 되돌릴까요?";
+"cardNewerModelAddChoices" = "둘 다 유지하면 %1$@이 같은 수준, 추론, 속도를 이어받고 %2$@도 함께 남아요.";
+"cardNewerModelAddTitle" = "%2$@과 함께 %1$@을 추가할까요?";
+"cardNewerModelBody" = "%4$@에서 %2$@을 추가했어요. 지금은 %1$@에 %3$@을 쓰고 있어요. 선택하기 전까지는 아무것도 바뀌지 않아요.";
+"cardNewerModelChoices" = "교체하면 %1$@이 같은 수준, 추론, 속도를 이어받고 %2$@은 빠져요. 둘 다 유지하면 %2$@도 함께 남아요.";
+"cardNewerModelKeepBoth" = "둘 다 유지";
+"cardNewerModelLeave" = "사용 안 함";
+"cardNewerModelOnlyOlder" = "새 모델 없이 %1$@만 제공하는 계정이 있어 %1$@은 어느 쪽이든 남아요.";
+"cardNewerModelReplace" = "%1$@ 교체";
+"cardNewerModelSettings" = "설정 → 인텔리전스 → 모델에서도 바꿀 수 있어요.";
+"cardNewerModelTitle" = "%2$@ 대신 %1$@을 사용할까요?";
 "cardNoteAnnotate" = "주석 달기";
 "cardNoteCancel" = "취소";
 "cardNoteCommentLabel" = "이 부분에 댓글 달기";
@@ -1948,7 +1958,10 @@
 "feedHeavyRunStoppedShort" = "메모리가 부족해 요청한 %1$@GB 중 %2$@GB를 사용하던 무거운 실행을 중지했습니다";
 "feedMerged" = "병합됨";
 "feedMergesOnItsOwn" = "알아서 병합";
+"feedModelAsks" = "%4$@에서 %2$@을 추가했어요. %3$@의 자리를 이어받을지 카드에서 묻고 있어요: %1$@.";
 "feedModelCreditsRanOut" = "이 모델에는 추가 사용량이 필요한데 모두 썼어요 - 추가 사용량에 여유가 다시 생기거나 요금제가 초기화되면 다시 진행돼요";
+"feedModelJoined" = "%2$@이 %3$@과 함께 사용돼요: %1$@.";
+"feedModelReplaced" = "%2$@이 %3$@을 교체했어요: %1$@.";
 "feedMoved" = "더 강력한 모델로 옮김: %1$@에서 이어서 진행";
 "feedMovedOnTier" = "더 강력한 모델로 옮김: %2$@. %1$@에서 이어서 진행";
 "feedNoChecksEnded" = "프로젝트 %3$@ · 끌어오기 요청 검사를 다시 요구해요: %1$@에서 %2$@가 실행됐어요.";
@@ -5570,7 +5583,9 @@
 "settingsLevelsHintMedium" = "확인된 계획, 명세, 재현을 바탕으로 만들거나 고치는 작업";
 "settingsLevelsHintPremium" = "선원은 이를 자동으로 선택하지 않아요. 일등항해사의 자동 선택은 어려운 작업과 일반 작업용 모델 다음으로 이를 사용할 수 있어요.";
 "settingsLevelsNew" = "새로 추가됨";
+"settingsLevelsNewJoined" = "새 모델 - %2$@과 함께 %1$@을 담당합니다.";
 "settingsLevelsNewNotInUse" = "새로 추가됨 - 수준을 정해 주기 전까지는 사용되지 않아요.";
+"settingsLevelsNewReplaced" = "새 모델 - %1$@에서 %2$@을 교체했어요.";
 "settingsLevelsNewUsedAt" = "새 모델 - %1$@을 담당합니다.";
 "settingsLevelsNotInUse" = "사용 안 함";
 "settingsLevelsNotInUseHint" = "저절로 선택되지 않아요. 하나를 수준으로 끌어 놓으세요.";

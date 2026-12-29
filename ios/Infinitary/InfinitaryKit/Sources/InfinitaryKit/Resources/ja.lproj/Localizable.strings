@@ -841,6 +841,16 @@
 "cardMoveBackStay" = "%1$@ のままにする";
 "cardMoveBackStayHere" = "現在のプロバイダのままにする";
 "cardMoveBackTitle" = "一等航海士を %1$@ に戻しますか？";
+"cardNewerModelAddChoices" = "「両方残す」は%1$@に同じレベル、推論、速度を引き継ぎ、%2$@も一緒に残します。";
+"cardNewerModelAddTitle" = "%2$@に加えて%1$@を追加しますか？";
+"cardNewerModelBody" = "%4$@が%2$@を追加しました。%3$@は%1$@に使われています。選ぶまで何も変わりません。";
+"cardNewerModelChoices" = "「置き換える」は%1$@に同じレベル、推論、速度を引き継ぎ、%2$@を外します。「両方残す」は%2$@も一緒に残します。";
+"cardNewerModelKeepBoth" = "両方残す";
+"cardNewerModelLeave" = "使わない";
+"cardNewerModelOnlyOlder" = "新しいモデルがなく%1$@だけを提供するアカウントがあるため、%1$@はどちらの場合も残ります。";
+"cardNewerModelReplace" = "%1$@を置き換える";
+"cardNewerModelSettings" = "設定 → インテリジェンス → モデルでも変更できます。";
+"cardNewerModelTitle" = "%2$@の代わりに%1$@を使いますか？";
 "cardNoteAnnotate" = "注釈を付ける";
 "cardNoteCancel" = "キャンセル";
 "cardNoteCommentLabel" = "この部分へのコメント";
@@ -1948,7 +1958,10 @@
 "feedHeavyRunStoppedShort" = "メモリ不足のため、要求した %1$@ GB のうち %2$@ GB を使っていた重い実行を停止しました";
 "feedMerged" = "マージ済み";
 "feedMergesOnItsOwn" = "自動でマージ";
+"feedModelAsks" = "%4$@が%2$@を追加しました。%3$@から引き継ぐかをカードで確認しています: %1$@。";
 "feedModelCreditsRanOut" = "このモデルには追加使用量が必要ですが、使い切っています - 追加使用量に余裕が戻るか、プランがリセットされると再開します";
+"feedModelJoined" = "%2$@が%3$@と並んで使われます: %1$@。";
+"feedModelReplaced" = "%2$@が%3$@を置き換えました: %1$@。";
 "feedMoved" = "より強力なモデルに移行：%1$@ として続行";
 "feedMovedOnTier" = "より強力なモデルに移行：%2$@。%1$@ として続行";
 "feedNoChecksEnded" = "プロジェクト %3$@ · プルリクエストのチェックを再び必須にしました：%1$@で%2$@が実行されました。";
@@ -5570,7 +5583,9 @@
 "settingsLevelsHintMedium" = "検証済みの計画、仕様、再現にもとづく作成や修正";
 "settingsLevelsHintPremium" = "乗組員はこれを自動では選びません。一等航海士の自動選択は、難しいタスク用と通常のタスク用のモデルの次にこれを使う場合があります。";
 "settingsLevelsNew" = "新規";
+"settingsLevelsNewJoined" = "新着 - %2$@と一緒に%1$@を担当します。";
 "settingsLevelsNewNotInUse" = "新規 - レベルを割り当てるまで使われません。";
+"settingsLevelsNewReplaced" = "新着 - %1$@で%2$@を置き換えました。";
 "settingsLevelsNewUsedAt" = "新着 - %1$@を担当します。";
 "settingsLevelsNotInUse" = "未使用";
 "settingsLevelsNotInUseHint" = "単独で選ばれることはありません。レベルへドラッグすると配置できます。";

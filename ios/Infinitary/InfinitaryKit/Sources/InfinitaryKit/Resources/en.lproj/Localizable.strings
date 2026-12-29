@@ -841,6 +841,16 @@
 "cardMoveBackStay" = "Stay on %1$@";
 "cardMoveBackStayHere" = "Stay on current provider";
 "cardMoveBackTitle" = "Move your first mate back to %1$@?";
+"cardNewerModelAddChoices" = "Keep both gives %1$@ the same levels, reasoning and speed, and leaves %2$@ beside it.";
+"cardNewerModelAddTitle" = "Add %1$@ beside %2$@?";
+"cardNewerModelBody" = "%4$@ added %2$@. You use %3$@ for %1$@. Nothing changes until you choose.";
+"cardNewerModelChoices" = "Replace gives %1$@ the same levels, reasoning and speed, and takes %2$@ out. Keep both leaves %2$@ beside it.";
+"cardNewerModelKeepBoth" = "Keep both";
+"cardNewerModelLeave" = "Leave it off";
+"cardNewerModelOnlyOlder" = "An account serves %1$@ without the newer model, so %1$@ stays either way.";
+"cardNewerModelReplace" = "Replace %1$@";
+"cardNewerModelSettings" = "You can also change this in Settings → Intelligence → Models.";
+"cardNewerModelTitle" = "Use %1$@ in place of %2$@?";
 "cardNoteAnnotate" = "Annotate";
 "cardNoteCancel" = "Cancel";
 "cardNoteCommentLabel" = "Comment on this part";
@@ -1948,7 +1958,10 @@
 "feedHeavyRunStoppedShort" = "You stopped a heavy run that used %2$@ GB of the %1$@ GB it asked for, with memory short";
 "feedMerged" = "Merged";
 "feedMergesOnItsOwn" = "merges on its own";
+"feedModelAsks" = "%4$@ added %2$@. A card asks whether it takes over from %3$@ in: %1$@.";
 "feedModelCreditsRanOut" = "this model needs extra usage, and it is used up - it goes on once extra usage has room again or the plan resets";
+"feedModelJoined" = "%2$@ joined %3$@ in: %1$@.";
+"feedModelReplaced" = "%2$@ replaced %3$@ in: %1$@.";
 "feedMoved" = "Moved to a stronger model: continues as %1$@";
 "feedMovedOnTier" = "Moved to a stronger model: %2$@; continues as %1$@";
 "feedNoChecksEnded" = "Project %3$@ · requires pull request checks again: %2$@ ran on %1$@.";
@@ -5570,7 +5583,9 @@
 "settingsLevelsHintMedium" = "Building or fixing from a verified plan, spec, or reproduction";
 "settingsLevelsHintPremium" = "Crew never picks this automatically; your first mate's Auto may fall back to it after your models for hard and normal tasks.";
 "settingsLevelsNew" = "new";
+"settingsLevelsNewJoined" = "New here - it takes %1$@, beside %2$@.";
 "settingsLevelsNewNotInUse" = "New here - it is not in use until you give it a level.";
+"settingsLevelsNewReplaced" = "New here - it replaced %2$@ for %1$@.";
 "settingsLevelsNewUsedAt" = "New here - it takes %1$@.";
 "settingsLevelsNotInUse" = "Not in use";
 "settingsLevelsNotInUseHint" = "Never picked on their own. Drag one to a level to place it.";

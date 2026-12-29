@@ -841,6 +841,16 @@
 "cardMoveBackStay" = "Seguir en %1$@";
 "cardMoveBackStayHere" = "Seguir en el proveedor actual";
 "cardMoveBackTitle" = "¿Devolver a tu primer oficial a %1$@?";
+"cardNewerModelAddChoices" = "Conservar ambos da a %1$@ los mismos niveles, razonamiento y velocidad, y deja %2$@ a su lado.";
+"cardNewerModelAddTitle" = "¿Añadir %1$@ junto a %2$@?";
+"cardNewerModelBody" = "%4$@ añadió %2$@. Usas %3$@ para %1$@. Nada cambia hasta que elijas.";
+"cardNewerModelChoices" = "Reemplazar da a %1$@ los mismos niveles, razonamiento y velocidad, y quita %2$@. Conservar ambos deja %2$@ a su lado.";
+"cardNewerModelKeepBoth" = "Conservar ambos";
+"cardNewerModelLeave" = "Dejarlo fuera";
+"cardNewerModelOnlyOlder" = "Una cuenta ofrece %1$@ sin el modelo más nuevo, así que %1$@ se queda en cualquier caso.";
+"cardNewerModelReplace" = "Reemplazar %1$@";
+"cardNewerModelSettings" = "También puedes cambiarlo en Ajustes → Inteligencia → Modelos.";
+"cardNewerModelTitle" = "¿Usar %1$@ en lugar de %2$@?";
 "cardNoteAnnotate" = "Anotar";
 "cardNoteCancel" = "Cancelar";
 "cardNoteCommentLabel" = "Comentar esta parte";
@@ -1948,7 +1958,10 @@
 "feedHeavyRunStoppedShort" = "Con poca memoria, detuviste una ejecución pesada que usaba %2$@ GB de los %1$@ GB que pidió";
 "feedMerged" = "Fusionada";
 "feedMergesOnItsOwn" = "fusiona por su cuenta";
+"feedModelAsks" = "%4$@ añadió %2$@. Una tarjeta pregunta si toma el relevo de %3$@ en: %1$@.";
 "feedModelCreditsRanOut" = "este modelo necesita uso adicional, y está agotado - sigue en cuanto el uso adicional vuelva a tener margen o el plan se restablezca";
+"feedModelJoined" = "%2$@ se sumó a %3$@ en: %1$@.";
+"feedModelReplaced" = "%2$@ reemplazó a %3$@ en: %1$@.";
 "feedMoved" = "Pasó a un modelo más potente: continúa como %1$@";
 "feedMovedOnTier" = "Pasó a un modelo más potente: %2$@; continúa como %1$@";
 "feedNoChecksEnded" = "Proyecto %3$@ · vuelve a exigir comprobaciones: %2$@ se ejecutó en %1$@.";
@@ -5570,7 +5583,9 @@
 "settingsLevelsHintMedium" = "Construir o corregir a partir de un plan, una especificación o una reproducción verificados";
 "settingsLevelsHintPremium" = "La tripulación nunca elige este modelo automáticamente; Auto puede recurrir a él después de tus modelos para tareas difíciles y normales.";
 "settingsLevelsNew" = "nuevo";
+"settingsLevelsNewJoined" = "Nuevo aquí: realiza %1$@, junto a %2$@.";
 "settingsLevelsNewNotInUse" = "Nuevo aquí: no se usa hasta que le asignes un nivel.";
+"settingsLevelsNewReplaced" = "Nuevo aquí: reemplazó a %2$@ en %1$@.";
 "settingsLevelsNewUsedAt" = "Nuevo aquí: realiza %1$@.";
 "settingsLevelsNotInUse" = "Sin usar";
 "settingsLevelsNotInUseHint" = "Nunca se eligen por sí solos. Arrastra uno a un nivel para ubicarlo.";

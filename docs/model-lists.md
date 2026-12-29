@@ -51,9 +51,29 @@ Its shape is `servedStartersSchema` in `src/shared/modelSlots.ts`: `{ "schema": 
 Each provider it names replaces that provider's `STARTER_SLOTS` rows whole; a provider it leaves out keeps the shipped rows.
 `createServedStarters` (`src/core/models/servedStarters.ts`) is its one reader: it asks at start and then once a day, keeps the last answer in the `served-starters` settings row, and puts it in force (`starterMap()`) for seeding, reset, the fallback, listing and the account-list rail.
 A 404 withdraws the list, so the shipped map alone applies; a failed request or a file that does not parse keeps the last answer.
-A served row changes where a model starts, never a level an install already saved: a model this install has seen keeps its levels until the person moves it or resets the provider's levels.
+A served row changes where a model starts, never a level an install already saved: a model this install has seen keeps its levels until the person moves it, resets the provider's levels or answers a newer version's card ("A newer version").
 The catalog checks read the shipped map, since that is what a release puts in the bundle.
 Changing the starting levels is a commit to that file in the tap; a development run names its own file with `INFINITARY_STARTERS_URL`, and every journey points it at an unused port.
+
+## A newer version
+
+A newer version of a model the person placed in a level waits for them to say whether it takes that place (captain: "ask me on a card: you decide each time, but it waits for you").
+"Newer" is `modelLine` and `compareVersions` (`src/shared/modelListing.ts`), the split routing orders by, within one provider.
+
+- **What asks.**
+  A listed arrival newer than a placed version of its line is not seeded from the starter map: it sits in no level, and the slot record keeps the question (`offers`).
+  A new family, a re-listed older version, and a newer version of a model in no level are seeded as any arrival is.
+  A client-served account's shipped list asks nothing: the question waits for that account's own read.
+- **The card.**
+  One card per question (`newerModelCard`, raised by `startNewerModelCards`): **Replace**, **Keep both** or **Leave it off**.
+  Nothing moves until the click.
+  Replace and Keep both give the newer version every level its older ones hold, with the newest one's reasoning choices and speed; Replace also takes the older ones out.
+  An older version that some account on any computer serves without the newer one stays either way, and when that is all of them the card offers no Replace.
+- **Answered elsewhere.**
+  Placing the newer version by hand, taking the older one out of every level, resetting the provider's levels or removing the provider drops the question and withdraws its card.
+  A still newer version arriving first replaces the question.
+  A card the person puts away is not raised again (`asked`).
+- **Views that predate the card** are sent it with no button (`src/shared/contract-changes/newer-model-card.md`); its words name Settings.
 
 ## Where "served" comes from
 
@@ -225,7 +245,8 @@ OpenAI's Codex rate card prices cached input at a twentieth of fresh input and c
   - A provider this install never saw is a first seed and says nothing, a `models.json` provider included.
   - An announced arrival also carries the Models board's `new` mark, saved with the slot record (`arrived`), so a later catalog read or a restart keeps it.
   - The mark ends when the person changes that model's levels, or a week after it arrived (`NEW_MARK_MS`).
-  - Its note says where the model is used now, since the starter map may already have placed it (`newModelNote`).
+  - Its note says where the model is used now, since the starter map may already have placed it (`newModelNote`), and which older version it took its levels from after a click on its card.
+  - A newer version of a placed model says on its feed line that a card asks ("A newer version").
 - **A departure:** one feed line when a model that was listed, or is kept, is gone from an account's **successful** read compared with its **previous successful** read (`ModelSlots.departures`).
   The baseline per account is the `served-baselines` settings row.
   - Every computer's accounts count alike (`reconcileModelNews`): the home's own from its reads, and each computer that runs work's from the lists its sign-ins report marks read (`read`, `listRead`), keyed by `<accountId>@<deviceId>`, checked again when its report arrives.
@@ -322,6 +343,7 @@ Otherwise, as when the waiting name is itself a model's key, two models fit it e
 - `planWatch.test.ts` and `fetchQuota.test.ts`: a plan change reads once, from Codex's answer or Claude's saved login.
 - `catalogReaders.test.ts`: each reader's failures, and the rail.
 - `modelSlots.test.ts`: listing, news and the board's new mark, departures, the fallback rungs.
+- `newerModel.test.ts`: the question, each answer and the card, and over every order of four reads, edits and clicks that only a click or the person's own edit moves a model.
 - `servedStarters.test.ts`: a served list seeds first-seen models and reset, leaves saved levels alone, survives a start with no network, and a 404 withdraws it.
 - `modelRuntime.test.ts`: the create never waits on pi.dev.
 - `tests/e2e/model-lists.spec.ts`: a read that never answers, a successful read, a departure across a relaunch, a failed read, and a model gained while the app is open showing in Add model after Settings opens, with no turn - all end to end, over a Claude account whose stand-in client answers the SDK's model list.

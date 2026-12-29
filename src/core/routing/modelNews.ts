@@ -4,6 +4,8 @@
  * later successful read no longer serves. `provider` is the provider's
  * name as the captain reads it, `slots` the levels the model is used at.
  */
+import { type Said, type SaidPart, said, saidLine, saidList } from "@shared/i18n/said";
+import type { Slot } from "@shared/modelSlots";
 import type { ComputerSignIns } from "@shared/signIns";
 import type { Computer } from "../computers/computers";
 import type { ServedModels } from "../models/servedModels";
@@ -20,6 +22,39 @@ export function modelAddedNote(provider: string, id: string, slots: readonly str
   return slots.length > 0
     ? `${modelAddedLead(provider)}${id} to ${slots.join(" and ")}.`
     : `${modelAddedLead(provider)}${id} - it stays off until you place it in a slot.`;
+}
+
+const LEVEL_MESSAGE = {
+  premium: "uiSlotPremium",
+  high: "uiSlotHigh",
+  medium: "uiSlotMedium",
+  low: "uiSlotLow",
+} as const satisfies Record<Slot, string>;
+
+function saidLevels(slots: readonly Slot[]): SaidPart {
+  const [first = "uiSlotMedium", ...rest] = slots.map((slot) => LEVEL_MESSAGE[slot]);
+  return saidList([first, ...rest]);
+}
+
+/** A read brought in a newer version of placed models: a card asks before anything moves. */
+export function modelAsksLine(
+  provider: string,
+  model: string,
+  older: string,
+  slots: readonly Slot[],
+) {
+  return saidLine(said("feedModelAsks", { provider, model, older, levels: saidLevels(slots) }));
+}
+
+/** What a click on that card did: the newer version replaced the older one, or joined it. */
+export function modelTookLine(
+  model: string,
+  older: string,
+  slots: readonly Slot[],
+  replaced: boolean,
+) {
+  const fills = { model, older, levels: saidLevels(slots) };
+  return saidLine(replaced ? said("feedModelReplaced", fills) : said("feedModelJoined", fills));
 }
 
 export function modelGoneLead(provider: string): string {
@@ -86,11 +121,11 @@ export type ModelNewsSources = {
   served: Pick<ServedModels, "reads" | "read">;
   /** What each computer that runs work last said of its sign-ins (`reportsOf`), read for departures alike. */
   computers?: readonly { deviceId: string; said: ComputerSignIns }[];
-  slots: Pick<ModelSlots, "departures" | "reconcile" | "labelOf">;
+  slots: Pick<ModelSlots, "departures" | "reconcile" | "labelOf" | "nameOf">;
   /** The provider's name as the captain reads it. */
   providerName: (providerId: string) => string;
   /** One note on the feed. */
-  note: (text: string) => void;
+  note: (text: string, said?: Said) => void;
 };
 
 /**
@@ -127,6 +162,12 @@ export function reconcileModelNews(sources: ModelNewsSources): void {
   }
   for (const notice of slots.reconcile()) {
     const name = providerName(notice.providerId);
-    note(modelAddedNote(name, notice.id, notice.slots ?? []));
+    const { asks, providerId } = notice;
+    const nameOf = (id: string) => slots.nameOf({ provider: providerId, id });
+    if (asks) {
+      const older = asks.from.map(nameOf).join(", ");
+      const line = modelAsksLine(name, nameOf(notice.id), older, asks.slots);
+      note(line.text, line.said);
+    } else note(modelAddedNote(name, notice.id, notice.slots ?? []));
   }
 }

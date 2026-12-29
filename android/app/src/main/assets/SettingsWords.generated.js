@@ -19592,7 +19592,15 @@ ${events}` : prompt;
      * "new" mark. Saved, so a later catalog read or a restart keeps the mark
      * until the person changes the model's levels or it has had a week.
      */
-    arrived: record(string(), number()).optional()
+    arrived: record(string(), number()).optional(),
+    /**
+     * offering → the question whether it takes the levels of an older version
+     * the person placed (docs/model-lists.md, "A newer version"). `asked`
+     * marks its card as raised, so a card put away is not raised again.
+     */
+    offers: record(string(), object({ asked: boolean().optional() })).optional(),
+    /** offering → the older version its levels came from, for the "new" mark. */
+    took: record(string(), object({ from: array(string()), replaced: boolean() })).optional()
   });
   record(string(), array(string()));
   const servedStartersSchema = object({
@@ -19633,6 +19641,11 @@ ${events}` : prompt;
      * provider's catalog, within the last week and with its levels untouched since.
      */
     isNew: boolean().optional(),
+    /**
+     * On a new model that took an older version's levels: that version's name,
+     * and whether the older one left those levels.
+     */
+    took: object({ model: string(), replaced: boolean() }).optional(),
     /** The computer the model runs on, when it is not this Mac's. */
     place: string().min(1).max(64).optional()
   });

@@ -19,7 +19,7 @@ source:
   "#choose-which-account-does-what":
     "6a1e6a723f6a7bfc"
   "#new-models":
-    "a9f8e1fef43080ad"
+    "5f9020c3ba012959"
   "#crew-speed":
     "5ecb43eed8fed359"
   "#when-an-allowance-runs-out":
@@ -227,6 +227,11 @@ Amazon Bedrock và các kết nối API tùy chỉnh không được kiểm tra 
 Việc này không dùng hạn mức, và sau đó hàng sẽ ghi **Vừa kiểm tra xong** hoặc lý do lần kiểm tra không chạy được.
 Với tài khoản Claude mà thuyền phó của bạn đang dùng, việc kiểm tra chạy giữa các lượt của thuyền phó; nếu đang trong một lượt, nó sẽ chạy khi lượt đó kết thúc.
 Khi một thành viên thủy thủ đoàn đang làm việc trên tài khoản Claude, tài khoản đó đang bận, và mô hình mới vẫn xuất hiện khi các phiên bắt đầu.
+
+Khi mô hình mới là phiên bản mới hơn của một mô hình bạn đã đặt vào một mức, một thẻ sẽ hỏi bạn muốn làm gì và không có gì thay đổi cho đến khi bạn chọn.
+**Thay thế** chuyển cho mô hình mới cùng mức, suy luận và tốc độ, rồi bỏ mô hình cũ.
+**Giữ cả hai** thêm mô hình mới bên cạnh mô hình cũ, còn **Không dùng** giữ nguyên các mức của bạn.
+Nếu một tài khoản khác của bạn chỉ cung cấp mô hình cũ, mô hình cũ được giữ lại.
 
 ## Tốc độ thủy thủ đoàn {#crew-speed}
 

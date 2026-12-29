@@ -994,6 +994,16 @@
     <string name="cardMoveBackStay">Ở lại trên %1$s</string>
     <string name="cardMoveBackStayHere">Ở lại trên nhà cung cấp hiện tại</string>
     <string name="cardMoveBackTitle">Chuyển thuyền phó của bạn trở lại %1$s?</string>
+    <string name="cardNewerModelAddChoices">Giữ cả hai sẽ chuyển cho %1$s cùng mức, suy luận và tốc độ, và để %2$s bên cạnh.</string>
+    <string name="cardNewerModelAddTitle">Thêm %1$s bên cạnh %2$s?</string>
+    <string name="cardNewerModelBody">%4$s đã thêm %2$s. Bạn đang dùng %3$s cho %1$s. Không có gì thay đổi cho đến khi bạn chọn.</string>
+    <string name="cardNewerModelChoices">Thay thế sẽ chuyển cho %1$s cùng mức, suy luận và tốc độ, rồi bỏ %2$s. Giữ cả hai sẽ để %2$s bên cạnh.</string>
+    <string name="cardNewerModelKeepBoth">Giữ cả hai</string>
+    <string name="cardNewerModelLeave">Không dùng</string>
+    <string name="cardNewerModelOnlyOlder">Có tài khoản cung cấp %1$s mà không có mô hình mới hơn, nên %1$s vẫn được giữ trong mọi trường hợp.</string>
+    <string name="cardNewerModelReplace">Thay thế %1$s</string>
+    <string name="cardNewerModelSettings">Bạn cũng có thể đổi trong Cài đặt → Trí tuệ → Mô hình.</string>
+    <string name="cardNewerModelTitle">Dùng %1$s thay cho %2$s?</string>
     <string name="cardNoteAnnotate">Ghi chú</string>
     <string name="cardNoteCancel">Hủy</string>
     <string name="cardNoteCommentLabel">Nhận xét về phần này</string>
@@ -2185,7 +2195,10 @@
     <string name="feedHeavyRunStoppedShort">Khi thiếu bộ nhớ, bạn đã dừng một lượt chạy nặng đang dùng %2$s GB trong %1$s GB đã yêu cầu</string>
     <string name="feedMerged">Đã gộp</string>
     <string name="feedMergesOnItsOwn">tự động gộp</string>
+    <string name="feedModelAsks">%4$s đã thêm %2$s. Một thẻ đang hỏi liệu nó có thay %3$s ở các mức: %1$s.</string>
     <string name="feedModelCreditsRanOut">mô hình này cần mức dùng thêm nhưng đã dùng hết – tác vụ sẽ tiếp tục khi mức dùng thêm còn chỗ hoặc gói đặt lại</string>
+    <string name="feedModelJoined">%2$s đã cùng %3$s ở các mức: %1$s.</string>
+    <string name="feedModelReplaced">%2$s đã thay %3$s ở các mức: %1$s.</string>
     <string name="feedMoved">Đã chuyển sang mô hình mạnh hơn: tiếp tục dưới tên %1$s</string>
     <string name="feedMovedOnTier">Đã chuyển sang mô hình mạnh hơn: %2$s; tiếp tục dưới tên %1$s</string>
     <string name="feedNoChecksEnded">Dự án %3$s · lại yêu cầu các kiểm tra cho pull request: %2$s đã chạy trên %1$s.</string>
@@ -6212,7 +6225,9 @@
     <string name="settingsLevelsHintMedium">Xây dựng hoặc sửa chữa dựa trên kế hoạch, đặc tả hoặc bản tái hiện đã kiểm chứng</string>
     <string name="settingsLevelsHintPremium">Thủy thủ đoàn không bao giờ tự chọn mức này; chế độ Tự động của thuyền phó có thể chuyển sang mức này sau các mô hình cho tác vụ khó và thường.</string>
     <string name="settingsLevelsNew">mới</string>
+    <string name="settingsLevelsNewJoined">Mới thêm — đang dùng cho %1$s, cùng với %2$s.</string>
     <string name="settingsLevelsNewNotInUse">Mới thêm — chưa được dùng cho đến khi bạn xếp vào một mức.</string>
+    <string name="settingsLevelsNewReplaced">Mới thêm — đã thay %2$s cho %1$s.</string>
     <string name="settingsLevelsNewUsedAt">Mới thêm — đang dùng cho %1$s.</string>
     <string name="settingsLevelsNotInUse">Không dùng</string>
     <string name="settingsLevelsNotInUseHint">Không bao giờ tự động được chọn. Kéo một mô hình vào một mức để sử dụng.</string>
