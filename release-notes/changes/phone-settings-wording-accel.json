@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-settings-wording-accel",
+      "reason": "Corrects the app's name in one test's expected words after Accel's brand rename; the phone's Settings pages and what they say are unchanged."
+    }
+  ]
+}

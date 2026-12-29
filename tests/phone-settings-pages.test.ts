@@ -170,7 +170,7 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
     expect(team?.meters).toMatchObject([{ text: "57%", stale: true }]);
     // INF-10022: a pay-per-use account with no allowance reader says its month, its replies with no price counted.
     expect(metered?.state?.text).toBe(
-      "API key set · Infinitary doesn't read the allowance for this provider. About $0.0036 this month, estimated · 1 reply had no price",
+      "API key set · Accel doesn't read the allowance for this provider. About $0.0036 this month, estimated · 1 reply had no price",
     );
 
     // Automation: each rule's state and the one thing the phone may do to it.
