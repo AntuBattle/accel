@@ -40,14 +40,16 @@
 .fm-features-card-columns {
   display: flex;
   flex-wrap: wrap-reverse;
-  align-items: flex-start;
+  /* Reversed wrapping turns the cross axis over: its end is the top. */
+  align-items: flex-end;
   gap: 16px;
 }
 
 .fm-features-card-spec {
   flex: 3 1 360px;
   min-inline-size: 0;
-  max-block-size: 60vh;
+  /* Not a viewport unit: the card's frame takes its height from this content. */
+  max-block-size: 26rem;
   overflow: auto;
   overflow-wrap: break-word;
   padding: 0 12px;

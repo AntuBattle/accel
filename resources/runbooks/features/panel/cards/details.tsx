@@ -36,10 +36,12 @@ export default function FeatureCard({ reads, point, view, card }: PanelProps) {
 
   const asked = idOf(card?.data);
   const focused = view.focusedProjectId;
-  // Put up by the header's button, the card names none: it opens on the first one in view.
+  // Put up by the header's button, the card names none: it opens on the first one in view
+  // still being worked on, as the rail lists them.
+  const inView = features?.filter((each) => focused === null || each.projectId === focused);
   const feature = asked
     ? features?.find((each) => each.id === asked)
-    : features?.find((each) => focused === null || each.projectId === focused);
+    : (inView?.find((each) => each.state !== "built") ?? inView?.[0]);
   const id = feature?.id;
   useEffect(
     () => (id ? reads.subscribe("features.spec", { id }, (value) => setSpec({ id, value })) : undefined),

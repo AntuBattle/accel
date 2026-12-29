@@ -15,10 +15,12 @@ import { seedDelivery } from "../helpers/taskDelivery";
 import { panelBody } from "./frames";
 import { seedRepo } from "./githubStub";
 import { launchApp, SHORT_TICK } from "./launch";
+import { windowShot, regionShot } from "./pictures";
+import { setThemeViaSettings } from "./theme";
 import { shownPanelCardBody } from "./panelCards";
 import { seedProject } from "./projectSeed";
 import { shownCard } from "./stack";
-import { focusOn, pressKey, runFromSearch } from "./windowKeys";
+import { pressKey, runFromSearch } from "./windowKeys";
 
 /**
  * The Features panel (docs/runbooks.md, "The Features panel"), the captain's
@@ -130,16 +132,16 @@ async function launchFeatures() {
 
   // Building: the spec is on main and one of three parts is done.
   feature("f-consent", "Sign-in consent", PATH);
-  task("i-consent", "Interview: sign-in consent", {
-    parentId: "f-consent",
-    status: "done",
-  });
+  task("i-consent", "Interview: sign-in consent", { parentId: "f-consent" });
   specCard("card-consent", "i-consent", "Spec: sign-in consent");
   offer("i-consent", "card-consent", true);
   cards.resolve("card-consent", "accept");
-  task("p-banner", "Ask before tracking", { parentId: "f-consent", status: "done" });
+  task("p-banner", "Ask before tracking", { parentId: "f-consent" });
   task("p-store", "Keep the answer six months", { parentId: "f-consent" });
   task("p-docs", "Say what is tracked", { parentId: "f-consent" });
+
+  for (const id of ["i-consent", "p-banner"])
+    tasks.close(id, { status: "done", reason: "merged", actor: "host" });
 
   // Spec ready and accepted, its file not on main yet: the panel opens the card.
   feature("f-audit", "Audit log", "docs/specs/audit-log.md");
@@ -192,13 +194,15 @@ test("the Features panel lists each feature's state and opens its spec beside it
         new RegExp(words.featuresPanelWaiting()),
       );
       await expect(row("Dark mode")).toHaveCount(0);
+      await page.waitForTimeout(800);
+      await windowShot(page, "/home/antonio/.config/accel/crewmates/d16d8a46/evidence/window-rail.png");
+      await regionShot(panel, "/home/antonio/.config/accel/crewmates/d16d8a46/evidence/panel.png");
     });
 
     const card = shownPanelCardBody(page, PANEL, "details");
 
     await test.step("Enter on a feature opens its spec from the default branch beside its tasks", async () => {
-      await focusOn(row("Sign-in consent").getByRole("button"));
-      await pressKey(app, page, "Enter");
+      await pressKey(row("Sign-in consent").getByRole("button"), "Enter");
       await expect(card.getByRole("heading", { name: "Decisions" })).toBeVisible({
         timeout: 30_000,
       });
@@ -208,10 +212,16 @@ test("the Features panel lists each feature's state and opens its spec beside it
         "Say what is tracked",
       ])
         await expect(card.locator("[data-features-task]", { hasText: title })).toBeVisible();
+      await page.waitForTimeout(800);
+      await windowShot(page, "/home/antonio/.config/accel/crewmates/d16d8a46/evidence/window-card.png");
+      await regionShot(shownCard(page), "/home/antonio/.config/accel/crewmates/d16d8a46/evidence/card-spec.png");
     });
 
     await test.step("a part dropped shows without a reload", async () => {
-      await page.evaluate(() => window.infinitary.task.run("p-docs", "drop-task"));
+      const dropped = await page.evaluate(() =>
+        window.infinitary.task.run("p-docs", "drop-task", { parts: [], waiting: [], underway: [] }),
+      );
+      expect(dropped).toMatchObject({ ok: true });
       await expect(row("Sign-in consent")).toContainText(
         words.featuresPanelBuilding({ done: "1", total: "2" }),
       );
@@ -221,10 +231,21 @@ test("the Features panel lists each feature's state and opens its spec beside it
     });
 
     await test.step("before its file is on main, the accepted spec card opens instead", async () => {
+      // The header's command names no feature: it opens one still being worked on.
+      await shownCard(page).getByRole("button", { name: "Minimize" }).click();
       await runFromSearch(app, page, panelCommandId(PANEL, "open"));
+      await expect(card.locator("[data-features-card]")).not.toHaveAttribute(
+        "data-features-card",
+        "f-theme",
+      );
+      await shownCard(page).getByRole("button", { name: "Minimize" }).click();
       await row("Audit log").getByRole("button").click();
+      await page.waitForTimeout(800);
+      await regionShot(shownCard(page), "/home/antonio/.config/accel/crewmates/d16d8a46/evidence/card-before-file.png");
       await card.getByRole("button", { name: words.featuresPanelOpenSpecCard() }).click();
       await expect(shownCard(page)).toContainText("Spec: audit log");
+      await page.waitForTimeout(800);
+      await windowShot(page, "/home/antonio/.config/accel/crewmates/d16d8a46/evidence/window-past-card.png");
     });
   } finally {
     await launched.close();
