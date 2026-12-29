@@ -151,12 +151,14 @@ function decisionActionsRefusal(all: EmittedCard["actions"]): string | undefined
 function sendAnswersRefusal(actions: EmittedCard["actions"]): string | undefined {
   const sending = actions.filter((action) => action.sendsAnswers);
   if (sending.length > 1) {
+    // i18n-exempt: a refusal the model reads.
     return `a card sends its answers with one action, and this one declares ${sending.length} with a send_answers effect (${sending
       .map((action) => action.id)
       .join(", ")}); keep one.`;
   }
   const [only] = sending;
   if (only && (only.declines || only.until || only.danger)) {
+    // i18n-exempt: a refusal the model reads.
     return `action "${only.id}" sends answers and leaves the card open, so it takes no declines, until or danger.`;
   }
   return undefined;

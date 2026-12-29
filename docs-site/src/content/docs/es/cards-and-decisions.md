@@ -13,7 +13,7 @@ source:
   "#notes-and-decisions":
     "bf6b3aee1900440d"
   "#answering-a-decision":
-    "bcfa5ef78ceec0be"
+    "f5b14db3d7b0796d"
   "#old-and-new-wording":
     "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
@@ -123,6 +123,7 @@ Algunas tarjetas hacen más de una pregunta en su cuerpo, junto a la parte a la 
 Elige una respuesta para cada una y luego presiona un botón para enviarlas todas juntas.
 Hacer clic dentro de la tarjeta nunca envía nada por sí solo.
 Para enviar tus respuestas sin elegir, presiona ⌘Enter (Ctrl+Enter en Linux y Windows) en una pregunta: van como respuesta, con lo que hayas escrito en el campo de respuesta, y la tarjeta se queda.
+Una tarjeta que pregunta por rondas tiene un botón **Send answers** que hace lo mismo, e indica que se está preparando la siguiente ronda hasta que llega.
 
 - No se elige nada por ti.
   La opción que recomienda su autor lleva la etiqueta **Recomendada**.

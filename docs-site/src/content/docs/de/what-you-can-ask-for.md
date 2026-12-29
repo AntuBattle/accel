@@ -9,7 +9,7 @@ source:
   "#a-plan-before-building":
     "5e49c9f051684600"
   "#a-big-feature":
-    "80cd34754eaf0393"
+    "af4b6677edbe4ec3"
   "#research":
     "906ba319089d713f"
   "#a-schedule":
@@ -75,7 +75,7 @@ Dein erster Offizier plant auch von sich aus zuerst, wenn ein Auftrag unklar ist
 
 Bitte um etwas, das mehr als einen Merge braucht, etwa „füge eine Anmeldung mit Zustimmung zum Tracking hinzu“, und dein erster Offizier öffnet eine Aufgabe für die Funktion.
 Ein Crewmitglied befragt dich auf einer Karte, Runde für Runde, jede Frage mit empfohlener Antwort. Fakten schlägt es selbst nach.
-Drücke auf einer Frage Ctrl+Enter (⌘↵ auf dem Mac), um eine Runde zu senden, oder wähle jederzeit **Stop and write the spec**.
+Drücke **Send answers**, um eine Runde zu senden; die Karte bleibt und zeigt die nächste, sobald sie fertig ist. Wähle jederzeit **Stop and write the spec**.
 Die nächste Karte ist die Spezifikation. **Accept and merge** speichert sie in deinem Repository, führt diese Datei zusammen und legt die Aufgaben in der Reihenfolge der Karte an. **Keep for later** schreibt nichts in dein Repository.
 Das Panel **Funktionen** listet jede Funktion mit ihrem Stand: **Interview**, **Spezifikation fertig**, **Wird gebaut** n von m, **Gebaut** oder **Für später aufgehoben**, und markiert die, die auf dich warten. Drücke eine an, um ihre Spezifikation neben ihren Aufgaben zu lesen.
 Sag „befrag mich“, um jeden Auftrag so zu beginnen, oder „bau es einfach“, um das zu überspringen.

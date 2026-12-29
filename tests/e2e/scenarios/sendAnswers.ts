@@ -35,7 +35,7 @@ function card(round: number) {
         id: "send",
         label: SEND_ANSWERS_LABEL,
         default: true,
-        effect: { kind: "send_answers" },
+        effect: { kind: "send_answers" as const },
       },
       { id: "stop", label: "Stop and write the spec" },
     ],

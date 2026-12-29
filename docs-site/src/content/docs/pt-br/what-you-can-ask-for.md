@@ -9,7 +9,7 @@ source:
   "#a-plan-before-building":
     "5e49c9f051684600"
   "#a-big-feature":
-    "80cd34754eaf0393"
+    "af4b6677edbe4ec3"
   "#research":
     "906ba319089d713f"
   "#a-schedule":
@@ -75,7 +75,7 @@ Seu imediato também planeja primeiro por conta própria quando um pedido não e
 
 Peça algo que precise de mais de um merge, como “adicione login com consentimento de rastreamento”, e seu imediato abre uma tarefa para a funcionalidade.
 Um tripulante entrevista você em um só cartão, uma rodada de perguntas por vez, cada uma com a resposta recomendada. Os fatos ele mesmo procura.
-Pressione Ctrl+Enter (⌘↵ no Mac) em uma pergunta para enviar a rodada, ou escolha **Stop and write the spec** quando quiser.
+Pressione **Send answers** para enviar uma rodada; o cartão continua e mostra a próxima quando ela estiver pronta. Escolha **Stop and write the spec** quando quiser.
 O próximo cartão é a especificação. **Accept and merge** salva o arquivo no seu repositório, faz o merge dele e cria as tarefas na ordem mostrada. **Keep for later** não grava nada no repositório.
 O painel **Funcionalidades** lista cada funcionalidade e em que ponto ela está: **Entrevista**, **Especificação pronta**, **Construindo** n de m, **Construída** ou **Guardada para depois**, e marca as que aguardam você. Pressione uma para ler a especificação ao lado das tarefas.
 Diga “me entreviste” para começar assim em qualquer pedido, ou “só construa” para pular.

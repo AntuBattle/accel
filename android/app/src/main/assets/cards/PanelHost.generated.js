@@ -22293,6 +22293,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${answered2} of ${total} picked`;
   }
+  function cardAnswersSentCrewmate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُرسلت الإجابات. يجهّز فرد الطاقم الجولة التالية.`;
+      case "de":
+        return `Antworten gesendet. Das Crewmitglied bereitet die nächste Runde vor.`;
+      case "es":
+        return `Respuestas enviadas. El tripulante está preparando la siguiente ronda.`;
+      case "fr":
+        return `Réponses envoyées. L’équipier prépare le tour suivant.`;
+      case "ja":
+        return `回答を送りました。乗組員が次のラウンドを準備しています。`;
+      case "ko":
+        return `답변을 보냈어요. 선원이 다음 라운드를 준비하고 있어요.`;
+      case "pt-BR":
+        return `Respostas enviadas. O tripulante está preparando a próxima rodada.`;
+      case "ru":
+        return `Ответы отправлены. Член экипажа готовит следующий раунд.`;
+      case "vi":
+        return `Đã gửi câu trả lời. Thủy thủ đang chuẩn bị vòng tiếp theo.`;
+      case "zh-Hans":
+        return `回答已发送。船员正在准备下一轮。`;
+      case "zh-Hant":
+        return `回答已送出。船員正在準備下一輪。`;
+      case "en-XA":
+        return `[Åñšŵéŕš šéñţ. Ţĥé çŕéŵɱáţé îš þŕéþáŕîñĝ ţĥé ñéẋţ ŕöûñð. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Answers sent. The crewmate is preparing the next round.‬`;
+    }
+    return `Answers sent. The crewmate is preparing the next round.`;
+  }
+  function cardAnswersSentFirstmate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُرسلت الإجابات. يجهّز نائب القبطان الجولة التالية.`;
+      case "de":
+        return `Antworten gesendet. Dein erster Offizier bereitet die nächste Runde vor.`;
+      case "es":
+        return `Respuestas enviadas. Tu primer oficial está preparando la siguiente ronda.`;
+      case "fr":
+        return `Réponses envoyées. Votre second prépare le tour suivant.`;
+      case "ja":
+        return `回答を送りました。一等航海士が次のラウンドを準備しています。`;
+      case "ko":
+        return `답변을 보냈어요. 일등항해사가 다음 라운드를 준비하고 있어요.`;
+      case "pt-BR":
+        return `Respostas enviadas. Seu imediato está preparando a próxima rodada.`;
+      case "ru":
+        return `Ответы отправлены. Ваш старпом готовит следующий раунд.`;
+      case "vi":
+        return `Đã gửi câu trả lời. Thuyền phó của bạn đang chuẩn bị vòng tiếp theo.`;
+      case "zh-Hans":
+        return `回答已发送。你的大副正在准备下一轮。`;
+      case "zh-Hant":
+        return `回答已送出。你的大副正在準備下一輪。`;
+      case "en-XA":
+        return `[Åñšŵéŕš šéñţ. Ýöûŕ ƒîŕšţ ɱáţé îš þŕéþáŕîñĝ ţĥé ñéẋţ ŕöûñð. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Answers sent. Your first mate is preparing the next round.‬`;
+    }
+    return `Answers sent. Your first mate is preparing the next round.`;
+  }
   function cardAnswersToAnswer(input2) {
     const count = formatNumber(input2.count);
     switch (currentLanguage()) {
@@ -38897,6 +38959,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Open the usage page on ‬${site}`;
     }
     return `Open the usage page on ${site}`;
+  }
+  function cardSendAnswersNothing() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختر إجابة أو اكتب واحدة أولاً`;
+      case "de":
+        return `Wähle zuerst eine Antwort oder schreib eine`;
+      case "es":
+        return `Primero elige una respuesta o escribe una`;
+      case "fr":
+        return `Choisissez ou écrivez d’abord une réponse`;
+      case "ja":
+        return `先に回答を選ぶか入力してください`;
+      case "ko":
+        return `먼저 답을 고르거나 적어 주세요`;
+      case "pt-BR":
+        return `Primeiro escolha ou escreva uma resposta`;
+      case "ru":
+        return `Сначала выберите или напишите ответ`;
+      case "vi":
+        return `Hãy chọn hoặc viết một câu trả lời trước`;
+      case "zh-Hans":
+        return `请先选择或写下一个回答`;
+      case "zh-Hant":
+        return `請先選擇或寫下一個回答`;
+      case "en-XA":
+        return `[Þîçķ áñ áñšŵéŕ öŕ ŵŕîţé öñé ƒîŕšţ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Pick an answer or write one first‬`;
+    }
+    return `Pick an answer or write one first`;
   }
   function cardSignInAgainNotNow() {
     switch (currentLanguage()) {
@@ -223359,6 +223452,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardAnswersChanged,
     cardAnswersDefaults,
     cardAnswersPicked,
+    cardAnswersSentCrewmate,
+    cardAnswersSentFirstmate,
     cardAnswersToAnswer,
     cardAntigravityAgySignInBody,
     cardAntigravityAgySignInBodyThere,
@@ -223809,6 +223904,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardSavedResetCrewWaitsThere,
     cardSavedResetsNow,
     cardSavedResetsOpenPage,
+    cardSendAnswersNothing,
     cardSignInAgainNotNow,
     cardSinceSeenApproved,
     cardSinceSeenChose,
@@ -229783,6 +229879,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardAnswersChanged": ["changed", "counted"],
     "cardAnswersDefaults": ["count", "counted"],
     "cardAnswersPicked": ["answered", "total"],
+    "cardAnswersSentCrewmate": [],
+    "cardAnswersSentFirstmate": [],
     "cardAnswersToAnswer": ["count"],
     "cardAntigravityAgySignInBody": ["account"],
     "cardAntigravityAgySignInBodyThere": ["account", "where"],
@@ -230233,6 +230331,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardSavedResetCrewWaitsThere": ["where"],
     "cardSavedResetsNow": ["account", "count"],
     "cardSavedResetsOpenPage": ["site"],
+    "cardSendAnswersNothing": [],
     "cardSignInAgainNotNow": [],
     "cardSinceSeenApproved": ["when"],
     "cardSinceSeenChose": ["button", "when"],
@@ -239052,6 +239151,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * it, and a body's script cannot press it.
      */
     critique: literal(true).optional(),
+    /**
+     * The agent's `send_answers` effect: the press sends the body's answers as
+     * a reply and resolves nothing, so no automatic choice or swipe presses it
+     * and a body's script cannot.
+     */
+    sendsAnswers: literal(true).optional(),
     /** The choice says no to every other one (INF-3108); a decision with none gets `withAppDecline`'s. */
     declines: literal(true).optional(),
     /** A put-off ("Not until…", INF-3846 piece 3): the host keeps the card and raises it again (`./putOff`). */
@@ -239298,6 +239403,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * never an author's; `CardService` is its one writer.
      */
     sentBackAt: number().int().nonnegative().optional(),
+    /**
+     * The offer whose answers a `sendsAnswers` press sent. While the reply is
+     * owed (`answersPending`) that offer takes no second press.
+     */
+    answersSent: string().optional(),
     /**
      * The card's current occurrence on the stack and the exact version it
      * carries (the human-supervision capture, docs/card-evidence.md): host
