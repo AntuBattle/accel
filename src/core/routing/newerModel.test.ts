@@ -149,6 +149,7 @@ describe("a newer version of a placed model", () => {
   it("drops the question when the person places the newer one themselves", () => {
     const { slots, read } = build();
     read([account(AFTER)]);
+    expect(slots.offers()).toHaveLength(1);
     slots.setSlotMembership(key(NEW), "low", true);
     expect(slots.offers()).toEqual([]);
     slots.setSlotMembership(key(NEW), "low", false);
@@ -209,6 +210,7 @@ describe("the newer version's card", () => {
     const built = build();
     const { up, service } = cardsFor(built);
     built.read([account(AFTER)]);
+    expect(up()).toHaveLength(1);
     built.slots.setSlotMembership(key(NEW), "high", true);
     expect(up()).toEqual([]);
     service.dispose();
@@ -218,6 +220,7 @@ describe("the newer version's card", () => {
     const built = build();
     const { up, service } = cardsFor(built);
     built.read([account(AFTER)]);
+    expect(up()).toHaveLength(1);
     service.hostCards.withdrawHostCard(up()[0]?.id ?? "", "put-away");
     built.read([account(AFTER)]);
     expect(up()).toEqual([]);
