@@ -592,6 +592,8 @@
 "cardAnswerDoneRest" = "完了 · %1$@ を回答済みとして閉じます。回答は記録に残ります";
 "cardAnswersChanged" = "%2$@ · %1$@件変更";
 "cardAnswersPicked" = "%1$@/%2$@ 選択済み";
+"cardAnswersSentCrewmate" = "回答を送りました。乗組員が次のラウンドを準備しています。";
+"cardAnswersSentFirstmate" = "回答を送りました。一等航海士が次のラウンドを準備しています。";
 "cardAntigravityAgySignInBody" = "Google から、Accel は Antigravity CLI が自分で保持するサインインを使うよう求められました。%1$@ はそのサインインで動くようになり、Accel は保存していた Antigravity のサインインを削除しました。";
 "cardAntigravityAgySignInBodyThere" = "Google から、Accel は Antigravity CLI が自分で保持するサインインを使うよう求められました。%2$@の %1$@ はそのコンピュータの Antigravity CLI のサインインで動くようになり、Accel はそこに保存していた Antigravity のサインインを削除しました。";
 "cardAntigravityAgySignInCheck" = "Antigravity CLI がサインインしていない場合は、設定のアカウントの行にあるサインインで Antigravity CLI 自身のサインインが始まります。";
@@ -1011,6 +1013,7 @@
 "cardSavedResetCrewWaits" = "保存済みのリセットを使わない限り、乗組員の作業は弱いモデルに切り替わるか、利用枠がリセットされるまで待ちます。";
 "cardSavedResetCrewWaitsThere" = "保存済みのリセットを使わない限り、乗組員が%1$@行う作業は弱いモデルに切り替わるか、利用枠がリセットされるまで待ちます。";
 "cardSavedResetsOpenPage" = "%1$@ の使用量ページを開く";
+"cardSendAnswersNothing" = "先に回答を選ぶか入力してください";
 "cardSignInAgainNotNow" = "今はしない";
 "cardSinceSeenApproved" = "以前のバージョンを承認しました · %1$@";
 "cardSinceSeenChose" = "「%1$@」を選択しました · %2$@";

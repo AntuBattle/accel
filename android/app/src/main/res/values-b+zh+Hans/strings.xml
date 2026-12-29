@@ -685,6 +685,8 @@
         <item quantity="other">%2$s · 默认 %1$s</item>
     </plurals>
     <string name="cardAnswersPicked">已选 %1$s / %2$s</string>
+    <string name="cardAnswersSentCrewmate">回答已发送。船员正在准备下一轮。</string>
+    <string name="cardAnswersSentFirstmate">回答已发送。你的大副正在准备下一轮。</string>
     <plurals name="cardAnswersToAnswer">
         <item quantity="other">待回答 %1$s</item>
     </plurals>
@@ -1197,6 +1199,7 @@
         <item quantity="other">%1$s 有 %2$s 次已保存的重置可以立即使用，用来恢复额度。</item>
     </plurals>
     <string name="cardSavedResetsOpenPage">在 %1$s 打开用量页面</string>
+    <string name="cardSendAnswersNothing">请先选择或写下一个回答</string>
     <string name="cardSignInAgainNotNow">暂不</string>
     <string name="cardSinceSeenApproved">你批准了较早的版本 · %1$s</string>
     <string name="cardSinceSeenChose">你选择了“%1$s” · %2$s</string>

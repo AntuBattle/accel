@@ -155,6 +155,10 @@ public struct PhoneCard: Decodable, Identifiable, Sendable {
     public var sentBackAt: Double? { value["sentBackAt"].numeric }
     public var body: String { value["body"].text! }
     public var offerID: String? { value["offerId"].text }
+    /// Whether this round's answers went and the next version is awaited, as the Mac's `answersPending` reads it.
+    public var answersPending: Bool {
+        awaiting != nil && offerID != nil && value["answersSent"].text == offerID
+    }
     public var lifecycleID: String? { value["lifecycleId"].text }
     public var currentUpdateID: String? { value["currentUpdateId"].text }
     public var currentUpdateSeen: Bool { value["currentUpdateSeen"].flag }

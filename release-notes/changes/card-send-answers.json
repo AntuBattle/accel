@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "card-send-answers",
+      "kind": "feature",
+      "area": "cards",
+      "title": "Send answers keeps the interview card open",
+      "body": "A feature interview's card now has a Send answers button. Press it to send the round: the card stays where it is, says the next round is being prepared, and shows the new questions when they are ready. It works on your computer and your phone.",
+      "picture": {
+        "dark": "card-send-answers-dark.webp",
+        "light": "card-send-answers-light.webp",
+        "alt": "An interview card whose answers were just sent, saying the crewmate is preparing the next round, with the Send answers button off"
+      },
+      "docsSite": ["cards-and-decisions", "what-you-can-ask-for"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

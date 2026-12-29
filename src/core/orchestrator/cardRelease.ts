@@ -198,7 +198,13 @@ export class CardRelease {
     }
     const before = this.stage.of(card).forChecks;
     this.stage.release(card, "forMerge", "forChecks");
-    const { awaiting: _awaiting, sentBackAt: _sentBackAt, minimized: _aside, ...shown } = card;
+    const {
+      awaiting: _awaiting,
+      sentBackAt: _sentBackAt,
+      answersSent: _answersSent,
+      minimized: _aside,
+      ...shown
+    } = card;
     this.host.cardStore.transaction(() => {
       this.host.cardStore.upsert(shown);
       this.evidence.noteStage({ head: shown, shown }, "close-out", {
@@ -320,6 +326,8 @@ export class CardRelease {
     id: string,
     awaiting: CardAwaiting,
     by: { actor: CardObservationActor; source: CardObservationSource },
+    /** Written with the hold, so the reply and its mark stand or fall together. */
+    answersSent?: string,
   ): Card | undefined {
     const card = this.cards.get(id);
     // A second reply settles its send-time visibility again; any other
@@ -328,6 +336,7 @@ export class CardRelease {
     const { sentBackAt, ...rest } = card;
     const held: Card = {
       ...rest,
+      ...(answersSent ? { answersSent } : {}),
       awaiting,
       ...(awaiting === "answer"
         ? { sentBackAt: this.sentBackStamp() }

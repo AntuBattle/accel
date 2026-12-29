@@ -25,6 +25,8 @@
     "other": "{counted} · {count} defaults"
   },
   "cardAnswersPicked": "{answered} of {total} picked",
+  "cardAnswersSentCrewmate": "Answers sent. The crewmate is preparing the next round.",
+  "cardAnswersSentFirstmate": "Answers sent. Your first mate is preparing the next round.",
   "cardAnswersToAnswer": {
     "plural": "count",
     "one": "{count} to answer",
@@ -599,6 +601,7 @@
     "other": "{account} has {count} saved resets you can use now to refill its allowance."
   },
   "cardSavedResetsOpenPage": "Open the usage page on {site}",
+  "cardSendAnswersNothing": "Pick an answer or write one first",
   "cardSignInAgainNotNow": "Not now",
   "cardSinceSeenApproved": "You approved an earlier version · {when}",
   "cardSinceSeenChose": "You chose “{button}” · {when}",

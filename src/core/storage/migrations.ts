@@ -1720,4 +1720,8 @@ export const MIGRATIONS: readonly Migration[] = [
   // serving until it is added again. `PluginRecords` is the only writer; no
   // published view reads it. Dropping the column reverses it.
   (db) => addColumn(db, "plugins", "registry", "TEXT"),
+  // The offer a Send answers press sent (docs/card-authoring.md, "Send
+  // answers"): null on every existing card. `CardStore` is the only writer; no
+  // published view reads it. Dropping the column reverses it.
+  (db) => addColumn(db, "cards", "answers_sent", "TEXT"),
 ];

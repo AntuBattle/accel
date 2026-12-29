@@ -34266,6 +34266,10 @@
                     "type": "boolean",
                     "const": true
                   },
+                  "sendsAnswers": {
+                    "type": "boolean",
+                    "const": true
+                  },
                   "declines": {
                     "type": "boolean",
                     "const": true
@@ -34853,6 +34857,9 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 9007199254740991
+            },
+            "answersSent": {
+              "type": "string"
             },
             "lifecycleId": {
               "type": "string",
@@ -36070,6 +36077,10 @@
                       "type": "boolean",
                       "const": true
                     },
+                    "sendsAnswers": {
+                      "type": "boolean",
+                      "const": true
+                    },
                     "declines": {
                       "type": "boolean",
                       "const": true
@@ -36658,6 +36669,9 @@
                 "minimum": 0,
                 "maximum": 9007199254740991
               },
+              "answersSent": {
+                "type": "string"
+              },
               "lifecycleId": {
                 "type": "string",
                 "maxLength": 64
@@ -36915,6 +36929,10 @@
                       "const": "checks"
                     },
                     "critique": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "sendsAnswers": {
                       "type": "boolean",
                       "const": true
                     },
@@ -41114,6 +41132,10 @@
                       "type": "boolean",
                       "const": true
                     },
+                    "sendsAnswers": {
+                      "type": "boolean",
+                      "const": true
+                    },
                     "declines": {
                       "type": "boolean",
                       "const": true
@@ -43066,6 +43088,10 @@
                   "const": "checks"
                 },
                 "critique": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "sendsAnswers": {
                   "type": "boolean",
                   "const": true
                 },
@@ -141795,6 +141821,10 @@
                           "type": "boolean",
                           "const": true
                         },
+                        "sendsAnswers": {
+                          "type": "boolean",
+                          "const": true
+                        },
                         "until": {
                           "oneOf": [
                             {
@@ -163961,6 +163991,10 @@
                     "type": "boolean",
                     "const": true
                   },
+                  "sendsAnswers": {
+                    "type": "boolean",
+                    "const": true
+                  },
                   "declines": {
                     "type": "boolean",
                     "const": true
@@ -164548,6 +164582,9 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 9007199254740991
+            },
+            "answersSent": {
+              "type": "string"
             },
             "lifecycleId": {
               "type": "string",

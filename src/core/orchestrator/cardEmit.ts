@@ -534,6 +534,9 @@ export class CardEmits {
         ...(aside ? { minimized: true as const } : {}),
         ...(existing.awaiting ? { awaiting: existing.awaiting } : {}),
         ...(existing.sentBackAt !== undefined ? { sentBackAt: existing.sentBackAt } : {}),
+        // Keeps a round already sent from being sent again while the stage
+        // still draws it (docs/card-authoring.md, "Send answers").
+        ...(existing.answersSent !== undefined ? { answersSent: existing.answersSent } : {}),
       });
       const updated = stamped.card;
       const staged =
@@ -797,6 +800,7 @@ export function buildEmittedCard(
         ...(action.declines ? { declines: true as const } : {}),
         ...(action.care ? { care: action.care } : {}),
         ...(action.critique ? { critique: true as const } : {}),
+        ...(action.sendsAnswers ? { sendsAnswers: true as const } : {}),
         ...(action.until ? { until: action.until } : {}),
       };
     });

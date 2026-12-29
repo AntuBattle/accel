@@ -685,6 +685,8 @@
         <item quantity="other">%2$s · 기본값 %1$s개</item>
     </plurals>
     <string name="cardAnswersPicked">%2$s개 중 %1$s개 고름</string>
+    <string name="cardAnswersSentCrewmate">답변을 보냈어요. 선원이 다음 라운드를 준비하고 있어요.</string>
+    <string name="cardAnswersSentFirstmate">답변을 보냈어요. 일등항해사가 다음 라운드를 준비하고 있어요.</string>
     <plurals name="cardAnswersToAnswer">
         <item quantity="other">%1$s개 답해야 함</item>
     </plurals>
@@ -1197,6 +1199,7 @@
         <item quantity="other">%1$s에 지금 사용할 수 있는 저장된 재설정이 %2$s개 있어 한도를 다시 채울 수 있어요.</item>
     </plurals>
     <string name="cardSavedResetsOpenPage">%1$s에서 사용량 페이지 열기</string>
+    <string name="cardSendAnswersNothing">먼저 답을 고르거나 적어 주세요</string>
     <string name="cardSignInAgainNotNow">나중에</string>
     <string name="cardSinceSeenApproved">이전 버전을 승인함 · %1$s</string>
     <string name="cardSinceSeenChose">“%1$s”을(를) 고름 · %2$s</string>

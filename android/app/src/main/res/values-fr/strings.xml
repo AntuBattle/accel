@@ -745,6 +745,8 @@
         <item quantity="other">%2$s · %1$s par défaut</item>
     </plurals>
     <string name="cardAnswersPicked">%1$s sur %2$s choisies</string>
+    <string name="cardAnswersSentCrewmate">Réponses envoyées. L’équipier prépare le tour suivant.</string>
+    <string name="cardAnswersSentFirstmate">Réponses envoyées. Votre second prépare le tour suivant.</string>
     <plurals name="cardAnswersToAnswer">
         <item quantity="one">%1$s à répondre</item>
         <item quantity="many">%1$s à répondre</item>
@@ -1319,6 +1321,7 @@
         <item quantity="other">%1$s a %2$s réinitialisations enregistrées que vous pouvez utiliser maintenant pour renouveler son allocation.</item>
     </plurals>
     <string name="cardSavedResetsOpenPage">Ouvrir la page d’utilisation sur %1$s</string>
+    <string name="cardSendAnswersNothing">Choisissez ou écrivez d’abord une réponse</string>
     <string name="cardSignInAgainNotNow">Pas maintenant</string>
     <string name="cardSinceSeenApproved">Vous avez approuvé une version précédente · %1$s</string>
     <string name="cardSinceSeenChose">Vous avez choisi « %1$s » · %2$s</string>

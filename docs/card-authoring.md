@@ -69,7 +69,7 @@ An `emit_card` action is `{ id, label }` plus optional flags (`cardActionSchema`
 - `default: true` marks the step the emitter would take.
   The host renders it as the primary button - never whichever option happened to be listed last.
   A decision marks exactly one.
-- Every declared action closes its card.
+- Every declared action closes its card, except one with the `send_answers` effect ("Send answers" below).
   The captain asks for a revision by replying under the card ("Replying to a card" below), never by a button, so no decision offers a Revise or Explain more button.
   `keeps_open` is retired (contract 4.65): `emit_card` does not offer it, and it refuses a call that still passes it, because dropping the flag silently would turn a revise button into a closing choice.
   Migration 73 removes each saved keep-open action from cards still open and returns a streaming card to ready.
@@ -91,6 +91,7 @@ A settle effect needs the card's `task_id`.
 A crewmate whose task has its own browser may also give the card one door to it, `browser_button`, which is not an action: the host draws it as chrome between the body and the buttons, and its click opens the task's browser view without answering the card (`docs/task-browser.md`, "From a card").
 With `browser_page` the same button opens an HTML page from the task's project in that browser instead, with the captain in control, and needs no browser open (`docs/task-browser.md`, "A page from the project").
 The same crewmate may ask the captain to take that browser over with `browser_handoff` - the site, why, and what it does after - on an ordinary decision whose one `{ kind: "open", target: "browser" }` action opens the view with the captain in control; the host pauses the browser before the card goes up (`docs/task-browser.md`, "Asking for help").
+A `send_answers` effect sends the body's answers and leaves the card up ("Send answers" below).
 A third effect kind, `host`, carries the app's own operations (re-run an account's sign-in, move the flagship, retry the failed first mate turn) and belongs only to the cards the app authors; every emit boundary refuses it from an agent.
 
 Completed captain-requested work gets an outcome card before the final report.
@@ -122,6 +123,29 @@ Migration 29 rewrote every open card's actions into effects (`legacyActionEffect
 The old close controls (`later`, `keep` and `dismiss`, `LEGACY_CLOSE_CONTROL_IDS`) map to no effect and stay ordinary replies: the 0.6.4 upgrade dropped them, which left some open cards with no way out (INF-3108).
 A later migration (`restoreCloseControls`) gives them back on open cards still unchanged since that upgrade, and logs each card's actions before the restore in `card_close_control_restore`, so the restore can be undone.
 The replay keeps its recorded reading and still drops them.
+
+### Send answers
+
+A card that asks in rounds, such as a feature interview's, declares one action with `effect: {kind: "send_answers"}`.
+Its press is the reply the send key on a question makes (`docs/card-threads.md`, "Replying to a card"): the picks, the written-in words and whatever the card's own field holds, sent to the card's author.
+It is no revise button: it needs a pick, a word, a note or a file to send, it resolves nothing, and it is never an approval or a closing choice.
+The card stays up and its author answers with its next revision under the same id.
+
+The host keeps the action as the flag `sendsAnswers` with no `effect` (`cardActionSchema`).
+A window or phone built before it therefore keeps the action, and the computer that holds the card turns its press into the same reply.
+
+One version is sent once.
+The reply and the card's `answersSent`, the version's `offerId`, are written in one transaction, and while the reply is owed (`answersPending` in `src/shared/cards.ts`):
+
+- the card says the author is preparing the next round, and the button is off;
+- a second bare press, from any window or phone or after a restart, sends nothing;
+- a press that carries words or files is refused, so the window that typed them keeps them.
+
+The wait ends when the revision is shown, or when the author's turn ends with no revision, which leaves the version taking answers again.
+A press from a window still showing an earlier round is refused and sends nothing.
+
+A card declares at most one such action, with no `declines`, `until` or `danger`.
+A card that has one is never chosen automatically, a body's script cannot press it, and a phone's swipe never throws it.
 
 ### Not until
 

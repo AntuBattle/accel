@@ -916,7 +916,7 @@ private fun CardPage(
         val args = listOf(JsonPrimitive(card.id), JsonPrimitive(id), JsonPrimitive("chrome"), held.value(answers()), submission())
         session.launch {
             try {
-                if (PhoneCard.isCritique(action)) session.pressInPlace(PhoneCardRequest.`act`, args, card.id, taps = true)
+                if (PhoneCard.staysUp(action)) session.pressInPlace(PhoneCardRequest.`act`, args, card.id, taps = true)
                 else session.change(
                     PhoneIntent.Kind.Choose(card.id, card.lifecycleId, card.offerId), PhoneCardRequest.`act`, args,
                     restore = { drafts.type(card.id, words) }, taps = true,
@@ -1050,6 +1050,7 @@ private fun CardPage(
         } else {
             // The line names what goes with a button, so it shows only over a foot that has one.
             if (card.actions.isNotEmpty() || card.value["noteDone"]["label"].text != null) CarriedLine(carry)
+            if (card.answersPending) AnswersSentLine(card)
             CardChoices(
                 card, reading, enabled = enabled && !carry.holds,
                 onChoose = { if (replyTyping) keyboardDown() else choose(it) }, onNoteDone = { if (replyTyping) keyboardDown() else noteDone() },
@@ -1372,7 +1373,8 @@ internal fun CardChoices(
             PhoneButton(
                 card.label(action) ?: PhoneMessages.`phoneCardsChooseFallback`(),
                 primary = default, danger = action["danger"].flag, muted = quiet || (default && waits),
-                enabled = enabled && !card.isPast && action["id"].text !in waiting, tag = "card-action-${action["id"].text}",
+                enabled = enabled && !card.isPast && action["id"].text !in waiting && !(card.answersPending && PhoneCard.sendsAnswers(action)),
+                tag = "card-action-${action["id"].text}",
                 chosen = chosen != null && action["id"].text == chosen,
             ) { onChoose(action) }
         }

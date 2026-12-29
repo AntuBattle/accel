@@ -273,6 +273,48 @@ async function raiseSurveyPreviewSettings(core: Core) {
   return { title };
 }
 
+const INTERVIEW_ID = "card-fm-phone-interview";
+const INTERVIEW_QUESTIONS = ["Who signs in?", "Which sign-in comes first?", "What is kept?"];
+
+/** One round of a feature interview, whose default sends the picks and keeps the card. */
+function raiseInterviewRound(core: Core, round: number, answering?: number) {
+  const question = INTERVIEW_QUESTIONS[round - 1];
+  const title = `Sign-in spec, round ${round}`;
+  core.services.supervisor.addFirstmateCard({
+    id: INTERVIEW_ID,
+    title,
+    body: `<fieldset data-inf-options-only><legend>${question}</legend>
+      <label><input type="radio" name="round-${round}" value="first"> The first choice</label>
+      <label><input type="radio" name="round-${round}" value="second"> The second choice</label></fieldset>`,
+    actions: [
+      { id: "send", label: "Send answers", default: true, sendsAnswers: true },
+      { id: "stop", label: "Stop and write the spec" },
+    ],
+    ...(answering === undefined
+      ? {}
+      : { reply: `Round ${round} is on the card.`, answersMessage: answering }),
+  });
+  core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+  core.services.supervisor.cards.flushBroadcast();
+  return { title, question };
+}
+
+const interviewReplies = (core: Core) =>
+  core.services.supervisor.cards
+    .thread(INTERVIEW_ID)
+    .messages.filter((message) => message.who === "captain");
+
+async function raiseInterviewCard(core: Core) {
+  await clearPhoneCards(core);
+  return raiseInterviewRound(core, 1);
+}
+
+/** The next round, answering the replies so far, as its author would. */
+async function raiseNextInterviewRound(core: Core) {
+  const replies = interviewReplies(core);
+  return raiseInterviewRound(core, replies.length + 1, replies.at(-1)?.id);
+}
+
 const batchSetupOutcomes = new WeakMap<Core, readonly ProjectSetupRowOutcome[]>();
 const batchSetupObserved = new WeakSet<Core>();
 
@@ -315,11 +357,20 @@ export const CREW_CARD_FIXTURES: Record<string, (core: Core) => Promise<unknown>
   "preview-question-card": (core) => raiseSurveyQuestions(core, true),
   "preview-settings-card": raiseSurveyPreviewSettings,
   "batch-setup-card": raiseBatchSetupCard,
+  "interview-card": raiseInterviewCard,
+  "interview-next-round": raiseNextInterviewRound,
   "task-files-fixture": (core) => raiseTaskFiles(core, clearPhoneCards),
 };
 
 /** Answers the crew-card fixtures and the batch project-setup completion read for the phone home. */
 export async function phoneCrewCardCommand(core: Core, route: string): Promise<unknown> {
+  if (route === "GET interview-replies") {
+    return {
+      replies: interviewReplies(core).map((message) =>
+        (message.answers ?? []).map((answer) => `${answer.name}=${answer.values.join()}`).join(),
+      ),
+    };
+  }
   if (route === "GET batch-setup-result") {
     const rows = batchSetupOutcomes.get(core);
     return {

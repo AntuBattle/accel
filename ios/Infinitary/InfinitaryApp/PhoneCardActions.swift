@@ -83,7 +83,7 @@ extension PhoneCardPane {
         }
     }
 
-    /// A press that answers nothing, a plan's Critique (#426): it goes with no choice intent, so the card neither leaves
+    /// A press that answers nothing, a plan's Critique (#426) or Send answers: it goes with no choice intent, so the card neither leaves
     /// the stage nor turns chosen, and the computer redraws it in place, as the Mac's `cardActions.ts` keeps it. The
     /// field's words, photos and notes went with it, so they leave the field once it is accepted.
     private func sendStaying(_ prepared: PhoneSwipePreparedSend) async throws {

@@ -745,6 +745,8 @@
         <item quantity="other">%2$s · %1$s padrão</item>
     </plurals>
     <string name="cardAnswersPicked">%1$s de %2$s escolhidas</string>
+    <string name="cardAnswersSentCrewmate">Respostas enviadas. O tripulante está preparando a próxima rodada.</string>
+    <string name="cardAnswersSentFirstmate">Respostas enviadas. Seu imediato está preparando a próxima rodada.</string>
     <plurals name="cardAnswersToAnswer">
         <item quantity="one">%1$s para responder</item>
         <item quantity="many">%1$s para responder</item>
@@ -1319,6 +1321,7 @@
         <item quantity="other">%1$s tem %2$s redefinições salvas que você pode usar agora para renovar a franquia.</item>
     </plurals>
     <string name="cardSavedResetsOpenPage">Abrir a página de uso em %1$s</string>
+    <string name="cardSendAnswersNothing">Primeiro escolha ou escreva uma resposta</string>
     <string name="cardSignInAgainNotNow">Agora não</string>
     <string name="cardSinceSeenApproved">Você aprovou uma versão anterior · %1$s</string>
     <string name="cardSinceSeenChose">Você escolheu “%1$s” · %2$s</string>

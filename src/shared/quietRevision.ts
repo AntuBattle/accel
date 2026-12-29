@@ -9,7 +9,13 @@ export function actionsKey(actions: readonly CardAction[]): string {
   return JSON.stringify(
     actions
       .filter((action) => !action.critique)
-      .map((action) => [action.id, action.label, action.default ?? false, action.effect]),
+      .map((action) => [
+        action.id,
+        action.label,
+        action.default ?? false,
+        action.effect,
+        ...(action.sendsAnswers ? ["sends-answers"] : []),
+      ]),
   );
 }
 

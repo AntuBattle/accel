@@ -592,6 +592,8 @@
 "cardAnswerDoneRest" = "完成 · 将 %1$@ 关闭为已回答；回答会保留在它的记录中";
 "cardAnswersChanged" = "%2$@ · 已改 %1$@";
 "cardAnswersPicked" = "已选 %1$@ / %2$@";
+"cardAnswersSentCrewmate" = "回答已发送。船员正在准备下一轮。";
+"cardAnswersSentFirstmate" = "回答已发送。你的大副正在准备下一轮。";
 "cardAntigravityAgySignInBody" = "Google 要求 Accel 使用 Antigravity CLI 自己保存的登录。%1$@ 现在使用该登录运行，Accel 已删除它之前保存的 Antigravity 登录。";
 "cardAntigravityAgySignInBodyThere" = "Google 要求 Accel 使用 Antigravity CLI 自己保存的登录。%2$@的 %1$@ 现在使用那台电脑上 Antigravity CLI 的登录运行，Accel 已删除之前在那里保存的 Antigravity 登录。";
 "cardAntigravityAgySignInCheck" = "如果 Antigravity CLI 未登录，在设置中该账户那一行点登录，会启动它自己的登录。";
@@ -1011,6 +1013,7 @@
 "cardSavedResetCrewWaits" = "除非你使用一次已保存的重置，否则船员的工作会改用较弱的模型，或等到额度重置。";
 "cardSavedResetCrewWaitsThere" = "除非你使用一次已保存的重置，否则船员%1$@进行的工作会改用较弱的模型，或等到额度重置。";
 "cardSavedResetsOpenPage" = "在 %1$@ 打开用量页面";
+"cardSendAnswersNothing" = "请先选择或写下一个回答";
 "cardSignInAgainNotNow" = "暂不";
 "cardSinceSeenApproved" = "你批准了较早的版本 · %1$@";
 "cardSinceSeenChose" = "你选择了“%1$@” · %2$@";

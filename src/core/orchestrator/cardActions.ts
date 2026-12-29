@@ -3,7 +3,9 @@ import { attachmentWords } from "@shared/attachments";
 import { replyWithSettings } from "@shared/cardAnswerLines";
 import { type CardNote, noteTexts } from "@shared/cardNotes";
 import {
+  ANYTHING_ELSE_ANSWER,
   anythingElseOf,
+  answersPending,
   CARD_ANSWERS_MAX_BYTES,
   CARD_ANSWERS_TOO_LONG,
   CARD_REPLY_MAX_CHARS,
@@ -224,6 +226,8 @@ export class CardActions {
     /** The project filter the captain's window or phone sent with it; absent keeps the last one. */
     projectFilter?: ProjectFilter | null,
     attachedFiles?: readonly TurnFile[],
+    /** The offer whose Send answers press these words are. */
+    answersSent?: string,
   ): CardThread {
     const id = cardId.trim();
     // An ended card keeps its reply field (INF-3071): the words reach its
@@ -321,6 +325,7 @@ export class CardActions {
         ...(kept ? { attachments: kept } : {}),
         ...(messageFiles.length ? { files: messageFiles } : {}),
         ...(feedback ? { owesNoAnswer: true as const } : {}),
+        ...(answersSent ? { answersSent } : {}),
       },
     );
     if (toFirstmate) {
@@ -404,6 +409,57 @@ export class CardActions {
         );
     }
     return this.core.cards.thread(id);
+  }
+
+  /**
+   * A `sendsAnswers` press: the reply the send key from a question makes,
+   * with what the card's field held. It resolves nothing, so the card stays
+   * for its next revision, and an offer is sent once: a second press while
+   * that reply is owed, from this window or another, does nothing.
+   */
+  private sendAnswers(
+    card: Card,
+    chrome: ReturnType<typeof chromeValue> | undefined,
+    submission: unknown,
+  ): { effect?: ShellEffect } {
+    const gesture = gestureSchema.safeParse(submission);
+    // Picks made on an earlier round are not this round's answers.
+    if (gesture.success && gesture.data.offerId && gesture.data.offerId !== card.offerId) {
+      this.core.cards.showOpenCard(card.id);
+      throw new CardChoiceUnavailableError("action-changed");
+    }
+    const answers = chrome?.answers ?? [];
+    const words = anythingElseOf(answers) ?? "";
+    const picks = answers.filter((answer) => answer.name !== ANYTHING_ELSE_ANSWER);
+    const carried = chrome?.carried;
+    if (answersPending(card)) {
+      // A press with words of its own, from a window that had not heard yet,
+      // is refused so that window keeps them; a bare second press does nothing.
+      if (words || carried) {
+        this.core.cards.showOpenCard(card.id);
+        throw new CardChoiceUnavailableError("action-changed");
+      }
+      return {};
+    }
+    // A skipped question's Default is the card's proposal, not a pick.
+    const picked = picks.some(
+      (answer) => !answer.skipped && (answer.written || answer.values.some((value) => value)),
+    );
+    if (!words && !carried && !picked) throw new Error(m.cardSendAnswersNothing());
+    this.replyToCard(
+      card.id,
+      words,
+      carried?.images,
+      submission,
+      picks,
+      carried?.files,
+      carried?.notes,
+      undefined,
+      undefined,
+      carried?.attachedFiles,
+      card.offerId,
+    );
+    return {};
   }
 
   /**
@@ -555,10 +611,14 @@ export class CardActions {
     const chrome = source === "chrome" ? chromeValue(value) : undefined;
     const answers = chrome?.answers;
     const decisionTaskId = card.taskId ?? associated?.id;
-    if (source === "frame" && (chosen.effect || chosen.care || chosen.critique)) {
+    if (
+      source === "frame" &&
+      (chosen.effect || chosen.care || chosen.critique || chosen.sendsAnswers)
+    ) {
       throw new Error("This action is available only from the card controls.");
     }
     if (chosen.critique) return new PlanCritiques(this.core).press(card, anythingElseOf(answers));
+    if (chosen.sendsAnswers) return this.sendAnswers(card, chrome, submission);
     // An approval card's rows are read off these answers once the card
     // resolves, so a row that reads as no choice the card offers refuses the
     // click here, before any row is taken or any write runs.

@@ -776,6 +776,7 @@ export class CardService {
     const {
       awaiting: _awaiting,
       sentBackAt: _sentBackAt,
+      answersSent: _answersSent,
       minimized: _minimized,
       ...shown
     } = version;
@@ -784,6 +785,7 @@ export class CardService {
       ...(card.minimized || aside ? { minimized: true as const } : {}),
       ...(card.awaiting ? { awaiting: card.awaiting } : {}),
       ...(card.sentBackAt !== undefined ? { sentBackAt: card.sentBackAt } : {}),
+      ...(card.answersSent !== undefined ? { answersSent: card.answersSent } : {}),
     };
   }
 
@@ -1047,7 +1049,7 @@ export class CardService {
       });
       if (about) this.evidence.noteMessage(about, message, by, { interim, answers, submission });
       if (who === "captain" && !facts.owesNoAnswer)
-        held = this.releases.writeHold(cardId, "answer", by);
+        held = this.releases.writeHold(cardId, "answer", by, facts.answersSent);
       else if (answered) held = this.releases.writeHold(cardId, "close-out", by);
       return message;
     });

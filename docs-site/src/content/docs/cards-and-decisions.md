@@ -80,6 +80,7 @@ Some cards ask more than one question in their body, beside the part each questi
 Pick an answer for each, then press a button to send them all together.
 Clicking inside the card never sends anything on its own.
 To send your answers without choosing, press ⌘Enter (Ctrl+Enter on Linux and Windows) in a question: they go as a reply, with anything typed in the reply field, and the card stays.
+A card that asks in rounds has a **Send answers** button that does the same, and says the next round is being prepared until it arrives.
 
 - Nothing is picked for you.
   The option its author recommends carries a **Recommended** tag.

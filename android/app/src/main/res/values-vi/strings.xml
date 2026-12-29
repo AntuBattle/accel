@@ -685,6 +685,8 @@
         <item quantity="other">%2$s · %1$s mặc định</item>
     </plurals>
     <string name="cardAnswersPicked">Đã chọn %1$s trên %2$s</string>
+    <string name="cardAnswersSentCrewmate">Đã gửi câu trả lời. Thủy thủ đang chuẩn bị vòng tiếp theo.</string>
+    <string name="cardAnswersSentFirstmate">Đã gửi câu trả lời. Thuyền phó của bạn đang chuẩn bị vòng tiếp theo.</string>
     <plurals name="cardAnswersToAnswer">
         <item quantity="other">Còn %1$s mục cần trả lời</item>
     </plurals>
@@ -1197,6 +1199,7 @@
         <item quantity="other">%1$s có %2$s lượt đặt lại đã lưu mà bạn có thể dùng ngay để nạp lại hạn mức.</item>
     </plurals>
     <string name="cardSavedResetsOpenPage">Mở trang sử dụng trên %1$s</string>
+    <string name="cardSendAnswersNothing">Hãy chọn hoặc viết một câu trả lời trước</string>
     <string name="cardSignInAgainNotNow">Để sau</string>
     <string name="cardSinceSeenApproved">Bạn đã duyệt một phiên bản trước · %1$s</string>
     <string name="cardSinceSeenChose">Bạn đã chọn “%1$s” · %2$s</string>

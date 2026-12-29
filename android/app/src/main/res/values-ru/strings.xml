@@ -775,6 +775,8 @@
         <item quantity="other">%2$s · %1$s по умолчанию</item>
     </plurals>
     <string name="cardAnswersPicked">Выбрано %1$s из %2$s</string>
+    <string name="cardAnswersSentCrewmate">Ответы отправлены. Член экипажа готовит следующий раунд.</string>
+    <string name="cardAnswersSentFirstmate">Ответы отправлены. Ваш старпом готовит следующий раунд.</string>
     <plurals name="cardAnswersToAnswer">
         <item quantity="one">%1$s ждёт ответа</item>
         <item quantity="few">%1$s ждут ответа</item>
@@ -1380,6 +1382,7 @@
         <item quantity="other">У аккаунта %1$s есть %2$s сохранённых сброса, которыми можно сейчас восполнить лимит.</item>
     </plurals>
     <string name="cardSavedResetsOpenPage">Открыть страницу использования на %1$s</string>
+    <string name="cardSendAnswersNothing">Сначала выберите или напишите ответ</string>
     <string name="cardSignInAgainNotNow">Не сейчас</string>
     <string name="cardSinceSeenApproved">Вы одобрили более раннюю версию · %1$s</string>
     <string name="cardSinceSeenChose">Вы выбрали «%1$s» · %2$s</string>
