@@ -134,6 +134,7 @@
   "taskTimeNow": "Bây giờ",
   "taskTimeOverlap": "Các làn có thể chồng lên nhau nên tổng của chúng có thể dài hơn toàn bộ.",
   "taskTimeSpanRead": "Từ {from} đến {to}, {duration}",
+  "taskTimeStoppedAt": "Đã dừng lúc {at}",
   "taskTimeTitle": "Thời gian của việc này đã đi đâu",
   "taskTimeUnderMinute": "dưới 1 phút",
   "taskTimeWholeClosed": "{duration} từ lúc tạo đến lúc đóng",

@@ -134,6 +134,7 @@
   "taskTimeNow": "지금",
   "taskTimeOverlap": "레인은 겹칠 수 있어 합계가 전체보다 길 수 있습니다.",
   "taskTimeSpanRead": "{from}~{to}, {duration}",
+  "taskTimeStoppedAt": "{at}에 중지됨",
   "taskTimeTitle": "이 작업의 시간이 쓰인 곳",
   "taskTimeUnderMinute": "1분 미만",
   "taskTimeWholeClosed": "생성부터 종료까지 {duration}",

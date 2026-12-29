@@ -24,7 +24,7 @@ import { taskBrowserFactSchema } from "./taskBrowser";
 import { taskCardHoldsShape } from "./taskFiles";
 import { taskPlanSchema } from "./taskPlan";
 import { effectiveTaskPoliciesSchema, taskRunsOnSchema } from "./taskPolicies";
-import { taskTimeSchema } from "./taskTime";
+import { taskTimeSchema, taskTimeStopSchema } from "./taskTime";
 import { taskWaitSchema } from "./taskWaits";
 import { timelineReadingSchema } from "./timeline";
 import { workPostureSchema } from "./workPosture";
@@ -1096,6 +1096,12 @@ const taskDetailObject = taskViewSchema.extend({
    * went"). Absent from an older home.
    */
   time: taskTimeSchema.optional(),
+  /**
+   * When a memory warning's stop ended a run in one of `time`'s lanes, oldest first
+   * (`load-run-stopped.md`). Beside `time`, whose lanes older views read
+   * strictly; absent when none was stopped.
+   */
+  timeStops: z.array(taskTimeStopSchema).optional(),
   /**
    * The last sentence the crewmate wrote in its session, with its time
    * (`CrewActions.said`): its Now line between its notes (INF-557). Absent

@@ -3,8 +3,10 @@ import { checkSnapshotSchema, checkSnapshotSummary } from "@shared/checkSnapshot
 import type { LoadRun } from "@shared/load";
 import { typedFailureOf } from "@shared/plainProblem";
 import {
+  RECORD_LANE,
   type TaskTime,
   type TaskTimeSpan,
+  type TaskTimeStop,
   type TimeRecordSpan,
   taskTimeOf,
 } from "@shared/taskTime";
@@ -169,6 +171,19 @@ function keptRunSpans(events: TaskTimeSources["events"]): TimeRecordSpan[] {
         : [{ record: "heavy-run" as const, from: run.admitted, to: run.ended }]),
     ];
   });
+}
+
+/** When a memory warning's stop ended a run within the task's time, by the lane that draws the run. */
+export function taskTimeStops(events: TaskTimeSources["events"], time: TaskTime): TaskTimeStop[] {
+  return events
+    .flatMap((event) => {
+      const run = keptLoadRunInEvent(event);
+      return run?.how === "stopped" && run.admitted !== undefined
+        ? [{ lane: RECORD_LANE["heavy-run"], at: Math.min(run.ended, time.to) }]
+        : [];
+    })
+    .filter((stop) => stop.at >= time.from)
+    .sort((a, b) => a.at - b.at);
 }
 
 /**

@@ -86,13 +86,33 @@ export type ComputerLoadReading = z.infer<typeof computerLoadReadingSchema>;
  * `cancelled` when its task cancelled it, `left` when it left before its
  * wrapper was told to start it (its caller or group ended, or its task moved,
  * while it waited or before its wrapper collected its admission), `lapsed`
- * when it left while its admission had lapsed uncollected, and `refused` when
- * it could never fit its computer.
+ * when it left while its admission had lapsed uncollected, `refused` when it
+ * could never fit its computer, and `stopped` when the person stopped it from a memory warning.
  */
-export const LOAD_ENDINGS = ["released", "cancelled", "left", "lapsed", "refused"] as const;
+export const LOAD_ENDINGS = [
+  "released",
+  "cancelled",
+  "left",
+  "lapsed",
+  "refused",
+  "stopped",
+] as const;
 export type LoadEnding = (typeof LOAD_ENDINGS)[number];
 
 const wholeSchema = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+
+/**
+ * Which memory limit a program the person stopped had crossed (docs/heavy-runs.md,
+ * "A memory warning"): its run grew too far past what it declared, or the
+ * computer ran short.
+ */
+export const LOAD_STOP_REASONS = ["over-ask", "memory-short"] as const;
+export type LoadStopReason = (typeof LOAD_STOP_REASONS)[number];
+export const loadStopSchema = z.object({
+  why: z.enum(LOAD_STOP_REASONS),
+  usedBytes: wholeSchema,
+});
+export type LoadStop = z.infer<typeof loadStopSchema>;
 
 /**
  * A run that left its line, as the computer that owns the line answers it to
@@ -105,7 +125,10 @@ export const loadEndedRunSchema = z.object({
   id: z.string().uuid(),
   taskId: z.string().min(1),
   how: z.enum(LOAD_ENDINGS),
-  demand: loadDemandSchema,
+  /** Absent for a stopped command that never joined the line, which declared nothing. */
+  demand: loadDemandSchema.optional(),
+  /** The limit it had crossed when the person stopped it (`load-run-stopped.md`). */
+  stopped: loadStopSchema.optional(),
   /** The highest summed resident memory its readings measured while it ran; absent when none did. */
   peakBytes: wholeSchema.optional(),
   /** How many readings measured it running; 0 when none did. */
@@ -119,6 +142,44 @@ export const loadEndedRunSchema = z.object({
 });
 export type LoadEndedRun = z.infer<typeof loadEndedRunSchema>;
 
+/**
+ * What a computer's line found past a memory limit on its latest readings
+ * (`load-memory-warning.md`). It names programs, never their arguments,
+ * environment or folders.
+ */
+export const loadWarningSchema = z.object({
+  totalBytes: wholeSchema,
+  /** Absent when this computer's reading gives no figure for it. */
+  availableBytes: wholeSchema.optional(),
+  /** The computer itself is short of memory, whatever any run declared. */
+  short: z.boolean(),
+  /** The system reports critical memory pressure. */
+  critical: z.boolean(),
+  /** The crew's runs and commands, those over their declaration first, then the largest. */
+  runs: z.array(
+    z.object({
+      /** What a stop names: the run's id, or a program's number and start outside the line. */
+      key: z.string().min(1),
+      taskId: z.string().min(1),
+      /** Its largest program's name; empty when it could not be read. */
+      program: z.string(),
+      /** Absent for a command that never joined the line. */
+      declaredBytes: wholeSchema.optional(),
+      usedBytes: wholeSchema,
+      grownBytes: z.number().int(),
+      /** How long `grownBytes` took. */
+      grownMs: wholeSchema,
+      /** Past its declaration by more than the run limit. */
+      over: z.boolean(),
+    }),
+  ),
+  /** Other programs using the most memory, by name; listed only when the computer is short. */
+  others: z.array(
+    z.object({ program: z.string(), usedBytes: wholeSchema, count: z.number().int().positive() }),
+  ),
+});
+export type LoadWarning = z.infer<typeof loadWarningSchema>;
+
 export { LOAD_COMMAND } from "./loadCommand.ts";
 export const LOAD_ORDER = "inf:computer:load";
 /**
@@ -129,6 +190,8 @@ export const LOAD_ORDER = "inf:computer:load";
  * arrival order; an older home sends none, so every task there reads as normal.
  * Each answer also carries the runs that left that line since the home last
  * kept them, and the next order names the ones the home kept (`load-ended-runs.md`).
+ * An answer carries that line's memory warning while a limit is crossed, and an
+ * order the runs the person asked to stop (`load-memory-warning.md`).
  */
 export const loadOrders = {
   [LOAD_ORDER]: {
@@ -143,6 +206,10 @@ export const loadOrders = {
          * (`load-ended-runs.md`), which it then stops answering.
          */
         endedKept: z.array(z.string().uuid()).optional(),
+        /** The runs from that computer's warning that the person chose to stop. */
+        stop: z
+          .array(z.object({ key: z.string().min(1), why: z.enum(LOAD_STOP_REASONS) }))
+          .optional(),
       }),
     ]),
     response: loadSnapshotSchema.extend({
@@ -151,6 +218,7 @@ export const loadOrders = {
        * yet; an older home reads past them, and an older computer sends none.
        */
       ended: z.array(loadEndedRunSchema).optional(),
+      warning: loadWarningSchema.optional(),
     }),
   },
 } as const;

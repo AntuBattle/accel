@@ -13,8 +13,8 @@ type MoveDestination = Computer & { moveTo: string };
 type TaskRun = LoadRun & { key: string; taskState: "open" | "finished" | "unknown" };
 /**
  * The room the waiting computer's line last compared its first waiting run's ask
- * against: the sampled room less what running runs reserve, or installed memory
- * when nothing runs. A sampled reading alone can show far more than the line gives.
+ * against: the sampled room less what running runs reserve. A sampled reading
+ * alone can show more than the line gives.
  */
 export type LineRoom = { id: string; key: string; ask: LoadDemand; free: LoadDemand };
 /**

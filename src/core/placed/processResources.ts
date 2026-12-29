@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { readFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import { RESOURCE_READ_TIMEOUT_MS } from "@shared/resourceReadTimeout";
 import type { ProcessResources } from "@shared/resources";
@@ -7,7 +8,7 @@ import { hostPlatform } from "../platform";
 import { readProcTable } from "./linuxProcesses";
 import type { ProcessGroupOwner } from "./processRoots";
 import { SharedPass } from "./sharedPass";
-import { readWindowsProcesses } from "./windowsProcesses";
+import { programName, readWindowsPlaces, readWindowsProcesses } from "./windowsProcesses";
 
 const exec = promisify(execFile);
 
@@ -332,6 +333,43 @@ export function readProcessPass(): Promise<ProcessPass> {
 
 export async function readProcesses(): Promise<ProcessReading[] | null> {
   return (await readProcessPass()).rows;
+}
+
+/**
+ * Each program's file name, for those that can be read: what a memory warning
+ * calls a program by. Names alone, never arguments, environment or folders.
+ */
+export async function readProgramNames(pids: readonly number[]): Promise<Map<number, string>> {
+  const names = new Map<number, string>();
+  if (!pids.length) return names;
+  const platform = hostPlatform();
+  if (platform === "linux") {
+    await Promise.all(
+      pids.map(async (pid) => {
+        const name = (await readFile(`/proc/${pid}/comm`, "utf8").catch(() => "")).trim();
+        if (name) names.set(pid, name);
+      }),
+    );
+  } else if (platform === "win32") {
+    for (const [pid, { image }] of readWindowsPlaces(pids, { image: true }) ?? [])
+      if (image) names.set(pid, programName(image));
+  } else if (platform === "darwin") {
+    try {
+      // A Mac's `comm` is the program's whole path, so only its last part is kept.
+      const { stdout } = await exec("/bin/ps", ["-p", pids.join(","), "-o", "pid=,comm="], {
+        env: hostEnv({ LC_ALL: "C" }),
+        encoding: "utf8",
+        timeout: RESOURCE_READ_TIMEOUT_MS,
+      });
+      for (const line of stdout.split("\n")) {
+        const match = /^\s*(\d+)\s+(.+?)\s*$/.exec(line);
+        if (match?.[1] && match[2]) names.set(Number(match[1]), programName(match[2]));
+      }
+    } catch {
+      // Every program that was asked about has ended; the warning names none.
+    }
+  }
+  return names;
 }
 
 /**

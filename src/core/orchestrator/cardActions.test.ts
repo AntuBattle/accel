@@ -172,6 +172,21 @@ describe("a click on a card, as CardActions takes it", () => {
     expect(closing.crewmate.promptCalls).toHaveLength(before);
   });
 
+  // A memory warning is redrawn as runs come and go, and a press stops only the run it named.
+  it("answers a press for a run a memory warning no longer offers as a changed card", () => {
+    const h = setup(fakeCrewmate());
+    h.supervisor.cards.hostCards.raiseHostCard({
+      id: "memory-limit:home:1:1",
+      title: "Memory warning on Work Mac",
+      meta: "Accel",
+      body: "<p>6 GB</p>",
+      actions: [{ id: "keep", label: "Keep running", default: true }],
+    });
+    expect(() => h.supervisor.cardActions.act("memory-limit:home:1:1", "stop-gone")).toThrow(
+      "This action changed",
+    );
+  });
+
   it("refuses a choice the card never offered, a frame's oversized value and a frame's click on an effect", async () => {
     const sendWriteAsk = vi.fn(async () => sent());
     const h = await askedWrite({ sendWriteAsk });

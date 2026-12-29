@@ -136,6 +136,7 @@
   "taskTimeNow": "Now",
   "taskTimeOverlap": "Lanes can overlap, so their totals can add up to more than the whole.",
   "taskTimeSpanRead": "{from} to {to}, {duration}",
+  "taskTimeStoppedAt": "Stopped at {at}",
   "taskTimeTitle": "Where this task's time went",
   "taskTimeUnderMinute": "under 1m",
   "taskTimeWholeClosed": "{duration} from created to closed",

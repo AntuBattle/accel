@@ -1052,3 +1052,49 @@ describe("a recording kept on the computer that made it, as a view or phone read
     expect(withoutKeptRecordings(home)).toBe(home);
   });
 });
+
+// `load-memory-warning.md`: an older view decodes a card's host op strictly, so it gets the
+// warning without its stop button, and can still keep the run going.
+describe("memory warning compatibility", () => {
+  const card = cardSchema.parse({
+    id: "memory-limit:home:1795636800000:1",
+    author: "host",
+    priority: 30,
+    title: "Memory warning on Work Mac",
+    meta: "Accel",
+    body: "<p>6 GB</p>",
+    actions: [
+      {
+        id: "stop-1",
+        label: "Stop INA-4: node",
+        effect: { kind: "host", op: "stop-warned-run", arg: "{}" },
+      },
+      { id: "keep", label: "Keep running", default: true },
+    ],
+    status: "ready",
+    createdAt: 1,
+  });
+  const reads = {
+    updates: true,
+    ended: true,
+    annotations: true,
+    files: true,
+    fileOrigins: true,
+    through: true,
+    skipped: true,
+    places: true,
+    liveReads: true,
+    answeredByCrewmate: true,
+    sent: true,
+    planSteps: true,
+  };
+  const actions = (memoryWarning: boolean) =>
+    (
+      legacyCardSnapshot([card], { ...reads, memoryWarning }) as { actions: { id: string }[] }[]
+    )[0]?.actions.map((action) => action.id);
+
+  it("keeps the stop button only for a view that reads it", () => {
+    expect(actions(true)).toEqual(["stop-1", "keep"]);
+    expect(actions(false)).toEqual(["keep"]);
+  });
+});

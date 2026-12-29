@@ -56,7 +56,16 @@ export const FSEVENTSD_AUTO_RESTART_OP = "restart-fseventsd-automatic" as const;
 /** Removes a Mac's automatic restart job once Computer cleanup is off. */
 export const FSEVENTSD_AUTO_OFF_OP = "turn-off-fseventsd-automatic" as const;
 
+/** Stops the one crew run a memory warning's button names (`arg` = JSON `WarnedRunArg`). */
+export const STOP_WARNED_RUN_OP = "stop-warned-run" as const;
+/**
+ * Starts that card's id. Apart from the resource feed's `memory-warning:`, whose
+ * cards it must not take down, and it marks a card redrawn with other buttons.
+ */
+export const MEMORY_ALERT_CARD = "memory-limit:";
+
 export const HOST_OPS = [
+  STOP_WARNED_RUN_OP,
   FSEVENTSD_RESTART_OP,
   FSEVENTSD_AUTO_RESTART_OP,
   FSEVENTSD_AUTO_OFF_OP,

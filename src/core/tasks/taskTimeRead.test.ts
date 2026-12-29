@@ -3,6 +3,7 @@ import type { CheckSnapshot } from "@shared/checkSnapshot";
 import type { LoadRun } from "@shared/load";
 import type { TaskTime, TaskTimeLane } from "@shared/taskTime";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import { CardService } from "../orchestrator/cardService";
 import { CardStore } from "../storage/cardStore";
 import { openInMemoryDatabase } from "../storage/db";
@@ -10,7 +11,7 @@ import type { MergeAuthorization } from "../storage/taskRecordTypes";
 import { condenseActivity } from "./recordActivity";
 import { seedTask } from "./seedTask";
 import { TaskService } from "./taskService";
-import { taskTimeFrom } from "./taskTimeRead";
+import { taskTimeFrom, taskTimeStops } from "./taskTimeRead";
 
 // The plan for outside request #457, part time-on-record: where a task's
 // time went, worked out at each read from the records the app keeps, each
@@ -442,6 +443,77 @@ describe("a task's time, read from its records", () => {
     });
     expect(minutesOf(time, "waiting-in-line")).toEqual([]);
     expect(minutesOf(time, "nothing-recorded")).toEqual([[0, 20]]);
+  });
+
+  // The approved plan for stopping a run: "The task's Timeline shows a new ending, Stopped".
+  it("marks in Checks when a run was stopped, and marks no other ending", () => {
+    const { tasks, setClock } = world();
+    setClock(0);
+    seedTask(tasks, {
+      id: "soundings",
+      title: "Take the soundings",
+      intent: { goal: "Take the soundings.", userWords: "Take the soundings for me." },
+      status: "idle",
+    });
+    const run = {
+      computer: null,
+      demand: { cpu: 2, memoryBytes: 2 * 1024 ** 3 },
+      readings: 3,
+      joined: at(10),
+    };
+    setClock(60);
+    tasks.keepLoadRuns([
+      {
+        taskId: "soundings",
+        run: {
+          ...run,
+          id: "5d2c1b0a-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+          how: "released",
+          admitted: at(10),
+          ended: at(20),
+        },
+      },
+      {
+        taskId: "soundings",
+        run: {
+          ...run,
+          id: "6e3d2c1b-0a9f-4b8c-9d7e-6f5a4b3c2d1e",
+          how: "stopped",
+          stopped: { why: "over-ask", usedBytes: 6 * 1024 ** 3 },
+          admitted: at(30),
+          ended: at(40),
+        },
+      },
+    ]);
+    const record = tasks.get("soundings");
+    if (!record) throw new Error("no record");
+    const time = taskTimeFrom({
+      record,
+      events: tasks.timeline("soundings"),
+      children: [],
+      observations: [],
+      turns: [],
+      runs: [],
+      runningTurnFrom: null,
+      now: at(90),
+    });
+    expect(taskTimeStops(tasks.timeline("soundings"), time)).toEqual([
+      { lane: "checks", at: at(40) },
+    ]);
+    // The shape a window from before the mark reads strictly; a new key in it would be refused.
+    const before = z.strictObject({
+      from: z.number(),
+      to: z.number(),
+      open: z.boolean(),
+      lanes: z.array(
+        z.strictObject({
+          lane: z.string(),
+          spans: z.array(z.strictObject({ from: z.number(), to: z.number() })),
+          totalMs: z.number(),
+        }),
+      ),
+    });
+    expect(before.safeParse(time).error).toBeUndefined();
   });
 
   // The plan for outside request #457, part heavy-runs-kept: a run that ended

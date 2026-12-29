@@ -1,9 +1,16 @@
-import { LOAD_COMMAND, type LoadRun, type LoadSnapshot, loadDemandSchema } from "@shared/load";
+import {
+  LOAD_COMMAND,
+  type LoadRun,
+  type LoadSnapshot,
+  type LoadStop,
+  loadDemandSchema,
+} from "@shared/load";
 import { RESOURCE_REFRESH_MS } from "@shared/resources";
 import { encode } from "@toon-format/toon";
 import { AxiError } from "axi-sdk-js";
 import type { JobStop } from "../jobs/jobManager";
 import type { LoadCancel, LoadClaim, LoadGroup, LoadPeak, LoadReceipt } from "../placed/loadLine";
+import { RUN_LIMIT_BYTES } from "../placed/loadStop";
 import type { TaskAxiCli } from "./cli";
 import type { ChannelReply, IntegrationChannelAnswer } from "./protocol";
 
@@ -103,9 +110,26 @@ export function peakLine(peak: LoadPeak): string {
       ? `peak memory not measured: the run ended before the line's first reading of it (${every}); ${declared}`
       : `peak memory ${Math.ceil(peak.peakBytes / MIB)} MiB measured of ${declared} (summed resident memory of the run's processes, highest of ${peak.readings} ${peak.readings === 1 ? "reading" : "readings"}, ${every})`;
   // i18n-exempt: a line the crewmate's shell reads, served to a model in English
-  return peak.ended
+  const line = peak.ended
     ? measured
     : `${measured}; processes its program left still run in its group, so its peak may still rise and the run stays in this computer's line until they end; ${LOAD_COMMAND} cancel ${peak.id} stops them`;
+  return peak.stopped ? `${line}\n${stoppedLine(peak.stopped, peak.demand.memoryBytes)}` : line;
+}
+
+/** That the person stopped a run, why it had been warned about, and what to do before running it again. */
+function stoppedLine({ why, usedBytes }: LoadStop, declaredBytes: number): string {
+  // i18n-exempt: part of a line the crewmate's shell reads, served to a model in English
+  const used = `its processes used ${Math.ceil(usedBytes / MIB)} MiB`;
+  // i18n-exempt: part of a line the crewmate's shell reads, served to a model in English
+  const declared = `${Math.ceil(declaredBytes / MIB)} MiB declared`;
+  const cause =
+    why === "over-ask"
+      ? // i18n-exempt: a line the crewmate's shell reads, served to a model in English
+        `${used}, more than ${RUN_LIMIT_BYTES / MIB} MiB over the ${declared}`
+      : // i18n-exempt: a line the crewmate's shell reads, served to a model in English
+        `this computer's memory ran short while ${used} of ${declared}`;
+  // i18n-exempt: a line the crewmate's shell reads, served to a model in English
+  return `stopped: the person stopped this run from a memory warning; ${cause}. Before running it again, declare more memory or fix what leaks.`;
 }
 
 export function loadAxi(
@@ -116,7 +140,7 @@ export function loadAxi(
     name: LOAD_COMMAND,
     // i18n-exempt: command help served to a model in English
     description:
-      "This task's declared heavy runs, in this computer's line. The line never kills, pauses or slows running work; only cancel stops a run, and only one of this task's own.",
+      "This task's declared heavy runs, in this computer's line. When a run's processes use 3072 MiB more than it declared, or the computer's memory runs short, the person is warned and may choose to stop a run; the line never stops, pauses or slows running work on its own. cancel stops only one of this task's own runs.",
     version,
     connect,
     // i18n-exempt: served to the crew in English
@@ -234,7 +258,7 @@ export function loadAxi(
       run: {
         usage: "run --processors <number> --memory-mib <number> -- <program> [arguments]",
         description:
-          "Wait in this computer's line, which this task shows, then run the program with its original input, output, environment and exit status. Processors stay reserved until a complete reading covers verified launch, then measured load counts instead; memory growth stays reserved until the group exits. When the program ends, the wrapper's last line on standard error names the run's peak memory as the line measured it beside the declaration; a later declaration of the same work may use it.",
+          "Wait in this computer's line, which this task shows, then run the program with its original input, output, environment and exit status. It starts once its memory declaration fits the free memory less a tenth of installed memory, even alone. Processors stay reserved until a complete reading covers verified launch, then measured load counts instead; memory growth stays reserved until the group exits. When the program ends, the wrapper's last line on standard error names the run's peak memory as the line measured it beside the declaration; a later declaration of the same work may use it.",
         flags: { "--processors": "value", "--memory-mib": "value" },
         run: async () => {
           throw new AxiError("Run this through the supplied accel-load-axi launcher.", "REFUSED");

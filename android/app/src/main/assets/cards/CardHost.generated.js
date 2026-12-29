@@ -69224,6 +69224,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Stopped: nothing under it went ahead`;
   }
+  function feedCrewCommandStopped(input2) {
+    const used = input2.used;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقفت أمرًا للطاقم كان يستخدم ${used} غيغابايت`;
+      case "de":
+        return `Du hast einen Crew-Befehl beendet, der ${used} GB belegte`;
+      case "es":
+        return `Detuviste un comando de la tripulación que usaba ${used} GB`;
+      case "fr":
+        return `Vous avez arrêté une commande de l'équipage qui utilisait ${used} Go`;
+      case "ja":
+        return `${used} GB を使っていた乗組員のコマンドを停止しました`;
+      case "ko":
+        return `${used}GB를 사용하던 선원 명령을 중지했습니다`;
+      case "pt-BR":
+        return `Você interrompeu um comando da tripulação que usava ${used} GB`;
+      case "ru":
+        return `Вы остановили команду экипажа, занимавшую ${used} ГБ`;
+      case "vi":
+        return `Bạn đã dừng một lệnh của thủy thủ đoàn đang dùng ${used} GB`;
+      case "zh-Hans":
+        return `你停止了一个占用 ${used} GB 的船员命令`;
+      case "zh-Hant":
+        return `你停止了一個使用 ${used} GB 的船員指令`;
+      case "en-XA":
+        return `[Ýöû šţöþþéð á çŕéŵ çöɱɱáñð ţĥáţ ûšéð ${used} ĜƁ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮You stopped a crew command that used ‬${used}‮ GB‬`;
+    }
+    return `You stopped a crew command that used ${used} GB`;
+  }
   function feedDeliveryBatched() {
     switch (currentLanguage()) {
       case "ar":
@@ -69924,6 +69956,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Handed to your first mate, which does it with its own tools‬`;
     }
     return `Handed to your first mate, which does it with its own tools`;
+  }
+  function feedHeavyRunStoppedOverAsk(input2) {
+    const asked = input2.asked;
+    const used = input2.used;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقفت تشغيلًا ثقيلًا كان يستخدم ${used} غيغابايت وطلب ${asked} غيغابايت`;
+      case "de":
+        return `Du hast einen schweren Lauf beendet, der ${used} GB belegte und ${asked} GB angefragt hatte`;
+      case "es":
+        return `Detuviste una ejecución pesada que usaba ${used} GB y había pedido ${asked} GB`;
+      case "fr":
+        return `Vous avez arrêté une exécution lourde qui utilisait ${used} Go et en avait demandé ${asked} Go`;
+      case "ja":
+        return `${used} GB を使っていた重い実行（要求は ${asked} GB）を停止しました`;
+      case "ko":
+        return `${used}GB를 사용하던 무거운 실행(요청 ${asked}GB)을 중지했습니다`;
+      case "pt-BR":
+        return `Você interrompeu uma execução pesada que usava ${used} GB e tinha pedido ${asked} GB`;
+      case "ru":
+        return `Вы остановили тяжёлый запуск, занимавший ${used} ГБ при запрошенных ${asked} ГБ`;
+      case "vi":
+        return `Bạn đã dừng một lượt chạy nặng đang dùng ${used} GB, đã yêu cầu ${asked} GB`;
+      case "zh-Hans":
+        return `你停止了一次占用 ${used} GB（申请 ${asked} GB）的重型运行`;
+      case "zh-Hant":
+        return `你停止了一次使用 ${used} GB（申請 ${asked} GB）的重型執行`;
+      case "en-XA":
+        return `[Ýöû šţöþþéð á ĥéáṽý ŕûñ ţĥáţ ûšéð ${used} ĜƁ áñð ášķéð ƒöŕ ${asked} ĜƁ ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮You stopped a heavy run that used ‬${used}‮ GB and asked for ‬${asked}‮ GB‬`;
+    }
+    return `You stopped a heavy run that used ${used} GB and asked for ${asked} GB`;
+  }
+  function feedHeavyRunStoppedShort(input2) {
+    const asked = input2.asked;
+    const used = input2.used;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقفت مع شح الذاكرة تشغيلًا ثقيلًا كان يستخدم ${used} غيغابايت من ${asked} غيغابايت التي طلبها`;
+      case "de":
+        return `Du hast bei knappem Speicher einen schweren Lauf beendet, der ${used} GB der angefragten ${asked} GB belegte`;
+      case "es":
+        return `Con poca memoria, detuviste una ejecución pesada que usaba ${used} GB de los ${asked} GB que pidió`;
+      case "fr":
+        return `Mémoire insuffisante : vous avez arrêté une exécution lourde qui utilisait ${used} Go sur les ${asked} Go demandés`;
+      case "ja":
+        return `メモリ不足のため、要求した ${asked} GB のうち ${used} GB を使っていた重い実行を停止しました`;
+      case "ko":
+        return `메모리가 부족해 요청한 ${asked}GB 중 ${used}GB를 사용하던 무거운 실행을 중지했습니다`;
+      case "pt-BR":
+        return `Com pouca memória, você interrompeu uma execução pesada que usava ${used} GB dos ${asked} GB que pediu`;
+      case "ru":
+        return `При нехватке памяти вы остановили тяжёлый запуск, занимавший ${used} ГБ из запрошенных ${asked} ГБ`;
+      case "vi":
+        return `Khi thiếu bộ nhớ, bạn đã dừng một lượt chạy nặng đang dùng ${used} GB trong ${asked} GB đã yêu cầu`;
+      case "zh-Hans":
+        return `内存不足时，你停止了一次占用申请量 ${asked} GB 中 ${used} GB 的重型运行`;
+      case "zh-Hant":
+        return `記憶體不足時，你停止了一次使用申請量 ${asked} GB 中 ${used} GB 的重型執行`;
+      case "en-XA":
+        return `[Ýöû šţöþþéð á ĥéáṽý ŕûñ ţĥáţ ûšéð ${used} ĜƁ öƒ ţĥé ${asked} ĜƁ îţ ášķéð ƒöŕ, ŵîţĥ ɱéɱöŕý šĥöŕţ ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮You stopped a heavy run that used ‬${used}‮ GB of the ‬${asked}‮ GB it asked for, with memory short‬`;
+    }
+    return `You stopped a heavy run that used ${used} GB of the ${asked} GB it asked for, with memory short`;
   }
   function feedMerged() {
     switch (currentLanguage()) {
@@ -84281,6 +84379,771 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Your organization asks for a yes on this computer before another device drives it.‬`;
     }
     return `Your organization asks for a yes on this computer before another device drives it.`;
+  }
+  function memoryWarningAsked() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المطلوب`;
+      case "de":
+        return `Angefragt`;
+      case "es":
+        return `Pedida`;
+      case "fr":
+        return `Demandée`;
+      case "ja":
+        return `要求`;
+      case "ko":
+        return `요청`;
+      case "pt-BR":
+        return `Pedida`;
+      case "ru":
+        return `Запрошено`;
+      case "vi":
+        return `Đã yêu cầu`;
+      case "zh-Hans":
+        return `申请量`;
+      case "zh-Hant":
+        return `申請量`;
+      case "en-XA":
+        return `[Åšķéð ƒöŕ ~~~]`;
+      case "ar-XB":
+        return `‮Asked for‬`;
+    }
+    return `Asked for`;
+  }
+  function memoryWarningCritical(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبلّغ ${computer} عن ضغط حرج على الذاكرة.`;
+      case "de":
+        return `${computer} meldet kritischen Speicherdruck.`;
+      case "es":
+        return `${computer} indica una presión de memoria crítica.`;
+      case "fr":
+        return `${computer} signale une pression mémoire critique.`;
+      case "ja":
+        return `${computer} がメモリ圧迫の危険な状態を報告しています。`;
+      case "ko":
+        return `${computer}에서 심각한 메모리 압박이 보고되었습니다.`;
+      case "pt-BR":
+        return `${computer} indica pressão crítica de memória.`;
+      case "ru":
+        return `${computer} сообщает о критической нехватке памяти.`;
+      case "vi":
+        return `${computer} báo áp lực bộ nhớ ở mức nghiêm trọng.`;
+      case "zh-Hans":
+        return `${computer} 报告内存压力已达严重程度。`;
+      case "zh-Hant":
+        return `${computer} 回報記憶體壓力已達嚴重程度。`;
+      case "en-XA":
+        return `[${computer} ŕéþöŕţš çŕîţîçáļ ɱéɱöŕý þŕéššûŕé. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ reports critical memory pressure.‬`;
+    }
+    return `${computer} reports critical memory pressure.`;
+  }
+  function memoryWarningFree(input2) {
+    const available = input2.available;
+    const computer = input2.computer;
+    const total = input2.total;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الذاكرة الحرة على ${computer} هي ${available} من ${total}.`;
+      case "de":
+        return `${computer} hat ${available} von ${total} Speicher frei.`;
+      case "es":
+        return `${computer} tiene libres ${available} de ${total} de memoria.`;
+      case "fr":
+        return `${computer} a ${available} de mémoire libre sur ${total}.`;
+      case "ja":
+        return `${computer} の空きメモリは ${total} 中 ${available} です。`;
+      case "ko":
+        return `${computer}의 여유 메모리는 ${total} 중 ${available}입니다.`;
+      case "pt-BR":
+        return `${computer} tem ${available} de ${total} de memória livre.`;
+      case "ru":
+        return `На ${computer} свободно ${available} из ${total} памяти.`;
+      case "vi":
+        return `${computer} còn trống ${available} trên ${total} bộ nhớ.`;
+      case "zh-Hans":
+        return `${computer} 共 ${total} 内存，还剩 ${available}。`;
+      case "zh-Hant":
+        return `${computer} 共 ${total} 記憶體，還剩 ${available}。`;
+      case "en-XA":
+        return `[${computer} ĥáš ${available} öƒ ${total} ɱéɱöŕý ƒŕéé. ~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ has ‬${available}‮ of ‬${total}‮ memory free.‬`;
+    }
+    return `${computer} has ${available} of ${total} memory free.`;
+  }
+  function memoryWarningGrew(input2) {
+    const seconds = input2.seconds;
+    const size = input2.size;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${size} خلال ${seconds} ث`;
+      case "de":
+        return `${size} in ${seconds} s`;
+      case "es":
+        return `${size} en ${seconds} s`;
+      case "fr":
+        return `${size} en ${seconds} s`;
+      case "ja":
+        return `${seconds} 秒で ${size}`;
+      case "ko":
+        return `${seconds}초 동안 ${size}`;
+      case "pt-BR":
+        return `${size} em ${seconds} s`;
+      case "ru":
+        return `${size} за ${seconds} с`;
+      case "vi":
+        return `${size} trong ${seconds} giây`;
+      case "zh-Hans":
+        return `${seconds} 秒内 ${size}`;
+      case "zh-Hant":
+        return `${seconds} 秒內 ${size}`;
+      case "en-XA":
+        return `[${size} îñ ${seconds} š ~~]`;
+      case "ar-XB":
+        return `${size}‮ in ‬${seconds}‮ s‬`;
+    }
+    return `${size} in ${seconds} s`;
+  }
+  function memoryWarningGrowth() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الزيادة`;
+      case "de":
+        return `Zuwachs`;
+      case "es":
+        return `Crecimiento`;
+      case "fr":
+        return `Croissance`;
+      case "ja":
+        return `増加`;
+      case "ko":
+        return `증가`;
+      case "pt-BR":
+        return `Crescimento`;
+      case "ru":
+        return `Рост`;
+      case "vi":
+        return `Mức tăng`;
+      case "zh-Hans":
+        return `增长`;
+      case "zh-Hant":
+        return `成長`;
+      case "en-XA":
+        return `[Ĝŕöŵţĥ ~~]`;
+      case "ar-XB":
+        return `‮Growth‬`;
+    }
+    return `Growth`;
+  }
+  function memoryWarningJustSeen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رُصد للتو`;
+      case "de":
+        return `gerade erfasst`;
+      case "es":
+        return `recién visto`;
+      case "fr":
+        return `à peine vu`;
+      case "ja":
+        return `検出直後`;
+      case "ko":
+        return `방금 확인`;
+      case "pt-BR":
+        return `acabou de aparecer`;
+      case "ru":
+        return `только замечено`;
+      case "vi":
+        return `vừa thấy`;
+      case "zh-Hans":
+        return `刚发现`;
+      case "zh-Hant":
+        return `剛發現`;
+      case "en-XA":
+        return `[ĵûšţ šééñ ~~~]`;
+      case "ar-XB":
+        return `‮just seen‬`;
+    }
+    return `just seen`;
+  }
+  function memoryWarningKeep() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متابعة التشغيل`;
+      case "de":
+        return `Weiterlaufen lassen`;
+      case "es":
+        return `Seguir en marcha`;
+      case "fr":
+        return `Laisser tourner`;
+      case "ja":
+        return `実行を続ける`;
+      case "ko":
+        return `계속 실행`;
+      case "pt-BR":
+        return `Continuar rodando`;
+      case "ru":
+        return `Не останавливать`;
+      case "vi":
+        return `Cứ để chạy`;
+      case "zh-Hans":
+        return `继续运行`;
+      case "zh-Hant":
+        return `繼續執行`;
+      case "en-XA":
+        return `[Ķééþ ŕûññîñĝ ~~~~]`;
+      case "ar-XB":
+        return `‮Keep running‬`;
+    }
+    return `Keep running`;
+  }
+  function memoryWarningMemory() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الذاكرة`;
+      case "de":
+        return `Speicher`;
+      case "es":
+        return `Memoria`;
+      case "fr":
+        return `Mémoire`;
+      case "ja":
+        return `メモリ`;
+      case "ko":
+        return `메모리`;
+      case "pt-BR":
+        return `Memória`;
+      case "ru":
+        return `Память`;
+      case "vi":
+        return `Bộ nhớ`;
+      case "zh-Hans":
+        return `内存`;
+      case "zh-Hant":
+        return `記憶體`;
+      case "en-XA":
+        return `[Ṁéɱöŕý ~~]`;
+      case "ar-XB":
+        return `‮Memory‬`;
+    }
+    return `Memory`;
+  }
+  function memoryWarningNotAsked() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا شيء`;
+      case "de":
+        return `nichts`;
+      case "es":
+        return `nada`;
+      case "fr":
+        return `rien`;
+      case "ja":
+        return `なし`;
+      case "ko":
+        return `없음`;
+      case "pt-BR":
+        return `nada`;
+      case "ru":
+        return `ничего`;
+      case "vi":
+        return `không`;
+      case "zh-Hans":
+        return `无`;
+      case "zh-Hant":
+        return `無`;
+      case "en-XA":
+        return `[ñöţĥîñĝ ~~~]`;
+      case "ar-XB":
+        return `‮nothing‬`;
+    }
+    return `nothing`;
+  }
+  function memoryWarningNothingStopped() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يتوقف أي شيء. كل البرامج ما زالت تعمل.`;
+      case "de":
+        return `Nichts wurde beendet. Alle Programme laufen weiter.`;
+      case "es":
+        return `No se detuvo nada. Todos los programas siguen en marcha.`;
+      case "fr":
+        return `Rien n'a été arrêté. Tous les programmes continuent.`;
+      case "ja":
+        return `何も停止していません。すべてのプログラムは動き続けています。`;
+      case "ko":
+        return `중지한 것은 없습니다. 모든 프로그램이 계속 실행됩니다.`;
+      case "pt-BR":
+        return `Nada foi interrompido. Todos os programas continuam rodando.`;
+      case "ru":
+        return `Ничего не остановлено. Все программы продолжают работать.`;
+      case "vi":
+        return `Không có gì bị dừng. Mọi chương trình vẫn chạy.`;
+      case "zh-Hans":
+        return `未停止任何程序，所有程序仍在运行。`;
+      case "zh-Hant":
+        return `沒有停止任何程式，所有程式仍在執行。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ŵáš šţöþþéð. Éṽéŕý þŕöĝŕáɱ ķééþš ŕûññîñĝ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing was stopped. Every program keeps running.‬`;
+    }
+    return `Nothing was stopped. Every program keeps running.`;
+  }
+  function memoryWarningOther(input2) {
+    const count = input2.count;
+    const program2 = input2.program;
+    const size = input2.size;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${program2}: ${size}، العمليات: ${count}`;
+      case "de":
+        return `${program2}: ${size}, Prozesse: ${count}`;
+      case "es":
+        return `${program2}: ${size}, procesos: ${count}`;
+      case "fr":
+        return `${program2} : ${size}, processus : ${count}`;
+      case "ja":
+        return `${program2}：${size}、プロセス数：${count}`;
+      case "ko":
+        return `${program2}: ${size}, 프로세스 수: ${count}`;
+      case "pt-BR":
+        return `${program2}: ${size}, processos: ${count}`;
+      case "ru":
+        return `${program2}: ${size}, процессов: ${count}`;
+      case "vi":
+        return `${program2}: ${size}, số tiến trình: ${count}`;
+      case "zh-Hans":
+        return `${program2}：${size}，进程数：${count}`;
+      case "zh-Hant":
+        return `${program2}：${size}，處理程序數：${count}`;
+      case "en-XA":
+        return `[${program2}: ${size}, þŕöçéššéš: ${count} ~~~~~]`;
+      case "ar-XB":
+        return `${program2}‮: ‬${size}‮, processes: ‬${count}`;
+    }
+    return `${program2}: ${size}, processes: ${count}`;
+  }
+  function memoryWarningOthersHeading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `برامج أخرى تستخدم أكبر قدر من الذاكرة`;
+      case "de":
+        return `Andere Programme mit dem größten Speicherbedarf`;
+      case "es":
+        return `Otros programas que más memoria usan`;
+      case "fr":
+        return `Autres programmes les plus gourmands en mémoire`;
+      case "ja":
+        return `メモリを多く使っている他のプログラム`;
+      case "ko":
+        return `메모리를 가장 많이 쓰는 다른 프로그램`;
+      case "pt-BR":
+        return `Outros programas que mais usam memória`;
+      case "ru":
+        return `Другие программы, занимающие больше всего памяти`;
+      case "vi":
+        return `Các chương trình khác dùng nhiều bộ nhớ nhất`;
+      case "zh-Hans":
+        return `占用内存最多的其他程序`;
+      case "zh-Hant":
+        return `使用最多記憶體的其他程式`;
+      case "en-XA":
+        return `[Öţĥéŕ þŕöĝŕáɱš ûšîñĝ ţĥé ɱöšţ ɱéɱöŕý ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Other programs using the most memory‬`;
+    }
+    return `Other programs using the most memory`;
+  }
+  function memoryWarningOver(input2) {
+    const asked = input2.asked;
+    const limit = input2.limit;
+    const program2 = input2.program;
+    const task = input2.task;
+    const used = input2.used;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تستخدم ${task} (${program2}) ${used}: بأكثر من ${limit} فوق ${asked} التي طلبتها.`;
+      case "de":
+        return `${task} (${program2}) belegt ${used}: mehr als ${limit} über den angefragten ${asked}.`;
+      case "es":
+        return `${task} (${program2}) usa ${used}: más de ${limit} por encima de los ${asked} que pidió.`;
+      case "fr":
+        return `${task} (${program2}) utilise ${used} : plus de ${limit} au-dessus des ${asked} demandés.`;
+      case "ja":
+        return `${task}（${program2}）の使用量は ${used} で、要求した ${asked} を ${limit} 以上超えています。`;
+      case "ko":
+        return `${task}(${program2})이(가) ${used}를 사용 중입니다. 요청한 ${asked}보다 ${limit} 넘게 많습니다.`;
+      case "pt-BR":
+        return `${task} (${program2}) usa ${used}: mais de ${limit} acima dos ${asked} que pediu.`;
+      case "ru":
+        return `${task} (${program2}) занимает ${used}: более чем на ${limit} сверх запрошенных ${asked}.`;
+      case "vi":
+        return `${task} (${program2}) đang dùng ${used}: hơn mức ${asked} đã yêu cầu trên ${limit}.`;
+      case "zh-Hans":
+        return `${task}（${program2}）占用 ${used}：比申请的 ${asked} 多出超过 ${limit}。`;
+      case "zh-Hant":
+        return `${task}（${program2}）使用 ${used}：比申請的 ${asked} 多出超過 ${limit}。`;
+      case "en-XA":
+        return `[${task} (${program2}) ûšéš ${used}: ɱöŕé ţĥáñ ${limit} öṽéŕ ţĥé ${asked} îţ ášķéð ƒöŕ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${task}‮ (‬${program2}‮) uses ‬${used}‮: more than ‬${limit}‮ over the ‬${asked}‮ it asked for.‬`;
+    }
+    return `${task} (${program2}) uses ${used}: more than ${limit} over the ${asked} it asked for.`;
+  }
+  function memoryWarningProgram() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البرنامج`;
+      case "de":
+        return `Programm`;
+      case "es":
+        return `Programa`;
+      case "fr":
+        return `Programme`;
+      case "ja":
+        return `プログラム`;
+      case "ko":
+        return `프로그램`;
+      case "pt-BR":
+        return `Programa`;
+      case "ru":
+        return `Программа`;
+      case "vi":
+        return `Chương trình`;
+      case "zh-Hans":
+        return `程序`;
+      case "zh-Hant":
+        return `程式`;
+      case "en-XA":
+        return `[Þŕöĝŕáɱ ~~~]`;
+      case "ar-XB":
+        return `‮Program‬`;
+    }
+    return `Program`;
+  }
+  function memoryWarningRunsHeading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ما يستخدمه الطاقم`;
+      case "de":
+        return `Was die Crew belegt`;
+      case "es":
+        return `Lo que usa la tripulación`;
+      case "fr":
+        return `Ce qu'utilise l'équipage`;
+      case "ja":
+        return `乗組員の使用状況`;
+      case "ko":
+        return `선원들의 사용 현황`;
+      case "pt-BR":
+        return `O que a tripulação está usando`;
+      case "ru":
+        return `Что занимает экипаж`;
+      case "vi":
+        return `Thủy thủ đoàn đang dùng những gì`;
+      case "zh-Hans":
+        return `船员占用情况`;
+      case "zh-Hant":
+        return `船員使用情況`;
+      case "en-XA":
+        return `[Ŵĥáţ ţĥé çŕéŵ îš ûšîñĝ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮What the crew is using‬`;
+    }
+    return `What the crew is using`;
+  }
+  function memoryWarningShort(input2) {
+    const available = input2.available;
+    const computer = input2.computer;
+    const floor = input2.floor;
+    const total = input2.total;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الذاكرة الحرة على ${computer} هي ${available} من ${total}، وهي أقل من ${floor} الواجب إبقاؤها.`;
+      case "de":
+        return `${computer} hat ${available} von ${total} Speicher frei, weniger als die ${floor}, die frei bleiben sollen.`;
+      case "es":
+        return `${computer} tiene libres ${available} de ${total} de memoria, menos de los ${floor} que debe conservar.`;
+      case "fr":
+        return `${computer} a ${available} de mémoire libre sur ${total}, sous les ${floor} à conserver.`;
+      case "ja":
+        return `${computer} の空きメモリは ${total} 中 ${available} で、確保すべき ${floor} を下回っています。`;
+      case "ko":
+        return `${computer}의 여유 메모리는 ${total} 중 ${available}로, 남겨 두어야 할 ${floor}보다 적습니다.`;
+      case "pt-BR":
+        return `${computer} tem ${available} de ${total} de memória livre, abaixo dos ${floor} que deve manter.`;
+      case "ru":
+        return `На ${computer} свободно ${available} из ${total} памяти, меньше положенных ${floor}.`;
+      case "vi":
+        return `${computer} còn trống ${available} trên ${total} bộ nhớ, dưới mức ${floor} cần giữ.`;
+      case "zh-Hans":
+        return `${computer} 共 ${total} 内存，仅剩 ${available}，低于应保留的 ${floor}。`;
+      case "zh-Hant":
+        return `${computer} 共 ${total} 記憶體，僅剩 ${available}，低於應保留的 ${floor}。`;
+      case "en-XA":
+        return `[${computer} ĥáš ${available} öƒ ${total} ɱéɱöŕý ƒŕéé, ûñðéŕ ţĥé ${floor} îţ šĥöûļð ķééþ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ has ‬${available}‮ of ‬${total}‮ memory free, under the ‬${floor}‮ it should keep.‬`;
+    }
+    return `${computer} has ${available} of ${total} memory free, under the ${floor} it should keep.`;
+  }
+  function memoryWarningStop(input2) {
+    const program2 = input2.program;
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف ${task}: ${program2}`;
+      case "de":
+        return `${task} beenden: ${program2}`;
+      case "es":
+        return `Detener ${task}: ${program2}`;
+      case "fr":
+        return `Arrêter ${task} : ${program2}`;
+      case "ja":
+        return `${task} を停止：${program2}`;
+      case "ko":
+        return `${task} 중지: ${program2}`;
+      case "pt-BR":
+        return `Interromper ${task}: ${program2}`;
+      case "ru":
+        return `Остановить ${task}: ${program2}`;
+      case "vi":
+        return `Dừng ${task}: ${program2}`;
+      case "zh-Hans":
+        return `停止 ${task}：${program2}`;
+      case "zh-Hant":
+        return `停止 ${task}：${program2}`;
+      case "en-XA":
+        return `[Šţöþ ${task}: ${program2} ~~~]`;
+      case "ar-XB":
+        return `‮Stop ‬${task}‮: ‬${program2}`;
+    }
+    return `Stop ${task}: ${program2}`;
+  }
+  function memoryWarningTask() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المهمة`;
+      case "de":
+        return `Aufgabe`;
+      case "es":
+        return `Tarea`;
+      case "fr":
+        return `Tâche`;
+      case "ja":
+        return `タスク`;
+      case "ko":
+        return `작업`;
+      case "pt-BR":
+        return `Tarefa`;
+      case "ru":
+        return `Задача`;
+      case "vi":
+        return `Tác vụ`;
+      case "zh-Hans":
+        return `任务`;
+      case "zh-Hant":
+        return `任務`;
+      case "en-XA":
+        return `[Ţášķ ~~]`;
+      case "ar-XB":
+        return `‮Task‬`;
+    }
+    return `Task`;
+  }
+  function memoryWarningTitle(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحذير الذاكرة على ${computer}`;
+      case "de":
+        return `Speicherwarnung auf ${computer}`;
+      case "es":
+        return `Aviso de memoria en ${computer}`;
+      case "fr":
+        return `Alerte mémoire sur ${computer}`;
+      case "ja":
+        return `${computer} のメモリ警告`;
+      case "ko":
+        return `${computer}의 메모리 경고`;
+      case "pt-BR":
+        return `Aviso de memória em ${computer}`;
+      case "ru":
+        return `Предупреждение о памяти на ${computer}`;
+      case "vi":
+        return `Cảnh báo bộ nhớ trên ${computer}`;
+      case "zh-Hans":
+        return `${computer} 上的内存警告`;
+      case "zh-Hant":
+        return `${computer} 上的記憶體警告`;
+      case "en-XA":
+        return `[Ṁéɱöŕý ŵáŕñîñĝ öñ ${computer} ~~~~~~]`;
+      case "ar-XB":
+        return `‮Memory warning on ‬${computer}`;
+    }
+    return `Memory warning on ${computer}`;
+  }
+  function memoryWarningUnknownProgram() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `برنامج غير معروف`;
+      case "de":
+        return `unbekanntes Programm`;
+      case "es":
+        return `programa desconocido`;
+      case "fr":
+        return `programme inconnu`;
+      case "ja":
+        return `不明なプログラム`;
+      case "ko":
+        return `알 수 없는 프로그램`;
+      case "pt-BR":
+        return `programa desconhecido`;
+      case "ru":
+        return `неизвестная программа`;
+      case "vi":
+        return `chương trình không rõ`;
+      case "zh-Hans":
+        return `未知程序`;
+      case "zh-Hant":
+        return `未知程式`;
+      case "en-XA":
+        return `[ûñķñöŵñ þŕöĝŕáɱ ~~~~~]`;
+      case "ar-XB":
+        return `‮unknown program‬`;
+    }
+    return `unknown program`;
+  }
+  function memoryWarningWayAsk() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اطلب من نائب القبطان أن تعلن المهمة ذاكرة أكثر أو أن تصلح التسرب.`;
+      case "de":
+        return `Den ersten Offizier bitten, dass die Aufgabe mehr Speicher angibt oder das Leck behebt.`;
+      case "es":
+        return `Pide al primer oficial que la tarea declare más memoria o corrija la fuga.`;
+      case "fr":
+        return `Demandez au second de faire déclarer plus de mémoire à la tâche ou de corriger la fuite.`;
+      case "ja":
+        return `一等航海士に、タスクがより多くのメモリを申告するか漏れを直すよう頼みます。`;
+      case "ko":
+        return `일등항해사에게 작업이 메모리를 더 선언하거나 누수를 고치게 해 달라고 요청합니다.`;
+      case "pt-BR":
+        return `Peça ao imediato que a tarefa declare mais memória ou corrija o vazamento.`;
+      case "ru":
+        return `Попросите старпома, чтобы задача объявила больше памяти или устранила утечку.`;
+      case "vi":
+        return `Nhờ thuyền phó yêu cầu tác vụ khai báo thêm bộ nhớ hoặc sửa chỗ rò rỉ.`;
+      case "zh-Hans":
+        return `请大副让该任务声明更多内存或修复泄漏。`;
+      case "zh-Hant":
+        return `請大副讓該任務宣告更多記憶體或修復洩漏。`;
+      case "en-XA":
+        return `[Åšķ ţĥé ƒîŕšţ ɱáţé ţö ĥáṽé ţĥé ţášķ ðéçļáŕé ɱöŕé ɱéɱöŕý öŕ ƒîẋ ŵĥáţ ļéáķš. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Ask the first mate to have the task declare more memory or fix what leaks.‬`;
+    }
+    return `Ask the first mate to have the task declare more memory or fix what leaks.`;
+  }
+  function memoryWarningWayClose() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أغلق البرامج الأخرى التي لا تحتاج إليها.`;
+      case "de":
+        return `Andere Programme schließen, die du nicht brauchst.`;
+      case "es":
+        return `Cierra otros programas que no necesites.`;
+      case "fr":
+        return `Fermez les autres programmes dont vous n'avez pas besoin.`;
+      case "ja":
+        return `不要な他のプログラムを閉じます。`;
+      case "ko":
+        return `필요 없는 다른 프로그램을 닫습니다.`;
+      case "pt-BR":
+        return `Feche outros programas de que você não precisa.`;
+      case "ru":
+        return `Закройте другие ненужные программы.`;
+      case "vi":
+        return `Đóng các chương trình khác bạn không cần.`;
+      case "zh-Hans":
+        return `关闭不需要的其他程序。`;
+      case "zh-Hant":
+        return `關閉不需要的其他程式。`;
+      case "en-XA":
+        return `[Çļöšé öţĥéŕ þŕöĝŕáɱš ýöû ðö ñöţ ñééð. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Close other programs you do not need.‬`;
+    }
+    return `Close other programs you do not need.`;
+  }
+  function memoryWarningWayStop() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقف تشغيلًا واحدًا بزرّه. ينتهي ذلك التشغيل وحده ويُبلَّغ بالسبب.`;
+      case "de":
+        return `Einen Lauf über seine Schaltfläche beenden. Nur dieser Lauf endet, und er erfährt den Grund.`;
+      case "es":
+        return `Detén una ejecución con su botón. Solo termina esa, y se le dice por qué.`;
+      case "fr":
+        return `Arrêtez une exécution avec son bouton. Elle seule s'arrête, et on lui dit pourquoi.`;
+      case "ja":
+        return `ボタンで実行を 1 つ停止します。停止するのはその実行だけで、理由も伝えられます。`;
+      case "ko":
+        return `버튼으로 실행 하나를 중지합니다. 그 실행만 끝나며 이유가 전달됩니다.`;
+      case "pt-BR":
+        return `Interrompa uma execução pelo botão dela. Só ela termina, e é informada do motivo.`;
+      case "ru":
+        return `Остановите один запуск его кнопкой. Завершится только он, и ему сообщат причину.`;
+      case "vi":
+        return `Dừng một lượt chạy bằng nút của nó. Chỉ lượt đó kết thúc và được cho biết lý do.`;
+      case "zh-Hans":
+        return `用按钮停止某一次运行。只结束该运行，并告知原因。`;
+      case "zh-Hant":
+        return `用按鈕停止某一次執行。只結束該執行，並告知原因。`;
+      case "en-XA":
+        return `[Šţöþ öñé ŕûñ ŵîţĥ îţš ƀûţţöñ. Öñļý ţĥáţ ŕûñ éñðš, áñð îţ îš ţöļð ŵĥý. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stop one run with its button. Only that run ends, and it is told why.‬`;
+    }
+    return `Stop one run with its button. Only that run ends, and it is told why.`;
+  }
+  function memoryWarningWays() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحلول`;
+      case "de":
+        return `Auswege`;
+      case "es":
+        return `Salidas`;
+      case "fr":
+        return `Solutions`;
+      case "ja":
+        return `対処方法`;
+      case "ko":
+        return `해결 방법`;
+      case "pt-BR":
+        return `Saídas`;
+      case "ru":
+        return `Что можно сделать`;
+      case "vi":
+        return `Cách xử lý`;
+      case "zh-Hans":
+        return `解决办法`;
+      case "zh-Hant":
+        return `解決方法`;
+      case "en-XA":
+        return `[Ŵáýš öûţ ~~~]`;
+      case "ar-XB":
+        return `‮Ways out‬`;
+    }
+    return `Ways out`;
   }
   function menuBrowserCopy() {
     switch (currentLanguage()) {
@@ -209012,6 +209875,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${from} to ${to}, ${duration2}`;
   }
+  function taskTimeStoppedAt(input2) {
+    const at = input2.at;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُوقف عند ${at}`;
+      case "de":
+        return `Gestoppt um ${at}`;
+      case "es":
+        return `Detenido a las ${at}`;
+      case "fr":
+        return `Arrêté à ${at}`;
+      case "ja":
+        return `${at} に停止`;
+      case "ko":
+        return `${at}에 중지됨`;
+      case "pt-BR":
+        return `Interrompido às ${at}`;
+      case "ru":
+        return `Остановлено в ${at}`;
+      case "vi":
+        return `Đã dừng lúc ${at}`;
+      case "zh-Hans":
+        return `${at} 已停止`;
+      case "zh-Hant":
+        return `${at} 已停止`;
+      case "en-XA":
+        return `[Šţöþþéð áţ ${at} ~~~~]`;
+      case "ar-XB":
+        return `‮Stopped at ‬${at}`;
+    }
+    return `Stopped at ${at}`;
+  }
   function taskTimeTitle() {
     switch (currentLanguage()) {
       case "ar":
@@ -222803,6 +223698,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedComputerWorkOn,
     feedContainerFinished,
     feedContainerStopped,
+    feedCrewCommandStopped,
     feedDeliveryBatched,
     feedDeliveryInPlace,
     feedDeliveryLocal,
@@ -222825,6 +223721,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedFirstmateStepFiledWhy,
     feedGuidanceKeepsPlace,
     feedHandedToFirstmate,
+    feedHeavyRunStoppedOverAsk,
+    feedHeavyRunStoppedShort,
     feedMerged,
     feedMergesOnItsOwn,
     feedModelCreditsRanOut,
@@ -223257,6 +224155,30 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     localYesUpdateThere,
     localYesWaitingOn,
     localYesWhy,
+    memoryWarningAsked,
+    memoryWarningCritical,
+    memoryWarningFree,
+    memoryWarningGrew,
+    memoryWarningGrowth,
+    memoryWarningJustSeen,
+    memoryWarningKeep,
+    memoryWarningMemory,
+    memoryWarningNotAsked,
+    memoryWarningNothingStopped,
+    memoryWarningOther,
+    memoryWarningOthersHeading,
+    memoryWarningOver,
+    memoryWarningProgram,
+    memoryWarningRunsHeading,
+    memoryWarningShort,
+    memoryWarningStop,
+    memoryWarningTask,
+    memoryWarningTitle,
+    memoryWarningUnknownProgram,
+    memoryWarningWayAsk,
+    memoryWarningWayClose,
+    memoryWarningWayStop,
+    memoryWarningWays,
     menuBrowserCopy,
     menuBrowserPaste,
     menuBrowserSelectAll,
@@ -226978,6 +227900,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskTimeNow,
     taskTimeOverlap,
     taskTimeSpanRead,
+    taskTimeStoppedAt,
     taskTimeTitle,
     taskTimeUnderMinute,
     taskTimeWholeClosed,
@@ -229174,6 +230097,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedComputerWorkOn": ["name", "where"],
     "feedContainerFinished": [],
     "feedContainerStopped": [],
+    "feedCrewCommandStopped": ["used"],
     "feedDeliveryBatched": [],
     "feedDeliveryInPlace": [],
     "feedDeliveryLocal": [],
@@ -229196,6 +230120,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedFirstmateStepFiledWhy": ["change", "why"],
     "feedGuidanceKeepsPlace": ["task"],
     "feedHandedToFirstmate": [],
+    "feedHeavyRunStoppedOverAsk": ["asked", "used"],
+    "feedHeavyRunStoppedShort": ["asked", "used"],
     "feedMerged": [],
     "feedMergesOnItsOwn": [],
     "feedModelCreditsRanOut": [],
@@ -229628,6 +230554,30 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "localYesUpdateThere": [],
     "localYesWaitingOn": ["computer"],
     "localYesWhy": [],
+    "memoryWarningAsked": [],
+    "memoryWarningCritical": ["computer"],
+    "memoryWarningFree": ["available", "computer", "total"],
+    "memoryWarningGrew": ["seconds", "size"],
+    "memoryWarningGrowth": [],
+    "memoryWarningJustSeen": [],
+    "memoryWarningKeep": [],
+    "memoryWarningMemory": [],
+    "memoryWarningNotAsked": [],
+    "memoryWarningNothingStopped": [],
+    "memoryWarningOther": ["count", "program", "size"],
+    "memoryWarningOthersHeading": [],
+    "memoryWarningOver": ["asked", "limit", "program", "task", "used"],
+    "memoryWarningProgram": [],
+    "memoryWarningRunsHeading": [],
+    "memoryWarningShort": ["available", "computer", "floor", "total"],
+    "memoryWarningStop": ["program", "task"],
+    "memoryWarningTask": [],
+    "memoryWarningTitle": ["computer"],
+    "memoryWarningUnknownProgram": [],
+    "memoryWarningWayAsk": [],
+    "memoryWarningWayClose": [],
+    "memoryWarningWayStop": [],
+    "memoryWarningWays": [],
     "menuBrowserCopy": [],
     "menuBrowserPaste": [],
     "menuBrowserSelectAll": [],
@@ -233349,6 +234299,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskTimeNow": [],
     "taskTimeOverlap": [],
     "taskTimeSpanRead": ["duration", "from", "to"],
+    "taskTimeStoppedAt": ["at"],
     "taskTimeTitle": [],
     "taskTimeUnderMinute": [],
     "taskTimeWholeClosed": ["duration"],
@@ -234132,7 +235083,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const FSEVENTSD_RESTART_OP = "restart-fseventsd";
   const FSEVENTSD_AUTO_RESTART_OP = "restart-fseventsd-automatic";
   const FSEVENTSD_AUTO_OFF_OP = "turn-off-fseventsd-automatic";
+  const STOP_WARNED_RUN_OP = "stop-warned-run";
   const HOST_OPS = [
+    STOP_WARNED_RUN_OP,
     FSEVENTSD_RESTART_OP,
     FSEVENTSD_AUTO_RESTART_OP,
     FSEVENTSD_AUTO_OFF_OP,
@@ -250674,13 +251627,28 @@ ${startersHtml()}`;
   const computerLoadReadingSchema = loadSnapshotSchema.extend({
     status: _enum(["fresh", "unknown"])
   });
-  const LOAD_ENDINGS = ["released", "cancelled", "left", "lapsed", "refused"];
+  const LOAD_ENDINGS = [
+    "released",
+    "cancelled",
+    "left",
+    "lapsed",
+    "refused",
+    "stopped"
+  ];
   const wholeSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+  const LOAD_STOP_REASONS = ["over-ask", "memory-short"];
+  const loadStopSchema = object({
+    why: _enum(LOAD_STOP_REASONS),
+    usedBytes: wholeSchema
+  });
   const loadEndedRunSchema = object({
     id: string().uuid(),
     taskId: string().min(1),
     how: _enum(LOAD_ENDINGS),
-    demand: loadDemandSchema,
+    /** Absent for a stopped command that never joined the line, which declared nothing. */
+    demand: loadDemandSchema.optional(),
+    /** The limit it had crossed when the person stopped it (`load-run-stopped.md`). */
+    stopped: loadStopSchema.optional(),
     /** The highest summed resident memory its readings measured while it ran; absent when none did. */
     peakBytes: wholeSchema.optional(),
     /** How many readings measured it running; 0 when none did. */
@@ -250691,6 +251659,37 @@ ${startersHtml()}`;
     waitedMs: wholeSchema.optional(),
     /** From its admission to its end; absent when its wrapper was never told to start it or its admission time was never saved. */
     ranMs: wholeSchema.optional()
+  });
+  const loadWarningSchema = object({
+    totalBytes: wholeSchema,
+    /** Absent when this computer's reading gives no figure for it. */
+    availableBytes: wholeSchema.optional(),
+    /** The computer itself is short of memory, whatever any run declared. */
+    short: boolean(),
+    /** The system reports critical memory pressure. */
+    critical: boolean(),
+    /** The crew's runs and commands, those over their declaration first, then the largest. */
+    runs: array(
+      object({
+        /** What a stop names: the run's id, or a program's number and start outside the line. */
+        key: string().min(1),
+        taskId: string().min(1),
+        /** Its largest program's name; empty when it could not be read. */
+        program: string(),
+        /** Absent for a command that never joined the line. */
+        declaredBytes: wholeSchema.optional(),
+        usedBytes: wholeSchema,
+        grownBytes: number().int(),
+        /** How long `grownBytes` took. */
+        grownMs: wholeSchema,
+        /** Past its declaration by more than the run limit. */
+        over: boolean()
+      })
+    ),
+    /** Other programs using the most memory, by name; listed only when the computer is short. */
+    others: array(
+      object({ program: string(), usedBytes: wholeSchema, count: number().int().positive() })
+    )
   });
   const LOAD_ORDER = "inf:computer:load";
   ({
@@ -250704,7 +251703,9 @@ ${startersHtml()}`;
            * The ended runs the home kept from that computer's earlier answers
            * (`load-ended-runs.md`), which it then stops answering.
            */
-          endedKept: array(string().uuid()).optional()
+          endedKept: array(string().uuid()).optional(),
+          /** The runs from that computer's warning that the person chose to stop. */
+          stop: array(object({ key: string().min(1), why: _enum(LOAD_STOP_REASONS) })).optional()
         })
       ]),
       response: loadSnapshotSchema.extend({
@@ -250712,7 +251713,8 @@ ${startersHtml()}`;
          * Runs that left this computer's line and that no order has named kept
          * yet; an older home reads past them, and an older computer sends none.
          */
-        ended: array(loadEndedRunSchema).optional()
+        ended: array(loadEndedRunSchema).optional(),
+        warning: loadWarningSchema.optional()
       })
     }
   });
@@ -256189,6 +257191,10 @@ ${startersHtml()}`;
     /** Every lane, in `TASK_TIME_LANES` order, empty ones included. */
     lanes: array(taskTimeLaneSchema)
   });
+  const taskTimeStopSchema = object({
+    lane: _enum(TASK_TIME_LANES),
+    at: number()
+  });
   const WAITING_FOR_PREREQUISITES = "Waiting for prerequisites";
   function stepWaitsOnWork(task) {
     return task.status === "open" && task.requiredAction?.state === "blocked" && !task.waitingCardId && !task.answerNoteId && !task.minimizedCardId;
@@ -257247,6 +258253,12 @@ ${startersHtml()}`;
      * went"). Absent from an older home.
      */
     time: taskTimeSchema.optional(),
+    /**
+     * When a memory warning's stop ended a run in one of `time`'s lanes, oldest first
+     * (`load-run-stopped.md`). Beside `time`, whose lanes older views read
+     * strictly; absent when none was stopped.
+     */
+    timeStops: array(taskTimeStopSchema).optional(),
     /**
      * The last sentence the crewmate wrote in its session, with its time
      * (`CrewActions.said`): its Now line between its notes (INF-557). Absent
