@@ -994,14 +994,14 @@
     <string name="cardMoveBackStay">%1$s のままにする</string>
     <string name="cardMoveBackStayHere">現在のプロバイダのままにする</string>
     <string name="cardMoveBackTitle">一等航海士を %1$s に戻しますか？</string>
-    <string name="cardNewerModelAddChoices">「両方残す」は%1$sに同じレベル、推論、速度を引き継ぎ、%2$sも一緒に残します。</string>
+    <string name="cardNewerModelAddChoices">「両方残す」は%1$sに同じレベル、推論、速度を引き継ぎ、%2$sも一緒に残します。「使わない」は%1$sをどのレベルにも入れません。</string>
     <string name="cardNewerModelAddTitle">%2$sに加えて%1$sを追加しますか？</string>
     <string name="cardNewerModelBody">%4$sが%2$sを追加しました。%3$sは%1$sに使われています。選ぶまで何も変わりません。</string>
-    <string name="cardNewerModelChoices">「置き換える」は%1$sに同じレベル、推論、速度を引き継ぎ、%2$sを外します。「両方残す」は%2$sも一緒に残します。</string>
+    <string name="cardNewerModelChoices">「置き換える」は%1$sに同じレベル、推論、速度を引き継ぎ、%2$sを外します。「両方残す」は%2$sも一緒に残します。「使わない」は%1$sをどのレベルにも入れません。</string>
     <string name="cardNewerModelKeepBoth">両方残す</string>
     <string name="cardNewerModelLeave">使わない</string>
     <string name="cardNewerModelOnlyOlder">新しいモデルがなく%1$sだけを提供するアカウントがあるため、%1$sはどちらの場合も残ります。</string>
-    <string name="cardNewerModelReplace">%1$sを置き換える</string>
+    <string name="cardNewerModelReplace">置き換える</string>
     <string name="cardNewerModelSettings">設定 → インテリジェンス → モデルでも変更できます。</string>
     <string name="cardNewerModelTitle">%2$sの代わりに%1$sを使いますか？</string>
     <string name="cardNoteAnnotate">注釈を付ける</string>

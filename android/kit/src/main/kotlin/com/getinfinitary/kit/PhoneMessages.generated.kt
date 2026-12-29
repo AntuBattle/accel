@@ -903,7 +903,7 @@ object PhoneMessages {
     fun `cardNewerModelKeepBoth`(): String = PhoneWords.format("cardNewerModelKeepBoth", listOf())
     fun `cardNewerModelLeave`(): String = PhoneWords.format("cardNewerModelLeave", listOf())
     fun `cardNewerModelOnlyOlder`(`older`: String): String = PhoneWords.format("cardNewerModelOnlyOlder", listOf(`older`))
-    fun `cardNewerModelReplace`(`older`: String): String = PhoneWords.format("cardNewerModelReplace", listOf(`older`))
+    fun `cardNewerModelReplace`(): String = PhoneWords.format("cardNewerModelReplace", listOf())
     fun `cardNewerModelSettings`(): String = PhoneWords.format("cardNewerModelSettings", listOf())
     fun `cardNewerModelTitle`(`model`: String, `older`: String): String = PhoneWords.format("cardNewerModelTitle", listOf(`model`, `older`))
     fun `cardNoteAnnotate`(): String = PhoneWords.format("cardNoteAnnotate", listOf())

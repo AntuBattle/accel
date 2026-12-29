@@ -32345,33 +32345,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const older = input2.older;
     switch (currentLanguage()) {
       case "ar":
-        return `الإبقاء على الاثنين يمنح ${model} المستويات والاستدلال والسرعة نفسها ويترك ${older} بجانبه.`;
+        return `الإبقاء على الاثنين يمنح ${model} المستويات والاستدلال والسرعة نفسها ويترك ${older} بجانبه. و«عدم استخدامه» يُبقي ${model} خارج مستوياتك.`;
       case "de":
-        return `Beide behalten gibt ${model} dieselben Stufen, denselben Denkaufwand und dieselbe Geschwindigkeit und lässt ${older} daneben.`;
+        return `Beide behalten gibt ${model} dieselben Stufen, denselben Denkaufwand und dieselbe Geschwindigkeit und lässt ${older} daneben. „Nicht verwenden“ lässt ${model} außerhalb deiner Stufen.`;
       case "es":
-        return `Conservar ambos da a ${model} los mismos niveles, razonamiento y velocidad, y deja ${older} a su lado.`;
+        return `Conservar ambos da a ${model} los mismos niveles, razonamiento y velocidad, y deja ${older} a su lado. Dejarlo fuera mantiene ${model} fuera de tus niveles.`;
       case "fr":
-        return `Garder les deux donne à ${model} les mêmes niveaux, le même raisonnement et la même vitesse, et laisse ${older} à côté.`;
+        return `Garder les deux donne à ${model} les mêmes niveaux, le même raisonnement et la même vitesse, et laisse ${older} à côté. « Ne pas l’utiliser » garde ${model} hors de vos niveaux.`;
       case "ja":
-        return `「両方残す」は${model}に同じレベル、推論、速度を引き継ぎ、${older}も一緒に残します。`;
+        return `「両方残す」は${model}に同じレベル、推論、速度を引き継ぎ、${older}も一緒に残します。「使わない」は${model}をどのレベルにも入れません。`;
       case "ko":
-        return `둘 다 유지하면 ${model}이 같은 수준, 추론, 속도를 이어받고 ${older}도 함께 남아요.`;
+        return `둘 다 유지하면 ${model}이 같은 수준, 추론, 속도를 이어받고 ${older}도 함께 남아요. 사용 안 함을 고르면 ${model}은 어느 수준에도 들어가지 않아요.`;
       case "pt-BR":
-        return `Manter os dois dá a ${model} os mesmos níveis, raciocínio e velocidade, e deixa ${older} ao lado.`;
+        return `Manter os dois dá a ${model} os mesmos níveis, raciocínio e velocidade, e deixa ${older} ao lado. Deixar de fora mantém ${model} fora dos seus níveis.`;
       case "ru":
-        return `«Оставить обе» даёт ${model} те же уровни, рассуждения и скорость и сохраняет ${older} рядом.`;
+        return `«Оставить обе» даёт ${model} те же уровни, рассуждения и скорость и сохраняет ${older} рядом. «Не использовать» оставляет ${model} вне ваших уровней.`;
       case "vi":
-        return `Giữ cả hai sẽ chuyển cho ${model} cùng mức, suy luận và tốc độ, và để ${older} bên cạnh.`;
+        return `Giữ cả hai sẽ chuyển cho ${model} cùng mức, suy luận và tốc độ, và để ${older} bên cạnh. Không dùng sẽ để ${model} nằm ngoài các mức của bạn.`;
       case "zh-Hans":
-        return `“两个都保留”会让${model}沿用相同的级别、推理和速度，${older}继续并列使用。`;
+        return `“两个都保留”会让${model}沿用相同的级别、推理和速度，${older}继续并列使用。“暂不使用”则不把${model}放入任何级别。`;
       case "zh-Hant":
-        return `「兩個都保留」會讓${model}沿用相同的等級、推理和速度，${older}繼續並列使用。`;
+        return `「兩個都保留」會讓${model}沿用相同的等級、推理和速度，${older}繼續並列使用。「暫不使用」則不把${model}放入任何等級。`;
       case "en-XA":
-        return `[Ķééþ ƀöţĥ ĝîṽéš ${model} ţĥé šáɱé ļéṽéļš, ŕéášöñîñĝ áñð šþééð, áñð ļéáṽéš ${older} ƀéšîðé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ķééþ ƀöţĥ ĝîṽéš ${model} ţĥé šáɱé ļéṽéļš, ŕéášöñîñĝ áñð šþééð, áñð ļéáṽéš ${older} ƀéšîðé îţ. Ļéáṽé îţ öƒƒ ķééþš ${model} öûţ öƒ ýöûŕ ļéṽéļš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Keep both gives ‬${model}‮ the same levels, reasoning and speed, and leaves ‬${older}‮ beside it.‬`;
+        return `‮Keep both gives ‬${model}‮ the same levels, reasoning and speed, and leaves ‬${older}‮ beside it. Leave it off keeps ‬${model}‮ out of your levels.‬`;
     }
-    return `Keep both gives ${model} the same levels, reasoning and speed, and leaves ${older} beside it.`;
+    return `Keep both gives ${model} the same levels, reasoning and speed, and leaves ${older} beside it. Leave it off keeps ${model} out of your levels.`;
   }
   function cardNewerModelAddTitle(input2) {
     const model = input2.model;
@@ -32446,33 +32446,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const older = input2.older;
     switch (currentLanguage()) {
       case "ar":
-        return `الاستبدال يمنح ${model} المستويات والاستدلال والسرعة نفسها ويزيل ${older}. الإبقاء على الاثنين يترك ${older} بجانبه.`;
+        return `الاستبدال يمنح ${model} المستويات والاستدلال والسرعة نفسها ويزيل ${older}. الإبقاء على الاثنين يترك ${older} بجانبه. و«عدم استخدامه» يُبقي ${model} خارج مستوياتك.`;
       case "de":
-        return `Ersetzen gibt ${model} dieselben Stufen, denselben Denkaufwand und dieselbe Geschwindigkeit und nimmt ${older} heraus. Beide behalten lässt ${older} daneben.`;
+        return `Ersetzen gibt ${model} dieselben Stufen, denselben Denkaufwand und dieselbe Geschwindigkeit und nimmt ${older} heraus. Beide behalten lässt ${older} daneben. „Nicht verwenden“ lässt ${model} außerhalb deiner Stufen.`;
       case "es":
-        return `Reemplazar da a ${model} los mismos niveles, razonamiento y velocidad, y quita ${older}. Conservar ambos deja ${older} a su lado.`;
+        return `Reemplazar da a ${model} los mismos niveles, razonamiento y velocidad, y quita ${older}. Conservar ambos deja ${older} a su lado. Dejarlo fuera mantiene ${model} fuera de tus niveles.`;
       case "fr":
-        return `Remplacer donne à ${model} les mêmes niveaux, le même raisonnement et la même vitesse, et retire ${older}. Garder les deux laisse ${older} à côté.`;
+        return `Remplacer donne à ${model} les mêmes niveaux, le même raisonnement et la même vitesse, et retire ${older}. Garder les deux laisse ${older} à côté. « Ne pas l’utiliser » garde ${model} hors de vos niveaux.`;
       case "ja":
-        return `「置き換える」は${model}に同じレベル、推論、速度を引き継ぎ、${older}を外します。「両方残す」は${older}も一緒に残します。`;
+        return `「置き換える」は${model}に同じレベル、推論、速度を引き継ぎ、${older}を外します。「両方残す」は${older}も一緒に残します。「使わない」は${model}をどのレベルにも入れません。`;
       case "ko":
-        return `교체하면 ${model}이 같은 수준, 추론, 속도를 이어받고 ${older}은 빠져요. 둘 다 유지하면 ${older}도 함께 남아요.`;
+        return `교체하면 ${model}이 같은 수준, 추론, 속도를 이어받고 ${older}은 빠져요. 둘 다 유지하면 ${older}도 함께 남아요. 사용 안 함을 고르면 ${model}은 어느 수준에도 들어가지 않아요.`;
       case "pt-BR":
-        return `Substituir dá a ${model} os mesmos níveis, raciocínio e velocidade, e tira ${older}. Manter os dois deixa ${older} ao lado.`;
+        return `Substituir dá a ${model} os mesmos níveis, raciocínio e velocidade, e tira ${older}. Manter os dois deixa ${older} ao lado. Deixar de fora mantém ${model} fora dos seus níveis.`;
       case "ru":
-        return `«Заменить» даёт ${model} те же уровни, рассуждения и скорость и убирает ${older}. «Оставить обе» сохраняет ${older} рядом.`;
+        return `«Заменить» даёт ${model} те же уровни, рассуждения и скорость и убирает ${older}. «Оставить обе» сохраняет ${older} рядом. «Не использовать» оставляет ${model} вне ваших уровней.`;
       case "vi":
-        return `Thay thế sẽ chuyển cho ${model} cùng mức, suy luận và tốc độ, rồi bỏ ${older}. Giữ cả hai sẽ để ${older} bên cạnh.`;
+        return `Thay thế sẽ chuyển cho ${model} cùng mức, suy luận và tốc độ, rồi bỏ ${older}. Giữ cả hai sẽ để ${older} bên cạnh. Không dùng sẽ để ${model} nằm ngoài các mức của bạn.`;
       case "zh-Hans":
-        return `“替换”会让${model}沿用相同的级别、推理和速度，并移出${older}。“两个都保留”则让${older}继续并列使用。`;
+        return `“替换”会让${model}沿用相同的级别、推理和速度，并移出${older}。“两个都保留”则让${older}继续并列使用。“暂不使用”则不把${model}放入任何级别。`;
       case "zh-Hant":
-        return `「取代」會讓${model}沿用相同的等級、推理和速度，並移出${older}。「兩個都保留」則讓${older}繼續並列使用。`;
+        return `「取代」會讓${model}沿用相同的等級、推理和速度，並移出${older}。「兩個都保留」則讓${older}繼續並列使用。「暫不使用」則不把${model}放入任何等級。`;
       case "en-XA":
-        return `[Ŕéþļáçé ĝîṽéš ${model} ţĥé šáɱé ļéṽéļš, ŕéášöñîñĝ áñð šþééð, áñð ţáķéš ${older} öûţ. Ķééþ ƀöţĥ ļéáṽéš ${older} ƀéšîðé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ŕéþļáçé ĝîṽéš ${model} ţĥé šáɱé ļéṽéļš, ŕéášöñîñĝ áñð šþééð, áñð ţáķéš ${older} öûţ. Ķééþ ƀöţĥ ļéáṽéš ${older} ƀéšîðé îţ. Ļéáṽé îţ öƒƒ ķééþš ${model} öûţ öƒ ýöûŕ ļéṽéļš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Replace gives ‬${model}‮ the same levels, reasoning and speed, and takes ‬${older}‮ out. Keep both leaves ‬${older}‮ beside it.‬`;
+        return `‮Replace gives ‬${model}‮ the same levels, reasoning and speed, and takes ‬${older}‮ out. Keep both leaves ‬${older}‮ beside it. Leave it off keeps ‬${model}‮ out of your levels.‬`;
     }
-    return `Replace gives ${model} the same levels, reasoning and speed, and takes ${older} out. Keep both leaves ${older} beside it.`;
+    return `Replace gives ${model} the same levels, reasoning and speed, and takes ${older} out. Keep both leaves ${older} beside it. Leave it off keeps ${model} out of your levels.`;
   }
   function cardNewerModelKeepBoth() {
     switch (currentLanguage()) {
@@ -32568,37 +32568,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `An account serves ${older} without the newer model, so ${older} stays either way.`;
   }
-  function cardNewerModelReplace(input2) {
-    const older = input2.older;
+  function cardNewerModelReplace() {
     switch (currentLanguage()) {
       case "ar":
-        return `استبدال ${older}`;
+        return `استبدال`;
       case "de":
-        return `${older} ersetzen`;
+        return `Ersetzen`;
       case "es":
-        return `Reemplazar ${older}`;
+        return `Reemplazar`;
       case "fr":
-        return `Remplacer ${older}`;
+        return `Remplacer`;
       case "ja":
-        return `${older}を置き換える`;
+        return `置き換える`;
       case "ko":
-        return `${older} 교체`;
+        return `교체`;
       case "pt-BR":
-        return `Substituir ${older}`;
+        return `Substituir`;
       case "ru":
-        return `Заменить ${older}`;
+        return `Заменить`;
       case "vi":
-        return `Thay thế ${older}`;
+        return `Thay thế`;
       case "zh-Hans":
-        return `替换${older}`;
+        return `替换`;
       case "zh-Hant":
-        return `取代${older}`;
+        return `取代`;
       case "en-XA":
-        return `[Ŕéþļáçé ${older} ~~~]`;
+        return `[Ŕéþļáçé ~~~]`;
       case "ar-XB":
-        return `‮Replace ‬${older}`;
+        return `‮Replace‬`;
     }
-    return `Replace ${older}`;
+    return `Replace`;
   }
   function cardNewerModelSettings() {
     switch (currentLanguage()) {
@@ -229836,7 +229835,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardNewerModelKeepBoth": [],
     "cardNewerModelLeave": [],
     "cardNewerModelOnlyOlder": ["older"],
-    "cardNewerModelReplace": ["older"],
+    "cardNewerModelReplace": [],
     "cardNewerModelSettings": [],
     "cardNewerModelTitle": ["model", "older"],
     "cardNoteAnnotate": [],

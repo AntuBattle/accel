@@ -1094,14 +1094,14 @@
     <string name="cardMoveBackStay">Ficar em %1$s</string>
     <string name="cardMoveBackStayHere">Ficar no provedor atual</string>
     <string name="cardMoveBackTitle">Trazer seu imediato de volta para %1$s?</string>
-    <string name="cardNewerModelAddChoices">Manter os dois dá a %1$s os mesmos níveis, raciocínio e velocidade, e deixa %2$s ao lado.</string>
+    <string name="cardNewerModelAddChoices">Manter os dois dá a %1$s os mesmos níveis, raciocínio e velocidade, e deixa %2$s ao lado. Deixar de fora mantém %1$s fora dos seus níveis.</string>
     <string name="cardNewerModelAddTitle">Adicionar %1$s ao lado de %2$s?</string>
     <string name="cardNewerModelBody">%4$s adicionou %2$s. Você usa %3$s em %1$s. Nada muda até você escolher.</string>
-    <string name="cardNewerModelChoices">Substituir dá a %1$s os mesmos níveis, raciocínio e velocidade, e tira %2$s. Manter os dois deixa %2$s ao lado.</string>
+    <string name="cardNewerModelChoices">Substituir dá a %1$s os mesmos níveis, raciocínio e velocidade, e tira %2$s. Manter os dois deixa %2$s ao lado. Deixar de fora mantém %1$s fora dos seus níveis.</string>
     <string name="cardNewerModelKeepBoth">Manter os dois</string>
     <string name="cardNewerModelLeave">Deixar de fora</string>
     <string name="cardNewerModelOnlyOlder">Uma conta oferece %1$s sem o modelo mais novo, então %1$s fica de qualquer forma.</string>
-    <string name="cardNewerModelReplace">Substituir %1$s</string>
+    <string name="cardNewerModelReplace">Substituir</string>
     <string name="cardNewerModelSettings">Você também pode mudar isso em Ajustes → Inteligência → Modelos.</string>
     <string name="cardNewerModelTitle">Usar %1$s no lugar de %2$s?</string>
     <string name="cardNoteAnnotate">Anotar</string>

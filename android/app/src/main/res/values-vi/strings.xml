@@ -994,14 +994,14 @@
     <string name="cardMoveBackStay">Ở lại trên %1$s</string>
     <string name="cardMoveBackStayHere">Ở lại trên nhà cung cấp hiện tại</string>
     <string name="cardMoveBackTitle">Chuyển thuyền phó của bạn trở lại %1$s?</string>
-    <string name="cardNewerModelAddChoices">Giữ cả hai sẽ chuyển cho %1$s cùng mức, suy luận và tốc độ, và để %2$s bên cạnh.</string>
+    <string name="cardNewerModelAddChoices">Giữ cả hai sẽ chuyển cho %1$s cùng mức, suy luận và tốc độ, và để %2$s bên cạnh. Không dùng sẽ để %1$s nằm ngoài các mức của bạn.</string>
     <string name="cardNewerModelAddTitle">Thêm %1$s bên cạnh %2$s?</string>
     <string name="cardNewerModelBody">%4$s đã thêm %2$s. Bạn đang dùng %3$s cho %1$s. Không có gì thay đổi cho đến khi bạn chọn.</string>
-    <string name="cardNewerModelChoices">Thay thế sẽ chuyển cho %1$s cùng mức, suy luận và tốc độ, rồi bỏ %2$s. Giữ cả hai sẽ để %2$s bên cạnh.</string>
+    <string name="cardNewerModelChoices">Thay thế sẽ chuyển cho %1$s cùng mức, suy luận và tốc độ, rồi bỏ %2$s. Giữ cả hai sẽ để %2$s bên cạnh. Không dùng sẽ để %1$s nằm ngoài các mức của bạn.</string>
     <string name="cardNewerModelKeepBoth">Giữ cả hai</string>
     <string name="cardNewerModelLeave">Không dùng</string>
     <string name="cardNewerModelOnlyOlder">Có tài khoản cung cấp %1$s mà không có mô hình mới hơn, nên %1$s vẫn được giữ trong mọi trường hợp.</string>
-    <string name="cardNewerModelReplace">Thay thế %1$s</string>
+    <string name="cardNewerModelReplace">Thay thế</string>
     <string name="cardNewerModelSettings">Bạn cũng có thể đổi trong Cài đặt → Trí tuệ → Mô hình.</string>
     <string name="cardNewerModelTitle">Dùng %1$s thay cho %2$s?</string>
     <string name="cardNoteAnnotate">Ghi chú</string>

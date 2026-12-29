@@ -1044,14 +1044,14 @@
     <string name="cardMoveBackStay">Bei %1$s bleiben</string>
     <string name="cardMoveBackStayHere">Beim aktuellen Anbieter bleiben</string>
     <string name="cardMoveBackTitle">Deinen ersten Offizier zurück zu %1$s verschieben?</string>
-    <string name="cardNewerModelAddChoices">Beide behalten gibt %1$s dieselben Stufen, denselben Denkaufwand und dieselbe Geschwindigkeit und lässt %2$s daneben.</string>
+    <string name="cardNewerModelAddChoices">Beide behalten gibt %1$s dieselben Stufen, denselben Denkaufwand und dieselbe Geschwindigkeit und lässt %2$s daneben. „Nicht verwenden“ lässt %1$s außerhalb deiner Stufen.</string>
     <string name="cardNewerModelAddTitle">%1$s neben %2$s hinzufügen?</string>
     <string name="cardNewerModelBody">%4$s hat %2$s hinzugefügt. Du verwendest %3$s für %1$s. Nichts ändert sich, bis du wählst.</string>
-    <string name="cardNewerModelChoices">Ersetzen gibt %1$s dieselben Stufen, denselben Denkaufwand und dieselbe Geschwindigkeit und nimmt %2$s heraus. Beide behalten lässt %2$s daneben.</string>
+    <string name="cardNewerModelChoices">Ersetzen gibt %1$s dieselben Stufen, denselben Denkaufwand und dieselbe Geschwindigkeit und nimmt %2$s heraus. Beide behalten lässt %2$s daneben. „Nicht verwenden“ lässt %1$s außerhalb deiner Stufen.</string>
     <string name="cardNewerModelKeepBoth">Beide behalten</string>
     <string name="cardNewerModelLeave">Nicht verwenden</string>
     <string name="cardNewerModelOnlyOlder">Ein Konto bietet %1$s ohne das neuere Modell an, deshalb bleibt %1$s in jedem Fall.</string>
-    <string name="cardNewerModelReplace">%1$s ersetzen</string>
+    <string name="cardNewerModelReplace">Ersetzen</string>
     <string name="cardNewerModelSettings">Du kannst das auch unter Einstellungen → Intelligenz → Modelle ändern.</string>
     <string name="cardNewerModelTitle">%1$s anstelle von %2$s verwenden?</string>
     <string name="cardNoteAnnotate">Anmerken</string>

@@ -1341,7 +1341,7 @@ export function newerModelCard(input: {
     actions: [
       ...(input.replaces
         ? [
-            action("replace", m.cardNewerModelReplace({ older }), {
+            action("replace", m.cardNewerModelReplace(), {
               variant: "primary",
               default: true,
             }),

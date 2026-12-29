@@ -994,14 +994,14 @@
     <string name="cardMoveBackStay">留在 %1$s</string>
     <string name="cardMoveBackStayHere">留在当前提供方</string>
     <string name="cardMoveBackTitle">把你的大副移回 %1$s？</string>
-    <string name="cardNewerModelAddChoices">“两个都保留”会让%1$s沿用相同的级别、推理和速度，%2$s继续并列使用。</string>
+    <string name="cardNewerModelAddChoices">“两个都保留”会让%1$s沿用相同的级别、推理和速度，%2$s继续并列使用。“暂不使用”则不把%1$s放入任何级别。</string>
     <string name="cardNewerModelAddTitle">要在%2$s旁添加%1$s吗？</string>
     <string name="cardNewerModelBody">%4$s新增了%2$s。你目前用%3$s处理%1$s。在你选择之前不会有任何改变。</string>
-    <string name="cardNewerModelChoices">“替换”会让%1$s沿用相同的级别、推理和速度，并移出%2$s。“两个都保留”则让%2$s继续并列使用。</string>
+    <string name="cardNewerModelChoices">“替换”会让%1$s沿用相同的级别、推理和速度，并移出%2$s。“两个都保留”则让%2$s继续并列使用。“暂不使用”则不把%1$s放入任何级别。</string>
     <string name="cardNewerModelKeepBoth">两个都保留</string>
     <string name="cardNewerModelLeave">暂不使用</string>
     <string name="cardNewerModelOnlyOlder">有账户只提供%1$s而没有新模型，因此无论如何都会保留%1$s。</string>
-    <string name="cardNewerModelReplace">替换%1$s</string>
+    <string name="cardNewerModelReplace">替换</string>
     <string name="cardNewerModelSettings">你也可以在设置 → 智能 → 模型中更改。</string>
     <string name="cardNewerModelTitle">用%1$s代替%2$s吗？</string>
     <string name="cardNoteAnnotate">批注</string>

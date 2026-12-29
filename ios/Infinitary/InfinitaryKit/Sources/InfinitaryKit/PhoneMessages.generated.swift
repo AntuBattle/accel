@@ -903,7 +903,7 @@ public enum PhoneMessages {
     public static func `cardNewerModelKeepBoth`() -> String { PhoneWords.format("cardNewerModelKeepBoth", []) }
     public static func `cardNewerModelLeave`() -> String { PhoneWords.format("cardNewerModelLeave", []) }
     public static func `cardNewerModelOnlyOlder`(`older`: String) -> String { PhoneWords.format("cardNewerModelOnlyOlder", [`older`]) }
-    public static func `cardNewerModelReplace`(`older`: String) -> String { PhoneWords.format("cardNewerModelReplace", [`older`]) }
+    public static func `cardNewerModelReplace`() -> String { PhoneWords.format("cardNewerModelReplace", []) }
     public static func `cardNewerModelSettings`() -> String { PhoneWords.format("cardNewerModelSettings", []) }
     public static func `cardNewerModelTitle`(`model`: String, `older`: String) -> String { PhoneWords.format("cardNewerModelTitle", [`model`, `older`]) }
     public static func `cardNoteAnnotate`() -> String { PhoneWords.format("cardNoteAnnotate", []) }
@@ -8646,7 +8646,7 @@ extension PhoneWords {
         "cardNewerModelKeepBoth": [],
         "cardNewerModelLeave": [],
         "cardNewerModelOnlyOlder": ["older"],
-        "cardNewerModelReplace": ["older"],
+        "cardNewerModelReplace": [],
         "cardNewerModelSettings": [],
         "cardNewerModelTitle": ["model", "older"],
         "cardNoteAnnotate": [],

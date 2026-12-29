@@ -841,14 +841,14 @@
 "cardMoveBackStay" = "Ở lại trên %1$@";
 "cardMoveBackStayHere" = "Ở lại trên nhà cung cấp hiện tại";
 "cardMoveBackTitle" = "Chuyển thuyền phó của bạn trở lại %1$@?";
-"cardNewerModelAddChoices" = "Giữ cả hai sẽ chuyển cho %1$@ cùng mức, suy luận và tốc độ, và để %2$@ bên cạnh.";
+"cardNewerModelAddChoices" = "Giữ cả hai sẽ chuyển cho %1$@ cùng mức, suy luận và tốc độ, và để %2$@ bên cạnh. Không dùng sẽ để %1$@ nằm ngoài các mức của bạn.";
 "cardNewerModelAddTitle" = "Thêm %1$@ bên cạnh %2$@?";
 "cardNewerModelBody" = "%4$@ đã thêm %2$@. Bạn đang dùng %3$@ cho %1$@. Không có gì thay đổi cho đến khi bạn chọn.";
-"cardNewerModelChoices" = "Thay thế sẽ chuyển cho %1$@ cùng mức, suy luận và tốc độ, rồi bỏ %2$@. Giữ cả hai sẽ để %2$@ bên cạnh.";
+"cardNewerModelChoices" = "Thay thế sẽ chuyển cho %1$@ cùng mức, suy luận và tốc độ, rồi bỏ %2$@. Giữ cả hai sẽ để %2$@ bên cạnh. Không dùng sẽ để %1$@ nằm ngoài các mức của bạn.";
 "cardNewerModelKeepBoth" = "Giữ cả hai";
 "cardNewerModelLeave" = "Không dùng";
 "cardNewerModelOnlyOlder" = "Có tài khoản cung cấp %1$@ mà không có mô hình mới hơn, nên %1$@ vẫn được giữ trong mọi trường hợp.";
-"cardNewerModelReplace" = "Thay thế %1$@";
+"cardNewerModelReplace" = "Thay thế";
 "cardNewerModelSettings" = "Bạn cũng có thể đổi trong Cài đặt → Trí tuệ → Mô hình.";
 "cardNewerModelTitle" = "Dùng %1$@ thay cho %2$@?";
 "cardNoteAnnotate" = "Ghi chú";

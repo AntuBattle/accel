@@ -1244,14 +1244,14 @@
     <string name="cardMoveBackStay">البقاء على %1$s</string>
     <string name="cardMoveBackStayHere">البقاء على المزوّد الحالي</string>
     <string name="cardMoveBackTitle">هل تعيد نائب القبطان إلى %1$s؟</string>
-    <string name="cardNewerModelAddChoices">الإبقاء على الاثنين يمنح %1$s المستويات والاستدلال والسرعة نفسها ويترك %2$s بجانبه.</string>
+    <string name="cardNewerModelAddChoices">الإبقاء على الاثنين يمنح %1$s المستويات والاستدلال والسرعة نفسها ويترك %2$s بجانبه. و«عدم استخدامه» يُبقي %1$s خارج مستوياتك.</string>
     <string name="cardNewerModelAddTitle">إضافة %1$s بجانب %2$s؟</string>
     <string name="cardNewerModelBody">أضاف %4$s النموذج %2$s. تستخدم %3$s في %1$s. لن يتغير شيء حتى تختار.</string>
-    <string name="cardNewerModelChoices">الاستبدال يمنح %1$s المستويات والاستدلال والسرعة نفسها ويزيل %2$s. الإبقاء على الاثنين يترك %2$s بجانبه.</string>
+    <string name="cardNewerModelChoices">الاستبدال يمنح %1$s المستويات والاستدلال والسرعة نفسها ويزيل %2$s. الإبقاء على الاثنين يترك %2$s بجانبه. و«عدم استخدامه» يُبقي %1$s خارج مستوياتك.</string>
     <string name="cardNewerModelKeepBoth">الإبقاء على الاثنين</string>
     <string name="cardNewerModelLeave">عدم استخدامه</string>
     <string name="cardNewerModelOnlyOlder">هناك حساب يوفر %1$s دون النموذج الأحدث، لذا يبقى %1$s في كلتا الحالتين.</string>
-    <string name="cardNewerModelReplace">استبدال %1$s</string>
+    <string name="cardNewerModelReplace">استبدال</string>
     <string name="cardNewerModelSettings">يمكنك أيضاً تغيير ذلك في الإعدادات ← الذكاء ← النماذج.</string>
     <string name="cardNewerModelTitle">استخدام %1$s بدلاً من %2$s؟</string>
     <string name="cardNoteAnnotate">إضافة ملاحظة</string>

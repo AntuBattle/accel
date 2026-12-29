@@ -1044,14 +1044,14 @@
     <string name="cardMoveBackStay">Stay on %1$s</string>
     <string name="cardMoveBackStayHere">Stay on current provider</string>
     <string name="cardMoveBackTitle">Move your first mate back to %1$s?</string>
-    <string name="cardNewerModelAddChoices">Keep both gives %1$s the same levels, reasoning and speed, and leaves %2$s beside it.</string>
+    <string name="cardNewerModelAddChoices">Keep both gives %1$s the same levels, reasoning and speed, and leaves %2$s beside it. Leave it off keeps %1$s out of your levels.</string>
     <string name="cardNewerModelAddTitle">Add %1$s beside %2$s?</string>
     <string name="cardNewerModelBody">%4$s added %2$s. You use %3$s for %1$s. Nothing changes until you choose.</string>
-    <string name="cardNewerModelChoices">Replace gives %1$s the same levels, reasoning and speed, and takes %2$s out. Keep both leaves %2$s beside it.</string>
+    <string name="cardNewerModelChoices">Replace gives %1$s the same levels, reasoning and speed, and takes %2$s out. Keep both leaves %2$s beside it. Leave it off keeps %1$s out of your levels.</string>
     <string name="cardNewerModelKeepBoth">Keep both</string>
     <string name="cardNewerModelLeave">Leave it off</string>
     <string name="cardNewerModelOnlyOlder">An account serves %1$s without the newer model, so %1$s stays either way.</string>
-    <string name="cardNewerModelReplace">Replace %1$s</string>
+    <string name="cardNewerModelReplace">Replace</string>
     <string name="cardNewerModelSettings">You can also change this in Settings → Intelligence → Models.</string>
     <string name="cardNewerModelTitle">Use %1$s in place of %2$s?</string>
     <string name="cardNoteAnnotate">Annotate</string>

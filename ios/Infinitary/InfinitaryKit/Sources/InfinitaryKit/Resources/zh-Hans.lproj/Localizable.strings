@@ -841,14 +841,14 @@
 "cardMoveBackStay" = "留在 %1$@";
 "cardMoveBackStayHere" = "留在当前提供方";
 "cardMoveBackTitle" = "把你的大副移回 %1$@？";
-"cardNewerModelAddChoices" = "“两个都保留”会让%1$@沿用相同的级别、推理和速度，%2$@继续并列使用。";
+"cardNewerModelAddChoices" = "“两个都保留”会让%1$@沿用相同的级别、推理和速度，%2$@继续并列使用。“暂不使用”则不把%1$@放入任何级别。";
 "cardNewerModelAddTitle" = "要在%2$@旁添加%1$@吗？";
 "cardNewerModelBody" = "%4$@新增了%2$@。你目前用%3$@处理%1$@。在你选择之前不会有任何改变。";
-"cardNewerModelChoices" = "“替换”会让%1$@沿用相同的级别、推理和速度，并移出%2$@。“两个都保留”则让%2$@继续并列使用。";
+"cardNewerModelChoices" = "“替换”会让%1$@沿用相同的级别、推理和速度，并移出%2$@。“两个都保留”则让%2$@继续并列使用。“暂不使用”则不把%1$@放入任何级别。";
 "cardNewerModelKeepBoth" = "两个都保留";
 "cardNewerModelLeave" = "暂不使用";
 "cardNewerModelOnlyOlder" = "有账户只提供%1$@而没有新模型，因此无论如何都会保留%1$@。";
-"cardNewerModelReplace" = "替换%1$@";
+"cardNewerModelReplace" = "替换";
 "cardNewerModelSettings" = "你也可以在设置 → 智能 → 模型中更改。";
 "cardNewerModelTitle" = "用%1$@代替%2$@吗？";
 "cardNoteAnnotate" = "批注";

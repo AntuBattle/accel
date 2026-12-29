@@ -841,14 +841,14 @@
 "cardMoveBackStay" = "Bei %1$@ bleiben";
 "cardMoveBackStayHere" = "Beim aktuellen Anbieter bleiben";
 "cardMoveBackTitle" = "Deinen ersten Offizier zurück zu %1$@ verschieben?";
-"cardNewerModelAddChoices" = "Beide behalten gibt %1$@ dieselben Stufen, denselben Denkaufwand und dieselbe Geschwindigkeit und lässt %2$@ daneben.";
+"cardNewerModelAddChoices" = "Beide behalten gibt %1$@ dieselben Stufen, denselben Denkaufwand und dieselbe Geschwindigkeit und lässt %2$@ daneben. „Nicht verwenden“ lässt %1$@ außerhalb deiner Stufen.";
 "cardNewerModelAddTitle" = "%1$@ neben %2$@ hinzufügen?";
 "cardNewerModelBody" = "%4$@ hat %2$@ hinzugefügt. Du verwendest %3$@ für %1$@. Nichts ändert sich, bis du wählst.";
-"cardNewerModelChoices" = "Ersetzen gibt %1$@ dieselben Stufen, denselben Denkaufwand und dieselbe Geschwindigkeit und nimmt %2$@ heraus. Beide behalten lässt %2$@ daneben.";
+"cardNewerModelChoices" = "Ersetzen gibt %1$@ dieselben Stufen, denselben Denkaufwand und dieselbe Geschwindigkeit und nimmt %2$@ heraus. Beide behalten lässt %2$@ daneben. „Nicht verwenden“ lässt %1$@ außerhalb deiner Stufen.";
 "cardNewerModelKeepBoth" = "Beide behalten";
 "cardNewerModelLeave" = "Nicht verwenden";
 "cardNewerModelOnlyOlder" = "Ein Konto bietet %1$@ ohne das neuere Modell an, deshalb bleibt %1$@ in jedem Fall.";
-"cardNewerModelReplace" = "%1$@ ersetzen";
+"cardNewerModelReplace" = "Ersetzen";
 "cardNewerModelSettings" = "Du kannst das auch unter Einstellungen → Intelligenz → Modelle ändern.";
 "cardNewerModelTitle" = "%1$@ anstelle von %2$@ verwenden?";
 "cardNoteAnnotate" = "Anmerken";

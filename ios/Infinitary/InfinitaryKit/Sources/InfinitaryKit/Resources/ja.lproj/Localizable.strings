@@ -841,14 +841,14 @@
 "cardMoveBackStay" = "%1$@ のままにする";
 "cardMoveBackStayHere" = "現在のプロバイダのままにする";
 "cardMoveBackTitle" = "一等航海士を %1$@ に戻しますか？";
-"cardNewerModelAddChoices" = "「両方残す」は%1$@に同じレベル、推論、速度を引き継ぎ、%2$@も一緒に残します。";
+"cardNewerModelAddChoices" = "「両方残す」は%1$@に同じレベル、推論、速度を引き継ぎ、%2$@も一緒に残します。「使わない」は%1$@をどのレベルにも入れません。";
 "cardNewerModelAddTitle" = "%2$@に加えて%1$@を追加しますか？";
 "cardNewerModelBody" = "%4$@が%2$@を追加しました。%3$@は%1$@に使われています。選ぶまで何も変わりません。";
-"cardNewerModelChoices" = "「置き換える」は%1$@に同じレベル、推論、速度を引き継ぎ、%2$@を外します。「両方残す」は%2$@も一緒に残します。";
+"cardNewerModelChoices" = "「置き換える」は%1$@に同じレベル、推論、速度を引き継ぎ、%2$@を外します。「両方残す」は%2$@も一緒に残します。「使わない」は%1$@をどのレベルにも入れません。";
 "cardNewerModelKeepBoth" = "両方残す";
 "cardNewerModelLeave" = "使わない";
 "cardNewerModelOnlyOlder" = "新しいモデルがなく%1$@だけを提供するアカウントがあるため、%1$@はどちらの場合も残ります。";
-"cardNewerModelReplace" = "%1$@を置き換える";
+"cardNewerModelReplace" = "置き換える";
 "cardNewerModelSettings" = "設定 → インテリジェンス → モデルでも変更できます。";
 "cardNewerModelTitle" = "%2$@の代わりに%1$@を使いますか？";
 "cardNoteAnnotate" = "注釈を付ける";

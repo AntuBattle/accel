@@ -841,14 +841,14 @@
 "cardMoveBackStay" = "Ficar em %1$@";
 "cardMoveBackStayHere" = "Ficar no provedor atual";
 "cardMoveBackTitle" = "Trazer seu imediato de volta para %1$@?";
-"cardNewerModelAddChoices" = "Manter os dois dá a %1$@ os mesmos níveis, raciocínio e velocidade, e deixa %2$@ ao lado.";
+"cardNewerModelAddChoices" = "Manter os dois dá a %1$@ os mesmos níveis, raciocínio e velocidade, e deixa %2$@ ao lado. Deixar de fora mantém %1$@ fora dos seus níveis.";
 "cardNewerModelAddTitle" = "Adicionar %1$@ ao lado de %2$@?";
 "cardNewerModelBody" = "%4$@ adicionou %2$@. Você usa %3$@ em %1$@. Nada muda até você escolher.";
-"cardNewerModelChoices" = "Substituir dá a %1$@ os mesmos níveis, raciocínio e velocidade, e tira %2$@. Manter os dois deixa %2$@ ao lado.";
+"cardNewerModelChoices" = "Substituir dá a %1$@ os mesmos níveis, raciocínio e velocidade, e tira %2$@. Manter os dois deixa %2$@ ao lado. Deixar de fora mantém %1$@ fora dos seus níveis.";
 "cardNewerModelKeepBoth" = "Manter os dois";
 "cardNewerModelLeave" = "Deixar de fora";
 "cardNewerModelOnlyOlder" = "Uma conta oferece %1$@ sem o modelo mais novo, então %1$@ fica de qualquer forma.";
-"cardNewerModelReplace" = "Substituir %1$@";
+"cardNewerModelReplace" = "Substituir";
 "cardNewerModelSettings" = "Você também pode mudar isso em Ajustes → Inteligência → Modelos.";
 "cardNewerModelTitle" = "Usar %1$@ no lugar de %2$@?";
 "cardNoteAnnotate" = "Anotar";

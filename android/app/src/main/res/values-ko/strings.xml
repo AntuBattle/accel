@@ -994,14 +994,14 @@
     <string name="cardMoveBackStay">%1$s에 머물기</string>
     <string name="cardMoveBackStayHere">현재 제공자에 머물기</string>
     <string name="cardMoveBackTitle">일등항해사를 %1$s(으)로 되돌릴까요?</string>
-    <string name="cardNewerModelAddChoices">둘 다 유지하면 %1$s이 같은 수준, 추론, 속도를 이어받고 %2$s도 함께 남아요.</string>
+    <string name="cardNewerModelAddChoices">둘 다 유지하면 %1$s이 같은 수준, 추론, 속도를 이어받고 %2$s도 함께 남아요. 사용 안 함을 고르면 %1$s은 어느 수준에도 들어가지 않아요.</string>
     <string name="cardNewerModelAddTitle">%2$s과 함께 %1$s을 추가할까요?</string>
     <string name="cardNewerModelBody">%4$s에서 %2$s을 추가했어요. 지금은 %1$s에 %3$s을 쓰고 있어요. 선택하기 전까지는 아무것도 바뀌지 않아요.</string>
-    <string name="cardNewerModelChoices">교체하면 %1$s이 같은 수준, 추론, 속도를 이어받고 %2$s은 빠져요. 둘 다 유지하면 %2$s도 함께 남아요.</string>
+    <string name="cardNewerModelChoices">교체하면 %1$s이 같은 수준, 추론, 속도를 이어받고 %2$s은 빠져요. 둘 다 유지하면 %2$s도 함께 남아요. 사용 안 함을 고르면 %1$s은 어느 수준에도 들어가지 않아요.</string>
     <string name="cardNewerModelKeepBoth">둘 다 유지</string>
     <string name="cardNewerModelLeave">사용 안 함</string>
     <string name="cardNewerModelOnlyOlder">새 모델 없이 %1$s만 제공하는 계정이 있어 %1$s은 어느 쪽이든 남아요.</string>
-    <string name="cardNewerModelReplace">%1$s 교체</string>
+    <string name="cardNewerModelReplace">교체</string>
     <string name="cardNewerModelSettings">설정 → 인텔리전스 → 모델에서도 바꿀 수 있어요.</string>
     <string name="cardNewerModelTitle">%2$s 대신 %1$s을 사용할까요?</string>
     <string name="cardNoteAnnotate">주석 달기</string>

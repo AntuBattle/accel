@@ -841,14 +841,14 @@
 "cardMoveBackStay" = "Stay on %1$@";
 "cardMoveBackStayHere" = "Stay on current provider";
 "cardMoveBackTitle" = "Move your first mate back to %1$@?";
-"cardNewerModelAddChoices" = "Keep both gives %1$@ the same levels, reasoning and speed, and leaves %2$@ beside it.";
+"cardNewerModelAddChoices" = "Keep both gives %1$@ the same levels, reasoning and speed, and leaves %2$@ beside it. Leave it off keeps %1$@ out of your levels.";
 "cardNewerModelAddTitle" = "Add %1$@ beside %2$@?";
 "cardNewerModelBody" = "%4$@ added %2$@. You use %3$@ for %1$@. Nothing changes until you choose.";
-"cardNewerModelChoices" = "Replace gives %1$@ the same levels, reasoning and speed, and takes %2$@ out. Keep both leaves %2$@ beside it.";
+"cardNewerModelChoices" = "Replace gives %1$@ the same levels, reasoning and speed, and takes %2$@ out. Keep both leaves %2$@ beside it. Leave it off keeps %1$@ out of your levels.";
 "cardNewerModelKeepBoth" = "Keep both";
 "cardNewerModelLeave" = "Leave it off";
 "cardNewerModelOnlyOlder" = "An account serves %1$@ without the newer model, so %1$@ stays either way.";
-"cardNewerModelReplace" = "Replace %1$@";
+"cardNewerModelReplace" = "Replace";
 "cardNewerModelSettings" = "You can also change this in Settings → Intelligence → Models.";
 "cardNewerModelTitle" = "Use %1$@ in place of %2$@?";
 "cardNoteAnnotate" = "Annotate";

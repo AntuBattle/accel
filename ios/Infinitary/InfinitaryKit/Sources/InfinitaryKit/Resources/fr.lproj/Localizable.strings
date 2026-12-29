@@ -841,14 +841,14 @@
 "cardMoveBackStay" = "Rester sur %1$@";
 "cardMoveBackStayHere" = "Rester sur le fournisseur actuel";
 "cardMoveBackTitle" = "Ramener votre second sur %1$@ ?";
-"cardNewerModelAddChoices" = "Garder les deux donne à %1$@ les mêmes niveaux, le même raisonnement et la même vitesse, et laisse %2$@ à côté.";
+"cardNewerModelAddChoices" = "Garder les deux donne à %1$@ les mêmes niveaux, le même raisonnement et la même vitesse, et laisse %2$@ à côté. « Ne pas l’utiliser » garde %1$@ hors de vos niveaux.";
 "cardNewerModelAddTitle" = "Ajouter %1$@ à côté de %2$@ ?";
 "cardNewerModelBody" = "%4$@ a ajouté %2$@. Vous utilisez %3$@ pour les %1$@. Rien ne change tant que vous n’avez pas choisi.";
-"cardNewerModelChoices" = "Remplacer donne à %1$@ les mêmes niveaux, le même raisonnement et la même vitesse, et retire %2$@. Garder les deux laisse %2$@ à côté.";
+"cardNewerModelChoices" = "Remplacer donne à %1$@ les mêmes niveaux, le même raisonnement et la même vitesse, et retire %2$@. Garder les deux laisse %2$@ à côté. « Ne pas l’utiliser » garde %1$@ hors de vos niveaux.";
 "cardNewerModelKeepBoth" = "Garder les deux";
 "cardNewerModelLeave" = "Ne pas l’utiliser";
 "cardNewerModelOnlyOlder" = "Un compte propose %1$@ sans le modèle plus récent : %1$@ reste dans tous les cas.";
-"cardNewerModelReplace" = "Remplacer %1$@";
+"cardNewerModelReplace" = "Remplacer";
 "cardNewerModelSettings" = "Vous pouvez aussi le modifier dans Réglages → Intelligence → Modèles.";
 "cardNewerModelTitle" = "Utiliser %1$@ à la place de %2$@ ?";
 "cardNoteAnnotate" = "Annoter";

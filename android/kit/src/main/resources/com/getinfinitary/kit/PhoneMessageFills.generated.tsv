@@ -897,7 +897,7 @@ cardNewerModelChoices	model,older
 cardNewerModelKeepBoth		
 cardNewerModelLeave		
 cardNewerModelOnlyOlder	older	
-cardNewerModelReplace	older	
+cardNewerModelReplace		
 cardNewerModelSettings		
 cardNewerModelTitle	model,older	
 cardNoteAnnotate		
