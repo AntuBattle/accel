@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "browser-command-list-names-record",
+      "reason": "Add the approved record command to the test that pins the task browser's command list; a test change with no result a person notices."
+    }
+  ]
+}
