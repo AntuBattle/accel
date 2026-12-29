@@ -8,6 +8,8 @@ source:
     "874d102d02fd1a48"
   "#a-plan-before-building":
     "5e49c9f051684600"
+  "#a-big-feature":
+    "b864ab7dc685cd26"
   "#research":
     "906ba319089d713f"
   "#a-schedule":
@@ -23,7 +25,7 @@ source:
   "#a-job-kept-running":
     "cc1604b082ef3e64"
   "#the-guidance-behind-these":
-    "13640fdeeae2b303"
+    "a6e9cc2942dd41b9"
 title: Ce que vous pouvez demander
 description: Les types de demandes que prennent en charge votre second et votre équipage, avec un exemple de chacune et ce qui vous revient.
 ---
@@ -68,6 +70,14 @@ Une carte qui recommande un changement ou le déconseille dit à côté de sa re
 Demandez un prototype ou une maquette, et la carte contient un aperçu que vous pouvez essayer et ajuster avant que rien ne soit construit.
 Pour comparer, demandez plusieurs prototypes côte à côte, et nommez le modèle de chacun si vous le souhaitez : « Montre-moi deux versions de la page d’inscription, une de Claude et une de Codex. »
 Votre second planifie aussi d’abord de lui-même quand une demande n’est pas claire ou touche plusieurs écrans.
+
+## Une grande fonctionnalité {#a-big-feature}
+
+Demandez quelque chose qui exige plus d’une fusion, par exemple « ajoute une connexion avec consentement au suivi », et votre second ouvre une tâche pour la fonctionnalité.
+Un équipier vous interroge sur une seule carte, une série de questions à la fois, chacune avec sa réponse recommandée. Il cherche lui-même les faits.
+Appuyez sur Ctrl+Entrée (⌘↵ sur Mac) sur une question pour envoyer la série, ou choisissez **Stop and write the spec** à tout moment.
+La carte suivante est la spécification. **Accept and merge** l’enregistre dans votre dépôt, fusionne ce fichier et crée les tâches dans l’ordre affiché. **Keep for later** n’écrit rien dans votre dépôt.
+Dites « interroge-moi » pour commencer ainsi quelle que soit la demande, ou « construis-le directement » pour l’éviter.
 
 ## Une recherche {#research}
 
@@ -133,6 +143,6 @@ Voir [Automatisation](/fr/automation/#kept-running).
 
 ## Les consignes derrière tout cela {#the-guidance-behind-these}
 
-Votre second suit des consignes intégrées, appelées procédures, pour certains de ces types : **Flux de travail courants**, **Leçons**, **Projets de loisir** et **Nettoyage de l’ordinateur**.
+Votre second suit des consignes intégrées, appelées procédures, pour certains de ces types : **Flux de travail courants**, **Fonctionnalités**, **Leçons**, **Projets de loisir** et **Nettoyage de l’ordinateur**.
 Vous pouvez lire chacune ou la désactiver dans Réglages → **Procédures**.
 Voir [Procédures](/fr/runbooks/).

@@ -6052,6 +6052,8 @@
 "settingsRunbookComputerCleanupName" = "Dọn dẹp máy tính";
 "settingsRunbookDeliveryDescription" = "Cách thủy thủ đoàn đánh giá các kiểm tra, việc sửa chữa và mức độ sẵn sàng để gộp.";
 "settingsRunbookDeliveryName" = "Đánh giá bàn giao";
+"settingsRunbookFeaturesDescription" = "Yêu cầu lớn bắt đầu bằng một buổi phỏng vấn, rồi đến bản đặc tả bạn duyệt và các tác vụ cần làm.";
+"settingsRunbookFeaturesName" = "Tính năng";
 "settingsRunbookFeedbackDescription" = "Chuyển /feedback thành một issue gửi tới người tạo ra Accel để bạn rà soát trước khi đăng.";
 "settingsRunbookFeedbackName" = "Phản hồi";
 "settingsRunbookFormalVerificationDescription" = "Kiểm tra tự động bằng máy, qua nhiều trường hợp, từng quy tắc mà một thay đổi đặt ra và phải đúng trong mọi tình huống. Thử nghiệm.";

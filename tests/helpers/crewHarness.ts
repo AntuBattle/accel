@@ -262,6 +262,8 @@ type RecordUsageInput = {
 export type SetupExtras = {
   /** The integrations a task reaches (docs/integrations.md); absent, none. */
   integrations?: import("@core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["integrations"];
+  /** The merge decision use, with its model and ledger stood in. */
+  mergeDecision?: import("../../src/core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["mergeDecision"];
   realRouter?: (
     db: ReturnType<typeof openInMemoryDatabase>,
   ) => import("@core/routing/router").Router;
@@ -700,6 +702,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
       : {}),
     ...(extras.accounts ? { accounts: extras.accounts } : {}),
     ...(extras.integrations ? { integrations: extras.integrations } : {}),
+    ...(extras.mergeDecision ? { mergeDecision: extras.mergeDecision } : {}),
     ...(extras.accountlessServes ? { accountlessServes: extras.accountlessServes } : {}),
     ...(extras.accountlessModels ? { accountlessModels: extras.accountlessModels } : {}),
     ...(extras.machines ? { machines: extras.machines } : {}),

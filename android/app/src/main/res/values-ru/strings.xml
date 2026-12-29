@@ -7417,6 +7417,8 @@
     <string name="settingsRunbookComputerCleanupName">Очистка компьютера</string>
     <string name="settingsRunbookDeliveryDescription">Как члены экипажа оценивают проверки, исправления и готовность к слиянию.</string>
     <string name="settingsRunbookDeliveryName">Оценка доставки</string>
+    <string name="settingsRunbookFeaturesDescription">Крупные поручения начинаются с интервью, затем идут спецификация, которую вы одобряете, и нужные задачи.</string>
+    <string name="settingsRunbookFeaturesName">Функции</string>
     <string name="settingsRunbookFeedbackDescription">Превращает /feedback в issue для создателя Accel, которое вы просматриваете перед публикацией.</string>
     <string name="settingsRunbookFeedbackName">Отзывы</string>
     <string name="settingsRunbookFormalVerificationDescription">Машинно проверяйте на множестве случаев каждое правило изменения, которое должно выполняться всегда. Экспериментальное.</string>

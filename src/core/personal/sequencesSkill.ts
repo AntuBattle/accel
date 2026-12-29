@@ -111,10 +111,7 @@ it.
 
 ## ideation - choosing what to build
 - plan: ${PLAN_STEP}
-- An idea too large for one plan step gets a parent whose goal describes the end state, as
-  it will look once reached. Every decision that can already be put into words becomes its
-  own plan step, taken one after another, each starting on my choice in the one before; the
-  card names what is still too vague to ask, and whatever I rule out of scope stays out.
+- An idea that needs more than one merge is the Features runbook's.
 - A phase a plan puts off, such as a later step at another place or time, is declared on the
   plan card as a part with later true, usually of kind plan, never only in the card's prose.
   Approval files it in Backlog under the parent, waiting for my Start, so the parent stays

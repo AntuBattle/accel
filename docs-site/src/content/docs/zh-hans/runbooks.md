@@ -1,13 +1,13 @@
 ---
 source:
   start:
-    "363a59988a0fbe60"
+    "8030ee17f65bc2ae"
   "#where-runbooks-live":
     "aa84e75e33b67321"
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "c2a98d4013104fb3"
+    "3371da47b96191bb"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -28,8 +28,8 @@ description: 你的大副和船员在各类工作中遵循的书面指导，以�
 它包含文字、示例和图片，不会在你的电脑上运行任何东西。
 Infinitary 自带一些操作手册，你也可以制作或添加更多。
 
-<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="设置的“操作手册”部分：“内置”列表中有常用工作流程、交付判断、测试规则、把关级别、提交与 PR 命名、程序和休闲项目，每一项都有简短说明、一个“查看”按钮和一个已开启的开关。" width="1168" height="618" />
-<img class="picture-light" src="/pictures/runbooks-light.webp" alt="设置的“操作手册”部分：“内置”列表中有常用工作流程、交付判断、测试规则、把关级别、提交与 PR 命名、程序和休闲项目，每一项都有简短说明、一个“查看”按钮和一个已开启的开关。" width="1168" height="618" />
+<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="设置的“操作手册”部分：“内置”列表中有常用工作流程、功能开发、交付判断、测试规则、把关级别、提交与 PR 命名、程序和休闲项目，每一项都有简短说明、一个“查看”按钮和一个已开启的开关。" width="1168" height="618" />
+<img class="picture-light" src="/pictures/runbooks-light.webp" alt="设置的“操作手册”部分：“内置”列表中有常用工作流程、功能开发、交付判断、测试规则、把关级别、提交与 PR 命名、程序和休闲项目，每一项都有简短说明、一个“查看”按钮和一个已开启的开关。" width="1168" height="618" />
 
 ## 操作手册在哪里 {#where-runbooks-live}
 
@@ -61,6 +61,8 @@ Infinitary 自带一些操作手册，你也可以制作或添加更多。
 **电脑清理** 只在新安装时一开始是关闭的；如果你之前就在用 Infinitary，它会保留你原来的设置。
 
 - **常用工作流程**：大副如何着手规划、构建、修复和调研。
+- **功能开发**：大型需求先进行访谈，然后是由你批准的规格说明和所需任务。
+  参见[你可以让它做什么](/zh-hans/what-you-can-ask-for/#a-big-feature)。
 - **交付判断**：对于通过拉取请求进行的工作，船员如何判断检查、修复，以及改动何时可以合并。
 - **测试规则**：船员规划或更改项目时应该测试什么。
 - **把关级别**：每个级别对改动的要求：**快速**、**默认** 和 **谨慎**。

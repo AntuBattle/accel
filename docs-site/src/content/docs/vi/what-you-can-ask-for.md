@@ -8,6 +8,8 @@ source:
     "874d102d02fd1a48"
   "#a-plan-before-building":
     "5e49c9f051684600"
+  "#a-big-feature":
+    "b864ab7dc685cd26"
   "#research":
     "906ba319089d713f"
   "#a-schedule":
@@ -23,7 +25,7 @@ source:
   "#a-job-kept-running":
     "cc1604b082ef3e64"
   "#the-guidance-behind-these":
-    "13640fdeeae2b303"
+    "a6e9cc2942dd41b9"
 title: Những gì bạn có thể yêu cầu
 description: Các loại yêu cầu mà thuyền phó và thủy thủ đoàn của bạn đảm nhận, mỗi loại kèm một ví dụ và những gì bạn nhận lại.
 ---
@@ -68,6 +70,14 @@ Thẻ đề xuất nên hay không nên làm một thay đổi sẽ nói ngay c�
 Hãy yêu cầu một bản mẫu hoặc một bản phác thảo, và thẻ sẽ chứa một bản xem trước mà bạn có thể thử và điều chỉnh trước khi bất cứ thứ gì được xây dựng.
 Để so sánh, hãy yêu cầu nhiều bản mẫu đặt cạnh nhau, và nêu tên mô hình cho từng bản nếu bạn muốn: “Cho tôi xem hai cách làm trang đăng ký, một từ Claude và một từ Codex.”
 Thuyền phó cũng tự lên kế hoạch trước tiên khi một yêu cầu chưa rõ ràng hoặc chạm đến nhiều màn hình.
+
+## Một tính năng lớn {#a-big-feature}
+
+Hãy yêu cầu một việc cần nhiều hơn một lần hợp nhất, chẳng hạn “thêm đăng nhập có xin đồng ý theo dõi”, và thuyền phó mở một tác vụ cho tính năng đó.
+Một thủy thủ phỏng vấn bạn trên một thẻ, mỗi lần một lượt câu hỏi, câu nào cũng có câu trả lời gợi ý. Thủy thủ tự tra cứu các sự kiện.
+Nhấn Ctrl+Enter (⌘↵ trên Mac) tại một câu hỏi để gửi lượt đó, hoặc chọn **Stop and write the spec** bất cứ lúc nào.
+Thẻ tiếp theo là bản đặc tả. **Accept and merge** lưu nó vào kho mã, hợp nhất tệp đó và tạo các tác vụ theo thứ tự trên thẻ. **Keep for later** không ghi gì vào kho mã.
+Nói “phỏng vấn tôi” để bắt đầu theo cách này với bất kỳ yêu cầu nào, hoặc “cứ làm luôn” để bỏ qua.
 
 ## Nghiên cứu {#research}
 
@@ -133,6 +143,6 @@ Xem [Tự động hóa](/vi/automation/#kept-running).
 
 ## Hướng dẫn đằng sau những điều này {#the-guidance-behind-these}
 
-Thuyền phó tuân theo hướng dẫn có sẵn, gọi là quy trình, cho một số loại yêu cầu này: **Quy trình làm việc thường gặp**, **Bài học**, **Dự án cá nhân nhỏ** và **Dọn dẹp máy tính**.
+Thuyền phó tuân theo hướng dẫn có sẵn, gọi là quy trình, cho một số loại yêu cầu này: **Quy trình làm việc thường gặp**, **Tính năng**, **Bài học**, **Dự án cá nhân nhỏ** và **Dọn dẹp máy tính**.
 Bạn có thể đọc từng quy trình hoặc tắt nó trong Cài đặt → **Quy trình**.
 Xem [Quy trình](/vi/runbooks/).

@@ -1922,6 +1922,8 @@
   "settingsRunbookComputerCleanupName": "Очистка компьютера",
   "settingsRunbookDeliveryDescription": "Как члены экипажа оценивают проверки, исправления и готовность к слиянию.",
   "settingsRunbookDeliveryName": "Оценка доставки",
+  "settingsRunbookFeaturesDescription": "Крупные поручения начинаются с интервью, затем идут спецификация, которую вы одобряете, и нужные задачи.",
+  "settingsRunbookFeaturesName": "Функции",
   "settingsRunbookFeedbackDescription": "Превращает /feedback в issue для создателя Accel, которое вы просматриваете перед публикацией.",
   "settingsRunbookFeedbackName": "Отзывы",
   "settingsRunbookFormalVerificationDescription": "Машинно проверяйте на множестве случаев каждое правило изменения, которое должно выполняться всегда. Экспериментальное.",

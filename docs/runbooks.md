@@ -34,7 +34,7 @@ Enabled first-mate sections are guides the first mate reads when their moment co
 What goes through the appended-instructions door at each idle boundary, with `instructions_sha` over its exact text, is the guide index: one line per enabled runbook with a first-mate section, naming it by its id and name and saying its moment, the manifest's `firstmateWhen`, or its description when it has none.
 The first mate reads a guide whole with `app_state`'s named read `firstmate.guide` by the runbook's id or name (`Runbooks.firstmateGuide`), as it reads its own guides (`docs/orchestrator-contract.md`, "Guides read when their moment comes"); an off runbook's guide is refused, naming the guides that are on.
 A read of a built-in's id answers the on copy that replaces it while the built-in is off, and the copy's index line says so; with both on, the read answers the built-in and the copy's line names only the copy.
-The index lists them in list order - the shared `BUILTIN_RUNBOOK_ORDER` (Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs, Casual projects, Lessons, Batched pull requests, Pull request comments, Outside work items, Heartbeat, Computer cleanup, Moving secrets in, Moving from kunchenguid/firstmate, Feedback, Advanced architecture, Formal verification), then added and personal ones - and a guide names the runbook that holds a rule it relies on, never a place above or below it.
+The index lists them in list order - the shared `BUILTIN_RUNBOOK_ORDER` (Common workflows, Features, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs, Casual projects, Lessons, Batched pull requests, Pull request comments, Outside work items, Heartbeat, Computer cleanup, Moving secrets in, Moving from kunchenguid/firstmate, Feedback, Advanced architecture, Formal verification), then added and personal ones - and a guide names the runbook that holds a rule it relies on, never a place above or below it.
 Runbooks are outside the first mate's hard fixed-context budget; the model's physical context window still applies.
 A switch affects the first mate's next idle boundary and newly opened crew conversations, not a prompt already running.
 No procedure is refused for exceeding the core budget.
@@ -198,6 +198,11 @@ Common workflows is the single switch for planning, features, bugfixes, refactor
 Its retrieval line follows INF-1441: a fact or how/why answer from what the app can read now is retrieval; comparing past runs, a reproduction, a measurement or the web is research.
 Programs has its own switch, so turning Common workflows off does not remove the programs guidance.
 Its first-mate guide sends a programs ask to one crewmate nudged to use `start_program`, and its `programs` skill holds the dialect, the shapes and the bound for that crewmate; turning it off serves neither, and no crewmate is served `start_program` (`docs/programs.md`, "Starting a program").
+Features holds what an ask that needs more than one merge goes through, so Common workflows says only that such an ask is this runbook's.
+Its first-mate guide opens one parent task with an interview under it, and its `features` skill holds the interview, the spec card, the spec file task and the check task, with the two card parts and the MIT notice of the skills it is adapted from.
+The interview is one card revised each round, on an answer task whose card declares `continues`; a round travels as a reply under it.
+The spec card holds each file it saves as an `article` naming its path, so the file task writes the words the captain read.
+The captain's INA-88 choices set the rest: accepting the spec also merges the spec file, with autonomy turned on for that task alone, and a built spec stays in the repository marked Built.
 Casual projects holds the small-project setup guidance.
 Lessons holds its first-mate section and the lesson skill with its tested card parts and warm voice.
 Its guide points to the workspace-owned `personal-panel/parts/lesson/` template; executable panel source is not inside the runbook's guidance skill.

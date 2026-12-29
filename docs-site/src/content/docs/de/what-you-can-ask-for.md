@@ -8,6 +8,8 @@ source:
     "874d102d02fd1a48"
   "#a-plan-before-building":
     "5e49c9f051684600"
+  "#a-big-feature":
+    "b864ab7dc685cd26"
   "#research":
     "906ba319089d713f"
   "#a-schedule":
@@ -23,7 +25,7 @@ source:
   "#a-job-kept-running":
     "cc1604b082ef3e64"
   "#the-guidance-behind-these":
-    "13640fdeeae2b303"
+    "a6e9cc2942dd41b9"
 title: Worum du bitten kannst
 description: Die Arten von Aufträgen, die dein erster Offizier und deine Crew übernehmen, mit je einem Beispiel und dem, was zurückkommt.
 ---
@@ -68,6 +70,14 @@ Eine Karte, die für oder gegen eine Änderung rät, sagt neben ihrer Empfehlung
 Bitte um einen Prototyp oder einen Entwurf, und die Karte enthält eine Vorschau, die du ausprobieren und anpassen kannst, bevor etwas gebaut wird.
 Zum Vergleichen bitte um mehrere Prototypen nebeneinander und nenne für jeden ein Modell, wenn du willst: „Zeig mir zwei Varianten der Anmeldeseite, eine von Claude und eine von Codex.“
 Dein erster Offizier plant auch von sich aus zuerst, wenn ein Auftrag unklar ist oder mehrere Bildschirme berührt.
+
+## Eine große Funktion {#a-big-feature}
+
+Bitte um etwas, das mehr als einen Merge braucht, etwa „füge eine Anmeldung mit Zustimmung zum Tracking hinzu“, und dein erster Offizier öffnet eine Aufgabe für die Funktion.
+Ein Crewmitglied befragt dich auf einer Karte, Runde für Runde, jede Frage mit empfohlener Antwort. Fakten schlägt es selbst nach.
+Drücke auf einer Frage Ctrl+Enter (⌘↵ auf dem Mac), um eine Runde zu senden, oder wähle jederzeit **Stop and write the spec**.
+Die nächste Karte ist die Spezifikation. **Accept and merge** speichert sie in deinem Repository, führt diese Datei zusammen und legt die Aufgaben in der Reihenfolge der Karte an. **Keep for later** schreibt nichts in dein Repository.
+Sag „befrag mich“, um jeden Auftrag so zu beginnen, oder „bau es einfach“, um das zu überspringen.
 
 ## Recherche {#research}
 
@@ -133,6 +143,6 @@ Siehe [Automatisierung](/de/automation/#kept-running).
 
 ## Die Leitlinien dahinter {#the-guidance-behind-these}
 
-Für manche dieser Arten folgt dein erster Offizier eingebauten Leitlinien, genannt Leitfäden: **Gängige Abläufe**, **Lektionen**, **Kleine Projekte** und **Computer aufräumen**.
+Für manche dieser Arten folgt dein erster Offizier eingebauten Leitlinien, genannt Leitfäden: **Gängige Abläufe**, **Funktionen**, **Lektionen**, **Kleine Projekte** und **Computer aufräumen**.
 Du kannst jeden lesen oder in Einstellungen → **Leitfäden** ausschalten.
 Siehe [Leitfäden](/de/runbooks/).

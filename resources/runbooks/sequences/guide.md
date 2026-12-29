@@ -63,10 +63,7 @@ it.
   checks and the pieces it truly needs; list order is not a dependency. Say for each
   dependency whether the piece needs only that piece's code, so it may start once I approve
   that piece, or needs it merged first, such as a release.
-- An idea too large for one plan step gets a parent whose goal describes the end state, as
-  it will look once reached. Every decision that can already be put into words becomes its
-  own plan step, taken one after another, each starting on my choice in the one before; the
-  card names what is still too vague to ask, and whatever I rule out of scope stays out.
+- An idea that needs more than one merge is the Features runbook's.
 
 ## feature - new work, or an ask that is not yet clear
 - The plan is the ideation plan line, relayed whole; wait for my choice.

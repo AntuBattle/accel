@@ -15,6 +15,10 @@ writes for careful changes match the no-mistakes project's own markers.
 no-mistakes is owned by Infinitary Labs, Inc.'s founder, who grants their use
 in Infinitary under LICENSE.
 
+The Features runbook's skill (resources/runbooks/features) is adapted from
+Matt Pocock's skills (https://github.com/mattpocock/skills), MIT License,
+Copyright (c) 2026 Matt Pocock; the full notice ships in THIRD-PARTY.txt beside it.
+
 This product bundles Git, the version control system (https://git-scm.com),
 as built for macOS by dugite-native (https://github.com/desktop/dugite-native):
 git 2.53.0 from the dugite-native v2.53.0-4 release, for arm64 and x86_64,

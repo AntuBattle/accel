@@ -1,13 +1,13 @@
 ---
 source:
   start:
-    "363a59988a0fbe60"
+    "8030ee17f65bc2ae"
   "#where-runbooks-live":
     "aa84e75e33b67321"
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "c2a98d4013104fb3"
+    "3371da47b96191bb"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -28,8 +28,8 @@ description: 일등항해사와 선원들이 일의 종류마다 따르는 글�
 글, 예시, 그림을 담고 있으며, 컴퓨터에서 아무것도 실행하지 않아요.
 Infinitary에는 기본 런북이 있고, 더 만들거나 추가할 수 있어요.
 
-<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="설정의 런북 항목: 기본 제공 목록에 Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs, Casual projects가 있고, 각각 짧은 설명, 보기 버튼, 켜진 스위치가 있어요." width="1168" height="618" />
-<img class="picture-light" src="/pictures/runbooks-light.webp" alt="설정의 런북 항목: 기본 제공 목록에 Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs, Casual projects가 있고, 각각 짧은 설명, 보기 버튼, 켜진 스위치가 있어요." width="1168" height="618" />
+<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="설정의 런북 항목: 기본 제공 목록에 Common workflows, Features, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs, Casual projects가 있고, 각각 짧은 설명, 보기 버튼, 켜진 스위치가 있어요." width="1168" height="618" />
+<img class="picture-light" src="/pictures/runbooks-light.webp" alt="설정의 런북 항목: 기본 제공 목록에 Common workflows, Features, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs, Casual projects가 있고, 각각 짧은 설명, 보기 버튼, 켜진 스위치가 있어요." width="1168" height="618" />
 
 ## 런북이 있는 곳 {#where-runbooks-live}
 
@@ -61,6 +61,8 @@ Infinitary에는 기본 런북이 있고, 더 만들거나 추가할 수 있어�
 **Computer cleanup**은 새로 설치했을 때만 꺼진 채로 시작하고, 전에 Infinitary를 쓰고 있었다면 쓰던 설정 그대로예요.
 
 - **Common workflows**: 일등항해사가 계획, 만들기, 고치기, 조사에 접근하는 방식이에요.
+- **기능**: 큰 요청은 인터뷰로 시작하고, 승인할 명세서와 필요한 작업이 이어져요.
+  자세한 내용은 [요청할 수 있는 일](/ko/what-you-can-ask-for/#a-big-feature).
 - **Delivery judgment**: 끌어오기 요청을 거치는 일에서, 선원이 검사와 수정을 판단하고 변경이 병합할 준비가 되었는지 판단하는 방식이에요.
 - **Testing rules**: 선원이 프로젝트를 계획하거나 바꿀 때 무엇을 테스트할지예요.
 - **Rigor levels**: 각 수준이 변경에 요구하는 것이에요: **빠르게**, **기본**, **신중하게**.
