@@ -239,8 +239,10 @@ class CardQuestionsJourney : TalkJourney() {
                 tap(By.clazz("android.widget.RadioButton").textStartsWith(if (number == 2) "The second" else "The first"))
                 foot("card-action-send", "Send answers").click()
                 requireVisible(By.res("answers-sent"), "the line saying round $number's answers went")
-                requireVisible(By.res("card-title").text(round.getString("title")), "the card after round $number's press")
                 if (number == 2) picture("send-answers-sent")
+                // The card keeps the place it was read at, which can hold its title above its view (docs/android.md, "Home").
+                CardNodes.toTop(device)
+                requireVisible(By.res("card-title").text(round.getString("title")), "the card after round $number's press")
                 if (number < 3) {
                     round = home("interview-next-round")
                     requireVisible(By.res("card-title").text(round.getString("title")), "round ${number + 1}", REACH_MS)
