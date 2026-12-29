@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "features-panel",
+      "kind": "feature",
+      "area": "tasks",
+      "title": "See every feature and its spec in one panel",
+      "body": "The Features panel lists each big feature with where it stands: interview, spec ready, building, built or kept for later, and marks the ones waiting on you. Open one to read its spec beside its tasks.",
+      "docsSite": ["what-you-can-ask-for"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

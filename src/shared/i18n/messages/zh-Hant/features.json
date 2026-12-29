@@ -1,0 +1,30 @@
+{
+  "featuresPanelBuilding": "建置中 {done}/{total}",
+  "featuresPanelBuilt": "已建置",
+  "featuresPanelCount": {
+    "plural": "count",
+    "other": "{count} 項功能"
+  },
+  "featuresPanelEmpty": "還沒有功能",
+  "featuresPanelGone": "此功能已不在清單中。",
+  "featuresPanelInterview": "訪談",
+  "featuresPanelKept": "留待以後",
+  "featuresPanelNoSpec": "還沒有規格書。訪談結束時會寫好。",
+  "featuresPanelNoTasks": "還沒有任務",
+  "featuresPanelOnCard": "規格書檔案還不在預設分支上。在此之前，規格書在它的卡片上。",
+  "featuresPanelOpenSpecCard": "開啟規格書卡片",
+  "featuresPanelSpec": "規格書",
+  "featuresPanelSpecReady": "規格書已就緒",
+  "featuresPanelTaskDone": "已完成",
+  "featuresPanelTaskOpen": "未完成",
+  "featuresPanelTasks": "任務",
+  "featuresPanelTitle": "功能開發",
+  "featuresPanelTooLarge": "規格書檔案太長，無法在這裡顯示。",
+  "featuresPanelWaiting": "等你處理",
+  "featuresPanelWaitingCount": {
+    "plural": "count",
+    "other": "{count} 項等你處理"
+  },
+  "featuresReadWords": "你的功能及其狀態",
+  "featuresSpecReadWords": "某項功能的規格書"
+}

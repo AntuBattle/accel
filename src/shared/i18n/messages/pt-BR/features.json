@@ -1,0 +1,34 @@
+{
+  "featuresPanelBuilding": "Construindo {done} de {total}",
+  "featuresPanelBuilt": "Construída",
+  "featuresPanelCount": {
+    "plural": "count",
+    "one": "{count} funcionalidade",
+    "many": "{count} funcionalidades",
+    "other": "{count} funcionalidades"
+  },
+  "featuresPanelEmpty": "Ainda não há funcionalidades",
+  "featuresPanelGone": "Esta funcionalidade não está mais na lista.",
+  "featuresPanelInterview": "Entrevista",
+  "featuresPanelKept": "Guardada para depois",
+  "featuresPanelNoSpec": "Ainda não há especificação. Ela é escrita quando a entrevista termina.",
+  "featuresPanelNoTasks": "Ainda não há tarefas",
+  "featuresPanelOnCard": "O arquivo da especificação ainda não está no branch padrão. Até lá, a especificação está no cartão dela.",
+  "featuresPanelOpenSpecCard": "Abrir o cartão da especificação",
+  "featuresPanelSpec": "Especificação",
+  "featuresPanelSpecReady": "Especificação pronta",
+  "featuresPanelTaskDone": "Concluída",
+  "featuresPanelTaskOpen": "Não concluída",
+  "featuresPanelTasks": "Tarefas",
+  "featuresPanelTitle": "Funcionalidades",
+  "featuresPanelTooLarge": "O arquivo da especificação é longo demais para ser mostrado aqui.",
+  "featuresPanelWaiting": "Aguardando você",
+  "featuresPanelWaitingCount": {
+    "plural": "count",
+    "one": "{count} aguardando você",
+    "many": "{count} aguardando você",
+    "other": "{count} aguardando você"
+  },
+  "featuresReadWords": "suas funcionalidades e o estado delas",
+  "featuresSpecReadWords": "a especificação de uma funcionalidade"
+}

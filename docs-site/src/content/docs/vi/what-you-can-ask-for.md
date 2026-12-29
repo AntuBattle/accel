@@ -9,7 +9,7 @@ source:
   "#a-plan-before-building":
     "5e49c9f051684600"
   "#a-big-feature":
-    "b864ab7dc685cd26"
+    "80cd34754eaf0393"
   "#research":
     "906ba319089d713f"
   "#a-schedule":
@@ -77,6 +77,7 @@ Hãy yêu cầu một việc cần nhiều hơn một lần hợp nhất, chẳn
 Một thủy thủ phỏng vấn bạn trên một thẻ, mỗi lần một lượt câu hỏi, câu nào cũng có câu trả lời gợi ý. Thủy thủ tự tra cứu các sự kiện.
 Nhấn Ctrl+Enter (⌘↵ trên Mac) tại một câu hỏi để gửi lượt đó, hoặc chọn **Stop and write the spec** bất cứ lúc nào.
 Thẻ tiếp theo là bản đặc tả. **Accept and merge** lưu nó vào kho mã, hợp nhất tệp đó và tạo các tác vụ theo thứ tự trên thẻ. **Keep for later** không ghi gì vào kho mã.
+Bảng **Tính năng** liệt kê từng tính năng và tiến độ của nó: **Phỏng vấn**, **Bản đặc tả đã sẵn sàng**, **Đang xây dựng** n/m, **Đã xây dựng** hoặc **Để dành sau**, và đánh dấu những tính năng đang chờ bạn. Nhấn vào một tính năng để đọc bản đặc tả bên cạnh các tác vụ của nó.
 Nói “phỏng vấn tôi” để bắt đầu theo cách này với bất kỳ yêu cầu nào, hoặc “cứ làm luôn” để bỏ qua.
 
 ## Nghiên cứu {#research}

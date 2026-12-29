@@ -36,6 +36,7 @@ export const WARM_TABLE_COLUMNS = {
   cards: "rowid",
   card_messages: "rowid",
   task_placement_requests: "value_json",
+  task_contracts: "value_json",
 } as const;
 
 export type WarmableTable = keyof typeof WARM_TABLE_COLUMNS;
@@ -386,6 +387,11 @@ export const QUERY_INDEXES: readonly QueryIndexDefinition[] = [
     name: "task_placement_requests_side_effect",
     table: "task_placement_requests",
     sql: "CREATE INDEX task_placement_requests_side_effect ON task_placement_requests (json_type(value_json, '$.side_effect'))",
+  },
+  {
+    name: "task_contracts_spec_path",
+    table: "task_contracts",
+    sql: "CREATE INDEX task_contracts_spec_path ON task_contracts (json_type(value_json, '$.spec_path'))",
   },
 ];
 

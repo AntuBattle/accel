@@ -317,6 +317,12 @@ export const READ_WORDS: Record<string, string> = {
   get "batches.list"() {
     return m.batchesReadWords();
   },
+  get "features.list"() {
+    return m.featuresReadWords();
+  },
+  get "features.spec"() {
+    return m.featuresSpecReadWords();
+  },
   "knowledge.collections": "what your crew learned, counted by collection",
   "knowledge.graph": "how the ideas your crew learned connect",
   "knowledge.concepts": "the ideas your crew learned",

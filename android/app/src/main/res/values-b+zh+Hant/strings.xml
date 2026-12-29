@@ -1442,6 +1442,8 @@
     <string name="commandPanelBatchesPanelStartNowWords">批次, 開始, 立即, 提前, 組成</string>
     <string name="commandPanelBatchesPanelStop">停止開啟的批次</string>
     <string name="commandPanelBatchesPanelStopWords">批次, 停止, 關閉, 取消</string>
+    <string name="commandPanelFeaturesPanelOpen">顯示你的功能</string>
+    <string name="commandPanelFeaturesPanelOpenWords">功能, 規格書, 訪談, 計畫, 設計</string>
     <string name="commandPanelKnowledgeOpen">開啟知識</string>
     <string name="commandPanelKnowledgeOpenWords">概念, 發現, 圖譜, 學到, 證據, 指引, 筆記</string>
     <string name="commandPanelNowBoard">開啟任務看板</string>
@@ -2072,6 +2074,32 @@
     <string name="displayXvfbSaid">Xvfb 提示：%1$s</string>
     <string name="displayXvfbSilent">Xvfb 停止了，沒有說明原因。</string>
     <string name="displayXvfbSlow">Accel 停止等待時，Xvfb 仍在啟動。</string>
+    <string name="featuresPanelBuilding">建置中 %1$s/%2$s</string>
+    <string name="featuresPanelBuilt">已建置</string>
+    <plurals name="featuresPanelCount">
+        <item quantity="other">%1$s 項功能</item>
+    </plurals>
+    <string name="featuresPanelEmpty">還沒有功能</string>
+    <string name="featuresPanelGone">此功能已不在清單中。</string>
+    <string name="featuresPanelInterview">訪談</string>
+    <string name="featuresPanelKept">留待以後</string>
+    <string name="featuresPanelNoSpec">還沒有規格書。訪談結束時會寫好。</string>
+    <string name="featuresPanelNoTasks">還沒有任務</string>
+    <string name="featuresPanelOnCard">規格書檔案還不在預設分支上。在此之前，規格書在它的卡片上。</string>
+    <string name="featuresPanelOpenSpecCard">開啟規格書卡片</string>
+    <string name="featuresPanelSpec">規格書</string>
+    <string name="featuresPanelSpecReady">規格書已就緒</string>
+    <string name="featuresPanelTaskDone">已完成</string>
+    <string name="featuresPanelTaskOpen">未完成</string>
+    <string name="featuresPanelTasks">任務</string>
+    <string name="featuresPanelTitle">功能開發</string>
+    <string name="featuresPanelTooLarge">規格書檔案太長，無法在這裡顯示。</string>
+    <string name="featuresPanelWaiting">等你處理</string>
+    <plurals name="featuresPanelWaitingCount">
+        <item quantity="other">%1$s 項等你處理</item>
+    </plurals>
+    <string name="featuresReadWords">你的功能及其狀態</string>
+    <string name="featuresSpecReadWords">某項功能的規格書</string>
     <string name="feedAddRefusedNowhere">無法新增「%1$s」：你所在組織的政策不允許從任何位置新增作業手冊和面板。</string>
     <string name="feedAddRefusedSources">無法新增「%2$s」：你所在組織的政策只允許從 %1$s 新增作業手冊和面板。</string>
     <string name="feedAddRefusedUnreadable">無法新增「%1$s」：無法讀取你所在組織政策的某個來源，因此無法從任何位置新增作業手冊或面板。</string>
@@ -6738,6 +6766,7 @@
     <string name="settingsRunbookDeliveryName">交付判斷</string>
     <string name="settingsRunbookFeaturesDescription">大型需求先進行訪談，接著是由你核准的規格書和所需任務。</string>
     <string name="settingsRunbookFeaturesName">功能開發</string>
+    <string name="settingsRunbookFeaturesPanel">功能開發</string>
     <string name="settingsRunbookFeedbackDescription">把 /feedback 變成發給 Accel 製作者的議題，發布前由你審閱。</string>
     <string name="settingsRunbookFeedbackName">意見回饋</string>
     <string name="settingsRunbookFormalVerificationDescription">用機器在大量情形中檢查一次變更定下的、必須在每種情形下都成立的每條規則。實驗性。</string>

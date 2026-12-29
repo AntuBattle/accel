@@ -1,0 +1,36 @@
+{
+  "featuresPanelBuilding": "Сборка: {done} из {total}",
+  "featuresPanelBuilt": "Собрана",
+  "featuresPanelCount": {
+    "plural": "count",
+    "one": "{count} функция",
+    "few": "{count} функции",
+    "many": "{count} функций",
+    "other": "{count} функции"
+  },
+  "featuresPanelEmpty": "Функций пока нет",
+  "featuresPanelGone": "Этой функции больше нет в списке.",
+  "featuresPanelInterview": "Интервью",
+  "featuresPanelKept": "Отложена",
+  "featuresPanelNoSpec": "Спецификации пока нет. Она пишется, когда интервью заканчивается.",
+  "featuresPanelNoTasks": "Задач пока нет",
+  "featuresPanelOnCard": "Файла спецификации ещё нет в основной ветке. Пока что спецификация на своей карточке.",
+  "featuresPanelOpenSpecCard": "Открыть карточку спецификации",
+  "featuresPanelSpec": "Спецификация",
+  "featuresPanelSpecReady": "Спецификация готова",
+  "featuresPanelTaskDone": "Готово",
+  "featuresPanelTaskOpen": "Не готово",
+  "featuresPanelTasks": "Задачи",
+  "featuresPanelTitle": "Функции",
+  "featuresPanelTooLarge": "Файл спецификации слишком длинный, чтобы показать его здесь.",
+  "featuresPanelWaiting": "Ждёт вас",
+  "featuresPanelWaitingCount": {
+    "plural": "count",
+    "one": "{count} ждёт вас",
+    "few": "{count} ждут вас",
+    "many": "{count} ждут вас",
+    "other": "{count} ждут вас"
+  },
+  "featuresReadWords": "ваши функции и их состояние",
+  "featuresSpecReadWords": "спецификацию функции"
+}

@@ -1503,6 +1503,46 @@
       <string>%1$ld проекта</string>
     </dict>
   </dict>
+  <key>featuresPanelCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld функция</string>
+      <key>few</key>
+      <string>%1$ld функции</string>
+      <key>many</key>
+      <string>%1$ld функций</string>
+      <key>other</key>
+      <string>%1$ld функции</string>
+    </dict>
+  </dict>
+  <key>featuresPanelWaitingCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld ждёт вас</string>
+      <key>few</key>
+      <string>%1$ld ждут вас</string>
+      <key>many</key>
+      <string>%1$ld ждут вас</string>
+      <key>other</key>
+      <string>%1$ld ждут вас</string>
+    </dict>
+  </dict>
   <key>feedBatchFormedMany</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

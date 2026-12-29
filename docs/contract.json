@@ -14969,6 +14969,200 @@
         ]
       }
     },
+    "inf:features:list": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "projectId": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "interview",
+                    "spec_ready",
+                    "building",
+                    "built",
+                    "kept"
+                  ]
+                },
+                "done": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "total": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "tasks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "key": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "open",
+                          "active",
+                          "done",
+                          "dropped"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "key",
+                      "title",
+                      "status"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "key",
+                "title",
+                "projectId",
+                "path",
+                "state",
+                "tasks"
+              ]
+            }
+          }
+        },
+        "required": [
+          "features"
+        ]
+      }
+    },
+    "inf:features:spec": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "const": "file"
+              },
+              "path": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "source",
+              "path",
+              "text"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "const": "card"
+              },
+              "path": {
+                "type": "string"
+              },
+              "cardId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "source",
+              "path",
+              "cardId"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "const": "large"
+              },
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "source",
+              "path"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "const": "none"
+              },
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "source",
+              "path"
+            ]
+          }
+        ]
+      }
+    },
     "inf:repos:folder": {
       "effect": "read",
       "reach": "views",
@@ -136830,6 +137024,8 @@
                       "automation.list",
                       "automation.kept",
                       "batches.list",
+                      "features.list",
+                      "features.spec",
                       "knowledge.collections",
                       "knowledge.graph",
                       "knowledge.concepts",
@@ -137518,6 +137714,8 @@
                       "automation.list",
                       "automation.kept",
                       "batches.list",
+                      "features.list",
+                      "features.spec",
                       "knowledge.collections",
                       "knowledge.graph",
                       "knowledge.concepts",
@@ -138335,6 +138533,8 @@
                       "automation.list",
                       "automation.kept",
                       "batches.list",
+                      "features.list",
+                      "features.spec",
                       "knowledge.collections",
                       "knowledge.graph",
                       "knowledge.concepts",
@@ -170939,6 +171139,8 @@
                       "automation.list",
                       "automation.kept",
                       "batches.list",
+                      "features.list",
+                      "features.spec",
                       "knowledge.collections",
                       "knowledge.graph",
                       "knowledge.concepts",
@@ -171627,6 +171829,8 @@
                       "automation.list",
                       "automation.kept",
                       "batches.list",
+                      "features.list",
+                      "features.spec",
                       "knowledge.collections",
                       "knowledge.graph",
                       "knowledge.concepts",
@@ -172304,6 +172508,8 @@
                       "automation.list",
                       "automation.kept",
                       "batches.list",
+                      "features.list",
+                      "features.spec",
                       "knowledge.collections",
                       "knowledge.graph",
                       "knowledge.concepts",

@@ -1442,6 +1442,8 @@
     <string name="commandPanelBatchesPanelStartNowWords">一括, 開始, 今すぐ, 早め, 作成</string>
     <string name="commandPanelBatchesPanelStop">開いている一括プルリクエストを停止</string>
     <string name="commandPanelBatchesPanelStopWords">一括, 停止, 閉じる, 取り消し</string>
+    <string name="commandPanelFeaturesPanelOpen">機能を表示</string>
+    <string name="commandPanelFeaturesPanelOpenWords">機能, 仕様書, 聞き取り, 計画, 設計</string>
     <string name="commandPanelKnowledgeOpen">ナレッジを開く</string>
     <string name="commandPanelKnowledgeOpenWords">概念, 知見, グラフ, 学んだこと, 根拠, 方針, ノート</string>
     <string name="commandPanelNowBoard">タスクボードを開く</string>
@@ -2072,6 +2074,32 @@
     <string name="displayXvfbSaid">Xvfb のメッセージ: %1$s</string>
     <string name="displayXvfbSilent">Xvfb は理由を示さずに停止しました。</string>
     <string name="displayXvfbSlow">Accel が待つのをやめた時点で、Xvfb はまだ起動中でした。</string>
+    <string name="featuresPanelBuilding">作成中 %2$s件中%1$s件</string>
+    <string name="featuresPanelBuilt">作成済み</string>
+    <plurals name="featuresPanelCount">
+        <item quantity="other">機能%1$s件</item>
+    </plurals>
+    <string name="featuresPanelEmpty">機能はまだありません</string>
+    <string name="featuresPanelGone">この機能は一覧にありません。</string>
+    <string name="featuresPanelInterview">聞き取り</string>
+    <string name="featuresPanelKept">後で対応</string>
+    <string name="featuresPanelNoSpec">仕様書はまだありません。聞き取りが終わると作成されます。</string>
+    <string name="featuresPanelNoTasks">タスクはまだありません</string>
+    <string name="featuresPanelOnCard">仕様書ファイルはまだデフォルトブランチにありません。それまでは仕様書はカードにあります。</string>
+    <string name="featuresPanelOpenSpecCard">仕様書のカードを開く</string>
+    <string name="featuresPanelSpec">仕様書</string>
+    <string name="featuresPanelSpecReady">仕様書の準備完了</string>
+    <string name="featuresPanelTaskDone">完了</string>
+    <string name="featuresPanelTaskOpen">未完了</string>
+    <string name="featuresPanelTasks">タスク</string>
+    <string name="featuresPanelTitle">機能開発</string>
+    <string name="featuresPanelTooLarge">仕様書ファイルは長すぎてここに表示できません。</string>
+    <string name="featuresPanelWaiting">あなた待ち</string>
+    <plurals name="featuresPanelWaitingCount">
+        <item quantity="other">あなた待ち%1$s件</item>
+    </plurals>
+    <string name="featuresReadWords">あなたの機能とその状態</string>
+    <string name="featuresSpecReadWords">機能の仕様書</string>
     <string name="feedAddRefusedNowhere">「%1$s」を追加できませんでした：組織のポリシーで、ランブックとパネルはどこからも追加できません。</string>
     <string name="feedAddRefusedSources">「%2$s」を追加できませんでした：組織のポリシーで、ランブックとパネルは %1$s からのみ追加できます。</string>
     <string name="feedAddRefusedUnreadable">「%1$s」を追加できませんでした：組織のポリシーのソースを読み取れないため、ランブックもパネルもどこからも追加できません。</string>
@@ -6738,6 +6766,7 @@
     <string name="settingsRunbookDeliveryName">届け方の判断</string>
     <string name="settingsRunbookFeaturesDescription">大きな依頼はまず聞き取りから始まり、承認する仕様書と必要なタスクが続きます。</string>
     <string name="settingsRunbookFeaturesName">機能開発</string>
+    <string name="settingsRunbookFeaturesPanel">機能開発</string>
     <string name="settingsRunbookFeedbackDescription">/feedback を Accel の作り手への Issue にし、公開前にあなたが確認します。</string>
     <string name="settingsRunbookFeedbackName">フィードバック</string>
     <string name="settingsRunbookFormalVerificationDescription">変更が定める、どの場合にも成り立つべき規則を、機械で多くの場合にわたって確かめます。試験的な機能です。</string>

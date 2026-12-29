@@ -1316,6 +1316,8 @@ public enum PhoneMessages {
     public static func `commandPanelBatchesPanelStartNowWords`() -> String { PhoneWords.format("commandPanelBatchesPanelStartNowWords", []) }
     public static func `commandPanelBatchesPanelStop`() -> String { PhoneWords.format("commandPanelBatchesPanelStop", []) }
     public static func `commandPanelBatchesPanelStopWords`() -> String { PhoneWords.format("commandPanelBatchesPanelStopWords", []) }
+    public static func `commandPanelFeaturesPanelOpen`() -> String { PhoneWords.format("commandPanelFeaturesPanelOpen", []) }
+    public static func `commandPanelFeaturesPanelOpenWords`() -> String { PhoneWords.format("commandPanelFeaturesPanelOpenWords", []) }
     public static func `commandPanelKnowledgeOpen`() -> String { PhoneWords.format("commandPanelKnowledgeOpen", []) }
     public static func `commandPanelKnowledgeOpenWords`() -> String { PhoneWords.format("commandPanelKnowledgeOpenWords", []) }
     public static func `commandPanelNowBoard`() -> String { PhoneWords.format("commandPanelNowBoard", []) }
@@ -1924,6 +1926,28 @@ public enum PhoneMessages {
     public static func `displayXvfbSaid`(`said`: String) -> String { PhoneWords.format("displayXvfbSaid", [`said`]) }
     public static func `displayXvfbSilent`() -> String { PhoneWords.format("displayXvfbSilent", []) }
     public static func `displayXvfbSlow`() -> String { PhoneWords.format("displayXvfbSlow", []) }
+    public static func `featuresPanelBuilding`(`done`: String, `total`: String) -> String { PhoneWords.format("featuresPanelBuilding", [`done`, `total`]) }
+    public static func `featuresPanelBuilt`() -> String { PhoneWords.format("featuresPanelBuilt", []) }
+    public static func `featuresPanelCount`(`count`: Int) -> String { PhoneWords.format("featuresPanelCount", [`count`]) }
+    public static func `featuresPanelEmpty`() -> String { PhoneWords.format("featuresPanelEmpty", []) }
+    public static func `featuresPanelGone`() -> String { PhoneWords.format("featuresPanelGone", []) }
+    public static func `featuresPanelInterview`() -> String { PhoneWords.format("featuresPanelInterview", []) }
+    public static func `featuresPanelKept`() -> String { PhoneWords.format("featuresPanelKept", []) }
+    public static func `featuresPanelNoSpec`() -> String { PhoneWords.format("featuresPanelNoSpec", []) }
+    public static func `featuresPanelNoTasks`() -> String { PhoneWords.format("featuresPanelNoTasks", []) }
+    public static func `featuresPanelOnCard`() -> String { PhoneWords.format("featuresPanelOnCard", []) }
+    public static func `featuresPanelOpenSpecCard`() -> String { PhoneWords.format("featuresPanelOpenSpecCard", []) }
+    public static func `featuresPanelSpec`() -> String { PhoneWords.format("featuresPanelSpec", []) }
+    public static func `featuresPanelSpecReady`() -> String { PhoneWords.format("featuresPanelSpecReady", []) }
+    public static func `featuresPanelTaskDone`() -> String { PhoneWords.format("featuresPanelTaskDone", []) }
+    public static func `featuresPanelTaskOpen`() -> String { PhoneWords.format("featuresPanelTaskOpen", []) }
+    public static func `featuresPanelTasks`() -> String { PhoneWords.format("featuresPanelTasks", []) }
+    public static func `featuresPanelTitle`() -> String { PhoneWords.format("featuresPanelTitle", []) }
+    public static func `featuresPanelTooLarge`() -> String { PhoneWords.format("featuresPanelTooLarge", []) }
+    public static func `featuresPanelWaiting`() -> String { PhoneWords.format("featuresPanelWaiting", []) }
+    public static func `featuresPanelWaitingCount`(`count`: Int) -> String { PhoneWords.format("featuresPanelWaitingCount", [`count`]) }
+    public static func `featuresReadWords`() -> String { PhoneWords.format("featuresReadWords", []) }
+    public static func `featuresSpecReadWords`() -> String { PhoneWords.format("featuresSpecReadWords", []) }
     public static func `feedAddRefusedNowhere`(`title`: String) -> String { PhoneWords.format("feedAddRefusedNowhere", [`title`]) }
     public static func `feedAddRefusedSources`(`entries`: String, `title`: String) -> String { PhoneWords.format("feedAddRefusedSources", [`entries`, `title`]) }
     public static func `feedAddRefusedUnreadable`(`title`: String) -> String { PhoneWords.format("feedAddRefusedUnreadable", [`title`]) }
@@ -6286,6 +6310,7 @@ public enum PhoneMessages {
     public static func `settingsRunbookDeliveryName`() -> String { PhoneWords.format("settingsRunbookDeliveryName", []) }
     public static func `settingsRunbookFeaturesDescription`() -> String { PhoneWords.format("settingsRunbookFeaturesDescription", []) }
     public static func `settingsRunbookFeaturesName`() -> String { PhoneWords.format("settingsRunbookFeaturesName", []) }
+    public static func `settingsRunbookFeaturesPanel`() -> String { PhoneWords.format("settingsRunbookFeaturesPanel", []) }
     public static func `settingsRunbookFeedbackDescription`() -> String { PhoneWords.format("settingsRunbookFeedbackDescription", []) }
     public static func `settingsRunbookFeedbackName`() -> String { PhoneWords.format("settingsRunbookFeedbackName", []) }
     public static func `settingsRunbookFormalVerificationDescription`() -> String { PhoneWords.format("settingsRunbookFormalVerificationDescription", []) }
@@ -9046,6 +9071,8 @@ extension PhoneWords {
         "commandPanelBatchesPanelStartNowWords": [],
         "commandPanelBatchesPanelStop": [],
         "commandPanelBatchesPanelStopWords": [],
+        "commandPanelFeaturesPanelOpen": [],
+        "commandPanelFeaturesPanelOpenWords": [],
         "commandPanelKnowledgeOpen": [],
         "commandPanelKnowledgeOpenWords": [],
         "commandPanelNowBoard": [],
@@ -9654,6 +9681,28 @@ extension PhoneWords {
         "displayXvfbSaid": ["said"],
         "displayXvfbSilent": [],
         "displayXvfbSlow": [],
+        "featuresPanelBuilding": ["done", "total"],
+        "featuresPanelBuilt": [],
+        "featuresPanelCount": ["count"],
+        "featuresPanelEmpty": [],
+        "featuresPanelGone": [],
+        "featuresPanelInterview": [],
+        "featuresPanelKept": [],
+        "featuresPanelNoSpec": [],
+        "featuresPanelNoTasks": [],
+        "featuresPanelOnCard": [],
+        "featuresPanelOpenSpecCard": [],
+        "featuresPanelSpec": [],
+        "featuresPanelSpecReady": [],
+        "featuresPanelTaskDone": [],
+        "featuresPanelTaskOpen": [],
+        "featuresPanelTasks": [],
+        "featuresPanelTitle": [],
+        "featuresPanelTooLarge": [],
+        "featuresPanelWaiting": [],
+        "featuresPanelWaitingCount": ["count"],
+        "featuresReadWords": [],
+        "featuresSpecReadWords": [],
         "feedAddRefusedNowhere": ["title"],
         "feedAddRefusedSources": ["entries", "title"],
         "feedAddRefusedUnreadable": ["title"],
@@ -14016,6 +14065,7 @@ extension PhoneWords {
         "settingsRunbookDeliveryName": [],
         "settingsRunbookFeaturesDescription": [],
         "settingsRunbookFeaturesName": [],
+        "settingsRunbookFeaturesPanel": [],
         "settingsRunbookFeedbackDescription": [],
         "settingsRunbookFeedbackName": [],
         "settingsRunbookFormalVerificationDescription": [],
@@ -15538,6 +15588,8 @@ extension PhoneWords {
         "devicesMoveStepAboutFiles": "count",
         "devicesMoveStepFiles": "count",
         "devicesMoveStepProjectCount": "count",
+        "featuresPanelCount": "count",
+        "featuresPanelWaitingCount": "count",
         "feedBatchFormedMany": "count",
         "feedBatchMergedMany": "count",
         "feedComputerCopiesKept": "count",

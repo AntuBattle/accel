@@ -1353,6 +1353,42 @@
       <string>%1$ld projets</string>
     </dict>
   </dict>
+  <key>featuresPanelCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld fonctionnalité</string>
+      <key>many</key>
+      <string>%1$ld fonctionnalités</string>
+      <key>other</key>
+      <string>%1$ld fonctionnalités</string>
+    </dict>
+  </dict>
+  <key>featuresPanelWaitingCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld en attente de vous</string>
+      <key>many</key>
+      <string>%1$ld en attente de vous</string>
+      <key>other</key>
+      <string>%1$ld en attente de vous</string>
+    </dict>
+  </dict>
   <key>feedBatchFormedMany</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

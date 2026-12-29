@@ -67,6 +67,7 @@ export const BUILTIN_FRAME_PANELS = [
   "knowledge",
   "now",
   "batches-panel",
+  "features-panel",
 ] as const;
 export type BuiltinFramePanel = (typeof BUILTIN_FRAME_PANELS)[number];
 
@@ -80,6 +81,7 @@ export const RUNBOOK_FRAME_PANELS: Readonly<
   Partial<Record<BuiltinFramePanel, { runbook: string; folder: string }>>
 > = {
   "batches-panel": { runbook: "batches", folder: "panel" },
+  "features-panel": { runbook: "features", folder: "panel" },
 };
 
 /** Where an app panel's folder is in the project: `src/panels/<id>/`, or its runbook's folder. */

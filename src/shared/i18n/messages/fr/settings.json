@@ -1888,6 +1888,7 @@
   "settingsRunbookDeliveryName": "Jugement de livraison",
   "settingsRunbookFeaturesDescription": "Les grandes demandes commencent par un entretien, puis viennent une spécification à approuver et les tâches nécessaires.",
   "settingsRunbookFeaturesName": "Fonctionnalités",
+  "settingsRunbookFeaturesPanel": "Fonctionnalités",
   "settingsRunbookFeedbackDescription": "Transforme /feedback en un ticket pour l’auteur d’Accel, que vous relisez avant sa publication.",
   "settingsRunbookFeedbackName": "Avis",
   "settingsRunbookFormalVerificationDescription": "Vérifiez par machine, sur de nombreux cas, chaque règle qu’un changement établit et qui doit tenir dans tous les cas. Expérimental.",

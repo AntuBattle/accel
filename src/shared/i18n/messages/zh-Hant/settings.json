@@ -1816,6 +1816,7 @@
   "settingsRunbookDeliveryName": "交付判斷",
   "settingsRunbookFeaturesDescription": "大型需求先進行訪談，接著是由你核准的規格書和所需任務。",
   "settingsRunbookFeaturesName": "功能開發",
+  "settingsRunbookFeaturesPanel": "功能開發",
   "settingsRunbookFeedbackDescription": "把 /feedback 變成發給 Accel 製作者的議題，發布前由你審閱。",
   "settingsRunbookFeedbackName": "意見回饋",
   "settingsRunbookFormalVerificationDescription": "用機器在大量情形中檢查一次變更定下的、必須在每種情形下都成立的每條規則。實驗性。",

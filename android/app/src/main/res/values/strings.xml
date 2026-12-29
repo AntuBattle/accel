@@ -1506,6 +1506,8 @@
     <string name="commandPanelBatchesPanelStartNowWords">batch, start, now, early, form</string>
     <string name="commandPanelBatchesPanelStop">Stop the open batch</string>
     <string name="commandPanelBatchesPanelStopWords">batch, stop, close, cancel</string>
+    <string name="commandPanelFeaturesPanelOpen">Show your features</string>
+    <string name="commandPanelFeaturesPanelOpenWords">feature, spec, interview, plan, design</string>
     <string name="commandPanelKnowledgeOpen">Open Knowledge</string>
     <string name="commandPanelKnowledgeOpenWords">concepts, findings, graph, learned, evidence, directions, notes</string>
     <string name="commandPanelNowBoard">Open task board</string>
@@ -2147,6 +2149,34 @@
     <string name="displayXvfbSaid">Xvfb said: %1$s</string>
     <string name="displayXvfbSilent">Xvfb stopped without saying why.</string>
     <string name="displayXvfbSlow">Xvfb was still starting when Accel stopped waiting for it.</string>
+    <string name="featuresPanelBuilding">Building %1$s of %2$s</string>
+    <string name="featuresPanelBuilt">Built</string>
+    <plurals name="featuresPanelCount">
+        <item quantity="one">%1$s feature</item>
+        <item quantity="other">%1$s features</item>
+    </plurals>
+    <string name="featuresPanelEmpty">No features yet</string>
+    <string name="featuresPanelGone">This feature is no longer listed.</string>
+    <string name="featuresPanelInterview">Interview</string>
+    <string name="featuresPanelKept">Kept for later</string>
+    <string name="featuresPanelNoSpec">No spec yet. It is written when the interview ends.</string>
+    <string name="featuresPanelNoTasks">No tasks yet</string>
+    <string name="featuresPanelOnCard">The spec file is not on the default branch yet. Until it is, the spec is on its card.</string>
+    <string name="featuresPanelOpenSpecCard">Open the spec card</string>
+    <string name="featuresPanelSpec">Spec</string>
+    <string name="featuresPanelSpecReady">Spec ready</string>
+    <string name="featuresPanelTaskDone">Done</string>
+    <string name="featuresPanelTaskOpen">Not done</string>
+    <string name="featuresPanelTasks">Tasks</string>
+    <string name="featuresPanelTitle">Features</string>
+    <string name="featuresPanelTooLarge">The spec file is too long to show here.</string>
+    <string name="featuresPanelWaiting">Waiting on you</string>
+    <plurals name="featuresPanelWaitingCount">
+        <item quantity="one">%1$s waiting on you</item>
+        <item quantity="other">%1$s waiting on you</item>
+    </plurals>
+    <string name="featuresReadWords">your features and their state</string>
+    <string name="featuresSpecReadWords">the spec of a feature</string>
     <string name="feedAddRefusedNowhere">Could not add \"%1$s\": your organization\'s policy allows adding runbooks and panels from nowhere.</string>
     <string name="feedAddRefusedSources">Could not add \"%2$s\": your organization\'s policy allows adding runbooks and panels only from %1$s.</string>
     <string name="feedAddRefusedUnreadable">Could not add \"%1$s\": a source of your organization\'s policy could not be read, so no runbook or panel can be added from anywhere.</string>
@@ -6965,6 +6995,7 @@
     <string name="settingsRunbookDeliveryName">Delivery judgment</string>
     <string name="settingsRunbookFeaturesDescription">Big asks start with an interview, then a spec you approve and the tasks it needs.</string>
     <string name="settingsRunbookFeaturesName">Features</string>
+    <string name="settingsRunbookFeaturesPanel">Features</string>
     <string name="settingsRunbookFeedbackDescription">Turns /feedback into an issue for Accel\'s maker that you review before it is published.</string>
     <string name="settingsRunbookFeedbackName">Feedback</string>
     <string name="settingsRunbookFormalVerificationDescription">Check by machine, across many cases, each rule a change makes that must hold in every case. Experimental.</string>

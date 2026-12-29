@@ -163,6 +163,8 @@
   "commandPanelBatchesPanelStartNowWords": "批次, 開始, 立即, 提前, 組成",
   "commandPanelBatchesPanelStop": "停止開啟的批次",
   "commandPanelBatchesPanelStopWords": "批次, 停止, 關閉, 取消",
+  "commandPanelFeaturesPanelOpen": "顯示你的功能",
+  "commandPanelFeaturesPanelOpenWords": "功能, 規格書, 訪談, 計畫, 設計",
   "commandPanelKnowledgeOpen": "開啟知識",
   "commandPanelKnowledgeOpenWords": "概念, 發現, 圖譜, 學到, 證據, 指引, 筆記",
   "commandPanelNowBoard": "開啟任務看板",

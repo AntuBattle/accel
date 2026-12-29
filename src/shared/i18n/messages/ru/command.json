@@ -163,6 +163,8 @@
   "commandPanelBatchesPanelStartNowWords": "пакет, запустить, сейчас, раньше, собрать",
   "commandPanelBatchesPanelStop": "Остановить открытый пакет",
   "commandPanelBatchesPanelStopWords": "пакет, остановить, закрыть, отменить",
+  "commandPanelFeaturesPanelOpen": "Показать ваши функции",
+  "commandPanelFeaturesPanelOpenWords": "функция, спецификация, интервью, план, дизайн",
   "commandPanelKnowledgeOpen": "Открыть Знания",
   "commandPanelKnowledgeOpenWords": "понятия, выводы, граф, изученное, свидетельства, указания, заметки",
   "commandPanelNowBoard": "Открыть доску задач",

@@ -1570,6 +1570,8 @@
     <string name="commandPanelBatchesPanelStartNowWords">lote, começar, agora, cedo, formar</string>
     <string name="commandPanelBatchesPanelStop">Parar o lote aberto</string>
     <string name="commandPanelBatchesPanelStopWords">lote, parar, fechar, cancelar</string>
+    <string name="commandPanelFeaturesPanelOpen">Mostrar suas funcionalidades</string>
+    <string name="commandPanelFeaturesPanelOpenWords">funcionalidade, especificação, entrevista, plano, design</string>
     <string name="commandPanelKnowledgeOpen">Abrir Conhecimento</string>
     <string name="commandPanelKnowledgeOpenWords">conceitos, constatações, grafo, aprendido, evidências, diretrizes, notas</string>
     <string name="commandPanelNowBoard">Abrir o quadro de tarefas</string>
@@ -2222,6 +2224,36 @@
     <string name="displayXvfbSaid">O Xvfb disse: %1$s</string>
     <string name="displayXvfbSilent">O Xvfb parou sem dizer por quê.</string>
     <string name="displayXvfbSlow">O Xvfb ainda estava iniciando quando o Accel parou de esperar por ele.</string>
+    <string name="featuresPanelBuilding">Construindo %1$s de %2$s</string>
+    <string name="featuresPanelBuilt">Construída</string>
+    <plurals name="featuresPanelCount">
+        <item quantity="one">%1$s funcionalidade</item>
+        <item quantity="many">%1$s funcionalidades</item>
+        <item quantity="other">%1$s funcionalidades</item>
+    </plurals>
+    <string name="featuresPanelEmpty">Ainda não há funcionalidades</string>
+    <string name="featuresPanelGone">Esta funcionalidade não está mais na lista.</string>
+    <string name="featuresPanelInterview">Entrevista</string>
+    <string name="featuresPanelKept">Guardada para depois</string>
+    <string name="featuresPanelNoSpec">Ainda não há especificação. Ela é escrita quando a entrevista termina.</string>
+    <string name="featuresPanelNoTasks">Ainda não há tarefas</string>
+    <string name="featuresPanelOnCard">O arquivo da especificação ainda não está no branch padrão. Até lá, a especificação está no cartão dela.</string>
+    <string name="featuresPanelOpenSpecCard">Abrir o cartão da especificação</string>
+    <string name="featuresPanelSpec">Especificação</string>
+    <string name="featuresPanelSpecReady">Especificação pronta</string>
+    <string name="featuresPanelTaskDone">Concluída</string>
+    <string name="featuresPanelTaskOpen">Não concluída</string>
+    <string name="featuresPanelTasks">Tarefas</string>
+    <string name="featuresPanelTitle">Funcionalidades</string>
+    <string name="featuresPanelTooLarge">O arquivo da especificação é longo demais para ser mostrado aqui.</string>
+    <string name="featuresPanelWaiting">Aguardando você</string>
+    <plurals name="featuresPanelWaitingCount">
+        <item quantity="one">%1$s aguardando você</item>
+        <item quantity="many">%1$s aguardando você</item>
+        <item quantity="other">%1$s aguardando você</item>
+    </plurals>
+    <string name="featuresReadWords">suas funcionalidades e o estado delas</string>
+    <string name="featuresSpecReadWords">a especificação de uma funcionalidade</string>
     <string name="feedAddRefusedNowhere">Não foi possível adicionar \"%1$s\": a política da sua organização não permite adicionar manuais e painéis de lugar nenhum.</string>
     <string name="feedAddRefusedSources">Não foi possível adicionar \"%2$s\": a política da sua organização só permite adicionar manuais e painéis de %1$s.</string>
     <string name="feedAddRefusedUnreadable">Não foi possível adicionar \"%1$s\": não foi possível ler uma origem da política da sua organização, então nenhum manual ou painel pode ser adicionado de lugar nenhum.</string>
@@ -7192,6 +7224,7 @@
     <string name="settingsRunbookDeliveryName">Critério de entrega</string>
     <string name="settingsRunbookFeaturesDescription">Pedidos grandes começam com uma entrevista, depois vêm uma especificação que você aprova e as tarefas necessárias.</string>
     <string name="settingsRunbookFeaturesName">Funcionalidades</string>
+    <string name="settingsRunbookFeaturesPanel">Funcionalidades</string>
     <string name="settingsRunbookFeedbackDescription">Transforma /feedback em uma issue para quem faz o Accel, que você revisa antes de ser publicada.</string>
     <string name="settingsRunbookFeedbackName">Feedback</string>
     <string name="settingsRunbookFormalVerificationDescription">Verifique por máquina, em muitos casos, cada regra que uma mudança cria e que precisa valer em todos os casos. Experimental.</string>

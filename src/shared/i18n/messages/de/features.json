@@ -1,0 +1,32 @@
+{
+  "featuresPanelBuilding": "Wird gebaut: {done} von {total}",
+  "featuresPanelBuilt": "Gebaut",
+  "featuresPanelCount": {
+    "plural": "count",
+    "one": "{count} Funktion",
+    "other": "{count} Funktionen"
+  },
+  "featuresPanelEmpty": "Noch keine Funktionen",
+  "featuresPanelGone": "Diese Funktion wird nicht mehr aufgeführt.",
+  "featuresPanelInterview": "Interview",
+  "featuresPanelKept": "Für später aufgehoben",
+  "featuresPanelNoSpec": "Noch keine Spezifikation. Sie wird geschrieben, wenn das Interview endet.",
+  "featuresPanelNoTasks": "Noch keine Aufgaben",
+  "featuresPanelOnCard": "Die Spezifikationsdatei ist noch nicht im Standardbranch. Bis dahin steht die Spezifikation auf ihrer Karte.",
+  "featuresPanelOpenSpecCard": "Spezifikationskarte öffnen",
+  "featuresPanelSpec": "Spezifikation",
+  "featuresPanelSpecReady": "Spezifikation fertig",
+  "featuresPanelTaskDone": "Erledigt",
+  "featuresPanelTaskOpen": "Nicht erledigt",
+  "featuresPanelTasks": "Aufgaben",
+  "featuresPanelTitle": "Funktionen",
+  "featuresPanelTooLarge": "Die Spezifikationsdatei ist zu lang, um sie hier anzuzeigen.",
+  "featuresPanelWaiting": "Wartet auf dich",
+  "featuresPanelWaitingCount": {
+    "plural": "count",
+    "one": "{count} wartet auf dich",
+    "other": "{count} warten auf dich"
+  },
+  "featuresReadWords": "deine Funktionen und ihren Stand",
+  "featuresSpecReadWords": "die Spezifikation einer Funktion"
+}
