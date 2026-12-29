@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "beside-window-recording-test",
+      "reason": "Bring the test of a window opened beside a running command back in line with main: it now expects the recording reader that window gained with the in-card video player, and proves a recording's bytes are asked of the command's first mate; no app behavior changes."
+    }
+  ]
+}

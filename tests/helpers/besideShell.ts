@@ -57,6 +57,8 @@ export function commandRun() {
     dictation: true,
     voiceBackend: { kind: "openvino" } as VoiceBackend,
     cards: [] as Card[],
+    /** The one card recording it can read, whatever name it is asked by. */
+    recording: Buffer.alloc(0),
     here: 0,
     focused: 0,
     answers: [] as unknown[][],
@@ -98,6 +100,14 @@ export function commandRun() {
         return { ok: true };
       case "inf:cards:list":
         return there.cards;
+      case "inf:cards:media": {
+        const [, offset, length] = args as [string, number, number];
+        return {
+          contentType: "video/mp4",
+          size: there.recording.length,
+          data: there.recording.subarray(offset, offset + length).toString("base64"),
+        };
+      }
       case "inf:settings:notifications:get":
         return true;
       case "inf:update:hold":
