@@ -99,7 +99,7 @@ Declare the parts; the app draws them as the plan of work:
   touches, worth merging alone, with its own checks; never a layer by itself. A change too
   wide to merge in one piece goes add the new form, move callers, remove the old. Each needs
   `spec` and the decisions and slices it builds on. Its goal names the spec file, and where it
-  waits on a decision: "read that decision's card and answer with tasks first, and move it
+  waits on a decision: "read that decision's card and answer with {{tool:tasks}} first, and move it
   into the spec's Decisions".
 - `check`: kind implement, needs every build at moment merged (why: it checks what was
   merged). Its goal: check the build against the spec, by the features skill.
