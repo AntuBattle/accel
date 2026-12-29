@@ -55,7 +55,10 @@ export function validationPermissionsOf(
  * the captain's ticks (INF-1824).
  */
 export function refuseValidationBinding(
-  card: { actions: readonly Pick<Card["actions"][number], "id" | "effect" | "sendsAnswers">[]; body: string },
+  card: {
+    actions: readonly Pick<Card["actions"][number], "id" | "effect" | "sendsAnswers">[];
+    body: string;
+  },
   binding: ValidationBinding,
   permissions: readonly ValidationPermission[],
   shown: ShownQuestion,

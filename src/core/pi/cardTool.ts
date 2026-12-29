@@ -7,10 +7,10 @@ import type { CardFile } from "@shared/cardFiles";
 import { cardSizeRefusal } from "@shared/cardSize";
 import {
   type AgentEffect,
-  type SendAnswersEffect,
   type CardMutation,
   type CardPicture,
   LIVE_ATTACHMENT_LABEL_MAX,
+  type SendAnswersEffect,
 } from "@shared/cards";
 import { servedNumber } from "@shared/i18n/format";
 import { integrationSignIn, isIntegrationSignIn } from "@shared/integrations";

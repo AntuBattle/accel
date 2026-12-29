@@ -93,8 +93,8 @@ async function interview() {
     heard: () =>
       sessions.flatMap((session) => [
         ...session.promptCalls,
-        ...(session.steer as unknown as { mock: { calls: string[][] } }).mock.calls.map(
-          (call) => String(call[0]),
+        ...(session.steer as unknown as { mock: { calls: string[][] } }).mock.calls.map((call) =>
+          String(call[0]),
         ),
       ]),
     shown: () => supervisor.cards.shown(cardId),

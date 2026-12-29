@@ -4,8 +4,8 @@ import { replyWithSettings } from "@shared/cardAnswerLines";
 import { type CardNote, noteTexts } from "@shared/cardNotes";
 import {
   ANYTHING_ELSE_ANSWER,
-  anythingElseOf,
   answersPending,
+  anythingElseOf,
   CARD_ANSWERS_MAX_BYTES,
   CARD_ANSWERS_TOO_LONG,
   CARD_REPLY_MAX_CHARS,

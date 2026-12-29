@@ -152,7 +152,7 @@ export type RunCardsHost = {
  * one the first mate kept as a run's answer, keeps its own cards.
  *
  * A merge, a plan, a preview, a validation question, a required action, a
- * put-off, a browser or a picture keeps its own card: those decide a change
+ * put-off, a Send answers round, a browser or a picture keeps its own card: those decide a change
  * or need the card's own frame. A crewmate's decision joins with a body the
  * run card can draw as it is - words, and a question's own choices, ticks,
  * selects and written-in fields under the row's aliases (`rowForm`) - but

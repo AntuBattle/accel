@@ -562,9 +562,7 @@ export function onStage(card: Pick<Card, "awaiting" | "sentBackAt">): boolean {
  * author who answers in the thread without revising ends the wait at their
  * turn's end, and the version takes answers again.
  */
-export function answersPending(
-  card: Pick<Card, "answersSent" | "offerId" | "awaiting">,
-): boolean {
+export function answersPending(card: Pick<Card, "answersSent" | "offerId" | "awaiting">): boolean {
   return (
     card.answersSent !== undefined &&
     card.answersSent === card.offerId &&
