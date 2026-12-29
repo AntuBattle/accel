@@ -82,6 +82,24 @@ Waiting first would gain nothing: the command asks the line for its own needs on
 A program that matches none, a shell chain such as `bash -c`, and every program under an app that answers no list wait in the line as before.
 A listed command whose own place-taking breaks therefore runs unheld; listing it is the project's word that it asks for itself.
 
+## Where a run works
+
+A heavy run takes processors after the person's own programs, and on Linux it works outside the app's systemd scope.
+Neither limits memory or ends anything: past a limit the line only warns ("A memory warning").
+
+On Linux the wrapper starts the supervisor through `systemd-run --user --scope`, in a scope of its own with `CPUWeight=20`, a fifth of another program's weight, and no `MemoryMax`.
+A user scope's default is `OOMPolicy=stop`, so inside the app's scope one kernel memory kill in a run would close the whole app.
+The run's scope is set to `OOMPolicy=continue` where systemd takes it on a scope, so the rest of the run goes on after such a kill; an older systemd applies its own default to the run's scope alone.
+`systemd-run` replaces itself with the supervisor, so the process number, process group, streams, signals and exit status stay the wrapper's, and the line, the peak and `cancel` read the run as before.
+The scope carries its own description, so the journal never records the program or its arguments, and `--expand-environment=no` where systemd has it, since an expanding systemd rewrites `$NAME` and `$$` inside them.
+The wrapper tries the scope on a program of its own first, before the run's program counts as started.
+Where no user systemd answers, as on some WSL and server setups, the supervisor starts as it is at nice 10; a scope that cannot weigh processors, with no `cpu.weight` in it, runs at nice 10 too.
+On Windows the line lowers the wrapper to below-normal priority when it makes it lead the run's job, and the programs it starts inherit that.
+A Mac already runs crew commands at utility priority (`src/core/utilityQos.ts`).
+
+A command outside the line, a listed command that starts at once and work a run starts elsewhere, such as in a container or a system service, stay where they were, at their own priority.
+A nested run works where its outer run does.
+
 ## Launch receipts
 
 After creating the payload, the supervisor starts a same-group receipt worker with no caller streams.
@@ -183,7 +201,7 @@ A wake saved before `movable` offers its own run's destinations the same way.
 With no such computer the first mate shows no card unless a run holding the line looks stuck.
 The notice stops no work and changes no automatic placement.
 
-The pressure warning itself kills, pauses, slows or moves no running program; the line's memory limits are separate ("A memory warning").
+The pressure warning itself kills, pauses, slows or moves no running program; the line's memory limits are separate ("A memory warning"), and a run's lower priority is set at its start, whatever the pressure ("Where a run works").
 The disk floor below is independent of memory pressure.
 With Computer cleanup enabled, on a memory warning or a finished-task line blockage, the first mate offers a read-only cleanup look on the reporting computer before spending the captain’s plan’s allowance, and starts it only on yes.
 The runbook owns that procedure, not the pressure wake: disabling it withdraws the offer guidance and the skill for new looks, without cancelling running conversations or suppressing the pressure facts.
@@ -329,7 +347,7 @@ A running run's wrapper then exits with its program's status 143 itself, and its
 Git Bash starts that wrapper from a stand-in program outside the job, which reports a wrapper ended from outside as exiting 0, so ending the leader at once would leave the outer wrapper unable to say the run was cancelled.
 A waiting wrapper has no program: one the termination catches between requests asks the line again, prints the refusal saying its task cancelled the run and its program never started, and exits with that refusal's status, so its outer wrapper prints no ended line; one caught during a request exits with that request's status 143, and its outer wrapper prints the ended line for a run that waited.
 The cancelled run leaves the line and keeps no place in it, and the answer says whether its program had started and which signal ended it.
-While its task is open, the app stops a run only here and at the person's choice on a memory warning ("A memory warning"); it never pauses or slows one.
+While its task is open, the app stops a run only here and at the person's choice on a memory warning ("A memory warning"); it never pauses one, and lowers a run's priority only as it starts ("Where a run works").
 
 The same `cancel` takes one of the task's own background jobs, by the eight-character id its shell answered when the command became a job; a run's id is a whole UUID, so the two never meet (`JOB_ID`, `src/core/jobs/jobManager.ts`).
 A Pi crewmate's job receipt names the command when its shell has the load command, and a timed wait's steer about a still-running job names the job's id and the cancel; a Claude client's background work, which the job manager never runs, is named by neither.
@@ -509,6 +527,7 @@ It exercises queue order, a fitting run passing a blocked first in line only dur
 `src/core/tasks/keptLoadRuns.bounded.test.ts` checks on the real line, home receiver and task writer that every run that ends is kept on its task exactly once, in every order of answers, lost answers, lost orders and restarts up to its bound.
 `tests/e2e/task-heavy-run-kept.spec.ts` walks it in the app: a run on the first mate's computer kept once with no command, read on the Timeline tab as Checks and Waiting in line and still there after a restart, and a run that ended on a joined computer before its app started, kept once that computer is in reach and gone from its saved list.
 `src/core/placed/loadLine.test.ts` covers how long a run has waited, read at the home as its owner counted it, and its join time across a restart, an update and a failed save, an exited program's reservation dropping to its leftovers' use, a bounded check that a waiting or running run leaves the line once its group holds exited processes alone, in every leader and group state up to two other processes, with how many living processes a run whose program ended left and its words, a waiter whose caller ended leaving the line, a run admitted after a reading began staying through that reading with its nested claim riding it, and the journal's entries and size.
+`src/core/placed/loadPlace.integration.test.ts` runs the real wrapper on Linux: with a user systemd, the program's scope, weight, memory limit, kill policy, arguments, group and exit status; with none answering, nice 10; `src/core/placed/windowsProcesses.integration.test.ts` reads the program's priority on Windows.
 `src/core/placed/loadStop.test.ts` covers the two memory limits' figures and what a warning names.
 `src/core/placed/loadStop.bounded.test.ts` checks that a warning names only a crew task's processes over every table of four more programs, and that nothing warns within the limits or on one reading over every six readings.
 `src/core/placed/loadLineStop.test.ts` covers on the real line that a crossing signals nothing, a chosen stop's signals and record, a work computer's warning and stop through the load order, and every free figure on 8, 16 and 32 GiB computers against the start rule.

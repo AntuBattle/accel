@@ -3,6 +3,7 @@ import { once } from "node:events";
 import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { createServer, type Server, type Socket } from "node:net";
+import { constants, getPriority } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { ResourceObservation } from "@shared/resources";
@@ -607,6 +608,9 @@ describe.skipIf(!windows)("a heavy run on Windows through its command", () => {
         const row = rows.find((candidate) => candidate.pid === payload);
         const leader = rows.find((candidate) => candidate.pid === row?.group);
         console.info("Windows heavy run", JSON.stringify({ payload: row, leader, errors }));
+        // Heavy work yields processors to the person's programs (the captain's choice on the
+        // plan for heavy runs): below normal, on the program itself and not only its leader.
+        expect(getPriority(payload)).toBe(constants.priority.PRIORITY_BELOW_NORMAL);
         // The program runs in the group the app made its wrapper lead.
         expect(row?.group).toBeGreaterThan(0);
         expect(leader?.group).toBe(leader?.pid);

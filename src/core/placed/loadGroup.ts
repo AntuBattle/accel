@@ -18,7 +18,7 @@ export function loadGroupExists(group: number): boolean {
 
 /** The Windows jobs a heavy run's group is (`WindowsJobs`). */
 export type LoadJobs = {
-  lead: (pid: number, started: string) => string | undefined;
+  lead: (pid: number, started: string, belowNormal?: boolean) => string | undefined;
   adopt: (pid: number, started: string) => boolean;
   /** Ends the programs in the job kept under `pid`: all but its leader, or every one. */
   stop?: (pid: number, leaderToo: boolean) => boolean;

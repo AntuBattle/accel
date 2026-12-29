@@ -968,7 +968,9 @@ export class LoadLine {
       throw new Error(
         `This run declares ${Math.ceil(demand.memoryBytes / MIB)} MiB of memory, more than this computer can ever give one run. Declare at most ${Math.floor(most / MIB)} MiB, its installed memory less the margin; nothing started.`,
       );
-    if (row.group !== row.pid && this.jobs()?.lead(row.pid, row.started) === row.started)
+    // A heavy run yields processors to the person's programs. On Windows the line sets it, since
+    // a priority tool in the wrapper would put a second Git Bash between a cancel and the program.
+    if (row.group !== row.pid && this.jobs()?.lead(row.pid, row.started, true) === row.started)
       row.group = row.pid;
     if (row.group !== row.pid)
       throw new Error(

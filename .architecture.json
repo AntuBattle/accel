@@ -110,7 +110,7 @@
     },
     {
       "name": "the system",
-      "about": "The Keychain, notifications, the login item, the microphone and macOS services"
+      "about": "The Keychain, notifications, the login item, the microphone, macOS services and Linux's user systemd"
     },
     {
       "name": "release feeds",
@@ -287,6 +287,11 @@
       "from": "core",
       "to": "connected services",
       "why": "runs integration actions"
+    },
+    {
+      "from": "task commands",
+      "to": "the system",
+      "why": "starts a heavy run in a systemd scope of its own on Linux"
     },
     {
       "from": "task commands",
