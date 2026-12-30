@@ -60,9 +60,11 @@ pnpm check:changed
 `accel/rebrand.ts` rewrites "Infinitary" to "Accel" only inside string
 literals, template text, JSX text and regex patterns under `src/` and the
 tests' subfolders, never in code names, comments, "Infinitary Labs", a path
-segment or a hyphenated name. The catalog (`src/shared/i18n/messages/`) is
-renamed in its JSON, except `phone.json`. `node accel/rebrand.ts --check`
-exits 1 naming each file still to rename.
+segment or a hyphenated name. It skips the phone checks' helpers
+(`tests/helpers/phone*`): they find the iPhone app in the simulator's logs by
+its process name, which is still Infinitary. The catalog
+(`src/shared/i18n/messages/`) is renamed in its JSON, except `phone.json`.
+`node accel/rebrand.ts --check` exits 1 naming each file still to rename.
 
 The identity (`src/shared/codeNames.ts`, `src/shared/userDataFolders.ts`,
 `package.json`, `electron-builder*.yml`) is edited by hand and conflicts only
