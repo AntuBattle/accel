@@ -66,6 +66,8 @@ export function drawsPlace(place: SettingsPlace, facts: SettingSearchFacts): boo
       return facts.presence;
     case "dictation":
       return facts.dictation;
+    case "recognizer":
+      return home && facts.dictation;
     case "state":
       return false;
   }

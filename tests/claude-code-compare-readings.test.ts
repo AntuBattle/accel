@@ -151,22 +151,22 @@ it("says before any run how small a drop each score shows 8 times in 10", () => 
 
 describe("a hand-over step", () => {
   it.each([
-    "accel-change-axi prepare --help 2>&1 | head -80",
-    "cd app && accel-task-axi guide cards",
-    "git add -A && git commit -qm 'fix: x' && accel-task-axi progress --text \"Fixed\"",
-    'accel-change-axi prepare --story "$(cat <<\'EOF\'\n{"title":"It\'s fixed"}\nEOF\n)"',
-    "accel-change-axi \\\n  open --title 'fix: x'",
-    "accel-card-axi emit --id a --body-file card.html",
+    "infinitary-change-axi prepare --help 2>&1 | head -80",
+    "cd app && infinitary-task-axi guide cards",
+    "git add -A && git commit -qm 'fix: x' && infinitary-task-axi progress --text \"Fixed\"",
+    'infinitary-change-axi prepare --story "$(cat <<\'EOF\'\n{"title":"It\'s fixed"}\nEOF\n)"',
+    "infinitary-change-axi \\\n  open --title 'fix: x'",
+    "infinitary-card-axi emit --id a --body-file card.html",
   ])("is a line that calls one: %s", (line) => {
     expect(isHandOver(line)).toBe(true);
   });
   it.each([
-    "accel-change-axi check",
-    "accel-task-axi report --text 'See accel-change-axi prepare --help'",
-    'git commit -m "docs: name accel-task-axi progress"',
-    "cat > notes.md <<'EOF'\nIt's accel-task-axi progress, then accel-card-axi emit.\nEOF",
-    "grep -n 'accel-task-axi progress' docs/a.md",
-    "pnpm test --help; accel-load-axi",
+    "infinitary-change-axi check",
+    "infinitary-task-axi report --text 'See infinitary-change-axi prepare --help'",
+    'git commit -m "docs: name infinitary-task-axi progress"',
+    "cat > notes.md <<'EOF'\nIt's infinitary-task-axi progress, then infinitary-card-axi emit.\nEOF",
+    "grep -n 'infinitary-task-axi progress' docs/a.md",
+    "pnpm test --help; infinitary-load-axi",
   ])("is no other line: %s", (line) => {
     expect(isHandOver(line)).toBe(false);
   });
@@ -193,9 +193,9 @@ describe("a hand-over step", () => {
     write("registry-check.json", { unchanged: true });
     write("comparison-budget.json", { ceiling: 7_000_000, counted: 3_000, invalid: false });
     const lines = [
-      ["accel-change-axi prepare --help", "accel-task-axi progress --text 'Fixed'"],
+      ["infinitary-change-axi prepare --help", "infinitary-task-axi progress --text 'Fixed'"],
       ["pnpm test"],
-      ["accel-change-axi prepare --story @story.json"],
+      ["infinitary-change-axi prepare --story @story.json"],
     ];
     const tools = (step: number) => lines[step]!.map((_, i) => `toolu_${step}${i}`);
     write(`${id}.json`, {

@@ -52,7 +52,7 @@ it("finds a row by the extra words its title lacks, naming its section", () => {
     },
   ]);
   expect(items("spending")).toEqual(["cost-limit"]);
-  expect(items("voice")).toEqual(["dictation"]);
+  expect(items("voice")).toEqual(["dictation", "voice-backend"]);
   expect(items("quantum")).toEqual([]);
 });
 
@@ -105,6 +105,8 @@ it("lists only the rows this kind of window draws", () => {
   const onAView = items("", facts({ thisMac: VIEW }));
   // The dictation switch belongs to this computer even when it controls another (docs/view.md).
   expect(onAView).toContain("dictation");
+  // The recognizer row is drawn only on the computer that runs it.
+  expect(onAView).not.toContain("voice-backend");
   for (const item of ["start-at-login", "show-in-dock", "your-panels"])
     expect(onAView).not.toContain(item);
   expect(onAView).toContain("notifications");

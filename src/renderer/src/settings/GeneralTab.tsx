@@ -739,7 +739,7 @@ export function GeneralTab() {
         />
         <PrivateDetailsRow />
         {!thisDesktop().inBrowser && <DictationRow remote={remote} />}
-        {!remote && <VoiceBackendRow />}
+        {!remote && !thisDesktop().inBrowser && <VoiceBackendRow />}
         <SettingGroup>
           <CrewActionsRow />
           <HooksRow />

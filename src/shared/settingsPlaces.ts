@@ -49,6 +49,8 @@ export type SettingsPlace = {
     | "grouping"
     | "presence"
     | "dictation"
+    // A desktop window on the computer that runs the recognizer: never a view or a browser.
+    | "recognizer"
     | "state";
 };
 
@@ -143,7 +145,7 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
     item: "voice-backend",
     title: m.settingsGeneralVoiceBackend,
     words: m.settingsPlaceWordsVoiceBackend,
-    drawnOn: "home-settings",
+    drawnOn: "recognizer",
   },
   {
     section: "general",
