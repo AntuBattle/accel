@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "claude-models-while-sessions-open",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "A Claude account's models update as sessions start",
+      "body": "A Claude account's model list now updates each time your first mate or a crewmate starts a session on it, with no extra request.",
+      "noPicture": "Nothing on screen changes; the list of models is kept current.",
+      "docsSite": [
+        "subscriptions-and-quota"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

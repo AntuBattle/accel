@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "phone-recording-player",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Card recordings fit, open and take notes on your phone",
+      "body": "On a small phone, a recording's Full screen button is no longer cut off, and its seek bar has room to move. On Android, opening a recording full screen can no longer freeze the app, and you can mark pictures and moments on every card you page to, not only the first.",
+      "picture": {
+        "dark": "phone-recording-player-dark.webp",
+        "light": "phone-recording-player-light.webp",
+        "alt": "A recording in a card on a small phone, with Play, a seek bar and the time on one line and the speed, Note and Full screen buttons whole on the line below"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

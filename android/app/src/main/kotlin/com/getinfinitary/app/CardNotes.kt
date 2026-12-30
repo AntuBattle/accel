@@ -125,11 +125,14 @@ internal class CardNotes(private val cardId: String, private val drafts: PhoneCa
 
     val queued: List<JsonElement> get() = drafts.notes.value[cardId].orEmpty()
 
-    /** What the body takes, before it mounts. */
+    /**
+     * What the body takes, before it mounts. The page hears once, as it mounts, whether its pictures and recordings take
+     * marks, and a body can mount beside the shown card (INF-4353), so those two never wait for the card to show.
+     */
     fun arm(body: CardBody) {
         body.annotates = takes && shown
-        body.places = places
-        body.moments = moments
+        body.places = takes && places
+        body.moments = takes && moments
     }
 
     /** Tells the body how the notes stand, which it lights: Point at, every queued note and the one being written. */

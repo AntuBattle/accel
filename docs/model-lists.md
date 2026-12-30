@@ -145,6 +145,17 @@ The captain's two rules:
   A deferred read keeps what is in hand.
   PI_OFFLINE (e2e) skips the Pi filters entirely.
 
+## A session's own list
+
+A Claude client answers `supportedModels()` as it opens a session, so each session the app opens, the first mate's and every crewmate's, hands that list to the account store (`onModels`, `AccountStore.noteClaudeSessionModels`).
+It costs no second client and no request.
+It lands as that account's read does, through the same guards: a known-incomplete or aliases-only list changes nothing and keeps what is in hand.
+
+A session's list differs from the catalog read's in one way: when no row names the model the session asked for, the client appends a row for it, whether or not the account serves it.
+That trailing row is set aside (`claudeOpeningRows`).
+The model it names stays listed only if the last read already listed it, and with no read in hand the whole list is left aside.
+`claudeSessionModels.integration.test.ts` checks this on the co-released client against a stub API.
+
 ## Checking one account now
 
 Each account row in Settings → Intelligence,
@@ -377,6 +388,8 @@ Otherwise, as when the waiting name is itself a model's key, two models fit it e
 
 - `modelListing.test.ts`: the rule against Claude's Sonnet 5.5 listing (including older generations) and each Pi provider's catalog shape.
 - `servedModels.test.ts`: never blocking; failure, deferral and the rail.
+- `accountStore.claudeLists.test.ts`: over every subset of a list, a session's list names no model it did not.
+- `claudeSessionModels.integration.test.ts`: on the co-released client, a session's opening list equals the read's.
 - `homeQuota.test.ts`: a deferred read is tried again once per allowance read, never by the push its own settle makes.
 - `accountStore.test.ts`: Claude in this Mac's pass, a deferred read landing at the next allowance reading, and Settings opens reading an account only once its last read is ten minutes old, the last as a seeded property test.
 - `planWatch.test.ts` and `fetchQuota.test.ts`: a plan change reads once, from Codex's answer or Claude's saved login.

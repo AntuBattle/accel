@@ -242,7 +242,7 @@ async function buildServices(
     onCatalogSettled: () => onCatalogSettled(),
     newModels: boardNewModels,
   });
-  const { vault, served, checkAccount, readStale, antigravity } = own;
+  const { vault, served, checkAccount, noteClaudeSessionModels, readStale, antigravity } = own;
   startTimings.mark("pi-accounts");
   await vault.warm();
   startTimings.mark("account-warm");
@@ -509,6 +509,7 @@ async function buildServices(
     antigravity,
     loginFolders: claudeLoginFolders,
     recordClaudeRateLimit: (accountId, reading) => recordClaudeRateLimit(accountId, reading),
+    noteClaudeSessionModels,
     homeQuota,
     addBypassCard: () => supervisor.cards.hostCards.addClaudeBypassCard(),
     ...(claudeWorkSettings ? { resolveWorkSettings: claudeWorkSettings } : {}),

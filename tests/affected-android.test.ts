@@ -297,6 +297,20 @@ describe("dealing the parts by emulator shape", () => {
     ]);
   });
 
+  // A card's recording ends the emulator on the renderer the crew scene's frame budget was measured on, so the tablet's
+  // recording parts and its scene part must never boot one emulator.
+  it("deals a part that names its own renderer apart from its shape's other parts", () => {
+    const drawn = rows.map((row) =>
+      row.name === "tier" ? { ...row, renderer: "swiftshader_indirect" as const } : row,
+    );
+    expect(dealAndroidJobs(["wide-one", "tier"], times, ANDROID_JOB_BUDGET_MS, drawn)).toEqual([
+      { number: 1, device: "compact", parts: ["wide-one"] },
+      { number: 2, device: "phone-low", parts: ["tier"] },
+      { number: 3, device: "tablet", parts: ["wide-one"] },
+      { number: 4, device: "tablet", parts: ["tier"] },
+    ]);
+  });
+
   it("deals no job for a shape no named part runs on", () => {
     expect(dealAndroidJobs(["words"], times, ANDROID_JOB_BUDGET_MS, rows)).toEqual([
       { number: 1, device: "compact", parts: ["words"] },

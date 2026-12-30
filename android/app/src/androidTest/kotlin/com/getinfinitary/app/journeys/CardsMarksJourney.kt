@@ -33,9 +33,10 @@ class CardsMarksJourney : RevealingJourney() {
         reveal("the send", By.res("card-send")).let { tap(By.res("card-send").enabled(true)) }
         requireVisible(By.res("card-back"), "the card's back, which the send turned to")
         if (!waitForGone(By.res("queued-notes-count"), 15_000L)) fail("The sent notes still show as not sent\n${dump()}")
-        // The computer took the reply (the queue emptied), and the back's sent line names each note by its mark.
-        requireVisible(By.textContains("Pointed at mark 1"), "the sent line's picture note", 15_000L)
-        requireVisible(By.textContains("Pointed at moment 2"), "the sent line's moment note", 15_000L)
+        // The computer took the reply (the queue emptied), and the back's sent line names each note by its mark. The thread
+        // rests at its foot, which on a small screen shows neither name: they stand above the marked picture and the answer.
+        reveal("the sent line's picture note", By.textContains("Pointed at mark 1"), timeout = 15_000L)
+        reveal("the sent line's moment note", By.textContains("Pointed at moment 2"), timeout = 15_000L)
         picture("5-notes-in-the-thread")
     }
 

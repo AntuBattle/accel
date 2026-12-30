@@ -296,6 +296,7 @@ Android's WebView parses `app-frame://media/x.mp4` as a scheme and a path with n
 The card page and the frame therefore allow `media-src app-frame:` by scheme alone, as `img-src` does; only a name the host minted for the card is ever answered (`CardMediaStream.isRecording`).
 `PhoneCardAssets.readRecording` reads 1 MiB pieces through `inf:cards:media`, keeps the last eight, refuses a size that changes between pieces, and holds a recording to 1 GiB.
 Full screen opens the recording's sheet at the place the player stood, which plays through Android's media player over the same ranged reads (`RangedMedia`), writing nothing to disk; a GIF keeps its poster and Play.
+A ranged read waits on the main thread, where the session lives, and Android's media player waits on its reads inside its calls and, as it starts, on the thread that made it; so `RecordingPlayer` makes and calls the player only on a thread of its own, since on the main thread it would wait on itself and freeze the app.
 A tap on a raster picture's Point at, or the player's Note, opens the marking view (`CardMarkFlow`): the tools Box or spot and Freehand line, a finger's drag, press or line, and on a hardware keyboard the arrows to show and move a box and Shift with them to size it (`PhoneMarks`, the Mac's `cardNoteMarks.ts`), then the note editor.
 A diagram takes no marks on Android, which cannot draw a card's SVG natively.
 A recording's frame is read with `MediaMetadataRetriever` over the same ranged source, at most 2,048 px on its long side.
@@ -303,6 +304,7 @@ The notes join the card's queue with their `place`; each marked picture stays in
 The phone lists `card-note-places` and `card-note-moments` in its hello; a computer that lacks them folds such notes into words and the viewer offers no Point at (`PhoneSession.cardPlaces`, `cardMoments`).
 What stands under the sheet's head scrolls when it is taller than the sheet, as an upright recording's controls are, so Play is always in reach.
 Every viewer and sheet that closes with Done shares one head (`ViewerHead`): the title keeps clear of Done at any text size and in every language, and goes on its own line under Done when the two do not fit on one.
+The card page hears once, as it mounts, whether its pictures and recordings take marks, so a body loaded beside the shown card is told so too (`CardNotes.arm`); picking a part or words of the body to note still waits for the card to show.
 A sound clip plays in the strip under the body (Play, Pause or Replay, a seek slider and the time), pauses when the app leaves the screen, and stops when its card leaves the front or can no longer be answered.
 A proof log opens in a sheet of its own, in the mono face and selectable, drawn in blocks of whole lines so a half-megabyte log scrolls.
 Home says Out of reach and Catching up as the iPhone does, and gives one soft haptic when the computer accepts a footer choice, a note's button or a reply, or comes back after Out of reach; a choice made inside a card's body plays none.
@@ -945,6 +947,7 @@ The tablet runs the parts whose iPhone parts also run on an iPad, except any `TA
 A wide screen has a sidebar picker and a card row narrower than half the screen, so the shared journeys read the tab, the window's orientation and the card page the stage shows through `tabRes`, `isWide` and `shownOf`, the widest card page on screen, rather than the phone's strip or a share of the screen's width.
 A tablet's natural pose is wide and on its side it is compact, so a part that checks both layouts, such as `talk-tasks`, turns it.
 `scene-tier` runs on all five, `fold` and `fold-control` on the foldable only, and none of them on `compact`.
+`scene-tier` draws with another renderer than the other parts, so it shares no job with them (`docs/testing.md`, "The Android check on request").
 A shape's parts go to jobs of their own, since a job boots one emulator, and `scripts/android-part-times.json` records each part's time per shape, falling back to the `compact` time for a part not yet recorded on a shape.
 The journeys job's name does not change; the shape is in the matrix and the job summary.
 

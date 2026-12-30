@@ -2,6 +2,14 @@ import { readFileSync } from "node:fs";
 import { ANDROID_SHAPES, type AndroidShape, type AndroidTier, BASE_SHAPE } from "./android-devices.ts";
 
 /**
+ * The emulator's software renderers, in the order a shape's jobs are dealt. `swiftshader_indirect` ends the emulator with a
+ * segmentation fault while a card's recording plays, and `lavapipe` draws the crew scene about half as fast.
+ */
+export const ANDROID_RENDERERS = ["lavapipe", "swiftshader_indirect"] as const;
+export type AndroidRenderer = (typeof ANDROID_RENDERERS)[number];
+export const DEFAULT_RENDERER: AndroidRenderer = "lavapipe";
+
+/**
  * The Android check's emulator journeys (docs/testing.md, "The Android check on request"): each part is one
  * instrumented test class under `android/app/src/androidTest/`, run alone on an emulator, or one kit test class run
  * beside a test home of its own (`kit`). `iphone` maps an Android check to its iPhone counterpart; every iPhone part
@@ -50,6 +58,11 @@ export type AndroidPartRow = {
   settings?: boolean;
   /** The part calls the first mate, so the runner starts its home with a live voice model picked (`tests/helpers/phoneCall.ts`). */
   call?: boolean;
+  /**
+   * The software renderer the part's emulator draws with, for a part that measures what a renderer costs; every other
+   * part draws with `DEFAULT_RENDERER`. A job boots one emulator, so parts on two renderers never share one.
+   */
+  renderer?: AndroidRenderer;
 } & (
   | { devices?: undefined; onlyOn?: undefined }
   | { devices: readonly AndroidTier[]; why: string; onlyOn?: true }
@@ -193,8 +206,8 @@ export const ANDROID_PARTS = [
   { name: "keyboard-scrolling", test: "com.getinfinitary.app.journeys.KeyboardScrollingJourney", iphone: "keyboard-scrolling", owns: [KEYBOARD_PROBE, CARD_BODY], devices: ["tablet"], why: "the tablet's keyboard takes about half its wide window, and a flick of the card above it must close the keyboard" },
   // The crew scene on every shape (docs/android.md, "Emulator tiers"): the busy scene runs for most of a minute on each
   // tier's screen and refresh rate and must hold the level its tier names. An Android-only device check; it runs on
-  // the tiers alone, since the base emulator is no tier.
-  { name: "scene-tier", test: "com.getinfinitary.app.journeys.SceneTierJourney", devices: ["phone-low", "phone-mid", "phone-high", "foldable", "tablet"], why: "each tier's memory, screen size and refresh rate set the level the crew scene holds, and no other shape shows one", onlyOn: true },
+  // the tiers alone, since the base emulator is no tier. Its frame budget was measured on the renderer it names.
+  { name: "scene-tier", test: "com.getinfinitary.app.journeys.SceneTierJourney", devices: ["phone-low", "phone-mid", "phone-high", "foldable", "tablet"], why: "each tier's memory, screen size and refresh rate set the level the crew scene holds, and no other shape shows one", onlyOn: true, renderer: "swiftshader_indirect" },
   // The emulator's fold, half fold and unfold, driven from a journey through the runner's device control.
   { name: "fold", test: "com.getinfinitary.app.journeys.FoldJourney", iphone: "fold", owns: [KEYBOARD_PROBE, CARD_BODY, SETTINGS_SCRIPT], devices: ["foldable"], why: "only the foldable opens like a book, closes and half folds, which move Home between the sidebar at the fold, one column and the card above the fold", onlyOn: true },
   { name: "fold-control", test: "com.getinfinitary.app.journeys.FoldControlJourney", devices: ["foldable"], why: "only the foldable folds, and the runner's device control must put it in each pose the fold parts later need", onlyOn: true },
@@ -410,10 +423,12 @@ export function dealAndroidParts(
     .map((indices, at) => ({ number: at + 1, parts: indices.map((index) => parts[index]!) }));
 }
 
+export const rendererOf = (row: Pick<AndroidPartRow, "renderer">): AndroidRenderer => row.renderer ?? DEFAULT_RENDERER;
+
 /**
- * Deals each shape's parts into its own jobs, since a job boots one emulator: the parts that run on a shape, in plan
- * order, dealt by `dealAndroidParts` against that shape's times, the shapes in `ANDROID_SHAPES` order and the jobs numbered
- * across them. A shape no named part runs on has no job.
+ * Deals each shape's parts into its own jobs, since a job boots one emulator with one renderer: the parts that run on a
+ * shape with a renderer, in plan order, dealt by `dealAndroidParts` against that shape's times, the shapes in
+ * `ANDROID_SHAPES` order and the jobs numbered across them. A shape no named part runs on has no job.
  */
 export function dealAndroidJobs(
   parts: readonly string[],
@@ -423,8 +438,11 @@ export function dealAndroidJobs(
 ): AndroidDeviceJob[] {
   const jobs: AndroidDeviceJob[] = [];
   for (const device of ANDROID_SHAPES) {
-    const here = rows.filter((row) => parts.includes(row.name) && partShapes(row).includes(device)).map((row) => row.name);
-    for (const job of dealAndroidParts(here, timesOn(times, device), budget)) jobs.push({ number: jobs.length + 1, device, parts: job.parts });
+    const here = rows.filter((row) => parts.includes(row.name) && partShapes(row).includes(device));
+    for (const renderer of ANDROID_RENDERERS) {
+      const drawn = here.filter((row) => rendererOf(row) === renderer).map((row) => row.name);
+      for (const job of dealAndroidParts(drawn, timesOn(times, device), budget)) jobs.push({ number: jobs.length + 1, device, parts: job.parts });
+    }
   }
   return jobs;
 }

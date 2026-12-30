@@ -91,10 +91,13 @@ export const FRAME_PLAYER_SCRIPT = `  var PLAYER_RATES = [0.5, 1, 1.5, 2];
     var timeText = document.createElement("span");
     timeText.setAttribute("data-inf-player-time", "");
     bar.appendChild(timeText);
-    var speedButton = playerButton(bar, "data-inf-player-speed", "Speed 1x", "1x");
-    var noteButton = playerButton(bar, "data-inf-player-note", "Note this moment", "");
+    var tools = document.createElement("div");
+    tools.setAttribute("data-inf-player-tools", "");
+    bar.appendChild(tools);
+    var speedButton = playerButton(tools, "data-inf-player-speed", "Speed 1x", "1x");
+    var noteButton = playerButton(tools, "data-inf-player-note", "Note this moment", "");
     noteButton.hidden = true;
-    var fullButton = playerButton(bar, "data-inf-player-full", "Full screen", "");
+    var fullButton = playerButton(tools, "data-inf-player-full", "Full screen", "");
     var sounding = false;
     // True only while a trusted press of this player starts a play.
     var pressed = false;

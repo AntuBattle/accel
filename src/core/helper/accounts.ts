@@ -16,7 +16,11 @@ import type { ClaudeRateLimit } from "../claude/claudeEvents";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { servedLists } from "../computers/signInsReport";
 import { absentKeychain, type HostKeychain } from "../host";
-import { type AccountStoreOptions, CATALOG_REFRESH_EVERY_MS } from "../models/accountStore";
+import {
+  type AccountStore,
+  type AccountStoreOptions,
+  CATALOG_REFRESH_EVERY_MS,
+} from "../models/accountStore";
 import { servedStartersFile } from "../models/servedStarters";
 import { appPathsFor } from "../paths";
 import type { AccountVault } from "../pi/accountVault";
@@ -69,6 +73,8 @@ export type ComputerAccounts = {
   speedExpiresAt?: (accountId: string, id: string) => number | undefined;
   /** Until when an account's list here names Persistent for a model (`ServedModels.persistentUntil`). */
   persistentUntil?: (accountId: string, id: string) => number | undefined;
+  /** Keeps a session's opening model list as the account's (`AccountStore.noteClaudeSessionModels`). */
+  noteClaudeSessionModels?: AccountStore["noteClaudeSessionModels"];
   /** Keeps a faster crew reply's served speed for the sign-ins report (`ServedModels.noteServedSpeed`). */
   noteServedSpeed?: (accountId: string, id: string, speed: CrewSpeed) => void;
   /** What this computer can sign in to, with why it cannot (Claude Code not installed). */
@@ -395,6 +401,7 @@ export async function startComputerAccounts(
       const view = stamped();
       if (view) options.onAllowance(view);
     },
+    noteClaudeSessionModels: own.noteClaudeSessionModels,
     noteCutOff,
     recordClaudeRateLimit: (accountId, reading) =>
       words.rateLimit(accountId, reading, () => void readAllowance("pushed")),

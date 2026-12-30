@@ -6,13 +6,18 @@ import {
   type AntigravityOffers,
   antigravityAvailableModels,
 } from "../antigravity/antigravityModels";
+import {
+  type ClaudeModelRow,
+  canonicalClaudeModelId,
+  claudeOpeningRows,
+} from "../claude/claudeModelCatalog";
 import { claudeAvailableModels } from "../claude/claudeModels";
 import type { AppPaths } from "../paths";
 import { AccountVault, type AccountVaultOptions } from "../pi/accountVault";
 import { PI_CATALOG_WINDOW_MS } from "../pi/modelRuntime";
 import { PiAccountBackend } from "../pi/piAccountBackend";
 import type { QuotaHttp } from "../quota/http";
-import { claudeListReader } from "./clientLists";
+import { claudeListReader, claudeListResult, installedClaudeVersion } from "./clientLists";
 import {
   CODEX_CHATGPT_UNSUPPORTED,
   codexClientVersion,
@@ -126,6 +131,16 @@ export type AccountStore = {
    * account's list. Never rejects; nothing waits on it.
    */
   readAccount: (accountId: string) => Promise<void>;
+  /**
+   * The model list a Claude session's client answered as it opened, with the
+   * model the session asked for: kept as that account's read, through the
+   * same guards (docs/model-lists.md, "A session's own list"). Never rejects.
+   */
+  noteClaudeSessionModels: (
+    accountId: string,
+    rows: ClaudeModelRow[],
+    asked: string | undefined,
+  ) => Promise<void>;
   /**
    * One account's read on the person's Check for new models, answering how
    * it ended (docs/model-lists.md, "Checking one account now"): the read
@@ -379,6 +394,26 @@ export function createAccountStore(
   // Every provider's checked answer ends the same way: the models the board
   // marks new, read only after the news has taken the read in, so the
   // answer names what the board shows.
+  const noteClaudeSessionModels = async (
+    accountId: string,
+    rows: ClaudeModelRow[],
+    asked: string | undefined,
+  ): Promise<void> => {
+    const version = await (claudeList?.clientVersion ?? installedClaudeVersion)().catch(
+      () => undefined,
+    );
+    const opening = claudeOpeningRows(rows, asked);
+    const held = ownLists.read(accountId);
+    // With no read in hand, whether the account lists the asked model is
+    // unknown, and a list without it could say it had left.
+    if (opening.asked && !held) return;
+    const result = claudeListResult(opening.own, version);
+    // An opening the guards refuse says nothing: what is in hand stays.
+    if (result.status !== "ok") return;
+    const askedId = opening.asked && canonicalClaudeModelId(opening.asked);
+    const kept = held?.models.filter((model) => model.id === askedId) ?? [];
+    ownLists.offer(accountId, [...result.models, ...kept], result.clientVersion);
+  };
   const checkAccount = async (accountId: string): Promise<ModelCheck> => {
     const check = await (routeCheck ? routeCheck(accountId, readCheck) : readCheck(accountId));
     const providerId = vault.list().find((entry) => entry.id === accountId)?.providerId;
@@ -405,6 +440,7 @@ export function createAccountStore(
     refreshCatalogs,
     readAccount: (accountId) => readAccount(accountId).then(() => undefined),
     checkAccount,
+    noteClaudeSessionModels,
     readStale,
   };
 }

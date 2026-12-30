@@ -17,6 +17,7 @@ import {
   type ClaudeSessionDeps,
   configDirFor,
   MessageQueue,
+  reportModels,
   userMessage,
 } from "./claudeQueryCore";
 import { claudeSessionOptions } from "./claudeSessionOptions";
@@ -130,6 +131,7 @@ export class ClaudeOneShotSession extends ClaudeQueryCore<SessionEvent> implemen
     this.input = input;
     input.push(userMessage(text));
     void this.pumpQuery(query, exit);
+    reportModels(this.deps, query, this.accountId, this.spec.model?.id);
   }
 
   steer(): Promise<void> {

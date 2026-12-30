@@ -321,8 +321,8 @@ class CardBody(
             "rebuildsAccessibility" to JsonPrimitive(true),
             // Recordings play in the card itself, from range reads (CardMediaStream); the frame's CSP names each one.
             "recordings" to JsonPrimitive(true),
-            "places" to JsonPrimitive(annotates && places && covering == null),
-            "moments" to JsonPrimitive(annotates && moments && covering == null),
+            "places" to JsonPrimitive(places && covering == null),
+            "moments" to JsonPrimitive(moments && covering == null),
         )
         if (covering == null && !strip) {
             val facts = mutableMapOf<String, JsonElement>("actions" to JsonArray(card.actions))

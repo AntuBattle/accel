@@ -10,7 +10,36 @@ import {
   readClaudeModelCatalog,
 } from "../claude/claudeModelCatalog";
 import { tryClientLease } from "../claude/claudeStoreLease";
-import type { CatalogAccount, CatalogReader } from "./servedModels";
+import type { CatalogAccount, CatalogReader, CatalogReadResult } from "./servedModels";
+
+/** The version of the installed client, when there is one. */
+export async function installedClaudeVersion(): Promise<string | undefined> {
+  const executable = resolveClaudeExecutable();
+  return executable ? claudeClientVersion(executable) : undefined;
+}
+
+/** What a list the client answered is worth, by the guards every kept list passes. */
+export function claudeListResult(rows: ClaudeModelRow[], version?: string): CatalogReadResult {
+  if (claudeCatalogIsOutdated(rows, version)) {
+    return {
+      status: "failed",
+      reason: "unrecognised",
+      detail: "client catalog predates Haiku 5.5",
+    };
+  }
+  if (claudeCatalogIsBuiltInPicker(rows)) {
+    return {
+      status: "failed",
+      reason: "unrecognised",
+      detail: "client answered with aliases only, the shape of its built-in picker",
+    };
+  }
+  return {
+    status: "ok",
+    models: claudeServedModels(rows),
+    ...(version ? { clientVersion: version } : {}),
+  };
+}
 
 /**
  * The runtime read for the one subscription served by its own client
@@ -42,12 +71,7 @@ export function claudeListReader(options: {
         settings: accessFlagSettings(await readClaudeAccess()),
         stop,
       }));
-  const version =
-    options.clientVersion ??
-    (async () => {
-      const executable = resolveClaudeExecutable();
-      return executable ? claudeClientVersion(executable) : undefined;
-    });
+  const version = options.clientVersion ?? installedClaudeVersion;
   return async (account) => {
     const configDir = options.configDir(account);
     const lease = tryClientLease(configDir);
@@ -70,24 +94,6 @@ export function claudeListReader(options: {
       if (/in time/i.test(outcome.error)) return { status: "failed", reason: "timeout" };
       return { status: "failed", reason: "error", detail: outcome.error };
     }
-    if (claudeCatalogIsOutdated(outcome.rows, outcome.version)) {
-      return {
-        status: "failed",
-        reason: "unrecognised",
-        detail: "client catalog predates Haiku 5.5",
-      };
-    }
-    if (claudeCatalogIsBuiltInPicker(outcome.rows)) {
-      return {
-        status: "failed",
-        reason: "unrecognised",
-        detail: "client answered with aliases only, the shape of its built-in picker",
-      };
-    }
-    return {
-      status: "ok",
-      models: claudeServedModels(outcome.rows),
-      ...(outcome.version ? { clientVersion: outcome.version } : {}),
-    };
+    return claudeListResult(outcome.rows, outcome.version);
   };
 }
