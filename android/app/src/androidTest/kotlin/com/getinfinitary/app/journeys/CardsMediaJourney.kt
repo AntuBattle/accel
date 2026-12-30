@@ -472,9 +472,9 @@ class CardsMediaJourney : RevealingJourney() {
     }
 
     /**
-     * A quick swipe down through the middle of `area`: well past 48 dp and fast enough to be a fling. Each touch says
-     * when a finger would have made it: UiAutomator's swipe says when the app finished with the touch before, and on a
-     * slow emulator that leaves 40 ms or more before the lift, which Android reads as a finger that stopped first.
+     * A quick swipe down through the middle of `area`: well past 48 dp and fast enough to be a fling. Each touch carries
+     * the time a finger would have made it. UiAutomator's swipe sends each one when the app has finished with the last,
+     * and on a slow emulator a wait of more than 40 ms near the lift reads as a finger that stopped, which is no fling.
      */
     private fun flingDown(area: Rect) {
         val from = area.top + area.height() / 5
