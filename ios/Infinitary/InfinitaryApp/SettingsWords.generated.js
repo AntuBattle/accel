@@ -13978,6 +13978,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Pull request comments`;
   }
+  function settingsRunbookReviewLoopDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الخطوات من إنجاز جزء من ميزة إلى البطاقة التي تقول إن الميزة اكتملت.`;
+      case "de":
+        return `Die Schritte von einem fertigen Teil einer Funktion bis zur Karte, die meldet, dass die Funktion fertig ist.`;
+      case "es":
+        return `Los pasos desde que se termina una parte de una función hasta la tarjeta que dice que la función está completa.`;
+      case "fr":
+        return `Les étapes entre une partie terminée d’une fonctionnalité et la carte qui annonce que la fonctionnalité est complète.`;
+      case "ja":
+        return `機能の一部ができてから、機能の完成を知らせるカードが出るまでの手順。`;
+      case "ko":
+        return `기능의 한 부분이 끝난 뒤 기능이 완성되었다고 알리는 카드까지의 단계.`;
+      case "pt-BR":
+        return `Os passos desde uma parte concluída de uma funcionalidade até o cartão que diz que ela está completa.`;
+      case "ru":
+        return `Шаги от готовой части функции до карточки о том, что функция завершена.`;
+      case "vi":
+        return `Các bước từ khi xong một phần của tính năng đến thẻ báo tính năng đã hoàn tất.`;
+      case "zh-Hans":
+        return `从功能的某一部分完成，到卡片告知整个功能已完成的各个步骤。`;
+      case "zh-Hant":
+        return `從功能的某個部分完成，到卡片告知整個功能已完成的各個步驟。`;
+      case "en-XA":
+        return `[Ţĥé šţéþš ƒŕöɱ á ƒîñîšĥéð þîéçé öƒ á ƒéáţûŕé ţö ţĥé çáŕð šáýîñĝ ţĥé ƒéáţûŕé îš çöɱþļéţé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The steps from a finished piece of a feature to the card saying the feature is complete.‬`;
+    }
+    return `The steps from a finished piece of a feature to the card saying the feature is complete.`;
+  }
+  function settingsRunbookReviewLoopName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حلقة المراجعة`;
+      case "de":
+        return `Prüfschleife`;
+      case "es":
+        return `Ciclo de revisión`;
+      case "fr":
+        return `Boucle de relecture`;
+      case "ja":
+        return `レビューの流れ`;
+      case "ko":
+        return `검토 과정`;
+      case "pt-BR":
+        return `Ciclo de revisão`;
+      case "ru":
+        return `Цикл проверки`;
+      case "vi":
+        return `Vòng rà soát`;
+      case "zh-Hans":
+        return `审查流程`;
+      case "zh-Hant":
+        return `審查流程`;
+      case "en-XA":
+        return `[Ŕéṽîéŵ ļööþ ~~~~]`;
+      case "ar-XB":
+        return `‮Review loop‬`;
+    }
+    return `Review loop`;
+  }
   function settingsRunbookSequencesDescription() {
     switch (currentLanguage()) {
       case "ar":
@@ -24243,6 +24305,10 @@ ${events}` : prompt;
     "pull-comments": {
       name: settingsRunbookPullCommentsName,
       description: settingsRunbookPullCommentsDescription
+    },
+    "review-loop": {
+      name: settingsRunbookReviewLoopName,
+      description: settingsRunbookReviewLoopDescription
     },
     sequences: {
       name: settingsRunbookSequencesName,

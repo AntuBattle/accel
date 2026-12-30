@@ -7,8 +7,8 @@ A runbook is written guidance your first mate and crew follow for a kind of work
 It holds words, examples and pictures, and runs nothing on your computer.
 Infinitary comes with runbooks of its own, and you can make or add more.
 
-<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Settings, Runbooks section: the Built in list with Common workflows, Features, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs and Casual projects, each with a short description, a View button and a switch that is on." width="1168" height="618" />
-<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Settings, Runbooks section: the Built in list with Common workflows, Features, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs and Casual projects, each with a short description, a View button and a switch that is on." width="1168" height="618" />
+<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Settings, Runbooks section: the Built in list with Common workflows, Features, Delivery judgment, Testing rules, Rigor levels, Review loop, Commit and PR naming, and Programs, each with a short description, a View button and a switch that is on." width="1168" height="618" />
+<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Settings, Runbooks section: the Built in list with Common workflows, Features, Delivery judgment, Testing rules, Rigor levels, Review loop, Commit and PR naming, and Programs, each with a short description, a View button and a switch that is on." width="1168" height="618" />
 
 ## Where runbooks live
 
@@ -46,6 +46,9 @@ Six start off until you turn them on: **Batched pull requests**, **Pull request 
 - **Testing rules**: what to test when a crewmate plans or changes a project.
 - **Rigor levels**: what each level asks of a change: **Quick**, **Default** and **Careful**.
   See [Rigor](/tasks-and-crewmates/#rigor).
+- **Review loop**: the steps from a finished piece of a feature to the card saying the feature is complete.
+  A careful last task reads the code, runs the whole feature once against stand-ins for outside services and checks it against what you asked.
+  In that run a real service is only read, after your yes on a card.
 - **Commit and PR naming**: how commits, pull requests and work branches are named.
   Agents use the project’s instructions and applicable standing directions first. The guide supplies defaults; older runbook patterns do not reject names.
 - **Programs**: for work a script can split up, a crewmate writes a short script that files each part as a task of its own.

@@ -1942,6 +1942,8 @@
   "settingsRunbookProgramsName": "Программы",
   "settingsRunbookPullCommentsDescription": "Член экипажа отвечает на комментарии к своему пул-реквесту, пока тот не будет слит: очевидные исправления вносит сам, а неочевидные приносит вам на выбор.",
   "settingsRunbookPullCommentsName": "Комментарии к пул-реквестам",
+  "settingsRunbookReviewLoopDescription": "Шаги от готовой части функции до карточки о том, что функция завершена.",
+  "settingsRunbookReviewLoopName": "Цикл проверки",
   "settingsRunbookSequencesDescription": "Как старпом подходит к планированию, разработке, исправлению ошибок и исследованиям.",
   "settingsRunbookSequencesName": "Общие рабочие процессы",
   "settingsRunbookTestingDescription": "Рекомендации по тестированию, когда в проекте планируют или меняют код.",

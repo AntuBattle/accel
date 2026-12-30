@@ -6072,6 +6072,8 @@
 "settingsRunbookProgramsName" = "البرامج";
 "settingsRunbookPullCommentsDescription" = "يجيب فرد الطاقم عن التعليقات على طلب السحب الخاص به حتى يُدمج: الإصلاحات الواضحة بنفسه، وغير الواضحة خيارًا لك.";
 "settingsRunbookPullCommentsName" = "تعليقات طلبات السحب";
+"settingsRunbookReviewLoopDescription" = "الخطوات من إنجاز جزء من ميزة إلى البطاقة التي تقول إن الميزة اكتملت.";
+"settingsRunbookReviewLoopName" = "حلقة المراجعة";
 "settingsRunbookSequencesDescription" = "كيف يتناول نائب القبطان التخطيط والبناء والإصلاح والبحث.";
 "settingsRunbookSequencesName" = "سير العمل الشائع";
 "settingsRunbookTestingDescription" = "إرشادات الاختبار لتخطيط تغييرات الشيفرة في المشروع.";

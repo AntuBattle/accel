@@ -1,13 +1,13 @@
 ---
 source:
   start:
-    "8030ee17f65bc2ae"
+    "8c206cacca136b41"
   "#where-runbooks-live":
     "aa84e75e33b67321"
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "3371da47b96191bb"
+    "eaa956c2790990f5"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -28,8 +28,8 @@ Quy trình là hướng dẫn bằng văn bản mà thuyền phó và thủy th�
 Quy trình chứa lời văn, ví dụ và ảnh, và không chạy gì trên máy tính của bạn.
 Infinitary có sẵn các quy trình riêng, và bạn có thể tạo hoặc thêm quy trình khác.
 
-<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Cài đặt, mục Quy trình: danh sách Tích hợp sẵn gồm Quy trình làm việc thường gặp, Tính năng, Đánh giá bàn giao, Quy tắc kiểm thử, Các mức độ kỹ lưỡng, Đặt tên commit và PR, Chương trình và Dự án cá nhân nhỏ, mỗi mục có một mô tả ngắn, nút Xem và một công tắc đang bật." width="1168" height="618" />
-<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Cài đặt, mục Quy trình: danh sách Tích hợp sẵn gồm Quy trình làm việc thường gặp, Tính năng, Đánh giá bàn giao, Quy tắc kiểm thử, Các mức độ kỹ lưỡng, Đặt tên commit và PR, Chương trình và Dự án cá nhân nhỏ, mỗi mục có một mô tả ngắn, nút Xem và một công tắc đang bật." width="1168" height="618" />
+<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Cài đặt, mục Quy trình: danh sách Tích hợp sẵn gồm Quy trình làm việc thường gặp, Tính năng, Đánh giá bàn giao, Quy tắc kiểm thử, Các mức độ kỹ lưỡng, Vòng rà soát, Đặt tên commit và PR, và Chương trình, mỗi mục có một mô tả ngắn, nút Xem và một công tắc đang bật." width="1168" height="618" />
+<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Cài đặt, mục Quy trình: danh sách Tích hợp sẵn gồm Quy trình làm việc thường gặp, Tính năng, Đánh giá bàn giao, Quy tắc kiểm thử, Các mức độ kỹ lưỡng, Vòng rà soát, Đặt tên commit và PR, và Chương trình, mỗi mục có một mô tả ngắn, nút Xem và một công tắc đang bật." width="1168" height="618" />
 
 ## Nơi chứa các quy trình {#where-runbooks-live}
 
@@ -67,6 +67,9 @@ Sáu quy trình bắt đầu ở trạng thái tắt cho đến khi bạn bật 
 - **Quy tắc kiểm thử**: cần kiểm thử gì khi một thủy thủ lập kế hoạch hoặc thay đổi một dự án.
 - **Các mức độ kỹ lưỡng**: mỗi mức đòi hỏi gì ở một thay đổi: **Nhanh**, **Mặc định** và **Cẩn thận**.
   Xem [Độ kỹ lưỡng](/vi/tasks-and-crewmates/#rigor).
+- **Vòng rà soát**: các bước từ khi xong một phần của tính năng đến thẻ báo tính năng đã hoàn tất.
+  Một tác vụ cuối cẩn thận đọc mã, chạy toàn bộ tính năng một lần với bản thay thế cho các dịch vụ bên ngoài và đối chiếu với điều bạn yêu cầu.
+  Trong lần chạy đó, dịch vụ thật chỉ được đọc, sau khi bạn đồng ý trên một thẻ.
 - **Đặt tên commit và PR**: cách đặt tên commit, pull request và nhánh làm việc.
   Thủy thủ đoàn ưu tiên hướng dẫn của dự án và các chỉ dẫn thường trực có liên quan. Quy trình cung cấp quy tắc mặc định; mẫu trong quy trình cũ không khiến tên bị từ chối.
 - **Chương trình**: với công việc có thể chia nhỏ bằng một đoạn script, một thủy thủ viết một script ngắn để đưa từng phần thành một tác vụ riêng.

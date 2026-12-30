@@ -42,6 +42,7 @@ The host never reads a kind from a title: it records the declaration, or asks th
 A step's title says what that step does, not its place in the plan: `create_task`'s `title` gives "Ship the bridge to alpha" as its example, and `spawn_crewmate` and `update_task` point to it (INF-19).
 The host stores whatever title the first mate passes and never judges it.
 Validation is not a step: it is the project's rigor inside the implement or fix step, and at reviewed rigor the reviewer is that step's child exactly as before (`docs/delivery-rigor.md`).
+The one exception is a feature's last task, always Careful, which covers the whole feature (`docs/runbooks.md`, "Built-ins").
 
 ## The document
 

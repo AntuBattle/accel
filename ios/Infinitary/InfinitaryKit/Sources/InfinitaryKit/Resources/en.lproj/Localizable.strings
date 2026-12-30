@@ -6072,6 +6072,8 @@
 "settingsRunbookProgramsName" = "Programs";
 "settingsRunbookPullCommentsDescription" = "A crewmate answers comments on its pull request until it merges: clear fixes by itself, unclear ones as a choice for you.";
 "settingsRunbookPullCommentsName" = "Pull request comments";
+"settingsRunbookReviewLoopDescription" = "The steps from a finished piece of a feature to the card saying the feature is complete.";
+"settingsRunbookReviewLoopName" = "Review loop";
 "settingsRunbookSequencesDescription" = "How the first mate approaches planning, building, fixing and research.";
 "settingsRunbookSequencesName" = "Common workflows";
 "settingsRunbookTestingDescription" = "Testing guidance for planning and code changes on a project.";

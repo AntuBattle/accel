@@ -1906,6 +1906,8 @@
   "settingsRunbookProgramsName": "Programmes",
   "settingsRunbookPullCommentsDescription": "Un équipier répond aux commentaires de sa demande de tirage jusqu’à la fusion : les correctifs clairs par lui-même, les autres sous forme de choix pour vous.",
   "settingsRunbookPullCommentsName": "Commentaires de demande de tirage",
+  "settingsRunbookReviewLoopDescription": "Les étapes entre une partie terminée d’une fonctionnalité et la carte qui annonce que la fonctionnalité est complète.",
+  "settingsRunbookReviewLoopName": "Boucle de relecture",
   "settingsRunbookSequencesDescription": "Comment le second aborde la planification, la construction, les correctifs et la recherche.",
   "settingsRunbookSequencesName": "Flux de travail courants",
   "settingsRunbookTestingDescription": "Conseils de test pour planifier et modifier le code d’un projet.",

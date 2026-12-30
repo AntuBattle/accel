@@ -6756,6 +6756,8 @@
     <string name="settingsRunbookProgramsName">Chương trình</string>
     <string name="settingsRunbookPullCommentsDescription">Một thủy thủ trả lời các bình luận trên pull request của mình cho đến khi gộp: tự sửa các điểm rõ ràng, đưa các điểm chưa rõ thành lựa chọn cho bạn.</string>
     <string name="settingsRunbookPullCommentsName">Bình luận pull request</string>
+    <string name="settingsRunbookReviewLoopDescription">Các bước từ khi xong một phần của tính năng đến thẻ báo tính năng đã hoàn tất.</string>
+    <string name="settingsRunbookReviewLoopName">Vòng rà soát</string>
     <string name="settingsRunbookSequencesDescription">Cách thuyền phó tiếp cận việc lập kế hoạch, xây dựng, sửa chữa và nghiên cứu.</string>
     <string name="settingsRunbookSequencesName">Quy trình làm việc thường gặp</string>
     <string name="settingsRunbookTestingDescription">Hướng dẫn kiểm thử khi lập kế hoạch và thay đổi mã trên dự án.</string>

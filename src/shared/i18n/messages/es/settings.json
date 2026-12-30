@@ -1906,6 +1906,8 @@
   "settingsRunbookProgramsName": "Programas",
   "settingsRunbookPullCommentsDescription": "Un tripulante responde a los comentarios de su solicitud de incorporación de cambios hasta que se fusiona: las correcciones claras por su cuenta, las dudosas como una elección para ti.",
   "settingsRunbookPullCommentsName": "Comentarios de solicitudes de incorporación de cambios",
+  "settingsRunbookReviewLoopDescription": "Los pasos desde que se termina una parte de una función hasta la tarjeta que dice que la función está completa.",
+  "settingsRunbookReviewLoopName": "Ciclo de revisión",
   "settingsRunbookSequencesDescription": "Cómo aborda el primer oficial la planificación, la construcción, las correcciones y la investigación.",
   "settingsRunbookSequencesName": "Flujos de trabajo habituales",
   "settingsRunbookTestingDescription": "Guía de pruebas para planificar y cambiar el código de un proyecto.",
