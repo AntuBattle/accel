@@ -277,7 +277,7 @@ jobs:
       # The fallback is read only where the chooser's outputs are absent, as before it ran; the job's condition
       # keeps it from running then.
       matrix:
-        include: ${{ fromJSON(needs.request.outputs.jobs || '[{"number":0,"device":"compact","parts":"","classes":""}]') }}
+        include: ${{ fromJSON(needs.request.outputs.jobs || '[{"number":0,"device":"compact","renderer":"lavapipe","parts":"","classes":""}]') }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -338,6 +338,8 @@ jobs:
           avd-name: ${{ matrix.device == 'compact' && 'test' || format('infinitary-{0}', matrix.device) }}
           force-avd-creation: ${{ matrix.device == 'compact' }}
           disable-animations: true
+          # The action's own options but for the renderer, which each job's parts name (scripts/android-test-plan.ts).
+          emulator-options: -no-window -gpu ${{ matrix.renderer }} -no-snapshot -noaudio -no-boot-anim
           script: node scripts/android-journeys.ts "$CLASSES"
       - name: Keep the failed journeys' reports
         if: ${{ failure() }}

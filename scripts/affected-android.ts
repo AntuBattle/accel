@@ -4,12 +4,14 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import {
   ANDROID_JOB_BUDGET_MS,
+  ANDROID_PART_ROWS,
   ANDROID_PARTS,
   onDefault,
   androidPath,
   dealAndroidJobs,
   journeyReach,
   readAndroidPartTimes,
+  rendererOf,
 } from "./android-test-plan.ts";
 
 /**
@@ -89,12 +91,16 @@ function main(): void {
     parts = onDefault().map((part) => part.name);
     summary.push("The request runs every journey part.");
   }
-  const jobs = dealAndroidJobs(parts, readAndroidPartTimes()).map((job) => ({
-    number: job.number,
-    device: job.device,
-    parts: job.parts.join(" "),
-    classes: job.parts.map((name) => ANDROID_PARTS.find((part) => part.name === name)!.test).join(","),
-  }));
+  const jobs = dealAndroidJobs(parts, readAndroidPartTimes()).map((job) => {
+    const rows = job.parts.map((name) => ANDROID_PART_ROWS.find((part) => part.name === name)!);
+    return {
+      number: job.number,
+      device: job.device,
+      renderer: rendererOf(rows[0]!),
+      parts: job.parts.join(" "),
+      classes: rows.map((row) => row.test).join(","),
+    };
+  });
   summary.push(
     jobs.length
       ? `Dealt into ${jobs.length} job${jobs.length === 1 ? "" : "s"} of at most ${ANDROID_JOB_BUDGET_MS / 60_000} recorded minutes, one emulator shape each: ${jobs.map((job) => `job ${job.number} (${job.device}): ${job.parts}`).join("; ")}.`

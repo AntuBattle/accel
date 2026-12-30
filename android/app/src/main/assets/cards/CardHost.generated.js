@@ -241782,10 +241782,13 @@ ${FRAME_TAG_SCRIPT}
     var timeText = document.createElement("span");
     timeText.setAttribute("data-inf-player-time", "");
     bar.appendChild(timeText);
-    var speedButton = playerButton(bar, "data-inf-player-speed", "Speed 1x", "1x");
-    var noteButton = playerButton(bar, "data-inf-player-note", "Note this moment", "");
+    var tools = document.createElement("div");
+    tools.setAttribute("data-inf-player-tools", "");
+    bar.appendChild(tools);
+    var speedButton = playerButton(tools, "data-inf-player-speed", "Speed 1x", "1x");
+    var noteButton = playerButton(tools, "data-inf-player-note", "Note this moment", "");
     noteButton.hidden = true;
-    var fullButton = playerButton(bar, "data-inf-player-full", "Full screen", "");
+    var fullButton = playerButton(tools, "data-inf-player-full", "Full screen", "");
     var sounding = false;
     // True only while a trusted press of this player starts a play.
     var pressed = false;
@@ -244091,7 +244094,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-2p5aaG5NfMaKeRII5lyiMzeryxNgwG0fDliKvV8yrHQ=";
+  const FRAME_BRIDGE_SHA256 = "sha256-U64H2YwaajEQStnoJl93YmB7sSuNtyoBmzZP7rbNIT4=";
   const APP_FRAME_SCHEME = "app-frame";
   const CARD_PICTURE_HOST = "images";
   const CARD_MEDIA_HOST = "media";
@@ -248048,7 +248051,9 @@ a:hover {
   }
   /* A demo MP4's player (docs/card-authoring.md "Demo recordings"): the
      bridge draws the recording where its poster stood, with a bar of Play,
-     a seek bar, the time, the speed and Full screen under it. */
+     a seek bar, the time, the speed, Note and Full screen under it. Where they
+     do not fit one line, as on a phone, the last three take a line of their own,
+     so the player's edge cuts none off and the seek bar keeps its room. */
   [data-inf-player] {
     margin: var(--space-2) 0 0; border-radius: var(--radius-s);
     background: var(--bg-1); overflow: hidden;
@@ -248056,12 +248061,13 @@ a:hover {
   }
   [data-inf-player] video { display: block; max-width: 100%; height: auto; background: var(--bg-1); }
   [data-inf-player-bar] {
-    display: flex; align-items: center; gap: var(--space-2);
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2);
     padding: var(--space-1) var(--space-2); background: var(--bg-2);
     font-variant-numeric: tabular-nums;
   }
   [data-inf-player-bar] button { flex: none; min-width: 2.25rem; }
-  [data-inf-player-track] { position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; }
+  [data-inf-player-tools] { display: flex; flex: none; align-items: center; gap: var(--space-2); margin-inline-start: auto; }
+  [data-inf-player-track] { position: relative; flex: 1 1 4rem; min-width: 0; display: flex; align-items: center; }
   [data-inf-player-seek] { flex: 1 1 auto; min-width: 0; accent-color: var(--accent); }
   /* The notes held at a moment (docs/card-threads.md "Noting a moment"): numbered
      markers over the seek bar, each a press that seeks there. */
