@@ -462,25 +462,36 @@ class CardsMediaJourney : RevealingJourney() {
      * 40 to 300 ms after the first lifts, in real time, which UiAutomator's own clicks do not promise.
      */
     private fun doubleTap(x: Int, y: Int) {
-        val automation = instrumentation.uiAutomation
-        fun touch(down: Long, action: Int) {
-            val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x.toFloat(), y.toFloat(), 0)
-            event.source = InputDevice.SOURCE_TOUCHSCREEN
-            automation.injectInputEvent(event, true)
-            event.recycle()
-        }
         repeat(2) { press ->
             val down = SystemClock.uptimeMillis()
-            touch(down, MotionEvent.ACTION_DOWN)
+            touch(MotionEvent.ACTION_DOWN, x, y, down)
             SystemClock.sleep(TAP_HOLD_MS)
-            touch(down, MotionEvent.ACTION_UP)
+            touch(MotionEvent.ACTION_UP, x, y, down, SystemClock.uptimeMillis())
             if (press == 0) SystemClock.sleep(TAP_GAP_MS)
         }
     }
 
-    /** A quick swipe down through the middle of `area`: well past 48 dp and fast enough to be a fling. */
+    /**
+     * A quick swipe down through the middle of `area`: well past 48 dp and fast enough to be a fling. Each touch says
+     * when a finger would have made it: UiAutomator's swipe says when the app finished with the touch before, and on a
+     * slow emulator that leaves 40 ms or more before the lift, which Android reads as a finger that stopped first.
+     */
     private fun flingDown(area: Rect) {
-        device.swipe(area.centerX(), area.top + area.height() / 5, area.centerX(), area.bottom - area.height() / 5, FLING_STEPS)
+        val from = area.top + area.height() / 5
+        val to = area.bottom - area.height() / 5
+        val down = SystemClock.uptimeMillis() - FLING_MS
+        touch(MotionEvent.ACTION_DOWN, area.centerX(), from, down)
+        for (at in FLING_STEP_MS..FLING_MS step FLING_STEP_MS) {
+            touch(MotionEvent.ACTION_MOVE, area.centerX(), from + ((to - from) * at / FLING_MS).toInt(), down, down + at)
+        }
+        touch(MotionEvent.ACTION_UP, area.centerX(), to, down, down + FLING_MS)
+    }
+
+    private fun touch(action: Int, x: Int, y: Int, down: Long, at: Long = down) {
+        val event = MotionEvent.obtain(down, at, action, x.toFloat(), y.toFloat(), 0)
+        event.source = InputDevice.SOURCE_TOUCHSCREEN
+        instrumentation.uiAutomation.injectInputEvent(event, true)
+        event.recycle()
     }
 
     /**
@@ -529,7 +540,8 @@ class CardsMediaJourney : RevealingJourney() {
         const val HELD_PRESS_MS = 1_500L
         const val TAP_HOLD_MS = 40L
         const val TAP_GAP_MS = 100L
-        const val FLING_STEPS = 8
+        const val FLING_MS = 80L
+        const val FLING_STEP_MS = 10L
         /** About four times the row pager's longest measured settle after a vertical swipe's lift. */
         const val INK_GAP = 0.5
 
