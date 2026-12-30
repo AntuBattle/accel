@@ -177,7 +177,9 @@ export const FRAME_BASE_STYLE = `
   }
   /* A demo MP4's player (docs/card-authoring.md "Demo recordings"): the
      bridge draws the recording where its poster stood, with a bar of Play,
-     a seek bar, the time, the speed and Full screen under it. */
+     a seek bar, the time, the speed, Note and Full screen under it. Where they
+     do not fit one line, as on a phone, the last three take a line of their own,
+     so the player's edge cuts none off and the seek bar keeps its room. */
   [data-inf-player] {
     margin: var(--space-2) 0 0; border-radius: var(--radius-s);
     background: var(--bg-1); overflow: hidden;
@@ -185,12 +187,13 @@ export const FRAME_BASE_STYLE = `
   }
   [data-inf-player] video { display: block; max-width: 100%; height: auto; background: var(--bg-1); }
   [data-inf-player-bar] {
-    display: flex; align-items: center; gap: var(--space-2);
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2);
     padding: var(--space-1) var(--space-2); background: var(--bg-2);
     font-variant-numeric: tabular-nums;
   }
   [data-inf-player-bar] button { flex: none; min-width: 2.25rem; }
-  [data-inf-player-track] { position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; }
+  [data-inf-player-tools] { display: flex; flex: none; align-items: center; gap: var(--space-2); margin-inline-start: auto; }
+  [data-inf-player-track] { position: relative; flex: 1 1 4rem; min-width: 0; display: flex; align-items: center; }
   [data-inf-player-seek] { flex: 1 1 auto; min-width: 0; accent-color: var(--accent); }
   /* The notes held at a moment (docs/card-threads.md "Noting a moment"): numbered
      markers over the seek bar, each a press that seeks there. */

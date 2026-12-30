@@ -241776,10 +241776,13 @@ ${FRAME_TAG_SCRIPT}
     var timeText = document.createElement("span");
     timeText.setAttribute("data-inf-player-time", "");
     bar.appendChild(timeText);
-    var speedButton = playerButton(bar, "data-inf-player-speed", "Speed 1x", "1x");
-    var noteButton = playerButton(bar, "data-inf-player-note", "Note this moment", "");
+    var tools = document.createElement("div");
+    tools.setAttribute("data-inf-player-tools", "");
+    bar.appendChild(tools);
+    var speedButton = playerButton(tools, "data-inf-player-speed", "Speed 1x", "1x");
+    var noteButton = playerButton(tools, "data-inf-player-note", "Note this moment", "");
     noteButton.hidden = true;
-    var fullButton = playerButton(bar, "data-inf-player-full", "Full screen", "");
+    var fullButton = playerButton(tools, "data-inf-player-full", "Full screen", "");
     var sounding = false;
     // True only while a trusted press of this player starts a play.
     var pressed = false;
@@ -244085,7 +244088,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-2p5aaG5NfMaKeRII5lyiMzeryxNgwG0fDliKvV8yrHQ=";
+  const FRAME_BRIDGE_SHA256 = "sha256-U64H2YwaajEQStnoJl93YmB7sSuNtyoBmzZP7rbNIT4=";
   const APP_FRAME_SCHEME = "app-frame";
   const CARD_MEDIA_HOST = "media";
   const CARD_DEMO_TYPES = {
