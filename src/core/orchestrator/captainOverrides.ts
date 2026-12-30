@@ -861,6 +861,9 @@ export class CaptainOverrides {
     const filed = offer?.chain?.filed;
     if (!card || !plan || offer?.cardId !== card.id || !filed) return undefined;
     if (!filed.parts.some((part) => filed.tasks[part.id] === taskId)) return undefined;
+    // A feature's plan card never lets its last part, nor a piece that asks, merge alone.
+    const feature = this.options.tasks.get(taskId)?.shape?.feature;
+    if (feature && !feature.together) return undefined;
     const words = this.typedWords(plan.id, card.id);
     if (!words.ok || words.mergeClick) return undefined;
     const action = card.actions.find((entry) => entry.id === words.actionId);

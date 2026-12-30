@@ -485,6 +485,11 @@ export function updateTaskFields(
     }
     const into = patch.into?.trim() || undefined;
     if (patch.into !== undefined && into !== record.shape?.into) {
+      if (record.shape?.feature)
+        // i18n-exempt: served to the first mate's tool, never shown to a person
+        throw new TaskGraphRefusal(
+          `Not updated: this task is part of the feature on ${record.shape.feature.branch}, which fixes where its change goes. Leave into out.`,
+        );
       update.shape = withShapeKey(update.shape ?? record.shape, "into", into);
       // i18n-exempt: served to the first mate's tool, never shown to a person
       changes.push(into ? `goes into ${into}` : "into cleared");

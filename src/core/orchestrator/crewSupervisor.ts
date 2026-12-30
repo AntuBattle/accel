@@ -69,6 +69,7 @@ import {
   refuseStepWhen,
   remindUnfiledPlans,
   startApprovedPlan,
+  startFeaturePlan,
 } from "./planStarts";
 import { premiumWaitServed } from "./premiumHold";
 import { publicationRepo } from "./publicationRepo";
@@ -1095,6 +1096,14 @@ export class CrewSupervisor {
     input: { changes?: PlanChange[]; careful?: string[] } = {},
   ): ReturnType<typeof startApprovedPlan> {
     return startApprovedPlan(this.planStarts(), planId, input);
+  }
+
+  /** start_plan naming a feature branch (`startFeaturePlan`). */
+  startFeaturePlan(
+    planId: string,
+    input: Parameters<typeof startFeaturePlan>[2],
+  ): ReturnType<typeof startFeaturePlan> {
+    return startFeaturePlan(this.planStarts(), planId, input);
   }
 
   remindUnfiledPlans(): void {

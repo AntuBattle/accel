@@ -79,6 +79,14 @@ A change going into a branch other than the project's working branch opens its o
 `github_write` refuses moving or deleting the branch an open task of that project goes into, as it refuses the working branch.
 The task's details, the merge card's fact strip and the phone's task page name the branch while it is not the project's own.
 
+## A feature branch
+
+A plan that names a feature branch (docs/task-graph.md, "A plan that names a feature branch") makes the one branch the app creates for work to gather on.
+`src/core/workspace/featureBranchRefs.ts` writes it on origin, or in the folder of a project kept only on this computer, each write leased on what was read.
+It is made from the project's branch and deleted after the last part's merge, under the conditions on that page.
+Its pieces are tasks with their own branch, `into`, and everything under "A task's own branch" holds for them; on a plain Git host, where a merge is a push, a piece's push goes to the feature branch.
+Local merges run one at a time per repository (`WorkspaceService.landTaskWork`): a merge moves a branch only from the commit it read, and pieces that merge alone turn green together.
+
 ## A rebuild on a new branch
 
 A task's own branch is the record's `branch`, and every reader of the task's change follows it: `ChangeContext.locate` and so every check reading, the check watch, the task's change record and row, the merge card, the batch a change joins from its pushed branch, and the independent review's brief (`Reviews.reviewFacts`).

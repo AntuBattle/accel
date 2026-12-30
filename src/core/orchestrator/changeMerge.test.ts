@@ -112,6 +112,33 @@ it.each(["transient", "permission"] as const)(
   },
 );
 
+// Intent: the captain's feature branch goal, "no part of a feature reaches main before the last
+// part's merge": a piece's merge is refused when its pull request goes anywhere else.
+it.each([
+  ["main", false],
+  ["feature/alerts", true],
+] as const)("merges a piece of a feature whose pull request goes into %s: %s", async (base, ok) => {
+  const forge = new NumberedForge();
+  const harness = setup({ forge });
+  await insertDirectPrTask(harness.tasks, harness.repos, {
+    shape: {
+      kind: "implement",
+      into: "feature/alerts",
+      feature: { plan: "plan1", branch: "feature/alerts", part: "piece" },
+    },
+  });
+  // Every host names the branch a change goes into when it reads the change.
+  const changeFor = forge.changeFor.bind(forge);
+  forge.changeFor = async (branch) => {
+    const change = await changeFor(branch);
+    return change && { ...change, base };
+  };
+  const merged = await harness.service.merges.merge("ab12cd34");
+  expect(merged.ok).toBe(ok);
+  if (!ok) expect(merged.text).toContain("it merges only into feature/alerts");
+  expect(forge.calls.filter((call) => call.startsWith("putIn"))).toHaveLength(ok ? 1 : 0);
+});
+
 // Intent: the approved no-resend boundary survives a separately denied diagnostic read.
 it("keeps a transient uncertain write read-only after its diagnostic pull read is denied", async () => {
   const { forge, service, guard, putIns } = await approved();

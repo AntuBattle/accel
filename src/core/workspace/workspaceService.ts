@@ -304,6 +304,12 @@ export class WorkspaceService {
   private readonly refreshQueues = new Map<string, Promise<unknown>>();
   /** One fetch from `origin` at a time per repository (`fetchDefaultBranch`). */
   private readonly fetchQueues = new Map<string, Promise<unknown>>();
+  /**
+   * One local merge at a time per repository: a merge reads the branch it
+   * lands in and moves it from that commit, so a second one reading the same
+   * commit is refused. A feature's pieces that merge alone turn green together.
+   */
+  private readonly landQueues = new Map<string, Promise<unknown>>();
 
   constructor(
     private readonly paths: WorkspacePaths,
@@ -1174,6 +1180,21 @@ export class WorkspaceService {
    * and leaves the project exactly as found.
    */
   async landTaskWork(
+    workspace: TaskWorkspace & { authored?: { head: string; subject: string; body: string } },
+    beforeDispatch?: (head?: string) => string | undefined,
+  ): Promise<{ mode: "fast-forward" | "merge"; into: string }> {
+    const { repoDir } = workspace;
+    const prior = this.landQueues.get(repoDir) ?? Promise.resolve();
+    const run = prior.catch(() => {}).then(() => this.landTaskWorkOnce(workspace, beforeDispatch));
+    this.landQueues.set(repoDir, run);
+    try {
+      return await run;
+    } finally {
+      if (this.landQueues.get(repoDir) === run) this.landQueues.delete(repoDir);
+    }
+  }
+
+  private async landTaskWorkOnce(
     workspace: TaskWorkspace & { authored?: { head: string; subject: string; body: string } },
     beforeDispatch?: (head?: string) => string | undefined,
   ): Promise<{ mode: "fast-forward" | "merge"; into: string }> {

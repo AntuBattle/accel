@@ -2,7 +2,7 @@ import type { CheckChangeInput } from "@shared/checkRepair";
 import { checkSnapshotSummary } from "@shared/checkSnapshot";
 import { CONTRIBUTION_MERGE_REFUSAL } from "@shared/contributions";
 import { contributorDisclosureLine } from "@shared/contributorDisclosure";
-import { changeNumberLabel, forgeOf } from "@shared/forge";
+import { changeNumberLabel, forgeOf, hasChangeRequests } from "@shared/forge";
 import { changePageUrl } from "@shared/forgeKinds";
 import { fixedHoldWords, overridePasses } from "@shared/holds";
 import type { AbsentChecksDeclaration, MergeReview } from "@shared/mergeReview";
@@ -23,6 +23,7 @@ import {
   isTransientForgeFailure,
 } from "../forge";
 import { wayToSend } from "../forge/mergeWays";
+import { featureMergeRefusal } from "../tasks/featureBranch";
 import type { ChangeChecks } from "./changeChecks";
 import {
   type ChangeContext,
@@ -972,6 +973,10 @@ export class MergeReviews {
         const lined = await this.merges.outsideInLine(taskId, review, forge, change, guard);
         if (lined) return lined;
       }
+      const outside = hasChangeRequests(forge.kind)
+        ? featureMergeRefusal(this.options.tasks.get(taskId)?.shape?.feature, change.base)
+        : undefined;
+      if (outside) return { ok: false, text: outside, stop: "identity" };
       // The merge the project allows, read where it lives before anything is sent.
       const way = await wayToSend(forge, change);
       const leaving = atDispatch(

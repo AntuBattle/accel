@@ -13,6 +13,7 @@ import { currentReceipt, mergingClose } from "../storage/changeProjection";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
+import { deleteFeatureBranch } from "../workspace/featureBranchRefs";
 import type { TaskWorkspace } from "../workspace/workspaceService";
 import { answersByShape, type ClosingPlace } from "./askEnding";
 import { clickedMergeCards, writeCancelledLines } from "./cancelledOnCard";
@@ -386,6 +387,38 @@ export class TaskClosing {
   }
 
   /**
+   * The merge of a feature's last part ends its branch: deleted where the
+   * project lives while it still holds only what that part started from and
+   * no open task goes into it. A branch kept, or one that could not be
+   * reached, is said on the task and never holds its close.
+   */
+  private async endFeature(record: TaskRecord): Promise<void> {
+    const feature = this.host.tasks.get(record.id)?.shape?.feature;
+    if (feature?.part !== "last" || !feature.remove || !feature.from) return;
+    const repo = record.repoId ? this.host.repos.get(record.repoId) : undefined;
+    if (!repo) return;
+    const used = this.host.tasks
+      .listLive()
+      .some((task) => task.repoId === repo.id && task.shape?.into === feature.branch);
+    let kept: string | undefined;
+    try {
+      // i18n-exempt: ends a timeline line, served as the task record's other notes are
+      if (used) kept = "an open task still goes into it";
+      else if (!(await deleteFeatureBranch(repo.path, feature.branch, feature.from)))
+        // i18n-exempt: ends the same timeline line
+        kept = "it holds work newer than what this merge carried";
+    } catch (caught) {
+      kept = caught instanceof Error ? caught.message : String(caught);
+    }
+    if (kept)
+      // i18n-exempt: a timeline line, served as the task record's other notes are
+      this.host.tasks.note(record.id, `Kept the feature branch ${feature.branch}: ${kept}.`, {
+        news: false,
+        actor: "host",
+      });
+  }
+
+  /**
    * Settle a task: the crewmate stops, the worktree and branch go, the
    * lane and open cards retire, and the RECORD CLOSES - its row, timeline
    * and session JSONL under crewmates/<taskId> stay (captain decision D2:
@@ -514,6 +547,9 @@ export class TaskClosing {
       this.host.cards.scheduleBroadcast();
       this.host.broadcastCrewCounts();
     });
+    // A project kept only on this computer closes its merge as landed.
+    if ((close.reason === "merged" || close.reason === "landed") && record)
+      await this.endFeature(record);
     const closed = record;
     // Delivery machinery follows its parent out, whatever the direction
     // the parent closed in - a review must never outlive its builder. It

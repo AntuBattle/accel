@@ -578,7 +578,7 @@ export class CrewBrief {
         goesIntoOwnBranch(record, project) &&
         opensPullRequest(deliveryForRecord(record, project?.delivery, project)) &&
         hasChangeRequests(project?.host?.kind);
-      sections.push([renderIntoLine({ into, alone })]);
+      sections.push([renderIntoLine({ into, alone, together: record.shape?.feature?.together })]);
     }
     if (deliverable === "change") sections.push([CHANGE_AUDIENCE]);
     if (deliverable === "change") {

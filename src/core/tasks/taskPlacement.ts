@@ -449,6 +449,18 @@ export class TaskPlacement {
     run();
   }
 
+  /** The branch version the last part of a feature starts at (`shape.feature.from`). */
+  setFeatureStart(id: string, from: string): void {
+    this.writer.write(() => {
+      const record = this.writer.store.get(id);
+      if (!record?.shape?.feature) return;
+      this.writer.patch(id, {
+        shape: { ...record.shape, feature: { ...record.shape.feature, from } },
+        updatedAt: this.writer.now(),
+      });
+    })();
+  }
+
   /**
    * The approved version of an earlier part this task's working copy starts
    * on (`shape.built_on`, docs/task-graph.md, "A part that starts at
