@@ -23,6 +23,12 @@ export const RIGOR_FOR_CARE: Readonly<Record<Care, Rigor>> = {
   careful: "reviewed",
 };
 
+/**
+ * Infinitary's own folders. It installs beside Accel and keeps its own data there, and since Accel
+ * renamed its folders the app's list of names (src/shared/userDataFolders.ts) no longer holds them.
+ */
+const INFINITARY_FOLDERS = ["infinitary", "infinitary-dev"];
+
 /** The directories no attempt may ever boot against: the captain's own app data. */
 export function protectedStateDirs(home = homedir()): string[] {
   const appData =
@@ -32,12 +38,14 @@ export function protectedStateDirs(home = homedir()): string[] {
         ? (process.env.APPDATA ?? join(home, "AppData", "Roaming"))
         : (process.env.XDG_CONFIG_HOME ?? join(home, ".config"));
   // Every name the app's folders had, newest first, the release's before the
-  // dev run's: Infinitary's, and Firstmate 3000's, which stays on disk after
-  // the one-time move.
+  // dev run's: Accel's, and Firstmate 3000's, which stays on disk after the
+  // one-time move.
   const devs = userDataFoldersNewestFirst("dev");
-  return userDataFoldersNewestFirst("release")
-    .flatMap((release, at) => [release, devs[at] as string])
-    .map((folder) => join(appData, folder));
+  const own = userDataFoldersNewestFirst("release").flatMap((release, at) => [
+    release,
+    devs[at] as string,
+  ]);
+  return [...own, ...INFINITARY_FOLDERS].map((folder) => join(appData, folder));
 }
 
 /**

@@ -7,6 +7,11 @@ import {
   captainMove,
   protectedStateDirs,
 } from "../scripts/bench/policy.ts";
+import {
+  DEV_USER_DATA_FOLDER,
+  RELEASE_USER_DATA_FOLDER,
+  USER_DATA_FOLDERS,
+} from "../src/shared/userDataFolders";
 import { scratchDir } from "./helpers/scratchDirs";
 
 /**
@@ -39,14 +44,16 @@ describe("the state directory guard", () => {
     }
   });
 
-  // The Infinitary rename (FI3-1780 step 10): the captain's data lives under
-  // Infinitary's folders, and Firstmate 3000's stay on disk as the recovery copy.
-  it("refuses the app's folders under both names", () => {
+  // The captain's data lives under Accel's folders. Firstmate 3000's stay on disk as the recovery
+  // copy (FI3-1780 step 10), and Infinitary installs beside Accel with its own (accel/README.md).
+  it("refuses the app's folders under every name, and Infinitary's beside them", () => {
     expect(protectedStateDirs(home).map((dir) => basename(dir))).toEqual([
+      RELEASE_USER_DATA_FOLDER,
+      DEV_USER_DATA_FOLDER,
+      USER_DATA_FOLDERS.fm.release,
+      USER_DATA_FOLDERS.fm.dev,
       "infinitary",
       "infinitary-dev",
-      "firstmate-3000",
-      "firstmate-3000-dev",
     ]);
     for (const target of protectedStateDirs(home)) {
       expect(() => assertIsolatedStateDir(target, home)).toThrow(/overlaps the app's data/);
