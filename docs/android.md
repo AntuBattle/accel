@@ -545,6 +545,7 @@ The tablet runs the parts whose iPhone parts also run on an iPad, except the one
 A wide screen has a sidebar picker and a card row narrower than half the screen, so the shared journeys read the tab, the window's orientation and the card page the stage shows through `tabRes`, `isWide` and `shownOf`, the widest card page on screen, rather than the phone's strip or a share of the screen's width.
 A tablet's natural pose is wide and on its side it is compact, so a part that checks both layouts, such as `talk-tasks`, turns it.
 `scene-tier` runs on all five and `fold-control` on the foldable only, and neither runs on `compact`.
+`scene-tier` draws with another renderer than the other parts, so it shares no job with them (`docs/testing.md`, "The Android check on request").
 A shape's parts go to jobs of their own, since a job boots one emulator, and `scripts/android-part-times.json` records each part's time per shape, falling back to the `compact` time for a part not yet recorded on a shape.
 The journeys job's name does not change; the shape is in the matrix and the job summary.
 
@@ -555,7 +556,7 @@ The foldable's postures are 1 closed, 2 half-opened and 3 opened; the emulator a
 ### What a pass proves
 
 `SceneTierJourney` joins, opens the 24-crewmate drift scene and watches the crew scene for 60 seconds, reading the `CrewScene` log: a window of frame counts and frame work every 5 seconds and each level the governor keeps.
-An emulator draws in software with two cores: a frame's work takes 140 to 550 ms where a phone's GPU takes a few, the scene starts at Light and steps down to Lean within four seconds on every shape, and the display reads 45 Hz where the shape asks for 90 and 60 Hz where it asks for 120.
+An emulator draws in software (SwiftShader) with two cores: a frame's work takes 140 to 550 ms where a phone's GPU takes a few, the scene starts at Light and steps down to Lean within four seconds on every shape, and the display reads 45 Hz where the shape asks for 90 and 60 Hz where it asks for 120.
 So a pass proves that:
 
 - the emulator is the memory and width class its shape names;
