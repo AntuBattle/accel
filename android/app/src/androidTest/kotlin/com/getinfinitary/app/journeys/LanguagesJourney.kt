@@ -15,12 +15,16 @@ import java.util.regex.Pattern
  * The `languages` part (scripts/android-test-plan.ts), what the iPhone's `testLanguages` checks: the app speaks a catalog
  * language set as its own, right to left in Arabic, with Japanese for another script; a move card the home saved in
  * English reads its title, opening sentence and both buttons in the app's language, live and, once answered, opened
- * again as a past card; Settings → Appearance names that language and opens the system's language page, by touch and by
- * the keyboard; under a pseudo-language every word on Appearance comes from the catalog and fits the screen; and in
- * Arabic a plan's chart runs right to left.
+ * again as a past card; the Batches panel's title reads in the app's language on the Panels tab (INF-16922's goal), as do
+ * its own words and those of the card its Show button puts up on Home, as card bodies do (INF-16933's goal), that
+ * button's name and that card's title (INF-16928's goal); Settings → Appearance names that language and opens the
+ * system's language page, by touch and by the keyboard; under a pseudo-language every word on Appearance comes from the
+ * catalog and fits the screen; and in Arabic a plan's chart runs right to left.
  *
- * Data: the disposable home's join card and a move card its real projects wrote, the app's own catalog words and
- * Android's own language names. Completion: each language's views pictured with the words the home words for it.
+ * Data: the disposable home's join card, a move card its real projects wrote, a batched project whose change waits in
+ * line, which opens the app's own Batches panel (`panel-batches-seed`), the catalog's title and words for that panel,
+ * the app's own catalog words and Android's own language names. Completion: each language's views pictured with the
+ * words the home words for it.
  */
 @RunWith(AndroidJUnit4::class)
 class LanguagesJourney : TalkJourney() {
@@ -30,7 +34,10 @@ class LanguagesJourney : TalkJourney() {
         launchJoined()
         val moveCard = home("move-card")
         val english = moveCard.getJSONObject("en").getString("title")
-        for (tag in listOf("ar", "ja")) speaks(tag, moveCard.getJSONObject(tag), english)
+        home("panel-batches-seed")
+        val batchesWords = home("panel-batches-words", method = "GET")
+        for (tag in listOf("ar", "ja")) speaks(tag, moveCard.getJSONObject(tag), english, batchesWords.getJSONObject(tag))
+        home("panel-batches-remove")
         pseudoLanguage()
         planChartRightToLeft()
         requireEveryFact()
@@ -57,13 +64,13 @@ class LanguagesJourney : TalkJourney() {
         repeat(12) {
             if (moveCardShown()) return
             val pager = waitFor(By.res("card-pager"), 2_000) ?: return@repeat
-            pager.children.filter { it.isClickable }.lastOrNull()?.click()
-            device.waitForIdle()
+            pager.children.filter { it.isClickable }.lastOrNull()?.tapWhenStill()
+            CardNodes.awaitSettled()
         }
         requireSoon("The move card never came to the stage") { moveCardShown() }
     }
 
-    private fun speaks(tag: String, move: JSONObject, english: String) {
+    private fun speaks(tag: String, move: JSONObject, english: String, batches: JSONObject) {
         speak(tag)
         requireVisible(By.res("card-title"), "a card in $tag", 20_000)
         picture("language-$tag-cards")
@@ -86,7 +93,6 @@ class LanguagesJourney : TalkJourney() {
         picture("language-$tag-move-card")
         if (tag == "ja") {
             val notNow = actions.keys().asSequence().first { it.startsWith("not-now") }
-            // The card's WebView body draws after the buttons and can push Not now off screen.
             reveal(By.res("card-action-$notNow"), "the move card's Not now button")
             waitUntilEnabled(By.res("card-action-$notNow"), "Not now")
             tap(By.res("card-action-$notNow"))
@@ -114,6 +120,7 @@ class LanguagesJourney : TalkJourney() {
         }
         tab("tasks"); picture("language-$tag-tasks")
         tab("activity"); picture("language-$tag-activity")
+        batchesPanel(tag, batches)
         openAppearance()
         if (tag == "ar") {
             fact("Right to left, Back sits at the right") {
@@ -132,6 +139,58 @@ class LanguagesJourney : TalkJourney() {
         if (tag != "ar") picture("language-$tag-appearance")
     }
 
+    /**
+     * The Batches panel on the Panels tab and the card its Show button puts up on Home, each pictured once drawn, then
+     * its words held to the catalog's for [tag].
+     */
+    private fun batchesPanel(tag: String, words: JSONObject) {
+        tab("panels")
+        requireVisible(By.res("panel-header-batches-panel"), "the Batches panel's title", 30_000)
+        // Its controls, in whatever words it draws them, so a panel still in English is pictured too. The page's nodes sit
+        // in the panel's section under its title row, where the title row's own buttons are not.
+        requireSoon("The Batches panel draws its controls", 60_000) {
+            runCatching {
+                val section = device.findObject(By.res("panel-batches-panel"))?.visibleBounds
+                val title = device.findObject(By.res("panel-header-batches-panel"))?.visibleBounds
+                section != null && title != null &&
+                    pageParts().count { it.kind == "Button" && section.contains(it.place) && it.place.top >= title.bottom } >= 2
+            }.getOrDefault(false)
+        }
+        picture("language-$tag-panels")
+        fact("The Batches panel's title in $tag") {
+            requireWords(By.res("panel-header-batches-panel"), words.getString("title").uppercase(), "The Batches panel's title")
+        }
+        fact("The Batches panel's Start now and Pause in $tag") {
+            requireWordsOnPage(words.getString("startNow"), "The Batches panel's Start now", 10_000)
+            requireWordsOnPage(words.getString("pause"), "The Batches panel's Pause", 10_000)
+        }
+        val show = By.res("panel-button-batches-panel-open")
+        fact("The Batches panel's Show button's name in $tag") {
+            val name = requireVisible(show, "the Batches panel's Show button").contentDescription
+            requireThat(name == words.getString("show"), "The Show button is named \"$name\", not \"${words.getString("show")}\"")
+        }
+        tap(show)
+        val card = By.res("panel-card-batches-panel-details")
+        requireVisible(card, "the Batches card on Home", 20_000)
+        fact("The title of the card the Show button puts up in $tag") {
+            requireWords(By.res("panel-card-title"), words.getString("title"), "The Batches card's title")
+        }
+        // As in the panel: the card's page draws under its title row, which holds Hide.
+        requireSoon("The Batches card draws", 30_000) {
+            runCatching {
+                val shown = device.findObject(card)?.visibleBounds
+                val hide = device.findObject(By.res("panel-card-hide"))?.visibleBounds
+                shown != null && hide != null && pageParts().count { shown.contains(it.place) && it.place.top >= hide.bottom } >= 2
+            }.getOrDefault(false)
+        }
+        picture("language-$tag-batches-card")
+        fact("The Batches card's Change column in $tag") {
+            requireWordsOnPage(words.getString("change"), "The Batches card's Change column", 20_000)
+        }
+        tap(By.res("panel-card-hide"))
+        requireThat(waitForGone(card), "The Batches card stayed after Hide")
+    }
+
     /** The Language row shows the language's own name, which no catalog language translates, so the catalog fact skips it. */
     private fun isLanguageRow(place: android.graphics.Rect): Boolean =
         runCatching { device.findObject(By.res("settings-language"))?.visibleBounds?.contains(place) == true }.getOrDefault(false)
@@ -139,7 +198,8 @@ class LanguagesJourney : TalkJourney() {
     /** Appearance, opened at its top, where Theme and Back are. */
     private fun openAppearance() {
         tap(By.res("settings-button"))
-        tap(By.res("settings-appearance"))
+        showThisPhoneSide()
+        tapSettingsRow("settings-appearance")
         requireVisible(By.res("phone-theme"), "Appearance's Theme")
     }
 
@@ -153,13 +213,17 @@ class LanguagesJourney : TalkJourney() {
     private fun pseudoLanguage() {
         speak("en-XA")
         tap(By.res("settings-button"))
-        for (row in listOf("settings-computer", "settings-appearance")) {
-            fact("$row is a catalog word") {
-                val words = wordsIn(requireVisible(By.res(row), row))
-                requireThat(words.startsWith("["), "$row reads \"$words\"")
-            }
+        // The computer's row carries its own name, so the switch's two sides and This phone's rows are the catalog words read.
+        fun catalogWords(row: String) = fact("$row is a catalog word") {
+            val words = wordsIn(requireVisible(By.res(row), row))
+            requireThat(words.startsWith("["), "$row reads \"$words\"")
         }
-        tap(By.res("settings-appearance"))
+        catalogWords("settings-side-computer")
+        catalogWords("settings-side-phone")
+        showThisPhoneSide()
+        catalogWords("settings-appearance")
+        catalogWords("settings-about")
+        tapSettingsRow("settings-appearance")
         revealLanguage()
         fact("Words on Appearance come from the catalog and fit the screen") {
             // The iPhone reads Appearance's headings and lines; the theme tiles carry the themes' own names, which no
@@ -177,7 +241,6 @@ class LanguagesJourney : TalkJourney() {
         }
         picture("language-pseudo-appearance")
         // The row by keys: Tab moves from Theme towards Language, and Enter on it opens the system's page.
-        fun languageFocused() = runCatching { device.findObject(By.res("settings-language"))?.isFocused == true }.getOrDefault(false)
         fun focused(): List<String> {
             val found = mutableListOf<String>()
             eachNode { node ->
@@ -186,24 +249,33 @@ class LanguagesJourney : TalkJourney() {
             }
             return found
         }
+        // Focus is read from every node, not only those on the screen: the sheet scrolls a focused row in over a few frames,
+        // and a visible-only lookup missed Language while it was still scrolling in on a busy 320x640 emulator.
+        // While that scroll runs, a walk of the tree can also read no focused node at all, and on the 320x640 emulator one
+        // read found Language and the next, with no key between, did not, so Tab went past it. Each step is decided from one
+        // read, taken once it finds the focused node.
+        fun onLanguage(focus: List<String>) = focus.any { it.startsWith("settings-language ") }
         fact("The keyboard reaches Language and opens the system's language page") {
             requireVisible(By.res("settings-language"))
             // Each theme tile is a stop of its own before Text size and Language.
             val stops = mutableListOf<String>()
+            var focus = focused()
+            requireSoon("The sheet never held focus", 5_000) { focus = focused(); focus.isNotEmpty() }
             repeat(30) {
-                if (!languageFocused()) {
+                if (!onLanguage(focus)) {
                     device.pressKeyCode(KeyEvent.KEYCODE_TAB)
-                    device.waitForIdle()
-                    stops += focused().joinToString(" + ").ifEmpty { "nothing" }
+                    CardNodes.awaitSettled()
+                    requireSoon("Tab left the sheet without focus", 5_000) { focus = focused(); focus.isNotEmpty() }
+                    stops += focus.joinToString(" + ").ifEmpty { "nothing" }
                 }
             }
-            requireThat(languageFocused(), "The keyboard never reached Language; Tab by Tab the focus went ${stops.joinToString(" → ")}")
+            requireThat(onLanguage(focus), "The keyboard never reached Language; Tab by Tab the focus went ${stops.joinToString(" → ")}")
             device.pressEnter()
             requireThat(device.wait(Until.hasObject(By.pkg("com.android.settings")), 20_000), "Enter on Language opened no system Settings")
         }
         if (!device.hasObject(By.pkg(PACKAGE).depth(0))) bringBack()
         // Appearance stays open over Home, whether or not the system's page opened, and Back leaves it a page at a time.
-        repeat(3) { if (exists(By.res("settings-sheet"))) { back(); device.waitForIdle() } }
+        repeat(3) { if (exists(By.res("settings-sheet"))) { back(); CardNodes.awaitSettled() } }
         reach()
     }
 

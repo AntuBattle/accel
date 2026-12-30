@@ -32,7 +32,7 @@ const noAction = () => Promise.resolve();
  * The shown entry's corner, kept for its drawing while it leaves: the same
  * buttons, labels and state, pressing nothing, so the held drawing never
  * changes before the selected entry replaces it (issue #731). The find
- * field stays with the live card; its open state still hides the glass.
+ * field stays with the live card.
  */
 export function heldCorner({ size, find }: Lent): Lent {
   return {
@@ -50,14 +50,15 @@ export function heldCorner({ size, find }: Lent): Lent {
  * Where a leaving drawing stays: exactly the box it was shown in, centred
  * where the layer was centred for it, whatever the layer does now.
  */
-export function leavingBox(held: Frozen): CSSProperties {
+export function leavingBox(held: Frozen, phone: boolean): CSSProperties {
   return {
     position: "absolute",
-    top: "50%",
+    // The phone layout hangs every card from its top instead of centring it.
+    top: phone ? 0 : "50%",
     left: "50%",
     width: held.rect.width,
     height: held.rect.height,
-    transform: "translate(-50%, -50%)",
+    transform: phone ? "translateX(-50%)" : "translate(-50%, -50%)",
   };
 }
 
@@ -75,6 +76,7 @@ export function drawStageSlots({
   bootCardId,
   count,
   listView,
+  phone,
   cardSize,
   cardFind,
   openPart,
@@ -102,6 +104,7 @@ export function drawStageSlots({
   bootCardId: string | null;
   count: number;
   listView: boolean;
+  phone: boolean;
   cardSize: CardSize | null;
   cardFind: CardFind | null;
   openPart: (open: ExpandRequest, opener: HTMLIFrameElement | null) => void;
@@ -161,7 +164,7 @@ export function drawStageSlots({
               visibility: "hidden",
               pointerEvents: "none",
             }
-          : { ...(held ? leavingBox(held) : {}), pointerEvents: "none" };
+          : { ...(held ? leavingBox(held, phone) : {}), pointerEvents: "none" };
     return (
       <StageEntry
         key={key}
@@ -178,8 +181,11 @@ export function drawStageSlots({
         <CardPeeks
           count={count}
           // A card opened from the list stands alone in front of
-          // it, and the conversation is no entry of the stack.
-          style={maximized || listView || entry.conversation ? { display: "none" } : undefined}
+          // it, the phone layout shows its neighbours' edges instead, and
+          // the conversation is no entry of the stack.
+          style={
+            maximized || listView || phone || entry.conversation ? { display: "none" } : undefined
+          }
         />
         {/* Always provided, so a prepared entry promoted in place keeps its tree. */}
         <CardSizeContext.Provider

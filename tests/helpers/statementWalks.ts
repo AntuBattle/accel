@@ -22,6 +22,10 @@ export const BOUNDED_TABLES: Record<string, string> = {
     "filled once by its migration with the messages open at the update to one thread per message; nothing adds a row after",
   card_drafts:
     "rows only for open cards: its triggers delete a card's rows when the card is resolved or removed",
+  task_search_queue:
+    "TaskSearchIndex.prune deletes the changes the index took in once a second when more than 50 stand; only those and the ones not yet taken in stay",
+  card_links:
+    "CardLinks.create refuses past the allowance's open links (CARD_LINK_ALLOWANCE), CardLinkStore.open deletes expired rows and End link deletes its row",
 };
 
 /**
@@ -40,7 +44,9 @@ export const ONE_TIME_CALLERS: Record<string, string> = {
   "src/core/folderMove/rewrite.ts rewriteDatabases":
     "the one-time folder move rewrites and counts every table of its staged copy",
   "src/core/folderMove/taskFolders.ts repairMovedTaskFolders":
-    "runs at an open only after a folder move, and rewrites nothing once the rows name the new folder",
+    "runs once per folder move, at the first open after it, and marks that move repaired",
+  "src/core/folderMove/taskFolders.ts repairForeignHomePaths":
+    "reads the one personal workspace row at an open, and rewrites only a home moved from another kind of computer, once",
   "src/core/tasks/taskArchive.ts TaskArchive.purge": "the D-13 purge deletes every task at once",
   "src/core/homeMove/handOver.ts handOverWork":
     "runs once per move, when a first mate arrives over a computer's work service and takes its tasks over",
@@ -54,6 +60,45 @@ export const ONE_TIME_CALLERS: Record<string, string> = {
  * why the walk is acceptable.
  */
 export const WALKS: Record<string, { walks: string[]; reason: string }> = {
+  "UPDATE tasks SET repo_dir = ? WHERE repo_id = ? AND repo_dir = ? RETURNING id": {
+    walks: ["SCAN tasks"],
+    reason:
+      "runs once each time a person names the place a project's folder moved to, and an index kept for it would cost every task write",
+  },
+  "SELECT COALESCE((SELECT group_concat(task_id) FROM (SELECT task_id FROM task_contracts WHERE json_extract(value_json, '$.unsafe_data_reader') = 1 ORDER BY task_id)), '') || ':' || COALESCE((SELECT MAX(rowid) FROM task_links), 0) || ':' || COALESCE((SELECT MAX(id) FROM task_events), 0) AS mark":
+    {
+      walks: ["SCAN task_contracts USING INDEX task_contracts_reader"],
+      reason:
+        "The mark of the record an agent's query holds words by (agentHeldMark, read by the core and again by the agents' query process, once per query): it reads the partial index task_contracts_reader, one entry per task commissioned as an unsafe data reader, and seeks the newest link and timeline line",
+    },
+  "SELECT task_id FROM task_contracts WHERE json_extract(value_json, '$.unsafe_data_reader') = 1": {
+    walks: ["SCAN task_contracts USING INDEX task_contracts_reader"],
+    reason:
+      "The unsafe data readers an agent's record query hides the words of (TaskOwnedShapeStore.readerTasks, once per query): it reads the partial index task_contracts_reader, which holds one entry per task commissioned as an unsafe data reader and none for any other task",
+  },
+  "SELECT id, task_id, at, text, data_json FROM task_events INDEXED BY task_events_outside WHERE ((instr(text, 'google-data fence=') > 0 OR instr(text, 'x-data fence=') > 0) OR (instr(data_json, 'google-data fence=') > 0 OR instr(data_json, 'x-data fence=') > 0))":
+    {
+      walks: ["SCAN task_events USING INDEX task_events_outside"],
+      reason:
+        "The timeline lines that keep Google's or X's words, read when a pass has something due (TaskEventStore.rewriteOutside): it reads the partial index task_events_outside, which holds one entry per line with one of their marks in it and loses it once the words go, so at most the days the words are kept",
+    },
+  "SELECT task_id FROM task_permissions INDEXED BY task_permissions_outside WHERE (instr(write_asks_json, 'google-data fence=') > 0 OR instr(write_asks_json, 'x-data fence=') > 0)":
+    {
+      walks: ["SCAN task_permissions USING INDEX task_permissions_outside"],
+      reason:
+        "The tasks whose kept calls hold Google's or X's words, read when a pass has something due (TaskDeliveryStore.outsideAskTaskIds): it reads the partial index task_permissions_outside, which holds one entry per such task and loses it once the words go, so at most the days the words are kept",
+    },
+  "SELECT card_id AS cardId, (SELECT COUNT(*) FROM card_link_votes v WHERE v.card_id = s.card_id) AS votes, (SELECT COUNT(*) FROM card_link_notes n WHERE n.card_id = s.card_id) AS notes FROM card_link_shared s GROUP BY card_id":
+    {
+      walks: ["SCAN s USING COVERING INDEX card_link_shared_card"],
+      reason:
+        "What came in from shared cards' links, counted for every window whenever it changes (CardLinkInput.counts): one index entry per link a person ever made, which grows only with their own Create link presses, and each count reads its card's rows by index",
+    },
+  "SELECT DISTINCT card_id FROM card_link_shared": {
+    walks: ["SCAN card_link_shared USING COVERING INDEX card_link_shared_card"],
+    reason:
+      "Purge task data forgetting what came in for cards it removed (CardLinkInput.forgetGoneCards): one index entry per link a person ever made, read once per purge",
+  },
   "SELECT COUNT(*) AS n FROM changes WHERE json_extract(receipt_json, '$.outcome') = 'merged' AND (@from IS NULL OR COALESCE(json_extract(receipt_json, '$.at'), updated_at) >= @from)":
     {
       walks: ["SCAN changes"],
@@ -243,11 +288,6 @@ export const WALKS: Record<string, { walks: string[]; reason: string }> = {
     reason:
       "reads a saved database's policies once, for the offline scripts that read a saved record",
   },
-  "UPDATE tasks SET activity = 'interrupted', updated_at = ? WHERE status = 'active' AND activity IN ('running', 'starting') AND id NOT IN (SELECT task_id FROM task_execution WHERE device_id IS NOT NULL)":
-    {
-      walks: ["SCAN task_execution"],
-      reason: "marks the work a previous process left running, once at start",
-    },
   "SELECT * FROM task_records": {
     walks: ["SCAN t"],
     reason: "the whole task list (TaskService.list), whose many readers the scale check counts",
@@ -271,11 +311,19 @@ export const WALKS: Record<string, { walks: string[]; reason: string }> = {
     reason:
       "the fleet hygiene pass's tasks still holding a working copy; its partial index holds only those rows",
   },
-  "SELECT id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, batch_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, working_branch FROM repos ORDER BY added_at":
+  "SELECT id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, typeof(batch_json) = 'text' AS batched, batch_asks_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, merge_notes, runs_in, working_branch, forge_account FROM repos ORDER BY added_at":
     {
       walks: ["SCAN repos", "USE TEMP B-TREE FOR ORDER BY"],
       reason: "one row per project the captain adds",
     },
+  "SELECT id, name, path FROM repos ORDER BY added_at": {
+    walks: ["SCAN repos", "USE TEMP B-TREE FOR ORDER BY"],
+    reason: "one row per project the captain adds",
+  },
+  "SELECT id, origin, forge_kind, forge_host, forge_account FROM repos ORDER BY added_at": {
+    walks: ["SCAN repos", "USE TEMP B-TREE FOR ORDER BY"],
+    reason: "one row per project the captain adds",
+  },
   "SELECT 1 FROM repos WHERE kind != 'personal' LIMIT 1": {
     walks: ["SCAN repos"],
     reason:
@@ -296,17 +344,17 @@ export const WALKS: Record<string, { walks: string[]; reason: string }> = {
     walks: ["SCAN repos"],
     reason: "one row per project the captain adds",
   },
-  "SELECT id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, batch_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, working_branch FROM repos WHERE origin = ? AND kind = 'project'":
+  "SELECT id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, typeof(batch_json) = 'text' AS batched, batch_asks_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, merge_notes, runs_in, working_branch, forge_account FROM repos WHERE origin = ? AND kind = 'project'":
     {
       walks: ["SCAN repos"],
       reason: "one row per project the captain adds",
     },
-  "SELECT id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, batch_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, working_branch FROM repos WHERE name = ?":
+  "SELECT id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, typeof(batch_json) = 'text' AS batched, batch_asks_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, merge_notes, runs_in, working_branch, forge_account FROM repos WHERE name = ?":
     {
       walks: ["SCAN repos"],
       reason: "one row per project the captain adds",
     },
-  "SELECT id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, batch_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, working_branch FROM repos WHERE origin = ? AND setup_kind = 'clone'":
+  "SELECT id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, typeof(batch_json) = 'text' AS batched, batch_asks_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, merge_notes, runs_in, working_branch, forge_account FROM repos WHERE origin = ? AND setup_kind = 'clone'":
     {
       walks: ["SCAN repos"],
       reason: "one row per project the captain adds",
@@ -326,4 +374,9 @@ export const WALKS: Record<string, { walks: string[]; reason: string }> = {
       reason:
         "automatic tagging's next task (tagWork.ts): the scan reads only the partial index of the decision model's rows waiting to be asked again, which each answer empties, and the sorts order only the rows the two halves sought",
     },
+  "DELETE FROM panel_stops WHERE reason = 'exited'": {
+    walks: ["SCAN panel_stops"],
+    reason:
+      "PanelStops drops an earlier launch's exited stops once as the home's core starts (#1519): one row per stopped panel runtime and version, which Retry and a panel's removal delete",
+  },
 };

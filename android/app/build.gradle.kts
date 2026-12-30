@@ -97,7 +97,7 @@ android {
 // APK's libraries, and the test platform AGP runs it with, a configuration AGP adds only while it configures that task.
 // This task takes every file that one reads, so it builds and downloads all of them with no device; android.yml runs it
 // on main, whose Gradle cache every emulator job restores, and scripts/android-journeys.ts runs it once before a job's
-// classes, which then run offline (docs/testing.md, "The Android check on request").
+// classes to build the two APKs it installs (docs/testing.md, "The Android check on request").
 tasks.register("fetchJourneyInputs") {
     description = "Builds and downloads every file connectedDebugAndroidTest reads, with no device."
     val journeyInputs = tasks.named("connectedDebugAndroidTest").get().inputs.files
@@ -131,6 +131,9 @@ tasks.configureEach {
 play {
     track.set("internal")
     defaultToAppBundles.set(true)
+    // The plugin leaves its edit open for `scripts/android-release.ts commit`, which asks Play to refuse the commit
+    // rather than cancel a review Google is running; the plugin's own commit cannot ask that.
+    commit.set(false)
 }
 
 // One profile for every build type, kept under src/main where git tracks it: the repository ignores every release/ folder.
@@ -148,6 +151,7 @@ dependencies {
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.webkit)
+    implementation(libs.javascriptengine)
     implementation(libs.camera.camera2)
     implementation(libs.camera.lifecycle)
     implementation(libs.camera.view)
@@ -157,6 +161,8 @@ dependencies {
     implementation(libs.haze)
     implementation(libs.haze.blur)
     implementation(libs.biometric)
+    implementation(libs.glance.appwidget)
+    implementation(libs.window)
     // Installs the Baseline Profile on phones whose store did not, so the scene and Home start compiled.
     implementation(libs.profileinstaller)
     implementation(platform(libs.firebase.bom))
@@ -171,6 +177,7 @@ dependencies {
     testImplementation(libs.compose.ui.test.junit4)
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
+    testImplementation(libs.glance.appwidget.testing)
     // The empty activity Robolectric draws a picture's composable in.
     debugImplementation(libs.compose.ui.test.manifest)
     androidTestImplementation(libs.androidx.test.runner)

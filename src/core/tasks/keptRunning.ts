@@ -1,5 +1,5 @@
-import { mkdirSync } from "node:fs";
-import { basename, dirname, resolve } from "node:path";
+import { access } from "node:fs/promises";
+import { basename, dirname, join, resolve } from "node:path";
 import {
   KEPT_JOB_ORDER,
   type KeptCheckOutcome,
@@ -8,21 +8,24 @@ import {
   type KeptRemoveResult,
   keptJobOrders,
 } from "@shared/keptJobs";
-import type { StopOutcome, TaskStop } from "@shared/leftoverPrograms";
+import type { StopOutcome } from "@shared/leftoverPrograms";
 import { contractChange, listsChange } from "../connection/contractChanges";
+import { pathRulesOf } from "../folderMove/pathRules";
 import type { WorkDevices } from "../placed/workDevices";
-import { removeAll } from "../removeWhole";
+import { removeUnlocking } from "../removePastRefusals";
 import type { KeptJob, KeptJobs } from "./keptJobs";
-import { runStop, STOP_TIME_MS } from "./leftoverPrograms";
+import { runKeptCommand, STOP_TIME_MS } from "./leftoverPrograms";
+import { keptRoot } from "./taskStops";
 
 /**
  * Kept running (docs/leftover-programs.md, "Kept running"; INF-4381's
  * approved plan, piece 2): the jobs the captain asked to keep past their
  * task's close, as the home records them (`KeptJobs`), and each one's own
- * check and remove, run on the computer the job runs on - here as a close
- * runs a stop, or there through `inf:computer:kept-job`. A remove that ran
- * cleanly takes the job off the record and its kept folder with it; one
- * that did not finish keeps the job listed with how it went.
+ * check and remove, run in its kept folder as a close runs its remove
+ * (`runKeptCommand`), on the computer the job runs on - here, or there
+ * through `inf:computer:kept-job`. A remove that ran cleanly takes the job
+ * off the record and its kept folder with it; one that did not finish keeps
+ * the job listed with how it went.
  */
 
 /** Asking a computer that runs work to run a kept job's command (`kept-job-orders.md`). */
@@ -45,7 +48,7 @@ export type KeptRunningOptions = {
  * computers counts its keeps again from 1 there.
  */
 export function keptJobId(job: Pick<KeptJob, "folder" | "computer">): string {
-  const name = basename(job.folder);
+  const name = pathRulesOf(job.folder).basename(job.folder);
   return job.computer === null ? name : `${name}@${job.computer}`;
 }
 
@@ -103,7 +106,7 @@ export class KeptRunning {
     const ran = await this.run(job, "remove");
     if (ran.outcome === "ran") {
       // There, the computer took the folder with the remove; here, it goes now.
-      if (job.computer === null) removeAll(job.folder);
+      if (job.computer === null) await removeUnlocking(job.folder);
       this.options.jobs.forget(job.computer, job.folder);
       options.say?.(`Removed the kept job "${job.label}" on ${where}.`);
       return { id, removed: true };
@@ -195,35 +198,22 @@ export class KeptRunning {
 }
 
 /**
- * Runs one kept job's command in its kept folder, as a close runs a stop.
- * A folder that is gone is made again, readable only by the user, so the
- * command never runs in the kept folder that holds every other job's.
- */
-function runKeptCommand(
-  label: string,
-  command: string,
-  folder: string,
-  timeMs: number,
-): Promise<StopOutcome> {
-  mkdirSync(folder, { recursive: true, mode: 0o700 });
-  const stop: TaskStop = { id: "s1", label, command, cwd: folder, at: 0 };
-  return runStop(stop, dirname(folder), timeMs);
-}
-
-/**
  * A computer that runs work's answer to `inf:computer:kept-job`: the
  * command the home sent, run in the job's kept folder, which must be one
- * folder directly in this computer's own kept folder. A remove that ran
- * cleanly takes the folder with it.
+ * folder directly in one of this computer's own kept folders (`keptRoots`).
+ * A remove that ran cleanly takes the folder with it.
  */
 export async function runKeptJobHere(
-  keptRootDir: string,
+  keptRootDirs: readonly string[],
   args: unknown,
   timeMs: number = STOP_TIME_MS,
 ): Promise<{ outcome: StopOutcome["outcome"]; exitCode?: number }> {
   const [request] = keptJobOrders[KEPT_JOB_ORDER].request.parse(args);
   const folder = resolve(request.folder);
-  if (dirname(folder) !== resolve(keptRootDir) || basename(folder) !== basename(request.folder))
+  if (
+    !keptRootDirs.some((root) => dirname(folder) === resolve(root)) ||
+    basename(folder) !== basename(request.folder)
+  )
     throw new Error("That folder is not a kept job's folder on this computer.");
   const { label: _label, ...ran } = await runKeptCommand(
     request.label,
@@ -231,6 +221,22 @@ export async function runKeptJobHere(
     folder,
     timeMs,
   );
-  if (request.action === "remove" && ran.outcome === "ran") removeAll(folder);
+  if (request.action === "remove" && ran.outcome === "ran") await removeUnlocking(folder);
   return ran;
+}
+
+/**
+ * The kept folders a computer that runs work answers for: its work's own,
+ * and, while no first mate lives in the data folder its work sits in, the
+ * one a first mate that moved away left its own jobs running in
+ * (docs/leftover-programs.md, "A first mate's move").
+ */
+export async function keptRoots(tasksDir: string): Promise<string[]> {
+  const own = keptRoot(tasksDir);
+  const data = dirname(dirname(tasksDir));
+  const homeHere = await access(join(data, "firstmate.db")).then(
+    () => true,
+    () => false,
+  );
+  return homeHere ? [own] : [own, keptRoot(join(data, "crewmates"))];
 }

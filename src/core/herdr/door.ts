@@ -3,6 +3,7 @@ import { chmodSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:f
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
+import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { ViewGrant } from "./port";
 import { withoutControls } from "./transcriptText";
@@ -238,7 +239,7 @@ export class PaneDoor {
         if (max === null) return refuse(410, m.herdrPaneAgentEnded());
         // A line's UTF-8 bytes are at most four to a character, so a longer body is too long whole.
         const text = await body(request, max);
-        if (text === null) return refuse(413, m.herdrPaneLineTooLong({ max: String(max) }));
+        if (text === null) return refuse(413, m.herdrPaneLineTooLong({ max: formatNumber(max) }));
         const sent = await this.agents.send(name, text);
         response.writeHead(sent.ok ? 200 : 409, PLAIN);
         response.end(sent.ok ? "sent\n" : `${sent.text}\n`);

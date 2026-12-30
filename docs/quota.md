@@ -19,9 +19,10 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
     It runs no fallback command and never speaks Anthropic OAuth.
     Pi accounts keep their existing proactive health policy and resolve-is-renewal: `getAuth` already refreshed.
   - **One session count and one store slot.**
-    `src/core/claude/claudeStoreLease.ts` counts live clients and owns the slot shared by login, logout, catalog reads and the one idle renewal.
+    `src/core/claude/claudeStoreLease.ts` counts live clients, sessions and model list reads alike, and owns the slot shared by login, logout and the one idle renewal.
     Claim and check happen in the same tick, so a background request cannot race a live session over its single-use refresh token.
-    A session waits for an occupied slot before attaching; a background request defers immediately while a session or slot is active, without a renewal queue or thirty-second wait.
+    A session waits for an occupied slot before attaching; the idle renewal defers immediately while any client or the slot is active, without a renewal queue or thirty-second wait.
+    A model list read never waits: it defers only while the slot is active, runs beside sessions as one more client, and a login or logout ends it and waits for its client to exit before rewriting the store.
     User-initiated login and logout still serialize through the slot, with the seat detached by their existing owner.
     Infinitary owns its sessions, so this is a registry, never a process scan.
   - **Not knowing is its own state, and so is recovering.**
@@ -36,15 +37,18 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
     `tests/e2e/quota-live-sensor.spec.ts` is an e2e that does NOT use the fixture seam: it runs the real `createQuotaFetcher` against a local stub of the vendor endpoint (`INFINITARY_CLAUDE_USAGE_URL`, `INFINITARY_GROK_USAGE_URL`, `INFINITARY_GROK_KEY_URL`, `INFINITARY_KIMI_USAGE_URL`, dev/e2e-gated exactly like `INFINITARY_QUOTA_FIXTURE_DIR`).
     `tests/e2e/opencode-go.spec.ts` does the same for OpenCode Go's reading through `INFINITARY_OPENCODE_GO_USAGE_URL`.
     Two provider defects reached the captain twice because that layer had none.
+    Codex's reading (`providers/codex.ts`,
+    `chatgpt.com/backend-api/wham/usage`) has no override:
+    a test run's network fence (`tests/helpers/networkFence.cjs`) keeps a seeded Codex sign-in from reaching ChatGPT.
     Grok is METERED since the 2026-09-05 dogfood fix: `providers/grok.ts` reads the consumer credits meter (`grok.com/grok_api_v2.GrokBuildBilling/GetGrokCreditsConfig`, an UNDOCUMENTED gRPC-web endpoint that can change without notice) with the account's own Pi OAuth token and no browser headers: the meter answers with the bearer, the gRPC-web content type and marker alone, so Infinitary sends nothing that claims to be a browser or another client.
     `src/core/quota/grpcWeb.ts` is the schema-less reader (framing, trailers, a bounded protobuf field scanner); the field map in grok.ts is reverse-engineered and confirmed against a live capture (`providers/grok.test.ts` carries the bytes).
     A body the reader does not recognize is `schema_unrecognized`, never a window.
     A meter refusal (401/403, gRPC 16/7) is NOT a sign-in verdict on its own - whether a Pi-minted xAI token reaches the consumer meter was never established on the captain's account - so the sign-in is probed once (`/v1/models`): alive means the honest disclosed line with `meter_*` as the reason, and only the vendor's own 401 is `auth_required`.
-    `INFINITARY_GROK_USAGE_URL` is the dev/e2e endpoint override, gated like `INFINITARY_CLAUDE_USAGE_URL`.
+    `INFINITARY_GROK_USAGE_URL` is the dev/e2e endpoint override, gated like `INFINITARY_CLAUDE_USAGE_URL`, and `tests/e2e/launch.ts` points it at a port nothing listens on.
     An API key's allowance comes from its own read instead (`api.x.ai/v1/api-key`), whose dev/e2e override is `INFINITARY_GROK_KEY_URL`; `tests/e2e/launch.ts` points it at a local port nothing listens on, so no journey sends a seeded key to xAI.
     Kimi Code is METERED (INF-560): `providers/kimi.ts` reads `api.kimi.com/coding/v1/usages`, an UNDOCUMENTED endpoint that answers either ratio pools under `usages` or the older `usage`/`limits` counts, with the bearer Pi derives from the device-code sign-in or the pasted Kimi Code key and nothing else.
     Its five-hour, weekly and monthly pools are the session, weekly and monthly windows, and the membership level names the plan.
-    A shape it does not know is `schema_unrecognized`, an answer with no pool is `KIMI_NO_WINDOW_DETAIL`, and only the vendor's 401 is `auth_required`; `INFINITARY_KIMI_USAGE_URL` is its dev/e2e override.
+    A shape it does not know is `schema_unrecognized`, an answer with no pool is `KIMI_NO_WINDOW_DETAIL`, and only the vendor's 401 is `auth_required`; `INFINITARY_KIMI_USAGE_URL` is its dev/e2e override, and `tests/e2e/launch.ts` points it at a port nothing listens on.
   - **OpenCode Go** is METERED (INF-6873): `providers/opencodeGo.ts` reads `opencode.ai/inference/go/v1/usage`, which OpenCode documents (opencode.ai/docs/go, "Usage"), with the account's own pasted key as the bearer and nothing else.
     Its `rolling` (5-hour), `weekly` and `monthly` meters are the session, weekly and monthly windows; `percent` is the share used, and a meter whose `status` is `rate-limited` is spent whatever its percent says.
     Only a 401 is `auth_required`; OpenCode's 403 `EntitlementError` (a valid key with no Go plan) is `no_entitlement` with a disclosed line, any other refusal is a failed read, and a shape it does not know is `schema_unrecognized`.
@@ -56,14 +60,21 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
     A 401 there is the GitHub sign-in itself refused, so it is `auth_required` with `refresh_token_lapsed`, the proof that may say "sign in again", and `fetchQuota.ts` tries no renewal after that reason; a 403 stays `unavailable`.
     An answer with nothing metered is `not_measured` with `COPILOT_NO_WINDOW_DETAIL`; one without `quota_snapshots` is `schema_unrecognized`.
     No typed cut-off is read from Copilot's refusals yet: the meter's reset is the only hold.
-    `INFINITARY_COPILOT_USAGE_URL` is its dev/e2e endpoint override, gated like the others.
+    `INFINITARY_COPILOT_USAGE_URL` is its dev/e2e endpoint override, gated like the others, and `tests/e2e/launch.ts` points it at a port nothing listens on.
 - Quota math (dogfood fix 2026-09-01): `src/shared/quotaSignals.ts` is the ONE home of derived quota math - pace/reserve/burnMultiple, runway projection, spendPriority, per-provider scope bounding.
   `quotaSignals.test.ts` pins constructed readings whose expected values are worked out by hand from those formulas.
   Signals are recomputed from a snapshot's cycle evidence (`resetsAtMs`/`windowSeconds` on windows) at read time, never persisted.
   A stale row derives nothing (`providerScopes`), so the Subscriptions row draws it with its age and no verdict, and routing reads it as quota unknown, never as zero.
   The one exception is routing's read of a held Claude row ("A rejected sign-in is held"): `routingRow` in `src/core/quota/catalog.ts` reads it as measured through only the windows of its last reading whose known reset is still ahead, and every routing path - the home's model ranking and account pick, each computer that runs work and the first mate's seat - reads rows through it (`effectiveFromProvider`, `limitingResetOf`, `spentScopes`).
   Provider rules that must not regress: model/product windows bound only their own scope (never the account-wide min); a signed-in account with no readable window renders a disclosed detail line, never a silent blank (`GROK_NO_WINDOW_DETAIL` is the Grok case when the meter answers with nothing readable or refuses a live sign-in - it states what happened on that read, never that the credential cannot expose usage).
-  Claude is SENSED: `src/core/claude/claudeQuota.ts` reads each account's own login live (`.credentials.json` in the account's Claude Code folder, else that folder's Keychain item by its exact name - presence-probe first): `Claude Code-credentials-` and the first eight hex digits of the folder path's SHA-256 for an account's own folder, the bare `Claude Code-credentials` for the Terminal's `~/.claude`, which an account connected before each account had its own folder still uses (`docs/claude-client.md`, "Each Claude account's own folder").
+  On a first mate’s Mac, a paired window’s allowance request or a read with nobody at the Mac first checks whether the app still holds the account’s current Claude sign-in (`heldClaudeLogin`).
+  Checking the file or Keychain item’s modification date needs no permission dialog.
+  With that sign-in the usual web request works even while a session holds the account’s folder.
+  Without it, the app asks the installed client for plan usage (`askClaudeUsage`) in that folder instead of reading a new credential.
+  This runs no model turn and needs the same exclusive store lease as renewal.
+  Both routes keep the sensor’s normal schedule and explicit refresh.
+  If only the client can read and it is busy, missing or gives no usable answer, there is no fresh reading and no fallback to a permission dialog.
+  On an attended Mac’s own request and on other systems, `src/core/claude/claudeQuota.ts` reads each account's own login live (`.credentials.json` in the account's Claude Code folder, else that folder's Keychain item by its exact name - presence-probe first): `Claude Code-credentials-` and the first eight hex digits of the folder path's SHA-256 for an account's own folder, the bare `Claude Code-credentials` for the Terminal's `~/.claude`, which an account connected before each account had its own folder still uses (`docs/claude-client.md`, "Each Claude account's own folder").
   What it reads never leaves the computer except the token's own request to Anthropic: the folder's `.claude.json` (`~/.claude.json` for the Terminal's) email, account ID and organization ID only label the account, and `docs/sharing.md`, "What the app reads and never sends", is the promise.
   The item is found under whatever account the client keyed it on: the client names it after `USER`, but it runs on Bun, which names an unset `USER` `unknown` where the app would name the real user.
   So the presence probe asks for the `USER` name first, which is the item the client itself reads when both exist, and on a definite miss for the service alone; the value read, the unlock and the Apple tool then name the account that probe found (INF-1798).
@@ -71,7 +82,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   `keychain_no_interactive_session` stays out of `keychainLocks` so every tick retries (a relaunch fixes it); a decline still holds until Retry, unless the store changed under it (another login's account config, or a rewritten Keychain item): then one fresh background read is made, never a prompt, and a decline there holds the new store until Retry.
   A `demand` refresh chains after an in-flight tick so Retry is not swallowed; a post-request resolve that cannot read the store is `unreadable`, not `unchanged`.
   The Keychain VALUE read rides `HostCapabilities.keychain`: guarded Apple-first inside a disposable utility process, the approved INF-2308/INF-2321 amendment to CD-5=B's in-process-first order.
-  A sign-in asks macOS nothing itself (`ClaudeAuthBackend.login`, INF-2319); the allowance reading the Subscriptions tab asks for once it ends, a `demand` refresh, is the moment a permission prompt is expected.
+  A sign-in asks macOS nothing itself (`ClaudeAuthBackend.login`, INF-2319); the allowance reading the Subscriptions tab asks for once it ends, a `demand` refresh, can ask for Keychain access only on that Mac’s own attended request.
   A LOCKED store is `keychain_locked`, never held: macOS fixes a process's unlock-dialog policy at its first touch of the store (the silent startup tick), so a tick skips the VALUE read and a user-initiated read first unlocks in a fresh `src/main/host/keychainProcessMain.ts` utility process, then reads in another fresh process (`docs/architecture.md` §16.6; the host sets the interaction flag before EVERY Security call).
   `providers/claude.ts` calls the vendor's OAuth usage endpoint; renewal is delegated to the client, never reimplemented.
   Its dev/e2e override is `INFINITARY_CLAUDE_USAGE_URL`, and `tests/e2e/launch.ts` points it at a local port nothing listens on, so no journey sends a seeded Claude login to Anthropic.
@@ -84,7 +95,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   A token command set up for Claude Code comes first: while one is set, health is that access, the allowance is not measured unless the person set an allowance reader ("An allowance reader"), and the store is not read for it (`docs/claude-client.md`, "Access a company set up").
   File credentials and the account config are cached by modification date; a Keychain value is cached only when the item reports its modification date, and is invalidated by a changed item or config.
   Access expiry alone does not discard a cached value, and concurrent equivalent reads share their work.
-  Retry and the reads around the idle renewal bypass the value cache; an explicit permission request never joins a silent read.
+  A local Retry that may ask for permission and the reads around the idle renewal bypass the value cache; an explicit permission request never joins a silent read.
   An unreadable result stays stale or degraded, never signed out, and never replaces the last known account label.
 - A read through Apple's tool that fails or runs out of time is `keychain_read_incomplete`: retryable on the next refresh, never held until Retry, and its words never mention Always Allow.
   Every silent operation keeps the existing five-second read allowance, including its metadata, access-rule and value work in the child.
@@ -129,8 +140,10 @@ Each account keeps its own hold and wait, the home and every computer that runs 
 
 ## Allowances read while work runs and on a press
 
-Antigravity's allowance has no sensor: the program's own usage report is read every five minutes for the active account alone while a turn runs on it, for every enabled signed-in Antigravity account sequentially when the person opens Settings → Intelligence (`inf:quota:opened`, which reads only such allowances) or presses Recheck allowance (`demand`) or finishes a sign-in, and once for other enabled signed-in accounts when the active account runs out (`no_headroom`) so the switch card can name one with room, never while an account is signed out (`AntigravityAllowance`, `docs/antigravity-client.md` "The allowance").
-Its Gemini weekly limit is kept as a `seven_day` pushed reading and drawn like Claude's pushed windows (`pushedProviderViews`), marked stale with its age; an account with no reading shows no meter, since unknown is never zero.
+Antigravity's allowance has no sensor: the program's own usage report is read every five minutes for the active account alone while a turn runs on it, for every enabled signed-in Antigravity account sequentially when the person opens Settings → Intelligence (`inf:quota:opened`, which reads only such allowances) or presses Recheck allowance (`demand`) or finishes a sign-in, and once for other enabled signed-in accounts when the active account runs out (`no_headroom`) so the switch card can name one with room, never while an account is signed out (`AntigravityAllowance`, `docs/antigravity-client.md` "The allowance"), and once for a turn's account when the program ends that turn as a failed one, which holds the turn's model and its group's other models only when the report shows a limit of that model's own group spent ("A hold on one model" below, `docs/antigravity-client.md`, "A reached limit").
+Each model group's weekly limit is kept as its own `model:<families>:7d` pushed reading, such as `model:gemini:7d` and `model:claude+gpt:7d`, which bounds only that group's models; a new reading replaces the account's earlier ones whole (`PushedQuotaStore.replace`).
+They are drawn like Claude's pushed windows (`pushedProviderViews`), one meter a group, marked stale with its age; an account with no reading shows no meter, since unknown is never zero.
+The first mate's allowance line lists each group's room for such an account, since it has no account-wide number (`modelGroupRooms`).
 
 ## One active account per provider
 
@@ -198,7 +211,9 @@ The first mate offers, once per account, to have a crewmate write an account's a
   The first mate's allowance line (`allowanceLine` in `src/core/quota/homeQuota.ts`) lists, on every computer, each account whose row is `not_measured` with the reason `claude_access` (Claude Code access with no reader) and each enabled custom connection that connects with a token command and has no allowance reader (`readerlessOf` in `src/core/quota/readerless.ts`), by its account id.
   Beside it are the time of the last refusal for the limit on that account's computer, while that computer's run lasts (`OwnAllowance.refusedForLimit`), and the first mate's allowance reader offer for that account.
   The home reads its own accounts in process and each computer that runs work's from its last sign-ins report through the computer port (`SignInsNow.limitRefused` and `readerless`, `allowanceOfComputers` in `src/core/quota/allowanceAt.ts`); an account on a computer that runs work is named with where it is ("on Mac mini"), and its windows are listed as the home's are.
+  The home's own list reads each custom connection's token command and reader from its saved settings (`AccountVault.customCredentialFacts`), building no connection view: a view builds a model catalog, whose cost grows with each Pi sign-in, and the Claude account cards' sync reads the home's sign-ins on every run of task writes (outside issue #2067).
   A computer older than `reported-limit-refusals` sends no refusal times, so its accounts are listed with none.
+  The line goes to the first mate again only when an account's state in it changes (`allowanceState`: running out, coming back, credits, a held reading, a refusal time or a reader offer), never when only a percentage moves (`docs/orchestrator-contract.md`, "What decides a change").
   The same line says when to offer (`READER_OFFER_WHEN`): once, when it shows a refusal for the limit or the captain asks about limits, allowance or routing, and after that only when asked for a reader.
   It sits on the line because a refusal reaches the first mate as a bare report, in a turn that opens no `app_state`.
 - **The offer.**
@@ -297,13 +312,14 @@ A backend declares which kind of failure it reports (`ControlProfile.failureSign
 The record keeps the class: `TaskService.turns.recordTurnFailure` stores `failureSignals: "typed"` and the `cutOff` beside the words (a typed backend's fatal close, `TaskClosing.closeRecord`, stores `failureSignals: "typed"` too, with no class: a session that exits is a session failure), and the feed line and the stall card read it back through `typedFailureOf`, so `plainProblem` picks the line by class (`signed_out` the sign-in line, `no_headroom` the allowance line, `refused` the plain fallback until it has its own) and never runs its sign-in, allowance or slow-down word rules over a typed failure.
 A typed `signed_out` takes the crewmate's sign-in path (`CrewTurns.turnComplete`); `no_headroom` and `refused` take the provider-failure path, and the account's fact - or, for a hold on one model, that model's - then holds the lane (`docs/inbox.md`, "A lane on a withheld account").
 A Pi failure is prose, with one typed exception: xAI's `402` (credits spent) is read from where Pi's error puts the status, `xai API error (402): ...` or `402: ...`, never from its words, and only for xAI (`isOutOfCreditsRefusal`, with the session's provider; another provider's 402 can be about one oversized request).
-`piEvents` types it as `no_headroom` with no reset, and Antigravity's `refusal` stop reports the same shape; the host fills the reset where the hold is recorded (`recordCutOff` in `src/core/quota/spentAllowance.ts`, through `recordOwnCutOff` in `src/core/accounts/ownAccounts.ts` on every computer), from the limiting window of that sign-in's latest reading on the computer where the refusal happened (its Gemini weekly window for Antigravity).
+`piEvents` types it as `no_headroom` with no reset, and the protocol's `refusal` stop, which the Antigravity program does not send, would report the same shape; the host fills the reset where the hold is recorded (`recordCutOff` in `src/core/quota/spentAllowance.ts`, through `recordOwnCutOff` in `src/core/accounts/ownAccounts.ts` on every computer), from the limiting window of that sign-in's latest reading on the computer where the refusal happened (for Antigravity, the lowest of its groups' weekly windows).
 A refusal with no reset to hold against stays an ordinary failed turn, retried as before.
 On this Mac the hold also lays a `rejected` reading over that window, the way Claude's refusal is laid over its meter, so the sign-in reads 0% left until the reset and routing skips it; `servesThere` already skips a held sign-in on a computer.
-The hold keeps the lowest percent left the reading showed (`AccountCutOff.leftPercent`), and a later allowance reading that shows more ends it early (`AccountVault.noteReading`, from the sensor's `onAccepted` or, for Antigravity, `AntigravityAllowance`'s `onReading`), as after a top-up; a lower reading is the sensor catching up with the refusal, so the hold keeps that lower one.
+The hold keeps the lowest percent left the reading showed (`AccountCutOff.leftPercent`), and a later allowance reading that shows more ends it early (`AccountVault.noteReading`, from the sensor's `onAccepted` or, for Antigravity, `AntigravityAllowance`'s `onReading`, which counts every limit of every group the report names), as after a top-up; a lower reading is the sensor catching up with the refusal, so the hold keeps that lower one.
 A Claude refusal names its own reset, and its hold keeps the lowest percent left of the sensor's own latest reading of the account, before any refusal is laid over it (`spentAllowanceHold`).
 So a reset Claude gives back early, such as a Fable reset, which keeps the week's reset time, ends the hold and its refused reading at the next allowance reading instead of leaving the meter at 0% until the old reset.
-A hold observed before any reading of the account keeps the first reading after it.
+A Claude refusal observed before any reading of the account is held against 0% left, since the refusal itself says the window is spent, so the first reading with any room ends it; adopting that first reading instead would keep a hold whose reset came back before the reading did, since an equal reading never ends a hold.
+A reading lagging the refusal can end such a hold early, which costs one refused turn before it is held again against that reading.
 Extra usage and overage windows bound nothing of the plan (`boundsNothing` in `src/shared/quotaSignals.ts`): spent extra usage reads 0% left, and counting it would keep every hold at 0% so no plan reading, and no Recheck allowance, could end it, so `lowestLeft` leaves them out.
 The failure's record keeps the class beside the prose, so the feed line reads `no_headroom`, and the crewmate's lane waits without turns (`docs/inbox.md`).
 The pushed reading's `status` is kept on its window (`pushed_quota.status`, migration 51); a reading from before the column has none, which is unknown, never `allowed`, and its `resets_at` was stored in epoch seconds, so a reset is trusted only on a `rejected` reading.
@@ -334,6 +350,8 @@ The fact lives on the account's registry row (`cutOff`, additive: a row an older
   A cut-off that names a model while the sensor's latest reading shows room in the plan's account-wide windows (`roomOf`, `spentAllowanceHold`; a model's own weekly does not count) holds only that model on the account (`AccountVault.modelHolds`, kept on the registry row as `modelHolds`, additive), never the account: the account's other models, and the crewmates on them, serve on, and the plan's window is not laid at 0% for it.
   Crewmates on the held model wait without turns and go on when it ends, as on a held account (`docs/inbox.md`, "A lane on a withheld account"); a computer that runs work reports its own holds on its account rows (`AccountView.modelHolds`), so a crewmate there on the held model waits the same way (`docs/helper.md`, "Its own sign-ins").
   With no room on the plan, or no reading, the cut-off holds the account as above.
+  A cut-off that also names a model group's own spent limit (`CutOff.limit`, the group's name, from an Antigravity usage report read when the turn failed) holds that model whatever room the account's other groups have, and the account holds every other model it offers in that group too (`AntigravityHome`); a spent limit of one group never holds another group's model, so the account's other group serves on.
+  Such a hold keeps its group's name (`AccountView.modelHolds[].limit`), the first mate hears the group's limit rather than usage credits, and a later usage report ends it early once every limit of that group has room.
   The hold keeps the extra usage left the reading showed, and ends at its reset, when a later reading shows more extra usage left (so Recheck allowance ends it once extra usage has room again), when the store names another login, or on the captain's "Try <provider> again".
   The first mate's seat pauses while its own model is held (`Flagship.pause`), and its card offers to move it to another model of the same provider (`docs/architecture.md` §16.8).
 - **Clearing, only when a fact changes** (owner Q1 a: never an automatic attempt).
@@ -381,9 +399,18 @@ Only the home picks, on this Mac and for every computer, so a computer that runs
 - The work already running on each account counts against its reading on every computer (`PlacedWorkScores`): a task on a computer that runs work charges that computer's reading of its account, never the home's.
 - A reading older than 30 minutes (`READING_STALE_AFTER_MS`, the age a pushed reading turns stale) reads as unknown on every computer, never as room or as spent (`readingNow`).
 - A model a withheld account would serve gives the same downgrade words on every computer, naming the computer when it is not this Mac (`withheldModelsOf`, `Router.withheldCause`).
+- Disconnecting a Claude account moves its started tasks before removal using `AccountSelector.runOutTarget` on that computer, without treating the account as spent.
+  Each target must serve the model, allow the project and have room; a turn interrupted by the disconnect retries on the new account rather than recording a lost sign-in (`docs/claude-client.md`, "Moving work between Claude accounts").
 - An account its computer no longer lists allows nothing, this Mac's own included (`accountLimits`), and a custom connection its computer no longer lists refuses its task's reopen with the same disconnect words on every computer.
 - When routing finds nothing and only a lost sign-in or a refusal keeps an account from serving, the task waits for that sign-in and starts by itself once it serves again, on every computer (`heldBySignIn`; this Mac's words: "Waiting for the Claude sign-in on this computer, which no longer serves."); a spent allowance is never such a wait: the task is routed, reads the allowance as spent and stops on the run-out card, naming its reset.
 - A standing spent-allowance cut-off counts as no room, even while the account's reading still shows some (`AccountPool.heldSpent`).
+  A hold on one model ("A hold on one model" above) counts as no room for that model alone (`AccountPool.heldModels`) where work moves off a spent account,
+  so it never lands on an account holding its model.
+  Any other pick,
+  such as a start or a switch to a named model,
+  prefers an account that does not hold the model;
+  when none has room it binds one that does,
+  and the task waits there for the hold's reset.
 - Allowance is read through `effectiveFromProvider` against the home's clock, on every computer.
 - A task uses only the accounts whose Use on allows its project, on every computer (`AccountSelector.allows`, `usedOn`; `docs/subscriptions-tab.md`, "Use on"): this Mac's from its vault, a computer that runs work's from its rows (`AccountPool.limitedToSync`).
   Work tied to no project, and the first mate's own moves, use only accounts on All projects.
@@ -423,18 +450,28 @@ Alone the fact routes nothing, picks no account and pauses nothing; the account'
 The first mate’s quota line shows a reset time only for a measured account at zero or less and only when the reset is known and still ahead.
 When multiple windows jointly bound a spent allowance, its limiting reset is the latest finite future reset among the spent bounds, not the first window to reset.
 A window for another model or for extra usage does not count toward an account-wide reset.
+The spent-allowance card and the first mate's pause sentence name that same reset for a spent account, when it serves again (`Flagship.resetText`); an account with allowance left names the reset of the plan window with the least left.
 A reset is an absolute date and time in the captain’s local zone, with a short zone name, so the timestamp does not tick or change its wording at midnight.
 
 ## Keep going on credits
 
 INF-4104 piece 2.
-A Claude or Codex account carries a switch, off by default, that lets it keep serving on its provider's credits once its allowance is spent (`CREDITS_SWITCH_PROVIDERS` in `src/shared/quota.ts`; Copilot is left out, since GitHub does not say when a budget stops a request).
+A Claude,
+Codex or OpenCode Go account carries a switch,
+off by default,
+that lets it keep serving on its provider's credits once its allowance is spent (`CREDITS_SWITCH_PROVIDERS` in `src/shared/quota.ts`;
+Copilot is left out,
+since GitHub does not say when a budget stops a request).
 The switch is saved on the account's registry row (`AccountRecord.keepGoingOnCredits`, additive: an older row has none, which is off) by `AccountVault.setKeepGoingOnCredits`, which refuses another provider's account.
 It is the `account-keep-going` catalog line (`inf:accounts:keep-going`), at the own-words tier: the first mate turns it on only on the captain's typed words, and the run-out card's button is the captain's own click.
 The row's menu offers it, and the provider's own limit is the only cap: Infinitary sets none.
 
 - **One predicate.**
-  `answersOnCredits` (`src/shared/quota.ts`) is true for a row whose switch is on, whose provider is one of the two, and whose credits are not `off` or `spent`; an unknown fact still answers, and the provider's refusal is what stops it.
+  `answersOnCredits` (`src/shared/quota.ts`) is true for a row whose switch is on,
+  whose provider is one of the three,
+  and whose credits are not `off` or `spent`;
+  an unknown fact still answers,
+  and the provider's refusal is what stops it.
   The home lays the switch over every quota row (`stampSwitch` in `src/core/quota/creditsSwitch.ts`, through the fetcher's overlay and `QuotaService`'s `stamp`, the saved snapshot read at start included), so every reader sees it on the row it already reads.
   It lays none on an account the provider refused ("A real refusal still holds" below), so the refusal moves work to another account rather than waiting on it.
   `effectiveFromProvider` marks a spent scope of such a row `onCredits`, the catalog marks its spent models the same way (`markCredits`, for a fixture's catalog too), and `allowanceSpent` (`src/shared/quotaSignals.ts`) is the one exhaustion test: a spent allowance that is `onCredits` is not spent.
@@ -456,8 +493,58 @@ The row's menu offers it, and the provider's own limit is the only cap: Infinita
 - **A real refusal still holds.**
   A spent allowance the provider refused stands until its reset, switch on or not (`no_headroom` on the account, "The cut-off on the account" above): the row carries no switch while it stands, and the switch serves again once the hold ends.
   A later reading whose credits read `available` after `spent` or `off` ends that hold early (`AccountVault.noteCreditsAvailable`), and so does turning the switch on while the credits read `available`.
+  OpenCode Go's hold ends on the captain's press instead ("OpenCode Go's balance" below).
 - **Feed lines.**
   `CreditsWatch` reads each snapshot against the one before it and says one line when an account that keeps going starts spending credits, and one when its credits run out; a restart says nothing again.
+- **The reset's day.**
+  The crew card's title and the spending line name a reset later than today by its local day and time,
+  such as "Jan 14,
+  4pm" (`clockDay`),
+  and the first mate's pause sentence names the date of one more than six days away (`formatResetDate`),
+  since a weekday alone names two days.
+
+### OpenCode Go's balance
+
+An OpenCode Go account goes on with the person's OpenCode balance while Use balance is on for it at opencode.ai.
+OpenCode's usage reading never says whether it is on or what the balance is,
+so the account's credits are learned from OpenCode's answers alone (`learnsCredits` in `src/shared/quota.ts`,
+`AccountVault.learnedCredits`).
+
+- **What a refusal says.**
+  `spentRefusalOf` (`src/shared/authFailure.ts`) reads the machine error type in the JSON body Pi keeps,
+  never the words or the status alone:
+  `GoUsageLimitError` is credits `off`,
+  and `CreditsError` and `BudgetLimitError` are `spent`.
+  Each is a `no_headroom` cut-off that carries it as `creditsState`; another type, or one OpenCode renames, stays an ordinary failed turn.
+  A Google-style request gets the type as the `reason` of an `opencode.ai` ErrorInfo.
+  A `BudgetLimitError` can cover only some models, and still holds the whole account.
+  Pi would send a turn's request again after a 429,
+  so `endSpentRetries` (`src/core/pi/spentRetry.ts`) ends that retry in every kind of session: OpenCode's first refusal stops the work.
+- **The hold.**
+  It runs to the latest reset among the meters the latest reading shows spent (`latestSpentOf`),
+  or the limiting window's while no meter reads spent yet;
+  a later reading that finds another meter spent moves it (`ownAllowance`).
+  With no reading that names a reset there is nothing to hold against, and the refusal is an ordinary failed turn.
+- **The way back.**
+  Turning the switch on, or Recheck allowance (Settings' Refresh is the same) while it is on, ends the hold, and the next request is the try (`OwnAllowance.recheckCredits`).
+  Nothing tries by itself: opening Settings and the timed readings leave the hold.
+  A learned `off` or `spent` never dims the menu item, since only another try can change it, and it reads as unknown again once the hold ends.
+- **The offers.**
+  Both run-out cards offer the switch while the state is unknown, saying that OpenCode does not say, and neither offers it while a refusal is held (`creditsOfferOf`).
+- **The spending line.**
+  It waits for a request OpenCode charged for and served after a reading that showed the allowance spent (`servedPaidRuntime`,
+  `OwnAllowance.noteServedPaid`),
+  since the switch alone does not show that the balance pays;
+  a free model's reply says nothing.
+- **A computer that runs work.**
+  It learns, holds and tries on its own store.
+  The home sends it the switch for an OpenCode Go account, and the Recheck, only when it lists `opencode-go-credits`; an older one's item is dim with the update sentence and gets no offer.
+
+`src/core/accounts/openCodeGoCredits.bounded.test.ts` checks every order of up to three events,
+from an account with the switch off and from one refused with it on,
+against the rule that a spent account whose switch is off,
+or whose refusal is held,
+gets no new work.
 
 ## Saved resets
 

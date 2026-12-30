@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "key-like-paths-hidden-whole",
+      "reason": "Upstream's card links are left out of Accel, so nobody sees this change here."
+    }
+  ]
+}

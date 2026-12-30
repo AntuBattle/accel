@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "paths-after-colons-and-on-shares-hidden",
+      "reason": "Upstream's card links are left out of Accel, so nobody sees this change here."
+    }
+  ]
+}

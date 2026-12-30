@@ -3,6 +3,7 @@ import type { CorePushChannel } from "@shared/ipc";
 import type { FrameError } from "@shared/plugins/bridge";
 import { type ReadEntry, type ReadGrant, type ReadName, readCatalog } from "@shared/reads";
 import type { z } from "zod";
+import type { ReadRound } from "./oneTime";
 
 /**
  * Executes read-catalog subscriptions for the plugin host (docs/ui-plugins.md,
@@ -32,14 +33,22 @@ export type ReadApi = {
   onPresentation?: (listener: () => void) => () => void;
   /** `grant` is what the host adds for the plugin (src/shared/reads.ts ReadGrant). */
   /** `held` names the value the reader holds, for a read that declares `held` (src/shared/reads.ts). */
-  read: (name: ReadName, args: unknown, grant: ReadGrant, held?: string) => Promise<unknown>;
+  read: (
+    name: ReadName,
+    args: unknown,
+    grant: ReadGrant,
+    held?: string,
+    round?: ReadRound,
+  ) => Promise<unknown>;
   onEvent: (listener: (event: FmEvent) => void) => () => void;
   onPush: (
     channel: Exclude<CorePushChannel, "inf:event">,
     listener: (payload: unknown) => void,
   ) => () => void;
   /** Every read runs again: the source of truth could not replay a gap (docs/view.md). */
-  onResync?: (listener: () => void) => () => void;
+  onResync?: (listener: (round?: ReadRound) => void) => () => void;
+  /** Every read whose last run failed runs again (./resync.ts): the link came back, or the person asked. */
+  onRetryFailed?: (listener: (round?: ReadRound) => void) => () => void;
 };
 
 export type ReadListener = {
@@ -60,6 +69,9 @@ export class ReadSubscriptionError extends Error {
 }
 
 type AnyEntry = ReadEntry<never, z.ZodType>;
+
+/** Whether what was heard may move this value; asked of nothing while none is held. */
+type Moves = (held: unknown) => boolean;
 
 /**
  * One running read; `join` adds a reader and returns what removes it. A
@@ -106,14 +118,16 @@ export class ReadExecutor {
     // reader takes that value instead of asking the core to rebuild it.
     // The task board is the one this is for: a hover summary that opens
     // per row, and a Tasks panel remounted on the way back from Settings,
-    // each rebuilt the whole board in the core (INF-1860).
+    // each rebuilt the whole board in the core (INF-1860). An entry marked
+    // `shared` is kept current by its invalidations the same way: a shown
+    // task record's card and frame each rebuilt the whole record.
     // Readers that ask for less share the source of those asking for all
     // of it (`narrows`), keyed by the whole request.
     const { narrows } = entry;
     const asksLess = narrows?.asksLess(args) ?? false;
     const whole = asksLess ? entry.args.parse({}) : args;
     const key =
-      invalidate.valueFromPush || invalidate.deltaFromPush
+      invalidate.valueFromPush || invalidate.deltaFromPush || entry.shared
         ? `${name}\u0000${JSON.stringify(entry.toRequest(whole as never, grant))}`
         : undefined;
     let source = key === undefined ? undefined : this.shared.get(key);
@@ -157,20 +171,35 @@ export class ReadExecutor {
     let inFlight = false;
     let inFlightLesser = false;
     let dirty = false;
+    let welcome: ReadRound | undefined;
+    // The last read failed and nothing was delivered since: a retry owes the readers a value.
+    let failed = false;
+    // A retry came while a read was under way, which may yet be refused with the link it was asked on.
+    let retry = false;
+    // The next read was asked for by a resync: it brings changes no push will, so it is asked until an answer counts.
+    let resynced = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     // Counts every value delivered. A read that started before a pushed
     // value landed resolves to an older snapshot than the subscriber
     // already holds, so its result is dropped rather than delivered late.
+    let delivered = 0;
+    // Counts every value handed over, a held one repainted included.
     let epoch = 0;
+    // What was heard while a read is under way and moves nothing held: the
+    // answer may name what the held value did not, from before that was
+    // heard, so each is asked again of the answer.
+    let passedOver: Moves[] = [];
     // The value the subscriber holds, for a delta push to fold onto.
     let current: unknown;
     let hasValue = false;
     // The last answer did not fit the value held, so the next read names none.
     let heldUnfit = false;
     const deliver = (value: unknown) => {
+      delivered += 1;
       epoch += 1;
       current = value;
       hasValue = true;
+      failed = false;
       const shown = this.api.present?.(readName, value, grant) ?? value;
       each((listener) => listener.onValue(shown));
     };
@@ -184,23 +213,39 @@ export class ReadExecutor {
         return;
       }
       inFlight = true;
+      retry = false;
+      const forResync = resynced;
+      resynced = false;
       inFlightLesser = narrows !== undefined && wholeReaders.size === 0;
-      const started = epoch;
+      passedOver = [];
+      const started = delivered;
       const held = entry.held && hasValue && !heldUnfit ? entry.held.of(current) : undefined;
       heldUnfit = false;
-      this.api
-        .read(readName, readArgs(), grant, ...(held === undefined ? [] : [held]))
+      const input = readArgs();
+      const round = welcome;
+      const read = () =>
+        round
+          ? this.api.read(readName, input, grant, held, round)
+          : this.api.read(readName, input, grant, ...(held === undefined ? [] : [held]));
+      welcome = undefined;
+      // The exact wire request includes the grant (notably the SQL views). A conditional read also needs its base.
+      const result = round
+        ? round.ask(entry.channel, entry.toRequest(input as never, grant, held), read)
+        : read();
+      result
         .then((value) => {
           if (disposed) return;
-          if (started !== epoch) {
-            // A push landed first; a reader still waiting for the whole value reads again.
-            if (wantsWhole()) dirty = true;
+          if (started !== delivered) {
+            // A push landed first; a value a failed read still owes, what a resync
+            // missed, or a reader still waiting for the whole value, is read again.
+            if (forResync) resynced = true;
+            if (failed || forResync || wantsWhole()) dirty = true;
             return;
           }
           let next = value;
           if (held !== undefined && entry.held) {
             next = entry.held.after(current, value);
-            if (next === current) return;
+            if (next === current && !failed) return;
             if (next === null) {
               // The answer does not fit what is held: read it whole.
               heldUnfit = true;
@@ -208,11 +253,15 @@ export class ReadExecutor {
               return;
             }
           }
-          if (hasValue && sameValue?.(current, next)) return;
+          // Readers told their read failed are told it was read, though nothing moved.
+          if (hasValue && !failed && sameValue?.(current, next)) return;
           deliver(next);
+          if (passedOver.some((moves) => moves(next))) dirty = true;
         })
         .catch((caught: unknown) => {
           if (!disposed) {
+            failed = true;
+            if (retry) dirty = true;
             const error: FrameError = {
               code: "read_failed",
               message: caught instanceof Error ? caught.message : String(caught),
@@ -222,6 +271,7 @@ export class ReadExecutor {
         })
         .finally(() => {
           inFlight = false;
+          passedOver = [];
           if (dirty && !disposed) {
             dirty = false;
             schedule();
@@ -231,6 +281,15 @@ export class ReadExecutor {
     const schedule = () => {
       if (disposed || timer !== undefined) return;
       timer = setTimeout(run, COALESCE_MS);
+    };
+    const refresh = () => {
+      // Even a coalesced trigger can be newer than a twin reader's pending welcome answer.
+      welcome = undefined;
+      schedule();
+    };
+    const heard = (moves: Moves) => {
+      if (moves(hasValue ? current : undefined)) refresh();
+      else if (inFlight) passedOver.push(moves);
     };
     const wantsWhole = () =>
       narrows !== undefined && wholeReaders.size > 0 && hasValue && narrows.lesser(current);
@@ -246,8 +305,9 @@ export class ReadExecutor {
           // every reader empty until a push arrived (INF-2526).
           if (disposed || !hasValue) return;
           // Repaint held raw data in the same local hide/restore transition.
-          // Neither seq nor the delta base changes, and late reads cannot
-          // overwrite a newer local projection. Nothing is read again: a
+          // Neither seq nor the delta base changes, and a read still on its
+          // way lands presented for the stack as it is then. Nothing is read
+          // again: a
           // change the core derives from the stack reaches the read through
           // its own declared pushes, and a re-read here would rebuild the
           // whole board once per subscriber on every card change.
@@ -259,20 +319,27 @@ export class ReadExecutor {
     }
     if (invalidate.events) {
       const accepts = invalidate.events;
-      detach.push(
-        this.api.onEvent((event) => {
-          if (accepts(event, args)) schedule();
-        }),
-      );
+      detach.push(this.api.onEvent((event) => heard((held) => accepts(event, args, held))));
     }
     for (const channel of invalidate.pushes ?? []) {
-      detach.push(this.api.onPush(channel, schedule));
+      detach.push(this.api.onPush(channel, refresh));
+    }
+    for (const { channel, moves } of invalidate.pushesWhen ?? []) {
+      let last: unknown;
+      detach.push(
+        this.api.onPush(channel, (payload) => {
+          const before = last;
+          last = payload;
+          heard((held) => moves(payload, args as never, held, before));
+        }),
+      );
     }
     if (invalidate.valueFromPush) {
       // The push is the value: deliver it as it lands, no window, no read.
       detach.push(
         this.api.onPush(invalidate.valueFromPush, (payload) => {
           if (disposed || (hasValue && sameValue?.(current, payload))) return;
+          welcome = undefined;
           deliver(payload);
         }),
       );
@@ -288,18 +355,39 @@ export class ReadExecutor {
           if (disposed) return;
           const next = hasValue ? apply(current, payload) : null;
           if (next === null) {
-            schedule();
+            refresh();
             return;
           }
-          if (next !== current) deliver(next);
+          if (next !== current) {
+            welcome = undefined;
+            deliver(next);
+          }
         }),
       );
     }
     if (invalidate.pollMs) {
-      const poll = setInterval(schedule, invalidate.pollMs);
+      const poll = setInterval(refresh, invalidate.pollMs);
       detach.push(() => clearInterval(poll));
     }
-    if (this.api.onResync) detach.push(this.api.onResync(schedule));
+    if (this.api.onResync)
+      detach.push(
+        this.api.onResync((round) => {
+          welcome = round;
+          resynced = true;
+          schedule();
+        }),
+      );
+    if (this.api.onRetryFailed) {
+      detach.push(
+        this.api.onRetryFailed((round) => {
+          if (inFlight) retry = true;
+          else if (failed) {
+            welcome = round;
+            schedule();
+          }
+        }),
+      );
+    }
 
     const stop = () => {
       if (disposed) return;
@@ -321,7 +409,7 @@ export class ReadExecutor {
           wholeReaders.add(listener);
           // The lesser value held, or on its way, is read again whole.
           if (!first && inFlight && inFlightLesser) dirty = true;
-          else if (wantsWhole()) schedule();
+          else if (wantsWhole()) refresh();
         }
         if (first) {
           run();
@@ -335,7 +423,7 @@ export class ReadExecutor {
           });
         } else if (!inFlight) {
           // An earlier read failed and nothing has arrived since: try again.
-          schedule();
+          refresh();
         }
         return () => {
           wholeReaders.delete(listener);

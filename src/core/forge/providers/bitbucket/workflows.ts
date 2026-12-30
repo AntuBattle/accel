@@ -1,6 +1,7 @@
 import { checkTimes, ForgeError } from "../../forge";
 import {
   type ForgeWorkflows,
+  replacementOf,
   WORKFLOW_JOB_PAGES,
   WORKFLOW_JOBS_PER_PAGE,
   WORKFLOW_LOG_MAX_BYTES,
@@ -33,9 +34,13 @@ type PipelineJson = {
   run_number?: number;
   state?: StateJson;
   target?: {
+    type?: string;
+    ref_type?: string;
     ref_name?: string;
+    /** A pull request's pipeline names its branch here, not in `ref_name`. */
+    source?: string;
     commit?: { hash?: string } | null;
-    selector?: { pattern?: string } | null;
+    selector?: { type?: string; pattern?: string } | null;
   } | null;
   created_on?: string | null;
   completed_on?: string | null;
@@ -47,6 +52,16 @@ type StepJson = {
   state?: StateJson;
 };
 
+/**
+ * The repository's newest pipelines, every branch's among them, read to find
+ * a replacement. Real pages of 100 pass `API_RESPONSE_MAX_BYTES`, and of 50
+ * take about half of it.
+ */
+const NEWEST_PIPELINES = 50;
+
+/** Bitbucket's states, in lower case, of a step no runner has taken yet. */
+const WAITING_STEPS = new Set(["pending", "ready"]);
+
 const RESULTS: Record<string, string> = {
   SUCCESSFUL: "success",
   FAILED: "failure",
@@ -57,6 +72,8 @@ const RESULTS: Record<string, string> = {
 };
 
 export class BitbucketWorkflows implements ForgeWorkflows {
+  readonly rerunKeepsJobIds = true;
+
   constructor(
     private readonly client: BitbucketClient,
     private readonly repositoryPath: () => string,
@@ -64,7 +81,30 @@ export class BitbucketWorkflows implements ForgeWorkflows {
   ) {}
 
   async run(id: number): Promise<WorkflowRun> {
-    const pipeline = await this.pipeline(id);
+    return this.runOf(await this.pipeline(id), id);
+  }
+
+  async newerRun(id: number): Promise<WorkflowRun | undefined> {
+    const cancelled = await this.pipeline(id);
+    const own = workflowOf(cancelled);
+    if (own === undefined) return undefined;
+    const read = await this.client.get<{ values?: PipelineJson[] } | null>(
+      `${this.repositoryPath()}/pipelines?sort=-created_on&pagelen=${NEWEST_PIPELINES}`,
+    );
+    // i18n-exempt: only the app's log reads it, since the run watch then tells the cancel
+    if (!Array.isArray(read?.values)) throw unreadable(this.client.place, "its pipelines");
+    const newer = replacementOf(
+      { id, endedAt: checkTimes(null, cancelled.completed_on).finishedAt },
+      read.values.filter((pipeline) => workflowOf(pipeline) === own),
+      (pipeline) => ({
+        id: pipeline.build_number,
+        createdAt: checkTimes(pipeline.created_on, null).startedAt,
+      }),
+    );
+    return newer?.build_number === undefined ? undefined : this.runOf(newer, newer.build_number);
+  }
+
+  private runOf(pipeline: PipelineJson, id: number): WorkflowRun {
     const state = stateOf(pipeline.state);
     return {
       id,
@@ -83,6 +123,29 @@ export class BitbucketWorkflows implements ForgeWorkflows {
       url: `${this.webPath()}/pipelines/results/${id}`,
       ...checkTimes(pipeline.created_on, state.conclusion ? pipeline.completed_on : null),
     };
+  }
+
+  /**
+   * Whether a pipeline that has not finished waits with no step running:
+   * each unfinished step `pending` or `ready`, such as one a
+   * `concurrency-group` holds, or one waiting for a runner. Answers when
+   * Bitbucket created it; undefined once a step runs, the pipeline
+   * finished, or its steps were not all read.
+   */
+  async waiting(id: number): Promise<{ queuedAt?: number } | undefined> {
+    const pipeline = await this.pipeline(id);
+    if (stateOf(pipeline.state).status === "completed") return undefined;
+    const { steps, complete } = await this.steps(pipeline, id);
+    if (!complete) return undefined;
+    const states = steps.map((step) => stateOf(step.state).status);
+    if (!states.some((state) => WAITING_STEPS.has(state))) return undefined;
+    if (!states.every((state) => state === "completed" || WAITING_STEPS.has(state)))
+      return undefined;
+    // A rerun keeps the pipeline's first `created_on` and names no time of its
+    // own, so it names no queued time rather than one from the first attempt.
+    if ((pipeline.run_number ?? 1) > 1) return {};
+    const { startedAt } = checkTimes(pipeline.created_on, null);
+    return startedAt !== undefined ? { queuedAt: startedAt } : {};
   }
 
   /** The pipeline's steps in order, each numbered by its place, 100 a page, up to ten pages. */
@@ -169,6 +232,19 @@ export class BitbucketWorkflows implements ForgeWorkflows {
     }
     return { steps, complete: link === undefined };
   }
+}
+
+/**
+ * What two pipelines share when they are runs of one workflow on one branch:
+ * the kind of target, its branch and the section of `bitbucket-pipelines.yml`
+ * that chose the steps. Undefined for one that names no branch.
+ */
+function workflowOf(pipeline: PipelineJson): string | undefined {
+  const target = pipeline.target;
+  const branch = target?.ref_name ?? target?.source;
+  if (!target || !branch) return undefined;
+  const { type, ref_type, selector } = target;
+  return JSON.stringify([type, ref_type, branch, selector?.type, selector?.pattern]);
 }
 
 /**

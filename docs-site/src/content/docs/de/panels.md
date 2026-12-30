@@ -1,23 +1,4 @@
 ---
-source:
-  start:
-    "36cb9da5d82b7fde"
-  "#the-apps-own-panels":
-    "34f3e368de2569f9"
-  "#arrange-your-panels":
-    "03bec221a1bf3117"
-  "#show-a-panel-only-in-some-projects":
-    "64037fac2732e70e"
-  "#remove-a-panel":
-    "2ff4bf3ec6a9225b"
-  "#use-the-keyboard":
-    "8f105bc859d03d84"
-  "#panels-your-first-mate-builds-for-you":
-    "ff78e25c6348225f"
-  "#files-a-panel-shows":
-    "6168c3b263e83377"
-  "#turn-your-panels-off":
-    "eb9704164cae1067"
 title: Panels
 description: Panels sitzen links und rechts im Fenster und zeigen deine Aufgaben, die Aktivität deiner Crew und alles, was du deinen ersten Offizier bauen lässt.
 ---
@@ -75,7 +56,7 @@ Der Projektfilter oben im Fenster richtet es auf ein Projekt aus.
 Du kannst wählen, zu welchen Projekten jedes Panel gehört, damit der Filter die anderen Panels aus dem Weg räumt.
 
 1. Öffne **Einstellungen** und dann **Panels**.
-2. Klicke in der Zeile eines Panels auf **Projekte**, oder drücke P in der Zeile.
+2. Öffne das Menü **⋯** am Ende der Zeile eines Panels und wähle **Projekte**, oder drücke P in der Zeile.
 3. Wähle **Ausgewählte Projekte** und hake die Projekte des Panels an.
    Suche nach dem Namen oder Schlüssel eines Projekts, oder nimm **Alle angezeigten auswählen**.
 4. Klicke auf **Speichern**.
@@ -94,7 +75,7 @@ Du kannst ein Panel entfernen, um das du gebeten hast, oder eines, das du hinzug
 - **Auf den Leisten.**
   Zieh die Kopfzeile des Panels auf das Feld **Hier ablegen zum Entfernen**, das über dem Nachrichtenfeld erscheint, und lass los.
 - **In den Einstellungen.**
-  Öffne **Einstellungen** und dann **Panels**, und klick auf den Papierkorb am Ende der Zeile des Panels.
+  Öffne **Einstellungen** und dann **Panels**, und wähle **Entfernen** im Menü **⋯** am Ende der Zeile des Panels.
 - **Mit der Tastatur.**
   Drück ⌫ auf dem Pfeil in der Kopfzeile des Panels oder auf seiner Zeile unter **Einstellungen**, **Panels**.
 
@@ -118,6 +99,9 @@ Du kannst ein eigenes Panel bestellen.
 Sag deinem ersten Offizier, was es zeigen soll, zum Beispiel „Bau mir ein Panel, das das Wetter in Tokio zeigt“.
 Ein Crewmitglied baut es aus den eigenen Bausteinen der App, sodass es aussieht wie der Rest von Infinitary.
 
+Vielleicht hat es schon jemand gebaut: Sieh die Panels, die andere teilen, unter Einstellungen → **Community** durch oder bitte deinen ersten Offizier, für dich zu suchen.
+Die Karte für ein solches Panel nennt das GitHub-Konto des Autors und was das Panel liest, und nichts wird hinzugefügt, bevor du **Hinzufügen** drückst.
+
 Nachdem deine Crew drei Aufgaben abgeschlossen hat, erscheint oben auf der linken Leiste ein leerer Kasten **Eigenes Panel erstellen**.
 Klick darauf, um die Bitte im Nachrichtenfeld zu beginnen.
 Mit **Ausblenden** darin räumst du ihn für immer weg.
@@ -132,6 +116,40 @@ In einem einzeiligen Feld drückst du Enter.
 In einem Kasten mit mehreren Zeilen fügt Enter eine Zeile hinzu, und ⌘Enter (Ctrl+Enter unter Linux und Windows) sendet.
 Wenn ein früher gebautes Panel noch nicht so sendet, bitte deinen ersten Offizier, es zu aktualisieren.
 
+## Ein Panel aus deinem eigenen Ordner hinzufügen {#add-a-panel-from-your-own-folder}
+
+Du kannst ein Panel hinzufügen, dessen Dateien in einem Ordner auf dem Computer liegen, auf dem dein erster Offizier arbeitet, zum Beispiel eines, das du selbst geschrieben hast.
+Der Ordner enthält `manifest.json` und `panel.tsx` des Panels.
+
+1. Bitte deinen ersten Offizier, das Panel aus diesem Ordner hinzuzufügen, und gib den vollständigen Pfad des Ordners an, zum Beispiel `D:\panels\my-clock`.
+2. Lies die Karte.
+   Sie nennt den ganzen Ordner und was das Panel lesen kann.
+3. Klick auf **Hinzufügen**.
+
+Wenn die `manifest.json` kein `name` hat, sieht das Panel aus wie die, um die du gebeten hast: Nach seinem Titel steht nichts.
+Wenn sie den Autor nennt, steht sein Name nach dem Titel.
+Damit ein so hinzugefügtes Panel wie dein eigenes aussieht, lösche die Zeile `name`, füge den Ordner noch einmal hinzu und stimme auf der Karte zu, die dich fragt.
+
+Infinitary behält eine eigene Kopie, also füge den Ordner noch einmal hinzu, nachdem du seine Dateien geändert hast.
+Die neue Version kommt ohne Karte hinein, außer wenn sich geändert hat, was sie lesen oder tun will, oder wenn sie ihren Autor nicht mehr nennt.
+
+## Aktualisieren oder entfernen, was du hinzugefügt hast {#update-or-remove-what-you-added}
+
+Ein Panel, das du hinzugefügt hast, steht unter **Hinzugefügt** in **Einstellungen**, **Panels**, und ein hinzugefügter Leitfaden hat seine eigene Zeile in **Einstellungen**, **Leitfäden**.
+Jede Zeile nennt den Autor, die Herkunft und die Version, mit **Entfernen**.
+Nennt ein Panel aus deinem eigenen Ordner keinen Autor oder keine Version, lässt die Zeile das weg.
+
+Infinitary prüft einmal am Tag, ob es neuere Versionen von dem gibt, was du aus der öffentlichen Liste hinzugefügt hast.
+Gibt es eine, sagt Aktivität das einmal, und die Zeile zeigt **Aktualisieren**.
+Nichts wird aktualisiert, bevor du es drückst oder deinen ersten Offizier darum bittest.
+
+- Das Update eines Leitfadens zeigt eine Karte mit jeder geänderten Datei vorher und nachher, und **Aktualisieren** darauf übernimmt die neue Version.
+- Das Update eines Panels wird sofort übernommen, wenn gleich bleibt, was es lesen und tun kann, und fragt sonst zuerst auf einer Karte.
+
+Wird etwas, das du hinzugefügt hast, als schädlich zurückgezogen, stoppt deine Kopie, und eine Karte sagt, warum.
+Sie tut nichts, bis du wählst: **Entfernen** löscht sie mit ihren gespeicherten Daten, und **Wieder einschalten** nutzt deine Kopie unverändert weiter.
+Zieht der Autor es zurück oder ist es aus dem Repository des Autors verschwunden, sagt die Zeile das, und deine Kopie funktioniert weiter.
+
 ## Dateien, die ein Panel zeigt {#files-a-panel-shows}
 
 Ein Panel, um das du gebeten hast, kann dir ein PDF, ein Video, ein Bild oder einen Ton zeigen, zum Beispiel einen Bericht, den es für dich geholt hat.
@@ -140,11 +158,31 @@ Blättere und zoome in einem PDF mit den Pfeiltasten und + oder -, spiel ein Vid
 **Sichern** kopiert die Datei in deinen Ordner Downloads.
 Das Panel behält von jeder Datei eine eigene Kopie, bis zu 2 GB, und gibt die ältesten zuerst ab.
 Seine Kopien verschwinden, wenn du das Panel entfernst.
+Hat das Panel deine Google- oder X-Inhalte gelesen, verschwindet jede Kopie auch 30 Tage, nachdem das Panel sie zuletzt behalten hat, oder sobald du diese Inhalte in Einstellungen → **Integrationen** löschst.
 Auf deinem iPhone oder iPad öffnet sich die Datei stattdessen in der Vorschau deines Telefons, wie [die Dateien einer Karte](/de/iphone-and-ipad/#open-a-cards-files).
+
+## Was ein Panel lesen kann {#what-a-panel-can-read}
+
+Ein Panel liest nur, was seine Karte beim Hinzufügen genannt hat, zum Beispiel deine Aufgaben oder die Tokens, die jede Aufgabe verbraucht hat.
+Ein Panel kann auch deine Karten und was du darauf gewählt hast lesen, deine Antworten auf Karten, den Verlauf unter deinen Karten und deine Nachrichten an deinen ersten Offizier.
+Seine Karte nennt jedes davon, bevor du **Hinzufügen** wählst, und eine neuere Version, die eines davon will, fragt erneut.
+Ein Panel liest nie den ganzen Text einer Karte oder deine Einstellungen.
+
+## Panels aus deinen Projekten {#panels-from-your-projects}
+
+Ein Repository kann eigene Panels mitbringen, in seinem Ordner `.infinitary/panels` (siehe [Projektdateien](/de/project-files/#panels)).
+Ein solches Panel kommt ausgeschaltet an.
+Öffne **Einstellungen** und dann **Panels**, und finde es unter **Aus deinen Projekten** bei seinem Projekt.
+Schalte seinen Schalter ein und wähle **Hinzufügen** auf der Karte, die nennt, was es liest und tut.
+Danach wird es nur in seinem eigenen Projekt angezeigt, mit dem Namen des Projekts in seiner Kopfzeile.
+
+Wenn eine neuere Version mehr lesen oder tun will, wird weiter die Version angezeigt, die du hinzugefügt hast, und ein kleiner Punkt erscheint neben ihrem Namen.
+Drück den Punkt und dann **Erlauben**, um die neue Karte zu sehen; **Hinzufügen** zeigt die neuere Version.
+Wenn du das Repository aus Infinitary entfernst, verschwinden seine Panels mit ihren gespeicherten Daten.
 
 ## Deine Panels ausschalten {#turn-your-panels-off}
 
-Mit **Einstellungen**, **Allgemein**, **Deine Panels** schaltest du alle Panels auf einmal aus, die dein erster Offizier für dich gebaut hat.
+Mit **Einstellungen**, **Allgemein**, **Deine Panels** schaltest du alle Panels auf einmal aus, die dein erster Offizier für dich gebaut hat, auch die Panels aus deinen Projekten.
 Die eigenen Panels der App bleiben.
 Schalt den Schalter wieder ein, um deine Panels zurückzuholen.
 
@@ -155,9 +193,9 @@ Schalt sie wieder ein, wenn du so weit bist.
 Wenn eines deiner Panels nicht mehr funktioniert, sagt das Panel es, und der Rest des Fensters läuft weiter.
 
 Wenn eines deiner Panels einen Blick braucht, erscheint ein kleiner Punkt neben seinem Namen.
-Der Punkt erscheint, wenn die Hintergrundarbeit des Panels gestoppt oder pausiert ist, wenn es auf dein OK wartet, um einen Dienst zu erreichen, oder wenn sein Lesen im Hintergrund immer wieder fehlschlägt.
+Der Punkt erscheint, wenn die Hintergrundarbeit des Panels gestoppt oder pausiert ist, wenn es auf dein OK wartet, um einen Dienst zu erreichen, wenn sein Lesen im Hintergrund immer wieder fehlschlägt, oder wenn eine neuere Version aus deinem Projekt mehr verlangt.
 Bleib mit dem Zeiger auf dem Punkt, oder erreiche ihn mit Tab, um eine Zeile dazu zu sehen.
-Drück den Punkt, oder drück Enter, um seine Details zu öffnen, und nutze dann die Schaltfläche dort: **Erneut versuchen**, **Panel aktualisieren**, **Erneut fragen** oder **Ersten Offizier fragen**.
+Drück den Punkt, oder drück Enter, um seine Details zu öffnen, und nutze dann die Schaltfläche dort: **Erneut versuchen**, **Panel aktualisieren**, **Erlauben**, **Erneut fragen** oder **Ersten Offizier fragen**.
 Drück Esc, um die Details zu schließen.
 Die Infinitary-App auf deinem iPhone oder iPad zeigt denselben Punkt; tipp darauf, um die Details zu lesen.
 

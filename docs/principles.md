@@ -89,6 +89,10 @@ Whatever reaches the captain - a question, an option, a step - leaves them only 
 Do or check everything else first, yourself or through a crewmate, and look for a way that needs nothing from them.
 Ask for their part as one click where one exists.
 A step whose cost the captain should weigh is a yes they give, never work they do.
+The person grants permission and never does a mechanical step (captain, 2026-12-24: "the user should only need to grant permissions, never doing manual mechanical steps themselves").
+Copying, pasting or retyping a value, walking through settings, and carrying a result from one place to another are mechanical steps.
+A feature that needs one ships with a way for the crew to do it on the person's yes.
+Where no such way exists, that is a gap in the app to fix, and the crew asks only for the smallest step until it is.
 
 The shared instruction lives in `src/core/prompts/fleetWork.ts`, served once after each persona core.
 A required action holds only a part the captain alone can give; work the fleet can do after a merge is an after-merge step on the change's story instead, filed as a `Continue: …` task when the merge goes through (`docs/required-actions.md`).
@@ -101,7 +105,15 @@ It covers every test.
 A test runs on the Mac only when it needs a Mac.
 Linux runs every test it can.
 The full-check Mac lane runs only the tests that need it, in the run on `main` too; every alpha runs every journey, or reuses the swept batch's (INF-2480, the captain: "old set at the release check only, from the first piece on"; INF-2508).
-The captain's later INF-2273 ruling makes edited unit-file proof an explicit local exception: every changed unit file gets ordinary coverage plus two more locally, including portable files, without duplicate PR CI repeat jobs; the pull request's build check runs each edited file once on Linux, as Linux runs every test it can.
+The captain's INF-17739 pick,
+"Repeat on GitHub,
+start now",
+applies this to an edited unit file's three rounds,
+which his INF-2273 ruling had kept local:
+the branch check runs them on hosted Linux,
+and only a file Linux cannot prove,
+such as one on the Mac list,
+also keeps three on the Mac.
 A journey that needs a Mac carries `MAC_ONLY_TAG` (`tests/e2e/tags.ts`): it skips on Linux, or it has a step only a Mac runs.
 A unit test that needs a Mac is a file of the reviewed list in `scripts/mac-unit-tests.ts` (`docs/test-cohorts.md`).
 The captain's INF-4500 choice, "One Mac round for each edited journey", bends the rule for an edited journey only: a request for it runs every test of it once on the Mac as well, since eight later failures in one week were edited journeys that passed on Linux and failed on the Mac.
@@ -137,7 +149,7 @@ A difference between the home and another computer stands only for one of seven 
 2. **One record**: only the home holds the task record, the cards, the first mate and merges.
 3. **Link**: an order can be lost, late or repeated, a report has an age, and a computer can be out of reach.
 4. **Older**: a computer may lack a contract change.
-5. **Nobody there**: no person sits at that computer to answer a prompt or a browser, so the home draws the step.
+5. **Nobody there**: no person sits at that computer to answer a prompt or a browser, so every window that controls the first mate draws the step.
 6. **Platform**: a service manager, an installer or a lock differs by operating system.
 7. **Captain**: the captain recorded a choice that keeps them apart.
 
@@ -162,10 +174,22 @@ A setup may stay out of a feature only for one of the seven reasons of "A rule a
 3. **Link**: an order can be lost, late or repeated, a report has an age, and a computer or a phone can be out of reach.
 4. **Older**: a computer or a phone may lack a contract change.
 5. **Nobody there**: no person sits at that computer or holds that phone to answer a prompt, a browser or a confirmation.
+   The first mate's own computer may be such a computer, so this reason never keeps a captain step there.
 6. **Platform**: an operating system lacks what the feature needs, such as a service manager, an installer, a lock or a way to confirm the person.
 7. **Captain**: the captain recorded a choice that keeps the setup out.
 
 A plan or a change that leaves a setup out names the setup and its reason, and the change's report lists both under Not done (`docs/delivery-rigor.md`).
+
+## A first mate's computer may be one nobody visits (captain, 2026-12-20)
+
+The captain's words: "we should assume the first mate machine may run on a headless machine no one visits. the user should be able to FULLY control the first mate from another machine's infinitary window"
+
+The first mate's computer may have no screen and nobody at it.
+Every captain control - each choice, consent, sign-in, setting, upkeep step and move - works from an Infinitary window on any computer that controls the first mate, the same as from the window on its own computer.
+No captain step is offered only there, and no feature waits on a prompt or dialog on its screen.
+A consent that needs the person confirmed is confirmed on the computer they are at, under its own confirmation and a key the first mate's computer checks.
+A window's own look, keys, voice, frames and files stay its own.
+A control stays on the first mate's computer only for one of the seven reasons in "A new feature works in every setup", or where an organization's policy there asks for the person at that computer, and the change names it under Not done.
 
 ## A refusal carries what passes (captain, 2026-12-04)
 
@@ -198,6 +222,7 @@ An approved exception is recorded here with its decision, and each holds on both
   The Android app shows the same sample ([Approved exceptions](android.md#approved-exceptions)).
 - **Swipe to decide (INF-9611's approved plan).**
   An opt-in switch under Settings → Appearance turns Home's cards into a deck answered by throwing on iPhone and iPad, with a popover menu for multiple other choices and a 4-second Undo hold ([Cards on the phone](ios.md#cards-on-the-phone)).
+  The Android app has the same switch and deck ([Approved exceptions](android.md#approved-exceptions)).
 
 ## Accessibility on the phone apps waits for the captain (captain)
 
@@ -207,14 +232,13 @@ Agents do not file, start or reopen this work until the captain asks for accessi
 ## The center crew animation stays the same across platforms (captain)
 
 Any change to the center crew animation updates the desktop app, the iOS app and the Android app the same way, in the same change.
-The Android app joins the rule once its crew scene exists ([The crew scene](android.md#the-crew-scene)); until then a change to the animation adds a line to the parity ledger ([The parity ledger](android.md#the-parity-ledger)).
 
 ## The two phone apps stay equal (captain, 2026-12-07)
 
 The captain's answer on INF-10335's Android plan: "Every phone change edits both phone apps in one change".
-It takes effect at the Phase 3 gate, when every part of the iPhone's check has an Android journey and the parity ledger is empty ([Phases](android.md#phases)).
-From then on, a change to what either phone app does edits the iOS app and the Android app in the same change, with each app's own checks.
-Until then, a phone change that the Android app does not yet carry adds or keeps its line in the parity ledger, and the phase that owns it builds it.
+A phone change edits both apps together and runs each app's own affected checks.
+If one app needs no edit, the change story names which app and why; an unnecessary edit does not count.
+A new iPhone check adds its Android counterpart in the same change.
 
 ## The home computer updates first (captain, 2026-12-11)
 

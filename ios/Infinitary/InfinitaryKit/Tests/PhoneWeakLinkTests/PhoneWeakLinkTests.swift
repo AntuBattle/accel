@@ -274,6 +274,130 @@ import PhoneTestIdentity
         try await finish(session)
     }
 
+    /// INF-14320: the phone hears a message only once all of it has arrived, and cuts a connection quiet for
+    /// `ReadOnlySession.patience` while it awaits no answer. The computer cut a long frame into parts a quarter of what
+    /// it lets go ahead of an answer, measured on the link as it was, so a link that slowed after a fast spell carried
+    /// the next frame in messages sized for the faster link, and the phone cut its own connection while one arrived.
+    /// A card list of about a megabyte goes out on a fast link here; the link then slows so that the list without it,
+    /// the heavy card's, takes about 25 s: longer than the phone's patience, and shorter than the computer's 30 s
+    /// heartbeat, so the computer keeps the connection and only the phone could cut it.
+    func testALinkThatSlowedAfterAFastSpellKeepsItsConnection() async throws {
+        let session = try await joined()
+        // The heavy cards and this connection leave the home shared with the other checks, even when this one fails.
+        addTeardownBlock {
+            await session.stop()
+            guard let control = ProcessInfo.processInfo.environment["PHONE_TEST_HOME"],
+                  let url = URL(string: control + "/away-cleanup") else { return }
+            var request = URLRequest(url: url)
+            request.httpMethod = "POST"
+            _ = try? await URLSession.shared.data(for: request)
+        }
+        try await shape(bytesPerSec: 0, delayMs: 50)
+        let watch = Watch(session)
+        session.start()
+        try await inReach(session, watch, within: 30)
+        let heavy = try await home("heavy-card")
+        let card = try XCTUnwrap(heavy["card"] as? String)
+        let list = try XCTUnwrap(heavy["listBytes"] as? Int)
+        let archived = try await home("heavy-archive")
+        let archive = try XCTUnwrap(archived["card"] as? String)
+        try await watch.until(60, "the archive's card list, on the fast link") {
+            let shown = Set(session.cards.map(\.id))
+            return shown.contains(card) && shown.contains(archive)
+        }
+        // A read still out gives the connection `ReadOnlySession.answerWait`, longer than the slowed list takes, so the
+        // link slows only once the phone has nothing out and its 20 s patience applies.
+        try await settled(session, watch)
+        let before = try await readings().dials.count
+        try await shape(bytesPerSec: list / 25, delayMs: 50)
+        let slowed = watch.now
+        _ = try await home("heavy-archive-close")
+        // A cut ends the wait, so the check fails on the cut itself rather than on a reload over the slowed link.
+        try await watch.until(90, "the card list without the archive, or a cut") {
+            session.lastCut != nil || !session.cards.contains { $0.id == archive }
+        }
+        let took = watch.now - slowed
+        XCTAssertNil(session.lastCut, "Nothing cut the connection while the slowed card list arrived")
+        let dials = try await readings().dials
+        XCTAssertEqual(dials.count, before, "One connection carried the card list after the link slowed")
+        XCTAssertGreaterThan(took, Double(ReadOnlySession.patience.components.seconds),
+                             "The card list outlasted the phone's patience: \(list) bytes in \(Int(took)) s")
+        XCTAssertEqual(watch.said("lost", since: slowed), 0, "Out of reach never shows while the card list arrives")
+        _ = try await home("away-cleanup")
+        try await finish(session)
+    }
+
+    /// A call's side of the computer that answers its start at once; its speech goes over the session's own connection.
+    private final class Line: PhoneCallLink {
+        let session: ReadOnlySession
+        private(set) var sent = 0
+        init(_ session: ReadOnlySession) { self.session = session }
+        func liveVoiceState() async throws -> String { "ready" }
+        func startCall(card: String?) async throws -> PhoneCallStarted { PhoneCallStarted(started: true, callId: "weak-link-call") }
+        func sendSpeech(_ callID: String, _ pcm: Data) async throws -> Double? { sent += 1; return try await session.sendSpeech(callID, pcm) }
+        func showOnCall(_ callID: String, card: String?) async throws {}
+        func tellOutput(_ callID: String, _ output: PhoneCallOutput) async throws {}
+        func answerMove(_ callID: String, _ moveID: String, _ moved: PhoneVoiceMoved) async throws {}
+        func endCall(_ callID: String) async throws {}
+    }
+
+    private final class Microphone: PhoneCallAudio {
+        var hear: (@MainActor ([Float]) -> Void)?
+        func allowed() async -> Bool { true }
+        func start(hear: @escaping @MainActor ([Float]) -> Void, lost: @escaping @MainActor () -> Void,
+                   played: @escaping @MainActor (PhoneCallOutput) -> Void) async throws { self.hear = hear }
+        func play(_ pcm: Data, reply: String?) {}
+        func played(_ reply: String) -> PhoneCallPlayed? { nil }
+        func cut() {}
+        func stop() { hear = nil }
+        var speaking: Bool { false }
+        var level: Double { 0 }
+    }
+
+    /// INF-17322: two traced iPhone calls lost 3.2 s and 1.3 s of the captain's words, each after exactly the 20 pieces of
+    /// speech a phone then sent unanswered. The computer ends a frame it began before anything else, so its answers to speech
+    /// wait behind a long card list, while the speech itself arrives. The list of a megabyte takes about 8 s here.
+    func testWordsSaidOnACallWhileALongCardListArrivesAreSent() async throws {
+        let session = try await joined()
+        // The heavy card and this connection leave the home shared with the other checks, even when this one fails.
+        addTeardownBlock {
+            await session.stop()
+            guard let control = ProcessInfo.processInfo.environment["PHONE_TEST_HOME"],
+                  let url = URL(string: control + "/away-cleanup") else { return }
+            var request = URLRequest(url: url)
+            request.httpMethod = "POST"
+            _ = try? await URLSession.shared.data(for: request)
+        }
+        let watch = Watch(session)
+        session.start()
+        try await inReach(session, watch, within: 30)
+        try await settled(session, watch)
+        let line = Line(session), microphone = Microphone(), call = PhoneCall()
+        call.link = line; call.audio = microphone
+        await call.start(card: nil)
+        XCTAssertEqual(call.stage, .live)
+        try await shape(bytesPerSec: 125_000, delayMs: 50)
+        let before = try await readings().dials.last
+        let up = try XCTUnwrap(before?["up"] as? Int)
+        let archived = try await home("heavy-archive")
+        let archive = try XCTUnwrap(archived["card"] as? String)
+        let pieces = 60, spoken = [Float](repeating: 0.2, count: PhoneContract.callAudioInRate / 10)
+        for _ in 0..<pieces {
+            microphone.hear?(spoken)
+            try await watch.hold(0.1)
+        }
+        XCTAssertFalse(session.cards.contains { $0.id == archive }, "The card list had arrived, so nothing kept the answers waiting")
+        XCTAssertEqual(line.sent, pieces, "Words said while the card list arrived never left the phone")
+        try await watch.hold(1)
+        let after = try await readings().dials.last
+        let carried = try XCTUnwrap(after?["up"] as? Int) - up
+        // Each sample is two bytes, and base64 makes four characters of three.
+        XCTAssertGreaterThan(carried, pieces * spoken.count * 2 * 4 / 3, "Words sent never reached the computer")
+        call.hangUp()
+        _ = try await home("away-cleanup")
+        try await finish(session)
+    }
+
     /// INF-2832: a computer that answers the phone's pings but never a read, and sends nothing else, is stuck. Hearing
     /// every part of a long answer changes nothing for it: the phone still cuts it `ReadOnlySession.answerWait` after
     /// the read, though its pings were answered all along, and dials again.

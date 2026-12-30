@@ -15,9 +15,15 @@ import XCTest
     XCTAssertEqual(app.buttons.matching(identifier: "photo-chip").count, 1)
     try await recordKeyboard(false)
 
-    // Exercise the removal control as well as Photos and Send, without losing the unsent words.
-    tapOnPhone(app.buttons["photo-chip"])
-    XCTAssertEqual(app.buttons.matching(identifier: "photo-chip").count, 0)
+    // The approved plan to open a waiting photo: a tap opens it large, closing keeps it and the unsent words, and only
+    // the cross on its corner removes it.
+    openPhoneWaitingPhoto(app.buttons["photo-chip"], app: app)
+    closePhoneWaitingPhotos(app: app)
+    XCTAssertEqual(app.buttons.matching(identifier: "photo-chip").count, 1, "Closing the viewer keeps the photo in the box")
+    XCTAssertEqual(input.value as? String, words)
+    tapOnPhone(app.buttons["photo-chip-remove"])
+    XCTAssertTrue(app.buttons["photo-chip"].waitForAbsence(timeout: 10), "The cross removes the photo")
+    XCTAssertFalse(app.navigationBars[phoneWaitingPhotosTitle].exists, "The cross opens nothing")
     XCTAssertEqual(input.value as? String, words)
     addPhoneJourneyPhoto(app: app)
     // INF-944 item 6: the tabs in their order, Activity last. INF-1062: the message box is Home's alone, so Tasks and
@@ -124,10 +130,12 @@ import XCTest
     XCTAssertEqual(app.buttons.matching(identifier: "photo-chip").count, 1)
 }
 
-/// The native scroll view extends behind translucent navigation chrome; that covered area is not readable.
+/// The native scroll view extends behind translucent navigation chrome; that covered area is not readable. While reading
+/// has stepped the top bar aside there is no navigation bar, and nothing covers the card's top.
 @MainActor func phoneCardReadingBounds(_ card: XCUIElement, app: XCUIApplication) -> CGRect {
     let frame = phoneAccessibilityBounds(card.frame.intersection(app.frame))
-    let top = max(frame.minY, phoneAccessibilityBounds(app.navigationBars.firstMatch.frame).maxY)
+    let bar = app.navigationBars.firstMatch
+    let top = bar.exists ? max(frame.minY, phoneAccessibilityBounds(bar.frame).maxY) : frame.minY
     return CGRect(x: frame.minX, y: top, width: frame.width, height: max(0, frame.maxY - top))
 }
 
@@ -265,9 +273,32 @@ struct PhonePhotoObservation {
     XCTAssertTrue(preview.waitForAbsence(timeout: 10), "The photo picker's preview stayed open: \(app.debugDescription)")
 }
 
+/// Home's bottom row once it holds still: one read of the screen, taken when the message box's row, the box, its Photos
+/// button and the pager read the same twice in a row, each present or not. A control the row has rightly put away never
+/// arrives, and waiting for it ends only at the load clock's cap: in phone run 51872548133 each 2 second wait for the
+/// pager took 40 seconds, five times, and talk-drafts was stopped at its limit.
+@MainActor func settledPhoneBottomRow(_ app: XCUIApplication) -> PhoneScreen? {
+    var steady = PhoneSteadyReading<[CGRect]>()
+    var look: PhoneScreen?
+    let still = NSPredicate { _, _ in
+        look = PhoneScreen(app)
+        guard let look, let row = look.first("phone-composer") else { return steady.read(nil) }
+        return steady.read([row.frame] + ["message-box", "add-photos", "card-pager"].map { look.first($0)?.frame ?? .null })
+    }
+    XCTAssertEqual(waitForPhonePredicate(still, object: nil, timeout: 10), .completed, "The bottom row never held still\n\(app.debugDescription)")
+    return look
+}
+
 /// The single native picker reader for the composed-draft and send journey.
 @MainActor func addPhoneJourneyPhoto(app: XCUIApplication) {
     let photos = app.buttons["add-photos"]
+    // On an iPhone with a card up the box at rest stands beside the pager's pill without its Photos button, which comes
+    // back once the box holds the focus (docs/ios.md, "Reading a card nearly full screen").
+    if UIDevice.current.userInterfaceIdiom == .phone, settledPhoneBottomRow(app)?.first("add-photos") == nil {
+        let box = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == 'message-box' AND (elementType == %d OR elementType == %d)",
+            XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue)).firstMatch
+        focusForPhoneTyping(box, in: app)
+    }
     XCTAssertTrue(waitForPhonePress(photos)); tapOnPhone(photos)
     choosePhoneLibraryPhoto(app: app)
     // INF-662 piece 2: with other simulators beside this one, Photos has taken just over 10 seconds
@@ -292,6 +323,43 @@ struct PhonePhotoObservation {
         "The pasted picture joins the box's photos\n\(app.debugDescription)")
     XCTAssertEqual(input.value as? String, words, "Pasting a picture leaves the typed words alone")
     try await dismissPhoneJourneyKeyboard(app: app)
+}
+
+let phoneWaitingPhotosTitle = "Pictures not sent yet"
+
+/// The approved plan to open a waiting photo: a tap on a box's photo shows it large, under the title the Mac's viewer has.
+@MainActor func openPhoneWaitingPhoto(_ chip: XCUIElement, app: XCUIApplication) {
+    tapOnPhone(chip)
+    expectPhoneWaitingPhotos(app: app)
+}
+
+@MainActor func expectPhoneWaitingPhotos(app: XCUIApplication) {
+    XCTAssertTrue(app.navigationBars[phoneWaitingPhotosTitle].waitForPresence(timeout: 10), "The waiting photo opens full screen\n\(app.debugDescription)")
+    XCTAssertTrue(app.webViews["card-picture"].images["Card picture"].waitForPresence(timeout: 20), "The viewer shows the photo\n\(app.debugDescription)")
+}
+
+@MainActor func closePhoneWaitingPhotos(app: XCUIApplication) {
+    let bar = app.navigationBars[phoneWaitingPhotosTitle]
+    waitForSteadyTarget(bar.buttons["Done"])
+    tapOnPhone(bar.buttons["Done"])
+    XCTAssertTrue(bar.waitForAbsence(timeout: 10), app.debugDescription)
+}
+
+extension PhoneJourney {
+    /// The same plan's keys, for each box that takes photos: Tab leaves the box's field for its first photo, Return opens
+    /// it, and Escape closes the viewer with every photo kept and the first one still ringed.
+    /// Xcode emits the physical Return for LF and nothing for the Return constant, as PhoneKeys says.
+    func openPhoneWaitingPhotoByKeys(_ field: XCUIElement, chip: String) async throws {
+        let chips = app.buttons.matching(identifier: chip)
+        let waiting = chips.count
+        focusForPhoneTyping(field, in: app)
+        app.typeKey("\t", modifierFlags: [])
+        app.typeKey("\n", modifierFlags: [])
+        expectPhoneWaitingPhotos(app: app)
+        try await pressKeyThroughHome("escape")
+        XCTAssertTrue(app.navigationBars[phoneWaitingPhotosTitle].waitForAbsence(timeout: 10), "Escape closes the viewer\n\(app.debugDescription)")
+        XCTAssertEqual(chips.count, waiting, "Escape keeps the photos")
+    }
 }
 
 /// INF-5608 piece 2: a library photo added to a card's field, through its photo menu's Choose photos; its chip appears
@@ -328,12 +396,17 @@ struct PhonePhotoObservation {
     XCTAssertTrue(add.waitForPresence(timeout: 10)); XCTAssertTrue(add.isEnabled); tapOnPhone(add)
 }
 
+/// The control the message box ends with: Send, or Call while there is nothing to send (docs/live-voice.md).
+@MainActor func phoneMessageBoxEnd(_ app: XCUIApplication) -> XCUIElement {
+    app.buttons.matching(NSPredicate(format: "identifier IN %@", ["send-message", "call-start"])).firstMatch
+}
+
 /// INF-230: the actual footer contains every visible row and does not overlap the keyboard; INF-1062: it sits in Home's
 /// own column with no bar under it.
 @MainActor func verifyPhoneComposerBounds(app: XCUIApplication) {
     let footer = app.otherElements["phone-composer"].firstMatch
     XCTAssertTrue(footer.waitForPresence(timeout: 10))
-    let controls = [app.textFields["message-box"], app.buttons["add-photos"], app.buttons["send-message"],
+    let controls = [app.textFields["message-box"], app.buttons["add-photos"], phoneMessageBoxEnd(app),
                     app.buttons["photo-chip"], app.staticTexts["last-turn-you"],
                     app.descendants(matching: .any).matching(identifier: "last-turn-reply").firstMatch,
                     app.staticTexts["connection-refusal"], app.staticTexts["message-problem"]]
@@ -351,8 +424,12 @@ struct PhonePhotoObservation {
     // INF-230 review: the card's pager belongs between its scrollable body and the composer,
     // including the iPad's top-tab and landscape layouts, not underneath the overlay.
     let card = app.scrollViews["card-scroll"]
-    if card.exists {
-        let pager = app.descendants(matching: .any).matching(identifier: "card-pager").firstMatch
+    let pager = app.descendants(matching: .any).matching(identifier: "card-pager").firstMatch
+    // On an iPhone with a card up the focused box takes the whole bottom row and the pager's pill steps aside
+    // (docs/ios.md, "Reading a card nearly full screen"), so there is no pager to place.
+    let boxHoldsTheRow = UIDevice.current.userInterfaceIdiom == .phone && app.keyboards.firstMatch.exists
+        && settledPhoneBottomRow(app)?.first("card-pager") == nil
+    if card.exists && !boxHoldsTheRow {
         XCTAssertTrue(pager.waitForPresence(timeout: 10))
         waitForSteadyTarget(pager)
         XCTAssertTrue(pager.isHittable, "The card pager is not covered by the composer")
@@ -361,8 +438,15 @@ struct PhonePhotoObservation {
             if !control.exists { continue }
             let frame = phoneAccessibilityBounds(control.frame)
             XCTAssertTrue(phoneAccessibilityBounds(app.frame).contains(frame), "The entire \(id) stays on screen")
-            XCTAssertLessThanOrEqual(frame.maxY, phoneAccessibilityBounds(footer.frame).minY,
-                "\(id) \(control.frame) belongs above the composer \(footer.frame)")
+            let box = phoneAccessibilityBounds(footer.frame)
+            if frame.minY < box.maxY && frame.maxY > box.minY {
+                // The pill beside the box at rest: the same row, before the box. The composer's own frame is the whole
+                // row, which its lines over and under the box take.
+                let field = app.textFields["message-box"].frame
+                XCTAssertLessThanOrEqual(frame.maxX, phoneAccessibilityBounds(field).minX, "\(id) \(control.frame) stands before the message box \(field)")
+            } else {
+                XCTAssertLessThanOrEqual(frame.maxY, box.minY, "\(id) \(control.frame) belongs above the composer \(footer.frame)")
+            }
             XCTAssertLessThanOrEqual(phoneAccessibilityBounds(card.frame).maxY, frame.minY,
                 "The card scroll area stays above \(id), rather than extending behind it")
             if control.isEnabled {
@@ -399,7 +483,7 @@ struct PhonePhotoObservation {
 /// INF-589 item 15: the reading column, read from the message box on Home, where it is (INF-1062).
 @MainActor func phoneReadingColumn(app: XCUIApplication) -> ClosedRange<CGFloat> {
     let left = phoneAccessibilityBounds(app.buttons["add-photos"].frame).minX
-    let right = phoneAccessibilityBounds(app.buttons["send-message"].frame).maxX
+    let right = phoneAccessibilityBounds(phoneMessageBoxEnd(app).frame).maxX
     return left...right
 }
 

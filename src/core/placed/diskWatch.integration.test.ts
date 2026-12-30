@@ -13,7 +13,12 @@ import { diskFolders, readDiskFolderSizes } from "./diskFolders";
 import { folderGrowth, openFileGrowth, ownedDiskFiles } from "./diskGrowth";
 import { readDiskOpenFiles } from "./diskOpenFiles";
 import { READ_VOLUME } from "./diskVolumeProbe";
-import { type DiskDiscovery, DiskVolumeReader, type PathReading } from "./diskVolumes";
+import {
+  type DiskDiscovery,
+  type DiskPath,
+  DiskVolumeReader,
+  type PathReading,
+} from "./diskVolumes";
 import { DiskWatch } from "./diskWatch";
 import { ProcessAttribution, readProcesses, readProcessPass } from "./processResources";
 import { ResourceSampler } from "./resourceSampler";
@@ -117,7 +122,10 @@ it("reports work locations on the same real filesystem once, in bytes", async ()
     .update(`${metadata.dev}:${metadata.ino}:${metadata.birthtimeNs}`)
     .digest("hex");
   const before = await statfs(root, { bigint: true });
-  const actual = await new DiskVolumeReader(await realMounts([root, work])).read([
+  const discovery = await realMounts([root, work]);
+  // The panel needs the probe’s label to survive grouping, even when scratch lives off startup.
+  const diskName = (await discovery([root]))?.get(root)?.diskName;
+  const actual = await new DiskVolumeReader(discovery).read([
     { path: root, location: { kind: "app-data" } },
     { path: work, location: { kind: "work-area" } },
     { path: root, location: { kind: "app-data" } },
@@ -128,6 +136,7 @@ it("reports work locations on the same real filesystem once, in bytes", async ()
     volumes: [
       {
         device: (await stat(work, { bigint: true })).dev,
+        diskName,
         location: { kind: "app-data" },
         mountIdentity: expect.any(String),
         volumeIdentity: identity,
@@ -135,7 +144,15 @@ it("reports work locations on the same real filesystem once, in bytes", async ()
         freeBytes: expect.any(Number),
       },
     ],
+    placed: [
+      { location: { kind: "app-data" }, mountIdentity: expect.any(String) },
+      { location: { kind: "work-area" }, mountIdentity: expect.any(String) },
+    ],
   });
+  // Both folders are placed on the one volume, so a task's working copy finds its disk.
+  expect(new Set(actual.placed?.map(({ mountIdentity }) => mountIdentity))).toEqual(
+    new Set([actual.volumes[0]?.mountIdentity]),
+  );
   const free = [before, after].map(({ bavail, bsize }) => Number(bavail * bsize));
   // Other work can allocate blocks between the two native observations.
   const tolerance = 16 * 1024 * 1024;
@@ -165,9 +182,9 @@ it("delivers a real mount reading from the reader's own worker when its first an
     unsubscribe("worker_threads", started);
     const [worker] = workers;
     if (!worker || workers.length !== 1) throw new Error("The reader did not start one worker");
-    const exited = once(worker, "exit");
+    const answered = once(worker, "message");
     const first = await round;
-    await exited;
+    await answered;
     // A quiet runner answers within the first round; a busy one leaves it for the next.
     const delivered = first.incomplete ? await reader.read(roots) : first;
     expect(delivered).toMatchObject({
@@ -177,6 +194,9 @@ it("delivers a real mount reading from the reader's own worker when its first an
   } finally {
     unsubscribe("worker_threads", started);
     vi.useRealTimers();
+    // Every reader in the process shares the discovery thread and keeps it once it answered
+    // (issue #789), so a later case could not watch its own thread start.
+    await workers[0]?.terminate();
   }
 });
 
@@ -225,6 +245,47 @@ it("reads known volumes again on one thread every reader shares, starting none",
   }
 });
 
+type ThreadRead = (reader: DiskVolumeReader, entry: DiskPath) => Promise<unknown>;
+/** The last value is whether the thread stays for the next read (issue #789) or ends with this one. */
+const threadReads: [string, ThreadRead, boolean][] = [
+  ["a round's discovery probe", (reader, entry) => reader.read([entry]), true],
+  ["a fresh read's own thread", (reader, entry) => reader.readFresh(entry), false],
+];
+
+// INF-16354: the reader's one-read thread and its discovery probe each called unref() before
+// adding their "message" listener, which in Node refs a worker again, so while a read went
+// unanswered its thread kept a plain Node process alive past the round's budget: on a slow mount,
+// until the whole read answered. A round's and a fresh read's own timers hold the process while
+// they wait, and their threads hold nothing. Node lists a worker's hold among the process's
+// active resources as one more "MessagePort"; it is read as the thread starts, while its read is
+// still unanswered.
+it.each(threadReads)("keeps no process alive on %s while it reads", async (_, read, kept) => {
+  const entry = {
+    path: scratchDir("infinitary-disk-no-hold-"),
+    location: { kind: "app-data" as const },
+  };
+  const ports = () =>
+    process.getActiveResourcesInfo().filter((type) => type === "MessagePort").length;
+  const workers: Worker[] = [];
+  const started = (message: unknown) => workers.push((message as { worker: Worker }).worker);
+  const before = ports();
+  let reading: Promise<unknown>;
+  subscribe("worker_threads", started);
+  try {
+    reading = read(new DiskVolumeReader(), entry);
+  } finally {
+    unsubscribe("worker_threads", started);
+  }
+  const held = ports() - before;
+  const [worker] = workers;
+  if (!worker || workers.length !== 1) throw new Error("The reader did not start one thread");
+  const exited = once(worker, "exit");
+  expect(held, "ports its thread holds open").toBe(0);
+  await reading;
+  if (kept) await worker.terminate();
+  await exited;
+});
+
 it("delivers a steady-low warning after the only work root disappears", async () => {
   // INF-7973: a steady-low disk warns even if the helper’s first answer never reaches the home.
   const root = scratchDir("infinitary-disk-disconnected-");
@@ -243,6 +304,25 @@ it("delivers a steady-low warning after the only work root disappears", async ()
   ]);
   watch.acknowledge({ epoch: "d46b67d1-a5e2-41a2-aec4-4373fbc33d9e", through: 2, volumes: [1] });
   expect(watch.observe(absent, [], 32_000, 3, processes).volumes).toEqual([]);
+});
+
+it("reads a journey's stand-in free space on a real volume, never this computer's own", async () => {
+  // A nearly full Mac's Disk low line split a journey's counted download lines (devices.spec.ts).
+  const root = scratchDir("infinitary-disk-stand-in-");
+  const roots = [{ path: root, location: { kind: "app-data" as const } }];
+  const watch = new DiskWatch({
+    roots,
+    tasks: () => [],
+    discovery: await realMounts([root]),
+    freeBytes: 214_748_364_800,
+  });
+  const space = await watch.space([]);
+  expect(space.volumes).toHaveLength(1);
+  expect(space.volumes[0]?.freeBytes).toBe(214_748_364_800);
+  const processes = { processes: [], owners: new Map<number, string>() };
+  const [volume] = watch.observe(space, [], 0, 1, processes).volumes;
+  expect(volume?.freeBytes).toBe(214_748_364_800);
+  expect(volume?.state).not.toBe("low");
 });
 
 it("retains five minutes of rates and its cleanup selector across two roots on one filesystem", async () => {

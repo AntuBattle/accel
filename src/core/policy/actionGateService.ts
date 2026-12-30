@@ -1,4 +1,5 @@
-import type { GateAction, GateRecord, GateVerdict } from "@shared/actionGate";
+import type { GateAction, GateRecord, GateVerdict, ReviewVerdict } from "@shared/actionGate";
+import { GATE_INPUT_MAX } from "@shared/actionGate";
 import type { CrewApproval } from "@shared/approvalMode";
 import type { CrewLine } from "@shared/crewTranscript";
 import { FIRSTMATE_SESSION_ID } from "@shared/observe";
@@ -11,7 +12,8 @@ import {
 } from "../decisions/actionReview";
 import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
-import { actionKey, gateOrder, recordsStep, verdictOf } from "./actionOrder";
+import { captainSentWords } from "../tasks/crewTranscript";
+import { actionKey, gateOrder, keyOf, liftableStop, recordsStep, verdictOf } from "./actionOrder";
 import { stricterApproval } from "./sessionPolicy";
 
 /**
@@ -58,11 +60,8 @@ function lineText(line: CrewLine): string | undefined {
   }
 }
 
-/** The captain's own words: the task's ask and each line they sent it. */
-export function captainWords(task: TaskRecord, lines: readonly CrewLine[]): string {
-  const sent = lines.flatMap((line) =>
-    line.kind === "sent" && line.from === "captain" ? [line.text] : [],
-  );
+/** The captain's own words: the task's ask and each line they sent it (`captainSentWords`). */
+export function captainWords(task: TaskRecord, sent: readonly string[]): string {
   return [task.intent?.userWords ?? "", ...sent]
     .filter((words) => words.trim() !== "")
     .join("\n\n");
@@ -101,14 +100,22 @@ export function verdictLine(record: GateRecord): string {
   return `Action gate: ${ran} ${record.tool} (${record.key}): ${why[record.step]}.`;
 }
 
-/** Whether the captain's yes can lift a stop: every stop but an administrator's refusal, a hard deny and a hook's stop. */
-function liftable(record: Pick<GateRecord, "run" | "step" | "review" | "hook">): boolean {
-  return (
-    !record.run &&
-    record.step !== "admin" &&
-    record.review !== "hard-deny" &&
-    !(record.step === "hook" && record.hook?.answer !== "ask")
-  );
+/**
+ * A timeline line for the reviewer's verdict on an outside write, which the
+ * one consent check asked: an allow lets the write go on to the captain's
+ * yeses, so it may still wait for a click.
+ */
+export function writeReviewLine(record: GateRecord): string {
+  // i18n-exempt: a timeline row's words, like the app's other record rows, kept in English with typed data
+  const cut = "too long for the reviewer to read";
+  // i18n-exempt: a timeline row's words, like the app's other record rows, kept in English with typed data
+  const read = record.cut ? cut : `the reviewer answered ${record.review ?? "failed"}`;
+  // i18n-exempt: a timeline row's words, like the app's other record rows, kept in English with typed data
+  const goes = "it goes on to the captain's yeses";
+  // i18n-exempt: a timeline row's words, like the app's other record rows, kept in English with typed data
+  const next = record.run ? goes : "it does not go without a click";
+  // i18n-exempt: a timeline row's words, like the app's other record rows, kept in English with typed data
+  return `Action gate: reviewed the outside write ${record.tool} (${record.key}): ${read}; ${next}.`;
 }
 
 /**
@@ -124,7 +131,7 @@ export function stoppedCall(
   for (let at = events.length - 1; at >= 0; at -= 1) {
     const record = events[at]?.data?.actionGate as GateRecord | undefined;
     if (record?.key !== key) continue;
-    if (!liftable(record)) return undefined;
+    if (!liftableStop(record)) return undefined;
     if (typeof record.input === "string") return record as GateRecord & { input: string };
     return record.uncarried ? "too-long" : undefined;
   }
@@ -214,7 +221,7 @@ export class ActionGate {
       };
       // A cut call keeps its whole input, or none when too long to carry:
       // never the cut text, which would show the captain only part of it.
-      if (liftable(record)) {
+      if (liftableStop(record)) {
         if (action.cut && action.whole === undefined) record.uncarried = true;
         else record.input = action.whole ?? action.input;
       }
@@ -278,9 +285,46 @@ export class ActionGate {
     return verdictOf(outcome, key, undefined, stop);
   }
 
+  /**
+   * The reviewer on one outside write of a task's crewmate, which the one
+   * consent check reads before any yes under Automatic review
+   * (`coverReviewed`), under the review rules of the computer the task runs
+   * on. A write longer than the reviewer reads is not asked about: it fails
+   * the review, as a cut call does here.
+   */
+  async reviewWrite(
+    taskId: string,
+    machineId: string,
+    call: { tool: string; input: string },
+    signal?: AbortSignal,
+  ): Promise<ReviewVerdict> {
+    const task = this.options.task(taskId);
+    if (!task) return "failed";
+    const approval = this.options.approval(machineId);
+    const cut = call.input.length > GATE_INPUT_MAX;
+    const answer: ReviewAnswer = cut
+      ? { verdict: "failed" }
+      : await this.review(task, call, approval, signal);
+    // Never the input: no consent card may name this key, since the
+    // captain's yes on the write is its own approval card.
+    const record: GateRecord = {
+      tool: call.tool,
+      key: keyOf(call.tool, call.input),
+      run: answer.verdict === "allow",
+      step: "reviewer",
+      mode: approval.mode,
+      review: answer.verdict,
+      ...(cut ? { cut: true } : {}),
+      ...(answer.source ? { source: answer.source } : {}),
+      ...(answer.version ? { version: answer.version } : {}),
+    };
+    this.options.record(taskId, record, writeReviewLine(record));
+    return answer.verdict;
+  }
+
   private async review(
     task: TaskRecord,
-    action: GateAction,
+    action: Pick<GateAction, "tool" | "input">,
     approval: CrewApproval,
     signal?: AbortSignal,
   ): Promise<ReviewAnswer> {
@@ -303,7 +347,7 @@ export class ActionGate {
         tool: action.tool,
         input: action.input,
         goal: task.goal ?? task.title,
-        captain: captainWords(task, lines),
+        captain: captainWords(task, captainSentWords(lines)),
         transcript: transcriptTail(lines),
         trusted,
         rules: approval.autoReview ?? { environment: [], allow: [], soft_deny: [], hard_deny: [] },

@@ -1,0 +1,13 @@
+{
+  "dialogAdd": "Dodaj",
+  "dialogAttach": "Załącz",
+  "dialogCancel": "Anuluj",
+  "dialogChoose": "Wybierz",
+  "dialogExport": "Eksportuj",
+  "dialogLeaveIt": "Zostaw",
+  "dialogOnceClosedDetail": "Skorzystaj z okna tej aplikacji. Jeśli żadne okno nie pojawiło się na wierzchu, aplikacja może jeszcze kończyć pracę – możesz otworzyć Accel tutaj, gdy się zamknie.",
+  "dialogOpenInDock": "Accel jest już otwarte.",
+  "dialogOpenInDockDetail": "Kliknij Accel w Docku, aby pokazać okno aplikacji.",
+  "dialogOpenOnceClosed": "Otwórz tutaj po zamknięciu",
+  "dialogSandboxOffPackageDetail": "Piaskownica oddziela strony internetowe i karty od reszty twojego komputera. Ten system nie pozwala Accel jej utworzyć, jak to bywa w kontenerze, więc Accel działa bez niej."
+}

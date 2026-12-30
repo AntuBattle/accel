@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { recognizerFailureSchema } from "./voice";
 
 /**
  * Which recognizer turns a dictated clip into words (docs/architecture.md
@@ -99,6 +100,8 @@ export const voiceTranscriptSchema = z.discriminatedUnion("kind", [
   /** Built-in is selected and runs in the window's own worker here. */
   z.object({ kind: z.literal("in-window") }),
   z.object({ kind: z.literal("failed"), failure: voiceBackendFailureSchema }),
+  /** Built-in's graphics card could not hold or run the model, which the window words itself. */
+  z.object({ kind: z.literal("recognizer-failure"), failure: recognizerFailureSchema }),
 ]);
 export type VoiceTranscript = z.infer<typeof voiceTranscriptSchema>;
 

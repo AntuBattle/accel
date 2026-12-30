@@ -105,6 +105,7 @@ export const PANEL_READ_NAMES = [
   "tasks.board",
   "tasks.detail",
   "tasks.search",
+  "tasks.asks",
   "feed.recent",
   "forge.changes",
   "automation.list",
@@ -387,7 +388,8 @@ export const personalExtensionViewSchema = z.object({
   source: z.enum(PLUGIN_SOURCES),
   /**
    * An installed plugin's `name`, or the name of the runbook a panel comes
-   * with: the attribution on its header. Null for the captain's own.
+   * with: the attribution on its header. Null for the captain's own, and
+   * for one added from a folder whose manifest names no maker.
    */
   by: z.string().min(1).max(40).nullable(),
   /**
@@ -395,6 +397,24 @@ export const personalExtensionViewSchema = z.object({
    * served as an added panel and leaves when that runbook is turned off.
    */
   runbook: z.string().min(1).max(100).optional(),
+  /**
+   * The project whose repository's own folder brings it (docs/project-files.md,
+   * "Panels"): it is served as an added panel, its project's name is `by`,
+   * and it leaves when it is turned off or its repository leaves the app.
+   */
+  project: z.strictObject({ id: z.string().max(100), name: z.string().max(100) }).optional(),
+  /**
+   * A newer version of a project's panel asks for more than the captain
+   * agreed to: the version agreed keeps drawing, and the status mark offers
+   * Allow, which puts up its add card.
+   */
+  asksMore: z.literal(true).optional(),
+  /**
+   * The captain has pressed in its page before (docs/live-prototype-security.md,
+   * "Sound"): the window hands its pages sound, so they may start it with no
+   * press of their own. Never on a draft.
+   */
+  pressed: z.literal(true).optional(),
   title: z.string().min(1).max(40),
   sharedData: z.literal(true).optional(),
   placement: personalPlacementSchema,

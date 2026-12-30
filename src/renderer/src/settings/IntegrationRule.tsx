@@ -33,7 +33,7 @@ export function ActionRule({
   asker,
   onRule,
 }: {
-  action: IntegrationActionView;
+  action: Pick<IntegrationActionView, "name" | "label" | "rule" | "enabled">;
   asker?: string;
   onRule: (name: string, allowed: boolean) => void;
 }) {

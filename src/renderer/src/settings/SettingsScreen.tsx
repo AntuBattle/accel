@@ -224,7 +224,9 @@ export function SettingsScreen() {
                     {updateThereWords(thisMac)}
                   </p>
                   {/* The update that ends the wait, started from here where the first mate answers it. */}
-                  {thisMac.homeUpdates && <HomeUpdateRow mac={thisMac} />}
+                  {thisMac.homeUpdates && (
+                    <HomeUpdateRow mac={thisMac} checks={thisMac.homeUpdateChecks === true} />
+                  )}
                 </div>
               ) : (
                 <tab.Component key={tab.id} />
@@ -245,6 +247,7 @@ const SECTION_COMMANDS: Readonly<Record<string, CommandId>> = {
   usage: "settings.usage",
   automation: "settings.automation",
   integrations: "settings.integrations",
+  community: "settings.community",
 };
 
 /**

@@ -1,22 +1,31 @@
 import {
   chmodSync,
-  cpSync,
   existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
   realpathSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { BATCH_BRANCH_PREFIX } from "@shared/batches";
-import { describe, expect, it, vi } from "vitest";
+import { said } from "@shared/i18n/said";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { giveToAnother, takeBack } from "../../../tests/helpers/anothersFolders";
+import { heldProgram } from "../../../tests/helpers/heldProgram";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { emptyService, service } from "../../../tests/helpers/workspaceServices";
 import { captureLoginPath, resetLoginPathForTests } from "../hostEnv";
 import { writeLoginShellStub } from "../loginShellStub";
 import { appPathsFor } from "../paths";
+import { processRoots } from "../placed/processRoots";
+import { removeAll } from "../removeWhole";
+import * as gitCommands from "./git";
 import { git } from "./git";
+import { installSaid } from "./installText";
+import { checkLocalMergeTree, LocalMergeConflict } from "./localLand";
 import { branchNameRefusal, nameTaskBranch, taskBranchStem } from "./taskBranches";
 import { keptRefFor, WorkspaceService } from "./workspaceService";
 
@@ -29,28 +38,6 @@ vi.setConfig({ testTimeout: 15_000 });
 vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
-
-function emptyService() {
-  const userData = scratchDir("infinitary-ws-");
-  const paths = appPathsFor(userData);
-  return { paths, workspace: new WorkspaceService(paths) };
-}
-
-// Only preparation is shared: no test ever opens this repository for writes.
-// Initialisation itself remains exercised by the empty-service case below.
-let defaultRepoTemplate: Promise<string> | undefined;
-async function service() {
-  defaultRepoTemplate ??= (async () => {
-    const { workspace } = emptyService();
-    const repo = await workspace.ensureDefaultRepo();
-    await git(repo, ["config", "maintenance.auto", "false"]);
-    return repo;
-  })();
-  const fixture = emptyService();
-  mkdirSync(dirname(fixture.paths.defaultWorkspaceDir), { recursive: true });
-  cpSync(await defaultRepoTemplate, fixture.paths.defaultWorkspaceDir, { recursive: true });
-  return fixture;
-}
 
 /**
  * A pnpm stand-in that logs its arguments and answers each attempt the way
@@ -106,6 +93,19 @@ describe("dependency install at commission (interaction P0, WI-7)", () => {
     writeFileSync(join(cwd, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
     return { workspace, cwd };
   }
+
+  // INF-18541's approved plan never ends a program the app runs for itself, which this mark names.
+  it("marks a running install as the app's own work until it ends", async () => {
+    const pnpm = join(scratchDir("infinitary-pnpm-"), "pnpm-held.sh");
+    const held = heldProgram(pnpm);
+    const { workspace, cwd } = directoryWithLockfile(pnpm);
+    const installing = workspace.installDependencies(cwd);
+    const pid = await held.started();
+    expect([...processRoots.readOwnWork()]).toEqual([pid]);
+    await held.release();
+    expect((await installing).outcome).toBe("offline");
+    expect([...processRoots.readOwnWork()]).toEqual([]);
+  });
 
   it("falls back to an online frozen install when the store misses a package", async () => {
     const stub = stubPnpm(scratchDir("infinitary-pnpm-"), 1, 0);
@@ -204,6 +204,23 @@ describe("dependency install at commission (interaction P0, WI-7)", () => {
     expect(await workspace.installDependencies(cwd)).toEqual({ outcome: "skipped" });
     expect(stub.calls()).toEqual([]);
   });
+
+  // The ask: no install the app runs in a working copy writes to or deletes
+  // from another folder. A copy a task brings along can hold its own link.
+  it.each(["node_modules", "packages/web/node_modules", "node_modules/.pnpm"])(
+    "runs nothing through a %s that links outside the working copy, and says why",
+    async (place) => {
+      const stub = stubPnpm(scratchDir("infinitary-pnpm-"), 0, 0);
+      const { workspace, cwd } = directoryWithLockfile(stub.bin);
+      mkdirSync(dirname(join(cwd, place)), { recursive: true });
+      symlinkSync(scratchDir("infinitary-others-modules-"), join(cwd, place));
+      const install = await workspace.installDependencies(cwd);
+      expect(stub.calls()).toEqual([]);
+      if (install.outcome === "skipped") throw new Error("the refusal left no line to read");
+      // Not the failed install's line, which tells the crewmate to run it itself.
+      expect(installSaid(install)).toEqual(said("recordNoteCrewDependenciesLeadOut"));
+    },
+  );
 
   it("lists every fm/task-* branch with the task id it names, and nothing else", async () => {
     const { paths, workspace } = await service();
@@ -891,6 +908,58 @@ describe("worktree deletion off the settle path (character-jank scout)", () => {
     new WorkspaceService(appPathsFor(scratchDir("infinitary-ws-"))).sweepTrash();
   });
 
+  // INF-18986, and #1368 from outside: a working copy holding a folder left read-only, as Go
+  // leaves its module cache, stayed in the trash for good, at every later start too.
+  it.each([
+    { left: "a read-only folder in it", readOnly: ["go", "rivet@v1.2.0"] },
+    { left: "its own folder read-only", readOnly: [] },
+  ])("deletes a retired copy whole with $left", async ({ readOnly }) => {
+    const paths = appPathsFor(scratchDir("infinitary-ws-"));
+    onTestFinished(() => void removeAll(paths.userData));
+    const workspace = new WorkspaceService(paths, { pool: false });
+    const ws = await workspace.createTaskWorktree("baba9999");
+    mkdirSync(join(ws.cwd, "go", "rivet@v1.2.0"), { recursive: true });
+    writeFileSync(join(ws.cwd, "go", "rivet@v1.2.0", "rivet.go"), "package rivet\n");
+    chmodSync(join(ws.cwd, ...readOnly), 0o555);
+
+    await workspace.removeTaskWorktree(ws);
+    await workspace.deletionsSettled();
+
+    expect(existsSync(ws.cwd)).toBe(false);
+    expect(readdirSync(paths.worktreeTrashDir)).toEqual([]);
+  });
+
+  // INF-18986: a purge reads this answer to say what stayed where the person asked for the delete.
+  it("empties the trash of what an earlier version left there, and answers what another account owns", async () => {
+    const paths = appPathsFor(scratchDir("infinitary-ws-"));
+    onTestFinished(() => void removeAll(paths.userData));
+    onTestFinished(() => takeBack(paths.userData));
+    const left = (copy: string) => {
+      const cache = join(paths.worktreeTrashDir, copy, "go", "rivet@v1.2.0");
+      mkdirSync(cache, { recursive: true });
+      writeFileSync(join(cache, "rivet.go"), "package rivet\n");
+      return cache;
+    };
+    chmodSync(left("copy-1-0a1b2c3d"), 0o555);
+    giveToAnother(left("copy-2-4e5f6a7b"));
+    const workspace = new WorkspaceService(paths, { pool: false });
+
+    const refusals = await workspace.emptyTrash();
+
+    expect(readdirSync(paths.worktreeTrashDir)).toEqual(["copy-2-4e5f6a7b"]);
+    expect(refusals.map((refusal) => (refusal as Error).message)).toEqual([
+      expect.stringContaining(
+        join(paths.worktreeTrashDir, "copy-2-4e5f6a7b", "go", "rivet@v1.2.0", "rivet.go"),
+      ),
+    ]);
+
+    takeBack(paths.userData);
+    chmodSync(join(paths.worktreeTrashDir, "copy-2-4e5f6a7b", "go", "rivet@v1.2.0"), 0o555);
+    workspace.sweepTrash();
+    await workspace.deletionsSettled();
+    expect(readdirSync(paths.worktreeTrashDir)).toEqual([]);
+  });
+
   it("never moves aside a tree outside the app's worktrees area", async () => {
     const userData = scratchDir("infinitary-ws-");
     const paths = appPathsFor(userData);
@@ -1181,286 +1250,69 @@ describe("retireTaskBranch (a leftover branch, work saved first)", () => {
   });
 });
 
-describe("refreshManagedCheckout", () => {
-  it("fast-forwards a clean default checkout from origin", async () => {
-    const { workspace } = await service();
-    const remoteDir = scratchDir("infinitary-refresh-remote-");
-    const remote = join(remoteDir, "remote.git");
-    await git(remoteDir, ["init", "--bare", remote]);
-    const local = await workspace.ensureDefaultRepo();
-    await git(local, ["remote", "add", "origin", remote]);
-    await git(local, ["push", "-u", "origin", "main"]);
-    await git(local, ["symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"]);
-    await git(local, [
-      "-c",
-      "user.name=test",
-      "-c",
-      "user.email=test@example.com",
-      "commit",
-      "--allow-empty",
-      "-m",
-      "remote change",
-    ]);
-    await git(local, ["push", "origin", "main"]);
-    await git(local, ["reset", "--hard", "HEAD~1"]);
-    expect(await workspace.refreshManagedCheckout(local)).toEqual({ refreshed: true });
-    expect(await git(local, ["rev-parse", "HEAD"])).toBe(
-      await git(local, ["rev-parse", "refs/remotes/origin/main"]),
-    );
-  });
-
-  it("leaves a dirty default checkout untouched", async () => {
-    const { workspace } = await service();
-    const local = await workspace.ensureDefaultRepo();
-    await git(local, ["remote", "add", "origin", "unused"]);
-    writeFileSync(join(local, "dirty.txt"), "keep\n");
-    expect(await workspace.refreshManagedCheckout(local)).toMatchObject({ refreshed: false });
-    expect(await git(local, ["status", "--porcelain"])).toContain("dirty.txt");
-  });
-
-  /**
-   * INF-549, the captain's words: "when a project folder couldn't be brought
-   * up to date ... this needs to be corrected durably". The refusal names
-   * which state stopped it, so the task the host files can say so.
-   */
-  describe("names why a folder was not brought up to date", () => {
-    async function behindOrigin() {
-      const { workspace } = await service();
-      const remote = join(scratchDir("infinitary-refresh-remote-"), "remote.git");
-      await git(dirname(remote), ["init", "--bare", remote]);
-      const local = await workspace.ensureDefaultRepo();
-      await git(local, ["remote", "add", "origin", remote]);
-      await git(local, ["push", "-u", "origin", "main"]);
-      await git(local, ["symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"]);
-      const commit = (message: string) =>
-        git(local, [
-          "-c",
-          "user.name=test",
-          "-c",
-          "user.email=test@example.com",
-          "commit",
-          "--allow-empty",
-          "-m",
-          message,
-        ]);
-      await commit("feat: the merged change");
-      await git(local, ["push", "origin", "main"]);
-      const merged = await git(local, ["rev-parse", "HEAD"]);
-      await git(local, ["reset", "--hard", "HEAD~1"]);
-      return { workspace, local, merged, commit };
-    }
-
-    it("edits of its own", async () => {
-      const { workspace, local, merged } = await behindOrigin();
-      writeFileSync(join(local, "draft.txt"), "the captain's draft\n");
-      expect(await workspace.refreshManagedCheckout(local)).toEqual({
-        refreshed: false,
-        cause: "dirty",
-        branch: "main",
-        remote: merged,
-      });
-      expect(await git(local, ["status", "--porcelain"])).toContain("draft.txt");
+// #1316: an older system Git cannot read an advisory merge tree. Its usage
+// error must not prevent an offer, but a real conflict must still stop one.
+it("skips fast-forward reads and hands back in-folder conflicts even without merge-tree support", async () => {
+  const { workspace } = await service();
+  const task = await workspace.createTaskWorktree("meter129");
+  const { repoDir, cwd } = task;
+  const base = await git(repoDir, ["rev-parse", "main"]);
+  for (const [dir, words] of [
+    [cwd, "Task meter"],
+    [repoDir, "Main meter"],
+  ] as const) {
+    writeFileSync(join(dir, "README.md"), words);
+    await git(dir, ["commit", "-am", words]);
+  }
+  const head = await git(cwd, ["rev-parse", "HEAD"]);
+  const target = await git(repoDir, ["rev-parse", "main"]);
+  const run = git;
+  const commands = vi.spyOn(gitCommands, "git").mockImplementation((dir, args, options) =>
+    // An unknown option gets exit 129 through the real Git process adapter.
+    run(dir, args[0] === "merge-tree" ? [...args, "--unsupported-option"] : args, options),
+  );
+  try {
+    await checkLocalMergeTree(repoDir, "main", base, head);
+    expect(commands.mock.calls.some(([, args]) => args[0] === "merge-tree")).toBe(false);
+    await expect(checkLocalMergeTree(repoDir, "main", target, head)).resolves.toBeUndefined();
+    expect(commands.mock.calls.some(([, args]) => args[0] === "merge-tree")).toBe(true);
+    await expect(workspace.landTaskWork(task)).rejects.toMatchObject({
+      clash: { into: "main", target, head, files: ["README.md"] },
     });
-
-    it("fast-forwards the working branch and does not treat a folder on it as another branch", async () => {
-      const userData = scratchDir("infinitary-ws-staging-");
-      const workspace = new WorkspaceService(appPathsFor(userData), {
-        workingBranch: () => "staging",
-      });
-      const remote = join(scratchDir("infinitary-refresh-staging-"), "remote.git");
-      await git(dirname(remote), ["init", "--bare", remote]);
-      const local = await workspace.ensureDefaultRepo();
-      await git(local, ["remote", "add", "origin", remote]);
-      await git(local, ["push", "-u", "origin", "main"]);
-      await git(local, ["checkout", "-b", "staging"]);
-      await git(local, [
-        "-c",
-        "user.name=test",
-        "-c",
-        "user.email=test@example.com",
-        "commit",
-        "--allow-empty",
-        "-m",
-        "feat: on staging",
-      ]);
-      await git(local, ["push", "-u", "origin", "staging"]);
-      const staging = await git(local, ["rev-parse", "HEAD"]);
-      const main = await git(local, ["rev-parse", "main"]);
-      await git(local, ["reset", "--hard", "HEAD~1"]);
-      expect(await workspace.refreshManagedCheckout(local)).toEqual({ refreshed: true });
-      expect(await git(local, ["rev-parse", "HEAD"])).toBe(staging);
-      expect(await git(local, ["rev-parse", "main"])).toBe(main);
-    });
-
-    it("another branch, and no branch", async () => {
-      const { workspace, local } = await behindOrigin();
-      await git(local, ["checkout", "-b", "spike"]);
-      expect(await workspace.refreshManagedCheckout(local)).toMatchObject({
-        cause: "other-branch",
-        branch: "main",
-      });
-      await git(local, ["checkout", "--detach"]);
-      expect(await workspace.refreshManagedCheckout(local)).toMatchObject({ cause: "detached" });
-    });
-
-    it("commits that are not where the project lives", async () => {
-      const { workspace, local, merged, commit } = await behindOrigin();
-      await commit("chore: only in the folder");
-      expect(await workspace.refreshManagedCheckout(local)).toEqual({
-        refreshed: false,
-        cause: "diverged",
-        branch: "main",
-        remote: merged,
-      });
-    });
-
-    it("never removes the folder a task worked in place in", async () => {
-      // A folder repair starts in the project's own folder (INF-549); a
-      // failed start hands that folder back as its "worktree".
-      const { workspace, local } = await behindOrigin();
-      writeFileSync(join(local, "draft.txt"), "the captain's draft\n");
-      await workspace.removeTaskWorktree({
-        taskId: "fold1111",
-        cwd: local,
-        branch: "",
-        repoDir: local,
-      });
-      expect(readFileSync(join(local, "draft.txt"), "utf8")).toBe("the captain's draft\n");
-      expect(await git(local, ["rev-parse", "--abbrev-ref", "HEAD"])).toBe("main");
-    });
-
-    it("reads the folder current only when clean, on the branch and at or past the merged version", async () => {
-      const { workspace, local, merged } = await behindOrigin();
-      expect(await workspace.folderCurrent(local, "main", merged)).toBe(false);
-      await git(local, ["merge", "--ff-only", merged]);
-      writeFileSync(join(local, "draft.txt"), "the captain's draft\n");
-      expect(await workspace.folderCurrent(local, "main", merged)).toBe(false);
-      rmSync(join(local, "draft.txt"));
-      expect(await workspace.folderCurrent(local, "main", merged)).toBe(true);
-      // With no merged version known, origin's branch as last fetched stands in.
-      expect(await workspace.folderCurrent(local, "main")).toBe(true);
-      await git(local, ["checkout", "-b", "spike"]);
-      expect(await workspace.folderCurrent(local, "main", merged)).toBe(false);
-    });
-
-    /**
-     * INF-572, the captain's approved plan: a merge's update on a folder
-     * that is not there says "it is missing", and one git cannot read says
-     * so, never that it does not know where the project lives.
-     */
-    it("a folder that is gone, and one git cannot read", async () => {
-      const { workspace, local } = await behindOrigin();
-      rmSync(join(local, ".git"), { recursive: true, force: true });
-      expect(await workspace.refreshManagedCheckout(local)).toEqual({
-        refreshed: false,
-        cause: "unreadable",
-      });
-      rmSync(local, { recursive: true, force: true });
-      expect(await workspace.refreshManagedCheckout(local)).toEqual({
-        refreshed: false,
-        cause: "missing",
-      });
-      expect(await workspace.folderDefaultBranch(local)).toBe("");
-    });
-  });
-
-  /**
-   * INF-572, the captain's answers for the check at each app start: a clean
-   * folder behind on its default branch is brought up to date as after a
-   * merge; one with edits or its own commits is refused for its repair; a
-   * folder on another branch or on none is left alone; a missing folder is
-   * left for the work that next needs it.
-   */
-  describe("reads a folder once at app start", () => {
-    async function behind() {
-      const { workspace } = await service();
-      const remote = join(scratchDir("infinitary-start-remote-"), "remote.git");
-      // Named, so a clone checks out main whatever git's own default is.
-      await git(dirname(remote), ["init", "--bare", "--initial-branch=main", remote]);
-      const local = await workspace.ensureDefaultRepo();
-      await git(local, ["remote", "add", "origin", remote]);
-      await git(local, ["push", "-u", "origin", "main"]);
-      await git(local, ["symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"]);
-      const clone = join(scratchDir("infinitary-start-clone-"), "clone");
-      await git(dirname(clone), ["clone", remote, clone]);
-      const commit = (dir: string, message: string) =>
-        git(dir, [
-          "-c",
-          "user.name=test",
-          "-c",
-          "user.email=test@example.com",
-          "commit",
-          "--allow-empty",
-          "-m",
-          message,
-        ]);
-      // Merged on the project's host, so the folder never saw it.
-      await commit(clone, "feat: merged on the website (#3)");
-      await git(clone, ["push", "origin", "main"]);
-      const merged = await git(clone, ["rev-parse", "HEAD"]);
-      const before = await git(local, ["rev-parse", "HEAD"]);
-      return { workspace, local, merged, before, commit };
-    }
-
-    it("brings a clean folder on its default branch up to date, then finds it current", async () => {
-      const { workspace, local, merged, before } = await behind();
-      expect(await workspace.refreshAtStart(local)).toEqual({
-        outcome: "refreshed",
-        branch: "main",
-        from: before,
-        to: merged,
-      });
-      expect(await git(local, ["rev-parse", "HEAD"])).toBe(merged);
-      expect(await workspace.refreshAtStart(local)).toEqual({ outcome: "current" });
-    });
-
-    it("refuses one with edits or its own commits, and leaves it as it is", async () => {
-      const { workspace, local, merged, before, commit } = await behind();
-      writeFileSync(join(local, "draft.txt"), "the captain's draft\n");
-      expect(await workspace.refreshAtStart(local)).toEqual({
-        outcome: "refused",
-        refusal: { refreshed: false, cause: "dirty", branch: "main", remote: merged },
-      });
-      expect(await git(local, ["rev-parse", "HEAD"])).toBe(before);
-      rmSync(join(local, "draft.txt"));
-      await commit(local, "chore: only in the folder");
-      expect(await workspace.refreshAtStart(local)).toMatchObject({
-        outcome: "refused",
-        refusal: { cause: "diverged", remote: merged },
-      });
-    });
-
-    it("leaves a folder on another branch or on none, and a missing one", async () => {
-      const { workspace, local, before } = await behind();
-      await git(local, ["checkout", "-b", "spike"]);
-      expect(await workspace.refreshAtStart(local)).toEqual({ outcome: "elsewhere" });
-      await git(local, ["checkout", "--detach"]);
-      expect(await workspace.refreshAtStart(local)).toEqual({ outcome: "elsewhere" });
-      expect(await git(local, ["rev-parse", "HEAD"])).toBe(before);
-      rmSync(local, { recursive: true, force: true });
-      expect(await workspace.refreshAtStart(local)).toEqual({ outcome: "missing" });
-    });
-
-    it("changes nothing when where the project lives cannot be read", async () => {
-      const { workspace, local, before } = await behind();
-      await git(local, ["remote", "set-url", "origin", join(local, "nowhere.git")]);
-      expect(await workspace.refreshAtStart(local)).toEqual({ outcome: "unread" });
-      expect(await git(local, ["rev-parse", "HEAD"])).toBe(before);
-    });
-  });
+    expect(await git(repoDir, ["rev-parse", "HEAD"])).toBe(target);
+    expect(await git(repoDir, ["status", "--porcelain"])).toBe("");
+    expect(readFileSync(join(repoDir, "README.md"), "utf8")).toBe("Main meter");
+  } finally {
+    commands.mockRestore();
+  }
+  await expect(checkLocalMergeTree(repoDir, "main", target, head)).rejects.toBeInstanceOf(
+    LocalMergeConflict,
+  );
 });
 
+// INF-14971: each land names the commits it brought onto the default
+// branch, from where that branch stood to where it left it, so a project
+// file change the captain's click landed counts as the captain's merge.
 describe("landTaskWork (forge-agnostic local landing)", () => {
-  it("fast-forwards a clean branch and reports the mode", async () => {
+  it("fast-forwards a clean branch and reports the mode and the commits it brought", async () => {
     const { workspace } = await service();
     const task = await workspace.createTaskWorktree("land1111");
+    const before = await git(task.repoDir, ["rev-parse", "main"]);
     writeFileSync(join(task.cwd, "feature.txt"), "done\n");
     await git(task.cwd, ["add", "-A"]);
     await git(task.cwd, ["commit", "-m", "feat: land me"]);
+    await git(task.cwd, ["commit", "--allow-empty", "-m", "feat: land me too"]);
+    const head = await git(task.cwd, ["rev-parse", "HEAD"]);
 
     const result = await workspace.landTaskWork(task);
-    expect(result.mode).toBe("fast-forward");
-    expect(await git(task.repoDir, ["log", "--oneline", "-1"])).toContain("feat: land me");
+    expect(result).toEqual({
+      mode: "fast-forward",
+      into: "main",
+      landed: { sha: head, from: before },
+    });
+    expect(await git(task.repoDir, ["log", "--format=%s", `${before}..main`])).toBe(
+      "feat: land me too\nfeat: land me",
+    );
 
     await workspace.removeTaskWorktree(task);
     expect(existsSync(task.cwd)).toBe(false);
@@ -1516,9 +1368,14 @@ describe("landTaskWork (forge-agnostic local landing)", () => {
     writeFileSync(join(task.repoDir, "elsewhere.txt"), "moved\n");
     await git(task.repoDir, ["add", "-A"]);
     await git(task.repoDir, ["commit", "-m", "chore: mainline moved"]);
+    const moved = await git(task.repoDir, ["rev-parse", "main"]);
 
     const result = await workspace.landTaskWork(task);
-    expect(result.mode).toBe("merge");
+    expect(result).toEqual({
+      mode: "merge",
+      into: "main",
+      landed: { sha: await git(task.repoDir, ["rev-parse", "main"]), from: moved },
+    });
     const subjects = (await git(task.repoDir, ["log", "--format=%s", "-3"])).split("\n");
     expect(subjects[0]).toBe("integrate task work");
     expect(subjects).toContain("feat: branch work");
@@ -1536,7 +1393,16 @@ describe("landTaskWork (forge-agnostic local landing)", () => {
     await git(task.repoDir, ["commit", "-m", "chore: main readme"]);
     const headBefore = await git(task.repoDir, ["rev-parse", "HEAD"]);
 
-    await expect(workspace.landTaskWork(task)).rejects.toThrow(/conflict/);
+    // #1316: the checked-out landing branch must name the same paths as a merge beside it.
+    await expect(workspace.landTaskWork(task)).rejects.toMatchObject({
+      message: expect.stringContaining("conflict"),
+      clash: {
+        into: "main",
+        target: headBefore,
+        head: await git(task.cwd, ["rev-parse", "HEAD"]),
+        files: ["README.md"],
+      },
+    });
     expect(await git(task.repoDir, ["rev-parse", "HEAD"])).toBe(headBefore);
     expect(await git(task.repoDir, ["status", "--porcelain"])).toBe("");
   });
@@ -1560,9 +1426,14 @@ describe("landTaskWork (forge-agnostic local landing)", () => {
     await git(task.cwd, ["add", "-A"]);
     await git(task.cwd, ["commit", "-m", "feat: land me"]);
     const head = await git(task.cwd, ["rev-parse", "HEAD"]);
+    const before = await git(task.repoDir, ["rev-parse", "main"]);
     writeFileSync(join(task.repoDir, "scratch-notes.txt"), "my own notes\n");
 
-    expect(await workspace.landTaskWork(task)).toEqual({ mode: "fast-forward", into: "main" });
+    expect(await workspace.landTaskWork(task)).toEqual({
+      mode: "fast-forward",
+      into: "main",
+      landed: { sha: head, from: before },
+    });
     expect(await git(task.repoDir, ["rev-parse", "HEAD"])).toBe(head);
     expect(readFileSync(join(task.repoDir, "scratch-notes.txt"), "utf8")).toBe("my own notes\n");
     expect(await git(task.repoDir, ["status", "--porcelain"])).toBe("?? scratch-notes.txt");
@@ -1657,8 +1528,13 @@ describe("landTaskWork (forge-agnostic local landing)", () => {
       await git(task.cwd, ["add", "-A"]);
       await git(task.cwd, ["commit", "-m", "feat: land me"]);
       const head = await git(task.cwd, ["rev-parse", "HEAD"]);
+      const before = await git(task.repoDir, ["rev-parse", "main"]);
 
-      expect(await workspace.landTaskWork(task)).toEqual({ mode: "fast-forward", into: "main" });
+      expect(await workspace.landTaskWork(task)).toEqual({
+        mode: "fast-forward",
+        into: "main",
+        landed: { sha: head, from: before },
+      });
       expect(await git(task.repoDir, ["rev-parse", "main"])).toBe(head);
       await folderUnchanged(task.repoDir, chapter);
       expect((await workspace.taskWorkStatus(task)).unlandedCommits).toBe(0);
@@ -1677,7 +1553,11 @@ describe("landTaskWork (forge-agnostic local landing)", () => {
       await workspace.landTaskWork(other);
       const moved = await git(task.repoDir, ["rev-parse", "main"]);
 
-      expect(await workspace.landTaskWork(task)).toEqual({ mode: "merge", into: "main" });
+      expect(await workspace.landTaskWork(task)).toEqual({
+        mode: "merge",
+        into: "main",
+        landed: { sha: await git(task.repoDir, ["rev-parse", "main"]), from: moved },
+      });
       expect(await git(task.repoDir, ["log", "-1", "--format=%s", "main"])).toBe(
         "integrate task work",
       );
@@ -1701,9 +1581,15 @@ describe("landTaskWork (forge-agnostic local landing)", () => {
       await workspace.landTaskWork(other);
       const main = await git(task.repoDir, ["rev-parse", "main"]);
 
-      await expect(workspace.landTaskWork(task)).rejects.toThrow(
-        /^Merging fm\/task-away3333 into main hit a conflict; resolve it manually\. CONFLICT in README\.md$/,
-      );
+      await expect(workspace.landTaskWork(task)).rejects.toMatchObject({
+        message: expect.stringContaining('Local merge conflict with main in ["README.md"]'),
+        clash: {
+          into: "main",
+          target: main,
+          head: await git(task.cwd, ["rev-parse", "HEAD"]),
+          files: ["README.md"],
+        },
+      });
       expect(await git(task.repoDir, ["rev-parse", "main"])).toBe(main);
       await folderUnchanged(task.repoDir, chapter);
     });

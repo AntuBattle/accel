@@ -10,6 +10,7 @@ import {
   type SignInStep,
   signInOrders,
 } from "@shared/signIns";
+import { installClient, missingClients } from "../accounts/clientSetup";
 import { ANTIGRAVITY_ON_COMPUTERS } from "../antigravity/placedContract";
 import type { SavedResetReach } from "../codex/savedReset";
 import {
@@ -20,8 +21,10 @@ import {
 } from "../codex/savedResets";
 import { signInsReport } from "../computers/signInsReport";
 import { contractChange, listsChange } from "../connection/contractChanges";
+import { sealedSignInValues } from "../forge/signInValues";
 import type { HostKeychain } from "../host";
 import type { AuthInteractionBridge } from "../pi/piAuth";
+import type { SecretCustody } from "../secrets/custody";
 import {
   type ComputerAccounts,
   type ComputerAccountsOptions,
@@ -191,6 +194,10 @@ export class SignInHost {
     request: SignInOrderRequest<C>,
   ): Promise<unknown> {
     switch (channel) {
+      case "inf:sign-ins:missing-clients":
+        return missingClients();
+      case "inf:sign-ins:install-client":
+        return installClient((request as SignInOrderRequest<"inf:sign-ins:install-client">)[0]);
       case "inf:sign-ins:list":
         return this.list();
       case "inf:sign-ins:start": {
@@ -336,6 +343,14 @@ export class SignInHost {
         if (!run) throw new Error("This computer reads no allowance with a reader.");
         return run(check.command);
       }
+      case "inf:sign-ins:model-check": {
+        const [check] = request as SignInOrderRequest<"inf:sign-ins:model-check">;
+        this.ownAccount(check.accountId);
+        const run = this.options.accounts.checkModels;
+        if (!run) throw new Error("This computer checks no account for new models.");
+        // The home asks for this computer's rows once a read landed, so its lists reach its board.
+        return run(check.accountId);
+      }
       case "inf:sign-ins:use-on": {
         const [use] = request as SignInOrderRequest<"inf:sign-ins:use-on">;
         this.ownAccount(use.accountId);
@@ -450,10 +465,13 @@ export class SignInHost {
         );
         return { ok: true };
       }
-      case "inf:sign-ins:read-allowance":
+      case "inf:sign-ins:read-allowance": {
+        const [asked] = request as SignInOrderRequest<"inf:sign-ins:read-allowance">;
+        if (asked?.recheck) this.options.accounts.recheckCredits?.();
         // The reading reaches the home as this computer's sign-ins, whole.
         await this.options.accounts.readAllowance("demand");
         return { ok: true };
+      }
       default:
         throw new Error(`${channel} is not a request this computer answers.`);
     }
@@ -625,6 +643,13 @@ export async function startSignIns(options: {
   forges?: (options: ComputerForgesOptions) => HeldForges;
   /** The contract changes its home listed (`SignInHostOptions.homeChanges`). */
   homeChanges?: () => readonly string[] | null | undefined;
+  /**
+   * This computer's native custody, the standby lock's: its sign-ins' tokens
+   * are sealed under a key it keeps (docs/helper.md, "Its own sign-ins").
+   * Absent where this computer has no native store, and each file keeps its
+   * own token, as before.
+   */
+  custody?: SecretCustody;
 }): Promise<HeldSignIns> {
   let host: SignInHost | undefined;
   const version = options.appVersion ?? "0.0.0";
@@ -646,6 +671,7 @@ export async function startSignIns(options: {
     // A sign-in made or gone, or its health, is news to the home.
     onChange: () => void host?.report(),
     log: options.log,
+    ...(options.custody ? { values: sealedSignInValues(options.custody) } : {}),
   });
   host = new SignInHost({
     accounts,

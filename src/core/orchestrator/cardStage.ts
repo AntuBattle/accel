@@ -27,6 +27,15 @@ export type StageHold = {
    * at every close-out, so a restart holds it the same way.
    */
   forChecks?: ReworkHold;
+  /**
+   * A plan card the captain's Critique press sent away, held until its
+   * critique is in (docs/delivery-rigor.md, "Critiquing a plan"), or a Review
+   * finding card their Advise press sent away, held until its advice is in
+   * ("Advising on review findings"). Derived from the planner's or builder's
+   * record (`awayAt`) at every close-out and recheck, so a restart derives it
+   * again (`secondReadHolds`).
+   */
+  forCritique?: true;
 };
 
 type Part = keyof StageHold;
@@ -75,8 +84,33 @@ export class CardStage {
     return [...this.holds].filter(([, hold]) => hold.forChecks).map(([id]) => id);
   }
 
+  /** The cards held for their critique or advice. */
+  forCritique(): string[] {
+    return [...this.holds].filter(([, hold]) => hold.forCritique).map(([id]) => id);
+  }
+
   /** The story notes held for their task's merge. */
   forMerge(): string[] {
     return [...this.holds].filter(([, hold]) => hold.forMerge).map(([id]) => id);
   }
+}
+
+/**
+ * The card as the stage shows it: the version on it while a newer write
+ * waits, under the head's own wait (what it awaits, where it was sent), and
+ * still aside while its author's answer to that waits on its turn end.
+ * What the views' stack draws (`CardService.snapshot`), and what a card's
+ * place is read from (`ownPlace`).
+ */
+export function stagedVersion(card: Card, hold: StageHold): Card {
+  const { shown: version, aside: heldAside } = hold;
+  const aside = !card.minimized && heldAside === true;
+  if (!version) return aside ? { ...card, minimized: true } : card;
+  const { awaiting: _awaiting, sentBackAt: _sentBackAt, minimized: _minimized, ...shown } = version;
+  return {
+    ...shown,
+    ...(card.minimized || aside ? { minimized: true as const } : {}),
+    ...(card.awaiting ? { awaiting: card.awaiting } : {}),
+    ...(card.sentBackAt !== undefined ? { sentBackAt: card.sentBackAt } : {}),
+  };
 }

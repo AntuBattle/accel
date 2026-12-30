@@ -7,7 +7,6 @@ import { appPathsFor } from "../src/core/paths";
 import { commitWorkspace } from "../src/core/personal/liveWorkspace";
 import { seedPersonalWorkspace } from "../src/core/personal/workspace";
 import { Runbooks } from "../src/core/runbooks/runbooks";
-import { openInMemoryDatabase } from "../src/core/storage/db";
 import { SettingsStore } from "../src/core/storage/settingsStore";
 import { git } from "../src/core/workspace/git";
 import { RepoRegistry } from "../src/core/workspace/repoRegistry";
@@ -23,6 +22,10 @@ import { scratchDir } from "./helpers/scratchDirs";
 vi.mock("../src/core/utilityQos", async (importOriginal) =>
   (await import("./helpers/unclampedQos")).unclampedQos(importOriginal),
 );
+
+// Five times the slowest case's fastest run on the Linux check machine
+// (1.1 s), rounded up (docs/test-cohorts.md, "Budgets").
+vi.setConfig({ testTimeout: 10_000 });
 
 // Issue #755: a legacy custom manifest remains readable but its pattern is not a second authority over the writer.
 const BUNDLE = join(__dirname, "../resources/runbooks");
@@ -46,7 +49,7 @@ const TEAM_GUIDE =
 function teamRunbooks(): Runbooks {
   const books = new Runbooks(
     BUNDLE,
-    new SettingsStore(openInMemoryDatabase()),
+    new SettingsStore(freshDatabase()),
     () => [],
     join(scratchDir("inf-team-naming-"), "runbooks"),
   );
@@ -140,7 +143,12 @@ describe("a legacy naming manifest loads but only the written guide is used", ()
     writeFileSync(join(home, "notes.md"), "moved\n");
     await git(home, ["add", "-A"]);
     await git(home, ["commit", "-m", "[DOCS] Move main"]);
-    expect(await workspace.landTaskWork(task)).toEqual({ mode: "merge", into: "main" });
+    const moved = await git(home, ["rev-parse", "main"]);
+    expect(await workspace.landTaskWork(task)).toEqual({
+      mode: "merge",
+      into: "main",
+      landed: { sha: await git(home, ["rev-parse", "main"]), from: moved },
+    });
     expect(await subject(home)).toBe("integrate task work");
     const kept = await workspace.createTaskWorktree("team2222");
     writeFileSync(join(kept.cwd, "draft.md"), "draft\n");
@@ -183,6 +191,12 @@ describe("a legacy naming manifest loads but only the written guide is used", ()
     expect(await subject(home)).toBe("initialize default workspace");
     const task = await workspace.createTaskWorktree("none1111");
     await git(task.cwd, ["commit", "--allow-empty", "-m", "whatever the author chose"]);
-    expect(await workspace.landTaskWork(task)).toEqual({ mode: "fast-forward", into: "main" });
+    const before = await git(home, ["rev-parse", "main"]);
+    const head = await git(task.cwd, ["rev-parse", "HEAD"]);
+    expect(await workspace.landTaskWork(task)).toEqual({
+      mode: "fast-forward",
+      into: "main",
+      landed: { sha: head, from: before },
+    });
   });
 });

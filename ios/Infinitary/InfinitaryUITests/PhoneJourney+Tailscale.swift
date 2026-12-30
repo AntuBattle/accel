@@ -12,7 +12,7 @@ extension PhoneJourney {
     ///    the unspent link through the real authenticated SOCKS5 proxy once enabled, and reaches "Live over Tailscale"
     ///    with confirmed proxy traffic, and the test home's device list then shows the phone on Tailscale in this app
     ///    (`phone-tailscale`; docs/ios.md, "Tailscale in this app").
-    /// 2. Settings -> Devices -> Tailscale in this app shows the signed-in device and IP when on, the free-account
+    /// 2. Settings -> the computer's page -> Tailscale in this app shows the signed-in device and IP when on, the free-account
     ///    sign-up link when toggled off, and "Sign in again" when the key expires.
     /// 3. Rejoining with both a reachable direct address and a forwarded 100.64.x.x Tailscale address connects
     ///    directly ("Live") without touching the SOCKS5 proxy, proving direct-first precedence on reconnect.
@@ -49,13 +49,13 @@ extension PhoneJourney {
         XCTAssertGreaterThan(proxy.forwardedCount, 0, "Connection must have traversed the authenticated SOCKS5 proxy")
         try await waitForPhoneOnTailscaleInApp()
 
-        // Leg 2: Settings -> Devices -> Tailscale in this app (on -> off -> on).
+        // Leg 2: Settings -> the computer's row -> Tailscale in this app (on -> off -> on), where INF-14041 put it.
         let settings = app.buttons["phone-settings"]
         XCTAssertTrue(settings.waitForPresence(timeout: 10), app.debugDescription)
         tapOnPhone(settings)
-        let devices = app.buttons["phone-settings-devices"]
-        XCTAssertTrue(devices.waitForPresence(timeout: 10), app.debugDescription)
-        tapOnPhone(devices)
+        let computer = app.buttons["phone-settings-computer"]
+        XCTAssertTrue(computer.waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(computer)
 
         let section = app.otherElements["tailscale-section"]
         XCTAssertTrue(section.waitForPresence(timeout: 10), app.debugDescription)
@@ -71,7 +71,7 @@ extension PhoneJourney {
         )
         try await appearances("tailscale-settings-on", showing: toggle)
 
-        tapOnPhone(toggle)
+        toggleOnPhone(toggle)
         XCTAssertEqual(
             waitForPhonePredicate(NSPredicate(format: "value == '0'"), object: toggle, timeout: 10),
             .completed,
@@ -81,7 +81,7 @@ extension PhoneJourney {
                       "Free Tailscale account sign-up link must show while off")
         picture("tailscale-settings-off")
 
-        tapOnPhone(toggle)
+        toggleOnPhone(toggle)
         XCTAssertEqual(
             waitForPhonePredicate(NSPredicate(format: "label CONTAINS '100.64.0.42'"), object: state, timeout: 10),
             .completed,
@@ -109,8 +109,8 @@ extension PhoneJourney {
         app.launch()
         XCTAssertTrue(settings.waitForPresence(timeout: 15), app.debugDescription)
         tapOnPhone(settings)
-        XCTAssertTrue(devices.waitForPresence(timeout: 10), app.debugDescription)
-        tapOnPhone(devices)
+        XCTAssertTrue(computer.waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(computer)
         let signInAgain = app.buttons["tailscale-sign-in-again"]
         XCTAssertTrue(signInAgain.waitForPresence(timeout: 10), "Expired key must offer Sign in again: \(app.debugDescription)")
         picture("tailscale-settings-expired")
@@ -120,16 +120,15 @@ extension PhoneJourney {
     /// The phone tells the computer it joined that Tailscale in this app is running, once at the welcome: the test
     /// home's own device list shows the phone with `phoneTailscale.inApp` true.
     private func waitForPhoneOnTailscaleInApp() async throws {
-        let deadline = Date().addingTimeInterval(20)
-        var devices: [[String: Any]] = []
-        while Date() < deadline {
-            devices = try await home("state", method: "GET")["devices"] as? [[String: Any]] ?? []
-            if devices.contains(where: { device in
+        func inApp(_ devices: [[String: Any]]) -> Bool {
+            devices.contains { device in
                 device["system"] as? String == "ios" && (device["phoneTailscale"] as? [String: Any])?["inApp"] as? Bool == true
-            }) { return }
-            try await Task.sleep(for: .milliseconds(250))
+            }
         }
-        XCTFail("The computer's device list must show this phone on Tailscale in this app: \(devices)")
+        let devices = try await readPhoneUntil(20, read: {
+            try await home("state", method: "GET")["devices"] as? [[String: Any]] ?? []
+        }, until: inApp)
+        XCTAssertTrue(inApp(devices), "The computer's device list must show this phone on Tailscale in this app: \(devices)")
     }
 
     /// Rewrites a test-home join link (`at=127.0.0.1:<port>`) so its direct address is unreachable (`127.0.0.1:1`)

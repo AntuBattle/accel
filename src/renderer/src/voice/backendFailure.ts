@@ -1,5 +1,6 @@
 import * as m from "@shared/i18n/messages.generated";
 import type { VoiceBackendFailure } from "@shared/voiceBackend";
+import { RecognizerError } from "@shared/voiceRecognizer";
 import { VoiceBackendFailed } from "./whisperClient";
 
 /**
@@ -28,6 +29,14 @@ export function backendFailedNotice(
   return { kind: "backend-failed", failure: error.failure, clips: [...earlier, error.clip] };
 }
 
+/** The line for a failure no backend's notice takes: why the graphics card failed, where it said. */
+export function transcribeFailedWords(error: unknown): string {
+  const failure = error instanceof RecognizerError ? error.failure : null;
+  if (failure === "graphics-memory") return m.shellTranscribeGraphicsMemory();
+  if (failure === "graphics-f16") return m.shellTranscribeGraphicsUnsupported();
+  return m.shellTranscribeFailed();
+}
+
 /**
  * The line a failed transcription puts under the input: a selected
  * backend's failure offers Built-in for its clips; any other says so.
@@ -36,5 +45,7 @@ export function transcribeFailedNotice(
   shown: { kind: string } | null,
   error: unknown,
 ): BackendFailedNotice | { kind: "error"; message: string } {
-  return backendFailedNotice(shown, error) ?? { kind: "error", message: m.shellTranscribeFailed() };
+  return (
+    backendFailedNotice(shown, error) ?? { kind: "error", message: transcribeFailedWords(error) }
+  );
 }

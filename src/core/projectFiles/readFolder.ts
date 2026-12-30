@@ -6,10 +6,14 @@ import {
   type ProjectFileBlob,
   type ProjectFileChange,
   type ProjectSettingChange,
+  panelFolderOf,
   projectSettingChanges,
+  runbookFolderOf,
   settingsOf,
 } from "@shared/projectFiles";
+import { resolveCommit } from "../workspace/changeReading";
 import { git } from "../workspace/git";
+import { rewrittenRange } from "../workspace/landedRange";
 
 /**
  * A repository's `.infinitary` folder as committed at one version
@@ -34,6 +38,8 @@ export async function readProjectFolder(
     const tab = entry.indexOf("\t");
     const [, type, object, size] = entry.slice(0, tab).trim().split(/\s+/);
     const path = entry.slice(tab + 1);
+    // A runbook's or panel's folder is read whole as its own (`runbookFolders.ts`), within the installer's bounds.
+    if (runbookFolderOf(path) !== undefined || panelFolderOf(path) !== undefined) continue;
     if (type !== "blob" || !object) {
       files.set(path, { notText: true });
       continue;
@@ -71,11 +77,29 @@ export async function commitsTouching(
 }
 
 /**
- * The commits a merge the captain clicked brought onto the default branch:
- * a merge commit's whole second side, or the one commit a squash or a batch
- * landed. Undefined when the commit is not in this clone.
+ * The commits a merge that counts as the captain's brought onto the default
+ * branch: for a local land or a plain Git host's push, every commit from
+ * the one the branch stood at before, `from`, to `sha`. For a GitHub rebase
+ * with a distinct `source`, count the matching suffix or just the confirmed
+ * tip if the source is missing or unmatched. Otherwise count a merge's
+ * second side or the single squash or batch commit. An absent tip returns
+ * undefined so the approval cache retries after a fetch.
  */
-export async function commitsLanded(repoDir: string, sha: string): Promise<string[] | undefined> {
+export async function commitsLanded(
+  repoDir: string,
+  sha: string,
+  from?: string,
+  source?: string,
+): Promise<string[] | undefined> {
+  if (from) {
+    if (source && source !== sha) {
+      const commits = await rewrittenRange(repoDir, from, sha, source).catch(() => undefined);
+      if (commits?.length) return commits;
+      return (await resolveCommit(repoDir, sha)) ? [sha] : undefined;
+    }
+    const out = await git(repoDir, ["rev-list", `${from}..${sha}`]).catch(() => undefined);
+    return out?.split("\n").filter(Boolean);
+  }
   const parents = await git(repoDir, ["rev-list", "--parents", "-n", "1", sha]).catch(() => "");
   const [self, first, ...rest] = parents.split(/\s+/).filter(Boolean);
   if (!self) return undefined;

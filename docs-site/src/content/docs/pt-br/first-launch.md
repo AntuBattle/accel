@@ -1,27 +1,4 @@
 ---
-source:
-  start:
-    "58f760ea0cb8cda0"
-  "#what-the-window-shows":
-    "67dd11e10c6bbc45"
-  "#connect-a-subscription":
-    "7a7e19bcb81c8068"
-  "#set-it-up-on-another-computer":
-    "7d5b8745b4e7e204"
-  "#with-commands":
-    "786a954212f936e8"
-  "#if-your-first-mate-already-lives-on-another-computer":
-    "999b1884e79f89f8"
-  "#the-diagnostics-notice":
-    "1391c90b9f61dd6d"
-  "#what-greets-you-after-sign-in":
-    "b46ed796cb1e9b44"
-  "#your-first-crewmate":
-    "fcdc6b0e84fb759e"
-  "#add-your-first-project":
-    "c9e6ee30d7a4c9d6"
-  "#later-launches":
-    "929dc9f5544022f1"
 title: Primeira abertura
 description: O que o Infinitary mostra na primeira vez que você o abre, como escolher onde seu imediato mora, como conectar uma assinatura e como adicionar seu primeiro projeto.
 ---
@@ -44,24 +21,43 @@ Depois, seu imediato pergunta onde deve morar:
 
 Em seguida vêm três escolhas, cada uma dizendo o que faz:
 
-- **Este computador**: você faz login em uma assinatura aqui, e seu imediato mora e trabalha neste computador.
+- **Este computador**: você faz login em uma assinatura no computador que você está usando, e seu imediato mora e trabalha nele.
 - **Outro computador**: seu imediato roda em outro computador, e você o controla a partir deste.
 - **Um que já está rodando**: você se conecta a um imediato que já roda em outro computador e o controla daqui.
 
-<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="A primeira abertura: o imediato no meio da janela, as palavras de boas-vindas, a pergunta sobre onde ele deve morar e as três escolhas Este computador, Outro computador e Um que já está rodando acima da caixa de mensagem." width="995" height="560" />
-<img class="picture-light" src="/pictures/first-launch-light.webp" alt="A primeira abertura: o imediato no meio da janela, as palavras de boas-vindas, a pergunta sobre onde ele deve morar e as três escolhas Este computador, Outro computador e Um que já está rodando acima da caixa de mensagem." width="995" height="560" />
+<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="A primeira abertura: o imediato no meio da janela, as palavras de boas-vindas, a pergunta sobre onde ele deve morar e as três escolhas Este computador, Outro computador e Um que já está rodando." width="995" height="650" />
+<img class="picture-light" src="/pictures/first-launch-light.webp" alt="A primeira abertura: o imediato no meio da janela, as palavras de boas-vindas, a pergunta sobre onde ele deve morar e as três escolhas Este computador, Outro computador e Um que já está rodando." width="995" height="650" />
 
 Escolha uma opção para abri-la.
 Pelo teclado, Tab chega a cada escolha, as setas passam de uma para outra, e Enter ou Espaço abre uma delas.
 **‹ Onde eu moro**, acima de uma escolha aberta, leva você de volta às três.
 Abaixo das escolhas, seu imediato diz que você pode mudá-lo para outro computador depois, em Ajustes → Dispositivos.
 
-A caixa de mensagem na parte de baixo ainda não aceita digitação e diz “Conecte uma assinatura primeiro”.
+A caixa de mensagem ainda não está na tela; ela aparece depois que você conecta uma assinatura.
 Nada mais funciona até que uma assinatura consiga responder ao seu imediato.
+
+### Em um computador que sua organização gerencia {#on-a-computer-your-organization-manages}
+
+Em um computador que sua organização gerencia, a primeira abertura pode oferecer menos de três escolhas.
+
+Se sua organização desativou o acesso remoto, **Este computador** é a única escolha.
+Abaixo dela, no lugar da linha sobre mudar seu imediato depois, a linha da sua organização diz:
+
+> Definido pela sua organização · Conexões de outros dispositivos: Desativadas.
+> Só a janela e a linha de comando deste computador chegam ao seu imediato.
+
+<img class="picture-dark" src="/pictures/first-launch-remote-off-dark.webp" alt="A primeira abertura em um computador gerenciado: o imediato, suas palavras de boas-vindas e a pergunta sobre onde ele deve morar, acima de uma única escolha, Este computador, com a linha Definido pela sua organização · Conexões de outros dispositivos: Desativadas abaixo dela." width="924" height="497" />
+<img class="picture-light" src="/pictures/first-launch-remote-off-light.webp" alt="A primeira abertura em um computador gerenciado: o imediato, suas palavras de boas-vindas e a pergunta sobre onde ele deve morar, acima de uma única escolha, Este computador, com a linha Definido pela sua organização · Conexões de outros dispositivos: Desativadas abaixo dela." width="924" height="497" />
+
+Se sua organização permite só alguns tipos de conexão, a primeira abertura oferece as escolhas que esses tipos permitem.
+**Este computador** é sempre oferecido.
+**Outro computador** e **Um que já está rodando** só são oferecidos quando sua organização permite janelas de outros computadores.
+A linha sobre mudar seu imediato depois só aparece quando sua organização permite trabalho em outros computadores.
+Quando falta uma escolha ou essa linha, a linha da sua organização mostra os tipos permitidos.
 
 ## Conectar uma assinatura {#connect-a-subscription}
 
-Escolha **Este computador** para manter seu imediato aqui.
+Escolha **Este computador** para manter seu imediato no computador que você está usando.
 Aparece um botão para cada provedor que seu imediato pode usar: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock e API personalizada.
 
 1. Escolha o botão do seu provedor.
@@ -70,12 +66,12 @@ Aparece um botão para cada provedor que seu imediato pode usar: Codex, Grok, Cl
    O Copilot e o Kimi Code mostram um código: pressione **Copiar código** e depois digite-o no site do provedor.
    O OpenRouter pede uma chave de API que você cola.
    O OpenCode Go pede a chave que você cola do OpenCode Console.
-   Com o Amazon Bedrock, escolha uma região e use um perfil da AWS neste computador ou cole uma chave de API do Bedrock.
+   Com o Amazon Bedrock, escolha uma região e use um perfil da AWS no computador que você está usando ou cole uma chave de API do Bedrock.
    Um provedor que oferece as duas opções pergunta se você quer **Fazer login pelo navegador** ou colar uma **Chave de API**.
 3. Aguarde enquanto a janela diz que está conectando.
    Quando a assinatura consegue responder, a tela de boas-vindas desaparece e a caixa de mensagem se abre.
 
-Se você usa o Claude, o Infinitary usa o Claude Code que você instalou neste computador.
+Se você usa o Claude, o Infinitary usa o Claude Code que você instalou no computador onde seu imediato mora.
 Sem ele, o botão do Claude diz para instalar o Claude Code primeiro.
 
 Se uma assinatura estiver conectada mas ainda não conseguir responder, a janela mostra **Configure seu imediato neste computador**, abre em Este computador e diz o que ainda falta.
@@ -120,7 +116,7 @@ Ela diz **Conecte uma assinatura para começar**: escolha um provedor e faça lo
    infinitary start-at-boot
    ```
 
-3. Crie lá um link para este computador:
+3. Crie lá um link para o computador que você está usando:
 
    ```sh
    infinitary link
@@ -138,7 +134,7 @@ Escolha **Um que já está rodando**.
 Um grupo diz “Seu imediato está em outro computador” e oferece estes jeitos de entrar:
 
 - **Configurar pelo computador do seu imediato**, em um Mac ou em um computador Linux x64 ou ARM64, vem primeiro.
-  Ele mostra o endereço deste computador para digitar no computador onde seu imediato mora.
+  Ele mostra o endereço do computador que você está usando, para digitar no computador onde seu imediato mora.
   Assim que aquele computador adicionar este, esta janela abre seu imediato sozinha, desde que nada tenha sido configurado nela ainda, como um login ou um projeto.
 - **Colar o link dele**: cole um link criado no computador onde seu imediato mora, em Ajustes → Dispositivos ou pedindo ao seu imediato, e depois pressione **Continuar**.
 - **Entrar pelo endereço**: digite o endereço que você usa para fazer login naquele computador por SSH.

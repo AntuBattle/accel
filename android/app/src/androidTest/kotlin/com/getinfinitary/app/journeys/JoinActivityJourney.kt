@@ -49,7 +49,7 @@ class JoinActivityJourney : Journey() {
         home("offline")
         requireVisible(By.res("reach-line"), "The reach line says out of reach", 40000)
         cardTitle("Your phone is reading your Mac")
-        seeText("Your computer is out of reach. Nothing will be sent later.")
+        seeText("Test Mac mini is out of reach. Nothing will be sent later.")
         picture("out-of-reach")
         tap(By.res("reach-line"))
         requireVisible(By.res("computer-row"), "Settings opens at Your computer")
@@ -77,7 +77,7 @@ class JoinActivityJourney : Journey() {
         back()
         assertTrue(waitForGone(By.res("activity-summary-text")))
         // The key opens the task's record, and Back returns to Activity.
-        device.findObjects(By.res("activity-key")).last().click()
+        device.findObjects(By.res("activity-key")).last().tapWhenStill()
         requireVisible(By.res("task-record-title"), "The record opens")
         back()
         requireVisible(By.res("activity-pane"), "By.res(\"activity-pane\")")

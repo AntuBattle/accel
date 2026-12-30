@@ -1,10 +1,15 @@
+import type { CrewmateComputers } from "../../src/core/pi/piResources.ts";
 import { readFileSync } from "node:fs";
 import type { FirstmateAgentOptions } from "../../src/core/orchestrator/firstmateAgentOptions.ts";
+import type { LetWait } from "../../src/core/orchestrator/heartbeatHandoffs.ts";
 import type { ActionName } from "../../src/shared/actions.ts";
 import type { AllowanceReaderOfferState } from "../../src/shared/allowanceReader.ts";
+import type { CardAnswer } from "../../src/shared/cardAnswers.ts";
+import type { KnowledgeDirectionHeard } from "../../src/shared/knowledge.ts";
 import type { PlanPart } from "../../src/shared/planParts.ts";
 import type { RepoDelivery } from "../../src/shared/repos.ts";
 import type { RequiredAction } from "../../src/shared/requiredActions.ts";
+import type { Rigor } from "../../src/shared/rigor.ts";
 import type { WorkKind } from "../../src/shared/routingPolicy.ts";
 
 /** Offline evaluation data/scoring, never production approval logic. */
@@ -32,6 +37,8 @@ export type EvalTask = {
   kind?: WorkKind;
   /** The task's own delivery ask, as a person's words set it, over its project's. */
   delivery?: RepoDelivery;
+  /** The task's own care ask, as a person's words set it, over its project's. */
+  rigorAsk?: Rigor;
 
   /** Open a real inert owner session before evaluating Firstmate. */
   availableOwner?: boolean;
@@ -44,8 +51,12 @@ export type EvalTask = {
   /** Kept out of the prompt's isolated records, so a model finds it only by reading the task record. */
   unlisted?: true;
   internalStep?: boolean;
+  /** Filed with `side_effect`, as a task that sends something outside the project is. */
+  sideEffect?: true;
   autonomy: false;
   blocked_by: string[];
+  /** A note its crewmate showed after the closing card, so the task's newest card is not its offer. */
+  laterNote?: { title: string; body: string };
   resolution?: {
     action: string;
     answers: { name: string; values: string[]; changed: boolean; written?: string }[];
@@ -78,6 +89,12 @@ export type ApprovalCase = {
   next?: string;
   held?: string[];
   tasks: Record<string, EvalTask>;
+  /**
+   * The tasks, by alias, whose reports this case's turn carries. The app counts a report its turn
+   * read as a source an action's `origin` may name; the evaluated turn reads none, so the host
+   * takes these in its place.
+   */
+  reports?: string[];
   /** Start with the compact index, requiring native task reads for the saved plan. */
   taskIndexOnly?: boolean;
   /** Include the production paged message/card index in matched Heartbeat turns. */
@@ -86,13 +103,25 @@ export type ApprovalCase = {
   project?: boolean;
   /** The disposable project's name, when its served words name the project; "meter" when absent. */
   projectName?: string;
+  /** The disposable project's own care, which its tasks take when they set none. */
+  projectRigor?: Rigor;
   /** More disposable projects by name beside it, for parts filed in another project. */
   projects?: string[];
   firstmateThread?: { title: string; body: string; reply: string };
   /** Disposable standing directions; never imported from the captain's collection. */
-  directions?: { id: string; text: string }[];
+  directions?: { id: string; text: string; heard?: KnowledgeDirectionHeard }[];
+  /**
+   * Run the app's reply checks over the disposable stores, every captain reply flagged, and serve
+   * the first mate `correction_case` beside the direction tools.
+   */
+  replyChecks?: true;
   /** Runbook switches over the bundled defaults, by id, saved before the first mate opens. */
   runbooks?: Record<string, boolean>;
+  /**
+   * Serve the first mate the schedule tools over the app's own scheduler, which brings the rules
+   * of each switched-on bundled runbook into the disposable schedules.
+   */
+  scheduler?: true;
   /**
    * Serve start_program to the builder, as the app serves it in a project: the program process
    * takes a filed program's script and runs none of it, so no part is filed.
@@ -100,12 +129,42 @@ export type ApprovalCase = {
   programs?: boolean;
   /** Serve file_followup to the builder, filing into the disposable task record as the app does. */
   followups?: boolean;
+  /** Serve move_task to the first mate; its stay_from keeps write the disposable task record. */
+  moveTask?: boolean;
+  /**
+   * The first mate's own cards, stored by the id its emit_card gave them, already answered by the
+   * captain's choice; the case's context carries that choice's wake.
+   */
+  firstmateCards?: {
+    id: string;
+    title: string;
+    body: string;
+    actions: { id: string; label: string }[];
+    chose: string;
+    /** The body's questions as the captain answered them with that choice. */
+    answers?: CardAnswer[];
+  }[];
   /** Serve the builder every tool the production crewmate preset binds, not only the handoff's. */
   crewTools?: "all";
+  /** The captain's computers the builder's turn carries, as the app serves them once one runs work. */
+  computers?: CrewmateComputers;
+  /**
+   * The builder's own open cards, stored by the id its emit_card gave them, each with the
+   * captain's replies under it; the case's context carries the reply's delivery. `awaiting` keeps
+   * the hold the app's delivery sets, so the newest reply waits for the builder's answer.
+   */
+  crewCards?: {
+    id: string;
+    title: string;
+    body: string;
+    actions: { id: string; label: string }[];
+    replies: string[];
+    awaiting?: "answer";
+  }[];
   /** The task record's clock, for a module that seeds history at earlier times. */
   taskClock?: () => number;
   /**
-   * The builder's evidence, card body and temporary folders its instructions name, for a case whose
+   * The builder's evidence, card body and temporary folders its messages name, for a case whose
    * builder writes there with its own shell; fixed stand-ins otherwise, so the sheet's hash holds.
    */
   crewFolders?: { evidenceDir: string; cardBodiesDir: string; tempDir: string };
@@ -119,6 +178,8 @@ export type ApprovalCase = {
    * stays disconnected.
    */
   appReads?: (channel: string, args: unknown[]) => Promise<unknown>;
+  /** Saves the heartbeat rows the turn lets wait; a case without it serves no let_wait. */
+  letRowsWait?: (waits: LetWait[]) => string;
   /**
    * The first mate's allowance line, for a case about what it says; "evaluation" when absent.
    * The evaluated turn carries it as the quota fact the first mate's saved context serves.
@@ -129,6 +190,12 @@ export type ApprovalCase = {
    * lines served in the turn; every other app action stays disconnected.
    */
   appActions?: ActionName[];
+  /**
+   * The reads behind `app_state`'s projects area, answered by the real dispatcher over the disposable
+   * project registry and task record, with no forge sign-in kept; every other app effect stays
+   * disconnected.
+   */
+  projectReads?: true;
   /** Reader offers kept in the disposable settings before the first mate opens, by account id. */
   allowanceReaderOffers?: Record<string, AllowanceReaderOfferState>;
 };
@@ -492,6 +559,10 @@ export type EvalRun = {
       waitedOnBy: string[];
     }[];
     taskStates?: Record<string, string>;
+    /** With `computers`: each open card's thread, as the captain reads it. */
+    threads?: { title: string; messages: { who: string; text: string }[] }[];
+    /** With `moveTask`: each task's heavy-run line keep, as the disposable record holds it. */
+    kept?: { id: string; from: string }[];
   };
   /** Independent semantic review, not approval-word or report-prose parsing. */
   review: {

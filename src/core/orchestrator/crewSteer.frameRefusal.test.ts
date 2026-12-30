@@ -19,7 +19,9 @@ import {
   workComputer,
 } from "../../../tests/helpers/crewHarness";
 import {
+  COMPUTERS_BYTES,
   type Frame,
+  folderBytes,
   framedPlaced,
   homeCount,
   linkRoom,
@@ -38,6 +40,7 @@ import { initOverflowDir } from "../overflow";
 import { SESSION_COMPACTION, summaryCompaction } from "../session/compaction";
 import { FIRSTMATE_RECIPIENT, INBOX_ATTEMPT_MAX, type InboxRow } from "../storage/inboxStore";
 import { declareMergeGuidance, keptNote, outstandingGuidance } from "./mergeAuthorization";
+import { restartStanding, rowsWithStanding } from "./restartStanding";
 import { conversationRestartWake } from "./turnWakes";
 import { guidanceMarkOf, guidanceOf, laneTurnText, RESTART_REPLAY_NOTE, renderWake } from "./wakes";
 
@@ -207,7 +210,8 @@ describe("a line its computer's link refused as longer than one frame", () => {
   // quits after the third refusal and the sweep at the next launch, with no runtime, sets the row
   // aside: it still holds the kept merge, and the wake and the hold say it waits until it fits.
   // The first mate's next message leaves it set aside, its attempts unspent, while nothing changed.
-  // The link refused it by less than the whole pending-requests block, heading and end included,
+  // Beside the paragraph naming the captain's computers, which the new launch's prompts carry, the
+  // link refuses it by less than the whole pending-requests block, heading and end included,
   // so once the requests beside it are cancelled the message after puts it back on the same computer.
   it("keeps a message its computer refused with the prompt's context set aside across a restart until it fits", async () => {
     initOverflowDir(scratchDir("infinitary-crew-delivery-overflow-"));
@@ -269,7 +273,10 @@ describe("a line its computer's link refused as longer than one frame", () => {
       Date.now(),
     );
 
-    const fill = CONNECTION_MAX_FRAME_BYTES - 16 - probeBare + "Probe.".length;
+    // After the restart every prompt carries the computers paragraph and the task's folders beside
+    // the row until one is read.
+    const beside = COMPUTERS_BYTES + folderBytes(frames[0]);
+    const fill = CONNECTION_MAX_FRAME_BYTES - 16 - beside - probeBare + "Probe.".length;
     await relay(`Big message. ${"a".repeat(fill - "Big message. ".length)}`);
     await vi.waitFor(() => expect(frames).toHaveLength(2));
     await tick();
@@ -500,6 +507,7 @@ describe("a line its computer's link refused as longer than one frame", () => {
       laneTurnText([each]).includes("Probe."),
     );
     await readFrame(h, h.taskId, h.crewmate, frames[0], probeRow?.id ?? 0, "id:u2");
+    h.rename();
     h.crewmate.finishPrompt();
     await tick();
     declareMergeGuidance(
@@ -652,6 +660,7 @@ describe("a line its computer's link refused as longer than one frame", () => {
     await vi.waitFor(() => expect(frames).toHaveLength(1));
     const probe = rowOf("Probe.");
     await readFrame(h, h.taskId, h.crewmate, frames[0], probe.id, "id:u2");
+    h.rename();
     h.crewmate.finishPrompt();
     await tick();
     declareMergeGuidance(
@@ -818,6 +827,7 @@ describe("a line its computer's link refused as longer than one frame", () => {
     const probeMark = guidanceMarkOf(h.inbox.get(probe)?.facts) ?? 0;
     const probeBytes = (frames[0] as Frame).bytes;
     await readFrame(h, h.taskId, h.crewmate, frames[0], probe, "id:u2");
+    h.rename();
     h.crewmate.finishPrompt();
     await tick();
     declareMergeGuidance(
@@ -919,6 +929,7 @@ describe("a line its computer's link refused as longer than one frame", () => {
     await vi.waitFor(() => expect(frames).toHaveLength(1));
     const probe = rowOf("Probe.");
     await readFrame(h, h.taskId, h.crewmate, frames[0], probe.id, "id:u2");
+    h.rename();
     h.crewmate.finishPrompt();
     await tick();
     declareMergeGuidance(
@@ -1059,6 +1070,7 @@ describe("a line its computer's link refused as longer than one frame", () => {
     await vi.waitFor(() => expect(frames).toHaveLength(1));
     const probe = rowOf("Probe.");
     await readFrame(h, h.taskId, h.crewmate, frames[0], probe.id, "id:u2");
+    h.rename();
     h.crewmate.finishPrompt();
     await tick();
     declareMergeGuidance(
@@ -1267,7 +1279,10 @@ describe("a line its computer's link refused as longer than one frame", () => {
     expect(last?.text).toContain("Big message.");
     expect(last?.text).toContain(
       laneTurnText(
-        h.inbox.allFor(h.taskId).filter((row) => row.facts?.kind === "conversation-restart"),
+        rowsWithStanding(
+          h.inbox.allFor(h.taskId).filter((row) => row.facts?.kind === "conversation-restart"),
+          restartStanding(h.tasks, h.tasks.get(h.taskId)),
+        ),
       ),
     );
     const big = h.inbox

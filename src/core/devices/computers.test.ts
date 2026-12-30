@@ -30,6 +30,7 @@ import { guardMatches } from "../feedback/guard";
 import { foldProof } from "../helper/fromWindow";
 import { seedTask } from "../tasks/seedTask";
 import type { TaskService } from "../tasks/taskService";
+import { seedProject } from "../workspace/seedProject";
 import type { Computers } from "./computers";
 import { DeviceUpdateNudge } from "./deviceUpdateNudge";
 import { createKeyIdentity } from "./identity";
@@ -507,6 +508,28 @@ describe("a Mac whose window is connected and whose work is not in reach", () =>
     expect(imac()?.workSetup).toEqual({ state: "blocked", reason: "not-reached" });
   });
 
+  // Outside request #2404: Windows took the start of a PC's work and never ran it, and the row
+  // said the work ran, or blamed macOS.
+  it("never says a Windows PC's work runs, or that macOS holds it, while its window found no run", () => {
+    const { clock, connection, computers, pairing, deviceId, imac, listed } = joinedMac();
+    pairing.noteSystem(deviceId, { system: "windows" });
+    connection.tellView({ deviceId, contact: "in-reach" });
+    expect(listed()).not.toHaveProperty("heldOnLocalNetwork");
+
+    computers.heardWorkSetup(deviceId, { state: "blocked", reason: "not-started" });
+    expect(imac()?.workSetup).toEqual({ state: "blocked", reason: "not-started" });
+
+    computers.heardWorkSetup(deviceId, { state: "starting" });
+    expect(imac()?.workSetup).toEqual({ state: "starting" });
+    clock.advance(WORK_REACH_GRACE_MS);
+    // A slow start may still come up, so time alone never blames Windows.
+    expect(imac()?.workSetup).toEqual({ state: "blocked", reason: "not-running" });
+
+    computers.heardWorkSetup(deviceId, { state: "running" });
+    clock.advance(WORK_REACH_GRACE_MS);
+    expect(imac()?.workSetup).toEqual({ state: "blocked", reason: "not-reached" });
+  });
+
   // The captain's report on INF-13093: a new Mac's window plainly reached this
   // Mac while this Mac updated its work, and its notice said the work had not.
   it("reads nothing of its work's reach while this Mac follows a restart of that work, and reads it again once the restart is over", async () => {
@@ -626,10 +649,13 @@ describe("your devices while this Mac's network moves", () => {
   });
 });
 
+/** The current turn ends, and the check its task writes asked for has run. */
+const turnEnds = () => new Promise<void>((resolve) => setImmediate(resolve));
+
 describe("your devices after a task changes", () => {
   // INF-2240: every task write refreshes this list. Each computer's count
   // comes from where its running tasks run, never from composing their records.
-  it("counts each computer's running tasks from where they run, without composing a task record", () => {
+  it("counts each computer's running tasks from where they run, without composing a task record", async () => {
     const { computers, pushed, db, tasks, deviceId } = homeAt("192.168.65.2");
     const tasksOn = (list: DeviceView[] | undefined) =>
       list?.find((device) => device.id === deviceId)?.tasks;
@@ -675,12 +701,42 @@ describe("your devices after a task changes", () => {
     expect(after.parses).toBe(before.parses);
 
     seed("started", "idle", deviceId);
+    await turnEnds();
     expect(tasksOn(pushed.at(-1))).toBe(23);
     tasks.placement.setDevice("more-0", null);
+    await turnEnds();
     expect(tasksOn(pushed.at(-1))).toBe(22);
     tasks.close("there-0", { status: "dropped", reason: "cancelled", actor: "host" });
+    await turnEnds();
     expect(tasksOn(pushed.at(-1))).toBe(21);
     expect(computers.list().find((device) => device.id === deviceId)?.tasks).toBe(21);
+  });
+
+  // INF-17219: "a task write that changes nothing the computers list shows no
+  // longer reads every project". What no task write tells of is told by its owner.
+  it("says a project renamed or removed on its computer, with no task written after", () => {
+    const { pushed, db, repos, deviceId } = homeAt("192.168.65.2");
+    const runs = () => pushed.at(-1)?.find((device) => device.id === deviceId)?.runs;
+    const origin = "https://github.com/acme/harbour.git";
+    seedProject(db, { id: "harbour", name: "harbour", path: "/work/harbour", origin });
+    repos.setRunsOn("harbour", deviceId);
+    expect(runs()).toEqual(["harbour"]);
+    repos.configure("harbour", { name: "quay" });
+    expect(runs()).toEqual(["quay"]);
+    repos.unregister("harbour");
+    expect(runs()).toEqual([]);
+  });
+
+  it("checks nothing once the app quits, so a write just before never reads a closed record", async () => {
+    const { computers, pushed, tasks, deviceId } = homeAt("192.168.65.2");
+    const counted = vi.spyOn(tasks, "activeCountsByDevice");
+    const before = pushed.length;
+    seedTask(tasks, { id: "last", title: "Fix the footer", status: "idle", deviceId });
+    computers.dispose();
+    seedTask(tasks, { id: "after", title: "Fix the footer", status: "idle", deviceId });
+    await turnEnds();
+    expect(counted).not.toHaveBeenCalled();
+    expect(pushed).toHaveLength(before);
   });
 });
 

@@ -4,11 +4,16 @@ import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } fro
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { hostEnv } from "../src/core/hostEnv";
+import { writeNodeStandIn } from "./helpers/nodeStandIn";
 import { pathWithOwnPython } from "./helpers/ownPython";
 import { phoneCertificateFixture } from "./helpers/phoneCertificateFixture";
 import { scratchDir } from "./helpers/scratchDirs";
+
+// Five times the slowest case's fastest run on the Linux check machine
+// (1.4 s), rounded up (docs/test-cohorts.md, "Budgets").
+vi.setConfig({ testTimeout: 10_000 });
 
 // INF-80: run the workflow's real release command through stand-in Xcode/Apple
 // boundaries. No signing, real keys, personal keychain or external request.
@@ -74,8 +79,7 @@ async function runRelease(failure = "", overrides: Partial<Record<string, string
     writeFileSync(path, staleKey);
     return path;
   });
-  const mock = `#!${process.execPath}
-const fs = require('node:fs'); const path = require('node:path');
+  const mock = `const fs = require('node:fs'); const path = require('node:path');
 const tool = path.basename(process.argv[1]); const args = process.argv.slice(2);
 const get = name => args[args.indexOf(name) + 1];
 // A setting the command passes, or else the app target's own: its configurations come first in the project.
@@ -151,7 +155,7 @@ if (args[0] === 'archive') {
 } else process.exit(96);
 `;
   for (const name of ["xcodebuild", "xcrun", "security", "codesign", "otool"])
-    writeFileSync(join(bin, name), mock, { mode: 0o755 });
+    writeNodeStandIn(join(bin, name), mock);
   const { privateKey } = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
   const privatePem = privateKey.export({ format: "pem", type: "pkcs8" }).toString();
   const env = {

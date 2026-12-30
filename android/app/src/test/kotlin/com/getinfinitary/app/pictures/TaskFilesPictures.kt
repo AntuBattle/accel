@@ -1,6 +1,7 @@
 package com.getinfinitary.app.pictures
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -11,7 +12,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.Modifier
+import com.getinfinitary.app.CardFileRow
 import com.getinfinitary.app.CardFileRows
+import com.getinfinitary.app.Head
+import com.getinfinitary.app.InfoContent
+import com.getinfinitary.app.RecordBar
 import com.getinfinitary.app.LocalPalette
 import com.getinfinitary.app.PhoneLook
 import com.getinfinitary.app.PhoneTheme
@@ -20,6 +25,7 @@ import com.getinfinitary.app.Tabs
 import com.getinfinitary.app.TaskFilesContent
 import com.getinfinitary.kit.JoinedMac
 import com.getinfinitary.kit.PhoneCardFile
+import com.getinfinitary.kit.PhoneCardFileOpening
 import com.getinfinitary.kit.PhoneRecord
 import com.getinfinitary.kit.PhoneSentFile
 import com.getinfinitary.kit.PhoneSession
@@ -28,6 +34,7 @@ import com.getinfinitary.kit.PhoneTaskFiles
 import com.getinfinitary.kit.StandInComputer
 import com.getinfinitary.kit.get
 import com.getinfinitary.kit.list
+import com.getinfinitary.kit.numeric
 import com.getinfinitary.kit.text
 import kotlinx.serialization.json.Json
 
@@ -93,6 +100,19 @@ fun CardFilesPicture() = PhoneLook {
     }
 }
 
+/** A card's file reading from the computer, 1.0 MB of its 2.4 MB in, above one at rest: the rows Open and Cancel stand beside. */
+@Composable
+fun CardFileReadingPicture() = PhoneLook {
+    val reading = PhoneCardFile("f-survey", "harbour-survey.pdf", 2_516_582, "1".repeat(64))
+    val resting = PhoneCardFile("f-tide", "tide-table.csv", 1_300_000, "2".repeat(64))
+    val state = PhoneCardFileOpening.State(reading = PhoneCardFileOpening.Reading(reading.id, 1_048_576))
+    Column(Modifier.fillMaxSize().background(LocalPalette.current.raised).padding(PhoneTheme.space4),
+        verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+        CardFileRow(reading, state, busy = true, onOpen = {}, onCancel = {})
+        CardFileRow(resting, state, busy = true, onOpen = {}, onCancel = {})
+    }
+}
+
 /** The harbour task's Files tab, its thumbnails drawn as the record holds them once read. */
 @Composable
 fun TaskFilesPicture() = PhoneLook {
@@ -119,5 +139,19 @@ fun SentFilesPicture() = PhoneLook {
     val session = pictureSession()
     Column(Modifier.fillMaxSize().background(LocalPalette.current.raised).padding(PhoneTheme.space4)) {
         SentRows(session, null, listOf(PhoneSentFile("boiler-service-log.txt", 6_144), PhoneSentFile("paste-1.txt", 900, pasted = true)))
+    }
+}
+
+/** Outside request #1316: the discarded record's close line and the action it names. */
+@Composable
+fun DiscardedRecordPicture() = PhoneLook {
+    val recorded = StandInComputer.recorded("PhoneTaskRecord.generated.json")
+    val now = recorded["now"].numeric!!
+    val task = PhoneTask.read(recorded["cases"].list.single { it["name"].text == "discarded change" }["row"]!!)
+    Column(Modifier.fillMaxSize().background(LocalPalette.current.background).padding(PhoneTheme.space4),
+        verticalArrangement = Arrangement.spacedBy(PhoneTheme.space4)) {
+        Head(task, now)
+        Column(Modifier.weight(1f, fill = false)) { InfoContent(pictureSession(), task, now) {} }
+        RecordBar(task, checkNotNull(PhoneRecord.bar(task)), false, null, true, {}, {}, {}, {}, {})
     }
 }

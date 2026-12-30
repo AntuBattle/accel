@@ -1,18 +1,15 @@
 import {
-  closeSync,
   existsSync,
-  fstatSync,
   mkdirSync,
-  openSync,
   readdirSync,
   readFileSync,
-  readSync,
   renameSync,
   rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join, relative, sep } from "node:path";
+import { stat } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import {
   type CardMediaExtension,
   parseCardMediaFileName,
@@ -31,15 +28,21 @@ import {
   workOrders,
 } from "@shared/work";
 import { placedSecretReceiptSchema } from "@shared/workSecrets";
+import { staySchema } from "@shared/workStay";
 import { z } from "zod";
+import { crewStore, isCrewStore, removeStore } from "../antigravity/antigravityHomes";
+import { openFound, plainFiles } from "../files/noFollow";
 import { writePiece } from "../files/pieces";
 import { KeyedTurns } from "../keyedTurns";
 import { rm } from "../plainFs";
-import type { JobRowStore } from "../session/conversationRules";
+import { removeUnlocking } from "../removePastRefusals";
+import { type JobRowStore, keptExitSchema } from "../session/conversationRules";
+import { isStaging, removeStaging } from "../session/stagingFolders";
 import { AppendLog } from "../storage/appendLog";
+import type { Scrubbed } from "../storage/outsideDataScrub";
 import { receiveEvidenceFile } from "../tasks/evidenceFile";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
-import { KeptFilesStore } from "../tasks/keptFilesStore";
+import { COMMAND_OUTPUT_DIR_NAME, KeptFilesStore } from "../tasks/keptFilesStore";
 import { APP_KEPT_PARTS, leftoverNames, removeTaskLeftovers } from "../tasks/taskLeftovers";
 import { provisionTaskTemp, removeOwnedTempFolder } from "../tasks/taskTemp";
 import { sha256Of } from "../workspace/bundles";
@@ -94,6 +97,12 @@ const taskStateSchema = z.object({
    * restarted, still reopens it there (`PlacedRosterTask.accountId`).
    */
   account: z.string().min(1).max(256).optional(),
+  /**
+   * The stay of the task this computer holds, as its home named it
+   * (docs/helper.md, "A task's stay"); absent for a task held from before
+   * stays were numbered, or from a home without them.
+   */
+  stay: staySchema.optional(),
 });
 export type PlacedTaskState = z.infer<typeof taskStateSchema>;
 
@@ -104,6 +113,15 @@ export type OutboxListener = {
   /** A write failed, or the writer stopped on its own (no task); either is tried again. */
   failed(task: string | undefined, message: string): void;
 };
+
+/** Replaces the words from outside due in a value, those with no read time of their own dated by `at`. */
+export type ScrubDated = (value: unknown, at: number) => Scrubbed<unknown>;
+
+/** How many of a file's entries lost due words, and whether the file holds none now. */
+export type ReplacedHere = { replaced: number; finished: boolean };
+
+/** What an outbox line of any build says of its event. */
+const datedLineSchema = z.object({ seq: z.number().int(), at: z.number() });
 
 const EMPTY_STATE: PlacedTaskState = { turn: 0, seq: 0, kept: 0, closed: false };
 
@@ -123,18 +141,12 @@ const placedJobSchema = z.object({
    * It exited, or ended with the Claude client it ran in (`client`), and its
    * home has not answered its end yet (`SessionHost`).
    */
-  exit: z
-    .object({
-      exitCode: z.number().int().nullable(),
-      durationMs: z.number().nonnegative(),
-      tail: z.string(),
-      interrupted: z.literal("client").optional(),
-      /** Its owner stopped it by its id (`JobExit.stopped`). */
-      stopped: z.literal("owner").optional(),
-    })
-    .optional(),
+  exit: keptExitSchema.optional(),
 });
 export type PlacedJob = z.infer<typeof placedJobSchema>;
+
+/** When a job whose end the home has not answered ended, which dates its output. */
+export const jobEndedAt = ({ startedAt, exit }: PlacedJob) => startedAt + (exit?.durationMs ?? 0);
 
 /**
  * What a task's folder here keeps for the home whatever happens to its
@@ -150,6 +162,12 @@ const PLACED_KEPT_PARTS: ReadonlySet<string> = new Set([
 
 /** One Secrets receipt as a task here keeps it: the route's closed receipt shape, so no value fits. */
 export type KeptSecretReceipt = z.infer<typeof placedSecretReceiptSchema>;
+
+/** Waits for a step's deletes, and fails as the first that refused, which the home reads. */
+async function deleted(deletes: Promise<unknown[]>[]): Promise<void> {
+  const refusals = (await Promise.all(deletes)).flat();
+  if (refusals.length > 0) throw refusals[0];
+}
 
 export class PlacedTasks {
   readonly tasksDir: string;
@@ -210,15 +228,21 @@ export class PlacedTasks {
     );
     this.tasksDir = join(dataDir, "tasks");
     this.trashDir = join(dataDir, "worktree-trash");
-    this.kept = new KeptFilesStore(join(dataDir, "kept-files"), this.trashDir, (dir) => {
-      void rm(dir, { recursive: true, force: true }).catch(() => undefined);
-    });
+    this.kept = new KeptFilesStore(join(dataDir, "kept-files"), this.trashDir, (dir) =>
+      removeUnlocking(dir),
+    );
     migrateConversations(dataDir);
   }
 
-  /** The task's folders, by the layout the home writes instructions with. */
+  /** The task's folders, by the layout the home names them with in the crewmate's messages. */
   folders(task: string) {
     return placedTaskFolders(this.tasksDir, this.checked(task), this.worktreesDir);
+  }
+
+  /** When the task last worked here, by the state each of its turns writes; null before its first. */
+  async lastWorked(task: string): Promise<number | null> {
+    const state = await stat(join(this.folders(task).root, "state.json")).catch(() => null);
+    return state?.mtimeMs ?? null;
   }
 
   /**
@@ -316,10 +340,12 @@ export class PlacedTasks {
    * Removes the task's folder whole: its conversation's record, its orders
    * and its outbox. Only for a task its home no longer records here, whose
    * conversation is closed for good and whose working copy is gone
-   * (`SessionHost`, `inf:session:remove`).
+   * (`SessionHost`, `inf:session:remove`). Throws the first refusal once
+   * everything else in the folder is gone, the task still on the list.
    */
-  remove(task: string): void {
-    rmSync(this.folders(task).root, { recursive: true, force: true });
+  async remove(task: string): Promise<void> {
+    const refusals = await removeUnlocking(this.folders(task).root);
+    if (refusals.length > 0) throw refusals[0];
     this.unsaved.delete(task);
     this.outboxFiles.delete(task);
     this.known?.open.delete(task);
@@ -327,30 +353,57 @@ export class PlacedTasks {
   }
 
   /**
-   * The home closed the task; only a provisioned temporary folder goes now,
-   * or with `keep` moves into this computer's kept-files folder instead.
+   * The home closed the task; a provisioned temporary folder goes now,
+   * or with `keep` moves into this computer's kept-files folder instead,
+   * and the Antigravity program's own folder with it, kept by neither.
    */
   async removeOwnedTemp(
     task: string,
     keep?: KeptFilesKeep,
   ): Promise<WorkOrderResponse<"inf:session:clean-temp">> {
-    const deletes: Promise<void>[] = [];
+    await this.removeProgramStore(task);
+    const deletes: Promise<unknown[]>[] = [];
     const result = await removeOwnedTempFolder(
       this.folders(task).root,
       this.trashDir,
       task,
-      (dir) => deletes.push(rm(dir, { recursive: true, force: true })),
+      (dir) => deletes.push(removeUnlocking(dir)),
       keep ? (temp) => this.kept.keepTemp(task, temp, keep) : undefined,
     );
-    await Promise.all(deletes);
+    await deleted(deletes);
     if (result.status === "kept") return { status: "removed", bytes: result.bytes, kept: true };
     return result;
   }
 
   /**
+   * Removes the Antigravity program's own folder from the task's record, and
+   * answers whether one stood there (`removeStore`). Nothing of the task may
+   * run in it now.
+   */
+  removeProgramStore(task: string): Promise<boolean> {
+    return removeStore(crewStore(this.folders(task).sessions), this.trashDir);
+  }
+
+  /**
+   * Removes that folder of every task closed here, which clears what earlier
+   * versions left: the home's own order at a close is answered once.
+   */
+  async removeClosedProgramStores(log: (line: string) => void): Promise<void> {
+    for (const task of this.list())
+      if (this.state(task).closed)
+        await this.removeProgramStore(task).catch((error: unknown) =>
+          // i18n-exempt: a line in this computer's own log, read in English like its others
+          log(
+            `${task}'s Antigravity folder stays until the next start: ${error instanceof Error ? error.message : String(error)}`,
+          ),
+        );
+  }
+
+  /**
    * The home checked the close age and live dependencies; protocol state
    * stays here. With `keep` the leftovers move into this computer's
-   * kept-files folder instead of going.
+   * kept-files folder instead of going; the staged skills go either way,
+   * since they are no working files (#1997).
    */
   async removeLeftovers(
     task: string,
@@ -360,16 +413,17 @@ export class PlacedTasks {
     if (!this.state(task).closed)
       throw new Error("This task's conversation is not closed here yet.");
     const root = this.folders(task).root;
+    await removeStaging(this.folders(task).sessions);
     if (keep) {
       const names = await leftoverNames(root, PLACED_KEPT_PARTS);
       if (names.length === 0) return { removedFiles: [], bytes: 0, keptFiles: [], keptBytes: 0 };
       return this.kept.keepLeftovers(task, root, names, keep);
     }
-    const deletes: Promise<void>[] = [];
+    const deletes: Promise<unknown[]>[] = [];
     const result = await removeTaskLeftovers(root, this.trashDir, task, PLACED_KEPT_PARTS, (dir) =>
-      deletes.push(rm(dir, { recursive: true, force: true })),
+      deletes.push(removeUnlocking(dir)),
     );
-    await Promise.all(deletes);
+    await deleted(deletes);
     return result;
   }
 
@@ -386,6 +440,38 @@ export class PlacedTasks {
   }
 
   /**
+   * The state a run starts from, and the events the home does not keep yet.
+   * The outbox's thread writes an event before the state that counts it, so
+   * a run killed between the two leaves a `state.json` older than its
+   * outbox: every event past it is counted here, or the next run would end a
+   * turn a second time, or give a prompt a turn number the home has had.
+   */
+  recovered(task: string): { state: PlacedTaskState; outbox: PlacedEventRecord[] } {
+    const saved = this.state(task);
+    const outbox = this.outbox(task, saved.kept);
+    const state = { ...saved, seq: Math.max(saved.seq, saved.kept) };
+    for (const { seq, event } of outbox) {
+      // Older folders have the boundaries in their outbox but no state flag yet.
+      if (event.type === "continuation_started") state.continuing = true;
+      else if (event.type === "continuation_ended") state.continuing = undefined;
+      if (seq <= saved.seq) continue;
+      state.seq = Math.max(state.seq, seq);
+      if (event.type === "turn_started") {
+        state.turn = event.turn;
+        state.running = { turn: event.turn, orderId: event.orderId };
+      } else if (event.type === "turn_failed" && state.running)
+        state.running = { ...state.running, failure: event };
+      else if (event.type === "turn_ended") state.running = undefined;
+    }
+    // A closed conversation with nothing left past its `kept` has no event
+    // that can still go: an earlier run let its refused ones go without
+    // moving `kept` (`letGoOfEvents`), and a save waiting on them would never
+    // answer (INF-11578).
+    if (state.closed && outbox.length === 0) state.kept = state.seq;
+    return { state, outbox };
+  }
+
+  /**
    * Saved on the outbox's thread after every event asked of it before, so
    * `state.json` never names an event its outbox does not hold yet; read
    * back at once by `state`. Only a task whose state nothing else writes
@@ -395,9 +481,7 @@ export class PlacedTasks {
     this.unsaved.set(task, state);
     const file = this.outboxFile(task);
     this.outboxes.state(file, join(dirname(file), "state.json"), `${JSON.stringify(state)}\n`);
-    if (!state.closed) return;
-    this.known?.open.delete(task);
-    this.known?.closed.add(task);
+    this.know(task, state);
   }
 
   /** Written whole, then moved into place, so a quit never leaves half a state. */
@@ -406,9 +490,14 @@ export class PlacedTasks {
     const temporary = join(root, "state.json.next");
     writeFileSync(temporary, `${JSON.stringify(state)}\n`, { mode: 0o600 });
     renameSync(temporary, join(root, "state.json"));
-    if (!state.closed) return;
-    this.known?.open.delete(task);
-    this.known?.closed.add(task);
+    this.know(task, state);
+  }
+
+  /** A later stay opens a task closed in an ended one again (`SessionHost`, "A task's stay"). */
+  private know(task: string, state: PlacedTaskState): void {
+    if (!this.known) return;
+    (state.closed ? this.known.open : this.known.closed).delete(task);
+    (state.closed ? this.known.closed : this.known.open).add(task);
   }
 
   /**
@@ -448,6 +537,31 @@ export class PlacedTasks {
    */
   trim(task: string, kept: number, keepNewest = true): void {
     this.outboxes.trim(this.outboxFile(task), kept, keepNewest);
+  }
+
+  /**
+   * Replaces what `scrub` finds due in the task's outbox, each event dated
+   * by when it was kept, once every write asked before is done: how many it
+   * changed, and whether the file holds none of it now. Each line is read as
+   * it was written, since this build's schema leaves out what it does not
+   * know.
+   */
+  async replaceInEvents(task: string, scrub: ScrubDated): Promise<ReplacedHere> {
+    // Never makes the folder: this pass reaches tasks whose folder may be gone.
+    const file = join(this.folders(task).root, "outbox.jsonl");
+    // An event whose write failed is written later, as it was asked, so this read misses it.
+    const whole = await this.outboxes.written(file);
+    const lines = new Map<number, string>();
+    this.log(task, "outbox.jsonl").scan(
+      (value) => (datedLineSchema.safeParse(value).success ? value : undefined),
+      (value) => {
+        const { seq, at } = datedLineSchema.parse(value);
+        const done = scrub(value, at);
+        if (done.replaced > 0) lines.set(seq, JSON.stringify(done.value));
+      },
+    );
+    const replaced = lines.size === 0 || (await this.outboxes.replace(file, lines));
+    return { replaced: lines.size, finished: whole && replaced };
   }
 
   /**
@@ -508,6 +622,15 @@ export class PlacedTasks {
     this.log(task, "orders.jsonl").append([{ orderId, answer }]);
   }
 
+  /**
+   * Forgets every order the task applied here, on disk too: a stay that
+   * begins answers none of its fixed-id orders, such as `close:<task>`,
+   * from an ended stay's answers after a restart.
+   */
+  forgetOrders(task: string): Promise<void> {
+    return rm(join(this.folders(task).root, "orders.jsonl"), { force: true });
+  }
+
   private log(task: string, name: "outbox.jsonl" | "orders.jsonl"): AppendLog {
     return new AppendLog(join(this.folders(task).root, name));
   }
@@ -548,37 +671,38 @@ export class PlacedTasks {
 
   /**
    * The conversation's record, from where the home's copy of each file
-   * ends: every file under the task's `sessions` folder by its path there,
-   * at most `PLACED_COPY_CHUNK_BYTES` in all.
+   * ends: every plain file under the task's `sessions` folder by its path
+   * there, at most `PLACED_COPY_CHUNK_BYTES` in all. The walk never follows
+   * a link, so nothing outside the folder goes home (`walk`), and a file
+   * swapped for a link after the walk is left out (`openFound`).
+   * `withoutStaged` leaves the staged skills here, never listed: nothing at
+   * the home reads them (#1997, `record-copy-leaves-staged.md`). The
+   * Antigravity program's own folder is never listed (`isCrewStore`): its
+   * databases change in place, so a copy from where each file ends is no
+   * conversation, words from outside in it would outlast this one, and it
+   * may hold the account's sign-in.
    */
-  copy(
+  async copy(
     task: string,
     from: readonly { name: string; offset: number }[],
-  ): WorkOrderResponse<"inf:session:copy"> {
+    { withoutStaged = false }: { withoutStaged?: boolean } = {},
+  ): Promise<WorkOrderResponse<"inf:session:copy">> {
     const dir = this.folders(task).sessions;
     const offsets = new Map(from.map((entry) => [entry.name, entry.offset]));
-    let names: string[];
-    try {
-      names = (readdirSync(dir, { recursive: true, encoding: "utf8" }) as string[])
-        .filter((name) => {
-          try {
-            return statSync(join(dir, name)).isFile();
-          } catch {
-            return false;
-          }
-        })
-        .map((name) => relative(dir, join(dir, name)).split(sep).join("/"))
-        .sort();
-    } catch {
-      names = [];
-    }
+    const names = (
+      await plainFiles(
+        dir,
+        (name) => isCrewStore(name) || (withoutStaged && !name.includes("/") && isStaging(name)),
+      )
+    ).sort();
     let budget = PLACED_COPY_CHUNK_BYTES;
     let more = false;
     const files: WorkOrderResponse<"inf:session:copy">["files"] = [];
-    for (const name of names) {
-      const fd = openSync(join(dir, name), "r");
+    for (const [index, name] of names.entries()) {
+      const handle = await openFound(dir, name);
+      if (!handle) continue;
       try {
-        const size = fstatSync(fd).size;
+        const size = (await handle.stat()).size;
         const offset = Math.min(offsets.get(name) ?? 0, size);
         if (offset === size && offsets.has(name)) continue;
         const length = Math.min(size - offset, budget);
@@ -586,17 +710,17 @@ export class PlacedTasks {
         const bytes = Buffer.alloc(length);
         let read = 0;
         while (read < length) {
-          const got = readSync(fd, bytes, read, length - read, offset + read);
-          if (got === 0) break;
-          read += got;
+          const { bytesRead } = await handle.read(bytes, read, length - read, offset + read);
+          if (bytesRead === 0) break;
+          read += bytesRead;
         }
         files.push({ name, size, offset, data: bytes.subarray(0, read).toString("base64") });
         budget -= read;
       } finally {
-        closeSync(fd);
+        await handle.close();
       }
       if (budget <= 0) {
-        more = more || names.indexOf(name) < names.length - 1;
+        more = more || index < names.length - 1;
         break;
       }
     }
@@ -645,12 +769,23 @@ export class PlacedTasks {
         })),
       ),
     keep: ({ ownerId, ...row }) =>
-      this.keepJobs(ownerId, (jobs) => [...jobs.filter((job) => job.id !== row.id), row]),
-    forget: (id, ownerId) => this.keepJobs(ownerId, (jobs) => jobs.filter((job) => job.id !== id)),
-    markStopped: (id, ownerId, at) =>
+      this.keepJobs(ownerId, (jobs) => [
+        ...jobs.filter((job) => job.id !== row.id || job.startedAt !== row.startedAt),
+        row,
+      ]),
+    forget: (id, ownerId, startedAt) =>
       this.keepJobs(ownerId, (jobs) =>
-        jobs.map((job) => (job.id === id ? { ...job, stoppedAt: at } : job)),
+        jobs.filter(
+          (job) => job.id !== id || (startedAt !== undefined && job.startedAt !== startedAt),
+        ),
       ),
+    markStopped: (id, ownerId, at, left) =>
+      this.keepJobs(ownerId, (jobs) =>
+        jobs.map((job) =>
+          job.id === id ? { ...job, stoppedAt: at, ...(left ? { exit: left } : {}) } : job,
+        ),
+      ),
+    outputDir: (ownerId) => join(this.folders(ownerId).root, COMMAND_OUTPUT_DIR_NAME),
   };
 
   /** The task's job rows (`jobRowStore`). */
@@ -666,6 +801,20 @@ export class PlacedTasks {
       const job = placedJobSchema.safeParse(row);
       return job.success ? [job.data] : [];
     });
+  }
+
+  /**
+   * Replaces what `scrub` finds due in the rows of jobs whose end the home
+   * has not answered, each dated by that end: how much it replaced, and
+   * whether the file holds none of it now.
+   */
+  replaceInJobs(task: string, scrub: ScrubDated): ReplacedHere {
+    const done = (job: PlacedJob) => scrub(job, jobEndedAt(job));
+    const due = () => this.jobs(task).reduce((sum, job) => sum + done(job).replaced, 0);
+    const replaced = due();
+    if (replaced === 0) return { replaced, finished: true };
+    this.keepJobs(task, (jobs) => jobs.map((job) => done(job).value as PlacedJob));
+    return { replaced, finished: due() === 0 };
   }
 
   /** Written whole, then moved into place, and never into a folder that is gone. */

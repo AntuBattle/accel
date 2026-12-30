@@ -1,4 +1,5 @@
 import { homedir, hostname, release, userInfo } from "node:os";
+import { isCustomApiProvider } from "@shared/customApi";
 import type { DeviceView } from "@shared/devices";
 import { isPhone } from "@shared/devices";
 import { GITHUB_COM } from "@shared/forge";
@@ -15,7 +16,7 @@ import type { HostCapabilities } from "../host";
 import type { IntegrationsService } from "../integrations/service";
 import type { GithubGatewayService } from "../orchestrator/githubGateway";
 import type { AccountVault } from "../pi/accountVault";
-import { thisDeviceSystem } from "../platform";
+import { hostSystemVersion, thisDeviceSystem } from "../platform";
 import type { SecretsSettings } from "../secrets/settings";
 import type { TaskRecord } from "../storage/taskRecordTypes";
 import type { TaskService } from "../tasks/taskService";
@@ -41,7 +42,7 @@ export type FeedbackHostDeps = {
   computerNames: () => string[];
   /** Each device with what the home reads of it now: a computer's version is a live reading, never saved. */
   devices: () => DeviceView[];
-  models: () => Array<{ providerId: string; login?: string | undefined }>;
+  models: () => Array<{ providerId: string; login?: string | undefined; label?: string }>;
   repos: () => Array<{
     name: string;
     path: string;
@@ -127,7 +128,12 @@ export function homeFeedbackHost(deps: FeedbackHostDeps): FeedbackHost {
         phones: devices
           .filter((device) => isPhone(device))
           .map((device) => ({ version: device.appVersion?.app ?? "unknown" })),
-        models: deps.models().map((model) => model.providerId),
+        // A Custom API connection's providerId is its own identity, not a kind (#517).
+        models: deps
+          .models()
+          .map((model) =>
+            isCustomApiProvider(model.providerId) ? "custom API" : model.providerId,
+          ),
         projectHosts: deps
           .repos()
           .filter((repo) => repo.kind !== "personal")
@@ -163,7 +169,13 @@ export function homeFeedbackHost(deps: FeedbackHostDeps): FeedbackHost {
         add("sign-in", device.remoteLogin);
       }
       for (const login of deps.forgeLogins()) add("sign-in", login);
-      for (const model of deps.models()) add("sign-in", model.login);
+      for (const model of deps.models()) {
+        add("sign-in", model.login);
+        if (isCustomApiProvider(model.providerId)) {
+          add("connection name", model.label);
+          add("connection name", model.providerId);
+        }
+      }
       for (const repo of deps.repos()) {
         if (repo.kind === "personal") continue;
         add("project", repo.name);
@@ -221,7 +233,7 @@ export function homeFeedbackHost(deps: FeedbackHostDeps): FeedbackHost {
  * since Darwin's kernel number is not the macOS version.
  */
 export function systemVersion(platform: string): string {
-  const own = (process as { getSystemVersion?: () => string }).getSystemVersion?.();
+  const own = hostSystemVersion();
   if (own && (platform === "darwin" || platform === "win32")) return own;
   // i18n-exempt: a code word in the issue's English diagnostics
   return `kernel ${release()}`;

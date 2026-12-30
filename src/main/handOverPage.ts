@@ -332,7 +332,7 @@ export const HAND_OVER_CSS = `
   .note { font-size: var(--text-sm); color: var(--fg-3); margin-top: var(--space-5); }
   .steps { list-style: none; margin: 0 0 var(--space-5); padding: 0; display: grid; gap: var(--space-2); color: var(--fg-3); }
   .steps li { display: flex; align-items: center; gap: var(--space-3); }
-  .steps li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--line-2); box-sizing: border-box; flex: none; }
+  .steps li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--field-line, var(--line-2)); box-sizing: border-box; flex: none; }
   .steps li.done::before { background: var(--ok-dim); border-color: var(--ok); }
   .steps li.current { color: var(--fg-1); }
   .steps li.current::before { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
@@ -340,7 +340,7 @@ export const HAND_OVER_CSS = `
   .counts { font-size: var(--text-sm); color: var(--fg-2); font-variant-numeric: tabular-nums; margin: var(--space-3) 0 var(--space-5); min-height: 1lh; }
   .why { font-size: var(--text-sm); color: var(--fg-3); margin-bottom: 0; }
   #leave .note { margin-bottom: var(--space-3); }
-  .bar { height: 3px; border-radius: var(--radius-pill); background: var(--line-1); overflow: hidden; }
+  .bar { height: 3px; border-radius: var(--radius-pill); background: var(--field-line, var(--line-1)); overflow: hidden; }
   .bar > div { height: 100%; background: var(--accent); transition: width var(--dur-fast) var(--ease-drift); }
   .folders { margin: 0 0 var(--space-5); padding: 0; display: grid; gap: var(--space-3); }
   .folders > div { display: flex; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-4); border: 1px solid var(--line-1); border-radius: var(--radius-m); }
@@ -349,7 +349,7 @@ export const HAND_OVER_CSS = `
   .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: 0; }
   button { font-family: var(--font-ui); font-size: var(--text-base); font-weight: var(--weight-medium); line-height: 1; white-space: nowrap; padding: 9px 16px; border-radius: var(--radius-m); border: 1px solid transparent; cursor: pointer; transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
   button.primary { background: var(--accent); color: #05070d; }
-  button.primary:hover { background: var(--accent-strong); }
+  button.primary:hover { background: var(--accent-hover); }
   button.secondary { background: transparent; color: var(--fg-1); border-color: var(--line-2); }
   button.secondary:hover { background: var(--bg-3); }
   button:focus-visible { outline: none; box-shadow: var(--focus-ring); }

@@ -1,4 +1,6 @@
+import { said, saidLine } from "@shared/i18n/said";
 import { deliveryForRecord, opensPullRequest } from "@shared/repos";
+import { seatTool } from "../axi/appToolWords";
 import type { ProjectRecord, ProjectStore } from "../storage/projectStore";
 import type { TaskEventActor } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -129,18 +131,22 @@ export function moveIntoProject(
       writer.projects.tags.of(project.id).map((tag) => tag.id),
       at,
     );
+    const line = saidLine(
+      said("recordMovedToProject", { project: project.name, key, was: keyOrId(row) }),
+    );
     writer.addEvent({
       taskId: row.id,
       at,
       actor,
       kind: "moved",
-      text: `moved to ${project.name} as ${key} (was ${keyOrId(row)})`,
+      text: line.text,
       data: {
         fromProjectId: row.projectId,
         toProjectId: project.id,
         fromKey: row.key,
         toKey: key,
         ...(to !== row.repoId ? { fromRepoId: row.repoId, toRepoId: to } : {}),
+        said: line.said,
       },
       feed: false,
     });
@@ -169,7 +175,7 @@ export function refuseApartFromParent(
   const where = writer.projects.get(parent.projectId)?.name ?? parent.projectId;
   const movable = parent.status === "open" && !parent.worktreeDir && !parent.placement;
   // i18n-exempt: a tool answer served to the first mate, not shown to a person
-  const clear = `${part}'s parent in the same update_task (parent "") to move it on its own`;
+  const clear = `${part}'s parent in the same ${seatTool("update_task")} (parent "") to move it on its own`;
   // i18n-exempt: a tool answer served to the first mate, not shown to a person
   throw new TaskGraphRefusal(
     `Refused: ${part} is a part of ${above}, which stays in ${where}, and a part lives in its parent's project. ${
@@ -282,16 +288,26 @@ export function joinWithRepositories(
     // A task leaving a project that keeps other repositories leaves its
     // tags behind; a project that empties brings them (carryProjectTags).
     if (!emptying.has(record.projectId)) writer.store.tags.deleteFor(record.id);
+    const line = saidLine(
+      repository
+        ? said("recordMovedJoinedWith", {
+            project: move.to.name,
+            repository,
+            key: keyOrId(record),
+          })
+        : said("recordMovedJoined", { project: move.to.name, key: keyOrId(record) }),
+    );
     writer.addEvent({
       taskId: record.id,
       at,
       actor,
       kind: "moved",
-      text: `joined ${move.to.name}${repository ? ` with ${repository}` : ""}, keeping ${keyOrId(record)}`,
+      text: line.text,
       data: {
         fromProjectId: record.projectId,
         toProjectId: move.to.id,
         withRepositories: [...movedRepos.keys()],
+        said: line.said,
       },
       feed: false,
     });

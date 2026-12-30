@@ -21,24 +21,43 @@ Then your first mate asks where it should live:
 
 Three choices follow, each saying what it does:
 
-- **This computer**: you sign in to a subscription here, and your first mate lives and works on this computer.
+- **This computer**: you sign in to a subscription on the computer you are using, and your first mate lives and works there.
 - **Another computer**: your first mate runs on another computer, and you control it from this one.
 - **One already running**: you connect to a first mate that already runs on another computer, and control it from here.
 
-<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="The first launch: the first mate in the middle of the window, the welcome words, the question of where it should live, and the three choices This computer, Another computer and One already running above the message box." width="995" height="560" />
-<img class="picture-light" src="/pictures/first-launch-light.webp" alt="The first launch: the first mate in the middle of the window, the welcome words, the question of where it should live, and the three choices This computer, Another computer and One already running above the message box." width="995" height="560" />
+<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="The first launch: the first mate in the middle of the window, the welcome words, the question of where it should live, and the three choices This computer, Another computer and One already running." width="995" height="650" />
+<img class="picture-light" src="/pictures/first-launch-light.webp" alt="The first launch: the first mate in the middle of the window, the welcome words, the question of where it should live, and the three choices This computer, Another computer and One already running." width="995" height="650" />
 
 Pick a choice to open it.
 From the keyboard, Tab reaches each choice, the arrow keys move between them, and Enter or Space opens one.
 **‹ Where I live**, above an opened choice, takes you back to all three.
 Under the choices, your first mate says you can move it to another computer later, in Settings → Devices.
 
-The message box at the bottom takes no typing yet and reads "connect a subscription first".
+The message box is not on screen yet; it appears once you have connected a subscription.
 Nothing else works until a subscription can answer your first mate.
+
+### On a computer your organization manages
+
+On a computer your organization manages, the first launch may offer fewer than three choices.
+
+If your organization turned remote access off, **This computer** is the only choice.
+Under it, in place of the line about moving your first mate later, your organization's line reads:
+
+> Set by your organization · Connections from other devices: Off.
+> Only this computer's window and command line reach your first mate.
+
+<img class="picture-dark" src="/pictures/first-launch-remote-off-dark.webp" alt="The first launch on a managed computer: the first mate, its welcome words and the question of where it should live, over one choice, This computer, with the line Set by your organization · Connections from other devices: Off under it." width="924" height="497" />
+<img class="picture-light" src="/pictures/first-launch-remote-off-light.webp" alt="The first launch on a managed computer: the first mate, its welcome words and the question of where it should live, over one choice, This computer, with the line Set by your organization · Connections from other devices: Off under it." width="924" height="497" />
+
+If your organization allows only some kinds of connection, the first launch offers the choices those kinds allow.
+**This computer** is always offered.
+**Another computer** and **One already running** are offered only when your organization allows other computers' windows.
+The line about moving your first mate later shows only when your organization allows work on other computers.
+When a choice or that line is left out, your organization's line names the allowed kinds.
 
 ## Connect a subscription
 
-Choose **This computer** to keep your first mate here.
+Choose **This computer** to keep your first mate on the computer you are using.
 A button appears for each provider your first mate can use: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock and Custom API.
 
 1. Pick your provider's button.
@@ -47,12 +66,12 @@ A button appears for each provider your first mate can use: Codex, Grok, Claude,
    Copilot and Kimi Code show a code: press **Copy code**, then enter it on the provider's site.
    OpenRouter takes an API key you paste.
    OpenCode Go takes the key you paste from the OpenCode Console.
-   With Amazon Bedrock, choose a region and use an AWS profile on this computer or paste a Bedrock API key.
+   With Amazon Bedrock, choose a region and use an AWS profile on the computer you are using or paste a Bedrock API key.
    A provider that offers both asks whether to **Sign in with your browser** or paste an **API key**.
 3. Wait while the window says it is connecting.
    When the subscription can answer, the welcome screen fades and the message box opens.
 
-If you use Claude, Infinitary uses the Claude Code you installed on this computer.
+If you use Claude, Infinitary uses the Claude Code you installed on the computer where your first mate lives.
 Without it, the Claude button says to install Claude Code first.
 
 If a subscription is connected but still cannot answer, the window reads **Set up your first mate on this computer**, opens on This computer, and says what is still missing.
@@ -97,7 +116,7 @@ It reads **Connect a subscription to begin**: pick a provider and sign in from h
    infinitary start-at-boot
    ```
 
-3. Make a link there for this computer:
+3. Make a link there for the computer you are using:
 
    ```sh
    infinitary link
@@ -115,7 +134,7 @@ Choose **One already running**.
 A group reads "Your first mate is on another computer" and offers these ways in:
 
 - **Set up from your first mate's computer**, on a Mac or an x64 or ARM64 Linux computer, comes first.
-  It shows this computer's address to type on the computer where your first mate lives.
+  It shows the address of the computer you are using, to type on the computer where your first mate lives.
   Once that computer adds this one, this window opens your first mate by itself, as long as nothing was set up in it yet, such as a sign-in or a project.
 - **Paste its link**: paste a link made on the computer where your first mate lives, in Settings → Devices or by asking your first mate, then press **Continue**.
 - **Join by its address**: type the address you sign in to that computer with over SSH.

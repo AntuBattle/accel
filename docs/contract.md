@@ -44,6 +44,7 @@ An older desktop draws such a card as a note whose one button closes it.
 | `browserOrders` | What a home asks a computer that runs work about its tasks' own browsers there (`src/shared/workBrowsers.ts`, `docs/task-browser.md` "On another computer"), from the version `since` names, published the same way |
 | `fileOrders` | What a home asks a computer that runs work for one of its files, for the files command (`src/shared/files.ts`, `docs/files.md`), on the current work major, published the same way |
 | `resourceOrders` | Computer and task-process observations from the version `since` names, plus the consented file change service restart on supporting Macs (`src/shared/resources.ts`) |
+| `setAsideWordsOrders` | What a home asks a computer that runs work, of one that lists the change `change` names, about words from outside in what a move set aside there (`src/shared/outsideWordsSetAside.ts`, `docs/helper/words-from-outside-set-aside.md`), published the same way |
 | `updateOrders` | The one order a home asks a computer that runs work whatever its version (`src/shared/workUpdate.ts`, `docs/devices.md` "Updating over the connection"), from the version `since` names, published the same way; its name and shape never change across majors |
 
 Channels the desktop shell answers itself (`surface: "host"`) are not published: no other client can ask them.
@@ -67,7 +68,7 @@ How the shapes are written:
 
 ## The version rule
 
-`PROTOCOL_VERSION` is `major.minor.patch` (`src/shared/ipc.ts`), and only a major change moves it.
+`PROTOCOL_VERSION` is `major.minor.patch` (`src/shared/protocolVersion.ts`), and only a major change moves it.
 Every change to the contract adds one Markdown file to `src/shared/contract-changes/`, named for the change and never for a number; that folder's README says how to write one.
 
 - **Minor**: additive - a new request, a new push, a new optional field, a new capability, a new order.
@@ -87,12 +88,13 @@ The minor stays where it is until the next major: major 10 keeps 10.1, the last 
 The published file and the phone's generated file carry the version, so they change it only with a major too.
 
 A computer that runs work is answered every request only on the home's own major (`PROTOCOL_MAJORS_BEHIND`, 0), because the home updates it over the connection from the same release.
-A view - a phone, or a computer with Infinitary open that controls the home - updates on its own schedule, a phone through TestFlight or App Review, so it is answered every request from the home's view floor (`VIEW_FLOOR`, `src/shared/ipc.ts`) up to the home's major.
+A view - a phone, or a computer with Infinitary open that controls the home - updates on its own schedule, a phone through TestFlight or App Review, so it is answered every request from the home's view floor (`VIEW_FLOOR`, `src/shared/protocolVersion.ts`) up to the home's major.
 A newer view says its own floor in its hello (`viewFloor`), and is answered every request on an older home whose major that floor reaches.
 A computer viewing from before the floor says none and reads closed lists strictly, so it is answered as a computer that runs work is; a phone from before it reads those lists as text and is measured against the floor all the same.
 A client outside its window is answered its reads (`effect: "read"`) and sent every push, and each change (`effect: "change"`) is refused, as the result's error, until the older side is updated.
 A view outside its window is still answered the few changes `READ_ONLY_ASKS` lists (`src/shared/contractFeatures.ts`), each in a shape no major changes: a plain-text message to the first mate, `inf:converse` with one string, so the captain keeps talking to the first mate across a version split (`messages-while-reading`).
 The home's own update is the other: `inf:home-update:install` and `inf:home-update:later`, beside the read `inf:home-update:status`, keep their names and shapes on every major, so a view can end the split it is on (`home-update`, `src/shared/homeUpdate.ts`).
+`inf:home-update:check` passes too, since it changes nothing there but what the home last read, and so does `inf:devices:app-follow`, an older app's own word on whether it can catch up by itself (`home-update-check`).
 A view keeps its message box on while reading only from a home that lists that change or speaks a newer major (`homeHearsWhileReading`), and sends it words alone.
 A client on an answered major keeps everything it knows whatever its minor, because a minor only adds.
 
@@ -154,7 +156,7 @@ These wait within a major, and every one but the last is older than major 10, so
 | Number | What waits for it |
 | --- | --- |
 | `PLACED_WORK_SINCE` (1.64) | A computer takes work at all (`takesWork`), and the published `orders` start here. |
-| `CUSTOM_API_SIGN_INS_SINCE` (2.6) | The home asks a computer the custom API sign-in orders (`speaksCustomApi`), and refuses with "Update Infinitary on" that computer "first." otherwise. |
+| `CUSTOM_API_SIGN_INS_SINCE` (2.6) | The home asks a computer the custom API sign-in orders (`speaksCustomApi`), and refuses with "Update Infinitary on" that computer "first." otherwise; a computer out of reach reports no version, so it is refused as out of reach before this is read. |
 | `PLACED_SEED_SINCE` (3.1) | A computer takes a task with no project (`speaksSeed`). |
 | `KNOWLEDGE_THERE_SINCE` (5.5) | The home names the knowledge pair among a task's tools and writes its saved-knowledge line into the brief (`speaksKnowledge`; `docs/knowledge.md`, "The tools"). |
 | `RESOURCE_OBSERVATIONS_SINCE` (6.3) | The home asks a computer its CPU and memory (`speaksResources`); an older one's reading is unknown, `unsupported`. |
@@ -179,8 +181,13 @@ They also carry an optional `continues`, a crewmate's declaration that the capta
 They also carry an optional `answering`, the author's declaration that the card answers the captain's message it is about, and a card in the snapshot carries an optional `asked`, when that message was sent and its words, which the home reads from the saved message and a view draws as the "You asked" line; an older view ignores both.
 Its optional `kind`, `choice`, `key` and `through` say when the work came from a click, an automation or another task instead (added before major 14 as `card-origin-line`).
 A card in the snapshot may carry an optional `answeredBy`, "firstmate" on every host card the first mate answers (`docs/card-threads.md`, "Who answers a card"), which a view reads as taking a reply that the first mate answers; an older view draws no reply row on it, as before.
-A card action's effect may be `request_write`: a crewmate's ask to send a write it kept where its project lives, which only the captain's click sends (`docs/forge.md`, "A write that asks").
+A card action's effect may be `request_write`: a crewmate's ask to send a write it kept where its project lives, which only the captain's click, or their spoken yes on a call (`docs/live-voice.md`, "Buttons held for the click"), sends (`docs/forge.md`, "A write that asks").
 The setup card's Start / Add project and Not now carry the host ops `add-project` and `decline-project` (`docs/fleet.md`, "Asking the first mate to add a project"), and the project-change card's Apply change and Not now carry `apply-project-change` and `decline-project-change`.
+A setting's card carries `change-setting`,
+whose argument names the card,
+the catalog action,
+its value and a digest of what the card says (`primitives/app-actions.md`,
+"A card whose press changes the setting").
 
 Host operations include confirming and deferring a required action, and task operations include `show-card` (`docs/required-actions.md`).
 Cards, captured offers and placed requests may carry required-action declarations, and task rows may carry durable action state.
@@ -202,6 +209,11 @@ Every replied-under card stays, and the home keeps the hold in the existing awai
 A card's files for the captain (`docs/card-authoring.md`, "Files for the captain") ride the card as references in its optional `files` (added before major 16 as `card-files`), and travel only by the `inf:cards:file` view read, a piece of 1 MB at a time, when the captain clicks Save or View on the desktop or Open on the phone.
 A preview's project fonts (`docs/card-authoring.md`, "Fonts by reference") travel by the `inf:cards:typeface` view read, which answers the home's own copy of a font by its minted name, and by the `inf:work:typeface` work request, which carries a kept font home before the card that names it.
 A card's data files (`docs/card-authoring.md`, "Data by reference"; added before major 16 as `card-data`) travel by the `inf:cards:data` view read, which answers the home's own copy of one as text by its minted name, and as a card's media by the `inf:work:media` work request before the card that names them.
+A card's code library and binary files (`docs/card-authoring.md`,
+"Code and binary files by reference";
+added as `card-libraries`) travel by the `inf:cards:library` view read,
+a piece at a time with the file's whole size,
+and home as a card's media by `inf:work:media`.
 
 A saved story's `version` is 1 or 2: version 2 carries up to six typed `checked` facts beside folded `verification` and optional `cardSections`, filled from the staged story's `sections` (`docs/forge.md`, "A section"), and a version-1 story stays readable and keeps its rendering (`docs/forge.md`, "Saved change stories").
 `inf:work:prepare-change` stages a saved change story, and change publication and merge cards may carry its revision.
@@ -276,6 +288,9 @@ A phone reads a `malformed` answer to its pair request as a Mac that needs updat
 
 A pairing link may carry optional `also` addresses, and a device its optional `reachedOn`.
 Where devices find this computer (`inf:devices:addresses`) may carry its optional network `name` and an optional `firewall`, a Linux home's firewall that may keep its devices out, or `windowsFirewall`, a Windows home's (`docs/devices.md`, "A home's firewall").
+A Linux home whose browser door serves the Tailscale app's name may add an optional `browserFirewall`,
+the same firewall at the door's port;
+a view whose hello does not list `browser-door-firewall` is never sent it.
 
 `inf:devices:update` takes an optional password and may answer the same password question Add returns.
 A home listing `joined-ubuntu-update` also accepts an optional Remote Login address and confirmation line for a joined Ubuntu package worker and may answer with the host confirmation question.
@@ -303,6 +318,13 @@ A home asks a Mac that runs work two download orders (`downloadOrders`, `docs/de
 Like the update order, their names and shapes never change across majors.
 A `device_update` event may carry `copy` and `run`, a computer's `otherVersion` may carry `downloads`, and what a command sends `/firstmate` may carry `check`, which only that home's own command sends.
 
+### Calls
+
+A call's pushes (`inf:call:live`) go only to the window or phone that started it (`docs/live-voice.md`, "A call").
+A listener whose connection lists `call-turns` also hears `turn`, each exchange of the call whole each time it changes, and an optional `reply` on each `audio` push, the reply the turn holding the voice's words names (`callTurnSchema`, `src/shared/liveVoice.ts`; `docs/live-voice.md`, "Turns").
+One that does not list it hears exactly the kinds and fields it heard before, `words` included, since its strict reader drops a push with a kind or field it does not know.
+A spoken message's `user_turn` event, its last round and its conversation round carry an optional `callTurn`, the key of the turn it was spoken in, which an older side ignores.
+
 ### Computers that run work
 
 A task's browser on a computer that runs work (`docs/task-browser.md`, "On another computer") uses the `browserOrders`, the `inf:work:browser`, `inf:work:browser-frame` and `inf:work:browser-event` requests, the roster's `browsers`, the placed spec's `browser`, and a placed card's `browserButton` and `browserHandoff`.
@@ -324,6 +346,13 @@ A placed crewmate's `inf:work:followup` may carry `issue` and `startAs` (`follow
 
 The read-only `inf:working-copy:revision` order reads a task's committed revision.
 It accepts optional `batchBases` for measuring the merge card's text line count; these do not change the revision's review evidence.
+Its answer names the commits under that revision that the default branch does not hold (`commitsUnder`),
+and the home sends the approved versions among them back as `countFrom`,
+which only the line count leaves out (`stacked-line-count.md`).
+To a computer that lists `replayed-line-count` it also names approved versions the head does not hold,
+since a rebase gives replayed commits new ids,
+and the commit each merged version landed as (`landed`),
+since only the computer holding the change can tell whether it took that merge in.
 `inf:working-copy:prepare` takes an optional exact `base`, whose `headSha` its answer must acknowledge, so a computer that ignores the base never starts a review at another commit.
 It may answer the closed variants `preparation-failed` and `preparation-unknown`.
 
@@ -333,9 +362,12 @@ A computer that runs work gives its crewmates the browser command as `accel-brow
 It recovers saved conversations once, before any opens (`docs/helper.md`, "After the one-time move").
 
 `inf:session:clean-files` removes only a closed placed task's leftover files, after the home checks its retention age and live dependencies, and answers the removed names (`removedFiles`) and byte count (`bytes`).
-`inf:session:clean-temp` removes only a closed task's provisioned temporary folder (`docs/task-retention.md`, "A task's temporary folder"); a pending answer is not final and is asked again.
+`inf:session:clean-temp` removes a closed task's provisioned temporary folder and the Antigravity program's own folder in its record (`docs/task-retention.md`,
+"A task's temporary folder" and "The Antigravity program's own conversations");
+a pending answer is not final and is asked again.
 
 `inf:session:copy` may carry `refresh`, which has the computer refresh its app-owned session record from the live client's transcript before answering the first piece of a copy (`docs/helper.md`, "The record's copy").
+It may also carry `withoutStaged`, sent only to a computer that lists `record-copy-leaves-staged`, which leaves the sessions' staged skills out of the answer (#1997).
 A placed `continuation_ended` may carry `interrupted` when shutdown or recovery ended the computer's work, and the home then uses its own interruption wording with that computer's name; an ordinary client failure keeps its own `error` and `cutOff`.
 A background job's end (`inf:work:job-exit`) may carry `interrupted` (`docs/helper.md`, "Holding a conversation").
 It is `quit` or `crash` at a computer's next start, for a job its last run's end cut off, so the home tells the crewmate the job never exited.
@@ -357,7 +389,11 @@ A fresh reading may carry `memoryUsedBytes`, installed memory the home counts as
 The `computers.resources` panel read, the `inf:computers:resources` request and its push share these live observations (`docs/helper.md`, "Shared live readings").
 The request is read-only and open to paired views but not work connections, and a panel must declare the read to subscribe.
 The push goes to a view as a `live` frame, outside the numbering, and to a phone not at all (`computer-readings-live`, `docs/connection.md`, "Live pushes").
-The published reading keeps every raw count, and a panel is handed installed memory, the memory-used figure and Mac pressure, never the raw counts.
+A fresh reading can include `disks` with a name, free bytes and total bytes per observed startup or working-copy disk; a missing list or disk is unknown.
+The published startup entry also carries `startup: true` and a name in the home’s language.
+Viewers use the marker to translate that name locally, leaving other disk names unchanged.
+A sampled observation may carry `graphics.busyFraction`, the share of the graphics chip in use, which only a Mac with an Apple chip reads; absent is unknown (`graphics-use.md`).
+The published reading keeps every raw count, and a panel is handed installed memory, the memory-used figure, Mac pressure, known disks and graphics use, never the raw memory counts.
 
 ### Files
 

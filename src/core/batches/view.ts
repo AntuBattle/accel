@@ -5,23 +5,26 @@ import {
   type BatchRecord,
   type BatchRepairView,
   batchRepairOf,
+  FINISHED_BATCH_KEPT_MS,
+  mergingAt,
+  pauseAfter,
   repairFixesOf,
   repairTrialOf,
 } from "@shared/batches";
+import { wordSaid } from "@shared/i18n/said";
 import type { RepoView } from "@shared/repos";
 import {
-  awaitedJoins,
   declarationsOf,
   finishedWithin,
-  lineLoops,
   loopNoteWords,
   nextBatchAt,
   practiceStands,
-  rebuildStands,
+  settled,
+  standing,
   standingRebuild,
 } from "./line";
-import type { BatchPracticeSnapshot } from "./practice";
-import { trialStands } from "./repairSet";
+import { type BatchPracticeSnapshot, practicedOn } from "./practice";
+import { fixJoinsNext, trialStands } from "./repairSet";
 
 /** What the view reads of the app's own records for one repository. */
 export type BatchesViewSources = {
@@ -86,14 +89,18 @@ function repoView(
     return { taskId, key: task?.key ?? null, title: title ?? task?.title ?? "" };
   };
   const open = record.open;
+  const merging = mergingAt(open);
   const trial = repairTrialOf(record);
   const fixIds = repairFixesOf(record);
   const gap = repo.batchGap ?? null;
   const reading = open ? sources.reading(repo.id) : undefined;
-  const practice = sources.practice?.(repo.id);
-  const waiting = record.line.filter((change) => !rebuildStands(record, change));
-  const loops = lineLoops(waiting);
-  const waitingLine = waiting.filter((change) => !loops.has(change.taskId));
+  const live = sources.practice?.(repo.id);
+  // With no check of this app run on the batch as it is now, the last one stands, with its age,
+  // for each change still in line at the version it read.
+  const saved = live ? undefined : record.checked;
+  const readings = live ?? saved;
+  const practice = live ?? (saved && practicedOn(record, saved) ? saved : undefined);
+  const { waiting, loops, visible: waitingLine, after } = standing(record);
   // A loop stays in the record's line, so a practice still reads those versions as waiting.
   const lineHeads = waiting.map(({ taskId, head }) => ({ taskId, head }));
   const activePracticeRebuild = (change: { taskId: string; head: string }) => {
@@ -102,10 +109,16 @@ function repoView(
     );
     if (!told) return undefined;
     const stands = told.practice
-      ? practiceStands(record, told.members, lineHeads)
+      ? practiceStands(record, settled(told), lineHeads)
       : Boolean(open && told.branch === open.branch);
     return stands ? told : undefined;
   };
+  const starting = repo.batchAsks?.waiting.find((ask) => ask.control === "start-now");
+  // As long as a batch that ended shows, so a project with nothing left in line leaves the panel.
+  const failed =
+    repo.batchAsks?.failed && sources.now - repo.batchAsks.failed.at < FINISHED_BATCH_KEPT_MS
+      ? repo.batchAsks.failed
+      : undefined;
   const practiceOnTrial = practice?.trial === true;
   // A stale open batch with no early run to count on: the line waits for that batch. With an
   // early run standing, a change with no reading yet is only not checked yet.
@@ -128,6 +141,55 @@ function repoView(
           );
         }),
     );
+  let savedShown = false;
+  // A version whose rebuild stands waits for its rebuilt version in no batch: it reads as left out.
+  const line = waitingLine.map((change) => {
+    const found = readings?.entries.find(
+      (entry) =>
+        entry.taskId === change.taskId &&
+        entry.head === change.head &&
+        // A clash on an early run says nothing once that run is no longer ahead of the line.
+        (entry.state !== "clashes" || practice !== undefined),
+    );
+    // A rebuild told by a check that never finished is newer than the saved result.
+    const activeRebuild =
+      found && (live || found.state === "rebuilding") ? undefined : activePracticeRebuild(change);
+    const practiced = activeRebuild ? undefined : found;
+    const fix = declarationsOf(record, change).length > 0;
+    if (saved && practiced && !fix) savedShown = true;
+    const waitsKey =
+      practiced?.state === "waiting-base" && practiced.ahead ? keyOf(practiced.ahead) : null;
+    const state = activeRebuild ? "rebuilding" : countedState(practiced?.state);
+    const aheadKey = state && practiced?.ahead ? keyOf(practiced.ahead) : null;
+    const clashKey =
+      practiced?.state === "clashes-change" && practiced.ahead ? keyOf(practiced.ahead) : null;
+    const trying =
+      !practiced &&
+      !state &&
+      live?.trying?.taskId === change.taskId &&
+      live.trying.head === change.head;
+    const behind = after(change);
+    return {
+      ...taskOf(change.taskId, change.title),
+      at: change.at,
+      afterKey: behind ? keyOf(behind) : null,
+      fix,
+      ...(state ? { practice: state } : {}),
+      ...(aheadKey ? { practiceAheadKey: aheadKey } : {}),
+      ...(waitsKey ? { practiceWaitsKey: waitsKey } : {}),
+      ...(practiced?.state === "clashes" ? { practiceClashes: true } : {}),
+      ...(practiced?.state === "clashes-branch" && readings?.branch
+        ? { practiceClashesWith: readings.branch }
+        : {}),
+      ...(clashKey ? { practiceClashesKey: clashKey } : {}),
+      ...(practiced?.state === "moved" ? { practiceMoved: true } : {}),
+      ...(practiced?.state === "refused" && practiced.reason
+        ? { practiceRefused: practiced.reason }
+        : {}),
+      ...(trying ? { practiceTrying: true } : {}),
+      ...(waitsBatch && !practiced && !state ? { practiceWaitsBatch: true } : {}),
+    };
+  });
   return {
     repoId: repo.id,
     name: repo.name,
@@ -135,34 +197,20 @@ function repoView(
     place: sources.place(repo) ?? null,
     gap,
     nextBatchAt: nextBatchAt(record, gap ?? undefined) ?? null,
-    paused: record.paused?.at ?? null,
+    paused: pauseAfter(record, repo.batchAsks)?.at ?? null,
+    ...(starting && !open ? { starting: starting.at } : {}),
+    ...(failed
+      ? {
+          startFailed: {
+            at: failed.at,
+            reason: (failed.said && wordSaid(failed.said)) ?? failed.reason,
+          },
+        }
+      : {}),
     ...(practiceOnHeld ? { practiceOnHeld: true } : {}),
     ...(practiceOnTrial ? { practiceOnTrial: true } : {}),
-    // A version whose rebuild stands waits for its rebuilt version in no batch: it reads as left out.
-    line: waitingLine.map((change) => {
-      const practiced = practice?.entries.find(
-        (entry) => entry.taskId === change.taskId && entry.head === change.head,
-      );
-      const activeRebuild = !practiced ? activePracticeRebuild(change) : undefined;
-      const waitsKey =
-        practiced?.state === "waiting-base" && practiced.ahead ? keyOf(practiced.ahead) : null;
-      const state =
-        practiced?.state === "waiting-base" || practiced?.state === "clashes"
-          ? undefined
-          : (practiced?.state ?? (activeRebuild ? "rebuilding" : undefined));
-      const aheadKey = state && practiced?.ahead ? keyOf(practiced.ahead) : null;
-      return {
-        ...taskOf(change.taskId, change.title),
-        at: change.at,
-        afterKey: change.after ? keyOf(change.after) : null,
-        fix: declarationsOf(record, change).length > 0,
-        ...(state ? { practice: state } : {}),
-        ...(aheadKey ? { practiceAheadKey: aheadKey } : {}),
-        ...(waitsKey ? { practiceWaitsKey: waitsKey } : {}),
-        ...(practiced?.state === "clashes" ? { practiceClashes: true } : {}),
-        ...(waitsBatch && !practiced && !state ? { practiceWaitsBatch: true } : {}),
-      };
-    }),
+    ...(saved && savedShown ? { practiceAt: saved.at } : {}),
+    line,
     open: open
       ? {
           number: open.number ?? null,
@@ -176,6 +224,7 @@ function repoView(
                 at: open.hold.at,
                 checks: open.hold.checks,
                 detail: open.hold.detail ?? null,
+                ...(open.hold.unconfirmed ? { unconfirmed: true as const } : {}),
               }
             : null,
           queued: open.queued === open.head,
@@ -192,6 +241,15 @@ function repoView(
                 })),
               }
             : {}),
+          ...(merging
+            ? {
+                merging: {
+                  since: merging.since,
+                  tries: merging.tries ?? 0,
+                  said: merging.said ?? null,
+                },
+              }
+            : {}),
           checks: reading ?? null,
           repair: repairView(batchRepairOf(open, fixIds), sources, taskOf),
           awaitsFix: Boolean(record.repairSet?.awaits),
@@ -199,7 +257,7 @@ function repoView(
           ...(record.repairSet?.passed?.head === open.head
             ? { passedChecks: record.repairSet.passed.checks }
             : {}),
-          fixJoins: Boolean(open.hold) && awaitedJoins(record),
+          fixJoins: fixJoinsNext(record),
           checkingFix:
             trial && !trial.failed ? taskOf(trial.task, trial.members.at(-1)?.title) : null,
           fixRun: trial
@@ -256,6 +314,13 @@ function repoView(
       members: batch.members.map((member) => taskOf(member.taskId, member.title)),
     })),
   };
+}
+
+/** The states `practice` names on a waiting change; every other state has a field of its own. */
+function countedState(state: string | undefined) {
+  return state === "fits" || state === "rebuilding" || state === "waiting-repair"
+    ? state
+    : undefined;
 }
 
 /**

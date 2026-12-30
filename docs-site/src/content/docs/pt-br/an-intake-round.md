@@ -1,23 +1,4 @@
 ---
-source:
-  start:
-    "0dc910d2444e7f37"
-  "#start-a-round-on-a-schedule":
-    "007c29018e1e6e12"
-  "#the-crewmate-that-reads":
-    "9e770d9d9cdd5198"
-  "#let-plain-replies-go-without-your-click":
-    "9e666e907a14bfe9"
-  "#answer-offers-to-start-work-once":
-    "6d6e59e7a39a33ac"
-  "#what-still-waits-for-you":
-    "4bb662c9b91303be"
-  "#see-what-went-out":
-    "8c6b4bffce165db3"
-  "#stop-it":
-    "07deda20b6680a49"
-  "#next":
-    "889af31b9411279d"
 title: Uma rodada de recepção
 description: Faça sua tripulação ler as novas issues e solicitações de pull de um projeto em um horário, rascunhar as respostas e publicar as simples sob uma diretriz nas suas próprias palavras.
 ---
@@ -51,12 +32,12 @@ Uma resposta pode sair sem cartão quando você disse, nas suas próprias palavr
    Por exemplo: “As tarefas de envio da rodada de recepção podem publicar respostas que sigam claramente o nosso método de recepção, e nada mais; tudo o que for estranho ou ambíguo espera o meu clique.”
 2. No seu método, peça ao seu imediato que inicie uma tarefa própria para cada resposta rascunhada, que a publique e não leia nenhum texto dos desconhecidos.
 3. Quando uma resposta é claramente uma que a sua diretriz cobre, o tripulante dessa tarefa a publica uma vez, sem cartão, citando a sua diretriz.
-   Uma resposta que ele ache estranha, ou que a sua diretriz não cubra, espera o seu clique em um cartão.
+   Uma resposta que ele ache estranha, ou que a sua diretriz não cubra, espera o seu clique no cartão de aprovação do Infinitary.
 
 O Infinitary só verifica se a sua diretriz ainda vale: as palavras atuais dela foram ouvidas de você, e ela não foi desativada.
 Se uma resposta é uma que as suas palavras permitem, quem julga é o seu tripulante.
 Um sim que você já deu em um cartão para o mesmo trabalho deixa uma resposta sair do mesmo jeito.
-Se você já aprovou o mesmo tipo de resposta antes, o cartão dela também pode oferecer **Sim, e tornar permanente**.
+Se você já aprovou o mesmo tipo de resposta antes, o cartão de aprovação dela também pode oferecer **Sim, e tornar permanente**.
 Esse botão envia a resposta e pede ao seu imediato que guarde as palavras abaixo dele como uma diretriz do projeto, para que respostas futuras que elas cobrem sigam sem cartão.
 Veja [Quem segue uma diretriz](/pt-br/knowledge/#who-follows-a-direction).
 

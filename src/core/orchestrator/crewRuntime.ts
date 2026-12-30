@@ -2,9 +2,11 @@ import type { AttachmentRef, SentFile } from "@shared/attachments";
 import type { CutOff } from "@shared/authFailure";
 import type { KeptValidationInput } from "@shared/liveValidation";
 import type { Slot } from "@shared/modelSlots";
+import type { SpentHold } from "@shared/modelSwitch";
 import type { InterruptEventData, SteerEventData } from "@shared/provenance";
 import { type AppToolWordsMode, withAppToolWords } from "../axi/appToolWords";
 import type { OrderTooLongError } from "../connection/orderFrame";
+import type { CrewFolders } from "../prompts/crewGuides";
 import type { OpenReads } from "../session/openReads";
 import type { BackgroundJobName, ModelSession } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -67,11 +69,14 @@ export type LaneHold =
   | { kind: "move-cancel" }
   | { kind: "hand-over" }
   | { kind: "model"; cause: ModelWaitCause }
-  | { kind: "account"; model?: string }
+  | { kind: "account"; model?: string; limit?: string }
   | { kind: "update" }
+  /** Its computer, or that computer's catching up with the builder a review reads (`ReviewReads.awaitsBuilder`). */
   | { kind: "out-of-reach" }
   /** Its computer waits for its person's yes (docs/managed-policy.md, "A yes on this computer"). */
-  | { kind: "local-yes"; computer: string };
+  | { kind: "local-yes"; computer: string }
+  /** Its computer's own work hours ended and no computer inside its hours can take it (`WorkShape.hours_watch`). */
+  | { kind: "hours"; computer: string };
 
 /** Who issued a steer, how it arrived, and the decision behind it (R2 capture). */
 export type SteerSource = {
@@ -120,6 +125,15 @@ export const SUPERVISOR_STEER: SteerSource = {
  * rather than holding the quit.
  */
 export const QUIT_SETTLE_MS = 2_000;
+
+/**
+ * How long the retention purge waits for the sessions it let go of to close
+ * before it removes their tasks' folders (`removePurgedFolders`): a session
+ * closes once its client has exited and its record's last copy has landed.
+ * A slower session's folder goes once it closes, so the person's press
+ * waits no longer than this.
+ */
+export const PURGE_SETTLE_MS = 10_000;
 
 /** What placement reads of a task, or of one about to exist (docs/helper.md, "Runs on"). */
 export type PlacementRecord = {
@@ -173,16 +187,41 @@ export type MoveAsk = {
    * for this task: a crash hold stays (`InboxStore.movedProvider`).
    */
   keepCrashHold?: true;
+  /**
+   * Carry the task on at its own level where it runs (docs/task-record.md,
+   * "Carrying on at the same level"): another account serving its model
+   * with room first, else its own shape routed again, refused when that
+   * serves below the level its newest routing row served. Names no model or
+   * level of its own.
+   */
+  carryOn?: true;
+  /**
+   * The move off a model its account kept refusing (`CrewRenewals.unstick`):
+   * the app's pick with the current provider left out, as any unnamed move,
+   * and when nothing there can take the task, the pick among that provider's
+   * other models the account has not refused (docs/inbox.md, "Stuck at its
+   * provider"). Names no model or level of its own.
+   */
+  offRefused?: true;
+  /** The spent allowance that held the task as a carry-on was asked, which the move's lines name. */
+  ranOut?: SpentHold;
 };
 
 export type MoveTarget = {
   model: { provider: string; id: string };
   accountId?: string;
   thinkingLevel: NonNullable<CrewmateSpec["thinkingLevel"]>;
+  /** One offered rung lower for Quick care, as a reopen asks it (`reopenedOn`). */
+  quick?: true;
   providerName: string;
   /** Open a new conversation instead of resuming the prior session token. */
   fresh?: true;
 };
+
+/** Whether the running turn leaves its task as it was: it reads a quiet look or a priority notice, and no row that moves it (`leavesTaskAsItWas`). */
+export function isQuietTurn(task: Pick<TaskRuntime, "quietLook" | "priorityTurn">): boolean {
+  return task.quietLook !== undefined || task.priorityTurn === true;
+}
 
 /**
  * Runs `work` in the words the task's open conversation names the app's
@@ -238,6 +277,13 @@ export type TaskRuntime = {
   /** What `explicitReport` declared about whose turn follows it (FI3-435). */
   explicitDeclared?: ReportDeclaration;
   /**
+   * The review verdict its crewmate knew at its newest report call (`Reviews.verdictHeard`): each
+   * call sets it, and it is read only for a turn that made one, so no turn has to clear it.
+   */
+  explicitHeard?: number;
+  /** The number of its newest report call (`TaskTurns.reportCallsMade`), read as `explicitHeard` is. */
+  explicitCall?: number;
+  /**
    * The relay this turn already woke the first mate for, when its report
    * was made (INF-3926's finding 2): the request, the report it rode, when,
    * and how many filings and withdrawals the turn had then. The turn's end
@@ -257,6 +303,16 @@ export type TaskRuntime = {
    * restart forgets it until the next report.
    */
   committed?: CommittedVersion;
+  /**
+   * Its newest report said its work still runs (`workStillRuns`): it named
+   * a check-back, or it was a turn's closing text while a row 3 witness
+   * moved (`ReportSorting.noteWorkRuns`). Set when a report call counts,
+   * before any relay wakes the first mate, and again at the turn's end, so
+   * the crew status names a Careful review owed at `committed` as not due
+   * until a report without either, as row 0e reads it (INF-11989). Kept in
+   * memory only, like `committed`.
+   */
+  workRuns?: boolean;
   /** The typed review this turn's report recorded (INF-1875): a reviewer's verdict, read at the turn's end. */
   turnReview?: Extract<KeptValidationInput, { kind: "review" }>;
   /** The phase owner carries input from preparation through its one exit. */
@@ -266,10 +322,9 @@ export type TaskRuntime = {
   /**
    * The follow-ups this turn filed (cards/tasks/agents P0, WI-4): a filing
    * is a row, a link and a feed line, never a wake of its own; the report
-   * wake that ends the turn names them, and the list clears with it. A
-   * program the turn started is named as one (`program`).
+   * wake that ends the turn names them, and the list clears with it.
    */
-  filedThisTurn: { key: string; title: string; blocks: boolean; program?: boolean }[];
+  filedThisTurn: FiledThisTurn[];
   /**
    * The decisions its crewmate withdrew itself this turn (INF-2828): the
    * captain chose none of their actions, and the report wake that ends
@@ -285,6 +340,8 @@ export type TaskRuntime = {
   clientLetGo?: true;
   /** When its last turn ended: a turn can settle well after its last event. */
   turnEndedAt?: number;
+  /** The commit someone else put on its clone's branch in the project that its timeline named last. */
+  branchApartAt?: string;
   /**
    * When its model last answered in this runtime: a word or a tool call it
    * streamed, which only an answering provider sends. The still-down wake
@@ -356,11 +413,22 @@ export type TaskRuntime = {
    */
   lastRequestStartedAt?: number;
   /**
-   * The running turn is a quiet look (`quietLook.ts`): the lane row that
-   * started it, which the ledger marks its requests with. Cleared when the
-   * turn ends, or when a report or another row makes it an ordinary turn.
+   * The running turn is a quiet look (`quietLook.ts`): the look's own lane
+   * row, which the ledger marks its requests with. Cleared when the
+   * turn ends, or when a report or a row that moves the task makes it an ordinary turn.
    */
   quietLook?: number;
+  /**
+   * A command that recorded the task's short story as its report
+   * (`reportFromStory`) ended between turns, and the turn that hears its end
+   * is still to come: that turn's closing words are no second report.
+   */
+  storyReported?: true;
+  /**
+   * The running turn reads a priority notice (`priorityNotice.ts`) and no row
+   * that moves the task, so it leaves the task as it was, as a look does. Cleared as `quietLook` is.
+   */
+  priorityTurn?: true;
   /**
    * The turns in a row an interrupt ended after their quiet check, until
    * the crewmate is at work again: the next quiet wake names them.
@@ -380,6 +448,23 @@ export type TaskRuntime = {
   heldAssignment?: HeldDirections;
   heldPending?: HeldDirections;
   /**
+   * The paragraph naming the captain's computers this conversation holds,
+   * held the same way (`computersNoteFor`): a turn sends it again whole only
+   * when the list changed, or the conversation never read it, started over
+   * or folded.
+   */
+  heldComputers?: HeldDirections;
+  /** The captain's time zone line this conversation holds, held the same way (`timeZoneNoteFor`). */
+  heldTimeZone?: HeldDirections;
+  /** The task's own folders this conversation holds, held the same way (`foldersNoteFor`). */
+  heldFolders?: HeldDirections;
+  /** The folders its newest open bound its tools to, which that line names. */
+  folders?: CrewFolders;
+  /** What its open conversation's newest crew request went at under Persistent (`timeBudgetNoteFor`). */
+  persistentSent?: "persistent" | "max";
+  /** Its open conversation's shell has the files command, which that paragraph names (`crewmateCopiesFiles`). */
+  copiesFiles?: boolean;
+  /**
    * What a reviewer conversation read of its assignment, held the same way
    * (INF-11899's plan, part b): once its session read it, a later turn of the
    * same conversation is served only what changed since (`renderReviewHandoff`).
@@ -390,6 +475,11 @@ export type TaskRuntime = {
   fold?: FoldToTell;
   /** The fold line steered into the running turn, which a turn's end never hands back as guidance. */
   foldSteer?: string;
+  /**
+   * A fold line went into the running turn after a fold Pi retries, and the
+   * crewmate has made no tool call since (`CrewSessions.hearFold`).
+   */
+  retryFoldSteered?: true;
   /**
    * The conversation a turn was last handed to: on a computer that cannot
    * say it folded, every later turn of it names a fold as possible.
@@ -412,6 +502,8 @@ export type TaskRuntime = {
   lastTurnCutOff?: CutOff;
   /** `lastTurnError` is the model's context limit, as the backend typed it. */
   lastTurnContextOverflow?: true;
+  /** `lastTurnError` is the system refusing to start its client for want of room (`ClientStartShortage`). */
+  lastTurnStartShortage?: true;
   /** `lastTurnError` is its computer's link refusing the prompt as longer than one frame. */
   lastTurnTooLong?: OrderTooLongError;
   /** The review assignment the last prompt carried, weighed again with a refused row. */
@@ -473,6 +565,17 @@ export type HandedInput = {
 };
 
 export type QueuedSteer = { inboxId: number; since: number; woken?: true };
+
+/** One task a turn filed, or a program it started (`program`), as its report's wake names it. */
+export type FiledThisTurn = {
+  key: string;
+  title: string;
+  blocks: boolean;
+  priority: number;
+  /** The first mate reads it unasked (`firstmateReadsFiling`). */
+  read: boolean;
+  program?: boolean;
+};
 
 export type RelayWoken = {
   request: string;

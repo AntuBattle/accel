@@ -12,7 +12,6 @@ import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
 import { ACTIONS } from "../../src/shared/actions";
 import { INBOX_WORDS } from "../../src/shared/integrations";
-import { KEPT_ITEM_PREFIX } from "../../src/shared/keptJobs";
 import { SECRETS_AREAS } from "../../src/shared/secrets";
 import { connectClient } from "../helpers/connectionClient";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -30,8 +29,8 @@ import {
 } from "./scenarios/askedWithoutEvidence";
 import { launchSecrets } from "./secretsHarness";
 import { settingsSection } from "./settings";
-import { expectNoCard, shownCard } from "./stack";
-import { focusOn, pressKey, pressKeyTakingFrame } from "./windowKeys";
+import { expectNoCard, showCard, shownCard } from "./stack";
+import { focusOn, pressKey } from "./windowKeys";
 
 /**
  * INF-5326's approved plan, piece 2 (the captain: everything a person can do
@@ -53,8 +52,8 @@ import { focusOn, pressKey, pressKeyTakingFrame } from "./windowKeys";
 
 const POINTER = "settings-pointer";
 const POINTER_FIXTURE = join(process.cwd(), "tests", "fixtures", "panel-cards", POINTER);
-/** What the pointer panel says when its call to open Secrets opened nothing. */
-const SECRETS_NOT_OPENED = "secrets not opened";
+/** A plugin's Settings section that no plugin in this launch adds, so no window here offers it. */
+const UNOFFERED = "time-tracker";
 
 /**
  * Counts the links this first mate's computer makes from here on: each one is
@@ -87,13 +86,14 @@ async function ask(page: Page, action: keyof typeof ACTIONS, value: unknown): Pr
 
 /**
  * The panel's call to point.openSettings, from the captain's keys in its frame;
- * Settings takes the window, and the frame with it, unless the call opens nothing.
+ * Settings takes the window, unless the call opens nothing, and the frame
+ * stays, folded away behind it (outside request #2080).
  */
-async function pointAt(page: Page, section: string, item: string, opens = true): Promise<Locator> {
+async function pointAt(page: Page, section: string, item: string): Promise<Locator> {
   const body = panelBody(page, POINTER);
   await body.locator("[data-pointer-item]").fill(item);
   const button = body.locator(`[data-pointer-open="${section}"]`);
-  await (opens ? pressKeyTakingFrame(button, "Enter") : pressKey(button, "Enter"));
+  await pressKey(button, "Enter");
   return body.locator("[data-pointer-said]");
 }
 
@@ -211,7 +211,7 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
 
     await test.step("a panel's point.openSettings opens another Secrets page by name", async () => {
       const other = SECRETS_AREAS[0].value;
-      // Settings takes the window and the panel draws afresh after it, so the place is the signal.
+      // Settings takes the window, so the place is the signal.
       await pointAt(page, "secrets", other);
       await onlyOpen(other);
       await leaveSettings(page);
@@ -302,22 +302,25 @@ test("the phone and kept-job cards, a panel's calls and the asked lines point at
         return joined;
       });
 
-    await test.step("the kept-job card opens Automation at its row, where only Forget takes it off", async () => {
+    await test.step("the kept-job card's Forget takes the job off the list, with one Activity line", async () => {
       const id = "task-9-s1";
-      const current = await page.evaluate(() => window.infinitary.automation.kept());
-      const offer = offeredCard("kept-job-forget", { id }, current);
+      const title = m.devicesPressForgetTitle({ job: "Weekly photo sync" });
       await ask(page, "kept-job-forget", { id });
-      const card = await handoverCard(page, offer);
-      await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
-      const row = settingsSection(page, "automation").locator(`[data-kept-job="${id}"]`);
-      // It arrives on the row's Check, the first of its own buttons, with Forget beside it.
-      await expect(row.locator("[data-kept-check]")).toBeFocused();
-      await expect(row.locator("[data-kept-forget]")).toBeVisible();
-      // Still kept: the card only opened the row. A reader of its own sees
-      // what the app wrote, since a `KeptJobs` answers from memory once read.
+      await showCard(page, title);
+      const card = shownCard(page, title);
+      // Asking alone forgets nothing.
       expect(new KeptJobs(keptFile).list().map((job) => job.label)).toEqual(["Weekly photo sync"]);
-      expect(offer.arrival).toEqual({ section: "automation", item: `${KEPT_ITEM_PREFIX}${id}` });
-      await leaveSettings(page);
+      await pressKey(
+        card.getByRole("button", { name: m.devicesPressForgetIt(), exact: true }),
+        "Enter",
+      );
+      // A reader of its own sees what the app wrote, since a `KeptJobs` answers from memory once read.
+      await expect.poll(() => new KeptJobs(keptFile).list()).toEqual([]);
+      const lines = (await page.evaluate(() => window.infinitary.feed.recent())).filter((line) =>
+        line.text.includes('Forgot the kept job "Weekly photo sync"'),
+      );
+      expect(lines).toHaveLength(1);
+      await expect(page.locator("[data-settings-column]")).toHaveCount(0);
     });
 
     const { repo } = await page.evaluate(() =>
@@ -325,7 +328,7 @@ test("the phone and kept-job cards, a panel's calls and the asked lines point at
     );
 
     await test.step("a panel's point.openSettings opens a project by key, a computer by id, and a section with an unknown item as it is", async () => {
-      // Settings takes the window and the panel draws afresh after it, so the place is the signal.
+      // Settings takes the window, so the place is the signal.
       await pointAt(page, "projects", "HAR");
       await expect(projectSettings(page, repo.id)).toBeVisible();
       await leaveSettings(page);
@@ -341,12 +344,11 @@ test("the phone and kept-job cards, a panel's calls and the asked lines point at
     });
 
     await test.step("a section this window does not offer opens nothing, from a panel or the first mate", async () => {
-      // Without protected storage this launch offers no Secrets.
-      await expect(await pointAt(page, "secrets", "history", false)).toHaveText(SECRETS_NOT_OPENED);
+      await expect(await pointAt(page, UNOFFERED, "today")).toHaveText(`${UNOFFERED} not opened`);
       await expect(settings).toHaveCount(0);
-      await ask(page, "show-settings", { section: "secrets", item: "history" });
+      await ask(page, "show-settings", { section: UNOFFERED, item: "today" });
       await expect(
-        feedLine(page, ACTIONS["show-settings"].done({ section: "secrets" })),
+        feedLine(page, ACTIONS["show-settings"].done({ section: UNOFFERED })),
       ).toBeVisible();
       await expect(settings).toHaveCount(0);
     });

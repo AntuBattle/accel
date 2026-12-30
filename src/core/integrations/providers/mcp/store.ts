@@ -1,7 +1,6 @@
-import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 import { forgeSignInStateSchema } from "@shared/forges";
 import { z } from "zod";
+import { readSaved, saveWhile, saveWhole } from "./savedFile";
 
 /**
  * The MCP servers the person added (docs/integrations.md, "Where it
@@ -22,6 +21,27 @@ const MCP_FILE = "mcp.json";
  */
 const NO_RESOURCES_FILE = "mcp-no-resources.json";
 const noResourcesSchema = z.object({ servers: z.array(z.string().min(1).max(48)) }).strict();
+/**
+ * The tools each server marks destructive (`destructiveHint`), by server id
+ * and the server's own tool name: a file of its own, as `NO_RESOURCES_FILE`
+ * is, so a build that does not know the mark still reads `mcp.json` whole.
+ * It is there only while some tool carries the mark. A missing or unreadable
+ * file marks none until the server's next listing marks them again; every
+ * yes binds the mark (`actionSignature`), so a yes kept while it was
+ * missing ends when it comes back. While it is missing, a tool no group or
+ * action press made known is unmarked and can follow a standing Changes
+ * rule (`groupFollows`), so `write` saves it before `mcp.json`. An older
+ * build's listing still saves a new tool without its mark, until this
+ * build lists the server again.
+ */
+const DESTRUCTIVE_FILE = "mcp-destructive.json";
+const destructiveSchema = z
+  .object({
+    servers: z.array(
+      z.object({ id: z.string().min(1).max(48), tools: z.array(z.string().min(1)) }).strict(),
+    ),
+  })
+  .strict();
 
 const toolSchema = z
   .object({
@@ -37,7 +57,13 @@ const toolSchema = z
     schema: z.record(z.string(), z.unknown()),
   })
   .strict();
-export type McpSavedTool = z.infer<typeof toolSchema>;
+export type McpSavedTool = z.infer<typeof toolSchema> & {
+  /**
+   * The server marked it destructive (`destructiveHint`) and not read-only.
+   * Kept in `DESTRUCTIVE_FILE`, never in `mcp.json`.
+   */
+  destructive?: true;
+};
 
 const resourceSchema = z
   .object({ uri: z.string().min(1), name: z.string(), title: z.string().optional() })
@@ -58,7 +84,8 @@ const serverSchema = z
     subscribe: z.boolean(),
   })
   .strict();
-export type McpSavedServer = z.infer<typeof serverSchema> & {
+export type McpSavedServer = Omit<z.infer<typeof serverSchema>, "tools"> & {
+  tools: McpSavedTool[];
   /**
    * The server declares resources but lists none now, so its read of a
    * resource stays; absent whenever it lists one or declares none. Kept in
@@ -81,7 +108,7 @@ export class McpServerStore {
   read(): McpSavedServer[] | undefined {
     let raw: string;
     try {
-      raw = readFileSync(join(this.root, MCP_FILE), "utf8");
+      raw = readSaved(this.root, MCP_FILE);
     } catch (error) {
       return (error as NodeJS.ErrnoException).code === "ENOENT" ? [] : undefined;
     }
@@ -93,9 +120,19 @@ export class McpServerStore {
       return undefined;
     }
     const marked = this.readNoResources();
-    return servers.map((server) =>
-      marked.has(server.id) ? { ...server, noResources: true } : server,
-    );
+    const destructive = this.readDestructive();
+    return servers.map((server) => {
+      const tools = destructive.get(server.id);
+      const read = tools
+        ? {
+            ...server,
+            tools: server.tools.map((tool) =>
+              tools.has(tool.tool) ? { ...tool, destructive: true as const } : tool,
+            ),
+          }
+        : server;
+      return marked.has(server.id) ? { ...read, noResources: true } : read;
+    });
   }
 
   /**
@@ -106,33 +143,49 @@ export class McpServerStore {
    */
   private readNoResources(): Set<string> {
     try {
-      const raw = readFileSync(join(this.root, NO_RESOURCES_FILE), "utf8");
+      const raw = readSaved(this.root, NO_RESOURCES_FILE);
       return new Set(noResourcesSchema.parse(JSON.parse(raw)).servers);
     } catch {
       return new Set();
     }
   }
 
-  /**
-   * Write `mcp.json` whole, then the mark file (or remove it when nothing is
-   * marked), each never readable by anyone else even mid-write. The two are
-   * not written as one: a stop between them leaves an earlier mark file,
-   * which the next listing writes again.
-   */
-  write(servers: readonly McpSavedServer[]): void {
-    mkdirSync(this.root, { recursive: true, mode: 0o700 });
-    const marked = servers.filter((server) => server.noResources).map((server) => server.id);
-    const kept = servers.map(({ noResources: _mark, ...server }) => server);
-    this.writeWhole(MCP_FILE, { servers: kept });
-    if (marked.length > 0) this.writeWhole(NO_RESOURCES_FILE, { servers: marked });
-    else rmSync(join(this.root, NO_RESOURCES_FILE), { force: true });
+  /** Each server's destructive tools by its own names; a missing or unreadable file marks none. */
+  private readDestructive(): Map<string, Set<string>> {
+    try {
+      const raw = readSaved(this.root, DESTRUCTIVE_FILE);
+      return new Map(
+        destructiveSchema
+          .parse(JSON.parse(raw))
+          .servers.map((server) => [server.id, new Set(server.tools)]),
+      );
+    } catch {
+      return new Map();
+    }
   }
 
-  private writeWhole(name: string, value: unknown): void {
-    const file = join(this.root, name);
-    const temp = `${file}.${process.pid}.tmp`;
-    writeFileSync(temp, `${JSON.stringify(value)}\n`, { mode: 0o600 });
-    renameSync(temp, file);
+  /**
+   * Write the destructive mark file, then `mcp.json` whole, then the
+   * no-resources mark file (or remove each mark file when nothing is
+   * marked), each never readable by anyone else even mid-write. They are not
+   * written as one: a stop between them leaves an earlier file, which the
+   * next listing writes again. The destructive marks go first, so a stop
+   * leaves a newly listed destructive tool marked, asking, never following
+   * a group's standing rule unmarked.
+   */
+  write(servers: readonly McpSavedServer[]): void {
+    const marked = servers.filter((server) => server.noResources).map((server) => server.id);
+    const destructive = servers.flatMap((server) => {
+      const tools = server.tools.filter((tool) => tool.destructive).map((tool) => tool.tool);
+      return tools.length > 0 ? [{ id: server.id, tools }] : [];
+    });
+    const kept = servers.map(({ noResources: _mark, ...server }) => ({
+      ...server,
+      tools: server.tools.map(({ destructive: _destructive, ...tool }) => tool),
+    }));
+    saveWhile(destructive.length > 0, this.root, DESTRUCTIVE_FILE, { servers: destructive });
+    saveWhole(this.root, MCP_FILE, { servers: kept });
+    saveWhile(marked.length > 0, this.root, NO_RESOURCES_FILE, { servers: marked });
   }
 }
 
@@ -156,7 +209,28 @@ const SIGN_INS_FILE = "mcp-sign-ins.json";
  * for an app the server registers itself.
  */
 const OWN_APPS_FILE = "mcp-sign-in-apps.json";
-const ownAppsSchema = z.object({ servers: z.array(z.string().min(1).max(48)) }).strict();
+const markedSchema = z.object({ servers: z.array(z.string().min(1).max(48)) }).strict();
+/**
+ * The sign-ins whose app's secret is kept as itself, by server id, where one
+ * shown with HTTP Basic was otherwise kept encoded with its id: a file of its
+ * own, as `OWN_APPS_FILE` is. A build that does not know it sends such a
+ * secret unencoded, is refused, and asks for the sign-in again.
+ */
+const RAW_KEYS_FILE = "mcp-sign-in-raw-keys.json";
+/**
+ * Who each sign-in is at its service, by server id, where the binding knows
+ * how to ask (X's @handle): a file of its own, as `OWN_APPS_FILE` is, so a
+ * build that does not know it still reads `SIGN_INS_FILE` whole. A missing
+ * or unreadable file names nobody, and the row shows no account.
+ */
+const ACCOUNTS_FILE = "mcp-sign-in-accounts.json";
+const accountsSchema = z
+  .object({
+    accounts: z.array(
+      z.object({ id: z.string().min(1).max(48), account: z.string().min(1).max(100) }).strict(),
+    ),
+  })
+  .strict();
 
 /**
  * The longest scope this file keeps. An older build rejects the whole file
@@ -197,6 +271,13 @@ export type McpSavedSignIn = z.infer<typeof signInSchema> & {
    * Kept in `OWN_APPS_FILE`, never in `SIGN_INS_FILE`.
    */
   ownApp?: true;
+  /** `clientKey` keeps the app's secret itself (`RAW_KEYS_FILE`), so the kept secret it came from can replace it. */
+  rawKey?: true;
+  /**
+   * Who signed in, as the service names them (X's @handle), read once at
+   * the sign-in. Kept in `ACCOUNTS_FILE`, never in `SIGN_INS_FILE`.
+   */
+  account?: string;
 };
 
 const UNREADABLE = "[integrations] the MCP sign-ins file could not be read; using none";
@@ -209,7 +290,7 @@ function withoutOverlongScope(value: unknown): unknown {
   return rest;
 }
 
-function storedSignIn(signIn: Omit<McpSavedSignIn, "ownApp">): Omit<McpSavedSignIn, "ownApp"> {
+function storedSignIn(signIn: z.infer<typeof signInSchema>): z.infer<typeof signInSchema> {
   if (signIn.scope === undefined || signIn.scope.length <= SCOPE_MAX) return signIn;
   const { scope: _over, ...rest } = signIn;
   return rest;
@@ -242,7 +323,7 @@ export class McpSignInStore {
     this.unread = [];
     let raw: string;
     try {
-      raw = readFileSync(join(this.root, SIGN_INS_FILE), "utf8");
+      raw = readSaved(this.root, SIGN_INS_FILE);
     } catch (error) {
       return (error as NodeJS.ErrnoException).code === "ENOENT" ? [] : undefined;
     }
@@ -281,14 +362,35 @@ export class McpSignInStore {
       console.warn(UNREADABLE);
       return undefined;
     }
-    const marked = this.readOwnApps();
-    return kept.map((signIn) => (marked.has(signIn.id) ? { ...signIn, ownApp: true } : signIn));
+    const marked = this.readMarked(OWN_APPS_FILE);
+    const rawKeys = this.readMarked(RAW_KEYS_FILE);
+    const accounts = this.readAccounts();
+    return kept.map((signIn) => {
+      const account = accounts.get(signIn.id);
+      return {
+        ...signIn,
+        ...(marked.has(signIn.id) ? { ownApp: true as const } : {}),
+        ...(rawKeys.has(signIn.id) ? { rawKey: true as const } : {}),
+        ...(account ? { account } : {}),
+      };
+    });
   }
 
-  private readOwnApps(): Set<string> {
+  private readAccounts(): Map<string, string> {
     try {
-      const raw = readFileSync(join(this.root, OWN_APPS_FILE), "utf8");
-      return new Set(ownAppsSchema.parse(JSON.parse(raw)).servers);
+      const raw = readSaved(this.root, ACCOUNTS_FILE);
+      return new Map(
+        accountsSchema.parse(JSON.parse(raw)).accounts.map((entry) => [entry.id, entry.account]),
+      );
+    } catch {
+      return new Map();
+    }
+  }
+
+  private readMarked(file: string): Set<string> {
+    try {
+      const raw = readSaved(this.root, file);
+      return new Set(markedSchema.parse(JSON.parse(raw)).servers);
     } catch {
       return new Set();
     }
@@ -300,22 +402,22 @@ export class McpSignInStore {
    * earlier mark file, which the next write replaces.
    */
   write(signIns: readonly McpSavedSignIn[]): void {
-    mkdirSync(this.root, { recursive: true, mode: 0o700 });
-    const marked = signIns.filter((signIn) => signIn.ownApp).map((signIn) => signIn.id);
-    this.writeWhole(SIGN_INS_FILE, {
+    const accounts = signIns.flatMap((signIn) =>
+      signIn.account ? [{ id: signIn.id, account: signIn.account }] : [],
+    );
+    saveWhole(this.root, SIGN_INS_FILE, {
       signIns: [
-        ...signIns.map(({ ownApp: _mark, ...signIn }) => storedSignIn(signIn)),
+        ...signIns.map(({ ownApp: _mark, rawKey: _raw, account: _account, ...signIn }) =>
+          storedSignIn(signIn),
+        ),
         ...this.unread,
       ],
     });
-    if (marked.length > 0) this.writeWhole(OWN_APPS_FILE, { servers: marked });
-    else rmSync(join(this.root, OWN_APPS_FILE), { force: true });
-  }
-
-  private writeWhole(name: string, value: unknown): void {
-    const file = join(this.root, name);
-    const temp = `${file}.${process.pid}.tmp`;
-    writeFileSync(temp, `${JSON.stringify(value)}\n`, { mode: 0o600 });
-    renameSync(temp, file);
+    for (const [file, marked] of [
+      [OWN_APPS_FILE, signIns.filter((signIn) => signIn.ownApp)],
+      [RAW_KEYS_FILE, signIns.filter((signIn) => signIn.rawKey)],
+    ] as const)
+      saveWhile(marked.length > 0, this.root, file, { servers: marked.map((signIn) => signIn.id) });
+    saveWhile(accounts.length > 0, this.root, ACCOUNTS_FILE, { accounts });
   }
 }

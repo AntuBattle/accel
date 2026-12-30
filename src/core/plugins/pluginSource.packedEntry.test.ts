@@ -34,7 +34,7 @@ describe("what npm pack --json says it packed", () => {
   });
 
   it("refuses output that is not npm's JSON", () => {
-    expect(packedEntry("npm error code E404")).toBeNull();
-    expect(packedEntry("[]")).toBeNull();
+    expect(packedEntry("npm error code E404")).toBeUndefined();
+    expect(packedEntry("[]")).toBeUndefined();
   });
 });

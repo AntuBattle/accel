@@ -15,8 +15,8 @@ name: linux-packages
 # INF-2834's chosen fix: no pull request starts it, since every push re-ran
 # every package check. A task requests it once, at its final version, as it
 # requests its edited journeys (docs/testing.md, "What a task branch
-# requests"); docs/linux-packages.md, "The checks", lists the files that call
-# for it.
+# requests"); scripts/linux-package-status.ts lists the files that call for it,
+# and a passing request marks its version.
 
 on:
   workflow_dispatch:
@@ -62,6 +62,12 @@ on:
           check their own download of the linux-packages-arm64 artifact against
           (.github/actions/linux-packages)
         value: ${{ jobs.build-arm64.outputs.sums }}
+      artifact_id:
+        description: The id of the linux-packages artifact, which a release's upload job fetches it by
+        value: ${{ jobs.build.outputs.artifact_id }}
+      artifact_id_arm64:
+        description: The id of the linux-packages-arm64 artifact, which a release's upload job fetches it by
+        value: ${{ jobs.build-arm64.outputs.artifact_id }}
 
 # Inside a release the packages belong to that run and are never cancelled
 # from outside it; otherwise a newer run of the same ref replaces an older.
@@ -87,9 +93,12 @@ jobs:
       group: ${{ format('batch-stop-{0}-{1}-linux-packages-build', github.run_id, github.run_attempt) }}
     outputs:
       version: ${{ steps.version.outputs.version }}
+      # The commit it packaged, for mark-the-change-proved.
+      commit: ${{ steps.version.outputs.commit }}
       # The list every check job compares its downloaded copy with, carried
       # here so that comparison never trusts a list from the same download.
       sums: ${{ steps.files.outputs.sums }}
+      artifact_id: ${{ steps.kept.outputs.artifact-id }}
     steps:
       # A by-hand request checks only a version a branch of this project holds
       # (docs/public-ci.md, "A check requested by hand"): GitHub hands out at
@@ -226,6 +235,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
         # Scope Node headers to this install, never to Electron rebuilds.
         env:
+          INFINITARY_PHONE_FILES: skip
           NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
       # A release's build carries the same diagnostics settings as its Mac
       # build (docs/sharing.md); a package made to try carries none.
@@ -304,7 +314,9 @@ jobs:
       - id: version
         env:
           RELEASE_VERSION: ${{ inputs.version }}
-        run: echo "version=${RELEASE_VERSION:-$(node -p 'require("./package.json").version')}" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "version=${RELEASE_VERSION:-$(node -p 'require("./package.json").version')}" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       # The AppImage tools, 7-Zip and fpm electron-builder downloads from
       # GitHub's release server, from the Actions cache (docs/testing.md,
       # "Downloads from GitHub's release server").
@@ -358,7 +370,8 @@ jobs:
             --deb "$(ls linux-packages/*.deb)" --out linux-packages
           (cd linux-packages && sha256sum *.deb *.rpm *.AppImage aur/PKGBUILD nix/package.nix > SHA256SUMS && cat SHA256SUMS)
           { echo 'sums<<SUMS'; cat linux-packages/SHA256SUMS; echo SUMS; } >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - id: kept
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: linux-packages
           path: linux-packages/
@@ -422,6 +435,8 @@ jobs:
             .github/actions/
             scripts/fetch-without-credential.sh
             scripts/linux-package-sums.ts
+            scripts/apt-next-mirror.sh
+            scripts/package-check-attempts.sh
       - name: Wait until GitHub takes the job's token
         if: ${{ !cancelled() && steps.tooling.outcome == 'failure' }}
         env:
@@ -441,6 +456,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
         # Scope Node headers to this install, never to Electron rebuilds.
         env:
+          INFINITARY_PHONE_FILES: skip
           NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
       # The packages, checked against the build's own SHA256SUMS before
       # anything installs them; a damaged copy is fetched once more
@@ -482,6 +498,21 @@ jobs:
           fi
       - if: matrix.system == 'nix'
         uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086
+      # The system's image comes filled from the Actions cache, with every
+      # package this check installs already in it, so the check reads no
+      # registry or mirror; the check's own docker run finds it here. The daily
+      # fill (check-images.yml) keeps it, and a run whose packaging files have
+      # no entry yet fills its own first, which only a run on main keeps
+      # (.github/actions/linux-check-image).
+      - name: Restore the system's filled image
+        if: matrix.image
+        timeout-minutes: 60
+        uses: ./.release-tooling/.github/actions/linux-check-image
+        with:
+          image: ${{ matrix.image }}
+          system: ${{ matrix.system }}
+          packages: ${{ runner.temp }}/linux-packages
+          tooling: .release-tooling
       # Xvfb writes its display's number to -displayfd once it takes clients,
       # so the wait for it needs no X client of its own.
       - name: Install, open and run a crew turn
@@ -515,7 +546,9 @@ jobs:
       group: ${{ format('batch-stop-{0}-{1}-linux-packages-build-arm64', github.run_id, github.run_attempt) }}
     outputs:
       version: ${{ steps.version.outputs.version }}
+      commit: ${{ steps.version.outputs.commit }}
       sums: ${{ steps.files.outputs.sums }}
+      artifact_id: ${{ steps.kept.outputs.artifact-id }}
     steps:
       - *requested-version-guard
       - id: checkout
@@ -556,6 +589,7 @@ jobs:
       - uses: ./.release-tooling/.github/actions/electron-download
       - run: pnpm install --frozen-lockfile
         env:
+          INFINITARY_PHONE_FILES: skip
           NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
       - run: pnpm build
         env:
@@ -578,7 +612,9 @@ jobs:
       - id: version
         env:
           RELEASE_VERSION: ${{ inputs.version }}
-        run: echo "version=${RELEASE_VERSION:-$(node -p 'require("./package.json").version')}" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "version=${RELEASE_VERSION:-$(node -p 'require("./package.json").version')}" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: ./.release-tooling/.github/actions/electron-builder-tools
       - name: Set up Go for built-in Tailscale helper
         uses: actions/setup-go@0aaccfd150d50ccaeb58ebd88d36e91967a5f35b
@@ -621,7 +657,8 @@ jobs:
             --deb "$(ls linux-packages/*.deb)" --out linux-packages
           (cd linux-packages && sha256sum *.deb *.rpm *.AppImage aur/PKGBUILD nix/package.nix > SHA256SUMS && cat SHA256SUMS)
           { echo 'sums<<SUMS'; cat linux-packages/SHA256SUMS; echo SUMS; } >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - id: kept
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: linux-packages-arm64
           path: linux-packages/
@@ -683,6 +720,7 @@ jobs:
       - uses: ./.release-tooling/.github/actions/electron-download
       - run: pnpm install --frozen-lockfile
         env:
+          INFINITARY_PHONE_FILES: skip
           NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
       - id: packages
         name: Fetch the Linux packages
@@ -710,6 +748,21 @@ jobs:
           fi
       - if: matrix.system == 'nix'
         uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086
+      # The system's image comes filled from the Actions cache, with every
+      # package this check installs already in it, so the check reads no
+      # registry or mirror; the check's own docker run finds it here. The daily
+      # fill (check-images.yml) keeps it, and a run whose packaging files have
+      # no entry yet fills its own first, which only a run on main keeps
+      # (.github/actions/linux-check-image).
+      - name: Restore the system's filled image
+        if: matrix.image
+        timeout-minutes: 60
+        uses: ./.release-tooling/.github/actions/linux-check-image
+        with:
+          image: ${{ matrix.image }}
+          system: ${{ matrix.system }}
+          packages: ${{ runner.temp }}/linux-packages
+          tooling: .release-tooling
       - name: Install, open and run a crew turn
         timeout-minutes: 30
         run: |
@@ -732,3 +785,29 @@ jobs:
             test-results/
           if-no-files-found: ignore
           retention-days: 14
+
+  # Once every package built and every install check passed, a request posts
+  # the branch check's status "Linux packages the change requests" success on
+  # its version (docs/testing/linux-package-status.md). Only when it
+  # packaged the version it ran on: its own workflow and actions come from that
+  # commit, so a request naming another ref proves neither. A release skips it.
+  mark-the-change-proved:
+    name: ${{ format('{0} · Mark the Linux packages passed', (inputs.trigger || 'Manual request')) }}
+    needs: [build, check, build-arm64, check-arm64]
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && github.workflow == 'linux-packages' && needs.build.result == 'success' && needs.check.result == 'success' && needs.build-arm64.result == 'success' && needs.check-arm64.result == 'success' && needs.build.outputs.commit == github.sha && needs.build-arm64.outputs.commit == github.sha }}
+    runs-on: ${{ fromJSON(vars.LINUX_QUEUES || '{}').light_gate || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
+    permissions:
+      statuses: write
+    steps:
+      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        with:
+          retries: 3
+          script: |
+            await github.rest.repos.createCommitStatus({
+              ...context.repo,
+              sha: context.sha,
+              state: 'success',
+              context: 'Linux packages the change requests',
+              description: `Run ${context.runId} passed every Linux package check`,
+              target_url: `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
+            });

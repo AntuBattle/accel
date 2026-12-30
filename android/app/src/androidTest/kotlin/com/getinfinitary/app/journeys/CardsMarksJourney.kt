@@ -42,7 +42,7 @@ class CardsMarksJourney : RevealingJourney() {
     private fun waitForCondition(timeout: Long, held: () -> Boolean): Boolean = device.wait(Condition<UiDevice, Boolean> { if (held()) true else null }, timeout) == true
 
     private fun markThePicture() {
-        reveal("the body's picture", By.text("Blue harbour survey"), By.desc("Blue harbour survey")).click()
+        reveal("the body's picture", By.text("Blue harbour survey"), By.desc("Blue harbour survey")).tapWhenStill()
         requireVisible(By.text("Card picture"), "the picture viewer")
         tap(By.res("picture-point"))
         val surface = requireVisible(By.res("mark-surface"), "the marking view").visibleBounds
@@ -57,9 +57,9 @@ class CardsMarksJourney : RevealingJourney() {
     }
 
     private fun noteTheMoment() {
-        reveal("the player's Play", By.text("Play")).click()
+        reveal("the player's Play", By.text("Play")).tapWhenStill()
         requireVisible(By.text("Pause"), "the recording plays in the card", 20_000L)
-        reveal("the player's Note", By.text("Note this moment")).click()
+        reveal("the player's Note", By.text("Note this moment")).tapWhenStill()
         requireVisible(By.res("mark-surface"), "the recording's frame, to mark", 20_000L)
         picture("3-marking-the-frame")
         val editor = requireVisible(By.res("note-comment"), "the note's editor for the moment")

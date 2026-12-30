@@ -16,6 +16,8 @@ import { pathToFileURL } from "node:url";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { cloneOrCopy } from "../scripts/clone-or-copy.ts";
 import { appExecutable } from "../src/main/appExecutable";
+import { longProcessList } from "./helpers/longProcessList";
+import { processTable } from "./helpers/processTable";
 import { scratchDir } from "./helpers/scratchDirs";
 
 /**
@@ -109,14 +111,28 @@ function running(pid: number): boolean {
   }
 }
 
-/** Every process started from the stand-in app's folder, its helpers included. */
+/** Node's default `maxBuffer` for a synchronous child's output, 1 MiB. */
+const CHILD_OUTPUT_BUFFER = 1024 * 1024;
+
+/**
+ * Every process started from the stand-in app's folder, its helpers included.
+ * pgrep prints only the processes whose command line names the folder: the
+ * whole list from `ps -axww` ran to 1,111,199 bytes on a busy Mac, past a
+ * child's default output buffer, and the cleanup ended on ENOBUFS. pgrep reads
+ * its pattern as an extended regular expression, so the path is escaped, and
+ * it never lists itself or its ancestors, this process among them.
+ */
 function standInProcesses(app: string): number[] {
-  const listed = execFileSync("/bin/ps", ["-axwwo", "pid=,command="], { encoding: "utf8" });
-  return listed
+  const pattern = app.replace(/[\\^$.|?*+()[\]{}]/g, "\\$&");
+  const listed = spawnSync("/usr/bin/pgrep", ["-f", pattern], { encoding: "utf8" });
+  if (listed.error) throw listed.error;
+  // pgrep exits 1 when no process matches, and 2 or 3 on an error of its own.
+  if (listed.status === 1) return [];
+  if (listed.status !== 0) throw new Error(`pgrep exited ${listed.status}: ${listed.stderr}`);
+  return listed.stdout
     .split("\n")
-    .filter((line) => line.includes(app))
-    .map((line) => Number.parseInt(line.trim(), 10))
-    .filter((pid) => Number.isInteger(pid) && pid !== process.pid);
+    .filter(Boolean)
+    .map((line) => Number.parseInt(line, 10));
 }
 
 describe.skipIf(process.platform !== "darwin")("the app's own executables on a Mac", () => {
@@ -408,6 +424,25 @@ describe.skipIf(process.platform !== "darwin")("the app's own executables on a M
         });
         // Every place that starts the app again names its main executable.
         expect(appExecutable(said.file, "darwin")).toBe(executable);
+      }
+    },
+    START_BUDGET_MS,
+  );
+
+  it(
+    "finds a running stand-in while the process list holds more than a child's default output buffer",
+    async () => {
+      const run = start(["run"]);
+      await reported(report, (line) => line.pid === run.pid && line.ready === true);
+      const list = await longProcessList();
+      try {
+        const listedBytes = processTable().reduce((bytes, row) => bytes + row.command.length, 0);
+        expect(listedBytes).toBeGreaterThan(CHILD_OUTPUT_BUFFER);
+        expect(standInProcesses(app)).toContain(run.pid);
+      } finally {
+        await list.end();
+        run.kill("SIGKILL");
+        await ended(run);
       }
     },
     START_BUDGET_MS,

@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import { readFileSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { HERE } from "@shared/deviceNames";
 import {
   type ClaudePlugin,
   type EnabledClaudePlugins,
@@ -20,7 +19,12 @@ export const PERSONAL_INSTRUCTION_FILES = [
   ".codex/AGENTS.md",
 ] as const;
 export const PERSONAL_FILE_BYTES = 128 * 1024;
-export type PersonalResourceDigests = { instructions: string | null; skills: string };
+/**
+ * `skills` is null when the project's own skill names, which leave a
+ * person's skill of the same name out, were read only in part: the digest
+ * would then say the skills changed when only the read did.
+ */
+export type PersonalResourceDigests = { instructions: string | null; skills: string | null };
 export type PersonalResources = {
   /** The instruction files read as one text: a single file as it is, several with each one's path above it. */
   instructions?: ProjectInstructions;
@@ -56,6 +60,24 @@ export async function personalPluginSource(
   return spec.personalRoot !== undefined
     ? { kept: true }
     : { enabled: await readEnabledClaudePlugins() };
+}
+
+/** The digests of a set worked out from `partial` project skill names. */
+export function digestsFrom(
+  digests: PersonalResourceDigests,
+  partial: boolean,
+): PersonalResourceDigests {
+  return partial ? { ...digests, skills: null } : digests;
+}
+
+/** Whether two sets differ as far as both were read. */
+export function personalResourcesChanged(
+  before: PersonalResourceDigests | undefined,
+  now: PersonalResourceDigests | undefined,
+): boolean {
+  if (!before || !now) return before !== now;
+  if (before.instructions !== now.instructions) return true;
+  return before.skills !== null && now.skills !== null && before.skills !== now.skills;
 }
 
 const sha = (text: string) => createHash("sha256").update(text).digest("hex");
@@ -196,7 +218,7 @@ export function personalPluginsText(plugins: readonly ClaudePlugin[]): string | 
 /** The accepted split ranking, including the workspace's own local authority. */
 export function personalInstructionsText(instructions: ProjectInstructions): string {
   return [
-    `Personal instructions from the user of ${HERE.this}:`,
+    "Personal instructions from the user you work for:",
     PERSONAL_RESOURCE_RULES,
     `<personal_instructions path=${JSON.stringify(instructions.path)}>\n${instructions.content}\n</personal_instructions>`,
   ].join("\n\n");

@@ -26,7 +26,8 @@ import { selectDevice } from "./deviceFixtures";
 import { cardBody } from "./frames";
 import type { LaunchedApp } from "./launch";
 import { feedLine } from "./rails";
-import { launchSecrets, type SecretsJourneyGlobal, secretsArea } from "./secretsHarness";
+import { joinByLink } from "./replacedPage";
+import { crewUse, launchSecrets, type SecretsJourneyGlobal, secretsArea } from "./secretsHarness";
 import { settingsSection } from "./settings";
 import { shownCard } from "./stack";
 import { focusOn, pressKey, runFromSearch } from "./windowKeys";
@@ -74,89 +75,88 @@ test("a window on another computer follows Secrets, reviews, cancels and ends us
   let air: LaunchedApp | undefined;
   try {
     await pro.app.evaluate(
-      async (_electron, { label, token }) => {
-        const fixture = (globalThis as SecretsJourneyGlobal).secretsJourney;
-        fixture.readProbe = { deliveries: 0, credentialMatched: true };
-        fixture.core.services.secrets.registerBroker(
-          fixture.httpBroker({
-            id: "calendar-window-proof",
-            label,
-            resolve: () => ({
-              url: "https://www.googleapis.com/calendar/v3/calendars/primary/events",
-              method: "GET",
-              credentials: {
-                access: {
-                  ref: "planning-calendar",
-                  delivery: { kind: "header", name: "authorization", prefix: "Bearer " },
+      (_electron, { label, token }) =>
+        (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(async (core) => {
+          const fixture = (globalThis as SecretsJourneyGlobal).secretsJourney;
+          fixture.readProbe = { deliveries: 0, credentialMatched: true };
+          core.services.secrets.registerBroker(
+            fixture.httpBroker({
+              id: "calendar-window-proof",
+              label,
+              resolve: () => ({
+                url: "https://www.googleapis.com/calendar/v3/calendars/primary/events",
+                method: "GET",
+                credentials: {
+                  access: {
+                    ref: "planning-calendar",
+                    delivery: { kind: "header", name: "authorization", prefix: "Bearer " },
+                  },
                 },
+                operation: "Read planning meetings",
+                read: true,
+                result: "Calendar response to the trusted owner only",
+              }),
+              send: async (_url, options) => {
+                const probe = fixture.readProbe;
+                if (!probe) throw new Error("No calendar proof was prepared.");
+                probe.deliveries += 1;
+                probe.credentialMatched &&=
+                  new Headers(options?.headers).get("authorization") === `Bearer ${token}`;
+                return new Response(JSON.stringify({ items: [] }));
               },
-              operation: "Read planning meetings",
-              read: true,
-              result: "Calendar response to the trusted owner only",
             }),
-            send: async (_url, options) => {
-              const probe = fixture.readProbe;
-              if (!probe) throw new Error("No calendar proof was prepared.");
-              probe.deliveries += 1;
-              probe.credentialMatched &&=
-                new Headers(options?.headers).get("authorization") === `Bearer ${token}`;
-              return new Response(JSON.stringify({ items: [] }));
-            },
-          }),
-        );
-        // A change to the calendar is no short read, so its card offers Always: a saved decision.
-        fixture.core.services.secrets.registerBroker(
-          fixture.httpBroker({
-            id: "calendar-window-always",
-            label,
-            resolve: () => ({
-              url: "https://www.googleapis.com/calendar/v3/calendars/primary/events",
-              method: "POST",
-              credentials: {
-                access: {
-                  ref: "planning-calendar",
-                  delivery: { kind: "header", name: "authorization", prefix: "Bearer " },
+          );
+          // A change to the calendar is no short read, so its card offers Always allow.
+          core.services.secrets.registerBroker(
+            fixture.httpBroker({
+              id: "calendar-window-always",
+              label,
+              resolve: () => ({
+                url: "https://www.googleapis.com/calendar/v3/calendars/primary/events",
+                method: "POST",
+                credentials: {
+                  access: {
+                    ref: "planning-calendar",
+                    delivery: { kind: "header", name: "authorization", prefix: "Bearer " },
+                  },
                 },
-              },
-              operation: "Add a planning meeting",
-              read: false,
-              result: "Calendar response to the trusted owner only",
+                operation: "Add a planning meeting",
+                read: false,
+                result: "Calendar response to the trusted owner only",
+              }),
+              send: async () => new Response(JSON.stringify({ id: "invented-meeting" })),
             }),
-            send: async () => new Response(JSON.stringify({ id: "invented-meeting" })),
-          }),
-        );
-      },
+          );
+        }),
       { label: CALENDAR, token: TOKEN },
     );
     const request = (id: string, broker = "calendar-window-proof") =>
       pro.app.evaluate(
-        async (_electron, { id, broker }) =>
-          (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.secrets.broker(
-            {
-              id,
-              reason: "Read the next planning meeting",
-              broker,
-              input: { calendar: "primary" },
-            },
-            "",
+        (_electron, { id, broker }) =>
+          (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(async (core) =>
+            core.services.secrets.broker(
+              {
+                id,
+                reason: "Read the next planning meeting",
+                broker,
+                input: { calendar: "primary" },
+              },
+              "",
+            ),
           ),
         { id, broker },
       );
     const homeView = () =>
-      pro.app.evaluate(
-        () =>
-          (
-            globalThis as SecretsJourneyGlobal
-          ).secretsJourney.core.services.secrets.view() as Promise<SecretsView>,
+      pro.app.evaluate(() =>
+        (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(
+          (core) => core.services.secrets.view() as Promise<SecretsView>,
+        ),
       );
     const invite = await pro.page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" }));
     // The same build as the first mate's, so no Update the app card takes either window's stage.
     air = await launchSecrets({ env: { INFINITARY_DEVICE_NAME: AIR } });
     const { page } = air;
-    // Joining starts the window over as the other Mac's, so the call is not awaited in it.
-    await page.evaluate((link) => {
-      void window.infinitary.devices.join(link);
-    }, invite.link);
+    await joinByLink(page, invite.link);
     // Joining starts the window over, which takes longer than one look.
     await expect(page.locator("[data-remote-control]")).toHaveAttribute(
       "data-remote-control",
@@ -188,16 +188,17 @@ test("a window on another computer follows Secrets, reviews, cancels and ends us
         (globalThis as SecretsJourneyGlobal).secretsJourney.canConfirm = true;
       });
       await pro.app.evaluate(
-        async (_electron, { label, token }) => {
-          await (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.secrets.put({
-            ref: "planning-calendar",
-            label,
-            value: token,
-            expectedVersion: 0,
-            expectedRevision: null,
-            environment: "",
-          });
-        },
+        (_electron, { label, token }) =>
+          (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(async (core) => {
+            await core.services.secrets.put({
+              ref: "planning-calendar",
+              label,
+              value: token,
+              expectedVersion: 0,
+              expectedRevision: null,
+              environment: "",
+            });
+          }),
         { label: CALENDAR, token: TOKEN },
       );
       await expect(rowOf(CALENDAR)).toBeVisible();
@@ -209,31 +210,37 @@ test("a window on another computer follows Secrets, reviews, cancels and ends us
       // A read that failed leaves the unavailable line; the next one that works takes it away.
       await page.keyboard.press("Escape");
       await expect(page.locator("[data-settings-column]")).toHaveCount(0);
-      await pro.app.evaluate(() => {
-        const secrets = (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.secrets;
-        const view = secrets.view;
-        (globalThis as { restoreSecretsView?: () => void }).restoreSecretsView = () => {
-          secrets.view = view;
-        };
-        secrets.view = async () => {
-          throw new Error("storage read failed");
-        };
-      });
+      await pro.app.evaluate(() =>
+        (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn((core) => {
+          const secrets = core.services.secrets;
+          const view = secrets.view;
+          (globalThis as { restoreSecretsView?: () => void }).restoreSecretsView = () => {
+            secrets.view = view;
+          };
+          secrets.view = async () => {
+            throw new Error("storage read failed");
+          };
+        }),
+      );
       await openSettingsOn(page);
       await expect(section.getByText(SECRETS_WORDS.unavailable, { exact: true })).toBeVisible();
       await pro.app.evaluate(() =>
         (globalThis as { restoreSecretsView?: () => void }).restoreSecretsView?.(),
       );
       await expect(rowOf(ADDED_AT_HOME)).toHaveCount(0);
-      await pro.app.evaluate(async (_electron, label) => {
-        await (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.secrets.put({
-          label,
-          value: "invented-release-signing-value",
-          expectedVersion: 0,
-          expectedRevision: null,
-          environment: "",
-        });
-      }, ADDED_AT_HOME);
+      await pro.app.evaluate(
+        (_electron, label) =>
+          (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(async (core) => {
+            await core.services.secrets.put({
+              label,
+              value: "invented-release-signing-value",
+              expectedVersion: 0,
+              expectedRevision: null,
+              environment: "",
+            });
+          }),
+        ADDED_AT_HOME,
+      );
       await expect(rowOf(ADDED_AT_HOME)).toBeVisible();
       await expect(section.getByText(SECRETS_WORDS.unavailable, { exact: true })).toHaveCount(0);
     });
@@ -306,26 +313,32 @@ test("a window on another computer follows Secrets, reviews, cancels and ends us
         exact: true,
       });
       // A failed Cancel keeps its line through a later read that works.
-      await pro.app.evaluate(() => {
-        const secrets = (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.secrets;
-        const action = secrets.action;
-        secrets.action = async () => {
-          secrets.action = action;
-          throw new Error("action failed");
-        };
-      });
+      await pro.app.evaluate(() =>
+        (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn((core) => {
+          const secrets = core.services.secrets;
+          const action = secrets.action;
+          secrets.action = async () => {
+            secrets.action = action;
+            throw new Error("action failed");
+          };
+        }),
+      );
       await pressKey(cancel, "Enter");
       const failed = section.getByText(SECRETS_WORDS.unavailable, { exact: true });
       await expect(failed).toBeVisible();
-      await pro.app.evaluate(async (_electron, label) => {
-        await (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.secrets.put({
-          label,
-          value: "invented-support-inbox-value",
-          expectedVersion: 0,
-          expectedRevision: null,
-          environment: "",
-        });
-      }, ADDED_WHILE_FAILING);
+      await pro.app.evaluate(
+        (_electron, label) =>
+          (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(async (core) => {
+            await core.services.secrets.put({
+              label,
+              value: "invented-support-inbox-value",
+              expectedVersion: 0,
+              expectedRevision: null,
+              environment: "",
+            });
+          }),
+        ADDED_WHILE_FAILING,
+      );
       await expect(rowOf(ADDED_WHILE_FAILING)).toBeVisible();
       await expect(failed).toBeVisible();
       await expect(waiting).toContainText(CALENDAR);
@@ -437,7 +450,7 @@ test("a window on another computer follows Secrets, reviews, cancels and ends us
       const confirmationsBefore = await pro.app.evaluate(
         () => (globalThis as SecretsJourneyGlobal).secretsJourney.confirmations,
       );
-      // A saved decision, from Always on the first mate's card.
+      // The key set to Always allowed, from Always allow on the first mate's card.
       const always = await request("window-saved-decision", "calendar-window-always");
       expect(always.state).toBe("waiting");
       await expect(cardBody(pro.page, title).locator("body")).toBeVisible();
@@ -446,7 +459,7 @@ test("a window on another computer follows Secrets, reviews, cancels and ends us
         shownCard(pro.page, title).getByRole("button", { name: SECRETS_WORDS.always, exact: true }),
         "Enter",
       );
-      await expect.poll(async () => (await homeView()).rules.length).toBe(1);
+      await expect.poll(async () => (await homeView()).alwaysAllowed?.length).toBe(1);
       // A phone that approves uses, set up on the first mate's computer with its code.
       const key = generateKeyPairSync("ec", { namedCurve: "prime256v1" })
         .publicKey.export({ format: "der", type: "spki" })
@@ -489,7 +502,7 @@ test("a window on another computer follows Secrets, reviews, cancels and ends us
         await expect.poll(async () => (await homeView()).devices.length).toBe(1);
         await pro.page.keyboard.press("Escape");
 
-        // The window: the phone's switch in Devices, and Remove and Stop approvals in Secrets.
+        // The window: the phone's switch in Devices; Crew use and Stop approvals in Secrets.
         await page.keyboard.press("Escape");
         await toDevices(page);
         await selectDevice(page, grant.deviceId);
@@ -498,10 +511,23 @@ test("a window on another computer follows Secrets, reviews, cancels and ends us
         await expect(switchOn(page)).toHaveAttribute("aria-description", there);
         await page.keyboard.press("Escape");
         await openSecrets(page);
-        await secretsArea(page, "decisions");
-        const remove = section.getByRole("button", { name: SECRETS_WORDS.remove, exact: true });
-        await expect(remove).toHaveAttribute("aria-disabled", "true");
-        await expect(remove).toHaveAttribute("aria-description", there);
+        const summary = rowOf(CALENDAR).locator("summary");
+        await focusOn(summary);
+        await pressKey(summary, "Enter");
+        // Both choices stay in sight, each saying why neither can change here.
+        await expect(crewUse(rowOf(CALENDAR), "allow")).toBeChecked();
+        for (const rule of ["ask", "allow"] as const) {
+          const choice = crewUse(rowOf(CALENDAR), rule);
+          await expect(choice).toBeVisible();
+          await expect(choice).toHaveAttribute("aria-disabled", "true");
+          await expect(choice).toHaveAttribute("aria-description", there);
+        }
+        await pressKey(summary, "Tab");
+        await expect(crewUse(rowOf(CALENDAR), "allow")).toBeFocused();
+        await expect(page.locator("[data-icon-label]")).toHaveText(there);
+        await page.keyboard.press("ArrowLeft");
+        await expect(crewUse(rowOf(CALENDAR), "allow")).toBeChecked();
+        await expect(rowOf(CALENDAR).locator("[data-secret-question]")).toHaveCount(0);
         await secretsArea(page, "phone");
         const stop = section
           .getByRole("region", { name: SECRETS_WORDS.devicesRegion })
@@ -542,9 +568,11 @@ test("a window on another computer follows Secrets, reviews, cancels and ends us
       expect(
         (
           await pro.app.evaluate(() =>
-            (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.secrets.action({
-              kind: "unlock",
-            }),
+            (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn((core) =>
+              core.services.secrets.action({
+                kind: "unlock",
+              }),
+            ),
           )
         ).availability,
       ).toBe("available");
@@ -566,6 +594,7 @@ test("a window on another computer follows Secrets, reviews, cancels and ends us
         { kind: "restore-recovery" },
         { kind: "start-over" },
         { kind: "save-rules", rules: [] },
+        { kind: "always-off", ref: entry.ref },
         { kind: "forget-device", device: PHONE.device },
         { kind: "ask-phone", paired: grant.deviceId },
         { kind: "cancel-phone", paired: grant.deviceId },
@@ -583,7 +612,7 @@ test("a window on another computer follows Secrets, reviews, cancels and ends us
       // The refused requests asked for no confirmation beyond the first mate's own two above.
       expect(fixture.confirmations).toBe(confirmationsBefore + 2);
       const after = await homeView();
-      expect(after.rules).toHaveLength(1);
+      expect(after.alwaysAllowed).toEqual([entry.ref]);
       expect(after.devices).toHaveLength(1);
     });
 
@@ -636,9 +665,7 @@ test("a window on another computer sets up and unlocks a GNOME Keyring there wit
     const invite = await pro.page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" }));
     air = await launchSecrets({ env: { INFINITARY_DEVICE_NAME: AIR } });
     const { page } = air;
-    await page.evaluate((link) => {
-      void window.infinitary.devices.join(link);
-    }, invite.link);
+    await joinByLink(page, invite.link);
     // Joining starts the window over, which takes longer than one look.
     await expect(page.locator("[data-remote-control]")).toHaveAttribute(
       "data-remote-control",
@@ -674,17 +701,19 @@ test("a window on another computer sets up and unlocks a GNOME Keyring there wit
     });
 
     await test.step("Unlock says so when the password is wrong, and opens with the right one", async () => {
-      await pro.app.evaluate(async () => {
-        const fixture = (globalThis as SecretsJourneyGlobal).secretsJourney;
-        await fixture.core.services.secrets.put({
-          label: "Deploy token",
-          value: "invented-deploy-token",
-          expectedVersion: 0,
-          expectedRevision: null,
-          environment: "",
-        });
-        fixture.custody.state = "locked";
-      });
+      await pro.app.evaluate(() =>
+        (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(async (core) => {
+          const fixture = (globalThis as SecretsJourneyGlobal).secretsJourney;
+          await core.services.secrets.put({
+            label: "Deploy token",
+            value: "invented-deploy-token",
+            expectedVersion: 0,
+            expectedRevision: null,
+            environment: "",
+          });
+          fixture.custody.state = "locked";
+        }),
+      );
       // The stand-in locks without a change notice, and the window may already have read Secrets
       // again on the save's own notice, before the lock; opening Settings reads the locked store.
       await page.keyboard.press("Escape");
@@ -753,9 +782,7 @@ test("a window on another computer shows Secrets needing recovery there, with St
     const invite = await pro.page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" }));
     air = await launchSecrets({ env: { INFINITARY_DEVICE_NAME: AIR } });
     const { page } = air;
-    await page.evaluate((link) => {
-      void window.infinitary.devices.join(link);
-    }, invite.link);
+    await joinByLink(page, invite.link);
     // Joining starts the window over, which takes longer than one look.
     await expect(page.locator("[data-remote-control]")).toHaveAttribute(
       "data-remote-control",
@@ -777,13 +804,10 @@ test("a window on another computer shows Secrets needing recovery there, with St
       m.settingsSecretsOnlyThere({ mac: PRO }),
     );
     const availability = () =>
-      pro.app.evaluate(
-        async () =>
-          (
-            (await (
-              globalThis as SecretsJourneyGlobal
-            ).secretsJourney.core.services.secrets.view()) as SecretsView
-          ).availability,
+      pro.app.evaluate(() =>
+        (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(
+          async (core) => ((await core.services.secrets.view()) as SecretsView).availability,
+        ),
       );
     const before = await availability();
     expect(["lost", "tampered"]).toContain(before);
@@ -814,9 +838,7 @@ test("a window whose first mate lacks the change shows Secrets with the line to 
     const invite = await pro.page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" }));
     air = await launchSecrets({ env: { INFINITARY_DEVICE_NAME: AIR } });
     const { page } = air;
-    await page.evaluate((link) => {
-      void window.infinitary.devices.join(link);
-    }, invite.link);
+    await joinByLink(page, invite.link);
     // Joining starts the window over, which takes longer than one look.
     await expect(page.locator("[data-remote-control]")).toHaveAttribute(
       "data-remote-control",
@@ -825,13 +847,15 @@ test("a window whose first mate lacks the change shows Secrets with the line to 
     );
     await pro.app.evaluate(() => {
       const fixture = globalThis as SecretsJourneyGlobal & { secretsReads?: number };
-      const secrets = fixture.secretsJourney.core.services.secrets;
-      const view = secrets.view.bind(secrets);
-      fixture.secretsReads = 0;
-      secrets.view = async (...args: Parameters<typeof view>) => {
-        fixture.secretsReads = (fixture.secretsReads ?? 0) + 1;
-        return view(...args);
-      };
+      return fixture.secretsJourney.onTurn((core) => {
+        const secrets = core.services.secrets;
+        const view = secrets.view.bind(secrets);
+        fixture.secretsReads = 0;
+        secrets.view = async (...args: Parameters<typeof view>) => {
+          fixture.secretsReads = (fixture.secretsReads ?? 0) + 1;
+          return view(...args);
+        };
+      });
     });
     await openSettingsOn(page);
     const section = settingsSection(page, "secrets");
@@ -866,21 +890,23 @@ test("a window on another computer reads Secrets again when its link returns", a
   let pro = await launchSecrets({ env: { INFINITARY_DEVICE_NAME: PRO } });
   let air: LaunchedApp | undefined;
   try {
-    await pro.app.evaluate(async (_electron, label) => {
-      await (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.secrets.put({
-        label,
-        value: "invented-calendar-value",
-        expectedVersion: 0,
-        expectedRevision: null,
-        environment: "",
-      });
-    }, CALENDAR);
+    await pro.app.evaluate(
+      (_electron, label) =>
+        (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(async (core) => {
+          await core.services.secrets.put({
+            label,
+            value: "invented-calendar-value",
+            expectedVersion: 0,
+            expectedRevision: null,
+            environment: "",
+          });
+        }),
+      CALENDAR,
+    );
     const invite = await pro.page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" }));
     air = await launchSecrets({ env: { INFINITARY_DEVICE_NAME: AIR } });
     const { page } = air;
-    await page.evaluate((link) => {
-      void window.infinitary.devices.join(link);
-    }, invite.link);
+    await joinByLink(page, invite.link);
     const control = page.locator("[data-remote-control]");
     // Joining starts the window over, which takes longer than one look.
     await expect(control).toHaveAttribute("data-remote-control", "in-reach", { timeout: 30_000 });

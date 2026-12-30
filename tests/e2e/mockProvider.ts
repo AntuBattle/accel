@@ -9,6 +9,8 @@ import { zstdDecompressSync } from "node:zlib";
 import type { ServedSegment } from "@shared/servedFrame";
 import { TASK_TITLE_MAX } from "@shared/taskTitle";
 import { cutText } from "@shared/textCut";
+import { SEAT_COMMAND_TOOL_NAME } from "../../src/core/axi/seatCommands";
+import { seatCommandWords } from "../../src/core/axi/seatRegistry";
 import { CORRECTION_QUESTION } from "../../src/core/decisions/correctionQuestion";
 import { ATTRIBUTING_TOOLS } from "../../src/core/orchestrator/askAttribution";
 import {
@@ -51,10 +53,14 @@ import {
   holdsSegment,
   latestServedTurn,
   providerMessages,
+  requestToolNames,
   type ServedTurn,
   scriptedResponseInput,
 } from "./providerRequest";
 import { starterFor } from "./starters";
+
+/** The token use the stand-in provider reports for every request it answers. */
+export const MOCK_USAGE = { prompt_tokens: 42, completion_tokens: 17, total_tokens: 59 };
 
 /**
  * A minimal OpenAI-completions-compatible server so e2e runs exercise the
@@ -356,6 +362,24 @@ function servedToolName(body: string, name: string): string {
   return name;
 }
 
+/**
+ * A scripted first mate call as the request serves it: while the request
+ * offers the command tool (docs/axi-commands.md, "The first mate's
+ * commands"), the app tool the script names goes out as that tool's command.
+ */
+function asServedToSeat(
+  body: string,
+  call: ScriptedCall,
+): Pick<ScriptedCall, "args"> & { name: string } {
+  const served = requestToolNames(body);
+  const offers = (name: string) =>
+    served.includes(name) || served.includes(`${CLAUDE_SEAT_TOOL_PREFIX}${name}`);
+  const words = seatCommandWords(call.name);
+  if (!words || offers(call.name) || !offers(SEAT_COMMAND_TOOL_NAME)) return call;
+  const input = JSON.stringify(call.args).replaceAll("'", "'\\''");
+  return { name: SEAT_COMMAND_TOOL_NAME, args: { command: `${words} --input '${input}'` } };
+}
+
 /** Work whose title carries this is sorted as a chore by the mock classifier. */
 export const CLASSIFY_CHORE_MARKER = "tidy the rivet gauge";
 export const MOCK_ANSWER_TITLE = "Mock answer";
@@ -566,7 +590,11 @@ export function settleNeedle(haystack: string, marker: string): string {
 }
 
 export async function startMockProvider(
-  options: { scenarios?: readonly Scenario[] } = {},
+  options: {
+    scenarios?: readonly Scenario[];
+    /** What the service counts a request's input as, for a conversation too long to send; undefined counts as usual. */
+    inputTokens?: (body: string) => number | undefined;
+  } = {},
 ): Promise<MockProviderServer> {
   const scenarios = (options.scenarios ?? []).map((start) => start());
   const replyCheckScenarios = (options.scenarios ?? []).flatMap((start, index) => {
@@ -658,7 +686,12 @@ export async function startMockProvider(
           body.lastIndexOf('"role": "user"'),
         );
         const latestUserTail = lastUserIndex >= 0 ? body.slice(lastUserIndex) : body;
-        const usage = { prompt_tokens: 42, completion_tokens: 17, total_tokens: 59 };
+        const counted = options.inputTokens?.(rawBody) ?? MOCK_USAGE.prompt_tokens;
+        const usage = {
+          ...MOCK_USAGE,
+          prompt_tokens: counted,
+          total_tokens: counted + MOCK_USAGE.completion_tokens,
+        };
         const hasToolResults =
           latestUserTail.includes('"tool_call_id"') ||
           latestUserTail.includes('"tool_use_id"') ||
@@ -676,9 +709,10 @@ export async function startMockProvider(
           // the prompt asks beside any wake (INF-11307); a spec's scripted
           // calls go as written.
           const calls = isFirstmate
-            ? asWritten || !captainAsk
-              ? scripted
-              : scripted.map((call) => namingAsk(call, captainAsk))
+            ? (asWritten || !captainAsk
+                ? scripted
+                : scripted.map((call) => namingAsk(call, captainAsk))
+              ).map((call) => asServedToSeat(rawBody, call))
             : scripted.map(withDeclaredRisk);
           if (responsesDialect) {
             beginResponsesStream(res, requestNumber);
@@ -1343,6 +1377,14 @@ export async function startMockProvider(
                   goal: mockSpawnGoal(title),
                   user_words: `${SPAWN_PROMPT_MARKER} ${title}`,
                   ...(bound ? { repo_id: bound[1] } : {}),
+                  // No scripted direction lets a change merge on its own as it
+                  // starts, so a spawn that does not ask who merges leaves its
+                  // merging to the project and its merge offer, which a project
+                  // that asks first with a heard direction requires
+                  // (START_DIRECTION_UNSET, src/core/prompts/startDirection.ts).
+                  ...(title.includes(AUTONOMY_ASK_MARKER)
+                    ? {}
+                    : { leave_merging_to_project: true }),
                   // A task that only answers, in its project (FI3-1571 piece 4).
                   ...(title.includes(WRITE_ASK_ANSWER_MARKER) ||
                   title.includes(UNSAFE_DATA_READER_MARKER) ||
@@ -1564,7 +1606,8 @@ export function newestOpenAsk(served: string): string | undefined {
  * rows in the in-turn state, after playing every served context in order. A
  * complete context lists every open message; a context of changes lists
  * only the rows that changed, replacing earlier rows by ask_id, and the ids
- * it removed. Each row is a table line (`<ask_id>,"<sent>",<state>`) or,
+ * it removed. A complete context after a fold lists them as open_ask_lines,
+ * newest first and without their times, which a later changed or removed row replaces. Each row is a table line (`<ask_id>,"<sent>",<state>`) or,
  * when a row carries a nested field such as `running`, a list item
  * (`- ask_id: ...` then `sent:` and `state:`). The encoder quotes an id that
  * reads as a number (all digits, or digits around one e), wherever it
@@ -1577,12 +1620,20 @@ export function inTurnOpenAsks(served: string): string[] {
     // A complete context lists every open message, or none by leaving the section out.
     if (/^delivery: "?complete/m.test(text) || /^removed_sections.*\bopen_asks\b/m.test(text))
       rows.clear();
-    const at = text.search(/^open_asks[[:]/m);
-    if (at < 0) continue;
-    const rest = text.slice(at).split("\n").slice(1);
+    const section = (name: string) => {
+      const at = text.search(new RegExp(`^${name}[[:]`, "m"));
+      if (at < 0) return [];
+      const lines = text.slice(at).split("\n").slice(1);
+      const end = lines.findIndex((line) => !/^\s/.test(line));
+      return end < 0 ? lines : lines.slice(0, end);
+    };
+    // Every line sorts before a row that has its time, and each before the line above it.
+    section("open_ask_lines").forEach((line, n) => {
+      const id = line.match(/^\s*"?([0-9a-f]{8})"?,/)?.[1];
+      if (id) rows.set(id, { sent: `0${9999 - n}`, inTurn: line.includes(IN_TURN) });
+    });
     let item: { sent: string; inTurn: boolean } | undefined;
-    for (const line of rest) {
-      if (!/^\s/.test(line)) break;
+    for (const line of section("open_asks")) {
       const removed = line.match(/^\s*removed\[\d+\]: (.*)$/);
       if (removed)
         for (const id of removed[1]?.split(",") ?? []) rows.delete(id.trim().replaceAll('"', ""));

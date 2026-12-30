@@ -1,11 +1,15 @@
 import type { CheckChangeInput } from "@shared/checkRepair";
 import { checkSnapshotSummary } from "@shared/checkSnapshot";
 import { CONTRIBUTION_MERGE_REFUSAL } from "@shared/contributions";
-import { contributorDisclosureLine } from "@shared/contributorDisclosure";
-import { changeNumberLabel, forgeOf } from "@shared/forge";
+import { changeNumberLabel, forgeOf, GITHUB_COM } from "@shared/forge";
+import { pullIsTheirs } from "@shared/forgeAccounts";
 import { changePageUrl } from "@shared/forgeKinds";
 import { fixedHoldWords, overridePasses } from "@shared/holds";
-import type { AbsentChecksDeclaration, MergeReview } from "@shared/mergeReview";
+import type {
+  AbsentChecksDeclaration,
+  AuthorCarefulRecord,
+  MergeReview,
+} from "@shared/mergeReview";
 import { resolvedWorkBranch } from "@shared/workingBranch";
 import { NEVER_SENT_AGAIN } from "@shared/writeAsk";
 import { appTool } from "../axi/appToolWords";
@@ -13,16 +17,17 @@ import {
   type Forge,
   ForgeBaseMoved,
   type ForgeChange,
-  ForgeError,
-  ForgeMergeUnconfirmed,
   type ForgePull,
-  ForgeWriteError,
-  forkStoryForge,
+  type ForgePullOptions,
   isForkReview,
   isSignInForgeFailure,
   isTransientForgeFailure,
+  whichIs,
 } from "../forge";
 import { wayToSend } from "../forge/mergeWays";
+import { readPipelineAttestation } from "../forge/pipelineAttestation";
+import { type MergeSend, sendMerge } from "../forge/sendMerge";
+import { mergeResult } from "../storage/mergeReceipt";
 import type { ChangeChecks } from "./changeChecks";
 import {
   type ChangeContext,
@@ -44,7 +49,6 @@ import {
   type MergeGuard,
   type MergeStop,
   MergeWithdrawn,
-  otherMerged,
   otherMergedFacts,
   type PrOutcome,
   readDecided,
@@ -54,7 +58,11 @@ import {
   UNDECIDED_REREAD_MS,
 } from "./changeMerge";
 import { MERGE_CHECKS_HOLD_REASON, standingAuthorization } from "./mergeAuthorization";
+import { guardedSend, mergedReceipt } from "./mergeHostState";
 import { approvalOwner } from "./mergeIssuerWords";
+import { reasonOf, withdrawnOutcome } from "./mergeOutcome";
+import { mergedPastRulesLine } from "./settleWords";
+import { samePull } from "./theirChange";
 import { mergesInOwnBatch, taskContributesUpstream } from "./workShape";
 
 /**
@@ -117,9 +125,27 @@ export class MergeReviews {
     if (!forge.pull) {
       return "Merge review refused: where this project lives has no pull requests to read.";
     }
-    const read = await this.openPull(located, number, `${origin.owner}/${origin.name}`);
+    // Someone else's Infinitary Careful record is read only where the app
+    // writes one, a github.com pull request's description (INF-1793); their
+    // story on any GitHub or GitLab.
+    const recorded = forge.kind === "github" && origin.host === GITHUB_COM;
+    const told =
+      this.options.theirStories && (forge.kind === "github" || forge.kind === "gitlab")
+        ? forge.kind
+        : undefined;
+    const read = await this.openPull(
+      located,
+      number,
+      `${origin.owner}/${origin.name}`,
+      undefined,
+      recorded || told ? { description: true } : undefined,
+    );
     if ("said" in read) return read.said;
     const { pull, branch } = read;
+    const authorRecord =
+      recorded && pull.description !== undefined
+        ? readPipelineAttestation(pull.description)
+        : undefined;
     let absentChecks: AbsentChecksDeclaration | undefined;
     if (absent) {
       const evidence = absent.evidence.trim();
@@ -129,6 +155,22 @@ export class MergeReviews {
       }
       absentChecks = { headSha: pull.headSha, evidence, localGate };
     }
+    const pullOf = { host: origin.host, owner: origin.owner, name: origin.name, number };
+    const held = this.options.forgeAccounts?.(origin.host) ?? [];
+    const story =
+      told && pull.description && pullIsTheirs(pull.author, origin.host, held)
+        ? await this.options.theirStories?.keep(record.id, {
+            description: pull.description,
+            host: told,
+            head: authorRecord?.head ?? pull.headSha,
+            earlier: (record.delivery?.mergeReviews ?? []).filter((other) =>
+              samePull(other, pullOf),
+            ),
+            ...(forge.attachments
+              ? { download: (url, max) => forge.attachments!.download(url, max) }
+              : {}),
+          })
+        : undefined;
     const batch = await this.joinsBatch(located, pull, `${origin.owner}/${origin.name}`);
     const review = reviewOf(
       forge,
@@ -139,6 +181,8 @@ export class MergeReviews {
         ...(located.elsewhere && located.repo ? { repoId: located.repo.id } : {}),
         ...(absentChecks ? { absentChecks } : {}),
         ...(batch ? { batch: true as const } : {}),
+        ...(authorRecord ? { authorRecord } : {}),
+        ...(story ? { authorStory: story.ref } : {}),
       },
     );
     this.context.select(record, review, pull.url ?? null);
@@ -148,6 +192,8 @@ export class MergeReviews {
       checks.text,
       `Merge review ${review.id} for ${changeNumberLabel(forge.kind, number)} at ${pull.headSha} into ${pull.base} on ${where}.`,
       selectedChangeWords(),
+      ...(recorded ? [authorRecordWords(authorRecord, pull.headSha)] : []),
+      ...(story ? [authorStoryWords(story.missing)] : []),
       ...(isForkReview(review)
         ? [
             `This change comes from a contributor's fork. Read its code before running it. Check out the reviewed commit unchanged, then ${appTool("prepare_change")} and ${appTool("open_change")} with presentation to publish the crew's story in a comment and the merged commit, keeping the contributor's description.`,
@@ -204,7 +250,8 @@ export class MergeReviews {
    * squash only, at the version the crewmate read. It is stored only when
    * something holds the pull request - a rule, or a failed check - and
    * GitHub says this sign-in may skip every rule set holding the default
-   * branch. The review names each rule and failed check; nothing is merged.
+   * branch. The review names each rule it skips, each rule set the sign-in
+   * is exempt from, and each failed check; nothing is merged.
    */
   async prepareSkipReview(
     taskId: string,
@@ -242,7 +289,7 @@ export class MergeReviews {
     const { pull, branch } = opened;
     const read = await this.merges.skipState(taskId, forge, pull, projectOf(located));
     if (!read.ok) return `Merge review refused: ${read.text}`;
-    const { rules, failedChecks } = read;
+    const { rules, failedChecks, exempt } = read;
     if (pull.readiness === "clean" && failedChecks.length === 0) {
       return `Merge review refused: nothing holds pull request ${number}: GitHub reports no rule or terminal failure to skip. Prepare an ordinary review with pull alone.`;
     }
@@ -251,20 +298,34 @@ export class MergeReviews {
       { host: origin.host, owner: origin.owner, name: origin.name },
       { ...pull, branch },
       this.context.now(),
-      { skips: { rules, failedChecks } },
+      { skips: { rules, failedChecks, ...(exempt.length ? { exempt } : {}) } },
     );
     this.context.select(record, review, pull.url ?? null);
     const checks = await this.checks.run(taskId, "crewmate");
     const where = forge.place ?? "GitHub";
+    // With no rule to skip, skipState has refused a pull request held
+    // otherwise, so its failed checks are all that hold it.
     return [
       checks.text,
-      `Merge review ${review.id} for #${number} at ${pull.headSha} into ${pull.base} on ${where}, skipping the branch rules.`,
+      rules.length
+        ? `Merge review ${review.id} for #${number} at ${pull.headSha} into ${pull.base} on ${where}, skipping the branch rules.`
+        : // i18n-exempt: served to the crewmate as check_change's answer
+          `Merge review ${review.id} for #${number} at ${pull.headSha} into ${pull.base} on ${where}, past its failed checks.`,
       "Your merge card merges it, its review naming this review.",
+      ...(exempt.length
+        ? [
+            // i18n-exempt: served to the crewmate as check_change's answer
+            `${where} says your sign-in is exempt from ${exempt.map((name) => `the rule set ${name}`).join(", ")}: ${where} applies none of ${exempt.length === 1 ? "its" : "their"} rules to it, so this merge skips none of them and ${where} records no bypass of ${exempt.length === 1 ? "that rule set" : "those rule sets"}. Your card says so, not that it skips them.`,
+          ]
+        : []),
       rules.length
         ? `It may skip these rules, each of which ${where} says your sign-in may skip: ${rules.map((rule) => `${rule.rule} (${rule.ruleset})`).join("; ")}.`
         : "No branch rule holds it.",
       failedChecks.length
-        ? `It merges with these checks failed: ${failedChecks.join(", ")}.`
+        ? rules.length
+          ? `It merges with these checks failed: ${failedChecks.join(", ")}.`
+          : // i18n-exempt: served to the crewmate as check_change's answer
+            `Only these failed checks hold it, which an ordinary merge waits on: ${failedChecks.join(", ")}.`
         : "No terminal check failures were reported.",
       "The merge card names this review; the app names each rule and failed check on the card. Only the captain's click on that card sends it, once, at this version; the who-merges setting and every other path never do. A new version needs a new review.",
     ].join("\n");
@@ -280,11 +341,12 @@ export class MergeReviews {
     number: number,
     project: string,
     head?: string,
+    options?: ForgePullOptions,
   ): Promise<{ pull: ForgePull; branch: string } | { said: string }> {
     const { forge } = located;
     let pull: ForgePull;
     try {
-      pull = await (forge.pull as NonNullable<Forge["pull"]>)(number);
+      pull = await (forge.pull as NonNullable<Forge["pull"]>)(number, options);
     } catch (caught) {
       if (isSignInForgeFailure(caught))
         return {
@@ -380,11 +442,7 @@ export class MergeReviews {
       return {
         ok: true,
         text: `Pull request #${review.number} was already merged at ${review.receipt.head}.`,
-        receipt: {
-          head: review.receipt.head,
-          ...(review.receipt.sha ? { sha: review.receipt.sha } : {}),
-          already: true,
-        },
+        receipt: mergeResult(review.receipt),
       };
     }
     if (review.skips) return this.mergeSkippingRules(taskId, review, guard);
@@ -402,16 +460,24 @@ export class MergeReviews {
 
   /**
    * The merge a review made, stored on it at the head it merged; answers the
-   * receipt. Every route a review merges by ends here.
+   * receipt. Every route a review merges by ends here. `by` is who sent a
+   * merge the app made, the captain's click or the app on its own, and is
+   * left out for one found already merged. `from` is where the branch stood
+   * before a merge that names it (`MergeAnswer.from`), kept only with `sha`.
+   * `newer` says the host put in a later push than the version the app
+   * sent, so the receipt says the merge was not approved
+   * (`MergeReview.receipt.approved`).
    */
   private storeReviewReceipt(
     taskId: string,
     reviewId: string,
     head: string,
     sha?: string,
-    by?: "captain",
-  ): { head: string; sha?: string } {
-    const receipt = { head, ...(sha ? { sha } : {}) };
+    by?: "captain" | "app",
+    from?: string,
+    newer?: boolean,
+  ): { head: string; sha?: string; from?: string } {
+    const receipt = { head, ...(sha ? { sha } : {}), ...(sha && from ? { from } : {}) };
     const record = this.options.tasks.get(taskId);
     const reviews = record?.delivery?.mergeReviews;
     if (!reviews) return receipt;
@@ -423,8 +489,10 @@ export class MergeReviews {
               receipt: {
                 head: receipt.head,
                 ...(receipt.sha ? { sha: receipt.sha } : {}),
+                ...(receipt.from ? { from: receipt.from } : {}),
                 at: this.context.now(),
-                ...(by ? { by } : {}),
+                ...(by === "captain" ? { by } : {}),
+                ...(by ? { approved: !newer } : {}),
               },
             }
           : item,
@@ -572,7 +640,7 @@ export class MergeReviews {
           return {
             ok: true,
             text: `${label} is already merged on GitHub.`,
-            receipt: { ...receipt, already: true },
+            receipt: mergeResult(receipt),
           };
         }
       }
@@ -602,9 +670,11 @@ export class MergeReviews {
     }
     // Marked before the send: whatever happens next, it is never sent twice.
     this.markSkipSent(taskId, review.id, {});
+    const merged = mergedPastRulesLine(label, place, Boolean(review.skips?.rules.length));
     const confirmed = (sha?: string): PrOutcome => ({
       ok: true,
-      text: `Merged ${label} on ${place}, skipping the branch rules.`,
+      text: `${merged.line}.`,
+      ...merged,
       receipt: this.storeReviewReceipt(taskId, review.id, review.headSha, sha, "captain"),
     });
     const unknown = async (why: string): Promise<PrOutcome> => {
@@ -784,12 +854,6 @@ export class MergeReviews {
     return { ok: true, forge, pull };
   }
 
-  /** Whether a repair the host accepted carried the kept approval of `review` to `head`. */
-  private carriedTo(taskId: string, review: MergeReview, head: string): boolean {
-    const kept = standingAuthorization(this.options.tasks.get(taskId)?.delivery);
-    return kept?.review?.id === review.id && kept.lineage.some((step) => step.toHead === head);
-  }
-
   /**
    * The captain's click on a merge card that names a review: the pull request it
    * names, read again by its number, sent once at the reviewed version (or
@@ -810,8 +874,7 @@ export class MergeReviews {
     if (
       isForkReview(review) &&
       guard &&
-      guard.head !== review.headSha &&
-      !this.carriedTo(taskId, review, guard.head)
+      guard.head !== this.context.carriedReview(taskId, review).headSha
     )
       return {
         ok: false,
@@ -824,7 +887,7 @@ export class MergeReviews {
       return {
         ok: false,
         text: BATCH_MERGE_WORDS.needsCard,
-        plain: BATCH_MERGE_WORDS.needsCardPlain,
+        ...reasonOf(BATCH_MERGE_WORDS.needsCardSaid),
       };
     const batched =
       review.batch && guard ? await this.merges.outsidePlace(taskId, review, guard) : undefined;
@@ -836,6 +899,7 @@ export class MergeReviews {
           review.id,
           guard?.head ?? review.headSha,
           batched.receipt?.sha,
+          "app",
         ),
       };
     if (batched) return batched;
@@ -880,17 +944,20 @@ export class MergeReviews {
               pull.headSha,
               candidate.headSha,
             );
-            const receipt = this.storeReviewReceipt(
+            const receipt = mergedReceipt(pull, guardedSend(guard));
+            this.storeReviewReceipt(
               taskId,
               review.id,
-              pull.headSha,
-              pull.mergedSha,
+              receipt.head,
+              receipt.sha,
+              receipt.already ? undefined : guard?.unattended ? "app" : "captain",
+              receipt.from,
             );
             return {
               ok: true,
               text: `${label} is already merged${located.forge.place ? ` on ${located.forge.place}` : ""}.${other.told}`,
               ...other.line,
-              receipt: { ...receipt, already: true },
+              receipt,
             };
           }
         }
@@ -918,29 +985,37 @@ export class MergeReviews {
       body: "",
     };
     // The receipt names the version that merged: on a host whose merge names
-    // no version, a push after the read may have gone in instead, and is told.
-    const merged = (sha?: string, head?: string): PrOutcome => {
-      const newer = otherMerged(candidate.headSha, head);
+    // no version, a push after the read may have gone in instead, and is told,
+    // and a range the merge names is kept only for the version the review read.
+    const merged = (sha?: string, head?: string, from?: string): PrOutcome => {
+      const receipt = mergeResult(
+        { head: head ?? candidate.headSha, sha, from },
+        { sent: candidate.headSha },
+        true,
+      );
+      this.storeReviewReceipt(
+        taskId,
+        review.id,
+        receipt.head,
+        receipt.sha,
+        guard?.unattended ? "app" : "captain",
+        receipt.from,
+        receipt.newer,
+      );
       const other = otherMergedFacts(forge.place, forge.label(change), head, candidate.headSha);
       return {
         ok: true,
         text: `Merged ${forge.label(change)}${forge.place ? ` on ${forge.place}` : ""}.${other.told}`,
         ...other.line,
-        receipt: this.storeReviewReceipt(
-          taskId,
-          review.id,
-          newer ?? candidate.headSha,
-          sha,
-          guard?.unattended ? undefined : "captain",
-        ),
+        receipt,
       };
     };
-    let dispatched = false;
+    let send: MergeSend | undefined;
     try {
       // The task's own pull request merges with its description, as the
       // finishing merge sends it.
       if (!isForkReview(review) && change.branch === this.options.tasks.get(taskId)?.branch) {
-        const own = await forge.changeFor(change.branch);
+        const own = await forge.changeFor(change.branch, whichIs(change));
         if (own && own.number === change.number) change = { ...change, body: own.body ?? "" };
       }
       const hasStory = this.options.tasks.delivery.changePresentation(
@@ -948,13 +1023,11 @@ export class MergeReviews {
         change.branch,
         change.number,
       );
-      // A moved story is republished here, so the region it rebuilds keeps
-      // the project's disclosure line (docs/forge.md, "Disclosing AI assistance").
       const located = this.context.locate(taskId, "check", review);
-      const disclosure = contributorDisclosureLine("said" in located ? undefined : located.repo);
+      const repo = "said" in located ? undefined : located.repo;
       const storyForge =
         isForkReview(review) && hasStory
-          ? forkStoryForge(forge, candidate, taskId, disclosure)
+          ? this.context.contributorForge(taskId, forge, candidate, repo)
           : forge;
       const storied = await this.merges.withPublishedStory(taskId, storyForge, change, guard);
       if ("held" in storied) return { ok: false, stop: "guidance", text: storied.held };
@@ -974,57 +1047,85 @@ export class MergeReviews {
       }
       // The merge the project allows, read where it lives before anything is sent.
       const way = await wayToSend(forge, change);
-      const leaving = atDispatch(
-        forge,
-        guard,
-        () => guard?.beforeDispatch(candidate.headSha),
-        () => {
-          dispatched = true;
-        },
-      );
-      const sent = leaving
-        ? await forge.putIn(change, candidate.headSha, way, leaving)
-        : await forge.putIn(change, candidate.headSha, way);
-      if (sent?.queued) return hostQueued(forge, change);
-      return merged(sent?.sha, sent?.mergedHead);
+      send = await sendMerge(forge, change, candidate.headSha, way, {
+        prepare: (sent) =>
+          atDispatch(forge, guard, () => guard?.beforeDispatch(candidate.headSha), sent),
+        markUnbound: guard?.markUnbound,
+        markUnconfirmed: guard?.markUnconfirmed,
+      });
+      if (send.kind === "queued") return hostQueued(forge, change);
+      if (send.kind === "merged")
+        return merged(send.answer.sha, send.answer.mergedHead, send.answer.from);
     } catch (caught) {
-      if (caught instanceof MergeWithdrawn)
-        return {
-          ok: false,
-          stop: caught.stop,
-          text: caught.message,
-        };
-      const message = caught instanceof Error ? caught.message : String(caught);
-      // A request the host says never left sent nothing, whatever was marked.
-      const sent = dispatched && !(caught instanceof ForgeError && caught.beforeSend);
-      const unbound = sent && caught instanceof ForgeWriteError && caught.outcome === "uncertain";
-      if (unbound) guard?.markUnbound?.();
-      const after = sent ? await forge.pull?.(review.number).catch(() => undefined) : undefined;
-      if (after?.merged && (after.headSha === candidate.headSha || forge.mergeNamesNoVersion))
-        return merged(after.mergedSha, after.headSha);
-      const refusal = guard
-        ? await this.merges.refusalStop(forge, guard, caught, message, taskId)
-        : /Head branch was modified/i.test(message)
-          ? "moved"
-          : undefined;
-      const stop = unbound
-        ? "outcome"
-        : guard
-          ? (refusal ??
-            (sent ? "outcome" : isTransientForgeFailure(caught) ? "transient" : undefined))
-          : refusal;
+      send = { kind: "refused", cause: caught, sent: false };
+    }
+    const sent = send.kind === "unconfirmed" || send.sent;
+    const after = sent ? await forge.pull?.(review.number).catch(() => undefined) : undefined;
+    if (after?.merged && (after.headSha === candidate.headSha || forge.mergeNamesNoVersion))
+      return merged(after.mergedSha, after.headSha, after.mergedFrom);
+    if (send.kind === "unconfirmed")
       return {
         ok: false,
-        text: `Cannot merge: ${message}`,
-        problem: message,
-        stop,
-        ...(caught instanceof ForgeMergeUnconfirmed && caught.mergeTask
-          ? { mergeTask: caught.mergeTask }
-          : {}),
-        ...(caught instanceof ForgeBaseMoved && (stop === undefined || stop === "computing")
-          ? { baseMoved: true }
-          : {}),
+        // i18n-exempt: served to the first mate in the merge answer, stays English
+        text: `Cannot merge: ${send.message}`,
+        problem: send.message,
+        stop: "outcome",
+        mergeTask: send.mergeTask,
       };
-    }
+    const caught = send.cause;
+    if (caught instanceof MergeWithdrawn)
+      return caught.held
+        ? withdrawnOutcome(caught.held)
+        : { ok: false, stop: caught.stop, text: caught.message, refusal: caught.refusal };
+    const message = caught instanceof Error ? caught.message : String(caught);
+    const refusal = guard
+      ? await this.merges.refusalStop(forge, guard, caught, message, taskId)
+      : /Head branch was modified/i.test(message)
+        ? "moved"
+        : undefined;
+    const stop = guard
+      ? (refusal ?? (sent ? "outcome" : isTransientForgeFailure(caught) ? "transient" : undefined))
+      : refusal;
+    return {
+      ok: false,
+      text: `Cannot merge: ${message}`,
+      problem: message,
+      stop,
+      ...(caught instanceof ForgeBaseMoved && (stop === undefined || stop === "computing")
+        ? { baseMoved: true }
+        : {}),
+    };
   }
+}
+
+/**
+ * What check_change's answer says of the Infinitary Careful record the pull
+ * request's description carried: the version it names and its live
+ * validation, or that it carried none. The record is its author's word,
+ * shown only on a merge card about someone else's pull request.
+ */
+/** The typed fact a crewmate learns of the author's story: that the card shows it, never its words. */
+function authorStoryWords(missing: number): string {
+  // i18n-exempt: served to the crewmate as check_change's answer
+  const pictures = missing
+    ? ` ${missing} of its pictures or recordings could not be fetched and show as words; naming the pull request again tries them again.`
+    : "";
+  // i18n-exempt: served to the crewmate as check_change's answer
+  return `Its description holds its author's own Accel story. The app draws it on your merge card in a closed fold, as the author's words it has not checked, so leave it out of your card and take none of it as checked.${pictures}`;
+}
+
+function authorRecordWords(record: AuthorCarefulRecord | undefined, head: string): string {
+  if (!record)
+    // i18n-exempt: served to the crewmate as check_change's answer
+    return "Its description carries no Accel Careful record.";
+  const live = record.liveValidation;
+  // i18n-exempt: served to the crewmate as check_change's answer
+  const counts = live
+    ? `, live validation ${live.verdict}, ${live.live} of ${live.total} live`
+    : "";
+  return record.head === head
+    ? // i18n-exempt: served to the crewmate as check_change's answer
+      `Its description carries its author's Accel Careful record for this version${counts}. A merge card shows it, as the author's word, only when someone else opened the pull request; it is no review of yours, sets no care and passes no hold.`
+    : // i18n-exempt: served to the crewmate as check_change's answer
+      `Its description carries its author's Accel Careful record for an earlier version, ${record.head}${counts}. A merge card shows it as passed at an earlier version only when someone else opened the pull request; it is no review of yours, sets no care and passes no hold.`;
 }

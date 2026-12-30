@@ -7,12 +7,14 @@ import {
 } from "../crewTranscript";
 import { crewCountsSchema } from "../events";
 import { feedLineSchema } from "../feed";
+import { secretAskSchema, shownSecretSchema } from "../hiddenSecrets";
 import { panelReadSchema } from "../panelSignIns";
 import {
   privateSiteChangeSchema,
   privateSiteSchema,
   privateSitesViewSchema,
 } from "../privateSites";
+import { taskAsksSchema } from "../taskAsks";
 import {
   savedSignInsViewSchema,
   TASK_BROWSER_ASK_ANSWERS,
@@ -23,18 +25,20 @@ import {
   taskBrowserPlacesSchema,
   taskBrowserReturnSchema,
   taskBrowserSizeSchema,
+  taskBrowserWatchSchema,
 } from "../taskBrowser";
-import { taskBoardReadSchema, taskBoardSchema, taskDetailSchema, taskViewSchema } from "../tasks";
+import {
+  foundTaskViewSchema,
+  TASK_KEYS_PER_READ,
+  taskBoardReadSchema,
+  taskBoardSchema,
+  taskDetailSchema,
+  taskSearchReadSchema,
+  taskViewSchema,
+} from "../tasks";
 import { type ChannelDeclaration, okSchema } from "./common";
 
 /** The feed, the crew's counts, the task board and records, and a task's browser. */
-/**
- * How many keys one exact-key lookup carries (`inf:tasks:keys`): a bound on
- * the request's size, well above the keys a window draws at once; a window
- * with more sends several.
- */
-export const TASK_KEYS_PER_READ = 500;
-
 export const taskChannels = {
   // `{ panel: true }` reads it as a panel or a card is handed it, each
   // Claude sign-in email written as its account's name (`panel-read-names.md`).
@@ -121,14 +125,26 @@ export const taskChannels = {
     request: z.tuple([z.string().min(1).max(64), z.string().min(1).max(512)]),
     response: crewPictureSchema.nullable(),
   },
-  // Closed work the board no longer lists, found by typed text (FI3-579
-  // piece 3): the Tasks filter's "earlier" group. Empty text finds nothing.
+  // The one hidden value a person's press asks for (docs/private-details.md,
+  // "Hidden secrets"), in the Crewmate tab or a saved report; null when it is
+  // no longer kept. The only read that answers with a secret's value.
+  "inf:tasks:secret": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(64), secretAskSchema]),
+    response: shownSecretSchema.nullable(),
+  },
+  // Closed work the board no longer lists, found by words anywhere in its
+  // record (FI3-579 piece 3, INF-8383 part 2), each row with where they
+  // matched: the Tasks filter's "earlier" group. Empty text finds nothing.
+  // `{ board: true }` lists the board's rows whose goal holds it first.
   "inf:tasks:search": {
     effect: "read",
     surface: "core",
     reach: "views",
-    request: z.tuple([z.string().max(200)]),
-    response: z.array(taskViewSchema),
+    request: z.tuple([z.string().max(200), taskSearchReadSchema.optional()]),
+    response: z.array(foundTaskViewSchema),
   },
   // The recorded tasks with exactly these keys, live or closed at any age
   // (INF-3896): the window looks up every task key it draws that the board
@@ -139,6 +155,17 @@ export const taskChannels = {
     reach: "views",
     request: z.tuple([z.array(z.string().min(1).max(64)).min(1).max(TASK_KEYS_PER_READ)]),
     response: z.array(taskViewSchema),
+  },
+  // Your asks (docs/task-board.md, "Your asks"): each followed message of the
+  // captain's whose own work holds a task the board lists, newest first, with
+  // its work's ids and each merged task's release fact. `task_asks` says it
+  // moved when no board push does, as a release fact coming in.
+  "inf:tasks:asks": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: taskAsksSchema,
   },
   // Opening a filing clears its new mark (quiet ledger). Not a verdict.
   "inf:tasks:opened": {
@@ -152,12 +179,14 @@ export const taskChannels = {
   // view"): pictures of its page go to whoever asked - a window, or a
   // computer that controls the first mate over the connection - on
   // `inf:browser:frame`, until it unwatches, its window reloads or closes, or
-  // its connection goes. False when there is no browser to watch.
+  // its connection goes. False when there is no browser to watch. A small view
+  // gives options (`paced-browser-pictures`): its pictures come paced, with the
+  // focused field's kind and a sharp still. Asked again, the newest options hold.
   "inf:browser:watch": {
     effect: "read",
     surface: "core",
     reach: "views",
-    request: z.tuple([z.string().min(1).max(64)]),
+    request: z.tuple([z.string().min(1).max(64), taskBrowserWatchSchema.optional()]),
     response: z.object({ watching: z.boolean() }),
   },
   "inf:browser:unwatch": {

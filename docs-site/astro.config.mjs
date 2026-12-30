@@ -233,6 +233,8 @@ export default defineConfig({
             { slug: "the-crews-browser" },
             { slug: "cards-and-decisions" },
             { slug: "projects" },
+            { slug: "project-files" },
+            { slug: "when-your-ci-takes-few-runs-at-once" },
             { slug: "integrations" },
             { slug: "subscriptions-and-quota" },
             { slug: "keyboard" },

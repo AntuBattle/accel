@@ -420,6 +420,150 @@ describe("ReadExecutor", () => {
     expect(read).toHaveBeenCalledTimes(2);
   });
 
+  // Intent: a shown record has two readers, its card and its body's frame,
+  // and each rebuilt the whole record on the home for every board move and
+  // every crewmate's model response, almost all other tasks'; the freeze
+  // recorder caught those rebuilds as most of the main thread's stalls on a
+  // busy computer.
+  it("shares one read of a shown record and re-reads it only for board moves and model responses that touch it", async () => {
+    const { fake, read, set, push, emit, listeners } = api();
+    // A board row and a record carry many more fields; these are the ones a board move is weighed by.
+    const part = { id: "p", key: "INF-2", parentId: "r", status: "done" };
+    const record = {
+      id: "r",
+      key: "INF-1",
+      parentId: null,
+      blockedBy: [],
+      blocks: [],
+      basis: null,
+      activityLog: [],
+    };
+    set({ ...record, parts: [part], title: "One" });
+    const delta = (seq: number, upserts: unknown[]) => ({
+      baseSeq: seq - 1,
+      seq,
+      at: seq,
+      upserts,
+      removed: [],
+      projects: [],
+      links: { added: [], removed: [] },
+    });
+    const executor = new ReadExecutor(fake);
+    const card: unknown[] = [];
+    const frame: unknown[] = [];
+    executor.subscribe(
+      "tasks.detail",
+      { id: "r" },
+      { onValue: (v) => card.push(v), onError: () => {} },
+    );
+    executor.subscribe(
+      "tasks.detail",
+      { id: "r" },
+      { onValue: (v) => frame.push(v), onError: () => {} },
+    );
+    await flush();
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(frame).toEqual([{ ...record, parts: [part], title: "One" }]);
+    expect(listeners().pushes.get("inf:tasks:delta")?.size).toBe(1);
+    // Another task moves on the board.
+    push("inf:tasks:delta", delta(2, [{ id: "x", key: "INF-9", parentId: null }]));
+    await vi.advanceTimersByTimeAsync(COALESCE_MS * 2);
+    expect(read).toHaveBeenCalledTimes(1);
+    // Its part moves.
+    set({ ...record, parts: [part], title: "Two" });
+    push("inf:tasks:delta", delta(3, [part]));
+    await vi.advanceTimersByTimeAsync(COALESCE_MS * 2);
+    expect(read).toHaveBeenCalledTimes(2);
+    expect(card.at(-1)).toEqual({ ...record, parts: [part], title: "Two" });
+    expect(frame).toEqual(card);
+    // Another crewmate's model request ends its turn; nothing under this record is open.
+    emit({ type: "turn_end", taskId: "x" });
+    await vi.advanceTimersByTimeAsync(COALESCE_MS * 2);
+    expect(read).toHaveBeenCalledTimes(2);
+    emit({ type: "turn_end", taskId: "r" });
+    await vi.advanceTimersByTimeAsync(COALESCE_MS * 2);
+    expect(read).toHaveBeenCalledTimes(3);
+  });
+
+  // Intent: INF-17245, a change that moves nothing a shown record names no longer reads it again.
+  // The record held is not the one on its way, which may name what the held one did not.
+  it("asks what it heard during a read again of the answer, which may name a task the held record did not", async () => {
+    const { fake, push } = api();
+    const record = {
+      id: "r",
+      key: "INF-1",
+      parentId: null,
+      blockedBy: [] as string[],
+      blocks: [],
+      basis: null,
+      activityLog: [],
+    };
+    const answers: ((value: unknown) => void)[] = [];
+    const read = vi.fn(() => new Promise((resolve) => answers.push(resolve)));
+    const delta = (seq: number, id: string) => ({
+      baseSeq: seq - 1,
+      seq,
+      at: seq,
+      upserts: [{ id, key: `key-${id}`, parentId: null }],
+      removed: [],
+      projects: [],
+      links: { added: [], removed: [] },
+    });
+    const values: unknown[] = [];
+    new ReadExecutor({ ...fake, read }).subscribe(
+      "tasks.detail",
+      { id: "r" },
+      { onValue: (v) => values.push(v), onError: () => {} },
+    );
+    answers[0]?.(record);
+    await flush();
+    push("inf:tasks:delta", delta(2, "r"));
+    await vi.advanceTimersByTimeAsync(COALESCE_MS * 2);
+    expect(read).toHaveBeenCalledTimes(2);
+    // Two tasks the held record names nowhere move while the second read is on its way.
+    push("inf:tasks:delta", delta(3, "blocker"));
+    push("inf:tasks:delta", delta(4, "stranger"));
+    answers[1]?.({ ...record, blockedBy: ["blocker"] });
+    await vi.advanceTimersByTimeAsync(COALESCE_MS * 2);
+    expect(read).toHaveBeenCalledTimes(3);
+    // The same during the third, but only of the one no answer names.
+    push("inf:tasks:delta", delta(5, "stranger"));
+    answers[2]?.({ ...record, blockedBy: ["blocker"], title: "Named" });
+    await vi.advanceTimersByTimeAsync(COALESCE_MS * 2);
+    expect(read).toHaveBeenCalledTimes(3);
+    expect(values).toHaveLength(3);
+  });
+
+  // Intent: INF-17245, with fewer reads after it, a read's answer dropped for a repaint stays missing.
+  it("delivers a read whose answer lands after the held value was repainted", async () => {
+    const { fake, emit } = api();
+    const presentation = new Set<() => void>();
+    const answers: ((value: unknown) => void)[] = [];
+    const read = vi.fn(() => new Promise((resolve) => answers.push(resolve)));
+    const values: unknown[] = [];
+    new ReadExecutor({
+      ...fake,
+      read,
+      onPresentation: (listener) => {
+        presentation.add(listener);
+        return () => presentation.delete(listener);
+      },
+    }).subscribe(
+      "tasks.detail",
+      { id: "r" },
+      { onValue: (v) => values.push(v), onError: () => {} },
+    );
+    answers[0]?.({ title: "One" });
+    await flush();
+    emit({ type: "turn_end", taskId: "r" });
+    await vi.advanceTimersByTimeAsync(COALESCE_MS * 2);
+    for (const listener of presentation) listener();
+    answers[1]?.({ title: "Two" });
+    await flush();
+    expect(values).toEqual([{ title: "One" }, { title: "One" }, { title: "Two" }]);
+    expect(read).toHaveBeenCalledTimes(2);
+  });
+
   it("joins a reader that arrives mid-read to that read, and retries one that follows a failure", async () => {
     const { fake } = api();
     let settle: { resolve: (v: unknown) => void; reject: (e: Error) => void } | undefined;

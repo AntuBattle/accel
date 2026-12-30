@@ -1,5 +1,4 @@
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { SETTLE_FACT_VALUE_CLASS } from "@shared/cards";
@@ -10,6 +9,7 @@ import {
   fakeCrewmate,
   fakeCrewTimersEachTest,
   intentOf,
+  readPrompt,
   reportTurn,
   reviewTurn,
   SETTLE_DISCARD,
@@ -21,7 +21,11 @@ import {
 } from "../../../tests/helpers/crewHarness";
 import { gitRepo } from "../../../tests/helpers/crewHarnessGit";
 import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
+import { mergeApproval } from "../../../tests/helpers/mergeApproval";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { seedTask } from "../tasks/seedTask";
+import { taskFeedLine } from "../tasks/taskFeed";
 import type { CrewmateSpec } from "./crewSession";
 import { REVIEW_BRIEF_OPENING } from "./intentBrief";
 import { earlierPassText } from "./reportWakes";
@@ -32,6 +36,11 @@ import { PUSH_CONDITION_OWED } from "./reviewBrief";
 vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
+
+// A case on a real working copy starts about 200 git programs, nearly all of
+// them the product's own: five times the slowest test's fastest measured run
+// on the Linux check machine (2.4 s), rounded up (docs/test-cohorts.md).
+vi.setConfig({ testTimeout: 15_000 });
 
 fakeCrewTimersEachTest();
 
@@ -245,6 +254,71 @@ describe("the reviewed tier: the version a review reads (delivery rigor phase 2)
       expect(builtOnAt).toHaveBeenCalledWith(expect.any(String), APPROVED, HEAD);
       expect(workspace.reviewChangedFiles).toHaveBeenCalledWith(expect.any(String), HEAD, APPROVED);
       expect(reviewer.promptCalls[0]).toContain(`git diff ${APPROVED}...${HEAD}`);
+    } finally {
+      repo.dispose();
+    }
+  });
+
+  // INF-17151's independent review: the brief of a change built by hand on another task's approved
+  // version listed that version's files, then counted the whole change without them.
+  it("counts a change from where its own checklist starts, whatever another task's approval covers", async () => {
+    const repo = gitRepo();
+    try {
+      const [builder, reviewer] = [fakeCrewmate(), fakeCrewmate()];
+      const { supervisor, tasks, repos } = setup(builder, {
+        realWorkspace: true,
+        crewmates: [reviewer],
+      });
+      const { repo: view } = await repos.setup({ kind: "adopt", path: repo.dir, name: repo.name });
+      repos.configure(view.id, { delivery: "direct-pr" });
+      const { taskId, started } = await supervisor.intake.commission({
+        title: "Add the totals",
+        intent: intentOf("add the totals"),
+        repoId: view.id,
+        shape: { rigor_ask: "reviewed" },
+      });
+      await started;
+      await tick();
+      await reportTurn(builder, taskId, BUILDER_REPORT);
+      const worktree = tasks.get(taskId)?.worktreeDir;
+      if (!worktree) throw new Error(`${taskId} has no working copy yet.`);
+      const run = (...args: string[]) =>
+        execFileSync(
+          "git",
+          ["-C", worktree, "-c", "user.name=Test", "-c", "user.email=test@localhost", ...args],
+          { encoding: "utf8" },
+        ).trim();
+      const commit = (file: string, lines: number) => {
+        writeFileSync(join(worktree, file), "month,total\n".repeat(lines));
+        run("add", file);
+        run("commit", "-m", `feat: add ${file}`);
+        return run("rev-parse", "HEAD");
+      };
+      const approved = commit("exports.csv", 400);
+      const built = commit("totals.csv", 7);
+      seedTask(tasks, {
+        id: "exports",
+        title: "Add the exports",
+        status: "idle",
+        repoId: view.id,
+        branch: "inf/exports",
+        worktreeDir: scratchDir("infinitary-review-under-"),
+      });
+      seedDelivery(tasks, "exports", {
+        headSha: approved,
+        mergeAuthorization: mergeApproval(view.id, [approved]),
+      });
+
+      await supervisor.intake.commission({
+        title: "Review",
+        intent: intentOf("add the totals"),
+        shape: { review_of: taskId },
+      });
+      await vi.waitFor(() => expect(reviewer.promptCalls).toHaveLength(1));
+      const brief = reviewer.promptCalls[0] ?? "";
+      expect(brief).toContain('- "exports.csv"');
+      expect(brief).toContain('- "totals.csv"');
+      expect(brief).toContain(`The host counted the whole change at ${built}: +407 −0 lines.`);
     } finally {
       repo.dispose();
     }
@@ -470,15 +544,6 @@ describe("a review bound to the version it read (INF-3141)", () => {
         h.reviewer.finishPrompt();
         await tick();
       };
-      const read = () => {
-        const text = h.reviewer.promptCalls.at(-1) ?? "";
-        const order = h.reviewer.promptOrders.at(-1);
-        h.reviewer.emit({
-          type: "input_read",
-          textSha256: createHash("sha256").update(text).digest("hex"),
-          ...(order ? { order } : {}),
-        });
-      };
       const retry = async (calls: number) => {
         await vi.advanceTimersByTimeAsync(16 * 60_000);
         await h.supervisor.watch.sweepInbox(Date.now());
@@ -496,10 +561,10 @@ describe("a review bound to the version it read (INF-3141)", () => {
       await retry(moved + 1);
       expect(h.reviewer.promptCalls.at(-1)).toContain(assignment);
       // Read, then failed: the conversation holds it, so the retries leave it out.
-      read();
+      readPrompt(h.reviewer);
       await fail();
       await retry(moved + 2);
-      read();
+      readPrompt(h.reviewer);
       await fail();
       await retry(moved + 3);
       expect(h.reviewer.promptCalls.slice(moved + 1).filter((p) => p.includes(assignment))).toEqual(
@@ -553,14 +618,6 @@ describe("a review bound to the version it read (INF-3141)", () => {
       expect(brief).toContain(
         `Its reports are on its record, 2 so far: your review assignment carries the newest as the builder's report.`,
       );
-      const read = () =>
-        reviewer.emit({
-          type: "input_read",
-          textSha256: createHash("sha256")
-            .update(reviewer.promptCalls.at(-1) ?? "")
-            .digest("hex"),
-          ...(reviewer.promptOrders.at(-1) ? { order: reviewer.promptOrders.at(-1) } : {}),
-        });
       const scenario = (id: string, action: string) => ({
         id,
         source: "The user's words: fix it",
@@ -584,7 +641,7 @@ describe("a review bound to the version it read (INF-3141)", () => {
             ],
           },
         });
-      read();
+      readPrompt(reviewer);
       await reportTurn(reviewer, reviewId, "Reading the meter test.");
       await plan(0, "Run the meter test with a slow flush.");
       await env.supervisor.steer.steerCrewmate(reviewId, "The builder planned its proof.");
@@ -597,7 +654,7 @@ describe("a review bound to the version it read (INF-3141)", () => {
       expect(first).not.toContain("Intent: fix. Committed the flush.");
       // The plan moves the push condition from confirming the pre-push checks to owing them.
       expect(first).toContain(PUSH_CONDITION_OWED);
-      read();
+      readPrompt(reviewer);
       await reportTurn(reviewer, reviewId, "Read the plan.");
       await plan(1, "Run the meter test with a flush that takes a second.");
       await env.supervisor.steer.steerCrewmate(reviewId, "The builder reworded a scenario.");
@@ -676,13 +733,7 @@ describe("a review bound to the version it read (INF-3141)", () => {
         shape: { review_of: builderId },
       });
       await vi.waitFor(() => expect(reviewer.promptCalls[0]).toContain(`at head ${first}`));
-      reviewer.emit({
-        type: "input_read",
-        textSha256: createHash("sha256")
-          .update(reviewer.promptCalls[0] ?? "")
-          .digest("hex"),
-        ...(reviewer.promptOrders[0] ? { order: reviewer.promptOrders[0] } : {}),
-      });
+      readPrompt(reviewer);
       await reportTurn(reviewer, reviewId, "Findings: the queue is never drained.");
       const fixed = commit("fix: drain the queue before the flush", {
         "meter.test.ts": "await drain();\nawait flush();\n",
@@ -698,6 +749,151 @@ describe("a review bound to the version it read (INF-3141)", () => {
       repo.dispose();
     }
   });
+
+  /**
+   * A builder with one commit its review read and reported on, the review's copy then moved to a
+   * folder of its own and recorded there, as the hand-over that takes a computer's work over leaves
+   * it (`takeOverHere`, docs/devices.md "The work already there").
+   */
+  async function handedOverReview() {
+    const builder = fakeCrewmate();
+    const reviewer = fakeCrewmate();
+    const env = setup(builder, { realWorkspace: true, crewmates: [reviewer] });
+    const repo = gitRepo();
+    const { repo: view } = await env.repos.setup({
+      kind: "adopt",
+      path: repo.dir,
+      name: repo.name,
+    });
+    env.repos.configure(view.id, { delivery: "direct-pr" });
+    const { taskId: builderId, started } = await env.supervisor.intake.commission({
+      title: "Fix the meter test",
+      intent: intentOf("fix it"),
+      repoId: view.id,
+    });
+    await started;
+    await tick();
+    const worktree = env.tasks.get(builderId)?.worktreeDir;
+    if (!worktree) throw new Error(`${builderId} has no working copy yet.`);
+    const git = (dir: string, ...args: string[]) =>
+      execFileSync(
+        "git",
+        ["-C", dir, "-c", "user.name=Test", "-c", "user.email=test@localhost", ...args],
+        { encoding: "utf8" },
+      ).trim();
+    const commit = (dir: string, message: string, files: Record<string, string>) => {
+      for (const [path, text] of Object.entries(files)) writeFileSync(join(dir, path), text);
+      git(dir, "add", "-A");
+      git(dir, "commit", "-q", "-m", message);
+      return git(dir, "rev-parse", "HEAD");
+    };
+    const first = commit(worktree, "fix: await the queue flush", {
+      "meter.test.ts": "await flush();\n",
+    });
+    await reportTurn(builder, builderId, "Intent: fix. Committed the flush.");
+    const { taskId: reviewId } = await env.supervisor.intake.commission({
+      title: "Review",
+      intent: intentOf("fix it"),
+      shape: { review_of: builderId },
+    });
+    await vi.waitFor(() => expect(reviewer.promptCalls[0]).toContain(`at head ${first}`));
+    readPrompt(reviewer);
+    await reportTurn(reviewer, reviewId, "Findings: the queue is never drained.");
+    const made = env.tasks.get(reviewId)?.worktreeDir;
+    if (!made) throw new Error(`${reviewId} has no working copy yet.`);
+    const kept = join(scratchDir("infinitary-handed-over-review-"), reviewId);
+    git(repo.dir, "worktree", "move", made, kept);
+    env.tasks.placement.takeOverHere(reviewId, { worktreeDir: kept });
+    /** The builder commits again and its review is woken to read it, as the builder's report does. */
+    const builderCommitsAgain = async () => {
+      const fixed = commit(worktree, "fix: drain the queue before the flush", {
+        "meter.test.ts": "await drain();\nawait flush();\n",
+      });
+      await env.supervisor.steer.steerCrewmate(reviewId, "The builder fixed the finding.");
+      await vi.waitFor(() =>
+        expect(
+          reviewer.promptCalls.length === 2 || env.tasks.get(reviewId)?.status === "dropped",
+        ).toBe(true),
+      );
+      return fixed;
+    };
+    return { ...env, repo, reviewer, reviewId, kept, first, git, commit, builderCommitsAgain };
+  }
+
+  // INF-12281 and INF-12284 ended failed, "The task's branch holds another commit; nothing was
+  // replaced.", when their builders committed again: the hand-over had left each review's copy in
+  // a folder of its own, and the refresh looked for it only in the app's worktrees folder.
+  it("moves a review copy a hand-over left in its own folder to the builder's newer commit", async () => {
+    const h = await handedOverReview();
+    try {
+      const fixed = await h.builderCommitsAgain();
+      expect(h.tasks.timeline(h.reviewId).find((event) => event.kind === "failed")).toBeUndefined();
+      expect(h.git(h.kept, "rev-parse", "HEAD")).toBe(fixed);
+      expect(h.tasks.get(h.reviewId)?.delivery?.headSha).toBe(fixed);
+      expect(h.reviewer.promptCalls[1]).toContain(
+        `Commits since ${h.first}, newest first:\n- ${fixed.slice(0, 12)} fix: drain the queue before the flush`,
+      );
+    } finally {
+      h.repo.dispose();
+    }
+  });
+
+  // The captain's ask on INF-12281's Activity line: a review that truly cannot move says what failed
+  // and what happens next, never "something went wrong - try again" (INF-14703).
+  it.each([
+    [
+      "edits not committed",
+      (h: Awaited<ReturnType<typeof handedOverReview>>) => {
+        writeFileSync(join(h.kept, "notes.md"), "The drain is missing.\n");
+        return () => expect(h.git(h.kept, "status", "--porcelain")).toBe("?? notes.md");
+      },
+      "Failed: its working copy has edits not committed yet, so it could not move to the builder's newer version - your first mate is told",
+      "The working copy has edits; nothing was replaced.",
+    ],
+    [
+      "a commit of its own",
+      (h: Awaited<ReturnType<typeof handedOverReview>>) => {
+        const own = h.commit(h.kept, "test: pin the drain", { "drain.test.ts": "drain();\n" });
+        return () => expect(h.git(h.kept, "rev-parse", "HEAD")).toBe(own);
+      },
+      "Failed: its working copy has commits of its own, so it could not move to the builder's newer version - your first mate is told",
+      "The working copy has other commits; nothing was replaced.",
+    ],
+    [
+      "its folder removed while its branch stays",
+      (h: Awaited<ReturnType<typeof handedOverReview>>) => {
+        const branch = h.tasks.get(h.reviewId)?.branch ?? "";
+        h.git(h.repo.dir, "worktree", "remove", h.kept);
+        return () => expect(h.git(h.repo.dir, "rev-parse", branch)).toBe(h.first);
+      },
+      "Failed: its branch holds another commit, so it could not move to the builder's newer version - your first mate is told",
+      "The task's branch holds another commit; nothing was replaced.",
+    ],
+  ])(
+    "keeps a review copy with %s, and its Activity line says why it could not move",
+    async (_case, leave, line, refusal) => {
+      const h = await handedOverReview();
+      try {
+        const stillThere = leave(h);
+        await h.builderCommitsAgain();
+        stillThere();
+        const failed = h.tasks.timeline(h.reviewId).find((event) => event.kind === "failed");
+        const record = h.tasks.get(h.reviewId);
+        if (!failed || !record) throw new Error("The review did not end failed.");
+        expect(taskFeedLine(record, failed)?.text).toBe(line);
+        // The line's "your first mate is told" holds: the close sends the first mate the refusal.
+        expect(
+          h.opWakes.flatMap(({ wake }) =>
+            wake.facts.kind === "task-failed" && wake.facts.task.id === h.reviewId
+              ? [wake.facts.error]
+              : [],
+          ),
+        ).toEqual([refusal]);
+      } finally {
+        h.repo.dispose();
+      }
+    },
+  );
 
   it("says a pass covers only an earlier version on the crew list, the builder's report and the merge card", async () => {
     const h = await commissioned();
@@ -745,8 +941,10 @@ describe("a review bound to the version it read (INF-3141)", () => {
       });
       await tick();
       const body = h.cards().find((entry) => entry.id === cardId)?.body ?? "";
-      expect(body).toContain(
-        `<span class="inf-foot-k">Review</span> <span class="${SETTLE_FACT_VALUE_CLASS}">${REVIEW_EARLIER_WORDS}</span>`,
+      expect(body).toMatch(
+        new RegExp(
+          `<span class="inf-foot-k" data-inf-said="[^"]+">Review</span> <span class="${SETTLE_FACT_VALUE_CLASS}"><span data-inf-said="[^"]+">${REVIEW_EARLIER_WORDS}</span></span>`,
+        ),
       );
       expect(body).toContain(
         `Passed ${OLD.slice(0, 7)} · risk low. It does not cover ${NEW.slice(0, 7)}, the version on offer.`,

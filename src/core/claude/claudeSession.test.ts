@@ -30,6 +30,7 @@ import { bindTools, type CrewmateToolDelegate } from "../session/tools";
 import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
 import { CLAUDE_MODELS } from "./claudeModels";
 import { CLAUDE_MODEL_PROVIDER } from "./claudeQueryCore";
+import { DISPOSE_LIMIT_MS } from "./claudeRollingSession";
 import {
   CLAUDE_ROLLING_ENV,
   CLAUDE_SESSION_ENV,
@@ -103,6 +104,7 @@ describe("the Claude crewmate's coding session", () => {
       type: "preset",
       preset: "claude_code",
       append: "You are a crewmate.",
+      excludeDynamicSections: true,
     });
     expect("tools" in options).toBe(false);
     expect(options.permissionMode).toBe("bypassPermissions");
@@ -113,6 +115,10 @@ describe("the Claude crewmate's coding session", () => {
     // Unlike the seat, it keeps the client's per-turn extras.
     expect(options.env?.CLAUDE_CODE_DISABLE_ATTACHMENTS).toBeUndefined();
     expect(options.env?.MAX_MCP_OUTPUT_TOKENS).toBeUndefined();
+    // Issue #2123: only the action reviewer's question writes its cache for
+    // five minutes; a crewmate's conversation keeps the client's lifetime.
+    expect(options.env).not.toHaveProperty("CLAUDE_CODE_PROMPT_CACHE_TTL");
+    expect(options.env).not.toHaveProperty("FORCE_PROMPT_CACHING_5M");
     expect(options.extraArgs).toEqual({ "replay-user-messages": null });
     // The tier's level is set on the opening query, not a per-turn update.
     expect(options.effort).toBe("medium");
@@ -120,6 +126,42 @@ describe("the Claude crewmate's coding session", () => {
     expect(options.maxTurns).toBeUndefined();
     expect(options.env?.CLAUDE_CODE_MAX_OUTPUT_TOKENS).toBeUndefined();
     session.dispose();
+  });
+
+  // INF-14720: the first mate's seat hands its own summary instructions to each
+  // fold; a crewmate's session keeps the client's default summary.
+  it("hands a fold the session's own summary instructions, and none when it has none", async () => {
+    const instructions = "Write the summary with exactly these five headings.";
+    const optionsFor = async (summaryInstructions?: string) => {
+      const { factory, harness } = scriptedQuery({
+        onInput: answering(() => [result({ cost: 0.01, input: 10, output: 2 })]),
+      });
+      const session = await scriptedClaudeFactory({
+        configDir: baseSpec.configDir,
+        query: factory,
+      }).open({
+        ...codingSpec({
+          binding: { backend: "claude", accountId: "acct_claude" },
+          cwd: scratchDir("fm-claude-fold-"),
+        }),
+        ...(summaryInstructions ? { summaryInstructions } : {}),
+      });
+      await session.prompt("go");
+      session.dispose();
+      return harness().options;
+    };
+    expect((await optionsFor()).hooks?.PreCompact).toBeUndefined();
+    const hooks =
+      (await optionsFor(instructions)).hooks?.PreCompact?.flatMap((matcher) => matcher.hooks) ?? [];
+    expect(hooks).toHaveLength(1);
+    const [hook] = hooks;
+    if (!hook) throw new Error("the fold has no summary hook");
+    const answer = await hook(
+      { hook_event_name: "PreCompact", trigger: "auto", custom_instructions: null } as never,
+      undefined,
+      { signal: new AbortController().signal },
+    );
+    expect(answer).toEqual({ systemMessage: instructions });
   });
 
   // INF-6358's piece 4: an unsafe data reader's client keeps only its reads, and
@@ -658,6 +700,75 @@ describe("the Claude crewmate's coding session", () => {
     expect(events.filter((event) => event.type === "turn_end")).toHaveLength(1);
     expect(events.some((event) => event.type === "turn_failed")).toBe(false);
     expect(session.takeUndeliveredSteers()).toEqual([]);
+    session.dispose();
+  });
+
+  // INF-17878: "for each shell command in flight, never a subagent".
+  it("asks the client to move its own waiting shell commands to the background, and nothing else", async () => {
+    const { factory, harness } = scriptedQuery({
+      onInput: (message, emit) => {
+        opens(emit, message);
+        emit(says.toolCall("ended", "Bash"));
+        emit(says.toolResult("ended"));
+        emit(says.toolCall("waiting", "Bash"));
+        emit(says.toolCall("subagent", "Agent"));
+        emit({ ...says.toolCall("the-subagents-own", "Bash"), parent_tool_use_id: "subagent" });
+        emit(says.toolCall("windows", "PowerShell"));
+      },
+    });
+    const session = await createClaudeSession(baseSpec, factory);
+    const started = new Set<string>();
+    session.subscribe((event) => {
+      if (event.type === "tool_start") started.add(event.callId);
+    });
+    expect(await session.backgroundCommands?.()).toBe(false);
+    const turn = session.prompt("run the checks");
+    await vi.waitFor(() => expect(started).toContain("windows"));
+    const asked: (string | undefined)[] = [];
+    let answer: () => Promise<boolean> = async () => true;
+    Object.assign(harness().query, {
+      backgroundTasks: (id?: string) => {
+        asked.push(id);
+        return answer();
+      },
+    });
+    expect(await session.backgroundCommands?.()).toBe(true);
+    expect(asked).toEqual(["waiting", "windows"]);
+    answer = () => Promise.reject(new Error("no such request"));
+    expect(await session.backgroundCommands?.()).toBe(false);
+    closes(harness().emit, result({ cost: 0.02, input: 140, output: 9 }, "done"));
+    await turn;
+    session.dispose();
+  });
+
+  // Outside request #1246's approved plan: "where the client honors the setting let the nudge wait
+  // for the client's own move", since the app's move leaves a 3-day run 30 minutes.
+  it("asks nothing of a client that moves a waiting command by itself", async () => {
+    const { factory, harness } = scriptedQuery({
+      onInput: (message, emit) => {
+        opens(emit, message);
+        emit(says.toolCall("waiting", "Bash"));
+      },
+    });
+    const session = await createClaudeSession({ ...baseSpec, clientVersion: "2.1.354" }, factory);
+    const waiting = new Promise<void>((resolve) => {
+      session.subscribe((event) => {
+        if (event.type === "tool_start") resolve();
+      });
+    });
+    const turn = session.prompt("run the checks");
+    await waiting;
+    const asked: (string | undefined)[] = [];
+    Object.assign(harness().query, {
+      backgroundTasks: async (id?: string) => {
+        asked.push(id);
+        return true;
+      },
+    });
+    expect(await session.backgroundCommands?.()).toBe(false);
+    expect(asked).toEqual([]);
+    closes(harness().emit, result({ cost: 0.02, input: 140, output: 9 }, "done"));
+    await turn;
     session.dispose();
   });
 
@@ -1235,6 +1346,28 @@ describe("the client's own continuations", () => {
     harness().end();
     await vi.waitFor(() => expect(counts).toEqual([1, 2, 0, undefined]));
     unsubscribe();
+  });
+
+  // INF-19201 (#2320): a quit waits for the client with no other clock left
+  // running, so a client that never goes must not hold it.
+  it("stops a disposed session's client that never exits, at its own limit", async () => {
+    const { factory, harness } = scriptedQuery({
+      onInput: answering(() => [result({ cost: 0.01, input: 10, output: 2 })]),
+      ignoresEndOfInput: true,
+    });
+    const session = await createClaudeSession(baseSpec, factory);
+    await session.prompt("go");
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      session.dispose();
+      await vi.advanceTimersByTimeAsync(DISPOSE_LIMIT_MS - 1);
+      expect(harness().closed()).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(harness().closed()).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+    await session.closed();
   });
 
   it("brackets a turn the client runs on its own with its own running and idle", async () => {

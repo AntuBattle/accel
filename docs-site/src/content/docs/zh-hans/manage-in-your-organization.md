@@ -1,77 +1,4 @@
 ---
-source:
-  start:
-    "996347c04e756ac3"
-  "#what-you-can-turn-off":
-    "76b616b8e61f2914"
-  "#allow-only-some-kinds-of-remote-connection":
-    "7fd06f337df30086"
-  "#ask-the-person-before-another-device-drives-a-computer":
-    "afd182ab4ca0e4e3"
-  "#approval-modes-and-automatic-review":
-    "4f11fc809bc60c6f"
-  "#the-reviewers-rules":
-    "e5a1fb566fedc593"
-  "#run-your-organizations-hooks":
-    "6a85e0c743ffa3e0"
-  "#allow-only-some-mcp-servers":
-    "43eda37d3572713d"
-  "#the-addresses-of-infinitarys-own-mcp-connections":
-    "4c5abda72eb12768"
-  "#mcp-servers-on-this-computer":
-    "b192c7f15c4bcc97"
-  "#turn-off-skills-and-the-persons-own-resources":
-    "5fe18e9916fc6466"
-  "#limit-what-the-crews-browser-opens":
-    "4f28b2714f8f4613"
-  "#keep-sign-ins-to-your-organizations-accounts":
-    "e0c30b9396bd948f"
-  "#allow-runbooks-and-panels-only-from-places-you-choose":
-    "b9786bafc9b58378"
-  "#download-the-samples":
-    "08f91a2323145966"
-  "#where-the-policy-lives":
-    "02e77818291fbab3"
-  "#on-a-mac":
-    "645ff194b2de3ae1"
-  "#on-windows":
-    "c23dbab501f94316"
-  "#on-linux-or-as-a-file-on-any-computer":
-    "eaa7155044bb5e4b"
-  "#the-strictest-value-wins":
-    "1318ffac50392861"
-  "#serve-the-policy-from-your-own-address":
-    "ee0604c45b0b09a0"
-  "#what-the-address-answers":
-    "4d92d93e26ab946a"
-  "#how-each-computer-reads-it":
-    "191d5d4a4676b70b"
-  "#what-people-see-on-a-managed-computer":
-    "d2f56843eb094f5c"
-  "#what-the-keys-leave-out":
-    "cd605f70e0780c4b"
-  "#send-usage-errors-and-an-audit-log-to-your-collector":
-    "f8a79c67f5187092"
-  "#the-managed-settings-file":
-    "79c91f2078ffd095"
-  "#keep-the-collectors-token-out-of-the-file":
-    "3e2e6bce455f7caa"
-  "#what-arrives":
-    "89c997088b75a360"
-  "#the-audit-events":
-    "4fdab5b94a3bacad"
-  "#forward-audit-events-to-your-siem":
-    "abc321695ed3b305"
-  "#notice-a-computer-that-stops-reporting":
-    "bab1f76afa9a90de"
-  "#what-the-audit-log-leaves-out":
-    "b8c39dcd133b423f"
-  "#infinitary-is-its-own-harness":
-    "d9d106eb6360d399"
-  "#carry-over-a-claude-code-or-codex-policy":
-    "574e2da20251fd52"
-  "#what-claude-code-and-antigravity-still-enforce":
-    "906c4068edf75cdb"
 title: 在你的组织中管理 Infinitary
 description: 面向管理员。通过 Mac 配置描述文件、Windows 组策略或策略文件，在你管理的电脑上关闭船员的浏览器、远程访问、诊断以及个人自己的用量报告，限制船员的浏览器打开的网站和登录的账户，在其他设备操作某台电脑之前先征得许可，限制船员自行处理的范围，在船员的每项操作之前运行你自己的钩子，限制船员连接的 MCP 服务器、读取的技能以及操作手册和面板的来源，并把用量、错误和审计日志发送到你自己的收集器。
 ---
@@ -87,13 +14,16 @@ description: 面向管理员。通过 Mac 配置描述文件、Windows 组策略
 | 键 | `true` 关闭的内容 |
 | --- | --- |
 | `disableBrowser` | 船员的浏览器。任何任务都不会在自己的浏览器中打开网页，任务也没有“**浏览器**”标签页。已经打开的浏览器会关闭。 |
-| `disableRemoteAccess` | 与其他设备之间的所有连接。手机、平板电脑和其他电脑都无法配对或连接，内置的 Tailscale、通过 SSH 的连接、保存在另一台电脑上的大副副本和手机通知都会停止。只有这台电脑自己的窗口和命令行能连到它的大副。 |
-| `disableDiagnostics` | 诊断。Infinitary 不会保留或发送来自这台电脑或与它配对的手机的诊断，并会忘记它的安装 ID 和等待发送的事件。 |
+| `disableRemoteAccess` | 与其他设备之间的所有连接。手机、平板电脑和其他电脑都无法配对或连接，内置的 Tailscale、通过 SSH 的连接、保存在另一台电脑上的大副副本和手机通知都会停止。只有被管理的电脑自己的窗口和命令行能连到它的大副。 |
+| `disableDiagnostics` | 诊断。Infinitary 不会保留或发送来自被管理的电脑或与它配对的手机的诊断，并会忘记它的安装 ID 和等待发送的事件。 |
+| `disableCardSharing` | 以链接分享卡片。没有卡片提供“**分享**”，已打开的链接仍列在设置中，可以复制或结束。 |
 | `disableUsageConnection` | 个人自己的用量报告。无法在设置中添加或编辑报告连接，已保存的连接不再发送任何内容，但仍提供“**移除**”。Claude Code 托管设置中的公司报告设置不属于这种连接，会继续报告。 |
+| `disableSecretsWithoutAsking` | 已保存机密的**始终允许**。设置 → **机密**中该选项显示为关闭，机密的卡片不提供**始终允许**，每个设为始终允许的机密在每次使用前都会再次询问。该设置仍会保存，策略解除后会再次生效。 |
 
 每台电脑读取自己的策略。
 任务在这个人的另一台电脑上运行时，会遵循两台电脑的策略中更严格的那一个，所以大副所在电脑上的策略，对它发往别处的工作同样有效。
-诊断和用量报告连接只从大副所在的电脑发送，所以 `disableDiagnostics` 和 `disableUsageConnection` 在那台电脑上生效。
+诊断、用量报告连接和分享的卡片只从大副所在的电脑发送，所以 `disableDiagnostics`、`disableUsageConnection` 和 `disableCardSharing` 在那台电脑上生效。
+机密也在那台电脑上决定每一次使用，所以 `disableSecretsWithoutAsking` 在那台电脑上生效。
 
 不认识某个键的 Infinitary 版本会在设置中列出它，但不会因它关闭任何内容。
 
@@ -104,9 +34,9 @@ description: 面向管理员。通过 Mac 配置描述文件、Windows 组策略
 | 类型 | 允许的内容 |
 | --- | --- |
 | `phones` | 手机和平板电脑：配对它们、它们的连接、供不在电脑旁的手机使用的内置 Tailscale，以及手机通知。 |
-| `computer-windows` | 另一台电脑的窗口控制这里的大副，以及这台电脑的窗口控制另一台电脑的大副。 |
+| `computer-windows` | 另一台电脑的窗口控制被管理的电脑的大副，以及被管理的电脑的窗口控制另一台电脑的大副。 |
 | `work-computers` | 运行工作的其他电脑：通过链接、命令或地址配对它们、查找附近的电脑、内置的 Tailscale、保存在那里的大副副本，以及接手和移动大副。 |
-| `this-computer-users` | 这台电脑上运行工作的另一个账户。它通过电脑自己的环回接口连接，所以仅凭这种类型不会向网络开放任何内容。 |
+| `this-computer-users` | 被管理的电脑上运行工作的另一个账户。它通过电脑自己的环回接口连接，所以仅凭这种类型不会向网络开放任何内容。 |
 
 ```json
 { "allowRemoteAccess": ["phones", "work-computers"] }
@@ -129,6 +59,7 @@ description: 面向管理员。通过 Mac 配置描述文件、Windows 组策略
 - 另一台电脑上的窗口，或手机、平板电脑，操作住在那里的大副。
 
 那个人可以在那台电脑上的 Infinitary 窗口里回答，也可以在带有“**允许**”和“**暂不**”的系统通知中回答；在没有屏幕的电脑上，则在终端中用 `work allow` 和 `work end` 回答。
+要允许窗口或手机控制没有屏幕的大副，请在大副电脑的终端中运行 `infinitary allow`。
 船员启动的程序无法回答。
 许可会写明提出请求的设备，持续 8 小时，除非那个人提前在设置中或用 `work end` 结束它。
 更新每次都会询问，并写明那里的版本和将要更新到的版本。
@@ -150,6 +81,8 @@ description: 面向管理员。通过 Mac 配置描述文件、Windows 组策略
 读取文件，以及在船员自己的项目副本中编辑，在每种模式下都会运行。
 这个模式适用于船员使用的每个模型，无论由哪个服务商运行。
 它同样适用于大副自己运行的每条命令：在“**先询问**”下，每条命令都会被拒绝，因为没有可以提问的卡片。
+集成的调用和 GitHub 写入在应用自己的同意检查中遵循模式：它们的读取在每种模式下都会运行；在“**自动审查**”下，审查者会在任何先前的同意放行之前检查每项更改或发送；在“**先询问**”下，每项更改或发送只有在本人于其专属卡片上同意一次后才会运行。
+在每种模式下，交付自身工作的任务仍会在没有卡片、也不经审查的情况下写入它在 GitHub 上的自有项目。
 
 在没有任何位置设置 `allowedApprovalModes` 时，每种模式都允许，默认为“**完全访问**”。
 一旦有位置设置了它，只有每个设置它的位置都列出的模式才保持允许。
@@ -206,6 +139,7 @@ description: 面向管理员。通过 Mac 配置描述文件、Windows 组策略
 ```
 
 每个事件包含若干钩子组，每组的 `matcher` 指明它在每个模型上涵盖的操作，例如 `Bash` 表示 shell 命令，`Edit|Write` 表示编辑和新文件。
+每位船员都会以 shell 命令（例如 `infinitary-task-axi report`）调用 Infinitary 自己的工具，比如汇报和卡片，所以 `Bash` 钩子也会看到这些调用；拒绝陌生命令的守卫必须放行它们，否则船员无法汇报。
 Infinitary 在操作之前的 `PreToolUse` 和操作之后的 `PostToolUse` 运行 `command` 钩子；其他事件或类型的钩子，设置会列为不运行。
 钩子的回答方式与 Claude Code 中相同：在操作之前，退出代码 2 或 `deny` 会停止操作，`ask` 会让它等待这个人的许可；在操作之后，退出代码 2 或 `block` 会把它的结果判为失败。
 无法启动的钩子，或运行时间超过其 `timeout` 秒数（省略时为 60）的钩子，会停止这项操作，或在操作之后把它的结果判为失败。
@@ -275,12 +209,12 @@ Slack、Google 的服务，以及设置中可选的 Notion、Linear 和 Atlassia
 
 ### 这台电脑上的 MCP 服务器 {#mcp-servers-on-this-computer}
 
-把 `restrictLoopbackMcp` 设为 `true`，会把这台电脑上的 MCP 服务器限制为用 `localhost` 或 `127.0.0.1` 加上 1024 到 65535 之间的端口写成的地址，例如 `http://localhost:3000/mcp`。
-这台电脑上地址的其他任何写法都会在连接之前被拒绝：`[::1]`、其他 `127.` 地址、`0.0.0.0`、这台电脑的其他名称、没有端口的地址，以及低于 1024 的端口。
+把 `restrictLoopbackMcp` 设为 `true`，会把被管理的电脑上的 MCP 服务器限制为用 `localhost` 或 `127.0.0.1` 加上 1024 到 65535 之间的端口写成的地址，例如 `http://localhost:3000/mcp`。
+那台电脑上地址的其他任何写法都会在连接之前被拒绝：`[::1]`、其他 `127.` 地址、`0.0.0.0`、那台电脑的其他名称、没有端口的地址，以及低于 1024 的端口。
 之前在这类地址上添加的服务器仍会带着“**移除**”留在列表中，但不会启动，已经在运行的会停止，直到这个人移除它或这个键被删除。
-服务器指定的这台电脑上的登录页面也遵守同样的规则。
+服务器指定的那台电脑上的登录页面也遵守同样的规则。
 Infinitary 以程序方式启动的服务器不通过地址连接，所以这个键不影响它；限制它的是 `allowedMcpServers`。
-Infinitary 自己在这台电脑上的监听端，例如登录完成后返回的那个，不是 MCP 服务器，保持不变。
+Infinitary 自己在那台电脑上的监听端，例如登录完成后返回的那个，不是 MCP 服务器，保持不变。
 
 ## 关闭技能和这个人自己的资源 {#turn-off-skills-and-the-persons-own-resources}
 
@@ -331,7 +265,7 @@ Antigravity 会自行加载项目自己的技能，所以在 `disableRepositoryS
 与 Chrome 的列表一样，列表判断的是浏览器打开的页面和框架：页面从被阻止的地址加载的图片或脚本仍会加载。
 多个位置都设置了阻止列表时，其中任何一个列出的每个地址都会被阻止。
 多个位置都设置了允许列表时，只有每个位置都列出的地址仍然允许，所以请在每个位置写相同的条目。
-允许列表也会让浏览器打不开这台电脑自己的页面，例如开发服务器或任务提供的预览；列出 `localhost` 和 `127.0.0.1` 即可保留它们。
+允许列表也会让浏览器打不开被管理的电脑自己的页面，例如开发服务器或任务提供的预览；列出 `localhost` 和 `127.0.0.1` 即可保留它们。
 Chrome 常被设置为 `URLBlocklist` 为 `*`、例外写在 `URLAllowlist` 中；而这里阻止列表列出的地址始终被阻止，所以请只把这些例外写在 `browserAllowedUrls` 中，不要把 `*` 写进 `browserBlockedUrls`。
 无法读取的位置会关闭船员的浏览器。
 
@@ -453,6 +387,10 @@ sudo install -m 644 managed-policy.json /etc/infinitary/managed-policy.json
 把某个键设为 `false` 的位置，永远不会重新开启另一个位置关闭的内容，所以解除一项设置的唯一办法，是从每个设置了它的位置删除它。
 对于 `allowedApprovalModes`，只有每个设置了这个键的位置都列出的模式才保持允许；`autoReview` 则会合并所有位置的规则，`hooks` 会合并所有位置的钩子。
 
+在 Mac 上，整台电脑的描述文件和某个账户的描述文件都设置的键是唯一的例外。
+macOS 只为该账户保留电脑的值，即使它更宽松，也不合并任何列表，所以 Infinitary 永远看不到账户的值。
+请把更严格的值放进电脑的描述文件；只有账户的描述文件设置的键，仍然对该账户生效。
+
 一个存有策略却无法完整读取的位置，例如不是有效 JSON 的文件，或类型不对的值，会被视为关闭了每个部分，并且只允许“**先询问**”。
 设置会指出这个位置，方便你看清要修正哪里。
 
@@ -508,6 +446,8 @@ printf '{"policy":"%s","signature":"%s"}' "$(base64 < policy.json | tr -d '\n')"
 只有在你管理的电脑上，设置 → “**通用**”才会显示“**由你的组织设置**”，你设置的每个键各占一行，并标明它来自哪个位置。
 这里的任何内容都无法在应用中更改。
 无法读取的位置，以及这个版本不认识的键或值，都会各自占一行。
+无法读取的位置所在的行还会说明原因，例如 10 秒内没有回应，或某个键的值类型不对，以及从何时开始。
+已读取过一次的描述文件或注册表项若在 10 秒内没有回应，它上次读取的内容最多还会适用 60 秒，并有一行说明从何时起没有回应、该内容适用到何时；之后它算作无法读取的位置。
 
 <img class="picture-dark" src="/pictures/organization-policy-dark.webp" alt="设置的“通用”，“由你的组织设置”位于“重置 Infinitary”和“共享”之间：“任务浏览器”和“来自其他设备的连接”都显示“关闭”，来自配置描述文件。" width="984" height="492" />
 <img class="picture-light" src="/pictures/organization-policy-light.webp" alt="设置的“通用”，“由你的组织设置”位于“重置 Infinitary”和“共享”之间：“任务浏览器”和“来自其他设备的连接”都显示“关闭”，来自配置描述文件。" width="984" height="492" />
@@ -516,9 +456,12 @@ printf '{"policy":"%s","signature":"%s"}' "$(base64 < policy.json | tr -d '\n')"
   之前保留的网站登录仍会列在设置中，并且仍提供“**移除**”。
 - 远程访问关闭后，设置 → “**设备**”会说明你的组织已关闭它，并且不提供任何配对方式。
   已配对的设备仍会列出，策略解除后会重新连接，无需再次配对。
-  这个人的 iPhone 或 iPad 会把这台电脑显示为无法联系。
+  这个人的 iPhone 或 iPad 会把被管理的电脑显示为无法联系。
+  首次启动时，大副的住处只提供“**这台电脑**”这一个选项，下方是你的组织的那一行（请参阅[首次启动](/zh-hans/first-launch/#on-a-computer-your-organization-manages)）。
 - 只允许部分类型的远程连接时，设置 → “**设备**”会列出你的组织允许的类型，并且只提供添加这些类型。
   已配对电脑的类型被排除在外时，它的“**可以控制你的大副**”或“**可以接工作**”开关显示为关闭，并注明原因是你的组织。
+  首次启动时只提供这些类型允许的选项：“**这台电脑**”始终会提供，“**另一台电脑**”和“**一台已在运行的电脑**”只有在允许 `computer-windows` 时才会提供。
+  只有在允许 `work-computers` 时，才会显示说明以后可以搬走大副的那一行。
 - 诊断关闭后，它在设置 → “**通用**”中的那一行会显示“**关闭**”以及设置它的位置，取代开关。
 - 用量报告关闭后，它在设置 → “**智能**”中的那一行同样显示“**关闭**”，对于已保存的连接只提供“**移除**”。
 - 需要许可时，它的那一行会写明这条规则，并列出每个仍然有效的许可，旁边有“**结束全部许可**”。
@@ -773,6 +716,11 @@ Infinitary 用来运行模型的程序中，有两个是完整的程序，带有
   Claude Code 留给人决定的操作，只有在这个人在卡片上同意后才会运行。
   当你的 Claude Code 策略强制使用自动模式时，由 Claude 自己的审查者决定每项操作，你的 `autoReview` 规则会作为它的 `autoMode` 设置传给它，Infinitary 的审查者不会再被询问，所以两次审查永远不会叠加。
   设置 → “**通用**”会指出关闭了权限绕过的 Claude Code 策略，并说明 Claude 船员以哪种模式工作。
+  当它的沙盒不让任何命令出去时（`allowUnsandboxedCommands` 为 `false`），船员的命令无法到达 Infinitary，所以 Claude 船员改用 Infinitary 的工具 `mcp__infinitary__app_command` 运行 Infinitary 自己的命令，其他命令仍留在沙盒中。
+  Infinitary 会像对每位船员一样，在沙盒之外的自身进程中执行这些命令，因此沙盒的网络和文件规则不约束它们：船员的浏览器在[它自己的限制](#limit-what-the-crews-browser-opens)内打开页面，集成会到达各自的服务，Infinitary 也会读取命令指定的文件，例如卡片的正文。
+  在那里，Infinitary 会拒绝每一条会让它在沙盒之外启动程序的命令。
+  钩子会以这个工具的名称看到这些调用；由于 Claude 的审查者把 Infinitary 自己的工具留给 Infinitary，Infinitary 会像检查其他任何模型上的操作一样检查每一次调用。
+  当你的策略还只接受它自己的权限规则时（`allowManagedPermissionRulesOnly`），这些调用也由 Claude 的审查者决定，Infinitary 的审查者不会被询问。
 - **Antigravity** 在这个人的 Google 账户和 Google 的条款下运行它自己的智能体循环。
   它在每项操作前都会询问 Infinitary，Infinitary 用与其他所有模型相同的检查来答复每一项，在“**自动审查**”下使用自己的审查者。
   Antigravity 自己拒绝的操作仍会被拒绝。

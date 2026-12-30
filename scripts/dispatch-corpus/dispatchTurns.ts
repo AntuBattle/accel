@@ -72,7 +72,9 @@ const OPERATE_TOOLS = [
  * `use_integration` reads through one: a change there waits for the
  * captain's click on a card the host raises, not on the first mate's move
  * (docs/integrations.md). `open_work` reads open messages and cards back,
- * and `read_more` the next page of a long answer another tool gave. `shell`
+ * and `read_more` the next page of a long answer another tool gave.
+ * `say_on_call` speaks an answer on a live call and changes nothing, so a
+ * turn that only said its answer answered. `shell`
  * is a read for the dispatch class: the first mate runs it to look something
  * up in the turn, or make a small change the captain asked for in their own words, and any other change goes to a crewmate. */
 const READ_TOOLS = [
@@ -87,9 +89,10 @@ const READ_TOOLS = [
   "use_integration",
   "open_work",
   "read_more",
+  "say_on_call",
 ];
-/** Card hygiene: neutral inside any turn, and self-management on its own. */
-const BOOKKEEPING_TOOLS = ["close_card"];
+/** Card hygiene and a word that a row waits: neutral inside any turn, and self-management alone. */
+const BOOKKEEPING_TOOLS = ["close_card", "let_wait"];
 /**
  * Auxiliary: the character side channel. A recorded `emote` call (the tool
  * the first mate used before its emote became a mark in its words,
@@ -101,10 +104,11 @@ const BOOKKEEPING_TOOLS = ["close_card"];
 const AUXILIARY_TOOLS = ["emote"];
 export const CARD_TOOL = "emit_card";
 /**
- * The first mate's ask to keep a secret (src/core/pi/secretTools.ts): the
- * host raises its own decision card for the captain, so the turn asked.
+ * The first mate's asks to keep a secret and to give one to a connection
+ * (src/core/pi/secretTools.ts): the host raises its own decision card for the
+ * captain, so the turn asked.
  */
-const SECRET_ASK_TOOL = "ask_secret";
+const SECRET_ASK_TOOLS = ["ask_secret", "give_secret"];
 
 /**
  * A turn with no class-bearing tool: reading alone is an answer, withdrawing
@@ -677,7 +681,7 @@ export function inferClassFromNames(names: string[]): DispatchClass | "answer-or
   if (names.some((n) => SETTLE_TOOLS.includes(n))) return "settle";
   if (names.some((n) => STEER_TOOLS.includes(n))) return "steer";
   if (names.some((n) => OPERATE_TOOLS.includes(n))) return "operate";
-  if (names.includes(SECRET_ASK_TOOL)) return "ask";
+  if (names.some((n) => SECRET_ASK_TOOLS.includes(n))) return "ask";
   if (names.includes(CARD_TOOL)) return "answer-or-ask";
   return fallbackClass(names);
 }
@@ -706,7 +710,7 @@ export function classifyTurn(
   if (names.some((n) => SETTLE_TOOLS.includes(n))) classes.push("settle");
   if (names.some((n) => STEER_TOOLS.includes(n))) classes.push("steer");
   if (names.some((n) => OPERATE_TOOLS.includes(n))) classes.push("operate");
-  if (names.includes(SECRET_ASK_TOOL)) classes.push("ask");
+  if (names.some((n) => SECRET_ASK_TOOLS.includes(n))) classes.push("ask");
   const fromTools = classes.length;
   if (cardKinds.includes("decision") && !classes.includes("ask")) classes.push("ask");
   // `live-prototype` is retired, but a recorded session still names it and a

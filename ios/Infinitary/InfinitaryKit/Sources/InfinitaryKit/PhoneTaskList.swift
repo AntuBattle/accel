@@ -28,7 +28,7 @@ public struct PhoneTaskList: Sendable {
             case .earlier: PhoneTaskRowWords.earlier
             }
         }
-        /// The Mac's `OPEN_BY_DEFAULT`: Pinned, Waiting on you, Waiting on other work, Working, Queued and Earlier always show their rows, with no count.
+        /// The Mac's `OPEN_BY_DEFAULT`: Pinned, Waiting on you, Working, Queued and Earlier always show their rows, with no count.
         public var folds: Bool { self == .group(.backlog) || self == .group(.landed) }
     }
 
@@ -88,9 +88,10 @@ public struct PhoneTaskList: Sendable {
             guard let rest = row.rest, let at = rows.firstIndex(where: { $0.id == row.id }) else { return nil }
             return at == 0 || rows[at - 1].rest != rest ? rest : nil
         }
-        /// The home's dated wait line, under a Queued or Waiting on other work row only, and under a pinned one that would list there, as on the Mac.
+        /// The home's dated wait line, under a Queued row, a pinned one that would list there, and any row whose start
+        /// failed, which says why in Backlog too, as on the Mac.
         public func waitLine(of task: PhoneTask) -> String? {
-            (home(of: task) == .queued || home(of: task) == .waitingOnWork) && task.status == "open" ? task.queueWait?.line : nil
+            (home(of: task) == .queued || task.startNotice != nil) && task.status == "open" ? task.queueWait?.line : nil
         }
     }
 
@@ -133,10 +134,9 @@ public struct PhoneTaskList: Sendable {
         let tasks = board?.tasks ?? []
         let groups = board?.groups ?? [:]
         let words = Self.searchWords(query)
-        // The Mac's one task-search rule (`matchesEveryWord`, src/shared/searchText.ts): every typed word appears in at
-        // least one of the fields, in any order. No words lists everything.
-        func wordsMatch(_ title: String, _ key: String = "", goal: String? = nil) -> Bool {
-            words.isEmpty || Self.matchesEveryWord(words, [key, title, goal])
+        // Every typed word appears in at least one of the texts, in any order. No words lists everything.
+        func wordsMatch(_ texts: String?...) -> Bool {
+            words.isEmpty || Self.matchesEveryWord(words, texts)
         }
         // The Mac's `tagChipsOf`: All tags, each of the project's tags even at 0, then No tag, each counting the open
         // tasks the list would show under it after the typed words. A card put aside with no task carries no tag.
@@ -145,7 +145,7 @@ public struct PhoneTaskList: Sendable {
         if let project = Self.tagProject(board, focus: focus) {
             let open = tasks.filter { task in
                 (task.status == "open" || task.status == "active") && (groups[task.id] != nil || task.pinnedAt != nil)
-                    && inFocus(task) && wordsMatch(task.title, task.key, goal: task.goal)
+                    && inFocus(task) && wordsMatch(task.title, task.shortTitle ?? "", task.key, task.goal)
             }
             let aside = (board?.tasklessMinimized(cards) ?? []).filter { wordsMatch($0.title) }.count
             chips = [TagChip(id: nil, name: PhoneMessages.nowPanelAllTags(), count: nil)]
@@ -159,7 +159,7 @@ public struct PhoneTaskList: Sendable {
         let tag = asked.flatMap { asked in chips.contains { $0.id == asked } ? asked : nil }
         self.tag = tag
         func asideMatches(_ title: String) -> Bool { wordsMatch(title) && (tag == nil || tag == Self.noTag) }
-        func matches(_ task: PhoneTask) -> Bool { inFocus(task) && wordsMatch(task.title, task.key, goal: task.goal) && Self.carries(task, tag) }
+        func matches(_ task: PhoneTask) -> Bool { inFocus(task) && wordsMatch(task.title, task.shortTitle ?? "", task.key, task.goal) && Self.carries(task, tag) }
         // INF-3127: a pinned task lists in Pinned at the top, whatever its state or age, by priority, then in the order
         // it was pinned, newest last (INF-11097's question 2, the captain's "By priority, then the order you pinned
         // them"). INF-3512: its parts, and theirs, move there with it, under it, by priority then age, each still
@@ -277,15 +277,11 @@ public struct PhoneTaskList: Sendable {
                 parts.append(Part(section: .group(group), rows: rows, aside: aside, leftOut: leftOut))
             }
         }
-        // A search's older closed work from the computer, minus what the groups list, newest closed first.
+        // A search's older closed work from the computer, minus what the groups list, in the computer's own order.
         if !words.isEmpty {
             let shown = Set(parts.flatMap { $0.rows.map(\.id) })
-            let older = earlier.filter { !shown.contains($0.id) && inFocus($0) && Self.carries($0, tag) }.enumerated()
-                .sorted { a, b in
-                    let (p, q) = (a.element.closedAt ?? 0, b.element.closedAt ?? 0)
-                    return p != q ? p > q : a.offset < b.offset
-                }
-                .map { Row(task: $0.element, depth: 0) }
+            let older = earlier.filter { !shown.contains($0.id) && inFocus($0) && Self.carries($0, tag) }
+                .map { Row(task: $0, depth: 0) }
             if !older.isEmpty { parts.append(Part(section: .earlier, rows: older, aside: [])) }
         }
         self.parts = parts
@@ -296,6 +292,27 @@ public struct PhoneTaskList: Sendable {
     }
 
     public var isEmpty: Bool { parts.isEmpty }
+
+    public struct MatchLine: Equatable, Sendable {
+        public let place: String
+        public let snippet: String
+    }
+    /// The line under a found row, the Mac's `taskMatchLine` (src/shared/taskMatch.ts): where the typed words matched and
+    /// a snippet of them. Nil for a match in the key or title, which the row shows, and for a place this app cannot name.
+    public static func matchLine(_ task: PhoneTask) -> MatchLine? {
+        guard let match = task.match, let snippet = match.snippet, !snippet.isEmpty else { return nil }
+        let place: String
+        switch match.in {
+        case "goal": place = PhoneMessages.taskMatchGoal()
+        case "report": place = PhoneMessages.taskMatchReport()
+        case "card": place = PhoneMessages.taskMatchCard()
+        case "card answer": place = PhoneMessages.taskMatchAnswer()
+        case "captain's message": place = PhoneMessages.taskMatchMessage()
+        case "thread reply": place = PhoneMessages.taskMatchReply()
+        default: return nil
+        }
+        return MatchLine(place: place, snippet: snippet)
+    }
 
     /// The project whose tags apply (the Mac's `tagProjectOf`): the focused project while it has tags, or with no
     /// focus the only project that is not archived and has tags; otherwise none, and no tag row shows.

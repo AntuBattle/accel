@@ -1,14 +1,13 @@
 import { z } from "zod";
 import { CONNECTION_MAX_FRAME_BYTES } from "./connection";
-import { updateStatusSchema } from "./update";
+import { updateChannelSchema, updateStatusSchema } from "./update";
 
 /**
  * What a first mate a command started asks of this computer's window
  * (docs/run.md, "The window opened beside it"): that first mate keeps the
- * settings, the records and the crew and has no desktop, so what only a
- * program in the person's own session can do - read or change what the
- * system starts at login, show the file picker over a window - it asks of
- * the window opened beside it, which answers from its own program.
+ * settings, the records and the crew but has no desktop for a file picker.
+ * A command with a starter manages its own start entry; only one without
+ * a starter asks the window beside it about its native login item.
  */
 export const ownWindowAskSchema = z.discriminatedUnion("kind", [
   /** Reads Start at login, or changes it first when `set` is given. */
@@ -19,10 +18,14 @@ export const ownWindowAskSchema = z.discriminatedUnion("kind", [
    * This computer's own update, asked from a paired view (`home-update.md`):
    * only a program in the person's session replaces the copy on a Mac, so
    * the window reads it, starts it for `from` (the view's name), or lets it go.
+   * It also checks the releases now and follows `channel`
+   * (`home-update-check.md`), since it installs from its own reading of both.
    */
   z.strictObject({
     kind: z.literal("update"),
-    step: z.enum(["status", "install", "later"]),
+    step: z.enum(["status", "install", "later", "check", "channel"]),
+    /** The channel to follow, sent with the `channel` step alone. */
+    channel: updateChannelSchema.optional(),
     from: z.string().min(1).max(200).optional(),
     /** Sent only by an older window, as its Update now; read as a plain install. */
     now: z.literal(true).optional(),
@@ -37,6 +40,32 @@ export const ownWindowAskSchema = z.discriminatedUnion("kind", [
     panelId: z.string().min(1).max(200),
     theme: z.enum(["dark", "light"]),
   }),
+  /**
+   * The file pickers for a Secrets backup or restore (`window-secret-recovery.md`):
+   * `save` chooses the archive's and the key's new files, `restore` the two to
+   * read. Only the chosen paths come back; the first mate writes or reads the
+   * files itself (docs/secrets.md, "Recovery boundary").
+   */
+  z.strictObject({ kind: z.literal("secrets-recovery"), step: z.enum(["save", "restore"]) }),
+  /**
+   * Copy value's write or clear on this computer's own clipboard
+   * (`window-secret-copy.md`; docs/secrets.md, "Copying a value"). The ask
+   * reaches every connection, so a write names only a single-use `token`;
+   * the window takes the value with `inf:own-window:secret-copy`, which the
+   * first mate answers to its own window's connection alone.
+   */
+  z.strictObject({
+    kind: z.literal("secret-copy"),
+    step: z.enum(["write", "clear"]),
+    /** The value's single-use token, sent with the `write` step alone. */
+    token: z.string().min(1).max(64).optional(),
+  }),
+  /**
+   * The window a system confirmation belongs to on a Windows PC
+   * (`window-confirmation-owner.md`; docs/secrets.md, "Trusted approvals"),
+   * asked as its prompt goes out, with the front let go for that prompt.
+   */
+  z.strictObject({ kind: z.literal("confirmation-window") }),
 ]);
 export type OwnWindowAsk = z.infer<typeof ownWindowAskSchema>;
 
@@ -60,6 +89,24 @@ export const ownWindowAnswerSchema = z.discriminatedUnion("kind", [
       }),
       z.enum(["no-panel", "no-window"]),
     ]),
+  }),
+  /**
+   * The two paths the window's pickers chose, or `cancelled` when the person
+   * closed one, or `no-window` when this program has no window to show them over.
+   */
+  z.strictObject({
+    kind: z.literal("secrets-recovery"),
+    paths: z.union([
+      z.strictObject({ archive: z.string().min(1), key: z.string().min(1) }),
+      z.enum(["cancelled", "no-window"]),
+    ]),
+  }),
+  /** Whether the window's own writer put the value on its clipboard; a clear answers false. */
+  z.strictObject({ kind: z.literal("secret-copy"), written: z.boolean() }),
+  /** The native handle of the window the person is in, or null when none is open to show a prompt over. */
+  z.strictObject({
+    kind: z.literal("confirmation-window"),
+    window: z.number().int().positive().nullable(),
   }),
   /** The window could not do it; `message` says why in plain words. */
   z.strictObject({ kind: z.literal("failed"), message: z.string().min(1).max(400) }),

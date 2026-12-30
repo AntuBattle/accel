@@ -1,19 +1,4 @@
 ---
-source:
-  start:
-    "c66c3127740a6480"
-  "#on-a-mac":
-    "41e34bebe6aafab9"
-  "#on-linux":
-    "fde4398c6d62f791"
-  "#on-windows":
-    "58efc96df0345ded"
-  "#on-iphone-and-ipad":
-    "37bf114272f9b390"
-  "#what-you-need":
-    "8edaeb9a7c639d07"
-  "#your-first-launch":
-    "fb31037e15ecc404"
 title: Cài đặt
 description: Tải về Infinitary bản ổn định cho Mac, Linux hoặc Windows, hoặc tải cho iPhone và iPad trên App Store.
 ---
@@ -35,6 +20,10 @@ Với Arch hoặc Omarchy, hãy dùng công thức gói Arch; với NixOS, hãy 
 Trên các hệ thống Linux x64 hoặc ARM64 khác, hãy tải về **AppImage**, cho phép nó chạy như một chương trình trong phần thuộc tính tệp, rồi mở nó.
 AppImage không thể để máy tính của bạn xác nhận đó là bạn, nên việc thủy thủ đoàn dùng bí mật ở đó chỉ được cho phép từ một điện thoại, máy Mac hoặc PC Windows duyệt các yêu cầu đó; các gói .deb, .rpm và Arch xác nhận bạn ngay trên chính máy tính.
 
+Trên Linux có systemd, Infinitary chạy các chương trình của thủy thủ đoàn trong một nhóm riêng, với mức ưu tiên bộ xử lý thấp hơn màn hình làm việc của bạn và dưới một giới hạn bộ nhớ chừa chỗ cho ứng dụng và màn hình làm việc.
+Khi các chương trình chạm giới hạn đó, máy tính của bạn làm chậm chúng và chỉ dừng một chương trình nếu cách đó không đủ; thủy thủ sở hữu chương trình đó được báo và tự quyết định cần làm gì.
+Không có systemd, chẳng hạn trong một container, sẽ không có giới hạn này, và khi hết bộ nhớ máy tính của bạn dừng một chương trình của thủy thủ đoàn trước Infinitary.
+
 ## Trên Windows {#on-windows}
 
 Infinitary cho Windows đang ở giai đoạn thử nghiệm.
@@ -51,10 +40,12 @@ Vui lòng giữ Smart App Control ở trạng thái bật và chờ bản dựng
 Trình cài đặt cài Infinitary chỉ cho riêng bạn, thêm nó vào menu Start và mở nó.
 Nếu PC của bạn chưa có Git for Windows, Infinitary sẽ đề nghị cài đặt nó ở lần khởi chạy đầu tiên, vì thủy thủ đoàn của bạn cần đến nó.
 
+Infinitary giữ các lệnh của thủy thủ đoàn dưới một giới hạn bộ nhớ chừa chỗ cho ứng dụng và màn hình làm việc.
+Khi một lệnh xin thêm bộ nhớ vượt giới hạn đó, Windows từ chối, và lệnh có thể lỗi vì hết bộ nhớ thay vì lấp đầy bộ nhớ của PC; thủy thủ sở hữu lệnh đó được báo và tự quyết định cần làm gì.
+
 ## Trên iPhone và iPad {#on-iphone-and-ipad}
 
 Tải Infinitary cho iPhone và iPad trên [App Store](https://apps.apple.com/app/infinitary/id6838484382).
-Để dùng thử sớm các phiên bản mới, [gửi thư đến help@getinfinitary.com để tham gia TestFlight](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
 Xem [iPhone và iPad](/vi/iphone-and-ipad/) để biết cách tham gia máy tính của bạn.
 
 ## Những gì bạn cần {#what-you-need}
@@ -70,12 +61,17 @@ Xem [iPhone và iPad](/vi/iphone-and-ipad/) để biết cách tham gia máy tí
 ## Lần khởi chạy đầu tiên của bạn {#your-first-launch}
 
 1. Mở Infinitary.
-   Cửa sổ chào đón bạn và hiển thị một nút cho mỗi nhà cung cấp.
-2. Chọn nhà cung cấp của bạn và đăng nhập theo cách nhà cung cấp yêu cầu: trong trình duyệt, bằng một mã, hoặc bằng một khóa bạn dán vào.
-3. Khi một gói đăng ký có thể trả lời, ô tin nhắn sẽ mở và thuyền phó của bạn đã sẵn sàng.
+   Thuyền phó của bạn chào đón bạn và hỏi nên hoạt động ở đâu.
+2. Chọn **Máy tính này** để giữ thuyền phó của bạn trên máy tính bạn đang dùng.
+   Một nút xuất hiện cho mỗi nhà cung cấp.
+3. Chọn nhà cung cấp của bạn và đăng nhập theo cách nhà cung cấp yêu cầu: trong trình duyệt, bằng một mã, hoặc bằng một khóa bạn dán vào.
+4. Khi một gói đăng ký có thể trả lời, ô tin nhắn sẽ mở và thuyền phó của bạn đã sẵn sàng.
 
 Hãy thiết lập thuyền phó trên một máy tính luôn bật nhiều nhất có thể.
 Các thiết bị khác của bạn cần thuyền phó đang thức.
+Để thuyền phó hoạt động trên một máy tính khác luôn bật, hãy chọn **Máy tính khác**.
+Nếu thuyền phó của bạn đã chạy trên một máy tính khác, hãy chọn **Máy đang chạy sẵn** để điều khiển nó từ máy tính bạn đang dùng.
+Xem [Lần mở đầu tiên](/vi/first-launch/) để biết từng lựa chọn.
 
 Để cập nhật hoặc gỡ Infinitary sau này, xem [Cập nhật và gỡ Infinitary](/vi/update-and-remove/).
 Nếu có gì đó không hoạt động, xem [Nhận trợ giúp](/vi/get-help/).

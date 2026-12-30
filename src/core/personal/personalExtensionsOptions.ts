@@ -8,6 +8,7 @@ import type { TaskRecord } from "../storage/taskRecords";
 import type { InstalledRoot } from "./framedPanels";
 import type { PanelKeptFiles } from "./panelKeptFiles";
 import type { PanelMountsHolder } from "./panelMounts";
+import type { PanelPresses } from "./panelPresses";
 import type { PanelFailingReadsOptions } from "./panelReadCounting";
 import type { PersonalStore } from "./personalStore";
 
@@ -30,10 +31,13 @@ export type PersonalExtensionsOptions = {
   watch?: boolean;
   /**
    * Scan of extension sources on a clock while the workspace cannot be
-   * watched, so a save still hot-reloads there. 0 disables it. Off when
-   * `watch` is false.
+   * watched, and for `settleMs` after each sign of activity while it can,
+   * so a save whose folder event is lost still hot-reloads. 0 disables it.
+   * Off when `watch` is false.
    */
   pollMs?: number;
+  /** How long after the last sign of activity the `pollMs` clock runs while the watch holds. */
+  settleMs?: number;
   /**
    * The host-owned switch (Step 5). False starts the service inert: no
    * seed, no scan, no compile, no server module, and an empty snapshot.
@@ -75,6 +79,12 @@ export type PersonalExtensionsOptions = {
    */
   integrations?: (panel: PanelCaller) => PanelIntegrationsReach;
   /**
+   * The panels loaded at a start, handed over once loaded, so the ones saved
+   * before several accounts keep their connection
+   * (docs/integrations.md, "Several accounts"; the service's `tieSavedPanels`).
+   */
+  savedPanels?: (panels: PanelCaller[]) => void;
+  /**
    * Each panel's integration asks waiting on the captain or turned down,
    * by panel key (`source:id`), and the captain's Ask again on one.
    */
@@ -90,6 +100,11 @@ export type PersonalExtensionsOptions = {
   keptFiles?: PanelKeptFiles;
   /** The reads of the captain's own panels that keep failing; absent, nothing is counted. */
   failingReads?: PanelFailingReadsOptions;
+  /**
+   * The panels the captain has pressed in, whose pages may start sound with
+   * no press of their own (`PanelPresses`); absent, every page waits for one.
+   */
+  presses?: Pick<PanelPresses, "has" | "note" | "forget">;
 };
 
 /** A panel whose `server.ts` the app refused, as the first mate hears the captain asked to update it. */

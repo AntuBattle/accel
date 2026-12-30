@@ -11,6 +11,7 @@ import {
   type ObserveUsageModel,
 } from "@shared/observe";
 import type { AccountSpend } from "@shared/quota";
+import type { Reasoning } from "@shared/reasoning";
 import {
   addUsageAmounts,
   COST_WINDOW_DAYS,
@@ -38,7 +39,10 @@ import type { UsageWrappedQuery } from "@shared/usageWrapped";
 import type { AppDatabase } from "./db";
 import { prepared } from "./statements";
 import { taskReadTable } from "./taskRecordFields";
-import { foldUsageDays, PRICED_RECORD, USAGE_DAY_SUMS } from "./usageDays";
+import { FIRSTMATE_USAGE_TASK_ID, foldUsageDays, PRICED_RECORD, USAGE_DAY_SUMS } from "./usageDays";
+import { type WindowUsage, type WindowUsageInput, windowUsage } from "./windowUsage";
+
+export { FIRSTMATE_USAGE_TASK_ID };
 
 /**
  * The per-account usage ledger (broker phase 2, D-18): one `usage_events`
@@ -75,6 +79,13 @@ export type UsageInput = {
   requestStartedAt?: number;
   /** The lane row of the quiet look whose turn made the request (`TaskRuntime.quietLook`). */
   quietLook?: number;
+  /**
+   * The decision question the request answered, by its caller's purpose
+   * (`DecisionCaller.purpose`, such as `action-review`). A question asked
+   * about a task is booked under that task's id beside its conversation's
+   * own requests, and this alone tells the two apart.
+   */
+  question?: string;
   at: number;
 };
 
@@ -115,11 +126,10 @@ export type UsageRow = {
   cacheRead: number | null;
   cacheWrite: number | null;
   cost: number | null;
+  /** Null on a row recorded before the column, or where the session could not tell. */
+  effort: Reasoning["level"] | null;
   at: number;
 };
-
-/** The Firstmate's own conversation keeps its usage under this task id (orchestrator/homeFirstmate.ts). */
-export const FIRSTMATE_USAGE_TASK_ID = "firstmate";
 
 /** How the summary names a model and a provider: the names Settings gives them. */
 export type UsageNames = {
@@ -135,6 +145,16 @@ export type UsageNames = {
 const FINISHED_TASK =
   // i18n-exempt: SQL, never shown to a person
   "status = 'done' AND kind <> 'operation' AND assignee IS NOT NULL AND started_at IS NOT NULL AND closed_at IS NOT NULL";
+
+/**
+ * A ledger row of its task's own conversation. A decision question's row
+ * (`question`) shares the task's id, but its request read the question's
+ * own conversation, never the task's, and it can land after the task's last
+ * request, so every reading that stands for that conversation leaves it out.
+ */
+const OWN_CONVERSATION =
+  // i18n-exempt: SQL, never shown to a person
+  "question IS NULL";
 
 /** The largest tasks a summary names, per unit. */
 const LARGEST_TASKS = 3;
@@ -430,8 +450,8 @@ export class UsageStore {
          input, output, cache_read, cache_write, cost, cost_source,
          cost_input, cost_output, cost_cache_read, cost_cache_write, reasoning,
          request_kind, pause_ms, reread, assumed_lifetime, woken_by, measured_counts,
-         request_calls, cache_lifetime, request_started_at, quiet_look, at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         request_calls, cache_lifetime, request_started_at, quiet_look, question, effort, at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       ));
     const request = input.usage.request;
     const turn = request?.kind === "turn" ? request : undefined;
@@ -453,6 +473,7 @@ export class UsageStore {
         cacheRead: counts.cacheRead ?? null,
         cacheWrite: counts.cacheWrite ?? null,
         cost: counts.cost ?? null,
+        effort: input.usage.effort ?? null,
         at: input.at,
       });
       insert().run(
@@ -482,6 +503,8 @@ export class UsageStore {
         input.usage.cacheLifetime ?? null,
         input.requestStartedAt ?? null,
         input.quietLook ?? null,
+        input.question ?? null,
+        input.usage.effort ?? null,
         input.at,
       );
     };
@@ -944,7 +967,11 @@ export class UsageStore {
     return { query, since, at: options.now, tasks };
   }
 
-  /** Latest available ledger reading, not a lifetime total or an inferred price. */
+  /**
+   * The newest ledger reading of a task's own conversation, not a lifetime
+   * total or an inferred price: the possible-repetition wake quotes it
+   * (docs/tool-repetition.md).
+   */
   latestForTask(taskId: string): {
     at: number;
     input: number | null;
@@ -956,7 +983,8 @@ export class UsageStore {
     return (
       (this.db
         .prepare(`SELECT at, input, output, cache_read, cache_write, cost
-      FROM usage_events WHERE task_id = ? ORDER BY at DESC, id DESC LIMIT 1`)
+      FROM usage_events WHERE task_id = ? AND ${OWN_CONVERSATION}
+      ORDER BY at DESC, id DESC LIMIT 1`)
         .get(taskId) as ReturnType<UsageStore["latestForTask"]>) ?? null
     );
   }
@@ -980,9 +1008,10 @@ export class UsageStore {
   }
 
   /**
-   * One task's newest ledger rows, newest first, as the quiet look reads
-   * them (`quietLook.ts`): the newest is the conversation's last request,
-   * and the run of quiet looks before any other turn's row lies among them.
+   * One task's newest ledger rows of its own conversation, newest first, as
+   * the quiet look reads them (`quietLook.ts`): the newest is the
+   * conversation's last request, and the run of quiet looks before any other
+   * turn's row lies among them.
    */
   cacheReadings(taskId: string, limit: number): CacheReading[] {
     const rows = prepared(
@@ -991,7 +1020,8 @@ export class UsageStore {
       `SELECT provider, input, cache_read AS cacheRead, cache_write AS cacheWrite,
               cache_lifetime AS cacheLifetime, request_started_at AS requestStartedAt,
               quiet_look AS quietLook, at
-         FROM usage_events WHERE task_id = ? ORDER BY at DESC, id DESC LIMIT ?`,
+         FROM usage_events WHERE task_id = ? AND ${OWN_CONVERSATION}
+         ORDER BY at DESC, id DESC LIMIT ?`,
     ).all(taskId, limit) as (Omit<CacheReading, "cacheLifetime"> & {
       cacheLifetime: string | null;
     })[];
@@ -1001,6 +1031,20 @@ export class UsageStore {
         ? (row.cacheLifetime as CacheLifetime)
         : null,
     }));
+  }
+
+  /**
+   * When the first request of a task's own conversation ended after one moment, up to another.
+   * A look that left the work alone is not that work's first request.
+   */
+  firstReadingAt(taskId: string, after: number, until: number): number | undefined {
+    const row = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT at FROM usage_events WHERE task_id = ? AND at > ? AND at <= ? AND ${OWN_CONVERSATION}
+       AND quiet_look IS NULL ORDER BY at LIMIT 1`,
+    ).get(taskId, after, until) as { at: number } | undefined;
+    return row?.at;
   }
 
   /** One task's newest reading: when its last request ended and which provider served it. */
@@ -1155,6 +1199,14 @@ export class UsageStore {
       rereadsBy: rereadsBy.map(judged),
       rereads: rereads.map(judged),
     };
+  }
+
+  /**
+   * A review window's token use (`windowUsage.ts`): a page's tasks by model,
+   * and the whole window's totals when asked.
+   */
+  windowUsage(input: WindowUsageInput): WindowUsage {
+    return windowUsage(this.db, input);
   }
 
   /**

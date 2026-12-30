@@ -7,13 +7,15 @@ import {
 import type { CardNote } from "@shared/cardNotes";
 import { CARD_REPLY_MAX_CHARS } from "@shared/cards";
 import type { FrameAnswer, FrameAnswers } from "@shared/plugins/bridge";
+import type { StoredReviewModelPick } from "@shared/reviewModelPick";
 
 /**
  * Unsent picks follow you (docs/card-authoring.md): this window's side of
  * each open card's draft, which the first mate's computer keeps for every
  * window that shows the card. The window reads every draft at each welcome,
  * sends what the captain changed here - the body's answers by question, the
- * card field's words and its queued notes - and takes what another window
+ * card field's words, its queued notes and the review button's model pick -
+ * and takes what another window
  * changed from the `inf:cards:draft` live frame.
  *
  * A change goes up once the captain pauses (`DRAFT_QUIET_MS`), so words
@@ -38,19 +40,31 @@ export const DRAFT_QUIET_MS = 400;
 
 const WORDS = "words";
 const NOTES = "notes";
+const REVIEW_MODEL = "reviewModel";
 const answerPart = (name: string) => `answer:${name}`;
-const isAnswerPart = (part: string) => part !== WORDS && part !== NOTES;
+const isAnswerPart = (part: string) => part !== WORDS && part !== NOTES && part !== REVIEW_MODEL;
 
 type Parts = Map<string, unknown>;
 
 /** What a change asks to set, or another window's change to take here. */
-export type DraftParts = { answers?: FrameAnswer[]; words?: string; notes?: CardNote[] };
+export type DraftParts = {
+  answers?: FrameAnswer[];
+  words?: string;
+  notes?: CardNote[];
+  /** Null takes the button back to Auto. */
+  reviewModel?: StoredReviewModelPick | null;
+};
 
-/** This window's own state of a card: what it holds, each null where it holds nothing. */
+/**
+ * This window's own state of a card: what it holds, each null where it
+ * holds nothing. The review model pick is undefined in a window whose home
+ * reads no pick, which then neither sends one nor counts one as changed.
+ */
 export type DraftLocal = {
   answers: readonly FrameAnswer[] | null;
   words: string | null;
   notes: readonly CardNote[] | null;
+  reviewModel?: StoredReviewModelPick | null;
 };
 
 /**
@@ -69,6 +83,7 @@ export type DraftDeps = {
    * does not hold, which sends nothing until it does.
    */
   lifecycle: (cardId: string) => string | null | undefined;
+  /** Shows another window's change here; its write may reach `changed` before it returns. */
   apply: (cardId: string, parts: DraftParts) => void;
   send: (cardId: string, change: CardDraftChange) => Promise<CardDraftChanged>;
   /** Whether a change can reach the first mate's computer now. */
@@ -95,6 +110,7 @@ function partsOfDraft(draft: CardDraft): Parts {
   for (const answer of draft.answers) parts.set(answerPart(answer.name), answer);
   parts.set(WORDS, draft.words);
   parts.set(NOTES, draft.notes);
+  parts.set(REVIEW_MODEL, draft.reviewModel ?? null);
   return parts;
 }
 
@@ -104,6 +120,7 @@ function draftParts(parts: Parts): DraftParts {
   for (const [part, value] of parts) {
     if (part === WORDS) named.words = value as string;
     else if (part === NOTES) named.notes = value as CardNote[];
+    else if (part === REVIEW_MODEL) named.reviewModel = value as StoredReviewModelPick | null;
     else answers.push(value as FrameAnswer);
   }
   if (answers.length > 0) named.answers = answers;
@@ -157,6 +174,12 @@ export class DraftSync {
    * answer the body shows once typing stops.
    */
   private readonly placed = new Map<string, Map<string, { taken: unknown; shown: unknown }>>();
+  /**
+   * The card whose draft `apply` is writing now. That write reaches
+   * `changed` at once, and is no reading of the body's: ending a placing
+   * there would let the body's next reading send its held words back.
+   */
+  private applying: string | null = null;
   private welcomed = false;
 
   constructor(private readonly deps: DraftDeps) {}
@@ -228,7 +251,7 @@ export class DraftSync {
     for (const [part, value] of this.flying.get(cardId)?.parts ?? []) expected.set(part, value);
     const marked = this.dirtyOf(cardId);
     let moved = false;
-    const placed = this.placed.get(cardId);
+    const placed = this.applying === cardId ? undefined : this.placed.get(cardId);
     for (const [part, value] of now) {
       const before = was.get(part);
       const held = placed?.get(part);
@@ -375,6 +398,7 @@ export class DraftSync {
           ...(answer.passed?.answers ?? []).map(answerPart),
           ...(answer.passed?.words ? [WORDS] : []),
           ...(answer.passed?.notes ? [NOTES] : []),
+          ...(answer.passed?.reviewModel ? [REVIEW_MODEL] : []),
         ]);
         for (const part of sent.keys()) {
           const base = again?.get(part);
@@ -409,9 +433,15 @@ export class DraftSync {
     const marked = this.dirty.get(cardId);
     const flying = this.flying.get(cardId)?.parts;
     const take: Parts = new Map();
+    // A window that holds no model pick (its home reads none) takes none either.
+    const picks = this.deps.local(cardId).reviewModel !== undefined;
     for (const [part, value] of partsOfDraft(latest)) {
+      if (part === REVIEW_MODEL && !picks) continue;
       const elsewhere = !was || canonical(was.get(part)) !== canonical(value);
       const refused = sent?.has(part) === true && canonical(sent.get(part)) !== canonical(value);
+      // What this window sent and the draft kept is what its body showed when it went. Handed
+      // back, it would undo a pick the body made since and has not reported yet.
+      if (sent?.has(part) === true && !refused) continue;
       if (!elsewhere && !refused) continue;
       if (marked?.has(part) || flying?.has(part)) continue;
       // A value this window already shows goes nowhere at the first take;
@@ -423,7 +453,12 @@ export class DraftSync {
     if (!stale) this.heard.set(cardId, draft);
     this.persist(cardId);
     if (take.size === 0) return;
-    this.deps.apply(cardId, draftParts(take));
+    this.applying = cardId;
+    try {
+      this.deps.apply(cardId, draftParts(take));
+    } finally {
+      this.applying = null;
+    }
     this.notePlaced(cardId, take, local);
   }
 
@@ -435,7 +470,7 @@ export class DraftSync {
     const placed = this.placed.get(cardId) ?? new Map<string, { taken: unknown; shown: unknown }>();
     const now = this.localParts(cardId, false);
     for (const [part, taken] of take) {
-      // No body reads the card's words or notes back over what `apply` wrote.
+      // No body reads the card's words, notes or model pick back over what `apply` wrote.
       if (!isAnswerPart(part)) continue;
       const shown = placed.has(part) ? placed.get(part)?.shown : local.get(part);
       // A preview's setting a body took stays out of the answers here, so nothing was put in its place.
@@ -518,15 +553,17 @@ export class DraftSync {
   }
 
   /**
-   * A window's state as parts. Words and notes it holds none of read as
-   * none, except where only what it holds counts (a restart's first
-   * welcome, when this window's words were never kept).
+   * A window's state as parts. Words, notes and a model pick it holds none
+   * of read as none, except where only what it holds counts (a restart's
+   * first welcome, when this window's words were never kept).
    */
   private partsOf(local: DraftLocal, presentOnly: boolean): Parts {
     const parts: Parts = new Map();
     for (const answer of local.answers ?? []) parts.set(answerPart(answer.name), answer);
     if (local.words !== null || !presentOnly) parts.set(WORDS, local.words ?? "");
     if (local.notes !== null || !presentOnly) parts.set(NOTES, local.notes ?? []);
+    if (local.reviewModel !== undefined && (local.reviewModel !== null || !presentOnly))
+      parts.set(REVIEW_MODEL, local.reviewModel);
     return parts;
   }
 }

@@ -1,37 +1,4 @@
 ---
-source:
-  start:
-    "806201a37b5f0720"
-  "#where-a-task-stands":
-    "c2bcf12b98df140d"
-  "#the-mark-beside-each-task":
-    "ebf508fa38b04a21"
-  "#the-task-board":
-    "484c814e7051b1b0"
-  "#a-tasks-card":
-    "4364e2928c2d27d5"
-  "#a-task-split-into-parts":
-    "7f969e7b0a444851"
-  "#tags":
-    "6bed00f97966b8f6"
-  "#steering-a-crewmate":
-    "1d3f51a22bed8474"
-  "#rigor":
-    "ef3bd6c097ab587b"
-  "#when-a-new-review-runs":
-    "6a247cbcabfa7cff"
-  "#when-a-live-check-cannot-run":
-    "9eacaca65498afce"
-  "#which-model-reviews":
-    "aafa49e9940f1417"
-  "#switch-a-tasks-model":
-    "d0c2bc351801c401"
-  "#asking-before-merging":
-    "253f96cb080d6559"
-  "#a-step-that-waits-on-work":
-    "0b054ac81962355a"
-  "#closing-a-task":
-    "7c8ffc068dacebfc"
 title: Tareas y tripulantes
 description: Qué es una tarea, cómo pasa de pendiente a terminada, dónde seguirla y cómo orientar al tripulante que la hace.
 ---
@@ -46,8 +13,6 @@ Las pruebas y otros archivos de trabajo de un tripulante se conservan una semana
 Tareas, a la derecha de la ventana, enumera tus tareas según en qué punto están:
 
 - **Esperándote**: una tarjeta de la tarea necesita tu decisión.
-- **Esperando otro trabajo**: un paso para ti que no puede empezar hasta que terminen otras tareas.
-  Pasa a **Esperándote** cuando aparece su tarjeta.
 - **Trabajando**: un tripulante está en ella ahora.
   Una tarea que solo otra persona puede mover, como los mantenedores de otro proyecto, aparece al final bajo **esperando a otros**, y una que pospusiste hasta que tú lo digas aparece bajo **pospuesto por ti**; ninguna cuenta como trabajando.
   Una tarea que pospusiste sale de **pospuesto por ti** en cuanto vuelve a trabajar por su cuenta.
@@ -59,9 +24,22 @@ Tareas, a la derecha de la ventana, enumera tus tareas según en qué punto est�
 
 Una fila puede agregar una palabra después de su título, como «bloqueada», «retenida», «comprobaciones» o «no pudo iniciarse».
 Una tarea que no pudo iniciarse ofrece **Volver a intentar**.
+Su fila dice por qué.
+Si el ordenador donde se ejecuta no tenía una suscripción con margen, se inicia de nuevo por sí sola cuando una allí tenga margen.
+Una tarea que pediste dejar esperando detrás de otra vuelve a tu primer oficial, que te pregunta por ella, cuando esa otra se cierra.
 
 Haz clic en una fila para abrir la tarea.
 Si una tarjeta de ella te espera, esa tarjeta pasa primero al frente.
+
+### Encontrar trabajo anterior {#find-earlier-work}
+
+Presiona **Buscar tareas** en el encabezado de Tareas y escribe una clave o unas palabras.
+Los grupos se reducen a las tareas cuya clave o título contiene lo que escribiste.
+En **anteriores** también encuentras trabajo terminado y abandonado por palabras de cualquier parte de su registro: su objetivo, un informe, una tarjeta, tus respuestas, tus mensajes y las respuestas en sus tarjetas.
+Una línea bajo el título dice dónde estaban las palabras, como «En un informe», junto con las palabras que las rodean.
+Encuentra palabras, no significados, así que «login» no encuentra «inicio de sesión».
+Pon las palabras entre comillas rectas ("") para encontrarlas juntas.
+**Buscar tareas** en tu teléfono encuentra el mismo trabajo.
 
 ### La marca junto a cada tarea {#the-mark-beside-each-task}
 
@@ -71,7 +49,7 @@ Su forma dice en qué punto está la tarea, y su color lo respalda.
 - <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg> **Pendientes**: espera a que presiones **Iniciar**.
   Una tarea que un tripulante creó mientras trabajaba en otra te dice, cuando te detienes sobre ella o sobre su ficha en el tablero de tareas, si tu primer oficial ya la ha revisado y, una vez revisada, por qué te espera.
 - <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg> **En cola**: empieza sola cuando puede.
-- <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><circle class="task-mark-track" cx="8" cy="8" r="5" fill="none" stroke-width="1.5"/><path class="task-mark-ring" d="M8 3a5 5 0 1 1-5 5" fill="none" stroke-width="1.5"/></svg> **Iniciando**: Infinitary está preparando a su tripulante.
+- <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><circle class="task-mark-track" cx="8" cy="8" r="5" fill="none" stroke-width="1.5"/><path class="task-mark-ring" d="M8 3a5 5 0 1 1-5 5" fill="none" stroke-width="1.5"/></svg> **Iniciándose**: Infinitary está preparando a su tripulante.
 - <svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="currentColor" stroke="currentColor" stroke-width="1.2"/></svg> **Trabajando**: un tripulante está trabajando en ella ahora.
 - <svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><circle class="task-mark-ring" cx="8" cy="8" r="6" fill="none" stroke-width="1.2" stroke-dasharray="2.6 2.1"/><circle cx="8" cy="8" r="3" fill="currentColor"/></svg> **Trabajando, en trabajo de fondo**: algo que empezó su tripulante, como una compilación o una ejecución de pruebas larga, sigue en marcha.
 - <svg class="task-mark task-mark-calm" viewBox="0 0 16 16" aria-hidden="true"><circle class="task-mark-ring" cx="8" cy="8" r="6" fill="none" stroke-width="1.2" stroke-dasharray="2.6 2.1"/><circle cx="8" cy="8" r="3" fill="currentColor"/></svg> **Trabajando, esperando las comprobaciones**: su tripulante espera a que terminen las comprobaciones de su cambio.
@@ -83,7 +61,7 @@ Su forma dice en qué punto está la tarea, y su color lo respalda.
 - <svg class="task-mark task-mark-lava" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="currentColor" stroke="currentColor" stroke-width="1.2"/></svg> **Interrumpida**: el turno de su tripulante se detuvo antes de terminar.
   Dile qué hacer a continuación.
 - <svg class="task-mark task-mark-calm" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="8" r="3" fill="currentColor"/></svg> **Esperándote**: una tarjeta de la tarea necesita tu decisión.
-- <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8 6 12 14 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> **Terminada**: está terminada.
+- <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8 6 12 14 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> **Hecha**: está terminada.
 - <svg class="task-mark task-mark-dim" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 13 13 M13 3 3 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> **Abandonada**: se abandonó.
   El trabajo abandonado aparece en el tablero de tareas, no en Tareas.
 
@@ -110,13 +88,15 @@ Para leer en palabras el estado de una tarea y su motivo, deja el puntero sobre 
 ## El tablero de tareas {#the-task-board}
 
 Para una vista más completa, presiona **Abrir el tablero de tareas** en el encabezado de Tareas.
-El tablero muestra Esperándote arriba, y luego cuatro columnas: Pendientes, En cola, Trabajando y Esperando otro trabajo.
+El tablero muestra Esperándote arriba, y luego tres columnas: Pendientes, En cola y Trabajando.
 
-<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="El tablero de tareas: dos tareas que te esperan arriba, y luego las columnas Backlog, En cola, En curso y Esperando otro trabajo." width="1118" height="629" />
-<img class="picture-light" src="/pictures/task-board-light.webp" alt="El tablero de tareas: dos tareas que te esperan arriba, y luego las columnas Backlog, En cola, En curso y Esperando otro trabajo." width="1118" height="629" />
+<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="El tablero de tareas: una fila con las etiquetas del proyecto, una tarea que te espera arriba, y luego las columnas Backlog, Queued y Working." width="876" height="493" />
+<img class="picture-light" src="/pictures/task-board-light.webp" alt="El tablero de tareas: una fila con las etiquetas del proyecto, una tarea que te espera arriba, y luego las columnas Backlog, Queued y Working." width="876" height="493" />
 
 Sus vistas también enumeran todos los pendientes, Terminadas · 7 d y el trabajo abandonado esta semana.
-Escribe una clave o un título en **Buscar una tarea** para filtrar todas las columnas, incluido el trabajo terminado más antiguo.
+**Tus peticiones** enumera cada mensaje tuyo que inició trabajo en el tablero, el más reciente primero, con las tareas que inició.
+Una tarea fusionada dice si tu app ya la tiene, y las tareas terminadas se pliegan en una línea que puedes abrir.
+Escribe palabras en **Buscar una tarea** para filtrar todas las columnas por clave o título; **Coincidencias anteriores** muestra el trabajo terminado más antiguo que contiene las palabras en cualquier parte de su registro.
 Cuando tu proyecto tiene etiquetas, el tablero muestra una fila con ellas, y presionar una limita el tablero a sus tareas; consulta [Etiquetas](#tags).
 
 Para mover una tarea, arrastra su ficha a otra columna, o usa su menú ⋯:
@@ -141,7 +121,7 @@ Abre una tarea para ver su tarjeta.
 Debajo de su título hay una fila de pestañas:
 
 - **Info**: lo que pediste, en qué punto está, sus etiquetas y cómo se entrega.
-- **Cronología**: en qué se fue el tiempo de la tarea, desde que se creó hasta que se cerró, o hasta ahora. Cada carril - Trabajando, Comprobaciones, Revisión, Esperándote, Esperando turno, Fusión y Nada registrado - muestra sus tramos en un mismo reloj y su total. Los carriles pueden solaparse, así que sus totales pueden sumar más que el conjunto. Muévete entre carriles con las flechas arriba y abajo para oír el total de cada uno y ver sus tramos. Cuando una tarea se cierra, la app guarda su tiempo total y el total de cada carril, así que puedes preguntar al primer oficial en qué se fue el tiempo de las tareas de una semana, o mostrarlo en un panel propio.
+- **Cronología**: en qué se fue el tiempo de la tarea, desde que se creó hasta que se cerró, o hasta ahora. Cada carril - Trabajando, Comprobaciones, Revisión, Esperándote, Esperando otro trabajo, Esperando a Iniciar, Esperando turno, Fusión y Nada registrado - muestra sus tramos en un mismo reloj y su total. Las esperas antes del inicio dicen por qué la tarea no había empezado: necesitaba antes otro trabajo, nadie había pedido aún su inicio o esperaba su turno. Los carriles pueden solaparse, así que sus totales pueden sumar más que el conjunto. Muévete entre carriles con las flechas arriba y abajo para oír el total de cada uno y ver sus tramos. Cuando una tarea se cierra, la app guarda su tiempo total y el total de cada carril, así que puedes preguntar al primer oficial en qué se fue el tiempo de las tareas de una semana, o mostrarlo en un panel propio.
 - **Tarjetas**: las tarjetas que la tarea te ha mostrado, con cuántas son.
 - **Archivos**: cada archivo, imagen, grabación y clip de sonido de las tarjetas de la tarea, cada uno una vez, con cuántos son. Guarda o abre los archivos, guárdalos todos a la vez y abre las imágenes y grabaciones en el visor de imágenes. Un archivo que es un PDF, una grabación, una imagen o un sonido tiene **Ver**, que lo abre en el visor propio de la app.
 - **Actividad**: cada línea que la tarea ha escrito, en orden.
@@ -215,6 +195,11 @@ Cada proyecto tiene su propio Cuidado, en Configuración → Proyectos.
 Para una tarea, di con cuánto cuidado hacerla cuando la pidas, como «ten cuidado con esta».
 En una tarjeta de fusión, **Revisar con cuidado** sube esa tarea a Cuidadoso.
 
+Una [directriz permanente](/es/knowledge/) puede fijar el Cuidado a partir del dibujo del riesgo de una tarjeta de fusión, como «un cambio calificado alto en Sensibilidad recibe una revisión cuidadosa» o «un cambio calificado bajo en todo puede ir en Predeterminado».
+El tripulante compara sus propias calificaciones con tus directrices antes de publicar, y tu primer oficial cambia el Cuidado de esa tarea, indicando la directriz.
+Una directriz que baja el Cuidado nunca lo baja en una tarea donde tú pediste ese Cuidado o donde lo fijó otra directriz.
+Una calificación que el tripulante omitió nunca cuenta como baja, y sin una directriz así el dibujo no cambia nada.
+
 ### Cuándo se hace una revisión nueva {#when-a-new-review-runs}
 
 En Cuidadoso, la revisión independiente y la prueba cubren la versión que leyeron.
@@ -229,6 +214,13 @@ Una reparación que modifica el trabajo aprobado termina esa aprobación; las co
 Cada paso entre la revisión y el tripulante se lee en la **Actividad** de la tarea como una línea, como «La ronda de revisión 2 en 7551832 encontró 8 cosas que corregir; la app se las envió al tripulante.», y las palabras que recibió el tripulante quedan en su pestaña **Tripulante**.
 Una línea de una ronda de revisión también dice cuánto medía el cambio en esa versión, como «El cambio en 7551832 suma +4.621 −0 líneas.», contando aparte los archivos que el proyecto marca como generados, para que veas crecer un cambio de una ronda a la siguiente.
 Cuando un cambio crece mucho más allá de su plan aprobado a lo largo de las rondas de revisión, el revisor, o el tripulante si no hay una revisión abierta, deja de añadir al mismo diseño y te pregunta en una tarjeta: un paso más pequeño que ya funcione, un diseño más simple que mantenga cada garantía, o seguir tal como está. Tu respuesta vale hasta que el cambio supere lo que aceptaste.
+
+### Cuando una comprobación en vivo necesita tu sí {#when-a-live-check-needs-your-yes}
+
+Cuando las comprobaciones de la prueba usan tus cuentas, planes o dispositivos, el tripulante te pide el sí en una sola tarjeta, con una fila por comprobación: qué hace, qué usa y cuánto cuesta una ejecución.
+Todas las filas llegan marcadas, así que un clic las aprueba todas; desmarca las que rechaces.
+Tu sí cubre las ejecuciones posteriores de las comprobaciones que dejaste marcadas, y cualquier otra te pregunta en una tarjeta nueva.
+La tarjeta también nombra una comprobación prevista que aún necesita tu sí y no está en ella.
 
 ### Cuando una comprobación en vivo no puede ejecutarse {#when-a-live-check-cannot-run}
 
@@ -258,7 +250,7 @@ Una tarea que ya empezó puede cambiar a otro modelo y seguir donde está.
 Conserva su clave, su rama, su copia de trabajo, su registro y su pull request; solo cambia el modelo que hace el trabajo.
 
 En la pestaña **Info** de la tarea, presiona el valor de **Modelo**, o ejecuta **Cambiar el modelo de la tarea** desde la búsqueda de comandos.
-El menú lista los cuatro niveles de **Dificultad**: Premium, Difícil, Normal y Simple.
+El menú lista los cuatro niveles de **Dificultad**: Bajo demanda, Difícil, Normal y Simple.
 Cada nivel abre al lado una lista:
 
 - **Auto** nombra el modelo que la app elegiría ahora en ese nivel; elígelo para dejar que la app elija.
@@ -281,12 +273,26 @@ Cada paso recibe una línea en la **Actividad** de la tarea.
 Cambiar no es lo mismo que pedir un mejor resultado.
 Un reintento con un modelo más fuerte inicia una tarea nueva que sigue con el trabajo, con su propia clave; un cambio conserva la misma tarea.
 
+## Cambiar el razonamiento de una tarea {#change-a-tasks-reasoning}
+
+Una tarea que ya empezó puede trabajar con otro nivel de razonamiento, como **Bajo** o **Muy alto**, y seguir en la misma conversación con el mismo modelo.
+Pídeselo a tu primer oficial, por ejemplo «Dale razonamiento alto a WEB-12».
+
+Un tripulante a mitad de un turno lo termina primero: el registro de la tarea dice «El razonamiento cambiará a» el nuevo nivel «cuando termine este turno», y el tripulante trabaja con el nivel actual hasta entonces.
+Mientras espera:
+
+- **Cambiar ahora** detiene el turno, y el tripulante sigue con el trabajo en el nuevo nivel.
+- **Mantener**, seguido del nivel actual, se queda en él.
+
+El cambio se conserva si sales de la app, y cada paso recibe una línea en la **Actividad** de la tarea.
+
 ## Preguntar antes de fusionar {#asking-before-merging}
 
 Cada proyecto pregunta antes de fusionar o fusiona por su cuenta.
 El interruptor **Preguntar antes de fusionar** de Configuración → Proyectos lo define.
 Cuando está activado, el trabajo terminado espera tu tarjeta de fusión.
 Cuando está desactivado, el trabajo que supera las comprobaciones puede fusionarse sin preguntarte, y después recibes una tarjeta con su historia.
+Desactiva **Mostrar una nota cuando el trabajo se fusiona por su cuenta**, justo debajo, y esa tarjeta no llega.
 Para cambiarlo en una tarea, díselo a tu primer oficial.
 
 ## Un paso que espera al trabajo {#a-step-that-waits-on-work}
@@ -306,7 +312,9 @@ Infinitary no añade a un cambio fusionado palabras que cierren una incidencia, 
 La mayoría de las tareas se cierran solas:
 
 - Fusionar su cambio cierra la tarea.
-- **Descartar** en su tarjeta de fusión abandona el trabajo.
+- **Descartar** en su tarjeta de fusión pide confirmación antes de terminar la tarea sin fusionar los cambios.
+  Tu trabajo queda guardado.
+  Para recuperar el trabajo guardado, abre la ficha de la tarea y elige **Volver a iniciar**. Una tarea nueva continúa desde la versión guardada.
 - **Hecho** en una nota que responde tu pregunta la cierra como respondida.
 
 También puedes cerrar una desde su tarjeta:

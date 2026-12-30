@@ -58,7 +58,7 @@ function setup() {
       signals.push([group, signal]);
       world.rows = world.rows.filter((each) => each.group !== group);
     },
-    crew: () => ({ roots: new Map([[400, "task-a"]]), protected: new Set(), self: 100 }),
+    stopProcesses: () => ({ roots: new Map([[400, "task-a"]]), protected: new Set(), self: 100 }),
   });
   lines.push(line);
   const read = (totalGib: number, availableGib: number, rows = world.rows, idle = 1) => {
@@ -111,6 +111,7 @@ describe("a run past its ask plus 3 GiB", () => {
     expect(peakLine(peak)).toContain(
       "the person stopped this run from a memory warning; its processes used 4097 MiB, more than 3072 MiB over the 200 MiB declared.",
     );
+    await f.line.written();
     expect(f.journal().filter((entry) => entry.event === "stop")).toHaveLength(1);
   });
 });
@@ -184,7 +185,7 @@ describe("a work computer's answer to the load order", () => {
         signals.push(group);
         world.rows = world.rows.filter((each) => each.group !== group);
       },
-      crew: () => ({ roots: new Map([[400, "task-a"]]), protected: new Set(), self: 100 }),
+      stopProcesses: () => ({ roots: new Map([[400, "task-a"]]), protected: new Set(), self: 100 }),
     });
     lines.push(line);
     for (let reading = 0; reading < 2; reading++) {

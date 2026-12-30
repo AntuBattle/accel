@@ -1,5 +1,5 @@
 import { open } from "node:fs/promises";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import {
   CARD_FILE_PIECE_BYTES,
   type CardFile,
@@ -10,6 +10,7 @@ import {
 import { parseCardMediaFileName } from "@shared/cardPictures";
 import type { Card, CardDemo } from "@shared/cards";
 import type { FileSnapshot } from "@shared/files";
+import { pathRulesOf } from "../folderMove/pathRules";
 import { type AppPaths, crewmateCardPicturesDir } from "../paths";
 import type { FileRouter } from "./fileRouter";
 
@@ -144,6 +145,8 @@ export class CardFileReads {
     machine: string,
     offset: number,
   ): Promise<Buffer> {
+    if (pathRulesOf(file.path).basename(file.path) !== cardFileStoredName(file.id))
+      throw new Error("That is not a card file's kept copy.");
     const key = `${cardId}\u0000${file.id}`;
     return this.remoteRead(key, file, machine, offset, cardFileStoredName(file.id), false);
   }
@@ -194,7 +197,8 @@ export class CardFileReads {
     storedName: string,
     streaming: boolean,
   ): Promise<Buffer> {
-    if (basename(file.path) !== storedName) throw new Error("That is not a card's kept copy.");
+    if (pathRulesOf(file.path).basename(file.path) !== storedName)
+      throw new Error("That is not a card's kept copy.");
     let reading = this.readings.get(key);
     // A save starts at the beginning: it gets a fresh copy set aside. A stream
     // of one recording shares one copy among its views, whatever offset each asks.

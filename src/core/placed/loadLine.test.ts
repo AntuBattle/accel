@@ -4,6 +4,7 @@ import { type LoadRun, loadRunWords } from "@shared/load";
 import { RESOURCE_MAX_AGE_MS, type ResourceObservation } from "@shared/resources";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { deferred } from "../../../tests/helpers/deferred";
+import { readLoadJournal } from "../../../tests/helpers/loadJournal";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { ComputerLoads } from "./computerLoads";
 import {
@@ -11,9 +12,11 @@ import {
   JOURNAL_MAX_BYTES,
   type LoadClaimAnswer,
   type LoadJobs,
-  type LoadJournalEntry,
   LoadLine,
+  MOVED_PLACE_MS,
+  workLoadLine,
 } from "./loadLine";
+import { type Held, tableLaunch } from "./loadRunCalls";
 import { type ProcessReading, processesFromPs } from "./processResources";
 
 // INF-1685 accepted direction A: the plan's worked 14-core case and its busy
@@ -76,7 +79,10 @@ function setup() {
   const receipt = async (hold: string, index = 0) => {
     const leader = rowAt(rows, index);
     // Recorded child metadata, placed under the admitted leader for this fixture.
-    const child = rowAt(processesFromPs("1 0 1 2:01.03 23008 Tue Oct 27 11:03:29 2026") ?? [], 0);
+    const child = rowAt(
+      processesFromPs("121 1 121 2:01.03 23008 Tue Oct 27 11:03:29 2026") ?? [],
+      0,
+    );
     rows.push({ ...child, group: leader.pid, parent: leader.pid });
     const input = { hold, pid: leader.pid, payload: child.pid, started: child.started };
     await line.forTask("same-task").receipt(input);
@@ -115,6 +121,33 @@ it("reads declared task ids without checking capacity or sampling resources", as
   } finally {
     capacity.mockRestore();
   }
+});
+
+// INF-18976's goal: a container's size is counted "once, at its start", and its line entry then
+// lasts as long as the container. Read as a running command, it would keep its task from ever
+// moving, resting or closing.
+it("counts an open container's room, and reads only a waiting one as its task's command", async () => {
+  const f = setup();
+  const open = () =>
+    held(
+      f.line.forTask("in-a-container").claim({
+        pid: rowAt(f.rows, 0).pid,
+        demand: { cpu: 4, memoryBytes: 1024 ** 3 },
+        container: true,
+      }),
+    );
+  expect(await open()).toMatchObject({ state: "waiting", container: true });
+  expect(f.line.taskIds()).toEqual(["in-a-container"]);
+  f.sample(0, 2000);
+  expect(await open()).toMatchObject({
+    state: "running",
+    demand: { cpu: 4, memoryBytes: 1024 ** 3 },
+    container: true,
+  });
+  expect(f.line.taskIds()).toEqual([]);
+  // A command of the same task still counts beside its container.
+  await f.claim(1);
+  expect(f.line.taskIds()).toEqual(["same-task"]);
 });
 
 // INF-1978: an unavailable OS reading is not evidence that a waiting group ended.
@@ -506,10 +539,14 @@ describe("verified processor startup coverage", () => {
     const saved = readFileSync(stateFile, "utf8");
     expect(JSON.parse(saved)[0].launch).toEqual({ pid: child.pid, started: child.started });
     line.dispose();
+    await line.written();
     now = 0; // deliberately a different monotonic origin
     line = new LoadLine(options);
     lines.push(line);
-    const nextRow = rowAt(processesFromPs("1 0 1 2:01.03 23008 Tue Oct 27 11:03:29 2026") ?? [], 0);
+    const nextRow = rowAt(
+      processesFromPs("121 1 121 2:01.03 23008 Tue Oct 27 11:03:29 2026") ?? [],
+      0,
+    );
     rows.push(nextRow);
     const next = { pid: nextRow.pid, demand: { cpu: 4, memoryBytes: 1024 ** 3 } };
     line.observe({ ...reading, cpu: { ...reading.cpu, idleFraction: 9.5 / 14 } }, rows);
@@ -524,6 +561,7 @@ describe("verified processor startup coverage", () => {
     );
     expect(line.snapshot().runs[1]?.state).toBe("running");
     line.dispose();
+    await line.written();
     // Older saved shape deliberately has no launch field: never infer it from running state.
     const legacy = JSON.parse(saved);
     delete legacy[0].launch;
@@ -607,6 +645,202 @@ describe("verified processor startup coverage", () => {
       JSON.parse(readFileSync(join(dir, "saved", "holds.json"), "utf8"))[0].launch,
     ).toBeUndefined();
   });
+
+  // A Windows row: its birth is a FILETIME (100 ns ticks since 1601), which the
+  // table also gives as wall-clock milliseconds.
+  const win = (pid: number, parent: number, group: number, ticks: bigint): ProcessReading => ({
+    pid,
+    parent,
+    group,
+    started: `win:${ticks}`,
+    bornMs: Number(ticks / 10_000n - 11_644_473_600_000n),
+    residentBytes: 6_000_000,
+  });
+  // #1979, reproduced by INF-15191 on hosted Windows: no receipt comes there, so a
+  // run's whole declaration stayed charged for its life and blocked runs beside it.
+  // The reporter's computer: 24 processors with 15 idle, 80 percent of which is the
+  // 12 the second run declares beside a 4-processor one. The first run's caller,
+  // leader and admission time are that reproduction's saved hold.
+  it("on Windows, saves a run's launch from the table, and a later reading covers its start", async () => {
+    const rows = [
+      win(7312, 5904, 0, 134421042086151208n), // the crewmate's shell
+      win(1316, 7312, 0, 134421042126068012n), // the first run's wrapper
+      win(4160, 0, 0, 134421042127881572n), // its leader, which Windows reads no parent for
+      // The leader's claim request, still ending when the line answers it.
+      win(2212, 4160, 4160, 134421042128501030n),
+    ];
+    const clock = { now: 1_000 };
+    const wall = { now: 1_797_630_612_906 };
+    const dir = scratchDir("windows-launch-");
+    const line = new LoadLine({
+      stateFile: join(dir, "holds.json"),
+      now: () => clock.now,
+      wallClock: () => wall.now,
+      processes: async () => rows,
+      groupExists: () => true,
+      jobs: { lead: (_pid, started) => started, adopt: () => true },
+    });
+    lines.push(line);
+    const at24 = {
+      ...reading,
+      cpu: { logicalCpus: 24, idleFraction: 15 / 24 },
+      memory: { ...reading.memory, totalBytes: 64 * 1024 ** 3, availableBytes: 40 * 1024 ** 3 },
+    };
+    let sequence = 0;
+    // Each reading starts where the last one ended, as the sampler's do.
+    const sample = () => {
+      const start = clock.now;
+      clock.now += 2000;
+      wall.now += 2000;
+      line.observe({ ...at24, sequence: ++sequence }, rows, clock.now, undefined, {
+        epoch: reading.epoch,
+        start,
+        end: clock.now,
+      });
+    };
+    const saved = () =>
+      JSON.parse(readFileSync(join(dir, "holds.json"), "utf8")) as {
+        pid: number;
+        launch?: unknown;
+      }[];
+    const demand = (cpu: number) => ({ cpu, memoryBytes: 1024 ** 3 });
+    line.observe({ ...at24, sequence: ++sequence }, rows);
+    const run = await held(
+      line.forTask("heavy").claim({ pid: 4160, caller: 1316, demand: demand(4) }),
+    );
+    expect(run.state).toBe("running");
+    // The first run's program, born in its job after the line answered, with no
+    // parent once Git Bash's exec ends the process that started it.
+    rows.push(win(6620, 0, 4160, 134421042137890112n));
+    rows.push(win(8804, 7312, 0, 134421042137000000n), win(4384, 0, 0, 134421042137600000n));
+    wall.now = 1_797_630_613_810;
+    const beside = { pid: 4384, caller: 8804, demand: demand(12) };
+    expect((await line.forTask("beside").claim(beside)).state).toBe("waiting");
+    sample();
+    await line.written();
+    expect(saved().find((row) => row.pid === 4160)?.launch).toEqual({
+      pid: 6620,
+      started: "win:134421042137890112",
+    });
+    // Coverage needs an interval that begins after the line saw the program: the
+    // reading that saw it, and the next, which starts where that one ended, do not.
+    expect(line.snapshot().runs[1]?.state).toBe("waiting");
+    sample();
+    expect(line.snapshot().runs[1]?.state).toBe("waiting");
+    sample();
+    expect(line.snapshot().runs.map((run) => run.state)).toEqual(["running", "running"]);
+  });
+
+  it("on Windows, takes a run restored running's launch from a program born after its admission", async () => {
+    const dir = scratchDir("windows-restored-launch-");
+    const hold = {
+      id: "6c1f7d2e-3b4a-4f59-8e21-9d0c7a5b3e14",
+      taskId: "heavy",
+      demand: { cpu: 4, memoryBytes: 1024 ** 3 },
+      pid: 4160,
+      started: "win:134421042127881572",
+      state: "running",
+      joined: 1_797_630_612_903,
+      admitted: 1_797_630_612_906,
+    };
+    writeFileSync(join(dir, "holds.json"), JSON.stringify([hold]));
+    // The leader's claim request outlived the restart; its program came after its answer.
+    const rows = [
+      win(4160, 0, 4160, 134421042127881572n),
+      win(2212, 4160, 4160, 134421042128501030n),
+      win(6620, 0, 4160, 134421042137890112n),
+    ];
+    const clock = { now: 1_000 };
+    const line = new LoadLine({
+      stateFile: join(dir, "holds.json"),
+      now: () => clock.now,
+      wallClock: () => 1_797_630_640_000,
+      processes: async () => rows,
+      groupExists: () => true,
+      jobs: { lead: (_pid, started) => started, adopt: () => true },
+    });
+    lines.push(line);
+    clock.now = 3_000;
+    line.observe(reading, rows, 1_000, undefined, {
+      epoch: reading.epoch,
+      start: 1_000,
+      end: 3_000,
+    });
+    await line.written();
+    const [saved] = JSON.parse(readFileSync(join(dir, "holds.json"), "utf8")) as Held[];
+    expect(saved?.launch).toEqual({ pid: 6620, started: "win:134421042137890112" });
+  });
+
+  // #1979's rule, on every table of a leader in each state and two other programs
+  // of each kind: a Windows run's launch is the earliest-born living program in its
+  // own job other than its leader, born after the line last told it to start, and
+  // nothing when its leader is not that living leader. Identities are the run above.
+  it("takes a Windows launch only from a living program its job started after its start, in every small table", () => {
+    const told = 1_797_630_612_906;
+    const held: Held = {
+      id: "6c1f7d2e-3b4a-4f59-8e21-9d0c7a5b3e14",
+      taskId: "heavy",
+      demand: { cpu: 4, memoryBytes: 1024 ** 3 },
+      pid: 4160,
+      started: "win:134421042127881572",
+      state: "running",
+    };
+    const leader: ProcessReading = {
+      pid: 4160,
+      parent: 0,
+      group: 4160,
+      started: held.started,
+      bornMs: 1_797_630_612_788,
+      residentBytes: 1,
+    };
+    const leaders: Record<string, ProcessReading | undefined> = {
+      living: leader,
+      exited: { ...leader, exited: true },
+      reused: { ...leader, started: "win:134421042287862820" },
+      outsideItsJob: { ...leader, group: 0 },
+      missing: undefined,
+    };
+    const births = { none: undefined, before: told - 56, atTheAnswer: told, soon: told + 883 };
+    type Kind = { group: number; exited: boolean; birth: keyof typeof births };
+    const kinds: Kind[] = [];
+    for (const group of [4160, 4384])
+      for (const exited of [false, true])
+        for (const birth of Object.keys(births) as (keyof typeof births)[])
+          kinds.push({ group, exited, birth });
+    let cases = 0;
+    for (const [state, leaderRow] of Object.entries(leaders))
+      for (const a of kinds)
+        for (const b of kinds)
+          for (const later of [0, 1]) {
+            // Two programs born soon after differ by a millisecond, so either may be first.
+            const row = (pid: number, kind: Kind, extra: number): ProcessReading => {
+              const at = births[kind.birth];
+              const born = at !== undefined && kind.birth === "soon" ? at + extra : at;
+              return {
+                pid,
+                parent: 4160,
+                group: kind.group,
+                started: `win:${pid}`,
+                residentBytes: 1,
+                ...(kind.exited ? { exited: true } : {}),
+                ...(born === undefined ? {} : { bornMs: born }),
+              };
+            };
+            const others = [row(6620, a, later), row(6624, b, 1 - later)];
+            const rows = leaderRow ? [leaderRow, ...others] : others;
+            const counts = (kind: Kind) =>
+              kind.group === 4160 && !kind.exited && kind.birth === "soon";
+            const eligible = others.filter((_, index) => counts(index ? b : a));
+            eligible.sort((x, y) => (x.bornMs ?? 0) - (y.bornMs ?? 0));
+            const first = state === "living" ? eligible[0] : undefined;
+            const named = `${state} ${JSON.stringify([a, b, later])}`;
+            expect(tableLaunch(held, rows, told), named).toEqual(
+              first && { pid: first.pid, started: first.started },
+            );
+            cases++;
+          }
+    expect(cases).toBe(5 * 16 * 16 * 2);
+  });
 });
 
 // INF-2570 direction 1, approved by the captain: "Free what nothing uses ... make
@@ -631,11 +865,7 @@ describe("reservations that nothing uses", () => {
       ...(jobs ? { jobs } : {}),
     });
     lines.push(created);
-    const journal = (): LoadJournalEntry[] =>
-      readFileSync(join(folder, JOURNAL_FILE), "utf8")
-        .trim()
-        .split("\n")
-        .map((text) => JSON.parse(text));
+    const journal = () => readLoadJournal(folder);
     return { line: created, journal, folder };
   }
   const gib = 1024 ** 3;
@@ -665,7 +895,7 @@ describe("reservations that nothing uses", () => {
     const runs = f.line.snapshot().runs;
     expect(runs.find((run) => run.id === first.id)?.state).toBe("running");
     expect(runs.find((run) => run.taskId === "INF-2225")?.state).toBe("running");
-    const journal = f.journal();
+    const journal = await f.journal();
     expect(journal.find((entry) => entry.event === "exited")).toMatchObject({
       hold: first.id,
       taskId: "INF-2413",
@@ -677,7 +907,7 @@ describe("reservations that nothing uses", () => {
     rows = rows.filter((row) => row.pid !== 19260);
     f.line.observe(busy, rows);
     expect(f.line.snapshot().runs.map((run) => run.taskId)).toEqual(["INF-2225"]);
-    expect(f.journal().filter((entry) => entry.event === "release")).toMatchObject([
+    expect((await f.journal()).filter((entry) => entry.event === "release")).toMatchObject([
       { hold: first.id, why: "its process group ended" },
     ]);
   });
@@ -715,7 +945,7 @@ describe("reservations that nothing uses", () => {
     ]);
     await expect(f.line.forTask("INF-2225").claim(orphan)).rejects.toThrow("caller has ended");
     expect(f.line.snapshot().runs.map((run) => run.taskId)).toEqual(["running", "behind"]);
-    const journal = f.journal();
+    const journal = await f.journal();
     expect(journal.filter((entry) => entry.taskId === "INF-2225")).toMatchObject([
       { event: "wait", ahead: 0 },
       { event: "blocked", running: 1 },
@@ -770,7 +1000,7 @@ describe("reservations that nothing uses", () => {
     rows = rows.filter((row) => row.pid !== 16388);
     f.line.observe(busy, rows);
     expect(f.line.snapshot().runs.map((run) => run.taskId)).toEqual(["running"]);
-    expect(f.journal().filter((entry) => entry.taskId === "INF-4253")).toMatchObject([
+    expect((await f.journal()).filter((entry) => entry.taskId === "INF-4253")).toMatchObject([
       { event: "wait" },
       { event: "blocked" },
       { event: "release", why: "it left the line: its caller ended" },
@@ -810,7 +1040,7 @@ describe("reservations that nothing uses", () => {
     f.line.observe(busy, shell, began);
     expect(f.line.snapshot().runs).toMatchObject([{ id: outer.id, state: "running" }]);
     expect(
-      f.journal().filter((entry) => entry.event === "release" || entry.event === "exited"),
+      (await f.journal()).filter((entry) => entry.event === "release" || entry.event === "exited"),
     ).toEqual([]);
 
     // The build ends and the nested journey setup asks inside the same group.
@@ -830,7 +1060,7 @@ describe("reservations that nothing uses", () => {
     clock.now = 40_000;
     f.line.observe(busy, rows, 39_000);
     expect(f.line.snapshot().runs).toEqual([]);
-    expect(f.journal().filter((entry) => entry.event === "release")).toMatchObject([
+    expect((await f.journal()).filter((entry) => entry.event === "release")).toMatchObject([
       { hold: outer.id, why: "its process group ended" },
     ]);
   });
@@ -852,7 +1082,7 @@ describe("reservations that nothing uses", () => {
     f.line.observe(busy, rows);
     await f.line.forTask("next").claim(next);
     f.line.observe({ ...busy, memory: { ...busy.memory, memoryPressure: "warning" } }, rows);
-    const journal = f.journal();
+    const journal = await f.journal();
     expect(journal.every((entry) => entry.at === new Date(wall).toISOString())).toBe(true);
     expect(journal.map((entry) => [entry.event, entry.taskId])).toEqual([
       ["wait", "front"],
@@ -880,14 +1110,15 @@ describe("reservations that nothing uses", () => {
       old.repeat(Math.ceil(JOURNAL_MAX_BYTES / old.length)),
     );
     await f.line.forTask("new").claim({ pid: 4302, demand: { cpu: 2, memoryBytes: gib } });
+    await f.line.journalLog.written();
     const text = readFileSync(join(f.folder, JOURNAL_FILE), "utf8");
     expect(text.length).toBeLessThan(JOURNAL_MAX_BYTES);
     // With no reading yet, the new run is journaled waiting and blocked on an unread capacity.
-    expect(f.journal().filter((entry) => entry.taskId === "new")).toMatchObject([
+    expect((await f.journal()).filter((entry) => entry.taskId === "new")).toMatchObject([
       { event: "wait" },
       { event: "blocked", capacity: null },
     ]);
-    expect(f.journal()[0]).toMatchObject({ taskId: "old" });
+    expect((await f.journal())[0]).toMatchObject({ taskId: "old" });
   });
 
   // INF-6381 and INF-9271, the captain's answers: a run too big for its computer is
@@ -925,7 +1156,7 @@ describe("how long a run has waited", () => {
     if (!later) throw new Error("The waiting run left the line");
     expect(later.ageMs).toBe(76 * minute + 30_000);
     expect(loadRunWords(later, "Mac mini")).toBe(
-      "Waiting in line to run on Mac mini · waited 76 minutes · readings unavailable · 4 processors · 1.00 GB declared",
+      "Waiting in line to run on \u2068Mac mini\u2069 · waited 76 minutes · readings unavailable · 4 processors · 1.00 GB declared",
     );
     expect(loadRunWords({ ...later, ageMs: 59_999 }, "Mac mini")).toContain(
       "waited under a minute",
@@ -968,6 +1199,7 @@ describe("how long a run has waited", () => {
     await first.forTask("INF-7904").claim(input);
     expect(JSON.parse(readFileSync(stateFile, "utf8"))[0].joined).toBe(joinedAt);
     first.dispose();
+    await first.written();
     wall.now = joinedAt + 76 * minute;
     const restarted = waiting(stateFile, wall);
     expect(restarted.snapshot().runs[0]?.ageMs).toBe(76 * minute);
@@ -984,6 +1216,7 @@ describe("how long a run has waited", () => {
     const first = waiting(stateFile, wall);
     await first.forTask("INF-7904").claim(input);
     first.dispose();
+    await first.written();
     // The shape older code saved: no join time.
     const legacy = JSON.parse(readFileSync(stateFile, "utf8"));
     delete legacy[0].joined;
@@ -994,6 +1227,7 @@ describe("how long a run has waited", () => {
     expect(upgraded.snapshot().runs[0]?.ageMs).toBe(0);
     expect(JSON.parse(readFileSync(stateFile, "utf8"))[0].joined).toBe(readAt);
     upgraded.dispose();
+    await upgraded.written();
     wall.now = readAt + 5 * minute;
     const again = waiting(stateFile, wall);
     expect(again.snapshot().runs[0]?.ageMs).toBe(5 * minute);
@@ -1006,6 +1240,7 @@ describe("how long a run has waited", () => {
     const first = waiting(stateFile, wall);
     await first.forTask("INF-7904").claim(input);
     first.dispose();
+    await first.written();
     const legacy = JSON.parse(readFileSync(stateFile, "utf8"));
     delete legacy[0].joined;
     writeFileSync(stateFile, JSON.stringify(legacy));
@@ -1047,8 +1282,9 @@ describe("a task that moves", () => {
   const run = { pid: 4302, demand: { cpu: 8, memoryBytes: 8 * gib } };
   const waits = { pid: 4403, demand: { cpu: 6, memoryBytes: 10 * gib } };
   const behind = { pid: 4503, demand: { cpu: 2, memoryBytes: 10 * gib } };
+  // INF-15034: the run keeps its place and its crewmate is woken when the move ends.
   const words =
-    "This task is moving to another computer, so this run left the line before it started; nothing ran. End this turn and run it again once the task continues there.";
+    "This task is moving to another computer, so this run left the line before it started; nothing ran. It keeps its place in line until the move ends, and you will be woken then. End this turn; once woken, run the same command with the same processors and memory, and it rejoins at its place on the computer where the task continues.";
 
   function movingLine(folder = scratchDir("moving-line-"), observed = true) {
     const moving = new Set<string>();
@@ -1062,15 +1298,11 @@ describe("a task that moves", () => {
         return table.rows;
       },
       groupExists: () => true,
-      moving: (taskId) => moving.has(taskId),
+      moving: () => moving,
     });
     lines.push(line);
     if (observed) line.observe(busy, rows);
-    const journal = (): LoadJournalEntry[] =>
-      readFileSync(join(folder, JOURNAL_FILE), "utf8")
-        .trim()
-        .split("\n")
-        .map((text) => JSON.parse(text));
+    const journal = () => readLoadJournal(folder);
     return { line, moving, journal, table, folder };
   }
 
@@ -1090,7 +1322,7 @@ describe("a task that moves", () => {
     expect(f.line.taskIds()).not.toContain("moving");
     await expect(f.line.forTask("moving").claim(waits)).rejects.toThrow(words);
     expect(f.line.taskIds()).toEqual(["front", "behind"]);
-    expect(f.journal().filter((entry) => entry.taskId === "moving")).toMatchObject([
+    expect((await f.journal()).filter((entry) => entry.taskId === "moving")).toMatchObject([
       { event: "wait" },
       { event: "blocked" },
       { event: "release", why: "it left the line: its task is moving to another computer" },
@@ -1169,6 +1401,7 @@ describe("a task that moves", () => {
     const f = movingLine();
     const front = await held(f.line.forTask("moving").claim(run));
     f.line.dispose();
+    await f.line.written();
     const again = movingLine(f.folder);
     again.moving.add("moving");
     again.line.reconsider();
@@ -1176,6 +1409,142 @@ describe("a task that moves", () => {
       id: front.id,
       state: "running",
     });
+  });
+});
+
+// INF-15034, the captain: "moving a task should not break continuity of anything".
+// A waiting run that left its line for its task's move keeps its place: the line
+// where the task continues takes it from the home, and the task's next claim with
+// the same processors and memory joins ahead of every run that joined after it.
+// Fixture: the recorded Mac ps rows above, a busy reading, and a wall clock in minutes.
+describe("a moved run's place", () => {
+  const gib = 1024 ** 3;
+  const minute = 60_000;
+  const busy = { ...reading, cpu: { ...reading.cpu, idleFraction: 9.5 / 14 } };
+  const rows =
+    processesFromPs(`  4301  4210  4210 0:00.02  2800 Tue Nov  3 21:20:01 2026
+  4302  4301  4302 0:00.04  3120 Tue Nov  3 21:20:01 2026
+  4402  4210  4210 0:00.02  2800 Tue Nov  3 21:25:10 2026
+  4403  4402  4403 0:00.03  3100 Tue Nov  3 21:25:10 2026
+  4502  4210  4210 0:00.02  2800 Tue Nov  3 21:31:40 2026
+  4503  4502  4503 0:00.03  3100 Tue Nov  3 21:31:40 2026
+`) ?? [];
+  const front = { pid: 4302, demand: { cpu: 8, memoryBytes: 8 * gib } };
+  const returning = { pid: 4403, demand: { cpu: 6, memoryBytes: 10 * gib } };
+  const later = { pid: 4503, demand: { cpu: 2, memoryBytes: 10 * gib } };
+  const placeId = "6b0f5d1e-2c4a-4e8b-9f3d-7a1c2e4b6d80";
+  // Left its first line after waiting since minute 1; the order goes at minute 10.
+  const place = { id: placeId, taskId: "moving", demand: returning.demand, waitedMs: 9 * minute };
+
+  function placedLine(kind: "home" | "work") {
+    const clock = { now: 0 };
+    const options = {
+      stateFile: join(scratchDir(`moved-place-${kind}-`), "holds.json"),
+      now: () => clock.now,
+      wallClock: () => clock.now,
+      processes: async () => rows,
+      groupExists: () => true,
+    };
+    const work = kind === "work" ? workLoadLine(options) : undefined;
+    const line = work?.line ?? new LoadLine(options);
+    lines.push(line);
+    line.observe(busy, rows);
+    // The home's own line takes places on each pass; a work computer's in the load order.
+    const give = (places: (typeof place)[]): readonly string[] | undefined =>
+      work ? work.answer([{ overrides: [], places }]).placed : line.takePlaces(places);
+    return { line, clock, give };
+  }
+  const order = (line: LoadLine) => line.snapshot().runs.map((run) => [run.taskId, run.state]);
+
+  it.each(["home", "work"] as const)(
+    "rejoins ahead of a run that joined after it on the %s computer's line",
+    async (kind) => {
+      const f = placedLine(kind);
+      expect((await f.line.forTask("front").claim(front)).state).toBe("running");
+      f.clock.now = 8 * minute;
+      expect((await f.line.forTask("later").claim(later)).ahead).toBe(0);
+      f.clock.now = 10 * minute;
+      expect(f.give([place])).toEqual([placeId]);
+      f.clock.now = 11 * minute;
+      expect(await f.line.forTask("moving").claim(returning)).toMatchObject({
+        state: "waiting",
+        ahead: 0,
+      });
+      expect(order(f.line)).toEqual([
+        ["front", "running"],
+        ["moving", "waiting"],
+        ["later", "waiting"],
+      ]);
+      expect(f.line.snapshot().runs[1]?.ageMs).toBe(10 * minute);
+    },
+  );
+
+  it.each(["home", "work"] as const)(
+    "moves a claim that came before its place ahead on the %s computer's line",
+    async (kind) => {
+      const f = placedLine(kind);
+      await f.line.forTask("front").claim(front);
+      f.clock.now = 8 * minute;
+      await f.line.forTask("later").claim(later);
+      f.clock.now = 9 * minute;
+      expect((await f.line.forTask("moving").claim(returning)).ahead).toBe(1);
+      f.clock.now = 10 * minute;
+      expect(f.give([place])).toEqual([placeId]);
+      expect(order(f.line)).toEqual([
+        ["front", "running"],
+        ["moving", "waiting"],
+        ["later", "waiting"],
+      ]);
+    },
+  );
+
+  it("joins at the back with other processors or memory, or once its place has lapsed", async () => {
+    const f = placedLine("home");
+    await f.line.forTask("front").claim(front);
+    f.clock.now = 8 * minute;
+    await f.line.forTask("later").claim(later);
+    f.clock.now = 10 * minute;
+    f.give([{ ...place, demand: { cpu: 6, memoryBytes: 12 * gib } }]);
+    expect((await f.line.forTask("moving").claim(returning)).ahead).toBe(1);
+
+    const g = placedLine("home");
+    await g.line.forTask("front").claim(front);
+    g.clock.now = 8 * minute;
+    await g.line.forTask("later").claim(later);
+    g.clock.now = 10 * minute;
+    g.give([place]);
+    g.clock.now = 10 * minute + MOVED_PLACE_MS + 1;
+    expect((await g.line.forTask("moving").claim(returning)).ahead).toBe(1);
+  });
+
+  it("names the run that left for a move as keeping its place, with the window it had used", async () => {
+    const f = placedLine("home");
+    const moving = new Set<string>();
+    const line = new LoadLine({
+      stateFile: join(scratchDir("moved-place-leaves-"), "holds.json"),
+      now: () => f.clock.now,
+      wallClock: () => f.clock.now,
+      processes: async () => rows,
+      groupExists: () => true,
+      moving: () => moving,
+    });
+    lines.push(line);
+    line.observe(busy, rows);
+    await line.forTask("front").claim(front);
+    f.clock.now = minute;
+    const first = await line.forTask("moving").claim(returning);
+    f.clock.now = 2 * minute;
+    const behind = await line.forTask("behind").claim(later);
+    moving.add("moving");
+    moving.add("behind");
+    line.reconsider();
+    // First in line for a minute when the move began: that much of its window is used.
+    expect(line.endedRuns()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: first.id, how: "left", place: { windowUsedMs: minute } }),
+        expect.objectContaining({ id: behind.id, how: "left", place: {} }),
+      ]),
+    );
   });
 });
 
@@ -1190,13 +1559,14 @@ describe("held claims", () => {
   function heldLine(claimHoldMs?: number) {
     const rows: ProcessReading[] = identities.map((row) => ({ ...row }));
     const listings = { count: 0 };
+    const table = { readable: true };
     const line = new LoadLine({
       stateFile: join(scratchDir("held-claims-"), "holds.json"),
       now: () => 0,
       wallClock: () => 0,
       processes: async () => {
         listings.count++;
-        return rows;
+        return table.readable ? rows : null;
       },
       groupExists: () => true,
       ...(claimHoldMs === undefined ? {} : { claimHoldMs }),
@@ -1205,8 +1575,15 @@ describe("held claims", () => {
     line.observe(reading, rows);
     const front = { pid: rowAt(rows, 0).pid, demand: { cpu: 4, memoryBytes: gib } };
     const waiter = { pid: rowAt(rows, 1).pid, demand: { cpu: 4, memoryBytes: gib } };
-    return { line, rows, listings, front, waiter };
+    return { line, rows, listings, table, front, waiter };
   }
+  /** The sampler's reading when its memory read fails (`ResourceSampler.sample`). */
+  const unread: ResourceObservation = {
+    epoch: reading.epoch,
+    sequence: 2,
+    status: "unknown",
+    reason: "unavailable",
+  };
   /** Whether `claim` is still unanswered after a tenth of a second. */
   async function unanswered(claim: Promise<unknown>): Promise<boolean> {
     const pending = Symbol("pending");
@@ -1266,6 +1643,35 @@ describe("held claims", () => {
     await expect(
       f.line.forTask("waiting").claim(f.waiter, { permitted: () => false }),
     ).rejects.toThrow("This task no longer has a load command.");
+  });
+
+  // INF-15592: a task-load journey round on hosted Linux failed with its run admitted
+  // but its wrapper still asleep between claims, since the line answered a checked
+  // run waiting on unavailable readings at once and the wrapper slept the cadence.
+  it("keeps a checked run's repeated claim while readings are unavailable, until the reading that starts it", async () => {
+    const f = heldLine();
+    f.line.observe(unread, f.rows);
+    expect(await f.line.forTask("waiting").claim(f.waiter, {})).toMatchObject({
+      state: "waiting",
+      reason: "unavailable",
+    });
+    const repeated = f.line.forTask("waiting").claim(f.waiter, {});
+    expect(await unanswered(repeated)).toBe(true);
+    f.line.observe({ ...reading, sequence: 3 }, f.rows);
+    expect(await repeated).toMatchObject({ state: "running", taskId: "waiting" });
+  });
+
+  // INF-3192: a claim no readable table checked grants nothing and asks again on the
+  // cadence, so it is never kept, even from a run already waiting in line.
+  it("answers a waiting run's claim at once when no readable table checks its caller", async () => {
+    const f = heldLine();
+    f.line.observe(unread, f.rows);
+    const kept = await held(f.line.forTask("waiting").claim(f.waiter, {}));
+    f.line.observe({ ...unread, sequence: 3 }, null);
+    f.table.readable = false;
+    const repeated = f.line.forTask("waiting").claim(f.waiter, {});
+    expect(await unanswered(repeated)).toBe(false);
+    expect(await repeated).toMatchObject({ id: kept.id, state: "waiting", reason: "unavailable" });
   });
 
   it("lists the process table for a caller the sampler's table does not yet list", async () => {
@@ -1330,6 +1736,7 @@ describe("a group left holding only exited processes (#1139)", () => {
     expect(run.state).toBe(state);
     table = [...caller, ...leaders[leader], ...living.slice(0, kept), ...exited.slice(0, zombies)];
     line.observe(now, table);
+    await line.journalLog.written();
     const journal = readFileSync(join(folder, JOURNAL_FILE), "utf8");
     return { run, runs: line.snapshot().runs, journal };
   }
@@ -1360,10 +1767,10 @@ describe("a group left holding only exited processes (#1139)", () => {
     const one = await observed("exited", [1, 1], "running");
     const two = await observed("absent", [2, 0], "running");
     expect(loadRunWords(one.runs[0] as LoadRun, "Mac mini")).toBe(
-      "Program ended on Mac mini · 1 process left · 3 processors · 3.91 GB declared",
+      "Program ended on \u2068Mac mini\u2069 · 1 process left · 3 processors · 3.91 GB declared",
     );
     expect(loadRunWords(two.runs[0] as LoadRun, "Mac mini")).toBe(
-      "Program ended on Mac mini · 2 processes left · 3 processors · 3.91 GB declared",
+      "Program ended on \u2068Mac mini\u2069 · 2 processes left · 3 processors · 3.91 GB declared",
     );
   });
 });

@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { type AttachmentRef, sentFilesOf } from "@shared/attachments";
+import { secretsAllowWords } from "@shared/captainAllowances";
 import type { CardNote } from "@shared/cardNotes";
 import { TURN_IMAGES_MAX, type TurnImage } from "@shared/cards";
 import type { AskedResponsePolicy, ResponsePolicy } from "@shared/crewResponses";
@@ -9,17 +10,19 @@ import { isTurnReferencedFile, ridingAndMore, type TurnFile } from "@shared/pict
 import { CREWMATE_TAB_VIA, type TASK_CARD_VIA } from "@shared/provenance";
 import type { CrewStop } from "@shared/tasks";
 import { keepFiles, keepImages } from "../attachments";
+import { seatTool } from "../axi/appToolWords";
 import { OrderTooLongError } from "../connection/orderFrame";
 import { capWithOverflow, type MessageFile, withPastedFiles } from "../overflow";
 import { NotOpenThere } from "../placed/crewMachines";
-import type { SecretAskEnded } from "../secrets/asks";
-import type { SecretBringEnded } from "../secrets/bring";
+import type { LiveRunFacts } from "../placed/graphicsRunNotice";
+import type { SecretAnswerFacts, SecretUseConsent } from "../secrets/requesters";
 import type { EndedUseReceipt } from "../secrets/requests";
 import { LOCAL_MACHINE_ID, type ModelSession, type SessionEvent } from "../session/session";
 import { withoutOutsideWords } from "../storage/outsideDataScrub";
 import type { TaskRecord } from "../storage/taskRecords";
 import { entryNote, inputNote } from "../tasks/crewTranscript";
 import { TaskService } from "../tasks/taskService";
+import type { ReplyFilesCrossing } from "./captainWakes";
 import type { CrewCore } from "./crewCore";
 import { handedFold } from "./crewFolds";
 import type {
@@ -35,36 +38,38 @@ import { laneOrder } from "./crewTurns";
 import {
   briefedFilesLine,
   briefedPicturesLine,
-  handedFilesLines,
   pendingFilesLine,
   pendingPicturesLine,
   type ReferencedFile,
   referencedFilesLines,
 } from "./handedPictures";
 import { isCaptainGuidance } from "./mergeAuthorization";
-import {
-  HANDOVER_UPDATE_REFUSED,
-  handOverFiles,
-  handOverMore,
-  handoverHost,
-  type PictureHandoverHost,
-} from "./pictureHandover";
+import { crewmateFiles, filesRefusal, pictureHost, pictureSetRefusal } from "./messageHandover";
+import type { CardAuthorLane } from "./namedTaskWakes";
+import { HANDOVER_UPDATE_REFUSED, handOverFiles, handOverMore } from "./pictureHandover";
+import { markNoticesRead } from "./priorityNotice";
+import { foldersBlock } from "./promptContext";
 import { noteSend } from "./repairConversations";
 import { reviewHandoffOf } from "./reportWakes";
 import { describeStatus } from "./settleService";
 import { toldInCrewmateTabLine } from "./threadWords";
+import { moveWaitingCommands } from "./waitingCommands";
 import {
   CAPTAIN_FILES_MISSING,
+  type Crossing,
+  crossingOf,
   guidanceOf,
   mapGuidance,
   markRefused,
   remarkGuidance,
   renderWake,
+  replyCrossingOf,
   replyWordsSpan,
   type TypedWake,
   type WakeBody,
   withAttachmentsDropped,
   withAttachmentsKept,
+  withFilesCrossing,
   withGuidanceMark,
   withHandedNamed,
 } from "./wakes";
@@ -76,11 +81,22 @@ import {
  * reach line a task's own computer coming back announces. Shares the
  * crew's state through `CrewCore`.
  */
+/** A steer the task cannot take now, in `steerRefusal`'s words. */
+class SteerRefused extends Error {}
+
 /** A steer's source once checked: its card reference names a lifecycle. */
 type CheckedSteerSource = Omit<
   NonNullable<Parameters<CrewSteer["steerCrewmate"]>[3]>,
   "response"
 > & { response?: ResponsePolicy | undefined };
+
+/** A steer the app sends by itself, about no card. */
+const SUPERVISION = {
+  actor: "supervisor",
+  via: "supervision",
+  decision: null,
+  cardId: null,
+} as const;
 
 export class CrewSteer {
   /**
@@ -98,6 +114,18 @@ export class CrewSteer {
    */
   private readonly handing = new Map<string, Promise<void>>();
 
+  /** Lane rows whose pictures and files past those that ride this launch is copying. */
+  private readonly crossingRows = new Set<number>();
+
+  /** Lane rows whose captain's reply's files this launch is copying (`crossReplyFiles`). */
+  private readonly replyRows = new Set<number>();
+
+  /**
+   * Tasks whose lane holds a steer a past launch recorded with copies still to cross
+   * (`resumeCrossing`): the lane is held, as `handingOver` reads it, until they cross again.
+   */
+  private readonly owed = new Set<string>();
+
   /** Lane rows a native steer carries that the session has not accepted yet. */
   private readonly steeringRows = new Set<number>();
 
@@ -112,10 +140,14 @@ export class CrewSteer {
    * The captain's approval started a use its crewmate was told waits on the captain
    * (docs/secrets.md, "Trusted controller"): it hears once, through the same durable
    * lane as the use's end, which it is always recorded before.
+   * A crew program's `consent` is also kept as the captain's yes for the
+   * check its reason names (docs/secrets.md, "One yes for a check and its
+   * key"), apart from the key's permission, which Secrets alone keeps.
    */
-  secretsUseStarted(taskId: string, request: string): void {
+  secretsUseStarted(taskId: string, request: string, consent?: SecretUseConsent): void {
     const once = `secrets-use-started:${request}`;
     if (this.core.options.inbox.woken(taskId, once)) return;
+    if (consent) this.keepCheckConsent(taskId, consent);
     this.core.options.tasks.turns.endIdle(taskId);
     void this.steerInternal(
       taskId,
@@ -126,6 +158,28 @@ export class CrewSteer {
     });
   }
 
+  /**
+   * The captain's Allow on a Secrets card, kept on the task's Already allowed
+   * list: what it covers is the crewmate's reason. Two rows of one task on
+   * one card keep one entry covering both reasons, since an entry is keyed
+   * by its card; a reason already on the list, as when a key set to ask
+   * every time asks again for the same check, adds nothing.
+   */
+  private keepCheckConsent(taskId: string, consent: SecretUseConsent): void {
+    const reason = consent.reason.trim();
+    if (!reason) return;
+    const kept = this.core.options.tasks.get(taskId)?.delivery?.captainAllowances ?? [];
+    if (kept.some((entry) => entry.covers.includes(reason))) return;
+    const same = kept.find((entry) => entry.card === consent.card);
+    this.core.options.tasks.delivery.recordAllowance(taskId, {
+      words: secretsAllowWords(consent.title),
+      covers: same ? `${same.covers}; ${reason}` : reason,
+      card: consent.card,
+      at: this.core.now(),
+    });
+    this.core.overrides.allowedNoticed(taskId);
+  }
+
   /** Metadata-only completion, delivered once through the task's existing durable lane. */
   secretsUseEnded(taskId: string, receipt: EndedUseReceipt, restarted = false): void {
     const once = `secrets-use-ended:${receipt.request}`;
@@ -134,7 +188,7 @@ export class CrewSteer {
     void this.steerInternal(
       taskId,
       { facts: { kind: "secrets-use-ended", receipt, ...(restarted ? { restarted } : {}) }, once },
-      { actor: "supervisor", via: "supervision", decision: null, cardId: null },
+      SUPERVISION,
     ).catch(() => {
       // The durable receipt remains readable; the existing ladder handles an absent conversation.
       console.warn("[crew] Secrets result's steer not delivered.");
@@ -142,26 +196,24 @@ export class CrewSteer {
   }
 
   /**
-   * An ask to keep a secret ended (docs/secrets.md, "Asking to keep a
-   * secret"): its asker hears once, metadata only. A task's crewmate through
-   * its lane, the first mate (no task) as a wake on its next turn.
+   * An ask to keep a secret (docs/secrets.md, "Asking to keep a secret"), a
+   * bring ("Bringing secrets from another tool") or a give ("Handing a kept
+   * secret to a connection") ended: its asker hears once, metadata only. A
+   * task's crewmate through its lane, the first mate (no task) as a wake on
+   * its next turn.
    */
-  secretsAskEnded(taskId: string | null, ended: SecretAskEnded): void {
-    const once = `secrets-ask-ended:${taskId ?? "firstmate"}:${ended.ask}:${this.core.now()}`;
-    const wake = { facts: { kind: "secrets-ask-ended" as const, ended }, once };
+  secretsAnswered(taskId: string | null, facts: SecretAnswerFacts): void {
+    const { ended } = facts;
+    const id = "ask" in ended ? ended.ask : "bring" in ended ? ended.bring : ended.give;
+    const once = `${facts.kind}:${taskId ?? "firstmate"}:${id}:${this.core.now()}`;
     if (!taskId) {
-      this.core.hooks().notifyOp(wake, "agent");
+      this.core.hooks().notifyOp({ facts, once }, "agent");
       return;
     }
     if (this.core.options.inbox.woken(taskId, once)) return;
     this.core.options.tasks.turns.endIdle(taskId);
-    void this.steerInternal(taskId, wake, {
-      actor: "supervisor",
-      via: "supervision",
-      decision: null,
-      cardId: null,
-    }).catch(() => {
-      console.warn("[crew] Secrets ask's steer not delivered.");
+    void this.steerInternal(taskId, { facts, once }, SUPERVISION).catch(() => {
+      console.warn("[crew] Secrets answer's steer not delivered.");
     });
   }
 
@@ -172,32 +224,64 @@ export class CrewSteer {
    */
   heavyRunQuiet(taskId: string, wake: TypedWake): void {
     if (wake.once && this.core.options.inbox.woken(taskId, wake.once)) return;
+    void this.steerRun(taskId, wake);
+  }
+
+  /**
+   * A task's running heavy run is far over its ask or fills the graphics chip
+   * (docs/heavy-runs.md, "A run past its ask"): its crewmate hears each name once.
+   */
+  async heavyRunOverAsk(taskId: string, wake: TypedWake & { facts: LiveRunFacts }): Promise<void> {
+    if (wake.once && this.core.options.inbox.woken(taskId, wake.once)) return;
+    const moved = await moveWaitingCommands(this.core, taskId);
+    await this.steerRun(taskId, moved ? { ...wake, facts: { ...wake.facts, moved } } : wake);
+  }
+
+  private async steerRun(taskId: string, wake: TypedWake): Promise<void> {
     this.core.options.tasks.turns.endIdle(taskId);
-    void this.steerInternal(taskId, wake, {
+    await this.steerInternal(taskId, wake, SUPERVISION).catch(() => {
+      console.warn("[crew] A heavy run's steer not delivered.");
+    });
+  }
+
+  /**
+   * A task an open decision card names changed after the card's latest
+   * revision (`NamedTaskWakes`): the card's crewmate hears once through its
+   * task's lane, the first mate once as a wake on its next turn. A lane
+   * that cannot take it now keeps it as its existing resume rules say.
+   */
+  cardAuthorWake(to: CardAuthorLane, wake: TypedWake & { once: string }, ref: string): void {
+    if (to.lane === "firstmate") {
+      this.core.hooks().notifyOp(wake, "agent", ref);
+      return;
+    }
+    if (this.core.options.inbox.woken(to.taskId, wake.once)) return;
+    // A started task in the backlog, or a closed one, keeps its idle clock as it stands.
+    const record = this.core.options.tasks.get(to.taskId);
+    if (record?.status === "active" && record.backlogSince == null)
+      this.core.options.tasks.turns.endIdle(to.taskId);
+    void this.steerInternal(to.taskId, wake, {
       actor: "supervisor",
       via: "supervision",
       decision: null,
       cardId: null,
     }).catch(() => {
-      console.warn("[crew] A quiet heavy run's steer not delivered.");
+      console.warn("[crew] A named task's change was not delivered to its card's author.");
     });
   }
 
   /**
-   * A bring from another tool ended (docs/secrets.md, "Bringing secrets from
-   * another tool"): its task's crewmate hears once, names, references and
-   * outcomes, never a value.
+   * The kernel held a task's programs at the crew's memory ceiling or stopped
+   * one (docs/helper.md, "Task programs in groups of their own"), or the app
+   * stopped one for opening the microphone or ended one macOS held unseen
+   * (docs/macos-privacy.md): its crewmate hears once per event, which
+   * `CrewMemoryNotices`, `CaptureStopNotices` and `PrivacyWaitNotices` record
+   * before they steer.
    */
-  secretsBringEnded(taskId: string, ended: SecretBringEnded): void {
-    const once = `secrets-bring-ended:${taskId}:${ended.bring}:${this.core.now()}`;
-    if (this.core.options.inbox.woken(taskId, once)) return;
+  programEvent(taskId: string, wake: TypedWake): void {
     this.core.options.tasks.turns.endIdle(taskId);
-    void this.steerInternal(
-      taskId,
-      { facts: { kind: "secrets-bring-ended", ended }, once },
-      { actor: "supervisor", via: "supervision", decision: null, cardId: null },
-    ).catch(() => {
-      console.warn("[crew] Secrets bring's steer not delivered.");
+    void this.steerInternal(taskId, wake, SUPERVISION).catch(() => {
+      console.warn("[crew] A program event's steer not delivered.");
     });
   }
 
@@ -270,9 +354,69 @@ export class CrewSteer {
     return this.steeringRows.has(id);
   }
 
+  /** Takes back messages no turn was handed, so no quiet check names one as still waiting. */
+  takeBack(taskId: string, ids: readonly number[]): void {
+    const taken = this.core.options.inbox.withdraw(ids);
+    const task = this.core.tasks.get(taskId);
+    if (task)
+      task.queuedSteers = task.queuedSteers.filter((steer) => !taken.includes(steer.inboxId));
+  }
+
   /** Whether a hand-over of files to the task is still crossing, which holds its lane. */
   handingOver(taskId: string): boolean {
-    return this.handing.has(taskId);
+    return this.handing.has(taskId) || this.owed.has(taskId);
+  }
+
+  /**
+   * A quit or crash cut off a steer's copies on their way to its task's folder: its row keeps
+   * what was still crossing, so a launch holds each such lane before anything on it can be read,
+   * and copies them again once the task's computer can take them (`resumeOwed`, which each sweep
+   * of the lane also runs, so a computer out of reach now takes them once it is back).
+   */
+  resumeCrossing(): void {
+    for (const taskId of this.core.options.inbox.recipientsWithRows())
+      if (
+        this.core.options.inbox
+          .allFor(taskId)
+          .some(
+            (row) =>
+              (!this.crossingRows.has(row.id) && crossingOf(row.facts)) ||
+              (!this.replyRows.has(row.id) && replyCrossingOf(row.facts)),
+          )
+      )
+        this.owed.add(taskId);
+    for (const taskId of [...this.owed]) this.resumeOwed(taskId);
+  }
+
+  /** Copies an owed lane's steers' crossings again once the task's computer is in reach. */
+  resumeOwed(taskId: string): void {
+    if (!this.owed.has(taskId) || this.core.disposed()) return;
+    const record = this.core.options.tasks.get(taskId);
+    const open = record !== undefined && !TaskService.isClosed(record);
+    if (open && this.core.facts.outOfReach(taskId)) return;
+    this.owed.delete(taskId);
+    if (!open) return;
+    for (const row of this.core.options.inbox.allFor(taskId)) {
+      if (!row.facts) continue;
+      const crossing = crossingOf(row.facts);
+      if (crossing && !this.crossingRows.has(row.id))
+        void this.crossOver(
+          taskId,
+          row.id,
+          { facts: row.facts, ...(row.ways ? { ways: row.ways } : {}) },
+          crossing,
+          crossing.gone,
+        );
+      // Queued after the row's pictures, the order its first send copied them in
+      // (`steerReplyWithFiles`): naming the pictures revises the row as it stood when their copy
+      // began, so naming them after the files would undo the files' naming.
+      const reply = replyCrossingOf(row.facts);
+      if (!reply || this.replyRows.has(row.id)) continue;
+      this.replyRows.add(row.id);
+      this.crossReplyFiles(taskId, Promise.resolve(row.id), reply.crossing, (why) =>
+        this.core.cardActions.replyNotDelivered(taskId, reply.title, why),
+      );
+    }
   }
 
   private sendSteer(
@@ -371,16 +515,18 @@ export class CrewSteer {
       return;
     }
     const record = this.core.options.tasks.get(taskId);
+    // A backlog task reopens only for a send it let through: copies a launch made again after a
+    // quit, which forgot every send's admission, wait for its Start with the conversation closed.
     if (
       !task?.session &&
       record &&
       this.core.facts.inBacklog(taskId) &&
-      TaskService.isResumable(record) &&
-      record.sessionFile &&
+      this.core.facts.admitted(taskId) !== undefined &&
+      TaskService.canOpen(record) &&
       !this.core.facts.laneHeld(taskId)
     ) {
       void this.core.sessions
-        .resumeTask(taskId)
+        .resumeTask(taskId, "lane-resume")
         .then((resumed) => this.core.turns.deliverPendingToTask(resumed))
         .catch(() => {
           // The rows are durable; the next first mate message or Start delivers them.
@@ -435,12 +581,14 @@ export class CrewSteer {
     const task = this.core.tasks.get(taskId);
     if (task?.session && !task.turn.closing) return undefined;
     const record = this.core.options.tasks.get(taskId);
-    if (!record) return `Unknown task "${taskId}". Check crew_status for live task ids.`;
+    if (!record)
+      return `Unknown task "${taskId}". Check ${seatTool("crew_status")} for live task ids.`;
     if (actor !== "supervisor" && (this.waitsToStart(record) || this.opensNow(record)))
       return undefined;
     if (!TaskService.isResumable(record))
-      return `Task ${taskId} is ${describeStatus(record)} and no longer steerable. ${record.status === "dropped" ? "On the captain’s request, use update_task start_again to create a replacement." : "Spawn a follow-up crewmate instead."}`;
-    if (!record.sessionFile)
+      return `Task ${taskId} is ${describeStatus(record)} and no longer steerable. ${record.status === "dropped" ? `On the captain’s request, use ${seatTool("update_task")} start_again to create a replacement.` : "Spawn a follow-up crewmate instead."}`;
+    // The host's own notice opens no new conversation: only a person's words, a Start or a move does.
+    if (actor === "supervisor" ? !record.sessionFile : !TaskService.canOpen(record))
       return `Task ${taskId} has no session to resume. Spawn a follow-up instead.`;
     const retired = this.core.sessions.retiredProviderOf(taskId);
     if (retired) return retiredResumeText(taskId, retired);
@@ -577,7 +725,11 @@ export class CrewSteer {
         onHeld,
         attachedFiles,
       ),
-    );
+    ).catch((caught: unknown) => {
+      // A refusal answers the sender, so it is worded again outside the task's words.
+      if (!(caught instanceof SteerRefused)) throw caught;
+      throw new Error(this.steerRefusal(taskId, given.actor) ?? caught.message);
+    });
   }
 
   private async steerInWords(
@@ -647,14 +799,18 @@ export class CrewSteer {
         onHeld && ((id) => onHeld(id)),
       );
     const refused =
-      this.pictureSetRefusal(taskId, attachments?.length ?? 0) ??
-      (keptFiles.length > 0 && !this.pictureHost(taskId).receives
+      pictureSetRefusal(this.core, taskId, attachments?.length ?? 0) ??
+      (keptFiles.length > 0 && !pictureHost(this.core, taskId).receives
         ? HANDOVER_UPDATE_REFUSED
         : undefined);
     if (refused) throw new Error(refused);
     // Past the first few, a steer's pictures and attached files cross into the task's folder
     // through one hand-over path for home and work computers alike: the steer is recorded now,
     // with its place on the lane and any guidance mark, and the lane is held until they arrive.
+    const crossing: Crossing = {
+      ...(more.length ? { pictures: more } : {}),
+      ...(keptFiles.length ? { files: keptFiles } : {}),
+    };
     let row: { id: number; body: WakeBody } | undefined;
     const recorded = this.steerRecorded(
       taskId,
@@ -669,6 +825,7 @@ export class CrewSteer {
         ...(more.length + gone ? { pending: more.length + gone } : {}),
         ...(keptFiles.length ? { pendingFiles: keptFiles.length } : {}),
         ...(referencedFiles.length ? { referencedFiles, taskMachine } : {}),
+        crossing,
       },
       attachments,
       (id, durable) => {
@@ -679,10 +836,29 @@ export class CrewSteer {
     // Recording runs to its end before its first wait, so `row` is set unless it was refused.
     const kept = row;
     if (!kept) return recorded;
+    const copied = this.crossOver(taskId, kept.id, kept.body, crossing, gone);
+    if (!behind) await copied;
+    return recorded;
+  }
+
+  /**
+   * Copies a recorded steer's crossing into the task's folder and names what arrived on its row
+   * (`withHandedNamed`), holding the lane until then. An accepted steer stays accepted: a copy that
+   * does not arrive is counted or named on its row, and the words and every copy that did arrive
+   * still go. `gone` counts its pictures whose saved copy was gone before it was recorded.
+   */
+  private crossOver(
+    taskId: string,
+    rowId: number,
+    body: WakeBody,
+    crossing: Crossing,
+    gone: number,
+  ): Promise<void> {
+    const more = crossing.pictures ?? [];
+    const keptFiles = crossing.files ?? [];
+    this.crossingRows.add(rowId);
     const before = this.handing.get(taskId) ?? Promise.resolve();
-    const host = this.pictureHost(taskId);
-    // An accepted steer stays accepted: a copy that does not arrive is counted/named on its row
-    // and the words and every copy that did arrive still go.
+    const host = pictureHost(this.core, taskId);
     const copied = Promise.all([
       more.length > 0
         ? handOverMore(host, more).catch(() => ({ handed: [], missing: more.length }))
@@ -693,21 +869,23 @@ export class CrewSteer {
             missing: keptFiles.map((file) => ({ name: file.name, bytes: file.bytes })),
           }))
         : Promise.resolve({ handed: [], missing: [] }),
-    ]).then(([pics, files]) => {
-      this.core.options.inbox.revise(
-        kept.id,
-        withHandedNamed(kept.body, pics.handed, pics.missing + gone, {
-          handedFiles: files.handed,
-          missingFiles: files.missing,
-        }),
-      );
-      if (pics.missing + gone) this.tellPicturesMissing(taskId, pics.missing + gone);
-    });
-    const crossing = Promise.all([before, copied.catch(() => undefined)]).then(() => undefined);
-    this.handing.set(taskId, crossing);
-    void crossing.then(() => this.handOverEnded(taskId, crossing));
-    if (!behind) await copied.catch(() => undefined);
-    return recorded;
+    ])
+      .then(([pics, files]) => {
+        this.core.options.inbox.revise(
+          rowId,
+          withHandedNamed(body, pics.handed, pics.missing + gone, {
+            handedFiles: files.handed,
+            missingFiles: files.missing,
+          }),
+        );
+        if (pics.missing + gone) this.tellPicturesMissing(taskId, pics.missing + gone);
+      })
+      .catch(() => undefined)
+      .finally(() => this.crossingRows.delete(rowId));
+    const ended = Promise.all([before, copied]).then(() => undefined);
+    this.handing.set(taskId, ended);
+    void ended.then(() => this.handOverEnded(taskId, ended));
+    return copied;
   }
 
   /**
@@ -742,6 +920,7 @@ export class CrewSteer {
           briefedFiles?: number;
           referencedFiles?: readonly ReferencedFile[];
           taskMachine?: string;
+          crossing?: Crossing;
         }
       | undefined,
     attachments: readonly AttachmentRef[] | undefined,
@@ -783,6 +962,7 @@ export class CrewSteer {
         ? withAttachmentsKept(guidance, split.riding, split.pending, split.briefed, {
             ...(split.pendingFiles ? { pendingFiles: split.pendingFiles } : {}),
             ...(split.briefedFiles ? { briefedFiles: split.briefedFiles } : {}),
+            ...(split.crossing ? { crossing: split.crossing } : {}),
             ...(split.referencedFiles?.length
               ? {
                   referencedFiles: split.referencedFiles,
@@ -959,7 +1139,7 @@ export class CrewSteer {
     if (held) {
       if (!task?.session || task.turn.closing) {
         const refused = this.steerRefusal(taskId, given.actor);
-        if (refused) throw new Error(refused);
+        if (refused) throw new SteerRefused(refused);
       }
       noteSend(this.core, taskId, sender);
       const id = enqueue();
@@ -1049,7 +1229,7 @@ export class CrewSteer {
     }
     const refused = this.steerRefusal(taskId, given.actor);
     const record = this.core.options.tasks.get(taskId);
-    if (refused || !record) throw new Error(refused);
+    if (refused || !record) throw new SteerRefused(refused);
     noteSend(this.core, taskId, sender);
     if (given.actor !== "supervisor" && (this.waitsToStart(record) || this.opensNow(record))) {
       const queued = enqueue();
@@ -1066,7 +1246,7 @@ export class CrewSteer {
     // (`CrewFacts.keepRestingQuiet`); the captain's and the first mate's words always open it.
     if (sentByHost && this.core.facts.keptToTimeline(taskId, resumeId)) return "recorded-held";
     const resumed = this.core.sessions
-      .resumeTask(record.id)
+      .resumeTask(record.id, "lane-resume")
       .then((runtime): SteerDelivery => {
         this.recordSteer(taskId, message, source, "mid-turn", resumeId);
         this.core.turns.deliverPendingToTask(runtime);
@@ -1080,16 +1260,6 @@ export class CrewSteer {
     if (!behind) return resumed;
     void resumed;
     return "recorded-sending";
-  }
-
-  /**
-   * The refusal a message of `count` pictures meets when the task's computer cannot take
-   * those past the ones that ride, for a send to check before it records anything.
-   */
-  pictureSetRefusal(taskId: string, count: number): string | undefined {
-    return count > TURN_IMAGES_MAX && !this.pictureHost(taskId).receives
-      ? HANDOVER_UPDATE_REFUSED
-      : undefined;
   }
 
   /**
@@ -1107,11 +1277,11 @@ export class CrewSteer {
     if (source.asks?.length && this.unplaced(taskId)) return undefined;
     if (
       source.attachedFiles?.some((file) => file.kind === "file") &&
-      !this.pictureHost(taskId).receives
+      !pictureHost(this.core, taskId).receives
     ) {
       return HANDOVER_UPDATE_REFUSED;
     }
-    return this.pictureSetRefusal(taskId, source.attachments?.length ?? 0);
+    return pictureSetRefusal(this.core, taskId, source.attachments?.length ?? 0);
   }
 
   /**
@@ -1125,16 +1295,6 @@ export class CrewSteer {
       record !== undefined &&
       (this.waitsToStart(record) || this.opensNow(record)) &&
       !this.core.tasks.has(taskId)
-    );
-  }
-
-  /** Where a steer's pictures past those that ride are delivered: the task's hand-over folder. */
-  private pictureHost(taskId: string): PictureHandoverHost {
-    return handoverHost(
-      this.core.facts.machineOf(taskId),
-      this.core.options.machines,
-      async (path, name, sha256) =>
-        (await this.core.sessions.deliverHandover(taskId, path, name, sha256)).path,
     );
   }
 
@@ -1239,6 +1399,7 @@ export class CrewSteer {
     task.turn.noteHeard(input);
     task.heardRows ??= new Set();
     for (const row of input.rows) task.heardRows.add(row);
+    markNoticesRead(this.core.options.inbox, input.rows);
     input.taken?.();
     // A prompt an earlier run handed has no words here: its read places it by its entry alone, and
     // one that names none is left unplaced.
@@ -1320,8 +1481,13 @@ export class CrewSteer {
     if (session.controlProfile.steer === "followup-queue") return;
     if (this.core.reviewBuilderOf(this.core.options.tasks.get(task.id)) !== undefined) return;
     if (this.core.facts.outOfReach(task.id) || this.core.updates.heldForUpdate(task.id)) return;
-    const text = this.core.sessions.foldToTell(task);
-    if (!text) return;
+    const told = this.core.sessions.foldToTell(task);
+    if (!told) return;
+    // The fold may have dropped the folders a message named, and the rest of
+    // this turn writes in them. The next turn names them again: a request can
+    // begin before a steer is taken, so none here shows this copy was read.
+    const folders = foldersBlock(this.core, task.id, task);
+    const text = folders ? `${told}\n\n${folders}` : told;
     task.fold = handedFold(fold, text, true);
     task.foldSteer = text;
     // Ahead of the steers still queued, so the turn's next request reads it
@@ -1381,70 +1547,12 @@ export class CrewSteer {
   }
 
   /**
-   * Why a captain's message with text files cannot reach this task's computer, answered before
-   * the message is accepted: a work computer whose Infinitary takes no hand-over files.
-   */
-  filesRefusal(taskId: string): Error | undefined {
-    const machine = this.core.facts.machineOf(taskId);
-    if (machine === LOCAL_MACHINE_ID) return undefined;
-    const machines = this.core.options.machines;
-    return machines?.sourceFile && machines.takesHandover?.(machine)
-      ? undefined
-      : new Error(
-          "Update Accel on the work computer before it can receive this message’s attachments.",
-        );
-  }
-
-  /**
-   * The text files a captain's message hands a task's crewmate, as it reads them (`withPastedFiles`
-   * wrote each full copy here). A task on another computer gets each copy in its hand-over folder
-   * first and reads that path, so its crewmate can open every file whole; a copy that cannot cross
-   * throws.
-   */
-  async crewmateFiles(
-    taskId: string,
-    block: string,
-    kept: readonly MessageFile[],
-  ): Promise<string> {
-    if (kept.length === 0) return block;
-    const textFiles = kept.filter((file) => file.kind === "text");
-    const binaryFiles = kept.filter((file) => file.kind === "file");
-    const referencedFiles = kept.filter(
-      (file): file is Extract<MessageFile, { kind: "reference" }> => file.kind === "reference",
-    );
-    let there = block;
-    if (textFiles.length > 0 && this.core.facts.machineOf(taskId) !== LOCAL_MACHINE_ID) {
-      const refused = this.filesRefusal(taskId);
-      if (refused) throw refused;
-      for (const file of textFiles) {
-        const copy = await this.core.sessions.deliverHandover(
-          taskId,
-          file.path,
-          file.name,
-          file.sha256,
-        );
-        there = there.split(file.path).join(copy.path);
-      }
-    }
-    if (binaryFiles.length > 0) {
-      const refused = this.filesRefusal(taskId);
-      if (refused) throw refused;
-      const { handed, missing } = await handOverFiles(this.pictureHost(taskId), binaryFiles);
-      const lines = handedFilesLines(handed, missing);
-      there = [there, lines].filter(Boolean).join("\n\n");
-    }
-    if (referencedFiles.length > 0) {
-      const lines = referencedFilesLines(referencedFiles, this.core.facts.machineOf(taskId));
-      there = [there, lines].filter(Boolean).join("\n\n");
-    }
-    return there;
-  }
-
-  /**
    * A captain's reply under a card with text, kept, or referenced files, already accepted on its
    * thread: text files on this computer and reference-only replies ride immediately; kept non-text
    * files (on home and work computers alike) and text files to another computer hold the lane
-   * while they cross into the task's hand-over folder, then revise the row with their paths.
+   * while they cross into the task's hand-over folder, then revise the row with their paths. Until
+   * then the row keeps them (`filesCrossing`), so a launch after a quit copies them again
+   * (`resumeCrossing`).
    */
   async steerReplyWithFiles(
     taskId: string,
@@ -1461,7 +1569,7 @@ export class CrewSteer {
       (!hasBinary && (!hasText || this.core.facts.machineOf(taskId) === LOCAL_MACHINE_ID))
     ) {
       const withRefs = kept.some((file) => file.kind === "reference")
-        ? await this.crewmateFiles(taskId, block, kept)
+        ? await crewmateFiles(this.core, taskId, block, kept)
         : block;
       await this.steerCrewmate(taskId, reply(withRefs || undefined), "captain", source);
       return;
@@ -1471,26 +1579,56 @@ export class CrewSteer {
     const row = new Promise<number>((resolve) => {
       resolveRow = resolve;
     });
-    const before = this.handing.get(taskId) ?? Promise.resolve();
-    const crossing = before.then(async () => {
-      const rowId = await row;
-      if (rowId < 0) return;
-      try {
-        this.reviseFiles(rowId, await this.crewmateFiles(taskId, block, kept));
-      } catch (caught) {
-        failed(caught instanceof Error ? caught.message : String(caught));
-      }
-    });
-    this.handing.set(taskId, crossing);
-    void crossing.then(() => this.handOverEnded(taskId, crossing));
+    const crossing: ReplyFilesCrossing = { block, files: [...kept] };
+    this.crossReplyFiles(taskId, row, crossing, failed);
     let rowId = -1;
     try {
-      await this.sendSteer(taskId, reply(CAPTAIN_FILES_MISSING), "captain", checked, true, (id) => {
-        rowId = id;
-      });
+      await this.sendSteer(
+        taskId,
+        withFilesCrossing(reply(CAPTAIN_FILES_MISSING), crossing),
+        "captain",
+        checked,
+        true,
+        (id) => {
+          rowId = id;
+          this.replyRows.add(id);
+        },
+      );
     } finally {
       resolveRow(rowId);
     }
+  }
+
+  /**
+   * Copies a held reply's files into its task's folder once every hand-over before it on the lane
+   * has ended, and names them on its row (`reviseFiles`), holding the lane until then. `row` is the
+   * reply's row once recorded, or -1 when it was not. A copy that cannot cross leaves the row
+   * saying they did not arrive, with its crossing, which the next launch tries again while the row
+   * is still unread.
+   */
+  private crossReplyFiles(
+    taskId: string,
+    row: Promise<number>,
+    crossing: ReplyFilesCrossing,
+    failed: (why: string) => void,
+  ): void {
+    const before = this.handing.get(taskId) ?? Promise.resolve();
+    const ended = before.then(async () => {
+      const rowId = await row;
+      if (rowId < 0) return;
+      try {
+        this.reviseFiles(
+          rowId,
+          await crewmateFiles(this.core, taskId, crossing.block, crossing.files),
+        );
+      } catch (caught) {
+        failed(caught instanceof Error ? caught.message : String(caught));
+      } finally {
+        this.replyRows.delete(rowId);
+      }
+    });
+    this.handing.set(taskId, ended);
+    void ended.then(() => this.handOverEnded(taskId, ended));
   }
 
   /**
@@ -1501,9 +1639,11 @@ export class CrewSteer {
     const kept = this.core.options.inbox.get(rowId);
     if (!kept?.facts || kept.deliveredAt !== null) return;
     this.core.options.inbox.revise(rowId, {
-      facts: mapGuidance(kept.facts, (facts) =>
-        facts.kind === "thread-reply" ? { ...facts, files: there } : facts,
-      ),
+      facts: mapGuidance(kept.facts, (facts) => {
+        if (facts.kind !== "thread-reply") return facts;
+        const { filesCrossing: _crossed, ...reply } = facts;
+        return { ...reply, files: there };
+      }),
       ...(kept.ways ? { ways: kept.ways } : {}),
     });
   }
@@ -1541,7 +1681,7 @@ export class CrewSteer {
     if (TaskService.isClosed(record)) {
       return { ok: false, text: "This task is closed, so its crewmate cannot be told anything." };
     }
-    if (!this.core.tasks.has(taskId) && !record.sessionFile) {
+    if (!this.core.tasks.has(taskId) && !record.sessionFile && !TaskService.opensUnsaved(record)) {
       return { ok: false, text: "This task's crewmate has not started yet." };
     }
     try {
@@ -1549,7 +1689,7 @@ export class CrewSteer {
       const textBlock = files ? withPastedFiles("", files, kept) : "";
       if (attachedFiles) {
         if (attachedFiles.some((file) => !isTurnReferencedFile(file))) {
-          const refused = this.filesRefusal(taskId);
+          const refused = filesRefusal(this.core, taskId);
           if (refused) throw refused;
         }
         kept.push(
@@ -1560,7 +1700,9 @@ export class CrewSteer {
           ),
         );
       }
-      const given = kept.length ? await this.crewmateFiles(taskId, textBlock, kept) : undefined;
+      const given = kept.length
+        ? await crewmateFiles(this.core, taskId, textBlock, kept)
+        : undefined;
       await this.steerCrewmate(
         taskId,
         {
@@ -1602,7 +1744,7 @@ export class CrewSteer {
     also: Pick<InterruptSource, "switching"> = {},
   ): Promise<CrewSendResult> {
     const task = this.core.tasks.get(taskId);
-    if (!task || !task.turn.busy) {
+    if (!task?.turn.busy) {
       return { ok: false, text: "Its turn is not running." };
     }
     try {

@@ -2,15 +2,18 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { setCurrentLanguage } from "../../shared/i18n/current";
 import { type ManagedPolicy, PolicyLocked, policyOf, UNMANAGED } from "../../shared/managedPolicy";
 import type { UpdateChannel } from "../../shared/update";
 import { UPDATE_LATER, UPDATE_NOTICES, UPDATE_PROBLEMS } from "../../shared/updateWords";
+import { appPathsFor } from "../paths";
 import { type ChannelPolicy, channelPolicyOf } from "./channelLock";
 import {
   DIRECT_MAC_INSTALLATION,
   homebrewInstallationReceipt,
   parseMacInstallation,
 } from "./macInstallation";
+import { updateFailureRecordAt } from "./macUpdateFailures";
 import {
   createMacUpdateChecker,
   type MacUpdateDriver,
@@ -548,6 +551,25 @@ describe("an offered update on a direct Mac copy", () => {
     });
   });
 
+  // The ask: the update's problems read in the app's language. The window recognizes a failed
+  // check by its sentence, so that one leaves here as it is in every language.
+  it("words a failed install in the app's language, and keeps a failed check recognizable", async () => {
+    setCurrentLanguage("de");
+    try {
+      const f = clocked();
+      f.driver.check.mockRejectedValueOnce(new Error("offline"));
+      expect((await f.checker.checkNow()).problem).toBe("Updates could not be checked.");
+      f.driver.download.mockRejectedValueOnce(new Error("no such archive"));
+      expect(await f.checker.install()).toEqual({
+        ok: false,
+        problem:
+          "Das Update konnte nicht installiert werden. Versuche es erneut oder lade das Disk-Image von der Release-Seite herunter.",
+      });
+    } finally {
+      setCurrentLanguage("en");
+    }
+  });
+
   it("installs the newest version, read when Update and restart is pressed", async () => {
     const f = clocked();
     await f.checker.getStatus();
@@ -801,6 +823,24 @@ describe("following the version of the computer this copy controls", () => {
     expect(await f.follow("0.8.4")).toEqual({ ok: true });
     expect(await f.installFollowed("0.8.4", () => true)).toEqual({ ok: true });
     expect(f.driver.download).toHaveBeenCalledTimes(1);
+    expect(f.driver.install).toHaveBeenCalledTimes(2);
+  });
+
+  // The captain's "why would it not go through by itself?": the app tries a failed update again,
+  // and a try after an install that staged nothing must not reinstall an archive that may be gone.
+  it("downloads the version again when followed after an install that failed with nothing staged", async () => {
+    const f = following("0.8.3");
+    f.driver.install.mockRejectedValueOnce(
+      new Error("The operation couldn’t be completed. (SQRLZipArchiverErrorDomain error -1.)"),
+    );
+    expect(await f.follow("0.8.4")).toEqual({ ok: true });
+    expect((await f.installFollowed("0.8.4", () => true)).ok).toBe(false);
+    // The failed install's own error is written after it answers; reading the record
+    // waits for that write, so it lands before this test's scratch folder goes.
+    await updateFailureRecordAt(appPathsFor(f.dataRoot).updateFailureRecordPath).read();
+    expect(await f.follow("0.8.4")).toEqual({ ok: true });
+    expect(f.driver.download.mock.calls.map((call) => call[0].version)).toEqual(["0.8.4", "0.8.4"]);
+    expect(await f.installFollowed("0.8.4", () => true)).toEqual({ ok: true });
     expect(f.driver.install).toHaveBeenCalledTimes(2);
   });
 

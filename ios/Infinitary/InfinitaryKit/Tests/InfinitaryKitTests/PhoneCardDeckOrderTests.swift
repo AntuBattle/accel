@@ -8,7 +8,7 @@ import Testing
 /// underneath, in stack order, and nothing moves the deck while a throw holds it.
 struct PhoneCardDeckOrderTests {
     private static func version(_ id: String) -> PhoneSwipeCardVersion {
-        PhoneSwipeCardVersion(cardID: id, offerID: "offer-\(id)", body: "<p>\(id)</p>")
+        PhoneSwipeCardVersion(cardID: id, offerID: "offer-\(id)", face: "offer-\(id)")
     }
 
     /// Formal verification, bounded check: after a throw the card that comes up is the card the deck drew underneath while
@@ -183,7 +183,8 @@ struct PhoneCardDeckOrderTests {
         #expect(PhoneSwipeWait.of(card, cannot, inReach: true) == nil)
         #expect(PhoneSwipeWait.of(card, PhoneSwipeCardState(changing: true, revealed: false), inReach: true) == .sending)
         #expect(PhoneSwipeWait.of(card, PhoneSwipeCardState(revealed: false), inReach: true) == .loading)
-        #expect(PhoneSwipeWait.of(note, PhoneSwipeCardState(revealed: false, carryHolds: true), inReach: true) == nil)
+        // INF-14163: a note's button waits for the body as a choice does, so its throw says the same.
+        #expect(PhoneSwipeWait.of(note, PhoneSwipeCardState(revealed: false, carryHolds: true), inReach: true) == .loading)
         #expect(PhoneSwipeWait.of(card, PhoneSwipeCardState(carryHolds: true), inReach: true) == nil)
     }
 }

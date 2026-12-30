@@ -1,51 +1,40 @@
-import { existsSync, mkdirSync } from "node:fs";
-import { rm } from "node:fs/promises";
-import { basename, dirname, isAbsolute, join, normalize, sep } from "node:path";
-import { preparedPublicationRemote } from "@shared/contributions";
-import { HERE } from "@shared/deviceNames";
-import { englishOf, type SaidPart, said, saidPart } from "@shared/i18n/said";
+import { englishOf, type Said, type SaidPart, said, saidPart } from "@shared/i18n/said";
+import type { LeftoversReport } from "@shared/leftoverPrograms";
 import { namesOffering, offeringKey, parseOfferingKey, type Slot } from "@shared/modelSlots";
-import type { ModelSwitch, ModelSwitchView, SwitchOptions } from "@shared/modelSwitch";
-import { AUTOMATIC_COMPUTER, type ComputerMove } from "@shared/placement";
+import type { ModelSwitch, ModelSwitchView, SpentHold, SwitchOptions } from "@shared/modelSwitch";
+import { resetWhen } from "@shared/modelWhy";
 import { PROVIDER_CATALOG } from "@shared/providers";
-import { agoWords, leftBehindLine, moveOutOfReach } from "@shared/recordBar";
-import { RUNS_ON_THIS_MAC } from "@shared/repos";
+import { servedModelKey, servedProviderOf } from "@shared/quota";
+import { moveOutOfReach } from "@shared/recordBar";
 import { levelDefaultReasoning, type WorkShape } from "@shared/routingPolicy";
-import type { MoveDestination, MoveOptions, TaskView } from "@shared/tasks";
+import type { StayActor } from "@shared/stayDoors";
+import type { MoveOptions, TaskView } from "@shared/tasks";
 import { computerBehind } from "../connection/contractChanges";
-import {
-  crewmateCardBodiesDir,
-  crewmateEvidenceDir,
-  crewmateSessionsDir,
-  crewmateSourceCardsDir,
-  crewmateTempDir,
-} from "../paths";
-import { errorText } from "../personal/errorText";
-import type { RoutePreview } from "../routing/router";
+import { formatServedLocalTime } from "../prompts/timeZone";
+import type { PreparedRouteOptions, RoutePreview } from "../routing/router";
+import { isDowngrade } from "../routing/routingEngine";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
-import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
-import { TaskService } from "../tasks/taskService";
-import { installText } from "../workspace/installText";
-import { defaultTaskBranch } from "../workspace/taskBranches";
-import { type MovedFolders, packHomeCopy, packWork, unpackWork } from "../workspace/workMove";
-import type { DependencyInstall } from "../workspace/workspaceService";
 import { runQueuedTaskAccountSwitch, type SwitchMove, switchTaskAccount } from "./accountSwitch";
-import { ANSWER_BOUND, ComputerMoveEligibility } from "./computerMoveEligibility";
+import { type ComputerMoveEligibility, moveHoldsLane } from "./computerMoveEligibility";
+import { type AppMoveCheck, ComputerMoves, type ReadMoveOptions } from "./computerMoves";
 import { briefCarriesPictures } from "./crewBrief";
 import type { MoveAsk, MoveTarget, TaskRuntime } from "./crewRuntime";
 import type { CrewmateSpec } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
+import { EffortSwitches } from "./effortSwitches";
 import { ModelReroutes, type ModelWaitCause } from "./modelReroutes";
 import { moveAccount } from "./moveAccount";
-import { ModelWaitError, NotAcceptedError, OpenedNothingError } from "./moveErrors";
+import { ModelWaitError, NotAcceptedError, notAccepted, OpenedNothingError } from "./moveErrors";
 import { repairShape } from "./repairLane";
+import { reviewAvoids } from "./reviewAvoids";
 import { describeStatus } from "./settleService";
-import { SourceConfirmations } from "./sourceConfirmations";
 import {
   askOf,
+  carryOnAskedLine,
   modelSwitchedLine,
   noSwitchWaiting,
+  spentMoveLine,
   switchAskedLine,
   switchChoice,
   switchedShape,
@@ -56,15 +45,18 @@ import {
   choiceKeptLine,
   keepsChoice,
   levelPart,
+  slotPart,
   switchLevelOf,
   switchOptionsOf,
 } from "./switchOptions";
 import type { TaskPlacement } from "./taskPlacement";
+import type { TypedWake } from "./wakes";
 
 export {
   ModelWaitError,
   modelSwitchedLine,
   NotAcceptedError,
+  notAccepted,
   OpenedNothingError,
   switchAskedLine,
   switchKeptLine,
@@ -72,21 +64,27 @@ export {
 
 const AUTO_OFF = "Automatic model choice is off, so the app cannot pick another model.";
 
-/** A move step that threw past its own handling; the next tick tries it again. */
-function warnMove(caught: unknown): void {
-  console.warn("[crew] a move to another computer could not go on yet:", caught);
-}
-
+export type { ReadDestination, ReadMoveOptions } from "./computerMoves";
 export type { ModelWaitCause, OpenedOn, RerouteOutcome, RoutedAgain } from "./modelReroutes";
 
-/** A destination as `readMoveOptions` reads it: `unanswered` when its refusal is that it did not answer. */
-export type ReadDestination = MoveDestination & { unanswered?: true };
+/** A move that does not go ahead, in words for its asker. */
+type MoveRefusal = {
+  refused: string;
+  /** The refusal as a fact, for the Activity line a waiting carry-on's refusal writes. */
+  said?: Said;
+  already?: true;
+  choice?: { provider: string; id: string };
+};
 
-export type ReadMoveOptions =
-  | Extract<MoveOptions, { ok: false }>
-  | (Omit<Extract<MoveOptions, { ok: true }>, "destinations"> & {
-      destinations: ReadDestination[];
-    });
+/** What a carry-on move would do with a started task now (`TaskMoves.planCarryOn`). */
+export type CarryOnPlan = {
+  /** The level the task's newest routing row served, which the move keeps; absent when no row names one. */
+  level?: Slot;
+  /** The model it would carry on with, by its Settings name; absent when none can take it at its level. */
+  moveTo?: string;
+  /** It keeps its own model and conversation, on another account with room. */
+  otherAccount?: true;
+};
 
 export type TaskMovesHost = {
   now(): number;
@@ -95,7 +93,8 @@ export type TaskMovesHost = {
   runtime(taskId: string): TaskRuntime | undefined;
   releaseSession(runtime: TaskRuntime): void;
   forgetRuntime(taskId: string): void;
-  resumeTask(taskId: string, move?: MoveTarget): Promise<TaskRuntime>;
+  /** Opens the task's conversation, as `actor` passes its door (`StayActor`). */
+  resumeTask(taskId: string, actor: StayActor, move?: MoveTarget): Promise<TaskRuntime>;
   /** Hand an idle crewmate what waits on its lane. */
   deliverPendingToTask(task: TaskRuntime): void;
   /** A lane's due rows go now, resuming the task if need be. */
@@ -116,14 +115,25 @@ export type TaskMovesHost = {
   beingUpdated(deviceId: string): boolean;
   /** Something holds the task's lane now (`CrewFacts.laneHeld`), so it takes no new turn. */
   laneHeld(taskId: string): boolean;
+  /** The spent allowance holding the task's lane now (`CrewFacts.spentHold`). */
+  spentHold(taskId: string): SpentHold | undefined;
+  /** The account the started task is bound to on its computer, by `accountKeyOn`. */
+  boundAccount(taskId: string): string | undefined;
+  /** The task's account refused this model, and it has not answered there since (`RefusedModels`). */
+  modelRefused(taskId: string, model: { provider: string; id: string }): boolean;
   clearSignInCard(taskId: string): void;
   /** The app is quitting: no move starts now. */
   disposed(): boolean;
   broadcastCrewCounts(): void;
   /** The record's Switch now: the Crewmate tab's Stop, keeping a kept merge approval. */
   stopForSwitch(taskId: string): Promise<{ ok: boolean; text?: string }>;
-  /** Hand a reopened crewmate what waits on its lane, or else a turn that carries on its work. */
+  /**
+   * Hand a reopened crewmate what waits on its lane, or else a turn that carries on its work.
+   * A held lane (a cost limit, an update, a computer out of reach) takes no new turn.
+   */
   carryOn(task: TaskRuntime): void;
+  /** Wakes the first mate with a typed fact about the task (`FirstmateHooks.notifyOp`). */
+  tellFirstmate(taskId: string, wake: TypedWake): void;
 };
 
 /**
@@ -131,6 +141,9 @@ export type TaskMovesHost = {
  * to another provider between turns, and to another computer at a safe
  * pause, with its key, branch, working copy and record kept, and each
  * standing move driven one step further on the shared tick.
+ *
+ * The moves to another computer live in `ComputerMoves`, which it builds;
+ * callers reach them through the public methods it keeps.
  */
 export class TaskMoves {
   /** Tasks moving to another provider now (INF-849). */
@@ -143,42 +156,23 @@ export class TaskMoves {
   private readonly switches = new Map<string, { run: Promise<void>; view: ModelSwitchView }>();
   /** Switches the record's Switch now asked, whose work carries on once reopened (`switchNowAsked`). */
   private readonly carrying = new Set<string>();
-  /** When each waiting move last asked the computer it leaves whether it answers (`sourceSilent`). */
-  private readonly sourceAsked = new Map<string, number>();
-  /** Waiting moves whose ask of the computer they leave is in flight (`sourceSilent`). */
-  private readonly sourceAsking = new Set<string>();
-  /** Waiting moves whose last pack on the computer they leave failed, so it is asked next. */
-  private readonly packFailedThere = new Set<string>();
-  /** Tasks whose move to another computer is being carried out now (`runComputerMove`). */
-  private readonly computerMoving = new Set<string>();
-  private readonly confirmations: SourceConfirmations;
-  /** Tasks whose moved-off or unfinished copy is being removed now (`retireMovedSource`, `undoMovedDestination`). */
-  private readonly clearingMoves = new Set<string>();
-  /** In-flight moves, including reopening and source/destination cleanup, until their writes end. */
-  private readonly computerMoveOperations = new Set<Promise<void>>();
-  private readonly moveFact = Symbol("computer move facts");
+  /** A waiting carry-on move whose account way runs now (`carryOnWaiting`). */
+  private readonly carriedOn = new Map<string, Promise<void>>();
+  private readonly computers: ComputerMoves;
   readonly eligibility: ComputerMoveEligibility;
   private readonly reroutes: ModelReroutes;
+  /** Changes of a started task's effort (`EffortSwitches`), sharing `moving` and `carrying`. */
+  readonly efforts: EffortSwitches;
 
   constructor(
     private readonly options: CrewSupervisorOptions,
     private readonly host: TaskMovesHost,
   ) {
-    this.eligibility = new ComputerMoveEligibility(options, {
-      now: () => host.now(),
-      runtime: (id) => host.runtime(id),
-      isPersonalTask: (id) => host.isPersonalTask(id),
-      clientJobStart: (id) => host.clientJobStart(id),
-      clientTaskCount: (id) => host.clientTaskCount(id),
-      modelName: (model) => host.modelName(model),
-      beingUpdated: (id) => host.beingUpdated(id),
-      waitsOnAwaySource: (record) => this.waitsOnAwaySource(record),
-      isCrossing: (id) => this.computerMoving.has(id),
-      laneHeld: (id) => host.laneHeld(id),
+    this.computers = new ComputerMoves(options, host, {
       switchingModel: (id) => this.moving.has(id) || this.switches.has(id),
+      waitsForModel: (id) => this.waitsForModel(id),
     });
-    const look = (id: string) => void this.runComputerMove(id).catch(warnMove);
-    this.confirmations = new SourceConfirmations(options, host, look, this.eligibility);
+    this.eligibility = this.computers.eligibility;
     this.reroutes = new ModelReroutes(options, {
       machineOf: (id) => host.machineOf(id),
       queuedShape: (record) => host.queuedShape(record),
@@ -189,6 +183,15 @@ export class TaskMoves {
       providerName: (provider) => this.providerName(provider),
       computerName: (id) => this.computerName(id),
       refuseOpened: (id, machine) => this.refuseOpened(id, machine),
+    });
+    this.efforts = new EffortSwitches({
+      options,
+      host,
+      moving: this.moving,
+      carrying: this.carrying,
+      otherMove: (id) =>
+        this.moving.has(id) || this.switches.has(id) || this.stayRefuses(id, "effort-switch"),
+      providerName: (provider) => this.providerName(provider),
     });
   }
 
@@ -214,17 +217,27 @@ export class TaskMoves {
     return { pick, accountId: there ? undefined : pick?.accountId };
   }
 
+  /**
+   * Whether `actor`'s door refuses it now: the stay is not open, or the move
+   * that landed has not opened its new conversation yet (`moveHoldsLane`).
+   */
+  stayRefuses(taskId: string, actor: StayActor): boolean {
+    const record = this.options.tasks.get(taskId);
+    if (this.options.tasks.stays.door(taskId, actor).kind !== "pass") return true;
+    return moveHoldsLane(record?.shape?.computer_move, false);
+  }
+
   isMoving(taskId: string): boolean {
-    return this.moving.has(taskId) || this.computerMoving.has(taskId);
+    return this.moving.has(taskId) || this.computers.isCrossing(taskId);
   }
 
   isCrossing(taskId: string): boolean {
-    return this.computerMoving.has(taskId);
+    return this.computers.isCrossing(taskId);
   }
 
   /** Every move operation still writing, for the quit to wait on. */
   operations(): Iterable<Promise<void>> {
-    return this.computerMoveOperations.values();
+    return this.computers.operations();
   }
 
   /**
@@ -278,17 +291,43 @@ export class TaskMoves {
    * reads them (docs/routing.md, "Pictures"). A refusal is text: a task not
    * started or closed, one whose computer is out of reach, none that serves.
    */
-  async planMove(taskId: string, model?: string, level?: Slot) {
+  async planMove(taskId: string, model?: string, level?: Slot, mode?: "carry-on" | "off-refused") {
     const source = this.modelMoveSource(taskId);
-    if ("refused" in source) return source;
-    const pool = await this.poolWhere(taskId);
-    const images = briefCarriesPictures(
-      this.options.tasks,
+    if ("refused" in source) {
+      const refusal: MoveRefusal = source;
+      return refusal;
+    }
+    const prepared = await this.prepareMoveRoute(taskId, source.record);
+    return this.preparedMove(
       taskId,
-      source.record.shape ?? undefined,
+      {
+        model,
+        level,
+        ...(mode === "carry-on" ? { carryOn: true as const } : {}),
+        ...(mode === "off-refused" ? { offRefused: true as const } : {}),
+      },
+      prepared && { ...prepared, taskId },
     );
-    const prepared = await this.options.router?.prepare({ ...(pool ? { pool } : {}), images });
-    return this.preparedMove(taskId, { model, level }, prepared && { ...prepared, taskId });
+  }
+
+  /**
+   * The route options every move of a started task prepares: the sign-ins
+   * where it runs, pictures its brief carries, and for a review the rule R9
+   * placement away from its builder's provider, as a reopen and an account
+   * switch prepare it (docs/routing.md, "Which model reviews"). The router keeps
+   * a named model on R0 whatever this placement says.
+   */
+  private async prepareMoveRoute(taskId: string, record: TaskRecord) {
+    const router = this.options.router;
+    if (!router) return undefined;
+    const pool = await this.poolWhere(taskId);
+    const images = briefCarriesPictures(this.options.tasks, taskId, record.shape ?? undefined);
+    const shape = this.host.queuedShape(record);
+    return router.prepare({
+      ...(pool ? { pool } : {}),
+      ...reviewAvoids(router, { shape, parentId: record.parentId }),
+      images,
+    });
   }
 
   /** What the record's model menu lists for a started task (`switchOptionsOf`); a refusal is text. */
@@ -297,9 +336,7 @@ export class TaskMoves {
     if ("refused" in source) return { ok: false, text: source.refused };
     const { record } = source;
     const router = this.options.router;
-    const pool = await this.poolWhere(taskId);
-    const images = briefCarriesPictures(this.options.tasks, taskId, record.shape ?? undefined);
-    const prepared = router && (await router.prepare({ ...(pool ? { pool } : {}), images }));
+    const prepared = await this.prepareMoveRoute(taskId, record);
     if (!router || !prepared) return { ok: false, text: AUTO_OFF };
     const options = { ...prepared, taskId };
     const { override_model_id: _named, ...shape } = this.host.queuedShape(record);
@@ -378,6 +415,11 @@ export class TaskMoves {
     });
   }
 
+  /** The record's Change now for a waiting change of effort, or with null its Keep (`EffortSwitches`). */
+  switchEffort(taskId: string, to: "now" | null): Promise<Answer> | Answer {
+    return to === "now" ? this.efforts.now(taskId) : this.efforts.keep(taskId, "captain");
+  }
+
   /**
    * The record's Switch now, the captain's choice: the running turn ends as
    * the Crewmate tab's Stop ends it, keeping a kept merge approval, the
@@ -389,7 +431,7 @@ export class TaskMoves {
     if (!record) return { ok: false, text: `Unknown task "${taskId}".` };
     const handle = `${record.key || record.id} "${record.title}"`;
     const ok = { ok: true as const, text: `${handle} switches once its turn ends.` };
-    if (this.switches.has(taskId)) return ok;
+    if (this.switches.has(taskId) || this.carriedOn.has(taskId)) return ok;
     if (!record.shape?.model_switch) return { ok: false, text: noSwitchWaiting(handle) };
     this.carrying.add(taskId);
     if (this.host.runtime(taskId)?.turn.busy) {
@@ -402,8 +444,121 @@ export class TaskMoves {
     return ok;
   }
 
-  async requestMove(taskId: string, ask: MoveAsk) {
-    return this.requestPreparedMove(taskId, ask, await this.planMove(taskId, ask.model, ask.level));
+  async requestMove(taskId: string, asked: MoveAsk): Promise<Answer> {
+    const ranOut = asked.carryOn ? this.host.spentHold(taskId) : undefined;
+    const ask: MoveAsk = ranOut ? { ...asked, ranOut } : asked;
+    const to = ask.carryOn ? this.carryOnTarget(taskId) : undefined;
+    if (to && this.host.runtime(taskId)?.turn.busy) return this.carryOnAfterTurn(taskId, ask);
+    if (to) {
+      const switched = await this.carryOnAccount(taskId, ask, to);
+      if (switched.ok) return switched;
+    }
+    return this.requestPreparedMove(taskId, ask, await this.planAsked(taskId, ask));
+  }
+
+  /**
+   * A carry-on move asked mid-turn whose account way has an account now:
+   * it waits on the record as any switch does, so a quit keeps it, and its
+   * run then tries both ways again (`runWaitingSwitch`).
+   */
+  private carryOnAfterTurn(taskId: string, ask: MoveAsk): Answer {
+    const record = this.options.tasks.get(taskId);
+    // i18n-exempt: a carry-on move's answer, served only to the first mate as a tool answer (docs/i18n.md, "What stays English")
+    if (!record) return { ok: false, text: `Unknown task "${taskId}".` };
+    const handle = `${record.key || record.id} "${record.title}"`;
+    // i18n-exempt: a carry-on move's answer, served only to the first mate as a tool answer (docs/i18n.md, "What stays English")
+    if (this.alreadyMoving(taskId)) return { ok: false, text: `${handle} is already moving.` };
+    this.waitForTurn(taskId, ask, undefined);
+    // i18n-exempt: a carry-on move's answer, served only to the first mate as a tool answer (docs/i18n.md, "What stays English")
+    return { ok: true, text: `${handle} carries on at its level once its crewmate's turn ends.` };
+  }
+
+  /**
+   * What a carry-on move would do now, by its own two ways in its own order
+   * (`requestMove`), changing nothing: what a wake offers and what the move
+   * then does are one rule.
+   */
+  async planCarryOn(taskId: string): Promise<CarryOnPlan> {
+    const routed = this.options.router?.servedChoice(taskId);
+    const level = routed ? { level: routed.slot } : {};
+    if ("refused" in this.modelMoveSource(taskId)) return level;
+    if (routed && this.carryOnTarget(taskId))
+      return { ...level, moveTo: this.host.modelName(routed.model), otherAccount: true };
+    const plan = await this.planMove(taskId, undefined, undefined, "carry-on");
+    return "refused" in plan ? level : { ...level, moveTo: this.host.modelName(plan.choice) };
+  }
+
+  private planAsked(taskId: string, ask: MoveAsk) {
+    const mode = ask.carryOn ? "carry-on" : ask.offRefused ? "off-refused" : undefined;
+    return this.planMove(taskId, ask.model, ask.level, mode);
+  }
+
+  /**
+   * A carry-on move's first way (docs/task-record.md, "Carrying on at the
+   * same level"): another account of the provider the task's newest routing
+   * row chose, serving that model now with room. Undefined when none does,
+   * so the move routes the task's own shape instead.
+   */
+  private carryOnTarget(taskId: string): string | undefined {
+    const routed = this.options.router?.servedChoice(taskId);
+    const from = this.host.boundAccount(taskId);
+    if (!routed || !from) return undefined;
+    return this.options.accounts?.runOutTarget?.(
+      taskId,
+      routed.model.provider,
+      from,
+      routed.model.id,
+    );
+  }
+
+  /** The account way itself, on the same model and conversation (`switchAccount`), as the asker's move. */
+  private async carryOnAccount(
+    taskId: string,
+    ask: MoveAsk,
+    to: string,
+    deliver = true,
+  ): Promise<Answer> {
+    const asked = {
+      by: ask.by,
+      ...(ask.keepCrashHold ? { keepCrashHold: true as const } : {}),
+      ...(ask.ranOut ? { ranOut: ask.ranOut } : {}),
+    };
+    const switched = await this.switchAccount(taskId, to, {
+      asked,
+      ...(deliver ? {} : { deliver: false as const }),
+    });
+    return { ok: switched.ok, text: englishOf(switched.said) };
+  }
+
+  /**
+   * A carry-on move waiting on the record runs: the account way first, and
+   * routing when it finds no account or its switch is refused. Joined while
+   * its account way runs, so a second boundary never starts another.
+   */
+  private carryOnWaiting(taskId: string, ask: MoveAsk, waitingAt: number, deliver: boolean) {
+    const run = (async () => {
+      const to = this.carryOnTarget(taskId);
+      if (to) {
+        // Switch now's work carries on once reopened, as `switchNow` carries it.
+        const carries = this.carrying.has(taskId);
+        const switched = await this.carryOnAccount(taskId, ask, to, deliver && !carries);
+        if (switched.ok) {
+          this.carrying.delete(taskId);
+          const now = this.options.tasks.get(taskId)?.shape?.model_switch;
+          if (now?.at === waitingAt) this.options.tasks.placement.setModelSwitch(taskId, null);
+          const resumed = this.host.runtime(taskId);
+          if (carries && resumed) this.host.carryOn(resumed);
+          return;
+        }
+      }
+      await this.runMove(taskId, ask, deliver);
+    })();
+    this.carriedOn.set(taskId, run);
+    const ended = () => {
+      if (this.carriedOn.get(taskId) === run) this.carriedOn.delete(taskId);
+    };
+    run.then(ended, ended);
+    return run;
   }
 
   private modelMoveSource(taskId: string): { record: TaskRecord } | { refused: string } {
@@ -423,10 +578,15 @@ export class TaskMoves {
 
   private preparedMove(
     taskId: string,
-    asked: { model?: string | undefined; level?: Slot | undefined },
-    prepared: import("../routing/router").PreparedRouteOptions | undefined,
+    asked: {
+      model?: string | undefined;
+      level?: Slot | undefined;
+      carryOn?: true;
+      offRefused?: true;
+    },
+    prepared: PreparedRouteOptions | undefined,
   ):
-    | { refused: string; already?: true; choice?: { provider: string; id: string } }
+    | MoveRefusal
     | {
         record: TaskRecord;
         from: string | undefined;
@@ -441,20 +601,53 @@ export class TaskMoves {
     const from =
       router?.servedProvider(taskId) ??
       (record.model ? parseOfferingKey(record.model).provider || undefined : undefined);
-    const { model, level } = asked;
-    const routes = model !== undefined || level !== undefined;
+    const { model, level, carryOn } = asked;
+    // A carry-on move routes the task's own shape where it runs, so a spent
+    // allowance is passed over as any start passes over it, and keeps the
+    // level its newest routing row served.
+    const routed = carryOn ? router?.servedChoice(taskId) : undefined;
+    const kept = routed?.slot;
+    // The hold is the fact: the model it holds never takes the task again,
+    // whatever its account's reading still shows or its one model's limit is.
+    const held = routed && this.host.spentHold(taskId) ? offeringKey(routed.model) : undefined;
+    // Routing reads no hold on one model, so a carry-on passes over each model
+    // whose accounts hold it: its lane would be held again at once.
+    const free = (model: { provider: string; id: string }) =>
+      offeringKey(model) !== held &&
+      this.options.accounts?.onlyHeld?.(taskId, model.provider, model.id, record.deviceId) !== true;
+    if (carryOn && router && !kept)
+      return {
+        // i18n-exempt: the first mate's tool answer, which stays English; Activity shows `said` (docs/i18n.md, "What stays English")
+        refused: `${handle} has no level on its record to carry on at.`,
+        said: said("crewmateCarryOnNoLevel", { task: handle }),
+      };
+    const routes = model !== undefined || level !== undefined || carryOn === true;
     if (!routes && !from)
       return { refused: `${handle} has no provider on its record to move off.` };
     const { override_model_id: _named, ...shape } = this.host.queuedShape(record);
-    const preview =
+    const previewed = (among: Partial<PreparedRouteOptions>) =>
       router && prepared
-        ? router.preview(record.prompt, switchedShape(shape, asked), {
-            ...prepared,
-            ...(routes || !from ? {} : { withoutProvider: from }),
-          })
+        ? router.preview(record.prompt, switchedShape(shape, asked), { ...prepared, ...among })
         : undefined;
+    let preview = previewed({
+      ...(routes || !from ? {} : { withoutProvider: from }),
+      ...(carryOn ? { only: free } : {}),
+    });
+    // Another model of the provider it is on comes last: an account that
+    // refused one model of its plan may refuse the next for the same reason.
+    if (asked.offRefused && preview && !preview.result.choice)
+      preview = previewed({
+        only: (model) =>
+          servedProviderOf(model.provider) === from &&
+          servedModelKey(model) !== record.model &&
+          !this.host.modelRefused(taskId, model),
+      });
     if (!preview) return { refused: AUTO_OFF };
     const choice = preview.result.choice;
+    if (carryOn && kept) {
+      const served = preview.result.servedBucket ?? preview.result.bucket;
+      if (!choice || isDowngrade(kept, served)) return this.carryOnRefused(taskId, handle, kept);
+    }
     const named = choice && model ? (preview.named?.served ?? namesOffering(model, choice)) : true;
     if (!choice || !named)
       return {
@@ -471,6 +664,34 @@ export class TaskMoves {
         choice,
       };
     return { record, from, preview, choice: { provider: choice.provider, id: choice.id } };
+  }
+
+  /** A carry-on move that found nothing at the task's level: it waits, and the words name the reset. */
+  private carryOnRefused(
+    taskId: string,
+    handle: string,
+    level: Slot,
+  ): { refused: string; said: Said } {
+    const reset = this.host.spentHold(taskId)?.resetsAt;
+    // i18n-exempt: the first mate's tool answer, which stays English; Activity shows `said` (docs/i18n.md, "What stays English")
+    const when =
+      reset !== undefined
+        ? `its allowance resets at ${formatServedLocalTime(reset)}`
+        : "its allowance's reset is not known";
+    const task = handle;
+    return {
+      // i18n-exempt: the first mate's tool answer, which stays English; Activity shows `said` (docs/i18n.md, "What stays English")
+      refused: `No model for ${level} work can take ${handle} now, so it stays where it runs and ${when}.`,
+      said:
+        reset !== undefined
+          ? said("crewmateCarryOnWaitsReset", {
+              level: slotPart(level),
+              task,
+              // A weekly or monthly reset names its day, so it never reads as today's.
+              time: resetWhen(reset, this.host.now()),
+            })
+          : said("crewmateCarryOnWaitsResetUnknown", { level: slotPart(level), task }),
+    };
   }
 
   /**
@@ -500,11 +721,7 @@ export class TaskMoves {
       return { ok: false, text: `${handle} already moved off ${this.providerName(ask.from)}.` };
     const gone = this.offerGone(plan, ask);
     if (gone) return { ok: false, text: gone };
-    // A crossing to another computer carries the conversation between
-    // computers, so a switch waits for no turn there and is refused.
-    const crossing = record.shape?.computer_move && record.shape.computer_move.phase !== "waiting";
-    if (this.isMoving(taskId) || this.switches.has(taskId) || crossing)
-      return { ok: false, text: `${handle} is already moving.` };
+    if (this.alreadyMoving(taskId)) return { ok: false, text: `${handle} is already moving.` };
     const to = `${this.host.modelName(choice)} on ${this.providerName(choice.provider)}`;
     const runtime = this.host.runtime(taskId);
     if (runtime && runtime.turn.busy) {
@@ -516,6 +733,21 @@ export class TaskMoves {
       ok: true,
       text: `Moving ${handle} to ${to}; it keeps its key, branch and working copy.`,
     };
+  }
+
+  /**
+   * A move or switch under way, or a move to another computer. One that holds
+   * the stay carries the conversation between computers, and one that landed
+   * opens its new conversation first, so a switch waits for no turn there and
+   * is refused (the `model-switch` door, docs/helper/stay-holder.md).
+   */
+  private alreadyMoving(taskId: string): boolean {
+    return (
+      this.moving.has(taskId) ||
+      this.switches.has(taskId) ||
+      this.carriedOn.has(taskId) ||
+      this.stayRefuses(taskId, "model-switch")
+    );
   }
 
   /**
@@ -535,10 +767,19 @@ export class TaskMoves {
       ...(ask.from ? { from: ask.from } : {}),
       ...(ask.offered ? { offered: ask.offered } : {}),
       ...(ask.keepCrashHold ? { keepCrashHold: true as const } : {}),
+      ...(ask.carryOn ? { carryOn: true as const } : {}),
+      ...(ask.offRefused ? { offRefused: true as const } : {}),
+      ...(ask.ranOut ? { ranOut: ask.ranOut } : {}),
     };
     this.options.tasks.placement.setModelSwitch(taskId, next, {
       actor: ask.by,
-      ...switchAskedLine(ask.by, this.switchTarget(to)),
+      ...spentMoveLine(
+        ask.carryOn && !to && ask.by === "firstmate"
+          ? carryOnAskedLine()
+          : switchAskedLine(ask.by, this.switchTarget(to)),
+        ask.ranOut,
+        this.host.now(),
+      ),
     });
   }
 
@@ -605,11 +846,16 @@ export class TaskMoves {
    * A switch to another model as the record shows it (`TaskView.modelSwitch`):
    * the one waiting for its turn to end, or the one running now.
    */
-  modelSwitchFacts(record: TaskRecord): Pick<TaskView, "modelSwitch" | "modelSwitchable"> {
-    const switchable =
-      record.model && !("refused" in this.modelMoveSource(record.id))
+  modelSwitchFacts(
+    record: TaskRecord,
+  ): Pick<TaskView, "modelSwitch" | "modelSwitchable" | "effortSwitch"> {
+    const effort = this.efforts.view(record);
+    const switchable = {
+      ...(record.model && !("refused" in this.modelMoveSource(record.id))
         ? { modelSwitchable: true as const }
-        : {};
+        : {}),
+      ...(effort ? { effortSwitch: effort } : {}),
+    };
     const running = this.switches.get(record.id);
     if (running) return { ...switchable, modelSwitch: running.view };
     const waiting = record.shape?.model_switch;
@@ -635,6 +881,7 @@ export class TaskMoves {
    */
   switchBeforeOpen(taskId: string): Promise<void> | undefined {
     if (this.switches.has(taskId)) return this.switches.get(taskId)?.run;
+    if (this.carriedOn.has(taskId)) return this.carriedOn.get(taskId);
     if (this.isMoving(taskId) || this.host.disposed()) return undefined;
     return this.options.tasks.get(taskId)?.shape?.model_switch
       ? this.runWaitingSwitch(taskId, false)
@@ -648,11 +895,13 @@ export class TaskMoves {
    * delivers its own rows passes false. A run already under way is joined.
    */
   runWaitingSwitch(taskId: string, deliver = true): Promise<void> {
-    const joined = this.switches.get(taskId);
-    if (joined) return joined.run;
+    const joined = this.switches.get(taskId)?.run ?? this.carriedOn.get(taskId);
+    if (joined) return joined;
     const waiting = this.options.tasks.get(taskId)?.shape?.model_switch;
     if (!waiting) return Promise.resolve();
-    return this.runMove(taskId, askOf(waiting), deliver);
+    const ask = askOf(waiting);
+    if (ask.carryOn) return this.carryOnWaiting(taskId, ask, waiting.at, deliver);
+    return this.runMove(taskId, ask, deliver);
   }
 
   /**
@@ -708,10 +957,16 @@ export class TaskMoves {
       };
       const move = async () => {
         if (busy()) return;
-        const plan = await this.planMove(taskId, ask.model, ask.level);
+        const plan = await this.planAsked(taskId, ask);
         const refused = "refused" in plan ? plan.refused : this.offerGone(plan, ask);
         if (refused || "refused" in plan) {
-          this.options.broadcastEvent({ type: "firstmate_note", text: refused ?? "", taskId });
+          const words = "refused" in plan ? plan.said : undefined;
+          this.options.broadcastEvent({
+            type: "firstmate_note",
+            text: refused ?? "",
+            taskId,
+            ...(words ? { said: words } : {}),
+          });
           return;
         }
         if (busy()) return;
@@ -727,7 +982,9 @@ export class TaskMoves {
             ? `moved by ${who} to the model named`
             : ask.level
               ? `moved by ${who} to ${ask.level} work`
-              : `moved by ${who} off ${from ?? "its provider"}`,
+              : ask.carryOn
+                ? `moved by ${who} to carry on at its level`
+                : `moved by ${who} off ${from === choice.provider ? record.model : (from ?? "its provider")}`,
         );
         const { pick, accountId } = await this.accountWhere(taskId, choice);
         if (busy()) return;
@@ -757,9 +1014,13 @@ export class TaskMoves {
               model: choice,
               accountId: accountId ?? null,
               actor: ask.by,
-              ...modelSwitchedLine(ask.by, fromModel, this.host.modelName(choice), {
-                provider: from === choice.provider ? undefined : toName,
-              }),
+              ...spentMoveLine(
+                modelSwitchedLine(ask.by, fromModel, this.host.modelName(choice), {
+                  provider: from === choice.provider ? undefined : toName,
+                }),
+                ask.ranOut,
+                this.host.now(),
+              ),
               data: {
                 moved: {
                   from: record.model,
@@ -785,16 +1046,17 @@ export class TaskMoves {
       if (!prepared) return;
       this.host.clearSignInCard(taskId);
       this.options.inbox.movedProvider(taskId, { keepCrashHold: ask.keepCrashHold === true });
-      const resumed = await this.host.resumeTask(taskId, prepared);
-      // A held lane (a cost limit, an update, a computer out of reach) takes no new turn.
-      if (this.carrying.has(taskId) && !this.host.laneHeld(taskId)) this.host.carryOn(resumed);
+      const resumed = await this.host.resumeTask(taskId, "switch-reopen", prepared);
+      if (this.carrying.has(taskId)) this.host.carryOn(resumed);
       else if (deliver) this.host.deliverPendingToTask(resumed);
     } catch (caught) {
       // Its computer must be updated before it reopens: the task waits for
       // that, and the wait already said so (`CrewUpdates.waitForUpdate`).
       if (computerBehind(caught) && this.host.waitsForUpdate(taskId)) return;
       const message = caught instanceof Error ? caught.message : String(caught);
-      this.options.tasks.note(taskId, `its move could not reopen it: ${message}`, { news: true });
+      this.options.tasks.note(taskId, said("recordNoteCrewMoveNotReopened", { message }), {
+        news: true,
+      });
       this.options.broadcastEvent({
         type: "firstmate_note",
         text: `Task ${this.options.tasks.get(taskId)?.title ?? taskId} could not move: ${message}`,
@@ -813,13 +1075,26 @@ export class TaskMoves {
     }
   }
 
+  /** Even with no allowed replacement, the old account's failure is not a request to sign back in. */
+  noteDisconnect(taskId: string): void {
+    this.host.runtime(taskId)?.turn.noteDisconnect();
+  }
+
   switchAccount(...move: SwitchMove): ReturnType<typeof switchTaskAccount> {
     const { options, host, moving } = this;
     const effortFor = this.effortFor.bind(this);
     const providerName = this.providerName.bind(this);
     const servedThere = this.servedThere.bind(this);
     const moveToProvider = this.runMove.bind(this);
-    const deps = { options, host, moving, effortFor, providerName, servedThere, moveToProvider };
+    const deps = {
+      options,
+      host,
+      moving,
+      effortFor,
+      providerName,
+      servedThere,
+      moveToProvider,
+    };
     return switchTaskAccount(deps, ...move);
   }
   runQueuedAccountSwitch(task: TaskRuntime, onFallback: () => void): boolean {
@@ -873,843 +1148,63 @@ export class TaskMoves {
     this.reroutes.forgetUseOnWait(taskId);
   }
 
-  /**
-   * Where a started task could move now (docs/helper.md, "Moving a started
-   * task"): the computer it runs on, and each other computer with why it
-   * cannot take the task, when it cannot. A refusal is text.
-   */
-  async moveOptions(taskId: string): Promise<MoveOptions> {
-    const read = await this.readMoveOptions(taskId);
-    if (!read.ok) return read;
-    return {
-      ...read,
-      destinations: read.destinations.map(({ id, name, unavailable }) => ({
-        id,
-        name,
-        ...(unavailable ? { unavailable } : {}),
-      })),
-    };
+  moveOptions(taskId: string): Promise<MoveOptions> {
+    return this.computers.moveOptions(taskId);
   }
 
-  /**
-   * `moveOptions`, each destination marked when its refusal is that it did
-   * not answer, for the home move's Ready list, which names that computer
-   * once instead of each task (docs/devices.md, "The Ready list").
-   */
-  async readMoveOptions(taskId: string, only?: ReadonlySet<string>): Promise<ReadMoveOptions> {
-    const record = this.options.tasks.get(taskId);
-    if (!record) return { ok: false, text: `Unknown task "${taskId}".` };
-    const refused = this.moveRefusal(record);
-    if (refused) return { ok: false, text: refused };
-    const from = this.computerOf(record);
-    const away = this.eligibility.isAway(from, record.id) ? await this.awayLine(record) : undefined;
-    if (away && "refused" in away) return { ok: false, text: away.refused };
-    const ids = [RUNS_ON_THIS_MAC, ...(this.options.machines?.computers() ?? [])].filter(
-      (id) => id !== from && (only === undefined || only.has(id)),
-    );
-    const destinations: ReadDestination[] = [];
-    for (const id of ids) {
-      const refused = await this.eligibility.destinationRefusal(record, id);
-      destinations.push({
-        id,
-        name: this.computerName(id),
-        ...(refused ? { unavailable: refused.text } : {}),
-        ...(refused?.unanswered ? { unanswered: true } : {}),
-      });
-    }
-    return {
-      ok: true,
-      from: this.computerName(from),
-      destinations,
-      ...(away ? { leftBehind: away.line } : {}),
-    };
+  readMoveOptions(taskId: string, only?: ReadonlySet<string>): Promise<ReadMoveOptions> {
+    return this.computers.readMoveOptions(taskId, only);
   }
 
-  /**
-   * What a move off a computer out of reach continues from - the commit of
-   * the task's branch this Mac holds - and what stays behind, in one line;
-   * a refusal naming the ways out when this Mac holds none of its commits.
-   */
-  private async awayLine(
-    record: TaskRecord,
-  ): Promise<{ head: string; at?: number; line: string } | { refused: string }> {
-    const from = this.computerName(this.computerOf(record));
-    const home = await this.options.machines?.homeCopy?.(record.id).catch(() => undefined);
-    if (!home)
-      return {
-        refused: `${record.key || record.id} "${record.title}" stays on ${from}: ${moveOutOfReach(from)} ${HERE.This} holds none of its commits, so nothing could continue elsewhere. Wait for ${from} to be back, or drop the task.`,
-      };
-    return {
-      head: home.head,
-      ...(home.at !== undefined ? { at: home.at } : {}),
-      line: leftBehindLine(
-        from,
-        home.head,
-        home.at !== undefined ? { at: home.at, now: this.host.now() } : undefined,
-        HERE.this,
-      ),
-    };
+  requestComputerMove(
+    ...asked: Parameters<ComputerMoves["requestComputerMove"]>
+  ): ReturnType<ComputerMoves["requestComputerMove"]> {
+    return this.computers.requestComputerMove(...asked);
   }
 
-  /**
-   * Move a started task to another computer (docs/helper.md, "Moving a
-   * started task"): the record's Move to a computer, or move_task. It keeps
-   * its key, branch, working copy, files and record. It moves at a safe
-   * pause - its crewmate's turn over and nothing it started still running.
-   * Its crewmate keeps working until then; the lane is held only once the
-   * work starts crossing (`moveHoldsLane`). A refusal is text and changes nothing.
-   */
-  async requestComputerMove(
-    taskId: string,
-    ask: string,
-    by: "captain" | "firstmate",
-    keep: readonly string[] = [],
-    leaveBehind = false,
-  ): Promise<{ ok: boolean; text: string }> {
-    const record = this.options.tasks.get(taskId) ?? this.options.tasks.resolve(taskId);
-    if (!record) return { ok: false, text: `Unknown task "${taskId}".` };
-    const handle = `${record.key || record.id} "${record.title}"`;
-    // A move waiting on a computer that went out of reach may go without it.
-    const replacing = leaveBehind && this.waitsOnAwaySource(record);
-    const refused = this.moveRefusal(record, replacing);
-    if (refused) return { ok: false, text: refused };
-    let to: string;
-    try {
-      to = this.host.placement.resolveRunsOn(ask);
-    } catch (caught) {
-      return { ok: false, text: caught instanceof Error ? caught.message : String(caught) };
-    }
-    if (to === AUTOMATIC_COMPUTER)
-      return { ok: false, text: `Name the computer ${handle} moves to.` };
-    const from = this.computerOf(record);
-    if (to === from)
-      return { ok: false, text: `${handle} already runs on ${this.computerName(to)}.` };
-    const kept = [...new Set(keep.map((path) => path.trim()).filter(Boolean))];
-    const outside = kept.find(
-      (path) => isAbsolute(path) || path === ".." || normalize(path).startsWith(`..${sep}`),
-    );
-    if (outside)
-      return {
-        ok: false,
-        text: `${handle} cannot move: ${outside} is outside its working copy; keep names files in it.`,
-      };
-    const unavailable = await this.eligibility.destinationRefusal(record, to);
-    if (unavailable) return { ok: false, text: `${handle} cannot move: ${unavailable.text}` };
-    const fromName = this.computerName(from);
-    const toName = this.computerName(to);
-    // The captain's yes to leaving work behind asks that computer first: one
-    // that is connected but refuses every order is as out of reach as one gone.
-    if (leaveBehind && from !== RUNS_ON_THIS_MAC && !this.eligibility.isAway(from, record.id))
-      await this.options.machines?.answers?.(from);
-    // Off a computer out of reach, it continues from what this Mac holds,
-    // and only once what stays behind was said and the move leaves it.
-    const away = this.eligibility.isAway(from, record.id) ? await this.awayLine(record) : undefined;
-    if (away && "refused" in away) return { ok: false, text: away.refused };
-    if (away && !leaveBehind)
-      return {
-        ok: false,
-        text: `${handle} did not move: ${moveOutOfReach(fromName)} ${away.line} Move it to ${toName} leaving that behind only on the captain's yes, or wait for ${fromName} to be back and it moves with everything.`,
-      };
-    if (away && kept.length)
-      return {
-        ok: false,
-        text: `${handle} cannot move: keep names files in its working copy on ${fromName}, which is out of reach.`,
-      };
-    // The record may have moved on while the destination was read.
-    const now = this.options.tasks.get(record.id);
-    const again = now
-      ? this.moveRefusal(now, replacing && this.waitsOnAwaySource(now))
-      : `Unknown task "${taskId}".`;
-    if (again) return { ok: false, text: again };
-    const who = whoAsked(by);
-    const at = this.host.now();
-    // A computer out of reach cannot answer; its move leaves it as it is.
-    const answers = Boolean(this.options.moveChangedLine) && !away;
-    this.options.tasks.placement.setComputerMove(
-      record.id,
-      {
-        from,
-        to,
-        by,
-        at,
-        phase: "waiting",
-        ...(answers ? { unconfirmed: true as const } : {}),
-        ...(kept.length ? { keep: kept } : {}),
-        ...(away
-          ? { away: { head: away.head, ...(away.at !== undefined ? { at: away.at } : {}) } }
-          : {}),
-        ...(away && SourceConfirmations.mayList(now, from) ? { listed: true as const } : {}),
-      },
-      {
-        text: away
-          ? `${who} asked to move it from ${fromName}, out of reach, to ${toName}, leaving behind what only ${fromName} holds`
-          : `${who} asked to move it from ${fromName} to ${toName}`,
-        actor: by,
-      },
-    );
-    this.host.broadcastCrewCounts();
-    if (!(await this.confirmations.move(record.id, from, at)))
-      return { ok: true, text: SourceConfirmations.unconfirmedMove(handle, toName, fromName) };
-    const waiting = this.eligibility.pauseBlockers(record.id);
-    // The answer comes before the move lands, so it says only that it was asked.
-    return {
-      ok: true,
-      text: waiting.length
-        ? `Asked to move ${handle} to ${toName}; it has not moved yet and moves once ${waiting.join(" and ")}. Messages to it wait from when its work starts crossing until it is open on ${toName}.`
-        : away
-          ? `Asked to move ${handle} to ${toName} from commit ${away.head.slice(0, 7)}, which ${HERE.this} holds; it has not moved yet, keeps its key, cards and branch, and leaves what only ${fromName} holds there.`
-          : `Asked to move ${handle} to ${toName}; it has not moved yet, and keeps its key, branch, working copy and files.`,
-    };
-  }
-
-  /**
-   * The crew line's word on a started task whose computer is out of reach
-   * (docs/helper.md, "Moving a task off a computer that is out of reach"):
-   * what this Mac holds of it, and that a move on the captain's yes
-   * continues it elsewhere. Undefined while its computer is in reach, or
-   * it cannot move at all. Never a wake: the first mate reads it when
-   * the captain asks about the task.
-   */
   awayFact(record: TaskRecord): string | undefined {
-    const from = this.computerOf(record);
-    if (!this.eligibility.isAway(from, record.id)) return undefined;
-    const waiting = this.waitsOnAwaySource(record);
-    if (this.eligibility.moveBlocker(record, waiting)) return undefined;
-    const name = this.computerName(from);
-    const home = record.shape?.home_copy;
-    const held = home
-      ? `${HERE.This} holds its commit ${home.sha.slice(0, 7)}, brought here ${agoWords(home.at, this.host.now())}.`
-      : `${HERE.This} has no record of which of its commits it holds.`;
-    return `${moveOutOfReach(name)} ${held} On the captain's yes, move_task with leave_behind continues it on another computer from what ${HERE.this} holds, leaving behind what only ${name} holds; without leave_behind, move_task says what that is and moves nothing.${waiting ? " Its move asked earlier waits for that computer meanwhile." : ""}`;
+    return this.computers.awayFact(record);
   }
 
-  /** A move waits on the computer it leaves, which is out of reach now, and leaves nothing behind yet. */
-  private waitsOnAwaySource(record: TaskRecord): boolean {
-    const move = record.shape?.computer_move;
-    return (
-      move?.phase === "waiting" &&
-      !move.away &&
-      !this.computerMoving.has(record.id) &&
-      this.eligibility.isAway(move.from, record.id)
-    );
-  }
-
-  async cancelComputerMove(
+  cancelComputerMove(
     taskId: string,
     by: "captain" | "firstmate",
   ): Promise<{ ok: boolean; text: string }> {
-    const record = this.options.tasks.get(taskId) ?? this.options.tasks.resolve(taskId);
-    if (!record) return { ok: false, text: `Unknown task "${taskId}".` };
-    const handle = `${record.key || record.id} "${record.title}"`;
-    const move = record.shape?.computer_move;
-    if (!move || move.phase === "undoing")
-      return { ok: false, text: `${handle} is not moving to another computer.` };
-    if (move.phase !== "waiting" || this.computerMoving.has(record.id))
-      return {
-        ok: false,
-        text: `${handle} is already moving to ${this.computerName(move.to)}, so the move can no longer be cancelled.`,
-      };
-    return {
-      ok: true,
-      text: await this.confirmations.cancelMove(record.id, handle, move, by),
-    };
+    return this.computers.cancelComputerMove(taskId, by);
   }
 
-  /**
-   * A task's move as its record shows it: whether it may move now, and the
-   * move that stands with what still stops a safe pause (`TaskView`).
-   */
   computerMoveFacts(record: TaskRecord): Pick<TaskView, "movable" | "computerMove"> {
-    return this.options.tasks.projectedFact(record, this.moveFact, () =>
-      this.eligibility.readComputerMoveFacts(record),
-    );
+    return this.computers.computerMoveFacts(record);
   }
 
   computerOf(record: TaskRecord): string {
-    return this.eligibility.computerOf(record);
+    return this.computers.computerOf(record);
   }
 
   computerName(id: string): string {
-    return this.eligibility.computerName(id);
+    return this.computers.computerName(id);
   }
 
-  private moveRefusal(record: TaskRecord, replacing = false): string | undefined {
-    return this.eligibility.moveBlocker(record, replacing)?.();
+  /** Sets the rule each move the app asked itself is read against again before it lands. */
+  checksAppMoves(check: AppMoveCheck): void {
+    this.computers.appMoveCheck = check;
   }
 
-  private localMoveFolders(taskId: string): MovedFolders {
-    const paths = this.options.paths;
-    return {
-      evidence: crewmateEvidenceDir(paths, taskId),
-      "card-bodies": crewmateCardBodiesDir(paths, taskId),
-      "source-cards": crewmateSourceCardsDir(paths, taskId),
-      sessions: crewmateSessionsDir(paths, taskId),
-      handover: join(crewmateTempDir(paths, taskId), HANDOVER_IN_DIR_NAME),
-    };
+  driveComputerMoves(): Promise<void> {
+    return this.computers.driveComputerMoves();
   }
 
-  /**
-   * Every standing move to another computer goes one step further: one
-   * waiting for a safe pause moves once nothing stops it, a commit's old
-   * working copy is removed, and a copy a move that did not finish made is
-   * removed. A move a quit cut off while its work crossed did not finish.
-   * Runs on the shared tick and once at boot. The work crossing and the
-   * new conversation's install run on their own, so a large pack or a long
-   * install never holds the rest of the tick; `computerMoving` keeps a
-   * later tick from starting either twice.
-   */
-  async driveComputerMoves(): Promise<void> {
-    for (const record of this.options.tasks.listActive()) {
-      this.confirmations.resume(record);
-      const move = record.shape?.computer_move;
-      if (!move || this.computerMoving.has(record.id)) continue;
-      if (move.phase === "waiting") void this.runComputerMove(record.id).catch(warnMove);
-      else if (move.phase === "moving")
-        await this.endUnfinishedMove(record.id, "Accel stopped while its work moved");
-      else if (move.phase === "retiring" && (move.restartFrom !== undefined || move.preparing)) {
-        // A reopen waiting for a model, or for its computer's update, goes
-        // again once that wait ends.
-        if (!this.waitsForModel(record.id) && !this.host.waitsForUpdate(record.id))
-          void this.reopenMovedTask(record.id).catch(warnMove);
-      } else if (move.phase === "retiring") await this.retireMovedSource(record.id);
-      else await this.undoMovedDestination(record.id);
-    }
-    // A task closed meanwhile moves no further; what its move left goes with its close.
-    for (const record of this.options.tasks.listWithComputerMove()) {
-      if (!TaskService.isClosed(record)) continue;
-      if (this.computerMoving.has(record.id)) continue;
-      this.options.tasks.placement.setComputerMove(record.id, null);
-    }
+  /** The close on a computer the open task left ran or kept something there (`PlacedCloses.closeThere`): its crewmate hears what, once per close. */
+  tellLeftComputer(taskId: string, deviceId: string, report: LeftoversReport, order: string): void {
+    this.computers.tellLeftComputer(taskId, deviceId, report, order);
   }
 
-  /**
-   * A computer the task moved off while it was out of reach came back and
-   * its copy was kept (`PlacedCopies.retireLeftover`): the task's crewmate
-   * is told where, once per move, as guidance for its next turn.
-   */
   tellAwayCopies(taskId: string): void {
-    const record = this.options.tasks.get(taskId);
-    if (!record) return;
-    const copies = record.shape?.away_copies ?? [];
-    if (!copies.some((copy) => copy.kept && !copy.told)) return;
-    const here = this.computerOf(record);
-    for (const copy of copies) {
-      if (!copy.kept || copy.told) continue;
-      this.options.inbox.enqueueSteerOnce(record.id, {
-        facts: {
-          kind: "away-copy-kept",
-          computer: this.computerName(copy.from),
-          ...(copy.kept.folder ? { folder: copy.kept.folder } : {}),
-          ...(copy.kept.sha && copy.kept.ref
-            ? { kept: { sha: copy.kept.sha, ref: copy.kept.ref } }
-            : {}),
-          here: here === RUNS_ON_THIS_MAC,
-        },
-        once: `away-copy-kept:${copy.from}:${copy.at}`,
-      });
-    }
-    this.options.tasks.placement.setAwayCopies(
-      record.id,
-      copies.map((copy) => (copy.kept ? { ...copy, told: true as const } : copy)),
-    );
+    this.computers.tellAwayCopies(taskId);
   }
 
-  /**
-   * A task whose conversation the work service on this computer ran
-   * reopened here from its own file (docs/devices.md, "The work already
-   * there"): its crewmate is told once that its task folders moved, and,
-   * when a turn was under way, that it stopped there and to carry on.
-   */
-  private tellHandedOver(taskId: string, running: boolean): void {
-    const record = this.options.tasks.get(taskId);
-    const move = record?.shape?.computer_move;
-    if (!record) return;
-    this.options.inbox.enqueueSteerOnce(record.id, {
-      facts: { kind: "work-handed-over", running },
-      once: `work-handed-over:${move?.at ?? record.id}`,
-    });
-  }
-
-  /**
-   * Whether a waiting move off a computer in reach that answers nothing - it
-   * refuses its roster read, or has caught up for no answer past
-   * `ANSWER_BOUND` - stops here rather than packing there. That computer is
-   * asked again while it refuses, after a pack there failed, and once per
-   * `ANSWER_BOUND` past that bound from the ask. Its notice is said once,
-   * on the move and its timeline, with the choice to move without what only
-   * it holds (`waitsOnAwaySource`), and goes once that computer answers.
-   */
-  private async sourceSilent(move: ComputerMove, taskId: string): Promise<boolean> {
-    if (move.away || move.from === RUNS_ON_THIS_MAC) return false;
-    // A sweep meanwhile waits for the ask in flight rather than packing past it.
-    if (this.sourceAsking.has(taskId)) return true;
-    const machines = this.options.machines;
-    const now = this.host.now();
-    const last = this.sourceAsked.get(taskId);
-    if (
-      machines?.refusingSince?.(move.from) !== undefined ||
-      this.packFailedThere.delete(taskId) ||
-      (now - move.at >= ANSWER_BOUND && (last === undefined || now - last >= ANSWER_BOUND))
-    ) {
-      this.sourceAsked.set(taskId, now);
-      this.sourceAsking.add(taskId);
-      try {
-        await machines?.answers?.(move.from);
-      } finally {
-        this.sourceAsking.delete(taskId);
-      }
-    }
-    const record = this.options.tasks.get(taskId);
-    const current = record?.shape?.computer_move;
-    if (!record || current?.phase !== "waiting" || current.at !== move.at || current.away)
-      return false;
-    if (this.computerMoving.has(taskId)) return false;
-    const fact = said("crewmateMoveSourceSilent", { computer: this.computerName(move.from) });
-    const notice = englishOf(fact);
-    // Out of reach, the move's own footer already says so.
-    const silent =
-      this.eligibility.isAway(move.from, taskId) &&
-      (machines?.refusingSince?.(move.from) !== undefined ||
-        machines?.catchingUpSince?.(move.from, taskId) !== undefined);
-    if (!silent) {
-      if (current.problem === notice)
-        this.options.tasks.placement.setComputerMove(taskId, { ...current, problem: undefined });
-      return false;
-    }
-    if (current.problem !== notice)
-      this.options.tasks.placement.setComputerMove(
-        taskId,
-        { ...current, problem: notice },
-        { text: notice, said: fact, actor: "host" },
-      );
-    return true;
-  }
-
-  /** Keep the whole lifetime, not just the task-id exclusion, for the quit to await. */
-  private trackComputerMove(operation: Promise<void>): Promise<void> {
-    const tracked = operation.finally(() => this.computerMoveOperations.delete(tracked));
-    this.computerMoveOperations.add(tracked);
-    return tracked;
-  }
-
-  /**
-   * The move itself, at a safe pause: the crewmate's conversation is let
-   * go, the work is packed where it runs - the branch's commits, what is
-   * staged and what is not, the files git does not track and the task's own
-   * folders - and unpacked on the destination, checked against what left.
-   * Then the record names the destination once, the old conversation's
-   * execution state is set aside, a new conversation opens there with the
-   * brief and where the earlier conversation is, and the old working copy
-   * goes. A failure before that commit leaves the task where it was.
-   */
   runComputerMove(taskId: string, stays?: () => void): Promise<void> {
-    return this.trackComputerMove(
-      this.runComputerMoveOperation(taskId).then((started) => {
-        if (!started) stays?.();
-      }),
-    );
-  }
-
-  /** Resolves true once the move started carrying the work, false when it stays put for now. */
-  private async runComputerMoveOperation(taskId: string): Promise<boolean> {
-    if (this.computerMoving.has(taskId) || this.host.disposed()) return false;
-    const record = this.options.tasks.get(taskId);
-    let move = record?.shape?.computer_move;
-    if (!record || move?.phase !== "waiting") return false;
-    if (move.away && !this.eligibility.isAway(move.from, taskId)) {
-      // Back in reach, it no longer leaves that computer as it is, so its line confirms it first.
-      const { away: _back, listed: _was, ...whole } = move;
-      move = this.options.moveChangedLine ? { ...whole, unconfirmed: true } : whole;
-      this.options.tasks.placement.setComputerMove(taskId, move, {
-        text: `${this.computerName(whole.from)} is back before it moved, so it moves with everything it holds there`,
-        actor: "host",
-      });
-      if (move.unconfirmed && !(await this.confirmations.move(taskId, move.from, move.at)))
-        return false;
-      move = whole;
-    }
-    const away = move.away;
-    if ((await this.sourceSilent(move, taskId)) || this.eligibility.pauseBlockers(taskId).length) {
-      this.host.broadcastCrewCounts();
-      return false;
-    }
-    // The ask above waited: a move another call started or changed meanwhile is that call's.
-    const fresh = this.options.tasks.get(taskId)?.shape?.computer_move;
-    if (fresh?.phase !== "waiting" || fresh.at !== move.at || fresh.unconfirmed) return false;
-    if (this.computerMoving.has(taskId) || this.host.disposed()) return false;
-    this.sourceAsked.delete(taskId);
-    this.computerMoving.add(taskId);
-    const machines = this.options.machines;
-    const attempt = String(this.host.now());
-    const pack = join(this.options.paths.crewmatesDir, taskId, "move", `move-${attempt}.pack`);
-    let committed = false;
-    try {
-      const runtime = this.host.runtime(taskId);
-      if (runtime) {
-        this.host.releaseSession(runtime);
-        this.host.forgetRuntime(taskId);
-        // A conversation on a computer out of reach closes there once it is back.
-        if (!away) await runtime.session?.closed().catch(() => {});
-      }
-      // A copy it left there when it moved off that computer out of reach
-      // goes first, its work saved here: its closed conversation there
-      // takes no moved work.
-      const leftThere = record.shape?.away_copies?.findLast((entry) => entry.from === move.to);
-      if (leftThere && leftThere.kept?.removed === undefined) {
-        try {
-          if (!machines?.removeAwayCopy) throw new Error(`${HERE.this} cannot remove it`);
-          await machines.removeAwayCopy(move.to, taskId);
-        } catch (caught) {
-          this.options.tasks.placement.setComputerMove(taskId, {
-            ...move,
-            problem: `the working copy it left on ${this.computerName(move.to)} could not be removed first: ${errorText(caught)}`,
-          });
-          this.host.broadcastCrewCounts();
-          return true;
-        }
-      }
-      this.options.tasks.placement.setComputerMove(taskId, {
-        ...move,
-        phase: "moving",
-        problem: undefined,
-      });
-      this.host.broadcastCrewCounts();
-      mkdirSync(dirname(pack), { recursive: true, mode: 0o700 });
-      let out: { head: string; branch: string; repoDir: string };
-      try {
-        if (away) {
-          // What this Mac holds stands in for the working copy out of reach.
-          const home = await machines?.homeCopy?.(taskId);
-          if (!home) throw new Error(`${HERE.this} holds none of its commits`);
-          if (home.head !== away.head)
-            throw new Error(
-              `the commit ${HERE.this} holds changed since the move was asked; ask again`,
-            );
-          if (move.to !== RUNS_ON_THIS_MAC)
-            await packHomeCopy(
-              home.repoDir,
-              home.head,
-              home.branch,
-              this.localMoveFolders(taskId),
-              pack,
-            );
-          out = { head: home.head, branch: home.branch, repoDir: home.repoDir };
-        } else if (move.from === RUNS_ON_THIS_MAC) {
-          const { manifest } = await packWork(
-            record.worktreeDir || "",
-            record.branch || "",
-            this.localMoveFolders(taskId),
-            pack,
-            move.keep,
-          );
-          out = { head: manifest.head, branch: manifest.branch, repoDir: record.repoDir };
-        } else {
-          if (!machines?.moveOut) throw new Error("this Mac cannot reach that computer's work");
-          out = await machines.moveOut(move.from, taskId, attempt, pack, move.keep);
-        }
-      } catch (caught) {
-        // Nothing has changed anywhere yet: the move waits, and says why.
-        this.options.tasks.placement.setComputerMove(taskId, {
-          ...move,
-          problem: `its work could not be packed: ${errorText(caught)}`,
-        });
-        this.packFailedThere.add(taskId);
-        this.host.broadcastCrewCounts();
-        return true;
-      }
-      const toName = this.computerName(move.to);
-      let cwd: string;
-      let branch = out.branch;
-      let accountId: string | undefined;
-      if (move.to === RUNS_ON_THIS_MAC) {
-        const model = this.eligibility.modelOfTask(record);
-        const selecting = model
-          ? this.options.accounts?.selectForSpawn(taskId, model.provider)
-          : undefined;
-        accountId = selecting instanceof Promise ? await selecting : selecting;
-        if (model && this.options.accounts && !accountId)
-          throw new Error(
-            `${HERE.this} has no signed-in account that serves ${this.host.modelName(model)}`,
-          );
-        const workspace = await this.options.workspace.createTaskWorktree(
-          taskId,
-          out.repoDir,
-          {
-            headSha: out.head,
-          },
-          preparedPublicationRemote(record),
-          out.branch,
-        );
-        // Its folders here are already the ones a move off a computer out of reach carries.
-        if (!away) await unpackWork(workspace.cwd, pack, this.localMoveFolders(taskId));
-        cwd = workspace.cwd;
-        branch = workspace.branch;
-      } else {
-        if (!machines?.moveIn) throw new Error(`${toName} cannot take a started task`);
-        const copy = await machines.moveIn(move.to, taskId, attempt, {
-          repoId: record.repoId,
-          head: out.head,
-          branch: out.branch,
-          pack,
-        });
-        cwd = copy.cwd;
-        branch = copy.branch || out.branch;
-      }
-      if (move.from !== RUNS_ON_THIS_MAC) machines?.forgetExecution?.(taskId);
-      const who = whoAsked(move.by);
-      const fromName = this.computerName(move.from);
-      this.options.tasks.placement.commitComputerMove(taskId, {
-        deviceId: move.to === RUNS_ON_THIS_MAC ? null : move.to,
-        repoDir: out.repoDir,
-        worktreeDir: move.to === RUNS_ON_THIS_MAC ? cwd : "",
-        branch,
-        move: {
-          ...move,
-          phase: "retiring",
-          problem: undefined,
-          ...(move.from === RUNS_ON_THIS_MAC && record.worktreeDir
-            ? { fromDir: record.worktreeDir }
-            : {}),
-          restartFrom: basename(record.sessionFile ?? "").replace(/\.jsonl$/, ""),
-          preparing: true,
-        },
-        actor: move.by,
-        text: away
-          ? `${who} moved it from ${fromName}, out of reach, to ${toName}; it continues from commit ${out.head.slice(0, 7)}, which ${HERE.this} held, and keeps its key, cards and branch; what only ${fromName} held stays there`
-          : `${who} moved it from ${fromName} to ${toName}; it keeps its key, branch, working copy and files`,
-        ...(away ? { awayCopy: { from: move.from, head: out.head, at: this.host.now() } } : {}),
-      });
-      committed = true;
-      // A computer that runs work binds its own account there again.
-      this.options.tasks.placement.setAccountId(taskId, accountId ?? null);
-      this.host.broadcastCrewCounts();
-      await rm(pack, { force: true });
-      // Still held: nothing on its lane starts a turn before it reopened there.
-      await this.reopenMovedTask(taskId, true);
-    } catch (caught) {
-      if (!committed) {
-        this.computerMoving.delete(taskId);
-        await this.endUnfinishedMove(taskId, errorText(caught));
-      } else {
-        // Its record names the destination: the next tick reopens it there.
-        this.options.tasks.note(
-          taskId,
-          `it moved, but could not reopen yet: ${errorText(caught)}`,
-          {
-            news: true,
-          },
-        );
-      }
-    } finally {
-      await rm(pack, { force: true }).catch(() => {});
-      this.computerMoving.delete(taskId);
-      this.host.broadcastCrewCounts();
-    }
-    if (committed) {
-      this.host.deliverLane(taskId);
-      await this.retireMovedSource(taskId);
-    }
-    return true;
-  }
-
-  /**
-   * A committed move's new conversation where the task runs now: it opens
-   * told it moved (`restartFrom`, read by `resumeTask`), and its
-   * dependencies install there before anything on its lane starts a turn,
-   * as a first turn's do (`prepareFirstTurn`). The lane stays held
-   * meanwhile, by the record's `preparing` until the install is over, so a
-   * quit mid-install installs again at the next launch before any turn;
-   * `held` says the caller already holds it, and retires the copy it left
-   * itself. A failure is kept for the next tick.
-   */
-  private reopenMovedTask(taskId: string, held = false): Promise<void> {
-    return this.trackComputerMove(this.reopenMovedTaskOperation(taskId, held));
-  }
-
-  private async reopenMovedTaskOperation(taskId: string, held = false): Promise<void> {
-    if (!held) {
-      if (this.computerMoving.has(taskId) || this.host.disposed()) return;
-      this.computerMoving.add(taskId);
-    }
-    const before = this.options.tasks.get(taskId);
-    // A copy a work service handed over is the one its dependencies were installed in.
-    const joined = before?.shape?.computer_move?.joined === true;
-    try {
-      const resumed = this.host.runtime(taskId) ?? (await this.host.resumeTask(taskId));
-      const machine = this.host.machineOf(taskId);
-      const installing = joined
-        ? undefined
-        : machine !== LOCAL_MACHINE_ID
-          ? this.options.machines?.install(machine, taskId)
-          : resumed.workspace?.cwd
-            ? this.options.workspace.installDependencies(resumed.workspace.cwd)
-            : undefined;
-      const install = await installing?.catch(
-        (caught): DependencyInstall => ({ outcome: "failed", ms: 0, error: errorText(caught) }),
-      );
-      if (install && install.outcome !== "skipped" && this.options.tasks.get(taskId))
-        this.options.tasks.note(taskId, installText(install), {
-          news: install.outcome === "failed",
-          data: {
-            install: install.outcome,
-            ms: install.ms,
-            ...(install.outcome === "failed" ? { error: install.error } : {}),
-          },
-        });
-      const prepared = this.options.tasks.get(taskId)?.shape?.computer_move;
-      if (prepared?.preparing) {
-        const { preparing: _done, ...rest } = prepared;
-        this.options.tasks.placement.setComputerMove(taskId, rest);
-      }
-      if (joined && before?.shape?.computer_move?.restartFrom === undefined)
-        this.tellHandedOver(taskId, before.activity === "running");
-    } catch (caught) {
-      // Its record names the destination: the next tick reopens it there,
-      // and a wait for a model, or for that computer's update, already said
-      // why once.
-      if (caught instanceof ModelWaitError) return;
-      if (computerBehind(caught) && this.host.waitsForUpdate(taskId)) return;
-      // A handed-over conversation that cannot reopen here opens a new one
-      // on the next tick, told what changed (`restartFrom`).
-      const handed = this.options.tasks.get(taskId)?.shape?.computer_move;
-      if (handed?.joined && handed.restartFrom === undefined && before?.sessionFile) {
-        this.options.tasks.placement.setComputerMove(taskId, {
-          ...handed,
-          restartFrom: basename(before.sessionFile).replace(/\.jsonl$/, ""),
-        });
-        return;
-      }
-      const problem = `it moved, but could not reopen yet: ${errorText(caught)}`;
-      const move = this.options.tasks.get(taskId)?.shape?.computer_move;
-      if (move && move.problem !== problem) {
-        this.options.tasks.placement.setComputerMove(taskId, { ...move, problem });
-        this.options.tasks.note(taskId, problem, { news: true });
-      }
-    } finally {
-      if (!held) this.computerMoving.delete(taskId);
-    }
-    if (held || !this.host.runtime(taskId)) return;
-    this.host.deliverLane(taskId);
-    await this.retireMovedSource(taskId);
-  }
-
-  /**
-   * A move that did not finish before its commit: the task stays where it
-   * was, with its work and conversation there untouched, and its timeline
-   * and the feed say why. What the move made on the destination is
-   * removed next (`undoing`).
-   */
-  private async endUnfinishedMove(taskId: string, reason: string): Promise<void> {
-    const record = this.options.tasks.get(taskId);
-    const move = record?.shape?.computer_move;
-    if (!record || !move) return;
-    const from = this.computerName(move.from);
-    this.options.tasks.placement.setComputerMove(
-      taskId,
-      { ...move, phase: "undoing", problem: reason },
-      {
-        text: `its move to ${this.computerName(move.to)} did not finish: ${reason}. It stays on ${from}`,
-        actor: "host",
-        feed: true,
-      },
-    );
-    this.host.broadcastCrewCounts();
-    await this.undoMovedDestination(taskId);
-    this.host.deliverLane(taskId);
-  }
-
-  /** Removes the copy an unfinished move made on its destination; retried while out of reach. */
-  private undoMovedDestination(taskId: string): Promise<void> {
-    return this.trackComputerMove(this.undoMovedDestinationOperation(taskId));
-  }
-
-  private async undoMovedDestinationOperation(taskId: string): Promise<void> {
-    const record = this.options.tasks.get(taskId);
-    const move = record?.shape?.computer_move;
-    if (!record || move?.phase !== "undoing" || this.clearingMoves.has(taskId)) return;
-    this.clearingMoves.add(taskId);
-    try {
-      if (move.to === RUNS_ON_THIS_MAC) {
-        const cwd = join(this.options.paths.worktreesDir, taskId);
-        // The branch here is the copy this Mac holds of a task on another
-        // computer, and an away move's only one in reach: only the tree goes.
-        if (existsSync(cwd) && cwd !== record.worktreeDir)
-          await this.options.workspace.removeTaskWorktree(
-            {
-              taskId,
-              cwd,
-              branch: record.branch || defaultTaskBranch(taskId),
-              repoDir: record.repoDir,
-            },
-            { keepBranch: move.from !== RUNS_ON_THIS_MAC },
-          );
-      } else {
-        await this.options.machines?.retireMoved?.(move.to, taskId);
-      }
-      if (this.sameMove(taskId, move)) this.options.tasks.placement.setComputerMove(taskId, null);
-    } catch (caught) {
-      // Kept, and tried again on the next tick.
-      console.warn("[crew] a moved copy could not be removed yet:", caught);
-    } finally {
-      this.clearingMoves.delete(taskId);
-    }
-  }
-
-  /** The task's move is still `move` in the same phase: a newer ask is never cleared by an older one's end. */
-  private sameMove(taskId: string, move: Pick<ComputerMove, "at" | "to" | "phase">): boolean {
-    const now = this.options.tasks.get(taskId)?.shape?.computer_move;
-    return (
-      now !== undefined && now.at === move.at && now.to === move.to && now.phase === move.phase
-    );
-  }
-
-  /** Removes the working copy a committed move left on the computer it left; retried while out of reach. */
-  private retireMovedSource(taskId: string): Promise<void> {
-    return this.trackComputerMove(this.retireMovedSourceOperation(taskId));
-  }
-
-  private async retireMovedSourceOperation(taskId: string): Promise<void> {
-    const record = this.options.tasks.get(taskId);
-    const move = record?.shape?.computer_move;
-    if (!record || move?.phase !== "retiring" || this.clearingMoves.has(taskId)) return;
-    // Its old conversation stays until a new one opened where it runs now.
-    if (move.restartFrom !== undefined || move.preparing) return;
-    // A copy left on a computer out of reach stays there; its return keeps
-    // it by the leftover rule (`away_copies`, `PlacedCopies.retireLeftover`).
-    // A work service that handed its work over left no copy: its copy is
-    // the one the task runs in now.
-    if (move.away || move.joined) {
-      if (this.sameMove(taskId, move)) this.options.tasks.placement.setComputerMove(taskId, null);
-      return;
-    }
-    this.clearingMoves.add(taskId);
-    try {
-      if (move.from === RUNS_ON_THIS_MAC) {
-        if (move.fromDir && existsSync(move.fromDir))
-          await this.options.workspace.removeTaskWorktree({
-            taskId,
-            cwd: move.fromDir,
-            branch: record.branch || defaultTaskBranch(taskId),
-            repoDir: record.repoDir,
-          });
-      } else {
-        if (!this.options.machines?.retireMoved)
-          throw new Error(`${this.computerName(move.from)} cannot remove it`);
-        await this.options.machines.retireMoved(move.from, taskId);
-      }
-      if (this.sameMove(taskId, move))
-        this.options.tasks.placement.setComputerMove(taskId, null, {
-          text: `the working copy it left on ${this.computerName(move.from)} was removed`,
-          actor: "host",
-        });
-    } catch (caught) {
-      const problem = `the working copy it left on ${this.computerName(move.from)} is not removed yet: ${errorText(caught)}`;
-      if (move.problem !== problem && this.sameMove(taskId, move))
-        this.options.tasks.placement.setComputerMove(taskId, { ...move, problem });
-    } finally {
-      this.clearingMoves.delete(taskId);
-      this.host.broadcastCrewCounts();
-    }
+    return this.computers.runComputerMove(taskId, stays);
   }
 }
 

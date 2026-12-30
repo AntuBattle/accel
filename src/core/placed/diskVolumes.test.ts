@@ -9,6 +9,7 @@ import type { DiskTaskFolders } from "./diskFolders";
 import { READ_VOLUME } from "./diskVolumeProbe";
 import {
   DISCOVERY_STRANDED_LIMIT,
+  DISCOVERY_TIME_LIMIT_MS,
   DISK_RECHECK_MS,
   DiscoveryProbes,
   type DiskDiscovery,
@@ -16,8 +17,18 @@ import {
   DiskVolumeReader,
   type PathReading,
   pathAnswer,
+  threadDiscovery,
 } from "./diskVolumes";
 import { diskPaths } from "./diskWatch";
+
+// The reader takes its deadlines from node:timers, which Vitest's fake clock does not reach.
+// Forwarding them to the global timers changes nothing while those run on real time, and lets a
+// case that fakes setTimeout hold a round's deadline.
+vi.mock("node:timers", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("node:timers")>()),
+  setTimeout: (...args: Parameters<typeof setTimeout>) => globalThis.setTimeout(...args),
+  clearTimeout: (timer: Parameters<typeof clearTimeout>[0]) => globalThis.clearTimeout(timer),
+}));
 
 /**
  * INF-9323's approved plan, part disk-once-per-volume: free space is read once per volume, a
@@ -124,6 +135,11 @@ describe("reading free space once per volume", () => {
 
   // INF-10094: a known volume is read again on one kept thread, so a round at rest starts none.
   it("40 open tasks on one volume start no discovery after the first round and one read a round", async () => {
+    // Each round's deadline is held too, so every round waits for its own reads. On real time a busy
+    // runner's late answers cross rounds: a discovery answering past the first round's deadline
+    // serves the next round, which then reads nothing itself, and a late read leaves its round
+    // incomplete.
+    vi.useFakeTimers({ toFake: ["performance", "setTimeout", "clearTimeout"] });
     const home = scratchDir("infinitary-disk-once-");
     const roots: DiskPath[] = [{ path: home, location: { kind: "app-data" } }];
     const paths = diskPaths(roots, taskTree(home, 40, ["root", "temp", "evidence", "work"]));
@@ -131,22 +147,30 @@ describe("reading free space once per volume", () => {
     const discovery = countedDiscovery();
     const reader = new DiskVolumeReader(discovery.discover);
     await reader.read(paths);
-    await discovery.settled();
     expect(discovery.batches).toEqual([paths.map(({ path }) => path)]);
+    // A discovery slower than its round's budget, as on a busy runner, answers after that round
+    // returned, and the next round takes its fresh answers in place of a read of its own. That
+    // round runs here, before reads are counted.
+    await settledRound(reader, paths);
     const threads = threadCounter();
     const sent = vi.spyOn(Worker.prototype, "postMessage");
     try {
       for (let round = 0; round < 5; round++) {
-        const reading = await settledRound(reader, paths);
-        expect(reading.volumes).toEqual([
-          expect.objectContaining({ location: { kind: "app-data" } }),
-        ]);
+        // The sampler's next round, two seconds on.
         vi.advanceTimersByTime(2_000);
+        const reading = await reader.read(paths);
+        expect(reading).toEqual({
+          incomplete: false,
+          volumes: [expect.objectContaining({ location: { kind: "app-data" } })],
+          placed: expect.any(Array),
+        });
+        // Every folder is placed on its volume, so the heavy-run line can find each task's disk.
+        expect(reading.placed?.map(({ location }) => location)).toEqual(
+          paths.map(({ location }) => location),
+        );
       }
-      const reads = sent.mock.calls.length;
-      expect(reads).toBeGreaterThanOrEqual(5);
-      // One read per round for the one volume; a late answer can take one more round.
-      expect(reads).toBeLessThanOrEqual(10);
+      // One read per round for the one volume.
+      expect(sent).toHaveBeenCalledTimes(5);
       // The kept thread starts once in the process; an earlier case may have started it.
       expect(threads.take()).toBeLessThanOrEqual(1);
     } finally {
@@ -350,5 +374,68 @@ describe("discovery probes stuck in a read", () => {
       expect(answers?.get(folder)).toMatchObject({ freeBytes: expect.any(Number) });
     }
     expect(sent.slice(1).every((paths) => !paths.includes(stuck))).toBe(true);
+  });
+});
+
+/**
+ * Issue #789: on ARM64 Linux, Electron leaves about two memory mappings behind for each thread
+ * that ends, so a run at rest that started one for each 30-second recheck grew until it crashed.
+ * The time limit's clock is held, so a busy runner's slow thread is never taken for a stuck one.
+ */
+describe("the recheck's kept thread", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("reads every later recheck afresh and starts no thread for it", async () => {
+    const home = scratchDir("infinitary-disk-kept-");
+    const later = join(home, "later");
+    const recheck = threadDiscovery();
+    await recheck([home]);
+    const threads = threadCounter();
+    try {
+      const reading = expect.objectContaining({ freeBytes: expect.any(Number) });
+      expect(await recheck([later, home])).toEqual(
+        new Map([
+          [later, null],
+          [home, reading],
+        ]),
+      );
+      mkdirSync(later);
+      expect(await recheck([later, home])).toEqual(
+        new Map([
+          [later, reading],
+          [home, reading],
+        ]),
+      );
+      expect(threads.take()).toBe(0);
+    } finally {
+      threads.stop();
+    }
+  });
+
+  it("gives the recheck after one past its time limit a new thread, then keeps that one", async () => {
+    const home = scratchDir("infinitary-disk-late-");
+    const other = join(home, "other");
+    mkdirSync(other);
+    const recheck = threadDiscovery();
+    await recheck([home]);
+    const threads = threadCounter();
+    try {
+      const late = recheck([home]);
+      // No answer can arrive before this turn ends, as when a mount stops answering.
+      vi.advanceTimersByTime(DISCOVERY_TIME_LIMIT_MS);
+      expect(await late).toEqual(new Map());
+      for (let round = 0; round < 3; round++)
+        expect((await recheck([other]))?.get(other)).toMatchObject({
+          freeBytes: expect.any(Number),
+        });
+      expect(threads.take()).toBe(1);
+    } finally {
+      threads.stop();
+    }
   });
 });

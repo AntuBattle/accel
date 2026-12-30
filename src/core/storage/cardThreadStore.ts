@@ -14,11 +14,13 @@ import {
   cardRevisionSchema,
 } from "@shared/cards";
 import { isFeedbackRequest } from "@shared/feedback";
+import { type Said, saidSchema } from "@shared/i18n/said";
 import { z } from "zod";
 import { throughNow } from "../askedFromTheCommand";
 import type { MessageFile } from "../overflow";
 import { MESSAGE_COLUMNS, type MessageRow, messageOf, withWords } from "./cardThreadRows";
 import type { AppDatabase } from "./db";
+import { prepared } from "./statements";
 
 /** One card's thread, counted, with its newest message (the context section). */
 export type ThreadSummary = { cardId: string; count: number; last: CardMessage };
@@ -60,6 +62,8 @@ export class CardThreadStore {
     clarification?: true;
     /** The correlated response this line carries (`InboxStore.submitResponse`). */
     responseId?: string;
+    /** The fact `text`, in English, was worded from (docs/i18n.md, "Saved facts"). */
+    said?: Said;
   }): CardMessage {
     const at = input.at ?? Date.now();
     const original = input.who === "captain" && input.captainText !== undefined;
@@ -71,8 +75,8 @@ export class CardThreadStore {
     const result = this.db
       .prepare(
         `INSERT INTO card_messages
-          (card_id, who, text, at, revision_json, contributor_json, answers_message, clarification, response_id, notes_json, through${original ? ", captain_text" : ""}${kept ? ", attachments_json" : ""}${files ? ", files_json" : ""})
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${original ? ", ?" : ""}${kept ? ", ?" : ""}${files ? ", ?" : ""})`,
+          (card_id, who, text, at, revision_json, contributor_json, answers_message, clarification, response_id, notes_json, through, said_json${original ? ", captain_text" : ""}${kept ? ", attachments_json" : ""}${files ? ", files_json" : ""})
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${original ? ", ?" : ""}${kept ? ", ?" : ""}${files ? ", ?" : ""})`,
       )
       .run(
         input.cardId,
@@ -86,6 +90,7 @@ export class CardThreadStore {
         input.responseId ?? null,
         input.notes?.length ? JSON.stringify(cardNotesSchema.parse(input.notes)) : null,
         through ?? null,
+        input.said ? JSON.stringify(saidSchema.parse(input.said)) : null,
         ...(original ? [input.captainText] : []),
         ...(kept ? [JSON.stringify(z.array(attachmentRefSchema).parse(kept))] : []),
         ...(files ? [JSON.stringify(sentFilesOf(files))] : []),
@@ -103,6 +108,7 @@ export class CardThreadStore {
       ...(input.answersMessage !== undefined ? { answersMessage: input.answersMessage } : {}),
       ...(input.clarification ? { clarification: true as const } : {}),
       ...(through ? { through } : {}),
+      ...(input.said ? { said: input.said } : {}),
       ...(kept ? { sent: sentPicturesOf({ kind: "card-message", id }, kept) } : {}),
     };
     return withWords(message, original ? input.captainText : undefined, files);
@@ -193,9 +199,10 @@ export class CardThreadStore {
    * it was sent with beside his words (`CardMessage.answers`).
    */
   messages(cardId: string): CardMessage[] {
-    const rows = this.db
-      .prepare(`SELECT ${MESSAGE_COLUMNS} FROM card_messages m WHERE m.card_id = ? ORDER BY m.id`)
-      .all(cardId) as MessageRow[];
+    const rows = prepared(
+      this.db,
+      `SELECT ${MESSAGE_COLUMNS} FROM card_messages m WHERE m.card_id = ? ORDER BY m.id`,
+    ).all(cardId) as MessageRow[];
     return rows.map(messageOf);
   }
 
@@ -258,12 +265,11 @@ export class CardThreadStore {
    * `upTo` when a reader pages from a fixed cut (`TaskTimeline`).
    */
   messagesForTask(taskId: string, upTo = Number.MAX_SAFE_INTEGER): CardMessage[] {
-    const rows = this.db
-      .prepare(
-        `SELECT ${MESSAGE_COLUMNS} FROM card_messages m
+    const rows = prepared(
+      this.db,
+      `SELECT ${MESSAGE_COLUMNS} FROM card_messages m
          WHERE m.card_id IN (SELECT id FROM cards WHERE task_id = ?) AND m.id <= ? ORDER BY m.id`,
-      )
-      .all(taskId, upTo) as MessageRow[];
+    ).all(taskId, upTo) as MessageRow[];
     return rows.map(messageOf);
   }
 

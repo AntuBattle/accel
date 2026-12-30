@@ -2,22 +2,26 @@ import { HERE } from "@shared/deviceNames";
 import { fixedHoldWords, overridePasses, softHoldWords } from "@shared/holds";
 import { inLanguage } from "@shared/i18n/current";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
+import { MERGE_HOLD_REFUSAL } from "@shared/plainProblem";
 import { opensPullRequest } from "@shared/repos";
 import { MERGE_WORDS, mergeWordsFor } from "@shared/vocabulary";
+import { seatTool, seatWords } from "../axi/appToolWords";
 import { signInRefusal } from "../forge";
+import { answerAsks } from "../storage/decisionStore";
 import type { MergeAuthorization, TaskRecord } from "../storage/taskRecords";
 import type { SettleRefusal, SettleWay } from "../tasks/taskGraph";
+import { draftMergeHoldWords, mergeHandoff } from "./draftHandoff";
 import {
+  approvableOffer,
   candidateHead,
   KEPT_APPROVAL_WORDS,
   mergeHold,
   standingApprovals,
 } from "./mergeAuthorization";
 import { approvalOwner } from "./mergeIssuerWords";
-import { readsBuilder } from "./reviewCopy";
 import type { OpenMergeAction, SettleServiceHost } from "./settleHost";
 import { unlandedWorkText } from "./settleWords";
-import { mergesInOwnBatch } from "./workShape";
+import { hasMerge, mergesInOwnBatch } from "./workShape";
 
 type RefusalHost = Pick<
   SettleServiceHost,
@@ -47,12 +51,17 @@ export function closeGateRefusal(
     const children = host.tasks.graph.closeRefusal(taskId);
     if (children) {
       const refusal = withProceedWay(children, taskId, mode, inOwnBatch(host, taskId));
-      return { ...refusal, text: `${refusal.text} ${softHoldWords("parts", "firstmate")}` };
+      return {
+        ...refusal,
+        text: `${refusal.text} ${seatWords(softHoldWords("parts", "firstmate"))}`,
+      };
     }
   }
   if (mode === "discard") return undefined;
   const waits = host.tasks.graph.blockerRefusal(taskId);
-  return waits ? { ...waits, text: `${waits.text} ${softHoldWords("waits", "firstmate")}` } : waits;
+  return waits
+    ? { ...waits, text: `${waits.text} ${seatWords(softHoldWords("waits", "firstmate"))}` }
+    : waits;
 }
 
 /**
@@ -89,15 +98,18 @@ function inOwnBatch(host: RefusalHost, taskId: string): boolean {
   return mergesInOwnBatch(record, record?.repoId ? host.repos.get(record.repoId) : undefined);
 }
 
-/** A discard that would destroy unlanded work, as a structured refusal (WI-12). */
+/**
+ * A discard that would destroy unlanded work, as a structured refusal (WI-12).
+ * Only work that has a merge (`hasMerge`) is offered one instead, so an
+ * answer holding commits of its own is offered no merge it cannot make (#1600).
+ */
 export function unlandedWorkRefusal(
-  host: RefusalHost,
+  host: RefusalHost & Pick<SettleServiceHost, "deliverableOf">,
   record: TaskRecord,
   work: { dirty: boolean; unlandedCommits: number },
 ): SettleRefusal {
   const task = { id: record.id, key: record.key || record.id, title: record.title };
-  // A review's copy is read, never delivered: there is nothing of it to merge.
-  const keepMode = readsBuilder(record)
+  const keepMode = !hasMerge(record, host.deliverableOf(record))
     ? undefined
     : opensPullRequest(host.taskDelivery(record.id))
       ? "merge-pr"
@@ -175,6 +187,9 @@ export type MergeActor = "captain" | "firstmate" | "app";
  *   A decision to ask or the crewmate's asksFirst keeps the merge for a click;
  *   a stale grant cannot fall through to the project policy.
  *
+ * Sending an untracked draft for review never passes the first mate or the app.
+ * The captain must make a separate merge decision after the handoff.
+ *
  * A withdrawn or outgrown merge approval holds the task for the captain
  * whatever autonomy says (FI3-304): only his new click merges it. The one
  * way out the refusal names is the button it is already sitting on: the
@@ -193,6 +208,35 @@ export function mergeGate(
   scope?: { review?: string; head?: string; decision?: number | null },
 ): SettleRefusal | undefined {
   if (actor === "captain") return undefined;
+  const handoff = !scope?.review && mergeHandoff(record.delivery);
+  if (handoff) {
+    const open = !handoff.draft && host.cards.openMergeAction(record.id, { review: undefined });
+    const card = open && !open.held && host.cards.get(open.cardId);
+    // The card can outlive the offer the merge approval writer would accept.
+    const offer =
+      card &&
+      approvableOffer(
+        record,
+        record.repoId ? host.repos.get(record.repoId) : undefined,
+        host.taskDelivery(record.id),
+        { cardId: card.id, offerId: card.offerId },
+      )?.baseline;
+    const current =
+      offer &&
+      offer.afterDraft === handoff.round &&
+      offer.headSha === record.delivery?.headSha &&
+      offer.prNumber === handoff.number;
+    return {
+      refused: "autonomy-off",
+      task: { id: record.id, key: record.key || record.id, title: record.title },
+      tasks: [],
+      ways:
+        current && open
+          ? [{ label: open.label, card: { id: open.cardId, action: open.actionId } }]
+          : [],
+      text: draftMergeHoldWords(),
+    };
+  }
   // His own words to the first mate are his consent too: an override on
   // asking first lets the first mate's merge through.
   if (
@@ -217,7 +261,7 @@ export function mergeGate(
       tasks: [],
       ways: [],
       // i18n-exempt: a merge-tool refusal, served to the caller
-      text: "The current merge offer is being checked. Wait for its decision before merging.",
+      text: `${MERGE_HOLD_REFUSAL.offerChecking} Wait for its decision before merging.`,
     };
   const at =
     scope?.head ??
@@ -225,7 +269,13 @@ export function mergeGate(
       ? record.delivery?.mergeReviews?.find((item) => item.id === scope.review)?.headSha
       : (record.delivery?.headSha ?? record.delivery?.presentation?.completion?.head));
   const decision = read?.head === at ? read : undefined;
-  const ask = decision?.choice.startsWith("ask:") ? decision.direction?.id : undefined;
+  // A ban stops a merge set at start too, and names the direction that bans it, not the one cited.
+  const ask =
+    decision && answerAsks(decision)
+      ? decision.start && decision.start.hold !== "banned"
+        ? decision.start.id
+        : decision.direction?.id
+      : undefined;
   const grant =
     actor === "app" &&
     decision?.direction &&
@@ -261,7 +311,7 @@ export function mergeGate(
       task,
       tasks: [],
       ways: [],
-      text: `${verb} ${task.key} "${record.title}" is not yours to do: ${why}. ${KEPT_APPROVAL_WORDS[kept.issuer]}${waits} Their merge click approves that change at that version and is not an override, so declare no update_task override from it.`,
+      text: `${verb} ${task.key} "${record.title}" is not yours to do: ${why}. ${KEPT_APPROVAL_WORDS[kept.issuer]}${waits} Their merge click approves that change at that version and is not an override, so declare no ${seatTool("update_task")} override from it.`,
     };
   }
   const pointer = open?.held
@@ -274,7 +324,7 @@ export function mergeGate(
     task,
     tasks: [],
     ways,
-    text: `${verb} ${task.key} "${record.title}" is not yours to do: ${why}. ${pointer} ${softHoldWords("asks-first", "firstmate")}`,
+    text: `${verb} ${task.key} "${record.title}" is not yours to do: ${why}. ${pointer} ${seatWords(softHoldWords("asks-first", "firstmate"))}`,
   };
 }
 

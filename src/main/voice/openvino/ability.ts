@@ -126,7 +126,7 @@ export async function openVinoAbility(options: AbilityOptions): Promise<OpenVino
   if (platform === "linux") {
     const libDirs = options.libDirs ?? LIB_DIRS;
     const distro = distroFamily(options.osRelease ?? "/etc/os-release");
-    intelGpu = linuxRenderDrivers(options.sysfs).some((driver) => INTEL_DRIVERS.has(driver));
+    intelGpu = [...linuxRenderDrivers(options.sysfs)].some((driver) => INTEL_DRIVERS.has(driver));
     if (intelGpu && !hasIntelComputeRuntime(libDirs, options.icdDir ?? "/etc/OpenCL/vendors")) {
       return { kind: "needs-system-runtime", installHint: COMPUTE_RUNTIME_HINT[distro] };
     }

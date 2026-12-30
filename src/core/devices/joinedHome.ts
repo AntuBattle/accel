@@ -17,6 +17,7 @@ import {
   type Appearance,
   appearanceSchema,
   crewLabelsOf,
+  DEFAULT_CREW_LABELS,
   joinSize,
   type Layout,
   layoutSchema,
@@ -25,6 +26,7 @@ import {
   splitSize,
   themeSchema,
 } from "@shared/preferences";
+import { joinLooks, splitLooks, type ThemeLooks, themeLooksSchema } from "@shared/themeLook";
 import { z } from "zod";
 import { LOOPBACK_ADDRESS } from "../connection/addresses";
 import {
@@ -121,12 +123,32 @@ const crewLabelsFileSchema = z.strictObject({
   version: z.literal(1),
   labels: z.enum(["key", "short"]),
 });
+/**
+ * Says the look's crew labels had their one move to Short title, the default
+ * since: a look on Model without it, chosen or never chosen, since an older
+ * version saves both alike, moves once, and a Model chosen afterwards stays.
+ */
+const CREW_LABELS_MOVED_FILE = "crew-labels-short.json";
+/**
+ * No grouping in the crew animation, beside the look for the same reason:
+ * `appearance.json` keeps by computer meanwhile, which an older version
+ * reads. It holds only while the look reads by computer, so an older
+ * version's pick of by project since wins.
+ */
+const CREW_GROUPING_FILE = "crew-grouping.json";
+const crewGroupingFileSchema = z.strictObject({
+  version: z.literal(1),
+  grouping: z.literal("none"),
+});
 /** The person's own color themes, beside the look for the same reason (docs/themes.md, "Your own themes"). */
 const OWN_THEMES_FILE = "own-color-themes.json";
 const ownThemesFileSchema = z.strictObject({
   version: z.literal(1),
   themes: ownColorThemesSchema,
 });
+/** Their looks, apart: a build from before looks reads the themes' file strictly (docs/themes.md, "A theme's look"). */
+const OWN_THEME_LOOKS_FILE = "own-theme-looks.json";
+const themeLooksFileSchema = z.strictObject({ version: z.literal(1), looks: themeLooksSchema });
 /**
  * Says this computer's own styles and themes joined the one list its home
  * keeps (docs/view.md, "Your own styles and themes"): from then on the look's
@@ -142,6 +164,8 @@ const OWN_LIST_JOINED_FILE = "own-list-joined.json";
  * so only its own word drops one. It goes with the grant, as the joined mark does.
  */
 const OWN_LIST_FILE = "own-list.json";
+/** That copy's looks, apart for the same reason. */
+const OWN_LIST_LOOKS_FILE = "own-list-looks.json";
 const ownListFileSchema = z.strictObject({ version: z.literal(1), list: ownListSchema });
 /**
  * The grant this app kept its own first mate beside: it came while the
@@ -309,12 +333,15 @@ export class JoinedHome {
   join(grant: DeviceGrant, joinedAt: number, name: string | null = null): Joined {
     const joined: Joined = { version: 1, grant, name, joinedAt };
     this.writeHome(joined);
-    rmSync(join(this.dir, LEFT_FILE), { force: true });
-    rmSync(join(this.dir, OWN_LIST_JOINED_FILE), { force: true });
-    rmSync(join(this.dir, OWN_LIST_FILE), { force: true });
-    rmSync(join(this.dir, HOME_NUMBER_FILE), { force: true });
-    rmSync(join(this.dir, HOME_TAKE_OVER_FILE), { force: true });
-    rmSync(join(this.dir, STEPPED_DOWN_FILE), { force: true });
+    this.remove(
+      LEFT_FILE,
+      OWN_LIST_JOINED_FILE,
+      OWN_LIST_FILE,
+      OWN_LIST_LOOKS_FILE,
+      HOME_NUMBER_FILE,
+      HOME_TAKE_OVER_FILE,
+      STEPPED_DOWN_FILE,
+    );
     return joined;
   }
 
@@ -506,6 +533,8 @@ export class JoinedHome {
       rmSync(join(this.dir, SMALLER_SIZE_FILE), { force: true });
       rmSync(join(this.dir, PANEL_PROJECTS_FILE), { force: true });
       rmSync(join(this.dir, CREW_LABELS_FILE), { force: true });
+      rmSync(join(this.dir, CREW_LABELS_MOVED_FILE), { force: true });
+      rmSync(join(this.dir, CREW_GROUPING_FILE), { force: true });
     }
     this.noteLeft(note, unfinished, deviceId);
   }
@@ -548,27 +577,39 @@ export class JoinedHome {
 
   /** This first mate's list as last heard here (`OWN_LIST_FILE`); null when none or unreadable. */
   ownListCopy(): OwnList | null {
-    const path = join(this.dir, OWN_LIST_FILE);
-    if (!existsSync(path)) return null;
-    try {
-      return ownListFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).list;
-    } catch {
-      return null;
-    }
+    const saved = this.saved(OWN_LIST_FILE, ownListFileSchema);
+    if (!saved) return null;
+    const themes = joinLooks(saved.list.themes, this.themeLooks(OWN_LIST_LOOKS_FILE));
+    return { ...saved.list, themes };
   }
 
   keepOwnListCopy(list: OwnList): void {
-    this.write(OWN_LIST_FILE, { version: 1, list });
+    const { themes, looks } = splitLooks(list.themes);
+    this.write(OWN_LIST_FILE, { version: 1, list: { ...list, themes } });
+    this.keepThemeLooks(OWN_LIST_LOOKS_FILE, looks);
+  }
+
+  /** The looks kept in a file beside their themes; one that cannot be read is none. */
+  private themeLooks(file: string): ThemeLooks {
+    return this.saved(file, themeLooksFileSchema)?.looks ?? {};
+  }
+
+  private keepThemeLooks(file: string, looks: ThemeLooks): void {
+    if (Object.keys(looks).length === 0) this.remove(file);
+    else this.write(file, { version: 1, looks });
   }
 
   /** Deletes the grant and what belongs to it alone, as Leave does, without a note. */
   dropGrant(): void {
-    rmSync(join(this.dir, HOME_FILE), { force: true });
-    rmSync(join(this.dir, HOME_ADDRESSES_FILE), { force: true });
-    rmSync(join(this.dir, OWN_LIST_JOINED_FILE), { force: true });
-    rmSync(join(this.dir, OWN_LIST_FILE), { force: true });
-    rmSync(join(this.dir, HOME_NUMBER_FILE), { force: true });
-    rmSync(join(this.dir, STEPPED_DOWN_FILE), { force: true });
+    this.remove(
+      HOME_FILE,
+      HOME_ADDRESSES_FILE,
+      OWN_LIST_JOINED_FILE,
+      OWN_LIST_FILE,
+      OWN_LIST_LOOKS_FILE,
+      HOME_NUMBER_FILE,
+      STEPPED_DOWN_FILE,
+    );
   }
 
   /** Notes that this app kept its own first mate when the grant for `deviceId` came. */
@@ -628,11 +669,13 @@ export class JoinedHome {
       const colorTheme = this.colorTheme(saved.theme);
       const ownColorThemes = this.ownThemes();
       const size = joinSize(saved.size, this.smallerSize());
-      const crewLabels = this.crewLabels();
+      const crewLabels = this.labelsMoved(saved, this.crewLabels());
+      const notGrouped = (saved.crewGrouping ?? "computer") === "computer" && this.notGrouped();
       const appearance = {
         ...saved,
         ...(size === undefined ? {} : { size }),
         ...(crewLabels === null ? {} : { crewLabels }),
+        ...(notGrouped ? { crewGrouping: "none" as const } : {}),
         ...(colorTheme === null ? {} : { colorTheme }),
         ...(ownColorThemes.length === 0 ? {} : { ownColorThemes }),
       };
@@ -647,6 +690,7 @@ export class JoinedHome {
       colorTheme,
       ownColorThemes,
       crewLabels: _crewLabels,
+      crewGrouping,
       size: chosenSize,
       ...rest
     } = look.appearance;
@@ -656,7 +700,14 @@ export class JoinedHome {
       ...rest,
       showCrewModelNames: labels !== "off",
       ...(size.look === undefined ? {} : { size: size.look }),
+      ...(crewGrouping === "project" ? { crewGrouping } : {}),
     };
+    // The marker goes first for a Model look, and its failure fails the save:
+    // a Model saved unmarked would read as an older version's and move.
+    if (labels === "model" && !existsSync(join(this.dir, CREW_LABELS_MOVED_FILE)))
+      this.write(CREW_LABELS_MOVED_FILE, { version: 1 });
+    if (crewGrouping === "none") this.write(CREW_GROUPING_FILE, { version: 1, grouping: "none" });
+    else rmSync(join(this.dir, CREW_GROUPING_FILE), { force: true });
     if (labels === "key" || labels === "short")
       this.write(CREW_LABELS_FILE, { version: 1, labels });
     else rmSync(join(this.dir, CREW_LABELS_FILE), { force: true });
@@ -675,6 +726,7 @@ export class JoinedHome {
     const { panelProjects, ...layout } = look.layout;
     this.write(LOOK_FILE, { version: 1, ...look, appearance, layout });
     this.markWashMoved();
+    this.markLabelsMoved();
     // A layout without them keeps the saved ones, as the home's own store does.
     if (panelProjects !== undefined) {
       if (Object.keys(panelProjects).length === 0)
@@ -685,8 +737,10 @@ export class JoinedHome {
     else this.write(COLOR_THEME_FILE, { version: 1, theme: colorTheme, base: appearance.theme });
     // A look without them keeps the saved ones, as the home's own store does.
     if (ownColorThemes === undefined) return;
+    const { themes, looks } = splitLooks(ownColorThemes);
     if (ownColorThemes.length === 0) rmSync(join(this.dir, OWN_THEMES_FILE), { force: true });
-    else this.write(OWN_THEMES_FILE, { version: 1, themes: ownColorThemes });
+    else this.write(OWN_THEMES_FILE, { version: 1, themes });
+    this.keepThemeLooks(OWN_THEME_LOOKS_FILE, looks);
   }
 
   /**
@@ -732,6 +786,35 @@ export class JoinedHome {
     } catch {}
   }
 
+  /**
+   * The saved crew labels with a look on Model moved to Short title once. A
+   * failed write still answers Short title and leaves the marker unwritten,
+   * so the next read tries the move again.
+   */
+  private labelsMoved(
+    saved: z.infer<typeof lookSchema>["appearance"],
+    labels: "key" | "short" | null,
+  ): "key" | "short" | null {
+    if (existsSync(join(this.dir, CREW_LABELS_MOVED_FILE))) return labels;
+    if (crewLabelsOf(labels === null ? saved : { ...saved, crewLabels: labels }) !== "model") {
+      this.markLabelsMoved();
+      return labels;
+    }
+    try {
+      this.write(CREW_LABELS_FILE, { version: 1, labels: DEFAULT_CREW_LABELS });
+      this.write(CREW_LABELS_MOVED_FILE, { version: 1 });
+    } catch {}
+    return DEFAULT_CREW_LABELS;
+  }
+
+  /** Writes the crew labels' marker when it is missing; a failed write is tried again by the next read or save. */
+  private markLabelsMoved(): void {
+    if (existsSync(join(this.dir, CREW_LABELS_MOVED_FILE))) return;
+    try {
+      this.write(CREW_LABELS_MOVED_FILE, { version: 1 });
+    } catch {}
+  }
+
   /** The saved size below 100; a file that cannot be read is none. */
   private smallerSize(): number | undefined {
     const path = join(this.dir, SMALLER_SIZE_FILE);
@@ -754,15 +837,21 @@ export class JoinedHome {
     }
   }
 
+  /** Whether no grouping is saved beside the look; a file that cannot be read is not. */
+  private notGrouped(): boolean {
+    const path = join(this.dir, CREW_GROUPING_FILE);
+    if (!existsSync(path)) return false;
+    try {
+      return crewGroupingFileSchema.safeParse(JSON.parse(readFileSync(path, "utf8"))).success;
+    } catch {
+      return false;
+    }
+  }
+
   /** The saved own color themes; a file that cannot be read is none. */
   private ownThemes(): NonNullable<Appearance["ownColorThemes"]> {
-    const path = join(this.dir, OWN_THEMES_FILE);
-    if (!existsSync(path)) return [];
-    try {
-      return ownThemesFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).themes;
-    } catch {
-      return [];
-    }
+    const themes = this.saved(OWN_THEMES_FILE, ownThemesFileSchema)?.themes ?? [];
+    return joinLooks(themes, this.themeLooks(OWN_THEME_LOOKS_FILE));
   }
 
   /** Each panel's projects as saved beside the look, or null when none are. */
@@ -808,6 +897,21 @@ export class JoinedHome {
     } catch {
       return null;
     }
+  }
+
+  /** A file as its schema reads it; null when missing or unreadable. */
+  private saved<T>(file: string, schema: z.ZodType<T>): T | null {
+    const path = join(this.dir, file);
+    if (!existsSync(path)) return null;
+    try {
+      return schema.parse(JSON.parse(readFileSync(path, "utf8")));
+    } catch {
+      return null;
+    }
+  }
+
+  private remove(...files: string[]): void {
+    for (const file of files) rmSync(join(this.dir, file), { force: true });
   }
 
   private write(file: string, value: unknown): void {

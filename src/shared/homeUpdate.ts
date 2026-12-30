@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { type UpdateStatus, updateLetGoSchema } from "./update";
-import { UPDATE_PROBLEMS } from "./updateWords";
+import { UPDATE_PROBLEMS, updateWorded } from "./updateWords";
 
 /**
  * The first mate's computer's own update, as a paired phone or Mac reads and
@@ -16,12 +16,72 @@ import { UPDATE_PROBLEMS } from "./updateWords";
 export const HOME_UPDATE = "home-update";
 
 /**
+ * The contract change that adds a check and a channel change from afar, and
+ * the status's `checkedAt`, `channelChoice` and `followers`
+ * (`home-update-check.md`).
+ */
+export const HOME_UPDATE_CHECKS = "home-update-check";
+
+/**
+ * Where a computer that follows the home's version stands, an open list: a
+ * view that meets a word it does not know shows the version alone.
+ * - `same`: it runs the home's version.
+ * - `behind`: it runs an older version and catches up by itself.
+ * - `getting`: it downloads the home's version; `percent` says how far.
+ * - `waiting`: it has the home's version and starts again once nobody uses it there.
+ * - `restarting`: it starts again on the home's version.
+ * - `cannot`: it cannot install the home's version by itself; `problem` says why.
+ * - `failed`: catching up did not go through; `problem` says what happened.
+ * - `asks`: a person has to update it from Settings → Devices, such as for a password.
+ * - `newer`: it runs a newer version than the home.
+ * - `away`: out of reach; it catches up the next time it connects.
+ */
+export const HOME_FOLLOWER_STEPS = [
+  "same",
+  "behind",
+  "getting",
+  "waiting",
+  "restarting",
+  "cannot",
+  "failed",
+  "asks",
+  "newer",
+  "away",
+] as const;
+export type HomeFollowerStep = (typeof HOME_FOLLOWER_STEPS)[number];
+
+/** A computer that follows the home's version, as the home's Devices list reads it now. */
+export const homeFollowerSchema = z.object({
+  /** Its device id on the home's list, which Settings → Devices and Update app take. */
+  id: z.string().min(1).max(64),
+  name: z.string().min(1).max(256),
+  /** The version it runs, when it said one. */
+  version: z.string().min(1).max(64).optional(),
+  /** One of `HOME_FOLLOWER_STEPS`, read as an open list. */
+  step: z.string().max(32),
+  percent: z.number().min(0).max(100).optional(),
+  /** The home's words for why it cannot follow, or what went wrong. */
+  problem: z.string().max(600).optional(),
+  /** The view that asked: its own computer, which its window names as this computer. */
+  asker: z.literal(true).optional(),
+  /** On the home's version, and a person updates it in Settings → Devices once the home moves on. */
+  byHand: z.literal(true).optional(),
+});
+export type HomeFollower = z.infer<typeof homeFollowerSchema>;
+
+/** The most followers a status names: a home's list of computers stays far below it. */
+export const HOME_FOLLOWERS_MAX = 64;
+/** The most tasks whose jobs a home names in its stops; past it the count still says them all. */
+export const HOME_STOPS_MAX = 200;
+
+/**
  * Where the home's update stands, an open list: a view that meets a word it
  * does not know shows the version alone and offers nothing.
  * - `current`: nothing newer to install.
  * - `offered`: `offered` names a newer version, and Update starts it.
  * - `elsewhere`: a newer version is out, and the home installs it only at
- *   that computer (Homebrew, a password, an unconfirmed copy); `problem` says why.
+ *   that computer (Homebrew, a password); or the home cannot read its own
+ *   updates, as an unconfirmed copy; `problem` says why.
  * - `starting`: the update was started and the updater has not moved yet, or the home opens its window to install it.
  * - `downloading`: `percent` says how far.
  * - `saving`: the crew's running work finishes first; `waitingFor` names each task.
@@ -64,6 +124,15 @@ export const homeUpdateSchema = z.object({
     tasks: z.array(z.string()),
     /** How many background jobs the restart would stop. */
     jobs: z.number().int().nonnegative(),
+    /**
+     * Whose background jobs the restart would stop: each task's title and how
+     * many it runs, never the commands. Absent from an older home, which says
+     * only the count.
+     */
+    jobsBy: z
+      .array(z.object({ task: z.string().max(400), jobs: z.number().int().positive() }))
+      .max(HOME_STOPS_MAX)
+      .optional(),
   }),
   /** The home's own words for why it cannot update from here, or what went wrong. */
   problem: z.string().nullable(),
@@ -77,6 +146,20 @@ export const homeUpdateSchema = z.object({
    * (`linux-password-free-updates.md`).
    */
   passwordLine: z.string().optional(),
+  /**
+   * When the home's release source last answered a check, in milliseconds
+   * since the epoch (`home-update-check.md`). Absent before a first answer
+   * and from an older home.
+   */
+  checkedAt: z.number().optional(),
+  /**
+   * The home's update channel may be changed from afar: false where its
+   * copy follows a channel it cannot change or its organization locks one.
+   * Absent from an older home, which changes no channel from afar.
+   */
+  channelChoice: z.boolean().optional(),
+  /** Every computer that follows the home's version, phones never among them; absent from an older home. */
+  followers: z.array(homeFollowerSchema).max(HOME_FOLLOWERS_MAX).optional(),
 });
 export type HomeUpdate = z.infer<typeof homeUpdateSchema>;
 
@@ -96,14 +179,20 @@ export function homeUpdateOf(
     status.updateAvailable && status.latestVersion && facts.fromAfar && status.install
       ? status.latestVersion
       : null;
-  const said = (step: HomeUpdateStep, extra: Partial<HomeUpdate> = {}): HomeUpdate => ({
+  const said = (
+    step: HomeUpdateStep,
+    { problem, ...extra }: Partial<HomeUpdate> = {},
+  ): HomeUpdate => ({
     version: status.currentVersion,
     channel: status.channel,
     offered,
     step,
     waitingFor: [],
     stops,
-    problem: null,
+    // A view or a phone shows it as it comes, so it leaves here in the home's language.
+    problem: problem ? updateWorded(problem) : null,
+    ...(status.checkedAt === undefined ? {} : { checkedAt: status.checkedAt }),
+    channelChoice: status.channelChoice === true && status.channelLock === undefined,
     ...extra,
   });
   if (work?.state === "saving")
@@ -124,6 +213,10 @@ export function homeUpdateOf(
   if (offered) return said("offered");
   if (status.updateAvailable && status.latestVersion)
     return said("elsewhere", { problem: facts.why ?? status.problem ?? null });
+  // A home that could not read its own updates at all, such as an
+  // unconfirmed copy (#1605), says why rather than that it is up to date.
+  if (status.problem && status.phase === undefined && status.latestVersion === null)
+    return said("elsewhere", { problem: status.problem });
   return said("current");
 }
 
@@ -131,3 +224,7 @@ export function homeUpdateOf(
 export const HOME_UPDATE_STATUS = "inf:home-update:status";
 export const HOME_UPDATE_INSTALL = "inf:home-update:install";
 export const HOME_UPDATE_LATER = "inf:home-update:later";
+/** Reads the home's release source now (`home-update-check.md`). */
+export const HOME_UPDATE_CHECK = "inf:home-update:check";
+/** Sets the home's update channel (`home-update-check.md`). */
+export const HOME_UPDATE_CHANNEL = "inf:home-update:channel";

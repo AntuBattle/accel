@@ -1,11 +1,11 @@
 import { isDeepStrictEqual } from "node:util";
 import {
-  BATCH_STATUS_WORDS,
   type BatchChange,
   type MergeWays,
   SQUASH_ONLY_WORDS,
+  waitingUntilWords,
 } from "@shared/batches";
-import { formatTime } from "@shared/i18n/format";
+import { inLanguage } from "@shared/i18n/current";
 import { describe, expect, it, vi } from "vitest";
 import {
   EVERY_WAY,
@@ -239,6 +239,31 @@ describe("forming a batch", () => {
     expect([...home.host.pulls.keys()]).toEqual([31, 32]);
     expect(home.members()).toEqual(["t-export", "t-legend"]);
     expect(home.record().line).toEqual([]);
+  });
+
+  // INF-16005's version, approved hours before, joined the line only after a batch formed, and
+  // the first mate's standing list, reading its approval time, called it passed over by that
+  // batch (INF-16077).
+  it("keeps when a version joined the line beside its approval: one approved earlier that joins while a batch combines joined after that batch formed, and a second put keeps that time", async () => {
+    const home = setup();
+    home.whileCombining(() => {
+      void home.approve(EXPORT);
+    });
+    void home.approve(PARSER);
+    await home.pass();
+    await home.pass();
+    expect(home.members()).toEqual(["t-parser"]);
+    const { formed, line } = home.record();
+    if (formed === undefined) throw new Error("no batch formed");
+    const joined = line.find((change) => change.taskId === "t-export");
+    expect(formed).toBeGreaterThan(EXPORT.at);
+    expect(joined?.at).toBe(EXPORT.at);
+    expect(joined?.admitted).toBeGreaterThan(formed);
+
+    // Its kept merge puts the same version in line again a minute later.
+    home.advance(60_000);
+    await home.batches.enqueue(REPO, EXPORT);
+    expect(home.record().line.find((change) => change.taskId === "t-export")).toEqual(joined);
   });
 
   it("leaves out a change that no longer combines, tells its task why, and goes on with the rest", async () => {
@@ -840,10 +865,13 @@ describe("the batch gap", () => {
     expect([...home.host.pulls.keys()]).toEqual([31]);
     expect(home.batches.status(REPO, FIX.taskId, FIX.head)).toEqual({
       kind: "waiting",
-      words: BATCH_STATUS_WORDS.waitingUntil(
-        formatTime(formed + HOURS_3, { hour: "numeric", minute: "2-digit" }),
-      ),
+      words: waitingUntilWords(formed + HOURS_3, "served"),
+      startsAt: formed + HOURS_3,
     });
+    // The crew reads these words in English whatever the captain's language (INF-16706).
+    expect(
+      inLanguage("zh-Hant", () => home.batches.status(REPO, FIX.taskId, FIX.head)?.words),
+    ).toBe(waitingUntilWords(formed + HOURS_3, "served"));
 
     // The first pass once 3 hours have passed since the previous batch started.
     home.advance(2 * 60 * 60 * 1000);
@@ -1106,6 +1134,47 @@ describe("a story revised at the approved version", () => {
     });
     expect(pull.body).toContain(`- ${RETITLED.title}\n- ${EXPORT.title}`);
     expect(home.place(PARSER)).toMatchObject({ state: "waiting", place: "batch", number: 31 });
+  });
+
+  // Intent: the outside request (#1080) and the captain's approved plan for it (INF-19800):
+  // a new title alone rebuilt the batch with an identical commit and ran every check again.
+  // The story as it stands after a title edit names the commit's subject apart from the title.
+  it.each(["open", "held"])(
+    "keeps an %s batch's version when only a story's title changed, and shows the new title on its pull request",
+    async (state) => {
+      const home = await batchOfTwo();
+      if (state === "held") {
+        home.host.report([failed("unit-tests")]);
+        await home.pass();
+      }
+      const pull = home.host.pulls.get(31) as StandInPull;
+      const before = home.open();
+      const revised = await home.batches.revise(REPO, {
+        ...asItWas(PARSER),
+        title: RETITLED.title,
+        squashSubject: PARSER.title,
+      });
+      await home.pass();
+      expect(revised).toEqual({});
+      expect(home.heard.pushes).toHaveLength(1);
+      expect(pull.head).toBe(before.head);
+      expect(home.open().hold).toEqual(before.hold);
+      expect(pull.body).toContain(`- ${RETITLED.title}\n- ${EXPORT.title}`);
+    },
+  );
+
+  it.each([
+    ["subject", { squashSubject: "fix(parser): keep a date's time zone" }],
+    ["body", { body: RETITLED.body }],
+  ])("combines the batch again for a new commit %s under the same title", async (_part, words) => {
+    const home = await batchOfTwo();
+    const version = home.open().head;
+    const revised = await home.batches.revise(REPO, { ...asItWas(PARSER), ...words });
+    await home.pass();
+    expect(revised).toEqual({ restartsChecks: true });
+    expect(home.open().head).not.toBe(version);
+    expect(home.open().members[0]).toMatchObject({ title: PARSER.title, ...words });
+    expect(home.heard.pushes).toHaveLength(2);
   });
 
   it("keeps a batch of one's pull request open under the story's new title, never closing and opening another", async () => {

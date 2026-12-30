@@ -1,27 +1,4 @@
 ---
-source:
-  start:
-    "58f760ea0cb8cda0"
-  "#what-the-window-shows":
-    "67dd11e10c6bbc45"
-  "#connect-a-subscription":
-    "7a7e19bcb81c8068"
-  "#set-it-up-on-another-computer":
-    "7d5b8745b4e7e204"
-  "#with-commands":
-    "786a954212f936e8"
-  "#if-your-first-mate-already-lives-on-another-computer":
-    "999b1884e79f89f8"
-  "#the-diagnostics-notice":
-    "1391c90b9f61dd6d"
-  "#what-greets-you-after-sign-in":
-    "b46ed796cb1e9b44"
-  "#your-first-crewmate":
-    "fcdc6b0e84fb759e"
-  "#add-your-first-project":
-    "c9e6ee30d7a4c9d6"
-  "#later-launches":
-    "929dc9f5544022f1"
 title: Lần mở đầu tiên
 description: Những gì Infinitary hiển thị lần đầu bạn mở ứng dụng, cách chọn nơi thuyền phó của bạn hoạt động, cách kết nối gói đăng ký và cách thêm dự án đầu tiên.
 ---
@@ -44,24 +21,43 @@ Sau đó thuyền phó hỏi nên hoạt động ở đâu:
 
 Tiếp theo là ba lựa chọn, mỗi lựa chọn nói rõ nó làm gì:
 
-- **Máy tính này**: bạn đăng nhập gói đăng ký tại đây, và thuyền phó của bạn hoạt động và làm việc trên máy tính này.
+- **Máy tính này**: bạn đăng nhập gói đăng ký trên máy tính bạn đang dùng, và thuyền phó của bạn hoạt động và làm việc ở đó.
 - **Máy tính khác**: thuyền phó của bạn chạy trên một máy tính khác, và bạn điều khiển nó từ máy này.
 - **Máy đang chạy sẵn**: bạn kết nối tới một thuyền phó đang chạy sẵn trên máy tính khác, và điều khiển nó từ đây.
 
-<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="Lần mở đầu tiên: thuyền phó ở giữa cửa sổ, lời chào mừng, câu hỏi nên hoạt động ở đâu, và ba lựa chọn Máy tính này, Máy tính khác và Máy đang chạy sẵn phía trên ô tin nhắn." width="995" height="560" />
-<img class="picture-light" src="/pictures/first-launch-light.webp" alt="Lần mở đầu tiên: thuyền phó ở giữa cửa sổ, lời chào mừng, câu hỏi nên hoạt động ở đâu, và ba lựa chọn Máy tính này, Máy tính khác và Máy đang chạy sẵn phía trên ô tin nhắn." width="995" height="560" />
+<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="Lần mở đầu tiên: thuyền phó ở giữa cửa sổ, lời chào mừng, câu hỏi nên hoạt động ở đâu, và ba lựa chọn Máy tính này, Máy tính khác và Máy đang chạy sẵn." width="995" height="650" />
+<img class="picture-light" src="/pictures/first-launch-light.webp" alt="Lần mở đầu tiên: thuyền phó ở giữa cửa sổ, lời chào mừng, câu hỏi nên hoạt động ở đâu, và ba lựa chọn Máy tính này, Máy tính khác và Máy đang chạy sẵn." width="995" height="650" />
 
 Chọn một lựa chọn để mở nó.
 Bằng bàn phím, phím Tab đi tới từng lựa chọn, các phím mũi tên di chuyển giữa chúng, và Enter hoặc Space mở một lựa chọn.
 **‹ Nơi tôi hoạt động**, phía trên một lựa chọn đang mở, đưa bạn trở lại cả ba lựa chọn.
 Bên dưới các lựa chọn, thuyền phó cho biết bạn có thể chuyển nó sang máy tính khác sau, trong Cài đặt → Thiết bị.
 
-Ô tin nhắn ở phía dưới chưa nhận nhập chữ và ghi “Hãy kết nối gói đăng ký trước”.
+Ô tin nhắn chưa hiện ra; nó xuất hiện khi bạn đã kết nối một gói đăng ký.
 Không có gì khác hoạt động cho đến khi một gói đăng ký có thể trả lời thuyền phó của bạn.
+
+### Trên máy tính do tổ chức của bạn quản lý {#on-a-computer-your-organization-manages}
+
+Trên máy tính do tổ chức của bạn quản lý, lần mở đầu tiên có thể đưa ra ít hơn ba lựa chọn.
+
+Nếu tổ chức của bạn đã tắt quyền truy cập từ xa, **Máy tính này** là lựa chọn duy nhất.
+Bên dưới nó, thay cho dòng nói về việc chuyển thuyền phó sau này, là dòng của tổ chức bạn:
+
+> Do tổ chức của bạn đặt · Kết nối từ thiết bị khác: Tắt.
+> Chỉ cửa sổ và dòng lệnh của máy tính này đến được thuyền phó của bạn.
+
+<img class="picture-dark" src="/pictures/first-launch-remote-off-dark.webp" alt="Lần mở đầu tiên trên máy tính được quản lý: thuyền phó, lời chào mừng và câu hỏi nên hoạt động ở đâu, phía trên một lựa chọn duy nhất là Máy tính này, bên dưới là dòng Do tổ chức của bạn đặt · Kết nối từ thiết bị khác: Tắt." width="924" height="497" />
+<img class="picture-light" src="/pictures/first-launch-remote-off-light.webp" alt="Lần mở đầu tiên trên máy tính được quản lý: thuyền phó, lời chào mừng và câu hỏi nên hoạt động ở đâu, phía trên một lựa chọn duy nhất là Máy tính này, bên dưới là dòng Do tổ chức của bạn đặt · Kết nối từ thiết bị khác: Tắt." width="924" height="497" />
+
+Nếu tổ chức của bạn chỉ cho phép một số loại kết nối, lần mở đầu tiên đưa ra những lựa chọn mà các loại đó cho phép.
+**Máy tính này** luôn được đưa ra.
+**Máy tính khác** và **Máy đang chạy sẵn** chỉ được đưa ra khi tổ chức của bạn cho phép cửa sổ của máy tính khác.
+Dòng nói về việc chuyển thuyền phó sau này chỉ hiện khi tổ chức cho phép công việc trên máy tính khác.
+Khi thiếu một lựa chọn hoặc dòng đó, dòng của tổ chức bạn nêu tên các loại mà tổ chức cho phép.
 
 ## Kết nối gói đăng ký {#connect-a-subscription}
 
-Chọn **Máy tính này** để giữ thuyền phó của bạn ở đây.
+Chọn **Máy tính này** để giữ thuyền phó của bạn trên máy tính bạn đang dùng.
 Một nút xuất hiện cho mỗi nhà cung cấp mà thuyền phó có thể dùng: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock và API tùy chỉnh.
 
 1. Chọn nút của nhà cung cấp của bạn.
@@ -70,12 +66,12 @@ Một nút xuất hiện cho mỗi nhà cung cấp mà thuyền phó có thể d
    Copilot và Kimi Code hiển thị một mã: nhấn **Sao chép mã**, rồi nhập mã đó trên trang của nhà cung cấp.
    OpenRouter nhận một khóa API bạn dán vào.
    OpenCode Go nhận khóa bạn dán vào từ OpenCode Console.
-   Với Amazon Bedrock, chọn một vùng và dùng một hồ sơ AWS trên máy tính này hoặc dán một khóa API Bedrock.
+   Với Amazon Bedrock, chọn một vùng và dùng một hồ sơ AWS trên máy tính bạn đang dùng hoặc dán một khóa API Bedrock.
    Nhà cung cấp nào hỗ trợ cả hai cách sẽ hỏi bạn muốn **Đăng nhập bằng trình duyệt của bạn** hay dán **Khóa API**.
 3. Chờ trong khi cửa sổ cho biết đang kết nối.
    Khi gói đăng ký có thể trả lời, màn hình chào mừng mờ dần và ô tin nhắn mở ra.
 
-Nếu bạn dùng Claude, Infinitary dùng Claude Code bạn đã cài trên máy tính này.
+Nếu bạn dùng Claude, Infinitary dùng Claude Code bạn đã cài trên máy tính nơi thuyền phó của bạn sống.
 Nếu chưa có, nút Claude sẽ nhắc bạn cài Claude Code trước.
 
 Nếu gói đăng ký đã được kết nối nhưng vẫn không thể trả lời, cửa sổ ghi **Thiết lập thuyền phó của bạn trên máy tính này**, mở ở lựa chọn Máy tính này và cho biết còn thiếu gì.
@@ -120,7 +116,7 @@ Cửa sổ ghi **Kết nối gói đăng ký để bắt đầu**: chọn một 
    infinitary start-at-boot
    ```
 
-3. Tạo một liên kết ở đó cho máy tính này:
+3. Tạo một liên kết ở đó cho máy tính bạn đang dùng:
 
    ```sh
    infinitary link
@@ -138,7 +134,7 @@ Chọn **Máy đang chạy sẵn**.
 Một nhóm ghi “Thuyền phó của bạn đang ở trên máy tính khác” và đưa ra các cách vào sau:
 
 - **Thiết lập từ máy tính của thuyền phó**, trên Mac hoặc máy tính Linux x64 hoặc ARM64, đứng đầu tiên.
-  Lựa chọn này hiển thị địa chỉ của máy tính này để nhập trên máy tính nơi thuyền phó của bạn hoạt động.
+  Lựa chọn này hiển thị địa chỉ của máy tính bạn đang dùng, để nhập trên máy tính nơi thuyền phó của bạn hoạt động.
   Khi máy tính đó thêm máy này, cửa sổ này tự mở thuyền phó của bạn, miễn là chưa có gì được thiết lập trong cửa sổ, chẳng hạn một lần đăng nhập hay một dự án.
 - **Dán liên kết**: dán một liên kết được tạo trên máy tính nơi thuyền phó của bạn hoạt động, trong Cài đặt → Thiết bị hoặc bằng cách hỏi thuyền phó, rồi nhấn **Tiếp tục**.
 - **Tham gia bằng địa chỉ**: nhập địa chỉ bạn dùng để đăng nhập vào máy tính đó qua SSH.

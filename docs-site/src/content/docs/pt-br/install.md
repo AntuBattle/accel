@@ -1,19 +1,4 @@
 ---
-source:
-  start:
-    "c66c3127740a6480"
-  "#on-a-mac":
-    "41e34bebe6aafab9"
-  "#on-linux":
-    "fde4398c6d62f791"
-  "#on-windows":
-    "58efc96df0345ded"
-  "#on-iphone-and-ipad":
-    "37bf114272f9b390"
-  "#what-you-need":
-    "8edaeb9a7c639d07"
-  "#your-first-launch":
-    "fb31037e15ecc404"
 title: Instalar
 description: Baixe a versão estável do Infinitary para Mac, Linux ou Windows, ou baixe-o para iPhone e iPad na App Store.
 ---
@@ -35,6 +20,10 @@ Para Arch ou Omarchy, use a receita de pacote do Arch; para NixOS, use a receita
 Em outros sistemas Linux x64 ou ARM64, baixe o **AppImage**, permita que ele seja executado como programa nas propriedades do arquivo e depois abra-o.
 Um AppImage não permite que seu computador confirme que é você, então os usos de segredos da sua tripulação só podem ser permitidos nele a partir de um celular, Mac ou PC com Windows que os aprove; os pacotes .deb, .rpm e Arch confirmam você no próprio computador.
 
+No Linux com systemd, o Infinitary executa os programas da sua tripulação em um grupo próprio, com prioridade de processador menor que a da sua área de trabalho e sob um limite de memória que deixa espaço para o app e para a sua área de trabalho.
+Quando os programas chegam a esse limite, o computador os desacelera e só para um deles se isso não bastar; o tripulante dono do programa fica sabendo e decide o que fazer.
+Sem systemd, como em um contêiner, não há esse limite, e quando a memória acaba o computador para um dos programas da sua tripulação antes do Infinitary.
+
 ## No Windows {#on-windows}
 
 O Infinitary para Windows é experimental.
@@ -51,10 +40,12 @@ Mantenha o Controle Inteligente de Aplicativos ativado e espere a versão assina
 O instalador instala o Infinitary só para você, adiciona-o ao menu Iniciar e o abre.
 Se o seu PC não tiver o Git for Windows, o Infinitary oferece instalá-lo na primeira abertura, porque sua tripulação precisa dele.
 
+O Infinitary mantém os comandos da sua tripulação sob um limite de memória que deixa espaço para o app e para a sua área de trabalho.
+Quando um comando pede mais memória além desse limite, o Windows recusa, e o comando pode falhar com um erro de falta de memória em vez de encher a memória do seu PC; o tripulante dono do comando fica sabendo e decide o que fazer.
+
 ## No iPhone e no iPad {#on-iphone-and-ipad}
 
 Baixe o Infinitary para iPhone e iPad na [App Store](https://apps.apple.com/app/infinitary/id6838484382).
-Para experimentar as versões novas antes, [envie um e-mail para help@getinfinitary.com para entrar no TestFlight](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
 Veja [iPhone e iPad](/pt-br/iphone-and-ipad/) para saber como conectar-se ao seu computador.
 
 ## Do que você precisa {#what-you-need}
@@ -70,12 +61,17 @@ Veja [iPhone e iPad](/pt-br/iphone-and-ipad/) para saber como conectar-se ao seu
 ## Sua primeira abertura {#your-first-launch}
 
 1. Abra o Infinitary.
-   A janela dá as boas-vindas e mostra um botão para cada provedor.
-2. Escolha seu provedor e faça login do jeito que ele pedir: no navegador, com um código ou com uma chave que você cola.
-3. Quando uma assinatura consegue responder, a caixa de mensagem se abre e seu imediato está pronto.
+   Seu imediato dá as boas-vindas e pergunta onde ele deve morar.
+2. Escolha **Este computador** para manter seu imediato no computador que você está usando.
+   Aparece um botão para cada provedor.
+3. Escolha seu provedor e faça login do jeito que ele pedir: no navegador, com um código ou com uma chave que você cola.
+4. Quando uma assinatura consegue responder, a caixa de mensagem se abre e seu imediato está pronto.
 
 Configure seu imediato em um computador que fique ligado o máximo possível.
 Seus outros dispositivos precisam do seu imediato acordado.
+Para que ele more em outro computador que fica ligado, escolha **Outro computador**.
+Se seu imediato já roda em outro computador, escolha **Um que já está rodando** para controlá-lo do computador que você está usando.
+Veja [Primeira abertura](/pt-br/first-launch/) para cada escolha.
 
 Para atualizar ou remover o Infinitary depois, veja [Atualizar e remover o Infinitary](/pt-br/update-and-remove/).
 Se algo não funcionar, veja [Obter ajuda](/pt-br/get-help/).

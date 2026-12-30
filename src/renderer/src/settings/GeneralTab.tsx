@@ -1,13 +1,5 @@
 import { isCustomApiProvider } from "@shared/customApi";
-import { HERE } from "@shared/deviceNames";
-import {
-  DICTATION_KEY_PICKING,
-  type DictationSettings,
-  dictationKeyCap,
-  dictationKeyChoices,
-  dictationKeyLabel,
-  dictationKeySchema,
-} from "@shared/dictation";
+import { type DictationSettings, dictationKeyCap, dictationKeySchema } from "@shared/dictation";
 import * as m from "@shared/i18n/messages.generated";
 import { catalogEntry, catalogServesRole } from "@shared/providers";
 import type { PiModelRefView } from "@shared/quota";
@@ -22,18 +14,19 @@ import { CrewActionsRow } from "./CrewActionsRow";
 import { purgedTasksText, YOUR_PANELS_WORDS } from "./generalWords";
 import { HomeUpdateRow } from "./HomeUpdateRow";
 import { HooksRow } from "./HooksRow";
+import { InfoMark } from "./InfoMark";
 import { KeptFilesRow } from "./KeptFilesRow";
 import { LocalSeatSection } from "./LocalSeatSection";
 import { OffPanelList } from "./OffPanelList";
 import { OrganizationSection } from "./OrganizationSection";
 import { ResetRow } from "./ResetRow";
+import { SetAsideRow } from "./SetAsideRow";
 import { SharingSection } from "./SharingSection";
-import { ROW_GAP, SECTION_GAP, SectionLabel, SettingRow } from "./settingRows";
-import { UpdateChannelRow } from "./UpdateChannelRow";
+import { ROW_GAP, SECTION_GAP, SettingRow } from "./settingRows";
+import { HomeChannelRow, UpdateChannelRow } from "./UpdateChannelRow";
 import { useSettingSave } from "./useSettingSave";
 import { VersionRow } from "./VersionRow";
 import { VoiceBackendRow } from "./VoiceBackendRow";
-import { useSignInsInSecrets, WebsiteSignInsSection } from "./WebsiteSignInsSection";
 
 // Re-exported for the sections that grew up importing them from here.
 export { SectionLabel, SettingRow } from "./settingRows";
@@ -43,6 +36,28 @@ export { SectionLabel, SettingRow } from "./settingRows";
  * presence, D-13 purge), registered through the built-in plugin manifest
  * like every other settings section.
  */
+
+/**
+ * Whether emails, network addresses and keys show on screen
+ * (docs/private-details.md). Off from the start; kept in this window's look.
+ */
+function PrivateDetailsRow() {
+  const shown = useShellStore((s) => s.privateDetailsShown);
+  const setShown = useShellStore((s) => s.setPrivateDetailsShown);
+  const error = useShellStore((s) =>
+    s.appearanceError?.choice === "privateDetailsShown" ? s.appearanceError.message : null,
+  );
+  return (
+    <SettingRow
+      id="private-details"
+      error={error}
+      title={m.settingsGeneralPrivateDetails()}
+      titleTag={<InfoMark words={m.settingsGeneralPrivateDetailsNote()} />}
+      description={m.settingsGeneralPrivateDetailsDescription()}
+      control={<Switch checked={shown} onChange={setShown} />}
+    />
+  );
+}
 
 /**
  * The host-owned switch over the captain's panels (talk-to-personalize
@@ -153,7 +168,7 @@ export const FIRSTMATE_SELECT_STYLE = {
   fontSize: "var(--text-sm)",
   color: "var(--fg-1)",
   background: "var(--bg-2)",
-  border: "1px solid var(--line-1)",
+  border: "1px solid var(--field-line, var(--line-1))",
   borderRadius: "var(--radius-m)",
   padding: "var(--space-2) var(--space-3)",
   maxWidth: "calc(var(--space-9) * 3)",
@@ -394,7 +409,7 @@ export function FirstmateModelRow({ account }: { account?: FirstmateAccountSlot 
   );
 }
 
-function DictationRow() {
+function DictationRow({ remote }: { remote: boolean }) {
   const desktop = thisDesktop();
   const key = useShellStore((s) => s.dictation?.key) ?? desktop.dictationKey;
   const dictation = useShellStore((s) => s.dictation);
@@ -446,10 +461,14 @@ function DictationRow() {
       description={
         picking
           ? m.settingsGeneralDictationPicking({
-              choices: dictationKeyChoices(desktop.keys),
-              key: dictationKeyLabel(key, desktop.keys),
+              first: dictationKeyCap("AltRight", desktop.keys),
+              second: dictationKeyCap("MetaRight", desktop.keys),
+              third: dictationKeyCap("ControlRight", desktop.keys),
+              key: dictationKeyCap(key, desktop.keys),
             })
-          : m.settingsGeneralDictationDescription({ place: HERE.this })
+          : remote
+            ? m.settingsGeneralDictationOnView()
+            : m.settingsGeneralDictationDescription({ place: m.placeThisComputer() })
       }
       control={
         <div
@@ -463,7 +482,7 @@ function DictationRow() {
             onClick={() => useShellStore.setState({ pickingDictationKey: true })}
           >
             {picking ? (
-              DICTATION_KEY_PICKING
+              m.settingsGeneralDictationPickingKey()
             ) : (
               <>
                 {m.settingsGeneralDictationRight()}{" "}
@@ -530,12 +549,62 @@ function StopCommandRow() {
   );
 }
 
+function HomeLoginRow({ computer }: { computer: string }) {
+  const login = useSettingSave(() => window.infinitary.presence.homeLogin());
+  useEffect(() => {
+    void login.refresh();
+  }, [login.refresh]);
+  const platform = login.value?.platform;
+  const change = (enabled: boolean) =>
+    login.save(async () => {
+      const actual = await window.infinitary.presence.setHomeLogin(enabled).catch(() => null);
+      if (actual?.startAtLogin !== enabled) throw new Error(m.settingsSaveFailed());
+      return actual;
+    });
+  return (
+    <SettingRow
+      id="start-at-login"
+      title={m.settingsGeneralStartAtLogin()}
+      description={
+        <>
+          {m.settingsHomeLogin({ computer })}
+          {platform === "darwin" && <div>{m.settingsHomeLoginMac()}</div>}
+          {platform === "linux" && <div>{m.settingsHomeLoginLinux()}</div>}
+        </>
+      }
+      error={login.error}
+      control={
+        <Switch
+          aria-label={m.settingsGeneralStartAtLogin()}
+          checked={login.value?.startAtLogin ?? false}
+          disabled={!login.value || login.saving}
+          onChange={(enabled) => void change(enabled)}
+        />
+      }
+    />
+  );
+}
+
+/** Rows that belong together, a section's gap above and below them. */
+function SettingGroup({ children }: { children: ReactNode }) {
+  return (
+    <div
+      data-setting-group=""
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: ROW_GAP,
+        marginBlock: `calc(${SECTION_GAP} - ${ROW_GAP})`,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
 export function GeneralTab() {
-  // On a computer that controls another, its login, Dock, dictation and panels
-  // are that computer's own: their rows stay off this tab (docs/view.md).
   const thisMac = useShellStore((s) => s.thisMac);
   const remote = isView(thisMac);
-  const signInsInSecrets = useSignInsInSecrets();
   // Beside a command that runs (`ThisMac.byCommand`), quitting closes only
   // the window: Stop is offered, and Start at login starts the first mate.
   const byCommand = thisMac?.role === "home" && thisMac.byCommand === true && !thisMac.command;
@@ -580,7 +649,12 @@ export function GeneralTab() {
 
   const savePresence = (next: PresenceSettings, field: keyof PresenceSettings) => {
     setPresenceField(field);
-    void presenceSave.save(() => window.infinitary.presence.set(next));
+    void presenceSave.save(async () => {
+      // Another window can change startup while General stays open here. A Dock press
+      // must not put back the login setting this window first read.
+      const current = await window.infinitary.presence.get();
+      return window.infinitary.presence.set({ ...current, [field]: next[field] });
+    });
   };
 
   const purge = () => {
@@ -611,19 +685,15 @@ export function GeneralTab() {
 
   return (
     <div>
-      <SectionLabel>{m.settingsGeneralHeading()}</SectionLabel>
       <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
         {byCommand && <StopCommandRow />}
+        {remote && thisMac.homeSettings && <HomeLoginRow computer={thisMac.name} />}
         {!remote && (
           <SettingRow
             id="start-at-login"
             error={presenceField === "startAtLogin" ? presenceSave.error : null}
             title={m.settingsGeneralStartAtLogin()}
-            description={
-              byCommand
-                ? m.settingsCommandStartAtLogin()
-                : m.settingsGeneralStartAtLoginDescription()
-            }
+            description={byCommand ? m.settingsCommandStartAtLogin() : null}
             control={
               <Switch
                 checked={presence?.startAtLogin ?? false}
@@ -641,7 +711,7 @@ export function GeneralTab() {
             id="show-in-dock"
             error={presenceField === "showInDock" ? presenceSave.error : null}
             title={m.settingsGeneralShowInDock()}
-            description={m.settingsGeneralShowInDockDescription()}
+            description={null}
             control={
               <Switch
                 checked={presence?.showInDock ?? true}
@@ -657,7 +727,8 @@ export function GeneralTab() {
           id="notifications"
           error={notificationSave.error}
           title={m.settingsGeneralNotify()}
-          description={m.settingsGeneralNotifyDescription()}
+          titleTag={<InfoMark words={m.settingsGeneralNotifyDescription()} />}
+          description={null}
           control={
             <Switch
               checked={notifications ?? true}
@@ -666,12 +737,16 @@ export function GeneralTab() {
             />
           }
         />
-        <CrewActionsRow />
-        <HooksRow />
-        {!remote && <DictationRow />}
+        <PrivateDetailsRow />
+        {!thisDesktop().inBrowser && <DictationRow remote={remote} />}
         {!remote && <VoiceBackendRow />}
-        {!remote && <YourPanelsRow />}
-        <KeptFilesRow remote={remote} purges={purges} />
+        <SettingGroup>
+          <CrewActionsRow />
+          <HooksRow />
+          {(!remote || thisMac.homeSettings) && <YourPanelsRow />}
+          <KeptFilesRow remote={remote} purges={purges} />
+          <SetAsideRow />
+        </SettingGroup>
         <SettingRow
           id="purge-task-data"
           title={m.settingsGeneralPurge()}
@@ -702,14 +777,28 @@ export function GeneralTab() {
       <OrganizationSection />
       <ClaudePolicySection />
       <SharingSection />
-      {/* In Secrets wherever this window offers it (WebsiteSignInsSection.tsx). */}
-      {!signInsInSecrets && <WebsiteSignInsSection />}
+      {/* Open card links, under Sharing (docs/card-links.md, "Open links"). */}
       <LocalSeatSection />
       <div style={{ marginTop: SECTION_GAP, display: "grid", gap: ROW_GAP }}>
-        <VersionRow />
-        <UpdateChannelRow />
-        {/* The first mate's computer's own update, where it answers it from here. */}
-        {remote && thisMac.homeUpdates && <HomeUpdateRow mac={thisMac} />}
+        {/* On a computer that controls another, the first mate's computer's update
+            leads, and this computer only follows its version (INF-14651's plan). */}
+        {remote && thisMac.homeUpdates ? (
+          <>
+            <HomeUpdateRow mac={thisMac} checks={thisMac.homeUpdateChecks === true} />
+            <HomeChannelRow
+              mac={thisMac}
+              changes={thisMac.homeUpdateChecks === true && thisMac.readOnly === null}
+            />
+            {/* A first mate's computer from before followers were named: this
+                computer's own row says how it follows, never past that computer. */}
+            {thisMac.homeUpdateChecks !== true && <VersionRow />}
+          </>
+        ) : (
+          <>
+            <VersionRow />
+            <UpdateChannelRow />
+          </>
+        )}
       </div>
     </div>
   );

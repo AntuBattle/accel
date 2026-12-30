@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "share-counts",
+      "reason": "Upstream's card links are left out of Accel, so nobody sees this change here."
+    }
+  ]
+}

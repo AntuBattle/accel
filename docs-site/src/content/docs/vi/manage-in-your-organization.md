@@ -1,77 +1,4 @@
 ---
-source:
-  start:
-    "996347c04e756ac3"
-  "#what-you-can-turn-off":
-    "76b616b8e61f2914"
-  "#allow-only-some-kinds-of-remote-connection":
-    "7fd06f337df30086"
-  "#ask-the-person-before-another-device-drives-a-computer":
-    "afd182ab4ca0e4e3"
-  "#approval-modes-and-automatic-review":
-    "4f11fc809bc60c6f"
-  "#the-reviewers-rules":
-    "e5a1fb566fedc593"
-  "#run-your-organizations-hooks":
-    "6a85e0c743ffa3e0"
-  "#allow-only-some-mcp-servers":
-    "43eda37d3572713d"
-  "#the-addresses-of-infinitarys-own-mcp-connections":
-    "4c5abda72eb12768"
-  "#mcp-servers-on-this-computer":
-    "b192c7f15c4bcc97"
-  "#turn-off-skills-and-the-persons-own-resources":
-    "5fe18e9916fc6466"
-  "#limit-what-the-crews-browser-opens":
-    "4f28b2714f8f4613"
-  "#keep-sign-ins-to-your-organizations-accounts":
-    "e0c30b9396bd948f"
-  "#allow-runbooks-and-panels-only-from-places-you-choose":
-    "b9786bafc9b58378"
-  "#download-the-samples":
-    "08f91a2323145966"
-  "#where-the-policy-lives":
-    "02e77818291fbab3"
-  "#on-a-mac":
-    "645ff194b2de3ae1"
-  "#on-windows":
-    "c23dbab501f94316"
-  "#on-linux-or-as-a-file-on-any-computer":
-    "eaa7155044bb5e4b"
-  "#the-strictest-value-wins":
-    "1318ffac50392861"
-  "#serve-the-policy-from-your-own-address":
-    "ee0604c45b0b09a0"
-  "#what-the-address-answers":
-    "4d92d93e26ab946a"
-  "#how-each-computer-reads-it":
-    "191d5d4a4676b70b"
-  "#what-people-see-on-a-managed-computer":
-    "d2f56843eb094f5c"
-  "#what-the-keys-leave-out":
-    "cd605f70e0780c4b"
-  "#send-usage-errors-and-an-audit-log-to-your-collector":
-    "f8a79c67f5187092"
-  "#the-managed-settings-file":
-    "79c91f2078ffd095"
-  "#keep-the-collectors-token-out-of-the-file":
-    "3e2e6bce455f7caa"
-  "#what-arrives":
-    "89c997088b75a360"
-  "#the-audit-events":
-    "4fdab5b94a3bacad"
-  "#forward-audit-events-to-your-siem":
-    "abc321695ed3b305"
-  "#notice-a-computer-that-stops-reporting":
-    "bab1f76afa9a90de"
-  "#what-the-audit-log-leaves-out":
-    "b8c39dcd133b423f"
-  "#infinitary-is-its-own-harness":
-    "d9d106eb6360d399"
-  "#carry-over-a-claude-code-or-codex-policy":
-    "574e2da20251fd52"
-  "#what-claude-code-and-antigravity-still-enforce":
-    "906c4068edf75cdb"
 title: Quản lý Infinitary trong tổ chức của bạn
 description: Dành cho quản trị viên. Tắt trình duyệt của thủy thủ đoàn, quyền truy cập từ xa, Chẩn đoán và báo cáo mức sử dụng của riêng một người, giới hạn các trang web mà trình duyệt của thủy thủ đoàn mở và các tài khoản nó đăng nhập vào, yêu cầu sự đồng ý trước khi thiết bị khác điều khiển một máy tính, giới hạn mức thủy thủ đoàn tự làm và chạy hook của riêng bạn trước mỗi thao tác của thủy thủ đoàn, giới hạn các máy chủ MCP mà thủy thủ đoàn kết nối tới, các kỹ năng mà nó đọc và nơi lấy quy trình và bảng của nó, trên các máy tính bạn quản lý, bằng hồ sơ cấu hình Mac, Chính sách Nhóm của Windows hoặc một tệp chính sách, và gửi mức sử dụng, lỗi và nhật ký kiểm tra tới bộ thu thập của riêng bạn.
 ---
@@ -87,13 +14,16 @@ Mỗi cài đặt là một công tắc: `true` tắt phần của nó, còn `fa
 | Khóa | Những gì `true` tắt |
 | --- | --- |
 | `disableBrowser` | Trình duyệt của thủy thủ đoàn. Không tác vụ nào mở trang web trong trình duyệt riêng của nó, và tác vụ không có thẻ mục **Trình duyệt**. Trình duyệt đang mở sẽ đóng lại. |
-| `disableRemoteAccess` | Mọi kết nối từ hoặc tới thiết bị khác. Điện thoại, máy tính bảng và máy tính khác không thể ghép nối hay kết nối, và Tailscale tích hợp, kết nối qua SSH, bản sao thuyền phó giữ trên máy tính khác cùng thông báo trên điện thoại đều dừng. Chỉ cửa sổ và dòng lệnh của chính máy tính này tới được thuyền phó của nó. |
-| `disableDiagnostics` | Chẩn đoán. Infinitary không giữ và không gửi Chẩn đoán từ máy tính này hay từ các điện thoại đã ghép nối với nó, và quên ID cài đặt cùng các sự kiện đang chờ gửi. |
+| `disableRemoteAccess` | Mọi kết nối từ hoặc tới thiết bị khác. Điện thoại, máy tính bảng và máy tính khác không thể ghép nối hay kết nối, và Tailscale tích hợp, kết nối qua SSH, bản sao thuyền phó giữ trên máy tính khác cùng thông báo trên điện thoại đều dừng. Chỉ cửa sổ và dòng lệnh của chính máy tính được quản lý tới được thuyền phó của nó. |
+| `disableDiagnostics` | Chẩn đoán. Infinitary không giữ và không gửi Chẩn đoán từ máy tính được quản lý hay từ các điện thoại đã ghép nối với nó, và quên ID cài đặt cùng các sự kiện đang chờ gửi. |
+| `disableCardSharing` | Chia sẻ thẻ dưới dạng liên kết. Không thẻ nào có **Chia sẻ**, và các liên kết đang mở vẫn được liệt kê trong Cài đặt để sao chép hoặc kết thúc. |
 | `disableUsageConnection` | Báo cáo mức sử dụng của riêng người dùng. Không thể thêm hay sửa kết nối báo cáo nào trong Cài đặt, và kết nối đã lưu không gửi gì, trong khi **Gỡ bỏ** vẫn còn. Thiết lập báo cáo của công ty trong cài đặt được quản lý của Claude Code không phải kết nối này và vẫn tiếp tục báo cáo. |
+| `disableSecretsWithoutAsking` | **Luôn cho phép** cho các bí mật được giữ. Cài đặt → **Bí mật** hiện lựa chọn này ở trạng thái tắt, thẻ của bí mật không có **Luôn cho phép**, và mọi bí mật ở Luôn cho phép lại hỏi trước mỗi lần dùng. Cài đặt vẫn được lưu và áp dụng lại khi chính sách được gỡ. |
 
 Mỗi máy tính đọc chính sách của riêng nó.
 Khi một tác vụ chạy trên một máy tính khác của cùng người đó, nó tuân theo chính sách nghiêm ngặt hơn trong hai máy, nên chính sách trên máy tính nơi thuyền phó ở cũng áp dụng cho công việc nó gửi đi nơi khác.
-Chẩn đoán và kết nối báo cáo mức sử dụng chỉ gửi từ máy tính nơi thuyền phó ở, nên `disableDiagnostics` và `disableUsageConnection` áp dụng tại đó.
+Chẩn đoán, kết nối báo cáo mức sử dụng và các thẻ được chia sẻ chỉ gửi từ máy tính nơi thuyền phó ở, nên `disableDiagnostics`, `disableUsageConnection` và `disableCardSharing` áp dụng tại đó.
+Bí mật cũng quyết định mọi lần dùng trên máy tính đó, nên `disableSecretsWithoutAsking` áp dụng tại đó.
 
 Phiên bản Infinitary không biết một khóa sẽ liệt kê khóa đó trong Cài đặt và không tắt gì vì nó.
 
@@ -104,9 +34,9 @@ Thay vì tắt mọi kết nối từ xa, `allowRemoteAccess` liệt kê các lo
 | Loại | Những gì nó cho phép |
 | --- | --- |
 | `phones` | Điện thoại và máy tính bảng: ghép nối chúng, kết nối của chúng, Tailscale tích hợp cho điện thoại ở xa máy tính, và thông báo trên điện thoại. |
-| `computer-windows` | Cửa sổ của máy tính khác điều khiển thuyền phó này, và cửa sổ của máy tính này điều khiển thuyền phó của máy khác. |
+| `computer-windows` | Cửa sổ của máy tính khác điều khiển thuyền phó của máy tính được quản lý, và cửa sổ của máy tính được quản lý điều khiển thuyền phó của máy khác. |
 | `work-computers` | Các máy tính khác chạy công việc: ghép nối chúng bằng liên kết, lệnh hoặc địa chỉ của chúng, tìm máy tính ở gần, Tailscale tích hợp, bản sao thuyền phó giữ ở đó, tiếp quản và di chuyển thuyền phó. |
-| `this-computer-users` | Một tài khoản khác trên máy tính này chạy công việc. Nó kết nối qua loopback của chính máy tính, nên riêng loại này không mở gì ra mạng. |
+| `this-computer-users` | Một tài khoản khác trên máy tính được quản lý chạy công việc. Nó kết nối qua loopback của chính máy tính, nên riêng loại này không mở gì ra mạng. |
 
 ```json
 { "allowRemoteAccess": ["phones", "work-computers"] }
@@ -129,6 +59,7 @@ Trên máy tính mà chính sách của chính nó đặt công tắc này thàn
 - một cửa sổ trên máy tính khác, hoặc điện thoại hay máy tính bảng, điều khiển thuyền phó sống ở đó.
 
 Người đó trả lời trong cửa sổ Infinitary trên máy tính đó, trong thông báo hệ thống có **Cho phép** và **Để sau**, hoặc, trên máy tính không có màn hình, bằng `work allow` và `work end` trong cửa sổ dòng lệnh.
+Để cho phép một cửa sổ hoặc điện thoại điều khiển thuyền phó không có màn hình, hãy chạy `infinitary allow` trong cửa sổ dòng lệnh trên máy tính của thuyền phó.
 Chương trình do thủy thủ đoàn khởi chạy không thể trả lời.
 Một sự đồng ý ghi rõ thiết bị đã hỏi và kéo dài 8 giờ, trừ khi người đó kết thúc sớm hơn trong Cài đặt hoặc bằng `work end`.
 Bản cập nhật lần nào cũng hỏi, ghi rõ phiên bản hiện có ở đó và phiên bản sẽ được cập nhật lên.
@@ -150,6 +81,8 @@ Mỗi người chọn **Thao tác của thủy thủ đoàn** trong Cài đặt 
 Việc đọc tệp, và chỉnh sửa bên trong bản sao dự án riêng của thủy thủ, đều chạy ở mọi chế độ.
 Chế độ áp dụng cho mọi mô hình thủy thủ đoàn dùng, bất kể nhà cung cấp nào chạy mô hình đó.
 Chế độ này cũng áp dụng cho từng lệnh mà thuyền phó tự chạy: với **Hỏi trước**, mọi lệnh đều bị từ chối vì không có thẻ nào để hỏi.
+Các lệnh gọi của tích hợp và thao tác ghi lên GitHub tuân theo chế độ bên trong bước kiểm tra đồng ý của chính ứng dụng: thao tác đọc chạy ở mọi chế độ, ở **Rà soát tự động** trình rà soát kiểm tra từng thay đổi hoặc gửi đi trước khi một lần đồng ý trước đó cho nó chạy, và ở **Hỏi trước** mỗi thay đổi hoặc gửi đi chỉ chạy sau khi người dùng đồng ý trên thẻ riêng của nó, một lần.
+Ở mọi chế độ, một nhiệm vụ đang bàn giao công việc của mình vẫn ghi vào dự án riêng của nó trên GitHub mà không cần thẻ và không qua rà soát.
 
 Khi chưa nơi nào đặt `allowedApprovalModes`, mọi chế độ đều được phép và **Toàn quyền** là mặc định.
 Khi đã có nơi đặt nó, một chế độ chỉ còn được phép khi mọi nơi đặt khóa đó đều liệt kê chế độ ấy.
@@ -206,6 +139,7 @@ Chúng chạy trước hook riêng của mỗi người, ở mọi thao tác ch�
 ```
 
 Mỗi sự kiện chứa các nhóm hook, và `matcher` của mỗi nhóm nêu các thao tác nhóm đó bao quát trên mọi mô hình, chẳng hạn `Bash` cho lệnh shell hoặc `Edit|Write` cho chỉnh sửa và tệp mới.
+Mọi thủy thủ đều gọi các công cụ riêng của Infinitary, chẳng hạn báo cáo và thẻ, dưới dạng lệnh shell như `infinitary-task-axi report`, nên một hook `Bash` cũng thấy các lệnh gọi đó; một trình chặn từ chối lệnh lạ phải cho chúng đi qua, nếu không thủy thủ đoàn không thể báo cáo.
 Infinitary chạy hook `command` ở `PreToolUse`, trước một thao tác, và ở `PostToolUse`, sau thao tác đó; Cài đặt liệt kê hook của bất kỳ sự kiện hay loại nào khác là không chạy.
 Hook trả lời giống như trong Claude Code: trước một thao tác, mã thoát 2 hoặc `deny` dừng thao tác, và `ask` giữ thao tác chờ người đó đồng ý; sau một thao tác, mã thoát 2 hoặc `block` làm kết quả của nó thất bại.
 Hook không khởi động được, hoặc chạy quá `timeout` của nó tính bằng giây (60 khi bỏ trống), sẽ dừng thao tác, hoặc làm kết quả thất bại khi đã chạy xong.
@@ -275,12 +209,12 @@ Một tài khoản đăng nhập Google không có Drive chỉ kết nối tới
 
 ### Máy chủ MCP trên máy tính này {#mcp-servers-on-this-computer}
 
-`restrictLoopbackMcp` đặt thành `true` giới hạn một máy chủ MCP trên máy tính này ở một địa chỉ viết bằng `localhost` hoặc `127.0.0.1` và một cổng từ 1024 đến 65535, chẳng hạn `http://localhost:3000/mcp`.
-Mọi cách viết khác cho một địa chỉ trên máy tính này đều bị từ chối trước khi có bất kỳ kết nối nào: `[::1]`, một địa chỉ `127.` khác, `0.0.0.0`, một tên khác của máy tính này, một địa chỉ không có cổng, và một cổng dưới 1024.
+`restrictLoopbackMcp` đặt thành `true` giới hạn một máy chủ MCP trên máy tính được quản lý ở một địa chỉ viết bằng `localhost` hoặc `127.0.0.1` và một cổng từ 1024 đến 65535, chẳng hạn `http://localhost:3000/mcp`.
+Mọi cách viết khác cho một địa chỉ trên máy tính đó đều bị từ chối trước khi có bất kỳ kết nối nào: `[::1]`, một địa chỉ `127.` khác, `0.0.0.0`, một tên khác của máy tính đó, một địa chỉ không có cổng, và một cổng dưới 1024.
 Một máy chủ đã được thêm trước đó tại một địa chỉ như vậy vẫn nằm trong danh sách với **Gỡ bỏ** nhưng không khởi động, và máy chủ đang chạy sẽ dừng, cho tới khi người dùng gỡ bỏ nó hoặc khóa không còn.
-Một trang đăng nhập trên máy tính này mà một máy chủ nêu ra cũng tuân theo cùng quy tắc.
+Một trang đăng nhập trên máy tính đó mà một máy chủ nêu ra cũng tuân theo cùng quy tắc.
 Một máy chủ mà Infinitary khởi động dưới dạng chương trình không được kết nối qua địa chỉ, nên khóa này không ảnh hưởng tới nó; `allowedMcpServers` giới hạn nó.
-Các điểm lắng nghe riêng của Infinitary trên máy tính này, chẳng hạn điểm mà một lần đăng nhập quay về, không phải máy chủ MCP và vẫn giữ nguyên.
+Các điểm lắng nghe riêng của Infinitary trên máy tính đó, chẳng hạn điểm mà một lần đăng nhập quay về, không phải máy chủ MCP và vẫn giữ nguyên.
 
 ## Tắt kỹ năng và tài nguyên riêng của người dùng {#turn-off-skills-and-the-persons-own-resources}
 
@@ -331,7 +265,7 @@ Một địa chỉ có chuỗi truy vấn, hoặc một địa chỉ `file:`, đ
 Các danh sách xét các trang và khung mà trình duyệt mở, giống như danh sách của Chrome: một hình ảnh hay tập lệnh mà một trang tải từ một địa chỉ bị chặn vẫn được tải.
 Khi nhiều nơi đặt danh sách chặn, mọi địa chỉ mà bất kỳ nơi nào liệt kê đều bị chặn.
 Khi nhiều nơi đặt danh sách cho phép, chỉ những địa chỉ mà nơi nào cũng liệt kê mới vẫn được cho phép, nên hãy viết cùng các mục ở mỗi nơi.
-Danh sách cho phép cũng khiến trình duyệt không mở được các trang của chính máy tính này, chẳng hạn một máy chủ phát triển hay một bản xem trước mà một tác vụ phục vụ; hãy liệt kê `localhost` và `127.0.0.1` để giữ chúng.
+Danh sách cho phép cũng khiến trình duyệt không mở được các trang của chính máy tính được quản lý, chẳng hạn một máy chủ phát triển hay một bản xem trước mà một tác vụ phục vụ; hãy liệt kê `localhost` và `127.0.0.1` để giữ chúng.
 Chrome thường được đặt với một `URLBlocklist` là `*` cùng các ngoại lệ trong `URLAllowlist`; ở đây một địa chỉ mà danh sách chặn nêu tên vẫn bị chặn, nên hãy chỉ đặt các ngoại lệ đó trong `browserAllowedUrls` và đừng đưa `*` vào `browserBlockedUrls`.
 Một nơi không đọc được sẽ tắt trình duyệt của thủy thủ đoàn.
 
@@ -453,6 +387,10 @@ Khi có nhiều nơi cùng đặt một khóa, giá trị nghiêm ngặt nhất 
 Một nơi đặt khóa thành `false` không bao giờ bật lại những gì nơi khác đã tắt, nên cách duy nhất để gỡ một cài đặt là xóa nó khỏi mọi nơi đặt nó.
 Với `allowedApprovalModes`, một chế độ chỉ còn được phép khi mọi nơi đặt khóa này đều liệt kê nó, `autoReview` kết hợp quy tắc của mọi nơi, và `hooks` kết hợp hook của mọi nơi.
 
+Trên máy Mac, ngoại lệ duy nhất là một khóa được cả hồ sơ cho toàn máy tính lẫn hồ sơ cho một tài khoản cùng đặt.
+macOS chỉ giữ giá trị của máy tính cho tài khoản đó, kể cả khi nó lỏng hơn, và không kết hợp danh sách nào, nên Infinitary không bao giờ thấy giá trị của tài khoản.
+Hãy đặt giá trị nghiêm ngặt hơn trong hồ sơ của máy tính; một khóa chỉ hồ sơ của tài khoản đặt vẫn áp dụng cho tài khoản đó.
+
 Một nơi có chứa chính sách nhưng không đọc được trọn vẹn, chẳng hạn một tệp không phải JSON hợp lệ hay một giá trị sai kiểu, được tính là tắt mọi phần và chỉ cho phép **Hỏi trước**.
 Cài đặt nêu tên nơi đó, để bạn thấy cần sửa ở đâu.
 
@@ -508,6 +446,8 @@ Trước bản tốt đầu tiên, và khi câu trả lời bị ký sai, cũ h�
 Cài đặt → **Chung** hiển thị **Do tổ chức của bạn đặt**, chỉ trên máy tính bạn quản lý, với một hàng cho mỗi khóa bạn đặt và nơi nó đến từ đó.
 Không có gì ở đó có thể thay đổi trong ứng dụng.
 Một nơi không đọc được, và các khóa hay giá trị mà phiên bản này không biết, đều có một hàng riêng.
+Hàng của một nơi không đọc được cũng cho biết lý do, chẳng hạn không có phản hồi trong 10 giây hoặc một khóa có giá trị sai kiểu, và từ khi nào.
+Khi một hồ sơ hoặc khóa registry đã đọc được một lần không phản hồi trong 10 giây, lần đọc gần nhất của nó vẫn áp dụng tối đa 60 giây, và một hàng cho biết nó không phản hồi từ khi nào và lần đọc đó áp dụng đến khi nào; sau đó nó được tính là một nơi không đọc được.
 
 <img class="picture-dark" src="/pictures/organization-policy-dark.webp" alt="Cài đặt, Chung, với Do tổ chức của bạn đặt nằm giữa Đặt lại Infinitary và Chia sẻ: Trình duyệt tác vụ và Kết nối từ thiết bị khác đều hiển thị Tắt, từ hồ sơ cấu hình." width="984" height="492" />
 <img class="picture-light" src="/pictures/organization-policy-light.webp" alt="Cài đặt, Chung, với Do tổ chức của bạn đặt nằm giữa Đặt lại Infinitary và Chia sẻ: Trình duyệt tác vụ và Kết nối từ thiết bị khác đều hiển thị Tắt, từ hồ sơ cấu hình." width="984" height="492" />
@@ -516,9 +456,12 @@ Một nơi không đọc được, và các khóa hay giá trị mà phiên bả
   Các đăng nhập trang web giữ từ trước vẫn được liệt kê trong Cài đặt, và **Gỡ bỏ** vẫn còn.
 - Khi quyền truy cập từ xa bị tắt, Cài đặt → **Thiết bị** cho biết tổ chức của bạn đã tắt nó, và không có cách nào để ghép nối.
   Các thiết bị đã ghép nối vẫn được liệt kê, và kết nối lại khi chính sách được gỡ, không cần ghép nối lại.
-  iPhone hoặc iPad của người dùng hiển thị máy tính này là ngoài tầm với.
+  iPhone hoặc iPad của người dùng hiển thị máy tính được quản lý là ngoài tầm với.
+  Lần mở đầu tiên chỉ đưa ra **Máy tính này** làm nơi thuyền phó hoạt động, với dòng của tổ chức bạn bên dưới (xem [Lần mở đầu tiên](/vi/first-launch/#on-a-computer-your-organization-manages)).
 - Khi chỉ một số loại kết nối từ xa được cho phép, Cài đặt → **Thiết bị** nêu tên các loại mà tổ chức của bạn cho phép và chỉ cho thêm những loại đó.
   Công tắc **Có thể điều khiển thuyền phó của bạn** hoặc **Có thể nhận công việc** của máy tính đã ghép nối hiển thị là tắt khi loại của nó bị bỏ ra ngoài, với lý do là tổ chức của bạn.
+  Lần mở đầu tiên chỉ đưa ra những lựa chọn mà các loại đó cho phép: **Máy tính này** luôn có, còn **Máy tính khác** và **Máy đang chạy sẵn** chỉ có khi `computer-windows` được cho phép.
+  Dòng nói về việc chuyển thuyền phó sau này chỉ hiện khi `work-computers` được cho phép.
 - Khi Chẩn đoán bị tắt, hàng của nó trong Cài đặt → **Chung** hiển thị **Tắt**, cùng nơi đặt nó, thay cho công tắc.
 - Khi báo cáo mức sử dụng bị tắt, hàng của nó trong Cài đặt → **Trí tuệ** cũng hiển thị **Tắt** như vậy, và chỉ còn **Gỡ bỏ** cho kết nối đã lưu.
 - Khi bắt buộc phải có sự đồng ý, hàng của nó nêu quy tắc, và mỗi sự đồng ý còn hiệu lực được liệt kê với **Kết thúc mọi sự đồng ý** bên cạnh.
@@ -773,6 +716,11 @@ Mô hình trên một trong hai chương trình đó chịu hai chính sách, c�
   Thao tác mà Claude Code giữ lại để chờ một người chỉ chạy sau khi người dùng đồng ý trên một thẻ.
   Khi chính sách Claude Code của bạn buộc dùng chế độ tự động, trình rà soát riêng của Claude quyết định từng thao tác, với các quy tắc `autoReview` của bạn được chuyển cho nó làm cài đặt `autoMode`, và trình rà soát của Infinitary không được hỏi thêm, nên hai lượt rà soát không bao giờ chồng lên nhau.
   Cài đặt → **Chung** nêu tên chính sách Claude Code tắt việc bỏ qua quyền, và cho biết các thủy thủ chạy Claude làm việc ở chế độ nào.
+  Khi sandbox của nó không cho lệnh nào ra ngoài (`allowUnsandboxedCommands` là `false`), các lệnh của thủy thủ không tới được Infinitary, nên thủy thủ chạy Claude chạy các lệnh riêng của Infinitary qua công cụ `mcp__infinitary__app_command` của Infinitary, còn mọi lệnh khác vẫn ở trong sandbox.
+  Infinitary chạy các lệnh đó trong tiến trình riêng của nó, bên ngoài sandbox, như với mọi thủy thủ, nên các quy tắc mạng và tệp của sandbox không ràng buộc chúng: trình duyệt của thủy thủ đoàn mở trang trong [giới hạn riêng của nó](#limit-what-the-crews-browser-opens), các tích hợp tới được dịch vụ của chúng, và Infinitary đọc các tệp mà một lệnh nêu tên, chẳng hạn nội dung của một thẻ.
+  Ở đó, Infinitary từ chối mọi lệnh khiến nó khởi chạy một chương trình bên ngoài sandbox.
+  Hook thấy các lệnh gọi này dưới tên của công cụ đó, và Infinitary kiểm tra từng lệnh gọi như kiểm tra một thao tác trên bất kỳ mô hình nào khác, vì trình rà soát của Claude để các công cụ riêng của Infinitary cho Infinitary.
+  Khi chính sách của bạn còn chỉ chấp nhận các quy tắc quyền của riêng nó (`allowManagedPermissionRulesOnly`), trình rà soát của Claude cũng quyết định các lệnh gọi đó, và trình rà soát của Infinitary không được hỏi.
 - **Antigravity** chạy vòng lặp tác nhân riêng dưới tài khoản Google của người dùng và theo điều khoản của Google.
   Nó hỏi Infinitary trước mọi thao tác, và Infinitary trả lời từng thao tác qua cùng lần kiểm tra như mọi mô hình khác, với trình rà soát riêng của mình khi ở **Rà soát tự động**.
   Thao tác mà Antigravity tự từ chối vẫn bị từ chối.

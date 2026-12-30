@@ -1,6 +1,6 @@
 import type { CrewSpeed } from "@shared/crewSpeed";
 import * as m from "@shared/i18n/messages.generated";
-import type { ReasoningChoice, Slot, SlotModelView } from "@shared/modelSlots";
+import type { ReasoningPick, Slot, SlotModelView } from "@shared/modelSlots";
 import { offeringKey, SLOTS } from "@shared/modelSlots";
 import { reasoningWord } from "@shared/reasoning";
 import { levelDefaultReasoning } from "@shared/routingPolicy";
@@ -10,6 +10,7 @@ import { createPortal } from "react-dom";
 import { Button, IconButton, Input, SlotBadge, Switch, useRestLabel } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { fixedKeys } from "../design/core/fixedKeys";
+import { useRestLabelWith } from "../design/core/restLabel";
 import {
   alwaysUseBanner,
   chipDisplayParts,
@@ -48,8 +49,8 @@ const SLOT_HINT: Record<Slot, () => string> = {
 };
 
 /**
- * What an empty level's work does instead. Premium is the one that never
- * falls lower on its own: an ask for it waits until a premium model can
+ * What an empty level's work does instead. On demand is the one that never
+ * falls lower on its own: an ask for it waits until an on demand model can
  * serve it or the captain starts it lower (docs/architecture.md §6, "Degradation").
  */
 const EMPTY_HINT: Record<Slot, () => string> = {
@@ -125,6 +126,7 @@ const BOARD_HINT_ID = "models-board-hint";
 function PillName({
   words,
   note,
+  onKeyDown,
   ...props
 }: Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "aria-describedby" | "aria-description"> & {
   /** The pill's own words: its provider, and "new" on a new model. */
@@ -132,7 +134,7 @@ function PillName({
   note: string | undefined;
 }) {
   const wordsId = useId();
-  const rest = useRestLabel(note, { fact: true });
+  const rest = useRestLabelWith(note, { fact: true }, { onKeyDown });
   return (
     <>
       <button type="button" {...props} aria-describedby={`${wordsId} ${BOARD_HINT_ID}`} {...rest} />
@@ -159,6 +161,20 @@ function PillRemove({
 /** What a pill says on rest: a new model's note. */
 function pillNote(model: SlotModelView): string | undefined {
   return model.isNew ? newModelNote(model) : undefined;
+}
+
+/**
+ * The name on a model's pill, on the board `inside` sits in: the one in
+ * `level`'s lane while the model is still there, else its first pill, top
+ * to bottom. A model always has one, in a level or in Not in use.
+ */
+function pillName(inside: Element, key: string, level: LevelTarget | null): HTMLElement | null {
+  const board = inside.closest("[data-models-board]");
+  const name = `[data-model-row="${CSS.escape(key)}"] > .fm-models-chip-name`;
+  return (
+    (level && board?.querySelector<HTMLElement>(`[data-slot-group="${level}"] ${name}`)) ||
+    (board?.querySelector<HTMLElement>(name) ?? null)
+  );
 }
 
 function levelAt(x: number, y: number): LevelTarget | null {
@@ -189,7 +205,7 @@ export function ModelLevels({
   /** Resolves false when the write was refused, so a move stops after its first half. */
   onSetSlotMembership: (key: string, slot: Slot, on: boolean) => Promise<boolean>;
   onSetSpeed?: (key: string, speed: CrewSpeed) => Promise<boolean>;
-  onSetReasoning?: (key: string, slot: Slot, value: ReasoningChoice | null) => Promise<boolean>;
+  onSetReasoning?: (key: string, slot: Slot, value: ReasoningPick | null) => Promise<boolean>;
 }) {
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [addingTo, setAddingTo] = useState<Slot | null>(null);
@@ -208,8 +224,10 @@ export function ModelLevels({
   const selected = models.find((model) => offeringKey(model) === selectedKey);
   // A model chosen with the keyboard opens its levels with focus in them,
   // the keyboard's way to do what a drag does; Escape there goes back to the
-  // pill it came from (docs/keyboard.md, "Lists and Settings").
-  const opener = useRef<HTMLElement | null>(null);
+  // model's pill (docs/keyboard.md, "Lists and Settings"). The lane is kept,
+  // not the element: a level change that takes the model out of that lane
+  // draws its pill anew in another, and the old element is gone.
+  const openedFrom = useRef<LevelTarget | null>(null);
   const focusPanel = useRef(false);
   useEffect(() => {
     if (!focusPanel.current || !selectedKey) return;
@@ -288,6 +306,9 @@ export function ModelLevels({
     const onKey = (pressed: KeyboardEvent) => {
       if (!state.dragging || state.cancelled) return;
       if (pressed.key === "Escape") {
+        // Escape cancels the drag alone, not Settings around it.
+        pressed.stopPropagation();
+        pressed.preventDefault();
         state.cancelled = true;
         setDrag(null);
       } else if (pressed.key === "Alt") {
@@ -315,15 +336,17 @@ export function ModelLevels({
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onCancel);
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("keyup", onKey);
+      window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("keyup", onKey, true);
     };
     press.current = state;
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onCancel);
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("keyup", onKey);
+    // Capture: the app's own Escape listens on the window too, registered
+    // first, so only a capture listener hears the key before it.
+    window.addEventListener("keydown", onKey, true);
+    window.addEventListener("keyup", onKey, true);
   };
 
   const planOver = (target: LevelTarget): DropPlan | null =>
@@ -375,9 +398,17 @@ export function ModelLevels({
             if (suppressClick.current) return;
             const opening = selectedKey !== key;
             // A click the keyboard made (Enter or Space) has no pointer detail.
-            opener.current = event.currentTarget;
+            openedFrom.current = level;
             focusPanel.current = opening && event.detail === 0;
             setSelectedKey(opening ? key : null);
+          }}
+          onKeyDown={(event) => {
+            // Levels the pointer opened leave focus here, outside their
+            // panel, so the pill closes them before Settings hears Escape.
+            if (event.key !== "Escape" || selectedKey !== key || event.isPropagationStopped())
+              return;
+            event.stopPropagation();
+            setSelectedKey(null);
           }}
         >
           {face(model)}
@@ -506,12 +537,11 @@ export function ModelLevels({
           <fieldset
             id={`fm-slot-picker-${slot}`}
             aria-label={m.settingsLevelsPickerLabel({ level: levelList([slot]) })}
-            className="fm-subs-scroll"
             style={{
               border: 0,
               borderTop: "1px solid var(--line-1)",
               margin: 0,
-              padding: "var(--space-2) 0 0",
+              padding: 0,
               display: "flex",
               flexDirection: "column",
               gap: 4,
@@ -524,7 +554,13 @@ export function ModelLevels({
                 position: "sticky",
                 top: 0,
                 zIndex: 1,
-                background: "var(--bg-2)",
+                // The rows scroll under the field. Its band holds the space
+                // above it, since a sticky box stops below its scroller's
+                // padding, which left the rows showing there, and keeps the
+                // theme's solid fill where the see-through window makes
+                // --bg-2 55% (settingsScreen.css).
+                background: "var(--settings-solid-bg-2, var(--bg-2))",
+                paddingTop: "var(--space-2)",
                 paddingBottom: 4,
               }}
             >
@@ -573,7 +609,7 @@ export function ModelLevels({
           // Escape closes the levels alone, not Settings around them.
           event.stopPropagation();
           setSelectedKey(null);
-          if (opener.current?.isConnected) opener.current.focus();
+          pillName(event.currentTarget, key, openedFrom.current)?.focus();
         }}
       >
         <div className="fm-models-panel-head">

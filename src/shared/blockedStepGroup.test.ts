@@ -58,7 +58,7 @@ const project = { id: "p", counts: { waitingOnYou: 0 } } as unknown as ProjectVi
 const projectCount = (row: Row) => presentProjects([project], [row])[0]?.counts.waitingOnYou;
 
 describe("a blocked step is not waiting on you", () => {
-  it("lists in its own group, outside both counts, over every input", () => {
+  it("lists under Queued, outside both counts, over every input", () => {
     let blocked = 0;
     let waiting = 0;
     for (const row of inputs()) {
@@ -75,12 +75,10 @@ describe("a blocked step is not waiting on you", () => {
       const where = JSON.stringify(row);
       if (blockedStep) {
         blocked += 1;
-        expect(nowGroupOf(row), where).toBe("waitingOnWork");
+        expect(nowGroupOf(row), where).toBe("queued");
         expect(countedAs(row), where).not.toBe("waiting");
         expect(projectCount(row), where).toBe(0);
         expect(taskStatusOf(row as never).mark, where).toBe("queued");
-      } else {
-        expect(nowGroupOf(row), where).not.toBe("waitingOnWork");
       }
       if (waitsOnYou) {
         waiting += 1;

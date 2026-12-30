@@ -34,7 +34,11 @@ import { codingSpec } from "../../../tests/helpers/codingSession";
 import { crewmateToolDelegate } from "../../../tests/helpers/crewmateToolDelegate";
 import { firstmateTools } from "../../../tests/helpers/firstmateTools";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { readPagedTaskQuery } from "../../../tests/helpers/taskQueryText";
+import {
+  filledFields,
+  namedFields,
+  readPagedTaskQuery,
+} from "../../../tests/helpers/taskQueryText";
 import { crewmateSessionSpec } from "../orchestrator/crewSession";
 import { appPathsFor } from "../paths";
 import { createAppTools } from "../pi/appTools";
@@ -64,7 +68,7 @@ import {
 } from "./claudeSessionOptions";
 import { resetStoreLeasesForTest } from "./claudeStoreLease";
 import { claudeToolOf, claudeToolServer, claudeToolsOf, zodShapeOf } from "./claudeTaskTools";
-import { locateClaudeTranscript } from "./claudeTranscript";
+import { locateClaudeTranscriptAsync } from "./claudeTranscript";
 import { createClaudeSessionFactory } from "./session";
 
 /**
@@ -541,8 +545,8 @@ const EMIT_CARD_NESTED_CARRIERS: Record<string, string> = {
   "required_actions[].title": "target, title (imperative)",
   "required_actions[].consequence": "consequence, instructions (list)",
   "required_actions[].instructions": "consequence, instructions (list)",
-  "required_actions[].criterion": "criterion, prerequisites (task IDs)",
-  "required_actions[].prerequisites": "criterion, prerequisites (task IDs)",
+  "required_actions[].criterion": "criterion, prerequisites (task keys",
+  "required_actions[].prerequisites": "criterion, prerequisites (task keys",
   "required_actions[].completion":
     "completion (manual with label, device-version with deviceId and minVersion, or terminal)",
   "required_actions[].completion<manual>.label": "manual with label",
@@ -741,7 +745,7 @@ describe("what the Claude client adds to the Firstmate seat", () => {
       await session.closed();
       expect(quietCalls, "the quiet run reached the client").toBe(0);
 
-      const transcript = locateClaudeTranscript({
+      const transcript = await locateClaudeTranscriptAsync({
         configDir: b.configDir,
         cwd: b.cwd,
         sessionId: session.sessionId,
@@ -845,10 +849,8 @@ describe("the accepted plan through the real Claude client", () => {
           const continuing = open.findLast((page) => !finished.has(page.field));
           if (continuing?.nextOffset)
             return { field: continuing.field, offset: continuing.nextOffset };
-          const omitted = parseTasksQueryText(index).omitted.find(
-            (item) => !finished.has(item.field),
-          );
-          return omitted ? { field: omitted.field, offset: 1 } : undefined;
+          const field = namedFields(index).find((name) => !finished.has(name));
+          return field ? { field, offset: 1 } : undefined;
         };
         api.answer((request, res) => {
           if (!answersTool(request)) return answerTool(request, res, "tasks", { key });
@@ -881,7 +883,7 @@ describe("the accepted plan through the real Claude client", () => {
             : content?.map((block: { text?: string }) => block.text ?? "").join("\n");
         expect(served.length).toBeGreaterThan(0);
         expect(text).toBe(served.at(-1));
-        if (captured) expect(readPagedTaskQuery(served)).toEqual(captured);
+        if (captured) expect(readPagedTaskQuery(served)).toEqual(captured.map(filledFields));
         else {
           const native = readSession(session.recordPath()!)
             .entries.filter((entry) => entry.type === "message")

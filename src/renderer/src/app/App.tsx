@@ -1,12 +1,16 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { guardStrayFileDrops } from "../attachments/strayDrops";
+import { followSharedCall } from "../call/callController";
 import { closeCardFind, useCardFind } from "../cards/cardFind";
 import { markShellPainted } from "../design/reveals";
 import { CommandStoppedNotice } from "../devices/CommandStopped";
 import { ViewPill } from "../devices/RemoteControl";
 import { PanelDrafts } from "../personal/PanelDrafts";
 import { closePanelFile, PanelFileViewer } from "../personal/PanelFileViewer";
+import { PhoneShell } from "../phone/PhoneShell";
+import { usePhoneLayout } from "../phone/phoneLayout";
 import { guardFrameActivation } from "../plugins/frames/frameActivation";
+import { guardFrameEntry } from "../plugins/frames/frameEntry";
 import { giveHandedFocusBack, guardFrameFocus } from "../plugins/frames/frameFocus";
 import { placeSidePanels, pluginHost, useContributions } from "../plugins/host";
 import { PanelRemoveBar } from "../plugins/PanelRemoveBar";
@@ -15,13 +19,14 @@ import { Rail } from "../plugins/Rail";
 import { useRailLayout } from "../plugins/railStore";
 import { SettingsScreen } from "../settings/SettingsScreen";
 import { CommandSearch } from "./CommandSearch";
-import { ControlOffTakeOver } from "./ControlOffTakeOver";
+import { SettingsSaveNotice } from "./ComposerNotice";
+import { ControlOffNotes } from "./ControlOffNotes";
 import { cardReadyForCommands, cardStage } from "./cardStage";
 import { followDictationKey } from "./dictationKey";
 import { focusLanding } from "./focusLanding";
 import { guardLostFocus } from "./focusRecovery";
 import { HomeMate } from "./HomeMate";
-import { HomePrompt } from "./HomePrompt";
+import { HomePrompt, PROMPT_WIDTH } from "./HomePrompt";
 import { HomeScreen } from "./HomeScreen";
 import { guardHeldPresses } from "./heldKeys";
 import { KeyReminder } from "./KeyReminder";
@@ -36,6 +41,7 @@ import {
 import { applyTheme } from "./preferences";
 import { projectFocus } from "./projectFocus";
 import { followShellCommands } from "./shellCommands";
+import { foldRails } from "./shellLayout";
 import {
   conversationShown,
   isHeldEntry,
@@ -60,8 +66,10 @@ export function App() {
       landing.stop();
     };
   }, []);
+  // Before guardFrameEntry, which lets go of the frame this one gives focus back to.
   useEffect(() => guardFrameFocus(), []);
   useEffect(() => guardFrameActivation(), []);
+  useEffect(() => guardFrameEntry(), []);
   useEffect(() => guardHeldPresses(), []);
   useEffect(() => followShellCommands(), []);
   useEffect(() => followNotTypingKeys(), []);
@@ -87,6 +95,8 @@ export function App() {
   }, [theme]);
 
   useEffect(() => followDictationKey(), []);
+  // A call the card overlay holds shows here too, and its Mute and End reach it.
+  useEffect(() => followSharedCall(), []);
 
   // Escape closes the one topmost thing that is open (docs/keyboard.md).
   useEffect(() => {
@@ -229,6 +239,21 @@ export function App() {
     }
   }, [view]);
 
+  // The last request to focus the main message that was answered. HomePrompt
+  // unmounts while Settings is open, so a count of its own would start over
+  // and answer an old request again on the way back. A request made while
+  // Settings stays open is spent at once; one that also goes home, as Go to
+  // the main message does, is left for the HomePrompt it mounts.
+  const focusHandled = useRef(0);
+  useEffect(
+    () =>
+      useShellStore.subscribe((s) => {
+        if (s.view !== "home") focusHandled.current = s.focusRequest;
+      }),
+    [],
+  );
+
+  const phone = usePhoneLayout();
   const home = view === "home";
   // A window whose Can control is off shows none of the first mate's
   // board, cached cards included, only the note saying why
@@ -240,11 +265,20 @@ export function App() {
   useEffect(() => {
     if (controlOff) closePanelFile();
   }, [controlOff]);
+  // Settings folds the rails away rather than ending them, so every panel's
+  // page runs on behind it and comes back as it was (outside request #2080).
+  // Before paint, so Settings never draws a frame with the rails beside it.
+  const away = view === "settings";
+  useLayoutEffect(() => {
+    foldRails("settings", away);
+    return () => foldRails("settings", false);
+  }, [away]);
 
   // The home shell (D5): two dock rails frame a STAGE that holds the fixed
   // geometry. An empty rail is zero-width (design/styles.css), so with both
   // empty the stage is the whole window and nothing below moves. The rails
-  // are home-only in v1; Settings keeps its own centred composition. The
+  // show on Home only; Settings keeps its own centred composition, with the
+  // rails folded away out of reach and their pages kept (`away`). The
   // activity feed is a panel on the left rail (phase 2, the built-in
   // plugin) - FYI lives in the feed (captain refinement 4a),
   // and the feed shows whenever it has lines, so an answered turn with zero
@@ -252,9 +286,9 @@ export function App() {
   return (
     <div
       inert={stopped}
+      className={phone ? "phone-shell" : undefined}
       style={{
-        position: "absolute",
-        inset: 0,
+        ...(phone ? {} : { position: "absolute", inset: 0 }),
         // The body paints the material tint or the void (design/styles.css); the
         // root stays clear so the window shows through it exactly once.
         background: "transparent",
@@ -266,63 +300,69 @@ export function App() {
       <CommandStoppedNotice />
       {/* Another device waits for a yes at this computer (docs/managed-policy.md). */}
       <LocalYesSheet />
-      {home && <HomeMate />}
-      <div
-        data-rail-row=""
-        style={{
-          position: "absolute",
-          inset: 0,
-          display: "flex",
-          alignItems: "stretch",
-          pointerEvents: "none",
-        }}
-      >
-        {board && <Rail side="left" panels={rails.left} theme={theme} />}
+      {/* A card's Share panel, over the whole window (docs/card-links.md). */}
+      {phone ? <PhoneShell focusHandled={focusHandled} /> : home && <HomeMate />}
+      {!phone && (
         <div
-          data-stage=""
-          tabIndex={-1}
+          data-rail-row=""
           style={{
-            position: "relative",
-            flex: 1,
-            minWidth: 0,
-            // Stage-relative sizes (cqw) for anything that must not assume
-            // the stage is the window. Clicks pass through to the mate
-            // behind; cards and Settings opt back in.
-            containerType: "inline-size",
-            pointerEvents: home ? "none" : "auto",
+            position: "absolute",
+            inset: 0,
+            display: "flex",
+            alignItems: "stretch",
+            pointerEvents: "none",
           }}
         >
-          {board && <HomeScreen />}
-          {view === "settings" && <SettingsScreen />}
+          {!controlOff && <Rail side="left" panels={rails.left} theme={theme} away={away} />}
+          <div
+            data-stage=""
+            tabIndex={-1}
+            style={{
+              position: "relative",
+              flex: 1,
+              minWidth: 0,
+              // Stage-relative sizes (cqw) for anything that must not assume
+              // the stage is the window. Clicks pass through to the mate
+              // behind; cards and Settings opt back in.
+              containerType: "inline-size",
+              pointerEvents: home ? "none" : "auto",
+            }}
+          >
+            {board && <HomeScreen />}
+            {view === "settings" && <SettingsScreen />}
+          </div>
+          {!controlOff && <Rail side="right" panels={rails.right} theme={theme} away={away} />}
         </div>
-        {board && <Rail side="right" panels={rails.right} theme={theme} />}
-      </div>
+      )}
       {/* The panels crewmates are building, out of sight (docs/personal-panels.md, "Built apart"). */}
-      {board && <PanelDrafts />}
-      {board && <HomePrompt />}
-      {board && <PanelRemoveBar />}
+      {!controlOff && <PanelDrafts />}
+      {!phone && board && <HomePrompt focusHandled={focusHandled} />}
+      {!phone && board && <PanelRemoveBar />}
       {/* Above the rails, the cards and the input: a Tasks row's summary, or a
           task key's - in Settings too, where its keys rest the same way. */}
       {/* Crewmate summaries use this level only when the rails leave no clear place. */}
       <div data-summary-overlay-root="" />
       <PeekSummary />
       {/* Why changes are off on the Mac this one controls (docs/view.md). */}
-      {home && <ViewPill />}
-      {home && controlOff && <ControlOffTakeOver />}
-      <TopBar
-        view={view}
-        onSettings={() => setView("settings")}
-        onBack={() => setView("home")}
-        backButtonRef={backButtonRef}
-      />
+      {!phone && home && <ViewPill />}
+      {home && controlOff && <ControlOffNotes />}
+      {!phone && (
+        <TopBar
+          view={view}
+          onSettings={() => setView("settings")}
+          onBack={() => setView("home")}
+          backButtonRef={backButtonRef}
+        />
+      )}
+      {!phone && view === "settings" && <SettingsSaveNotice width={PROMPT_WIDTH} />}
       {/* The key a mouse click's command has, home or Settings, under the next keys. */}
-      <KeyReminder />
+      {!phone && <KeyReminder />}
       {/* The keys that may finish a two-key shortcut, home or Settings, under search. */}
-      <NextKeysHint />
+      {!phone && <NextKeysHint />}
       {/* A file a panel's server kept, over the window on the captain's press in that panel. */}
       {!controlOff && <PanelFileViewer />}
       {/* Over everything, home or Settings: the window's commands by name. */}
-      <CommandSearch />
+      {!phone && <CommandSearch />}
     </div>
   );
 }

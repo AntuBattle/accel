@@ -15,7 +15,7 @@ import { noteMountSnapshot } from "../plugins/panelMounts";
 import { panelRail } from "../plugins/panelRail";
 import { createPanelSource } from "../plugins/panelSource";
 import { railRefusals, refusalWords } from "../plugins/railRefusals";
-import { onResync } from "../plugins/reads/resync";
+import { windowReads } from "../plugins/reads/oneTime";
 import {
   FramedPanelBody,
   type FramedPanelContent,
@@ -31,7 +31,8 @@ import { panelDrafts } from "./PanelDrafts";
  * the built-in UI and any third-party plugin use: `registerPlugin` with a
  * manifest and a Tier-1 side-panel binding. Nothing about the rails learns
  * a new concept - a personal panel is a side-panel contribution that names
- * no maker, since it is the captain's own.
+ * no maker, since it is the captain's own, and so is one added from a folder
+ * whose manifest names none.
  *
  * The snapshot is the whole truth: a new extension registers, one that is
  * gone unregisters, one whose manifest data moved (title, placement, order,
@@ -46,7 +47,7 @@ import { panelDrafts } from "./PanelDrafts";
  *
  * One snapshot carries both sources (one plugin vehicle, Phase A item 5):
  * the captain's own panels register as `personal-<id>` and name no maker,
- * the ones he added as `installed-<id>` and read the plugin's own name.
+ * the ones he added as `installed-<id>` and read the maker each names, if any.
  * Both register through the same door with the grants they are served, and
  * neither's code runs in this window: each body is a frame in the frame
  * realm (./FramedPanelBody.tsx), served exactly those grants (INF-2205
@@ -152,12 +153,13 @@ export class PersonalPlugins {
 
   private mount(view: PersonalExtensionView): Mounted | null {
     const installed = view.source === "installed";
+    const maker = installed ? view.by : null;
     const frame = createPanelSource<FramedPanelContent>(null);
     const pinned = createPanelSource<FramedPanelContent>(null);
     const running = createPanelSource<boolean>(false);
     const manifest = parsePluginManifest({
       id: `${installed ? INSTALLED_PLUGIN_PREFIX : PERSONAL_PLUGIN_PREFIX}${view.id}`,
-      name: installed ? (view.by ?? view.id) : PERSONAL_ATTRIBUTION,
+      name: maker ?? PERSONAL_ATTRIBUTION,
       version: "1.0.0",
       contributes: {
         sidePanels: [
@@ -200,14 +202,15 @@ export class PersonalPlugins {
                 ? { runbook: true as const }
                 : {
                     removal: {
-                      maker: installed ? (view.by ?? null) : null,
+                      maker,
+                      source: view.source,
                       ...(view.sharedData ? { sharedData: true as const } : {}),
                     },
                   }),
             }),
           },
         },
-        installed ? {} : { unattributed: true },
+        maker === null ? { unattributed: true } : {},
       );
     } catch (error) {
       // i18n-exempt: not shown (console text)
@@ -241,7 +244,8 @@ export class PersonalPlugins {
 
 /**
  * Starts the reconciler against the app: the boot snapshot, then every
- * push. `booted` runs once the boot snapshot's panels are registered (or it
+ * push, and the list again on each resync and each return of the window's
+ * link. `booted` runs once the boot snapshot's panels are registered (or it
  * could not be read), for what should take a rail's place only after them.
  * Returns the stop function.
  */
@@ -274,19 +278,13 @@ export function startPersonalPlugins(
       // The push will bring the first snapshot the core sends.
       boot();
     });
-  // A window that missed the first mate's pushes reads its panels again
-  // (docs/view.md, "Panels in every window"): one on another computer whose
-  // first mate was out of reach, or restarted, when it asked.
-  const offResync = onResync(() => {
-    void api
-      .list()
-      .then(apply)
-      .catch(() => {});
-  });
+  const offReach = windowReads.follow((round) =>
+    round.ask("inf:plugins:personal:list", [], () => api.list()).then(apply),
+  );
   return () => {
     stopped = true;
     off();
-    offResync();
+    offReach();
     plugins.clear();
     noteMountSnapshot({ extensions: [] });
   };

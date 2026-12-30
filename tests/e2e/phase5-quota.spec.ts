@@ -9,6 +9,7 @@ import { seedAccountAuth, seedAccountRegistry, seedAccountStore } from "./accoun
 import { expectClaudeConnected, launchSignedInClaude } from "./claudeAccount";
 import type { LaunchedApp } from "./launch";
 import { writeMockClaudeClient } from "./mockClaudeClient";
+import { writeMockCodexClient } from "./mockCodexClient";
 import {
   alwaysUseSwitch,
   levelLane,
@@ -22,6 +23,7 @@ import { type QuotaFixtureSnapshot, seedQuotaFixture } from "./quotaFixtures";
 import { RETIRED_CURSOR_AUTH, seedRetiredCursorStore } from "./savedDataFixtures";
 import { settingsSection } from "./settings";
 import { starterFor } from "./starters";
+import { pressKey } from "./windowKeys";
 
 /**
  * Phase 5 seams (docs/architecture.md §17 + the account broker): the
@@ -297,12 +299,19 @@ test.beforeAll(async () => {
   const userDataDir = scratchDir("infinitary-e2e-");
   seedAccounts(userDataDir);
   const claudeClient = writeMockClaudeClient(scratchDir("infinitary-claude-stub-"));
+  // A missing Codex would offer installation alongside the connected subscriptions.
+  const codex = writeMockCodexClient(join(userDataDir, "codex-client"), {
+    accountId: CODEX_PERSONAL,
+    available: 0,
+    credits: [],
+  });
   launched = await launchSignedInClaude(CLAUDE_PERSONAL, {
     withMockProvider: true,
     userDataDir,
     env: {
       INFINITARY_QUOTA_FIXTURE_DIR: fixtureDir,
       INFINITARY_CLAUDE_CLI: claudeClient,
+      INFINITARY_CODEX_CLI: codex.path,
     },
   });
   // The flagship pin is a persisted setting; mark Personal as Firstmate's.
@@ -413,6 +422,17 @@ test("the account pin toggles and persists", async () => {
   await page.keyboard.press("Escape");
 });
 
+/**
+ * Leaves Settings with Escape pressed on its Intelligence tab. A bare press
+ * goes wherever focus fell after the last save: while it sits in a model's
+ * levels, that Escape closes the levels alone and Settings stays open
+ * (docs/keyboard.md, "Lists and Settings", the models board).
+ */
+async function leaveSettingsByKey(page: Page) {
+  await pressKey(page.getByRole("tab", { name: "Intelligence" }), "Escape");
+  await expect(page.getByRole("button", { name: "Settings" })).toBeVisible();
+}
+
 async function openModels(page: Page) {
   const models = modelsSection(page);
   const head = models.getByRole("button", { name: /^Models/ });
@@ -459,7 +479,7 @@ test("model rows are one per offering and pins persist", async () => {
   const panel = await openModelPanel(page, levelLane(models, "off"), label);
   await alwaysUseSwitch(panel, label).click();
   await expect(page.getByRole("button", { name: pinned, exact: true })).toHaveCount(1);
-  await page.keyboard.press("Escape");
+  await leaveSettingsByKey(page);
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("tab", { name: "Intelligence" }).click();
   const reopened = await openModels(page);
@@ -485,7 +505,7 @@ test("slot membership and off persist across a settings round-trip", async () =>
   await setLevelInPanel(panel, label, "medium", true);
   await expect(nameIn("medium")).toBeVisible();
   await expect(rowIn("off")).toHaveCount(0);
-  await page.keyboard.press("Escape");
+  await leaveSettingsByKey(page);
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("tab", { name: "Intelligence" }).click();
   const reopened = await openModels(page);
@@ -506,7 +526,7 @@ test("Intelligence explains automatic model selection instead of offering a swit
   const { page } = launched;
   await expect(page.locator('[data-setting="dynamic-routing"]')).toHaveCount(0);
   await expect(modelsSection(page).locator("[data-crew-model-choice]")).toBeVisible();
-  await page.keyboard.press("Escape");
+  await leaveSettingsByKey(page);
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("tab", { name: "Intelligence" }).click();
   await expect(modelsSection(page).locator("[data-crew-model-choice]")).toBeVisible();

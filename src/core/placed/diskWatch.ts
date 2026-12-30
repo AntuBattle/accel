@@ -1,4 +1,4 @@
-import type { DiskReceipt, DiskResources } from "@shared/diskResources";
+import { type DiskReceipt, type DiskResources, diskNameSchema } from "@shared/diskResources";
 import { DiskDiagnosis, type DiskProcessSource } from "./diskDiagnosis";
 import type { DiskTaskFolders } from "./diskFolders";
 import type { DiskPauses } from "./diskPauses";
@@ -16,6 +16,8 @@ export type DiskWatchOptions = {
   discovery?: DiskDiscovery | undefined;
   tasks: () => readonly DiskTaskFolders[];
   pauses?: DiskPauses;
+  /** A development run's stand-in free space for every volume (`StandIns.diskFreeBytes`). */
+  freeBytes?: number | undefined;
 };
 
 /** One computer's disk history; volume identities are scoped to this sampler lifetime. */
@@ -40,8 +42,19 @@ export class DiskWatch {
     this.reader = new DiskVolumeReader(options.discovery);
   }
 
-  space(tasks: readonly DiskTaskFolders[]): Promise<VolumeRead> {
-    return this.reader.read(diskPaths(this.options.roots, tasks));
+  async space(tasks: readonly DiskTaskFolders[]): Promise<VolumeRead> {
+    const read = await this.reader.read(diskPaths(this.options.roots, tasks));
+    const freeBytes = this.options.freeBytes;
+    if (freeBytes === undefined) return read;
+    // A reading never has more free than total space, as the probe refuses one that does.
+    return {
+      ...read,
+      volumes: read.volumes.map((volume) => ({
+        ...volume,
+        freeBytes,
+        totalBytes: Math.max(volume.totalBytes, freeBytes),
+      })),
+    };
   }
 
   acknowledge({ through, volumes, pauses }: DiskReceipt): void {
@@ -87,7 +100,19 @@ export class DiskWatch {
       }
     }
     const mounted = incomplete ? new Map(this.mountedByDevice) : new Map<bigint, string>();
+    // The first folder on a volume may be app data even when a working copy shares it.
+    const work = new Set(
+      space.placed?.flatMap(({ location, mountIdentity }) =>
+        location.kind === "task-root" && location.root === "working-copy" ? [mountIdentity] : [],
+      ),
+    );
     const reading = fresh.map((space) => {
+      const label = space.diskName;
+      const panelDisk =
+        label?.kind === "startup" ||
+        (label && work.has(space.mountIdentity) && diskNameSchema.safeParse(label.name).success)
+          ? label
+          : undefined;
       const { device, freeBytes, totalBytes, location, mountIdentity, volumeIdentity } = space;
       if (this.mountedByDevice.get(device) !== mountIdentity) this.diagnosis.forget(device);
       mounted.set(device, mountIdentity);
@@ -120,6 +145,7 @@ export class DiskWatch {
         location,
         volumeIdentity,
         needsBaseline,
+        ...(panelDisk ? { panelDisk } : {}),
         present: true,
         episode,
       };

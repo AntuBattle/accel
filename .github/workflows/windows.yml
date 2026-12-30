@@ -53,6 +53,11 @@ on:
         required: false
         type: string
         default: ''
+      priority:
+        description: The requesting task's priority, whose queue the fresh Windows 11 jobs wait in; normal is the ordinary queue (docs/testing.md, "A check's place in line")
+        type: choice
+        options: [urgent, high, normal, low]
+        default: normal
   workflow_call:
     inputs:
       trigger:
@@ -82,6 +87,11 @@ on:
         required: false
         type: string
         default: '1'
+      tests:
+        description: The Windows-only test files to run, separated by spaces; set, the run builds and installs nothing and its tests job runs only these (a pushed branch's check, ci.yml's windows-tests)
+        required: false
+        type: string
+        default: ''
     outputs:
       sums:
         description: >-
@@ -89,6 +99,9 @@ on:
           which a release's upload job checks its own download of the
           windows-installer artifact against
         value: ${{ jobs.build.outputs.sums }}
+      artifact_id:
+        description: The id of the installer artifact this run built, which a release's upload job fetches it by
+        value: ${{ jobs.build.outputs.artifact_id }}
 
 concurrency:
   group: windows-${{ github.workflow == 'windows' && (inputs.ref || github.ref) || github.run_id }}
@@ -121,6 +134,9 @@ env:
 
 jobs:
   build:
+    # A run naming its tests builds nothing, so the jobs that need the
+    # installer skip with it.
+    if: ${{ !inputs.tests }}
     name: ${{ format('{0} · Build the Windows installer', (inputs.trigger || 'Manual request')) }}
     # The unsigned installer reads no secret, so it builds on GitHub's hosted
     # Windows, which costs nothing a minute in a public project and leaves the
@@ -163,11 +179,13 @@ jobs:
       round_count: ${{ steps.rounds.outputs.count }}
       # Carried here so a release's upload never trusts a list from the same download.
       sums: ${{ steps.installer.outputs.sums || steps.kept.outputs.sums }}
+      artifact_id: ${{ steps.installer-upload.outputs.artifact-id }}
     defaults:
       run:
         shell: bash
     steps:
-      - name: Git Bash for the job's own steps
+      - &job-git
+        name: Git Bash for the job's own steps
         shell: pwsh
         run: |
           $archive = Join-Path $env:RUNNER_TEMP 'PortableGit.7z.exe'
@@ -187,7 +205,8 @@ jobs:
       # the build. The same step opens each by-hand path that checks out a
       # named version; tests/requested-version.test.ts holds them equal and
       # runs it.
-      - name: Check a branch of this project holds the requested version
+      - &requested-version
+        name: Check a branch of this project holds the requested version
         if: github.event_name == 'workflow_dispatch' && github.workflow == 'windows'
         env:
           VERSION: ${{ inputs.ref }}
@@ -294,6 +313,7 @@ jobs:
             .github/actions/pnpm/
             .github/actions/electron-download/
             .github/actions/electron-builder-tools/
+            .github/windows-tests/
             scripts/fetch-without-credential.sh
       - name: Wait until GitHub takes the job's token
         if: ${{ !cancelled() && steps.tooling.outcome == 'failure' }}
@@ -308,8 +328,10 @@ jobs:
       # every other job takes them (docs/testing.md, "pnpm's own download",
       # "Downloads from GitHub's release server"); the portable Git's bash
       # runs their shell steps.
-      - uses: ./.release-tooling/.github/actions/pnpm
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - &pnpm
+        uses: ./.release-tooling/.github/actions/pnpm
+      - &node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
       # A request naming its journeys checks only those, before anything is
@@ -351,6 +373,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
         if: ${{ !steps.reuse.outputs.run }}
         timeout-minutes: 20
+        env:
+          INFINITARY_PHONE_FILES: skip
       # The update check's test versions read their releases from the clean
       # machine's own feed; nothing this run builds then is published.
       - name: Point the test versions at the clean machine's feed
@@ -360,45 +384,6 @@ jobs:
         if: ${{ !steps.reuse.outputs.run }}
         env:
           INFINITARY_RELEASE_VERSION: ${{ inputs.version }}
-      # The administrator policy reader against Windows' own registry, reg.exe
-      # and PowerShell (docs/managed-policy.md, "Sources"), here because this
-      # is the one job that runs the project on Windows whenever a batch
-      # touches the reader; it writes only throwaway keys under the runner
-      # account's own hive and deletes them.
-      - name: Read a policy from the real registry
-        if: ${{ !steps.reuse.outputs.run }}
-        run: pnpm exec vitest run src/core/policy/readPolicy.registry.integration.test.ts
-      # A terminal step's PowerShell wrapper under the real Windows PowerShell
-      # (docs/required-actions.md, "A step that runs in your terminal"): what
-      # it shows before Return is what runs, in any language. It writes only
-      # throwaway folders under the runner account's temporary folder.
-      - name: Run a terminal step's wrapper in Windows PowerShell
-        if: ${{ !steps.reuse.outputs.run }}
-        run: pnpm exec vitest run src/core/terminalStep/wrapper.integration.test.ts
-      # A hook's line under the real cmd.exe (docs/hooks.md, "Where it runs"):
-      # one whose program is missing stops the call, as sh's exit 127 does,
-      # though cmd.exe answers it with exit 1. It writes only throwaway files
-      # under the runner account's temporary folder.
-      - name: Run a hook whose program is missing under cmd.exe
-        if: ${{ !steps.reuse.outputs.run }}
-        run: pnpm exec vitest run src/core/hooks/hookRunner.integration.test.ts
-      # An MCP server's Runs as a person on Windows writes it
-      # (docs/integrations.md, "MCP servers"): Windows paths with or without
-      # quotes, node by name and a batch file through PATHEXT start a
-      # stand-in server, and a script with no #! line is refused before
-      # Windows would ask which app opens it. It writes only throwaway files
-      # under the runner account's temporary folder.
-      - name: Start MCP servers from Runs as written on Windows
-        if: ${{ !steps.reuse.outputs.run }}
-        run: pnpm exec vitest run src/core/integrations/providers/mcp/windowsRuns.integration.test.ts
-      # A Windows PC's own copy (docs/helper.md, "A Windows PC's own copy"):
-      # the update's PowerShell watcher in every order of the trial's actors,
-      # a copy unpacked by Windows' own tar.exe into an owner-only folder, and
-      # a script started outside the program that asked. It writes only
-      # throwaway folders under the runner account's temporary folder.
-      - name: Keep a Windows PC's own copy under the real Windows
-        if: ${{ !steps.reuse.outputs.run }}
-        run: pnpm exec vitest run src/core/helper/updateTrial.windows.integration.test.ts
       # A release packages the notes job's verified catalog and its hero
       # pictures, as its Mac build and Linux packages do, never the
       # development placeholder `pnpm build` leaves, which the installed app
@@ -587,7 +572,8 @@ jobs:
       # A request's installers under the key of what they are built from, so
       # a later run with the same inputs finds them; a release's and a
       # batch's installer under its plain name.
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - id: installer-upload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: ${{ !steps.reuse.outputs.run }}
         with:
           name: ${{ inputs.update_check && format('windows-update-installers-{0}', steps.reuse.outputs.key) || steps.reuse.outputs.key && format('windows-installer-{0}', steps.reuse.outputs.key) || 'windows-installer' }}
@@ -597,11 +583,137 @@ jobs:
           compression-level: 0
           retention-days: ${{ (inputs.version || inputs.update_check) && 3 || 1 }}
 
+  # The Windows-only tests, in a job of their own beside the build on the same
+  # Windows, so the fresh Windows 11 check, which needs only the installer,
+  # starts once the installer is built instead of after these tests too. A
+  # failed test still fails this workflow, and so its caller's Windows check.
+  tests:
+    name: ${{ format('{0} · Run the Windows-only tests', (inputs.trigger || 'Manual request')) }}
+    runs-on: ${{ inputs.hosted && 'windows-2025' || vars.WINDOWS_RUNNER || 'windows-2025' }}
+    timeout-minutes: 30
+    # The batch's and the cut's stop's group for this job, as the build's.
+    concurrency:
+      group: ${{ format('batch-stop-{0}-{1}-windows-tests', github.run_id, github.run_attempt) }}
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - *job-git
+      - *requested-version
+      - id: checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        continue-on-error: true
+        with: *build-checkout
+      - name: Wait until GitHub takes the job's token
+        if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: *wait-for-token
+      - name: Check out again
+        if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: *build-checkout
+      - id: tooling
+        name: Check out the workflow's own actions
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        continue-on-error: true
+        with: *build-tooling
+      - name: Wait until GitHub takes the job's token
+        if: ${{ !cancelled() && steps.tooling.outcome == 'failure' }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: *wait-for-token
+      - name: Check out the workflow's own actions again
+        if: ${{ !cancelled() && steps.tooling.outcome == 'failure' }}
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: *build-tooling
+      - *pnpm
+      - *node
+      - uses: ./.release-tooling/.github/actions/electron-download
+      - run: pnpm install --frozen-lockfile
+        timeout-minutes: 20
+      # One entry per file in .github/windows-tests/, so two changes that each
+      # add a Windows test never edit the same lines: its name, the test file
+      # it runs and why it runs here. The list is the workflow's own version's,
+      # not the checked-out source's, so a release from an older commit reads
+      # it too. Each runs alone, in the order of the file names, and the first
+      # failure ends the step.
+      - name: Run each Windows-only test
+        if: ${{ !inputs.tests }}
+        run: |
+          shopt -s nullglob
+          entries=(.release-tooling/.github/windows-tests/*.yml)
+          if [ ${#entries[@]} -eq 0 ]; then echo "::error::no entries in .github/windows-tests/"; exit 1; fi
+          for entry in "${entries[@]}"; do
+            name=$(sed -n 's/^name: //p' "$entry" | tr -d '\r')
+            file=$(sed -n 's/^test: //p' "$entry" | tr -d '\r')
+            if [ -z "$name" ] || [ -z "$file" ]; then echo "::error::$entry needs a name: line and a test: line"; exit 1; fi
+            echo "::group::$name ($file)"
+            failed=0
+            pnpm exec vitest run "$file" || failed=1
+            echo "::endgroup::"
+            if [ "$failed" = 1 ]; then echo "::error::$name failed ($file)"; exit 1; fi
+          done
+      # A pushed branch's check names the Windows-only tests its change
+      # reaches (scripts/unit-repeats.ts --windows), each run alone as the
+      # step above runs its entries, and every one runs though another failed.
+      - name: Run the Windows-only tests the change reaches
+        if: ${{ inputs.tests != '' }}
+        env:
+          TESTS: ${{ inputs.tests }}
+        run: |
+          failed=0
+          for file in $TESTS; do
+            echo "::group::$file"
+            pnpm exec vitest run "$file" || failed=1
+            echo "::endgroup::"
+          done
+          exit "$failed"
+
+  wait-for-batch:
+    name: ${{ format('{0} · Wait for Windows 11 places (Linux)', (inputs.trigger || 'Manual request')) }}
+    needs: build
+    if: ${{ github.event_name == 'workflow_dispatch' && github.workflow == 'windows' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    continue-on-error: true
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - id: checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        continue-on-error: true
+        with: &wait-checkout
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/windows-batch-priority.mjs
+            scripts/batch-pull.mjs
+      - name: Wait until GitHub takes the job's token
+        if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: *wait-for-token
+      - name: Check out again once GitHub takes the token
+        if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: *wait-checkout
+      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        with:
+          script: |
+            const { pathToFileURL } = require('node:url');
+            const { waitForBatchWindows } = await import(pathToFileURL(`${process.env.GITHUB_WORKSPACE}/scripts/windows-batch-priority.mjs`).href);
+            await waitForBatchWindows({ github, context, core });
+
   check:
     name: ${{ format('{0} · {1} (fresh Windows 11{2})', (inputs.trigger || 'Manual request'), (matrix.journey == 'card-overlay-windows' && 'Show the card overlay over a game' || 'Install and run the Windows app'), (needs.build.outputs.round_count != '1' && format('; round {0} of {1}', matrix.round, needs.build.outputs.round_count) || '')) }}
-    needs: build
+    needs: [build, wait-for-batch]
+    # A skipped or failed wait must not suppress a check on a good installer.
     # The PC's clean machine never takes a hosted run's installer.
-    if: ${{ !inputs.hosted && !inputs.update_check }}
+    if: ${{ !cancelled() && needs.build.result == 'success' && !inputs.hosted && !inputs.update_check }}
     # One virtual machine per journey and round, side by side on the one
     # installer, so the installed app's journey and the card overlay's run at
     # once on the PC's two Windows 11 places rather than one after the other;
@@ -616,11 +728,13 @@ jobs:
     # desktop, no Git installed, removed when the job ends (docs/windows.md,
     # "The checks"). The caller's queue picks the label: the PC's placement
     # service starts a release's first, then a merge batch's, then every
-    # other run's. Each queue needs a label of its own, since among jobs that
-    # share one label GitHub hands a new runner the oldest job, whichever job
-    # the service started it for.
-    runs-on: ${{ vars.WINDOWS_CLEAN_RUNNER || (inputs.queue == 'release' && 'shell-pc-win11-release') || (inputs.queue == 'batch' && 'shell-pc-win11-batch') || 'shell-pc-win11' }}
-    # The installer journey's 45 minutes, or the card overlay's 20 after its
+    # other run's, by the priority a request names: MAC_QUEUES names a queue
+    # for urgent, high and low, and any other run takes the ordinary one.
+    # Each queue needs a label of its own, since among jobs that share one
+    # label GitHub hands a new runner a job of its own choosing, whichever
+    # job the service started it for.
+    runs-on: ${{ vars.WINDOWS_CLEAN_RUNNER || (inputs.queue == 'release' && 'shell-pc-win11-release') || (inputs.queue == 'batch' && 'shell-pc-win11-batch') || fromJSON(vars.MAC_QUEUES || '{}')[format('windows_11_{0}', inputs.priority)] || 'shell-pc-win11' }}
+    # The installer journey's 62 minutes, or the card overlay's 20 after its
     # own install, with room.
     timeout-minutes: 80
     # Reads the installer from the run that keeps it, which for a request
@@ -735,6 +849,14 @@ jobs:
           # and a release's check always does.
           run-id: ${{ needs.build.outputs.installer_run }}
           github-token: ${{ needs.build.outputs.installer_run != github.run_id && github.token || '' }}
+      # The install opens the app on this person's own data folder, and its
+      # update check reads the real release source, so today's active mark
+      # goes there first: the check never counts as a Windows copy in use
+      # (docs/sharing.md, "The update check's active mark").
+      - name: Mark today in the app's data folder
+        run: |
+          node tests/helpers/activeMark.ts (Join-Path $env:APPDATA 'infinitary')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       # Against the build job's own output, never only the artifact's list,
       # so the installer this machine runs is the one whose checksum the
       # release's upload job publishes (docs/windows.md). The artifact holds
@@ -847,7 +969,7 @@ jobs:
 
   update:
     name: ${{ format('{0} · Update the Windows app on {1} (fresh Windows 11{2})', (inputs.trigger || 'Manual request'), matrix.channel, (strategy.job-total > 2 && format('; round {0}', matrix.round) || '')) }}
-    needs: build
+    needs: [build, wait-for-batch]
     # On request only (docs/windows.md, "The update check"): each channel's
     # older test version installed on its own fresh Windows 11 machine,
     # updated by the app itself from the machine's own feed. Each round is a
@@ -855,7 +977,7 @@ jobs:
     # jobs run one at a time, in order, and a failed round cancels every round
     # after it, none of which has started; one round runs both channels side
     # by side, each to its end.
-    if: ${{ !inputs.hosted && inputs.update_check }}
+    if: ${{ !cancelled() && needs.build.result == 'success' && !inputs.hosted && inputs.update_check }}
     # Reads the test installers from the run that keeps them, which may be
     # an earlier one (scripts/windows-update-builds.ts).
     permissions:
@@ -867,8 +989,8 @@ jobs:
       matrix:
         round: ${{ fromJSON(needs.build.outputs.rounds) }}
         channel: [alpha, stable]
-    # The check job's label, by the same queue.
-    runs-on: ${{ vars.WINDOWS_CLEAN_RUNNER || (inputs.queue == 'release' && 'shell-pc-win11-release') || (inputs.queue == 'batch' && 'shell-pc-win11-batch') || 'shell-pc-win11' }}
+    # The check job's label, by the same queue and priority.
+    runs-on: ${{ vars.WINDOWS_CLEAN_RUNNER || (inputs.queue == 'release' && 'shell-pc-win11-release') || (inputs.queue == 'batch' && 'shell-pc-win11-batch') || fromJSON(vars.MAC_QUEUES || '{}')[format('windows_11_{0}', inputs.priority)] || 'shell-pc-win11' }}
     timeout-minutes: 100
     defaults:
       run:

@@ -20,9 +20,10 @@ Every card has the field and Chat except the welcome (FI3-1164), whose words sen
 A card shown while the first mate is down has both too: a reply there waits until the first mate is back, and the card stays until it answers in the thread.
 
 The reply field is the composer's own field (`components/voice/VoiceInput.prompt.md`) at `--text-sm`: one line is a pill `--reply-height` tall, and it grows upward one line at a time to 5 lines inside the card, then scrolls; its radius stays `--reply-radius` (half the pill) at every height.
+A sent reply leaves the field at once, but the row keeps the height it was drawn at until the sent line paints in the thread, so a reply that wrapped onto several lines never drops the card for a frame and grows it back (outside issue #1055).
 The clip sits inside it at its left end, centred in the pill as the main input's is.
 The keys are the composer's: Enter sends, Shift+Enter or Option+Enter adds a line, Cmd+Enter always sends, Enter inside an open ``` code block adds a line, an Enter that confirms an input-method candidate neither sends nor adds a line, and the shell keys (Ctrl+U, Ctrl+K, Ctrl+W, Ctrl+Y) edit as they do in the task prompt.
-Every paste over 20 lines or 2,000 characters becomes the same remove-only file chip as the task prompt, up to four files of 5 MB each.
+Every paste over 20 lines or 2,000 characters becomes the same file chip as the task prompt, which opens its whole text to read, up to four files of 5 MB each.
 Files are written only on send; previews and pointers appear as plain words in the thread.
 The limit is a reply's 4,000 typed characters (file previews do not count), with the composer's count and refusal: from 80% the mono count ("3,200 / 4,000") sits under the field on the right; over it the count turns `--warn`, Chat is off, Enter does nothing, and "Too long to send.
 Trim it, or paste the long part so it goes as a file." sits on the left in `--fg-2`.
@@ -111,6 +112,14 @@ A focused reply field keeps the focus through either move; otherwise collapsing 
 In a narrow window collapsing brings the folded panels back, and opening folds them again.
 Any new line - the author's, the app's, or the captain's own reply sent from the collapsed row - opens the thread beside the card again, so nothing written goes unseen; a read that brings nothing new leaves it collapsed.
 The collapse is this window's view of this card while it is up, like a dragged width: nothing is saved or sent to the author.
+
+**Working before a thread**: a crewmate's card nobody wrote under has no thread, so while that crewmate's turn runs the card draws a **working row** where the latest line would sit - between the hairline and the field, or above the buttons on a card with no field (INF-16612, the captain: "because I haven't replied to the card, so there's no thread where we show that spinner").
+It is the latest line's shape: the list's still ember dot (`StatusDot` busy, 6px), `working` in mono `--text-xs` `--fg-3`, then the crewmate's Now line once it is no older than the running turn's start, sans `--text-xs` `--fg-3`, one line cut with an ellipsis, and a 14px chevron pointing toward the trailing edge.
+It is a button named "Crewmate working, show its conversation"; a click, Enter or Space opens the task's Crewmate tab in front of the card, which Hide returns to.
+Unlike the status line it holds no room: when the turn ends the row goes and the field moves back up under the hairline.
+One place at a time says the answerer works: the thread's row while it is open, the latest line while it is collapsed, this row before any message; a first mate card with no thread shows none, since the composer's mark says the first mate works.
+The phones draw the same row with `working`, their own spinner and a chevron, no Now line, and a tap opens the task record's Crewmate tab.
+In the app it is `WorkingBeforeThread` (`src/renderer/src/cards/WorkingBeforeThread.tsx`), placed by `cardWorkingSign`.
 
 In the app this is `src/renderer/src/cards/CardThread.tsx` (`CardThread`, `ThreadCue` and `LatestLine` for the collapsed cue, styled in `cardThread.css`), with the ladder's arithmetic in `threadGeometry.ts` and the prototype the captain reviewed at `board/thread-prototype.html` of `fm3000-card-close-decision-model-s1`.
 

@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { nearLimitLines } from "../scripts/near-limit";
 import {
   PHONE_DEVICE_START_MS,
   PHONE_JOB_BUDGET_MS,
@@ -31,6 +32,8 @@ import {
   type PhonePassTimes,
   type PhonePassWork,
   type PhoneWork,
+  packageTestFilter,
+  packageTestsStarted,
   partDevices,
   partIdentifier,
   partOnMac,
@@ -47,6 +50,7 @@ import {
   phoneJobs,
   phoneLanePlan,
   phoneLanes,
+  phoneLimitUses,
   phonePasses,
   phonePassesLeft,
   phonePassMs,
@@ -758,6 +762,42 @@ describe("the native test's outer deadline", () => {
       "-collect-test-diagnostics",
       "never",
     ]);
+  });
+});
+
+// INF-19681, the captain: "slow tests get fixed early", his pick "Build it at 85%". Each line is a passed case of a real
+// branch request, and each allowance twice the part's recorded time then.
+describe("a phone part near its time limit", () => {
+  const drafts = "-[InfinitaryUITests.PhoneJourney testDraftsAcrossHomes]";
+  const ran = (test: string, seconds: string) =>
+    [
+      `Test Case '${test}' started.`,
+      `Test Case '${test}' passed (${seconds} seconds).`,
+      "Test Suite 'PhoneJourney' passed at 2026-12-25 12:00:00.000.",
+    ].join("\n");
+
+  it("is named past 85% of the whole minutes XCTest allows its test", () => {
+    // XCTest stopped this part's test at 420 seconds, not 371.
+    expect(nearLimitLines(phoneLimitUses("talk-drafts", ran(drafts, "405.465"), 371.126))).toEqual([
+      "The slowest passing run of these tests used more than 85% of its time limit:",
+      "- talk-drafts, InfinitaryUITests.PhoneJourney testDraftsAcrossHomes: 405.5 s of 420.0 s (96.5%)",
+      "Split the test or make it do less work. A test docs/test-cohorts.md covers takes the limit that page’s rule gives.",
+    ]);
+  });
+
+  it("keeps its room when it is near only the allowance before that rounding", () => {
+    const merge = "-[InfinitaryUITests.PhoneJourney testMergeCard]";
+    expect(nearLimitLines(phoneLimitUses("cards-merge", ran(merge, "313.643"), 362.238))).toEqual(
+      [],
+    );
+  });
+
+  it("reads no failed case, whose part already fails", () => {
+    const failed = readFileSync(
+      "tests/fixtures/phone-test-plan/cards-swipe-failed-xcodebuild.log",
+      "utf8",
+    );
+    expect(phoneLimitUses("cards-swipe", failed, 180)).toEqual([]);
   });
 });
 
@@ -1645,4 +1685,37 @@ it("repeats exact tests on iPhone and requires each selected test to have starte
   ).toBe(false);
   expect(phoneSelectionRunsJourney("rest", tests)).toBe(false);
   expect(phoneSelectionRunsJourney("rest")).toBe(true);
+});
+
+// INF-16773's fix 2 (the captain's "a change to the words fixture runs the Swift word test alone, with no app build or
+// simulator part"): the package test job's filter runs exactly the word tests, and the gate fails a filter that started
+// none. The output is a real `swift test` run of that filter on a Mac (Swift 6.4, Swift Testing), cut to its test lines;
+// a misnamed filter's run printed no test line and still exited 0.
+it("runs only the named package suites and refuses a filter that started none", () => {
+  const output = [
+    "Build complete! (105.22 sec)",
+    "◇ Test run started.",
+    "◇ Suite PhoneWordsTests started.",
+    "✔ Test wordsEverySavedFactAsTheDesktopDoes() passed after 0.097 seconds.",
+    "✔ Suite PhoneWordsTests passed after 0.097 seconds.",
+    "✔ Test run with 7 tests in 1 suite passed after 0.097 seconds.",
+  ].join("\n");
+  const suites = ["InfinitaryKitTests/PhoneWordsTests"];
+  const [flag, filter] = packageTestFilter(suites);
+  expect(flag).toBe("--filter");
+  const pattern = new RegExp(filter!);
+  expect(
+    pattern.test("InfinitaryKitTests.PhoneWordsTests/wordsEverySavedFactAsTheDesktopDoes()"),
+  ).toBe(true);
+  expect(pattern.test("InfinitaryKitTests.PhoneTaskListTests/readsTheList()")).toBe(false);
+  expect(
+    pattern.test(
+      "PhoneWeakLinkTests.PhoneWeakLinkTests/testADropOnAWeakLinkComesBackFromTheReplay",
+    ),
+  ).toBe(false);
+  expect(packageTestsStarted(suites, output)).toBe(true);
+  expect(packageTestsStarted(suites, "Build complete! (1.83 sec)")).toBe(false);
+  expect(packageTestsStarted(["InfinitaryKitTests/PhoneTaskListTests"], output)).toBe(false);
+  expect(() => packageTestFilter([])).toThrow(/target\/suite/);
+  expect(() => packageTestFilter(["PhoneWordsTests"])).toThrow(/target\/suite/);
 });

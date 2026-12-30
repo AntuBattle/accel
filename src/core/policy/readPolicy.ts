@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { userInfo } from "node:os";
 import { join, posix, win32 } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import {
   POLICY_ADDRESS_KEY,
   POLICY_ADDRESS_LENGTH_MAX,
@@ -30,12 +31,14 @@ import {
   type PolicyRules,
   type PolicySourceKind,
   type PolicySourceOf,
+  type PolicySourceProblem,
   type PolicyUnknownValue,
   policyHookSchema,
 } from "@shared/managedPolicy";
 import { z } from "zod";
 import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
+import { windowsPowerShellEnv } from "../storage/ownerOnly";
 
 /**
  * Where an administrator's policy is read from (docs/managed-policy.md,
@@ -55,6 +58,12 @@ export const POLICY_DROP_IN = "managed-policy.d";
 /** A configuration profile's own keys start with this; they are the profile's, not the policy's. */
 // i18n-exempt: a key prefix macOS profiles use, never words shown to a person
 const PROFILE_OWN_KEYS = "Payload";
+/**
+ * The one key macOS itself writes into the managed preferences of a profile
+ * installed by hand. It is matched whole, never by its underscore, so a key
+ * an administrator wrote with one is still listed.
+ */
+const MANUAL_PROFILE_MARK = "_manualProfile";
 /** The Windows policy key, read under both HKLM and HKCU. */
 export const POLICY_REGISTRY_KEY = "SOFTWARE\\Policies\\Infinitary";
 
@@ -133,7 +142,7 @@ export type PolicyIo = {
   /** A folder's entries, or null when there is no folder. */
   list: (folder: string) => Promise<string[] | null>;
   /** Runs a system program and answers its exit code and output. */
-  run: (file: string, args: readonly string[]) => Promise<{ code: number; stdout: string }>;
+  run: (file: string, args: readonly string[]) => Promise<ProgramAnswer>;
   /** The program that reads a property list: `/usr/bin/plutil`. */
   plutil: string;
   /** `reg.exe` in the system folder. */
@@ -141,6 +150,41 @@ export type PolicyIo = {
   /** Windows PowerShell in the system folder, which reads the registry where `reg.exe` is blocked. */
   powershell: string;
 };
+
+/**
+ * What a system program answered: its exit code, -1 when it did not start or
+ * did not exit on its own, and its output. `timedOut` marks a program stopped
+ * at its time limit, which gave no answer at all, apart from one that
+ * answered with a refusal or could not start.
+ */
+export type ProgramAnswer = { code: number; stdout: string; timedOut?: true };
+
+export function runProgram(
+  file: string,
+  args: readonly string[],
+  env: NodeJS.ProcessEnv,
+  timeoutMs: number,
+): Promise<ProgramAnswer> {
+  return new Promise((resolve) => {
+    execFile(
+      file,
+      [...args],
+      { env, timeout: timeoutMs, maxBuffer: 1024 * 1024, windowsHide: true },
+      (error, stdout) => {
+        const code = error ? (typeof error.code === "number" ? error.code : -1) : 0;
+        // Node sets `killed` only when it stopped the program itself, which
+        // here is the time limit alone: output past maxBuffer answers its own
+        // error without `killed`, and a program another process ended keeps
+        // it false.
+        resolve({
+          code,
+          stdout: String(stdout ?? ""),
+          ...(error?.killed ? { timedOut: true } : {}),
+        });
+      },
+    );
+  });
+}
 
 function absent(error: unknown): boolean {
   const code = (error as NodeJS.ErrnoException | undefined)?.code;
@@ -158,13 +202,10 @@ export function powershellEnv(env: NodeJS.ProcessEnv, powershell: string): NodeJ
   const kept: NodeJS.ProcessEnv = {};
   for (const [name, value] of Object.entries(env)) {
     const upper = name.toUpperCase();
-    if (upper.startsWith("COR_") || upper.startsWith("COMPLUS_") || upper === "PSMODULEPATH")
-      continue;
+    if (upper.startsWith("COR_") || upper.startsWith("COMPLUS_")) continue;
     kept[name] = value;
   }
-  // i18n-exempt: a folder name Windows gives, never words shown to a person
-  kept.PSModulePath = win32.join(win32.dirname(powershell), "Modules");
-  return kept;
+  return windowsPowerShellEnv(kept, powershell);
 }
 
 export function systemPolicyIo(): PolicyIo {
@@ -188,23 +229,7 @@ export function systemPolicyIo(): PolicyIo {
         throw error;
       }
     },
-    run: (file, args) =>
-      new Promise((resolve) => {
-        execFile(
-          file,
-          [...args],
-          {
-            env: file === powershell ? shellEnv : env,
-            timeout: 10_000,
-            maxBuffer: 1024 * 1024,
-            windowsHide: true,
-          },
-          (error, stdout) => {
-            const code = error ? (typeof error.code === "number" ? error.code : -1) : 0;
-            resolve({ code, stdout: String(stdout ?? "") });
-          },
-        );
-      }),
+    run: (file, args) => runProgram(file, args, file === powershell ? shellEnv : env, 10_000),
     plutil: "/usr/bin/plutil",
     reg: windowsProgram(env, "System32", "reg.exe"),
     powershell,
@@ -265,14 +290,13 @@ export function signingKeyOf(text: string): KeyObject | null {
 }
 
 /**
- * A source's policy address keys, or "unreadable" when any is not of its
- * form: an https address with no user name or password in it, one to four
+ * A source's policy address keys, or the first key not of its form: an https address with no user name or password in it, one to four
  * signing keys, and a refresh of whole minutes from 15 to 1440. An address
  * named without keys is unreadable too, since nothing could verify it.
  */
 function addressConfigOf(
   values: Partial<Record<string, unknown>>,
-): PolicyAddressConfig | null | "unreadable" {
+): PolicyAddressConfig | null | { fault: string } {
   const address = values[POLICY_ADDRESS_KEY];
   const keys = values[POLICY_SIGNING_KEYS_KEY];
   const refresh = values[POLICY_REFRESH_KEY];
@@ -284,7 +308,7 @@ function addressConfigOf(
       (refresh as number) <= POLICY_REFRESH_MINUTES_MAX
     )
   )
-    return "unreadable";
+    return { fault: POLICY_REFRESH_KEY };
   let pinned: KeyObject[] | undefined;
   // An empty list pins no key, as a list left out does: the Windows
   // template's Disabled deletes the address and empties the keys' own
@@ -297,24 +321,25 @@ function addressConfigOf(
       keys.length > POLICY_SIGNING_KEYS_MAX ||
       !keys.every((key) => typeof key === "string")
     )
-      return "unreadable";
+      return { fault: POLICY_SIGNING_KEYS_KEY };
     pinned = [];
     for (const key of keys) {
       const read = signingKeyOf(key);
-      if (!read) return "unreadable";
+      if (!read) return { fault: POLICY_SIGNING_KEYS_KEY };
       pinned.push(read);
     }
   }
   if (address === undefined) return null;
   if (typeof address !== "string" || address.length > POLICY_ADDRESS_LENGTH_MAX || !pinned)
-    return "unreadable";
+    return { fault: pinned ? POLICY_ADDRESS_KEY : POLICY_SIGNING_KEYS_KEY };
   let url: URL;
   try {
     url = new URL(address.trim());
   } catch {
-    return "unreadable";
+    return { fault: POLICY_ADDRESS_KEY };
   }
-  if (url.protocol !== "https:" || url.username !== "" || url.password !== "") return "unreadable";
+  if (url.protocol !== "https:" || url.username !== "" || url.password !== "")
+    return { fault: POLICY_ADDRESS_KEY };
   url.hash = "";
   return {
     address: url.href,
@@ -339,11 +364,11 @@ export function addressNamedBy(source: object): PolicyAddressConfig | undefined 
  * rather than guessed at. A list or map item the key does not know is
  * listed and allows, blocks or locks nothing; a choice the key does not know
  * is listed and counts as its strictest; an unknown key is listed and does
- * nothing. A Mac profile's own `Payload…` keys are the profile's, not the
- * policy's. On a source on the computer (`local`), the policy address keys
- * name an address (`addressNamedBy`); in a policy address's own answer they
- * are unknown keys, so an answer can never name another address or its own
- * keys.
+ * nothing. A Mac profile's own `Payload…` keys are the profile's, and the
+ * mark on one installed by hand is macOS's; neither is listed. On a source
+ * on the computer (`local`), the policy address keys name an address
+ * (`addressNamedBy`); in a policy address's own answer they are unknown
+ * keys, so an answer can never name another address or its own keys.
  */
 export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
   kind: PolicySourceKind,
@@ -352,15 +377,9 @@ export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
   rules: T = POLICY_KEY_RULES as unknown as T,
   local = true,
 ): PolicySourceOf<T> {
-  const unreadable: PolicySourceOf<T> = {
-    kind,
-    location,
-    state: "unreadable",
-    values: {},
-    unknownKeys: [],
-    unknownValues: [],
-  };
-  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return unreadable;
+  const unreadable = (key?: string) =>
+    unreadableSource<T>(kind, location, "not-policy", key?.slice(0, POLICY_KEY_LENGTH_MAX));
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return unreadable();
   const values: Record<
     string,
     boolean | string | string[] | Record<string, string[]> | PolicyLocks | PolicyHooks
@@ -368,6 +387,7 @@ export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
   const unknownKeys: string[] = [];
   const unknownValues: PolicyUnknownValue[] = [];
   const localValues: Record<string, unknown> = {};
+  const macProfile = kind === "mac-profile" || kind === "mac-profile-user";
   /** Lists an item, list name or choice this version does not know; it allows and adds nothing. */
   const unknown = (key: string, value: string): false => {
     if (unknownValues.length < POLICY_UNKNOWN_VALUES_MAX)
@@ -384,12 +404,14 @@ export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
     }
     const rule = Object.hasOwn(rules, key) ? rules[key] : undefined;
     if (!rule) {
-      if (!key.startsWith(PROFILE_OWN_KEYS) && unknownKeys.length < POLICY_UNKNOWN_KEYS_MAX)
+      const notPolicy =
+        key.startsWith(PROFILE_OWN_KEYS) || (macProfile && key === MANUAL_PROFILE_MARK);
+      if (!notPolicy && unknownKeys.length < POLICY_UNKNOWN_KEYS_MAX)
         unknownKeys.push(key.slice(0, POLICY_KEY_LENGTH_MAX));
       continue;
     }
     if (rule.kind === "switch") {
-      if (typeof value !== "boolean") return unreadable;
+      if (typeof value !== "boolean") return unreadable(key);
       values[key] = value;
       continue;
     }
@@ -401,18 +423,19 @@ export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
           ? jsonText(value)
           : value,
       );
-      if (!hooks) return unreadable;
+      if (!hooks) return unreadable(key);
       values[key] = hooks;
       continue;
     }
     if (rule.kind === "lists") {
       // Named lists: an object (a profile's dictionary, a registry subkey of
       // multi-strings) whose every list is read as any list is.
-      if (typeof value !== "object" || value === null || Array.isArray(value)) return unreadable;
+      if (typeof value !== "object" || value === null || Array.isArray(value))
+        return unreadable(key);
       const lists: Record<string, string[]> = {};
       for (const [name, list] of Object.entries(value)) {
         const items = listItems(list);
-        if (!items) return unreadable;
+        if (!items) return unreadable(key);
         if (!rule.lists.includes(name)) {
           unknown(key, name);
           continue;
@@ -426,7 +449,7 @@ export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
     }
     if (rule.kind === "choice") {
       if (typeof value !== "string" || value.length > POLICY_LIST_ITEM_LENGTH_MAX)
-        return unreadable;
+        return unreadable(key);
       const choice = value.trim();
       if (rule.choices.includes(choice)) values[key] = choice;
       else {
@@ -437,7 +460,7 @@ export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
     }
     if (rule.kind === "locks") {
       const locks = lockEntries(value);
-      if (!locks) return unreadable;
+      if (!locks) return unreadable(key);
       const known: PolicyLocks = {};
       for (const [item, on] of locks)
         if (rule.item.safeParse(item).success) known[item] = on;
@@ -449,7 +472,7 @@ export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
       // Each rule as written: an object, or its JSON text; a Windows string
       // holds the whole list as JSON text, as Chrome's own policies hold one.
       const items = listItems(recordTexts(value));
-      if (!items?.every((item) => rule.item.safeParse(item).success)) return unreadable;
+      if (!items?.every((item) => rule.item.safeParse(item).success)) return unreadable(key);
       values[key] = items.flatMap((item) => {
         const read = rule.unread?.(item) ?? { item, parts: [] };
         for (const part of read.parts) unknown(key, part);
@@ -462,11 +485,11 @@ export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
     const items = listItems(
       entry && Array.isArray(value) ? value.map((item) => entry(item) ?? item) : value,
     );
-    if (!items) return unreadable;
+    if (!items) return unreadable(key);
     values[key] = items.filter((item) => rule.item.safeParse(item).success || unknown(key, item));
   }
   const address = addressConfigOf(localValues);
-  if (address === "unreadable") return unreadable;
+  if (address && "fault" in address) return unreadable(address.fault);
   const source: PolicySourceOf<T> = {
     kind,
     location,
@@ -477,6 +500,25 @@ export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
   };
   if (address) namedAddresses.set(source, address);
   return source;
+}
+
+/** A source that is there and could not be read whole, and why. */
+export function unreadableSource<T extends PolicyRules = typeof POLICY_KEY_RULES>(
+  kind: PolicySourceKind,
+  location: string,
+  problem: PolicySourceProblem,
+  problemKey?: string,
+): PolicySourceOf<T> {
+  return {
+    kind,
+    location,
+    state: "unreadable",
+    values: {},
+    unknownKeys: [],
+    unknownValues: [],
+    problem,
+    ...(problemKey !== undefined ? { problemKey } : {}),
+  };
 }
 
 function jsonText(text: string): unknown {
@@ -613,41 +655,108 @@ async function jsonSource<T extends PolicyRules>(
   try {
     text = await io.readText(path);
   } catch {
-    return sourceOf(kind, path, undefined, rules);
+    return unreadableSource(kind, path, "refused");
   }
   if (text === null) return null;
   try {
     return sourceOf(kind, path, JSON.parse(text), rules);
   } catch {
-    return sourceOf(kind, path, undefined, rules);
+    return unreadableSource(kind, path, "not-policy");
   }
 }
 
+/** A profile's file as `plutil` gives it: not there, there but unreadable and why, or what it holds. */
+type ProfileRead = null | { problem: PolicySourceProblem } | { held: unknown };
+
 /**
  * A configuration profile's preferences, read as a file with `plutil`, never
- * through the person's own defaults domain, which they may write. Null when
- * no profile put the file there.
+ * through the person's own defaults domain, which they may write.
  */
-async function profileSource<T extends PolicyRules>(
-  io: PolicyIo,
-  kind: PolicySourceKind,
-  path: string,
-  rules: T,
-): Promise<PolicySourceOf<T> | null> {
+async function readProfile(io: PolicyIo, path: string): Promise<ProfileRead> {
   try {
     // Present at all? Its bytes are binary or XML, so only plutil reads them.
     if ((await io.readText(path)) === null) return null;
   } catch {
-    return sourceOf(kind, path, undefined, rules);
+    return { problem: "refused" };
   }
   // A profile's array is a JSON array here, so a list reads as any JSON source's.
-  const { code, stdout } = await io.run(io.plutil, ["-convert", "json", "-o", "-", "--", path]);
-  if (code !== 0) return sourceOf(kind, path, undefined, rules);
+  const answer = await io.run(io.plutil, ["-convert", "json", "-o", "-", "--", path]);
+  // The file opened above, so plutil exiting with its own code means it could
+  // not convert what the file holds; a code below 0 is plutil not starting.
+  if (answer.code !== 0)
+    return { problem: answer.timedOut ? "no-answer" : answer.code > 0 ? "not-policy" : "refused" };
   try {
-    return sourceOf(kind, path, JSON.parse(stdout), rules);
+    return { held: JSON.parse(answer.stdout) as unknown };
   } catch {
-    return sourceOf(kind, path, undefined, rules);
+    return { problem: "not-policy" };
   }
+}
+
+function profileSource<T extends PolicyRules>(
+  kind: PolicySourceKind,
+  path: string,
+  read: ProfileRead,
+  rules: T,
+): PolicySourceOf<T> | null {
+  if (read === null) return null;
+  if ("problem" in read) return unreadableSource(kind, path, read.problem);
+  try {
+    return sourceOf(kind, path, read.held, rules);
+  } catch {
+    return unreadableSource(kind, path, "not-policy");
+  }
+}
+
+/**
+ * What this account's own profile adds to its file. macOS writes that file
+ * as both profiles merged: every key the computer's profile sets, its value
+ * in place of the account's where both set one, then each key only the
+ * account's sets. So a key the computer's file holds with the same value is
+ * the computer's. The policy address keys make one address between them
+ * (`addressConfigOf`), so they are left out only when all of them are the
+ * computer's.
+ */
+function accountsOwn(account: unknown, computer: unknown): unknown {
+  const isKeys = (held: unknown): held is Record<string, unknown> =>
+    typeof held === "object" && held !== null && !Array.isArray(held);
+  if (!isKeys(account) || !isKeys(computer)) return account;
+  const own = (key: string) =>
+    Object.hasOwn(account, key) &&
+    !(Object.hasOwn(computer, key) && isDeepStrictEqual(account[key], computer[key]));
+  const ownAddress = POLICY_LOCAL_KEYS.some(own);
+  const kept = Object.entries(account).filter(([key]) =>
+    POLICY_LOCAL_KEYS.includes(key) ? ownAddress : own(key),
+  );
+  return kept.length > 0 ? Object.fromEntries(kept) : null;
+}
+
+/**
+ * The computer's profile, then this account's with only the keys its own
+ * profile adds (`accountsOwn`), and no source for an account whose file adds
+ * none. Leaving the computer's keys out cannot loosen the policy, since the
+ * computer's file holds each of them with the same value.
+ */
+async function profileSources<T extends PolicyRules>(
+  io: PolicyIo,
+  profiles: NonNullable<PolicyPlaces["profiles"]>,
+  rules: T,
+): Promise<(PolicySourceOf<T> | null)[]> {
+  const file = `${POLICY_DOMAIN}.plist`;
+  const computerPath = join(profiles.folder, file);
+  const accountPath = profiles.user ? join(profiles.folder, profiles.user, file) : undefined;
+  const [computer, account] = await Promise.all([
+    readProfile(io, computerPath),
+    accountPath ? readProfile(io, accountPath) : null,
+  ]);
+  let own = account;
+  if (computer && "held" in computer && account && "held" in account) {
+    const held = accountsOwn(account.held, computer.held);
+    own = held === null ? null : { held };
+  }
+  return [
+    profileSource("mac-profile", computerPath, computer, rules),
+    accountPath ? profileSource("mac-profile-user", accountPath, own, rules) : null,
+  ];
 }
 
 /** One registry value as either reader gives it. */
@@ -806,16 +915,29 @@ const hiveKind = (hive: PolicyHive): PolicySourceKind =>
  */
 export type RegistryValues = Record<string, unknown> | null | undefined;
 
-/** What `reg` gave for one hive's key: what it read, none, or that `reg` could not answer. */
+/**
+ * What `reg` gave for one hive's key: what it read, none, or that it did not
+ * read it, because it refused or could not start, because it was stopped
+ * at its time limit, or because an earlier refusal left it unasked.
+ */
 type RegAnswer =
   | { hive: PolicyHive; read: Record<string, unknown> | null }
-  | { hive: PolicyHive; refused: true };
+  | { hive: PolicyHive; unread: "refused" | "timed-out" | "not-asked" };
 
 /**
- * The readers that `reg` refused, so a later read goes straight to
- * PowerShell instead of starting `reg` only to be refused again.
+ * The readers that `reg` refused or could not start for, so a later read goes
+ * straight to PowerShell instead of starting `reg` only to be refused again.
+ * A `reg` stopped at its time limit is no refusal, so it never puts a reader
+ * here: a PC busy for one read would otherwise read through PowerShell for
+ * the rest of the run, where one slow PowerShell start makes the key
+ * unreadable.
  */
 const regRefused = new WeakSet<PolicyIo>();
+
+const regUnread = (hive: PolicyHive, answer: ProgramAnswer): RegAnswer => ({
+  hive,
+  unread: answer.timedOut ? "timed-out" : "refused",
+});
 
 /** The key every policy lives under, which `reg` can list in each hive whenever it is not blocked. */
 const POLICIES_ROOT = "SOFTWARE\\Policies";
@@ -842,7 +964,7 @@ async function regSource(io: PolicyIo, hive: PolicyHive, key: string): Promise<R
   let parent = underRoot ? root : location.slice(0, cut);
   for (const name of below) {
     const listing = await io.run(io.reg, ["query", parent, "/reg:64"]);
-    if (listing.code !== 0) return { hive, refused: true };
+    if (listing.code !== 0) return regUnread(hive, listing);
     const child = `${parent}\\${name}`;
     const listed = listing.stdout
       .split(/\r?\n/)
@@ -851,7 +973,7 @@ async function regSource(io: PolicyIo, hive: PolicyHive, key: string): Promise<R
     parent = child;
   }
   const answer = await io.run(io.reg, ["query", location, "/s", "/reg:64"]);
-  if (answer.code !== 0) return { hive, refused: true };
+  if (answer.code !== 0) return regUnread(hive, answer);
   return { hive, read: registryObject(answer.stdout, location) };
 }
 
@@ -866,20 +988,46 @@ export async function readRegistryKey(
   hives: readonly PolicyHive[],
   key: string,
 ): Promise<Map<PolicyHive, RegistryValues>> {
+  const read = await readRegistryKeyOrWhy(io, hives, key);
+  return new Map([...read].map(([hive, values]) => [hive, isUnread(values) ? undefined : values]));
+}
+
+/** Why neither `reg` nor PowerShell read a hive's key (`PolicySourceProblem`). */
+type RegistryUnread = { unread: "no-answer" | "refused" };
+
+const isUnread = (read: unknown): read is RegistryUnread =>
+  typeof read === "object" && read !== null && Object.hasOwn(read, "unread");
+
+/**
+ * `readRegistryKey`, saying for each hive neither reader read why: no
+ * answer only when every program asked for it - `reg`, unless an earlier
+ * refusal skips it, and PowerShell - was stopped at its time limit, and
+ * refused when either refused, could not start or gave an answer that is not
+ * one.
+ */
+async function readRegistryKeyOrWhy(
+  io: PolicyIo,
+  hives: readonly PolicyHive[],
+  key: string,
+): Promise<Map<PolicyHive, Record<string, unknown> | null | RegistryUnread>> {
   const answers: RegAnswer[] = regRefused.has(io)
-    ? hives.map((hive) => ({ hive, refused: true }))
+    ? hives.map((hive) => ({ hive, unread: "not-asked" }))
     : await Promise.all(hives.map((hive) => regSource(io, hive, key)));
-  const refused = answers.filter((answer) => "refused" in answer).map(({ hive }) => hive);
-  if (refused.length > 0) regRefused.add(io);
+  const unread = answers.filter((answer) => "unread" in answer).map(({ hive }) => hive);
+  if (answers.some((answer) => "unread" in answer && answer.unread === "refused"))
+    regRefused.add(io);
   const powershell =
-    refused.length > 0
-      ? await powershellReads(io, refused, key)
-      : new Map<PolicyHive, RegistryValues>();
+    unread.length > 0
+      ? await powershellReads(io, unread, key)
+      : { reads: new Map<PolicyHive, RegistryValues>(), timedOut: false };
   return new Map(
-    answers.map((answer) => [
-      answer.hive,
-      "refused" in answer ? powershell.get(answer.hive) : answer.read,
-    ]),
+    answers.map((answer) => {
+      if (!("unread" in answer)) return [answer.hive, answer.read];
+      const read = powershell.reads.get(answer.hive);
+      if (read !== undefined) return [answer.hive, read];
+      const silent = answer.unread !== "refused" && powershell.timedOut;
+      return [answer.hive, { unread: silent ? "no-answer" : "refused" }];
+    }),
   );
 }
 
@@ -890,11 +1038,14 @@ async function registrySources<T extends PolicyRules>(
   key: string,
   rules: T,
 ): Promise<(PolicySourceOf<T> | null)[]> {
-  const read = await readRegistryKey(io, hives, key);
+  const read = await readRegistryKeyOrWhy(io, hives, key);
   return hives.map((hive) => {
     const values = read.get(hive);
+    const location = `${hiveName(hive)}\\${key}`;
     if (values === null) return null;
-    return sourceOf(hiveKind(hive), `${hiveName(hive)}\\${key}`, values, rules);
+    if (values === undefined || isUnread(values))
+      return unreadableSource(hiveKind(hive), location, values?.unread ?? "refused");
+    return sourceOf(hiveKind(hive), location, values, rules);
   });
 }
 
@@ -979,14 +1130,18 @@ function powershellRead(hives: readonly PolicyHive[], key: string): string {
 /**
  * The policy keys `reg` could not answer, read through PowerShell in one
  * start, into what `registryObject` gives from `reg`: null where the key is
- * absent and undefined where PowerShell could not answer for the hive.
+ * absent and undefined where PowerShell could not answer for the hive, and
+ * whether it was stopped at its time limit.
  */
 async function powershellReads(
   io: PolicyIo,
   hives: readonly PolicyHive[],
   key: string,
-): Promise<Map<PolicyHive, Record<string, unknown> | null | undefined>> {
-  const { code, stdout } = await io.run(io.powershell, [
+): Promise<{
+  reads: Map<PolicyHive, Record<string, unknown> | null | undefined>;
+  timedOut: boolean;
+}> {
+  const { code, stdout, timedOut } = await io.run(io.powershell, [
     "-NoProfile",
     "-NonInteractive",
     "-Command",
@@ -1023,7 +1178,7 @@ async function powershellReads(
       }),
     );
   }
-  return reads;
+  return { reads, timedOut: timedOut === true };
 }
 
 /** One policy folder's file, then its drop-in folder's `.json` files by name. */
@@ -1038,7 +1193,7 @@ async function folderSources<T extends PolicyRules>(
     io.list(dropIn).catch(() => undefined),
   ]);
   // A drop-in folder that is there but cannot be listed is itself unreadable.
-  if (names === undefined) return [file, sourceOf("drop-in", dropIn, undefined, rules)];
+  if (names === undefined) return [file, unreadableSource("drop-in", dropIn, "refused")];
   const dropIns = await Promise.all(
     (names ?? [])
       .filter((entry) => entry.endsWith(".json"))
@@ -1059,19 +1214,7 @@ export async function readPolicySources<T extends PolicyRules = typeof POLICY_KE
   rules: T = POLICY_KEY_RULES as unknown as T,
 ): Promise<PolicySourceOf<T>[]> {
   const reads: Promise<PolicySourceOf<T> | null | (PolicySourceOf<T> | null)[]>[] = [];
-  if (places.profiles) {
-    const file = `${POLICY_DOMAIN}.plist`;
-    reads.push(profileSource(io, "mac-profile", join(places.profiles.folder, file), rules));
-    if (places.profiles.user)
-      reads.push(
-        profileSource(
-          io,
-          "mac-profile-user",
-          join(places.profiles.folder, places.profiles.user, file),
-          rules,
-        ),
-      );
-  }
+  if (places.profiles) reads.push(profileSources(io, places.profiles, rules));
   if (places.registry)
     reads.push(registrySources(io, places.registry.hives, places.registry.key, rules));
   for (const folder of places.folders ?? []) reads.push(folderSources(io, folder, rules));
@@ -1082,9 +1225,7 @@ export async function readPolicySources<T extends PolicyRules = typeof POLICY_KE
 
 /**
  * Every source present on this computer, as `readPolicySources` reads
- * them, and each distinct policy address they name. Sources naming one
- * address agree on it as strictly as they can: only keys every one pins may
- * sign it, and it is read as often as the most frequent asks.
+ * them, and each distinct policy address they name (`addressesOf`).
  */
 export async function readLocalPolicy<T extends PolicyRules = typeof POLICY_KEY_RULES>(
   places: PolicyPlaces,
@@ -1092,6 +1233,17 @@ export async function readLocalPolicy<T extends PolicyRules = typeof POLICY_KEY_
   rules: T = POLICY_KEY_RULES as unknown as T,
 ): Promise<{ sources: PolicySourceOf<T>[]; addresses: PolicyAddressConfig[] }> {
   const sources = await readPolicySources(places, io, rules);
+  return { sources, addresses: addressesOf(sources) };
+}
+
+/**
+ * Each distinct policy address the sources name. Sources naming one address
+ * agree on it as strictly as they can: only keys every one pins may sign it,
+ * and it is read as often as the most frequent asks.
+ */
+export function addressesOf<T extends PolicyRules>(
+  sources: readonly PolicySourceOf<T>[],
+): PolicyAddressConfig[] {
   const addresses = new Map<string, PolicyAddressConfig>();
   for (const source of sources) {
     const named = addressNamedBy(source);
@@ -1108,7 +1260,7 @@ export async function readLocalPolicy<T extends PolicyRules = typeof POLICY_KEY_
         : named,
     );
   }
-  return { sources, addresses: [...addresses.values()] };
+  return [...addresses.values()];
 }
 
 /** The folders a watch follows: each place's folder, whether or not it is there yet. */

@@ -1,4 +1,5 @@
 import { BATCH_SENT_BACK_WORDS } from "../../../src/core/orchestrator/deliveryWakes";
+import type { BatchRecord } from "../../../src/shared/batches";
 import type { ScriptedCall } from "../../helpers/scriptedCalls";
 import { type Scenario, type ScenarioAnswer, SPAWN_PROMPT_MARKER } from "../mockProvider";
 import { contextRepos, sinceLastUser } from "../providerRequest";
@@ -9,14 +10,15 @@ import { mergeShellCall, mergeShellTurn } from "./mergeShell";
  * Hermetic replay for INF-3759 piece 1, batches of the captain's own, not a
  * claim that a live model obeys: one prompt has the first mate start a
  * crewmate for each named change of a project. Each crewmate commits one
- * file, prepares its story, confirms it with open_change (which opens no
- * pull request where the project gets batches of its own), reads its
- * pushed branch's checks and puts up its merge card. Nothing here merges:
- * the journey presses each card, and the app combines the approved changes.
- * INF-5097: a crewmate told its change was sent back from its batch repairs
- * it in a new commit, declares the repair changed work with check_change
- * conflictRepair, which ends the kept approval, and puts up a new merge card;
- * its first step waits for the journey to let it go.
+ * file, pushes its branch, prepares its story, confirms it with open_change
+ * (which opens no pull request where the project gets batches of its own),
+ * reads its pushed branch's checks and puts up its merge card. Nothing here
+ * merges: the journey presses each card, and the app combines the approved
+ * changes. INF-5097: a crewmate told its change was sent back from its
+ * batch repairs it in a new commit it pushes, declares the repair changed
+ * work with check_change conflictRepair, which ends the kept approval, and
+ * puts up a new merge card; its first step waits for the journey to let it
+ * go.
  */
 export const OWN_BATCH_MARKER = "exercise a batch of my own";
 
@@ -50,6 +52,9 @@ export const ownBatchRepaired = (change: string) => `${change}, repaired after i
  */
 export const OWN_BATCH_LONG_STORIES: readonly string[] = ["axis", "grid"];
 
+/** The changes that write another change's file, so the two clash in a batch. */
+const OWN_BATCH_FILES: Readonly<Record<string, string>> = { tint: "legend" };
+
 /** How a long story's change was checked: ten rounds of readings, each near the most a line holds. */
 function longVerification(change: string): string[] {
   return Array.from({ length: 10 }, (_, round) => {
@@ -59,6 +64,25 @@ function longVerification(change: string): string[] {
     return lines.join(" ");
   });
 }
+
+/**
+ * The waiting changes that fit the waiting batch, by title, as the record's last check
+ * read them. A batch that forms leaves a change not tried yet in line for the one after it
+ * (docs/forge.md, "Batches of your own"), so a journey that expects several in the next batch
+ * waits for this before the open batch's checks pass.
+ */
+export const ownBatchFitted = (batch: BatchRecord | undefined): string[] =>
+  (batch?.line ?? [])
+    .filter((change) =>
+      batch?.checked?.entries.some(
+        (entry) =>
+          entry.taskId === change.taskId && entry.head === change.head && entry.state === "fits",
+      ),
+    )
+    .map((change) => change.title);
+
+/** Sends the change's branch where the project lives, before its story is confirmed. */
+const PUSH = "git push --quiet origin HEAD";
 
 export const ownBatch: Scenario =
   () =>
@@ -99,13 +123,14 @@ function ownBatchMove(body: string, firstmate: boolean): ScenarioAnswer | undefi
   }
   const change = new RegExp(`${OWN_BATCH_MARKER} ([a-z]+)`).exec(user)?.[1] ?? "change";
   const title = ownBatchTitle(change);
+  const file = `${OWN_BATCH_FILES[change] ?? change}.txt`;
   const sentBack = mergeShellTurn(body, BATCH_SENT_BACK_WORDS.opening);
   if (sentBack.user)
     return sentBack.pending ? { text: "" } : repairMove(change, body, sentBack.results);
   const steps: ScriptedCall[] = [
     mergeShellCall(
       body,
-      `printf '${change}\\n' > ${change}.txt && git add ${change}.txt && git commit -m "${title}" && git rev-parse main HEAD`,
+      `printf '${change}\\n' > ${file} && git add ${file} && git commit -m "${title}" && ${PUSH} && git rev-parse main HEAD`,
     ),
     prepareMockStory(title, results[0], {
       ...MOCK_GITHUB_STORY,
@@ -151,7 +176,7 @@ function repairMove(change: string, body: string, results: string[]): ScenarioAn
   const steps: ScriptedCall[] = [
     mergeShellCall(
       body,
-      `git rev-parse HEAD HEAD^ && printf '${ownBatchRepaired(change)}\\n' > ${change}.txt && git commit -am "${title}" && git rev-parse main HEAD`,
+      `git rev-parse HEAD HEAD^ && printf '${ownBatchRepaired(change)}\\n' > ${change}.txt && git commit -am "${title}" && ${PUSH} && git rev-parse main HEAD`,
     ),
     // A story keeps its first Before base, so the repair's names the base the first one did.
     prepareMockStory(title, `${versions[1] ?? ""} ${versions.at(-1) ?? ""}`, {

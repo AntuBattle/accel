@@ -1,19 +1,4 @@
 ---
-source:
-  start:
-    "c66c3127740a6480"
-  "#on-a-mac":
-    "41e34bebe6aafab9"
-  "#on-linux":
-    "fde4398c6d62f791"
-  "#on-windows":
-    "58efc96df0345ded"
-  "#on-iphone-and-ipad":
-    "37bf114272f9b390"
-  "#what-you-need":
-    "8edaeb9a7c639d07"
-  "#your-first-launch":
-    "fb31037e15ecc404"
 title: 安装
 description: 下载适用于 Mac、Linux 或 Windows 的 Infinitary 稳定版，或在 App Store 获取 iPhone 和 iPad 版。
 ---
@@ -35,6 +20,10 @@ Arch 或 Omarchy 请使用 Arch 软件包配方；NixOS 请使用 Nix 配方。
 在其他 x64 或 ARM64 Linux 系统上，请下载 **AppImage**，在它的文件属性中允许它作为程序运行，然后打开它。
 AppImage 无法让你的电脑确认是你本人，所以在那里只能从批准机密使用的手机、Mac 或 Windows PC 允许船员使用机密；.deb、.rpm 和 Arch 软件包会在电脑本身上确认你本人。
 
+在装有 systemd 的 Linux 上，Infinitary 让船员们的程序在自己的分组中运行，处理器优先级低于你的桌面，并受一个内存上限约束，为应用和桌面留出空间。
+程序达到这个上限时，电脑会让它们变慢，只有这样仍不够时才停止其中一个；该程序所属的船员会收到通知，并决定怎么做。
+没有 systemd 时（例如在容器中），没有这个上限；内存耗尽时，电脑会先于 Infinitary 停止船员的某个程序。
+
 ## 在 Windows 上 {#on-windows}
 
 Windows 版 Infinitary 是实验版。
@@ -51,10 +40,12 @@ Windows 版 Infinitary 是实验版。
 安装程序只为你一人安装 Infinitary，把它加到开始菜单并打开它。
 如果你的电脑没有 Git for Windows，Infinitary 会在首次启动时提议安装它，因为你的船员需要它。
 
+Infinitary 让船员们的命令受一个内存上限约束，为应用和桌面留出空间。
+命令在这个上限之外再申请内存时，Windows 会拒绝，命令可能因内存不足的错误而失败，而不是占满你电脑的内存；该命令所属的船员会收到通知，并决定怎么做。
+
 ## 在 iPhone 和 iPad 上 {#on-iphone-and-ipad}
 
 在 [App Store](https://apps.apple.com/app/infinitary/id6838484382) 获取 iPhone 和 iPad 版 Infinitary。
-想提前试用新版本，请[发邮件到 help@getinfinitary.com 加入 TestFlight](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request)。
 如何连接你的电脑，请参阅 [iPhone 和 iPad](/zh-hans/iphone-and-ipad/)。
 
 ## 你需要什么 {#what-you-need}
@@ -70,12 +61,17 @@ Windows 版 Infinitary 是实验版。
 ## 首次启动 {#your-first-launch}
 
 1. 打开 Infinitary。
-   窗口会欢迎你，并为每个服务商显示一个按钮。
-2. 选择你的服务商，并按它要求的方式登录：在浏览器中登录、使用代码登录，或粘贴密钥登录。
-3. 当某个订阅能够作答时，消息框就会打开，你的大副也就准备好了。
+   你的大副会欢迎你，并问它应该住在哪里。
+2. 选择 **这台电脑**，让大副留在你正在使用的电脑上。
+   随后会为每个服务商显示一个按钮。
+3. 选择你的服务商，并按它要求的方式登录：在浏览器中登录、使用代码登录，或粘贴密钥登录。
+4. 当某个订阅能够作答时，消息框就会打开，你的大副也就准备好了。
 
 请把大副设置在一台尽量保持开机的电脑上。
 你的其他设备需要大副处于唤醒状态。
+如果想让它住在另一台保持开机的电脑上，请改选 **另一台电脑**。
+如果你的大副已经在另一台电脑上运行，请选择 **一台已在运行的电脑**，从你正在使用的电脑上控制它。
+每个选项的说明请参阅[首次启动](/zh-hans/first-launch/)。
 
 以后要更新或移除 Infinitary，请参阅[更新和移除 Infinitary](/zh-hans/update-and-remove/)。
 如果遇到问题，请参阅[获取帮助](/zh-hans/get-help/)。

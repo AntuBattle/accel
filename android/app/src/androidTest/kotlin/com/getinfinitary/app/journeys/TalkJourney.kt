@@ -5,8 +5,8 @@ import android.content.ContentValues
 import android.graphics.Bitmap
 import android.graphics.Rect
 import android.net.Uri
+import android.os.Build
 import android.os.LocaleList
-import android.os.SystemClock
 import android.provider.MediaStore
 import android.util.Log
 import android.view.KeyEvent
@@ -63,15 +63,7 @@ abstract class TalkJourney : Journey() {
         requireThat(soon(timeout, condition), why)
     }
 
-    protected fun soon(timeout: Long = WAIT_MS, condition: () -> Boolean): Boolean {
-        val deadline = SystemClock.uptimeMillis() + timeout
-        while (true) {
-            // A node read during a redraw goes stale; the next reading finds the redrawn one.
-            if (runCatching(condition).getOrDefault(false)) return true
-            if (SystemClock.uptimeMillis() > deadline) return false
-            SystemClock.sleep(200)
-        }
-    }
+    protected fun soon(timeout: Long = WAIT_MS, condition: () -> Boolean) = CardNodes.waitUntil(timeout, condition)
 
     // A test that changed the emulator's own settings puts them back: the job's next journey, perhaps another area's,
     // runs on the same emulator, and the runner reinstalls only the app.
@@ -98,6 +90,7 @@ abstract class TalkJourney : Journey() {
         sendMessage(fixture.getString("text"))
         val sent = home("talk-sent")
         requireThat(sent.getJSONObject("lastTurn").optString("you") == fixture.getString("text"), "The Mac keeps the ask as the last turn: $sent")
+        focusMessageBox()
         requireVisible(By.res("last-turn-you"), "the ask as the last turn")
         return fixture
     }
@@ -118,17 +111,12 @@ abstract class TalkJourney : Journey() {
         requireThat(waitForGone(By.res("reach-line"), OUT_OF_REACH_MS), "The app never came back in reach after its relaunch")
     }
 
-    /** The emulator in dark or light, as the iPhone's `appearance-dark` and `appearance-light` set the simulator's. */
-    protected fun night(dark: Boolean) {
-        device.executeShellCommand("cmd uimode night ${if (dark) "yes" else "no"}")
-        device.waitForIdle()
-    }
-
     /** The iPhone's relaunch pair: a dark and a light launch, each bringing the last turn back. */
     protected fun relaunchPair() {
         for (dark in listOf(true, false)) {
             night(dark)
             relaunch()
+            focusMessageBox()
             requireVisible(By.res("last-turn-you"), "the last turn after a relaunch in ${if (dark) "dark" else "light"}")
             picture(if (dark) "talk-hero-dark" else "talk-hero-light")
         }
@@ -136,14 +124,18 @@ abstract class TalkJourney : Journey() {
 
     /**
      * The iPhone's `appearances`: a picture in light and in dark, with what it shows still there after each change. Android
-     * draws the activity again for the new night mode, so the view's state must outlive that.
+     * draws the activity again for the new night mode, so the view's state must outlive that. The new activity holds no
+     * focus, so a last turn read beside a card's pager passes `focused`, and the message box takes focus again after each
+     * change before it is read.
      */
-    protected fun appearances(name: String, showing: BySelector, why: String) {
+    protected fun appearances(name: String, showing: BySelector, why: String, focused: Boolean = false) {
         picture("$name-light")
         night(true)
+        if (focused) focusMessageBox()
         requireVisible(showing, "$why, in dark")
         picture("$name-dark")
         night(false)
+        if (focused) focusMessageBox()
         requireVisible(showing, "$why, back in light")
     }
 
@@ -161,6 +153,24 @@ abstract class TalkJourney : Journey() {
         type(By.res("message-input"), words)
         requireSoon("Send never lit for \"$words\"") { device.findObject(By.res("send-button"))?.isEnabled == true }
         tap(By.res("send-button"))
+    }
+
+    /** The accessibility state of the node with this tag, or its description when it says no state. */
+    protected fun stateOf(tag: String): String? {
+        var found: String? = null
+        eachNode { node ->
+            if (node.viewIdResourceName == tag) {
+                val state = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) node.stateDescription else null
+                found = (state ?: node.contentDescription)?.toString()
+            }
+            found == null
+        }
+        return found
+    }
+
+    protected fun requireCharacter(state: String, timeout: Long = WAIT_MS) {
+        requireVisible(By.res("phone-character"), "the first mate's character", timeout)
+        requireSoon("The first mate reads ${stateOf("phone-character")}, not $state", timeout) { stateOf("phone-character") == state }
     }
 
     /** A node's words: its own text, or else its descendants' joined, since a Compose control keeps its label in a child. */
@@ -194,7 +204,7 @@ abstract class TalkJourney : Journey() {
         val meta = KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON or
             (if (shift) KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON else 0)
         device.pressKeyCode(key, meta)
-        device.waitForIdle()
+        CardNodes.awaitSettled()
     }
 
     // ---- A task row's long press
@@ -203,9 +213,9 @@ abstract class TalkJourney : Journey() {
     protected fun move(name: String): BySelector =
         By.text(Pattern.compile("^" + Pattern.quote(name) + "([\\n,].*)?$", Pattern.DOTALL))
 
+    /** The row's long press, held until its moves show: a lift before the app's long press timer runs opens the row instead. */
     protected fun openMoves(id: String) {
-        requireVisible(By.res("task-$id"), "the row task-$id").longClick()
-        requireVisible(move("Open record"), "the moves of task-$id")
+        longPressUntil(By.res("task-$id"), "the row task-$id", move("Open record"), "the moves of task-$id")
     }
 
     protected fun closeMoves() {
@@ -235,25 +245,29 @@ abstract class TalkJourney : Journey() {
         val within = scroller ?: { cardScroller() }
         // A web body's part wholly past the scroller keeps its unclipped bounds, so a part below the card's view, under the
         // message box, reads as on screen; a tap lands where its centre is, which must be inside the scroller's view.
-        fun shown(): UiObject2? = runCatching {
+        fun inView(): UiObject2? = runCatching {
             device.findObject(selector)?.takeIf { node ->
                 val place = node.visibleBounds
                 val view = within()?.visibleBounds
                 inScreen(place) && place.height() > 0 && (view == null || view.contains(place.centerX(), place.centerY()))
             }
         }.getOrNull()
-        shown()?.let { return it }
+        if (scroller == null) waitForShownBodyRevealed()
+        inView()?.let { return it }
         val first = within() ?: return requireVisible(selector, why)
-        if (scroller == null) runCatching { first.scroll(Direction.UP, 4f) }
+        if (scroller == null) {
+            runCatching { first.scroll(Direction.UP, 4f) }
+            CardNodes.awaitSettled()
+        }
         repeat(REVEAL_STEPS) {
-            shown()?.let { return it }
+            inView()?.let { return it }
             // UiObject2.scroll's answer reads a Compose scroll as finished after its first step, so the step is judged by
             // whether the scroller's parts moved. Every part inside counts: a card's web body is taller than the scroller,
             // so its own bounds, clipped to the scroller, stay the same as the card moves.
             val before = places(within)
             runCatching { within()?.scroll(Direction.DOWN, 0.4f) }
-            device.waitForIdle()
-            if (places(within) == before) return shown() ?: requireVisible(selector, why)
+            CardNodes.awaitSettled()
+            if (places(within) == before) return inView() ?: requireVisible(selector, why)
         }
         return requireVisible(selector, why)
     }
@@ -264,7 +278,7 @@ abstract class TalkJourney : Journey() {
     protected fun inScreen(bounds: Rect): Boolean =
         bounds.left >= -1 && bounds.top >= -1 && bounds.right <= device.displayWidth + 1 && bounds.bottom <= device.displayHeight + 1
 
-    /** Waits until the shown card's choice can be pressed: its footer lights once the body has drawn. */
+    /** Waits until the shown card's choice can be pressed. */
     protected fun waitUntilEnabled(selector: BySelector, why: String, timeout: Long = 20_000) {
         requireSoon("$why never lit", timeout) { device.findObject(selector)?.let { control(it).isEnabled } == true }
     }
@@ -339,17 +353,19 @@ abstract class TalkJourney : Journey() {
     }
 
     /**
-     * Chooses the library's newest photo through the system Photo Picker a button opens, and waits for its chip, which shows
-     * once the app read the photo's bytes.
+     * Chooses the library's newest photo through the system Photo Picker a button opens, through its Choose photos when
+     * the button opens a menu, and waits for its chip, which shows once the app read the photo's bytes.
      */
     protected fun choosePhoto(button: BySelector, chip: String) {
         putPhotoInLibrary()
         val before = count(By.res(chip))
         tap(button)
+        // On a device with a camera a card's Add photos opens Choose photos and Take photo first.
+        waitFor(By.res("choose-photos"), 2_000)?.tapWhenStill()
         val photo = requireVisible(PICKED_PHOTO, "a photo in the system's Photo Picker", 20_000)
-        photo.click()
+        photo.tapWhenStill()
         // The picker the app opens takes several photos, so a pick waits for Add; a picker taking one returns at the tap.
-        waitFor(PICKER_ADD, 5_000)?.click()
+        waitFor(PICKER_ADD, 5_000)?.tapWhenStill()
         requireSoon("The photo's chip never showed", 30_000) { count(By.res(chip)) > before }
     }
 
@@ -375,7 +391,7 @@ abstract class TalkJourney : Journey() {
             instrumentation.targetContext.getSystemService(LocaleManager::class.java).applicationLocales =
                 if (tags.isEmpty()) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(tags)
         }
-        device.waitForIdle()
+        CardNodes.awaitSettled()
         relaunch()
     }
 

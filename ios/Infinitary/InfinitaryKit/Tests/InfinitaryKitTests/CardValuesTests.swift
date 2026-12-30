@@ -3,6 +3,35 @@ import Testing
 @testable import InfinitaryKit
 
 struct CardValuesTests {
+    /// INF-14374's approved plan, its phone part: a computer from before it named itself on the phone sends the cards it
+    /// wrote itself saying this computer, and the phone names that computer there, as the Mac's window on another
+    /// computer does (src/main/view/namedHere.test.ts). The cards are that test's (tests/helpers/firstMatesOwnWords.ts):
+    /// the device update card with its second paragraph marked new, and the first mate's pause card.
+    @Test func namesTheComputerInTheCardsItWroteItself() throws {
+        let body = "<p>Mac Studio has alpha 0.7.0-alpha.503. This computer has alpha 0.7.1-alpha.557. It takes no new work until it is updated. Tasks for projects set to run there wait, and Automatic skips it. Work already running there goes on.</p>\n<p>Update it sends this computer's Infinitary to it over your network, and it starts again. Its running work stops for a moment and goes on after.</p>"
+        func card(_ id: String, author: String, title: String, body: String, marks: [Double] = []) -> PhoneJSON {
+            .object([
+                "id": .string(id), "author": .string(author), "title": .string(title), "body": .string(body),
+                "actions": .array([]), "changes": .object(["at": .number(2), "marks": .array(marks.map(PhoneJSON.number))]),
+            ])
+        }
+        let update = try PhoneCard(card("card-device-update-old-studio", author: "host", title: "Update Infinitary on Mac Studio",
+                                        body: body, marks: [230]), home: "R&D Mac mini")
+        #expect(update.body.contains("Mac Studio has alpha 0.7.0-alpha.503. R&amp;D Mac mini has alpha 0.7.1-alpha.557."))
+        #expect(update.body.contains("Update it sends R&amp;D Mac mini's Infinitary to it"))
+        #expect(update.body.range(of: "this computer", options: .caseInsensitive) == nil)
+        // The new paragraph's mark moves by the name's length less "This computer"'s: 16 - 13.
+        #expect(update.value["changes"]["marks"] == .array([.number(233)]))
+        #expect(String(decoding: Array(update.body.utf16)[233...], as: UTF16.self).hasPrefix("<p>Update it sends R&amp;D Mac mini"))
+        let pause = try PhoneCard(card("card-fm-no-headroom", author: "host", title: "Your first mate cannot run on this computer right now",
+                                       body: "<p>Claude Code stopped answering.</p>"), home: "R&D Mac mini")
+        #expect(pause.title == "Your first mate cannot run on R&D Mac mini right now")
+        // A crewmate's words stay as written, and a card read with no computer's name stays as sent.
+        let soundings = card("card-soundings", author: "crewmate", title: "Soundings", body: "<p>Checked the soundings on this computer.</p>")
+        #expect(try PhoneCard(soundings, home: "R&D Mac mini").value == soundings)
+        #expect(try PhoneCard(card("card-device-update-old-studio", author: "host", title: "Update Infinitary on Mac Studio", body: body)).body == body)
+    }
+
     /// INF-2022: the native reader is extensible JSON, so optional update fields do not alter legacy body/actions.
     @Test func optionalUpdateFieldsKeepLegacyCardReading() throws {
         let value: PhoneJSON = .object([
@@ -78,6 +107,32 @@ struct CardValuesTests {
         ]))
         #expect(approval.working(firstmateBusy: true, taskActivity: "idle"))
         #expect(!approval.working(firstmateBusy: false, taskActivity: "running"))
+    }
+
+    /// INF-16612, the captain: "the card shows nothing, uh, that tells me the crewmate is working. Um, because I haven't
+    /// replied to the card, so there's no thread where we show that spinner." A crewmate's card with no message under it
+    /// shows its working row while its crewmate's turn starts or runs, and never once a line is written, on a first mate
+    /// card or an app card the first mate answers, or on a past card.
+    @Test func crewmateCardWithNoThreadShowsItsRunningTurn() throws {
+        func card(_ extra: [String: PhoneJSON]) throws -> PhoneCard {
+            try PhoneCard(.object([
+                "id": .string("card-62ff5265-plan"), "title": .string("Plan: a bigger preview"), "author": .string("crewmate"),
+                "taskId": .string("62ff5265"), "body": .string("<p>Draw the preview at 1280 px.</p>"), "actions": .array([])
+            ].merging(extra) { $1 }))
+        }
+        let plan = try card([:])
+        #expect(plan.workingBeforeThread(taskActivity: "running", messages: 0))
+        #expect(plan.workingBeforeThread(taskActivity: "starting", messages: 0))
+        #expect(!plan.workingBeforeThread(taskActivity: "idle", messages: 0))
+        #expect(!plan.workingBeforeThread(taskActivity: nil, messages: 0))
+        #expect(!plan.workingBeforeThread(taskActivity: "running", messages: 1))
+        #expect(!(try card(["author": .string("firstmate")])).workingBeforeThread(taskActivity: "running", messages: 0))
+        #expect(!(try card(["author": .string("host"), "answeredBy": .string("firstmate")]))
+            .workingBeforeThread(taskActivity: "running", messages: 0))
+        #expect(try card(["author": .string("host"), "answeredBy": .string("crewmate")])
+            .workingBeforeThread(taskActivity: "running", messages: 0))
+        #expect(!(try card(["replies": .bool(false)])).workingBeforeThread(taskActivity: "running", messages: 0))
+        #expect(!(try card(["ending": .object(["how": .string("closed")])])).workingBeforeThread(taskActivity: "running", messages: 0))
     }
 
     /// INF-6265 piece 1: the Mac's own card for a crewmate's ask takes a reply on the phone as on the Mac, answered by
@@ -182,6 +237,25 @@ struct CardValuesTests {
         ]))
         #expect(card.endingForWords["by"] == .string("firstmate"))
         #expect(card.value["ending"]["by"] == .string("frame"))
+    }
+
+    /// INF-15161: a decision its crewmate or its first mate marked settled by the captain's reply reads "Settled by your
+    /// reply", as the Mac's pastEndingWords says it, never as its author's choice. The ending is as `CardThreads.settle`
+    /// saves it: a choice under the settled action, credited to the author, with the settled words as its label.
+    @Test func aCardSettledByTheCaptainsReplyReadsAsSettled() throws {
+        func settled(by author: String) throws -> String {
+            let card = try PhoneCard(.object([
+                "id": .string("card-meter-units"), "title": .string("Should the meter read kWh or MWh?"),
+                "author": .string(author), "body": .string("<p>The meter page reads kWh.</p>"),
+                "actions": .array([]), "ending": .object([
+                    "how": .string("chose"), "at": .number(1_797_199_000_000), "actionId": .string("settled-by-reply"),
+                    "label": .string("Settled by your reply"), "by": .string(author),
+                ]),
+            ]))
+            return PhonePastEnding.words(card.endingForWords)
+        }
+        #expect(try settled(by: "crewmate") == "Settled by your reply")
+        #expect(try settled(by: "firstmate") == "Settled by your reply")
     }
 
     /// INF-499 #6: a saved reading is not presented as fresh question evidence.

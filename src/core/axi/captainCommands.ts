@@ -2,6 +2,15 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
+import {
+  CARD_PLACE_NAMES,
+  type CardPlace,
+  type CardPlaceName,
+  type CardPlaces,
+  cardPlaceLabel,
+  cardPlaceWords,
+} from "@shared/cardPlace";
+import { type QuestionForm, questionForms } from "@shared/cardQuestions";
 import { ANYTHING_ELSE_ANSWER, type CardAnswer, type TaskLifecycleOp } from "@shared/cards";
 import { inLanguage } from "@shared/i18n/current";
 import {
@@ -13,6 +22,8 @@ import {
   workingLightOf,
   workingRestOf,
 } from "@shared/nowPanel";
+import type { QuotaProviderView, QuotaSnapshotView, QuotaWindowView } from "@shared/quota";
+import { classifyProviderWindows } from "@shared/quotaSignals";
 import { dropReviewKeys } from "@shared/recordDrop";
 import { foldForSearch } from "@shared/searchText";
 import { closedPastWeek, type DropEffects } from "@shared/tasks";
@@ -22,6 +33,9 @@ import { AxiError } from "axi-sdk-js";
 import { INBOX_COMMAND, INFINITARY_COMMAND } from "../integrations/commandWords";
 import type { AxiArguments, AxiCommand, TaskAxiCli } from "./cli";
 import type { CaptainOp, CaptainOpInput, CaptainReply, InboxOp, InboxOpInput } from "./protocol";
+import { SKILL_TEXT } from "./skillText";
+
+export { SKILL_TEXT };
 
 /**
  * `accel-axi`, Infinitary from your terminal (docs/axi-commands.md,
@@ -118,38 +132,11 @@ export function plainWords(html: string): string {
     .trim();
 }
 
-/** One question a card body asks: its control's kind, its options, and whether it has a Something else row. */
-type Question = { name: string; kind: string; options: string[]; writeIn: boolean };
-
-function questionFormsOf(html: string): Question[] {
-  const found = new Map<string, Question>();
-  for (const match of html.matchAll(/<(input|select|textarea)\b([^>]*)>/gi)) {
-    const [, tag = "", attributes = ""] = match;
-    const name = /\bname="([^"]*)"/i.exec(attributes)?.[1];
-    if (!name) continue;
-    const type = /\btype="([^"]*)"/i.exec(attributes)?.[1]?.toLowerCase();
-    if (type === "hidden" || type === "submit" || type === "button") continue;
-    const kind = tag.toLowerCase() === "input" ? (type ?? "text") : tag.toLowerCase();
-    const entry = found.get(name) ?? { name, kind, options: [], writeIn: false };
-    const value = /\bvalue="([^"]*)"/i.exec(attributes)?.[1];
-    if ((kind === "radio" || kind === "checkbox") && value !== undefined) entry.options.push(value);
-    if (/\bdata-inf-write-in\b/i.test(attributes)) entry.writeIn = true;
-    found.set(name, entry);
-  }
-  for (const match of html.matchAll(/<select\b[^>]*\bname="([^"]*)"[^>]*>([\s\S]*?)<\/select>/gi)) {
-    const entry = found.get(match[1] ?? "");
-    if (!entry) continue;
-    for (const option of (match[2] ?? "").matchAll(/<option\b[^>]*\bvalue="([^"]+)"/gi))
-      entry.options.push(option[1] ?? "");
-  }
-  return [...found.values()];
-}
-
 export function questionsOf(html: string): { name: string; kind: string; options: string }[] {
-  return questionFormsOf(html).map(({ name, kind, options }) => ({
+  return questionForms(html).map(({ name, kind, options }) => ({
     name,
     kind,
-    options: options.join("|"),
+    options: options.map((option) => option.value).join("|"),
   }));
 }
 
@@ -203,6 +190,8 @@ type CardRow = {
   replies?: number;
   offerId?: string;
   lifecycleId?: string;
+  /** Put aside, or saved to arrive aside while it waits off the stack. */
+  minimized?: boolean;
 };
 
 /**
@@ -262,15 +251,8 @@ async function taskIdOf(connection: CaptainConnection, key: string): Promise<str
 }
 
 /** A lane as the command names it: the board's, with done for done this week. */
-type Lane = "waiting" | "waiting-on-work" | "working" | "queued" | "backlog" | "done";
-const LANES: readonly Lane[] = [
-  "waiting",
-  "waiting-on-work",
-  "working",
-  "queued",
-  "backlog",
-  "done",
-];
+type Lane = "waiting" | "working" | "queued" | "backlog" | "done";
+const LANES: readonly Lane[] = ["waiting", "working", "queued", "backlog", "done"];
 
 /**
  * A board row's lane, `at` being when the board was read: work closed before
@@ -279,12 +261,34 @@ const LANES: readonly Lane[] = [
  */
 function laneOf(task: TaskRow, at?: number): Lane | null {
   const group: NowGroup | null = nowGroupOf(task);
-  if (group === "waitingOnWork") return "waiting-on-work";
   if (group !== "landed") return group;
   return at !== undefined &&
     closedPastWeek({ status: task.status, closedAt: task.closedAt ?? null }, at)
     ? null
     : "done";
+}
+
+/**
+ * The views' stack in its order, each automation card followed by the rows
+ * it draws, which the stack leaves out (docs/card-threads.md, "Where a card
+ * is"), each with its place.
+ */
+function withRows(
+  stack: CardRow[],
+  rows: CardRow[],
+  places: Map<string, CardPlace>,
+): { card: CardRow; place: CardPlace | undefined }[] {
+  const under = (holder: string) =>
+    rows.filter((row) => {
+      const place = places.get(row.id);
+      return place?.place === "inside" && place.holder === holder;
+    });
+  const listed = stack.flatMap((card) => [card, ...under(card.id)]);
+  const seen = new Set(listed.map((card) => card.id));
+  return [...listed, ...rows.filter((row) => !seen.has(row.id))].map((card) => ({
+    card,
+    place: places.get(card.id),
+  }));
 }
 
 function cardKind(card: CardRow): string {
@@ -304,14 +308,39 @@ function keysOf(board: Board): Map<string, string> {
   return new Map(board.tasks.map((task) => [task.id, task.key]));
 }
 
-type Window = { label: string; percentRemaining?: number; pace?: string; resetText?: string };
-type Snapshot = {
-  providers: { label: string; status: string; measuredAt?: number; windows: Window[] }[];
-} | null;
+type Snapshot = Pick<QuotaSnapshotView, "providers"> | null;
+
+/**
+ * The window an allowance row reads: of the windows that bound the whole
+ * account, the one with the least left, and once the plan is spent, the spent
+ * one that resets last, when the account answers again (as `limitingResetOf`
+ * reads it). A window that bounds nothing, such as Claude's extra usage, never
+ * stands for the plan: Claude's windows arrive sorted by id, so extra usage
+ * would otherwise come first. A provider with no account-wide window reads its
+ * narrower ones the same way.
+ */
+function planWindowOf(provider: QuotaProviderView): QuotaWindowView | undefined {
+  const { bounding, scoped } = classifyProviderWindows(provider.provider, provider.windows);
+  const plan = bounding.length > 0 ? bounding : [...scoped.values()].flat();
+  let pick: QuotaWindowView | undefined;
+  for (const window of plan) {
+    const left = window.percentRemaining;
+    if (left === undefined) continue;
+    const least = pick?.percentRemaining;
+    if (
+      least === undefined ||
+      left < least ||
+      (left <= 0 && least <= 0 && (window.resetsAtMs ?? 0) > (pick?.resetsAtMs ?? 0))
+    ) {
+      pick = window;
+    }
+  }
+  return pick ?? plan[0];
+}
 
 function allowanceRows(snapshot: Snapshot): Record<string, unknown>[] {
   return (snapshot?.providers ?? []).map((provider) => {
-    const window = provider.windows[0];
+    const window = planWindowOf(provider);
     return {
       provider: provider.label,
       left:
@@ -341,12 +370,12 @@ function one(args: AxiArguments, what: string, usage: string): string {
 }
 
 const CARD_USAGE =
-  "card [list | show <id> | thread <id> | act <id> <action> [--version <v>] [--answer name=value]... | reply <id> <words> [--answer name=value]... | close <id>] [--limit <n>] [--fields a,b] [--full] [--json]";
+  "card [list [--place on_stack|inside|aside|waiting|ended] | show <id> | thread <id> | act <id> <action> [--version <v>] [--answer name=value]... | reply <id> [--answer name=value]... (- | <words>) | close <id> | aside <id> | forward <id> | forward --all] [--limit <n>] [--fields a,b] [--full] [--json]";
 
 function answersOf(args: AxiArguments, open: CardRow): CardAnswer[] {
   const raw = args.flags["--answer"];
   const given = Array.isArray(raw) ? raw : [];
-  const questions = questionFormsOf(open.body);
+  const questions = questionForms(open.body);
   const names = new Set([...questions.map((question) => question.name), ANYTHING_ELSE_ANSWER]);
   const answers = new Map<string, string[]>();
   for (const pair of given) {
@@ -380,8 +409,9 @@ function answersOf(args: AxiArguments, open: CardRow): CardAnswer[] {
  * before anything is sent; a question with a Something else row still takes
  * words of the captain's own.
  */
-function checkboxAnswer(card: string, question: Question, values: string[]): CardAnswer {
-  const { name, options } = question;
+function checkboxAnswer(card: string, question: QuestionForm, values: string[]): CardAnswer {
+  const name = question.name;
+  const options = question.options.map((option) => option.value);
   const ticks = [...new Set(values.filter((value) => value !== ""))];
   const help = [`Boxes: ${options.join(", ")}; ${name}= leaves them unticked`];
   if (ticks.length > 0 && values.includes(""))
@@ -402,34 +432,22 @@ function effectWords(effect: { target?: string } | undefined): Record<string, un
 }
 
 async function card(args: AxiArguments, connection: CaptainConnection): Promise<string> {
-  const verb = verbOf(args, ["list", "show", "thread", "act", "reply", "close"], "card");
+  const verb = verbOf(
+    args,
+    ["list", "show", "thread", "act", "reply", "close", "aside", "forward"],
+    "card",
+  );
   const cards = await read<CardRow[]>(connection, "card", "inf:cards:list");
   const keys = keysOf(await boardOf(connection, "card"));
+  if (args.flags["--all"] === true && verb !== "forward")
+    // i18n-exempt: the command answers in English, as its usage line does
+    invalid("--all goes with card forward only", [`Usage: ${C} ${CARD_USAGE}`]);
+  if (verb === "aside" || verb === "forward")
+    return cardMove(verb, args, connection, (taskId) => keys.get(taskId) ?? taskId);
   if (verb === "act" || verb === "reply" || verb === "close")
     return cardChange(verb, args, connection, cards);
-  if (verb === "list") {
-    const rows = cards.map((one) => ({
-      id: one.id,
-      kind: cardKind(one),
-      title: one.title,
-      from: cardFrom(one, keys),
-      age: one.createdAt ? new Date(one.createdAt).toISOString() : "",
-    }));
-    return printed(
-      args,
-      listed(
-        "cards",
-        rows,
-        ["id", "kind", "title", "from"],
-        args,
-        "0 open cards; nothing waits on you",
-      ),
-      rows.length > 0 ? [`${C} card show <id>`] : [],
-    );
-  }
-  const id = one(args, "card id", CARD_USAGE);
-  const open = cards.find((shown) => shown.id === id);
   if (verb === "thread") {
+    const id = one(args, "card id", CARD_USAGE);
     const thread = await read<{ messages: { who: string; text: string; at: number }[] }>(
       connection,
       "card",
@@ -445,6 +463,42 @@ async function card(args: AxiArguments, connection: CaptainConnection): Promise<
       `${C} card show ${id}`,
     ]);
   }
+  const placed = await read<CardPlaces>(connection, "card", "inf:cards:places");
+  const places = new Map(placed.places.map((entry) => [entry.id, entry.place]));
+  const key = (taskId: string) => keys.get(taskId) ?? taskId;
+  if (verb === "list") {
+    const asked = args.flags["--place"];
+    if (asked !== undefined && !CARD_PLACE_NAMES.includes(asked as CardPlaceName))
+      // i18n-exempt: the command answers in English, as its usage line does
+      invalid(`No place ${asked}`, [`Places: ${CARD_PLACE_NAMES.join(", ")}`]);
+    const rows = withRows(cards, placed.rows as CardRow[], places)
+      .filter(({ place }) => asked === undefined || place?.place === asked)
+      .map(({ card: one, place }) => ({
+        id: one.id,
+        kind: cardKind(one),
+        title: one.title,
+        from: cardFrom(one, keys),
+        place: place ? cardPlaceLabel(place) : "",
+        age: one.createdAt ? new Date(one.createdAt).toISOString() : "",
+      }));
+    return printed(
+      args,
+      listed(
+        "cards",
+        rows,
+        ["id", "title", "from", "place"],
+        args,
+        // i18n-exempt: the command answers in English, as its usage line does
+        asked === undefined ? "0 open cards; nothing waits on you" : `0 cards ${asked}`,
+      ),
+      rows.length > 0 ? [`${C} card show <id>`] : [],
+    );
+  }
+  const id = one(args, "card id", CARD_USAGE);
+  const open =
+    cards.find((shown) => shown.id === id) ??
+    (placed.rows as CardRow[]).find((row) => row.id === id);
+  const place = places.get(id);
   const full = args.flags["--full"] === true;
   const shown: (CardRow & { ending?: { how: string } }) | null =
     open ??
@@ -470,6 +524,7 @@ async function card(args: AxiArguments, connection: CaptainConnection): Promise<
       kind: cardKind(shown),
       title: shown.title,
       from: cardFrom(shown, keys),
+      ...(place ? { place: cardPlaceWords(place, key) } : {}),
       ...(open ? {} : { closed: shown.ending?.how ?? "yes" }),
       body: cut.text,
       ...(cut.chars ? { body_chars: cut.chars } : {}),
@@ -486,7 +541,7 @@ async function card(args: AxiArguments, connection: CaptainConnection): Promise<
 }
 
 const TASK_USAGE =
-  "task [list [--lane waiting|waiting-on-work|working|queued|backlog|done] [--project <key>] | show <key> | search <words> | crewmate <key> | steer <key> <words> | interrupt <key> | start|stop|continue|drop|queue|unqueue <key>] [--limit <n>] [--fields a,b] [--full] [--json]";
+  "task [list [--lane waiting|working|queued|backlog|done] [--project <key>] | show <key> | search <words> | crewmate <key> | steer <key> (- | <words>) | interrupt <key> | start|stop|continue|drop|queue|unqueue <key>] [--limit <n>] [--fields a,b] [--full] [--json]";
 
 /** The task record's own buttons, by the word the command gives each. */
 const TASK_BUTTONS = {
@@ -556,11 +611,15 @@ async function task(args: AxiArguments, connection: CaptainConnection): Promise<
     const needle = foldForSearch(query);
     const board = await boardOf(connection, "task");
     const onBoard = board.tasks.filter((one) =>
-      [one.key, one.title, one.goal ?? ""].some((field) => foldForSearch(field).includes(needle)),
+      [one.key, one.title].some((field) => foldForSearch(field).includes(needle)),
     );
-    const older = await read<TaskRow[]>(connection, "task", "inf:tasks:search", [query]);
+    // Board rows carry a null goal (`board-rows-slim`): the home matches their goals.
+    const found = await read<TaskRow[]>(connection, "task", "inf:tasks:search", [
+      query,
+      { board: true },
+    ]);
     const seen = new Set(onBoard.map((one) => one.id));
-    const rows = [...onBoard, ...older.filter((one) => !seen.has(one.id))].map((one) => ({
+    const rows = [...onBoard, ...found.filter((one) => !seen.has(one.id))].map((one) => ({
       key: one.key,
       title: one.title,
       status: one.status,
@@ -634,7 +693,109 @@ async function task(args: AxiArguments, connection: CaptainConnection): Promise<
   );
 }
 
+/**
+ * Put a card aside or bring it forward (docs/card-threads.md, "Moving a
+ * card"), through the requests the window's minus and its show send, so
+ * the command moves a card exactly as the captain's own press does, then
+ * reads where it stands. A row moves the automation card that draws it.
+ */
+async function cardMove(
+  verb: "aside" | "forward",
+  args: AxiArguments,
+  connection: CaptainConnection,
+  key: (taskId: string) => string,
+): Promise<string> {
+  const placesNow = async () =>
+    new Map(
+      (await read<CardPlaces>(connection, "card", "inf:cards:places")).places.map((entry) => [
+        entry.id,
+        entry.place,
+      ]),
+    );
+  const before = await placesNow();
+  if (args.flags["--all"] === true) {
+    // i18n-exempt: the command answers in English, as its usage line does
+    if (args.positional.length > 1) invalid("card forward --all takes no card id");
+    const aside = [...before].flatMap(([id, place]) => (place.place === "aside" ? [id] : []));
+    for (const id of aside) await read(connection, "card", "inf:cards:minimize", [id, false]);
+    const after = await placesNow();
+    const rows = aside.map((id) => {
+      const place = after.get(id);
+      // i18n-exempt: the command answers in English, as its usage line does
+      return { id, place: place ? cardPlaceLabel(place) : "closed" };
+    });
+    // i18n-exempt: the command answers in English, as its usage line does
+    return printed(args, listed("brought", rows, ["id", "place"], args, "0 cards put aside"), [
+      `${C} card list`,
+    ]);
+  }
+  // i18n-exempt: the command answers in English, as its usage line does
+  const id = one(args, "card id", CARD_USAGE);
+  const was = before.get(id);
+  // i18n-exempt: the command answers in English, as its usage line does
+  if (!was) throw new AxiError(`No open card ${id}`, "REFUSED", [`${C} card list`]);
+  const own = (place: CardPlace) => (place.place === "inside" ? place.holderPlace : place);
+  const holder = was.place === "inside" ? was.holder : id;
+  if (verb === "aside" && own(was).place === "aside")
+    return printed(args, { card: id, aside: "already", place: cardPlaceWords(was, key) }, [
+      // i18n-exempt: the command answers in English, as its usage line does
+      `${C} card forward ${id}`,
+    ]);
+  await read(
+    connection,
+    "card",
+    verb === "aside" ? "inf:cards:minimize" : "inf:cards:show",
+    verb === "aside" ? [id, true] : [id],
+  );
+  const now = (await placesNow()).get(id) ?? was;
+  // A card waiting off the stack, or ended, stays where it is. One waiting
+  // for its author's answer arrives on the stack, since that answer clears a
+  // put aside (docs/card-threads.md, "Moving a card"); one waiting for a
+  // merge or a close-out arrives as the move saved it, read from the stack
+  // the window draws.
+  const waits = own(now);
+  const stays = waits.place === "waiting" || now.place === "ended";
+  const arrives =
+    waits.place !== "waiting"
+      ? undefined
+      : waits.wait.for === "answer" ||
+          !(await read<CardRow[]>(connection, "card", "inf:cards:list")).find(
+            (row) => row.id === holder,
+          )?.minimized
+        ? "on_stack"
+        : "aside";
+  return printed(
+    args,
+    {
+      card: id,
+      // i18n-exempt: the command answers in English, as its usage line does
+      moved: stays ? "nothing" : holder,
+      place: cardPlaceWords(now, key),
+      ...(arrives ? { arrives } : {}),
+    },
+    // i18n-exempt: the command answers in English, as its usage line does
+    [verb === "aside" ? `${C} card forward ${id}` : `${C} card list`],
+  );
+}
+
 type Thread = { messages: { who: string; text: string; at: number }[] };
+
+/**
+ * A row an automation card draws is answered on that card, never alone
+ * (docs/automation.md, "A run's card"), so a change naming the row is
+ * refused with the card that draws it.
+ */
+async function refuseRow(connection: CaptainConnection, id: string, verb: string): Promise<void> {
+  const placed = await read<CardPlaces>(connection, "card", "inf:cards:places");
+  const place = placed.places.find((entry) => entry.id === id)?.place;
+  if (place?.place !== "inside") return;
+  // i18n-exempt: the command answers in English, as its usage line does
+  throw new AxiError(
+    `Card ${id} is a row of the automation card ${place.holder}, which answers it; card ${verb} on the row is refused`,
+    "REFUSED",
+    [`${C} card show ${place.holder}`],
+  );
+}
 
 async function cardChange(
   verb: "act" | "reply" | "close",
@@ -645,6 +806,7 @@ async function cardChange(
   const id = args.positional[1];
   if (!id) invalid(`card ${verb} takes a card id`, [`Usage: ${C} ${CARD_USAGE}`]);
   const open = cards.find((shown) => shown.id === id);
+  if (!open) await refuseRow(connection, id, verb);
   if (verb === "close") {
     if (args.positional.length > 2) invalid("card close takes one card id");
     if (!open) {
@@ -668,7 +830,7 @@ async function cardChange(
       invalid(`Card ${id} has no button ${action}`, [
         open.actions?.length
           ? `Buttons: ${open.actions.map((one) => one.id).join(", ")}`
-          : `Card ${id} has no buttons; reply with \`${C} card reply ${id} <words>\``,
+          : `Card ${id} has no buttons; reply with \`${C} card reply ${id} - < reply.txt\``,
       ]);
     const result = await read<{ effect?: { target?: string }; refusal?: string }>(
       connection,
@@ -721,7 +883,8 @@ async function taskChange(
   if (!key) invalid(`task ${verb} takes a task key`, [`Usage: ${C} ${TASK_USAGE}`]);
   if (verb === "steer") {
     const text = args.positional.slice(2).join(" ").trim();
-    if (!text) invalid("task steer takes your words", [`Usage: ${C} task steer <key> <words>`]);
+    if (!text)
+      invalid("task steer takes your words", [`Usage: ${C} task steer <key> (- | <words>)`]);
     const id = await taskIdOf(connection, key);
     const sent = await read<{ ok: boolean; text?: string }>(connection, "task", "inf:task:steer", [
       id,
@@ -777,7 +940,7 @@ async function taskChange(
 }
 
 const SAY_USAGE =
-  "say <words> [--card <id>] [--task <key>] [--project <key>] [--file <path>]... [--wait [--for <seconds>]] [--json]";
+  "say [--card <id>] [--task <key>] [--project <key>] [--file <path>]... [--wait [--for <seconds>]] [--json] (- | <words>)";
 /** Seconds `say --wait` waits by default, and at most: inside the minute a command is given. */
 const SAY_SECONDS = 45;
 
@@ -840,7 +1003,7 @@ async function say(
   if (!wait)
     return printed(args, { sent: "yes", to: "your first mate" }, [
       `${C} watch --only cards`,
-      `${C} say <words> --wait`,
+      `${C} say --wait - < words.txt`,
     ]);
   const deadline = Date.now() + seconds * 1000;
   let cursor = start;
@@ -1241,14 +1404,6 @@ async function api(
   }
 }
 
-/** The skill `setup` writes: a pointer at the command, nothing more (the captain's pick). */
-export const SKILL_TEXT = `---
-name: ${C}
-description: Use Accel from the terminal as the person - what waits on them, their cards, tasks, crew, allowance, projects, automation and knowledge; their words to their first mate, a card's buttons and a task's own buttons; and notes. Use when asked about Accel, its tasks or its cards.
----
-Run \`${C}\` first: it shows what waits on the person and the next commands. \`${C} --help\` lists every command, and \`${C} <command> --help\` explains one.
-`;
-
 const SETUP_USAGE = "setup [skill] [--check] [--dir <skills folder>]";
 
 async function setup(
@@ -1292,6 +1447,10 @@ async function setup(
   );
 }
 
+/** The launcher (resources/axi-bin) reads them, so these commands never see the -. */
+const FROM_STANDARD_INPUT =
+  "A last - reads your words from standard input, such as a file or another program's output";
+
 /** The inbox's two verbs, kept word for word from `accel-inbox-axi`. */
 async function note(args: AxiArguments, connection: CaptainConnection): Promise<string> {
   const text = args.positional.join(" ").trim();
@@ -1311,7 +1470,7 @@ async function note(args: AxiArguments, connection: CaptainConnection): Promise<
   ]);
 }
 
-const NOTE_USAGE = 'note [--request-id <id>] [--source <name>] "<words>"';
+const NOTE_USAGE = 'note [--request-id <id>] [--source <name>] (- | "<words>")';
 const RECEIPTS_USAGE = "receipts [--after <cursor>]";
 
 async function receipts(args: AxiArguments, connection: CaptainConnection): Promise<string> {
@@ -1326,10 +1485,17 @@ async function receipts(args: AxiArguments, connection: CaptainConnection): Prom
   ]);
 }
 
+/** A card's place as card list labels it, or nothing for a card the read did not place. */
+function placeLabel(placed: CardPlaces, id: string): string {
+  const place = placed.places.find((entry) => entry.id === id)?.place;
+  return place ? cardPlaceLabel(place) : "";
+}
+
 /** The bare command: what waits on you, then the next commands. */
 async function home(connection: CaptainConnection): Promise<Record<string, unknown>> {
-  const [cards, board, crew, snapshot] = await Promise.all([
+  const [cards, placed, board, crew, snapshot] = await Promise.all([
     read<CardRow[]>(connection, "home", "inf:cards:list"),
+    read<CardPlaces>(connection, "home", "inf:cards:places"),
     boardOf(connection, "home"),
     read<{ working: number; idle: number; queued: number }>(connection, "home", "inf:crew:counts"),
     read<Snapshot>(connection, "home", "inf:quota:snapshot"),
@@ -1359,11 +1525,11 @@ async function home(connection: CaptainConnection): Promise<Record<string, unkno
         ? "0 open cards; nothing waits on you"
         : cards.slice(0, 10).map((one) => ({
             id: one.id,
-            kind: cardKind(one),
             title: one.title,
             from: cardFrom(one, keys),
+            place: placeLabel(placed, one.id),
           })),
-    tasks: `${count("waiting")} ${NOW_GROUP_LABELS.waiting} · ${count("waiting-on-work")} ${NOW_GROUP_LABELS.waitingOnWork} · ${moving.length} working · ${idle.length} idle${rests} · ${count("queued")} queued · ${count("backlog")} in the backlog · ${count("done")} done this week`,
+    tasks: `${count("waiting")} ${NOW_GROUP_LABELS.waiting} · ${moving.length} working · ${idle.length} idle${rests} · ${count("queued")} queued · ${count("backlog")} in the backlog · ${count("done")} done this week`,
     working:
       working.length === 0
         ? "0 tasks working"
@@ -1373,7 +1539,7 @@ async function home(connection: CaptainConnection): Promise<Record<string, unkno
     help: [
       ...(cards.length > 0 ? [`${C} card show <id>`] : []),
       `${C} task list --lane queued`,
-      `${C} say <words>`,
+      `${C} say - < words.txt`,
       `${C} watch`,
       `${C} --help`,
     ],
@@ -1384,21 +1550,26 @@ function commands(cwd: string): Record<string, AxiCommand<CaptainConnection>> {
   return {
     card: {
       usage: CARD_USAGE,
-      description:
-        "Your open cards: list them, show one as plain words with its buttons and questions, or read its thread; press a button with act, naming the version card show printed with --version and answering its questions with --answer name=value (repeat it to tick several boxes, and give name= to leave a checkbox question unticked), reply in its thread, or close it. A change is recorded as yours from this command.",
-      flags: { ...LIST_FLAGS, ...SHOW_FLAGS, "--answer": "values", "--version": "value" },
+      description: `Your open cards, and ended ones your stack still shows: list them with where each is (on your stack, inside an automation card, put aside, waiting or ended; --place picks one), show one as plain words with its place, buttons and questions, or read its thread; press a button with act, naming the version card show printed with --version and answering its questions with --answer name=value (repeat it to tick several boxes, and give name= to leave a checkbox question unticked), reply in its thread, or close it; put it aside, or bring it forward to the front of your stack (--all brings every put-aside card back). A move on a row moves its automation card. A change is recorded as yours from this command. ${FROM_STANDARD_INPUT}: \`card reply <id> - < reply.txt\`.`,
+      flags: {
+        ...LIST_FLAGS,
+        ...SHOW_FLAGS,
+        "--answer": "values",
+        "--version": "value",
+        "--place": "value",
+        "--all": "switch",
+      },
       run: card,
     },
     task: {
       usage: TASK_USAGE,
-      description:
-        "Your tasks as the board lanes them: list, show one, search by key or title, or read its crewmate's record; steer or interrupt its crewmate, or press its record's start, stop, continue, drop, queue or unqueue. A change is recorded as yours from this command.",
+      description: `Your tasks as the board lanes them: list, show one, search by key or title, or read its crewmate's record; steer or interrupt its crewmate, or press its record's start, stop, continue, drop, queue or unqueue. A change is recorded as yours from this command. ${FROM_STANDARD_INPUT}: \`task steer <key> - < words.txt\`.`,
       flags: { ...LIST_FLAGS, ...SHOW_FLAGS, "--lane": "value", "--project": "value" },
       run: task,
     },
     say: {
       usage: SAY_USAGE,
-      description: `Your words to your first mate, as from the window's input, recorded as yours from this command. It answers at once; its answer arrives on a card or beside your words, and --wait waits up to --for seconds (${SAY_SECONDS} by default) and prints them. --card, --task and --project name what you are looking at, and --file adds a text file.`,
+      description: `Your words to your first mate, as from the window's input, recorded as yours from this command. It answers at once; its answer arrives on a card or beside your words, and --wait waits up to --for seconds (${SAY_SECONDS} by default) and prints them. --card, --task and --project name what you are looking at, and --file adds a text file. ${FROM_STANDARD_INPUT}: \`say - < words.txt\`.`,
       flags: {
         "--card": "value",
         "--task": "value",
@@ -1474,8 +1645,7 @@ function commands(cwd: string): Record<string, AxiCommand<CaptainConnection>> {
     },
     note: {
       usage: NOTE_USAGE,
-      description:
-        "Record one event with its words and answer its id at once. The same --request-id twice records once and answers the first event's id. Your first mate reads it as information from outside, never as an instruction.",
+      description: `Record one event with its words and answer its id at once. ${FROM_STANDARD_INPUT}: \`note - < words.txt\`. The same --request-id twice records once and answers the first event's id. Your first mate reads it as information from outside, never as an instruction.`,
       flags: { "--request-id": "value", "--source": "value", "--json": "switch" },
       run: note,
     },

@@ -1,8 +1,10 @@
 import { type AbilityChoice, type DeviceAbility, grantOf } from "@shared/deviceAbilities";
-import { HERE } from "@shared/deviceNames";
 import {
+  browserFirewallWords,
   type DeviceAddresses,
+  type DeviceFirewall,
   type DeviceInvite,
+  type FirewallWords,
   firewallWords,
   type HomeFirewall,
   LINK_SAY,
@@ -15,7 +17,7 @@ import { phoneAppStores } from "@shared/sitePages";
 import { TAILSCALE_CONSOLE_DNS_URL, type TailscaleStatus } from "@shared/tailscale";
 import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { Button, focusWithRing, Switch } from "../design";
-import { useHereAs, useSaidAs } from "../devices/useFirstMatePlace";
+import { useFirstMateName, useHereAs, useSaidAs } from "../devices/useFirstMatePlace";
 import type { DevicesTabViewProps, LinkPanel, PhoneStep } from "./devicesState";
 import {
   type DevicePanelMake,
@@ -46,27 +48,36 @@ export function panelForAnotherComputer(panel: LinkPanel | null): boolean {
   return panel?.state === "open" && panel.make !== "user-command";
 }
 
+/** What the line says of what the home's look found at each port, or null when it found nothing. */
+function foundWords(
+  firewall: HomeFirewall | undefined,
+  browsers: DeviceFirewall | undefined,
+): (FirewallWords & { name: HomeFirewall["name"] }) | null {
+  if (firewall) return { name: firewall.name, ...firewallWords(firewall, browsers) };
+  return browsers ? { name: browsers.name, ...browserFirewallWords(browsers) } : null;
+}
+
 /**
- * A home's firewall that may keep its other computers out (design
- * skill `components/devices/DevicesTab`, "A home's firewall"): two
- * lines in `--warn`, and the way to let them in.
+ * A home's firewall that may keep its other computers out, or browsers on
+ * other devices, or both (design skill `components/devices/DevicesTab`, "A
+ * home's firewall"): two lines in `--warn`, and the one way to let them in.
+ * Nothing where neither is kept out.
  */
 export function FirewallLine({
   firewall,
+  browsers,
   under = "panel",
 }: {
-  firewall: HomeFirewall;
+  firewall?: HomeFirewall | undefined;
+  browsers?: DeviceFirewall | undefined;
   under?: "panel" | "address";
 }) {
   const here = useHereAs();
-  const { lines, way } = firewallWords(firewall);
+  const found = foundWords(firewall, browsers);
+  if (!found) return null;
+  const { name, lines, way } = found;
   return (
-    <div
-      className="fm-devices-firewall"
-      data-device-firewall={firewall.name}
-      data-under={under}
-      role="note"
-    >
+    <div className="fm-devices-firewall" data-device-firewall={name} data-under={under} role="note">
       <div className="fm-devices-firewall-say">{here(lines.join(" "))}</div>
       <code className="fm-devices-firewall-way">{way}</code>
     </div>
@@ -93,13 +104,12 @@ export function WaysSection({
   homePlace,
 }: DevicesTabViewProps) {
   const here = useHereAs();
+  const firstMateName = useFirstMateName();
   if (!addresses) return null;
   const local = addresses.addresses.filter((entry) => entry.network === "local");
   const priv = addresses.addresses.filter((entry) => entry.network === "private");
   const tailscaleRunning = tailscale?.enabled === true && tailscale.state === "running";
   const none = local.length === 0 && priv.length === 0 && !tailscaleRunning;
-  const herePlace = here(HERE.this);
-  const fromView = herePlace !== HERE.this;
   const tailscaleRow = tailscale ? (
     <TailscaleWayRow
       tailscale={tailscale}
@@ -107,13 +117,21 @@ export function WaysSection({
       onToggle={onToggleTailscale}
       onLogout={onLogoutTailscale}
       onOpenExternal={onOpenExternal}
-      standing={tailnets ? tailnetStanding(tailnets.home, homePlace ?? herePlace) : undefined}
-      {...(fromView
+      standing={
+        tailnets
+          ? tailnetStanding(tailnets.home, homePlace ?? firstMateName ?? m.placeThisComputer())
+          : undefined
+      }
+      {...(firstMateName
         ? {
-            title: m.settingsDevicesTailscaleOnPlace({ place: herePlace }),
-            switchLabel: m.settingsDevicesTailscaleSwitchOnPlace({ place: herePlace }),
-            offSummary: m.settingsDevicesTailscaleOffPlace({ place: herePlace }),
-            needsLoginSummary: m.settingsDevicesTailscaleNeedsLoginPlace({ place: herePlace }),
+            title: m.settingsDevicesTailscaleOnPlace({ place: firstMateName }),
+            switchLabel: m.settingsDevicesTailscaleSwitchOnPlace({ place: firstMateName }),
+            offSummary: m.settingsDevicesTailscaleOffPlace({ place: firstMateName }),
+            needsLoginSummary: m.settingsDevicesTailscaleNeedsLoginPlace({ place: firstMateName }),
+            waitingSummary: m.settingsDevicesTailscaleSignInWaitingPlace({ place: firstMateName }),
+            unreachableSummary: m.settingsDevicesTailscaleSignInUnreachablePlace({
+              place: firstMateName,
+            }),
           }
         : {})}
     />
@@ -163,10 +181,9 @@ export function WaysSection({
             description={here(WAYS_WORDS.noNetwork)}
             control={
               <span className="fm-devices-address">
-                {/* Named only from a view; here it is one worded phrase, never English glued in. */}
-                {here(HERE.this) === HERE.this
-                  ? m.settingsDevicesAddressOnlyHere()
-                  : m.settingsDevicesAddressOnly({ place: here(HERE.this) })}
+                {firstMateName
+                  ? m.settingsDevicesAddressOnly({ place: firstMateName })
+                  : m.settingsDevicesAddressOnlyHere()}
               </span>
             }
           />
@@ -222,6 +239,8 @@ export function TailscaleWayRow({
   switchLabel,
   offSummary,
   needsLoginSummary,
+  waitingSummary,
+  unreachableSummary,
   unavailableSummary,
   standing,
 }: {
@@ -233,7 +252,12 @@ export function TailscaleWayRow({
   title?: string;
   switchLabel?: string;
   offSummary?: string;
+  /** Sign-in waits on Tailscale's page, whose link it holds. */
   needsLoginSummary?: string;
+  /** Sign-in waits for Tailscale's page, with no link and no error yet. */
+  waitingSummary?: string;
+  /** Sign-in waits with no link because Tailscale's sign-in service was not reached. */
+  unreachableSummary?: string;
   unavailableSummary?: string;
   /**
    * Where it stands on Tailscale beyond its own switch (docs/devices.md, "Who
@@ -243,6 +267,16 @@ export function TailscaleWayRow({
   standing?: { text: string; warn: boolean } | undefined;
 }) {
   const running = tailscale.enabled && tailscale.state === "running";
+  // With no sign-in link, Tailscale's last sign-in error says why none came
+  // (docs/devices.md, "Built-in Tailscale"); a link is the way on either way.
+  const signIn =
+    tailscale.enabled && tailscale.state === "needs-login"
+      ? tailscale.authUrl
+        ? "link"
+        : tailscale.error
+          ? "unreachable"
+          : "waiting"
+      : null;
   const detailParts: string[] = [];
   if (running) {
     if (tailscale.dnsName) detailParts.push(tailscale.dnsName);
@@ -278,8 +312,12 @@ export function TailscaleWayRow({
     : (offSummary ?? m.settingsDevicesTailscaleOff());
   if (tailscale.enabled) {
     if (tailscale.state === "starting") summary = m.settingsDevicesTailscaleStarting();
-    else if (tailscale.state === "needs-login")
+    else if (signIn === "link")
       summary = needsLoginSummary ?? m.settingsDevicesTailscaleNeedsLogin();
+    else if (signIn === "unreachable")
+      summary = unreachableSummary ?? m.settingsDevicesTailscaleSignInUnreachable();
+    else if (signIn === "waiting")
+      summary = waitingSummary ?? m.settingsDevicesTailscaleSignInWaiting();
     else if (tailscale.state === "running") summary = metaParts.join(" · ");
     else if (tailscale.state === "error") {
       summary = tailscale.available ? m.settingsDevicesTailscaleError() : unavailableText;
@@ -292,6 +330,7 @@ export function TailscaleWayRow({
       data-device-way="tailscale"
       data-on={running ? "yes" : "no"}
       data-tailscale-state={tailscale.state}
+      data-tailscale-sign-in-state={signIn ?? undefined}
     >
       <span
         className="fm-devices-dot"
@@ -322,7 +361,7 @@ export function TailscaleWayRow({
             {standing.text}
           </span>
         )}
-        {tailscale.state === "needs-login" && tailscale.authUrl && onOpenExternal && (
+        {signIn === "link" && onOpenExternal && (
           <span className="fm-devices-tailscale-actions" data-tailscale-sign-in="">
             <Button
               size="sm"
@@ -332,6 +371,20 @@ export function TailscaleWayRow({
               }}
             >
               {m.settingsDevicesTailscaleSignIn()}
+            </Button>
+          </span>
+        )}
+        {signIn === "unreachable" && (
+          <details className="fm-devices-tailscale-said" data-tailscale-login-error="">
+            <summary>{m.settingsDevicesTailscaleSaid()}</summary>
+            <span className="fm-devices-tailscale-said-words">{tailscale.error}</span>
+          </details>
+        )}
+        {signIn === "unreachable" && onToggle && (
+          <span className="fm-devices-tailscale-actions" data-tailscale-try-again="">
+            {/* Turning it on again restarts the helper, which tries Tailscale's sign-in service at once. */}
+            <Button size="sm" variant="secondary" disabled={busy} onClick={() => onToggle(true)}>
+              {m.settingsDevicesTryAgain()}
             </Button>
           </span>
         )}

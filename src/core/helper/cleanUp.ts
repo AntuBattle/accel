@@ -4,8 +4,10 @@ import type { MachineLoginOutcome } from "@shared/accounts";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { CLAUDE_FOLDER_FILE, MADE_LOGIN_FILE } from "../claude/claudeAuth";
 import { HOME_ADDRESSES_FILE, JoinedHome } from "../devices/joinedHome";
+import { DISPLAY_KEY_FILE, isDisplayKeyPart } from "../displayKey";
+import { ENVIRONMENTS_DIR, endEveryContainer } from "../environments/computerEnvironments";
 import { HOME_ARRIVING_DIR } from "../homeMove/arriving";
-import { removeAll } from "../removeWhole";
+import { removeUnlocking } from "../removePastRefusals";
 import { STANDBY_DIR } from "../standby/keeper";
 import { holdsUnmergedWork } from "../workspace/unmergedWork";
 import {
@@ -53,6 +55,10 @@ import { WorkingCopies } from "./workingCopies";
  * (`LEFT_CLAUDE_ACCOUNTS`) for the run: until then the removal has not
  * finished, and the agent stays to finish it.
  *
+ * The containers its tasks ran in go first, while the folder still says which
+ * app they are of. A container app that does not answer leaves the removal
+ * unfinished, with what the driver kept of them.
+ *
  * What stays in the folder while a removal has not finished, or while
  * unmerged work is kept: the note of which home removed it (`left.json`,
  * which `status` says then). Once nothing is kept and the removal has
@@ -92,8 +98,11 @@ const ALWAYS = [
   "bundles",
   "artifacts",
   "worktree-pool",
+  "worktree-seeds",
   "worktree-trash",
   "task-channel",
+  // The branches the home named for each task, which only this computer's git endpoint reads.
+  "task-branches",
   HOME_ARRIVING_DIR,
   "personal",
   STANDBY_DIR,
@@ -104,7 +113,8 @@ const CLONES = ["repos", "default-workspace"] as const;
 
 /**
  * What a finished removal also takes, beside the route the home's SSH
- * connection published: the logs, the `logs/` folder's records, Electron's own files, and the
+ * connection published: the logs, the `logs/` folder's records, Electron's own files, the
+ * display's key with any part file a start left beside it (`isDisplayKeyPart`), and the
  * `launch-fact.json` protocol 9.0 kept, which nothing reads now. None of it
  * is the person's.
  */
@@ -113,7 +123,7 @@ const LEFTOVERS = [
   "service.log",
   "logs",
   "chromium",
-  "display.auth",
+  DISPLAY_KEY_FILE,
   "launch-fact.json",
 ] as const;
 
@@ -163,8 +173,8 @@ export async function cleanUp(options: CleanUpOptions): Promise<CleanUpResult> {
   const kept: string[] = [];
   const unreadable: string[] = [];
   const unremoved: string[] = [];
-  const remove = (path: string) => {
-    if (!removeAll(path)) unremoved.push(path);
+  const remove = async (path: string) => {
+    if ((await removeUnlocking(path)).length > 0) unremoved.push(path);
   };
   // What an earlier try found it could remove and could not: a copy it began
   // to delete reads as unreadable now, so it is never read again.
@@ -189,12 +199,17 @@ export async function cleanUp(options: CleanUpOptions): Promise<CleanUpResult> {
   }
   // Before its account's folder goes with the rest.
   const claude = await claudeLogin(dataDir, options.signOutClaude);
-  for (const folder of ALWAYS) remove(join(dataDir, folder));
+  const environments = join(dataDir, ENVIRONMENTS_DIR);
+  if (await endEveryContainer({ dataDir, log: (line) => console.warn(`[work] ${line}`) }))
+    await remove(environments);
+  else unremoved.push(environments);
+  for (const folder of ALWAYS) await remove(join(dataDir, folder));
   if (kept.length === 0) {
-    for (const folder of CLONES) remove(join(dataDir, folder));
-    remove(copies.worktreesDir);
+    for (const folder of CLONES) await remove(join(dataDir, folder));
+    await remove(copies.worktreesDir);
   } else {
-    for (const task of listed ?? []) if (!kept.includes(copies.dir(task))) remove(copies.dir(task));
+    for (const task of listed ?? [])
+      if (!kept.includes(copies.dir(task))) await remove(copies.dir(task));
   }
   // The route, the logs and Electron's files are Firstmate's too. A failure
   // to take one joins the unfinished list, so the next run tries again. The
@@ -206,14 +221,15 @@ export async function cleanUp(options: CleanUpOptions): Promise<CleanUpResult> {
   } catch {
     unremoved.push(join(dataDir, ROUTE_FILE));
   }
-  for (const name of LEFTOVERS) remove(join(dataDir, name));
+  for (const name of [...LEFTOVERS, ...namesIn(dataDir).filter(isDisplayKeyPart)])
+    await remove(join(dataDir, name));
   // The agent, and the copy it starts, go only once the rest is gone: until
   // then its next run is what finishes the removal. Its file goes first, in
   // one step, so one that stays still has the copy it starts.
   const finished = () => unremoved.length === 0 && !claude.left;
   const installed = readInstalled(dataDir);
   if (installed.service && finished())
-    for (const file of serviceFiles(installed.service)) remove(file);
+    for (const file of serviceFiles(installed.service)) await remove(file);
   const background = options.background;
   const windowsCopies = background && "schtasks" in background ? background.copies : undefined;
   if (
@@ -232,11 +248,11 @@ export async function cleanUp(options: CleanUpOptions): Promise<CleanUpResult> {
     sweepWindowsCopies(windowsCopies, background.flavor, dataDir, null);
     if (existsSync(dirname(installed.app))) await removeCopyAfterExit(windowsCopies, installed.app);
   } else if (installed.app && finished()) {
-    remove(installed.app);
+    await remove(installed.app);
     // What a kept AppImage saved to go back to its package goes with it.
-    remove(packageRoutePath(dataDir));
+    await remove(packageRoutePath(dataDir));
     try {
-      if (readdirSync(dirname(installed.app)).length === 0) remove(dirname(installed.app));
+      if (readdirSync(dirname(installed.app)).length === 0) await remove(dirname(installed.app));
     } catch {
       // Gone already.
     }
@@ -246,9 +262,9 @@ export async function cleanUp(options: CleanUpOptions): Promise<CleanUpResult> {
   // too: status then says this user has joined nothing. While work is kept,
   // or the removal has not finished, the note stays.
   if (finished() && kept.length === 0) {
-    remove(join(dataDir, "left.json"));
-    remove(join(dataDir, "home.json"));
-    remove(join(dataDir, HOME_ADDRESSES_FILE));
+    await remove(join(dataDir, "left.json"));
+    await remove(join(dataDir, "home.json"));
+    await remove(join(dataDir, HOME_ADDRESSES_FILE));
     if (!finished()) joinedHome.setUnfinished(unremoved);
   }
   const result = {
@@ -345,7 +361,7 @@ async function signOutEach(
         ? await signOut(dir).catch((): MachineLoginOutcome => "not-signed-out")
         : "not-signed-out",
     );
-  removeAll(join(dataDir, LEFT_CLAUDE_ACCOUNTS));
+  await removeUnlocking(join(dataDir, LEFT_CLAUDE_ACCOUNTS));
   return outcomes.includes("not-signed-out")
     ? "not-signed-out"
     : outcomes.includes("signed-out")

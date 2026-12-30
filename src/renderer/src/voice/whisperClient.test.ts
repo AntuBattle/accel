@@ -32,6 +32,9 @@ function stubVoiceApi(
     warmUp: vi.fn(async () => ({
       where: (await inWindow) ? ("in-window" as const) : ("host" as const),
     })),
+    windowFailure: vi.fn(async (_failure: { request: string; message: string }) => ({
+      ok: true as const,
+    })),
     transcribe: vi.fn(async (_audio: Float32Array, options: { backend?: "builtin" }) => {
       if (selected.kind === "failed" && options.backend !== "builtin")
         return {
@@ -111,6 +114,31 @@ describe("where a recording is transcribed", () => {
     expect(voice.transcribe).toHaveBeenLastCalledWith(audio, { backend: "builtin" });
   });
 
+  // #1686: Dictation off ends the model wherever it runs, so a pass still running stops.
+  it("#1686: ends the window's worker when Dictation goes off, failing the pass it was running", async () => {
+    stubVoiceApi(Promise.resolve({ where: "window" }));
+    const { releaseWhisper, transcribeAudio } = await import("./whisperClient");
+    const words = transcribeAudio(new Float32Array([0.1]));
+    await vi.waitFor(() => expect(FakeWorker.all).toHaveLength(1));
+    releaseWhisper();
+    expect(FakeWorker.all[0]?.terminate).toHaveBeenCalledOnce();
+    await expect(words).rejects.toThrow("Voice was turned off.");
+  });
+
+  // The goal asks for load and inference errors in the voice log, wherever the model runs.
+  it("keeps a failure of the window's own recognizer in the voice log", async () => {
+    const voice = stubVoiceApi(Promise.resolve({ where: "window" }));
+    const { transcribeAudio } = await import("./whisperClient");
+    const words = transcribeAudio(new Float32Array([0.1]));
+    await vi.waitFor(() => expect(FakeWorker.all).toHaveLength(1));
+    FakeWorker.all[0]?.reply(0, { type: "error", message: "No available adapters." });
+    await expect(words).rejects.toThrow("No available adapters.");
+    expect(voice.windowFailure).toHaveBeenCalledWith({
+      request: "transcription",
+      message: "No available adapters.",
+    });
+  });
+
   it("falls back to the window when the question cannot be answered", async () => {
     stubVoiceApi(Promise.reject(new Error("no answer")));
     const { recognizerPlace } = await import("./whisperClient");
@@ -157,5 +185,16 @@ describe("voice support", () => {
     stubCapture(async () => null);
     const { detectVoiceSupport } = await import("./voiceInput");
     await expect(detectVoiceSupport("window")).resolves.toBe(false);
+  });
+
+  // #1366, #1545: the model's encoder needs shader-f16, and an adapter without it failed every recording.
+  it("offers voice in the window only on an adapter that has shader-f16", async () => {
+    // The features Chromium's adapters list with and without it.
+    const without = ["core-features-and-limits", "timestamp-query", "float32-filterable"];
+    const { detectVoiceSupport } = await import("./voiceInput");
+    stubCapture(async () => ({ features: new Set(without) }));
+    await expect(detectVoiceSupport("window")).resolves.toBe(false);
+    stubCapture(async () => ({ features: new Set([...without, "shader-f16"]) }));
+    await expect(detectVoiceSupport("window")).resolves.toBe(true);
   });
 });

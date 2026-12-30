@@ -1,7 +1,9 @@
+import { setImmediate as nextTurn } from "node:timers/promises";
 import { currentCheckStatus } from "@shared/checkSnapshot";
 import { forgePlace } from "@shared/forge";
-import { englishOf, said } from "@shared/i18n/said";
+import { englishOf, type Said, type SaidPart, said, saidPart } from "@shared/i18n/said";
 import type { ForgePull } from "../forge";
+import { answerAsks } from "../storage/decisionStore";
 import type { MergeAuthorization, MergeWait } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import { adoptCarefulHistory, detachedRepairAssessment } from "./carefulRepair";
@@ -14,11 +16,10 @@ import {
   keptFeedSaid,
   keptNote,
   keptStopSentNote,
-  retryAfter,
   standingAuthorization,
-  wakesFirstmate,
 } from "./mergeAuthorization";
-import { approvalOwner, offerHead } from "./mergeIssuerWords";
+import { approvalOwner, askedHead, offerHead } from "./mergeIssuerWords";
+import { retryAfter, wakesFirstmate } from "./mergeWaits";
 import { pinnedRequestRepo } from "./publicationRepo";
 import type { SettleOutcome, SettleServiceHost } from "./settleHost";
 import type { SettleLocks } from "./settleLocks";
@@ -116,6 +117,8 @@ export class KeptMerge {
               placeOf(this.host.repos, record, ""),
               currentCheckStatus(this.host.tasks.get(taskId)?.delivery),
               this.host.tasks.get(taskId)?.delivery?.pullReview,
+              undefined,
+              result.asked,
             ),
           );
         }
@@ -143,6 +146,8 @@ export class KeptMerge {
    */
   async runMergeAuthorization(taskId: string): Promise<void> {
     await this.approvals.queueMarksSettled(taskId);
+    const reading = this.host.approvalsRead?.();
+    if (reading) await reading;
     // Each approved pull request on the task goes ahead on its own
     // (INF-2746): the one in front runs, and when it did not merge or end
     // it steps back so the next runs in the same pass. Each runs once.
@@ -191,20 +196,44 @@ export class KeptMerge {
     // An approval the app kept from the merge card passes the one merge gate
     // again on every run (INF-2744): autonomy turned off, a crewmate's
     // asks-first or a hold ends it, and the merge is the captain's.
-    const reading = offerHead(authorization)
+    const reading = askedHead(authorization)
       ? this.host.mergeDecision?.(record, authorization.review?.id, authorization.approvedHead)
       : undefined;
-    if (reading === "checking") return true;
+    if (reading === "checking") {
+      this.putOff.add(taskId);
+      return true;
+    }
     if (
       authorization.issuer === "direction" &&
       (!authorization.direction ||
         authorization.approvedHead !== candidateHead(authorization) ||
         reading?.row !== authorization.direction.row)
     ) {
+      // A changed direction list, or other facts the answer read, asks the
+      // question again at the same version before anything ends (INF-14302).
+      const recheck =
+        authorization.direction && authorization.approvedHead === candidateHead(authorization)
+          ? await this.host.recheckMergeDecision?.(
+              record,
+              authorization.review?.id,
+              authorization.direction,
+            )
+          : undefined;
+      const now = standingAuthorization(this.host.tasks.get(taskId)?.delivery);
+      // The approval moved on while the question was out: the next pass reads it afresh.
+      if (now?.id !== authorization.id || now.generation !== authorization.generation) return true;
+      if (recheck === "again" || (recheck && "stands" in recheck)) {
+        if (recheck !== "again")
+          this.approvals.patchStanding(taskId, { direction: recheck.stands });
+        // A new pass runs it under every gate, as the turn or settle that started during the question may hold it.
+        this.locks.retryWhenFree(taskId);
+        return false;
+      }
       this.approvals.endAuthorization(
         taskId,
         "invalidated",
-        englishOf(said("mergeDirectionInvalidated")),
+        recheck?.ends ?? englishOf(said("mergeDirectionInvalidated")),
+        { newerVersion: recheck?.newerVersion },
       );
       this.reportEnded(taskId, title);
       return true;
@@ -216,7 +245,19 @@ export class KeptMerge {
         decision: authorization.direction?.row,
       });
       if (held) {
-        this.approvals.endAuthorization(taskId, "revoked", "this task no longer merges on its own");
+        const now = this.host.mergeDecision?.(
+          record,
+          authorization.review?.id,
+          authorization.approvedHead,
+        );
+        const asks = now && now !== "checking" && answerAsks(now) ? now.direction : undefined;
+        this.approvals.endAuthorization(
+          taskId,
+          "revoked",
+          asks
+            ? saidPart("mergeDirectionHolds", { id: `d:${asks.id}` })
+            : saidPart("recordNoteMergeWhyNotOwnMerge"),
+        );
         this.reportEnded(taskId, title);
         return true;
       }
@@ -317,7 +358,7 @@ export class KeptMerge {
     wait: MergeWait,
     issuer: MergeAuthorization["issuer"],
   ): void {
-    this.host.tasks.note(taskId, `The kept merge did not run yet: ${result.text}`, {
+    this.host.tasks.note(taskId, said("recordNoteMergeKeptNotRunYet", { words: result.text }), {
       news: true,
       ...(result.problem || result.plain
         ? { data: { problem: result.problem ?? result.plain } }
@@ -350,6 +391,8 @@ export class KeptMerge {
         placeOf(this.host.repos, record, ""),
         currentCheckStatus(record?.delivery),
         record?.delivery?.pullReview,
+        result.refusal,
+        result.asked,
       ),
     );
     this.settle.wakeOnSettle(
@@ -391,11 +434,14 @@ export class KeptMerge {
    * never came (FI3-304 section 5). The pinned pull request decides: merged
    * means the approval is spent and the task closes once; closed ends it;
    * open clears the token and runs every gate again, except when the attempt
-   * is marked unbound or the host's merge names no version. Then open proves
-   * nothing and it waits like an unreadable one, never sending again, until
-   * it reads merged or closed;
+   * is marked unbound or unconfirmed (a merge the host took and could not
+   * confirm, which may still land), or the host's merge names no version.
+   * Then open proves nothing and it waits like an unreadable one, never
+   * sending again, until it reads merged or closed;
    * a host refusing the read of the merge it took (`attempt.task`) keeps
-   * that wait.
+   * that wait, and the host's own word that the merge it took failed
+   * (`ForgePull.mergeTaskFailed`) ends it: nothing went in, so the task
+   * says the host's words once and every gate runs again.
    */
   private async reconcileAttempt(taskId: string, authorization: MergeAuthorization): Promise<void> {
     const readPull = this.host.readPull;
@@ -419,22 +465,42 @@ export class KeptMerge {
       return;
     }
     const now = this.host.now();
-    // An open read cannot resolve a sent write with unbound identity or a
-    // merge on a host naming no version. Only a merged or closed reading
-    // settles that attempt; restart does not establish that it failed.
+    if (
+      pull?.state === "open" &&
+      !pull.merged &&
+      pull.mergeTaskFailed !== undefined &&
+      current.attempt?.task !== undefined
+    ) {
+      const words = pull.mergeTaskFailed;
+      this.host.tasks.note(
+        taskId,
+        /[.!?]$/.test(words)
+          ? said("recordNoteMergeTookNotIn", { words })
+          : said("recordNoteMergeTookNotInPeriod", { words }),
+        { news: true, feed: true },
+      );
+      this.approvals.patchStanding(taskId, { attempt: undefined, retryAt: now });
+      await this.runMergeAuthorization(taskId);
+      return;
+    }
+    // An open read cannot resolve a sent write with unbound identity, a merge
+    // the host took and could not confirm, or a merge on a host naming no
+    // version. Only a merged or closed reading settles that attempt; restart
+    // does not establish that it failed.
     // The original token carries late identity evidence past revocation.
     // A renewed approval inherits the token, never the revoked permission.
     if (
       !pull ||
       (pull.state === "open" &&
         !pull.merged &&
-        (pull.mergeNamesNoVersion || current.attempt?.unbound))
+        (pull.mergeNamesNoVersion || current.attempt?.unbound || current.attempt?.unconfirmed))
     ) {
       const retries = (current.retries ?? 0) + 1;
-      // The host refused the read of the merge it took: the merge may have
-      // failed, or the task may not be this pull request's, and nothing says
-      // which. The reference is dropped, so it is asked about once, and the
-      // task says once that the pull request is merged or closed on the host.
+      // The host refused the read of the merge it took, or no longer keeps
+      // its result: the merge may have failed, or the task may not be this
+      // pull request's, and nothing says which. The reference is dropped, so
+      // it is asked about once, and the task says once that the pull request
+      // is merged or closed on the host.
       const refused = pull?.mergeTaskRefused && current.attempt?.task !== undefined;
       this.approvals.patchStanding(taskId, {
         waiting: { on: "outcome", head: candidateHead(current), at: now },
@@ -443,12 +509,10 @@ export class KeptMerge {
         ...(refused && current.attempt ? { attempt: { ...current.attempt, task: undefined } } : {}),
       });
       if (refused)
-        this.host.tasks.note(
-          taskId,
-          // i18n-exempt: an English timeline note, like the approval's other notes
-          "The host would not say how the merge it took ended, so the merge stays unsent until its pull request reads merged or closed on the host; nothing is sent again.",
-          { news: true, feed: true },
-        );
+        this.host.tasks.note(taskId, said("recordNoteMergeTookUnread"), {
+          news: true,
+          feed: true,
+        });
       return;
     }
     if (pull.merged) {
@@ -459,14 +523,9 @@ export class KeptMerge {
       // Closed without merging: the merge sent did not go in, so nothing is
       // left unsettled for a later approval to read back.
       this.approvals.patchStanding(taskId, { attempt: undefined });
-      this.approvals.endAuthorization(
-        taskId,
-        "invalidated",
-        "its pull request was closed without merging",
-        {
-          feed: true,
-        },
-      );
+      this.approvals.endAuthorization(taskId, "invalidated", saidPart("settleHoldPullClosed"), {
+        feed: true,
+      });
       this.reportEnded(taskId, record.title);
       return;
     }
@@ -481,6 +540,12 @@ export class KeptMerge {
     try {
       const authorization = standingAuthorization(this.host.tasks.get(taskId)?.delivery);
       const named = this.host.tasks.get(taskId);
+      // The attempt is the request the app sent: its merge, read back at the
+      // version it sent, is the app's own rather than one found made.
+      const receipt = mergedReceipt(pull, {
+        sent: authorization?.attempt?.head,
+        delivery: named?.delivery,
+      });
       // The version it merged against the approved one, said as the merge
       // said it at once (INF-5193): a push after approval is told.
       const other = otherMergedFacts(
@@ -496,15 +561,16 @@ export class KeptMerge {
       // its merge card declared what follows (INF-2744).
       if (authorization?.review) {
         const then = authorization.after ?? "continue";
+        const textSaid = mergedOnSaid(
+          changeName(named, pull.number),
+          placeOf(this.host.repos, named, ""),
+          other.toldSaid,
+          then === "continue",
+        );
         const result = await this.settle.finishReviewMerge(
           taskId,
           authorization.review,
-          {
-            ok: true,
-            text: `Merged ${changeName(named, pull.number)} on ${placeOf(this.host.repos, named)}.${other.told}${then === "continue" ? " The task stays open." : ""}`,
-            ...other.line,
-            receipt: mergedReceipt(pull),
-          },
+          { ok: true, text: englishOf(textSaid), textSaid, ...other.line, receipt },
           then,
           authorization.issuer !== "captain" ? "app" : "captain",
         );
@@ -519,9 +585,14 @@ export class KeptMerge {
           );
         return;
       }
-      this.approvals.consumeStanding(taskId, mergedReceipt(pull));
+      this.approvals.consumeStanding(taskId, receipt);
       const record = this.host.tasks.get(taskId);
-      const text = `Merged ${changeName(record, pull.number)} on ${placeOf(this.host.repos, record)}.${other.told}`;
+      const textSaid = mergedOnSaid(
+        changeName(record, pull.number),
+        placeOf(this.host.repos, record, ""),
+        other.toldSaid,
+      );
+      const text = englishOf(textSaid);
       // Something else on the task still open keeps it open (INF-2525).
       const stillOpen = record
         ? await this.settle.stillOpen(record, pull.number, authorization?.after)
@@ -533,7 +604,7 @@ export class KeptMerge {
           ciAt: this.host.now(),
           ciWatch: undefined,
         });
-        const continued = { ok: true, text, continued: true, stillOpen };
+        const continued = { ok: true, text, textSaid, continued: true, stillOpen };
         this.settle.finishContinued(taskId, undefined, continued);
         this.settle.reportOutcome(
           taskId,
@@ -549,9 +620,9 @@ export class KeptMerge {
         status: "done",
         reason: "merged",
         actor: authorization && authorization.issuer !== "captain" ? "host" : "captain",
-        text,
+        said: textSaid,
         ...(other.line ? { data: { line: other.line.line, lineSaid: other.line.lineSaid } } : {}),
-        delivery: { landedMode: "pr", ...(pull.mergedSha ? { mergedSha: pull.mergedSha } : {}) },
+        delivery: { landedMode: "pr", mergeResult: receipt },
       });
       this.settle.reportOutcome(
         taskId,
@@ -641,7 +712,9 @@ export class KeptMerge {
         } catch {
           pull = undefined;
         }
-        const settled = pull && (pull.merged || pull.state !== "open");
+        // The host's own word that the merge failed settles it too: nothing went in.
+        const settled =
+          pull && (pull.merged || pull.state !== "open" || pull.mergeTaskFailed !== undefined);
         if (!settled) {
           const retries = (due?.retries ?? 0) + 1;
           this.unsettledReads.set(key, { retries, retryAt: retryAfter("outcome", retries, now) });
@@ -662,10 +735,16 @@ export class KeptMerge {
             : null) ?? placeOf(this.host.repos, named, "");
         const change = changeName(named, pull.number);
         const other = otherMergedFacts(place || null, change, pull.headSha, send.attempt.head);
+        const told = other.toldSaid;
         this.host.tasks.note(
           record.id,
-          // i18n-exempt: an English timeline note, like the approval's other notes
-          `The merge sent earlier of ${change} went in on ${place || "the project's host"}.${other.told}`,
+          place
+            ? told
+              ? said("recordNoteMergeSentEarlierInTold", { change, place, told })
+              : said("recordNoteMergeSentEarlierIn", { change, place })
+            : told
+              ? said("recordNoteMergeSentEarlierInHostTold", { change, told })
+              : said("recordNoteMergeSentEarlierInHost", { change }),
           {
             news: true,
             feed: true,
@@ -709,18 +788,67 @@ export class KeptMerge {
   }
 
   /**
+   * A standing direction was recorded, revised, retired or first read: each
+   * approval a direction issued whose answer no longer matches runs now, so
+   * its question is asked again before its batch or a tick reads it, and so
+   * does each the setting issued that a direction now leaves to the person,
+   * and each a run put off while what it rests on was still being read.
+   */
+  directionsChanged(): void {
+    const reading = this.host.approvalsRead?.();
+    if (!reading) {
+      this.runStale();
+      return;
+    }
+    void reading
+      .then(() => this.runStale())
+      .catch((caught: unknown) => {
+        console.warn("[settle] approvals issued under a direction could not be checked:", caught);
+      });
+  }
+
+  /** Tasks whose approval's last run found its answer or a direction still being read. */
+  private readonly putOff = new Set<string>();
+
+  private runStale(): void {
+    const putOff = new Set(this.putOff);
+    this.putOff.clear();
+    // One projection for every reading: each reads the project, whose row holds the whole batch.
+    const stale = this.host.tasks.readProjection(() =>
+      this.host.tasks.listLive().filter((record) => {
+        if (putOff.has(record.id)) return true;
+        const front = standingAuthorization(record.delivery);
+        return [...(front ? [front] : []), ...(front?.queued ?? [])].some((entry) => {
+          if (entry.issuer === "captain") return false;
+          const reading = this.host.mergeDecision?.(record, entry.review?.id, entry.approvedHead);
+          if (reading === "checking") return false;
+          return entry.direction
+            ? reading?.row !== entry.direction.row
+            : entry.issuer === "autonomy" && !!reading && answerAsks(reading);
+        });
+      }),
+    );
+    for (const record of stale)
+      void this.runMergeAuthorization(record.id).catch((caught: unknown) => {
+        console.warn("[settle] a kept merge approval could not run:", caught);
+      });
+  }
+
+  /**
    * At boot: contract 4.66's unversioned kept click names no approved head,
    * so it is retired and said, never carried forward; every standing
    * approval runs once - an attempt token first reads its pull request back.
    */
   resumeMergeAuthorizations(): void {
+    const resumed: string[] = [];
     for (const record of this.host.tasks.pendingQueueRemovals())
       void this.approvals.queueMarksSettled(record.id).catch(() => {});
     for (const record of this.host.tasks.listLive()) {
       if (record.delivery?.mergeOrder) {
         this.host.tasks.delivery.recordPermissionRecords(record.id, { mergeOrder: undefined });
-        const text = `The kept merge click for "${record.title}" was made before this version and names no approved version, so it could not be carried forward. Its crewmate puts up its merge card again once the checks pass.`;
-        this.host.tasks.note(record.id, text, { news: true, feed: true });
+        const line = said("recordNoteMergeClickBeforeVersion", { title: record.title });
+        const text = englishOf(line);
+        this.host.tasks.note(record.id, line, { news: true, feed: true });
         this.settle.wakeOnSettle(record.id, record.title, "merge-pr (kept before this version)", {
           ok: false,
           text,
@@ -737,9 +865,54 @@ export class KeptMerge {
         !detachedRepairAssessment(record)
       )
         continue;
-      void this.runMergeAuthorization(record.id).catch((caught: unknown) => {
+      resumed.push(record.id);
+    }
+    void this.resumeInTurns(resumed).catch((caught: unknown) => {
+      console.warn("[settle] the kept merge approvals could not resume:", caught);
+    });
+  }
+
+  /**
+   * Each resumed run starts on a main thread turn of its own: started together, every one of them
+   * reads its merge question, with its project's row and directions, in one stretch.
+   */
+  private async resumeInTurns(taskIds: readonly string[]): Promise<void> {
+    await this.host.approvalsRead?.();
+    for (const taskId of taskIds) {
+      await nextTurn();
+      void this.runMergeAuthorization(taskId).catch((caught: unknown) => {
         console.warn("[settle] a kept merge approval could not resume:", caught);
       });
     }
   }
+}
+
+/**
+ * A kept merge's merged line as the fact its English is: the change and
+ * where it went in ("Merged #709 on GitHub."), what the host merged in
+ * place of the approved version (`told`), and, for a merge that keeps its
+ * task open, that it does. `place` is empty when the project names no host.
+ */
+function mergedOnSaid(
+  change: string,
+  place: string,
+  told: SaidPart | undefined,
+  open = false,
+): Said {
+  if (place) {
+    if (told)
+      return open
+        ? said("recordNoteMergeMergedOnToldOpen", { change, place, told })
+        : said("recordClosedMergeMergedOnTold", { change, place, told });
+    return open
+      ? said("recordNoteMergeMergedOnOpen", { change, place })
+      : said("recordClosedMergeMergedOn", { change, place });
+  }
+  if (told)
+    return open
+      ? said("recordNoteMergeMergedOnHostToldOpen", { change, told })
+      : said("recordClosedMergeMergedOnHostTold", { change, told });
+  return open
+    ? said("recordNoteMergeMergedOnHostOpen", { change })
+    : said("recordClosedMergeMergedOnHost", { change });
 }

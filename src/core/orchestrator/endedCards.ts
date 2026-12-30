@@ -1,5 +1,11 @@
 import { type Card, compareStack, onStage, withoutMergeClosesLine } from "@shared/cards";
-import { ENDED_CLOSE, ENDED_CORNER, endedLineWords, settledLineWords } from "@shared/endedCard";
+import {
+  type CardEnded,
+  endedCloseOf,
+  endedCornerOf,
+  endedLineOf,
+  settledLineOf,
+} from "@shared/endedCard";
 import { withoutPlanStepsPanel } from "@shared/planStepsInBody";
 import type { CardStore } from "../storage/cardStore";
 import type { StackOrder } from "./stackRanks";
@@ -30,6 +36,8 @@ export class EndedCards {
       scheduleBroadcast(): void;
       /** The open cards a run card lists in their place (`RunCards`). */
       runCardRows?(): ReadonlySet<string>;
+      /** An open card with what only the views draw on it, such as its author's own story (`TheirStories`). */
+      drawn?(card: Card): Card;
     },
     /** The stack's order; by card priority and age alone when absent (`compareStack`). */
     private readonly order?: Pick<StackOrder, "sort">,
@@ -57,7 +65,8 @@ export class EndedCards {
    * The card as its author ends it: kept, ended, when the stage shows it and
    * the captain has seen it in this lifecycle; undefined for one they never
    * saw or put aside, which leaves as before. Saved in the caller's write.
-   * A card the captain's reply settled (`settled`, #454) says so in its line.
+   * A card the captain's reply settled (`settled`, #454) says so in its line;
+   * one it put off (`putOff`, INF-13176) says what brings it back.
    */
   end(
     shown: Card | undefined,
@@ -65,12 +74,13 @@ export class EndedCards {
     reason: string | undefined,
     at: number,
     settled = false,
+    putOff?: Pick<CardEnded, "line" | "said">,
   ): Card | undefined {
     const why = reason?.trim();
-    const line = settled && why ? settledLineWords(why) : endedLineWords(by, why);
+    const line = putOff ?? (settled && why ? settledLineOf(why) : endedLineOf(by, why));
     const kept =
       shown?.seen && onStage(shown) && !shown.minimized
-        ? { ...shown, ended: { by, ...(why ? { reason: why } : {}), at, line } }
+        ? { ...shown, ended: { by, ...(why ? { reason: why } : {}), at, ...line } }
         : undefined;
     if (shown) this.store.markEnded(shown.id, kept?.ended);
     return kept;
@@ -83,13 +93,15 @@ export class EndedCards {
 
   /**
    * The stack the views draw, and only they: the stage's snapshot, which
-   * every reader in the crew reads, less the cards a run card lists, and
-   * the ended cards in their places.
+   * every reader in the crew reads, less the cards a run card lists, with
+   * what only the views draw (`open.drawn`), and the ended cards in their
+   * places.
    */
   stack(): Card[] {
     const rows = this.open.runCardRows?.();
     const snapshot = this.open.snapshot();
-    const open = rows?.size ? snapshot.filter((card) => !rows.has(card.id)) : snapshot;
+    const listed = rows?.size ? snapshot.filter((card) => !rows.has(card.id)) : snapshot;
+    const open = listed.map((card) => this.open.drawn?.(card) ?? card);
     if (this.cards.size === 0) return open;
     const all = [...open, ...[...this.cards.values()].map(endedView)];
     return this.order ? this.order.sort(all) : all.sort(compareStack);
@@ -142,8 +154,8 @@ function endedView(card: Card): Card {
     ...rest,
     body: withoutPlanStepsPanel(withoutMergeClosesLine(rest.body)),
     actions: [],
-    corner: ENDED_CORNER,
-    noteDone: ENDED_CLOSE,
+    corner: endedCornerOf(),
+    noteDone: endedCloseOf(),
     seen: true,
   };
 }

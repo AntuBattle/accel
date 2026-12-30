@@ -80,7 +80,7 @@ describe('the check watch\'s side of a reading (docs/forge.md, "The check watch"
     expect(tasks.get("ab12cd34")?.delivery?.ciWatch).toEqual({
       head: "feedbeef",
       since: 1_000_000,
-      nextAt: 1_060_000,
+      nextAt: 1_029_000,
       tries: 0,
     });
     // The host's own reading of the same head keeps the watch.
@@ -648,6 +648,8 @@ ${said}`);
         head: "feedbeef",
         change: "pull request #23 https://github.com/x/y/pull/23",
         pending: [{ name: "package-smoke", state: "pending" }],
+        // The passed check says the version's run started (the CI queue reading's review).
+        someFinished: true,
       });
       expect(tasks.get("ab12cd34")?.delivery).toMatchObject({ ci: "pending", headSha: "feedbeef" });
       const recordedEvents = tasks.timeline("ab12cd34").length;

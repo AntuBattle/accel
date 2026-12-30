@@ -56,6 +56,8 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -73,12 +75,16 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.getinfinitary.app.CrewSummary
+import com.getinfinitary.app.LocalCrewGrouping
 import com.getinfinitary.app.LocalDark
 import com.getinfinitary.app.LocalPalette
 import com.getinfinitary.app.PhoneFonts
 import com.getinfinitary.app.PhoneIcons
 import com.getinfinitary.app.PhoneSheet
 import com.getinfinitary.app.PhoneTheme
+import com.getinfinitary.app.ownDirection
+import com.getinfinitary.app.ownDirectionFromLeading
+import com.getinfinitary.kit.PhoneCrewGrouping
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneReach
 import com.getinfinitary.kit.PhoneSession
@@ -87,7 +93,8 @@ import kotlinx.coroutines.delay
 
 /**
  * The empty card stage: the crew's formations, their orbits scaled so eight crewmates fit an upright phone, as on the
- * iPhone. Touch pans and pinches the scene, and a tap on a crewmate or program opens its summary; from a keyboard the
+ * iPhone. Touch pans and pinches the scene, and a tap on a crewmate or program opens its summary; a mouse wheel zooms about
+ * the pointer and a right-click on the empty scene returns to full size; from a keyboard the
  * stage is one Tab stop whose arrow keys pan it, + and - zoom and 0 returns to full size, and Ctrl+Shift+C browses the
  * crew: Tab selects each crewmate in turn, Space opens its summary and Escape stops. While a summary is open the scene
  * stands still, so its brackets stay put. The scene itself draws under the whole window (`SceneSurface`, placed by Home),
@@ -111,8 +118,11 @@ fun CrewStage(
     val mac by session.mac.collectAsState()
     val reach by session.reach.collectAsState()
     val busy by session.firstmateBusy.collectAsState()
+    val call by session.call.shown.collectAsState()
     val observed by session.firstmateObserved.collectAsState()
-    val grouping by session.crewGrouping.collectAsState()
+    val heardGrouping by session.crewGrouping.collectAsState()
+    val groupsCrew by session.homeGroupsCrew.collectAsState()
+    val grouping = PhoneCrewGrouping.drawn(LocalCrewGrouping.current, heardGrouping, groupsCrew)
     val cache = remember(host) { PhoneSceneRoster.Cache() }
     val read = remember(board) { SceneBoard.of(board) }
     val roster = cache.read(
@@ -210,7 +220,7 @@ fun CrewStage(
     val characterPalette = remember(palette, dark) { CharacterPainter.Palette.of(palette, dark) }
     val input = CrewScenePainter.Input(
         roster = roster,
-        state = if (busy) CharacterState.WORKING else CharacterState.IDLE,
+        state = CharacterState.of(call.on, busy),
         offsetX = viewport.offset.width + with(density) { corner.x.toDp().value } - point.x,
         offsetY = viewport.offset.height + with(density) { corner.y.toDp().value } - point.y,
         scale = viewport.scale,
@@ -260,13 +270,32 @@ fun CrewStage(
                 // A tap opens the crewmate the frame on screen drew under the finger as it landed, since the crew keep
                 // moving until it lifts. A drag or pinch consumes the moves and so is never a tap; a name over the scene
                 // takes its own press first.
+                // A right-click opens a crewmate as a tap does; on the empty scene it returns to the opening size, as 0 does.
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = true)
+                    val secondary = currentEvent.buttons.isSecondaryPressed
                     waitForUpOrCancellation() ?: return@awaitEachGesture
                     val current = pan.viewport ?: return@awaitEachGesture
                     val at = with(density) { Pt(down.position.x.toDp().value + pan.point.x, down.position.y.toDp().value + pan.point.y) }
                     val drawn = PhoneSceneTouches.targets(host.painter.crew.frame(at = down.uptimeMillis / 1000.0), latest, current.offset, current.scale)
-                    PhoneSceneTouches.target(at, drawn)?.let { open(it.task, it.computer) }
+                    val hit = PhoneSceneTouches.target(at, drawn)
+                    when {
+                        hit != null -> open(hit.task, hit.computer)
+                        secondary -> zoomTo(PhoneSceneTouches.resetZoom(current, pan.point))
+                    }
+                }
+            }
+            .pointerInput(host) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        if (event.type != PointerEventType.Scroll) continue
+                        val change = event.changes.firstOrNull() ?: continue
+                        val current = pan.viewport ?: continue
+                        val at = with(density) { Pt(change.position.x.toDp().value.toDouble(), change.position.y.toDp().value.toDouble()) }
+                        zoomTo(PhoneSceneTouches.wheel(change.scrollDelta.y.toDouble(), current, pan.point, at))
+                        change.consume()
+                    }
                 }
             }
             .onFocusChanged { focused = it.isFocused; if (!it.hasFocus) stopBrowsing() }
@@ -353,7 +382,7 @@ fun CrewStage(
                             .clickable(role = Role.Button) { preview = null; computerPreview = computer.id },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(computer.name, style = PhoneFonts.caption, color = palette.secondary, textAlign = TextAlign.Center)
+                        Text(computer.name, style = PhoneFonts.caption.ownDirection(), color = palette.secondary, textAlign = TextAlign.Center)
                     }
                     if (!computer.reachable) Text(PhoneMessages.`phoneSceneActivityUnknown`(), style = PhoneFonts.caption, color = palette.muted)
                 }
@@ -385,7 +414,7 @@ fun CrewStage(
 private data class Opened(val task: String, val computer: String)
 
 /** The group a task without a glyph would sit in: the computer it runs on. */
-private fun groupOf(task: PhoneTask): String = task.executionDeviceId ?: task.place?.let { "legacy:" + (it.name ?: it.where) } ?: "home"
+private fun groupOf(task: PhoneTask): String = task.executionDeviceId ?: task.place?.let { "legacy:" + it.key } ?: "home"
 
 /** Lays the content out with its center at (`x`, `y`) points from the parent's top left. */
 private fun Modifier.centeredAt(x: Double, y: Double): Modifier = layout { measurable, constraints ->
@@ -409,7 +438,7 @@ private fun ComputerCard(computer: PhoneSceneRoster.Computer, close: () -> Unit,
         verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(computer.name, style = PhoneFonts.headline, color = palette.text)
+            Text(computer.name, style = PhoneFonts.headline.ownDirectionFromLeading(), color = palette.text)
             Spacer(Modifier.weight(1f))
             Box(Modifier.size(44.dp).clickable(role = Role.Button, onClick = close), contentAlignment = Alignment.Center) {
                 Icon(PhoneIcons.close, contentDescription = PhoneMessages.`phoneSceneCloseComputerPreview`(), tint = palette.secondary, modifier = Modifier.size(18.dp))
@@ -422,7 +451,7 @@ private fun ComputerCard(computer: PhoneSceneRoster.Computer, close: () -> Unit,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(task.key, style = PhoneFonts.mono, color = palette.secondary)
-                Text(task.title, style = PhoneFonts.body, color = palette.text)
+                Text(task.title, style = PhoneFonts.body.ownDirectionFromLeading(), color = palette.text)
                 Text(PhoneSceneRoster.words(task, computer), style = PhoneFonts.caption, color = palette.secondary)
             }
         }

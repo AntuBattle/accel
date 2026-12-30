@@ -1,6 +1,7 @@
 import type { Card } from "@shared/cards";
 import type { ClaudeAccessSource } from "@shared/claudeAccess";
 import type { CardServiceHost } from "./cardStackTypes";
+import { isWaitingSignInCard } from "./forgeSignInWaits";
 import {
   authDecisionCard,
   claudeBypassThereCard,
@@ -18,6 +19,7 @@ import {
   firstmatePauseCardId,
   firstmatePicturesCard,
   firstmateQuietCard,
+  firstmateRefusedCard,
   forgeSignInCard,
   hostCard,
   signInAgainCard,
@@ -125,16 +127,23 @@ export class HostCardStack {
   }
 
   /**
-   * The one host card for a sign-in where projects live that the host
-   * refused (git integration PR 1.2): "Sign in to GitHub again", whose one
-   * action lands on Settings -> Projects with the sign-in already started.
-   * Raised only on the host's own refusal (needs_reauth) and cleared by
-   * `clearAuthDecisionCard` once the host answers again. A body names what
-   * waits on it; it never suggests the host is required. With `there`, a
-   * computer that runs a project where it holds no sign-in is asked for its
-   * own: raised when Runs on names such a computer, or when its clone there
-   * is refused for want of the sign-in; cleared once the computer reports
-   * one, and not raised while its setup card already asks for it.
+   * The one host card for a sign-in where projects live (git integration PR
+   * 1.2), whose one action lands on Settings -> Projects with the sign-in
+   * already started. "Sign in to GitHub again" is raised on the host's own
+   * refusal (needs_reauth) and cleared by `clearAuthDecisionCard` once the
+   * host answers again or the sign-in is removed; with `reauth` false,
+   * "Sign in to GitHub" is raised for a task whose start waits for a first
+   * sign-in. A body names what waits on it; it never suggests the host is
+   * required. With `there`, a computer that runs a project where it holds no
+   * sign-in is asked for its own: raised when Runs on names such a computer,
+   * or when a task is held there for want of the sign-in; cleared once the
+   * computer reports one or once neither still holds (`ForgeSignInWaits`),
+   * and not raised while its setup card already asks for it.
+   *
+   * A card already up under the id stays as it is, except that the host's
+   * refusal turns a waiting task's card into "Sign in to GitHub again" in
+   * place: a refused sign-in is asked for whatever the tasks do, and only a
+   * waiting task's card comes down once no task waits (`ForgeSignInWaits`).
    */
   addForgeSignInCard(
     id: string,
@@ -143,11 +152,16 @@ export class HostCardStack {
     waitingChanges: number,
     options: Parameters<typeof forgeSignInCard>[4] = {},
   ): void {
-    if (this.cards.has(id)) return;
-    this.put({
-      ...forgeSignInCard(id, host, name, waitingChanges, options),
-      createdAt: this.host.now(),
-    });
+    const previous = this.cards.get(id);
+    const refused = (options.reauth ?? true) && !options.there;
+    if (previous && !(refused && isWaitingSignInCard(previous))) return;
+    this.put(
+      {
+        ...forgeSignInCard(id, host, name, waitingChanges, options),
+        createdAt: previous?.createdAt ?? this.host.now(),
+      },
+      { revise: previous !== undefined },
+    );
   }
 
   /**
@@ -186,8 +200,8 @@ export class HostCardStack {
   }
 
   /**
-   * The Firstmate's own quiet card (P4 extension): informational only - the
-   * orchestrator is steer-only, so there is no interrupt to offer. A later
+   * The Firstmate's own quiet card (P4 extension): informational only,
+   * since it holds no control that interrupts the turn. A later
    * escalation may re-raise over a dismissed one.
    */
   addFirstmateQuietCard(body: string): void {
@@ -206,9 +220,18 @@ export class HostCardStack {
    * than stacking copies.
    */
   addFirstmateFailureCard(body: string): void {
+    this.putFailureCard(firstmateFailureCard(body));
+  }
+
+  /** The failure card once its lane is stuck at its provider (`firstmateRefusedCard`), in the same place. */
+  addFirstmateRefusedCard(input: Parameters<typeof firstmateRefusedCard>[0]): void {
+    this.putFailureCard(firstmateRefusedCard(input));
+  }
+
+  private putFailureCard(card: ReturnType<typeof firstmateFailureCard>): void {
     const existing = this.cards.get(FIRSTMATE_FAILURE_CARD_ID);
     this.put(
-      { ...firstmateFailureCard(body), createdAt: existing?.createdAt ?? this.host.now() },
+      { ...card, createdAt: existing?.createdAt ?? this.host.now() },
       { revise: existing !== undefined },
     );
   }

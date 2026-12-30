@@ -1,31 +1,4 @@
 ---
-source:
-  start:
-    "5750201927aca9d7"
-  "#a-change-to-a-project":
-    "89232d6daceb8748"
-  "#a-question-answered":
-    "874d102d02fd1a48"
-  "#a-plan-before-building":
-    "5e49c9f051684600"
-  "#a-big-feature":
-    "b864ab7dc685cd26"
-  "#research":
-    "906ba319089d713f"
-  "#a-schedule":
-    "09b345b0f338b280"
-  "#a-panel":
-    "77e772fef5b107b7"
-  "#a-subject-learned-across-days":
-    "7c1f1eb180129934"
-  "#a-small-project-for-fun":
-    "6bc246a97c6ec24d"
-  "#a-look-at-a-computer-under-strain":
-    "902958c7348accca"
-  "#a-job-kept-running":
-    "cc1604b082ef3e64"
-  "#the-guidance-behind-these":
-    "a6e9cc2942dd41b9"
 title: Worum du bitten kannst
 description: Die Arten von Aufträgen, die dein erster Offizier und deine Crew übernehmen, mit je einem Beispiel und dem, was zurückkommt.
 ---
@@ -69,6 +42,7 @@ Eine Karte, die für oder gegen eine Änderung rät, sagt neben ihrer Empfehlung
 
 Bitte um einen Prototyp oder einen Entwurf, und die Karte enthält eine Vorschau, die du ausprobieren und anpassen kannst, bevor etwas gebaut wird.
 Zum Vergleichen bitte um mehrere Prototypen nebeneinander und nenne für jeden ein Modell, wenn du willst: „Zeig mir zwei Varianten der Anmeldeseite, eine von Claude und eine von Codex.“
+Jede Karte kann die Form annehmen, um die du bittest: Bitte deinen ersten Offizier oder ein Crewmitglied um eine Karte, die sich bewegt, auf deine Klicks reagiert oder einem Aussehen folgt, das du beschreibst, und die ganze Karte wird so gebaut.
 Dein erster Offizier plant auch von sich aus zuerst, wenn ein Auftrag unklar ist oder mehrere Bildschirme berührt.
 
 ## Eine große Funktion {#a-big-feature}
@@ -118,7 +92,7 @@ Nach deiner ersten abgeschlossenen Runde bekommt das Thema ein Panel mit deinem 
 „Bau mir ein kleines Spiel, in dem eine Katze fallende Fische fängt.“
 
 Dein erster Offizier richtet es als eigenes Projekt ein, auf einer Karte, die deine Bitte voranstellt und die vorgeschlagenen Einstellungen in einer Zeile einklappt, bis du **Starten** drückst.
-Er schlägt vor, das Projekt auf diesem Computer zu behalten und fertige Arbeit ohne Rückfrage zusammenführen zu lassen.
+Er schlägt vor, das Projekt auf dem Computer zu behalten, auf dem dein erster Offizier lebt, und fertige Arbeit ohne Rückfrage zusammenführen zu lassen.
 Das Crewmitglied baut es als einfache Webseite, die sich ohne Installation öffnet.
 Es spielt das Spiel zuerst selbst und bringt dann eine Notiz mit einem Bild und einer Schaltfläche **Öffnen**.
 

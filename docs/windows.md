@@ -10,6 +10,12 @@ The earlier hosted investigation and what it observed are `docs/windows-feasibil
 
 `electron-builder.win.yml` extends the shared `electron-builder.yml` and builds one NSIS installer, `Infinitary-<version>-windows-x64-setup.exe`, and a zip of the same app folder, `Infinitary-<version>-windows-x64.zip`.
 It keeps only Windows x64's own native code: the speech library, koffi's addon, the SQLite build and the terminal helper.
+The speech library imports the Visual C++ v14 runtime,
+which a fresh Windows 11 lacks,
+so the build's afterPack step copies `msvcp140.dll`,
+`msvcp140_1.dll`,
+`vcruntime140.dll` and `vcruntime140_1.dll` unmodified from the build machine's Visual Studio redist folder beside `onnxruntime_binding.node` (`scripts/place-windows-vc-runtime.mjs`),
+and fails the build when no Visual Studio with the C++ build tools is there.
 Native modules are not rebuilt, as on Linux: better-sqlite3 carries a Node-API build for Windows x64 that Electron loads as it is.
 The load supervisor (`scripts/load-supervisor.c`) is a POSIX program, so a Windows build skips it and the installer ships no `load-bin`.
 The installer and the program carry the committed `packaging/build/icon.ico`, rendered from the same picture as the Mac and Linux icons (`scripts/render-app-ico.mjs`); electron-builder ships it unchanged, so the build runs no icon tool of its own.
@@ -43,10 +49,61 @@ A failed step says what failed, installs nothing further, and offers to try agai
 A run of the app with no window (`docs/run.md`) has nobody to ask, so it ends with the reason, and a run from source keeps Pi's own lookup.
 Moving to a newer Git for Windows changes the version, file, address, SHA-256 and size together, each read from the release's own page.
 
+## Windows PowerShell
+
+The app runs its own scripts in Windows' own PowerShell, found by its path under the system folder, never by the search path (`windowsPowerShell`, `src/core/storage/ownerOnly.ts`): a data folder's access lists, the Git for Windows installer's signature, an update's hand-over and a reset's restart, a Windows PC's own copy, its Task Scheduler lookup, its network browsing and announcing, its firewall reading and an administrator's policy.
+Each starts with its module path pinned to that PowerShell's own modules folder (`windowsPowerShellEnv`), since every script uses only modules Windows ships.
+PowerShell 7 hands every program it starts a module path that names its own module folders first, and Windows PowerShell started with that path loads PowerShell 7's copies of the modules both ship, of which the Security module, holding `Get-Acl` and `Get-AuthenticodeSignature`, does not load; so without the pin an app started from a PowerShell 7 terminal would refuse its data folder with "Infinitary could not check this folder" and could not check Git for Windows' installer.
+A step that runs in the person's terminal gets no module path instead, so Windows PowerShell builds its own there, the person's own module folders included (`docs/required-actions.md`, "A step that runs in your terminal").
+
+## Programs installed while the app runs
+
+A Windows program keeps the search path it started with, and an installer that saves a new folder to the person's or the PC's `Path` (WinGet, Scoop, Chocolatey, a moved npm folder, the Path editor in Settings) reaches only programs started after it, while closing the window leaves the app running in the notification area.
+So every child's search path on Windows merges Windows' saved `Path` where a Mac merges the person's shell's answer (`hostPath`, `src/core/hostEnv.ts`): whatever the process path holds that the saved one lacks first, then the saved folders in Windows' order, each folder once in any case.
+The saved `Path` is read again at most once every two seconds (`SAVED_PATH_REREAD_MS`), in the app's own process through `CreateEnvironmentBlock` with the app's token and nothing inherited (`src/core/windowsSavedPath.ts`): the block a program started now would get, with the machine's `Path` and then the person's, `%NAME%` expanded, a variable saved since the app started included, and a folder named in any language as the registry holds it.
+Claude Code's and Antigravity's locators read that path (`docs/claude-client.md`, `docs/antigravity-client.md`), so a client installed into such a folder is enabled in Settings, Intelligence, at its next ten-second read, and a crewmate's shell finds any other program installed that way.
+When Windows will not build the block, children keep the process path, as before, and the log says so once.
+A run whose settings file names its folders reads no saved `Path` (`docs/run.md`, "A settings file").
+`src/core/windowsSavedPath.integration.test.ts` runs in the Windows check's tests job: the account's own `Path` gains two folders after the test starts, and the locators and a `cmd.exe` child find stand-ins there.
+
 ## Antigravity
 
-Infinitary finds an installed Antigravity (`agy.exe`) on Windows by checking `%LOCALAPPDATA%\agy\bin` first — where Antigravity's `install.ps1` puts it — then the search path (`src/core/antigravity/agyExecutable.ts`), so installing Antigravity while the app or a work computer's runner is running enables it without a restart (`docs/antigravity-client.md`, "Finding and starting the program").
+Infinitary finds an installed Antigravity (`agy.exe`) on Windows by checking `%LOCALAPPDATA%\agy\bin` first — where Antigravity's `install.ps1` puts it — then the search path (`src/core/antigravity/agyExecutable.ts`), which on Windows includes the saved `Path` ("Programs installed while the app runs"), so installing Antigravity with `install.ps1`, or with an installer that adds its folder to the saved `Path` such as WinGet, while the app or a work computer's runner is running enables it without a restart (`docs/antigravity-client.md`, "Finding and starting the program").
 Every start of `agy.exe` passes `windowsHide: true` (`acpConnection.ts`, `antigravityAuth.ts`, `antigravityUsage.ts`) so the console binary never opens or flashes a console window on the desktop.
+
+## Task programs under one memory ceiling
+
+Windows has no out-of-memory killer: a program that commits memory up to the commit limit, installed memory plus the page file, makes every other program's next allocation fail, and the app's window, which cannot allocate, crashes and stays blank (#480).
+So each shell command the app leads a job for ("On Windows" in [heavy-runs.md](heavy-runs.md)) first joins one crew job, which makes its own job a child of the crew job, and the crew job limits the private memory of every program in it together (`JOB_OBJECT_LIMIT_JOB_MEMORY`; `WindowsJobs.openCrew` and `lead`, `src/core/placed/windowsProcesses.ts`).
+Those are a Pi crewmate's and the first mate's shell commands from their start, and a Claude crewmate's command from when its shell names itself to the app (`claimShellGroup`, `src/core/placed/shellGroups.ts`); every program such a command starts is in its job too.
+
+- **The ceiling.**
+  Part 2's rule on Linux, unchanged ([helper.md](helper.md), "Task programs in groups of their own"): installed memory less a reserve of the largest of 1.5 GiB, a fifth of memory, and the most private memory the app's own programs have held with 1 GiB beside it, that last never past half of memory (`crewCeiling`).
+  The app's own programs are its process and every program it started outside a task program's job, each counted by its private memory (`PagefileUsage`), which is what Windows counts against the commit limit.
+  The app reads them again every minute and lowers the limit when the reserve grows by 64 MiB or more, and never raises it while it runs (`WindowsCrew`, `src/core/placed/windowsCrew.ts`).
+  The page file stays outside the ceiling, so the app and the desktop keep it beside their reserve.
+- **At the ceiling.**
+  Windows refuses the allocation of the task program that would cross it, as it would at the commit limit: the program fails or handles it, and nothing else is slowed or stopped.
+  The heavy-run line never admits past the ceiling ([heavy-runs.md](heavy-runs.md), "Asking and running").
+- **Telling the crewmate.**
+  Windows reports each refusal on the crew job's completion port, naming the refused program; every task program's own job reports on the same port which programs join and end it, so the app knows whose task the refused program runs for.
+  The computer reads the port every five seconds, and the load reading carries a held event marked `refused` to the home (`load-crew-refused.md`).
+  The task's crewmate hears that the system refused its program more memory, naming a Pi shell's command, its task's programs' private memory together and the ceiling, once per stretch of refusals and again only after two minutes without one, and the task gets one Activity line (`CrewMemoryNotices`, `src/core/placed/crewMemoryNotices.ts`).
+  The first mate's own commands belong to no task, so nobody is told of theirs.
+- **After a restart.**
+  A program a command left running outlives the app ([heavy-runs.md](heavy-runs.md), "On Windows"), so the crew job is named after the data folder (`crewJobName`), and each program in it and in a task program's job holds a handle that only reads the job, which keeps its name while that program runs, as a heavy run's job does.
+  A restarted app reopens the crew job, sets its limit again by the rule above, and reads its refusals on a new port, which replaces the earlier run's; programs from before and after the restart share the one limit.
+  The app saves each task program's job, its leader's number and birth and its task, in `load/crew-jobs.json` under the home or work data folder, which the crew's watch alone writes, and a restarted app reopens each one by its name, so a refusal of a program from before the restart still reaches its task's crewmate.
+  A program whose every handle-holding program ended while the app was not running keeps the earlier run's job and its limit, which nothing reads.
+  Where a found crew job will not take this run's port or limit, the app leaves it and makes a new crew job without the name, so this run keeps a limit: programs from before then keep the earlier limit, which nothing reads, beside a second full ceiling for the new task programs.
+- **Where it does not apply.**
+  A coding Claude crewmate's client itself, an Antigravity crewmate's program, a hook and a task page's start lead no job on Windows, so they stay outside the crew job.
+  The app's own reads, such as Antigravity's allowance, lead a job outside it.
+  Where Windows refuses to make or limit any crew job, every command leads its own job alone, as before.
+  A journey's isolated resources skip the crew job, so no journey's own app holds the machine's programs.
+- **Its checks.**
+  `src/core/placed/windowsCrew.integration.test.ts` runs only on Windows, in the Windows check's tests job: real Node programs led as the app leads a shell command are refused past a 256 MiB crew limit, alone and together, the port names the refused program's task, and the test's own process, outside the crew job, is not refused; after the program that made the crew job exits, a reopened crew job holds a program from before and one from after to the one limit and names the earlier program's task when Windows refuses it.
+  `src/core/placed/windowsCrew.test.ts` covers the ceiling from the reproduction PC's readings, its lowering, the telling once per stretch, which programs count as the app's, and the saved task jobs a reopened crew job adopts.
 
 ## Joining another computer
 
@@ -59,6 +116,7 @@ It says who it is by its user's security identifier, which Windows' own `whoami`
 Windows refuses to replace a file another program holds open, as one may the moment the file appears, so a join that knows the home's name already, as the window's work setup does, puts the grant the PC keeps (`home.json`) in place with that name in one write (`JoinedHome.join`, `src/core/devices/joinedHome.ts`).
 A command's join holds the grant in memory through its one dial and then puts it in place with what the home's welcome said, its name and where the PC runs, in one write too, as it keeps a changed address with them when it finds its home again (`docs/helper.md`, "Joining").
 A run keeps what each welcome said - the address the home answered at with the others it offers, its name and where the PC runs - in one write as well, and says the system's reason when that write is refused, works on with what it heard and tries again at the next welcome (`docs/helper.md`, "Running").
+The window that controls the home keeps each welcome's addresses and the home's name in its own record (`userData/joined/home.json`) in one write too, logs the system's reason when that write is refused, and tries again at the next welcome, which tells all of it again (`ViewBackend`, `src/main/view/viewBackend.ts`).
 It finds its home again through Windows' own network browsing, made through Windows PowerShell (`src/core/devices/windowsDnsSd.ts`), and joins by an address with Windows' own SSH (`ssh.exe`), by the person's key alone.
 A Windows home reads Windows Defender Firewall's policy and, where it keeps devices out, Settings -> Devices shows the one line to run in PowerShell as an administrator (`docs/devices.md`, "A home's firewall").
 
@@ -81,9 +139,17 @@ Adding Windows to that set is a major change to the published contract that brea
 ## Secrets
 
 Secrets work on Windows as on a Mac or Linux computer (`docs/secrets.md`): the installed app on the person's own data folder offers Settings -> Secrets and the crew's `accel-secrets-axi`.
-The root and the rules' head live in Windows Credential Manager, for this person on this PC alone, under `Infinitary Secrets/root` and `Infinitary Secrets/authority-head`, which Credential Manager lists under Windows Credentials.
+The root and the rules' head live in Windows Credential Manager,
+for this person on this PC alone,
+under `Infinitary Secrets/root` and `Infinitary Secrets/authority-head`,
+with the check on what tasks may use under `Infinitary Secrets/task-uses-head`,
+which Credential Manager lists under Windows Credentials.
 Each allow is confirmed with Windows Hello, or with the person's Windows password where Hello is off.
-A Windows PC whose window controls a first mate elsewhere can approve that home's Secrets uses with a key Windows Hello holds, set up on the home under Settings -> Devices; where Windows Hello is not set up it keeps no key, never takes the Windows password instead, and the home's row says to set Windows Hello up (`docs/secrets.md`, "Remote decisions").
+Where Hello is off and the account has no password, that dialog can confirm nobody: once the person presses OK there with nothing typed, Settings and the card say to set a password until the app quits or one is set (`docs/secrets.md`, "On a computer that cannot confirm you").
+A Windows PC whose window controls a first mate elsewhere can approve that home's Secrets uses with a key Windows Hello holds, set up under Settings -> Devices; where Windows Hello is not set up it keeps no key, never takes the Windows password instead, and the home's row says to set Windows Hello up (`docs/secrets.md`, "Remote decisions").
+A Windows password can confirm the first device, or another device while the home cannot confirm and no enrolled computer controls it.
+Signing an enrollment, backup, restore, Start over or Copy value still requires Windows Hello.
+The paired window uses its own native file pickers and concealed clipboard (`docs/secrets.md`, "Recovery boundary" and "Copying a value").
 A crewmate's approved program runs as an `.exe` in place, or as a script whose `#!` line names Git Bash's own `sh` or `bash` or a program on the search path.
 
 ## Keeping a copy, moving and taking over
@@ -95,13 +161,30 @@ A Windows PC that keeps a copy offers Take over while the home is out of reach, 
 
 ## The checks
 
-`windows.yml` has two jobs, and a third on request ("The update check" below).
+`windows.yml` has three jobs, and a fourth on request ("The update check" below).
 `build` runs on GitHub's hosted `windows-2025`: the unsigned installer reads no secret, and a public project's hosted minutes cost nothing, so the PC's cores stay for the fresh Windows 11 check.
-Setting `vars.WINDOWS_RUNNER` to a place of the project's own, a fresh standard account on the PC removed when the job ends, pins the build back there; `hosted` always takes the hosted machine.
+Setting `vars.WINDOWS_RUNNER` to a place of the project's own,
+a fresh standard account on the PC removed when the job ends,
+pins the build back there,
+and that place then needs Visual Studio's C++ build tools for the runtime files ("What is built");
+`hosted` always takes the hosted machine.
 It installs, builds and packages the installer and the zip of the same app folder, unpacks the zip with Windows' own `tar.exe` and asks its `Infinitary.exe` for `work version`, keeps both on the run with their `SHA256SUMS` as the `windows-installer` artifact (a request keeps them as `windows-installer-<key>`, "Named journeys" below), and hands both lines of `SHA256SUMS` to a calling workflow as the `sums` output; only a release's upload job publishes them.
-After the build it runs `src/core/policy/readPolicy.registry.integration.test.ts`, which reads a policy from the machine's real registry (`docs/managed-policy.md`), `src/core/hooks/hookRunner.integration.test.ts`, which runs hooks whose program is missing under the real `cmd.exe` ([hooks](hooks.md), "Where it runs"), and `src/core/integrations/providers/mcp/windowsRuns.integration.test.ts`, which starts MCP servers from Runs lines written as a person on Windows writes them ([integrations](integrations.md), "MCP servers"); `scripts/windows-paths.ts` counts each test file a `vitest run` step names as the check's own, so a change to it runs the Windows check.
-It also runs `src/core/helper/updateTrial.windows.integration.test.ts`, which runs a Windows PC's own copy under the real Windows: the update's PowerShell watcher in every order of the trial's actors, a copy unpacked by `tar.exe` into an owner-only folder, and a script started outside the program that asked (`docs/helper.md`, "A Windows PC's own copy").
-Both jobs first unpack Git for Windows' portable build, pinned by its SHA-256, and put it first on their own steps' search path, so the job's bash, git and curl are that release's: the places' own Git 2.45.2 has a curl that refuses a plain download (exit 43), and the fresh machine has no Git.
+Beside the build, on the same Windows, `tests` runs the Windows-only tests, so the fresh Windows 11 check starts once the installer is built; a failed test still fails the workflow, and so its caller's Windows check, and a batch's or a cut's stop cancels it with the build.
+A call that names `tests`, as a pushed branch's check does for the Windows-only tests its change reaches (`docs/testing.md`, "What a pull request runs"), builds nothing, so the fresh Windows 11 check skips too, and `tests` runs only the named files, each alone, every one though another failed.
+It runs `src/core/policy/readPolicy.registry.integration.test.ts`, which reads a policy from the machine's real registry (`docs/managed-policy.md`), `src/core/hooks/hookRunner.integration.test.ts`, which runs hooks whose program is missing under the real `cmd.exe` ([hooks](hooks.md), "Where it runs"), and `src/core/integrations/providers/mcp/windowsRuns.integration.test.ts`, which starts MCP servers from Runs lines written as a person on Windows writes them ([integrations](integrations.md), "MCP servers"); Each test the job runs is one file in `.github/windows-tests/` with its name, its test file and why it runs there, so a new test adds a file; `scripts/windows-paths.ts` counts those entries and the test files they name as the check's own, so a change to one runs the Windows check.
+It also runs `src/core/terminalStep/wrapper.integration.test.ts`, a terminal step's PowerShell wrapper under the real Windows PowerShell ([required actions](required-actions.md), "A step that runs in your terminal"), and `src/core/helper/updateTrial.windows.integration.test.ts`, which runs a Windows PC's own copy under the real Windows: the update's PowerShell watcher in every order of the trial's actors, a copy unpacked by `tar.exe` into an owner-only folder, and a script started outside the program that asked (`docs/helper.md`, "A Windows PC's own copy").
+And it runs `src/main/windowsPowerShell.integration.test.ts`, which reads a data folder's access list and an installer's signature through the app's own Windows PowerShell calls with the module path PowerShell 7 hands its children ("Windows PowerShell" above).
+It also runs `src/core/placed/windowsJobRestart.integration.test.ts`, which reopens a heavy run's job by its name after the program that made it exited ([heavy runs](heavy-runs.md), "On Windows"), and `src/core/jobs/jobStop.integration.test.ts`, which stops a task's background job whose heavy run runs in Git Bash by its id, by its task's end and by the app's quit, and reads Windows' own process list for anything left ([heavy runs](heavy-runs.md), "Cancelling a run").
+And `src/main/awakeHold.windows.integration.test.ts` runs the stay-awake hold in a real Electron and reads it from `powercfg /requests` while work runs, after it ends and after the app quits (`docs/helper.md`, "Staying awake while it works"); Windows shows that list only to an administrator, as the hosted machine's account is, so the case fails on a standard account such as `vars.WINDOWS_RUNNER` may name.
+It runs `src/main/host/chrome/chromePictures.windows.integration.test.ts`, which takes a task browser's pictures one after another on a fresh page in the machine's own Edge, and in Chrome where it is installed (`docs/task-browser.md`, "Google Chrome as a second engine").
+It runs `src/main/host/taskBrowserPictures.windows.integration.test.ts` too (`docs/task-browser.md`, "The page itself").
+It takes the built-in task browser's pictures in a real Electron, one after another on a fresh page and after a scroll.
+It runs `src/main/host/panelCapture.windows.integration.test.ts` too ([personal panels](personal-panels.md), "Build, live").
+It photographs a docked personal panel in both themes in a real Electron, beside the app's window shown and minimized.
+It runs `src/main/crashFile.windows.integration.test.ts` too, where a run in a real Electron lets go of its crash files and Windows deletes the folder they are in (`docs/crash-file.md`).
+It runs `src/core/helper/windowsHeldTask.windows.integration.test.ts` too, the PowerShell that starts a PC's work while Windows holds the start back (`docs/helper/a-start-windows-holds-back.md`).
+It runs `src/core/placed/loadCancel.windows.integration.test.ts` too, which cancels a heavy run of a native program and one of a Git Bash script by its id through the real launcher under Git Bash and expects each to exit 143 with the ended line ([heavy runs](heavy-runs.md), "Cancelling a run").
+Every job first unpacks Git for Windows' portable build, pinned by its SHA-256, and put it first on their own steps' search path, so the job's bash, git and curl are that release's: the places' own Git 2.45.2 has a curl that refuses a plain download (exit 43), and the fresh machine has no Git.
 Each job's checkout then waits while GitHub refuses the job's token and checks out once more, as every checkout a release reaches does (`docs/testing.md`, "GitHub refusing a job's token"); the wait runs in that Git Bash, in the PowerShell job too.
 The project's composite actions are bash, which that Git Bash runs; the pnpm action writes a `.cmd` shim beside each sh one on Windows, so PowerShell steps find `pnpm` too.
 Each job takes those actions, and the Electron zip reader the build runs, from a sparse checkout of the workflow's own commit in `.release-tooling`, and runs them against the source: a stable's source is its alpha's commit, which may predate an action the workflow uses (`tests/release-workflows-windows-actions.test.ts`).
@@ -114,13 +197,19 @@ With more than one round each job's name ends `; round N of M` and each round ke
 
 `check` runs on a fresh Windows 11 virtual machine for each check, the captain's pick on the Windows plan.
 Its label says which queue the job waits in on the PC's Windows 11 places, from the caller's `queue` input: `shell-pc-win11-release` for a publishing release (`release.yml`), `shell-pc-win11-batch` for a merge batch (`batch-checks.yml`), and `shell-pc-win11` for every other run, a request and a release rehearsal included, as a rehearsal's Mac jobs keep their ordinary kinds (`docs/testing.md`, "Each Mac job's kind and size").
-The PC's placement service starts a waiting release job first, then a batch's, then the rest, and each queue has a label of its own because among jobs that share a label GitHub gives a new runner the oldest one, whichever job the service started it for.
+A request that names an urgent, high or low `priority` waits in that priority's own queue instead, such as `shell-pc-win11-urgent` (`docs/testing.md`, "A check's place in line").
+The PC's placement service starts a waiting release job first, then a batch's, then the rest by priority, and each queue has a label of its own because among jobs that share a label GitHub gives a new runner the oldest one, whichever job the service started it for.
+After a requested installer is ready, a GitHub-hosted Ubuntu job looks for active merge batches before the request's fresh Windows 11 jobs enter their usual queues.
+It waits until each batch's two Windows 11 jobs have runners or no longer need them, including when a batch is cancelled, stops its Windows jobs or skips the installer.
+The wait adds up to about 35 minutes on the hosted runner, not counting GitHub's ordinary queue time; it takes no Windows 11 or Mac place.
+Publishing releases and release rehearsals bypass the wait and keep their usual queues.
 `vars.WINDOWS_CLEAN_RUNNER`, when set, names the one label every run's job asks for instead; the update check ("The update check") takes the same label.
 The machine must have a standard person signed in at its desktop with Explorer running, no Git installed, and a runner that runs as that person; it is removed when the job ends.
 The portable Git sits in the job's temporary folder and on its own steps' search path only, so the app, opened through Explorer, never sees it.
 Its PowerShell steps run in Windows PowerShell 5.1, the one Windows ships, since the machine has no PowerShell 7.
 The machine has no Python or compiler either, so the job installs the project's packages without their build scripts and compiles only the message catalogs the journey reads; the journey runs the installed app, never a build of its own.
 The job checks the installer against the `sums` line the build job reported, not only the artifact's own `SHA256SUMS`, refuses an artifact holding any other file, runs that one checked file by its full path silently as a double-click does (`/S --force-run`), and runs `tests/windows/installed-windows.spec.ts` with `playwright.windows.config.ts`.
+Before that install, it writes today's active mark into the person's data folder with `node tests/helpers/activeMark.ts`, since the app the install opens checks the real release source for updates and would otherwise count as a Windows copy in use (`docs/sharing.md`, "The update check's active mark").
 The job's git never asks for a sign-in, since a prompt on the machine's desktop waits for a press nobody makes, and the journey's config keeps Playwright from reading git, which on a batch's pull request run would fetch the base commit without credentials.
 The job uploads its evidence even when its timeout cancels it.
 That journey checks, in order:
@@ -133,6 +222,15 @@ That journey checks, in order:
    That first window started no command, since a run could not have found Git then.
    Opened again from the Start menu, the window starts the command with no window through this person's Task Scheduler (`docs/run.md`, "On Windows"): the run's task runs `Infinitary.exe run --agent <label>` as this person in their session, its sign-in trigger off, and closing the window leaves that run going until a stop asked through the data folder ends it.
    `Infinitary.exe start-at-boot` then turns the task's sign-in trigger on and starts it, and `start-at-boot --off` takes the task away; Task Scheduler's own answer for that task, which a refused removal reads, is there before and not found after.
+   Windows then suspends that running command whole,
+   twice:
+   its guard,
+   at its real times,
+   wakes it once in the same process,
+   and when no wake helps ends it once,
+   and Task Scheduler starts it again (`docs/run.md`,
+   "When the system pauses it"),
+   which adds about eight minutes.
 4. Launched again with the mock provider and the `tests/windows/windowsCrew.ts` scenario, the app adds a small Node project whose origin is a bare copy elsewhere on the PC, so it runs on Automatic.
    Its task starts on the PC with none of Automatic's checks refusing it, the task's activity says Automatic chose this computer, and the PC's own reading is fresh with a memory figure.
    Its crewmate runs `git status`, `pnpm install`, one test file, a build and a task command in that Git's Git Bash, plus a task command by name from Windows PowerShell, each step printing its mark only when it succeeded.
@@ -140,7 +238,15 @@ That journey checks, in order:
    The crewmate then starts a background job whose program starts a child; cancelling the task ends both.
    During the data-folder takeover check, the journey brings the app forward with one desktop click on its drag strip if needed and verifies foreground ownership before pressing Ctrl+Q.
    The input evidence distinguishes a missing or lost window from failure to bring an existing window forward; the journey still checks that the app exits without starting anything else.
-5. The installed app joins a home on the PC's loopback with the line Devices shows another Windows user, run in a PowerShell console window, the home standing in another Windows account's Infinitary.
+5. The installed speech library loads in the job's own Node and lists WebGPU,
+   with the four runtime files beside it;
+   where Windows itself has none of them,
+   the same library copied without them fails to load.
+   Launched again on a throwaway data folder,
+   the app places speech nowhere when Windows lists only Microsoft's own adapters and in the helper otherwise,
+   and its voice log says which (`docs/architecture.md` section 8,
+   "Where speech runs").
+6. The installed app joins a home on the PC's loopback with the line Devices shows another Windows user, run in a PowerShell console window, the home standing in another Windows account's Infinitary.
    The journey types the yes into that console's input as a keyboard does, and reads the question and the answer from its screen.
    The same line run against a home whose own account is this one is refused with the words for the user Infinitary already runs as, and nothing joins.
    The work's task in this person's Task Scheduler runs `Infinitary.exe work run` in their session and starts it again a minute after any end; the run reaches the home, and the work folder lets in this person alone.
@@ -148,12 +254,13 @@ That journey checks, in order:
    The journey ends the run as a crash would, and the task's next minute starts it again and it reaches the home again, with its copy as it was.
    When the home removes it, the run forgets the home and takes its task away.
    The window, opened on the person's own data folder, then joins such a home by its pasted link and sets up the same task, which reaches the home and leaves when the home removes it.
+   The window, which joined from beside the command it started, then leaves as Leave does: its own program ends, and the app starts again, starting the command again and opening beside it (`docs/run.md`, "The window starts it").
    The window then joins a home by its address with Windows' own `ssh.exe` (`tests/windows/loopbackSshd.ts`): the server is Win32-OpenSSH's `sshd.exe` from its release zip, pinned by its SHA-256 in `windows.yml`, run in the foreground as this person on the loopback, by key alone, handing each command to the job's Git Bash as a Mac's or Linux computer's shell would run it.
    The address is a door in front of that server whose TCP handshake completes only after 100 ms (`tests/windows/slowDoor.cs`), as across a network: a loopback connect is done before a client first looks, which hid a Windows `ssh-keyscan.exe` that waited out its whole timeout over any network.
-   A port nobody answers is refused as SSH off; the check line names the server's own key, read by `ssh.exe`; after the yes, `ssh.exe` signs in with the person's own key, the home's door answers a one-use link, and the window joins and sets up the same task.
+   A port nobody answers is refused as SSH off; the check line names the server's own key, read by `ssh.exe`; after the yes, `ssh.exe` signs in with the person's own key, the home's door answers a one-use link, and the window joins, sets up the same task, and leaves the same way when the home removes it.
    The PC's first mate offers no add by address, since Windows' own ssh keeps no control connection.
    A run asked with `home_link`, a one-use link from a throwaway home on another computer, also has the window join that home over the network, run its work until that home removes the PC, and end it.
-6. The removal entry's own command removes the app silently, as Settings does: the program, its removal entry and its Start menu entry are gone, and `%APPDATA%\infinitary` still holds the saved data.
+7. The removal entry's own command removes the app silently, as Settings does: the program, its removal entry and its Start menu entry are gone, and `%APPDATA%\infinitary` still holds the saved data.
 
 The card overlay's own job installs the checked installer, silently and without opening it, and runs `tests/windows/card-overlay-windows.spec.ts`, the card overlay's journey (`docs/card-overlay.md`, "On Windows").
 Its machine has no Git for Windows, so the app would offer it at the overlay's launch: the job closes the window the install opened and unpacks its own pinned portable Git, the same release, into `%LOCALAPPDATA%\Programs\Git`, where the app's offer installs it, before installing the app again.
@@ -179,6 +286,22 @@ The shared font notice is a desktop input, not a phone-only file; see [What a pu
 An unreadable change runs the check.
 It also runs on request (`workflow_dispatch`).
 An outside contributor's pull request that reaches Windows-relevant files builds the installer on GitHub's hosted `windows-2025` instead and skips this check, which waits for the next alpha's release check (`contributors.yml`; `docs/public-ci.md`, "Outside contributors").
+
+### A program that stopped answering
+
+A failed `installed-windows` journey keeps the work folder's `work.log`,
+its run note and,
+once the guard has written one,
+its `guard.log` in `on-failure.json`.
+Last,
+for each work run still going,
+it keeps what each thread waits on in `on-failure-stacks.json` and a small dump of their stacks in `on-failure-work-run-<pid>.dmp` (`keepStacks`, `tests/windows/windowsMachine.ts`).
+A dump that takes longer than a minute is given up,
+and `on-failure-stacks.json` says so.
+Open the dump with `cdb -z <dump>`,
+with Microsoft's symbol server and Electron's (`https://symbols.electronjs.org`) on the symbol path;
+`~*k` prints every thread's stack,
+and the first is the main one.
 
 ### Named journeys
 

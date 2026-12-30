@@ -3,7 +3,14 @@ import type { FeedLine } from "@shared/feed";
 import { macBookResourcesView } from "@shared/macBookResourceReading";
 import type { QuotaSnapshotView } from "@shared/quota";
 import { panelComputerResources } from "@shared/resources";
-import type { ProjectView, TaskBoard, TaskBoardDelta, TaskPlace, TaskView } from "@shared/tasks";
+import type {
+  ProjectView,
+  TaskBoard,
+  TaskBoardDelta,
+  TaskDetail,
+  TaskPlace,
+  TaskView,
+} from "@shared/tasks";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 /**
@@ -169,6 +176,86 @@ describe("the board's places after a language change", () => {
     } finally {
       setCurrentLanguage("en");
     }
+  });
+});
+
+// Intent: INF-15160's goal - a task record's Cards row says how each closed
+// card ended in the window's language, as the past card's own line does. The
+// record's frame shows the presented row's words as they are.
+describe("the task record's Cards row", () => {
+  it("words each closed card's ending from its fact, and an older home's as it wrote it", async () => {
+    fakeWindow();
+    const { setCurrentLanguage } = await import("@shared/i18n/current");
+    // This file resets its modules after each case, which drops the words the setup loaded.
+    await (await import("@shared/i18n/load")).loadLanguage("fr");
+    const { firstmateReadApi } = await import("./appExecutor");
+    const api = firstmateReadApi();
+    const row = { kind: "decision", state: "closed", at: 1 } as const;
+    const raw = {
+      id: "t",
+      status: "completed",
+      activityLog: [],
+      cards: [
+        {
+          ...row,
+          id: "move",
+          title: "Move harbour-charts into its own project?",
+          ending: "You chose Apply move",
+          endingSaid: { m: "pastEndingYouChose", a: { label: { m: "projectsMoveApply" } } },
+        },
+        {
+          ...row,
+          id: "note",
+          title: "Soundings are in",
+          ending: "Closed without choosing",
+          endingSaid: { m: "pastEndingDismissed" },
+        },
+        { ...row, id: "older", title: "Which tide table", ending: "Closed as a duplicate" },
+        { id: "open", kind: "decision", title: "Which berth", state: "open", at: 2 },
+      ],
+    } as unknown as TaskDetail;
+    try {
+      setCurrentLanguage("fr");
+      const cards = (api.present?.("tasks.detail", raw) as TaskDetail | undefined)?.cards;
+      expect(cards?.map((card) => card.ending)).toEqual([
+        "Vous avez choisi Appliquer le déplacement",
+        "Fermée sans choix",
+        "Closed as a duplicate",
+        undefined,
+      ]);
+    } finally {
+      setCurrentLanguage("en");
+    }
+  });
+});
+
+// Intent: INF-17558 - "The task record's Runs on row also says 'This computer' in English in its
+// label." A window that controls the first mate reads that computer's name there instead.
+describe("the task record's Runs on row", () => {
+  it("says this computer in the window's language, and any other computer by its name", async () => {
+    fakeWindow();
+    const { setCurrentLanguage } = await import("@shared/i18n/current");
+    await (await import("@shared/i18n/load")).loadLanguage("de");
+    const { firstmateReadApi } = await import("./appExecutor");
+    const api = firstmateReadApi();
+    const labelOf = (label: string) => {
+      const raw = {
+        id: "t",
+        status: "completed",
+        activityLog: [],
+        cards: [],
+        runsOn: { label, source: "task" },
+      } as unknown as TaskDetail;
+      return (api.present?.("tasks.detail", raw) as TaskDetail | undefined)?.runsOn;
+    };
+    try {
+      setCurrentLanguage("de");
+      expect(labelOf("This computer")).toEqual({ label: "Dieser Computer", source: "task" });
+      expect(labelOf("Mac mini")).toEqual({ label: "Mac mini", source: "task" });
+    } finally {
+      setCurrentLanguage("en");
+    }
+    expect(labelOf("This computer")).toEqual({ label: "This computer", source: "task" });
   });
 });
 

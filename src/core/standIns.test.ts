@@ -14,6 +14,8 @@ import { readStandIns } from "./standIns";
 const NAMED = {
   INFINITARY_EARLY_LAUNCH_MS: "2500",
   INFINITARY_INBOX_GRACE_MS: "40",
+  INFINITARY_REPORT_HOLD_MS: "3000",
+  INFINITARY_DISK_FREE_GIB: "200",
   INFINITARY_QUOTA_FIXTURE_DIR: " /fixtures/quota ",
   INFINITARY_AWS_CLI: " /fixtures/aws ",
   INFINITARY_PLACED_CLAUDE_POLICY_FIXTURE: " /fixtures/policy.json ",
@@ -27,6 +29,7 @@ const NAMED = {
   INFINITARY_COPILOT_USAGE_URL: "http://127.0.0.1:9/copilot",
   INFINITARY_OPENCODE_GO_USAGE_URL: "http://127.0.0.1:9/opencode-go",
   INFINITARY_STARTERS_URL: "http://127.0.0.1:9/starters.json",
+  INFINITARY_LISTINGS_URL: "http://127.0.0.1:9/index.json",
   INFINITARY_PI_CATALOG_URL: "http://127.0.0.1:9/pi-dev",
   INFINITARY_CONNECTION_LOOPBACK_PORT: "40123",
   INFINITARY_STAND_IN_ADDRESSES: " 192.168.1.20 , ,fd00::20",
@@ -40,6 +43,7 @@ const NAMED = {
   INFINITARY_INBOX_LINK_DIR: "/stand-ins/bin",
   INFINITARY_JEV_URL: "http://127.0.0.1:9/jev",
   INFINITARY_GEMINI_DECISIONS_URL: "http://127.0.0.1:9/gemini",
+  INFINITARY_LIVE_VOICE_GEMINI_URL: "http://127.0.0.1:9/gemini-live",
   INFINITARY_OPENROUTER_DECISIONS_BASE_URL: "http://127.0.0.1:9/openrouter",
   INFINITARY_OPENCODE_GO_DECISIONS_BASE_URL: "http://127.0.0.1:9/opencode-go-decisions",
   INFINITARY_RELEASE_NOTES_DIR: "/stand-ins/notes",
@@ -54,6 +58,8 @@ describe("readStandIns", () => {
     expect(readStandIns(false, NAMED)).toEqual({
       earlyLaunchMs: 2500,
       inboxGraceMs: 40,
+      reportHoldMs: 3000,
+      diskFreeBytes: 214_748_364_800,
       quotaFixtureDir: "/fixtures/quota",
       awsCli: "/fixtures/aws",
       placedClaudePolicy: "/fixtures/policy.json",
@@ -69,6 +75,7 @@ describe("readStandIns", () => {
         openCodeGoUsageUrl: "http://127.0.0.1:9/opencode-go",
       },
       startersUrl: "http://127.0.0.1:9/starters.json",
+      listingsUrl: "http://127.0.0.1:9/index.json",
       piCatalogUrl: "http://127.0.0.1:9/pi-dev",
       loopbackPort: 40123,
       addresses: ["192.168.1.20", "fd00::20"],
@@ -82,6 +89,7 @@ describe("readStandIns", () => {
       inboxLinkDir: "/stand-ins/bin",
       jevUrl: "http://127.0.0.1:9/jev",
       geminiUrl: "http://127.0.0.1:9/gemini",
+      liveVoiceGeminiUrl: "http://127.0.0.1:9/gemini-live",
       openRouterDecisionsBaseUrl: "http://127.0.0.1:9/openrouter",
       openCodeGoDecisionsBaseUrl: "http://127.0.0.1:9/opencode-go-decisions",
       releaseNotesDir: "/stand-ins/notes",
@@ -104,6 +112,8 @@ describe("readStandIns", () => {
     const read = readStandIns(false, {
       INFINITARY_EARLY_LAUNCH_MS: "0",
       INFINITARY_INBOX_GRACE_MS: "soon",
+      INFINITARY_REPORT_HOLD_MS: "0",
+      INFINITARY_DISK_FREE_GIB: "0",
       INFINITARY_CONNECTION_LOOPBACK_PORT: "65536",
       INFINITARY_STAND_IN_ADDRESSES: " , ",
       INFINITARY_JOINS_FROM_ANOTHER_MAC: "true",
@@ -112,6 +122,8 @@ describe("readStandIns", () => {
     });
     expect(read).not.toHaveProperty("earlyLaunchMs");
     expect(read).not.toHaveProperty("inboxGraceMs");
+    expect(read).not.toHaveProperty("reportHoldMs");
+    expect(read).not.toHaveProperty("diskFreeBytes");
     expect(read).not.toHaveProperty("loopbackPort");
     expect(read).not.toHaveProperty("addresses");
     expect(read.joinsFromAnotherMac).toBe(false);

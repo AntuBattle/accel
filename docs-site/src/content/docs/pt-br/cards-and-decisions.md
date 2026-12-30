@@ -1,47 +1,4 @@
 ---
-source:
-  start:
-    "9d7e569be61670c2"
-  "#the-stack":
-    "825662c3f206eb1f"
-  "#which-project-a-card-is-about":
-    "18593b55bd1241fb"
-  "#the-list":
-    "67cce1561ba5ecb6"
-  "#side-by-side-on-a-wide-window":
-    "2de24cc20d9b6468"
-  "#notes-and-decisions":
-    "bf6b3aee1900440d"
-  "#answering-a-decision":
-    "bcfa5ef78ceec0be"
-  "#old-and-new-wording":
-    "c05bed1b00287465"
-  "#the-reply-field-and-the-thread":
-    "8861058583725f9d"
-  "#pointing-at-part-of-a-card":
-    "59a116f170d01d5d"
-  "#pointing-at-a-picture":
-    "fcd6ef23f15f740f"
-  "#putting-a-card-aside":
-    "991e188c22a3d426"
-  "#maximizing-a-card":
-    "85b900b8ab9b6012"
-  "#when-a-card-no-longer-fits":
-    "7933ab3dbe226270"
-  "#finding-words-in-a-card":
-    "b8d71a7e044ef381"
-  "#links-in-a-card":
-    "385e226415cbfc72"
-  "#replays-in-a-card":
-    "33bfe864aca90a7a"
-  "#merge-cards":
-    "596b90aeb1b0fa5d"
-  "#critique-a-plan":
-    "b0dd380476e9a04a"
-  "#things-only-you-can-do":
-    "c5bd2015e84244b6"
-  "#past-cards":
-    "db44c21a731ab8a2"
 title: Cartões e decisões
 description: Como o seu imediato e a sua tripulação trazem respostas e decisões para você em cartões, e como respondê-los.
 ---
@@ -59,8 +16,10 @@ Entre cartões do mesmo tipo, os de tarefas mais urgentes vêm primeiro, depois 
 - **Mostrar o próximo cartão**: ⇧⌘] (Ctrl+Shift+] no Linux e no Windows).
 - **Mostrar o cartão anterior**: ⇧⌘[ (Ctrl+Shift+[ no Linux e no Windows).
 
-Para encontrar um cartão diretamente, abra a busca de comandos com ⌘K (Ctrl+K no Linux e no Windows) e digite parte do título, do projeto ou da chave da tarefa.
+Para encontrar um cartão diretamente, abra a busca de comandos com ⌘K (Ctrl+K no Linux e no Windows) e digite algumas palavras do título, do título da tarefa, do projeto ou da chave da tarefa; elas não precisam ser exatas, então “disconnecting” encontra um cartão sobre “disconnect”.
+Os cartões que têm mais das suas palavras aparecem primeiro, depois os que têm menos.
 Selecione o cartão em **Cartões** e pressione Enter para trazê-lo à frente, mesmo se você o deixou de lado ou se o foco do projeto o mantém oculto.
+Uma pergunta dentro do cartão de uma automação traz esse cartão para a frente, e um cartão que espera fora da pilha diz quando volta.
 Escolha **Ir para um cartão** na busca de comandos para listar todos os cartões abertos sem digitar um filtro.
 
 Uma tarefa com um cartão esperando por você aparece em Aguardando você, em Tarefas.
@@ -80,6 +39,7 @@ Aponte para um projeto, ou chegue a ele com Tab, para ver o resumo; clicar nele 
 ## A lista {#the-list}
 
 Para ver todos os cartões em espera de uma vez, pressione **Lista** no seletor de visualizações à esquerda dos números dos cartões, ou ⇧⌘U (Ctrl+Shift+U no Linux e no Windows).
+Você também pode pedir ao seu imediato para alternar entre a lista e a pilha.
 O seletor tem três partes, **Lista**, **Pilha** e **Conversa**, e destaca a visualização que você vê; ⌥⌘← e ⌥⌘→ mostram a visualização à esquerda ou à direita dela.
 Em repouso, ele mostra só a visualização em que você está; as outras duas aparecem quando o ponteiro ou o teclado chega até ele.
 Cada cartão vira uma linha, na mesma ordem da pilha, com o tipo, a chave da tarefa, o título e quando chegou; um ponto azul marca um cartão que você ainda não leu, e um ponto laranja marca um cujo tripulante está trabalhando agora (substituindo o ponto azul enquanto o título continua claro e em negrito).
@@ -124,6 +84,8 @@ Escolha uma resposta para cada uma e depois pressione um botão para enviar toda
 Clicar dentro do cartão nunca envia nada por conta própria.
 Para enviar suas respostas sem escolher, pressione ⌘Enter (Ctrl+Enter no Linux e no Windows) em uma pergunta: elas vão como resposta, com o que estiver no campo de resposta, e o cartão continua.
 
+- Uma pergunta mostra suas opções à vista, e cada uma diz o que você ganha ao escolhê-la e do que abre mão.
+  Uma lista longa de nomes parecidos, como seus projetos, aparece como uma lista suspensa.
 - Nada é escolhido por você.
   A opção que o autor recomenda leva a marca **Recomendado**.
 - Uma pergunta que você pode pular marca essa opção como **Padrão**.
@@ -158,15 +120,23 @@ Para recolher a conversa de volta para dentro do cartão, pressione ⌘\ (Ctrl+\
 O cartão fica no lugar enquanto o autor trabalha na sua resposta.
 Um tripulante redesenha o cartão uma única vez, quando termina.
 
+Antes que alguém responda sob o cartão de um tripulante, uma linha **trabalhando** aparece acima do campo enquanto esse tripulante trabalha, com o que ele está fazendo agora.
+Pressione essa linha para ver a conversa do tripulante.
+
 Quando suas palavras na conversa decidem o que um cartão de decisão pergunta, o autor pode marcar a resposta dele como a que resolve o cartão.
 As opções do cartão somem, e ele fica na sua frente marcado como "Resolvido pela sua resposta", com o que foi decidido e um único **Fechar**.
 Suas palavras ficam como a resposta do cartão, então a mesma pergunta não é feita de novo.
+
+Quando suas palavras na conversa pedem para ver um cartão de novo mais tarde, como daqui a duas horas, amanhã de manhã ou quando outro trabalho terminar, o autor pode adiar o cartão até lá.
+O cartão sai de Aguardando você, e o mesmo cartão volta sozinho nesse momento com as opções dele.
+Suas escolhas e o que você digitou voltam com ele.
+Se você já o tinha visto, ele fica na sua frente marcado como "Adiado pela sua resposta até 16:30", ou o que o traz de volta, com um único **Fechar**.
 
 ## Apontar para uma parte de um cartão {#pointing-at-part-of-a-card}
 
 Para dizer de qual parte de um cartão as suas palavras falam, aponte para ela.
 
-1. Pressione **Apontar para**, o ponteiro no canto superior direito do cartão, antes da lupa, ou ⇧⌘A (Ctrl+Shift+A no Linux e no Windows).
+1. Pressione **Apontar para**, o ponteiro no canto superior direito do cartão, antes do menu **⋯** do cartão, ou ⇧⌘A (Ctrl+Shift+A no Linux e no Windows).
 2. Clique em uma parte do cartão, ou vá até ela com as setas do teclado e pressione Enter.
 3. Digite um comentário, ou deixe-o vazio, e pressione **Pôr na fila**.
 
@@ -214,7 +184,12 @@ Em uma decisão, o trabalho que aguarda essa decisão continua parado até você
 - **Deixar o cartão de lado**: ⇧⌘M (Ctrl+Shift+M no Linux e no Windows).
 - **Deixar todos os cartões de lado ou trazê-los de volta**: ⌥⇧⌘M (Ctrl+Alt+Shift+M no Linux e no Windows).
 
+Com um projeto em foco, **Deixar todos os cartões de lado ou trazê-los de volta** traz de volta só os cartões desse projeto e os do seu imediato; escolha **Todos os projetos** para trazer de volta todos os cartões deixados de lado.
+
 Para trazer um cartão de volta, clique na tarefa dele em Tarefas.
+Seu imediato só deixa um cartão de lado quando você pede, e pode trazer de volta um cartão ou todos.
+Você pode citar o cartão com suas próprias palavras, até um cartão fechado, que volta só para leitura; quando suas palavras servem para mais de um cartão, ele pergunta qual você quer dizer.
+Um cartão mostrado dentro do cartão de uma automação se move junto com esse cartão.
 
 ## Maximizar um cartão {#maximizing-a-card}
 
@@ -231,12 +206,13 @@ Cada motivo pelo qual você quer encerrar ou tirar um cartão da frente tem um c
 - **Resolvido em outro lugar**: escreva onde foi resolvido e pressione **Recusar**. O cartão fecha e o autor lê esse trabalho e segue a partir dele sem refazê-lo nem desfazê-lo.
 - **Não se aplica mais**: escreva o motivo e pressione **Recusar**. O cartão fecha e o autor descarta a pergunta.
 - **Ainda não**: pressione **Deixar de lado**. O cartão se esconde e o trabalho continua esperando por você.
+- **Mais tarde**: na conversa, diga quando quer ver o cartão de novo. O autor o adia, e ele volta sozinho nesse momento.
 - **Conversar sobre isso**: escreva sua mensagem e pressione **Chat**. O cartão continua aberto enquanto o autor responde, revisa ou retira.
 - **Visto e resolvido**: pressione **Fechar** em um cartão encerrado ou **Entendi** em uma nota. O cartão sai da tela e o registro não muda.
 
 ## Buscar palavras em um cartão {#finding-words-in-a-card}
 
-Pressione ⌘F (Ctrl+F no Linux e no Windows), ou a lupa no alto do cartão, para buscar palavras no cartão que está na tela.
+Pressione ⌘F (Ctrl+F no Linux e no Windows), ou escolha **Buscar neste cartão** no menu **⋯** no alto do cartão, para buscar palavras no cartão que está na tela.
 Digite no campo que se abre, e os resultados se acendem enquanto você digita.
 Maiúsculas e acentos não fazem diferença.
 Um contador como “2 de 7” diz em qual resultado você está.
@@ -253,9 +229,11 @@ Funciona do mesmo jeito em um cartão anterior, na [conversa inteira](/pt-br/the
 
 ## Links em um cartão {#links-in-a-card}
 
-Um endereço da web em um cartão abre no seu navegador padrão quando você clica nele, toca nele ou pressiona Enter sobre ele.
+Um endereço da web em um cartão abre no seu navegador padrão quando você clica nele, clica nele com o botão do meio, toca nele ou pressiona Enter sobre ele.
 Isso inclui um endereço que um tripulante escreveu como texto comum, como um passo que diz para abrir uma página de login, no seu computador e no seu iPhone ou iPad.
 Vale para endereços que começam com https:// e para endereços http:// do seu próprio computador.
+Também vale para um endereço http:// de um site da sua lista de [Sites privados](/pt-br/the-crews-browser/#private-sites), como uma prévia que outro dos seus computadores mostra em `http://macbook:8300/` depois que `macbook` estiver na lista.
+Um endereço escrito com números, como `http://192.168.1.20:8300/`, fica como texto.
 Um endereço longo quebra a linha dentro do cartão.
 Um endereço que o app não consegue abrir fica como texto, no cartão e na conversa, para nunca parecer um link que não faz nada.
 Um endereço na conversa de um cartão, nas suas respostas e nas da tripulação, abre do mesmo jeito.
@@ -267,13 +245,45 @@ Ela abre na execução terminada. Pressione **Play** para ver uma vez desde o in
 **Previous step** e **Next step**, ou ← e →, avançam uma etapa, e Home e End vão para o início e para o fim.
 Cada etapa mostra suas próprias palavras e quantos itens estão em cada estado.
 
+## Copiar texto de um cartão {#copying-text-from-a-card}
+
+Quando um cartão traz um texto para você levar para fora do app do jeito que está escrito, como um e-mail rascunhado, uma resposta para colar ou um comando, esse texto fica em uma caixa própria com **Copiar** no canto superior direito.
+Clique ou toque em **Copiar**, ou chegue até ele com Tab e pressione Enter, e a caixa inteira vai para a sua área de transferência como texto simples, com cada linha, linha em branco e recuo.
+O botão mostra **Copiado** por um momento.
+Nada é enviado: você cola o texto onde quiser.
+**Copiar** funciona do mesmo jeito no seu computador, em uma janela de outro computador, no seu iPhone, iPad e celular Android, e em um cartão anterior.
+
+## Um cartão que usa sua câmera ou seu microfone {#a-card-that-uses-your-camera-or-microphone}
+
+Alguns cartões usam sua câmera ou seu microfone, como um joguinho que segue seus movimentos ou um brinquedo sonoro que ouve você.
+O cartão pede primeiro: uma linha acima dele diz o que ele quer, com **Permitir** e **Agora não**.
+Nada é ligado até você escolher **Permitir**, e depois de **Agora não** o cartão só pode pedir de novo quando você o abrir outra vez.
+Durante o uso, a linha mostra o que está ligado e há quanto tempo, com **Parar** e, se você tiver mais de um, uma escolha de câmera ou microfone.
+Quando a linha não está à vista, a barra superior mostra isso, com um botão que para tudo.
+
+Tudo é desligado quando você escolhe **Parar**, quando fecha o cartão, o deixa de lado ou passa para outro, quando abre os Ajustes, quando a janela fica oculta e quando seu computador é bloqueado ou entra em repouso.
+Nada volta a ligar sozinho: na próxima vez, o cartão pede de novo.
+Uma ligação com seu imediato, ou o ditado, tira o microfone do cartão, e depois a linha oferece ligá-lo de novo.
+
+O Infinitary não guarda imagens nem som de um cartão.
+Depois que você permite, o cartão só envia algo quando você pressiona algo nele.
+
+No Mac, o macOS também pergunta uma vez se o Infinitary pode usar a câmera, na primeira vez que você escolhe **Permitir** para um cartão que precisa dela.
+A mesma pergunta pode aparecer quando você permite a câmera a um site no [navegador da tripulação](/pt-br/the-crews-browser/).
+Esse sim vale para todos os programas que o Infinitary inicia, então o Infinitary para o programa de um tripulante que abre a câmera ou o microfone e mostra o nome dele na Atividade da tarefa.
+Ele age logo depois que o programa os abre, não antes, e só em uma conta de administrador.
+
+Um cartão no seu celular, um cartão em um navegador e um cartão anterior não podem usar nenhum dos dois.
+
 ## Cartões de mesclagem {#merge-cards}
 
 Quando uma mudança está pronta, o tripulante dela traz um cartão de mesclagem.
 Ele conta a história da mudança: por quê, o que mudou e o que foi verificado.
 
 **Imagens de Antes e Depois.**
-Cada tela que a mudança toca mostra como era antes e como fica depois, lado a lado.
+Cada tela que a mudança toca aparece como uma só imagem dividida por uma linha, Antes à esquerda e Depois à direita.
+Mova o ponteiro sobre ela, ou arraste-a para o lado com um dedo, e a linha acompanha; no teclado, as setas a movem.
+**Lado a lado**, acima de uma imagem, mostra o Antes e o Depois dessa tela um ao lado do outro.
 Uma tela nova mostra só o Depois.
 Clique em uma imagem para vê-la maior e para [apontar para um lugar nela](#pointing-at-a-picture).
 Na visualização maior, as teclas de seta ou as setas nas laterais passam por todas as imagens do cartão, então o Antes e o Depois de uma tela ficam a uma tecla de distância.
@@ -285,6 +295,7 @@ No canto superior direito do cartão, um pequeno desenho avalia a mudança em se
 Cada um é baixo, médio ou alto, e a forma cresce na direção dos mais altos.
 Pare o ponteiro sobre um ponto para ler o motivo do tripulante.
 Não há uma nota geral.
+Suas diretrizes permanentes podem citar essas avaliações para definir o [Cuidado](/pt-br/tasks-and-crewmates/#rigor) de uma tarefa ou [quem mescla](/pt-br/projects/).
 
 **Arquivos para salvar.**
 Uma mudança pode trazer arquivos para você guardar, como um documento que ela edita ou uma imagem feita a partir dela.
@@ -293,19 +304,50 @@ Quando as palavras do cartão precisam do espaço, dois ou mais arquivos se reco
 Um PDF, uma gravação, uma imagem ou um som também tem **Ver**, que abre o arquivo no visualizador do próprio app sobre a janela: passe as páginas ou dê zoom num PDF com as setas e + ou -, toque uma gravação com Espaço, salve de lá e aperte Esc para fechar.
 Um arquivo da mudança vem da versão oferecida, e a linha diz quando um arquivo foi feito a partir de uma versão anterior.
 
+**A solicitação de pull de outra pessoa.**
+Um cartão de mesclagem sobre uma solicitação de pull que outra pessoa abriu diz de quem ela é na linha de cima, como **Solicitação de pull de @octo-crew**.
+Todo o resto aparece como nas suas.
+Se o autor a enviou com a revisão cuidadosa do Infinitary, a linha Revisão mostra o registro dele, que o app lê da descrição da solicitação e não consegue confirmar; a revisão da sua própria tripulação sempre vem primeiro.
+Se o Infinitary do próprio autor escreveu o relato da solicitação, ele também está no cartão, recolhido abaixo do da sua tripulação, com o título **O relato de @octo-crew**.
+As palavras são dele e o app não as verificou; os pontos de risco e a revisão do cartão continuam sendo os da sua tripulação.
+Se o registro já cobre a versão oferecida, **Revisar com cuidado** pergunta mais uma vez antes de começar outra revisão.
+
 **Os botões.**
-**Mesclar a solicitação de pull** mescla a mudança, **Revisar com cuidado** pede antes uma revisão independente, e **Descartar** abandona o trabalho.
+**Mesclar a solicitação de pull** mescla a mudança, **Revisar com cuidado** pede antes uma revisão independente, e **Descartar** pede confirmação antes de encerrar a tarefa sem mesclar as alterações.
+Seu trabalho fica salvo.
+**Revisar com cuidado** também aparece em um projeto que mescla sozinho quando o tripulante, seguindo uma das suas diretrizes, deixa essa mesclagem com você.
 Quando o servidor do projeto ainda precisa da revisão de uma pessoa, o botão diz **Mesclar quando for aprovada**: seu clique fica guardado, a tarefa espera pelos revisores indicados, e a mudança é mesclada assim que eles aprovam. Se o GitHub deixa sua conta conectada mesclar sem a revisão, o botão continua **Mesclar a solicitação de pull**, a linha **Aprovação** diz que sua conta pode mesclar sem ela, e seu clique mescla na hora.
 Quando as mesclagens de um projeto precisam de revisão, a solicitação de pull abre como um rascunho, e o botão diz **Enviar para revisão**: seu clique a marca como pronta para quem o cartão nomeia, ou o cartão diz quem pode aprovar quando o serviço não chama ninguém, e a mudança é mesclada quando aprovada.
 Veja [Sua primeira tarefa](/pt-br/your-first-task/) para saber o que cada botão faz enquanto as verificações rodam ou depois que elas falham.
+
+Se a solicitação de pull da tarefa já existe como rascunho, **Enviar apenas para revisão** a marca como pronta sem aprovar a mesclagem, mesmo quando as verificações ignoram rascunhos.
+Mesmo após outro push, essa solicitação de pull espera que você clique para mesclar a versão atual.
+Indicar alguém em uma resposta solicita a revisão dessa pessoa, mas não marca o rascunho como pronto.
 
 ## Pedir uma crítica de um plano {#critique-a-plan}
 
 Um cartão de plano pronto para aprovar tem um botão **Criticar** à esquerda do botão principal.
 Aperte para que um revisor independente leia o plano antes de você aprovar: ele lê o cartão, suas palavras e o relatório do planejador, nunca a conversa do planejador, e vê se a direção e a forma do plano estão certas.
-Nada é aprovado nem fechado, e o cartão continua aberto com uma linha de crítica que diz qual modelo está lendo.
-Quando a crítica termina, a linha conta os apontamentos por gravidade, e o planejador revisa o mesmo cartão: muda o plano onde concorda, pergunta a você onde só sua escolha decide e recolhe os apontamentos no cartão.
+Nada é aprovado nem fechado.
+O cartão sai da sua pilha na hora e o próximo aparece; a conversa dele e o feed dizem que a crítica começou, e a linha do planejador diz qual modelo está lendo o plano.
+O cartão volta quando a crítica chega e o planejador já respondeu a ela, ou na hora se a crítica não pôde rodar; mesmo assim você pode abri-lo antes pela linha ou pelo registro da tarefa, pela busca de comandos, por um telefone, numa chamada ou pedindo ao imediato, e aprovar.
+Uma linha de crítica no fim do cartão, logo acima dos botões, diz como está a crítica: conta os apontamentos por gravidade, e o planejador revisa o mesmo cartão: muda o plano onde concorda, pergunta a você onde só sua escolha decide e recolhe os apontamentos no cartão.
 Depois que o plano muda, o botão passa a ser **Criticar de novo**.
+Decidir automaticamente e deslizar nunca apertam esse botão.
+
+**Criticar**, **Aconselhar** e **Revisar com cuidado** têm cada um uma pequena seta ao lado das palavras que escolhe o modelo que faz a revisão.
+**Auto**, o padrão, deixa o app escolher como antes; um nível ou modelo que você escolher aparece no botão, como **Criticar com Grok 5 Heavy**, e não inicia nada até você apertar o botão.
+Escolha **Auto** de novo, ou aperte Delete na seta, para limpar a escolha.
+
+## Pedir conselho sobre as constatações de uma revisão {#get-advice-on-a-reviews-findings}
+
+Quando uma revisão independente precisa da sua escolha, o cartão **Constatação da revisão** tem um botão **Aconselhar** à esquerda do botão principal.
+Aperte para que outro modelo pese as constatações antes de você responder: ele lê a mudança, o cartão, suas palavras e os relatórios, nunca a conversa do revisor nem a de quem construiu a mudança, e diz para cada pergunta se a constatação está correta, qual opção escolheria e se falta uma melhor.
+Nada é respondido nem fechado.
+O cartão sai da sua pilha e volta quando o revisor já respondeu ao conselho, ou na hora se o conselho não pôde rodar; você pode abri-lo antes das mesmas formas que um plano fora durante a crítica.
+O revisor revisa o mesmo cartão: move a recomendação, acrescenta uma opção ou retira uma constatação onde concorda, diz por quê onde não concorda e recolhe o conselho no cartão.
+Se a revisão já foi fechada, o cartão mostra o conselho como foi dado.
+Depois que o cartão muda, o botão passa a ser **Aconselhar de novo**.
 Decidir automaticamente e deslizar nunca apertam esse botão.
 
 ## Coisas que só você pode fazer {#things-only-you-can-do}
@@ -320,6 +362,8 @@ Todas as barras têm o mesmo tamanho: o app sabe a ordem em que as partes começ
 Uma legenda abaixo do gráfico nomeia cada marca que ele desenha, e uma parte que entrega uma mudança tem sua caixa de revisão cuidadosa na linha dela; uma parte que só encontra uma resposta diz que não altera nada e não tem caixa.
 Quando cada parte e etapa começa assim que você aprova o plano, o cartão as lista sem o gráfico, cada uma com seu início, sua condição e sua caixa de revisão cuidadosa.
 O cartão de uma etapa só chega depois que a tripulação termina o trabalho de que a etapa precisa.
+Toda etapa que espera o trabalho da tripulação diz quando pode ser feita: assim que esse trabalho é mesclado, assim que uma das tags do seu projeto o contém, ou assim que chega um evento externo, como um deploy.
+O cartão de mesclagem mostra essa espera abaixo da etapa, e se você disser ao seu imediato qual prefere, como a primeira versão estável, ele segue a sua palavra.
 Uma etapa também pode esperar uma versão publicada: o cartão dela volta assim que uma das tags do seu projeto contém esse trabalho, e diz o nome da tag.
 Um plano pode dizer isso no próprio cartão, para uma etapa ou para uma parte que só deve começar quando uma versão publicada contiver o trabalho de que precisa, e o gráfico mostra essa espera na linha dela.
 
@@ -330,14 +374,22 @@ Depois que você mescla a mudança ou aprova o plano, cada um desses itens volta
 Faça o que ele diz e depois pressione o botão dele para confirmar.
 Se não deu certo, cole o que você viu no campo dele e escolha **Falhou**, e o seu imediato providencia uma correção.
 Uma etapa feita num site também pode oferecer **Fazer no navegador da tripulação**: o seu imediato inicia uma tarefa que faz a etapa no navegador da tripulação, e lá você só entra na conta, digita um código, paga ou escolhe.
-**Agora não** deixa o cartão em Aguardando você, em Tarefas.
+Numa etapa assim, ele é o botão principal, e o botão da própria etapa fica ao lado para quando você já fez a etapa por conta própria.
+**Agora não** deixa o cartão em Aguardando você, em Tarefas, onde a linha dele diz o que traz o cartão de volta, ou que nada está configurado para isso; **Mostrar o cartão** na tarefa o mostra de novo.
+Quando você adia um passo até que algo aconteça, como uma versão, seu imediato registra essa espera, e o mesmo cartão volta nesse momento.
 **Recusar** diz que você não vai fazer: o cartão fecha, a etapa é descartada e o seu imediato recebe a sua recusa com o que você escreveu.
 
 Uma etapa que precisa de permissões de administrador, como reconstruir o sistema de um Mac, mostra o comando exato por inteiro, com **Copiar**.
 Na janela do Infinitary em um computador que a etapa indica, **Executar no Terminal** abre o comando no seu próprio terminal lá.
 Seu terminal mostra o comando de novo e só o executa quando você pressiona Return; fechar a janela não executa nada.
 Como terminou volta para a conversa do cartão com o final da saída, e uma etapa concluída pelo sucesso do comando se conclui sozinha.
-Em uma janela em outro computador, ou no seu celular, o cartão diz onde tocar em **Executar no Terminal**.
+Se a etapa indicar o Mac ou o computador Linux do seu imediato, você também pode escolher **Executar via SSH** na janela de outro computador.
+Confira o computador, a conta e o comando, digite a senha de administrador se necessário e escolha **Executar comando**.
+Só o sudo recebe essa senha, não o comando nem seu imediato.
+O cartão fica sabendo se o comando deu certo, mas não recebe a saída dele.
+Você precisa de uma chave SSH que permita iniciar sessão a partir deste computador e do Login Remoto no Mac ou de um servidor SSH no Linux.
+Se o computador de destino usa Windows, se você estiver no celular ou se não tiver SSH, escolha **Copiar** e execute o comando por conta própria.
+Se você executou o comando por conta própria, escolha **Executei por conta própria** no cartão, em qualquer janela ou no seu celular, e a etapa é concluída pela sua palavra.
 Quando um tripulante precisa de uma etapa assim antes de qualquer aprovação, como um relatório do disco que só um administrador pode executar, o cartão próprio da etapa aparece na hora, e o cartão do tripulante diz que ele já está à vista.
 
 ## Cartões anteriores {#past-cards}

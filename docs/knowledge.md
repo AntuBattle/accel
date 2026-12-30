@@ -103,6 +103,7 @@ Findings relate to each other as contradicts, supersedes (the newer replaces the
 A finding's status is one of not yet checked, checked, disputed, superseded or retired.
 
 Retiring an entry takes the captain's word, through the first mate on that turn; a crewmate cannot retire one, and its history stays readable.
+Each refusal names the path that passes (`assertRetirer`, `src/core/knowledge/access.ts`): a crewmate is told to report the ids to retire, such as findings it marked superseded after a re-import, with `needs_firstmate`; the first mate on any other turn, a crewmate's report or a card's closing wake included, is told to ask the captain on a card naming the ids and retire on their click.
 `retire_many` retires a whole approved list in one write (`id` names the approving task, plus `reason`), only on an action that names a source carrying the captain's authority.
 The approval is the closing choice on a task's card: the card must have been resolved with a choice (a dismissal approves nothing), it retires every active entry that card names (the service also takes `ids` and `except` to narrow the list; the tool leaves them out to keep the first mate's fixed context inside its budget).
 The first mate judges that the choice approved removal; the host reads no words.
@@ -154,7 +155,18 @@ Unmet or unknown conditions remain in direction text and are reconsidered when r
 Unknown is not expired, and a fulfilled condition applies to authorized work rather than authorizing new work.
 When the same wording is kept as a direction for several projects, the first mate offers once, on a card, to keep it as one Everywhere direction and retire the copies; the captain's click there is the words a widening needs.
 A revise may move a direction to another scope with the `direction` line's `scope`, keeping its id and history; widening one to Everywhere needs the captain's own words or click cited with `from`, and the host refuses one without, saving nothing (`StandingDirections.change`).
-A correction's Keep card offers the reach itself: its question and default Keep name the proposed reach, a project, Everywhere or First mate only, and a second Keep may offer another, such as Everywhere beside a project; the Keep pressed is the click a save at that reach cites, and while the correction's case is open the only reach it hears (`docs/decision-models.md`, "Optional reply checks").
+A correction's Keep card offers the reach itself:
+its question and default Keep name the proposed reach,
+a project,
+Everywhere or First mate only,
+and a second Keep may offer another,
+such as Everywhere beside a project,
+and the card says the rule is a standing direction,
+not in the project's own documents,
+and who follows it;
+the Keep pressed is the click a save at that reach cites,
+and while the correction's case is open the only reach it hears (`docs/decision-models.md`,
+"Optional reply checks").
 To widen a rule kept earlier, the captain asks the first mate in their own words, such as "keep that rule everywhere"; those words cited with `from` are what the widening needs.
 No host parser, trigger store or polling schedule decides these judgments.
 
@@ -169,13 +181,18 @@ When the named task meets it (`untilMet`), the host retires the direction, with 
 When the task closes any other way, the direction still stands, and the first mate is woken once (`direction-until-unmet`) to move it to a task now carrying the same work or wait, or to ask the captain whether to keep it for good or retire it.
 A close while the app was not running, or while Knowledge could not be read, is settled at the next start.
 A correction offer can carry the same task (`correction_case` `offer` with `untilTask`): its card says the rule applies now and is kept until that task merges, or, for a task that ships nothing, until it is done with its title beside it; `recover` confirms only a save naming that task, and a replacement offer without one confirms only a save that clears the task the direction waited on (`until` null); a save with any other task is repaired by one more revise.
+When that task also writes the rule into a project's own documents,
+the offer names it with `fileTask` too,
+and one line on the card says both;
+the wake adds `untilTask` there only when the document will hold the whole rule and only crewmates follow it,
+since the first mate does not read a project's documents as its own instructions.
 The flagged-correction wake tells the first mate to offer a rule this way when the captain wants it now and also asked for work that makes it permanent: naming the build when its merge is when its effect reaches the captain, and otherwise first filing a side-effect task assigned to the first mate, with `start_policy` when-ready so it starts once its waits clear, that waits on the build with the tag moment or an outside event, dropped again if the captain declines.
 Served directions name the task as `"until": "<key> is done"`, with one line saying what done means when any direction carries one.
 
 ### Heard from the captain
 
 Each revision of a direction records whether the captain's own words for it were heard, and from where (`direction_heard` in the knowledge store, kept by `StandingDirections.change`).
-The first mate says where with the `direction` line's `from`: `turn` for words the captain typed this turn, a card's id for the captain's reply or click there (a turn that carries only a click cites its card, never `turn`), or `crewmate-tab` or `standing` with `task` naming the task (INF-6987, the captain's plan).
+The first mate says where with the `direction` line's `from`: `turn` for words the captain typed this turn, a card's id for the captain's reply or click there (a turn that carries only a click cites its card, never `turn`; words spoken on a voice call are never `turn`, so a change from them saves unheard or cites a card the captain answered), or `crewmate-tab` or `standing` with `task` naming the task (INF-6987, the captain's plan).
 The host checks the citation by the rule an override's citation keeps (`heardDirection`, `src/core/orchestrator/captainOverrides.ts`, beside `captainWordsIn`), on the source the action names (`docs/task-capture.md`, "Mechanics"): that source is words the captain typed, the card holds their reply or click, the task's Crewmate tab holds a line they typed, or the task's standing reply stands.
 An action on a scheduled wake carries none of the captain's words and cites none, and a citation the record does not hold is refused, so nothing is saved.
 A click whose answers name directions by `d:` id heard only the ones it names, and a click on a merge is consent to that merge, never words about a direction.
@@ -189,7 +206,11 @@ When an uncited add or revise names a source that is words the captain typed or 
 The notice refuses and decides nothing, and an action that names none of the captain's words, such as one on a report or a scheduled check, gets none.
 A revision is heard only from what its own change carried, so a later revision with no cited words is not heard, even when an earlier one was.
 Only a heard current revision is consent: `keptYeses` (`src/core/tasks/alreadyAllowed.ts`) lists a direction the task's crew reads, its project's or an Everywhere one (the captain's pick for #395: "a yes in every project, like a project direction"), for a check approval, a visible validation effect or a kept write (`docs/forge.md`, "A write that asks") only then, so an approval that rests on one waits for a click once its current revision is not heard.
-`renderDirections` serves each direction's `heard`, where it was heard or `false`, and Knowledge's inspector says it for the current revision and for each one in the history.
+`renderDirections` serves each direction's `heard`,
+where it was heard or `false`;
+after a fold `directionsTable` serves the first mate the same as `heard`,
+with the card or task in `heard_card` and `heard_task`;
+and Knowledge's inspector says it for the current revision and for each one in the history.
 A heard current direction of the task's project or Everywhere can also pass a task's soft holds, when the first mate cites it by its `d:` id for that task's override; the host ends the override once the direction is revised or retired (`docs/delivery-rigor.md`, "The override").
 
 A direction whose current revision was saved before Infinitary kept these marks has none, and reads as not heard (`docs/saved-data-compatibility.md`, "The knowledge collection").
@@ -234,6 +255,8 @@ A task started before this rule keeps the candidate list its saved brief was wri
 
 Closing a task keeps everything it recorded; knowledge is never pruned with the record.
 In every build the Settings purge (`inf:retention:purge`) clears the collection after writers stop, and its row says so before the first click (`inf:retention:scope`).
+A file of it that refuses removal leaves the rest of the purge to finish, and the purge answers that refusal at its end (`KnowledgeService.purge`).
+Until the rest of its folder has gone, a write is refused rather than saved and then deleted with it.
 Purging never touches a project's files.
 The task export (`pnpm export:tasks`, `docs/task-retention.md`) carries no knowledge, and there is no knowledge export yet.
 
@@ -292,7 +315,10 @@ They are panel reads like any other, so a panel of the captain's own may declare
 
 The graph draws concepts only, at places a force layout in three dimensions computes once from the collection's ids and connections (`layoutGraph`, `src/panels/knowledge/graph.ts`) and keeps while the captain explores: nothing moves by itself.
 A claim is a solid arrow from its finding's subject to its object, labeled with the finding's own predicate; a read-together link is a dashed line with no direction, its reason in the inspector; disagreements stay in History.
-Labels are placed where they cover no other label or dot, with a leader back to their dot; predicates show only for the selected connection or the selected concept's own claims.
+The drawing shows whole on a 14-inch laptop, with its orbit, zoom and Reset view controls in its bottom end corner; the pointer and key hints are its accessible description, not drawn.
+Labels are placed where they cover no other label or dot and none of those controls,
+with a leader back to their dot;
+predicates show only for the selected connection or the selected concept's own claims.
 
 The camera orbits the fixed center (the captain: "follow how popular video games do it - like WoW camera control"): a drag to the right turns it right, so the far side sweeps left, with either mouse button, and a press that moves 5 px or more never selects.
 Orbit left and right, and Shift with the arrows, turn it the same way; + and − zoom from 60% to 145%; Home and Reset view return to the neutral camera.

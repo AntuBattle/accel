@@ -126,10 +126,34 @@ export type ChangeVersion = z.infer<typeof changeVersionSchema>;
 
 export const changeReceiptSchema = z.object({
   outcome: z.enum(["merged", "discarded", "closed"]),
+  /** A click names who asked, not whether this request landed the sent version. */
+  origin: z.enum(["app", "found", "unknown"]).optional(),
   reason: taskClosedReasonSchema.optional(),
   head: z.string().optional(),
   sha: z.string().optional(),
+  /**
+   * For a local land or a plain Git host's push, the commit the default
+   * branch stood at before it: the merge brought in every commit from here
+   * to `sha`, which for a fast-forward is more than `sha` alone.
+   */
+  from: z.string().optional(),
   by: z.literal("captain").optional(),
+  /**
+   * Whether the app made the merge and the host put in the version it was
+   * approved to merge, by the captain's click or words, the project's
+   * autonomy or a standing direction: true then, and false for any other
+   * merge, such as one found already made on the host or one that put in a
+   * push made after the approval. Project files read a true one as the
+   * captain's (docs/project-files.md, "Which text runs"). Older receipts
+   * acquire this bit once when the record upgrades.
+   */
+  approved: z.boolean().optional(),
+  /**
+   * The repository's Show a note when work merges on its own was off as this
+   * merge was recorded (docs/card-authoring.md, "Merge notes turned off"):
+   * later turns of the switch never change it.
+   */
+  quiet: z.literal(true).optional(),
   at: z.number().nullable(),
 });
 export type ChangeReceipt = z.infer<typeof changeReceiptSchema>;

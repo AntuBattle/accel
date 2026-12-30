@@ -1,4 +1,3 @@
-import { HERE } from "@shared/deviceNames";
 import { currentLanguage } from "@shared/i18n/current";
 import { formatNumber } from "@shared/i18n/format";
 import { ownLanguageName, SOURCE_LANGUAGE } from "@shared/i18n/languages";
@@ -10,9 +9,9 @@ import { useEffect, useRef, useState } from "react";
 import { usePresence } from "../ambient/presence";
 import { describeOwnStyle, STYLE_GROUPS, STYLE_WORDS, styleWords } from "../ambient/styleList";
 import type { AppearanceChoice } from "../app/appearance";
+import { useCrewGroupingShown } from "../app/crewGroupingShown";
 import { useCommandKeys } from "../app/keyHints";
 import { notePickerChange, takePickerFocus, windowDefaultLanguage } from "../app/language";
-import { useProjectFocus } from "../app/projectFocus";
 import { useShellStore } from "../app/store";
 import { CREW_NAMES_UP_TO } from "../character/crew/orbitalPlanes";
 import { Button, GroupedPills, Switch } from "../design";
@@ -168,9 +167,7 @@ export function AppearanceTab() {
   const setCrewLabels = useShellStore((s) => s.setCrewLabels);
   const crewGrouping = useShellStore((s) => s.crewGrouping);
   const setCrewGrouping = useShellStore((s) => s.setCrewGrouping);
-  // Grouping by project matters to someone with two projects or more, so the
-  // switch shows where the project pill does, or once it is on.
-  const projectsShown = useProjectFocus().shown;
+  const groupingShown = useCrewGroupingShown();
   // On a Mac controlling another, its look is its own (docs/view.md).
   const thisMac = useShellStore((s) => s.thisMac);
   // A refused choice is told beside its own control, over the saved look.
@@ -181,18 +178,28 @@ export function AppearanceTab() {
   useEffect(() => {
     useShellStore.getState().refreshAppearance();
   }, []);
+  const themeRow = (
+    <SettingRow
+      id="theme"
+      error={errorFor("theme")}
+      title={m.settingsAppearanceTheme()}
+      description={null}
+      detail={<ThemeTiles />}
+      control={null}
+    />
+  );
   return (
     <div>
-      <SectionLabel>{m.settingsAppearanceHeading()}</SectionLabel>
       {isView(thisMac) && (
         <p
           data-own-look=""
           style={{ margin: "-4px 0 12px", fontSize: "var(--text-sm)", color: "var(--fg-2)" }}
         >
-          {m.settingsAppearanceOwnLook({ place: HERE.this, computer: thisMac.name })}
+          {m.settingsAppearanceOwnLook({ place: m.placeThisComputer(), computer: thisMac.name })}
         </p>
       )}
       <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
+        {themeRow}
         <SettingRow
           id="size"
           error={errorFor("size")}
@@ -279,17 +286,23 @@ export function AppearanceTab() {
             />
           }
         />
-        {(projectsShown || crewGrouping === "project") && (
+        {groupingShown && (
           <SettingRow
             id="crew-grouping"
             error={errorFor("crewGrouping")}
             title={m.settingsAppearanceCrewGrouping()}
             description={m.settingsAppearanceCrewGroupingDescription()}
             control={
-              <Switch
-                checked={crewGrouping === "project"}
-                aria-label={m.settingsAppearanceCrewGrouping()}
-                onChange={(on) => setCrewGrouping(on ? "project" : "computer")}
+              <GroupedPills
+                name={m.settingsAppearanceCrewGrouping()}
+                htmlName="crew-grouping"
+                value={crewGrouping}
+                options={[
+                  { value: "computer", label: m.settingsAppearanceCrewGroupingComputer() },
+                  { value: "project", label: m.settingsAppearanceCrewGroupingProject() },
+                  { value: "none", label: m.settingsAppearanceCrewGroupingNone() },
+                ]}
+                onChange={setCrewGrouping}
               />
             }
           />
@@ -331,15 +344,6 @@ export function AppearanceTab() {
             }
           />
         )}
-        {/* The tiles are tall: below the rows above, so they stay on screen in the smallest window. */}
-        <SettingRow
-          id="theme"
-          error={errorFor("theme")}
-          title={m.settingsAppearanceTheme()}
-          description={m.settingsAppearanceThemeDescription()}
-          detail={<ThemeTiles />}
-          control={null}
-        />
         {/* Below the rows above, so they stay on screen in the smallest window. */}
         <FontRows />
         {/* Last, so the rows above stay on screen in the smallest window. */}

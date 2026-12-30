@@ -1,5 +1,6 @@
 import * as m from "./i18n/messages.generated.ts";
-import { stepWaitsOnWork, taskStatusOf } from "./taskPresentation";
+import { stepAsksCaptain } from "./requiredActions.ts";
+import { taskStatusOf } from "./taskPresentation";
 import type { TaskView } from "./tasks";
 
 /**
@@ -10,22 +11,23 @@ import type { TaskView } from "./tasks";
  * tasks may; the record card's meta line names a row's state in the same
  * words.
  *
- * Six groups, in the order the panel lists them - nearest to happening
+ * Five groups, in the order the panel lists them - nearest to happening
  * first. The kanban board (FI3-979) names its row and columns with the same
- * words.
+ * five words.
  *
- * - `waiting` - a live task with a reachable ready decision. Rows shown by default.
- * - `waitingOnWork` - an open step for the captain whose recorded state is
- *               blocked (its prerequisites, a tag or an outside event not
- *               cleared): its card is held down, so there is nothing for the
- *               captain to do yet. A put-off or ready step stays `waiting`.
+ * - `waiting` - a task the captain can act on now (`waitsOnCaptain`): a
+ *               live task with a reachable ready decision or a step whose
+ *               card is up or put off, a note's answer, a card put aside.
+ *               Rows shown by default.
  * - `working` - active, whether still working or idle with unmerged work.
  *               Rows shown by default. A task still starting is not here.
  *               The panel lists a working task's live tree beside it
  *               (`nowGroupsOf`); its finished parts stay under `landed`.
  * - `queued`  - open work that starts by itself when nothing holds it (start
- *               policy when-ready), blocked or held included, and a task
- *               that is starting until its crewmate begins.
+ *               policy when-ready), blocked or held included, a task that is
+ *               starting until its crewmate begins, and a captain's step
+ *               whose card is still held on its waits, which comes up by
+ *               itself once they clear (`stepAsksCaptain`).
  * - `backlog` - open work that waits for the captain's word (start policy
  *               on-request), blocked or held included, and started work
  *               that went back to the backlog (INF-2062) with its work kept.
@@ -41,21 +43,12 @@ import type { TaskView } from "./tasks";
  * paints agrees with the board the window holds.
  */
 
-export const NOW_GROUPS = [
-  "waiting",
-  "waitingOnWork",
-  "working",
-  "queued",
-  "backlog",
-  "landed",
-] as const;
+export const NOW_GROUPS = ["waiting", "working", "queued", "backlog", "landed"] as const;
 export type NowGroup = (typeof NOW_GROUPS)[number];
 
 /** The group's label as the panel prints it. */
 export const NOW_GROUP_LABELS: Record<NowGroup, string> = {
   waiting: "waiting on you",
-  // i18n-exempt: the English the app's own commands answer (the status line and the task lanes).
-  waitingOnWork: "waiting on other work",
   working: "working",
   queued: "queued",
   backlog: "backlog",
@@ -69,9 +62,6 @@ export const NOW_GROUP_LABELS: Record<NowGroup, string> = {
 export const NOW_GROUP_TITLES: Readonly<Record<NowGroup, string>> = {
   get waiting() {
     return m.taskGroupWaiting();
-  },
-  get waitingOnWork() {
-    return m.taskGroupWaitingOnWork();
   },
   get working() {
     return m.taskGroupWorking();
@@ -106,21 +96,43 @@ export type NowGroupInput = Pick<
 > &
   Partial<Pick<TaskView, "backlogSince" | "workPosture" | "firstmate">>;
 
+/**
+ * Whether a task waits on the captain now, so it lists under Waiting on you
+ * and counts there: a note's answer or a card of it put aside, or, while it
+ * is live, a ready decision (`waitingCardId`, which only `isReadyDecision`
+ * cards make) or a step whose card is up or that they put off
+ * (`stepAsksCaptain`). Anything else a card or step waits on - other work, a
+ * tag, an event, a review or a merge held behind its change - is not the
+ * captain's to act on yet, so it never lists the task here. Every reader of
+ * Waiting on you asks this: the panel's groups, the counts, each project's
+ * count and, through the generated table, both phone apps.
+ */
+export function waitsOnCaptain(
+  task: Pick<
+    NowGroupInput,
+    "status" | "requiredAction" | "waitingCardId" | "minimizedCardId" | "answerNoteId"
+  >,
+): boolean {
+  if (task.answerNoteId || task.minimizedCardId) return true;
+  if (task.status !== "open" && task.status !== "active") return false;
+  return Boolean(
+    task.waitingCardId || (task.requiredAction && stepAsksCaptain(task.requiredAction)),
+  );
+}
+
 export function nowGroupOf(task: NowGroupInput): NowGroup | null {
-  if (task.answerNoteId || task.minimizedCardId) return "waiting";
-  if (task.requiredAction && (task.status === "open" || task.status === "active")) {
-    return stepWaitsOnWork(task) ? "waitingOnWork" : "waiting";
-  }
+  if (waitsOnCaptain(task)) return "waiting";
+  // A step held on its waits comes up by itself once they clear
+  // (docs/required-actions.md, "A step's waits"), as queued work starts.
+  if (task.requiredAction && (task.status === "open" || task.status === "active")) return "queued";
   // A task that is starting (a start attempt preparing or checking, or a
-  // claimed row whose crewmate has not begun) is queued until it begins; a
-  // ready decision still outranks that.
+  // claimed row whose crewmate has not begun) is queued until it begins.
   if (
     (task.startAttempt?.phase === "preparing" ||
       task.startAttempt?.phase === "checking" ||
       (task.status === "active" && task.activity === "starting")) &&
     task.status !== "done" &&
-    task.status !== "dropped" &&
-    !task.waitingCardId
+    task.status !== "dropped"
   ) {
     return "queued";
   }
@@ -130,13 +142,8 @@ export function nowGroupOf(task: NowGroupInput): NowGroup | null {
     case "done":
       return task.kind === "work" || task.requiredAction ? "landed" : null;
     case "active":
-      return task.waitingCardId
-        ? "waiting"
-        : task.backlogSince !== undefined
-          ? "backlog"
-          : "working";
+      return task.backlogSince !== undefined ? "backlog" : "working";
     case "open":
-      if (task.waitingCardId) return "waiting";
       // Handed to the first mate, which works on it: Working, though it never went active.
       if (task.firstmate === "handed") return "working";
       return task.startPolicy === "on-request" ? "backlog" : "queued";
@@ -275,12 +282,7 @@ export function nowGroupsOf(board: { tasks: readonly PlacedTask[] }): Map<string
       const group = nowGroupOf(task);
       return [
         task.id,
-        workingTrees.has(task.id) &&
-        group !== null &&
-        group !== "waiting" &&
-        group !== "waitingOnWork"
-          ? "working"
-          : group,
+        workingTrees.has(task.id) && group !== null && group !== "waiting" ? "working" : group,
       ];
     }),
   );

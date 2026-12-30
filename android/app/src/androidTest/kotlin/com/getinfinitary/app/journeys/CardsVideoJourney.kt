@@ -26,12 +26,12 @@ class CardsVideoJourney : RevealingJourney() {
 
         reveal("the player the card draws for its recording", By.text("Demo player"))
         picture("1-player-in-the-card")
-        reveal("the player's Play", By.text("Play")).click()
+        reveal("the player's Play", By.text("Play")).tapWhenStill()
         requireVisible(By.text("Pause"), "The player plays in the card, which asks for the recording by byte range", PLAYER_MS)
         picture("2-playing-in-the-card")
         requireVisible(By.text("Replay"), "The recording played to its end in the card", PLAYER_MS)
 
-        reveal("the player's Full screen", By.text("Full screen")).click()
+        reveal("the player's Full screen", By.text("Full screen")).tapWhenStill()
         requireVisible(By.text("Card recording"), "Full screen opened the recording's sheet")
         picture("3-recording-sheet")
         tap(By.text("Done"))

@@ -1,12 +1,12 @@
 import { type CardNote, markNumbers, placeKey } from "@shared/cardNotes";
 import { notePartIn, noteTarget, pickedNote, sameNoteTarget } from "@shared/cardNoteTargets";
-import { cardNavigationParts } from "@shared/cardParts";
+import { cardNoteParts } from "@shared/cardParts";
 import { CARD_REPLY_MAX_CHARS } from "@shared/cards";
 import type { FrameAnnotationTarget, FrameMoment, FramePicture } from "@shared/plugins/bridge";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { useShellStore } from "../app/store";
 import type { FrameController } from "../plugins/frames/frameController";
-import { whenFrameHoldsFocus } from "../plugins/frames/frameFocus";
+import { whenFrameHeld } from "../plugins/frames/frameFocus";
 import { startCardCursorAtWordsEnd } from "./cardVisual";
 import { cardBodyHtml } from "./prototypeSrcdoc";
 import { revealInCard } from "./RevisionNavigation";
@@ -199,7 +199,7 @@ export function useAnnotationBridge(
   openMarked?: OpenMarked,
 ): void {
   const supported = useAnnotationHome();
-  const parts = useMemo(() => (supported ? cardNavigationParts(body) : []), [body, supported]);
+  const parts = useMemo(() => (supported ? cardNoteParts(body) : []), [body, supported]);
   const latest = useRef({ body, parts, admit, originalToRendered, openMarked });
   latest.current = { body, parts, admit, originalToRendered, openMarked };
   useLayoutEffect(() => {
@@ -310,7 +310,7 @@ export function useAnnotationBridge(
       onAnnotation: (picked, box, focusComment, keys) => {
         if (latest.current.admit?.() === false || useShellStore.getState().sendingReplies[cardId])
           return;
-        whenFrameHoldsFocus(
+        whenFrameHeld(
           () => frame.current,
           () => {
             const rect = frame.current?.getBoundingClientRect();

@@ -9,9 +9,9 @@ import {
   PNG,
 } from "../../../tests/helpers/taskBrowserStandIn";
 import { addressKind } from "./addresses";
+import { TASK_BROWSER_COMMAND_MS } from "./browserRecord";
 import { NOTHING_CHANGED_LINE } from "./changes";
 import type { GuardRefusal } from "./connectionGuard";
-import { TASK_BROWSER_COMMAND_MS } from "./crewmateCommands";
 import { type BrowserNode, REF_FROM_EARLIER_PAGE, REF_PATTERN, refusedRefWords } from "./outline";
 import { TASK_BROWSER_IDLE_MS } from "./taskBrowsers";
 
@@ -360,7 +360,7 @@ describe("a task's own browser", () => {
     page.opened.onPageError("Failed to load resource: net::ERR_BLOCKED_BY_CLIENT");
     page.opened.onPageError("Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED");
     page.opened.onPageError("TypeError: x is undefined");
-    page.opened.onDialog("alert", "Saved");
+    page.dialog("alert", "Saved");
     const first = await browser.inspect({});
     expect(first.text).toContain("websites over plain http: fonts.googleapis.com (2).");
     expect(first.text).toContain("another private one: 192.168.1.5.");

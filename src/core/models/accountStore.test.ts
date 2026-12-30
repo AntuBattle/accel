@@ -6,12 +6,20 @@ import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { type AccountBackend, statusFromHealth } from "../accounts/accountBackend";
+import { IdleClaudeQueryStopped } from "../claude/claudeIdleQuery";
 import { CLAUDE_HAIKU_CATALOG_VERSION, type ClaudeModelRow } from "../claude/claudeModelCatalog";
 import { CLAUDE_MODELS } from "../claude/claudeModels";
-import { acquireSessionLease, resetStoreLeasesForTest } from "../claude/claudeStoreLease";
+import {
+  acquireSessionLease,
+  resetStoreLeasesForTest,
+  runExclusiveStoreTask,
+} from "../claude/claudeStoreLease";
 import { catalogRefreshesSettled, standInCatalog } from "../pi/modelRuntime";
 import { PiAccountBackend } from "../pi/piAccountBackend";
 import type { QuotaHttp } from "../quota/http";
+import { ModelSlots } from "../routing/modelSlots";
+import { openInMemoryDatabase } from "../storage/db";
+import { SettingsStore } from "../storage/settingsStore";
 import { createAccountStore, SETTINGS_READ_GAP_TICKS } from "./accountStore";
 
 /**
@@ -130,7 +138,7 @@ describe("a Claude account's model list", () => {
 
 /**
  * INF-8664's approved plan, part 2 ("Read every account's model list on one
- * schedule"): Claude's list joins the catalog pass, a read a session's hold
+ * schedule"): Claude's list joins the catalog pass, a read a sign-in
  * deferred lands at the next allowance read, and opening Settings reads an
  * account again only once its last read is ten minutes old.
  */
@@ -143,7 +151,9 @@ const SONNET_5_6: ClaudeModelRow = {
 };
 
 /** A Claude account whose stand-in client lists `rows` and counts each list it was asked for. */
-async function countedClaudeStore() {
+async function countedClaudeStore(
+  extra: Pick<Parameters<typeof createAccountStore>[1], "onSettled" | "newModels"> = {},
+) {
   const dir = scratchDir("infinitary-account-store-");
   const configDir = join(dir, "claude-config");
   const client = {
@@ -151,6 +161,10 @@ async function countedClaudeStore() {
     reads: [] as number[],
     /** The words the client fails with, if it does. */
     fails: undefined as string | undefined,
+    /** Answers only once stopped, as a client still starting does. */
+    hold: false,
+    /** Where a stopped client notes that it exited. */
+    exits: [] as string[],
   };
   let clock = Date.parse("2026-12-03T09:00:00Z");
   const store = createAccountStore(
@@ -160,15 +174,23 @@ async function countedClaudeStore() {
       packaged: false,
       claudeConfigDir: () => configDir,
       claudeList: {
-        read: async () => {
+        read: async (_configDir, stop) => {
           client.reads.push(clock);
           if (client.fails) throw new Error(client.fails);
+          if (client.hold) {
+            await new Promise<void>((resolve) => stop.addEventListener("abort", () => resolve()));
+            // The client exits a moment after it is stopped.
+            await new Promise<void>((resolve) => setTimeout(resolve, 20));
+            client.exits.push("client exited");
+            throw new IdleClaudeQueryStopped();
+          }
           return client.rows;
         },
         clientVersion: async () => CLAUDE_HAIKU_CATALOG_VERSION,
       },
       rail: { protectedIds: () => [] },
       now: () => clock,
+      ...extra,
     },
   );
   const account = await store.vault.add(CLAUDE_PROVIDER_ID, "oauth", bridge);
@@ -189,40 +211,61 @@ async function countedClaudeStore() {
 }
 
 describe("when a Claude account's list is read again", () => {
-  it("this Mac's catalog pass reads the client's list; a work computer's pass leaves it to its own schedule", async () => {
+  // INF-16348's approved plan, part 1 (4): every computer's catalog pass,
+  // this Mac's and a work computer's alike, reads the client's list.
+  it("the catalog pass reads the client's list and lists the model it gained", async () => {
     const store = await countedClaudeStore();
     await store.served.refresh(store.accountId);
     store.client.rows = [SONNET_5_6, ...CLIENT_ROWS];
 
     await store.refreshCatalogs();
-    expect(store.client.reads).toHaveLength(1);
-    expect(store.servedIds()).not.toContain("claude-sonnet-5-6");
-
-    await store.refreshCatalogs({ clientLists: true });
     expect(store.client.reads).toHaveLength(2);
     expect(store.servedIds()).toContain("claude-sonnet-5-6");
   });
 
-  it("lists a model the client gained while a session held its store at the next allowance read, not the next day", async () => {
+  // INF-16348's approved plan, part 1: the first mate's client never lets go
+  // of its account's store, so the pass reads beside it.
+  it("this Mac's catalog pass lists a model the client gained while a session holds its store", async () => {
     const store = await countedClaudeStore();
     await store.served.refresh(store.accountId);
     store.client.rows = [SONNET_5_6, ...CLIENT_ROWS];
 
     const release = await acquireSessionLease(store.configDir);
-    await store.refreshCatalogs({ clientLists: true });
-    // The session still holds the store when an allowance reading lands.
-    await store.served.retryDeferred();
-    expect(store.client.reads).toHaveLength(1);
+    await store.refreshCatalogs();
+    expect(store.client.reads).toHaveLength(2);
+    expect(store.servedIds()).toContain("claude-sonnet-5-6");
+    release();
+  });
+
+  // INF-16348's approved plan, part 1: a sign-in started during a list read
+  // ends that read and waits for its client to exit; the dropped read lands
+  // at the next allowance reading, not the next day.
+  it("a sign-in started mid-read ends the read first, and the next allowance reading lists the model", async () => {
+    const store = await countedClaudeStore();
+    await store.served.refresh(store.accountId);
+    store.client.rows = [SONNET_5_6, ...CLIENT_ROWS];
+    const order: string[] = [];
+    store.client.exits = order;
+    store.client.hold = true;
+
+    const pass = store.refreshCatalogs();
+    await vi.waitFor(() => expect(store.client.reads).toHaveLength(2));
+    const signIn = runExclusiveStoreTask(store.configDir, async () => {
+      order.push("sign-in");
+    });
+    await pass;
+    await signIn;
+    expect(order).toEqual(["client exited", "sign-in"]);
     expect(store.servedIds()).not.toContain("claude-sonnet-5-6");
 
-    release();
+    store.client.hold = false;
     await store.served.retryDeferred();
-    expect(store.client.reads).toHaveLength(2);
+    expect(store.client.reads).toHaveLength(3);
     expect(store.servedIds()).toContain("claude-sonnet-5-6");
 
     // A read that ran is not repeated at the reading after.
     await store.served.retryDeferred();
-    expect(store.client.reads).toHaveLength(2);
+    expect(store.client.reads).toHaveLength(3);
   });
 
   it("reads once for two Settings opens inside ten minutes, and again once ten minutes have passed", async () => {
@@ -260,14 +303,13 @@ describe("when a Claude account's list is read again", () => {
         const pick = random();
         if (pick < 0.45) {
           const lastRan = store.client.reads.at(-1);
-          const due =
-            release === undefined &&
-            (lastRan === undefined || store.now() - lastRan >= TEN_MINUTES);
+          // A session's hold on the store changes nothing (INF-16348, part 1).
+          const due = lastRan === undefined || store.now() - lastRan >= TEN_MINUTES;
           const before = store.client.reads.length;
           await store.readStale(TEN_MINUTES);
           expect(store.client.reads.length - before, `run ${run}, step ${step}`).toBe(due ? 1 : 0);
         } else if (pick < 0.6) {
-          await store.refreshCatalogs({ clientLists: true });
+          await store.refreshCatalogs();
         } else if (pick < 0.75) {
           if (release) {
             release();
@@ -290,33 +332,127 @@ describe("Check for new models on one account", () => {
     await store.served.refresh(store.accountId);
     store.client.rows = [SONNET_5_6, ...CLIENT_ROWS];
 
-    expect(await store.checkAccount(store.accountId)).toBe("checked");
+    expect((await store.checkAccount(store.accountId)).outcome).toBe("checked");
     expect(store.client.reads).toHaveLength(2);
     expect(store.servedIds()).toContain("claude-sonnet-5-6");
   });
 
-  it("answers busy while a session holds the account's store, and reads nothing", async () => {
+  // INF-16348's approved plan, part 1: the press reads beside the work, and
+  // busy means only that the account's sign-in is being updated.
+  it("answers checked while a session holds the account's store, and lists the model the client gained", async () => {
     const store = await countedClaudeStore();
+    await store.served.refresh(store.accountId);
+    store.client.rows = [SONNET_5_6, ...CLIENT_ROWS];
     const release = await acquireSessionLease(store.configDir);
-    expect(await store.checkAccount(store.accountId)).toBe("busy");
-    expect(store.client.reads).toHaveLength(0);
+    expect((await store.checkAccount(store.accountId)).outcome).toBe("checked");
+    expect(store.client.reads).toHaveLength(2);
+    expect(store.servedIds()).toContain("claude-sonnet-5-6");
     release();
+  });
+
+  it("answers busy while the account's sign-in is being updated, and reads nothing", async () => {
+    const store = await countedClaudeStore();
+    let finish: () => void = () => {};
+    const held = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    const signIn = runExclusiveStoreTask(store.configDir, () => held);
+    expect((await store.checkAccount(store.accountId)).outcome).toBe("busy");
+    expect(store.client.reads).toHaveLength(0);
+    finish();
+    await signIn;
   });
 
   it("names a missing client, and any other failure as failed", async () => {
     const store = await countedClaudeStore();
     store.client.fails = CLAUDE_CLIENT_MISSING_TEXT;
-    expect(await store.checkAccount(store.accountId)).toBe("missing");
+    expect((await store.checkAccount(store.accountId)).outcome).toBe("missing");
     store.client.fails = "the client exited with code 1";
-    expect(await store.checkAccount(store.accountId)).toBe("failed");
+    expect((await store.checkAccount(store.accountId)).outcome).toBe("failed");
   });
 
   it("has nothing to check for a paused account or one that is gone", async () => {
     const store = await countedClaudeStore();
-    expect(await store.checkAccount("acct_gone")).toBe("none");
+    expect((await store.checkAccount("acct_gone")).outcome).toBe("none");
     await store.vault.setEnabled(store.accountId, false);
-    expect(await store.checkAccount(store.accountId)).toBe("none");
+    expect((await store.checkAccount(store.accountId)).outcome).toBe("none");
     expect(store.client.reads).toHaveLength(0);
+  });
+});
+
+const OPUS_5_6: ClaudeModelRow = {
+  value: "claude-opus-5-6",
+  resolvedModel: "claude-opus-5-6",
+  displayName: "Opus 5.6",
+};
+
+/**
+ * A Claude store with this Mac's Models board beside it, wired as the app
+ * wires it: every settled read is taken into the board's news, and a check
+ * asks the board for its new marks once the news has taken the read in.
+ * The account's first list is read before the board first looks, so the
+ * board starts from it and marks only what a later read gains.
+ */
+async function boardedClaudeStore() {
+  let slots: ModelSlots | undefined;
+  const store = await countedClaudeStore({
+    onSettled: () => slots?.reconcile(),
+    newModels: async (providerId) => {
+      slots?.reconcile();
+      return slots?.newModels(providerId) ?? [];
+    },
+  });
+  const board = new ModelSlots({
+    settings: new SettingsStore(openInMemoryDatabase()),
+    accounts: () =>
+      store.vault.availableModelsByAccount().map((row) => ({
+        accountId: row.accountId,
+        accountLabel: row.accountLabel,
+        providerId: row.providerId,
+        models: row.models,
+      })),
+    quotaModels: () => undefined,
+    canAnnounce: (accountId) => store.served.read(accountId) !== undefined,
+    now: store.now,
+  });
+  await store.served.refresh(store.accountId);
+  slots = board;
+  board.reconcile();
+  return store;
+}
+
+/**
+ * INF-16348's approved plan, part 2: "every check names the program version
+ * that decides its list where one does (Codex today, Claude Code added),
+ * names models carrying the board's new mark and where they sit, or says no
+ * new models".
+ */
+describe("what Check for new models on a Claude account found", () => {
+  it("answers the Claude Code version asked as and names a model the account gained as not in use", async () => {
+    const store = await boardedClaudeStore();
+    store.client.rows = [OPUS_5_6, ...CLIENT_ROWS];
+
+    expect(await store.checkAccount(store.accountId)).toEqual({
+      outcome: "checked",
+      list: {
+        client: "claude-code",
+        clientVersion: CLAUDE_HAIKU_CATALOG_VERSION,
+        newModels: [{ id: "claude-opus-5-6", name: "Claude Opus 5.6", slots: [] }],
+      },
+    });
+  });
+
+  it("answers no new models when the account gained none", async () => {
+    const store = await boardedClaudeStore();
+
+    expect(await store.checkAccount(store.accountId)).toEqual({
+      outcome: "checked",
+      list: {
+        client: "claude-code",
+        clientVersion: CLAUDE_HAIKU_CATALOG_VERSION,
+        newModels: [],
+      },
+    });
   });
 });
 
@@ -343,6 +479,8 @@ describe("Check for new models on a Pi account", () => {
       served: [{ id: "grok-9.9", name: "Grok 9.9", api: "openai-responses" }],
       failing: false,
       asked: 0,
+      /** The catalog's Last-Modified; a minute from now unless a test names one. */
+      lastModified: undefined as string | undefined,
     };
     const server = createServer((_request, response) => {
       catalog.asked += 1;
@@ -353,7 +491,7 @@ describe("Check for new models on a Pi account", () => {
       }
       response.writeHead(200, {
         "content-type": "application/json",
-        "last-modified": new Date(Date.now() + 60_000).toUTCString(),
+        "last-modified": catalog.lastModified ?? new Date(Date.now() + 60_000).toUTCString(),
       });
       response.end(JSON.stringify(catalog.served));
     });
@@ -375,12 +513,17 @@ describe("Check for new models on a Pi account", () => {
     const dir = scratchDir("infinitary-account-store-");
     const pi = new PiAccountBackend();
     const listReads: string[] = [];
+    // Models the account's own list offers beyond Pi's catalog.
+    const onlyListed: string[] = [];
     // Shaped like xAI's own models answer, which Grok's list reads.
     const http: QuotaHttp = async (url) => {
       listReads.push(url);
       return {
         status: 200,
-        json: { object: "list", data: catalog.served.map(({ id }) => ({ id })) },
+        json: {
+          object: "list",
+          data: [...catalog.served.map(({ id }) => id), ...onlyListed].map((id) => ({ id })),
+        },
       };
     };
     const store = createAccountStore(
@@ -403,7 +546,7 @@ describe("Check for new models on a Pi account", () => {
     // The sign-in's own refresh asks pi.dev once, which opens Pi's window.
     await grokIds();
     await catalogRefreshesSettled();
-    return { ...store, catalog, listReads, grokIds, accountId: account.id };
+    return { ...store, catalog, listReads, onlyListed, grokIds, accountId: account.id };
   }
 
   it("asks pi.dev on a press inside Pi's window, and never on the schedule's reads", async () => {
@@ -421,17 +564,35 @@ describe("Check for new models on a Pi account", () => {
     expect(await store.grokIds()).not.toContain("grok-9.10");
 
     const listReadsBefore = store.listReads.length;
-    expect(await store.checkAccount(store.accountId)).toBe("checked");
+    expect((await store.checkAccount(store.accountId)).outcome).toBe("checked");
     expect(store.catalog.asked).toBe(opened + 1);
     expect(await store.grokIds()).toContain("grok-9.10");
     expect(store.listReads.length).toBe(listReadsBefore + 1);
+  });
+
+  // Intent: INF-12506's finding 1, which the captain chose to build: "a
+  // models check answers ... the catalog's date"; and the captain's answer
+  // on its review, "Name unrunnable models for Codex accounts only": xAI's
+  // list names image and video models too, such as grok-imagine-image-2.0,
+  // which Pi's chat catalog never defines.
+  it("answers a Grok check with the catalog's date and names no offered model", async () => {
+    const store = await grokStore();
+    store.catalog.lastModified = "Wed, 01 Jan 2031 00:00:00 GMT";
+    store.onlyListed.push("grok-imagine-image-2.0", "grok-99-preview");
+
+    const answer = await store.checkAccount(store.accountId);
+
+    expect(answer).toEqual({
+      outcome: "checked",
+      list: { catalogAt: Date.parse("2031-01-01T00:00:00Z") },
+    });
   });
 
   it("answers failed when pi.dev fails a press, without reading the account's own list", async () => {
     const store = await grokStore();
     store.catalog.failing = true;
     const listReadsBefore = store.listReads.length;
-    expect(await store.checkAccount(store.accountId)).toBe("failed");
+    expect((await store.checkAccount(store.accountId)).outcome).toBe("failed");
     expect(store.listReads.length).toBe(listReadsBefore);
   });
 });

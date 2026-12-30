@@ -1,14 +1,15 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import { fieldToFlag } from "../../src/core/axi/appToolCommands.ts";
+import type { FileWords } from "../../src/core/axi/commandLine.ts";
 
 /**
  * The files of the shell stand-in (docs/account-evaluation.md, "Tools or commands"): the folders an
- * evaluated crewmate's instructions name exist nowhere, so what its shell writes there is kept in
+ * evaluated crewmate's messages name exist nowhere, so what its shell writes there is kept in
  * memory for the case, as the files its own shell would keep.
  */
 
-/** The fixed folders a builder's instructions name, the same on every preparation, so the run sheet's hash holds. */
+/** The fixed folders a builder's messages name, the same on every preparation, so the run sheet's hash holds. */
 export const SERVED_ROOT = "/evaluation";
 export const SERVED_FOLDERS = {
   evidenceDir: `${SERVED_ROOT}/evidence`,
@@ -18,9 +19,6 @@ export const SERVED_FOLDERS = {
 
 /** What a file command printed and its exit code. */
 export type FileAnswer = { stdout: string; exitCode: number };
-
-/** A command's here-document and where its output goes, when the line gave it either. */
-export type FileWords = { input?: string; output?: { path: string; append: boolean } };
 
 export class ShellFiles {
   readonly #texts = new Map<string, string>();

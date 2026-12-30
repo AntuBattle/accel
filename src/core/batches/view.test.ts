@@ -1,4 +1,11 @@
-import { type BatchRecord, type BatchTrial, FINISHED_BATCH_KEPT_MS } from "@shared/batches";
+import {
+  type BatchHoldOpen,
+  type BatchRecord,
+  type BatchTrial,
+  batchHoldFactsOf,
+  batchHoldState,
+  FINISHED_BATCH_KEPT_MS,
+} from "@shared/batches";
 import { AUTOMATIC_COMPUTER } from "@shared/placement";
 import type { RepoView } from "@shared/repos";
 import { describe, expect, it } from "vitest";
@@ -143,6 +150,65 @@ describe("batches.list", () => {
         members: [{ taskId: "t-export", key: "MTR-14", title: "feat(export): add a CSV export" }],
       },
     ]);
+  });
+
+  // Intent: outside issue #1941: the panel said checking for a batch whose checks passed and whose
+  // merge kept failing. `batches.list` carries since when it has been merging, how many merges the
+  // host failed and the host's last words, only at the version it holds and only while unheld.
+  it("gives a batch whose checks passed its merging facts, never a held or stale one's", () => {
+    const { hold: _hold, ...open } = RECORD.open as NonNullable<BatchRecord["open"]>;
+    const said = "GitHub answered 502 to PUT /repos/acme/meter/pulls/31/merge-async: Server Error";
+    const merging = { head: HEAD, since: NOW - 2_400_000, tries: 40, said };
+    const viewOf = (batch: BatchRecord) =>
+      batchesView(sources([{ ...METER, batch }])).repos[0]?.open?.merging;
+    expect(viewOf({ ...RECORD, open: { ...open, merging } })).toEqual({
+      since: NOW - 2_400_000,
+      tries: 40,
+      said,
+    });
+    expect(
+      viewOf({ ...RECORD, open: { ...open, merging: { head: HEAD, since: NOW - 60_000 } } }),
+    ).toEqual({ since: NOW - 60_000, tries: 0, said: null });
+    expect(viewOf({ ...RECORD, open: { ...open } })).toBeUndefined();
+    expect(
+      viewOf({ ...RECORD, open: { ...open, merging: { ...merging, head: "2".repeat(40) } } }),
+    ).toBeUndefined();
+    expect(
+      viewOf({ ...RECORD, open: { ...RECORD.open, merging } as BatchRecord["open"] }),
+    ).toBeUndefined();
+  });
+
+  // Intent: a defect found while fixing #1941: the Batches panel called a merge the host never
+  // confirmed refused, because `batches.list` gave it nothing but the hold's English words.
+  it("passes on that the host never confirmed a held batch's merge", () => {
+    const open = RECORD.open as NonNullable<BatchRecord["open"]>;
+    const detail =
+      "GitHub did not confirm the merge and the pull request is still open there. Nothing was sent again: Try again sends a new merge.";
+    const held = (unconfirmed: boolean): BatchRecord => ({
+      ...RECORD,
+      open: {
+        ...open,
+        hold: {
+          reason: "merge-way",
+          head: HEAD,
+          checks: [],
+          at: NOW - 240_000,
+          detail,
+          ...(unconfirmed ? { unconfirmed: true as const } : {}),
+        },
+      },
+    });
+    const [unconfirmed] = batchesView(sources([{ ...METER, batch: held(true) }])).repos;
+    expect(unconfirmed?.open?.hold).toEqual({
+      reason: "merge-way",
+      checks: [],
+      at: NOW - 240_000,
+      detail,
+      unconfirmed: true,
+    });
+    // A hold kept before the mark was recorded carries the same words and is not marked.
+    const [older] = batchesView(sources([{ ...METER, batch: held(false) }])).repos;
+    expect(older?.open?.hold).not.toHaveProperty("unconfirmed");
   });
 
   // Intent: INF-9159's captain ask to update the Batches panel: expose per-change waiting-line
@@ -456,6 +522,71 @@ describe("batches.list", () => {
     // No hold, no repair.
     const { hold: _hold, ...checking } = open;
     expect(one({ ...RECORD, open: { ...checking, repair: "t-repair" } })?.repair).toBeNull();
+  });
+
+  // Intent: outside request #1514, as INF-13559 reproduced it: while a held member's approval
+  // ended, no combine can carry the declared fix, so `batches.list` must not say it joins next,
+  // or the stuck rule and Settings read the batch as being fixed while nothing moves it.
+  // Outside request #978: the same for a held change no combine could carry, which leaves the fix
+  // beside it unrefused, and for another fix refused in line.
+  it.each([
+    ["a member's approval-ended refusal", "approval", "member"],
+    ["a member's refusal to combine", "combine", "member"],
+    ["another fix's refusal in line", "combine", "fix"],
+  ] as const)("says no fix joins a held batch while %s stands", (_which, cause, refusedIs) => {
+    const open = RECORD.open as NonNullable<BatchRecord["open"]>;
+    const fixInLine = {
+      taskId: "t-repair",
+      branch: "inf/repair",
+      head: "7777777777777777777777777777777777777777",
+      title: "test(chart): wait for the legend to draw",
+      body: "",
+      at: NOW - 60_000,
+    };
+    const refusal = {
+      head: "4444444444444444444444444444444444444444",
+      reason:
+        cause === "approval"
+          ? "its approval ended while the batch was held"
+          : "it no longer combines with the branch work goes into",
+      at: NOW - 30_000,
+      cause,
+    };
+    const refused: BatchRecord = {
+      ...RECORD,
+      repairSet: {
+        held: [HEAD],
+        members: [
+          {
+            taskId: "t-parser",
+            head: "4444444444444444444444444444444444444444",
+            ...(refusedIs === "member" ? { refusal } : {}),
+          },
+        ],
+        sentBack: [],
+        fixes: [
+          { taskId: "t-repair" },
+          ...(refusedIs === "fix" ? [{ taskId: "t-other", refusal }] : []),
+        ],
+      },
+      line: [
+        ...(refusedIs === "fix"
+          ? [{ ...fixInLine, taskId: "t-other", branch: "inf/other", head: refusal.head }]
+          : []),
+        fixInLine,
+      ],
+      open: { ...open, repair: "t-repair" },
+    };
+    const view = batchesView(sources([{ ...METER, batch: refused }])).repos[0]?.open;
+    expect(view?.fixJoins).toBe(false);
+    // The same rule the Batches panel and Settings read then calls the idle repair stalled.
+    expect(
+      batchHoldState(
+        batchHoldFactsOf(view as BatchHoldOpen, { reason: "checks", checks: ["lint"] }, [
+          { id: "t-repair", status: "active", activity: "idle", waitingCardId: null },
+        ]),
+      ),
+    ).toBe("stalled");
   });
 
   // The plan's words for the early run (docs/forge.md, "A held batch"): the panel says the fix is checked before approval.

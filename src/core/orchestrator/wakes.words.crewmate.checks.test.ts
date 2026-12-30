@@ -41,6 +41,19 @@ const CASES: WordsCases<CrewmateChecksWakeKind> = {
         "An independent assessment of your repair at 4be7c1d90a2f found that your repair changed the work the app approved, so the app's kept merge approval ended. This task merges on its own, so the app approves your new merge card once its checks pass, unless that card asks the captain first. Drive the checks green on the change as it is now and put up a new merge card that says what changed from the approved version; do not declare the repair again.",
     },
     {
+      name: "changed work on a project the merge question decides (INF-15301)",
+      wake: {
+        facts: {
+          kind: "repair-assessed",
+          head: "4be7c1d90a2f",
+          verdict: "changed-work",
+          directionsDecide: true,
+        },
+      },
+      words:
+        "An independent assessment of your repair at 4be7c1d90a2f found that your repair changed the work the captain approved, so the captain's kept merge approval ended. The captain's standing directions are read on your new merge card, so the app approves it once its checks pass only when the merge question names a direction of theirs that covers it; otherwise the card asks the captain. Drive the checks green on the change as it is now and put up a new merge card that says what changed from the version they approved; do not declare the repair again.",
+    },
+    {
       name: "unknown",
       wake: { facts: { kind: "repair-assessed", head: "4be7c1d90a2f", verdict: "unknown" } },
       words:
@@ -188,6 +201,41 @@ const CASES: WordsCases<CrewmateChecksWakeKind> = {
         "The checks on PR #1061 at 4be7c1d are still running after 3h: critical-path (in_progress). The app stopped watching them: read them with check_change, and report a blocker if they never finish.",
     },
     {
+      // Outside request #1748's plan: the two-hour wake and check_change say the same of what the app still does.
+      name: "timed out on a pull request whose checks the app still reads",
+      wake: {
+        facts: {
+          kind: "checks-settled",
+          outcome: "timed-out",
+          change: "PR #1061",
+          head: "4be7c1d90a2f",
+          checks: [{ name: "critical-path", state: "pending" }],
+          waitedMs: 7_200_000,
+          stillRead: true,
+        },
+      },
+      words:
+        "The checks on PR #1061 at 4be7c1d are still running after 2h: critical-path (pending). The app still reads them every few minutes and wakes you when a check is new, a result changes or they finish. While they only run on it sends nothing. If they will never finish, say so with report needs_firstmate: a plain report wakes nobody while they run.",
+    },
+    {
+      // Outside request #1748's plan: the two-hour wake and check_change say the same of what the app still does.
+      name: "timed out on a pushed branch whose checks the app still reads",
+      wake: {
+        facts: {
+          kind: "checks-settled",
+          outcome: "timed-out",
+          change: "the pushed branch inf/meter",
+          head: "4be7c1d90a2f",
+          checks: [{ name: "critical-path", state: "pending" }],
+          waitedMs: 7_200_000,
+          stillRead: true,
+          branch: true,
+        },
+      },
+      words:
+        "The checks on the pushed branch inf/meter at 4be7c1d are still running after 2h: critical-path (pending). The app still reads them every few minutes and wakes you when they finish. While they only run on it sends nothing. A new check or a changed result starts its two-hour watch again, which wakes you when a check fails, when they finish or when it ends. If they will never finish, say so with report needs_firstmate: a plain report wakes nobody while they run.",
+    },
+    {
       // The two-hour wake on a change waiting in this person's batch says
       // whose wait it is (docs/forge.md, "Batches of your own").
       name: "timed out waiting in a batch",
@@ -224,6 +272,36 @@ const CASES: WordsCases<CrewmateChecksWakeKind> = {
       },
       words:
         "No check started on the pushed branch fm/task-ab12cd34 at 4be7c1d in 2h, and nothing declares that it has none. The app stopped watching it. If the project runs no checks on a pushed branch, declare that with check_change absentChecks (its version, the evidence and the local gate run at it). That declaration covers this branch only: its batch pull request runs the project's pull request checks. Add project true only when the evidence shows the project's pull requests run none either. If you have no such evidence, report that it has no checks and nothing to declare.",
+    },
+    {
+      // Outside issues #544 and #1757: a conflict ends the watch at once,
+      // with no check started or with only pull_request_target ones passed.
+      name: "conflict with no check started",
+      wake: {
+        facts: {
+          kind: "checks-settled",
+          outcome: "conflict",
+          change: "PR #1825",
+          head: "8dfa51b3d36a",
+          checks: [],
+        },
+      },
+      words:
+        "PR #1825 conflicts with its base at 8dfa51b, so it cannot merge, and its checks do not read passed; no check started. On GitHub a pull request gets no pull_request workflow while it conflicts, so the missing checks will not start. The app stopped watching it. Bring the branch up to date with its base, resolve the conflict and push; the app watches the new version's checks. Offer no merge card before a pushed version reads as mergeable, with its checks passed.",
+    },
+    {
+      name: "conflict with checks that passed",
+      wake: {
+        facts: {
+          kind: "checks-settled",
+          outcome: "conflict",
+          change: "PR #1825",
+          head: "8dfa51b3d36a",
+          checks: [{ name: "Pull request · Contributor agreement", state: "success" }],
+        },
+      },
+      words:
+        "PR #1825 conflicts with its base at 8dfa51b, so it cannot merge, and its checks do not read passed (Pull request · Contributor agreement (success)). On GitHub a pull request gets no pull_request workflow while it conflicts, so the missing checks will not start. The app stopped watching it. Bring the branch up to date with its base, resolve the conflict and push; the app watches the new version's checks. Offer no merge card before a pushed version reads as mergeable, with its checks passed.",
     },
     {
       name: "timed out bare",
@@ -319,6 +397,23 @@ const CASES: WordsCases<CrewmateChecksWakeKind> = {
       words:
         "journeys (run 19022431877) was cancelled. The app stopped watching it; read the run and report what stopped your work.",
     },
+    // The captain's pick on INF-18127: the app moves on from a run a newer one
+    // replaced without a word, so the newer run's wake names the run it was asked about.
+    {
+      name: "passed in place of a cancelled run",
+      wake: {
+        facts: {
+          kind: "run-watch",
+          outcome: "passed",
+          runId: 51_861_163_027,
+          name: "ci",
+          attempt: 1,
+          replaced: 51_860_129_237,
+        },
+      },
+      words:
+        "ci (run 51861163027, attempt 1, watched in place of run 51860129237, which was cancelled after a newer run of its workflow started on its branch) passed. Carry on from where you stopped. This is a run outcome, not a pull request check reading or merge approval.",
+    },
     // INF-4574 change 3, from INF-4558: a task watching a batch's run was
     // told to diagnose a failure the app holds and the batch's repair owns.
     {
@@ -395,7 +490,40 @@ const CASES: WordsCases<CrewmateChecksWakeKind> = {
         facts: { kind: "run-watch", outcome: "timed-out", runId: 19_022_431_877, name: "journeys" },
       },
       words:
-        "journeys (run 19022431877) is still going after 3 hours. The app stopped watching it; take a short read with read_workflow and report a blocker if it never ends.",
+        "journeys (run 19022431877) is still going after 3h. The app stopped watching it; take a short read with read_workflow and report a blocker if it never ends.",
+    },
+    // The approved plan for reading a run waiting in its CI's queue: the timed-out wake names the
+    // wait apart from the run.
+    {
+      name: "timed out after waiting in its CI's queue",
+      wake: {
+        facts: {
+          kind: "run-watch",
+          outcome: "timed-out",
+          runId: 19_022_431_877,
+          name: "journeys",
+          watchedMs: 13_200_000,
+          queuedMs: 6_000_000,
+        },
+      },
+      words:
+        "journeys (run 19022431877) is still going after 3h 40m (waited 1h 40m in its CI's queue, ran 2h). The app stopped watching it; take a short read with read_workflow and report a blocker if it never ends.",
+    },
+    {
+      name: "timed out before it started",
+      wake: {
+        facts: {
+          kind: "run-watch",
+          outcome: "timed-out",
+          runId: 19_022_431_877,
+          name: "journeys",
+          watchedMs: 7_200_000,
+          queuedMs: 7_200_000,
+          notStarted: true,
+        },
+      },
+      words:
+        "journeys (run 19022431877) has not started after 2h: waited 2h in its CI's queue. The app stopped watching it; read the project's other runs and its runners with read_workflow, and report a blocker if no machine takes it.",
     },
     {
       name: "gone",
@@ -496,6 +624,62 @@ const CASES: WordsCases<CrewmateChecksWakeKind> = {
       },
       words:
         '[job] background job j-12 did not finish: "pnpm vitest run" was stopped after 1m 1s, when Accel stopped on the computer running it. No exit will come; run it again if you still need its result.',
+    },
+    {
+      // The spec of a stop signal nobody asked for: "A crewmate whose job it cut is told to check
+      // that command before running it again."
+      name: "stopped by a stop signal nobody asked for",
+      wake: {
+        facts: {
+          kind: "job-exit",
+          to: "crewmate",
+          jobId: "j-14",
+          command: "lsof -ti:3000 | xargs kill",
+          exitCode: null,
+          durationMs: 61_000,
+          interrupted: "quit",
+          unasked: true,
+        },
+      },
+      words:
+        '[job] background job j-14 did not finish: "lsof -ti:3000 | xargs kill" was stopped after 1m 1s, when a stop signal nobody asked for ended Accel on this computer. No exit will come. This command may have sent that signal, as one that stops every process on a port does: check that it stops only its own processes before you run it again.',
+    },
+    {
+      // The same spec, for a job whose output is known: the check comes before its work is done again.
+      name: "stopped by a stop signal nobody asked for, with its output kept",
+      wake: {
+        facts: {
+          kind: "job-exit",
+          to: "crewmate",
+          jobId: "j-15",
+          command: "lsof -ti:3000 | xargs kill",
+          exitCode: null,
+          durationMs: 61_000,
+          interrupted: "quit",
+          unasked: true,
+          output: { path: "/tmp/tasks/j-15.output" },
+        },
+      },
+      words:
+        '[job] background job j-15 did not finish: "lsof -ti:3000 | xargs kill" was stopped after 1m 1s, when a stop signal nobody asked for ended Accel on this computer. No exit will come. This command may have sent that signal, as one that stops every process on a port does: check that it stops only its own processes before you run it again; use what it had already done, and run again only what is still missing. Its output is in /tmp/tasks/j-15.output, on the computer that ran it.',
+    },
+    {
+      name: "stopped by a stop signal nobody asked for, its end unseen",
+      wake: {
+        facts: {
+          kind: "job-exit",
+          to: "crewmate",
+          jobId: "j-16",
+          command: "lsof -ti:3000 | xargs kill",
+          exitCode: null,
+          durationMs: 61_000,
+          interrupted: "quit",
+          unasked: true,
+          unseen: true,
+        },
+      },
+      words:
+        '[job] background job j-16 did not report an end: "lsof -ti:3000 | xargs kill" had run for 1m 1s when a stop signal nobody asked for ended Accel on this computer, and nobody saw how it ended. It may have finished. No exit will come. This command may have sent that signal, as one that stops every process on a port does: check that it stops only its own processes before you run it again.',
     },
     {
       name: "cut by a crash",

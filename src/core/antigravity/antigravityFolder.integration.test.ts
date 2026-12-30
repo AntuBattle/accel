@@ -177,20 +177,27 @@ describe("Antigravity per-account folder isolation", () => {
             if (id === null) clearedAgySeatId = true;
           },
           setFirstmateSeatDigest: () => {},
+          setFirstmateReload: () => {},
         },
         seats: {},
       } as unknown as FirstmateAgentOptions,
       {
+        now: () => 0,
         running: () => false,
         tools: () => [] as never,
+        waitingOn: () => undefined,
         sequences: () => ({ skills: [], summary: "" }) as never,
         openPersonal: async () => {},
         contextChanged: () => {},
+        sessionOpened: () => {},
+        conversationCut: async () => {},
+        conversationWhole: () => {},
         onSessionEvent: () => {},
+        sessionReleased: () => {},
         drain: async () => {},
       },
     );
-    await seat.forget();
+    await seat.forget(() => {});
     expect(clearedAgySeatId).toBe(true);
     expect(existsSync(seatHome)).toBe(false);
     expect(readFileSync(tokenFile, "utf8")).toBe('{"token":"keep-me"}');
@@ -292,7 +299,9 @@ describe("Antigravity per-account folder isolation", () => {
     const recorded: unknown[] = [];
     const allowance = new AntigravityAllowance({
       accounts: () => [{ id: "acct_folder", enabled: true, signedOut: false, geminiDir }],
-      record: (accountId, window) => recorded.push([accountId, window.windowId]),
+      record: (accountId, windows) => {
+        for (const window of windows) recorded.push([accountId, window.windowId]);
+      },
       launch: () => ({
         command: process.execPath,
         args: [CMD_STAND_IN, scenarioPath, logPath],
@@ -300,7 +309,10 @@ describe("Antigravity per-account folder isolation", () => {
     });
 
     expect(await allowance.onPress()).toBe(true);
-    expect(recorded).toEqual([["acct_folder", "seven_day"]]);
+    expect(recorded).toEqual([
+      ["acct_folder", "model:gemini:7d"],
+      ["acct_folder", "model:claude+gpt:7d"],
+    ]);
     const log = readFileSync(logPath, "utf8")
       .split("\n")
       .filter(Boolean)

@@ -1,27 +1,4 @@
 ---
-source:
-  start:
-    "58f760ea0cb8cda0"
-  "#what-the-window-shows":
-    "67dd11e10c6bbc45"
-  "#connect-a-subscription":
-    "7a7e19bcb81c8068"
-  "#set-it-up-on-another-computer":
-    "7d5b8745b4e7e204"
-  "#with-commands":
-    "786a954212f936e8"
-  "#if-your-first-mate-already-lives-on-another-computer":
-    "999b1884e79f89f8"
-  "#the-diagnostics-notice":
-    "1391c90b9f61dd6d"
-  "#what-greets-you-after-sign-in":
-    "b46ed796cb1e9b44"
-  "#your-first-crewmate":
-    "fcdc6b0e84fb759e"
-  "#add-your-first-project":
-    "c9e6ee30d7a4c9d6"
-  "#later-launches":
-    "929dc9f5544022f1"
 title: 第一次啟動
 description: 第一次打開 Infinitary 時會看到什麼、如何選擇大副住在哪裡、如何連結訂閱方案，以及如何加入你的第一個專案。
 ---
@@ -44,24 +21,43 @@ description: 第一次打開 Infinitary 時會看到什麼、如何選擇大副�
 
 下面有三個選項，各自說明它的作用：
 
-- **這台電腦**：你在這裡登入一個訂閱方案，大副在這台電腦上生活和工作。
+- **這台電腦**：你在你正在使用的電腦上登入一個訂閱方案，大副在那裡生活和工作。
 - **另一台電腦**：大副在另一台電腦上執行，你從這台電腦控制它。
 - **一台已在執行的電腦**：你連到已經在另一台電腦上執行的大副，並從這裡控制它。
 
-<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="第一次啟動：視窗中央的大副、歡迎的字句、它應該住在哪裡的問題，以及訊息框上方的三個選項：這台電腦、另一台電腦和一台已在執行的電腦。" width="995" height="560" />
-<img class="picture-light" src="/pictures/first-launch-light.webp" alt="第一次啟動：視窗中央的大副、歡迎的字句、它應該住在哪裡的問題，以及訊息框上方的三個選項：這台電腦、另一台電腦和一台已在執行的電腦。" width="995" height="560" />
+<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="第一次啟動：視窗中央的大副、歡迎的字句、它應該住在哪裡的問題，以及三個選項：這台電腦、另一台電腦和一台已在執行的電腦。" width="995" height="650" />
+<img class="picture-light" src="/pictures/first-launch-light.webp" alt="第一次啟動：視窗中央的大副、歡迎的字句、它應該住在哪裡的問題，以及三個選項：這台電腦、另一台電腦和一台已在執行的電腦。" width="995" height="650" />
 
 選擇一個選項就會打開它。
 使用鍵盤時，Tab 鍵可以移到每個選項，方向鍵在選項之間移動，按 Enter 或空白鍵就能打開其中一個。
 打開某個選項後，它上方的 **‹ 我住在哪裡** 會帶你回到全部三個選項。
 在選項下方，大副會告訴你，之後可以在設定 → 裝置裡把它搬到另一台電腦。
 
-底部的訊息框暫時不能輸入，上面寫著「請先連結一個訂閱方案」。
+訊息框暫時不會顯示，連結一個訂閱方案後才會出現。
 在有訂閱方案能回應大副之前，其他功能都無法使用。
+
+### 在你的組織管理的電腦上 {#on-a-computer-your-organization-manages}
+
+在你的組織管理的電腦上，第一次啟動時提供的選項可能少於三個。
+
+如果你的組織關閉了遠端存取，**這台電腦** 就是唯一的選項。
+在它下方，原本說明之後可以搬走大副的那一行，會換成你的組織的這一行：
+
+> 由你的組織設定 · 來自其他裝置的連線：已關閉。
+> 只有這台電腦的視窗和命令列能連到你的大副。
+
+<img class="picture-dark" src="/pictures/first-launch-remote-off-dark.webp" alt="受管理電腦上的第一次啟動：大副、歡迎的字句和它應該住在哪裡的問題，下面只有這台電腦一個選項，再下面是「由你的組織設定 · 來自其他裝置的連線：已關閉」這一行。" width="924" height="497" />
+<img class="picture-light" src="/pictures/first-launch-remote-off-light.webp" alt="受管理電腦上的第一次啟動：大副、歡迎的字句和它應該住在哪裡的問題，下面只有這台電腦一個選項，再下面是「由你的組織設定 · 來自其他裝置的連線：已關閉」這一行。" width="924" height="497" />
+
+如果你的組織只允許部分類型的連線，第一次啟動時會提供這些類型允許的選項。
+**這台電腦** 一律會提供。
+只有在你的組織允許其他電腦的視窗時，才會提供 **另一台電腦** 和 **一台已在執行的電腦**。
+只有在組織允許其他電腦上的工作時，才會顯示說明之後可以搬走大副的那一行。
+缺少某個選項或那一行時，你的組織的那一行會列出它允許的類型。
 
 ## 連結訂閱方案 {#connect-a-subscription}
 
-選擇 **這台電腦**，讓大副留在這裡。
+選擇 **這台電腦**，讓大副留在你正在使用的電腦上。
 接著會出現大副可以使用的每個供應商的按鈕：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter、Amazon Bedrock 和自訂 API。
 
 1. 選擇你的供應商按鈕。
@@ -70,12 +66,12 @@ description: 第一次打開 Infinitary 時會看到什麼、如何選擇大副�
    Copilot 和 Kimi Code 會顯示一組代碼：按 **複製代碼**，然後在供應商的網站上輸入。
    OpenRouter 要你貼上一組 API 金鑰。
    OpenCode Go 要你貼上來自 OpenCode Console 的金鑰。
-   使用 Amazon Bedrock 時，選擇一個區域，並使用這台電腦上的 AWS 設定檔，或貼上 Bedrock API 金鑰。
+   使用 Amazon Bedrock 時，選擇一個區域，並選用你正在使用的電腦上的 AWS 設定檔，或貼上 Bedrock API 金鑰。
    兩種都提供的供應商，會問你要 **用瀏覽器登入** 還是貼上 **API 金鑰**。
 3. 視窗顯示正在連結時，請稍候。
    訂閱方案可以回應後，歡迎畫面會淡出，訊息框也會開啟。
 
-如果你使用 Claude，Infinitary 會使用你安裝在這台電腦上的 Claude Code。
+如果你使用 Claude，Infinitary 會使用你安裝在大副所在的電腦上的 Claude Code。
 沒有它的話，Claude 按鈕會告訴你先安裝 Claude Code。
 
 如果已經連結訂閱方案但仍然無法回應，視窗會顯示 **在這台電腦上設定你的大副**，打開「這台電腦」選項，並說明還缺什麼。
@@ -120,7 +116,7 @@ description: 第一次打開 Infinitary 時會看到什麼、如何選擇大副�
    infinitary start-at-boot
    ```
 
-3. 在那裡為這台電腦產生連結：
+3. 在那裡為你正在使用的電腦產生連結：
 
    ```sh
    infinitary link
@@ -138,7 +134,7 @@ description: 第一次打開 Infinitary 時會看到什麼、如何選擇大副�
 有一組選項寫著「你的大副在另一台電腦上」，並提供以下幾種接入方式：
 
 - **從你大副的電腦上設定** 排在最前面，適用於 Mac 或 x64、ARM64 Linux 電腦。
-  它會顯示這台電腦的位址，讓你在大副所在的電腦上輸入。
+  它會顯示你正在使用的電腦的位址，讓你在大副所在的電腦上輸入。
   那台電腦加入這台電腦之後，只要這個視窗裡還沒設定過任何東西（例如登入或專案），它就會自己打開你的大副。
 - **貼上它的連結**：貼上在大副所在電腦上產生的連結（在設定 → 裝置裡產生，或請大副產生），然後按 **繼續**。
 - **用位址加入**：輸入你以 SSH 登入那台電腦時用的位址。

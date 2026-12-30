@@ -10,10 +10,10 @@ import {
   type ConversationRound,
   newerRound,
 } from "@shared/conversation";
-import { THROUGH_THE_COMMAND } from "@shared/through";
+import { THROUGH_THE_COMMAND, THROUGH_THE_VOICE } from "@shared/through";
 import { z } from "zod";
 import { parseDeliveryFacts } from "../orchestrator/answerDelivery";
-import { askReceipt, replyOf } from "./askStore";
+import { askReceipt, replyOf, shownAsk } from "./askStore";
 import { attachmentsOf } from "./cardThreadRows";
 import type { AppDatabase } from "./db";
 import { askFiles, choiceFiles, lineFiles } from "./sentFiles";
@@ -70,13 +70,13 @@ const cardProject = (id: string) =>
 
 // i18n-exempt: SQL, never shown to a person
 const ASKS = `SELECT * FROM (
-  SELECT 'a:' || printf('%019d', rowid) AS key, rowid AS seq, id AS ask_id, at, text, images_json, reply, delivery_facts, through, typed_card_id, typed_line, captain_text,
+  SELECT 'a:' || printf('%019d', rowid) AS key, rowid AS seq, id AS ask_id, at, text, images_json, reply, delivery_facts, through, spoken, call_turn, typed_card_id, typed_line, captain_text,
     taken_back_at, (SELECT o.text FROM captain_asks AS o WHERE o.id = q.correction_of) AS replaced,
     (SELECT o.delivery_facts FROM captain_asks AS o WHERE o.id = q.correction_of) AS replaced_facts,
     (SELECT o.images_json FROM captain_asks AS o WHERE o.id = q.correction_of) AS replaced_files,
     CASE WHEN EXISTS (SELECT 1 FROM cards AS c WHERE c.id = q.typed_card_id) THEN ${cardProject("q.typed_card_id")}
       ELSE (SELECT t.project_id FROM tasks AS t WHERE t.id = q.task_id AND t.kind = 'work') END AS project_id
-  FROM captain_asks AS q) WHERE ${BEFORE} AND ${IN_FOCUS} ORDER BY at DESC, seq DESC LIMIT ?`;
+  FROM captain_asks AS q WHERE ${shownAsk("q")}) WHERE ${BEFORE} AND ${IN_FOCUS} ORDER BY at DESC, seq DESC LIMIT ?`;
 
 // i18n-exempt: SQL, never shown to a person
 const ACTIONS = `SELECT * FROM (
@@ -88,7 +88,7 @@ const ACTIONS = `SELECT * FROM (
 // i18n-exempt: SQL, never shown to a person
 const LINES = `SELECT * FROM (
   SELECT 'm:' || printf('%019d', m.id) AS key, m.id AS line, m.at AS at, m.card_id, m.text, m.attachments_json,
-    m.captain_text, m.files_json, ${cardProject("m.card_id")} AS project_id FROM card_messages AS m
+    m.captain_text, m.files_json, m.through, ${cardProject("m.card_id")} AS project_id FROM card_messages AS m
   WHERE m.who = 'captain' AND NOT EXISTS (
     SELECT 1 FROM captain_asks AS a WHERE a.typed_card_id = m.card_id AND a.typed_line = m.id))
   WHERE ${BEFORE} AND ${IN_FOCUS} ORDER BY at DESC, line DESC LIMIT ?`;
@@ -122,6 +122,8 @@ type AskRow = Keyed & {
   reply: string | null;
   delivery_facts: string | null;
   through: string | null;
+  spoken: number | null;
+  call_turn: string | null;
   typed_card_id: string | null;
   typed_line: number | null;
   captain_text: string | null;
@@ -139,6 +141,7 @@ type LineRow = Keyed & {
   attachments_json: string | null;
   captain_text: string | null;
   files_json: string | null;
+  through: string | null;
 };
 type CardRow = {
   id: string;
@@ -253,8 +256,11 @@ function roundOf(
       you,
       reply,
       ...(row.through === THROUGH_THE_COMMAND ? { through: THROUGH_THE_COMMAND } : {}),
+      ...(row.spoken === 1 ? { spoken: true as const } : {}),
+      ...(row.call_turn ? { callTurn: row.call_turn } : {}),
       ...(row.taken_back_at !== null ? { takenBack: true as const } : {}),
-      ...(row.replaced !== null
+      // A spoken request that finished the one it replaced is no edit: it shows alone.
+      ...(row.replaced !== null && row.spoken !== 1
         ? {
             replaces: askReceipt({
               text: row.replaced,
@@ -281,6 +287,7 @@ function roundOf(
       // A view without the file rows reads this; it never holds the preview.
       you: shownLineText({ text: row.text, ...files, sent }),
       answer: answerOf(db, row.card_id, row.line),
+      ...(row.through === THROUGH_THE_VOICE ? { spoken: true as const } : {}),
       ...(sent ? { sent } : {}),
       // A line that sent pictures shows their words without the app's picture line.
       ...(sent && row.captain_text !== null && !files.words ? { words: row.captain_text } : {}),
@@ -300,6 +307,7 @@ function roundOf(
     kind: "choice",
     card,
     label,
+    ...(pressedByVoice(item.row.payload_json) ? { spoken: true as const } : {}),
     ...(sent ? { sent } : {}),
     ...(files.length ? { files } : {}),
   };
@@ -331,6 +339,16 @@ function typedUnder(
   if (cardId === null || line === null) return undefined;
   const row = prepared(db, TYPED).get(line, cardId) as { captain_text: string | null } | undefined;
   return row?.captain_text ?? undefined;
+}
+
+/** Whether a call's voice pressed the button (`cardPressInputSchema`'s `voice`). */
+function pressedByVoice(payload: string): boolean {
+  try {
+    const parsed = JSON.parse(payload) as { input?: { kind?: unknown } };
+    return parsed.input?.kind === "voice";
+  } catch {
+    return false;
+  }
 }
 
 /** The button's words, from an action the card declared. */

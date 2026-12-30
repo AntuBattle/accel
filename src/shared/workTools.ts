@@ -6,9 +6,12 @@ import {
 } from "./changePresentation";
 import { checkChangeInputSchema } from "./checkRepair";
 import { crewResponseSchema } from "./crewResponses";
+import { CREW_STOP_OWNERS } from "./crewStopOwners";
 import { keptValidationInputSchema } from "./liveValidation";
+import { putOffUntilSchema } from "./putOff";
 import { keptRecoveryWaySchema, workWaitSchema } from "./recovery";
 import { requiredActionRevisionInputSchema } from "./requiredActions";
+import { SQL_LIMITS, sqlAnswerSchema } from "./sql";
 import { placedCardAnswerSchema, placedCardSchema } from "./workCards";
 import { asked } from "./workIdentity";
 import { knowledgeReadInputSchema, recordKnowledgeInputSchema } from "./workKnowledge";
@@ -92,12 +95,16 @@ export const WORK_TOOL_REQUESTS = {
         goal: z.string(),
         why: z.string(),
         blocksMe: z.boolean().optional(),
+        // `followup-priority.md`
+        priority: z.enum(["high", "normal"]).optional(),
         testFailure: z.boolean().optional(),
         testPath: z.string().optional(),
         // An unsafe data reader's offer row (`followup-build-rows.md`, `followup-offer.md`).
         issue: z.number().int().optional(),
         offer: z.string().optional(),
         startAs: z.enum(["reproduce", "plan"]).optional(),
+        // Strings later work finds it by (`task-markers.md`).
+        markers: z.array(z.string()).optional(),
       }),
     }),
     response: toolTextSchema,
@@ -168,7 +175,14 @@ export const WORK_TOOL_REQUESTS = {
           /** The tasks its task waits on (`report-waits-on.md`); the home resolves and links them. */
           waitsOn: z.array(z.string()).optional(),
           /** A stop the crew declares (`crew-stop.md`); the home moves the task to the backlog. */
-          stop: z.object({ why: z.string(), until: z.string() }).optional(),
+          stop: z
+            .object({
+              why: z.string(),
+              until: z.string(),
+              /** Who ends the wait (`crew-stop-owner.md`); the home keeps it on the stop. */
+              owner: z.enum(CREW_STOP_OWNERS).optional(),
+            })
+            .optional(),
         })
         .optional(),
     }),
@@ -190,6 +204,8 @@ export const WORK_TOOL_REQUESTS = {
       signsOff: z.boolean().optional(),
       /** What the captain's message decided, settling the card (`reply-settles.md`). */
       settles: z.string().optional(),
+      /** When the captain's message asked to see the card again, putting it off (`reply-puts-off.md`). */
+      putsOff: putOffUntilSchema.optional(),
       operationId: z.string().optional(),
       response: crewResponseSchema.optional(),
     }),
@@ -237,6 +253,12 @@ export const WORK_TOOL_REQUESTS = {
         tag: z.string().optional(),
         // Only side-effect tasks, or none of them (`tasks-side-effect.md`).
         side_effect: z.boolean().optional(),
+        // A review window, in milliseconds (`review-window-reads.md`).
+        since: z.number().optional(),
+        until: z.number().optional(),
+        // Only tasks a marker or a marker prefix finds (`task-markers.md`).
+        marker: z.string().optional(),
+        marker_prefix: z.string().optional(),
       }),
     }),
     response: z.object({
@@ -256,7 +278,47 @@ export const WORK_TOOL_REQUESTS = {
         )
         .optional(),
       order: z.array(z.string()).optional(),
+      // A review window's first page (`review-window-reads.md`).
+      summary: z.record(z.string(), z.unknown()).optional(),
     }),
+  },
+  /** The captain's own rounds in a review window (`review-window-reads.md`); an older home lacks it. */
+  "inf:work:conversation": {
+    tool: "conversation",
+    slot: "onReadConversation",
+    carries: ["input"],
+    effect: "read",
+    request: asked({
+      input: z.object({
+        since: z.number(),
+        until: z.number(),
+        before: z.object({ at: z.number(), id: z.string().max(200) }).optional(),
+        limit: z.number().int().min(1).max(100),
+      }),
+    }),
+    response: z.object({
+      rounds: z.array(z.record(z.string(), z.unknown())),
+      more: z.boolean(),
+    }),
+  },
+  /**
+   * sql: the home runs a crewmate's read-only query over the record's views
+   * on its agents' query process and answers the engine's rows, which the
+   * computer that runs work shows or writes with `--out` itself
+   * (`agent-sql.md`; docs/ui-plugins.md, "Agents' queries").
+   */
+  "inf:work:sql": {
+    tool: "sql",
+    slot: "onSql",
+    carries: ["input"],
+    effect: "read",
+    request: asked({
+      input: z.object({
+        query: z.string().min(1),
+        param: z.array(z.string()).max(SQL_LIMITS.params).optional(),
+      }),
+    }),
+    response: sqlAnswerSchema,
   },
   "inf:work:read-workflow": {
     tool: "read_workflow",
@@ -270,6 +332,8 @@ export const WORK_TOOL_REQUESTS = {
         jobId: z.number().int().positive().optional(),
         offset: z.number().int().positive().optional(),
         limit: z.number().int().min(1).max(500).optional(),
+        // Saves the job's whole log into task evidence (`save-job-log.md`).
+        save: z.boolean().optional(),
       }),
     }),
     response: toolTextSchema,
@@ -303,6 +367,9 @@ export const WORK_TOOL_REQUESTS = {
         allowance: z.string().optional(),
         // A reword of a waiting write (`github-write-replaces.md`).
         replaces: z.string().optional(),
+        // Why a kept write is needed, and words to make standing (`github-write-reason.md`).
+        reason: z.string().optional(),
+        standing: z.string().optional(),
       }),
     }),
     response: toolTextSchema,

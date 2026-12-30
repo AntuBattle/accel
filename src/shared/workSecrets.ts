@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { secretStateSchema } from "./secrets";
+import { secretUseFailureSchema } from "./secretUseFailure";
 
 /**
  * The shapes a computer that runs work and its home exchange for a task's
@@ -50,13 +51,26 @@ export const secretRecipientFactsSchema = z.strictObject({
   delivery: z.literal("environment"),
 });
 
+/**
+ * The programs and interpreters among the facts that computer runs in place
+ * although the person could change them, a native program among them, which
+ * an earlier version ran from a copy; the home meets that earlier run's saved
+ * decisions too (`elsewhereOperations`). Sent only to a home listing
+ * `secret-first-run-in-place`.
+ */
+const checkedAgainSchema = z.array(z.string().min(1)).max(2).optional();
+
 /** A use's receipt as the home answers it there: its request and state, never a value. */
 export const placedSecretReceiptSchema = z.strictObject({
   request: z.string().min(1),
   state: secretStateSchema,
   exitCode: z.number().int().optional(),
+  /** Files the run left in its private folder, removed with it, to a computer listing `secret-run-files`. */
+  filesRemoved: z.number().int().positive().optional(),
   /** Why an unavailable use asked nothing, to a computer listing `secret-use-confirmation`. */
   reason: z.literal("confirmation").optional(),
+  /** Why the run failed, from the closed list, to a computer listing `secret-use-failure`. */
+  failure: secretUseFailureSchema.optional(),
 });
 
 /**
@@ -67,12 +81,17 @@ export const placedSecretReceiptSchema = z.strictObject({
  * and an end is taken once.
  */
 export const placedSecretUseInputSchema = z.discriminatedUnion("op", [
-  z.strictObject({ op: z.literal("check"), facts: secretRecipientFactsSchema }),
+  z.strictObject({
+    op: z.literal("check"),
+    facts: secretRecipientFactsSchema,
+    checkedAgain: checkedAgainSchema,
+  }),
   z.strictObject({
     op: z.literal("inject"),
     id: z.string().min(1),
     reason: z.string().min(1),
     facts: secretRecipientFactsSchema,
+    checkedAgain: checkedAgainSchema,
   }),
   z.strictObject({ op: z.literal("status"), request: z.string().min(1) }),
   z.strictObject({ op: z.literal("cancel"), request: z.string().min(1) }),
@@ -80,8 +99,19 @@ export const placedSecretUseInputSchema = z.discriminatedUnion("op", [
     op: z.literal("ended"),
     request: z.string().min(1),
     result: z.union([
-      z.strictObject({ exitCode: z.number().int() }),
-      z.strictObject({ signal: z.string() }),
+      // `filesRemoved` only to a home listing `secret-run-files`; `failure`
+      // and `notStarted` only to one listing `secret-use-failure`.
+      z.strictObject({
+        exitCode: z.number().int(),
+        filesRemoved: z.number().int().positive().optional(),
+        failure: secretUseFailureSchema.optional(),
+      }),
+      z.strictObject({
+        signal: z.string(),
+        filesRemoved: z.number().int().positive().optional(),
+        failure: secretUseFailureSchema.optional(),
+      }),
+      z.strictObject({ notStarted: z.enum(["ENOENT", "EACCES", "ENOEXEC", "other"]) }),
       z.strictObject({ outcome: z.enum(["changed", "undeliverable", "failed", "lost"]) }),
     ]),
   }),
@@ -92,7 +122,23 @@ export const placedSecretUseAnswerSchema = z.union([
     check: z.union([
       // `confirmation` only to a computer listing `secret-use-confirmation`.
       z.strictObject({ problem: z.enum(["secret", "unavailable", "confirmation"]) }),
-      z.strictObject({ decision: z.enum(["never", "ask", "allow"]) }),
+      // `inPlace`, the asking task's allowance covers it, only to a computer listing `secret-run-files`.
+      z.strictObject({
+        decision: z.enum(["never", "ask", "allow"]),
+        inPlace: z.literal(true).optional(),
+        /**
+         * The card would offer Allow for this task, which starts the run where
+         * it is, only to a computer listing `secret-first-run-in-place`.
+         */
+        firstInPlace: z.literal(true).optional(),
+        /**
+         * Every secret it names is set to Always allowed, so it runs with no
+         * card, only to a computer listing `secret-always-allowed`; or the
+         * asking task's allowance covers it, `task`, only to a computer that
+         * also lists `secret-task-any-program`.
+         */
+        allowedBy: z.enum(["setting", "task"]).optional(),
+      }),
     ]),
   }),
   z.strictObject({
@@ -103,6 +149,11 @@ export const placedSecretUseAnswerSchema = z.union([
      * only to a computer listing `secret-task-yes-elsewhere`.
      */
     inPlace: z.literal(true).optional(),
+    /**
+     * Every secret it names is set to Always allowed, so it runs with no
+     * card, only to a computer listing `secret-always-allowed`.
+     */
+    allowedBy: z.literal("setting").optional(),
   }),
   z.strictObject({ ok: z.literal(true) }),
 ]);
@@ -113,7 +164,15 @@ export type PlacedSecretUseAnswer = z.infer<typeof placedSecretUseAnswerSchema>;
  * when an earlier ask already took them).
  */
 export const placedSecretTakeAnswerSchema = z.union([
-  z.strictObject({ values: z.record(z.string(), z.string()) }),
+  z.strictObject({
+    values: z.record(z.string(), z.string()),
+    /**
+     * The captain allowed it for its task on its card: bind it again in place
+     * and start it where it is (docs/secrets.md, "Allow for this task"), only
+     * to a computer listing `secret-first-run-in-place`.
+     */
+    inPlace: z.literal(true).optional(),
+  }),
   z.strictObject({ state: z.union([secretStateSchema, z.literal("taken")]) }),
 ]);
 export type PlacedSecretTakeAnswer = z.infer<typeof placedSecretTakeAnswerSchema>;
@@ -155,8 +214,44 @@ export const placedSecretAskInputSchema = z.discriminatedUnion("op", [
   z.strictObject({ op: z.literal("cancel"), id: z.string().min(1) }),
   /** Reads a task's ask by its id, from a computer whose home lists `secret-ask-status`. */
   z.strictObject({ op: z.literal("status"), id: z.string().min(1) }),
+  /**
+   * Hands a kept secret to one of the home's connections (docs/secrets.md,
+   * "Handing a kept secret to a connection"), by references and names, its
+   * status read and its withdrawal, from a computer whose home lists
+   * `secret-gives-elsewhere`; to a key field by its place, only while the
+   * home lists `secret-give-places`.
+   */
+  z.strictObject({
+    op: z.literal("give"),
+    id: z.string().min(1),
+    reason: z.string().min(1),
+    secret: z.string().min(1),
+    to: z.union([
+      z.strictObject({
+        connection: z.string().min(1),
+        variable: z.string().min(1),
+        runs: z.string().min(1).optional(),
+      }),
+      z.strictObject({
+        place: z.string().min(1),
+        name: z.string().min(1).optional(),
+        field: z.string().min(1).optional(),
+        with: z.record(z.string(), z.string()).optional(),
+      }),
+    ]),
+  }),
+  z.strictObject({ op: z.literal("give-status"), id: z.string().min(1) }),
+  z.strictObject({ op: z.literal("give-cancel"), id: z.string().min(1) }),
 ]);
 export type PlacedSecretAskInput = z.infer<typeof placedSecretAskInputSchema>;
+const placedSecretGiveStatusSchema = z.strictObject({
+  give: z.string(),
+  state: z.enum(["waiting", "given", "not-given", "failed", "changed", "withdrawn", "unknown"]),
+  secret: z.string().optional(),
+  place: z.string().optional(),
+  connection: z.string().optional(),
+  variable: z.string().optional(),
+});
 /**
  * What the home answers at once: the ask waiting for the captain, already
  * kept with its references, or unavailable with the home's words; whether
@@ -191,6 +286,19 @@ export const placedSecretAskAnswerSchema = z.union([
       ])
       .nullable(),
   }),
+  /** A give waiting or ended, or why none was asked, in the home's words. */
+  z.strictObject({
+    give: z.union([
+      placedSecretGiveStatusSchema,
+      z.strictObject({
+        give: z.string(),
+        state: z.literal("unavailable"),
+        refused: z.string(),
+        help: z.string(),
+      }),
+    ]),
+  }),
+  z.strictObject({ giveStatus: placedSecretGiveStatusSchema.nullable() }),
 ]);
 export type PlacedSecretAskAnswer = z.infer<typeof placedSecretAskAnswerSchema>;
 
@@ -200,7 +308,9 @@ export type PlacedSecretAskAnswer = z.infer<typeof placedSecretAskAnswerSchema>;
  * real path and digest, the interpreter its `#!` line names, the arguments as
  * the asker wrote them and the folder by its real path; or the file by its
  * real path and digest. The home shows it on its card and hands it back for
- * the run, and that computer checks every digest again before it runs.
+ * the run, and that computer checks every digest again before it runs. For a
+ * page, `place` names what that computer's browser keeps of the element, and
+ * the page's words cross with the key hidden.
  */
 const placedBringSourceSchema = z.union([
   z.strictObject({
@@ -211,6 +321,15 @@ const placedBringSourceSchema = z.union([
     folder: z.string().min(1),
   }),
   z.strictObject({ kind: z.literal("file"), file: boundSecretFileSchema }),
+  /** A key that task's own browser there shows and hides, only to a home listing `secret-bring-pages`. */
+  z.strictObject({
+    kind: z.literal("page"),
+    place: z.string().min(1).max(64),
+    site: z.string().min(1).max(512),
+    frame: z.string().min(1).max(512).optional(),
+    title: z.string().max(512),
+    beside: z.string().min(1).max(512),
+  }),
 ]);
 const placedBringReadsSchema = z.enum(["value", "lines", "env0", "json"]);
 

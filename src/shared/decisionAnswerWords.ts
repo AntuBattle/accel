@@ -1,8 +1,10 @@
+import type { RiskDimension } from "./cards";
 import type { DecisionLastAnswer } from "./decisions";
 import type { DecisionUseId } from "./decisionUses";
 import { formatList, formatNumber } from "./i18n/format";
 import * as m from "./i18n/messages.generated";
 import { workKindWord } from "./modelWhy";
+import { RISK_LABELS } from "./risk";
 
 /**
  * The Decisions row's last answer in words (docs/decision-models.md, "The
@@ -47,21 +49,55 @@ function tagWords(answers: readonly Answer[]): (string | null)[] {
 }
 
 /**
+ * The risk radar reading the model names for one direction, asked as
+ * `reading`, or `reading_<n>` in rows an earlier build kept.
+ */
+function readingWords(value: string): string | null {
+  const dimension = value.startsWith("ask-high-") ? value.slice("ask-high-".length) : "";
+  if (Object.hasOwn(RISK_LABELS, dimension))
+    return m.mergeReadingAskHigh({ dimension: RISK_LABELS[dimension as RiskDimension].label });
+  return options({
+    none: m.mergeReadingNone,
+    "merge-all-low": m.mergeReadingAllLow,
+    "merge-no-high": m.mergeReadingNoHigh,
+    "ask-any-high": m.mergeReadingAskAnyHigh,
+    "ask-not-all-low": m.mergeReadingAskNotAllLow,
+    unsure,
+  })(value);
+}
+
+/** What one direction's own words say about merging, asked as `words`. */
+const wordsWords = options({
+  permits: m.mergeWordsPermits,
+  "permits-bans-some": m.mergeWordsPermitsBansSome,
+  asks: m.mergeWordsAsks,
+  "bans-some": m.mergeWordsBansSome,
+  "bans-all": m.mergeWordsBansAll,
+  nothing: m.mergeWordsNothing,
+  unsure,
+});
+
+function mergeWords(answers: readonly Answer[]): (string | null)[] {
+  return answers.map(({ question, value }) => {
+    if (/^reading(_\d+)?$/.test(question)) return readingWords(value);
+    if (question === "words") return wordsWords(value);
+    if (question !== "merge") return null;
+    if (value === "none") return m.mergeDirectionNone();
+    if (value === "unsure") return m.mergeDirectionUnsure();
+    if (value.startsWith("merge:d:")) return m.mergeDirectionPermit({ id: value.slice(6) });
+    if (value.startsWith("ask:d:")) return m.mergeDirectionAsk({ id: value.slice(4) });
+    return null;
+  });
+}
+
+/**
  * Each use's questions, by the ids its own code asks them under and the
  * options they offer; `decisionAnswerWords.test.ts` holds every option of
  * every use's real questions to words.
  */
 const USE_ANSWERS: Record<DecisionUseId, (answers: readonly Answer[]) => (string | null)[]> = {
   kind: byQuestion({ kind: workKindWord }),
-  merge: byQuestion({
-    merge: (value) => {
-      if (value === "none") return m.mergeDirectionNone();
-      if (value === "unsure") return m.mergeDirectionUnsure();
-      if (value.startsWith("merge:d:")) return m.mergeDirectionPermit({ id: value.slice(6) });
-      if (value.startsWith("ask:d:")) return m.mergeDirectionAsk({ id: value.slice(4) });
-      return null;
-    },
-  }),
+  merge: mergeWords,
   "reply-checks": byQuestion({
     correction: options({
       review: m.settingsDecisionsAnswerProposeWorth,
@@ -81,6 +117,29 @@ const USE_ANSWERS: Record<DecisionUseId, (answers: readonly Answer[]) => (string
       usual: m.settingsDecisionsAnswerUsualPick,
       unsure,
     }),
+  }),
+  awake: byQuestion({
+    plugged: options({
+      keep: m.settingsDecisionsAnswerAwakeKeep,
+      sleep: m.settingsDecisionsAnswerAwakeSleep,
+      usual: m.settingsDecisionsAnswerAwakeUsual,
+      unsure,
+    }),
+    battery: options({
+      keep: m.settingsDecisionsAnswerAwakeKeep,
+      sleep: m.settingsDecisionsAnswerAwakeSleep,
+      usual: m.settingsDecisionsAnswerAwakeUsual,
+      unsure,
+    }),
+    clock: options({
+      yes: m.settingsDecisionsAnswerAwakeTimed,
+      no: m.settingsDecisionsAnswerAwakeAnyTime,
+      unsure,
+    }),
+    which: options(
+      { none: m.settingsDecisionsAnswerAwakeNone, unsure },
+      m.settingsDecisionsAnswerAwakeNamed,
+    ),
   }),
   reviewer: byQuestion({
     reviewer: options(
@@ -106,6 +165,17 @@ const USE_ANSWERS: Record<DecisionUseId, (answers: readonly Answer[]) => (string
       fails: m.settingsDecisionsAnswerSentencesLong,
       unclear: m.settingsDecisionsAnswerSentencesUnsure,
     }),
+    oriented: options({
+      passes: m.settingsDecisionsAnswerOrientedSays,
+      fails: m.settingsDecisionsAnswerOrientedUnsaid,
+      unclear: m.settingsDecisionsAnswerOrientedUnsure,
+    }),
+    "next-step": options({
+      passes: m.settingsDecisionsAnswerNextStepSays,
+      fails: m.settingsDecisionsAnswerNextStepUnsaid,
+      unclear: m.settingsDecisionsAnswerNextStepUnsure,
+    }),
+    // A last answer saved before INF-16227 replaced this reading still reads in words.
     "effect-stated": options({
       passes: m.settingsDecisionsAnswerOpeningSays,
       fails: m.settingsDecisionsAnswerOpeningUnsaid,

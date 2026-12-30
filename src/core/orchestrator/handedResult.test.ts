@@ -43,6 +43,8 @@ function fixture(deliverable: "answer" | "change" = "answer", reported = true) {
     taskDelivery: () => undefined,
     cards: {
       snapshot: () => cards,
+      values: () => cards.values(),
+      asking: { listOpen: () => cards.values() },
       retireTaskCards: (...args: unknown[]) => cardCloses.push(["retire", ...args]),
       // A close shows a note still waiting on its crewmate (INF-2533).
       releaseNotes: (taskId: string) => cardCloses.push(["release", taskId]),
@@ -130,7 +132,7 @@ describe("handed-on result completion", () => {
       title: "Screenshot found",
       actions: [{ id: "use", label: "Use it" }],
     } as Card;
-    expect(service.closeAnsweredTask(card, "use", "captain")).toBe(false);
+    expect(service.closeAnsweredTask(card, { how: "chose", action: "use" }, "captain")).toBe(false);
     expect(tasks.capture.resultHandoffOf("finder")).toBe(true);
     expect(cardCloses).toEqual([]);
     expect(await done.close("finder", { why: "answered" })).toMatchObject({ ok: true });
@@ -138,11 +140,16 @@ describe("handed-on result completion", () => {
     expect(cardCloses).toEqual(ANSWERED_CLOSE);
   });
 
-  it.each(["dismissed", "closed", "invented"])("does not count %s as a result choice", (action) => {
+  it.each([
+    { how: "chose", action: "dismissed" },
+    { how: "author-withdrawal", action: "closed" },
+    { how: "duplicate", action: "closed" },
+    { how: "chose", action: "invented" },
+  ] as const)("does not count $how $action as a result choice", (resolved) => {
     const { tasks, service } = fixture("change");
     service.closeAnsweredTask(
       { id: "card-finder-result", taskId: "finder", actions: [{ id: "use" }] } as Card,
-      action,
+      resolved,
       "captain",
     );
     expect(tasks.capture.resultHandoffOf("finder")).toBe(false);
@@ -157,7 +164,7 @@ describe("handed-on result completion", () => {
         continues: true,
         actions: [{ id: "allow" }],
       } as Card,
-      "allow",
+      { how: "chose", action: "allow" },
       "captain",
     );
     expect(tasks.capture.resultHandoffOf("finder")).toBe(false);

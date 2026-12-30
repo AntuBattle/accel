@@ -42,6 +42,7 @@ A card recommending for or against a change says beside its recommendation how s
 
 Ask for a prototype or a mock-up, and the card holds a preview you can try and adjust before anything is built.
 To compare, ask for several prototypes side by side, and name the model for each one if you like: "Show me two takes on the sign-up page, one from Claude and one from Codex."
+Any card can take the form you ask for: ask your first mate or a crewmate for a card that moves, responds to your clicks or follows a look you describe, and it builds the whole card that way.
 Your first mate also plans first on its own when an ask is unclear or touches several screens.
 
 ## A big feature
@@ -91,7 +92,7 @@ After your first finished round, the subject gets a panel with your goal and you
 "Make me a small game where a cat catches falling fish."
 
 Your first mate sets it up as a project of its own, on a card that leads with your ask and folds the suggested settings under one line until you press **Start**.
-It proposes keeping the project on this computer and letting finished work merge without asking.
+It proposes keeping the project on the computer where your first mate lives and letting finished work merge without asking.
 The crewmate builds it as a plain web page that opens with no install.
 It plays the game first, then brings a note with a picture and an **Open** button.
 

@@ -1,77 +1,4 @@
 ---
-source:
-  start:
-    "996347c04e756ac3"
-  "#what-you-can-turn-off":
-    "76b616b8e61f2914"
-  "#allow-only-some-kinds-of-remote-connection":
-    "7fd06f337df30086"
-  "#ask-the-person-before-another-device-drives-a-computer":
-    "afd182ab4ca0e4e3"
-  "#approval-modes-and-automatic-review":
-    "4f11fc809bc60c6f"
-  "#the-reviewers-rules":
-    "e5a1fb566fedc593"
-  "#run-your-organizations-hooks":
-    "6a85e0c743ffa3e0"
-  "#allow-only-some-mcp-servers":
-    "43eda37d3572713d"
-  "#the-addresses-of-infinitarys-own-mcp-connections":
-    "4c5abda72eb12768"
-  "#mcp-servers-on-this-computer":
-    "b192c7f15c4bcc97"
-  "#turn-off-skills-and-the-persons-own-resources":
-    "5fe18e9916fc6466"
-  "#limit-what-the-crews-browser-opens":
-    "4f28b2714f8f4613"
-  "#keep-sign-ins-to-your-organizations-accounts":
-    "e0c30b9396bd948f"
-  "#allow-runbooks-and-panels-only-from-places-you-choose":
-    "b9786bafc9b58378"
-  "#download-the-samples":
-    "08f91a2323145966"
-  "#where-the-policy-lives":
-    "02e77818291fbab3"
-  "#on-a-mac":
-    "645ff194b2de3ae1"
-  "#on-windows":
-    "c23dbab501f94316"
-  "#on-linux-or-as-a-file-on-any-computer":
-    "eaa7155044bb5e4b"
-  "#the-strictest-value-wins":
-    "1318ffac50392861"
-  "#serve-the-policy-from-your-own-address":
-    "ee0604c45b0b09a0"
-  "#what-the-address-answers":
-    "4d92d93e26ab946a"
-  "#how-each-computer-reads-it":
-    "191d5d4a4676b70b"
-  "#what-people-see-on-a-managed-computer":
-    "d2f56843eb094f5c"
-  "#what-the-keys-leave-out":
-    "cd605f70e0780c4b"
-  "#send-usage-errors-and-an-audit-log-to-your-collector":
-    "f8a79c67f5187092"
-  "#the-managed-settings-file":
-    "79c91f2078ffd095"
-  "#keep-the-collectors-token-out-of-the-file":
-    "3e2e6bce455f7caa"
-  "#what-arrives":
-    "89c997088b75a360"
-  "#the-audit-events":
-    "4fdab5b94a3bacad"
-  "#forward-audit-events-to-your-siem":
-    "abc321695ed3b305"
-  "#notice-a-computer-that-stops-reporting":
-    "bab1f76afa9a90de"
-  "#what-the-audit-log-leaves-out":
-    "b8c39dcd133b423f"
-  "#infinitary-is-its-own-harness":
-    "d9d106eb6360d399"
-  "#carry-over-a-claude-code-or-codex-policy":
-    "574e2da20251fd52"
-  "#what-claude-code-and-antigravity-still-enforce":
-    "906c4068edf75cdb"
 title: 조직에서 Infinitary 관리하기
 description: 관리자용. 관리하는 컴퓨터에서 선원들의 브라우저, 원격 접근, 진단, 각 사람의 사용량 보고를 Mac 프로파일, Windows 그룹 정책 또는 정책 파일로 끄고, 선원들의 브라우저가 여는 사이트와 로그인하는 계정을 제한하고, 다른 기기가 컴퓨터를 조작하기 전에 허용을 받도록 하고, 선원들이 스스로 하는 범위를 제한하고, 선원들의 각 동작 전에 자체 훅을 실행하고, 선원들이 닿는 MCP 서버, 읽는 스킬, 런북과 패널을 가져오는 곳을 제한하고, 사용량, 오류, 감사 로그를 자체 컬렉터로 보내요.
 ---
@@ -87,13 +14,16 @@ description: 관리자용. 관리하는 컴퓨터에서 선원들의 브라우�
 | 키 | `true`가 끄는 것 |
 | --- | --- |
 | `disableBrowser` | 선원들의 브라우저. 어떤 작업도 자체 브라우저로 웹 페이지를 열지 않고, 작업에 **브라우저** 탭이 없어요. 이미 열린 브라우저는 닫혀요. |
-| `disableRemoteAccess` | 다른 기기와 주고받는 모든 연결. 휴대폰, 태블릿, 다른 컴퓨터는 페어링하거나 연결할 수 없고, 내장 Tailscale, SSH 연결, 다른 컴퓨터에 둔 일등항해사의 사본, 휴대폰 알림이 멈춰요. 이 컴퓨터 자체의 창과 명령줄만 일등항해사에게 닿아요. |
-| `disableDiagnostics` | 진단. Infinitary는 이 컴퓨터와 페어링된 휴대폰에서 진단을 보관하지도 보내지도 않고, 설치 ID와 전송을 기다리는 이벤트를 잊어요. |
+| `disableRemoteAccess` | 다른 기기와 주고받는 모든 연결. 휴대폰, 태블릿, 다른 컴퓨터는 페어링하거나 연결할 수 없고, 내장 Tailscale, SSH 연결, 다른 컴퓨터에 둔 일등항해사의 사본, 휴대폰 알림이 멈춰요. 관리되는 컴퓨터 자체의 창과 명령줄만 일등항해사에게 닿아요. |
+| `disableDiagnostics` | 진단. Infinitary는 관리되는 컴퓨터와 페어링된 휴대폰에서 진단을 보관하지도 보내지도 않고, 설치 ID와 전송을 기다리는 이벤트를 잊어요. |
+| `disableCardSharing` | 카드를 링크로 공유하기. 어떤 카드도 **공유**를 제공하지 않고, 열린 링크는 복사하거나 끝낼 수 있도록 설정에 계속 나와요. |
 | `disableUsageConnection` | 그 사람이 직접 설정하는 사용량 보고. 설정에서 보고 연결을 추가하거나 편집할 수 없고, 이미 저장된 연결은 아무것도 보내지 않지만, **제거**는 계속 제공돼요. Claude Code 관리형 설정에 있는 회사의 보고 설정은 이 연결이 아니며 계속 보고해요. |
+| `disableSecretsWithoutAsking` | 보관한 비밀 정보의 **항상 허용**. 설정 → **비밀 정보**에서 이 선택이 꺼진 상태로 보이고, 비밀 정보 카드에 **항상 허용**이 나오지 않으며, 항상 허용인 모든 비밀 정보가 사용할 때마다 다시 물어봐요. 설정은 저장된 채로 남고, 정책이 풀리면 다시 적용돼요. |
 
 각 컴퓨터는 자기 정책을 읽어요.
 작업이 그 사람의 다른 컴퓨터에서 실행되면 두 컴퓨터의 정책 중 더 엄격한 쪽을 따르므로, 일등항해사가 있는 컴퓨터의 정책은 거기서 다른 곳으로 보내는 작업에도 적용돼요.
-진단과 사용량 보고 연결은 일등항해사가 있는 컴퓨터에서만 보내므로, `disableDiagnostics`와 `disableUsageConnection`은 그 컴퓨터에 적용돼요.
+진단, 사용량 보고 연결, 공유한 카드는 일등항해사가 있는 컴퓨터에서만 보내므로, `disableDiagnostics`, `disableUsageConnection`, `disableCardSharing`은 그 컴퓨터에 적용돼요.
+비밀 정보도 그 컴퓨터에서 모든 사용을 결정하므로, `disableSecretsWithoutAsking`은 그 컴퓨터에 적용돼요.
 
 키를 모르는 버전의 Infinitary는 그 키를 설정에 표시하고, 그 키에 대해서는 아무것도 끄지 않아요.
 
@@ -104,9 +34,9 @@ description: 관리자용. 관리하는 컴퓨터에서 선원들의 브라우�
 | 종류 | 허용하는 것 |
 | --- | --- |
 | `phones` | 휴대폰과 태블릿: 페어링, 연결, 컴퓨터에서 떨어진 휴대폰을 위한 내장 Tailscale, 휴대폰 알림. |
-| `computer-windows` | 다른 컴퓨터의 창에서 이 일등항해사를 조작하는 것, 그리고 이 컴퓨터의 창에서 다른 컴퓨터의 일등항해사를 조작하는 것. |
+| `computer-windows` | 다른 컴퓨터의 창에서 관리되는 컴퓨터의 일등항해사를 조작하는 것, 그리고 관리되는 컴퓨터의 창에서 다른 컴퓨터의 일등항해사를 조작하는 것. |
 | `work-computers` | 작업을 실행하는 다른 컴퓨터: 링크, 명령 또는 주소로 페어링하기, 주변 컴퓨터 찾기, 내장 Tailscale, 거기에 둔 일등항해사의 사본, 일등항해사 이어받기와 옮기기. |
-| `this-computer-users` | 이 컴퓨터에서 작업을 실행하는 다른 계정. 컴퓨터 자체의 루프백으로 연결하므로, 이 종류만으로는 네트워크에 아무것도 열지 않아요. |
+| `this-computer-users` | 관리되는 컴퓨터에서 작업을 실행하는 다른 계정. 컴퓨터 자체의 루프백으로 연결하므로, 이 종류만으로는 네트워크에 아무것도 열지 않아요. |
 
 ```json
 { "allowRemoteAccess": ["phones", "work-computers"] }
@@ -129,6 +59,7 @@ Windows에서 이 정책을 **사용 안 함**으로 설정하거나 줄 없이 
 - 다른 컴퓨터의 창, 또는 휴대폰이나 태블릿이 그곳에 있는 일등항해사를 조작하는 것
 
 그 사람은 그 컴퓨터의 Infinitary 창에서, **허용**과 **나중에**가 있는 시스템 알림에서, 또는 화면이 없는 컴퓨터에서는 터미널의 `work allow`와 `work end`로 답해요.
+화면이 없는 일등항해사를 창이나 휴대폰에서 제어하도록 허용하려면 일등항해사의 컴퓨터에 있는 터미널에서 `infinitary allow`를 실행하세요.
 선원들이 시작한 프로그램은 답할 수 없어요.
 허용은 요청한 기기를 밝히고 8시간 동안 유지되며, 그 사람이 설정이나 `work end`로 더 일찍 끝낼 수 있어요.
 업데이트는 매번 묻고, 그곳의 버전과 바뀔 버전을 밝혀요.
@@ -150,6 +81,8 @@ Windows에서 이 정책을 **사용 안 함**으로 설정하거나 줄 없이 
 파일 읽기, 그리고 선원 자신의 프로젝트 사본 안에서의 편집은 모든 모드에서 실행돼요.
 모드는 선원들이 쓰는 모든 모델에, 어느 제공자가 실행하든 똑같이 적용돼요.
 이 모드는 일등항해사가 직접 실행하는 모든 명령에도 적용돼요. **먼저 묻기**에서는 물어볼 카드가 없어서 그 명령이 모두 거절돼요.
+연동 호출과 GitHub 쓰기는 앱 자체의 동의 확인 안에서 모드를 따라요. 읽기는 모든 모드에서 실행되고, **자동 검토**에서는 이전의 허락으로 진행되기 전에 검토자가 변경이나 전송을 하나씩 확인하며, **먼저 묻기**에서는 각 변경이나 전송이 그 전용 카드에서 본인이 한 번 허락한 뒤에만 실행돼요.
+어느 모드에서든, 결과물을 내보내는 작업은 카드도 검토도 없이 GitHub의 자기 프로젝트에 계속 써요.
 
 어느 곳도 `allowedApprovalModes`를 설정하지 않은 동안에는 모든 모드가 허용되고 **전체 권한**이 기본값이에요.
 한 곳이라도 설정하면, 그 키를 설정한 모든 곳이 나열한 모드만 계속 허용돼요.
@@ -206,6 +139,9 @@ Windows에서 이 정책을 **사용 안 함**으로 설정하거나 줄 없이 
 ```
 
 각 이벤트에는 훅 그룹이 들어 있고, 각 그룹의 `matcher`는 모든 모델에서 그 그룹이 다루는 동작을 지정해요. 예를 들어 셸 명령에는 `Bash`, 편집과 새 파일에는 `Edit|Write`를 써요.
+모든 선원은 보고와 카드 같은 Infinitary 자체 도구를 `infinitary-task-axi report` 같은 셸 명령으로 호출하므로, `Bash` 훅도 이 호출을 받아요.
+모르는 명령을 거부하는 가드는 이 명령을 통과시켜야 해요.
+그렇지 않으면 선원이 보고할 수 없어요.
 Infinitary는 동작 전인 `PreToolUse`와 동작 후인 `PostToolUse`에서 `command` 훅을 실행해요. 다른 이벤트나 유형의 훅은 설정에 실행되지 않는 훅으로 표시돼요.
 훅은 Claude Code에서와 같은 방식으로 답해요. 동작 전에는 종료 코드 2나 `deny`가 동작을 멈추고, `ask`는 그 사람이 허용할 때까지 동작을 보류해요. 동작 후에는 종료 코드 2나 `block`이 결과를 실패로 처리해요.
 시작할 수 없거나 초 단위의 `timeout`(생략하면 60)을 넘겨 실행되는 훅은 동작을 멈추거나, 동작 후라면 그 결과를 실패로 처리해요.
@@ -275,12 +211,12 @@ Drive 없이 로그인한 Google 계정은 Gmail과 Calendar에만 닿고, 목�
 
 ### 이 컴퓨터의 MCP 서버 {#mcp-servers-on-this-computer}
 
-`restrictLoopbackMcp`를 `true`로 설정하면 이 컴퓨터의 MCP 서버는 `localhost`나 `127.0.0.1`과 1024부터 65535까지의 포트로 적은 주소(예: `http://localhost:3000/mcp`)로만 제한돼요.
-이 컴퓨터를 가리키는 다른 모든 주소 표기는 연결하기 전에 거부돼요. `[::1]`, 다른 `127.` 주소, `0.0.0.0`, 이 컴퓨터의 다른 이름, 포트가 없는 주소, 1024보다 낮은 포트가 그래요.
+`restrictLoopbackMcp`를 `true`로 설정하면 관리되는 컴퓨터의 MCP 서버는 `localhost`나 `127.0.0.1`과 1024부터 65535까지의 포트로 적은 주소(예: `http://localhost:3000/mcp`)로만 제한돼요.
+그 컴퓨터를 가리키는 다른 모든 주소 표기는 연결하기 전에 거부돼요. `[::1]`, 다른 `127.` 주소, `0.0.0.0`, 그 컴퓨터의 다른 이름, 포트가 없는 주소, 1024보다 낮은 포트가 그래요.
 그 사람이 서버를 제거하거나 키가 없어질 때까지, 이전에 그런 주소로 추가한 서버는 **제거**와 함께 목록에 남지만 시작되지 않고, 이미 실행 중인 서버는 멈춰요.
-서버가 지정한 이 컴퓨터의 로그인 페이지에도 같은 규칙이 적용돼요.
+서버가 지정한 그 컴퓨터의 로그인 페이지에도 같은 규칙이 적용돼요.
 Infinitary가 프로그램으로 시작하는 서버는 주소로 연결하지 않으므로 이 키와 상관없고, 그런 서버는 `allowedMcpServers`가 제한해요.
-로그인이 돌아오는 곳처럼 이 컴퓨터에서 Infinitary 자체가 연결을 받는 곳은 MCP 서버가 아니므로 그대로 유지돼요.
+로그인이 돌아오는 곳처럼 그 컴퓨터에서 Infinitary 자체가 연결을 받는 곳은 MCP 서버가 아니므로 그대로 유지돼요.
 
 ## 스킬과 그 사람의 리소스 끄기 {#turn-off-skills-and-the-persons-own-resources}
 
@@ -331,7 +267,7 @@ Chrome용으로 관리하는 목록을 그대로 붙여 넣을 수 있도록, �
 목록은 Chrome의 목록처럼 브라우저가 여는 페이지와 프레임을 판단해요. 페이지가 차단된 주소에서 불러오는 이미지나 스크립트는 그대로 불러와져요.
 여러 위치에서 차단 목록을 설정하면, 어느 위치든 나열한 주소는 모두 차단돼요.
 여러 위치에서 허용 목록을 설정하면, 모든 위치가 나열한 주소만 계속 허용되므로 각 위치에 같은 항목을 적으세요.
-허용 목록은 개발 서버나 작업이 제공하는 미리 보기처럼 이 컴퓨터 자체의 페이지도 브라우저가 열지 못하게 해요. 그런 페이지를 열려면 `localhost`와 `127.0.0.1`을 나열하세요.
+허용 목록은 개발 서버나 작업이 제공하는 미리 보기처럼 관리되는 컴퓨터 자체의 페이지도 브라우저가 열지 못하게 해요. 그런 페이지를 열려면 `localhost`와 `127.0.0.1`을 나열하세요.
 Chrome은 흔히 `*`로 된 `URLBlocklist`와 `URLAllowlist` 예외로 설정해요. 여기서는 차단 목록이 나열한 주소는 계속 차단되므로, 그 예외는 `browserAllowedUrls`에만 적고 `browserBlockedUrls`에는 `*`를 넣지 마세요.
 읽을 수 없는 위치가 있으면 선원들의 브라우저가 꺼져요.
 
@@ -453,6 +389,10 @@ Windows에서는 `C:\ProgramData\Infinitary`를 직접 만들고 일반 사용�
 키를 `false`로 설정한 곳이 다른 곳에서 끈 것을 다시 켜는 일은 없으므로, 설정을 풀려면 그 설정이 있는 모든 곳에서 삭제하는 수밖에 없어요.
 `allowedApprovalModes`는 그 키를 설정한 모든 곳이 나열한 모드만 계속 허용되고, `autoReview`는 모든 곳의 규칙을, `hooks`는 모든 곳의 훅을 합쳐요.
 
+Mac에서 컴퓨터 전체용 프로파일과 한 계정용 프로파일이 모두 설정하는 키만은 예외예요.
+macOS는 그 계정에 컴퓨터의 값만 남기고, 그 값이 더 느슨해도 목록을 합치지 않으므로 Infinitary는 계정의 값을 볼 수 없어요.
+더 엄격한 값은 컴퓨터의 프로파일에 넣으세요. 계정의 프로파일만 설정하는 키는 그 계정에 계속 적용돼요.
+
 정책은 있지만 전체를 읽을 수 없는 곳, 예를 들어 올바른 JSON이 아닌 파일이나 형식이 잘못된 값은 모든 부분을 끄고 **먼저 묻기**만 허용한 것으로 간주돼요.
 설정에서 그곳을 알려 주므로 어디를 고쳐야 할지 알 수 있어요.
 
@@ -508,6 +448,8 @@ printf '{"policy":"%s","signature":"%s"}' "$(base64 < policy.json | tr -d '\n')"
 설정 → **일반**에는 관리하는 컴퓨터에서만 **조직에서 설정함**이 표시되고, 설정한 키마다 한 줄씩 그 키가 온 위치와 함께 나타나요.
 그곳의 어떤 것도 앱에서 바꿀 수 없어요.
 읽을 수 없는 위치, 그리고 이 버전이 모르는 키나 값은 각각 자기 줄을 따로 가져요.
+읽을 수 없는 위치의 줄에는 10초 안에 응답이 없었거나 키의 값 형식이 잘못됐다는 식의 이유와 언제부터인지도 나와요.
+한 번 읽은 프로필이나 레지스트리 키가 10초 안에 응답하지 않으면, 마지막으로 읽은 내용이 최대 60초까지 적용되고, 언제부터 응답이 없는지와 그 내용이 언제까지 적용되는지를 알려 주는 줄이 나와요. 그 뒤에는 읽을 수 없는 위치로 다뤄요.
 
 <img class="picture-dark" src="/pictures/organization-policy-dark.webp" alt="설정의 일반에서 Infinitary 재설정과 공유 사이에 조직에서 설정함이 있는 화면. 작업 브라우저와 다른 기기에서의 연결이 모두 꺼짐이고, 구성 프로파일에서 설정됐어요." width="984" height="492" />
 <img class="picture-light" src="/pictures/organization-policy-light.webp" alt="설정의 일반에서 Infinitary 재설정과 공유 사이에 조직에서 설정함이 있는 화면. 작업 브라우저와 다른 기기에서의 연결이 모두 꺼짐이고, 구성 프로파일에서 설정됐어요." width="984" height="492" />
@@ -516,9 +458,13 @@ printf '{"policy":"%s","signature":"%s"}' "$(base64 < policy.json | tr -d '\n')"
   예전부터 보관된 웹사이트 로그인은 설정에 계속 표시되고, **제거**도 계속 제공돼요.
 - 원격 접근이 꺼져 있으면 설정 → **기기**에 조직이 이를 껐다고 표시되고, 페어링할 방법은 제공되지 않아요.
   페어링된 기기는 목록에 남고, 정책이 풀리면 다시 페어링하지 않고 다시 연결돼요.
-  그 사람의 iPhone이나 iPad에는 이 컴퓨터가 연락 닿지 않음으로 표시돼요.
+  그 사람의 iPhone이나 iPad에는 관리되는 컴퓨터가 연락 닿지 않음으로 표시돼요.
+  처음 실행할 때 일등항해사가 살 곳으로 **이 컴퓨터**만 나오고, 그 아래에 조직의 줄이 나와요([처음 실행하기](/ko/first-launch/#on-a-computer-your-organization-manages) 참고).
 - 일부 종류의 원격 연결만 허용되어 있으면 설정 → **기기**에 조직이 허용하는 종류가 표시되고, 그 종류만 추가할 수 있어요.
   페어링된 컴퓨터의 **일등항해사를 조작할 수 있음** 또는 **작업을 맡을 수 있음** 스위치는 그 종류가 빠져 있으면 꺼짐으로 표시되고, 이유로 조직이 표시돼요.
+  처음 실행할 때 그 종류로 쓸 수 있는 선택지만 나와요.
+  **이 컴퓨터**는 항상 나오고, **다른 컴퓨터**와 **이미 실행 중인 컴퓨터**는 `computer-windows`가 허용될 때만 나와요.
+  나중에 일등항해사를 옮길 수 있다는 줄은 `work-computers`가 허용될 때만 나와요.
 - 진단이 꺼져 있으면 설정 → **일반**의 해당 줄에 스위치 대신 **꺼짐**과 그것을 설정한 위치가 표시돼요.
 - 사용량 보고가 꺼져 있으면 설정 → **지능**의 해당 줄에도 같은 방식으로 **꺼짐**이 표시되고, 이미 저장된 연결에는 **제거**만 제공돼요.
 - 허용이 필수이면 해당 줄에 규칙이 표시되고, 유효한 허용이 하나씩 나열되며 옆에 **모든 허용 끝내기**가 있어요.
@@ -773,6 +719,12 @@ Infinitary가 모델을 실행할 때 거치는 프로그램 중 두 개는 자�
   Claude Code가 사람에게 맡기려고 멈춰 둔 동작은 카드에서 그 사람이 허락한 뒤에만 실행돼요.
   Claude Code 정책이 자동 모드를 강제하면 Claude 자체의 검토자가 각 동작을 판단하고, 내 `autoReview` 규칙은 그 검토자에게 `autoMode` 설정으로 전달되며, Infinitary의 검토자에게는 따로 묻지 않으므로 검토가 두 번 겹치지 않아요.
   설정 → **일반**에는 권한 우회를 끄는 Claude Code 정책이 표시되고, Claude 선원이 어떤 모드로 일하는지 알려 줘요.
+  샌드박스가 어떤 명령도 밖으로 내보내지 않으면(`allowUnsandboxedCommands`가 `false`) 선원의 명령이 Infinitary에 닿지 않으므로, Claude 선원은 Infinitary 자체 명령을 Infinitary의 도구 `mcp__infinitary__app_command`로 실행하고, 다른 명령은 모두 샌드박스 안에 그대로 남아요.
+  Infinitary는 모든 선원에게 그렇듯 이 명령을 샌드박스 밖의 자체 프로세스에서 실행하므로, 샌드박스의 네트워크 규칙과 파일 규칙은 이 명령에 적용되지 않아요.
+  선원들의 브라우저는 [브라우저 자체의 제한](#limit-what-the-crews-browser-opens) 안에서 페이지를 열고, 연동은 각 서비스에 닿으며, Infinitary는 카드 본문처럼 명령이 지정한 파일을 읽어요.
+  그곳에서 Infinitary는 샌드박스 밖에서 프로그램을 시작하게 하는 명령을 모두 거부해요.
+  훅은 이 호출을 그 도구의 이름으로 보고, Claude의 검토자는 Infinitary 자체 도구를 Infinitary에 맡기므로 Infinitary가 다른 모델의 동작을 확인하듯 각 호출을 확인해요.
+  정책이 자체 권한 규칙만 받아들이면(`allowManagedPermissionRulesOnly`) 이 호출도 Claude의 검토자가 판단하고, Infinitary의 검토자에게는 묻지 않아요.
 - **Antigravity**는 그 사람의 Google 계정과 Google 약관 아래에서 자체 에이전트 루프를 실행해요.
   모든 동작 전에 Infinitary에 묻고, Infinitary는 다른 모든 모델과 같은 확인으로, **자동 검토**에서는 자체 검토자를 써서 각각에 답해요.
   Antigravity가 스스로 거부한 동작은 계속 거부된 채로 남아요.

@@ -2,7 +2,11 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   ACCEPTED,
+  NEEDS_MAINTAINER,
+  NEEDS_REPRODUCE,
   NEEDS_TRIAGE,
+  PR_WELCOME,
+  RELEASED,
   REQUIRED,
   syncWaiting,
   WAITING,
@@ -121,7 +125,8 @@ describe("the triage mark", () => {
       },
     ],
     ["needs-info", issue(), { labels: ["bug", WAITING] }],
-    ["accepted", issue([NEEDS_TRIAGE, WAITING, "bug"]), { labels: ["bug", ACCEPTED] }],
+    // INF-17646: a welcomed bug judged high priority on new facts is the crew's once accepted.
+    ["accepted", issue([NEEDS_TRIAGE, WAITING, PR_WELCOME, "bug"]), { labels: ["bug", ACCEPTED] }],
     [
       "declined",
       issue([NEEDS_TRIAGE, "idea"]),
@@ -183,6 +188,120 @@ describe("the triage mark", () => {
         expect(untouched.writes(), who.login).toBe(0);
       }
     });
+
+  // Issue #161 was marked accepted, then got the declined reply for stopped
+  // work, and stayed labeled accepted once closed (docs/outside-intake.md,
+  // "When the work ends"). Bounded check: every set of the intake labels
+  // below, on an open or closed issue or pull request.
+  it("leaves a declined item closed and without accepted, whatever labels it carried", async () => {
+    const intakeLabels = [
+      NEEDS_TRIAGE,
+      WAITING,
+      ACCEPTED,
+      RELEASED,
+      PR_WELCOME,
+      "duplicate",
+      "idea",
+      "question",
+      "bug",
+      "from-app",
+    ];
+    const takenOff = new Set([NEEDS_TRIAGE, WAITING, ACCEPTED]);
+    for (let subset = 0; subset < 2 ** intakeLabels.length; subset++) {
+      const carried = intakeLabels.filter((_, at) => subset & (2 ** at));
+      for (const kind of [issue, pull])
+        for (const state of ["open", "closed"]) {
+          const item = { ...kind(carried), state };
+          const api = gitHub(item);
+          const what = `${item.pull_request ? "pull request" : "issue"} ${state} with [${carried.join(", ")}]`;
+          expect(
+            await applyMark({
+              github: api.github,
+              context: commented(item, maintainer, mark("declined")),
+              core,
+            }),
+            what,
+          ).toBe("declined");
+          expect([...api.labels].toSorted(), what).toEqual(
+            carried.filter((name) => !takenOff.has(name)).toSorted(),
+          );
+          expect(api.updates, what).toEqual(
+            state === "open"
+              ? [
+                  expect.objectContaining({
+                    state: "closed",
+                    ...(item.pull_request ? {} : { state_reason: "not_planned" }),
+                  }),
+                ]
+              : [],
+          );
+        }
+    }
+  });
+
+  // The captain's words on INF-18519: a rejection can be wrong, and an idea whose author clarifies
+  // is judged again, so its new answer has to open the issue the first one closed. Bounded check:
+  // every disposition on every state GitHub gives an issue or a pull request.
+  it("opens an issue closed as not planned again exactly when its new answer closes nothing", async () => {
+    const closes = new Set(["duplicate", "declined", "answered", "released"]);
+    const states: [string, string | null][] = [
+      ["open", null],
+      ["open", "reopened"],
+      ["closed", "not_planned"],
+      ["closed", "completed"],
+      ["closed", "duplicate"],
+      ["closed", null],
+    ];
+    const opened: string[] = [];
+    for (const disposition of Object.keys(DISPOSITIONS))
+      for (const kind of [issue, pull])
+        for (const [state, state_reason] of states) {
+          const item = { ...kind(["idea"]), state, state_reason };
+          if (disposition === (item.pull_request ? "pr-welcome" : "changes-requested")) continue;
+          const api = gitHub(item);
+          await applyMark({
+            github: api.github,
+            context: commented(item, maintainer, mark(disposition)),
+            core,
+          });
+          const what = `${disposition} on ${item.pull_request ? "a pull request" : "an issue"} ${state} as ${state_reason}`;
+          const states = api.updates.map((update) => update.state);
+          expect(states.includes("closed"), what).toBe(state === "open" && closes.has(disposition));
+          if (states.includes("open")) opened.push(what);
+        }
+    expect(opened.toSorted()).toEqual([
+      "accepted on an issue closed as not_planned",
+      "needs-info on an issue closed as not_planned",
+      "pr-welcome on an issue closed as not_planned",
+    ]);
+  });
+
+  // INF-15909's approved plan, part intake-send: every disposition takes both
+  // hand-off labels off. Bounded check: every disposition over every set of the
+  // two labels, on each kind of item the disposition applies to.
+  it("takes both hand-off labels off with every disposition", async () => {
+    for (const disposition of Object.keys(DISPOSITIONS))
+      for (const carried of [
+        [NEEDS_REPRODUCE],
+        [NEEDS_MAINTAINER],
+        [NEEDS_REPRODUCE, NEEDS_MAINTAINER],
+      ])
+        for (const kind of [issue, pull]) {
+          if (kind === issue && disposition === "changes-requested") continue;
+          if (kind === pull && disposition === "pr-welcome") continue;
+          const item = kind([NEEDS_TRIAGE, "bug", ...carried]);
+          const api = gitHub(item);
+          await applyMark({
+            github: api.github,
+            context: commented(item, maintainer, mark(disposition)),
+            core,
+          });
+          const what = `${disposition} on ${item.pull_request ? "a pull request" : "an issue"} with ${carried.join(" and ")}`;
+          expect(api.labels.has("bug"), what).toBe(true);
+          expect(api.labels.has(NEEDS_REPRODUCE), what).toBe(false);
+          expect(api.labels.has(NEEDS_MAINTAINER), what).toBe(false);
+        }
+  });
 
   it("closes a pull request with no reason, which GitHub keeps for issues", async () => {
     const api = gitHub(pull());
@@ -527,6 +646,8 @@ describe("the issue forms", () => {
       "bug.yml": ["bug", NEEDS_TRIAGE],
       "from-app.yml": [NEEDS_TRIAGE],
       "idea.yml": ["idea", NEEDS_TRIAGE],
+      // The registry answers its own reports, so this one never waits for triage.
+      "listing-report.yml": ["listing report"],
       "question.yml": ["question", NEEDS_TRIAGE],
     });
   });

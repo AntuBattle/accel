@@ -11,6 +11,7 @@ import {
   model,
   PROVIDER,
   placedWorldHooks,
+  stops,
   world,
 } from "../../../tests/helpers/placedWorld";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -250,6 +251,8 @@ describe("removing a computer that runs work", () => {
   function devicesOf(
     at: Awaited<ReturnType<typeof world>>,
     removeThere?: (device: DeviceView) => Promise<boolean>,
+    /** Runs once its work is home, just before it is taken off the list. */
+    broughtHome?: () => Promise<void>,
   ) {
     const home = at.home();
     const pushed: DeviceView[][] = [];
@@ -260,13 +263,17 @@ describe("removing a computer that runs work", () => {
       tasks: home.tasks,
       repos: home.repos,
       stopTasks: (deviceId) => home.supervisor.sessions.stopTasksOn(deviceId),
-      bringHome: (deviceId) => home.placed.bringHome(deviceId),
+      bringHome: async (deviceId) => {
+        await home.placed.bringHome(deviceId);
+        await broughtHome?.();
+      },
       ...(removeThere ? { removeThere } : {}),
       emit: (list) => pushed.push(list),
       onProblem: (line) => problems.push(typeof line === "string" ? line : englishOf(line)),
       now,
       bootedAt: () => 0,
     });
+    stops.push(() => computers.dispose());
     return { computers, pushed, problems };
   }
 
@@ -311,6 +318,20 @@ describe("removing a computer that runs work", () => {
     await expect.poll(() => existsSync(join(at.dataDir, "repos"))).toBe(false);
     expect(existsSync(work)).toBe(false);
     expect(existsSync(join(at.dataDir, "home.json"))).toBe(false);
+    // It heard it on its connection, so the home no longer listens for it.
+    await expect.poll(() => at.pairing().any()).toBe(false);
+  });
+
+  it("hears it was removed the next time it dials when its connection was lost as it was removed, with nothing else paired", async () => {
+    const { at, home } = await busyComputer();
+    const { computers } = devicesOf(at, undefined, () => home.drop());
+    await computers.remove(at.deviceId);
+    expect(at.pairing().list()).toEqual([]);
+    // Listening starts again only for what pairing still waits on.
+    await home.listen();
+    await expect
+      .poll(() => existsSync(join(at.dataDir, "home.json")), { timeout: 8_000 })
+      .toBe(false);
   });
 
   it("refuses connected removal without falsifying retirement, and retries successfully after work history is repaired", async () => {
@@ -659,12 +680,20 @@ describe("a closed task's files on a computer that runs work", () => {
           : answer;
       });
 
-    await home.placed.retireMoved(at.deviceId, "t-moved");
+    // The move it retires, as its record's `computer_move.at` names it on each try.
+    const moveAt = 1_797_600_000_000;
+    await home.placed.retireMoved(at.deviceId, "t-moved", moveAt);
     const closes = asked.mock.calls
       .filter(([, channel]) => channel === "inf:session:close")
       .map(([, , request]) => (request as unknown[])[0]);
+    // The task is still open, so the close keeps its kept jobs running there (INF-15290).
     expect(closes).toEqual([
-      { orderId: expect.stringMatching(/^move-close:t-moved:/), task: "t-moved", startedAt },
+      {
+        orderId: `move-close:t-moved:${moveAt}`,
+        task: "t-moved",
+        startedAt,
+        keeps: "keep",
+      },
     ]);
     expect(
       home.tasks

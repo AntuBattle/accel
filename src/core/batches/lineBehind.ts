@@ -1,20 +1,96 @@
-import type { BatchRecord } from "@shared/batches";
+import type { BatchChange, BatchRecord } from "@shared/batches";
 import type { MergeWait } from "../storage/taskRecordTypes";
 
 /**
+ * The task whose change a change in line goes right behind (docs/forge.md, "Batches of your
+ * own"): the task whose approved version it was built on (`after`), or, for a pull request
+ * stacked on another branch (`base` without `after`), the task whose change among `changes` has
+ * that branch. A stacked change whose branch is no such change's goes behind none: the combine
+ * judges whether that branch's work is in (INF-15989).
+ */
+export function goesBehind(
+  change: Pick<BatchChange, "taskId" | "after" | "base">,
+  changes: readonly Pick<BatchChange, "taskId" | "branch">[],
+): string | undefined {
+  if (change.after !== undefined) return change.after;
+  if (change.base === undefined) return undefined;
+  return changes.find((other) => other.taskId !== change.taskId && other.branch === change.base)
+    ?.taskId;
+}
+
+/** A moved member orders the line but cannot hold up its rebuilt change. */
+export function waitingOn(
+  change: BatchChange,
+  changes: readonly BatchChange[],
+  carried: ReadonlySet<string>,
+  closed: (id: string) => boolean,
+  heads: ReadonlyMap<string, string>,
+) {
+  const base = goesBehind(change, changes);
+  if (base !== undefined && !carried.has(base) && !closed(base)) return base;
+  return change.onBatch?.members.find(
+    (member) =>
+      member.taskId !== change.taskId &&
+      !carried.has(member.taskId) &&
+      heads.get(member.taskId) === member.head,
+  )?.taskId;
+}
+
+/**
+ * `line`, in the order a batch takes it (`carried`), less each change `out` names and each one
+ * that waits for a change left out.
+ */
+export function without(
+  line: readonly BatchChange[],
+  out: (change: BatchChange) => boolean,
+  closed: (taskId: string) => boolean,
+): BatchChange[] {
+  const heads = new Map(line.map((change) => [change.taskId, change.head]));
+  const going = new Set<string>();
+  return line.filter((change) => {
+    const goes = !out(change) && waitingOn(change, line, going, closed, heads) === undefined;
+    if (goes) going.add(change.taskId);
+    return goes;
+  });
+}
+
+/**
+ * The changes of `line`, in the order a batch takes it, that would not wait for `change` once it
+ * came back at a new version. A version `change` is told to rebuild on carries only these: one
+ * that waits for it, such as a change rebuilt over a part built on it, would leave each of the
+ * two waiting for the other.
+ */
+export function freeOf(
+  line: readonly BatchChange[],
+  change: BatchChange,
+  closed: (taskId: string) => boolean,
+): BatchChange[] {
+  // No version it comes back at is one a rebuilt change carries, so only `goesBehind` waits for it.
+  const back = { ...change, head: "" };
+  return without(
+    line.map((entry) => (entry.taskId === change.taskId ? back : entry)),
+    (entry) => entry === back,
+    closed,
+  );
+}
+
+/**
  * The task a change in line waits behind when no batch can carry that task's work: the
- * change is built on its approved version (`after`), and that task has no change in the line
- * or the open batch and has not closed. `via` names the changes in line between them, each
- * built on the next; `wait` is that task's own kept merge wait, where one stands.
+ * change, or a change in line it goes behind (`goesBehind`), is built on that task's approved
+ * version (`after`), and that task has no change in the line or the open batch, no batch merged
+ * its change, and it has not closed. `via` names the changes in line between them, each built on
+ * the next or stacked on its branch; `wait` is that task's own kept merge wait, where one stands.
  */
 export type LineBehind = { taskId: string; via?: string[]; wait?: MergeWait };
 
 /**
- * The task out of the line a change in line waits behind (`LineBehind`), walking its built-on
- * tasks through the line: `inTurn` holds a change until its built-on task's change is carried
- * or that task closed, so a built-on task with no change in the line or the open batch holds
- * it, and every change built on it, until that task's change comes back. Undefined while the
- * walk reaches a closed task, the open batch, or a loop (`lineLoops` names that).
+ * The task out of the line a change in line waits behind (`LineBehind`), walking the tasks it
+ * goes behind (`goesBehind`) through the line: `inTurn` holds a change until that task's change
+ * is carried or that task closed, so a built-on task with no change in the line or the open batch holds
+ * it, and every change behind it, until that task's change comes back. Undefined while the
+ * walk reaches a closed task, the open batch, a task a batch merged, or a loop (`lineLoops`
+ * names that). A merged task's receipt stands until its kept merge reads it and closes the task
+ * (INF-14929): that close releases the change, so the task is not out of the line meanwhile.
  */
 export function lineBehind(
   record: BatchRecord,
@@ -24,11 +100,14 @@ export function lineBehind(
   const via: string[] = [];
   const seen = new Set([taskId]);
   for (let at = record.line.find((entry) => entry.taskId === taskId); at; ) {
-    const base = at.after;
+    const base = goesBehind(at, record.line);
     if (base === undefined || seen.has(base) || closed(base)) return undefined;
     if (record.open?.members.some((member) => member.taskId === base)) return undefined;
     const next = record.line.find((entry) => entry.taskId === base);
-    if (!next) return { taskId: base, ...(via.length ? { via } : {}) };
+    if (!next) {
+      if (record.receipts.some((receipt) => receipt.taskId === base)) return undefined;
+      return { taskId: base, ...(via.length ? { via } : {}) };
+    }
     via.push(base);
     seen.add(base);
     at = next;
@@ -66,6 +145,8 @@ const BEHIND_WAIT_WORDS: Record<MergeWait, string> = {
   // i18n-exempt: a batch check's status words are served to models, which read English.
   refused: "its merge was refused",
   // i18n-exempt: a batch check's status words are served to models, which read English.
+  "open-work": "it waits on other work to close first",
+  // i18n-exempt: a batch check's status words are served to models, which read English.
   guidance: "its crewmate has not yet answered the captain's newer words",
   // i18n-exempt: a batch check's status words are served to models, which read English.
   queue: "its own batch place is being read",
@@ -75,6 +156,12 @@ const BEHIND_WAIT_WORDS: Record<MergeWait, string> = {
   "host-removed": "the host removed it from its merge queue",
   // i18n-exempt: a batch check's status words are served to models, which read English.
   questions: "its review's questions wait on the captain",
+  // i18n-exempt: a batch check's status words are served to models, which read English.
+  decisions: "its crewmate's open question or a wait on the captain holds it",
+  // i18n-exempt: a batch check's status words are served to models, which read English.
+  continuation: "its task waits for its scheduled continuation",
+  // i18n-exempt: a batch check's status words are served to models, which read English.
+  allowance: "its task waits for the plan's allowance",
 };
 
 /**

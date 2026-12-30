@@ -26,7 +26,7 @@ Do not add a second store of website sign-ins: each computer's signed-in sites l
 - The page itself: the host's effects only ([`../src/main/host/taskBrowser.ts`](../src/main/host/taskBrowser.ts), behind `HostTaskBrowser` in [`../src/core/host.ts`](../src/core/host.ts)); the core keeps every decision.
 - Shared facts and words: [`../src/shared/taskBrowser.ts`](../src/shared/taskBrowser.ts) (the browser fact schema, `UNKNOWN_OUTCOME_WORDS`).
 - Crewmate: the `infinitary-browser-axi` command and one instruction line, granted where the browser binds (`CrewToolHooks.taskCommandHooks`, [`../src/core/orchestrator/crewToolHooks.ts`](../src/core/orchestrator/crewToolHooks.ts)); `emit_card`'s `browser_button`, `browser_page` and `browser_handoff`.
-- Captain: the task card's Browser tab ([`../src/renderer/src/cards/TaskBrowserView.tsx`](../src/renderer/src/cards/TaskBrowserView.tsx)) and Signed-in sites in Settings -> Secrets or Website sign-ins in Settings -> General where the Secrets tab is not offered ([`../src/renderer/src/settings/WebsiteSignInsSection.tsx`](../src/renderer/src/settings/WebsiteSignInsSection.tsx)).
+- Captain: the task card's Browser tab ([`../src/renderer/src/cards/TaskBrowserView.tsx`](../src/renderer/src/cards/TaskBrowserView.tsx)) and Signed-in sites in Settings -> Secrets on every window ([`../src/renderer/src/settings/WebsiteSignInsSection.tsx`](../src/renderer/src/settings/WebsiteSignInsSection.tsx)).
 
 ## Operations and lifecycle
 
@@ -43,6 +43,10 @@ Do not add a second store of website sign-ins: each computer's signed-in sites l
 ## Authority
 
 - Connection guard: every request a page makes is checked before it leaves, and every connection off loopback goes through the browser's own guard, which resolves the name itself, refuses it unless every address is public or the name is on the captain's private sites list, and connects to the address it checked.
+- The guard's connections to this computer's own servers are held by a helper process,
+  `LocalDials` ([`../src/core/browser/localDials.ts`](../src/core/browser/localDials.ts)),
+  so a stop of every process on a dev server's port ends the helper and never the app;
+  the next connection starts another.
 - The guard answers only its own browser; a private network or plain http the captain did not list, another server on the computer the crewmate did not open, a file or an app scheme is refused and named in the next answer.
 - A page's own top-level move to a server on the computer, such as a sign-in's return to a program, goes through, and then only a page at that server reaches it again, except a live socket in Google Chrome or Edge, which the guard lets through from any page (`decidePageRequest`, [`../docs/task-browser.md`](../docs/task-browser.md), "Where a page may go").
 - Captain handoff: only the captain's Take control and Return control move control (`TaskBrowsers.takeControl`, `TaskBrowsers.returnControl`); nothing else does - not a click on the page, a sign-in, a redirect, Hide, a card closing or a timer.
@@ -87,6 +91,7 @@ Do not add a second store of website sign-ins: each computer's signed-in sites l
 ## Checks
 
 - The `taskBrowsers.*.test.ts` files beside the owner, over one stand-in host ([`../tests/helpers/taskBrowserStandIn.ts`](../tests/helpers/taskBrowserStandIn.ts)): reading and lifecycle ([`reading`](../src/core/browser/taskBrowsers.reading.test.ts)), the captain's view and second pages ([`view`](../src/core/browser/taskBrowsers.view.test.ts)), control, help and form resend ([`handoff`](../src/core/browser/taskBrowsers.handoff.test.ts)), signed-in pages and signed-in sites ([`signIns`](../src/core/browser/taskBrowsers.signIns.test.ts)), input actions, files and downloads ([`actions`](../src/core/browser/taskBrowsers.actions.test.ts)), and what Point at reads of a page ([`places`](../src/core/browser/taskBrowsers.places.test.ts)).
+- [`../src/core/browser/localDials.integration.test.ts`](../src/core/browser/localDials.integration.test.ts): the helper that holds the guard's connections to this computer's own servers.
 - [`../src/core/browser/connectionGuard.test.ts`](../src/core/browser/connectionGuard.test.ts), [`../src/core/browser/destinations.test.ts`](../src/core/browser/destinations.test.ts), [`../src/core/browser/addresses.test.ts`](../src/core/browser/addresses.test.ts): where a page may go.
 - [`../src/core/browser/webSignIns.test.ts`](../src/core/browser/webSignIns.test.ts): the list of signed-in sites: one entry per site with its rule and no cookie or page storage, a copy from before deleted unread, and a failure mark bound to its entry.
 - [`../src/core/orchestrator/cardActions.browser.test.ts`](../src/core/orchestrator/cardActions.browser.test.ts), [`../src/core/orchestrator/wakes.test.ts`](../src/core/orchestrator/wakes.test.ts), [`../src/core/pi/cardTool.test.ts`](../src/core/pi/cardTool.test.ts) and [`../src/core/core.boot.test.ts`](../src/core/core.boot.test.ts): requests, wakes, card parameters and the gate.

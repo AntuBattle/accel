@@ -12,6 +12,12 @@ export type ThreadCoverage = {
   joined: Map<string, number>;
   tied: Set<string>;
   requests: { taskId: string; requestId: string }[];
+  /**
+   * The cards whose choice filed work of this thread, set when there are any:
+   * raised again on another task, such a card takes its work to that task's
+   * thread with no write to a task held here.
+   */
+  anchors?: Set<string>;
 };
 
 /**
@@ -136,6 +142,7 @@ export class AskThreads {
     // A task whose origin continues another card's or report's thread waits
     // here until that task is reached; it never joins through a link alone.
     const anchored = new Map<string, string>();
+    const anchors = new Set<string>();
     const queue: { id: string; inherit: boolean }[] = attached.map((id) => ({
       id,
       inherit: false,
@@ -153,6 +160,7 @@ export class AskThreads {
           if (origin && !(origin.kind === "asked" && asked.has(origin.askId))) {
             const anchor = this.anchorOf(origin);
             if (!anchor) continue;
+            if (origin.kind === "card") anchors.add(origin.cardId);
             if (!found.has(anchor)) {
               anchored.set(id, anchor);
               continue;
@@ -194,7 +202,14 @@ export class AskThreads {
       found.set(entry.taskId, record);
       tied.add(entry.taskId);
     }
-    return { work: [...found.values()], acted, joined, tied, requests };
+    return {
+      work: [...found.values()],
+      acted,
+      joined,
+      tied,
+      requests,
+      ...(anchors.size > 0 ? { anchors } : {}),
+    };
   }
 
   /**
@@ -285,14 +300,15 @@ export class AskThreads {
       ].filter((id) => !projection.originEvents.has(id));
       for (const [id, events] of this.writer.events.originEventsOf(inherited))
         projection.originEvents.set(id, events);
+      // Asked only of a task that holds an origin (`ownOrigin` in taskOrigin.ts).
+      this.writer.store.primeHostRaised(
+        inherited.filter((id) => projection.originEvents.get(id)?.length),
+      );
       const records = ids.flatMap((id) => this.writer.store.coverageFields(id) ?? []);
       const unwalked = records.filter((record) => !projection.workAfter.has(record.id));
       const walked = unwalked.map((record) => record.id);
-      const linking = walked.filter((id) => !projection.linksTo.has(id));
-      for (const [id, links] of this.writer.links.listToEach(linking))
-        projection.linksTo.set(id, links);
+      this.writer.links.prime(walked);
       const children = this.writer.store.childIdsOf(walked);
-      const replaced = this.writer.links.listFromEach(walked, "replaced-by");
       const naming = this.writer.references.namingEach(
         unwalked.map((record) => ({ id: record.id, key: record.key || null })),
       );
@@ -305,7 +321,7 @@ export class AskThreads {
           id,
           nextWork({
             children: children.get(id) ?? [],
-            replaced: (replaced.get(id) ?? []).map((link) => link.toId),
+            replaced: this.writer.links.listFrom(id, "replaced-by").map((link) => link.toId),
             basis: of("basis"),
             retries: of("retry-of"),
             branches: of("branch-source"),
@@ -341,8 +357,7 @@ export class AskThreads {
    * continues no thread either.
    */
   private anchorOf(origin: ThreadOrigin): string | undefined {
-    if (origin.kind === "card")
-      return this.writer.events.latestTaskForRef("card_raised", origin.cardId);
+    if (origin.kind === "card") return this.writer.cardRaisedOn(origin.cardId);
     if (origin.kind === "report") return origin.taskId;
     return undefined;
   }
@@ -389,6 +404,6 @@ export class AskThreads {
 
   /** The other attempt a stronger-model move names, on the side `side` records. */
   private escalations(id: string, side: "escalated_to" | "escalated_from"): string[] {
-    return this.writer.events.escalationRefs(id, side);
+    return this.writer.escalationRefs(id, side);
   }
 }

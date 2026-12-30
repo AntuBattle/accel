@@ -20,6 +20,10 @@ For Arch or Omarchy, use the Arch package recipe; for NixOS, use the Nix recipe.
 On other x64 or ARM64 Linux systems, download the **AppImage**, allow it to run as a program in its file properties, then open it.
 An AppImage cannot let your computer confirm it is you, so your crew's uses of secrets can be allowed there only from a phone, Mac or Windows PC that approves them; the .deb, .rpm and Arch packages confirm you on the computer itself.
 
+On Linux with systemd, Infinitary runs your crew's programs in a group of their own, at a lower processor priority than your desktop and under a memory limit that leaves room for the app and your desktop.
+When their programs reach that limit, your computer slows them, and stops one only if that fails; the crewmate whose program it was hears about it and decides what to do.
+Without systemd, such as in a container, there is no such limit, and when memory runs out your computer stops one of your crew's programs before Infinitary.
+
 ## On Windows
 
 Infinitary for Windows is experimental.
@@ -36,10 +40,12 @@ Please keep Smart App Control on and wait for the signed build.
 The installer installs Infinitary for you alone, adds it to the Start menu and opens it.
 If your PC has no Git for Windows, Infinitary offers to install it at its first launch, since your crew needs it.
 
+Infinitary keeps your crew's commands under a memory limit that leaves room for the app and your desktop.
+When a command asks for more memory past that limit, Windows refuses it, and the command may fail with an out-of-memory error instead of filling your PC's memory; the crewmate whose command it was hears about it and decides what to do.
+
 ## On iPhone and iPad
 
 Get Infinitary for iPhone and iPad on the [App Store](https://apps.apple.com/app/infinitary/id6838484382).
-To try new versions early, [email help@getinfinitary.com to join TestFlight](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
 See [iPhone and iPad](/iphone-and-ipad/) for how to join your computer.
 
 ## What you need
@@ -55,12 +61,17 @@ See [iPhone and iPad](/iphone-and-ipad/) for how to join your computer.
 ## Your first launch
 
 1. Open Infinitary.
-   The window welcomes you and shows a button for each provider.
-2. Pick your provider and sign in the way it asks: in your browser, with a code, or with a key you paste.
-3. When a subscription can answer, the message box opens and your first mate is ready.
+   Your first mate welcomes you and asks where it should live.
+2. Choose **This computer** to keep your first mate on the computer you are using.
+   A button appears for each provider.
+3. Pick your provider and sign in the way it asks: in your browser, with a code, or with a key you paste.
+4. When a subscription can answer, the message box opens and your first mate is ready.
 
 Set up your first mate on a computer that stays on as much as possible.
 Your other devices need your first mate awake.
+To have it live on another computer that stays on, choose **Another computer** instead.
+If your first mate already runs on another computer, choose **One already running** to control it from the computer you are using.
+See [First launch](/first-launch/) for each choice.
 
 To update or remove Infinitary later, see [Update and remove Infinitary](/update-and-remove/).
 If something does not work, see [Get help](/get-help/).

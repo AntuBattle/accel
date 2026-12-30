@@ -1,0 +1,13 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "numbered-picture-options",
+      "reason": "Upstream's card links are left out of Accel, so nobody sees this change here."
+    },
+    {
+      "id": "shared-card-stray-tap",
+      "reason": "Upstream's card links are left out of Accel, so nobody sees this change here."
+    }
+  ]
+}

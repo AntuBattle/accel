@@ -1,4 +1,5 @@
 import type { DropTaskReview, TaskLifecycleOp } from "@shared/cards";
+import { type ReportSecretPlace, reportSecretPlaceSchema } from "@shared/hiddenSecrets";
 import * as m from "@shared/i18n/messages.generated";
 import { isSafeCardHref } from "@shared/linkify";
 import type { FrameTheme } from "@shared/plugins/frameDocument";
@@ -14,6 +15,10 @@ import { presentTask } from "@shared/taskWaiting";
 import { taskWaitStatus } from "@shared/taskWaits";
 import { RIGOR_LABELS } from "@shared/vocabulary";
 import { type ComponentProps, type RefObject, useEffect, useMemo, useRef, useState } from "react";
+import { bringForwardHeld } from "../app/bringForwardHeld";
+import { usePrivateVersion } from "../app/PrivateText";
+import { drawsSecretBars, secretDrawn, secretState, showSecret } from "../app/privateOnScreen";
+import { PRIVATE_WORDS } from "../app/privateWords";
 import { focusPanelCard } from "../app/shellCommands";
 import type { RecordView } from "../app/stack";
 import { useShellStore } from "../app/store";
@@ -22,11 +27,12 @@ import { useProjectFact } from "../character/crew/useCrewBoard";
 import { ResponseCard } from "../design/cards/ResponseCard";
 import { RecordCell, TaskFactRows, TaskFactStrip, useMinute } from "../design/core/TaskFacts";
 import { TaskResourceUse } from "../design/core/TaskResourceUse";
+import { MacPrompt } from "../devices/MacPrompt";
 import { recordTemplate } from "../plugins/builtin";
 import { BUILTIN_PLUGIN_ID } from "../plugins/builtin/manifest";
 import { FrameMount } from "../plugins/frames/FrameMount";
 import { windowGesture } from "../plugins/frames/frameActivation";
-import { whenFrameHoldsFocus } from "../plugins/frames/frameFocus";
+import { whenFrameHeld } from "../plugins/frames/frameFocus";
 import { pluginHost } from "../plugins/host";
 import {
   knowledgeOpenSchema,
@@ -38,6 +44,7 @@ import { CardRefusedLink } from "./CardRefusedLink";
 import { closeCardFindFrom } from "./cardFind";
 import { recordOpenSections, recordReadingPlaceId, useCardReadingPlace } from "./cardReadingPlace";
 import type { HtmlCardBody } from "./PrototypeBody";
+import { privateSitesNow } from "./privateSitesView";
 import { RecordCost } from "./RecordCost";
 import { RecordAttention, RecordDelivered, RecordGoal, RecordRelations } from "./RecordHead";
 import { RecordModelValue, RecordTierValue } from "./RecordModelMenu";
@@ -57,11 +64,12 @@ export const RECORD_CARD_KIND = "task-record";
 /**
  * The record body's declared actions: a Cards row link (FI3-579 piece 1),
  * and where the window has knowledge a Knowledge used row (docs/knowledge.md,
- * "Knowledge used on a task"). Its buttons are the host's bar (FI3-565 piece
+ * "Knowledge used on a task"), and a hidden secret of a saved report
+ * (docs/private-details.md, "Hidden secrets"). Its buttons are the host's bar (FI3-565 piece
  * 4), never the body's; the task keys it writes are links the bridge draws
  * (FI3-1271).
  */
-const BODY_ACTIONS: readonly string[] = ["open-card", "record-sections"];
+const BODY_ACTIONS: readonly string[] = ["open-card", "record-sections", "show-secret"];
 const KNOWLEDGE_BODY_ACTIONS: readonly string[] = [...BODY_ACTIONS, "open-knowledge"];
 /** Full intrinsic document height; ResponseCard owns the only scroll surface. */
 const MAX_BODY_HEIGHT = Number.POSITIVE_INFINITY;
@@ -126,18 +134,28 @@ function deliveryWordsOf(detail: TaskDetail): string {
   ].join(" · ");
 }
 
-/** The key of the task `id` is part of, as its own record says it; undefined until read. */
-function useParentKey(id: string | null): string | undefined {
+/**
+ * The key of the task this one is part of. A home from before records carried
+ * it (`task-parent-key.md`) has it only in that task's own record, which is
+ * read for it then; undefined until read.
+ */
+function useParentKey(detail: Pick<TaskDetail, "parentId" | "parentKey"> | null) {
+  const id = detail?.parentId ?? null;
+  const carried = detail?.parentKey;
+  const unread = carried === undefined ? id : null;
   const [parent, setParent] = useState<{ id: string; key: string }>();
   useEffect(() => {
-    if (!id) return;
+    if (!unread) return;
     return appReadExecutor().subscribe(
       "tasks.detail",
-      { id },
-      { onValue: (value) => setParent({ id, key: (value as TaskDetail).key }), onError: () => {} },
+      { id: unread },
+      {
+        onValue: (value) => setParent({ id: unread, key: (value as TaskDetail).key }),
+        onError: () => {},
+      },
     );
-  }, [id]);
-  return parent && parent.id === id ? parent.key : undefined;
+  }, [unread]);
+  return carried ?? (parent && parent.id === id ? parent.key : undefined);
 }
 
 /**
@@ -170,6 +188,47 @@ function useBodyOutOfSight(
   return outOf === taskId;
 }
 
+const secretPlace = ({ event, field, start }: ReportSecretPlace) => `${event}:${field}:${start}`;
+
+/**
+ * What the record's page draws for the secrets its saved reports hide: the words of their bars, the values a press
+ * showed and the bars whose value is gone; null in a paired browser, which draws the marks as they are. It counts a shown one as drawn, so Esc hides it first.
+ */
+function useRecordSecrets(taskId: string, detail: TaskDetail | null, drawn: boolean) {
+  const version = usePrivateVersion();
+  const language = useShellStore((s) => s.language);
+  const marks = detail?.hiddenInReports;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the states and words are read as of `version` and `language`
+  const secrets = useMemo(() => {
+    const shown: Record<string, string> = {};
+    const gone: string[] = [];
+    for (const mark of marks ?? []) {
+      const { event, field, start } = mark;
+      const now = secretState({ taskId, ask: { event, field, start } });
+      if (now.state === "shown") shown[secretPlace(mark)] = now.value;
+      else if (now.state === "gone") gone.push(secretPlace(mark));
+    }
+    return {
+      shown,
+      gone,
+      words: {
+        point: {
+          secret: PRIVATE_WORDS.secretPoint("secret"),
+          key: PRIVATE_WORDS.secretPoint("key"),
+        },
+        focus: {
+          secret: PRIVATE_WORDS.secretFocus("secret"),
+          key: PRIVATE_WORDS.secretFocus("key"),
+        },
+        gone: PRIVATE_WORDS.secretGone(),
+      },
+    };
+  }, [taskId, marks, version, language]);
+  const showing = drawn && Object.keys(secrets.shown).length > 0;
+  useEffect(() => (showing ? secretDrawn() : undefined), [showing]);
+  return drawsSecretBars() ? secrets : null;
+}
+
 /** A shell-held task view on the shared surface, with host lifecycle controls. */
 export function RecordCard({
   taskId,
@@ -187,7 +246,9 @@ export function RecordCard({
 }) {
   const active = useStageRole() === "shown";
   const [detail, setDetail] = useState<TaskDetail | null>(null);
-  const [unreadable, setUnreadable] = useState(false);
+  /** How many times the record's read failed since it last answered. */
+  const [failures, setFailures] = useState(0);
+  const [bodyFailed, setBodyFailed] = useState(false);
   const [frameDrawn, setFrameDrawn] = useState(false);
   const modelName = useModelNames();
   const knowledge = useKnowledgeHere();
@@ -195,14 +256,18 @@ export function RecordCard({
 
   useEffect(() => {
     setDetail(null);
-    setUnreadable(false);
+    setFailures(0);
+    setBodyFailed(false);
     setFrameDrawn(false);
     return appReadExecutor().subscribe(
       "tasks.detail",
       { id: taskId },
       {
-        onValue: (value) => setDetail(value as TaskDetail),
-        onError: () => setUnreadable(true),
+        onValue: (value) => {
+          setDetail(value as TaskDetail);
+          setFailures(0);
+        },
+        onError: () => setFailures((n) => n + 1),
       },
     );
   }, [taskId]);
@@ -213,7 +278,7 @@ export function RecordCard({
   }, [active, taskId, detail?.filing, detail?.filingNew]);
 
   // The task keys its body writes link to their tasks, its own key aside (FI3-1271).
-  const parentKey = useParentKey(detail?.parentId ?? null);
+  const parentKey = useParentKey(detail);
   const words = useMemo(() => recordWords(detail, parentKey), [detail, parentKey]);
   const links = useTaskLinks(words, taskId);
 
@@ -236,16 +301,23 @@ export function RecordCard({
   // alone; the frame stays mounted, unseen.
   const ownView = view === "files" || view === "timeline";
   const ownDrawn = ownView && detail !== null;
+  // A record that could not be read says so once, in its header, with the way
+  // to read it again: the frame's own read fails beside it and says the same,
+  // so the frame stays mounted, unseen, until the record is read.
+  const unread = detail === null && failures > 0;
   const loaded =
-    (detail !== null && (frameDrawn || ownDrawn || (factsDrawn && bodyBelow))) || unreadable;
+    (detail !== null && (frameDrawn || ownDrawn || (factsDrawn && bodyBelow))) ||
+    failures > 0 ||
+    bodyFailed;
   useEffect(() => {
     if (loaded) onDrawn();
   }, [loaded, onDrawn]);
 
   const detailRef = useRef(detail);
   detailRef.current = detail;
-  // Show the card is a pointing gesture: the host brings the task's decision
-  // card forward (`focusCard`) and writes nothing.
+  // Show the card brings the task's decision card forward (`focusCard`), which
+  // writes nothing; a card away for its critique or advice comes forward through
+  // inf:cards:show, which releases its hold and ends the send-away in the record.
   const showCard = async () => {
     const current = detailRef.current;
     if (!current) return;
@@ -254,17 +326,28 @@ export function RecordCard({
     const shell = useShellStore.getState();
     const { waitingCardId } = presentTask(fresh, shell.cards);
     if (waitingCardId) shell.focusCard(waitingCardId);
+    else if (fresh.awayCardId) await bringForwardHeld(fresh.awayCardId);
   };
   // A Cards row link: an open card is focused where it is; a closed one is
   // brought forward through the shared show-card door as the read-only past
   // card. Only a card the task's own record lists, so a frame cannot ask for
-  // any other. Nothing is written.
+  // any other. Only the task's card away for its critique or advice writes: it
+  // comes forward through inf:cards:show, which releases its hold and ends the
+  // send-away in the record.
   const openCard = async (id: string, value: unknown) => {
     if (id === "open-knowledge") {
       // A Knowledge used row: that revision in the Knowledge browser's
       // inspector. It reads; the record and the use stay as they were.
       const entry = knowledgeOpenSchema.safeParse(value);
       if (entry.success) openKnowledgeEntry(entry.data, focusPanelCard);
+      return;
+    }
+    if (id === "show-secret") {
+      // Only a mark the record itself lists, which the home reads again to answer.
+      const ask = reportSecretPlaceSchema.safeParse(value);
+      const marks = detailRef.current?.hiddenInReports ?? [];
+      if (ask.success && marks.some((mark) => secretPlace(mark) === secretPlace(ask.data)))
+        void showSecret({ taskId, ask: ask.data });
       return;
     }
     if (id === "record-sections") {
@@ -288,7 +371,10 @@ export function RecordCard({
   const openListedCard = async (cardId: string) => {
     const listed = detailRef.current?.cards.find((card) => card.id === cardId);
     if (!listed) return;
-    if (listed.state === "open") useShellStore.getState().focusCard(cardId);
+    // A card away for its critique or advice is open but off the stack: it comes forward now.
+    if (listed.state === "open" && detailRef.current?.awayCardId === cardId)
+      await bringForwardHeld(cardId);
+    else if (listed.state === "open") useShellStore.getState().focusCard(cardId);
     else await window.infinitary.cards.showPast(cardId).catch(() => {});
   };
   const [optimisticStart, setOptimisticStart] = useState(false);
@@ -322,6 +408,11 @@ export function RecordCard({
     if (detail?.startAttempt || detail?.status === "active") setOptimisticStart(false);
   }, [detail]);
 
+  // The core decides whether Done closes the task, on the answer note's own button.
+  const answerNoteId = shown?.answerNoteId;
+  const doneCloses = useShellStore(
+    (s) => s.cards.find((card) => card.id === answerNoteId)?.noteDone?.closesTask === true,
+  );
   const minute = useMinute();
   const [clock, setClock] = useState(() => Date.now());
   useEffect(() => {
@@ -333,7 +424,6 @@ export function RecordCard({
     const timer = setInterval(() => setClock(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [shown?.startAttempt?.phase, shown?.activity, shown?.answerNoteId]);
-  const meta = shown ? shown.key : unreadable ? m.cardRecordUnreadable() : "";
   const start = useMemo(() => (shown ? recordStartOf(shown, clock) : null), [shown, clock]);
   // The crew summary's projection of the same read, so both say the same.
   const facts = useMemo(() => {
@@ -349,7 +439,7 @@ export function RecordCard({
   const [refusedState, setRefusedState] = useState<{ taskId: string; href: string } | null>(null);
   const refusedLink = refusedState?.taskId === taskId ? refusedState.href : null;
   const openLink = (href: string) => {
-    if (!isSafeCardHref(href)) {
+    if (!isSafeCardHref(href, privateSitesNow())) {
       setRefusedState({ taskId, href });
       return;
     }
@@ -366,7 +456,11 @@ export function RecordCard({
   // Read once per record: the frame takes its open rows at birth and reports
   // changes back; the shown tab follows the record's stack entry.
   const openAtBirth = useMemo(() => recordOpenSections.get(taskId) ?? [], [taskId]);
-  const frameState = useMemo(() => ({ openSections: openAtBirth, view }), [openAtBirth, view]);
+  const secrets = useRecordSecrets(taskId, detail, view === "activity");
+  const frameState = useMemo(
+    () => ({ openSections: openAtBirth, view, secrets }),
+    [openAtBirth, view, secrets],
+  );
   const [wordsOpen, setWordsOpen] = useState(() => openAtBirth.includes(WORDS_SECTION));
   useEffect(() => {
     setWordsOpen((recordOpenSections.get(taskId) ?? []).includes(WORDS_SECTION));
@@ -388,6 +482,7 @@ export function RecordCard({
   // A parent that never runs leaves out the facts of a run: Now, Delivery,
   // Runs on and Use; Spend stays (INF-6805's plan, run_facts: hidden).
   const quiet = shown ? partsDoTheWork(shown) : false;
+  const bodyUnseen = ownView || unread;
   return (
     <ResponseCard
       bodyRef={bodyRef}
@@ -403,7 +498,8 @@ export function RecordCard({
           reading={facts?.status ?? null}
           startInFlight={start?.inFlight ?? false}
           pillTone={shown ? recordPillToneOf(shown) : "neutral"}
-          taskKey={meta || null}
+          failures={failures}
+          taskKey={shown?.key ?? null}
           keyLink={shown?.key ? <RecordTaskKey task={shown} /> : undefined}
           title={facts?.title ?? ""}
           pin={
@@ -435,8 +531,10 @@ export function RecordCard({
           <RecordPaneFooter
             bar={recordBarOf(shown)}
             effects={shown.dropEffects ?? null}
+            questions={shown.openQuestions}
             taskId={taskId}
             taskKey={shown.key}
+            doneCloses={doneCloses}
             revision={shown}
             notice={start?.notice ?? undefined}
             onRun={runOp}
@@ -463,6 +561,15 @@ export function RecordCard({
                   },
                 }
               : {})}
+            {...(shown.effortSwitch
+              ? {
+                  effortSwitch: {
+                    view: shown.effortSwitch,
+                    keep: () => window.infinitary.task.switchEffort(taskId, null),
+                    changeNow: () => window.infinitary.task.switchEffort(taskId, "now"),
+                  },
+                }
+              : {})}
           />
         )
       }
@@ -475,6 +582,7 @@ export function RecordCard({
             one More row. Cards and Activity are the frame's alone. */}
         {view === "info" && facts && shown && (
           <div className="fm-record-facts" style={{ marginBottom: "var(--space-3)" }}>
+            <MacPrompt key={taskId} task={shown} />
             <RecordAttention detail={shown} onOpenChange={openLink} />
             <TaskFactRows
               facts={quiet ? { ...facts, now: null } : facts}
@@ -559,7 +667,7 @@ export function RecordCard({
           />
         )}
         {view === "timeline" && shown?.time && (
-          <TaskTimelineView time={shown.time} stops={shown.timeStops} />
+          <TaskTimelineView time={shown.splitTime ?? shown.time} stops={shown.timeStops} />
         )}
         {/* The body frame reaches past the card's edges by the room its rows'
             hover tint takes, and pads it back (record.html), so the rows'
@@ -568,20 +676,21 @@ export function RecordCard({
         <div
           ref={recordBody}
           data-record-body=""
-          // Unseen on Files and Timeline, the frame takes no focus, Tab stop or word cursor.
-          inert={ownView}
-          aria-hidden={ownView || undefined}
+          // Unseen on Files and Timeline, and while the record is unread, the frame takes no
+          // focus, Tab stop or word cursor.
+          inert={bodyUnseen}
+          aria-hidden={bodyUnseen || undefined}
           style={{
             margin: `0 -${RECORD_ROW_BLEED_PX}px`,
             // On Files and Timeline the frame keeps its place in the record, unseen, so Info,
             // Cards and Activity come back without drawing it again.
-            ...(ownView ? { height: 0, overflow: "hidden" } : {}),
+            ...(bodyUnseen ? { height: 0, overflow: "hidden" } : {}),
           }}
         >
           <FrameMount
             key={`${taskId}:${knowledge ? "knowledge" : ""}`}
             onMountError={() => {
-              setUnreadable(true);
+              setBodyFailed(true);
               onDrawn();
             }}
             title={m.cardRecordBodyTitle()}
@@ -597,7 +706,7 @@ export function RecordCard({
               // first, as one in a card's body does, and only while the page
               // holds focus (../plugins/frames/frameFocus); otherwise it does nothing.
               onEscape: () =>
-                whenFrameHoldsFocus(
+                whenFrameHeld(
                   () => recordBody.current?.querySelector("iframe") ?? null,
                   () => void closeCardFindFrom(recordBody.current),
                 ),
@@ -606,7 +715,7 @@ export function RecordCard({
               onImage: (index, pictures, frame) => {
                 const set = recordProofPictures(detailRef.current?.liveValidation, index, pictures);
                 if (set)
-                  whenFrameHoldsFocus(
+                  whenFrameHeld(
                     () => frame ?? null,
                     () => onPicture?.(set, frame ?? null, detailRef.current?.title),
                   );
@@ -618,7 +727,7 @@ export function RecordCard({
                   windowGesture(),
                 );
                 if (set)
-                  whenFrameHoldsFocus(
+                  whenFrameHeld(
                     () => frame ?? null,
                     () => onPicture?.(set, frame ?? null, detailRef.current?.title),
                   );
@@ -633,7 +742,7 @@ export function RecordCard({
                     admitted: true,
                   });
                 // Opening a task takes the stage: only the captain's own click or Enter.
-                if (point.gesture === "open") whenFrameHoldsFocus(() => frame ?? null, run);
+                if (point.gesture === "open") whenFrameHeld(() => frame ?? null, run);
                 else run();
               },
             }}

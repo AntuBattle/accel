@@ -21,12 +21,7 @@ abstract class RevealingJourney : Journey() {
      * screen's contents. Something arriving later, such as an answer, is looked for again until `timeout`.
      */
     protected fun reveal(why: String, vararg selectors: BySelector, timeout: Long = WAIT_MS): UiObject2 {
-        val deadline = SystemClock.uptimeMillis() + timeout
-        while (true) {
-            revealOrNull(selectors.toList())?.let { return it }
-            if (SystemClock.uptimeMillis() >= deadline) break
-            SystemClock.sleep(POLL_MS)
-        }
+        CardNodes.readUntil(timeout) { revealOrNull(selectors.toList()) }?.let { return it }
         throw AssertionError("Never showed on the card: $why\n${dump()}")
     }
 
@@ -42,24 +37,25 @@ abstract class RevealingJourney : Journey() {
         return null
     }
 
-    /**
-     * Scrolls the shown card half its height, true when the words on it moved. The drag runs slowly down the card's own
-     * edge, outside its body: Chromium sets a range input to wherever a touch lands, and a quick drag would fling.
-     */
+    /** Scrolls the shown card half its height, true when the words on it moved. */
     protected fun scrollCard(direction: Direction): Boolean {
         val column = shownColumn() ?: return false
         val bounds = column.visibleBounds
         val before = shownWords(column)
-        val x = bounds.left + dp(6)
         val low = bounds.top + bounds.height() * 3 / 4
         val high = bounds.top + bounds.height() / 4
-        if (direction == Direction.DOWN) device.swipe(x, low, x, high, SCROLL_STEPS) else device.swipe(x, high, x, low, SCROLL_STEPS)
-        device.waitForIdle()
-        // A swipe that moved nothing sends no accessibility event, so waitForIdle returns at the lift, while the row's pager
-        // still settles the swipe's leftover fling (34 to 51 ms measured): a press in that window goes to the pager, which
-        // drags it along its own axis and leaves the card where it was. The next swipe starts after that settle.
-        SystemClock.sleep(SETTLE_MS)
+        if (direction == Direction.DOWN) dragCard(bounds, low, high) else dragCard(bounds, high, low)
         return shownWords(shownColumn() ?: return false) != before
+    }
+
+    /**
+     * Drags the shown card from one height to another, slowly down its own edge, outside its body: Chromium sets a range
+     * input to wherever a touch lands, and a quick drag would fling.
+     */
+    protected fun dragCard(card: Rect, from: Int, to: Int) {
+        val x = card.left + dp(6)
+        device.swipe(x, from, x, to, SCROLL_STEPS)
+        CardNodes.awaitSettled()
     }
 
     protected fun shownWords(column: UiObject2): List<String> = runCatching {
@@ -96,7 +92,6 @@ abstract class RevealingJourney : Journey() {
     protected companion object {
         const val POLL_MS = 250L
         const val SCROLL_STEPS = 60
-        const val SETTLE_MS = 200L
         const val MOST_SCROLLS = 16
         val ANY_WORDS: Pattern = Pattern.compile("(?s).+")
     }

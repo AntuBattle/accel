@@ -1,31 +1,4 @@
 ---
-source:
-  start:
-    "5750201927aca9d7"
-  "#a-change-to-a-project":
-    "89232d6daceb8748"
-  "#a-question-answered":
-    "874d102d02fd1a48"
-  "#a-plan-before-building":
-    "5e49c9f051684600"
-  "#a-big-feature":
-    "b864ab7dc685cd26"
-  "#research":
-    "906ba319089d713f"
-  "#a-schedule":
-    "09b345b0f338b280"
-  "#a-panel":
-    "77e772fef5b107b7"
-  "#a-subject-learned-across-days":
-    "7c1f1eb180129934"
-  "#a-small-project-for-fun":
-    "6bc246a97c6ec24d"
-  "#a-look-at-a-computer-under-strain":
-    "902958c7348accca"
-  "#a-job-kept-running":
-    "cc1604b082ef3e64"
-  "#the-guidance-behind-these":
-    "a6e9cc2942dd41b9"
 title: O que você pode pedir
 description: Os tipos de pedido que seu imediato e sua tripulação assumem, com um exemplo de cada e o que volta para você.
 ---
@@ -69,6 +42,7 @@ Um cartão que recomenda a favor ou contra uma mudança diz ao lado da recomenda
 
 Peça um protótipo ou um esboço, e o cartão traz uma prévia que você pode experimentar e ajustar antes de qualquer coisa ser construída.
 Para comparar, peça vários protótipos lado a lado e, se quiser, diga o modelo de cada um: “Me mostre duas versões da página de cadastro, uma do Claude e outra do Codex.”
+Qualquer cartão pode ter a forma que você pedir: peça ao seu imediato ou a um tripulante um cartão que se mova, responda aos seus cliques ou siga a aparência que você descrever, e ele monta o cartão inteiro assim.
 Seu imediato também planeja primeiro por conta própria quando um pedido não está claro ou mexe em várias telas.
 
 ## Uma funcionalidade grande {#a-big-feature}
@@ -118,7 +92,7 @@ Depois da sua primeira rodada concluída, o assunto ganha um painel com sua meta
 “Faça um joguinho em que um gato pega peixes caindo.”
 
 Seu imediato o monta como um projeto próprio, em um cartão que coloca o seu pedido em destaque e recolhe as configurações sugeridas em uma linha até você pressionar **Iniciar**.
-Ele propõe manter o projeto neste computador e deixar o trabalho terminado ser mesclado sem perguntar.
+Ele propõe manter o projeto no computador onde seu imediato mora e deixar o trabalho terminado ser mesclado sem perguntar.
 O tripulante o constrói como uma página da web simples, que abre sem instalar nada.
 Ele joga o jogo primeiro e depois traz uma nota com uma imagem e um botão **Abrir**.
 

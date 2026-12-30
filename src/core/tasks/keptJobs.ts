@@ -7,13 +7,16 @@ import { keptRoot } from "./taskStops";
 
 /**
  * The home's record of the jobs the captain asked to keep running, which a
- * merged or answered close left running (docs/leftover-programs.md, "A job
+ * merged or answered close left running, or a still-open task's move off a
+ * computer left running until its own close (docs/leftover-programs.md, "A job
  * the captain asked to keep"; INF-4381's approved plan, direction A): one
  * entry per job, naming the computer and account it runs as, its label,
  * the commands that check and remove it, its kept folder, the task that
  * set it up and when it was kept. Saved in `jobs.json` in the kept folder
  * beside the task folders, readable only by the user, so neither a close
- * nor retention's purge of a task removes it. Its one writer.
+ * nor retention's purge of a task removes it. Its one writer while a first
+ * mate runs: a hand-over of this computer's work, and its undo, write the
+ * file while none does (`handOverKeptJobs`, `src/core/homeMove/handOver.ts`).
  */
 
 export const KEPT_JOBS_FILE = "jobs.json";
@@ -33,6 +36,12 @@ export const keptJobSchema = z.object({
   checked: keptCheckSchema.optional(),
   /** How its last remove went when it did not finish, which keeps it listed. */
   removeFailed: keptRemoveFailedSchema.optional(),
+  /**
+   * Kept when its task left that computer while still open, as a move off it
+   * does: the task's own close decides it as it decides the keeps the task
+   * holds then (`untilClose`, `settle`).
+   */
+  untilClose: z.literal(true).optional(),
 });
 export type KeptJob = z.infer<typeof keptJobSchema>;
 
@@ -41,10 +50,11 @@ const keptJobsFileSchema = z.object({ jobs: z.array(keptJobSchema) });
 export class KeptJobs {
   private readonly listeners = new Set<() => void>();
   /**
-   * The file as last read or written. This class is the file's one writer,
-   * so after the first read every answer comes from memory: a synchronous
-   * read here waits on the disk on the core's main thread, and a busy disk
-   * once stalled it for seconds on this file, absent as it usually is.
+   * The file as last read or written. This class is the file's one writer
+   * while a first mate runs, and a hand-over ends before one opens it, so
+   * after the first read every answer comes from memory: a synchronous read
+   * here waits on the disk on the core's main thread, and a busy disk once
+   * stalled it for seconds on this file, absent as it usually is.
    */
   private jobs: KeptJob[] | undefined;
 
@@ -62,11 +72,12 @@ export class KeptJobs {
   /**
    * Records the jobs one close kept. A close order answered again carries
    * the same jobs, so a job already recorded on that computer, by its kept
-   * folder, is not recorded twice.
+   * folder, is not recorded twice. `untilClose` when the task is still open
+   * and its own close decides them.
    */
   record(
     jobs: NonNullable<LeftoversReport["kept"]>,
-    from: { computer: string | null; task: string; key: string },
+    from: { computer: string | null; task: string; key: string; untilClose?: true },
   ): KeptJob[] {
     if (jobs.length === 0) return [];
     const known = this.list();
@@ -87,6 +98,7 @@ export class KeptJobs {
           task: from.task,
           key: from.key,
           at,
+          ...(from.untilClose ? { untilClose: true as const } : {}),
         }),
       );
     if (added.length === 0) return [];
@@ -114,11 +126,58 @@ export class KeptJobs {
     return next;
   }
 
+  /** The task's jobs whose keeping its own close still decides, oldest first. */
+  untilClose(task: string): KeptJob[] {
+    return this.list().filter((job) => job.task === task && job.untilClose);
+  }
+
+  /**
+   * A task's close decided these jobs `untilClose` kept, matched by computer
+   * and kept folder: they stay as any kept job does, or, handed `to` the
+   * task that carries its work on, wait for that task's close instead. Only
+   * these: a job a close order's answer recorded while that decision ran
+   * waits for the next decision (`LeftoverPrograms.decideKept`).
+   */
+  settle(decided: readonly KeptJob[], to?: { task: string; key: string }): void {
+    const jobs = this.list();
+    const read = (job: KeptJob) =>
+      job.untilClose === true &&
+      decided.some((one) => one.computer === job.computer && one.folder === job.folder);
+    if (!jobs.some(read)) return;
+    this.write(
+      jobs.map((job) => {
+        if (!read(job)) return job;
+        if (to) return { ...job, task: to.task, key: to.key };
+        const { untilClose: _decided, ...kept } = job;
+        return kept;
+      }),
+    );
+  }
+
   /** Takes the job on that computer with that kept folder off the record, once its remove ran or the captain forgot it. */
   forget(computer: string | null, folder: string): void {
     const jobs = this.list();
     const kept = jobs.filter((job) => !(job.computer === computer && job.folder === folder));
     if (kept.length !== jobs.length) this.write(kept);
+  }
+
+  /**
+   * At a move's stop, before the record's last files cross: the jobs this
+   * computer runs itself run on it still once it is a computer of the new
+   * home, so they are named under the entry it made for itself there
+   * (docs/leftover-programs.md, "A first mate's move").
+   */
+  leave(movedId: string): void {
+    const jobs = this.list();
+    const next = withComputer(jobs, null, movedId);
+    if (next !== jobs) this.write(next);
+  }
+
+  /** A move that did not finish: the jobs `leave` named under that entry are this computer's own again. */
+  stay(movedId: string): void {
+    const jobs = this.list();
+    const next = withComputer(jobs, movedId, null);
+    if (next !== jobs) this.write(next);
   }
 
   /** Hears each write of the record, after it lands; returns the stop function. */
@@ -131,7 +190,7 @@ export class KeptJobs {
     const dir = join(this.file, "..");
     mkdirSync(dir, { recursive: true, mode: 0o700 });
     const next = `${this.file}.next`;
-    writeFileSync(next, `${JSON.stringify({ jobs })}\n`, { mode: 0o600 });
+    writeFileSync(next, keptJobsText(jobs), { mode: 0o600 });
     chmodSync(next, 0o600);
     renameSync(next, this.file);
     this.jobs = jobs;
@@ -139,7 +198,22 @@ export class KeptJobs {
   }
 }
 
-function readKeptJobs(file: string): KeptJob[] {
+/** The record's file as `KeptJobs` writes it. */
+export function keptJobsText(jobs: readonly KeptJob[]): string {
+  return `${JSON.stringify({ jobs })}\n`;
+}
+
+/**
+ * The jobs with each one on computer `from` named on `to` instead, the rest
+ * as they were; answers the same list when none ran on `from`.
+ */
+export function withComputer(jobs: KeptJob[], from: string | null, to: string | null): KeptJob[] {
+  if (!jobs.some((job) => job.computer === from)) return jobs;
+  return jobs.map((job) => (job.computer === from ? { ...job, computer: to } : job));
+}
+
+/** The record's jobs in `file`, oldest first; a missing or unreadable file holds none. */
+export function readKeptJobs(file: string): KeptJob[] {
   let text: string;
   try {
     text = readFileSync(file, "utf8");
@@ -154,7 +228,12 @@ function readKeptJobs(file: string): KeptJob[] {
   }
 }
 
-/** The home's record beside its task folders (`crewmatesDir`): `<userData>/kept/jobs.json`. */
+/** The home's record's file beside its task folders (`crewmatesDir`): `<userData>/kept/jobs.json`. */
+export function keptJobsFile(tasksDir: string): string {
+  return join(keptRoot(tasksDir), KEPT_JOBS_FILE);
+}
+
+/** The home's record beside its task folders (`crewmatesDir`). */
 export function keptJobsAt(tasksDir: string, now?: () => number): KeptJobs {
-  return new KeptJobs(join(keptRoot(tasksDir), KEPT_JOBS_FILE), now);
+  return new KeptJobs(keptJobsFile(tasksDir), now);
 }

@@ -12,6 +12,7 @@ import {
   dropAskOf,
   moveContextOf,
   STARTED_BACKLOG_TEXT,
+  stopSentenceOf,
 } from "./boardMoves";
 import { type BoardLane, boardLaneOf } from "./boardTiles";
 
@@ -139,22 +140,6 @@ describe("the task board's moves", () => {
     }
   });
 
-  // A blocked step's card is held down, so no tile goes into or out of its column.
-  it("refuses every move into or out of Waiting on other work, Drop task included", () => {
-    const step = task({
-      requiredAction: { cardId: "card-1", state: "blocked", result: "" },
-      flags: { blocked: true, held: false, needsYou: false, ready: false },
-    });
-    expect(lane(step)).toBe("waitingOnWork");
-    for (const target of ["backlog", "queued", "working"] as const) {
-      expect(move(step, target).kind, target).toBe("refused");
-    }
-    expect(move(step, "waitingOnWork").kind).toBe("none");
-    expect(move(backlog, "waitingOnWork").kind).toBe("refused");
-    // taskMovesOf gives an open step no move at all, Drop task included.
-    expect(move(step, "drop").kind).toBe("refused");
-  });
-
   // INF-2062: the captain moves a started task back to the backlog, and Start picks it up again.
   it("moves started work to Backlog at once, keeping its work, and asks before starting it again", () => {
     expect(move(working, "backlog")).toEqual({
@@ -230,6 +215,18 @@ describe("the task board's moves", () => {
       sentence: `${dropConfirmLead("FI3-12")} Its part FI3-13 stays planned.`,
       review: { parts: ["FI3-13"], waiting: [], underway: [] },
     });
+  });
+
+  it("names the cards still asking before a drop, on work started or not", () => {
+    const questions = [{ id: "card-1", title: "Make the charts public?" }];
+    const named =
+      ' Its card "Make the charts public?" still waits for your answer and goes away with it.';
+    expect(dropAskOf("FI3-12", { parts: [], waiting: [], underway: [] }, questions)).toMatchObject({
+      sentence: `Drop FI3-12? It won't start, and there is no unfinished work to keep. Its record stays.${named}`,
+    });
+    expect(stopSentenceOf("FI3-12", questions)).toBe(
+      `Drop FI3-12? It ends the task and keeps a copy of its unfinished work.${named}`,
+    );
   });
 
   it("never picks up Done or Dropped tiles", () => {
