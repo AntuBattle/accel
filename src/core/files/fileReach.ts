@@ -11,7 +11,7 @@ import {
   fileOrders,
 } from "@shared/files";
 import { PHONE_DOOR_FOLDER } from "@shared/phoneLink";
-import { USER_DATA_FOLDERS } from "@shared/userDataFolders";
+import { INFINITARY_USER_DATA_FOLDERS, USER_DATA_FOLDERS } from "@shared/userDataFolders";
 import type { HostChildSpawner } from "../host";
 import { hostPlatform } from "../platform";
 import { sha256OfFile } from "../tasks/handoverFiles";
@@ -90,13 +90,15 @@ const WORK_SECRET_PLACES = [
 const SIGN_IN_FILE_NAMES = new Set([".credentials.json"]);
 
 /**
- * The app's data folders, which sit side by side: both flavors of every
+ * The app data folders, which sit side by side: both flavors of every
  * spelling, the older ones the one-time move leaves in place included
- * (docs/saved-data-compatibility.md, "The one-time move").
+ * (docs/saved-data-compatibility.md, "The one-time move"), and of
+ * Infinitary, which installs beside this app with its own sign-ins.
  */
-const APP_FOLDER_NAMES = Object.values(USER_DATA_FOLDERS).flatMap((flavors) =>
-  Object.values(flavors),
-);
+const APP_FOLDER_NAMES = [
+  ...Object.values(USER_DATA_FOLDERS),
+  INFINITARY_USER_DATA_FOLDERS,
+].flatMap((flavors) => Object.values(flavors));
 
 /**
  * A user's private folders, which another macOS user on the same computer
@@ -111,9 +113,9 @@ export function privateFolders(home: string): string[] {
 }
 
 /**
- * The places the files command never reads on this computer: the app's own
- * sign-ins and keys, in its data folder of either flavor and in the folder
- * it runs work from, Pi's own folder, and the system's saved passwords.
+ * The places the files command never reads on this computer: the sign-ins
+ * and keys in every app data folder (`APP_FOLDER_NAMES`) and in the folder
+ * the app runs work from, Pi's own folder, and the system's saved passwords.
  * `userData` is the app's data folder here; `workDir`, the folder it runs
  * work from when it is not `userData/work`.
  */

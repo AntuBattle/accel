@@ -36,6 +36,16 @@ export const USER_DATA_FOLDERS: Readonly<Record<Spelling, Readonly<Record<BuildF
     inf: { release: RELEASE_USER_DATA_FOLDER, dev: DEV_USER_DATA_FOLDER },
   };
 
+/**
+ * Infinitary's own folders. It installs beside Accel (accel/README.md), so a
+ * guard over the sign-ins on a computer covers them too. They are no
+ * spelling's above: Accel never opens, moves or stops Infinitary's work.
+ */
+export const INFINITARY_USER_DATA_FOLDERS: Readonly<Record<BuildFlavor, string>> = {
+  release: "infinitary",
+  dev: "infinitary-dev",
+};
+
 /** The spellings in the order they were named: each one's app moves the folders before it. */
 const NAMED_IN_ORDER: readonly Spelling[] = ["fm", "inf"];
 
