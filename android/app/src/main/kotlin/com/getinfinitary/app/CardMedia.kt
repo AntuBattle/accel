@@ -7,11 +7,8 @@ import android.graphics.ImageDecoder
 import android.media.MediaDataSource
 import android.media.MediaMetadataRetriever
 import android.graphics.SurfaceTexture
-import android.media.AudioAttributes
-import android.media.MediaPlayer
 import android.view.GestureDetector
 import android.view.MotionEvent
-import android.view.Surface
 import android.view.TextureView
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -48,8 +45,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableDoubleStateOf
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -96,7 +91,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -485,7 +479,8 @@ fun CardRecordingSheet(
 
 /**
  * A recording read from the computer a piece at a time as the system player asks for places in it, so a recording up to
- * 1 GB plays without the phone holding the file. The player's thread waits on the main thread, where the session lives.
+ * 1 GB plays without the phone holding the file. The thread that asks waits on the main thread, where the session lives,
+ * so nothing on the main thread may wait on that thread ([RecordingPlayer]).
  */
 internal class RangedMedia(private val assets: PhoneCardAssets, private val address: String, private val length: Long) : MediaDataSource() {
     override fun readAt(position: Long, buffer: ByteArray, offset: Int, size: Int): Int =
@@ -553,56 +548,22 @@ private fun GifRecording(presentation: JsonElement, assets: PhoneCardAssets) {
 @Composable
 private fun RangedRecordingPlayer(clip: RangedMedia, play: Boolean, startAt: Long) {
     val palette = LocalPalette.current
-    val player = remember(clip) { MediaPlayer() }
-    var state by remember { mutableStateOf(CardSound.State.Loading) }
-    var aspect by remember { mutableFloatStateOf(16f / 9f) }
-    var time by remember { mutableDoubleStateOf(0.0) }
-    var length by remember { mutableDoubleStateOf(0.0) }
-    var finished by remember { mutableStateOf(false) }
-    // The player is released when the sheet leaves, which can come before its picture's surface goes.
-    val live = remember(player) { booleanArrayOf(true) }
+    val player = remember(clip) { RecordingPlayer(clip, play, startAt) }
     DisposableEffect(player) {
-        player.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MOVIE).build())
-        player.setOnPreparedListener {
-            length = it.duration / 1000.0
-            if (startAt > 0) { it.seekTo(startAt.toInt().coerceAtMost(it.duration)); time = startAt / 1000.0 }
-            if (play) { it.start(); state = CardSound.State.Playing } else state = CardSound.State.Paused
-        }
-        player.setOnVideoSizeChangedListener { _, width, height -> if (width > 0 && height > 0) aspect = width.toFloat() / height }
-        player.setOnCompletionListener { time = length; state = CardSound.State.Ended; finished = true }
-        player.setOnErrorListener { _, _, _ -> state = CardSound.State.Failed; true }
-        // setDataSource waits on the player's reads, which wait on the main thread, so it never runs there.
-        Thread {
-            try {
-                player.setDataSource(clip)
-                player.prepareAsync()
-            } catch (_: Exception) {
-                state = CardSound.State.Failed
-            }
-        }.start()
-        onDispose { live[0] = false; player.release() }
+        player.open()
+        onDispose { player.release() }
     }
-    LaunchedEffect(state) {
-        while (state == CardSound.State.Playing) { time = player.currentPosition / 1000.0; delay(250) }
-    }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
-        if (state == CardSound.State.Playing) { player.pause(); state = CardSound.State.Paused }
-    }
-    fun start() { player.start(); state = CardSound.State.Playing; finished = false }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { player.pause() }
     AndroidView(
-        modifier = Modifier.fillMaxWidth().aspectRatio(aspect).testTag("card-recording"),
+        modifier = Modifier.fillMaxWidth().aspectRatio(player.aspect).testTag("card-recording"),
         factory = { context ->
             TextureView(context).apply {
                 surfaceTextureListener = object : TextureView.SurfaceTextureListener {
-                    private var surface: Surface? = null
-                    override fun onSurfaceTextureAvailable(texture: SurfaceTexture, width: Int, height: Int) {
-                        surface = Surface(texture).also { if (live[0]) player.setSurface(it) }
-                    }
+                    override fun onSurfaceTextureAvailable(texture: SurfaceTexture, width: Int, height: Int) = player.show(texture)
                     override fun onSurfaceTextureSizeChanged(texture: SurfaceTexture, width: Int, height: Int) {}
                     override fun onSurfaceTextureDestroyed(texture: SurfaceTexture): Boolean {
-                        if (live[0]) player.setSurface(null)
-                        surface?.release(); surface = null
-                        return true
+                        player.hide(texture)
+                        return false
                     }
                     override fun onSurfaceTextureUpdated(texture: SurfaceTexture) {}
                 }
@@ -611,25 +572,12 @@ private fun RangedRecordingPlayer(clip: RangedMedia, play: Boolean, startAt: Lon
     )
     Box(Modifier.padding(horizontal = PhoneTheme.space3)) {
         MediaControls(
-            state, time, length,
-            onToggle = {
-                when (state) {
-                    CardSound.State.Playing -> { player.pause(); state = CardSound.State.Paused }
-                    CardSound.State.Ended -> { player.seekTo(0); time = 0.0; start() }
-                    CardSound.State.Paused -> start()
-                    else -> {}
-                }
-            },
-            onSeek = { seconds ->
-                time = seconds.coerceIn(0.0, length)
-                player.seekTo((time * 1000).toInt())
-                if (state == CardSound.State.Ended) state = CardSound.State.Paused
-            },
+            player.state, player.time, player.length, onToggle = player::toggle, onSeek = player::seek,
             failure = PhoneMessages.`phoneMediaRecordingFailed`(), tag = "recording",
         )
     }
-    if (finished) {
+    if (player.finished) {
         Text(PhoneMessages.`phoneMediaRecordingFinished`(), style = PhoneFonts.caption, color = palette.text, modifier = Modifier.testTag("recording-finished"))
-        PhoneButton(PhoneMessages.`phoneMediaPlayAgain`(), tag = "recording-play-again") { player.seekTo(0); time = 0.0; start() }
+        PhoneButton(PhoneMessages.`phoneMediaPlayAgain`(), tag = "recording-play-again", onClick = player::again)
     }
 }

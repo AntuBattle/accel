@@ -242,11 +242,13 @@ Android's WebView parses `app-frame://media/x.mp4` as a scheme and a path with n
 The card page and the frame therefore allow `media-src app-frame:` by scheme alone, as `img-src` does; only a name the host minted for the card is ever answered (`CardMediaStream.isRecording`).
 `PhoneCardAssets.readRecording` reads 1 MiB pieces through `inf:cards:media`, keeps the last eight, refuses a size that changes between pieces, and holds a recording to 1 GiB.
 Full screen opens the recording's sheet at the place the player stood, which plays through Android's media player over the same ranged reads (`RangedMedia`), writing nothing to disk; a GIF keeps its poster and Play.
+A ranged read waits on the main thread, where the session lives, and Android's media player waits on its reads inside its calls and, as it starts, on the thread that made it; so `RecordingPlayer` makes and calls the player only on a thread of its own, since on the main thread it would wait on itself and freeze the app.
 A tap on a raster picture's Point at, or the player's Note, opens the marking view (`CardMarkFlow`): the tools Box or spot and Freehand line, a finger's drag, press or line, and on a hardware keyboard the arrows to show and move a box and Shift with them to size it (`PhoneMarks`, the Mac's `cardNoteMarks.ts`), then the note editor.
 A diagram takes no marks on Android, which cannot draw a card's SVG natively.
 A recording's frame is read with `MediaMetadataRetriever` over the same ranged source, at most 2,048 px on its long side.
 The notes join the card's queue with their `place`; each marked picture stays in memory (`MarkedSources`) and the reply carries it once, drawn with every mark of the reply numbered, beside the person's photos.
 The phone lists `card-note-places` and `card-note-moments` in its hello; a computer that lacks them folds such notes into words and the viewer offers no Point at (`PhoneSession.cardPlaces`, `cardMoments`).
+The card page hears once, as it mounts, whether its pictures and recordings take marks, so a body loaded beside the shown card is told so too (`CardNotes.arm`); picking a part or words of the body to note still waits for the card to show.
 A sound clip plays in the strip under the body (Play, Pause or Replay, a seek slider and the time), pauses when the app leaves the screen, and stops when its card leaves the front or can no longer be answered.
 A proof log opens in a sheet of its own, in the mono face and selectable, drawn in blocks of whole lines so a half-megabyte log scrolls.
 Home says Out of reach and Catching up as the iPhone does, and gives one soft haptic when the computer accepts a footer choice, a note's button or a reply, or comes back after Out of reach; a choice made inside a card's body plays none.
@@ -553,7 +555,7 @@ The foldable's postures are 1 closed, 2 half-opened and 3 opened; the emulator a
 ### What a pass proves
 
 `SceneTierJourney` joins, opens the 24-crewmate drift scene and watches the crew scene for 60 seconds, reading the `CrewScene` log: a window of frame counts and frame work every 5 seconds and each level the governor keeps.
-An emulator draws in software (SwiftShader) with two cores: a frame's work takes 140 to 550 ms where a phone's GPU takes a few, the scene starts at Light and steps down to Lean within four seconds on every shape, and the display reads 45 Hz where the shape asks for 90 and 60 Hz where it asks for 120.
+An emulator draws in software with two cores: a frame's work takes 140 to 550 ms where a phone's GPU takes a few, the scene starts at Light and steps down to Lean within four seconds on every shape, and the display reads 45 Hz where the shape asks for 90 and 60 Hz where it asks for 120.
 So a pass proves that:
 
 - the emulator is the memory and width class its shape names;
