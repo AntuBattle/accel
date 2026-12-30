@@ -153,7 +153,7 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   "inf:cards:reply": ["not-a-setting", "Conversation, not an app setting"],
   // The captain's unsent picks, words and notes on a card, kept for every window until a press or reply sends them.
   "inf:cards:draft": CARD_CLICKS,
-  // docs/card-links.md: only the person's own Create link or Update link sends any part of a card.
+  // accel/README.md, "Card links": only the person's own Create link or Update link sends any part of a card.
   "inf:card-links:create": [
     "consent",
     "The person's Create link, which publishes a card to whoever has its link; nothing else sends a card",

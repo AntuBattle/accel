@@ -8,7 +8,6 @@ import { GENERATE_VIDEO_TOOL_NAME } from "../pi/generateVideoTool";
 import type { SessionBinding } from "../session/session";
 import type { ToolOutput } from "../session/tools";
 import { videoAccountsOf } from "../video/homeVideos";
-import type { VideoRequests } from "../video/videoRequests";
 import {
   type GenerateVideoInput,
   generateVideo,

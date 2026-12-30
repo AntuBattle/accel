@@ -1384,7 +1384,7 @@ The format revision stays at 1.
 ## Card links
 
 This build shares no card as a link.
-Two migrations still create upstream's tables for it (`addCardLinks` and `addCardLinkInput`, `src/core/storage/cardLinkTables.ts`), so the schema and migration history stay upstream's; nothing writes or reads their rows.
+Three migrations still create upstream's tables and column for it (`addCardLinks` and `addCardLinkInput` in `src/core/storage/cardLinkTables.ts`, and `migration-steps/card-link-unlimited.ts`), so the schema and migration history stay upstream's; nothing writes or reads their rows.
 
 ## Secrets set to Always allowed
 

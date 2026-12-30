@@ -93,7 +93,7 @@ internal class ShareSheetActions(
 )
 
 /**
- * Share, the Mac's Share panel on the phone (docs/card-links.md, "Sharing from the app"; docs/android.md, "Sharing a
+ * Share, the Mac's Share panel on the phone (accel/README.md, "Card links"; docs/android.md, "Sharing a
  * card as a link"): the finished page, the words the author hides, the private details found, pictures left out, the
  * name people see, what never leaves the computer and how long the link lasts. Nothing leaves until Create link, or
  * Update link on a card already shared; every other control only builds the page again. Each step is one request to

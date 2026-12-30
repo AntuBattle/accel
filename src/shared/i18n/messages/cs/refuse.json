@@ -64,7 +64,6 @@
   "refuseTheseAreTheLastProjects": "Toto jsou poslední projekty",
   "refuseThisCardAsksNoQuestions": "Tato karta se na nic neptá",
   "refuseThisCardCannotBeFound": "Slova lze hledat v kartě, dřívější kartě nebo záznamu úkolu",
-  "refuseThisCardCannotBeShared": "Tuto kartu nelze sdílet",
   "refuseThisCardHasNoBodyToSelect": "Tato karta nemá obsah, ve kterém by šlo vybírat slova",
   "refuseThisCardHasNoButtons": "Tato karta nemá tlačítka",
   "refuseThisCardHasNoChangeLinks": "Tato karta nemá odkazy na změny",
@@ -79,6 +78,5 @@
   "refuseThisCardIsPlayingNoSound": "Tato karta nepřehrává zvuk",
   "refuseThisCardIsWorking": "Tato karta právě pracuje",
   "refuseThisCardTakesNoReply": "Tato karta nepřijímá odpověď",
-  "refuseThisCardWasNeverShared": "Tato karta nebyla nikdy sdílena jako odkaz",
   "refuseThisIsTheOnlyCard": "Toto je jediná karta"
 }

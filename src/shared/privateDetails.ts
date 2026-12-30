@@ -11,7 +11,7 @@ import { AFTER_CODE, TERMINAL_CODE } from "./writtenCodes.ts";
  * not found, and text inside a picture never is.
  *
  * Each reader selects its own kinds from it. The Share panel hides every kind in a shared copy
- * (docs/card-links.md, "The Share panel"), /feedback refuses a draft holding emails, network addresses and keys
+ * (accel/README.md, "Card links"), /feedback refuses a draft holding emails, network addresses and keys
  * (docs/feedback.md, "The guard"), and the screen hides only what a viewer could use against the person: emails,
  * network addresses written as numbers and keys (`ON_SCREEN_KINDS`). It holds no Node module, so a window and a
  * card's page read the same patterns.

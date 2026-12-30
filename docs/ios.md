@@ -838,15 +838,7 @@ The sample shows Report too, and its Send sends nothing and says so.
 
 ### Sharing a card as a link
 
-The phone shares a card as the Mac does (`docs/card-links.md`, "Sharing from the app"); the computer builds, seals and sends the copy, and the phone only names the card and the author's choices.
-While the computer's welcome lists `card-links` and sharing is not turned off, every card, open or past, carries the card menu (`card-menu`, labeled Card menu) before Report's flag; the menu asks the computer whether the card can be shared now and offers Share… (`card-share`) and, with a link open, Copy link (`card-copy-link`), or one line saying why not.
-The Share sheet (`PhoneShareSheet`, `share-sheet`) follows the Mac's panel section by section: the finished page drawn by the card host's `phoneCard.preview` in a web view of its own (`share-preview`), words to hide from a selection on that page or a field, the private details found, pictures left out, the name people see, what stays on the computer, how long the link lasts, with the lengths past the allowance held off in its menu and naming the day they open, and the allowance; every choice asks the computer for the preview again, and nothing leaves until Create link or Update link.
-Create link hands the link to the system's share sheet, a popover from Create link on an iPad.
-While the welcome lists `card-link-input`, a shared card's count (`card-link-input`, "1 vote · 1 note") opens From the link (`PhoneLinkInputSheet`, `link-input-sheet`): every vote with who cast it, every note with its place, Use in my reply (`link-input-use`) and Remove (`link-input-remove`), then what sits on an earlier version.
-Use in my reply puts the quoted note after what is typed in the card's own reply field, or in the message box on a past card or one with no field; nothing is sent.
-A shared card's body is mounted with the author's vote drawing and draws the counts beside its options; a card shared while its body shows loads its page again to add it.
-The session keeps the open links and each shared card's counts, read when the computer comes in reach and followed through the `inf:card-links` and `inf:card-link-input` pushes; the words and rules are the kit's `PhoneCardLinks.swift`.
-On an iPad the View menu lists Share card as a link and Show what came in from the link with no key of their own (`docs/keyboard.md`).
+The phone keeps upstream's Share and From the link screens. This computer answers every card-link request with a refusal, so no card offers Share (`accel/README.md`, "Card links").
 
 ### Files on a card
 
@@ -2480,7 +2472,7 @@ XCTest timeouts are enabled in both modes: an ordinary test's default and maximu
 `PhoneWaitsTests` observes a real delayed file across a stalled reader,
 fails a missing file,
 expires a stalled clock at its wall cap,
-checks direct short-window observation and places the cards-share part's dismissing touch inside the card's Share sheet on the iPad (`phoneShareDismissPoint`).
+and checks direct short-window observation.
 Its delayed file is written by a thread of its own, never a Swift task, and the reader's stall ends only after that write, so busy shared task threads cannot hold the write past the wall cap (INF-1396).
 Message-box, card-reply and address-sheet typing share `focusForPhoneTyping`: one tap, dismissal of iOS's first-use typing guide if shown, then observation of the field's actual keyboard focus before typing.
 The guide replaces the keys only as the keyboard finishes rising, so the helper looks for it until it shows or the keys hold still (INF-17139).
@@ -2664,8 +2656,6 @@ where nothing under it follows a finger that way.
 The cards-swipe part drags on the empty stage below the cards,
 since a drag on the tab strip would also open a tab;
 the cards-files and panels-files parts drag down the viewer's page at its top;
-the cards-share part drags across Share's margin,
-since a drag down it on the iPad would also scroll Share;
 the settings-pages part drags across a project page's words,
 since a drag down them would scroll the page.
 On the open Duo the fold part's Tab, Return and Escape go through the test home instead ("The Duo's hinge"), and each must come back with backboardd naming Infinitary's process as its keyboard-focus destination before the journey reads what the app did with it.

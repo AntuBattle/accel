@@ -132,7 +132,7 @@ export function cardBodyHeight(reported: number, floor = MIN_BODY_HEIGHT): numbe
 
 type BodyProps = {
   cardId?: string;
-  /** The card whose links' counts the body draws, whether or not it takes replies (docs/card-links.md). */
+  /** The card whose links' counts the body draws, whether or not it takes replies (accel/README.md, "Card links"). */
   linkCardId?: string;
   /** Translate original offer offsets past host facts removed into the footer. */
   revisionStart?: (start: number) => number;
@@ -460,7 +460,7 @@ export function HtmlCardBody({ inset: chrome, lead, trail, ...saved }: BodyProps
   // The knowledge it cites opens the Knowledge browser's inspector, where a build keeps knowledge.
   const knowledge = useKnowledgeLinks(given.body);
   // A card's frame keeps its first document, so a card shared while shown draws a new frame that runs the author's
-  // vote drawing (docs/card-links.md, "What came in from the link").
+  // vote drawing (accel/README.md, "Card links").
   const sharing = useCardLinkCounts(given.linkCardId) !== undefined ? "shared" : "plain";
   const wrapperRef = useRef<HTMLDivElement>(null);
   const measured = useChromeInset(wrapperRef, chrome?.from, chrome?.gap ?? 0);
@@ -1050,7 +1050,7 @@ export function CardFactsFrame(props: {
  * A shared card's counts from its link, drawn in its own frame by the author's vote drawing
  * (`FRAME_VOTE_AUTHOR_SCRIPT`): numbers beside each option and a line under each question, nothing picked. Only counts
  * and the app's own words enter the frame, never a name or a note, since a card's own script could read the frame and
- * pass them on (docs/card-links.md, "What came in from the link").
+ * pass them on (accel/README.md, "Card links").
  */
 function useAuthorVotes(
   frameRef: { readonly current: HTMLIFrameElement | null },
@@ -1261,7 +1261,7 @@ function ScriptedCardBody(props: SrcdocProps) {
         // The markup the agent wrote, unchanged. The host finds its inline
         // scripts and pins each one's hash into that mount's own CSP.
         template,
-        // A shared card also draws the counts from its link (docs/card-links.md).
+        // A shared card also draws the counts from its link (accel/README.md, "Card links").
         ...(shared ? { votes: true as const } : {}),
       })
       .then((mount) => {

@@ -114,7 +114,7 @@ export const cardFrameMountRequestSchema = frameMountBaseSchema.extend({
   kind: z.literal("card"),
   /**
    * The card is shared as a link: its document also runs the author's vote drawing (`FRAME_VOTE_AUTHOR_SCRIPT`), which
-   * draws counts beside the card's options and picks nothing (docs/card-links.md, "What came in from the link").
+   * draws counts beside the card's options and picks nothing (accel/README.md, "Card links").
    */
   votes: z.literal(true).optional(),
 });

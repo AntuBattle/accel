@@ -6,7 +6,7 @@ import type { FrameVoteQuestionState, FrameVoteState } from "@shared/plugins/fra
 /**
  * The state the author's vote drawing draws in a shared card's frame: each question's counts by option value, always
  * shown to the author, nothing picked, and a line in the app's own words. Numbers and the app's words only: no name and
- * no note goes into a frame whose card may run a script of its own (docs/card-links.md, "What came in from the link").
+ * no note goes into a frame whose card may run a script of its own (accel/README.md, "Card links").
  */
 export function authorVoteState(input: Pick<CardLinkInput, "questions">): FrameVoteState {
   const questions: Record<string, FrameVoteQuestionState> = {};

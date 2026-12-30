@@ -405,7 +405,7 @@ export const pushContract = {
   "inf:shell:preferences": { payload: shellPreferencesSchema, surface: "core" },
   // The two switches, whole, after every write (roadmap 1.4).
   "inf:sharing": { payload: sharingViewSchema, surface: "core" },
-  // Cards shared as links and the allowance, whole, after every change (docs/card-links.md).
+  // Cards shared as links and the allowance, whole, after every change (accel/README.md, "Card links").
   "inf:card-links": { payload: cardLinksViewSchema, surface: "core" },
   // Which cards have votes and notes from their links, and how many, whole, after every change; never the words.
   "inf:card-link-input": { payload: cardLinkInputCountsSchema, surface: "core" },

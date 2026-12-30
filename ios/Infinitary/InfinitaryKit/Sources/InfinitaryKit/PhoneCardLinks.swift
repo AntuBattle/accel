@@ -1,6 +1,6 @@
 import Foundation
 
-/// A card shared as a link (docs/card-links.md; the computer's contract changes `card-links` and `card-link-input`).
+/// A card shared as a link (accel/README.md, "Card links"; the computer's contract changes `card-links` and `card-link-input`).
 /// The first mate's computer builds, seals and sends the copy and reads what came in from the link; the phone only names
 /// the card and the author's choices, and draws what the computer answers. Shapes: src/shared/cardLinks.ts and
 /// src/shared/cardLinkInput.ts.

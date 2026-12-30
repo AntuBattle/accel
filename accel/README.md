@@ -10,9 +10,11 @@ backends. Only the desktop app is changed: the iOS (`ios/`) and Android
 **Identity.** The operating system knows Accel by its own bundle id
 (`io.github.antubattle.accel`), product name, data folders (`accel`,
 `accel-dev`), installers, desktop entry and secret store entries, so Accel and
-Infinitary install side by side and never read, move or stop each other's
-work. Linux ships the AppImage only; the deb and rpm packages carry a root
-updater and polkit policy under Infinitary's names.
+Infinitary install side by side and never read or move each other's work.
+Linux ships the AppImage only; the deb and rpm packages carry a root updater
+and polkit policy under Infinitary's names. On Linux the two share one crew
+memory group, so one app's load can stop the other's program
+("Standing differences").
 
 **Code names stay Infinitary's.** Channels (`inf:`), protocol headers, git refs,
 commit trailers and lowercase ids are unchanged, so Accel still pairs with
@@ -67,6 +69,28 @@ exits 1 naming each file still to rename.
 The identity (`src/shared/codeNames.ts`, `src/shared/userDataFolders.ts`,
 `package.json`, `electron-builder*.yml`) is edited by hand and conflicts only
 when upstream changes those lines.
+
+### Standing differences
+
+An upstream merge keeps these; a clash that brings upstream's side back is
+resolved for Accel's.
+
+**Card links.** Accel does not offer Share a card as a link: no card goes to
+upstream's share service. The computer refuses every card-link request
+(`src/core/cardLinks/noCardLinks.ts`, held by `noCardLinks.test.ts`). The
+channels, types and phone screens stay, so an Infinitary phone or computer
+that pairs with Accel is told sharing is off. Upstream's tables are still
+created (`src/core/storage/cardLinkTables.ts`), so the schema and its
+migration numbers stay upstream's: never drop or renumber an upstream
+migration.
+
+**System resource scheduler.** It is on by default, so a heavy run waits for
+memory; upstream's is off.
+
+**Crew memory group.** `infinitary-crew.slice` is a code name, so on Linux an
+Accel and an Infinitary run by one person put their crews in one group with
+one memory ceiling. They are not split: two ceilings could together exceed the
+computer's memory.
 
 ## Check
 

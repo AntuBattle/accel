@@ -73,7 +73,7 @@ async function foldedWordsInSight(): Promise<boolean> {
 test("a step's match reaches sight when Find reads the card again before its page answers", async () => {
   const home = subscribed(await seededHome({ title: TITLE, body: BODY, question: QUESTION }));
   const bridge = fakeBridge(home);
-  // The card's ⋯ menu, opened for Find, also reads whether the card offers Share (docs/card-links.md).
+  // The card's ⋯ menu, opened for Find, also reads whether the card offers Share (accel/README.md, "Card links").
   bridge.answer("inf:card-links:card", { shareable: true, closed: false });
   answerStack(bridge, home);
   const read = home["inf:cards:thread"];

@@ -321,7 +321,7 @@ import Observation
     public private(set) var homeTakesPushes = false
     /// The computer takes a report of a model's words (`output-report`; docs/sharing.md, "A report of a model's words").
     public private(set) var homeTakesReports = false
-    /// The computer shares cards as links (`card-links`; docs/card-links.md, "Sharing from the app").
+    /// The computer shares cards as links (`card-links`; accel/README.md, "Card links").
     public private(set) var homeSharesCards = false
     /// The computer counts what came in from a card's links (`card-link-input`).
     public private(set) var homeCountsLinkInput = false

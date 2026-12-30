@@ -63,7 +63,6 @@
   "refuseTheseAreTheLastProjects": "Estes são os últimos projetos",
   "refuseThisCardAsksNoQuestions": "Este cartão não faz perguntas",
   "refuseThisCardCannotBeFound": "As palavras são buscadas em um cartão, um cartão anterior ou o registro de uma tarefa",
-  "refuseThisCardCannotBeShared": "Este cartão não pode ser compartilhado",
   "refuseThisCardHasNoBodyToSelect": "Este cartão não tem um corpo onde selecionar palavras",
   "refuseThisCardHasNoButtons": "Este cartão não tem botões",
   "refuseThisCardHasNoChangeLinks": "Este cartão não tem links de alteração",
@@ -78,6 +77,5 @@
   "refuseThisCardIsPlayingNoSound": "Este cartão não está tocando nenhum som",
   "refuseThisCardIsWorking": "Este cartão está trabalhando",
   "refuseThisCardTakesNoReply": "Este cartão não aceita resposta",
-  "refuseThisCardWasNeverShared": "Este cartão nunca foi compartilhado como link",
   "refuseThisIsTheOnlyCard": "Este é o único cartão"
 }

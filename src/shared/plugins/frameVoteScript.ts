@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * The vote drawing (INF-14427, docs/card-links.md, "Votes"): one script that runs inside a card's frame beside the
+ * The vote drawing (INF-14427, accel/README.md, "Card links"): one script that runs inside a card's frame beside the
  * bridge and draws people's votes on the card's own questions - a share under each option, its count, which one is
  * yours - with a line under each question. The page a shared link opens runs it so people vote on the card itself,
  * and the app's own view of a shared card runs its author form (`FRAME_VOTE_AUTHOR_SCRIPT`) to show the author the

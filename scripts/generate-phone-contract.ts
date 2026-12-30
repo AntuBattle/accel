@@ -87,7 +87,7 @@ const requests = {
   devicesAddedAddressAdd: "inf:devices:added-address:add",
   // A Report sheet's facts and its Send (docs/sharing.md, "A report of a model's words").
   reportPreview: "inf:settings:sharing:report-preview", report: "inf:settings:sharing:report",
-  // A card shared as a link (docs/card-links.md, "Sharing from a phone"): the first mate's computer builds, seals and
+  // A card shared as a link (accel/README.md, "Card links"): the first mate's computer builds, seals and
   // sends the copy; the phone only names the card and the author's choices, then reads what came in from the link.
   cardLinks: "inf:card-links:get", cardLinkCard: "inf:card-links:card", cardLinkPreview: "inf:card-links:preview",
   cardLinkCreate: "inf:card-links:create", cardLinkUpdate: "inf:card-links:update", cardLinkEnd: "inf:card-links:end",

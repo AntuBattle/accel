@@ -41,7 +41,7 @@ import com.getinfinitary.kit.PhoneSession
 import kotlinx.coroutines.launch
 
 /**
- * From the link, the Mac's LinkInputPanel on the phone (docs/card-links.md, "What came in from the link"; docs/android.md,
+ * From the link, the Mac's LinkInputPanel on the phone (accel/README.md, "Card links"; docs/android.md,
  * "Sharing a card as a link"): every vote with who cast it and every note with its place on the card, Use in my reply and
  * Remove, then what sits on an earlier version. Every word here was typed by someone with the link and is drawn as text;
  * names are what people typed and are never checked. It reads the card's input on opening and again on each change.

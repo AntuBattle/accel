@@ -1,6 +1,6 @@
 import type { DictationSettings } from "@shared/dictation";
 import * as m from "@shared/i18n/messages.generated";
-import { type BackendFailedNotice, transcribeFailedNotice } from "../voice/backendFailure";
+import { type BackendFailedNotice, transcribeFailedNotice, transcribeFailedWords } from "../voice/backendFailure";
 import { type DictationField, focusedDictationField } from "../voice/dictationFields";
 import { type MicLine, readMicAccess, settledMicLine } from "../voice/micAccess";
 import { RECORDING_LIMIT_SECONDS } from "../voice/recordingPieces";
@@ -136,9 +136,9 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
             if (!current()) return;
             if (text && !isLikelyHallucination(text)) insertWords(set, get, text);
           }
-        } catch {
+        } catch (error) {
           if (current())
-            set({ voiceNotice: { kind: "error", message: m.shellTranscribeFailed() } });
+            set({ voiceNotice: { kind: "error", message: transcribeFailedWords(error) } });
         } finally {
           if (current()) set({ transcribing: false });
         }

@@ -1,5 +1,5 @@
 /**
- * Sealing a card shared as a link (INF-14427, docs/card-links.md, "Sealing"). The link's key is 32 random bytes that
+ * Sealing a card shared as a link (INF-14427, accel/README.md, "Card links"). The link's key is 32 random bytes that
  * travel only after the `#` of the link, which browsers never send to a server. Each purpose takes its own key, derived
  * from the link's key with HKDF-SHA256, so a key that unseals notes can never open the card and a vote digest says
  * nothing about either. The app that shares and the page that opens use this one module, through WebCrypto, which the

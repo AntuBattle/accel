@@ -9,7 +9,7 @@ import java.text.NumberFormat
 import java.time.ZoneId
 
 /**
- * A card shared as a link, from the phone (docs/card-links.md, "Sharing from the app"; docs/android.md, "Sharing a card
+ * A card shared as a link, from the phone (accel/README.md, "Card links"; docs/android.md, "Sharing a card
  * as a link"): the computer's shapes as the Share sheet and From the link read them (src/shared/cardLinks.ts,
  * src/shared/cardLinkInput.ts), and the words the Mac's SharePanel.tsx and LinkInputPanel.tsx write, written the same
  * way. The phone never seals or sends a card: every step is one request to the first mate's computer.

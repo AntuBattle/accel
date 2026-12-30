@@ -2,7 +2,7 @@ import { z } from "zod";
 import { SHARED_NAME_MAX } from "./share/sharedCard";
 
 /**
- * A card shared as a link, as the app keeps and shows it (docs/card-links.md, "Sharing from the app"): the Share
+ * A card shared as a link, as the app keeps and shows it (accel/README.md, "Card links"): the Share
  * panel's choices and preview, an open link, and the free allowance. The first mate's computer alone builds, seals and
  * sends the copy (`src/core/cardLinks/`); every window reads and asks through these shapes.
  */
@@ -57,7 +57,7 @@ export const shareLookSchema = z.strictObject({
 });
 export type ShareLook = z.infer<typeof shareLookSchema>;
 
-/** The kinds of private detail the panel finds (docs/card-links.md, "The Share panel"). */
+/** The kinds of private detail the panel finds (accel/README.md, "Card links"). */
 export const PRIVATE_DETAIL_KINDS = ["path", "computer", "email", "address", "key"] as const;
 export type PrivateDetailKind = (typeof PRIVATE_DETAIL_KINDS)[number];
 

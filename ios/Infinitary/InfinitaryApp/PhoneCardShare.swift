@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import InfinitaryKit
 
-/// The card whose Share sheet or From the link sheet is open (docs/card-links.md, "Sharing from the app").
+/// The card whose Share sheet or From the link sheet is open (accel/README.md, "Card links").
 struct PhoneShareOpening: Identifiable, Equatable {
     let cardID: String
     /// The card has no reply field of its own, as a past card: Use in my reply puts the quote in the message box.

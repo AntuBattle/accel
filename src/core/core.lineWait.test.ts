@@ -135,7 +135,7 @@ it("serves one heavy-run wait and bounds the same hold from its admission once i
       branch: "inf/desktop-checks",
       sessionFile: join(dir, "desktop-checks.jsonl"),
     });
-    // The line waits only with the System resource scheduler on, off by default (docs/heavy-runs.md).
+    // The line waits only with the System resource scheduler on (docs/heavy-runs.md).
     expect(await core.services.loadScheduler.set(null, true)).toEqual({ ok: true });
     core.services.shellGroups.add(117, task.id);
     const claim = await core.services.loadLine

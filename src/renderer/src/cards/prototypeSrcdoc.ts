@@ -94,7 +94,7 @@ export function buildPrototypeSrcdoc(
   votes = false,
 ): string {
   return buildFrameDocument({
-    // A shared card also runs the author's vote drawing, the app's own pinned script (docs/card-links.md).
+    // A shared card also runs the author's vote drawing, the app's own pinned script (accel/README.md, "Card links").
     csp: votes ? SHARED_CARD_FRAME_CSP : PROTOTYPE_FRAME_CSP,
     ...(votes ? { script: FRAME_VOTE_AUTHOR_SCRIPT } : {}),
     theme,

@@ -236,7 +236,7 @@ import SwiftUI
     <script src="app-frame://runtime/CardHost.generated.js"></script></head><body></body></html>
     """
     private var page: String?
-    /// The card is shared as a link (docs/card-links.md, "What came in from the link"): its body also runs the author's
+    /// The card is shared as a link (accel/README.md, "Card links"): its body also runs the author's
     /// vote drawing, which only a mount can add, so a body already mounted loads its page again.
     @ObservationIgnored private(set) var votes = false
     @ObservationIgnored private var voteInput: PhoneJSON?

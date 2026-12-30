@@ -49,12 +49,6 @@ export type CardSize = {
   "aria-keyshortcuts"?: string | undefined;
   /** The command it runs, while that has a key, for the key reminder (`useCommandKeys`). */
   "data-key-command"?: AnyCommandId | undefined;
-  /**
-   * The card's ⋯ menu where the card adds rows of its own: Share, on a card that can be shared (docs/card-links.md,
-   * "The Share panel"). It draws the whole `CardMenu` with `before`, Find in this card where the stage lends it,
-   * first. Absent on every other entry, whose corner draws the menu with Find alone, or none.
-   */
-  menu?: (before: RowMenuItem[]) => React.ReactNode;
 };
 
 export const CardSizeContext = createContext<CardSize | null>(null);
@@ -160,9 +154,7 @@ export function CardCorner({
   const all = optionHeld ? size?.minimizeAll : undefined;
   const leave = all ?? size?.minimize;
   const findRows = useCardFindRows();
-  const menu = size?.menu
-    ? size.menu(findRows)
-    : findRows.length > 0 && <CardMenu items={findRows} />;
+  const menu = findRows.length > 0 && <CardMenu items={findRows} />;
   return (
     <span
       data-card-corner=""

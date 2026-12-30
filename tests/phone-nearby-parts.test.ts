@@ -87,15 +87,15 @@ describe("the parts near a change", () => {
 
   it("keeps a part whose test the whole change edits when a shared file changed since its last pass", () => {
     const reach = partReach([shared], "", [], () => undefined);
-    const parts = requestedParts([shared], reach, ["cards-share"]);
+    const parts = requestedParts([shared], reach, ["cards-files"]);
     const plan = chooseRequest(
       parts.map(({ part }) => part),
       parts,
       { screens: true },
     );
-    expect(requestPasses(plan).filter(({ part }) => part === "cards-share")).toEqual([
-      { part: "cards-share", device: "ipad", round: 1 },
-      { part: "cards-share", device: "iphone", round: 1 },
+    expect(requestPasses(plan).filter(({ part }) => part === "cards-files")).toEqual([
+      { part: "cards-files", device: "ipad", round: 1 },
+      { part: "cards-files", device: "iphone", round: 1 },
     ]);
   });
 

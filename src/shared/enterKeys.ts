@@ -1,7 +1,7 @@
 /**
  * What an Enter does in a message field: the composer's own table (design skill
  * `components/voice/VoiceInput.prompt.md`, "Keys"; `docs/composer.md`), which a card's reply field and the note box on
- * a shared card's page (`src/share-page/`, docs/card-links.md "Notes") both read, so the two answer Enter alike. Pure
+ * a shared card's page (`src/share-page/`, accel/README.md, "Card links") both read, so the two answer Enter alike. Pure
  * and free of imports, so the page bundles it without the app's keyboard commands.
  */
 

@@ -8,7 +8,7 @@ Names, computer names, user names, a user name at a computer's local name (`sam@
 
 `src/shared/privateDetails.ts` is the one list of private details the app finds, read by every part that needs one:
 
-- `PrivateDetailFinder` finds private details in words that would leave the computer:
+- `PrivateDetailFinder` finds private details in words that would leave the computer (upstream's Share panel calls it; this build has no caller, `accel/README.md`, "Card links"):
   paths,
   emails,
   network addresses,

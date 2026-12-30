@@ -4,7 +4,7 @@ import { VOTE_QUESTIONS_MAX } from "../plugins/frameVoteScript";
 import { type ShareKeys, voteDigest } from "./sealing";
 
 /**
- * What a card shared as a link carries (INF-14427, docs/card-links.md): the shapes the app seals and the page opens.
+ * What a card shared as a link carries (INF-14427, accel/README.md, "Card links"): the shapes the app seals and the page opens.
  * The page reads every one of them as a stranger's input: a link can be made by any copy of the app, edited or not.
  */
 

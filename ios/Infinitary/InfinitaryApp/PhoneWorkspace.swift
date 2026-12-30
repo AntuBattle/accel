@@ -90,7 +90,7 @@ extension EnvironmentValues {
     var openSettings: PhoneSettingsPlace?
     /// Report pressed on a card or chosen on the first mate's reply, for the workspace's one Report sheet.
     var report: PhoneReportOpening?
-    /// The card whose Share sheet, or From the link sheet, is open (docs/card-links.md, "Sharing from the app").
+    /// The card whose Share sheet, or From the link sheet, is open (accel/README.md, "Card links").
     var share: PhoneShareOpening?
     var linkInput: PhoneShareOpening?
     /// Use in my reply on a card with its own reply field, for that card's pane to put after what is typed there.

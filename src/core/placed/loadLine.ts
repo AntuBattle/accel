@@ -13,7 +13,6 @@ import {
   type LoadStopped,
   type LoadStopReason,
   type LoadWarning,
-  loadDemandSchema,
   loadOrders,
   loadPriority,
   NORMAL_PRIORITY,

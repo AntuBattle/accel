@@ -477,7 +477,7 @@ export const cardChannels = {
     ]),
     response: cardThreadSchema,
   },
-  // Cards shared as links (docs/card-links.md, "Sharing from the app"): the first mate's computer builds, seals and
+  // Cards shared as links (accel/README.md, "Card links"): the first mate's computer builds, seals and
   // sends the copy, whichever window asked. Only create and update send any part of a card; every write pushes the
   // whole view back as `inf:card-links`.
   "inf:card-links:get": {
@@ -531,7 +531,7 @@ export const cardChannels = {
     request: z.tuple([z.string().min(1).max(64), z.boolean()]),
     response: cardLinkResultSchema,
   },
-  // What came in from a card's links (docs/card-links.md, "What came in from the link"): strangers' words, read by the
+  // What came in from a card's links (accel/README.md, "Card links"): strangers' words, read by the
   // author's windows alone; no agent, prompt, search or report reads it.
   // Which cards have votes and notes from their links, and how many; never the words.
   "inf:card-link-input:counts": {

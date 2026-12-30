@@ -82,17 +82,6 @@ import type { FileViewAnswer } from "./fileViewer";
 import type { MoveLeave } from "./firstMateRoles";
 import type { FirstMatesView, ShowFirstMateAnswer } from "./firstMates";
 import type { CrewWord, FirstRunView } from "./firstRun";
-import type {
-  CommitIdentity,
-  ForgeBrowserSignIn,
-  ForgeChangesView,
-  ForgeCliSignInResult,
-  ForgeKeySignIn,
-  ForgeKeySignInResult,
-  ForgeProjectListing,
-  ForgeSignInFlow,
-  ForgesView,
-} from "./forges";
 import type { GenerationSettingsApi } from "./generationSettings";
 import type { HerdrData, HerdrExit, HerdrSize } from "./herdrTerminal";
 import type { SecretAsk, ShownSecret } from "./hiddenSecrets";
@@ -1332,7 +1321,7 @@ export type FirstmateApi = SignInsApi & {
   star: {
     get: () => Promise<StarView>;
   };
-  /** Cards shared as links (docs/card-links.md): the first mate's computer builds, seals and sends each copy. */
+  /** Cards shared as links (accel/README.md, "Card links"): the first mate's computer builds, seals and sends each copy. */
   cardLinks: {
     get: () => Promise<CardLinksView>;
     card: (cardId: string) => Promise<CardShareState>;

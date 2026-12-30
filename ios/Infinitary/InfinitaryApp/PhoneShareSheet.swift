@@ -3,7 +3,7 @@ import UIKit
 import WebKit
 import InfinitaryKit
 
-/// The Share sheet (docs/card-links.md, "Sharing from the app"), as the Mac's SharePanel.tsx: the finished page, the
+/// The Share sheet (accel/README.md, "Card links"), as the Mac's SharePanel.tsx: the finished page, the
 /// words to hide, the private details found, pictures left out, the name people see, what stays on the computer and
 /// how long the link lasts. Nothing leaves until Create link, or Update link on a card already shared; every other
 /// control only asks the computer for the preview again. The computer builds, seals and sends; the phone only names

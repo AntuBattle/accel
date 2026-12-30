@@ -3,7 +3,7 @@ import Testing
 @testable import InfinitaryKit
 
 /// INF-14427, the captain's ask that the iPhone and iPad share cards and read what came in from the link as the Mac does
-/// (docs/card-links.md, "Sharing from the app"): the phone reads the computer's shapes, names viewers and quotes their
+/// (accel/README.md, "Card links"): the phone reads the computer's shapes, names viewers and quotes their
 /// notes with the Mac's rules, and lets only the days the allowance gives be picked.
 struct PhoneCardLinksTests {
     private let english = Locale(identifier: "en_US")

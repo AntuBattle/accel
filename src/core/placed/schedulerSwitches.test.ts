@@ -30,23 +30,15 @@ describe("the System resource scheduler switches", () => {
     expect((await open(folder, { homeBusy: false })).isOn(null)).toBe(true);
   });
 
-  it("decides an existing work computer by its first line answer, and only that one", async () => {
+  it("records an existing work computer's first line answer, and only the first", async () => {
     const folder = scratchDir("scheduler-computers-");
     const switches = await open(folder, { computers: ["busy", "idle"] });
-    // Until it answers, its line stays as it was.
-    expect(switches.isOn("busy")).toBe(true);
-    expect(switches.isOn("idle")).toBe(true);
     expect(switches.heard("busy", true)).toBe(true);
     expect(switches.heard("idle", false)).toBe(true);
     expect(switches.heard("idle", true)).toBe(false);
-    expect([switches.isOn("busy"), switches.isOn("idle")]).toEqual([true, true]);
     await switches.written();
     const again = await open(folder);
-    expect([again.isOn("busy"), again.isOn("idle"), again.undecided("busy")]).toEqual([
-      true,
-      true,
-      false,
-    ]);
+    expect([again.undecided("busy"), again.undecided("idle")]).toEqual([false, false]);
   });
 
   it("keeps the captain's click across a restart, and a click decides an undecided computer", async () => {

@@ -16,7 +16,7 @@ import java.time.ZoneId
 import java.util.Locale
 
 /**
- * INF-14427, the captain's ask to share a card as a link from the phones too (docs/card-links.md, "Sharing from the
+ * INF-14427, the captain's ask to share a card as a link from the phones too (accel/README.md, "Card links", "Sharing from the
  * app"): the phone writes the count, viewer names, quotes, allowance and link lengths as the Mac's SharePanel.tsx and
  * LinkInputPanel.tsx write them, and asks its computer for card links only when the computer lists the change.
  */

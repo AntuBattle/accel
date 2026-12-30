@@ -1,7 +1,7 @@
 import SwiftUI
 import InfinitaryKit
 
-/// From the link (docs/card-links.md, "What came in from the link"), as the Mac's LinkInputPanel.tsx: every vote with
+/// From the link (accel/README.md, "Card links"), as the Mac's LinkInputPanel.tsx: every vote with
 /// who cast it and every note with its place on the card, Use in my reply and Remove, then what sits on an earlier
 /// version. Every word here was typed by someone with the link and is drawn as plain text; names are never checked.
 struct PhoneLinkInputSheet: View {

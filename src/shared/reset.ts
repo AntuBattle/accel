@@ -9,7 +9,7 @@ import { z } from "zod";
 export const resetScopeSchema = z.strictObject({
   /** Open tasks, whose crewmates stop and whose working copies go. */
   tasks: z.number().int().nonnegative(),
-  /** Open card links, which end first (docs/card-links.md); absent from a first mate built before them. */
+  /** Open card links, which end first (accel/README.md, "Card links"); absent from a first mate built before them. */
   links: z.number().int().nonnegative().optional(),
 });
 export type ResetScope = z.infer<typeof resetScopeSchema>;

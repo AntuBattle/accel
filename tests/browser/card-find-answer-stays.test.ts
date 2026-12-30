@@ -81,7 +81,7 @@ async function matchInSight(): Promise<boolean> {
 test("ticking and picking with Find open leave the card's body where it is", async () => {
   const home = subscribed(await seededHome({ title: TITLE, body: BODY }));
   const bridge = fakeBridge(home);
-  // The card's ⋯ menu, opened for Find, also reads whether the card offers Share (docs/card-links.md).
+  // The card's ⋯ menu, opened for Find, also reads whether the card offers Share (accel/README.md, "Card links").
   bridge.answer("inf:card-links:card", { shareable: true, closed: false });
   answerStack(bridge, home);
   // A window whose card body scrolls.

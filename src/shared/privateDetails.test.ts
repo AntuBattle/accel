@@ -5,7 +5,7 @@ import { FRAME_PRIVATE_FINDER } from "./plugins/framePrivateScript";
 import { ON_SCREEN_HINT, onScreenDetails, PrivateDetailFinder } from "./privateDetails";
 
 /**
- * The Share panel finds private details in a card's words and hides them (docs/card-links.md, "The Share panel"). Code
+ * The Share panel finds private details in a card's words and hides them (accel/README.md, "Card links"). Code
  * and style rules are not addresses, and a path that ends a sentence keeps the sentence's period out of it, so hiding
  * it never takes words the card needs (review of the share panel change).
  */

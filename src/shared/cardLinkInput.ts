@@ -2,7 +2,7 @@ import { z } from "zod";
 import { SHARED_NAME_MAX, SHARED_NOTE_MAX } from "./share/sharedCard";
 
 /**
- * Votes and notes people left on a card shared as a link, as the author's windows read them (docs/card-links.md,
+ * Votes and notes people left on a card shared as a link, as the author's windows read them (accel/README.md, "Card links",
  * "What came in from the link"). Every word here was typed by a stranger: a window draws it as text, and nothing an
  * agent reads takes it (`src/core/cardLinks/cardLinkInput.ts`). A name is whatever the person typed, never checked.
  */

@@ -61,7 +61,6 @@
   "refuseTheseAreTheLastProjects": "Đây là các dự án cuối cùng",
   "refuseThisCardAsksNoQuestions": "Thẻ này không hỏi câu nào",
   "refuseThisCardCannotBeFound": "Chỉ có thể tìm từ trong một thẻ, thẻ trước đây hoặc hồ sơ tác vụ",
-  "refuseThisCardCannotBeShared": "Không thể chia sẻ thẻ này",
   "refuseThisCardHasNoBodyToSelect": "Thẻ này không có nội dung để chọn từ",
   "refuseThisCardHasNoButtons": "Thẻ này không có nút nào",
   "refuseThisCardHasNoChangeLinks": "Thẻ này không có liên kết thay đổi nào",
@@ -76,6 +75,5 @@
   "refuseThisCardIsPlayingNoSound": "Thẻ này không phát âm thanh nào",
   "refuseThisCardIsWorking": "Thẻ này đang xử lý",
   "refuseThisCardTakesNoReply": "Thẻ này không nhận phản hồi",
-  "refuseThisCardWasNeverShared": "Thẻ này chưa từng được chia sẻ dưới dạng liên kết",
   "refuseThisIsTheOnlyCard": "Đây là thẻ duy nhất"
 }

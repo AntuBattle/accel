@@ -606,7 +606,6 @@ export const LEDGER: Ledger = {
         "src/core/browsers/startPairedBrowsers.ts": [
           stands("owns", "the browser door listens only on the home, so the home's own policy says whether a computer window may open through it", 1),
         ],
-        "src/core/cardLinks/homeCardLinks.ts": [stands("owns", OWN_POLICY, 1)],
         "src/core/connection/connection.ts": [stands("owns", OWN_POLICY, 1)],
         "src/core/dispatcher.ts": [stands("owns", SETTINGS_ROWS, 2), stands("owns", OWN_POLICY, 1)],
         "src/core/dispatcher/browserHandlers.ts": [stands("owns", OWN_POLICY, 1)],

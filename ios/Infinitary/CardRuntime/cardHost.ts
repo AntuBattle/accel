@@ -75,7 +75,7 @@ type Input = {
    */
   recordings?: boolean; moments?: boolean; places?: boolean;
   /**
-   * The card is shared as a link (docs/card-links.md, "What came in from the link"): its document also runs the
+   * The card is shared as a link (accel/README.md, "Card links"): its document also runs the
    * author's vote drawing, as the Mac's does, and `phoneCard.votes` hands it the counts.
    */
   votes?: boolean;
@@ -86,7 +86,7 @@ type Input = {
   privateSites?: string[];
 } & CardReads;
 /**
- * The Share panel's finished page (docs/card-links.md, "Sharing from a phone"): the copy the computer built, drawn as the
+ * The Share panel's finished page (accel/README.md, "Card links"): the copy the computer built, drawn as the
  * Mac's panel draws it, with no script of the card's own. Selected words go to native code, which hides them on a press.
  */
 type Preview = { revision?: number; title: string; html: string; theme: FrameTheme; colorTheme?: PhoneColorTheme; language?: string; textScale?: number };
