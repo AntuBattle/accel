@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "claude-models-while-sessions-open",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "New Claude models show up while your crew is working",
+      "body": "Before, a Claude account could not be checked for new models while your first mate or a crewmate was using it. Now its list updates each time one of them starts, and Check for new models works on your first mate's account between turns, or when the current turn ends.",
+      "noPicture": "The check's row looks as before; only when it can run and the words it may show changed.",
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

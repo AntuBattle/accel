@@ -6392,6 +6392,7 @@
 "settingsSubscriptionsMenuUseResetDetail" = "يسجّل Codex الدخول ويستخدم الأقرب انتهاءً";
 "settingsSubscriptionsMenuUseResets" = "استخدام إعادات التعيين المحفوظة تلقائيًا";
 "settingsSubscriptionsMenuUseResetsDetail" = "فقط عندما ينتظر العمل ولا يبقى رصيد في أي حساب";
+"settingsSubscriptionsModelCheckAfterTurn" = "سيُجرى التحقق عند انتهاء دور نائب القبطان.";
 "settingsSubscriptionsModelCheckBusy" = "لم يتم التحقق: هذا الحساب مشغول. سيُعاد التحقق تلقائيًا لاحقًا.";
 "settingsSubscriptionsModelCheckDone" = "تم التحقق الآن";
 "settingsSubscriptionsModelCheckFailed" = "فشل التحقق. سيُعاد تلقائيًا لاحقًا.";

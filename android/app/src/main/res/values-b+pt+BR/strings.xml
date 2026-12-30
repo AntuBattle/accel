@@ -7550,6 +7550,7 @@
     <string name="settingsSubscriptionsMenuUseResetDetail">O Codex faz login e usa a que vence primeiro</string>
     <string name="settingsSubscriptionsMenuUseResets">Usar redefinições salvas por conta própria</string>
     <string name="settingsSubscriptionsMenuUseResetsDetail">Só quando há trabalho esperando e nenhuma conta tem franquia</string>
+    <string name="settingsSubscriptionsModelCheckAfterTurn">A verificação acontece quando o turno do seu imediato terminar.</string>
     <string name="settingsSubscriptionsModelCheckBusy">Não verificado: esta conta está ocupada. A verificação será repetida sozinha mais tarde.</string>
     <string name="settingsSubscriptionsModelCheckDone">Verificado agora mesmo</string>
     <string name="settingsSubscriptionsModelCheckFailed">A verificação falhou. Ela será repetida sozinha mais tarde.</string>

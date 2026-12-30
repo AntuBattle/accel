@@ -15,7 +15,11 @@ import type { ClaudeRateLimit } from "../claude/claudeEvents";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { servedLists } from "../computers/signInsReport";
 import { absentKeychain, type HostKeychain } from "../host";
-import { type AccountStoreOptions, CATALOG_REFRESH_EVERY_MS } from "../models/accountStore";
+import {
+  type AccountStore,
+  type AccountStoreOptions,
+  CATALOG_REFRESH_EVERY_MS,
+} from "../models/accountStore";
 import { appPathsFor } from "../paths";
 import type { AccountVault } from "../pi/accountVault";
 import { PiAccountBackend } from "../pi/piAccountBackend";
@@ -64,6 +68,8 @@ export type ComputerAccounts = {
   antigravityMoved?: () => AntigravityMoved | undefined;
   speedCapabilities?: (accountId: string, id: string) => readonly CrewSpeed[] | undefined;
   speedExpiresAt?: (accountId: string, id: string) => number | undefined;
+  /** Keeps a session's opening model list as the account's (`AccountStore.noteClaudeSessionModels`). */
+  noteClaudeSessionModels?: AccountStore["noteClaudeSessionModels"];
   /** Keeps a faster crew reply's served speed for the sign-ins report (`ServedModels.noteServedSpeed`). */
   noteServedSpeed?: (accountId: string, id: string, speed: CrewSpeed) => void;
   /** What this computer can sign in to, with why it cannot (Claude Code not installed). */
@@ -350,6 +356,7 @@ export async function startComputerAccounts(
     readModels: readAccount,
     setKeepGoingOnCredits: (accountId, on) =>
       sensor.setKeepGoingOnCredits(accountId, on, stamped()),
+    noteClaudeSessionModels: own.noteClaudeSessionModels,
     noteCutOff,
     recordClaudeRateLimit: (accountId, reading) =>
       words.rateLimit(accountId, reading, () => void readAllowance("pushed")),

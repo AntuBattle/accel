@@ -6628,6 +6628,7 @@ object PhoneMessages {
     fun `settingsSubscriptionsMenuUseResetDetail`(): String = PhoneWords.format("settingsSubscriptionsMenuUseResetDetail", listOf())
     fun `settingsSubscriptionsMenuUseResets`(): String = PhoneWords.format("settingsSubscriptionsMenuUseResets", listOf())
     fun `settingsSubscriptionsMenuUseResetsDetail`(): String = PhoneWords.format("settingsSubscriptionsMenuUseResetsDetail", listOf())
+    fun `settingsSubscriptionsModelCheckAfterTurn`(): String = PhoneWords.format("settingsSubscriptionsModelCheckAfterTurn", listOf())
     fun `settingsSubscriptionsModelCheckBusy`(): String = PhoneWords.format("settingsSubscriptionsModelCheckBusy", listOf())
     fun `settingsSubscriptionsModelCheckDone`(): String = PhoneWords.format("settingsSubscriptionsModelCheckDone", listOf())
     fun `settingsSubscriptionsModelCheckFailed`(): String = PhoneWords.format("settingsSubscriptionsModelCheckFailed", listOf())

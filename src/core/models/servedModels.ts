@@ -114,6 +114,21 @@ export class ServedModels {
     );
   }
 
+  /**
+   * A successful list that arrived without a read of its own, such as the
+   * one a client session answers as it opens: it lands as a read's would.
+   * A list that names nothing, or an account no pass reads, changes nothing.
+   */
+  offer(accountId: string, models: readonly ServedModel[]): boolean {
+    const account = this.options.accounts().find((entry) => entry.accountId === accountId);
+    const named = dedupe(models);
+    if (!account || named.length === 0) return false;
+    this.tried.set(accountId, this.now());
+    this.deferred.delete(accountId);
+    this.land(account, named);
+    return true;
+  }
+
   /** Whether this provider's accounts have a list of their own to read. */
   reads(providerId: string): boolean {
     return Object.hasOwn(this.options.readers, providerId);
@@ -236,6 +251,10 @@ export class ServedModels {
       this.fail(account, "empty");
       return "failed";
     }
+    return this.land(account, models);
+  }
+
+  private land(account: CatalogAccount, models: ServedModel[]): CatalogReadSettled {
     this.speedMetadata.set(account.accountId, { models, at: this.now() });
     const verdict = this.options.accept?.(account, models) ?? { ok: true };
     if (!verdict.ok) {

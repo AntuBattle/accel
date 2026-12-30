@@ -59,7 +59,7 @@ Changing the starting levels is a commit to that file in the tap; a development 
 
 | Provider | The runtime read | Shipped fallback |
 | --- | --- | --- |
-| Claude | the installed client's `supportedModels()` (`readClaudeModelCatalog`), run in the account's own folder (the terminal's `~/.claude` only for an account connected before accounts had folders), checked for known-incomplete older metadata and an answer of aliases only, a one-shot under `claudeStoreLease` that **defers** while a crewmate session holds the store | `CLAUDE_MODELS` |
+| Claude | the installed client's `supportedModels()` (`readClaudeModelCatalog`), run in the account's own folder (the terminal's `~/.claude` only for an account connected before accounts had folders), checked for known-incomplete older metadata and an answer of aliases only, a one-shot under `claudeStoreLease` that **defers** while a session holds the store ("Checking one account now" says when the first mate's client gives way); each session's opening list is kept too ("A session's own list") | `CLAUDE_MODELS` |
 | Codex, Grok | Pi's catalog (bundled plus the pi.dev overlay), filtered by the account's **own list**: `chatgpt.com/backend-api/codex/models?client_version=…` and `api.x.ai/v1/models`, read with the account's auth the way quota reads it, through the same bounded transport with a wider 8 MiB reply limit (a meter's is 64 KB; a list describing every model may run past that) | Pi's catalog, unfiltered |
 | Antigravity | the Gemini models (excluding Orchestrator models, which work only inside Antigravity) the installed program offered when a session's conversation opened, or when a sign-in or the background offer check opened a session with no prompt: once a sign-in ends signed in, after the startup sweep, on each catalog pass and when Settings → Intelligence opens with offers and the last check since the sign-in over ten minutes old (`AntigravityOffers`), kept per account while the app runs (`docs/antigravity-client.md`, "The model list") | `ANTIGRAVITY_MODELS`, the model choice of the program's recorded answer |
 | Kimi Code | Pi's catalog (Kimi serves no list of its own) | - |
@@ -136,12 +136,29 @@ The captain's two rules:
   A deferred read keeps what is in hand.
   PI_OFFLINE (e2e) skips the Pi filters entirely.
 
+## A session's own list
+
+A Claude client answers `supportedModels()` as it opens a session, so each session the app opens, the first mate's and every crewmate's, hands that list to the account store (`onModels`, `AccountStore.noteClaudeSessionModels`).
+It costs no second client and no request, and it is what keeps an account's list current while sessions hold its store.
+It lands as that account's read does, through the same guards: a known-incomplete or aliases-only list changes nothing and keeps what is in hand.
+
+A session's list differs from the catalog read's in one way: when no row names the model the session asked for, the client appends a row for it, whether or not the account serves it.
+That trailing row is set aside (`claudeOpeningRows`).
+The model it names stays listed only if the last read already listed it, and with no read in hand the whole list is left aside.
+`claudeSessionModels.integration.test.ts` checks this on the co-released client against a stub API.
+
 ## Checking one account now
 
 Each of this Mac's account rows in Settings → Intelligence offers "Check for new models" beside Model slots, with the line "Uses no allowance" (INF-8664's approved plan, part 3; the captain's answer "Both: on its own, plus that menu item").
 It reads that one account's list now through `inf:models:check` (`AccountStore.checkAccount`), the same read the schedule above starts, except that a Pi account's press asks pi.dev at once even inside Pi's own 4-hour window (Pi's `force`, one catalog request with no key and no tokens) and answers failed when that catalog did not land; then its own list, a Claude account's client list, and for Antigravity the offer check (`AntigravityHome.checkAccount`, `docs/antigravity-client.md`, "The model list").
 No read sends a model turn, and a newly offered model lands as any read's does ("The news").
-The answer is one of a closed set (`ModelCheckOutcome`, `src/shared/modelCheck.ts`), and the row says it for a minute under its name (`modelChecks.ts`): "Checked just now", or why not - busy (a session holds the Claude store, or Antigravity's sign-in runs), signed out, too slow, the provider's program missing, or any other failure.
+The answer is one of a closed set (`ModelCheckOutcome`, `src/shared/modelCheck.ts`), and the row says it for a minute under its name (`modelChecks.ts`): "Checked just now", or why not - busy (a session holds the Claude store, or Antigravity's sign-in runs), the check running when the first mate's turn ends, signed out, too slow, the provider's program missing, or any other failure.
+A press on the Claude account the first mate runs on does not wait for that client to close.
+When the first mate's client is the only one holding the store and no turn of it runs, it is let go, the list is read, and its next message reattaches the same conversation (`FirstmateSeat.holdSeatFor`, the hold a sign-in takes).
+While a turn runs, the check answers busy with `afterTurn`, and the read runs when the turn ends.
+While a crewmate also holds the store, the check answers busy and stays owed: a later deferred retry may let the idle first mate go once it is the only holder.
+A read nobody pressed for never lets the first mate go.
+The read's client and the first mate's never run in the folder at once, so two clients never both renew the single-use refresh token.
 Neither a busy nor a failed check needs a second press, and the row says it runs again on its own: a busy read is deferred and starts again at the next allowance reading (`ServedModels.retryDeferred`), and a failed or too slow one waits for the schedule above, the next catalog pass or an opening of Settings → Intelligence once its gap has passed.
 A development run's `INFINITARY_PI_CATALOG_URL` (`src/core/standIns.ts`) points every Pi runtime's catalog at a stand-in pi.dev, so a press's catalog request can be checked live without reaching pi.dev; `accountStore.test.ts` checks the press through the real Pi backend against such a stand-in.
 Bedrock, custom connections and a paused account offer no item (`checksModelsFree`): Bedrock's check sends a request per model that AWS may bill, and a custom connection's listing sends the person's key to their server, so both stay on their own Sign in again and Fetch from server.
@@ -298,6 +315,8 @@ Otherwise, as when the waiting name is itself a model's key, two models fit it e
 
 - `modelListing.test.ts`: the rule against Claude's Sonnet 5.5 listing (including older generations) and each Pi provider's catalog shape.
 - `servedModels.test.ts`: never blocking; failure, deferral and the rail.
+- `accountStore.claudeLists.test.ts`: over every order of five presses, retries, turns and session starts, no read runs beside a session client; over every subset of a list, a session's list names no model it did not.
+- `claudeSessionModels.integration.test.ts`: on the co-released client, a session's opening list equals the read's, and a first mate let go for a check resumes its conversation.
 - `homeQuota.test.ts`: a deferred read is tried again once per allowance read, never by the push its own settle makes.
 - `accountStore.test.ts`: Claude in this Mac's pass, a deferred read landing at the next allowance reading, and Settings opens reading an account only once its last read is ten minutes old, the last as a seeded property test.
 - `planWatch.test.ts` and `fetchQuota.test.ts`: a plan change reads once, from Codex's answer or Claude's saved login.

@@ -6392,6 +6392,7 @@
 "settingsSubscriptionsMenuUseResetDetail" = "Codex войдёт и использует тот, что истекает первым";
 "settingsSubscriptionsMenuUseResets" = "Использовать сохранённые сбросы автоматически";
 "settingsSubscriptionsMenuUseResetsDetail" = "Только когда работа ждёт, а лимит исчерпан во всех аккаунтах";
+"settingsSubscriptionsModelCheckAfterTurn" = "Проверка пройдёт, когда закончится ход вашего старпома.";
 "settingsSubscriptionsModelCheckBusy" = "Не проверено: этот аккаунт занят. Позже он проверит снова сам.";
 "settingsSubscriptionsModelCheckDone" = "Проверено только что";
 "settingsSubscriptionsModelCheckFailed" = "Проверка не удалась. Позже она повторится сама.";

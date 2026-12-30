@@ -185410,6 +185410,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Only when work waits and no account has room`;
   }
+  function settingsSubscriptionsModelCheckAfterTurn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سيُجرى التحقق عند انتهاء دور نائب القبطان.`;
+      case "de":
+        return `Die Prüfung läuft, sobald der Durchgang deines ersten Offiziers endet.`;
+      case "es":
+        return `Se comprobará cuando termine el turno de tu primer oficial.`;
+      case "fr":
+        return `La vérification aura lieu à la fin du tour de votre second.`;
+      case "ja":
+        return `一等航海士のターンが終わると確認します。`;
+      case "ko":
+        return `일등항해사의 차례가 끝나면 확인해요.`;
+      case "pt-BR":
+        return `A verificação acontece quando o turno do seu imediato terminar.`;
+      case "ru":
+        return `Проверка пройдёт, когда закончится ход вашего старпома.`;
+      case "vi":
+        return `Sẽ kiểm tra khi lượt của thuyền phó của bạn kết thúc.`;
+      case "zh-Hans":
+        return `将在你的大副这一轮结束后检查。`;
+      case "zh-Hant":
+        return `會在你的大副這一輪結束後檢查。`;
+      case "en-XA":
+        return `[Îţ çĥéçķš ŵĥéñ ýöûŕ ƒîŕšţ ɱáţé'š ţûŕñ éñðš. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It checks when your first mate's turn ends.‬`;
+    }
+    return `It checks when your first mate's turn ends.`;
+  }
   function settingsSubscriptionsModelCheckBusy() {
     switch (currentLanguage()) {
       case "ar":
@@ -227217,6 +227248,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSubscriptionsMenuUseResetDetail,
     settingsSubscriptionsMenuUseResets,
     settingsSubscriptionsMenuUseResetsDetail,
+    settingsSubscriptionsModelCheckAfterTurn,
     settingsSubscriptionsModelCheckBusy,
     settingsSubscriptionsModelCheckDone,
     settingsSubscriptionsModelCheckFailed,
@@ -233618,6 +233650,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSubscriptionsMenuUseResetDetail": [],
     "settingsSubscriptionsMenuUseResets": [],
     "settingsSubscriptionsMenuUseResetsDetail": [],
+    "settingsSubscriptionsModelCheckAfterTurn": [],
     "settingsSubscriptionsModelCheckBusy": [],
     "settingsSubscriptionsModelCheckDone": [],
     "settingsSubscriptionsModelCheckFailed": [],

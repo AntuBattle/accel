@@ -7088,6 +7088,7 @@
     <string name="settingsSubscriptionsMenuUseResetDetail">Codex 登录后使用最先到期的那一次</string>
     <string name="settingsSubscriptionsMenuUseResets">自动使用已保存的重置</string>
     <string name="settingsSubscriptionsMenuUseResetsDetail">仅在有工作等待且没有账户还有额度时</string>
+    <string name="settingsSubscriptionsModelCheckAfterTurn">将在你的大副这一轮结束后检查。</string>
     <string name="settingsSubscriptionsModelCheckBusy">未检查：此账户正忙。稍后会自动重新检查。</string>
     <string name="settingsSubscriptionsModelCheckDone">刚刚已检查</string>
     <string name="settingsSubscriptionsModelCheckFailed">检查失败。稍后会自动重试。</string>

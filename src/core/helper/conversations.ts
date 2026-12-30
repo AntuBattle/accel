@@ -436,6 +436,11 @@ export async function startConversations(options: {
               log(`a served login on ${accountId} was not recorded: ${messageOf(error)}`),
             );
         },
+        onModels: (accountId, rows, asked) => {
+          void options
+            .signedIn?.()
+            ?.then((accounts) => accounts.noteClaudeSessionModels?.(accountId, rows, asked));
+        },
         onRateLimit: (accountId, reading) => {
           void options
             .signedIn?.()

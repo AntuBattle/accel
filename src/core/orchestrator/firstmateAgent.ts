@@ -1105,7 +1105,12 @@ export class FirstmateAgent {
     return this.seat.recheckAllowance(options);
   }
 
-  /** A sign-in or sign-out is about to rewrite an account's store (`FirstmateSeat.holdSeatFor`). */
+  /** The account the first mate's client runs on (`FirstmateSeat.onAccount`). */
+  onAccount(): { accountId: string; turnRunning: boolean } | undefined {
+    return this.seat.onAccount();
+  }
+
+  /** A sign-in, sign-out or model-list check is about to use an account's store (`FirstmateSeat.holdSeatFor`). */
   holdSeatFor(accountId: string): Promise<() => void> {
     return this.seat.holdSeatFor(accountId);
   }

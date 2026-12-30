@@ -6392,6 +6392,7 @@
 "settingsSubscriptionsMenuUseResetDetail" = "Codex meldet sich an und löst den ein, der zuerst abläuft";
 "settingsSubscriptionsMenuUseResets" = "Gespeicherte Resets selbst einlösen";
 "settingsSubscriptionsMenuUseResetsDetail" = "Nur wenn Arbeit wartet und kein Konto Kontingent hat";
+"settingsSubscriptionsModelCheckAfterTurn" = "Die Prüfung läuft, sobald der Durchgang deines ersten Offiziers endet.";
 "settingsSubscriptionsModelCheckBusy" = "Nicht geprüft: Dieses Konto ist gerade beschäftigt. Die Prüfung wird später automatisch wiederholt.";
 "settingsSubscriptionsModelCheckDone" = "Gerade geprüft";
 "settingsSubscriptionsModelCheckFailed" = "Die Prüfung ist fehlgeschlagen. Sie wird später automatisch wiederholt.";

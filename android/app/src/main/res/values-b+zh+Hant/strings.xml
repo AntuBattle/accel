@@ -7088,6 +7088,7 @@
     <string name="settingsSubscriptionsMenuUseResetDetail">Codex 登入後使用最先到期的那一次</string>
     <string name="settingsSubscriptionsMenuUseResets">自動使用已儲存的重設</string>
     <string name="settingsSubscriptionsMenuUseResetsDetail">僅在有工作等待且沒有帳號還有額度時</string>
+    <string name="settingsSubscriptionsModelCheckAfterTurn">會在你的大副這一輪結束後檢查。</string>
     <string name="settingsSubscriptionsModelCheckBusy">未檢查：此帳號正忙。稍後會自動重新檢查。</string>
     <string name="settingsSubscriptionsModelCheckDone">剛剛已檢查</string>
     <string name="settingsSubscriptionsModelCheckFailed">檢查失敗。稍後會自動重試。</string>

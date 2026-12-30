@@ -7550,6 +7550,7 @@
     <string name="settingsSubscriptionsMenuUseResetDetail">Codex inicia sesión y usa el que vence primero</string>
     <string name="settingsSubscriptionsMenuUseResets">Usar restablecimientos guardados por sí solo</string>
     <string name="settingsSubscriptionsMenuUseResetsDetail">Solo cuando hay trabajo en espera y ninguna cuenta tiene asignación</string>
+    <string name="settingsSubscriptionsModelCheckAfterTurn">Se comprobará cuando termine el turno de tu primer oficial.</string>
     <string name="settingsSubscriptionsModelCheckBusy">No comprobado: esta cuenta está ocupada. La comprobación se repetirá sola más tarde.</string>
     <string name="settingsSubscriptionsModelCheckDone">Comprobado ahora mismo</string>
     <string name="settingsSubscriptionsModelCheckFailed">La comprobación falló. Se repetirá sola más tarde.</string>

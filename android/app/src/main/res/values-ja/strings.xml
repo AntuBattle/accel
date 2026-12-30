@@ -7088,6 +7088,7 @@
     <string name="settingsSubscriptionsMenuUseResetDetail">Codex がサインインし、期限が最も近いものを使います</string>
     <string name="settingsSubscriptionsMenuUseResets">保存済みのリセットを自動で使う</string>
     <string name="settingsSubscriptionsMenuUseResetsDetail">作業が待っていて、どのアカウントにも利用枠がないときだけ</string>
+    <string name="settingsSubscriptionsModelCheckAfterTurn">一等航海士のターンが終わると確認します。</string>
     <string name="settingsSubscriptionsModelCheckBusy">確認できませんでした: このアカウントは使用中です。後で自動的にもう一度確認します。</string>
     <string name="settingsSubscriptionsModelCheckDone">たった今確認しました</string>
     <string name="settingsSubscriptionsModelCheckFailed">確認に失敗しました。後で自動的にもう一度確認します。</string>

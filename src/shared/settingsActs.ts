@@ -116,7 +116,7 @@ export const settingsActs = {
     current: "inf:accounts:list",
     value: z.strictObject({ accountId: idSchema }),
     // i18n-exempt: served to the first mate, a model, never shown
-    line: "Check one account for new models now, as its row's Check for new models does, when asked: reads that account's model list with no model turn and answers how it ended (checked, busy, signed-out, timed-out, missing, failed, or none when the account offers no check).",
+    line: "Check one account for new models now, as its row's Check for new models does, when asked: reads that account's model list with no model turn and answers how it ended (checked, busy, signed-out, timed-out, missing, failed, or none when the account offers no check). Busy with afterTurn means your own running turn holds that account: the read runs when the turn ends.",
     toRequest: (v) => [v.accountId],
     readValue: (current) => ({
       accounts: (current as AccountView[]).map((a) => ({
@@ -132,7 +132,10 @@ export const settingsActs = {
       const account = (before as AccountView[] | undefined)?.find((a) => a.id === args[0]);
       return { account: account?.label ?? args[0], outcome };
     },
-    answers: (result) => ({ outcome: (result as ModelCheck).outcome }),
+    answers: (result) => {
+      const { outcome, afterTurn } = result as ModelCheck;
+      return afterTurn ? { outcome, afterTurn } : { outcome };
+    },
     // i18n-exempt: an operation's saved title, written in English like every catalog line's done
     done: (v) => `checked ${v.account} for new models: ${v.outcome}`,
   },

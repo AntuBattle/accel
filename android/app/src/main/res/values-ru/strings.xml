@@ -7781,6 +7781,7 @@
     <string name="settingsSubscriptionsMenuUseResetDetail">Codex войдёт и использует тот, что истекает первым</string>
     <string name="settingsSubscriptionsMenuUseResets">Использовать сохранённые сбросы автоматически</string>
     <string name="settingsSubscriptionsMenuUseResetsDetail">Только когда работа ждёт, а лимит исчерпан во всех аккаунтах</string>
+    <string name="settingsSubscriptionsModelCheckAfterTurn">Проверка пройдёт, когда закончится ход вашего старпома.</string>
     <string name="settingsSubscriptionsModelCheckBusy">Не проверено: этот аккаунт занят. Позже он проверит снова сам.</string>
     <string name="settingsSubscriptionsModelCheckDone">Проверено только что</string>
     <string name="settingsSubscriptionsModelCheckFailed">Проверка не удалась. Позже она повторится сама.</string>

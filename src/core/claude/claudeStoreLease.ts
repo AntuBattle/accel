@@ -60,6 +60,11 @@ export async function acquireSessionLease(configDir: string): Promise<() => void
   };
 }
 
+/** How many client sessions hold this account's store. */
+export function sessionCount(configDir: string): number {
+  return leases.get(configDir)?.readers ?? 0;
+}
+
 /** Whether a live client session currently holds this account's store. */
 export function hasActiveSession(configDir: string): boolean {
   return (leases.get(configDir)?.readers ?? 0) > 0;

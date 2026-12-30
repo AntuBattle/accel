@@ -66,6 +66,7 @@ import {
   MessageQueue,
   noteTo,
   refuseMissingClient,
+  reportModels,
   userMessage,
 } from "./claudeQueryCore";
 import { companyForward, receiverStepsAside, withoutReportingKeys } from "./claudeReporting";
@@ -885,6 +886,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     };
     this.connection = connection;
     connection.done = this.pumpQuery(query, exit);
+    reportModels(this.deps, query, this.config.accountId, this.asked);
     return connection;
   }
 

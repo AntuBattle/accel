@@ -85,6 +85,25 @@ export function canonicalClaudeModelIds(rows: readonly ClaudeModelRow[]): string
   return ids;
 }
 
+/**
+ * A session's opening answer is the catalog read's plus, when none of its
+ * rows names the model the session asked for, one trailing row for that
+ * model under the asked id - whether or not the account serves it
+ * (`claudeSessionModels.integration.test.ts`). That row is set aside as
+ * `asked`: it says nothing about the account, and left in, its own id would
+ * also pass the built-in picker guard. A catalog that itself ends with the
+ * asked id looks the same, so `asked` is not proof the account lacks it.
+ */
+export function claudeOpeningRows(
+  rows: readonly ClaudeModelRow[],
+  askedModel: string | undefined,
+): { own: ClaudeModelRow[]; asked?: ClaudeModelRow } {
+  const last = rows.at(-1);
+  return askedModel !== undefined && last?.value === askedModel && namesItsOwnId(last)
+    ? { own: rows.slice(0, -1), asked: last }
+    : { own: [...rows] };
+}
+
 /** First client with native Haiku 5.5 catalog metadata; not the session floor. */
 export const CLAUDE_HAIKU_CATALOG_VERSION = "2.1.293";
 

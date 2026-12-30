@@ -8243,6 +8243,7 @@
     <string name="settingsSubscriptionsMenuUseResetDetail">يسجّل Codex الدخول ويستخدم الأقرب انتهاءً</string>
     <string name="settingsSubscriptionsMenuUseResets">استخدام إعادات التعيين المحفوظة تلقائيًا</string>
     <string name="settingsSubscriptionsMenuUseResetsDetail">فقط عندما ينتظر العمل ولا يبقى رصيد في أي حساب</string>
+    <string name="settingsSubscriptionsModelCheckAfterTurn">سيُجرى التحقق عند انتهاء دور نائب القبطان.</string>
     <string name="settingsSubscriptionsModelCheckBusy">لم يتم التحقق: هذا الحساب مشغول. سيُعاد التحقق تلقائيًا لاحقًا.</string>
     <string name="settingsSubscriptionsModelCheckDone">تم التحقق الآن</string>
     <string name="settingsSubscriptionsModelCheckFailed">فشل التحقق. سيُعاد تلقائيًا لاحقًا.</string>
