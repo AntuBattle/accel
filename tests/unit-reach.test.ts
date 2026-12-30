@@ -523,7 +523,7 @@ describe("local direct unit reach", () => {
       // The update and join probes go to the probe step; the rest run in the PR check.
       const { run, elsewhere } = selectLinuxReach([owner], root);
       expect([...run, ...elsewhere.map(({ file }) => file)]).toEqual(expect.arrayContaining(read));
-      expect(directUnitReach(["src/shared/voice.ts"], read, root)).toEqual([]);
+      expect(directUnitReach(["src/shared/ago.ts"], read, root)).toEqual([]);
     }
   });
 
@@ -768,7 +768,7 @@ describe("local direct unit reach", () => {
         expect.arrayContaining(readers),
       );
     }
-    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+    expect(directUnitReach(["src/shared/ago.ts"], readers, root)).toEqual([]);
   });
 
   // INF-17854's approved part "batch tests at real size" runs when batch code changes.

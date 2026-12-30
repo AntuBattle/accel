@@ -10,6 +10,7 @@ import {
   pinWakeWords,
   type WordsCases,
 } from "../../../tests/helpers/wakeWords";
+import { shellOutputAnswer } from "./shellOutputFence";
 
 const CASES: WordsCases<CrewmateChecksWakeKind> = {
   "repair-assessed": [
@@ -575,8 +576,8 @@ const CASES: WordsCases<CrewmateChecksWakeKind> = {
           tail: "Tests  86 passed (86)",
         },
       },
-      words:
-        '[fm-op] background job j-9 finished: "pnpm vitest run" exited 0 after 4m 12s. Output tail:\nTests  86 passed (86)',
+      // The first mate reads a job's output fenced, as its shell's answers are (shellOutputFence.ts).
+      words: `[fm-op] background job j-9 finished: "pnpm vitest run" exited 0 after 4m 12s. Output tail:\n${shellOutputAnswer("Tests  86 passed (86)", "j-9")}`,
     },
     {
       name: "ended by a signal with no output, in seconds",

@@ -545,6 +545,22 @@ export const HOST_NOT_ANSWERED_HERE: Readonly<Record<string, string>> = {
     "Dictation's recognizer answers none here, so no recognizer of the window's own runs.",
   "inf:capture:begin": "A browser offers no card its camera or microphone, so no capture asks it.",
   "inf:capture:end": "A browser offers no card its camera or microphone, so no capture asks it.",
+  "inf:herdr:available":
+    "The Herdr card runs a terminal on the desktop computer, and the window reads a refusal as not installed.",
+  "inf:herdr:open":
+    "The Herdr card runs a terminal on the desktop computer, and the window reads a refusal as not installed.",
+  "inf:herdr:input":
+    "The Herdr card runs a terminal on the desktop computer, and the window reads a refusal as not installed.",
+  "inf:herdr:resize":
+    "The Herdr card runs a terminal on the desktop computer, and the window reads a refusal as not installed.",
+  "inf:herdr:close":
+    "The Herdr card runs a terminal on the desktop computer, and the window reads a refusal as not installed.",
+  "inf:herdr:focus":
+    "The Herdr card runs a terminal on the desktop computer, and the window reads a refusal as not installed.",
+  "inf:voice:openvino:ability":
+    "OpenVINO dictation runs on the desktop computer; a browser has no recognizer of its own.",
+  "inf:voice:openvino:download":
+    "OpenVINO dictation runs on the desktop computer; a browser has no recognizer of its own.",
 };
 
 const LOOK_READS = new Set(["inf:settings:appearance:get", "inf:settings:layout:get"]);

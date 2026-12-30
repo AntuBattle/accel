@@ -848,7 +848,7 @@ describe("how a crewmate is told to start a heavy run", () => {
   const BACKGROUND =
     "Start a heavy run as a background command with your shell's longest time limit (its line wait counts), so messages reach you while it waits and runs; its end wakes you. Keep external work inside its lifetime.";
   const ANTIGRAVITY =
-    "the app does not guess. Give a heavy run your shell's longest time limit (its line wait counts), and keep external work inside its lifetime. An app restart ends";
+    "before running it again. Give a heavy run your shell's longest time limit (its line wait counts), and keep external work inside its lifetime. An app restart ends";
   const told = (backend: "pi" | "claude" | "antigravity", schedulerOff?: true) =>
     crewmateSessionSpec(
       appPathsFor(scratchDir("crew-heavy-run-words-")),

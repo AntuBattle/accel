@@ -116,6 +116,20 @@
   ],
   "android": [
     {
+      "reason": "Accel's video moment notes, a part's parent line and the failed media frame are on its Android branch only; Accel ships neither phone app.",
+      "phrases": [
+        "cardNoteMarkHintBox",
+        "cardNoteMarkLabel",
+        "cardNoteMomentHint",
+        "cardNoteMomentLabel",
+        "cardNotePointAt",
+        "cardNoteToolBox",
+        "cardNoteToolLine",
+        "nowPanelBoardTilePartOf",
+        "phoneMediaFrameFailed"
+      ]
+    },
+    {
       "reason": "Android’s native biometric and device-credential prompt supplies a title and names Android’s authentication options.",
       "phrases": [
         "phoneApprovalConfirmAndroid",

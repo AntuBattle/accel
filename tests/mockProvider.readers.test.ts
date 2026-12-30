@@ -368,7 +368,12 @@ describe("firstmateToolNames reads the tools a first mate holds, typed or as com
     ],
   ])("reads the listed tools behind the command tool on %s", async (_, prefix, instructions) => {
     const held = await firstmateTools();
-    const offered = [`${prefix}${SEAT_COMMAND_TOOL_NAME}`, `${prefix}read_more`];
+    const offered = [
+      `${prefix}${SEAT_COMMAND_TOOL_NAME}`,
+      `${prefix}read_more`,
+      // Accel's first mate shell stays a tool of its own.
+      `${prefix}shell`,
+    ];
     const body = JSON.stringify({
       tools: offered.map((name) => ({ name, input_schema: { type: "object" } })),
       ...instructions(`You are the first mate.\n\n${seatCommandsNote(held)}\n\n- Stay brief.`),
@@ -376,7 +381,7 @@ describe("firstmateToolNames reads the tools a first mate holds, typed or as com
     const names = firstmateToolNames(body);
     expect(names).toEqual(expect.arrayContaining(["knowledge", "record_knowledge"]));
     expect([...names].sort()).toEqual(
-      [...offered, ...held.map((tool) => tool.name).filter((name) => name !== "read_more")].sort(),
+      [...offered, ...held.map((tool) => tool.name).filter((name) => name !== "read_more" && name !== "shell")].sort(),
     );
   });
 

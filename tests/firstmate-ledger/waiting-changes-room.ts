@@ -6,7 +6,7 @@ export default [
   {
     rule: "work beyond the first mate's own reads is crewmate work",
     home: "core",
-    says: "Work needing code, files, logs, git history, builds, reproduction or evidence beyond your tools' reads is crewmate work.",
+    says: "Work needing code, files, logs, git history, builds, reproduction or evidence beyond your tools' reads and what your shell tool allows is crewmate work.",
   },
   {
     rule: "a captain's note goes only where its place names",

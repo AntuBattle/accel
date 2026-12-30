@@ -76,10 +76,10 @@ const VERBS = SEAT_COMMANDS.flatMap((def) =>
 );
 
 describe("the first mate's commands", () => {
-  it("give each tool it holds one verb, and leave only read_more a tool", async () => {
+  it("give each tool it holds one verb, and leave only the shell and read_more tools", async () => {
     const held = (await firstmateTools()).map((tool) => tool.name);
     const verbsOf = (name: string) => VERBS.filter(({ tool }) => tool === name).length;
-    expect(held.filter((name) => verbsOf(name) !== 1)).toEqual(["read_more"]);
+    expect(held.filter((name) => verbsOf(name) !== 1)).toEqual(["shell", "read_more"]);
     expect(VERBS.filter(({ tool }) => !held.includes(tool))).toEqual([]);
     expect(new Set(VERBS.map(({ words }) => words)).size).toBe(VERBS.length);
   });
@@ -680,7 +680,7 @@ describe("a line with a quote that never closes", () => {
       (error: Error) => error.message,
     );
     expect(refusal).toMatch(
-      /^This line has an unterminated quote, so nothing ran: the " at character 111 opens text that never closes, in /,
+      /^This line has an unterminated quote, so nothing ran: the " at character 106 opens text that never closes, in /,
     );
     expect(refusal).toContain("the apostrophe in captain's ended it early");
     expect(ran).toEqual([]);
@@ -692,7 +692,7 @@ describe("a line with a quote that never closes", () => {
       (error: Error) => error.message,
     );
     expect(refusal).toMatch(
-      /^This line has an unterminated quote, so nothing ran: the " at character 37 /,
+      /^This line has an unterminated quote, so nothing ran: the " at character 32 /,
     );
     expect(refusal).not.toContain("apostrophe");
   });

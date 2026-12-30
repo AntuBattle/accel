@@ -613,9 +613,9 @@ describe("a selected Linux credential", () => {
       ".local",
       "share",
       "infinitary-credentials",
-      "infinitary-secrets",
+      "accel-secrets",
       "active",
-      "infinitary-secrets-root",
+      "accel-secrets-root",
     );
     const replacement = randomUUID();
     await writeFile(path, replacement);
