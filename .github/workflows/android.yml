@@ -338,6 +338,9 @@ jobs:
           avd-name: ${{ matrix.device == 'compact' && 'test' || format('infinitary-{0}', matrix.device) }}
           force-avd-creation: ${{ matrix.device == 'compact' }}
           disable-animations: true
+          # The action's own options, with its renderer changed: it asks for swiftshader_indirect, which the emulator
+          # deprecated and which ends the whole emulator with a segmentation fault while a card's recording plays.
+          emulator-options: -no-window -gpu lavapipe -no-snapshot -noaudio -no-boot-anim
           script: node scripts/android-journeys.ts "$CLASSES"
       - name: Keep the failed journeys' reports
         if: ${{ failure() }}
