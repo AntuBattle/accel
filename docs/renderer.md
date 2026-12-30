@@ -405,8 +405,29 @@ After the fade the figures' animation loops stop until the character is shown ag
 
 ## When the figures can be seen
 
-The first mate and the crew draw 60 frames a second while they can be seen, and run no frames while they cannot (the captain's answer on INF-10069's plan: "keep 60fps but when window is not visible then we should pause the work").
-Both loops run through `useAnimationLoop` (`character/motion.ts`), which stops a loop while any of three facts holds:
+The first mate and the crew draw at most 60 frames a second while they can be seen,
+and run no frames while they cannot (the captain's answer on INF-10069's plan:
+"keep 60fps but when window is not visible then we should pause the work").
+The window is see-through,
+so macOS blends every changed pixel of it with the desktop again in each display refresh that changes any:
+a figure that drew on every refresh of a 120 Hz display would cost that blend twice as often,
+however little it drew.
+Both loops run through `useAnimationLoop` (`character/motion.ts`),
+and every loop there asks one shared beat (`character/drawBeat.ts`) whether to draw in a refresh,
+so the first mate and the crew draw in the same ones:
+every refresh at 60 Hz,
+every second one at 120 Hz,
+and an average of 60 a second at 75,
+90 or 144 Hz.
+A loop's first frame and its first frame seen again draw in the next refresh,
+off the beat,
+and so does each move of a drag or a zoom (`chooseCamera`,
+`crew/CrewOrbit.tsx`),
+so the scene follows the hand at the display's own rate.
+`character/drawBeat.test.ts` holds the beat and `tests/browser/animation-loop-beat.test.tsx` the figures on it.
+The crew's two canvases are as large as what they draw, for the same blend (`docs/crew-orbits.md`, "The crew layer is as large as its drawing").
+
+`useAnimationLoop` stops a loop while any of three facts holds:
 
 - **The page is hidden.**
   Chromium marks it so while the window is minimized, hidden, fully covered by another window or on another Space.
@@ -421,7 +442,9 @@ while the page is hidden or the figures are behind the stack,
 each figure also gives back its canvas's pixels (`figuresGiveBack` and `releaseCanvas`,
 `character/motion.ts`):
 the crew's near and far layers and the first mate's canvas keep their CSS size but hold a 0 x 0 backing,
-since the crew's two layers are each about the size of the window and the first mate's is 300 x 300,
+since the crew's two layers are each as large as what they draw,
+up to the whole window and past it,
+and the first mate's is 300 x 300,
 with four times as many pixels on a Retina screen,
 all held in the page and the GPU process while nobody sees them.
 The first frame seen sizes each canvas again and draws it whole;
