@@ -23,6 +23,7 @@ import {
 import { modelsSection } from "./modelsBoard";
 import { regionShot } from "./pictures";
 import { feedLine } from "./rails";
+import { shownCard } from "./stack";
 import { claudeStarter } from "./starters";
 import { focusOn, pressKey, runFromSearch } from "./windowKeys";
 
@@ -193,9 +194,9 @@ test("a Claude account read at runtime: the newest generations, a kept model tha
         feedLine(app.page, modelAsksLine(CLAUDE, newer, older, ["medium"]).text),
       ).toBeVisible({ timeout: 25_000 });
       await expect(feedLine(app.page, holding(modelAddedLead(CLAUDE)))).toHaveCount(1);
-      await expect(
-        app.page.getByText(m.cardNewerModelTitle({ model: newer, older })).first(),
-      ).toBeVisible({ timeout: 25_000 });
+      await expect(shownCard(app.page, m.cardNewerModelTitle({ model: newer, older }))).toBeVisible(
+        { timeout: 25_000 },
+      );
 
       const models = await openModels(app.page);
       await expect(
