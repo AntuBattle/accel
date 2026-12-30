@@ -561,6 +561,7 @@ export const CAPTAIN_OWNED_SHAPE_FIELDS = [
   "internal_step",
   "doer",
   "unsafe_data_reader",
+  "spec_path",
   "skipped_plan_because",
   "result_schema",
   "branch_from",

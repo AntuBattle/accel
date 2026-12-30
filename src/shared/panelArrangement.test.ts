@@ -69,7 +69,7 @@ describe("arrangePanels", () => {
         [],
         ["activity"],
         ["tokyo-clock", "open-prs", "scratchpad"],
-        ["now", "batches-panel", "automation", "knowledge"],
+        ["now", "features-panel", "batches-panel", "automation", "knowledge"],
       ),
     );
   });
@@ -92,7 +92,7 @@ describe("arrangePanels", () => {
         ["scratchpad"],
         ["activity"],
         ["open-prs", "tokyo-clock"],
-        ["batches-panel", "weather", "knowledge", "now", "automation"],
+        ["features-panel", "batches-panel", "weather", "knowledge", "now", "automation"],
       ),
     );
   });
@@ -104,7 +104,7 @@ describe("arrangePanels", () => {
         ["scratchpad", "old-panel"],
         ["activity"],
         [],
-        ["batches-panel", "knowledge", "automation", "now"],
+        ["features-panel", "batches-panel", "knowledge", "automation", "now"],
       ),
     );
   });
@@ -211,7 +211,7 @@ describe("defaultArrangement", () => {
         ["scratchpad"],
         ["activity"],
         ["open-prs", "tokyo-clock"],
-        ["now", "batches-panel", "knowledge", "automation"],
+        ["now", "features-panel", "batches-panel", "knowledge", "automation"],
       ),
     );
   });
@@ -254,7 +254,7 @@ describe("resetChangesLayout", () => {
       ["scratchpad"],
       ["activity"],
       ["tokyo-clock", "open-prs"],
-      ["now", "batches-panel", "knowledge", "automation"],
+      ["now", "features-panel", "batches-panel", "knowledge", "automation"],
     );
     expect(resetChangesLayout(layout({ arrangement: moved }), PANELS)).toBe(true);
     const withUnknown = defaultArrangement(PANELS);
