@@ -1,6 +1,6 @@
 import type { PlanChain, PlanPart } from "@shared/planParts";
 import { describe, expect, it } from "vitest";
-import { tmpUserData } from "../../../tests/helpers/migrations";
+import { LEND_CARD_ANSWERS_SENT, tmpUserData } from "../../../tests/helpers/migrations";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { carefulFromAnswers } from "../tasks/planChain";
 import { seedTask } from "../tasks/seedTask";
@@ -45,6 +45,7 @@ function savedProfile() {
   const dir = tmpUserData();
   const older = openDatabase(dir, PLAN_CHAIN_TICKS_VERSION - 1);
   addCardWriterColumns(older);
+  older.exec(LEND_CARD_ANSWERS_SENT);
   const tasks = new TaskService({ db: older, now: () => 1_000 });
   const cards = new CardStore(older);
   const plan = (id: string, chain: PlanChain, body: string) => {

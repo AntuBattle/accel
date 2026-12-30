@@ -147,8 +147,11 @@ export const REVERSE_CARD_DRAFTS =
 export const REVERSE_SCHEDULE_NOTES = `${REVERSE_CARD_DRAFTS}DROP TABLE IF EXISTS schedule_notes;\n`;
 /** INF-3108's record of the close controls it gave back, undone: its one table. */
 export const REVERSE_CLOSE_CONTROL_RESTORE = "DROP TABLE IF EXISTS card_close_control_restore;\n";
+/** The Send answers mark, lent to an older schema for today's card writer. */
+export const LEND_CARD_ANSWERS_SENT = "ALTER TABLE cards ADD COLUMN answers_sent TEXT";
 /** Undo the revision fields before any earlier migration drops the revision table. */
-export const REVERSE_CARD_WRITER = `ALTER TABLE card_revisions DROP COLUMN model_effort;
+export const REVERSE_CARD_WRITER = `ALTER TABLE cards DROP COLUMN answers_sent;
+ALTER TABLE card_revisions DROP COLUMN model_effort;
 ALTER TABLE card_revisions DROP COLUMN model;
 ALTER TABLE cards DROP COLUMN model_effort;
 `;
