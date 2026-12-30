@@ -4,7 +4,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { CLAUDE_MODELS } from "../../src/core/claude/claudeModels";
 import {
   modelAddedLead,
-  modelAddedNote,
+  modelAsksLine,
   modelGoneLead,
   modelGoneNote,
 } from "../../src/core/routing/modelNews";
@@ -185,10 +185,17 @@ test("a Claude account read at runtime: the newest generations, a kept model tha
       await expectClaudeConnected(app.page, CLAUDE_ACCOUNT);
       // One line for the new generation once the read lands, and none for
       // the nine older ones.
-      await expect(feedLine(app.page, modelAddedNote(CLAUDE, "claude-sonnet-5-6", []))).toBeVisible(
-        { timeout: 25_000 },
-      );
+      // A newer version of the starter in Normal asks before anything moves
+      // (docs/model-lists.md, "A newer version").
+      const newer = "Claude Sonnet 5.6";
+      const older = "Claude Sonnet 5.5";
+      await expect(
+        feedLine(app.page, modelAsksLine(CLAUDE, newer, older, ["medium"]).text),
+      ).toBeVisible({ timeout: 25_000 });
       await expect(feedLine(app.page, holding(modelAddedLead(CLAUDE)))).toHaveCount(1);
+      await expect(
+        app.page.getByText(m.cardNewerModelTitle({ model: newer, older })).first(),
+      ).toBeVisible({ timeout: 25_000 });
 
       const models = await openModels(app.page);
       await expect(
