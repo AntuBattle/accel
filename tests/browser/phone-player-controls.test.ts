@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { beforeAll, expect, test } from "vitest";
 import { commands, page } from "vitest/browser";
 
 /**
@@ -30,57 +30,65 @@ async function scriptHash(script: string): Promise<string> {
   return `sha256-${btoa(String.fromCharCode(...new Uint8Array(digest)))}`;
 }
 
-/** The names of the player's controls that have a width and stand wholly inside it. */
-function wholeControls(): Promise<string[] | null> {
+/** The names of the player's controls that have a width and stand wholly inside it, at the size the card draws now. */
+function drawn(): Promise<{ width: number; text: string; whole: string[] } | null> {
   return commands.evaluateInFrame(
     { title: "Card body" },
     (() => {
       const player = document.querySelector("[data-inf-player]");
       if (!player) return null;
       const room = player.getBoundingClientRect();
-      return [...player.querySelectorAll("button, input")]
-        .filter((control) => {
-          const box = control.getBoundingClientRect();
-          return box.width > 0 && box.left >= room.left && box.right <= room.right;
-        })
-        .map((control) => control.getAttribute("aria-label"));
+      const whole = [...player.querySelectorAll("button, input")].filter((control) => {
+        const box = control.getBoundingClientRect();
+        return box.width > 0 && box.left >= room.left && box.right <= room.right;
+      });
+      return {
+        width: window.innerWidth,
+        text: getComputedStyle(document.body).fontSize,
+        whole: whole.map((control) => control.getAttribute("aria-label")),
+      };
     }).toString(),
-  ) as Promise<string[] | null>;
+  ) as Promise<{ width: number; text: string; whole: string[] } | null>;
 }
+
+/** The phone loads its card page once for each card, so the card mounts once and its sizes change around it. */
+beforeAll(async () => {
+  window.webkit = {
+    messageHandlers: {
+      cardHost: {
+        postMessage: async (message) => {
+          const asked = message as { type: string; scripts?: string[] };
+          return asked.type === "hash" ? Promise.all((asked.scripts ?? []).map(scriptHash)) : null;
+        },
+      },
+    },
+  };
+  document.body.style.margin = "0";
+  await import("../../ios/Infinitary/CardRuntime/cardHost");
+  await window.phoneCard.mount({
+    body: BODY,
+    theme: "dark",
+    fill: [],
+    readOnly: false,
+    actions: [],
+    width: "wide",
+    recordings: true,
+    moments: true,
+  });
+});
 
 // A card's page beside a 320-, a 360- and a 412-point phone's edges, then a tablet's; the phones' body size at the
 // default text size and at the largest the card follows, over the Mac's 14.
 for (const width of [256, 296, 348, 640]) {
   for (const body of [17, 23]) {
-    test(`a player ${width} wide at a ${body}-point body shows every control whole`, async () => {
+    test(`the player of a card ${width} wide at a ${body}-point body shows every control whole`, async () => {
       await page.viewport(width, 700);
-      window.webkit = {
-        messageHandlers: {
-          cardHost: {
-            postMessage: async (message) => {
-              const asked = message as { type: string; scripts?: string[] };
-              return asked.type === "hash"
-                ? Promise.all((asked.scripts ?? []).map(scriptHash))
-                : null;
-            },
-          },
-        },
-      };
-      await import("../../ios/Infinitary/CardRuntime/cardHost");
-      await window.phoneCard.mount({
-        body: BODY,
-        theme: "dark",
-        fill: [],
-        readOnly: false,
-        actions: [],
-        width: "wide",
-        textScale: body / 14,
-        recordings: true,
-        moments: true,
+      window.phoneCard.textScale(body / 14);
+      await expect.poll(drawn).toEqual({
+        width,
+        text: `${body}px`,
+        whole: ["Play", "Seek", "Speed 1x", "Note this moment", "Full screen"],
       });
-      await expect
-        .poll(wholeControls)
-        .toEqual(["Play", "Seek", "Speed 1x", "Note this moment", "Full screen"]);
     });
   }
 }
