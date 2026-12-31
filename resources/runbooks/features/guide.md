@@ -2,8 +2,8 @@
 
 A feature here is an idea that needs more than one merge. It gets an interview, then a spec
 file the captain reads and accepts, then the tasks that build it, all under one parent task.
-A smaller ask goes straight to its task. "Interview me" opens this way at any size; "just
-build it" skips it.
+A smaller ask is not a feature: Common workflows says whether it gets a plan first.
+"Interview me" opens this way at any size; "just build it" skips it.
 
 ## Open it
 

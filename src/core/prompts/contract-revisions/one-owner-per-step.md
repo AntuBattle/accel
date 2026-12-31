@@ -13,7 +13,13 @@ What the first mate and a planner are told now:
   Homes: the personal ranking of each seat (`PERSONAL_RESOURCE_RULES`, the first mate's skill index).
 
 What a crewmate is told besides: its answer brief names several cards where its runbook asks for them, and an optional question may stay optional where a runbook says a skipped one stays open, and it asks what a runbook on its task says to ask.
-The host refuses parts or plan steps on a card that continues its task, and offers Critique only on a plan card that does not.
+The runbooks say the same where they had said otherwise:
+
+- Features: a smaller ask is not a feature, and Common workflows says whether it gets a plan first; approval or build words under an interview count as its Stop; the spec card is that task's plan card.
+- Common workflows: whether an ask is a feature is judged before planning it, and a plan that then finds separate pieces declares them itself; the built-in sequences text says the same.
+- Review loop: the whole run asks its own yes for a real service, and unchanged code a careful review passed counts as checked on the reviewer's checklist.
+
+ on a card that continues its task, and offers Critique only on a plan card that does not.
 
 The first mate's fixed context does not grow: the words reach it in the plans guide, read at that moment, and in its personal section.
 The first mate's plans guide grows by about 130 tokens (characters / 4), and a crewmate's prompt by about 35.

@@ -18,6 +18,6 @@ The whole system runs once, as this task's live proof: after the code review pas
 - Run it on this computer, or on another of the person's computers that has the resources; ask the first mate with needs_firstmate for that one.
 - Its scenarios come from the spec's user stories. Each story has a normal case and at least one that goes wrong. Record them before your first edit.
 - Every outside service is a stand-in built from recorded real answers or from the service's documentation. Each names that source and what it leaves unproven.
-- A real service is only read in this run, whatever an earlier yes allowed. Before the first use, ask on one card for the whole feature, naming each real service, what is read and why.
+- A real service is only read in this run, and an earlier yes to use one does not cover it: this run asks its own. Before the first use, ask on one card for the whole feature, naming each real service, what is read and why.
 
 The completion card is this task's merge card. It says what ran, which stand-ins were used, what was found and fixed, and what stays unproven, and it carries the merge.
