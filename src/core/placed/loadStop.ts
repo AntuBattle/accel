@@ -30,6 +30,15 @@ export const UNDECLARED_MIN_BYTES = 256 * 1024 ** 2;
 /** The first mate's processes are not a crew task's. */
 const FIRSTMATE = "firstmate";
 
+/** The journal's words for why the person stopped a run. */
+export const STOP_JOURNAL_WHY: Record<LoadStopReason, string> = {
+  // i18n-exempt: a journal line for reading later, never shown in the window
+  "over-ask":
+    "the person stopped it: its processes used more than the run limit over what it declared",
+  // i18n-exempt: a journal line for reading later, never shown in the window
+  "memory-short": "the person stopped it: the computer's memory ran short",
+};
+
 /** Who on this computer started what (`processRoots`), and the app's own process. */
 export type CrewProcesses = {
   roots: ReadonlyMap<number, string>;

@@ -381,7 +381,10 @@ describe("firstmateToolNames reads the tools a first mate holds, typed or as com
     const names = firstmateToolNames(body);
     expect(names).toEqual(expect.arrayContaining(["knowledge", "record_knowledge"]));
     expect([...names].sort()).toEqual(
-      [...offered, ...held.map((tool) => tool.name).filter((name) => name !== "read_more" && name !== "shell")].sort(),
+      [
+        ...offered,
+        ...held.map((tool) => tool.name).filter((name) => name !== "read_more" && name !== "shell"),
+      ].sort(),
     );
   });
 

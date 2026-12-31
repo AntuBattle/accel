@@ -74,9 +74,9 @@ import { openHomeInbox, recoverHomeInbox } from "./orchestrator/homeInbox";
 import { startHomeJobs } from "./orchestrator/homeJobs";
 import { settleRestoredCards } from "./orchestrator/homeRestoredCards";
 import { startHomeSeat } from "./orchestrator/homeSeat";
-import { startNewerModelCards } from "./orchestrator/newerModelCards";
 import { openHomeTicker } from "./orchestrator/homeTicker";
 import { homeWorkCapacity } from "./orchestrator/homeWorkCapacity";
+import { startNewerModelCards } from "./orchestrator/newerModelCards";
 import { OfferAnswers } from "./orchestrator/offerAnswers";
 import { TheirStories } from "./orchestrator/theirStory";
 import { printSlowPass } from "./orchestrator/ticker";
@@ -1221,7 +1221,7 @@ async function buildServices(
   const firstmateGate = actionGateAtHome(tasks, crewApproval, crewRecords, decisions);
   const firstmateJobWaits = new FirstmateJobWaits({
     rowHeld: (rowId) => inbox.get(rowId) !== undefined,
-    onBound: () => firstmate.sweepAnswers(),
+    onBound: () => firstmate.checkAnswersSoon(),
   });
   supervisor.askEnding.waitOnJobs((askId) => firstmateJobWaits.waiting(askId));
   const firstmateShellFor = (captain: () => string, askId: () => string | undefined) =>

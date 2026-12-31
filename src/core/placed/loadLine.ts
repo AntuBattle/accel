@@ -81,7 +81,7 @@ import {
   shownTheTasks,
 } from "./loadRunCalls";
 import { LoadSaves } from "./loadSaves";
-import { type CrewProcesses, runMembers, type StopHold, stopUnits, unitNamed } from "./loadStop";
+import { type CrewProcesses, STOP_JOURNAL_WHY, stopUnits, unitNamed } from "./loadStop";
 import { LoadStoreFailure, messageOf, refusalOf, STOP_WORDS, stopCauseOf } from "./loadStopped";
 import { awaitsLinux, memoryUsedBytes } from "./memoryUsed";
 import { type ProcessReading, readProcesses, readProgramNames } from "./processResources";
@@ -295,13 +295,13 @@ export class LoadLine {
    */
   private readonly cancelling = new Map<string, boolean>();
   private readonly warnings = new LineWarnings({
+    held: () => this.held,
+    crew: () => this.options.stopProcesses?.(),
     names: (pids) => (this.options.names ?? readProgramNames)(pids),
     disposed: () => this.stopped,
     unread: (taskId, why) => this.journal({ event: "warning", taskId, why }),
     changed: () => this.options.changed?.(),
   });
-  /** Each hold's group as last proven its run's, in this app's lifetime (`runMembers`). */
-  private followed = new Map<string, Set<string>>();
   private readonly stopping = new Map<string, { stopped: LoadStop; groups: number[] }>();
   /**
    * When each hold's wrapper last asked, on this host lifetime's clock. Its group was alive
@@ -483,8 +483,8 @@ export class LoadLine {
       peaks: this.peaks,
       verified: this.verified,
       leftRuns: () => this.leftRuns,
-      stopHolds: () => this.stopHolds(),
-      crew: () => this.crew(),
+      stopHolds: () => this.warnings.holds(),
+      crew: () => this.warnings.crew(),
       stopping: this.stopping,
       stopStarted: (taskId, held, stopped) => this.stopStarted(taskId, held, stopped),
     });
@@ -699,7 +699,7 @@ export class LoadLine {
         // the line's order (`reads`) still count the group alone.
         const whole = new Map(
           this.held.some((held) => held.state === "running")
-            ? stopUnits(processes, this.stopHolds(), this.crew()).flatMap((unit) =>
+            ? stopUnits(processes, this.warnings.holds(), this.warnings.crew()).flatMap((unit) =>
                 unit.hold === undefined ? [] : [[unit.hold, unit.usedBytes] as const],
               )
             : [],
@@ -734,7 +734,8 @@ export class LoadLine {
           why: "its program exited; the reservation drops to what its processes use",
         });
       }
-      this.readLimits(processes);
+      const read = this.observation();
+      this.warnings.pass(processes, this.latest?.at, read, this.cancelling, this.stopping);
       this.admit();
       this.settle();
     } catch (error) {
@@ -743,29 +744,6 @@ export class LoadLine {
     }
     // A reading can change a waiting run's reason without changing the saved line.
     this.notify();
-  }
-
-  private crew(): CrewProcesses {
-    return (
-      this.options.stopProcesses?.() ?? {
-        roots: processRoots.read(),
-        protected: processRoots.protected(),
-        self: process.pid,
-      }
-    );
-  }
-
-  private stopHolds(): StopHold[] {
-    return this.held.map((held) => ({
-      id: held.id,
-      taskId: held.taskId,
-      memoryBytes: held.demand.memoryBytes,
-      group: held.pid,
-      started: held.started,
-      followed: this.followed.get(held.id),
-      running: held.state === "running",
-      ...(held.admitted === undefined ? {} : { admitted: held.admitted }),
-    }));
   }
 
   /** What is past a memory limit on the latest readings, for the person's warning. */
@@ -782,35 +760,9 @@ export class LoadLine {
     const rows = await (this.options.processes ?? readProcesses)();
     this.check();
     if (rows === null) return;
-    const unit = unitNamed(stopUnits(rows, this.stopHolds(), this.crew()), key);
+    const unit = unitNamed(stopUnits(rows, this.warnings.holds(), this.warnings.crew()), key);
     if (!unit) return;
     await this.runCalls.stop({ why, unit });
-  }
-
-  /** Reads this pass's table against the memory limits and keeps what the warning names. */
-  private readLimits(processes: ProcessReading[] | null): void {
-    // An unreadable table keeps what was followed: a survivor's identity still proves its group.
-    if (processes)
-      this.followed = new Map(
-        this.stopHolds().flatMap((hold) => {
-          const members = runMembers(hold, processes);
-          return members ? [[hold.id, members] as const] : [];
-        }),
-      );
-    const current = this.observation();
-    if (!processes || !current || !this.latest) {
-      this.warnings.forget();
-      return;
-    }
-    this.warnings.read({
-      at: this.latest.at,
-      memory: current.value.memory,
-      rows: processes,
-      holds: this.stopHolds(),
-      crew: this.crew(),
-      leaving: new Set([...this.cancelling.keys(), ...this.stopping.keys()]),
-      stopping: new Set([...this.stopping.values()].flatMap(({ groups }) => groups)),
-    });
   }
 
   /**
@@ -823,12 +775,7 @@ export class LoadLine {
       taskId,
       ...(held ? { hold: held.id, demand: held.demand, ...this.runCalls.peakFields(held) } : {}),
       residentBytes: stopped.usedBytes,
-      why:
-        stopped.why === "over-ask"
-          ? // i18n-exempt: a journal line for reading later, never shown in the window
-            "the person stopped it: its processes used more than the run limit over what it declared"
-          : // i18n-exempt: a journal line for reading later, never shown in the window
-            "the person stopped it: the computer's memory ran short",
+      why: STOP_JOURNAL_WHY[stopped.why],
     });
     if (held) return;
     this.unkept.add([

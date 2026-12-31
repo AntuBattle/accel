@@ -27,7 +27,7 @@ import { asksSecondRead } from "@shared/reviewAdvice";
 export function bridgeActionIds(actions: readonly CardAction[]): string[] {
   const effectIds = new Set(
     actions
-.filter(
+      .filter(
         (action) =>
           action.effect ||
           action.until ||

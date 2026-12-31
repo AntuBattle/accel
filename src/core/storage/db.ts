@@ -7,6 +7,7 @@ import {
   repairMovedTaskFolders,
   repairMovedTaskFoldersOffThread,
 } from "../folderMove/taskFolders";
+import { addAccelColumns } from "./accelColumns";
 import {
   addCardAfterMerge,
   addCardAnswerer,
@@ -15,7 +16,6 @@ import {
   addCardLiveReads,
   clearInterimAnswers,
 } from "./cardMigrations";
-import { addAccelColumns } from "./accelColumns";
 import { addOriginalCaptainText } from "./correctionMigrations";
 import { addCrewResponses } from "./inboxMigrations";
 import { limitLogFile, syncFoldsFully } from "./logFold";

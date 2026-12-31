@@ -1,8 +1,8 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CrewSpeed } from "@shared/crewSpeed";
 import { isCustomApiProvider } from "@shared/customApi";
-import type { ModelCheckList } from "@shared/modelCheck";
 import { formatList } from "@shared/i18n/format";
+import type { ModelCheckList } from "@shared/modelCheck";
 import { modelDisplayName } from "@shared/modelDisplayName";
 import { compareVersions, isTrackedProvider, listedIds, modelLine } from "@shared/modelListing";
 import {

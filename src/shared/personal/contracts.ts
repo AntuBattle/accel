@@ -670,27 +670,27 @@ export type PanelReadValue<N extends PanelReadName> = N extends "computers.resou
                   ? PanelKeptJobs
                   : N extends "batches.list"
                     ? PanelBatches
-                  : N extends "features.list"
-                    ? PanelFeatures
-                    : N extends "features.spec"
-                      ? PanelFeatureSpec
-                    : N extends "knowledge.collections"
-                      ? PanelKnowledgeCollections
-                      : N extends "knowledge.graph"
-                        ? PanelKnowledgeGraph
-                        : N extends "knowledge.concepts"
-                          ? PanelKnowledgeConcepts
-                          : N extends "knowledge.findings"
-                            ? PanelKnowledgeFindings
-                            : N extends "knowledge.entry"
-                              ? PanelKnowledgeEntryRead
-                              : N extends "knowledge.directions"
-                                ? PanelKnowledgeDirections
-                                : N extends "knowledge.direction"
-                                  ? PanelKnowledgeDirectionRead
-                                  : N extends "settings.current"
-                                    ? PanelSettings
-                                    : PanelFeedLine[];
+                    : N extends "features.list"
+                      ? PanelFeatures
+                      : N extends "features.spec"
+                        ? PanelFeatureSpec
+                        : N extends "knowledge.collections"
+                          ? PanelKnowledgeCollections
+                          : N extends "knowledge.graph"
+                            ? PanelKnowledgeGraph
+                            : N extends "knowledge.concepts"
+                              ? PanelKnowledgeConcepts
+                              : N extends "knowledge.findings"
+                                ? PanelKnowledgeFindings
+                                : N extends "knowledge.entry"
+                                  ? PanelKnowledgeEntryRead
+                                  : N extends "knowledge.directions"
+                                    ? PanelKnowledgeDirections
+                                    : N extends "knowledge.direction"
+                                      ? PanelKnowledgeDirectionRead
+                                      : N extends "settings.current"
+                                        ? PanelSettings
+                                        : PanelFeedLine[];
 
 // --- the app's own record, through SQL -------------------------------------
 

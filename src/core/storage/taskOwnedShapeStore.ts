@@ -102,6 +102,18 @@ export class TaskOwnedShapeStore {
     return this.present;
   }
 
+  /** The tasks holding a feature's spec path; undefined before the contracts table exists. */
+  featureIds(): string[] | undefined {
+    if (!this.exists()) return undefined;
+    return prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      "SELECT task_id FROM task_contracts WHERE json_type(value_json, '$.spec_path') = 'text'",
+    )
+      .pluck()
+      .all() as string[];
+  }
+
   replace(taskId: string, shape: WorkShape | null): void {
     const remaining: Record<string, unknown> = { ...shape };
     for (const [i, fields] of FIELDS.entries()) {

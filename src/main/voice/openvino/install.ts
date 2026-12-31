@@ -1,4 +1,3 @@
-import { existsSync } from "node:fs";
 import { rename, rm, stat } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { hostPlatform } from "../../../core/platform";
@@ -21,8 +20,11 @@ export function runtimeArchivesFor(
 }
 
 /** Whether the runtime for this version is unpacked; its folder exists only once complete. */
-export function runtimeInstalled(userDataDir: string): boolean {
-  return existsSync(openVinoPaths(userDataDir).runtime);
+export function runtimeInstalled(userDataDir: string): Promise<boolean> {
+  return stat(openVinoPaths(userDataDir).runtime).then(
+    () => true,
+    () => false,
+  );
 }
 
 /** The model files missing from disk, or present at another size than pinned. */
@@ -44,7 +46,7 @@ export async function bytesToDownload(
   userDataDir: string,
   archives: readonly RuntimeArchive[],
 ): Promise<number> {
-  const runtime = runtimeInstalled(userDataDir)
+  const runtime = (await runtimeInstalled(userDataDir))
     ? 0
     : archives.reduce((sum, archive) => sum + archive.bytes, 0);
   const model = (await missingModelFiles(userDataDir)).reduce((sum, file) => sum + file.bytes, 0);
@@ -89,7 +91,7 @@ async function install(options: DownloadOptions): Promise<void> {
   if (!archives) throw new Error("OpenVINO has no runtime for this computer.");
   const paths = openVinoPaths(userDataDir);
 
-  const runtimeNeeded = runtimeInstalled(userDataDir) ? [] : archives;
+  const runtimeNeeded = (await runtimeInstalled(userDataDir)) ? [] : archives;
   const modelNeeded = await missingModelFiles(userDataDir);
   const total =
     runtimeNeeded.reduce((sum, archive) => sum + archive.bytes, 0) +

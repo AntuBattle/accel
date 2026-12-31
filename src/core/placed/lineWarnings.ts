@@ -1,20 +1,27 @@
 import type { LoadWarning } from "@shared/load";
 import type { ResourceMemory } from "@shared/resources";
+import type { Held } from "./loadRunCalls";
 import {
   availableBytes,
-  type LimitReading,
+  type CrewProcesses,
   LimitRules,
   type MemoryCrossing,
+  runMembers,
+  type StopHold,
   unitKey,
 } from "./loadStop";
 import type { ProcessReading } from "./processResources";
+import { processRoots } from "./processRoots";
 
 /** How many runs, other programs, and names of other processes a memory warning reads. */
 const WARNED_RUNS = 5;
 const WARNED_PROGRAMS = 3;
 const NAMED_OTHERS = 40;
 
-/** A line's memory warning: what its readings find past a limit, with its programs named. */
+/**
+ * A line's memory limits: the processes each hold has been proven to run, and
+ * the warning its readings find past a limit, with its programs named.
+ */
 export class LineWarnings {
   private readonly rules = new LimitRules();
   /** What the latest reading found past a limit, once its programs' names are read. */
@@ -24,8 +31,14 @@ export class LineWarnings {
   /** Program names already read, by each program's number and start. */
   private names = new Map<string, string>();
 
+  /** Each hold's group as last proven its run's, in this app's lifetime (`runMembers`). */
+  private followed = new Map<string, Set<string>>();
+
   constructor(
     private readonly options: {
+      held: () => readonly Held[];
+      /** Who started what here; absent, `processRoots` and this process. */
+      crew: () => CrewProcesses | undefined;
       names: (pids: readonly number[]) => Promise<Map<number, string>>;
       disposed: () => boolean;
       /** A warning whose programs could not be named, for the line's journal. */
@@ -34,19 +47,67 @@ export class LineWarnings {
     },
   ) {}
 
+  crew(): CrewProcesses {
+    return (
+      this.options.crew() ?? {
+        roots: processRoots.read(),
+        protected: processRoots.protected(),
+        self: process.pid,
+      }
+    );
+  }
+
+  holds(): StopHold[] {
+    return this.options.held().map((held) => ({
+      id: held.id,
+      taskId: held.taskId,
+      memoryBytes: held.demand.memoryBytes,
+      group: held.pid,
+      started: held.started,
+      followed: this.followed.get(held.id),
+      running: held.state === "running",
+      ...(held.admitted === undefined ? {} : { admitted: held.admitted }),
+    }));
+  }
+
   current(): LoadWarning | undefined {
     return this.warned;
   }
 
-  /** A pass that proves nothing, such as one without a process table. */
-  forget(): void {
-    this.latest++;
-    this.rules.forget();
-    this.warned = undefined;
-  }
-
-  read(reading: LimitReading): void {
+  /**
+   * Reads one pass's table against the memory limits and keeps what the warning
+   * names. A pass without a table or a fresh reading proves nothing.
+   */
+  pass(
+    rows: ProcessReading[] | null,
+    at: number | undefined,
+    current: { value: { memory: ResourceMemory } } | null | undefined,
+    cancelling: ReadonlyMap<string, unknown>,
+    stopping: ReadonlyMap<string, { groups: number[] }>,
+  ): void {
+    // An unreadable table keeps what was followed: a survivor's identity still proves its group.
+    if (rows)
+      this.followed = new Map(
+        this.holds().flatMap((hold) => {
+          const members = runMembers(hold, rows);
+          return members ? [[hold.id, members] as const] : [];
+        }),
+      );
     const read = ++this.latest;
+    if (!rows || !current || at === undefined) {
+      this.rules.forget();
+      this.warned = undefined;
+      return;
+    }
+    const reading = {
+      at,
+      memory: current.value.memory,
+      rows,
+      holds: this.holds(),
+      crew: this.crew(),
+      leaving: new Set([...cancelling.keys(), ...stopping.keys()]),
+      stopping: new Set([...stopping.values()].flatMap(({ groups }) => groups)),
+    };
     const crossing = this.rules.read(reading);
     if (!crossing) {
       this.warned = undefined;

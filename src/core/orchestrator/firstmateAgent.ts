@@ -1,12 +1,11 @@
+import { forgetFirstmateFiles, withPersonal } from "./firstmateAccel";
 import type { FirstmateAgentOptions, FirstmateTurnOutcome } from "./firstmateAgentOptions";
 
 export type { FirstmateAgentOptions, FirstmateTurnOutcome } from "./firstmateAgentOptions";
 
 import { createHash, randomUUID } from "node:crypto";
-import { rm } from "node:fs/promises";
 import type { ActionName } from "@shared/actions";
 import type { AttachmentRef } from "@shared/attachments";
-import { FIRSTMATE_PICTURE_OWNER } from "@shared/cardPictures";
 import { AUTOMATIC_EMOTE_WORDS, type HostReplyEmote } from "@shared/emotes";
 import { isFeedbackRequest } from "@shared/feedback";
 import type { LastTurnReply } from "@shared/lastTurn";
@@ -24,7 +23,6 @@ import { withSeatWords } from "../axi/appToolWords";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import type { CoreDispatch } from "../dispatcher";
 import type { MessageFile } from "../overflow";
-import { crewmateCardPicturesDir } from "../paths";
 import { onceOnDisk } from "../session/onceOnDisk";
 import type { ModelSession, SessionEvent } from "../session/session";
 import { FIRSTMATE_RECIPIENT, INBOX_ATTEMPT_MAX } from "../storage/inboxStore";
@@ -343,13 +341,7 @@ export class FirstmateAgent {
         buildFirstmateTools(this.toolHost(over), answerWhole, writingModel, commands),
       waitingOn: () => this.commandWaits.waitingOn(),
       sequences: () =>
-        this.inWords(() => {
-          const served = this.context.servedSequences();
-          const personal = options.globalPersonal?.text();
-          if (!personal) return served;
-          const text = served.text ? `${served.text}\n\n${personal}` : personal;
-          return { ...served, text, sha: createHash("sha256").update(text).digest("hex") };
-        }),
+        this.inWords(() => withPersonal(this.context.servedSequences(), options.globalPersonal)),
       openPersonal: () => options.globalPersonal?.open() ?? Promise.resolve(),
       ...this.context.conversationHost(() => this.disposed || this.running),
       onSessionEvent: (event) => this.inWords(() => this.sessionEvent(event)),
@@ -900,11 +892,6 @@ export class FirstmateAgent {
     return id;
   }
 
-  /** Reads every open message again for an answer, unless a turn is running: its own end reads them. */
-  sweepAnswers(): void {
-    if (!this.running) this.delivery.sweep();
-  }
-
   /**
    * Why a Start sent now would not be read: the seat is paused, or its lane
    * is waiting out a provider outage (docs/inbox.md). A busy turn is neither.
@@ -940,24 +927,20 @@ export class FirstmateAgent {
    * dropped once its record is gone (`TakeBacks.dropped`). What the old
    * conversation still had coming goes too: its commands' answers, and the
    * line about a turn its time limit cut.
-   * Its evidence folder and its kept pictures and recordings go too.
    */
   async reset(): Promise<unknown[]> {
     this.lane.clearCoalesceTimer();
-    const refusals = await this.seat.forget(() => {
-      this.options.inbox.deleteFor(FIRSTMATE_RECIPIENT);
-      this.options.tasks.archive.purgeOpenAsks();
-      this.commandWaits.forgetAll();
-      this.events.limitCut = undefined;
-      this.options.settings.setFirstmateInterrupted(null);
-      this.delivery.lanePurged();
-    });
-    const { paths } = this.options;
-    await Promise.all([
-      rm(paths.firstmateEvidenceDir, { recursive: true, force: true }),
-      rm(crewmateCardPicturesDir(paths, FIRSTMATE_PICTURE_OWNER), { recursive: true, force: true }),
-    ]);
-    return refusals;
+    return forgetFirstmateFiles(
+      this.options.paths,
+      this.seat.forget(() => {
+        this.options.inbox.deleteFor(FIRSTMATE_RECIPIENT);
+        this.options.tasks.archive.purgeOpenAsks();
+        this.commandWaits.forgetAll();
+        this.events.limitCut = undefined;
+        this.options.settings.setFirstmateInterrupted(null);
+        this.delivery.lanePurged();
+      }),
+    );
   }
 
   /**
@@ -968,7 +951,7 @@ export class FirstmateAgent {
    * message (`reconcile`). What the check queued goes out with it: a poke for
    * the same change has come and gone by now, and the next one is the tick's.
    */
-  private checkAnswersSoon(): void {
+  checkAnswersSoon(): void {
     if (this.running || this.disposed || this.cancelAnswerCheck) return;
     const check = () => {
       this.cancelAnswerCheck = undefined;

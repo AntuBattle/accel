@@ -217,7 +217,6 @@ export class CardActions {
   }
 
   /**
-  /**
    * A `sendsAnswers` press: the reply the send key from a question makes,
    * with what the card's field held. It resolves nothing, so the card stays
    * for its next revision, and an offer is sent once: a second press while
@@ -473,7 +472,11 @@ export class CardActions {
     const decisionTaskId = card.taskId ?? associated?.id;
     if (
       source === "frame" &&
-      (chosen.effect || chosen.care || asksSecondRead(chosen) || chosen.sendDraft || chosen.sendsAnswers)
+      (chosen.effect ||
+        chosen.care ||
+        asksSecondRead(chosen) ||
+        chosen.sendDraft ||
+        chosen.sendsAnswers)
     ) {
       throw new Error("This action is available only from the card controls.");
     }

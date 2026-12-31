@@ -702,7 +702,9 @@ export class TaskService {
 
   /** The parent tasks of features, those with a spec path. */
   listFeatures(): TaskRecord[] {
-    return this.writer.store.listFeatures();
+    const { store } = this.writer;
+    const ids = store.shapes.featureIds();
+    return ids ? store.getMany(ids) : store.list().filter((record) => record.shape?.spec_path);
   }
 
   /** Closed plans whose declared chain was never filed nor reminded of. */
