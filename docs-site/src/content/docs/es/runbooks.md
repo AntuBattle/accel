@@ -1,13 +1,13 @@
 ---
 source:
   start:
-    "8030ee17f65bc2ae"
+    "8c206cacca136b41"
   "#where-runbooks-live":
     "aa84e75e33b67321"
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "3371da47b96191bb"
+    "eaa956c2790990f5"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -28,8 +28,8 @@ Un manual es una guía escrita que tu primer oficial y tu tripulación siguen pa
 Contiene palabras, ejemplos e imágenes, y no ejecuta nada en tu computadora.
 Infinitary trae sus propios manuales, y puedes crear o agregar más.
 
-<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Configuración, sección Manuales: la lista Built in con Common workflows, Features, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs y Casual projects, cada uno con una descripción corta, un botón View y un interruptor activado." width="1168" height="618" />
-<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Configuración, sección Manuales: la lista Built in con Common workflows, Features, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs y Casual projects, cada uno con una descripción corta, un botón View y un interruptor activado." width="1168" height="618" />
+<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Configuración, sección Manuales: la lista Built in con Common workflows, Features, Delivery judgment, Testing rules, Rigor levels, Review loop, Commit and PR naming y Programs, cada uno con una descripción corta, un botón View y un interruptor activado." width="1168" height="618" />
+<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Configuración, sección Manuales: la lista Built in con Common workflows, Features, Delivery judgment, Testing rules, Rigor levels, Review loop, Commit and PR naming y Programs, cada uno con una descripción corta, un botón View y un interruptor activado." width="1168" height="618" />
 
 ## Dónde viven los manuales {#where-runbooks-live}
 
@@ -67,6 +67,9 @@ Seis empiezan desactivados hasta que los activas: **Batched pull requests**, **P
 - **Testing rules**: qué probar cuando un tripulante planea o cambia un proyecto.
 - **Rigor levels**: lo que cada nivel pide de un cambio: **Rápido**, **Predeterminado** y **Cuidadoso**.
   Consulta [Cuidado](/es/tasks-and-crewmates/#rigor).
+- **Review loop**: los pasos desde que se termina una parte de una función hasta la tarjeta que dice que la función está completa.
+  Una última tarea cuidadosa lee el código, ejecuta una vez la función entera con sustitutos de los servicios externos y la comprueba con lo que pediste.
+  En esa ejecución, un servicio real solo se lee, después de tu sí en una tarjeta.
 - **Commit and PR naming**: cómo se nombran las confirmaciones, las solicitudes de incorporación de cambios y las ramas de trabajo.
   La tripulación sigue primero las instrucciones del proyecto y las indicaciones permanentes aplicables. El manual aporta valores predeterminados; los patrones de manuales anteriores no rechazan nombres.
 - **Programs**: para el trabajo que un script puede dividir, un tripulante escribe un script corto que anota cada parte como una tarea propia.

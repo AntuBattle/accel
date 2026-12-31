@@ -6756,6 +6756,8 @@
     <string name="settingsRunbookProgramsName">程序</string>
     <string name="settingsRunbookPullCommentsDescription">船员会回复自己拉取请求上的评论，直到合并：明确的修复自己完成，不明确的交给你选择。</string>
     <string name="settingsRunbookPullCommentsName">拉取请求评论</string>
+    <string name="settingsRunbookReviewLoopDescription">从功能的某一部分完成，到卡片告知整个功能已完成的各个步骤。</string>
+    <string name="settingsRunbookReviewLoopName">审查流程</string>
     <string name="settingsRunbookSequencesDescription">大副如何着手规划、构建、修复和调研。</string>
     <string name="settingsRunbookSequencesName">常用工作流程</string>
     <string name="settingsRunbookTestingDescription">规划和修改项目代码时的测试指南。</string>

@@ -6756,6 +6756,8 @@
     <string name="settingsRunbookProgramsName">プログラム</string>
     <string name="settingsRunbookPullCommentsDescription">乗組員はマージされるまで自分のプルリクエストのコメントに答えます。明確な修正は自分で行い、不明確なものはあなたの選択に回します。</string>
     <string name="settingsRunbookPullCommentsName">プルリクエストのコメント</string>
+    <string name="settingsRunbookReviewLoopDescription">機能の一部ができてから、機能の完成を知らせるカードが出るまでの手順。</string>
+    <string name="settingsRunbookReviewLoopName">レビューの流れ</string>
     <string name="settingsRunbookSequencesDescription">一等航海士が計画、構築、修正、調査にどう取り組むか。</string>
     <string name="settingsRunbookSequencesName">一般的なワークフロー</string>
     <string name="settingsRunbookTestingDescription">プロジェクトの計画とコード変更のためのテストの指針。</string>

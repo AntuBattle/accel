@@ -7891,6 +7891,8 @@
     <string name="settingsRunbookProgramsName">البرامج</string>
     <string name="settingsRunbookPullCommentsDescription">يجيب فرد الطاقم عن التعليقات على طلب السحب الخاص به حتى يُدمج: الإصلاحات الواضحة بنفسه، وغير الواضحة خيارًا لك.</string>
     <string name="settingsRunbookPullCommentsName">تعليقات طلبات السحب</string>
+    <string name="settingsRunbookReviewLoopDescription">الخطوات من إنجاز جزء من ميزة إلى البطاقة التي تقول إن الميزة اكتملت.</string>
+    <string name="settingsRunbookReviewLoopName">حلقة المراجعة</string>
     <string name="settingsRunbookSequencesDescription">كيف يتناول نائب القبطان التخطيط والبناء والإصلاح والبحث.</string>
     <string name="settingsRunbookSequencesName">سير العمل الشائع</string>
     <string name="settingsRunbookTestingDescription">إرشادات الاختبار لتخطيط تغييرات الشيفرة في المشروع.</string>

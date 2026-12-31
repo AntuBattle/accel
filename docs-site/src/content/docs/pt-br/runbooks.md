@@ -1,13 +1,13 @@
 ---
 source:
   start:
-    "8030ee17f65bc2ae"
+    "8c206cacca136b41"
   "#where-runbooks-live":
     "aa84e75e33b67321"
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "3371da47b96191bb"
+    "eaa956c2790990f5"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -28,8 +28,8 @@ Um manual é uma orientação escrita que seu imediato e sua tripulação seguem
 Ele contém palavras, exemplos e imagens, e não executa nada no seu computador.
 O Infinitary vem com manuais próprios, e você pode criar ou adicionar outros.
 
-<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Ajustes, seção Manuais: a lista Incluídos com Common workflows, Features, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs e Casual projects, cada um com uma descrição curta, um botão Ver e um interruptor ligado." width="1168" height="618" />
-<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Ajustes, seção Manuais: a lista Incluídos com Common workflows, Features, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs e Casual projects, cada um com uma descrição curta, um botão Ver e um interruptor ligado." width="1168" height="618" />
+<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Ajustes, seção Manuais: a lista Incluídos com Common workflows, Features, Delivery judgment, Testing rules, Rigor levels, Review loop, Commit and PR naming e Programs, cada um com uma descrição curta, um botão Ver e um interruptor ligado." width="1168" height="618" />
+<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Ajustes, seção Manuais: a lista Incluídos com Common workflows, Features, Delivery judgment, Testing rules, Rigor levels, Review loop, Commit and PR naming e Programs, cada um com uma descrição curta, um botão Ver e um interruptor ligado." width="1168" height="618" />
 
 ## Onde ficam os manuais {#where-runbooks-live}
 
@@ -67,6 +67,9 @@ Seis começam desativados até você ativá-los: **Batched pull requests**, **Pu
 - **Testing rules**: o que testar quando um tripulante planeja ou muda um projeto.
 - **Rigor levels**: o que cada nível pede de uma mudança: **Rápido**, **Padrão** e **Cuidadoso**.
   Veja [Cuidado](/pt-br/tasks-and-crewmates/#rigor).
+- **Review loop**: os passos desde uma parte concluída de uma funcionalidade até o cartão que diz que ela está completa.
+  Uma última tarefa cuidadosa lê o código, executa a funcionalidade inteira uma vez com substitutos dos serviços externos e a confere com o que você pediu.
+  Nessa execução, um serviço real é apenas lido, depois do seu sim em um cartão.
 - **Commit and PR naming**: como commits, solicitações de pull e branches de trabalho são nomeados.
   A tripulação segue primeiro as instruções do projeto e as orientações permanentes aplicáveis. O manual oferece padrões de nomenclatura, mas as expressões de manuais antigos não rejeitam nomes.
 - **Programs**: em trabalhos que um script consegue dividir, um tripulante escreve um script curto que registra cada parte como uma tarefa própria.

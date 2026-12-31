@@ -6983,6 +6983,8 @@
     <string name="settingsRunbookProgramsName">Programs</string>
     <string name="settingsRunbookPullCommentsDescription">A crewmate answers comments on its pull request until it merges: clear fixes by itself, unclear ones as a choice for you.</string>
     <string name="settingsRunbookPullCommentsName">Pull request comments</string>
+    <string name="settingsRunbookReviewLoopDescription">The steps from a finished piece of a feature to the card saying the feature is complete.</string>
+    <string name="settingsRunbookReviewLoopName">Review loop</string>
     <string name="settingsRunbookSequencesDescription">How the first mate approaches planning, building, fixing and research.</string>
     <string name="settingsRunbookSequencesName">Common workflows</string>
     <string name="settingsRunbookTestingDescription">Testing guidance for planning and code changes on a project.</string>

@@ -1,13 +1,13 @@
 ---
 source:
   start:
-    "8030ee17f65bc2ae"
+    "8c206cacca136b41"
   "#where-runbooks-live":
     "aa84e75e33b67321"
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "3371da47b96191bb"
+    "eaa956c2790990f5"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -28,8 +28,8 @@ Ein Leitfaden ist eine geschriebene Anleitung, der dein erster Offizier und dein
 Er besteht aus Worten, Beispielen und Bildern und führt auf deinem Computer nichts aus.
 Infinitary bringt eigene Leitfäden mit, und du kannst weitere erstellen oder hinzufügen.
 
-<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Einstellungen, Bereich „Leitfäden“: die Liste „Mitgeliefert“ mit Gängige Abläufe, Funktionen, Lieferurteil, Testregeln, Sorgfaltsstufen, Commit- und PR-Namen, Programme und Kleine Projekte, jeweils mit einer kurzen Beschreibung, einer Schaltfläche „Ansehen“ und einem eingeschalteten Schalter." width="1168" height="618" />
-<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Einstellungen, Bereich „Leitfäden“: die Liste „Mitgeliefert“ mit Gängige Abläufe, Funktionen, Lieferurteil, Testregeln, Sorgfaltsstufen, Commit- und PR-Namen, Programme und Kleine Projekte, jeweils mit einer kurzen Beschreibung, einer Schaltfläche „Ansehen“ und einem eingeschalteten Schalter." width="1168" height="618" />
+<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Einstellungen, Bereich „Leitfäden“: die Liste „Mitgeliefert“ mit Gängige Abläufe, Funktionen, Lieferurteil, Testregeln, Sorgfaltsstufen, Prüfschleife, Commit- und PR-Namen und Programme, jeweils mit einer kurzen Beschreibung, einer Schaltfläche „Ansehen“ und einem eingeschalteten Schalter." width="1168" height="618" />
+<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Einstellungen, Bereich „Leitfäden“: die Liste „Mitgeliefert“ mit Gängige Abläufe, Funktionen, Lieferurteil, Testregeln, Sorgfaltsstufen, Prüfschleife, Commit- und PR-Namen und Programme, jeweils mit einer kurzen Beschreibung, einer Schaltfläche „Ansehen“ und einem eingeschalteten Schalter." width="1168" height="618" />
 
 ## Wo die Leitfäden liegen {#where-runbooks-live}
 
@@ -67,6 +67,9 @@ Sechs sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**, 
 - **Testregeln**: was getestet wird, wenn ein Crewmitglied ein Projekt plant oder ändert.
 - **Sorgfaltsstufen**: was jede Stufe von einer Änderung verlangt: **Schnell**, **Standard** und **Sorgfältig**.
   Siehe [Sorgfalt](/de/tasks-and-crewmates/#rigor).
+- **Prüfschleife**: die Schritte von einem fertigen Teil einer Funktion bis zur Karte, die meldet, dass die Funktion fertig ist.
+  Eine sorgfältige letzte Aufgabe liest den Code, führt die ganze Funktion einmal mit Stellvertretern für externe Dienste aus und prüft sie gegen das, worum du gebeten hast.
+  In diesem Lauf wird ein echter Dienst nur gelesen, nachdem du auf einer Karte zugestimmt hast.
 - **Commit- und PR-Namen**: wie Commits, Pull Requests und Arbeits-Branches benannt werden.
   Die Crew folgt zuerst den Projektanweisungen und den geltenden dauerhaften Vorgaben. Der Leitfaden liefert Standardwerte; Muster in älteren Leitfäden führen nicht zur Ablehnung eines Namens.
 - **Programme**: Bei Arbeit, die sich per Skript aufteilen lässt, schreibt ein Crewmitglied ein kurzes Skript, das jeden Teil als eigene Aufgabe anlegt.

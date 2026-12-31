@@ -6756,6 +6756,8 @@
     <string name="settingsRunbookProgramsName">프로그램</string>
     <string name="settingsRunbookPullCommentsDescription">선원이 병합될 때까지 자기 끌어오기 요청의 댓글에 답해요. 분명한 수정은 직접 하고, 분명하지 않은 건 선택지로 보여 드려요.</string>
     <string name="settingsRunbookPullCommentsName">끌어오기 요청 댓글</string>
+    <string name="settingsRunbookReviewLoopDescription">기능의 한 부분이 끝난 뒤 기능이 완성되었다고 알리는 카드까지의 단계.</string>
+    <string name="settingsRunbookReviewLoopName">검토 과정</string>
     <string name="settingsRunbookSequencesDescription">일등항해사가 계획, 구현, 수정, 조사를 어떻게 진행하는지.</string>
     <string name="settingsRunbookSequencesName">일반 작업 흐름</string>
     <string name="settingsRunbookTestingDescription">프로젝트의 계획과 코드 변경을 위한 테스트 지침.</string>

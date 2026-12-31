@@ -1,13 +1,13 @@
 ---
 source:
   start:
-    "8030ee17f65bc2ae"
+    "8c206cacca136b41"
   "#where-runbooks-live":
     "aa84e75e33b67321"
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "3371da47b96191bb"
+    "eaa956c2790990f5"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -28,8 +28,8 @@ Une procédure est une consigne écrite que suivent votre second et votre équip
 Elle contient des mots, des exemples et des images, et n’exécute rien sur votre ordinateur.
 Infinitary est fourni avec ses propres procédures, et vous pouvez en créer ou en ajouter d’autres.
 
-<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Réglages, section Procédures : la liste Intégrées avec Flux de travail courants, Fonctionnalités, Jugement de livraison, Règles de test, Niveaux de soin, Nommage des commits et des demandes de tirage, Programmes et Projets de loisir, chacune avec une courte description, un bouton Voir et un interrupteur activé." width="1168" height="618" />
-<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Réglages, section Procédures : la liste Intégrées avec Flux de travail courants, Fonctionnalités, Jugement de livraison, Règles de test, Niveaux de soin, Nommage des commits et des demandes de tirage, Programmes et Projets de loisir, chacune avec une courte description, un bouton Voir et un interrupteur activé." width="1168" height="618" />
+<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="Réglages, section Procédures : la liste Intégrées avec Flux de travail courants, Fonctionnalités, Jugement de livraison, Règles de test, Niveaux de soin, Boucle de relecture, Nommage des commits et des demandes de tirage et Programmes, chacune avec une courte description, un bouton Voir et un interrupteur activé." width="1168" height="618" />
+<img class="picture-light" src="/pictures/runbooks-light.webp" alt="Réglages, section Procédures : la liste Intégrées avec Flux de travail courants, Fonctionnalités, Jugement de livraison, Règles de test, Niveaux de soin, Boucle de relecture, Nommage des commits et des demandes de tirage et Programmes, chacune avec une courte description, un bouton Voir et un interrupteur activé." width="1168" height="618" />
 
 ## Où se trouvent les procédures {#where-runbooks-live}
 
@@ -67,6 +67,9 @@ Six restent désactivées jusqu’à ce que vous les activiez : **Demandes de t
 - **Règles de test** : ce qu’il faut tester quand un équipier planifie ou modifie un projet.
 - **Niveaux de soin** : ce que chaque niveau demande à une modification : **Rapide**, **Par défaut** et **Minutieux**.
   Voir [Soin](/fr/tasks-and-crewmates/#rigor).
+- **Boucle de relecture** : les étapes entre une partie terminée d’une fonctionnalité et la carte qui annonce que la fonctionnalité est complète.
+  Une dernière tâche minutieuse lit le code, exécute une fois toute la fonctionnalité avec des substituts des services externes et la compare à ce que vous avez demandé.
+  Pendant cette exécution, un service réel n’est que lu, après votre accord sur une carte.
 - **Nommage des commits et des demandes de tirage** : la façon de nommer les commits, les demandes de tirage et les branches de travail.
   L’équipage suit en priorité les instructions du projet et les consignes permanentes applicables. La procédure fournit des valeurs par défaut ; les motifs des anciennes procédures ne bloquent aucun nom.
 - **Programmes** : pour un travail qu’un script peut découper, un équipier écrit un court script qui crée chaque partie comme une tâche à part entière.

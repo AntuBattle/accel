@@ -6072,6 +6072,8 @@
 "settingsRunbookProgramsName" = "Chương trình";
 "settingsRunbookPullCommentsDescription" = "Một thủy thủ trả lời các bình luận trên pull request của mình cho đến khi gộp: tự sửa các điểm rõ ràng, đưa các điểm chưa rõ thành lựa chọn cho bạn.";
 "settingsRunbookPullCommentsName" = "Bình luận pull request";
+"settingsRunbookReviewLoopDescription" = "Các bước từ khi xong một phần của tính năng đến thẻ báo tính năng đã hoàn tất.";
+"settingsRunbookReviewLoopName" = "Vòng rà soát";
 "settingsRunbookSequencesDescription" = "Cách thuyền phó tiếp cận việc lập kế hoạch, xây dựng, sửa chữa và nghiên cứu.";
 "settingsRunbookSequencesName" = "Quy trình làm việc thường gặp";
 "settingsRunbookTestingDescription" = "Hướng dẫn kiểm thử khi lập kế hoạch và thay đổi mã trên dự án.";

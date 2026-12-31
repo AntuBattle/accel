@@ -1,13 +1,13 @@
 ---
 source:
   start:
-    "8030ee17f65bc2ae"
+    "8c206cacca136b41"
   "#where-runbooks-live":
     "aa84e75e33b67321"
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "3371da47b96191bb"
+    "eaa956c2790990f5"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -28,8 +28,8 @@ description: 일등항해사와 선원들이 일의 종류마다 따르는 글�
 글, 예시, 그림을 담고 있으며, 컴퓨터에서 아무것도 실행하지 않아요.
 Infinitary에는 기본 런북이 있고, 더 만들거나 추가할 수 있어요.
 
-<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="설정의 런북 항목: 기본 제공 목록에 Common workflows, Features, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs, Casual projects가 있고, 각각 짧은 설명, 보기 버튼, 켜진 스위치가 있어요." width="1168" height="618" />
-<img class="picture-light" src="/pictures/runbooks-light.webp" alt="설정의 런북 항목: 기본 제공 목록에 Common workflows, Features, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs, Casual projects가 있고, 각각 짧은 설명, 보기 버튼, 켜진 스위치가 있어요." width="1168" height="618" />
+<img class="picture-dark" src="/pictures/runbooks-dark.webp" alt="설정의 런북 항목: 기본 제공 목록에 Common workflows, Features, Delivery judgment, Testing rules, Rigor levels, Review loop, Commit and PR naming, Programs가 있고, 각각 짧은 설명, 보기 버튼, 켜진 스위치가 있어요." width="1168" height="618" />
+<img class="picture-light" src="/pictures/runbooks-light.webp" alt="설정의 런북 항목: 기본 제공 목록에 Common workflows, Features, Delivery judgment, Testing rules, Rigor levels, Review loop, Commit and PR naming, Programs가 있고, 각각 짧은 설명, 보기 버튼, 켜진 스위치가 있어요." width="1168" height="618" />
 
 ## 런북이 있는 곳 {#where-runbooks-live}
 
@@ -67,6 +67,9 @@ Infinitary에는 기본 런북이 있고, 더 만들거나 추가할 수 있어�
 - **Testing rules**: 선원이 프로젝트를 계획하거나 바꿀 때 무엇을 테스트할지예요.
 - **Rigor levels**: 각 수준이 변경에 요구하는 것이에요: **빠르게**, **기본**, **신중하게**.
   [주의 수준](/ko/tasks-and-crewmates/#rigor)을 보세요.
+- **Review loop**: 기능의 한 부분이 끝난 뒤 기능이 완성되었다고 알리는 카드까지의 단계예요.
+  마지막의 신중한 작업이 코드를 읽고, 외부 서비스의 대역을 두고 기능 전체를 한 번 실행한 다음, 요청한 내용과 맞춰 봐요.
+  이 실행에서 실제 서비스는 카드에서 동의한 뒤에 읽기만 해요.
 - **Commit and PR naming**: 커밋, 끌어오기 요청, 작업 분기의 이름을 짓는 방식이에요.
   승무원은 프로젝트 지침과 해당하는 상시 지시를 먼저 따라요. 런북은 기본값을 제시하며, 이전 런북의 패턴 때문에 이름을 거부하지 않아요.
 - **Programs**: 스크립트로 나눌 수 있는 일이라면, 선원이 각 부분을 별도의 작업으로 등록하는 짧은 스크립트를 써요.

@@ -7210,6 +7210,8 @@
     <string name="settingsRunbookProgramsName">Programmes</string>
     <string name="settingsRunbookPullCommentsDescription">Un équipier répond aux commentaires de sa demande de tirage jusqu’à la fusion : les correctifs clairs par lui-même, les autres sous forme de choix pour vous.</string>
     <string name="settingsRunbookPullCommentsName">Commentaires de demande de tirage</string>
+    <string name="settingsRunbookReviewLoopDescription">Les étapes entre une partie terminée d’une fonctionnalité et la carte qui annonce que la fonctionnalité est complète.</string>
+    <string name="settingsRunbookReviewLoopName">Boucle de relecture</string>
     <string name="settingsRunbookSequencesDescription">Comment le second aborde la planification, la construction, les correctifs et la recherche.</string>
     <string name="settingsRunbookSequencesName">Flux de travail courants</string>
     <string name="settingsRunbookTestingDescription">Conseils de test pour planifier et modifier le code d’un projet.</string>

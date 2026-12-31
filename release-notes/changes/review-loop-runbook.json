@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "review-loop-runbook",
+      "kind": "feature",
+      "area": "tasks",
+      "title": "A feature is checked whole before you hear it is done",
+      "body": "The new Review loop runbook asks that each piece of a feature has its own tests, then one careful task reads the code and runs the whole feature once with stand-ins for outside services. A real service is only read, after your yes on a card. Turn it off in Settings, Runbooks.",
+      "picture": {
+        "dark": "review-loop-runbook-dark.webp",
+        "light": "review-loop-runbook-light.webp",
+        "alt": "Settings, Runbooks: the Review loop runbook, switched on, under Rigor levels"
+      },
+      "docsSite": ["runbooks"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
