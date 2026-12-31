@@ -42,7 +42,7 @@ const failedJob = (job: { conclusion: string | null }) => job.conclusion === "fa
 export const dealtLabel = (name: string) => /\((job \d+ of \d+[^)]*)\)$/.exec(name)?.[1] ?? name.split(" · ").at(-1)!;
 
 /**
- * The passes, such as `ipad cards-share`, that a failed phone job's log says failed. A gate that reached its end names
+ * The passes, such as `ipad rest`, that a failed phone job's log says failed. A gate that reached its end names
  * them in its last words (`endPhoneGate`). One that never did names each pass it began and did not see pass. A log that
  * names none, or was not read, leaves the job itself.
  */

@@ -6,7 +6,7 @@ const DOUBLE_QUOTES = /[“”„‟]/g;
 /**
  * `text` with every typographic apostrophe and quote as the plain one a keyboard types, for comparing words a person
  * or a system may have written either way. Each is one UTF-16 unit for one, so a match's place here is its place in
- * `text`, which the shared card's finder relies on (`PrivateDetailFinder`, `privateDetails.ts`).
+ * `text`, which `PrivateDetailFinder` (`privateDetails.ts`) relies on.
  */
 export function plainQuotes(text: string): string {
   return text.replace(SINGLE_QUOTES, "'").replace(DOUBLE_QUOTES, '"');

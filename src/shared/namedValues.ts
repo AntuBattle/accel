@@ -3,7 +3,7 @@ import { AFTER_CODE } from "./writtenCodes.ts";
 /**
  * The one owner of the values that follow a sensitive name: the names, and the forms a value follows one in
  * (`API_KEY=VALUE`, `token: VALUE`, `--api-key VALUE`). A crewmate's transcript and the diagnostics hide them
- * (`redactObserveText`, `src/core/observe/redact.ts`), and so does a shared card (`PrivateDetailFinder`).
+ * (`redactObserveText`, `src/core/observe/redact.ts`), and so does `PrivateDetailFinder`.
  *
  * The phones' card pages read `privateDetails.ts` and find no named value, so their bundles leave the forms out.
  */

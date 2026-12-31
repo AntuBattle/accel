@@ -22,7 +22,7 @@ import com.getinfinitary.app.ShareSheetState
 import com.getinfinitary.kit.PhoneCardLinks
 import kotlinx.serialization.json.JsonObject
 
-/** The card the phone test home's `share-card` puts up, as the computer's Share preview finds it. */
+/** A card as a computer's Share preview finds it. */
 private const val TITLE = "How often the reading group meets"
 private const val PATH = "/Users/sam/reading-group/schedule.txt"
 

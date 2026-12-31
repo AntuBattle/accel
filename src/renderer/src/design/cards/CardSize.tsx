@@ -133,8 +133,7 @@ function useOptionHeld(): [boolean, (event: { altKey: boolean }) => void] {
 
 /**
  * The only card corner: Point at on a card whose field shows (`lead`), the
- * card's ⋯ menu where it holds Find in this card or a row of the card's own,
- * maximize, then a minus that never ends work. With ⌥ held the minus puts
+ * card's ⋯ menu where it holds Find in this card, maximize, then a minus that never ends work. With ⌥ held the minus puts
  * every card aside, and its label says so (INF-4002).
  */
 export function CardCorner({

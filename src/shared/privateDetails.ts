@@ -6,12 +6,12 @@ import { AFTER_CODE, TERMINAL_CODE } from "./writtenCodes.ts";
 
 /**
  * The one list of private details the app finds in words (docs/private-details.md): file paths, computer names,
- * email and network addresses, keys in a format the app knows (`KEY_FORMATS`), and, for a shared card alone, values
+ * email and network addresses, keys in a format the app knows (`KEY_FORMATS`), and, for `PrivateDetailFinder` alone, values
  * that follow a sensitive name (`namedValues`). An explicit list, never a completeness claim: words in no form here are
  * not found, and text inside a picture never is.
  *
- * Each reader selects its own kinds from it. The Share panel hides every kind in a shared copy
- * (accel/README.md, "Card links"), /feedback refuses a draft holding emails, network addresses and keys
+ * Each reader selects its own kinds from it. `PrivateDetailFinder` reads every kind; upstream's Share panel is its
+ * caller, and this build has none (accel/README.md, "Card links"). /feedback refuses a draft holding emails, network addresses and keys
  * (docs/feedback.md, "The guard"), and the screen hides only what a viewer could use against the person: emails,
  * network addresses written as numbers and keys (`ON_SCREEN_KINDS`). It holds no Node module, so a window and a
  * card's page read the same patterns.
@@ -489,7 +489,7 @@ export class PrivateDetailFinder {
 
   /**
    * Every private detail in `text`, in the order they appear; finds that overlap are one, hidden whole. An email and a
-   * key that overlap are always a key: the Share panel lets its author show an email again, never a key. Any other kind
+   * key that overlap are always a key: a caller may let a person show an email again, never a key. Any other kind
    * a key overlaps keeps its kind, its `keys` naming the parts that stay hidden: a folder such as `xai-demo` only looks
    * like a key, so its author can still show the rest of the path. `style` says the text is a style, where a named
    * value is hidden only inside a string or a comment.
