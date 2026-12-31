@@ -256,7 +256,6 @@ export type OwnCore = {
   unfollow: Mock;
   /** The goodbye each device hears before this Mac sleeps. */
   goodbye: Mock<() => Promise<void>>;
-  /** What came in from shared cards' links: each owner connection opens again on wake. */
   /** This Mac's own built-in Tailscale: what another computer's Settings -> Devices switched. */
   tailscale: { setEnabled: Mock<(enabled: boolean) => Promise<TailscaleStatus>>; logout: Mock };
 };

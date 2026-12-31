@@ -300,7 +300,6 @@ export function App() {
       <CommandStoppedNotice />
       {/* Another device waits for a yes at this computer (docs/managed-policy.md). */}
       <LocalYesSheet />
-      {/* A card's Share panel, over the whole window (accel/README.md, "Card links"). */}
       {phone ? <PhoneShell focusHandled={focusHandled} /> : home && <HomeMate />}
       {!phone && (
         <div

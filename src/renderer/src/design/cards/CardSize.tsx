@@ -5,7 +5,6 @@ import type React from "react";
 import { createContext, useContext, useEffect, useState } from "react";
 import { fixedKeys } from "../core/fixedKeys";
 import { IconButton } from "../core/IconButton";
-import type { RowMenuItem } from "../core/MenuPanel";
 import { useCardFindRows } from "./CardFind";
 import { CardMenu } from "./CardMenu";
 

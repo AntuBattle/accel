@@ -1,5 +1,4 @@
-import { spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { basename, join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
@@ -28,7 +27,6 @@ import {
   workflowString,
   workflowValue,
 } from "./helpers/releaseWorkflows";
-import { scratchDir } from "./helpers/scratchDirs";
 
 // INF-2267: portable workflow contracts keep the integration cohort and its isolation;
 // native executable and bundle checks remain in the Mac-listed release-contract file.
@@ -675,9 +673,7 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "release.yml:zip",
     // INF-2498's plan, piece 2: the uploads, on a machine GitHub hosts.
     "release.yml:upload",
-    // INF-14511's goal: the shared card page's archive, built beside the release's other Linux jobs.
-    // Its browsers run in a container, and some of the project's own Linux machines are containers themselves.
-    // They start containers, for the same reason.
+    // They start containers, and some of the project's own Linux machines are containers themselves.
     "worker-environments.yml:kit",
     "worker-environments.yml:journey",
     "ios-release.yml:resolve",

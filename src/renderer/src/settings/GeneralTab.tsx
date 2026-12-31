@@ -777,7 +777,6 @@ export function GeneralTab() {
       <OrganizationSection />
       <ClaudePolicySection />
       <SharingSection />
-      {/* Open card links, under Sharing (accel/README.md, "Card links"). */}
       <LocalSeatSection />
       <div style={{ marginTop: SECTION_GAP, display: "grid", gap: ROW_GAP }}>
         {/* On a computer that controls another, the first mate's computer's update
