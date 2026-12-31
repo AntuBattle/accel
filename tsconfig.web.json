@@ -66,6 +66,8 @@
     // "The browser layer"); their Node side is under tests/helpers/.
     "tests/browser/**/*.ts",
     "tests/browser/**/*.tsx",
+    // Accel's mascot, which the browser layer draws (accel/README.md).
+    "accel/mascot-painter.ts",
     "tests/helpers/browserProvided.ts",
     // Browser measurements and the branch guard expand the same per-screen findings.
     "scripts/languageDebt.ts",

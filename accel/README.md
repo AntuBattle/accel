@@ -30,11 +30,20 @@ Infinitary phones and computers and keeps merging upstream cleanly.
 (`src/core/update/accelUpdates.ts`): Accel publishes no updates yet, and
 Infinitary's would install Infinitary over Accel.
 
-**Mascot.** `mascot-painter.ts` draws the first mate as an etched sphere with
-a particle field, keeping Infinitary's painter interface
+**Mascot.** `mascot-painter.ts` draws the first mate as a sphere of linked
+nodes with signals running through it, inside one beam ring, keeping
+Infinitary's painter interface
 (`src/renderer/src/character/firstmatePainter.ts`); `beam-tracks.css` draws the
 orbit rings behind it. `electron.vite.config.ts` wraps Infinitary's config and
 swaps the painter in.
+
+Infinitary's state machine still decides what plays and for how long; the
+painter only draws it. `drawFrame` also says whether anything moved: after
+`setResting(sim, true)` the idle float stops, and with nothing playing the
+painter holds one still frame. Reduced motion draws one still frame for each
+state. The `MASCOT` constant at the top of the painter holds the look's four
+multipliers. `tests/browser/accel-mascot.test.ts` checks the still frames, and
+that the "All set" check stays where Infinitary's replies draw it.
 
 ## Run and build
 

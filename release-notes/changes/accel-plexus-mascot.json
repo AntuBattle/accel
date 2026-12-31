@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "accel-plexus-mascot",
+      "kind": "improvement",
+      "area": "firstmate",
+      "title": "Accel's first mate has a new look and new animations",
+      "body": "The first mate is now a sphere of linked nodes inside a beam ring. Signals run through it, it turns toward the pointer, a ring of bars follows your voice, every reaction has its own new movement, and the idle fidgets play one of four.",
+      "picture": {
+        "dark": "accel-plexus-mascot-dark.webp",
+        "light": "accel-plexus-mascot-light.webp",
+        "alt": "The first mate drawn as a sphere of linked nodes inside a beam ring"
+      },
+      "noDocsSite": "The docs site is Infinitary's and shows Infinitary's own first mate; this look is Accel's.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
