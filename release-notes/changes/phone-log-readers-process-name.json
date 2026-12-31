@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-log-readers-process-name",
+      "reason": "Makes the phone checks' log readers find the iPhone app by its process name, Infinitary, again after Accel's brand rename; only how the project is checked changes."
+    }
+  ]
+}
