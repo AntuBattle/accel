@@ -3,6 +3,11 @@
 The green gate, the CI shape, and the mechanics every test keeps.
 Cohorts and probes are `docs/test-cohorts.md`; the e2e harness is `docs/e2e-contracts.md`; how a change picks the tests it writes and runs is `docs/delivery-rigor.md`.
 
+## Checks while the captain has no GitHub quota
+
+For now, a change's checks run on this computer wherever they can.
+GitHub's Mac and phone checks are ignored, because the captain has no GitHub quota for them and does not care about them for now; a merge does not wait on them, and that is acceptable for the project's current state.
+
 ## This project's rulings on tests
 
 Which tests a crewmate writes, and how it repairs a failing one, is the crew's default rule on tests (`docs/delivery-rigor.md`, "The default rule on tests").
