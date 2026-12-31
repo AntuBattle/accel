@@ -651,7 +651,7 @@ export function renderPicturesSection(pictures: BriefPictures): string {
  * declares the card it goes on from; the host reads only that declaration.
  */
 const ANSWER_CONTINUES_CARD =
-  "A card whose choice you go on from rather than your answer, such as a consent before you use something sensitive, declares continues on each revision: that choice comes back to you, and the captain's choice on any other card of yours closes this task as answered, once no other card on it still asks them.";
+  "A card whose choice you go on from rather than your answer, such as a card a runbook shows ahead of the one that asks for a build, or a consent before you use something sensitive, declares continues on each revision: that choice comes back to you, and the captain's choice on any other card of yours closes this task as answered, once no other card on it still asks them.";
 
 /**
  * A captain-asked answer marks its note for explicit Done; the corner
@@ -816,8 +816,8 @@ function answerShape(internalStep: boolean): string {
     ].join(" ");
   }
   const shape = [
-    "Answer shape: this task's deliverable is an answer, not a change, and it lands as one card.",
-    "The card orients the captain, gives the answer in a sentence and then draws it - how the thing works, how the options differ, what the state or the layout is - with a figure for each part of the explanation.",
+    "Answer shape: this task's deliverable is an answer, not a change, and it lands as one card, or, where a runbook for this task asks for several cards, such as an interview card and then a spec card, as the cards it names, in its order.",
+    "The card that answers orients the captain, gives the answer in a sentence and then draws it - how the thing works, how the options differ, what the state or the layout is - with a figure for each part of the explanation.",
     "Each figure carries its own names and numbers, the deciding number at display size, with one sentence beside it. The open card is the answer, the figures, their sentences and any questions; everything else - reasoning, steps, caveats, a plan's spec for the builder, evidence, paths and commands - goes in <details> whose <summary> names what is inside.",
     "When your findings leave the captain a next step, put it in the card's actions with one recommended default, each choice saying what follows; an answer that leaves them none stays a note naming the crew's next step and its owner.",
     ANSWER_REPLY_WORDS,

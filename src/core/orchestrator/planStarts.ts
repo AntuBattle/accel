@@ -130,6 +130,7 @@ export function checkPlanDeclaration(
     body?: string;
     planParts?: PlanPart[];
     requiredActions?: RequiredAction[];
+    continues?: boolean;
     stepsNow?: readonly string[];
   },
   events?: PlanEventCheck,
@@ -142,6 +143,15 @@ export function checkPlanDeclaration(
   olderComputer = false,
 ): string[] {
   if (!isAnswer) refuseStepWhen(input.requiredActions);
+  // Approval files what the kept card declared, and a choice on a card that
+  // continues its task is no approval: such a card may keep no chain.
+  const waits = (input.requiredActions ?? []).filter((step) => !input.stepsNow?.includes(step.id));
+  if (isAnswer && input.continues && (input.planParts?.length || waits.length))
+    throw new CardRefusedError(
+      "Card refused: a card that continues its task asks for no build, so it declares no parts and no plan steps: declare them on the plan card, whose approval files them. A step the captain needs now takes now: true.",
+      "shape",
+      "a plan declared on a card that continues its task",
+    );
   const parts = input.planParts ?? [];
   // Only a step something files is asked: a merge card's, a plan's, or one filed now.
   const filed = (step: RequiredAction) =>

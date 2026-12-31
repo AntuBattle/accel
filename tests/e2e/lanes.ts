@@ -358,3 +358,17 @@ export const E2E_PROJECTS = [
     // Keep the fallback here so a local draft spec still runs in isolation.
   },
 ];
+
+/**
+ * The lanes of a local run that names spec files. A teardown lane ignores the
+ * run's file filter, so the desktop lane takes it as its `testMatch`: it still
+ * runs after the parallel lanes, holding only the named files, read as
+ * Playwright reads a filter. A `:line` suffix therefore does not narrow a
+ * desktop file named beside a parallel one.
+ */
+export function namedFileProjects(files: readonly string[]) {
+  const testMatch = files.map((file) => new RegExp(file.replace(/:\d+(?::\d+)?$/, ""), "i"));
+  return E2E_PROJECTS.map((project) =>
+    project.name === "desktop" ? { ...project, testMatch } : project,
+  );
+}

@@ -2,8 +2,8 @@
 
 A feature here is an idea that needs more than one merge. It gets an interview, then a spec
 file the captain reads and accepts, then the tasks that build it, all under one parent task.
-A smaller ask goes straight to its task. "Interview me" opens this way at any size; "just
-build it" skips it.
+A smaller ask is not a feature: Common workflows says whether it gets a plan first.
+"Interview me" opens this way at any size; "just build it" skips it.
 
 ## Open it
 
@@ -14,7 +14,8 @@ build it" skips it.
 2. Spawn one child under it, kind plan with the read-only constraint, as the interview. It is
    not an internal step. Its
    goal carries the captain's words whole. Put in its constraints: read the features skill before
-   the first card; commit nothing; name that spec_path.
+   the first card; commit nothing; its cards are the interview card, one for
+   every round, then the spec card; name that spec_path.
 3. Interview and spec are that one task's cards. Do not ask the captain about the feature
    yourself, and do not steer rounds: their replies reach the interview.
 
@@ -26,7 +27,7 @@ When it reports the interview abandoned, drop the interview and the parent.
   update_task autonomy "on" for the spec file task alone, with from the spec card's id: their
   click there named the merge. No other task's autonomy changes. The merge covers the spec,
   the glossary and decision records, never code.
-- Keep for later: the plan is saved and nothing is written or filed. When the captain asks
+- Keep for later: not a saved build, so file none. The plan is saved and nothing is written or filed. When the captain asks
   for it, start_plan files its tasks as above; the click did not allow the merge, so the spec
   file asks with its own merge card.
 - Abandon: drop the parent.

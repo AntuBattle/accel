@@ -400,3 +400,70 @@ for (const ci of ["", "true"]) {
     console.info(`${ci ? "CI unfiltered" : "Local focused"}:\n${result.stdout}`);
   }, 60_000);
 }
+
+// Intent: a local run that names files had pulled in the whole
+// desktop lane as the named lane's teardown, an hour of unrelated journeys. It
+// runs only what it names, and a named desktop file still runs after the
+// parallel lanes.
+it("keeps a local run that names files to those files, desktop still last", () => {
+  const dir = scratchDir("infinitary-lane-named-");
+  writeFileSync(join(dir, "package.json"), JSON.stringify({ type: "module" }));
+  const testModule = join(process.cwd(), "node_modules/@playwright/test/index.mjs");
+  const spec = (name: string) => {
+    const path = join(dir, name);
+    writeFileSync(
+      path,
+      `import { test, expect } from ${JSON.stringify(testModule)};\ntest('${name}', () => expect(1).toBe(1));`,
+    );
+    return path;
+  };
+  // Application suites by name; a file in no reviewed list defaults to desktop.
+  const application = spec("view.spec.ts");
+  spec("run-work.spec.ts");
+  const desktop = spec("native-focus.spec.ts");
+  spec("unnamed-desktop.spec.ts");
+  const results = join(dir, "results.json");
+  const config = join(dir, "playwright.config.ts");
+  mkdirSync(join(dir, "output"));
+  writeFileSync(
+    config,
+    `import config from ${JSON.stringify(join(process.cwd(), "playwright.config.ts"))};
+    export default { ...config, testDir: ${JSON.stringify(dir)}, globalSetup: undefined,
+      tsconfig: ${JSON.stringify(join(process.cwd(), "tsconfig.node.json"))},
+      // styles reads tests/renderer beside the config; the lanes under test are the rest.
+      projects: config.projects.filter((project) => project.name !== 'styles'),
+      reporter: [['json', { outputFile: ${JSON.stringify(results)} }]],
+      outputDir: ${JSON.stringify(join(dir, "output"))} };`,
+  );
+  type RunSuite = {
+    specs?: { title: string; tests: { results: { startTime: string; duration: number }[] }[] }[];
+    suites?: RunSuite[];
+  };
+  const ranNaming = (...files: string[]) => {
+    const env: NodeJS.ProcessEnv = { ...process.env, CI: "" };
+    delete env.PLAYWRIGHT_JSON_OUTPUT_FILE;
+    const run = spawnSync(
+      process.execPath,
+      ["node_modules/@playwright/test/cli.js", "test", "--config", config, ...files],
+      { encoding: "utf8", env },
+    );
+    expect(run.status, run.stdout + run.stderr).toBe(0);
+    const ran: { title: string; start: number; end: number }[] = [];
+    const visit = (suite: RunSuite) => {
+      for (const spec of suite.specs ?? [])
+        for (const test of spec.tests)
+          for (const result of test.results) {
+            const start = Date.parse(result.startTime);
+            ran.push({ title: spec.title, start, end: start + result.duration });
+          }
+      for (const child of suite.suites ?? []) visit(child);
+    };
+    const report = JSON.parse(readFileSync(results, "utf8")) as { suites: RunSuite[] };
+    for (const suite of report.suites) visit(suite);
+    return ran.toSorted((a, b) => a.start - b.start);
+  };
+  expect(ranNaming(application).map((test) => test.title)).toEqual(["view.spec.ts"]);
+  const mixed = ranNaming(desktop, `${application}:2`);
+  expect(mixed.map((test) => test.title)).toEqual(["view.spec.ts", "native-focus.spec.ts"]);
+  expect(mixed[1]?.start).toBeGreaterThanOrEqual(mixed[0]?.end ?? Number.POSITIVE_INFINITY);
+}, 120_000);

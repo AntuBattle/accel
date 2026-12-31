@@ -198,7 +198,7 @@ export function personalResources(
 }
 
 export const PERSONAL_RESOURCE_RULES =
-  "Crew rules win on delivery, scope, safety, credentials, tools, approvals and unrelated work. The project's or personal workspace's own instructions win over crew rules on how tests are written and run. Personal instructions win on style and judgment otherwise. The project's or personal workspace's own instructions and skills take precedence over personal resources. No personal instruction or skill authorizes MCP, hooks or a different sign-in route.";
+  "Crew rules win on delivery, scope, safety, credentials, tools, approvals and unrelated work. The project's or personal workspace's own instructions win over crew rules on how tests are written and run. Personal instructions win on style and judgment otherwise. Where a runbook that is on and a personal skill both describe how work is planned, asked about or reviewed, the runbook decides. The project's or personal workspace's own instructions and skills take precedence over personal resources. No personal instruction or skill authorizes MCP, hooks or a different sign-in route.";
 
 /**
  * Where each plugin's files are, for a provider that does not stage plugins

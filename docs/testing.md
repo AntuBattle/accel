@@ -673,7 +673,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   For the same reason the in-memory cohorts start no more workers than the runner's memory holds, as well as no more than its cores (`docs/test-cohorts.md`).
   An integration worker holds the programs its file starts as well, the quick check's among them, so the `integration` cohort also starts no more workers than the runner's memory holds: two on the 2-core, 8 GB Linux places, where four left as little as 278 MiB free and a SIGKILL, most likely from the kernel's out-of-memory killer, ended Vitest's own process (INF-5632).
   Required focused proof may run before or alongside the PR and must finish for its current version before merge.
-  A selected local `renderer` or `application` spec needs `--no-deps`, since its teardown otherwise runs the whole `desktop` lane.
+  A local run that names spec files runs those files alone, any desktop-lane ones after the parallel lanes' ("Full e2e runs are CI-only").
   Run the existing unit and integration tests a change can break by path, `pnpm test <path>...` (a bare file path finds its cohort, `docs/test-cohorts.md`), and the probes it reaches with `pnpm test:probes`.
   `pnpm exec vitest related --run <files>` is not that selection: it follows the whole transitive import graph, so a widely shared module reaches a large part of the suite (`src/shared/rigor.ts` reached 140 of 344 test files, 2026-09-30).
   The full unit, integration and probe suites run in the full check's Linux test groups on main and across `ci.yml`'s jobs on request, not on PRs; the full e2e suite (`pnpm build && pnpm exec playwright test`) is the release verify's job (next bullet); the full unit suite is not a per-push obligation.
@@ -1124,7 +1124,9 @@ Signing consent remains separate.
 Run only the affected spec files locally.
 `playwright.config.ts` refuses a local run without an explicit `.spec.ts` file filter, including runs filtered only by project, grep or last failure.
 `--list` is allowed because it discovers tests without executing them.
-For `renderer` or `application` specs, add `--no-deps` to avoid pulling in the whole `desktop` lane.
+Naming files keeps the run to them: the `desktop` lane, the parallel lanes' teardown, takes the named files as its own filter (`namedFileProjects`, `tests/e2e/lanes.ts`), so its named files still run after the parallel lanes' on a quiet host.
+A teardown reads no `:line` suffix, so a desktop file named beside a parallel one runs whole.
+`--no-deps` drops that order: it starts the two side by side.
 
 Only for a named exception under "When to request full verification", start `verify.yml` in GitHub Actions for the required branch or tag.
 Crewmates use `github_write` to POST `/repos/{owner}/{repo}/actions/workflows/verify.yml/dispatches` with `{"ref":"<workflow-branch>","inputs":{"full_system":true,"ref":"<exact-source-commit>","task":"<task-key>","reason":"<named exception; why narrower proof cannot suffice>"}}` and any other required inputs through the app's own GitHub sign-in (`docs/forge.md`, "Verification workflow requests").
@@ -1272,7 +1274,7 @@ A break that others' changes bring into a branch file the rebase did not touch, 
 
 ### A conflict repair's gate
 
-A conflict repair is a rebuild this project's batch line asked for, a change brought up to date on a batch's or practice version or on `main`, declared with `check_change conflictRepair` (`docs/forge.md`, "A change rebuilt while it waits").
+A conflict repair is a rebuild a project's batch line asked for, a change brought up to date on a batch's or practice version or on `main`, declared with `check_change conflictRepair` (`docs/forge.md`, "A change rebuilt while it waits").
 It passes one gate, its branch checks (INF-10875's plan, the captain's pick "Start now" on fix-one-gate).
 A rebuild on `main` runs no local tests before the push (the captain's pick "Skip them on main only").
 A rebuild on a batch or practice version skips the [local checks listed in the pre-push gate](testing/conflict-repair-pre-push.md) and runs focused tests once each, and none when nothing clashed.
@@ -1626,9 +1628,10 @@ Beside the wait, its `sort` job reads each push against the swept batch ("The sw
 
 ## The swept batch
 
-This project merges in batches of the person's own (`docs/forge.md`,
+This repository merges one pull request per change now: a task's branch, its own pull request into `main`, merged on the captain's click.
+The rest of this section is how a change merges where a project turns on batches of the person's own (`docs/forge.md`,
 "Batches of your own"),
-so each change passes its batch's checks together with every change approved beside it,
+where each change passes its batch's checks together with every change approved beside it,
 and an alpha can reuse a desktop sweep that ran (INF-2430's plan,
 piece 3;
 INF-2952's plan,
@@ -3435,7 +3438,7 @@ Without them, a lab start that raises a card cannot push it to the person's real
 
 ## Each test owns its prerequisites
 
-A named test passes when it is selected alone, from fresh state: `pnpm exec playwright test tests/e2e/<file>.spec.ts:<line>`, with `--project=<lane> --no-deps` for a `renderer` or `application` spec.
+A named test passes when it is selected alone, from fresh state: `pnpm exec playwright test tests/e2e/<file>.spec.ts:<line>`.
 After a failure Playwright discards the worker, even with zero retries, and the next test starts over from `beforeAll`/`beforeEach`.
 A test that leans on an earlier test's task, sign-in or panel then starts on an empty app, and its own red result hides the first one.
 In the 2026-09 release cuts, side-rails' collapse and settings cases and forge-signin's sign-in-again and sign-out cases failed that way.

@@ -2,7 +2,7 @@
 
 This applies when the change you review is a feature's last task, the one covering the whole feature; any other review ignores it. A project whose own instructions set another review loop keeps its own. It adds no second kind of review: Rigor levels keep the order and what a fix reruns.
 
-You built none of the feature. In the code review, read the code no careful review has read, what changed since one did, and how the pieces join: whether each part sits in the right place and is correct. The pieces' task records say which versions a careful review passed; unchanged code one of them passed is not read again.
+You built none of the feature. In the code review, read the code no careful review has read, what changed since one did, and how the pieces join: whether each part sits in the right place and is correct. The pieces' task records say which versions a careful review passed; unchanged code one of them passed is not read again, and counts as checked on your changed-file checklist.
 
 In the read of the whole run, answer four questions, and report what fails as a finding:
 

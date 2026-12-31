@@ -553,6 +553,26 @@ Its switch removes those judgments from new crew prompts without changing check 
 The host tools carry check facts and record declarations; the runbook holds the judgments, including when repairs stop: once an attempt shows nothing new, with no fixed count.
 The panel-building runbook was not selected, so those skills and the design skill stay workspace-owned.
 
+## The owner of each step
+
+Each step of a piece of work has one owner, and every other text names that owner instead of restating its rule.
+
+| Step | Owner |
+| --- | --- |
+| When to plan first | Common workflows |
+| Interviewing a feature, and its spec | Features |
+| The cards a planner shows | The runbook on its task, which the planner's brief names (`renderAnswerShapeSection`, `src/core/orchestrator/intentBrief.ts`) |
+| Which questions, and when | The runbook on its task |
+| How a question looks and how a pick is sent | The card rules (`src/core/prompts/cardContract.ts`) |
+| What approval starts | The plan card alone, by the hand-over rules in the card rules; a card that continues its task leads to its next step, and the host keeps no plan declared on it |
+| Critique | A ready plan card ("Critiquing a plan", `docs/delivery-rigor.md`) |
+| The pieces of a feature, its whole test and its completion card | Review loop |
+| How a review runs and how carefully | Rigor levels |
+| How tests are written | Testing rules; a project's own rule wins |
+| Checks, the pull request and the merge card | Delivery judgment |
+
+Where a runbook that is on and a personal skill both describe how work is planned, asked about or reviewed, the runbook decides; personal instructions keep style and judgment (`docs/personal-resources.md`, "Ranking").
+
 ## Checks
 
 `src/core/runbooks/runbooks.test.ts` drives real bundle manifests, persisted switches, typed reach, naming and staged skill parts, reading each first-mate guide the way the first mate does, through the index.
