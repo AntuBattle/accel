@@ -397,7 +397,7 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
   An alpha with exact-source proof from main's run runs every journey on Linux and the Mac in its own `verify.yml` call and reuses main's other checks.
   An alpha whose swept batch ran every journey on its files reuses every lane, and an alpha without reusable proof runs every lane.
   Full e2e runs are CI-only, including release preparation; request an additional run for any branch on GitHub's Actions page, or through `github_write` for the ref the crewmate's task needs (`docs/forge.md`, "Verification workflow requests").
-  Locally, run only affected spec files (with `--no-deps` for renderer/application specs).
+  Locally, run only affected spec files.
 - **Failed alpha checks.**
   Nothing is recorded or published: the signing job may have finished, but its signed files stay only in the run's handoff artifact, which expires after seven days.
   The cut stops at its first failed job, a rehearsal's too (INF-6038's approved plan): its `watch` job, `<trigger> · Watch for a stop`, reads the run every half minute (`scripts/batch-stop.mjs`, the cut's rule), and once any job before the upload failed or timed out, its `stop` jobs enter the concurrency group of every job that can still be running - the verify lanes, test groups and journey groups, the signing job, the Linux package build and install checks, the Windows build and check, the signed installer build (which also checks the fresh copies), the job finding the signed zip and the update check - with cancel-in-progress, the merge batch's stop ("The swept batch" in `docs/testing.md`).

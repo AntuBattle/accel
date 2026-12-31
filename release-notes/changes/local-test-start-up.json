@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "local-test-start-up",
+      "reason": "Speed up the project's own local test runs and keep a named journey run to the named files; only how the project is checked changes, and the app behaves as before."
+    }
+  ]
+}
