@@ -25,7 +25,7 @@ export const BOUNDED_TABLES: Record<string, string> = {
   task_search_queue:
     "TaskSearchIndex.prune deletes the changes the index took in once a second when more than 50 stand; only those and the ones not yet taken in stay",
   card_links:
-    "CardLinks.create refuses past the allowance's open links (CARD_LINK_ALLOWANCE), CardLinkStore.open deletes expired rows and End link deletes its row",
+    "Upstream's table, which nothing in this build writes: every card-link request is refused (src/core/cardLinks/noCardLinks.ts)",
 };
 
 /**

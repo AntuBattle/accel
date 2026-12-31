@@ -1329,3 +1329,14 @@ reviewed ru/what-you-can-ask-for.md #a-big-feature read=af4b6677edbe4ec3 lines=a
 reviewed vi/what-you-can-ask-for.md #a-big-feature read=af4b6677edbe4ec3 lines=a0ed862d,291db9e3
 reviewed zh-hans/what-you-can-ask-for.md #a-big-feature read=af4b6677edbe4ec3 lines=a0ed862d,291db9e3
 reviewed zh-hant/what-you-can-ask-for.md #a-big-feature read=af4b6677edbe4ec3 lines=a0ed862d,291db9e3
+reviewed ar/manage-in-your-organization.md #what-you-can-turn-off read=cfd063e51825b926 lines=ae129e87,a5c6050d,dab5ccd1,5f171823,2c579d7e,3b8534e3,6c229262
+reviewed de/manage-in-your-organization.md #what-you-can-turn-off read=cfd063e51825b926 lines=ae129e87,a5c6050d,dab5ccd1,5f171823,2c579d7e,3b8534e3,6c229262
+reviewed es/manage-in-your-organization.md #what-you-can-turn-off read=cfd063e51825b926 lines=ae129e87,a5c6050d,dab5ccd1,5f171823,2c579d7e,3b8534e3,6c229262
+reviewed fr/manage-in-your-organization.md #what-you-can-turn-off read=cfd063e51825b926 lines=ae129e87,a5c6050d,dab5ccd1,5f171823,2c579d7e,3b8534e3,6c229262
+reviewed ja/manage-in-your-organization.md #what-you-can-turn-off read=cfd063e51825b926 lines=ae129e87,a5c6050d,dab5ccd1,5f171823,2c579d7e,3b8534e3,6c229262
+reviewed ko/manage-in-your-organization.md #what-you-can-turn-off read=cfd063e51825b926 lines=ae129e87,a5c6050d,dab5ccd1,5f171823,2c579d7e,3b8534e3,6c229262
+reviewed pt-br/manage-in-your-organization.md #what-you-can-turn-off read=cfd063e51825b926 lines=ae129e87,a5c6050d,dab5ccd1,5f171823,2c579d7e,3b8534e3,6c229262
+reviewed ru/manage-in-your-organization.md #what-you-can-turn-off read=cfd063e51825b926 lines=ae129e87,a5c6050d,dab5ccd1,5f171823,2c579d7e,3b8534e3,6c229262
+reviewed vi/manage-in-your-organization.md #what-you-can-turn-off read=cfd063e51825b926 lines=ae129e87,a5c6050d,dab5ccd1,5f171823,2c579d7e,3b8534e3,6c229262
+reviewed zh-hans/manage-in-your-organization.md #what-you-can-turn-off read=cfd063e51825b926 lines=ae129e87,a5c6050d,dab5ccd1,5f171823,2c579d7e,3b8534e3,6c229262
+reviewed zh-hant/manage-in-your-organization.md #what-you-can-turn-off read=cfd063e51825b926 lines=ae129e87,a5c6050d,dab5ccd1,5f171823,2c579d7e,3b8534e3,6c229262

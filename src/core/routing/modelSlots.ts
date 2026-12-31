@@ -228,7 +228,7 @@ export class ModelSlots {
   /**
    * The captain's click on an offer's card. `replace` and `keep_both` give
    * the newer version every level its older ones hold, with the newest one's
-   * reasoning choices and speed; `replace` also takes the older ones out,
+   * reasoning choices, Persistent marks and speed; `replace` also takes the older ones out,
    * except one that some account serves without the newer. `leave` moves
    * nothing. Undefined when the question is already gone.
    */
@@ -245,6 +245,9 @@ export class ModelSlots {
       const choices = state.reasoning?.[older];
       if (choices && !state.reasoning?.[key])
         state.reasoning = { ...state.reasoning, [key]: { ...choices } };
+      const persistent = state.persistent?.[older];
+      if (persistent && !state.persistent?.[key])
+        state.persistent = { ...state.persistent, [key]: [...persistent] };
       const speed = state.speed?.[older];
       if (speed && !state.speed?.[key]) state.speed = { ...state.speed, [key]: speed };
       if (choice === "replace") removed = from.filter((id) => !offer.onlyOlder.includes(id));

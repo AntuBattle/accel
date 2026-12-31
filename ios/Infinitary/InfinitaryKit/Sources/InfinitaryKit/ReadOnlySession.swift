@@ -1331,7 +1331,7 @@ import Observation
                 if holding { held?.computers = try decoded.computers() } else { computers = try decoded.computers() }
                 supersede(PhoneRequest.computers.rawValue)
             }
-            // The computer numbers its card link pushes like any other change (`src/core/cardLinks/homeCardLinks.ts`).
+            // A computer that shares cards numbers its card link pushes like any other change; Accel's sends none.
             if let channel = frame["channel"] as? String, channel == "inf:card-links" || channel == "inf:card-link-input",
                let payload = frame["payload"] {
                 heardCardLinks(channel, payload)

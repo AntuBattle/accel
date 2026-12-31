@@ -2,9 +2,11 @@ import { z } from "zod";
 import { SHARED_NAME_MAX } from "./share/sharedCard";
 
 /**
- * A card shared as a link, as the app keeps and shows it (accel/README.md, "Card links"): the Share
- * panel's choices and preview, an open link, and the free allowance. The first mate's computer alone builds, seals and
- * sends the copy (`src/core/cardLinks/`); every window reads and asks through these shapes.
+ * The shapes of a card shared as a link: the Share panel's choices and preview,
+ * an open link and the free allowance. Accel shares no card (accel/README.md,
+ * "Card links"): the computer refuses every card-link request
+ * (`src/core/cardLinks/noCardLinks.ts`), and these stay so its channels and
+ * screens match upstream's.
  */
 
 /**

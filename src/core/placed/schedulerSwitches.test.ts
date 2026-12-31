@@ -36,9 +36,14 @@ describe("the System resource scheduler switches", () => {
     expect(switches.heard("busy", true)).toBe(true);
     expect(switches.heard("idle", false)).toBe(true);
     expect(switches.heard("idle", true)).toBe(false);
+    expect([switches.isOn("busy"), switches.isOn("idle")]).toEqual([true, true]);
     await switches.written();
     const again = await open(folder);
-    expect([again.undecided("busy"), again.undecided("idle")]).toEqual([false, false]);
+    expect([again.isOn("busy"), again.isOn("idle"), again.undecided("busy")]).toEqual([
+      true,
+      true,
+      false,
+    ]);
   });
 
   it("keeps the captain's click across a restart, and a click decides an undecided computer", async () => {

@@ -72,7 +72,7 @@ A newer version of a model the person placed in a level waits for them to say wh
 - **The card.**
   One card per question (`newerModelCard`, raised by `startNewerModelCards`): **Replace**, **Keep both** or **Leave it off**.
   Nothing moves until the click.
-  Replace and Keep both give the newer version every level its older ones hold, with the newest one's reasoning choices and speed; Replace also takes the older ones out.
+  Replace and Keep both give the newer version every level its older ones hold, with the newest one's reasoning choices, Persistent marks and speed; Replace also takes the older ones out.
   An older version that some account on any computer serves without the newer one stays either way, and when that is all of them the card offers no Replace.
 - **Answered elsewhere.**
   Placing the newer version by hand, taking the older one out of every level, resetting the provider's levels or removing the provider drops the question and withdraws its card.

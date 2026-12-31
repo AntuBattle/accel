@@ -2,9 +2,10 @@ import { z } from "zod";
 import { SHARED_NAME_MAX, SHARED_NOTE_MAX } from "./share/sharedCard";
 
 /**
- * Votes and notes people left on a card shared as a link, as the author's windows read them (accel/README.md, "Card links",
- * "What came in from the link"). Every word here was typed by a stranger: a window draws it as text, and nothing an
- * agent reads takes it (`src/core/cardLinks/cardLinkInput.ts`). A name is whatever the person typed, never checked.
+ * The shapes of votes and notes left on a card shared as a link, kept so this
+ * build's channels and screens match upstream's. Accel shares no card
+ * (accel/README.md, "Card links"), so none ever comes in. Every word here is a
+ * stranger's: a window draws it as text, and nothing an agent reads takes it.
  */
 
 const words = (max: number) => z.string().max(max);

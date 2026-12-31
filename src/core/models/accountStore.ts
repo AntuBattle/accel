@@ -391,9 +391,6 @@ export function createAccountStore(
               : "failed",
     };
   };
-  // Every provider's checked answer ends the same way: the models the board
-  // marks new, read only after the news has taken the read in, so the
-  // answer names what the board shows.
   const noteClaudeSessionModels = async (
     accountId: string,
     rows: ClaudeModelRow[],
@@ -414,6 +411,9 @@ export function createAccountStore(
     const kept = held?.models.filter((model) => model.id === askedId) ?? [];
     ownLists.offer(accountId, [...result.models, ...kept], result.clientVersion);
   };
+  // Every provider's checked answer ends the same way: the models the board
+  // marks new, read only after the news has taken the read in, so the
+  // answer names what the board shows.
   const checkAccount = async (accountId: string): Promise<ModelCheck> => {
     const check = await (routeCheck ? routeCheck(accountId, readCheck) : readCheck(accountId));
     const providerId = vault.list().find((entry) => entry.id === accountId)?.providerId;
