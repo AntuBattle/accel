@@ -81,7 +81,12 @@ function proposals(
   if (card.attachment?.kind === "browser" && card.attachment.handoff) return undefined;
   // Any effect on the card, chosen or not: a standing yes and a kept write
   // ride an action's effect, and a card offering one is a consent ask.
-  if (card.actions.some((action) => action.effect || action.care || action.passes))
+  // Sending answers is the person's own to do: no setting picks them.
+  if (
+    card.actions.some(
+      (action) => action.effect || action.care || action.passes || action.sendsAnswers,
+    )
+  )
     return undefined;
   const defaults = card.actions.filter((action) => action.default === true);
   const action = defaults.length === 1 ? defaults[0] : undefined;

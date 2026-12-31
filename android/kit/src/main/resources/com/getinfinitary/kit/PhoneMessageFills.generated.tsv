@@ -621,6 +621,8 @@ cardAnswerDoneRest	key
 cardAnswersChanged	changed,counted	
 cardAnswersDefaults	count,counted	count
 cardAnswersPicked	answered,total	
+cardAnswersSentCrewmate		
+cardAnswersSentFirstmate		
 cardAnswersToAnswer	count	count
 cardAntigravityAgySignInBody	account	
 cardAntigravityAgySignInBodyThere	account,where	
@@ -1071,6 +1073,7 @@ cardSavedResetCrewWaits
 cardSavedResetCrewWaitsThere	where	
 cardSavedResetsNow	account,count	count
 cardSavedResetsOpenPage	site	
+cardSendAnswersNothing		
 cardSignInAgainNotNow		
 cardSinceSeenApproved	when	
 cardSinceSeenChose	button,when	

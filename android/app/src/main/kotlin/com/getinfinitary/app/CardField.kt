@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.getinfinitary.kit.PhoneCard
 import com.getinfinitary.kit.PhoneCardNotes
 import com.getinfinitary.kit.PhoneChoiceCarry
 import com.getinfinitary.kit.PhoneMarks
@@ -216,4 +217,14 @@ internal fun CardField(
         line?.let { Text(it, style = PhoneFonts.caption, color = if (lineWarns) palette.warning else palette.secondary, modifier = Modifier.padding(top = 4.dp).testTag("reply-line")) }
         refusal?.let { Text(it, style = PhoneFonts.caption, color = palette.secondary, modifier = Modifier.padding(top = 4.dp).testTag("changes-off")) }
     }
+}
+
+/** This round's answers went and the next one is not in yet, said over the choices. */
+@Composable
+internal fun AnswersSentLine(card: PhoneCard) {
+    Text(
+        if (card.author == "firstmate") PhoneMessages.`cardAnswersSentFirstmate`() else PhoneMessages.`cardAnswersSentCrewmate`(),
+        style = PhoneFonts.caption, color = LocalPalette.current.secondary,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space4).padding(top = PhoneTheme.space2).testTag("answers-sent"),
+    )
 }

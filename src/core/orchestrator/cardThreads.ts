@@ -115,6 +115,8 @@ export type MessageFacts = {
    * (docs/feedback.md): it joins the thread without the answer hold.
    */
   owesNoAnswer?: true;
+  /** The offer whose Send answers press this line is (`Card.answersSent`). */
+  answersSent?: string;
 };
 
 /** What a reply alone keeps of its card, as its receipt names it. */

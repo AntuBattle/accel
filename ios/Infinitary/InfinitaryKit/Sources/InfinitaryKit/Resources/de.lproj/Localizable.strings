@@ -592,6 +592,8 @@
 "cardAnswerDoneRest" = "Fertig · schließt %1$@ als beantwortet; die Antwort bleibt im Protokoll";
 "cardAnswersChanged" = "%2$@ · %1$@ geändert";
 "cardAnswersPicked" = "%1$@ von %2$@ gewählt";
+"cardAnswersSentCrewmate" = "Antworten gesendet. Das Crewmitglied bereitet die nächste Runde vor.";
+"cardAnswersSentFirstmate" = "Antworten gesendet. Dein erster Offizier bereitet die nächste Runde vor.";
 "cardAntigravityAgySignInBody" = "Google hat gebeten, dass Accel die Anmeldung nutzt, die Antigravity CLI für sich selbst speichert. %1$@ läuft jetzt mit dieser Anmeldung, und Accel hat die Antigravity-Anmeldungen gelöscht, die es gespeichert hatte.";
 "cardAntigravityAgySignInBodyThere" = "Google hat gebeten, dass Accel die Anmeldung nutzt, die Antigravity CLI für sich selbst speichert. %1$@ %2$@ läuft jetzt mit der Antigravity-CLI-Anmeldung dieses Computers, und Accel hat die Antigravity-Anmeldungen gelöscht, die es dort gespeichert hatte.";
 "cardAntigravityAgySignInCheck" = "Ist Antigravity CLI nicht angemeldet, startet Anmelden in der Zeile des Kontos in den Einstellungen dessen eigene Anmeldung.";
@@ -1011,6 +1013,7 @@
 "cardSavedResetCrewWaits" = "Crew-Arbeit wechselt zu einem schwächeren Modell oder wartet, bis sein Kontingent zurückgesetzt wird, außer du löst einen gespeicherten Reset ein.";
 "cardSavedResetCrewWaitsThere" = "Crew-Arbeit %1$@ wechselt zu einem schwächeren Modell oder wartet, bis sein Kontingent zurückgesetzt wird, außer du löst einen gespeicherten Reset ein.";
 "cardSavedResetsOpenPage" = "Nutzungsseite auf %1$@ öffnen";
+"cardSendAnswersNothing" = "Wähle zuerst eine Antwort oder schreib eine";
 "cardSignInAgainNotNow" = "Nicht jetzt";
 "cardSinceSeenApproved" = "Du hast eine frühere Version genehmigt · %1$@";
 "cardSinceSeenChose" = "Du hast „%1$@“ gewählt · %2$@";

@@ -147,6 +147,23 @@ function decisionActionsRefusal(all: EmittedCard["actions"]): string | undefined
     : `${given}; keep the ${DECISION_ACTIONS_MIN} or ${DECISION_ACTIONS_MAX} choices that matter, and ask anything finer as a question in the body.`;
 }
 
+/** A `send_answers` press resolves nothing, so it can carry nothing that ends a card. */
+function sendAnswersRefusal(actions: EmittedCard["actions"]): string | undefined {
+  const sending = actions.filter((action) => action.sendsAnswers);
+  if (sending.length > 1) {
+    // i18n-exempt: a refusal the model reads.
+    return `a card sends its answers with one action, and this one declares ${sending.length} with a send_answers effect (${sending
+      .map((action) => action.id)
+      .join(", ")}); keep one.`;
+  }
+  const [only] = sending;
+  if (only && (only.declines || only.until || only.danger)) {
+    // i18n-exempt: a refusal the model reads.
+    return `action "${only.id}" sends answers and leaves the card open, so it takes no declines, until or danger.`;
+  }
+  return undefined;
+}
+
 export type ShapedCard = Pick<EmittedCard, "title" | "body" | "actions">;
 
 /**
@@ -741,6 +758,9 @@ export function lintCardShape(card: ShapedCard): string | undefined {
         .join(", ")}); keep default only on the step you would take.`;
     }
   }
+
+  const sending = sendAnswersRefusal(card.actions);
+  if (sending) return sending;
 
   // A product fact: the app's own box owns its answer's name, in a preview too.
   if (decision) {

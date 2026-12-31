@@ -19,12 +19,13 @@ import type { CardAction } from "@shared/cards";
  * A put-off choice (`until`, INF-3846 piece 3) is withheld too: on its click
  * the host keeps the card off the stack, which only the captain may ask.
  * So is Critique on a plan card: it starts a critique, which only the
- * captain's own press may.
+ * captain's own press may. So is Send answers: it sends what the person
+ * picked, which a body's script must not say for them.
  */
 export function bridgeActionIds(actions: readonly CardAction[]): string[] {
   const effectIds = new Set(
     actions
-      .filter((action) => action.effect || action.until || action.critique)
+      .filter((action) => action.effect || action.until || action.critique || action.sendsAnswers)
       .map((action) => action.id),
   );
   const declared = new Set<string>();

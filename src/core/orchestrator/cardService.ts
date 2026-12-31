@@ -111,8 +111,9 @@ import { StackOrder } from "./stackRanks";
 
 /**
  * What close_card tells an author who withdrew a decision (INF-2828): every
- * action closes its card, so an open one the author withdraws holds no
- * action the captain chose. A reply in its thread is not on that record.
+ * action but Send answers closes its card, and that one records no choice, so
+ * an open one the author withdraws holds no action the captain chose. A reply
+ * in its thread is not on that record.
  */
 export const WITHDRAWN_UNCHOSEN =
   "The captain chose none of its actions: its record ends as your withdrawal.";
@@ -776,6 +777,7 @@ export class CardService {
     const {
       awaiting: _awaiting,
       sentBackAt: _sentBackAt,
+      answersSent: _answersSent,
       minimized: _minimized,
       ...shown
     } = version;
@@ -784,6 +786,7 @@ export class CardService {
       ...(card.minimized || aside ? { minimized: true as const } : {}),
       ...(card.awaiting ? { awaiting: card.awaiting } : {}),
       ...(card.sentBackAt !== undefined ? { sentBackAt: card.sentBackAt } : {}),
+      ...(card.answersSent !== undefined ? { answersSent: card.answersSent } : {}),
     };
   }
 
@@ -1047,7 +1050,7 @@ export class CardService {
       });
       if (about) this.evidence.noteMessage(about, message, by, { interim, answers, submission });
       if (who === "captain" && !facts.owesNoAnswer)
-        held = this.releases.writeHold(cardId, "answer", by);
+        held = this.releases.writeHold(cardId, "answer", by, facts.answersSent);
       else if (answered) held = this.releases.writeHold(cardId, "close-out", by);
       return message;
     });

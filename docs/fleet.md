@@ -147,7 +147,7 @@ It answers only from typed facts, never the card's words.
 All of these must hold:
 
 - the setting is Decide automatically to answer it, or Recommend defaults to pick in it, and the card's author is a crewmate on an active work task in a project, not one reading strangers' words;
-- no action on the card carries an effect, a care or a passed hold, so a merge, a settle, a kept write, an opened setting or a standing yes always waits;
+- no action on the card carries an effect, a care or a passed hold, or sends answers (the `send_answers` effect), so a merge, a settle, a kept write, an opened setting or a standing yes always waits;
 - the card has no `allows` yes, validation question, browser handoff, required actions or `design_only`;
 - exactly one action is the default, and it carries no Not until and does not decline;
 - every required question has an answer a skip would send (`recommendedAnswers` in `src/core/pi/cardLint.ts`, read as the frame bridge reads a skip: a marked option first, then a picked one, a select's opening option or a text field's prefill).

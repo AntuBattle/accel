@@ -543,16 +543,18 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         if (!opensBrowser && anythingElseOf(sentAnswers) !== undefined) {
           set((s) => ({ replyDrafts: withoutKey(s.replyDrafts, cardId) }));
         }
-        // Critique answers nothing either: the plan stays up for its choice
-        // while its critique runs (docs/delivery-rigor.md, "Critiquing a plan").
-        const critiques = offered.actions.some(
-          (action) => action.id === actionId && action.critique === true,
+        // Critique and Send answers answer nothing either: the card stays up
+        // while a plan's critique runs (docs/delivery-rigor.md, "Critiquing a
+        // plan") or its author writes the next round.
+        const stays = offered.actions.some(
+          (action) =>
+            action.id === actionId && (action.critique === true || action.sendsAnswers === true),
         );
         // Acceptance closes only the chosen offer, never a newer offer the
         // core already reissued under the same card id.
         if (
           !opensBrowser &&
-          !critiques &&
+          !stays &&
           get().pendingCardActions[cardId] === request &&
           get().cards.find((card) => card.id === cardId)?.offerId === offered.offerId
         ) {

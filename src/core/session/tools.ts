@@ -76,9 +76,9 @@ import type { WebReadInput } from "../web/publicPage";
  * proposed step, `effect` what the host does on the click - settle or open,
  * the only host semantics an agent may declare (ruling D2); the host kind is
  * refused at every emit boundary - and `danger` a destructive choice. No
- * effect: the click is a reply. Every declared action closes its card; the
- * non-closing `keepsOpen` is retired (contract 4.65); migration 73 drops
- * saved keep-open actions before the legacy click path is removed.
+ * effect: the click is a reply. Every declared action closes its card but a
+ * `sendsAnswers` one, which sends the body's answers and waits there for the
+ * card's next revision (docs/card-authoring.md, "Send answers").
  */
 export type EmittedAction = {
   id: string;
@@ -92,6 +92,8 @@ export type EmittedAction = {
   care?: Rigor;
   /** Critique on a ready plan card; the host's own, never declared. */
   critique?: true;
+  /** The tool's `send_answers` effect (`SendAnswersEffect`). */
+  sendsAnswers?: true;
   /** A put-off choice ("Not until…"): the host keeps the card and raises it again then. */
   until?: PutOffUntil;
 };

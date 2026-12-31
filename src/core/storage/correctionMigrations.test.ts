@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { tmpUserData } from "../../../tests/helpers/migrations";
+import { LEND_CARD_ANSWERS_SENT, tmpUserData } from "../../../tests/helpers/migrations";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { initOverflowDir, withPastedFiles } from "../overflow";
 import { seedTask } from "../tasks/seedTask";
@@ -31,6 +31,7 @@ describe("original captain input migration", () => {
     legacy.exec("ALTER TABLE cards ADD COLUMN files_json TEXT");
     legacy.exec("ALTER TABLE cards ADD COLUMN live_reads_json TEXT");
     addCardWriterColumns(legacy);
+    legacy.exec(LEND_CARD_ANSWERS_SENT);
     const at = Date.now();
     new CardStore(legacy).upsert({
       id: "source-card",

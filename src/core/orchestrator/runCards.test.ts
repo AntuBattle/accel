@@ -245,7 +245,7 @@ describe("a run's card", () => {
   });
 
   it("leaves a card that decides a change or needs its own controls on its own", async () => {
-    const h = await crew(3);
+    const h = await crew(4);
     const fields = await h.ask(0, RUN, {
       ...question(0),
       body: '<p>Which reply?</p><button type="button" onclick="this.remove()">Show both</button>',
@@ -256,7 +256,16 @@ describe("a run's card", () => {
       actions: [],
     });
     const kept = await h.ask(2, { kind: "automation", ruleId: "r-other", name: "Nightly" });
+    // A row would draw Send answers as a choice that settles the question.
+    const round = await h.ask(3, RUN, {
+      ...question(3),
+      actions: [
+        { id: "send", label: "Send answers", default: true, sendsAnswers: true },
+        { id: "stop", label: "Stop and write the spec" },
+      ],
+    });
     const stack = h.cards().map((entry) => entry.id);
+    expect(stack).toContain(round.cardId);
     expect(stack).toContain(fields.cardId);
     expect(stack).toContain(note.cardId);
     expect(stack).not.toContain(RUN_CARD);

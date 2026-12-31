@@ -10,6 +10,7 @@ import {
   type CardMutation,
   type CardPicture,
   LIVE_ATTACHMENT_LABEL_MAX,
+  type SendAnswersEffect,
 } from "@shared/cards";
 import { servedNumber } from "@shared/i18n/format";
 import { integrationSignIn, isIntegrationSignIn } from "@shared/integrations";
@@ -130,6 +131,7 @@ export type EffectParam =
       proceed_with_open?: boolean;
     }
   | { kind: "request_write"; ask: string }
+  | SendAnswersEffect
   | {
       kind: "open";
       target: "settings" | "subscriptions" | "projects" | "browser" | "wrapped";
@@ -203,7 +205,7 @@ function settingsPlace(effect: Extract<EffectParam, { kind: "open" }>): {
   return { section, ...(item ? { item } : {}) };
 }
 
-export function agentEffect(effect: EffectParam): AgentEffect {
+export function agentEffect(effect: Exclude<EffectParam, SendAnswersEffect>): AgentEffect {
   if (effect.kind === "open") {
     if (effect.folder && effect.target !== "projects")
       throw new Error("folder true goes with target projects: it makes a Choose folder button.");
@@ -283,7 +285,11 @@ export function emittedAction(action: {
     id: action.id,
     ...(action.label !== undefined ? { label: action.label } : {}),
     ...(action.default ? { default: true } : {}),
-    ...(action.effect ? { effect: agentEffect(action.effect) } : {}),
+    ...(action.effect?.kind === "send_answers"
+      ? { sendsAnswers: true as const }
+      : action.effect
+        ? { effect: agentEffect(action.effect) }
+        : {}),
     ...(action.danger ? { danger: true } : {}),
     ...(action.declines ? { declines: true } : {}),
     ...(action.until ? { until: putOffUntil(action.until) } : {}),
@@ -499,6 +505,9 @@ const requestWriteEffectParam = Type.Object({
   ask: Type.String(),
 });
 
+/** The press sends the body's answers and keeps the card for its next revision. */
+const sendAnswersEffectParam = Type.Object({ kind: Type.Literal("send_answers") });
+
 const settingsPlaceParams = {
   section: Type.Optional(Type.String()),
   item: Type.Optional(Type.String()),
@@ -665,7 +674,14 @@ const sharedCardParams = {
   ),
   actions: Type.Optional(
     Type.Array(
-      actionParam(Type.Union([mergeEffectParam, settleEffectParam, firstmateOpenEffectParam])),
+      actionParam(
+        Type.Union([
+          mergeEffectParam,
+          settleEffectParam,
+          firstmateOpenEffectParam,
+          sendAnswersEffectParam,
+        ]),
+      ),
       { description: CARD_PARAMS.actions },
     ),
   ),
@@ -865,6 +881,7 @@ function crewmateCardParamsFor(mode?: AppToolWordsMode) {
             settleEffectParam,
             requestWriteEffectParam,
             crewOpenEffectParam,
+            sendAnswersEffectParam,
           ]),
         ),
         {
@@ -982,6 +999,7 @@ function crewmateBrowserCardParamsFor(mode?: AppToolWordsMode) {
             settleEffectParam,
             requestWriteEffectParam,
             browserOpenEffectParam,
+            sendAnswersEffectParam,
           ]),
         ),
         {
@@ -1261,7 +1279,7 @@ async function emitCard(
   const keptOpen = (params.actions ?? []).find((action) => Object.hasOwn(action, "keeps_open"));
   if (keptOpen) {
     throw new Error(
-      `Card refused: action "${keptOpen.id}" passes keeps_open, which is retired. Every action closes the card, and the captain asks for changes by reply: drop keeps_open, and drop an action that only asked for a revision.`,
+      `Card refused: action "${keptOpen.id}" passes keeps_open, which is retired. Every action closes the card, and the captain asks for changes by reply; only a send_answers one leaves it up: drop keeps_open, and drop an action that only asked for a revision.`,
     );
   }
   const id = parseStableCardId(params.id);

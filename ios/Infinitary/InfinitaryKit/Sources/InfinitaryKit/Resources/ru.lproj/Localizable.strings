@@ -592,6 +592,8 @@
 "cardAnswerDoneRest" = "Готово · закрывает задачу %1$@ как отвеченную; ответ остаётся в её журнале";
 "cardAnswersChanged" = "%2$@ · изменено: %1$@";
 "cardAnswersPicked" = "Выбрано %1$@ из %2$@";
+"cardAnswersSentCrewmate" = "Ответы отправлены. Член экипажа готовит следующий раунд.";
+"cardAnswersSentFirstmate" = "Ответы отправлены. Ваш старпом готовит следующий раунд.";
 "cardAntigravityAgySignInBody" = "Google попросил, чтобы Accel использовал вход, который Antigravity CLI хранит сам. Аккаунт %1$@ теперь работает на этом входе, а Accel удалил сохранённые им входы в Antigravity.";
 "cardAntigravityAgySignInBodyThere" = "Google попросил, чтобы Accel использовал вход, который Antigravity CLI хранит сам. Аккаунт %1$@ %2$@ теперь работает на входе Antigravity CLI того компьютера, а Accel удалил сохранённые там входы в Antigravity.";
 "cardAntigravityAgySignInCheck" = "Если в Antigravity CLI не выполнен вход, кнопка «Войти» в строке аккаунта в Настройках запускает его собственный вход.";
@@ -1011,6 +1013,7 @@
 "cardSavedResetCrewWaits" = "Работа экипажа перейдёт на более слабую модель или будет ждать сброса лимита, если вы не используете сохранённый сброс.";
 "cardSavedResetCrewWaitsThere" = "Работа экипажа %1$@ перейдёт на более слабую модель или будет ждать сброса лимита, если вы не используете сохранённый сброс.";
 "cardSavedResetsOpenPage" = "Открыть страницу использования на %1$@";
+"cardSendAnswersNothing" = "Сначала выберите или напишите ответ";
 "cardSignInAgainNotNow" = "Не сейчас";
 "cardSinceSeenApproved" = "Вы одобрили более раннюю версию · %1$@";
 "cardSinceSeenChose" = "Вы выбрали «%1$@» · %2$@";

@@ -685,6 +685,8 @@
         <item quantity="other">%2$s · 既定 %1$s件</item>
     </plurals>
     <string name="cardAnswersPicked">%1$s/%2$s 選択済み</string>
+    <string name="cardAnswersSentCrewmate">回答を送りました。乗組員が次のラウンドを準備しています。</string>
+    <string name="cardAnswersSentFirstmate">回答を送りました。一等航海士が次のラウンドを準備しています。</string>
     <plurals name="cardAnswersToAnswer">
         <item quantity="other">未回答 %1$s件</item>
     </plurals>
@@ -1197,6 +1199,7 @@
         <item quantity="other">%1$s には今すぐ使える保存済みのリセットが %2$s 回分あり、利用枠を回復できます。</item>
     </plurals>
     <string name="cardSavedResetsOpenPage">%1$s の使用量ページを開く</string>
+    <string name="cardSendAnswersNothing">先に回答を選ぶか入力してください</string>
     <string name="cardSignInAgainNotNow">今はしない</string>
     <string name="cardSinceSeenApproved">以前のバージョンを承認しました · %1$s</string>
     <string name="cardSinceSeenChose">「%1$s」を選択しました · %2$s</string>

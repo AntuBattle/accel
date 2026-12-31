@@ -254,6 +254,15 @@ export const cardEffectSchema = z.discriminatedUnion("kind", [
 ]);
 export type CardEffect = z.infer<typeof cardEffectSchema>;
 
+/**
+ * The press sends the body's answers as a reply and leaves the card open for
+ * its next revision (docs/card-authoring.md, "Send answers"). Agents' tools
+ * declare it as an effect; the host keeps it as the action's `sendsAnswers`
+ * flag, because a new member of `cardEffectSchema`, which views read
+ * strictly, would leave an older window unable to read any card.
+ */
+export type SendAnswersEffect = { kind: "send_answers" };
+
 /** The effects an agent may declare (D2): every kind but the host's own. */
 export const agentEffectSchema = z.discriminatedUnion("kind", [
   settleEffectSchema,

@@ -167,6 +167,17 @@ describe("Critique on a ready plan card", () => {
     expect(h.shown()?.actions.some((action) => action.critique)).toBe(false);
   });
 
+  it("is not offered on a round of questions that sends its answers", async () => {
+    const h = await planned({
+      ...PLAN,
+      actions: [
+        { id: "send", label: "Send answers", default: true, sendsAnswers: true },
+        { id: "later", label: "Save and defer" },
+      ],
+    });
+    expect(h.shown()?.actions.some((action) => action.critique)).toBe(false);
+  });
+
   it("keeps the card up, resolves nothing and starts one critique child of the planner", async () => {
     const h = await planned();
     const cardId = h.shown()?.id;

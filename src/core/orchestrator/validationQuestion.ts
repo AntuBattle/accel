@@ -55,7 +55,10 @@ export function validationPermissionsOf(
  * the captain's ticks (INF-1824).
  */
 export function refuseValidationBinding(
-  card: { actions: readonly Pick<Card["actions"][number], "id" | "effect">[]; body: string },
+  card: {
+    actions: readonly Pick<Card["actions"][number], "id" | "effect" | "sendsAnswers">[];
+    body: string;
+  },
   binding: ValidationBinding,
   permissions: readonly ValidationPermission[],
   shown: ShownQuestion,
@@ -71,7 +74,11 @@ export function refuseValidationBinding(
     throw new Error(
       "A validation question cannot also merge or send another write; keep those separate.",
     );
-  if (!card.actions.some((action) => action.id === binding.action && !action.effect))
+  if (
+    !card.actions.some(
+      (action) => action.id === binding.action && !action.effect && !action.sendsAnswers,
+    )
+  )
     throw new Error(
       "The validation approval must be an ordinary decision action, not a merge or another effect.",
     );

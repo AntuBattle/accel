@@ -715,6 +715,8 @@
         <item quantity="other">%2$s · %1$s Standardwahlen</item>
     </plurals>
     <string name="cardAnswersPicked">%1$s von %2$s gewählt</string>
+    <string name="cardAnswersSentCrewmate">Antworten gesendet. Das Crewmitglied bereitet die nächste Runde vor.</string>
+    <string name="cardAnswersSentFirstmate">Antworten gesendet. Dein erster Offizier bereitet die nächste Runde vor.</string>
     <plurals name="cardAnswersToAnswer">
         <item quantity="one">%1$s zu beantworten</item>
         <item quantity="other">%1$s zu beantworten</item>
@@ -1258,6 +1260,7 @@
         <item quantity="other">%1$s hat %2$s gespeicherte Resets, mit denen du sein Kontingent jetzt wieder auffüllen kannst.</item>
     </plurals>
     <string name="cardSavedResetsOpenPage">Nutzungsseite auf %1$s öffnen</string>
+    <string name="cardSendAnswersNothing">Wähle zuerst eine Antwort oder schreib eine</string>
     <string name="cardSignInAgainNotNow">Nicht jetzt</string>
     <string name="cardSinceSeenApproved">Du hast eine frühere Version genehmigt · %1$s</string>
     <string name="cardSinceSeenChose">Du hast „%1$s“ gewählt · %2$s</string>

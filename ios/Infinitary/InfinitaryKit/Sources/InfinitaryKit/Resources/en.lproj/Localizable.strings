@@ -592,6 +592,8 @@
 "cardAnswerDoneRest" = "Done · closes %1$@ as answered; the answer stays on its record";
 "cardAnswersChanged" = "%2$@ · %1$@ changed";
 "cardAnswersPicked" = "%1$@ of %2$@ picked";
+"cardAnswersSentCrewmate" = "Answers sent. The crewmate is preparing the next round.";
+"cardAnswersSentFirstmate" = "Answers sent. Your first mate is preparing the next round.";
 "cardAntigravityAgySignInBody" = "Google asked that Accel use the sign-in Antigravity CLI keeps for itself. %1$@ now runs on that sign-in, and Accel deleted the Antigravity sign-ins it had saved.";
 "cardAntigravityAgySignInBodyThere" = "Google asked that Accel use the sign-in Antigravity CLI keeps for itself. %1$@ %2$@ now runs on that computer's Antigravity CLI sign-in, and Accel deleted the Antigravity sign-ins it had saved there.";
 "cardAntigravityAgySignInCheck" = "If Antigravity CLI is not signed in, Sign in on the account's row in Settings starts its own sign-in.";
@@ -1011,6 +1013,7 @@
 "cardSavedResetCrewWaits" = "Crew work drops to a weaker model or waits until its allowance resets, unless you use a saved reset.";
 "cardSavedResetCrewWaitsThere" = "Crew work %1$@ drops to a weaker model or waits until its allowance resets, unless you use a saved reset.";
 "cardSavedResetsOpenPage" = "Open the usage page on %1$@";
+"cardSendAnswersNothing" = "Pick an answer or write one first";
 "cardSignInAgainNotNow" = "Not now";
 "cardSinceSeenApproved" = "You approved an earlier version · %1$@";
 "cardSinceSeenChose" = "You chose “%1$@” · %2$@";

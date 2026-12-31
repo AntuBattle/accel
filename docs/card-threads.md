@@ -47,7 +47,7 @@ The host's own card for a first mate's `app_change` ask (`HandoverOffer`) is nev
 A reply does hand the turn to the author, and it never moves the card (INF-770 direction A, captain-approved 2026-10-21): the card stays shown in its place with the thread beside it, the pager and the arrows do not change, and the waiting line says who answers next.
 The minimize minus puts the card away and says what stays on rest (`docs/card-authoring.md`, "Put a card aside").
 An author may declare `holds_place` on `emit_card` (`Card.holdsPlace`): each newly arriving marked card comes forward, including the same stable id raised again as a note after a choice, but a revision or thread answer never undoes the captain's paging away.
-Every choice still closes the card immediately; nothing keeps its page running while its author writes.
+Every choice still closes the card immediately (a Send answers press is not one); nothing keeps its page running while its author writes.
 The card's body and scroll stay the same elements as the thread opens: only the surface's columns change.
 Its field moves from above the card's buttons to the thread's foot and keeps the focus through the send and the move, so a second reply is typed straight away (`docs/composer.md`, "The card reply row").
 The card's buttons move with it, under the field: `StackedCard` draws them into the thread column's reply slot (`choicesIn`), so a button plainly carries the field's words, and its keys and Go to the card's buttons still find them there.
@@ -602,7 +602,7 @@ A reply is saved as its author reads it - the captain's words, then "Current set
 The author's wake, the first mate's own turn about its card and a basis brief's thread still read words and settings together; the first mate's thread-activity line quotes the captain's words.
 Changing how `cardAnswerLines` words an answer leaves replies saved before the change shown whole.
 Words written under a question's Something else row ride a reply like any pick: `written in: "…"` in the author's settings lines, and in curly quotes after the picks in the thread's settings rows (FI3-1002).
-Answers the captain picked, a Recommended option included, go as a reply on their own, with no words, only from the send key on one of the body's questions (⌘Enter or Ctrl+Enter, `docs/keyboard.md` "Moving between a card's questions"); Chat and Enter in the card's field still need words, a note, a file or a picture.
+Answers the captain picked, a Recommended option included, go as a reply on their own, with no words, only from the send key on one of the body's questions (⌘Enter or Ctrl+Enter, `docs/keyboard.md` "Moving between a card's questions") or from an action with the `send_answers` effect (`docs/card-authoring.md`, "Send answers"); Chat and Enter in the card's field still need words, a note, a file or a picture.
 Otherwise control changes alone start no turn and send nothing to the author; they stay a draft, which the first mate's computer keeps and every window shows, across a restart until the card closes ("Unsent picks follow you" in `docs/card-authoring.md`).
 What a reply's words or settings authorize is the handoff's (`HANDOFF`, `docs/card-authoring.md` "The handoff").
 

@@ -19,7 +19,8 @@ it("the interview part is a card a crewmate's question card goes through", () =>
       title: "Login with tracking consent: round 2",
       body: part("interview.html"),
       actions: [
-        { id: "stop", label: "Stop and write the spec", default: true },
+        { id: "send", label: "Send answers", default: true, sendsAnswers: true },
+        { id: "stop", label: "Stop and write the spec" },
         { id: "abandon", label: "Abandon", declines: true },
       ],
     }),

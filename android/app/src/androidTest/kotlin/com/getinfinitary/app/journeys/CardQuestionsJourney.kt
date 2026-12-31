@@ -35,6 +35,7 @@ class CardQuestionsJourney : TalkJourney() {
         googleChoicesFit()
         planNamesCarefulReviewOnlyOnTicks()
         batchSetupAddsTheTickedProject()
+        sendAnswersKeepsTheCardForEachRound()
         requireEveryFact()
     }
 
@@ -226,6 +227,33 @@ class CardQuestionsJourney : TalkJourney() {
             requireThat(order == order.sorted() && Int.MIN_VALUE !in order, "Opening, question, ticks, step and fold run out of order: $order")
         }
         picture("card-questions-plan-careful")
+    }
+
+    /** Three rounds of an interview answered with its default leave one card and three replies. */
+    private fun sendAnswersKeepsTheCardForEachRound() {
+        var round = home("interview-card")
+        showCard(round.getString("title"))
+        fact("Each Send answers press sends that round and leaves the card for the next") {
+            for (number in 1..3) {
+                requireWordsOnPage(round.getString("question"), "round $number's question", 20_000)
+                tap(By.clazz("android.widget.RadioButton").textStartsWith(if (number == 2) "The second" else "The first"))
+                foot("card-action-send", "Send answers").click()
+                requireVisible(By.res("answers-sent"), "the line saying round $number's answers went")
+                if (number == 2) picture("send-answers-sent")
+                // The card keeps the place it was read at, which can hold its title above its view (docs/android.md, "Home").
+                CardNodes.toTop(device)
+                requireVisible(By.res("card-title").text(round.getString("title")), "the card after round $number's press")
+                if (number < 3) {
+                    round = home("interview-next-round")
+                    requireVisible(By.res("card-title").text(round.getString("title")), "round ${number + 1}", REACH_MS)
+                }
+            }
+        }
+        fact("The thread holds the three rounds' picks, in order") {
+            val replies = strings(home("interview-replies", method = "GET").getJSONArray("replies"))
+            requireThat(replies.size == 3, "Three presses left ${replies.size} replies: $replies")
+            requireThat(replies == listOf("round-1=first", "round-2=second", "round-3=first"), "The replies carried $replies")
+        }
     }
 
     private fun batchSetupAddsTheTickedProject() {

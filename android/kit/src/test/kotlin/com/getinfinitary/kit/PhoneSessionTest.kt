@@ -11,6 +11,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
@@ -200,6 +201,24 @@ class PhoneSessionTest {
         assertEquals(listOf("c-chart", "c-buoys", "c-tide"), h.session.cards.value.map { it.id })
         assertEquals("The card changed.", h.session.changeNotice.value?.words)
         assertEquals("c-chart", h.session.changeNotice.value?.place)
+    }
+
+    /**
+     * The Send answers brief: the press leaves the card open and each round goes once, so the card stays on the stage and
+     * its button waits while the round shown is sent.
+     */
+    @Test fun aSentRoundWaitsOnTheCardUntilItsNextVersion() {
+        assertTrue(PhoneCard.staysUp(PhoneJson.obj("id" to JsonPrimitive("send"), "sendsAnswers" to JsonPrimitive(true))))
+        assertFalse(PhoneCard.staysUp(PhoneJson.obj("id" to JsonPrimitive("stop"))))
+        fun card(offer: String, sent: String?, awaiting: String?) = PhoneCard.read(PhoneJson.obj(
+            "id" to JsonPrimitive("c-interview"), "offerId" to JsonPrimitive(offer), "title" to JsonPrimitive("Sign-in questions"),
+            "author" to JsonPrimitive("crewmate"), "body" to JsonPrimitive(""), "actions" to JsonArray(emptyList()),
+            "answersSent" to (sent?.let(::JsonPrimitive) ?: JsonNull), "awaiting" to (awaiting?.let(::JsonPrimitive) ?: JsonNull),
+        ))
+        assertTrue(card("round-1", sent = "round-1", awaiting = "answer").answersPending)
+        assertFalse(card("round-2", sent = "round-1", awaiting = "answer").answersPending)
+        assertFalse(card("round-1", sent = "round-1", awaiting = null).answersPending)
+        assertFalse(card("round-1", sent = null, awaiting = "answer").answersPending)
     }
 
     /**

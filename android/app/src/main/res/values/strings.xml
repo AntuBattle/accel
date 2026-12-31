@@ -715,6 +715,8 @@
         <item quantity="other">%2$s · %1$s defaults</item>
     </plurals>
     <string name="cardAnswersPicked">%1$s of %2$s picked</string>
+    <string name="cardAnswersSentCrewmate">Answers sent. The crewmate is preparing the next round.</string>
+    <string name="cardAnswersSentFirstmate">Answers sent. Your first mate is preparing the next round.</string>
     <plurals name="cardAnswersToAnswer">
         <item quantity="one">%1$s to answer</item>
         <item quantity="other">%1$s to answer</item>
@@ -1258,6 +1260,7 @@
         <item quantity="other">%1$s has %2$s saved resets you can use now to refill its allowance.</item>
     </plurals>
     <string name="cardSavedResetsOpenPage">Open the usage page on %1$s</string>
+    <string name="cardSendAnswersNothing">Pick an answer or write one first</string>
     <string name="cardSignInAgainNotNow">Not now</string>
     <string name="cardSinceSeenApproved">You approved an earlier version · %1$s</string>
     <string name="cardSinceSeenChose">You chose “%1$s” · %2$s</string>

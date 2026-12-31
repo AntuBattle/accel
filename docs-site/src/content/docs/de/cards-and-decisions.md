@@ -13,7 +13,7 @@ source:
   "#notes-and-decisions":
     "bf6b3aee1900440d"
   "#answering-a-decision":
-    "bcfa5ef78ceec0be"
+    "f5b14db3d7b0796d"
   "#old-and-new-wording":
     "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
@@ -123,6 +123,7 @@ Manche Karten stellen in ihrem Text mehr als eine Frage, jeweils neben dem Teil,
 Wähl für jede eine Antwort und drück dann eine Schaltfläche, um alle zusammen zu senden.
 Ein Klick in die Karte sendet nie von selbst etwas.
 Um deine Antworten zu senden, ohne zu wählen, drück in einer Frage ⌘Enter (Ctrl+Enter unter Linux und Windows): Sie gehen als Antwort mit allem, was im Antwortfeld steht, und die Karte bleibt.
+Eine Karte, die in Runden fragt, hat eine Schaltfläche **Send answers**, die dasselbe tut und anzeigt, dass die nächste Runde vorbereitet wird, bis sie da ist.
 
 - Nichts wird für dich vorgewählt.
   Die Möglichkeit, die ihr Verfasser empfiehlt, trägt das Etikett **Empfohlen**.

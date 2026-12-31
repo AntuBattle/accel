@@ -25,6 +25,8 @@
     "other": "{counted} · {count} Standardwahlen"
   },
   "cardAnswersPicked": "{answered} von {total} gewählt",
+  "cardAnswersSentCrewmate": "Antworten gesendet. Das Crewmitglied bereitet die nächste Runde vor.",
+  "cardAnswersSentFirstmate": "Antworten gesendet. Dein erster Offizier bereitet die nächste Runde vor.",
   "cardAnswersToAnswer": {
     "plural": "count",
     "one": "{count} zu beantworten",
@@ -599,6 +601,7 @@
     "other": "{account} hat {count} gespeicherte Resets, mit denen du sein Kontingent jetzt wieder auffüllen kannst."
   },
   "cardSavedResetsOpenPage": "Nutzungsseite auf {site} öffnen",
+  "cardSendAnswersNothing": "Wähle zuerst eine Antwort oder schreib eine",
   "cardSignInAgainNotNow": "Nicht jetzt",
   "cardSinceSeenApproved": "Du hast eine frühere Version genehmigt · {when}",
   "cardSinceSeenChose": "Du hast „{button}“ gewählt · {when}",

@@ -592,6 +592,8 @@
 "cardAnswerDoneRest" = "Terminé · clôt %1$@ comme traitée ; la réponse reste dans sa fiche";
 "cardAnswersChanged" = "%2$@ · %1$@ modifiées";
 "cardAnswersPicked" = "%1$@ sur %2$@ choisies";
+"cardAnswersSentCrewmate" = "Réponses envoyées. L’équipier prépare le tour suivant.";
+"cardAnswersSentFirstmate" = "Réponses envoyées. Votre second prépare le tour suivant.";
 "cardAntigravityAgySignInBody" = "Google a demandé qu’Accel utilise la connexion qu’Antigravity CLI garde pour lui-même. %1$@ fonctionne désormais avec cette connexion, et Accel a supprimé les connexions Antigravity qu’il avait enregistrées.";
 "cardAntigravityAgySignInBodyThere" = "Google a demandé qu’Accel utilise la connexion qu’Antigravity CLI garde pour lui-même. %1$@ %2$@ fonctionne désormais avec la connexion Antigravity CLI de cet ordinateur, et Accel a supprimé les connexions Antigravity qu’il y avait enregistrées.";
 "cardAntigravityAgySignInCheck" = "Si Antigravity CLI n’est pas connecté, Se connecter sur la ligne du compte dans les Réglages lance sa propre connexion.";
@@ -1011,6 +1013,7 @@
 "cardSavedResetCrewWaits" = "Le travail de l’équipage passe à un modèle moins puissant ou attend que son allocation se réinitialise, sauf si vous utilisez une réinitialisation enregistrée.";
 "cardSavedResetCrewWaitsThere" = "Le travail de l’équipage %1$@ passe à un modèle moins puissant ou attend que son allocation se réinitialise, sauf si vous utilisez une réinitialisation enregistrée.";
 "cardSavedResetsOpenPage" = "Ouvrir la page d’utilisation sur %1$@";
+"cardSendAnswersNothing" = "Choisissez ou écrivez d’abord une réponse";
 "cardSignInAgainNotNow" = "Pas maintenant";
 "cardSinceSeenApproved" = "Vous avez approuvé une version précédente · %1$@";
 "cardSinceSeenChose" = "Vous avez choisi « %1$@ » · %2$@";

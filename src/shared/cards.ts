@@ -168,6 +168,12 @@ export const cardActionSchema = z.object({
    * it, and a body's script cannot press it.
    */
   critique: z.literal(true).optional(),
+  /**
+   * The agent's `send_answers` effect: the press sends the body's answers as
+   * a reply and resolves nothing, so no automatic choice or swipe presses it
+   * and a body's script cannot.
+   */
+  sendsAnswers: z.literal(true).optional(),
   /** The choice says no to every other one (INF-3108); a decision with none gets `withAppDecline`'s. */
   declines: z.literal(true).optional(),
   /** A put-off ("Not until…", INF-3846 piece 3): the host keeps the card and raises it again (`./putOff`). */
@@ -552,6 +558,19 @@ export function onStage(card: Pick<Card, "awaiting" | "sentBackAt">): boolean {
 }
 
 /**
+ * Whether this version's answers are sent and its next one is awaited. An
+ * author who answers in the thread without revising ends the wait at their
+ * turn's end, and the version takes answers again.
+ */
+export function answersPending(card: Pick<Card, "answersSent" | "offerId" | "awaiting">): boolean {
+  return (
+    card.answersSent !== undefined &&
+    card.answersSent === card.offerId &&
+    card.awaiting !== undefined
+  );
+}
+
+/**
  * The stack's order, which the core snapshot owns: card priority, the passed-in
  * task rank of the work a card asks about (0 first), then oldest.
  */
@@ -776,6 +795,11 @@ export const cardSchema = z.strictObject({
    * never an author's; `CardService` is its one writer.
    */
   sentBackAt: z.number().int().nonnegative().optional(),
+  /**
+   * The offer whose answers a `sendsAnswers` press sent. While the reply is
+   * owed (`answersPending`) that offer takes no second press.
+   */
+  answersSent: z.string().optional(),
   /**
    * The card's current occurrence on the stack and the exact version it
    * carries (the human-supervision capture, docs/card-evidence.md): host

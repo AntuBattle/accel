@@ -592,6 +592,8 @@
 "cardAnswerDoneRest" = "Hecho · cierra %1$@ como respondida; la respuesta queda en su registro";
 "cardAnswersChanged" = "%2$@ · con cambios: %1$@";
 "cardAnswersPicked" = "%1$@ de %2$@ elegidas";
+"cardAnswersSentCrewmate" = "Respuestas enviadas. El tripulante está preparando la siguiente ronda.";
+"cardAnswersSentFirstmate" = "Respuestas enviadas. Tu primer oficial está preparando la siguiente ronda.";
 "cardAntigravityAgySignInBody" = "Google pidió que Accel use el inicio de sesión que Antigravity CLI guarda para sí mismo. %1$@ ahora funciona con ese inicio de sesión, e Accel borró los inicios de sesión de Antigravity que había guardado.";
 "cardAntigravityAgySignInBodyThere" = "Google pidió que Accel use el inicio de sesión que Antigravity CLI guarda para sí mismo. %1$@ %2$@ ahora funciona con el inicio de sesión de Antigravity CLI de esa computadora, e Accel borró los inicios de sesión de Antigravity que había guardado allí.";
 "cardAntigravityAgySignInCheck" = "Si Antigravity CLI no ha iniciado sesión, Iniciar sesión en la fila de la cuenta en Ajustes inicia su propio inicio de sesión.";
@@ -1011,6 +1013,7 @@
 "cardSavedResetCrewWaits" = "El trabajo de la tripulación pasa a un modelo más débil o espera hasta que se restablezca su asignación, a menos que uses un restablecimiento guardado.";
 "cardSavedResetCrewWaitsThere" = "El trabajo de la tripulación %1$@ pasa a un modelo más débil o espera hasta que se restablezca su asignación, a menos que uses un restablecimiento guardado.";
 "cardSavedResetsOpenPage" = "Abrir la página de uso en %1$@";
+"cardSendAnswersNothing" = "Primero elige una respuesta o escribe una";
 "cardSignInAgainNotNow" = "Ahora no";
 "cardSinceSeenApproved" = "Aprobaste una versión anterior · %1$@";
 "cardSinceSeenChose" = "Elegiste «%1$@» · %2$@";

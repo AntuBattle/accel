@@ -592,6 +592,8 @@
 "cardAnswerDoneRest" = "Xong · đóng %1$@ với trạng thái đã trả lời; câu trả lời được giữ lại trong hồ sơ tác vụ";
 "cardAnswersChanged" = "%2$@ · đã thay đổi %1$@";
 "cardAnswersPicked" = "Đã chọn %1$@ trên %2$@";
+"cardAnswersSentCrewmate" = "Đã gửi câu trả lời. Thủy thủ đang chuẩn bị vòng tiếp theo.";
+"cardAnswersSentFirstmate" = "Đã gửi câu trả lời. Thuyền phó của bạn đang chuẩn bị vòng tiếp theo.";
 "cardAntigravityAgySignInBody" = "Google đã yêu cầu Accel dùng đăng nhập mà Antigravity CLI tự giữ. %1$@ giờ chạy trên đăng nhập đó, và Accel đã xóa các đăng nhập Antigravity mà nó từng lưu.";
 "cardAntigravityAgySignInBodyThere" = "Google đã yêu cầu Accel dùng đăng nhập mà Antigravity CLI tự giữ. %1$@ %2$@ giờ chạy trên đăng nhập Antigravity CLI của máy tính đó, và Accel đã xóa các đăng nhập Antigravity mà nó từng lưu ở đó.";
 "cardAntigravityAgySignInCheck" = "Nếu Antigravity CLI chưa đăng nhập, nút Đăng nhập trên hàng của tài khoản trong Cài đặt sẽ bắt đầu đăng nhập riêng của nó.";
@@ -1011,6 +1013,7 @@
 "cardSavedResetCrewWaits" = "Công việc của thủy thủ đoàn sẽ chuyển sang mô hình yếu hơn hoặc chờ đến khi hạn mức đặt lại, trừ khi bạn dùng một lượt đặt lại đã lưu.";
 "cardSavedResetCrewWaitsThere" = "Công việc của thủy thủ đoàn %1$@ sẽ chuyển sang mô hình yếu hơn hoặc chờ đến khi hạn mức đặt lại, trừ khi bạn dùng một lượt đặt lại đã lưu.";
 "cardSavedResetsOpenPage" = "Mở trang sử dụng trên %1$@";
+"cardSendAnswersNothing" = "Hãy chọn hoặc viết một câu trả lời trước";
 "cardSignInAgainNotNow" = "Để sau";
 "cardSinceSeenApproved" = "Bạn đã duyệt một phiên bản trước · %1$@";
 "cardSinceSeenChose" = "Bạn đã chọn “%1$@” · %2$@";

@@ -592,6 +592,8 @@
 "cardAnswerDoneRest" = "완료 · %1$@을(를) 답변됨으로 닫아요. 답변은 기록에 남아요";
 "cardAnswersChanged" = "%2$@ · %1$@개 바뀜";
 "cardAnswersPicked" = "%2$@개 중 %1$@개 고름";
+"cardAnswersSentCrewmate" = "답변을 보냈어요. 선원이 다음 라운드를 준비하고 있어요.";
+"cardAnswersSentFirstmate" = "답변을 보냈어요. 일등항해사가 다음 라운드를 준비하고 있어요.";
 "cardAntigravityAgySignInBody" = "Google이 Accel가 Antigravity CLI가 직접 보관하는 로그인을 사용하도록 요청했어요. 이제 %1$@은(는) 그 로그인으로 실행되고, Accel는 저장해 두었던 Antigravity 로그인을 삭제했어요.";
 "cardAntigravityAgySignInBodyThere" = "Google이 Accel가 Antigravity CLI가 직접 보관하는 로그인을 사용하도록 요청했어요. 이제 %2$@의 %1$@은(는) 그 컴퓨터의 Antigravity CLI 로그인으로 실행되고, Accel는 그곳에 저장해 두었던 Antigravity 로그인을 삭제했어요.";
 "cardAntigravityAgySignInCheck" = "Antigravity CLI가 로그인되어 있지 않으면, 설정의 계정 행에서 로그인을 누르면 Antigravity CLI 자체 로그인이 시작돼요.";
@@ -1011,6 +1013,7 @@
 "cardSavedResetCrewWaits" = "저장된 재설정을 사용하지 않으면 선원들의 작업은 더 약한 모델로 바뀌거나 사용량이 재설정될 때까지 기다려요.";
 "cardSavedResetCrewWaitsThere" = "저장된 재설정을 사용하지 않으면 선원들이 %1$@ 하는 작업은 더 약한 모델로 바뀌거나 사용량이 재설정될 때까지 기다려요.";
 "cardSavedResetsOpenPage" = "%1$@에서 사용량 페이지 열기";
+"cardSendAnswersNothing" = "먼저 답을 고르거나 적어 주세요";
 "cardSignInAgainNotNow" = "나중에";
 "cardSinceSeenApproved" = "이전 버전을 승인함 · %1$@";
 "cardSinceSeenChose" = "“%1$@”을(를) 고름 · %2$@";

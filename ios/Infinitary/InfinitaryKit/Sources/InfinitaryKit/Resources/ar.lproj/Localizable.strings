@@ -592,6 +592,8 @@
 "cardAnswerDoneRest" = "تم · يغلق %1$@ بوصفها مُجابة؛ تبقى الإجابة في سجلها";
 "cardAnswersChanged" = "%2$@ · تغيّر %1$@";
 "cardAnswersPicked" = "اختير %1$@ من %2$@";
+"cardAnswersSentCrewmate" = "أُرسلت الإجابات. يجهّز فرد الطاقم الجولة التالية.";
+"cardAnswersSentFirstmate" = "أُرسلت الإجابات. يجهّز نائب القبطان الجولة التالية.";
 "cardAntigravityAgySignInBody" = "طلبت Google أن يستخدم Accel تسجيل الدخول الذي يحتفظ به Antigravity CLI لنفسه. يعمل %1$@ الآن بهذا التسجيل، وحذف Accel تسجيلات دخول Antigravity التي كان قد حفظها.";
 "cardAntigravityAgySignInBodyThere" = "طلبت Google أن يستخدم Accel تسجيل الدخول الذي يحتفظ به Antigravity CLI لنفسه. يعمل %1$@ %2$@ الآن بتسجيل دخول Antigravity CLI على ذلك الحاسوب، وحذف Accel تسجيلات دخول Antigravity التي كان قد حفظها هناك.";
 "cardAntigravityAgySignInCheck" = "إذا لم يكن Antigravity CLI مسجَّل الدخول، فإن زر تسجيل الدخول في صف الحساب في الإعدادات يبدأ تسجيل دخوله الخاص.";
@@ -1011,6 +1013,7 @@
 "cardSavedResetCrewWaits" = "ينتقل عمل الطاقم إلى نموذج أضعف أو ينتظر حتى يُعاد تعيين رصيده، ما لم تستخدم إعادة تعيين محفوظة.";
 "cardSavedResetCrewWaitsThere" = "ينتقل عمل الطاقم %1$@ إلى نموذج أضعف أو ينتظر حتى يُعاد تعيين رصيده، ما لم تستخدم إعادة تعيين محفوظة.";
 "cardSavedResetsOpenPage" = "افتح صفحة الاستخدام على %1$@";
+"cardSendAnswersNothing" = "اختر إجابة أو اكتب واحدة أولاً";
 "cardSignInAgainNotNow" = "ليس الآن";
 "cardSinceSeenApproved" = "وافقت على نسخة سابقة · %1$@";
 "cardSinceSeenChose" = "اخترت «%1$@» · %2$@";
