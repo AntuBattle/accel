@@ -890,6 +890,16 @@ cardMoveBackReady	account
 cardMoveBackStay	provider	
 cardMoveBackStayHere		
 cardMoveBackTitle	provider	
+cardNewerModelAddChoices	model,older	
+cardNewerModelAddTitle	model,older	
+cardNewerModelBody	levels,model,older,provider	
+cardNewerModelChoices	model,older	
+cardNewerModelKeepBoth		
+cardNewerModelLeave		
+cardNewerModelOnlyOlder	older	
+cardNewerModelReplace		
+cardNewerModelSettings		
+cardNewerModelTitle	model,older	
 cardNoteAnnotate		
 cardNoteCancel		
 cardNoteCommentLabel		
@@ -2025,7 +2035,10 @@ feedHeavyRunStoppedOverAsk	asked,used
 feedHeavyRunStoppedShort	asked,used	
 feedMerged		
 feedMergesOnItsOwn		
+feedModelAsks	levels,model,older,provider	
 feedModelCreditsRanOut		
+feedModelJoined	levels,model,older	
+feedModelReplaced	levels,model,older	
 feedMoved	key	
 feedMovedOnTier	key,tier	
 feedNoChecksEnded	change,check,name	
@@ -5782,7 +5795,9 @@ settingsLevelsHintLow
 settingsLevelsHintMedium		
 settingsLevelsHintPremium		
 settingsLevelsNew		
+settingsLevelsNewJoined	levels,model	
 settingsLevelsNewNotInUse		
+settingsLevelsNewReplaced	levels,model	
 settingsLevelsNewUsedAt	levels	
 settingsLevelsNotInUse		
 settingsLevelsNotInUseHint		

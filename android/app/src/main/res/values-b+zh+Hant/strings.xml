@@ -994,6 +994,16 @@
     <string name="cardMoveBackStay">留在 %1$s</string>
     <string name="cardMoveBackStayHere">留在目前提供方</string>
     <string name="cardMoveBackTitle">把你的大副移回 %1$s？</string>
+    <string name="cardNewerModelAddChoices">「兩個都保留」會讓%1$s沿用相同的等級、推理和速度，%2$s繼續並列使用。「暫不使用」則不把%1$s放入任何等級。</string>
+    <string name="cardNewerModelAddTitle">要在%2$s旁加入%1$s嗎？</string>
+    <string name="cardNewerModelBody">%4$s新增了%2$s。你目前用%3$s處理%1$s。在你選擇之前不會有任何改變。</string>
+    <string name="cardNewerModelChoices">「取代」會讓%1$s沿用相同的等級、推理和速度，並移出%2$s。「兩個都保留」則讓%2$s繼續並列使用。「暫不使用」則不把%1$s放入任何等級。</string>
+    <string name="cardNewerModelKeepBoth">兩個都保留</string>
+    <string name="cardNewerModelLeave">暫不使用</string>
+    <string name="cardNewerModelOnlyOlder">有帳號只提供%1$s而沒有新模型，因此無論如何都會保留%1$s。</string>
+    <string name="cardNewerModelReplace">取代</string>
+    <string name="cardNewerModelSettings">你也可以在設定 → 智慧 → 模型中變更。</string>
+    <string name="cardNewerModelTitle">要用%1$s取代%2$s嗎？</string>
     <string name="cardNoteAnnotate">加註</string>
     <string name="cardNoteCancel">取消</string>
     <string name="cardNoteCommentLabel">對這個部分留言</string>
@@ -2185,7 +2195,10 @@
     <string name="feedHeavyRunStoppedShort">記憶體不足時，你停止了一次使用申請量 %1$s GB 中 %2$s GB 的重型執行</string>
     <string name="feedMerged">已合併</string>
     <string name="feedMergesOnItsOwn">自行合併</string>
+    <string name="feedModelAsks">%4$s新增了%2$s。有一張卡片詢問它是否接替%3$s，等級：%1$s。</string>
     <string name="feedModelCreditsRanOut">這個模型需要額外用量，而它已用完 - 額外用量重新有餘裕或方案重置後會繼續</string>
+    <string name="feedModelJoined">%2$s已與%3$s並列使用，等級：%1$s。</string>
+    <string name="feedModelReplaced">%2$s已取代%3$s，等級：%1$s。</string>
     <string name="feedMoved">已改用更強的模型：由 %1$s 接續</string>
     <string name="feedMovedOnTier">已改用更強的模型：%2$s；由 %1$s 接續</string>
     <string name="feedNoChecksEnded">專案 %3$s · 重新要求 pull request 檢查：%2$s 在 %1$s 上執行了。</string>
@@ -6212,7 +6225,9 @@
     <string name="settingsLevelsHintMedium">依照經過驗證的計畫、規格或重現來建置或修正</string>
     <string name="settingsLevelsHintPremium">船員不會自動選擇此模型；大副的自動選擇可能在困難和一般任務的模型之後使用它。</string>
     <string name="settingsLevelsNew">新</string>
+    <string name="settingsLevelsNewJoined">新加入 - 處理%1$s，與%2$s並列。</string>
     <string name="settingsLevelsNewNotInUse">新加入 - 在你為它指定等級之前不會使用。</string>
+    <string name="settingsLevelsNewReplaced">新加入 - 已在%1$s中取代%2$s。</string>
     <string name="settingsLevelsNewUsedAt">新加入 - 處理%1$s。</string>
     <string name="settingsLevelsNotInUse">未使用</string>
     <string name="settingsLevelsNotInUseHint">不會單獨被選中。把其中一個拖到某個等級即可放入。</string>

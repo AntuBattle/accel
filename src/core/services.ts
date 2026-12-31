@@ -65,6 +65,7 @@ import { startHomeChangeDelivery } from "./orchestrator/homeChangeDelivery";
 import { startHomeCrew } from "./orchestrator/homeCrew";
 import { startHomeFirstmate } from "./orchestrator/homeFirstmate";
 import { LocalOrchestratorService } from "./orchestrator/localOrchestrator";
+import { startNewerModelCards } from "./orchestrator/newerModelCards";
 import { OfferAnswers } from "./orchestrator/offerAnswers";
 import { Ticker, tickPeriodFor } from "./orchestrator/ticker";
 import type { TypedWake } from "./orchestrator/wakes";
@@ -1168,6 +1169,12 @@ export async function createServices(
   supervisor.hostOps.setDeclineOffer((arg) => {
     offerAnswers.recordFromArg(arg);
   });
+  const newerModels = startNewerModelCards({
+    slots,
+    cards: supervisor.cards.hostCards,
+    note: (line) => broadcastEvent({ type: "firstmate_note", ...line }),
+  });
+  supervisor.hostOps.setNewerModel(newerModels.answer);
   const { scheduleStore, eventScreenOffer, scheduler, projectFiles } = startHomeAutomation({
     db,
     decisions,

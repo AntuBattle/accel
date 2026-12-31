@@ -34038,6 +34038,7 @@
                               "turn-on-event-screen",
                               "secrets-bring",
                               "answer-run-card",
+                              "answer-newer-model",
                               "run-terminal-step"
                             ]
                           },
@@ -35841,6 +35842,7 @@
                                 "turn-on-event-screen",
                                 "secrets-bring",
                                 "answer-run-card",
+                                "answer-newer-model",
                                 "run-terminal-step"
                               ]
                             },
@@ -66298,6 +66300,21 @@
                 "isNew": {
                   "type": "boolean"
                 },
+                "took": {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string"
+                    },
+                    "replaced": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "replaced"
+                  ]
+                },
                 "place": {
                   "type": "string",
                   "minLength": 1,
@@ -66455,6 +66472,21 @@
                 },
                 "isNew": {
                   "type": "boolean"
+                },
+                "took": {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string"
+                    },
+                    "replaced": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "replaced"
+                  ]
                 },
                 "place": {
                   "type": "string",
@@ -66653,6 +66685,21 @@
                 "isNew": {
                   "type": "boolean"
                 },
+                "took": {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string"
+                    },
+                    "replaced": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "replaced"
+                  ]
+                },
                 "place": {
                   "type": "string",
                   "minLength": 1,
@@ -66810,6 +66857,21 @@
                 },
                 "isNew": {
                   "type": "boolean"
+                },
+                "took": {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string"
+                    },
+                    "replaced": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "replaced"
+                  ]
                 },
                 "place": {
                   "type": "string",
@@ -67004,6 +67066,21 @@
                 "isNew": {
                   "type": "boolean"
                 },
+                "took": {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string"
+                    },
+                    "replaced": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "replaced"
+                  ]
+                },
                 "place": {
                   "type": "string",
                   "minLength": 1,
@@ -67161,6 +67238,21 @@
                 },
                 "isNew": {
                   "type": "boolean"
+                },
+                "took": {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string"
+                    },
+                    "replaced": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "replaced"
+                  ]
                 },
                 "place": {
                   "type": "string",
@@ -67373,6 +67465,21 @@
                 "isNew": {
                   "type": "boolean"
                 },
+                "took": {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string"
+                    },
+                    "replaced": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "replaced"
+                  ]
+                },
                 "place": {
                   "type": "string",
                   "minLength": 1,
@@ -67530,6 +67637,21 @@
                 },
                 "isNew": {
                   "type": "boolean"
+                },
+                "took": {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string"
+                    },
+                    "replaced": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "replaced"
+                  ]
                 },
                 "place": {
                   "type": "string",
@@ -67725,6 +67847,21 @@
                 "isNew": {
                   "type": "boolean"
                 },
+                "took": {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string"
+                    },
+                    "replaced": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "replaced"
+                  ]
+                },
                 "place": {
                   "type": "string",
                   "minLength": 1,
@@ -67882,6 +68019,21 @@
                 },
                 "isNew": {
                   "type": "boolean"
+                },
+                "took": {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string"
+                    },
+                    "replaced": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "replaced"
+                  ]
                 },
                 "place": {
                   "type": "string",
@@ -141421,6 +141573,7 @@
                                     "turn-on-event-screen",
                                     "secrets-bring",
                                     "answer-run-card",
+                                    "answer-newer-model",
                                     "run-terminal-step"
                                   ]
                                 },
@@ -163574,6 +163727,7 @@
                               "turn-on-event-screen",
                               "secrets-bring",
                               "answer-run-card",
+                              "answer-newer-model",
                               "run-terminal-step"
                             ]
                           },

@@ -1044,6 +1044,16 @@
     <string name="cardMoveBackStay">Stay on %1$s</string>
     <string name="cardMoveBackStayHere">Stay on current provider</string>
     <string name="cardMoveBackTitle">Move your first mate back to %1$s?</string>
+    <string name="cardNewerModelAddChoices">Keep both gives %1$s the same levels, reasoning and speed, and leaves %2$s beside it. Leave it off keeps %1$s out of your levels.</string>
+    <string name="cardNewerModelAddTitle">Add %1$s beside %2$s?</string>
+    <string name="cardNewerModelBody">%4$s added %2$s. You use %3$s for %1$s. Nothing changes until you choose.</string>
+    <string name="cardNewerModelChoices">Replace gives %1$s the same levels, reasoning and speed, and takes %2$s out. Keep both leaves %2$s beside it. Leave it off keeps %1$s out of your levels.</string>
+    <string name="cardNewerModelKeepBoth">Keep both</string>
+    <string name="cardNewerModelLeave">Leave it off</string>
+    <string name="cardNewerModelOnlyOlder">An account serves %1$s without the newer model, so %1$s stays either way.</string>
+    <string name="cardNewerModelReplace">Replace</string>
+    <string name="cardNewerModelSettings">You can also change this in Settings → Intelligence → Models.</string>
+    <string name="cardNewerModelTitle">Use %1$s in place of %2$s?</string>
     <string name="cardNoteAnnotate">Annotate</string>
     <string name="cardNoteCancel">Cancel</string>
     <string name="cardNoteCommentLabel">Comment on this part</string>
@@ -2263,7 +2273,10 @@
     <string name="feedHeavyRunStoppedShort">You stopped a heavy run that used %2$s GB of the %1$s GB it asked for, with memory short</string>
     <string name="feedMerged">Merged</string>
     <string name="feedMergesOnItsOwn">merges on its own</string>
+    <string name="feedModelAsks">%4$s added %2$s. A card asks whether it takes over from %3$s in: %1$s.</string>
     <string name="feedModelCreditsRanOut">this model needs extra usage, and it is used up - it goes on once extra usage has room again or the plan resets</string>
+    <string name="feedModelJoined">%2$s joined %3$s in: %1$s.</string>
+    <string name="feedModelReplaced">%2$s replaced %3$s in: %1$s.</string>
     <string name="feedMoved">Moved to a stronger model: continues as %1$s</string>
     <string name="feedMovedOnTier">Moved to a stronger model: %2$s; continues as %1$s</string>
     <string name="feedNoChecksEnded">Project %3$s · requires pull request checks again: %2$s ran on %1$s.</string>
@@ -6425,7 +6438,9 @@
     <string name="settingsLevelsHintMedium">Building or fixing from a verified plan, spec, or reproduction</string>
     <string name="settingsLevelsHintPremium">Crew never picks this automatically; your first mate\'s Auto may fall back to it after your models for hard and normal tasks.</string>
     <string name="settingsLevelsNew">new</string>
+    <string name="settingsLevelsNewJoined">New here - it takes %1$s, beside %2$s.</string>
     <string name="settingsLevelsNewNotInUse">New here - it is not in use until you give it a level.</string>
+    <string name="settingsLevelsNewReplaced">New here - it replaced %2$s for %1$s.</string>
     <string name="settingsLevelsNewUsedAt">New here - it takes %1$s.</string>
     <string name="settingsLevelsNotInUse">Not in use</string>
     <string name="settingsLevelsNotInUseHint">Never picked on their own. Drag one to a level to place it.</string>

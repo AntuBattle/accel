@@ -32104,6 +32104,329 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Move your first mate back to ${provider}?`;
   }
+  function cardNewerModelAddChoices(input2) {
+    const model = input2.model;
+    const older = input2.older;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإبقاء على الاثنين يمنح ${model} المستويات والاستدلال والسرعة نفسها ويترك ${older} بجانبه. و«عدم استخدامه» يُبقي ${model} خارج مستوياتك.`;
+      case "de":
+        return `Beide behalten gibt ${model} dieselben Stufen, denselben Denkaufwand und dieselbe Geschwindigkeit und lässt ${older} daneben. „Nicht verwenden“ lässt ${model} außerhalb deiner Stufen.`;
+      case "es":
+        return `Conservar ambos da a ${model} los mismos niveles, razonamiento y velocidad, y deja ${older} a su lado. Dejarlo fuera mantiene ${model} fuera de tus niveles.`;
+      case "fr":
+        return `Garder les deux donne à ${model} les mêmes niveaux, le même raisonnement et la même vitesse, et laisse ${older} à côté. « Ne pas l’utiliser » garde ${model} hors de vos niveaux.`;
+      case "ja":
+        return `「両方残す」は${model}に同じレベル、推論、速度を引き継ぎ、${older}も一緒に残します。「使わない」は${model}をどのレベルにも入れません。`;
+      case "ko":
+        return `둘 다 유지하면 ${model}이 같은 수준, 추론, 속도를 이어받고 ${older}도 함께 남아요. 사용 안 함을 고르면 ${model}은 어느 수준에도 들어가지 않아요.`;
+      case "pt-BR":
+        return `Manter os dois dá a ${model} os mesmos níveis, raciocínio e velocidade, e deixa ${older} ao lado. Deixar de fora mantém ${model} fora dos seus níveis.`;
+      case "ru":
+        return `«Оставить обе» даёт ${model} те же уровни, рассуждения и скорость и сохраняет ${older} рядом. «Не использовать» оставляет ${model} вне ваших уровней.`;
+      case "vi":
+        return `Giữ cả hai sẽ chuyển cho ${model} cùng mức, suy luận và tốc độ, và để ${older} bên cạnh. Không dùng sẽ để ${model} nằm ngoài các mức của bạn.`;
+      case "zh-Hans":
+        return `“两个都保留”会让${model}沿用相同的级别、推理和速度，${older}继续并列使用。“暂不使用”则不把${model}放入任何级别。`;
+      case "zh-Hant":
+        return `「兩個都保留」會讓${model}沿用相同的等級、推理和速度，${older}繼續並列使用。「暫不使用」則不把${model}放入任何等級。`;
+      case "en-XA":
+        return `[Ķééþ ƀöţĥ ĝîṽéš ${model} ţĥé šáɱé ļéṽéļš, ŕéášöñîñĝ áñð šþééð, áñð ļéáṽéš ${older} ƀéšîðé îţ. Ļéáṽé îţ öƒƒ ķééþš ${model} öûţ öƒ ýöûŕ ļéṽéļš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Keep both gives ‬${model}‮ the same levels, reasoning and speed, and leaves ‬${older}‮ beside it. Leave it off keeps ‬${model}‮ out of your levels.‬`;
+    }
+    return `Keep both gives ${model} the same levels, reasoning and speed, and leaves ${older} beside it. Leave it off keeps ${model} out of your levels.`;
+  }
+  function cardNewerModelAddTitle(input2) {
+    const model = input2.model;
+    const older = input2.older;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة ${model} بجانب ${older}؟`;
+      case "de":
+        return `${model} neben ${older} hinzufügen?`;
+      case "es":
+        return `¿Añadir ${model} junto a ${older}?`;
+      case "fr":
+        return `Ajouter ${model} à côté de ${older} ?`;
+      case "ja":
+        return `${older}に加えて${model}を追加しますか？`;
+      case "ko":
+        return `${older}과 함께 ${model}을 추가할까요?`;
+      case "pt-BR":
+        return `Adicionar ${model} ao lado de ${older}?`;
+      case "ru":
+        return `Добавить ${model} рядом с ${older}?`;
+      case "vi":
+        return `Thêm ${model} bên cạnh ${older}?`;
+      case "zh-Hans":
+        return `要在${older}旁添加${model}吗？`;
+      case "zh-Hant":
+        return `要在${older}旁加入${model}嗎？`;
+      case "en-XA":
+        return `[Åðð ${model} ƀéšîðé ${older}? ~~~~~]`;
+      case "ar-XB":
+        return `‮Add ‬${model}‮ beside ‬${older}‮?‬`;
+    }
+    return `Add ${model} beside ${older}?`;
+  }
+  function cardNewerModelBody(input2) {
+    const levels = input2.levels;
+    const model = input2.model;
+    const older = input2.older;
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أضاف ${provider} النموذج ${model}. تستخدم ${older} في ${levels}. لن يتغير شيء حتى تختار.`;
+      case "de":
+        return `${provider} hat ${model} hinzugefügt. Du verwendest ${older} für ${levels}. Nichts ändert sich, bis du wählst.`;
+      case "es":
+        return `${provider} añadió ${model}. Usas ${older} para ${levels}. Nada cambia hasta que elijas.`;
+      case "fr":
+        return `${provider} a ajouté ${model}. Vous utilisez ${older} pour les ${levels}. Rien ne change tant que vous n’avez pas choisi.`;
+      case "ja":
+        return `${provider}が${model}を追加しました。${older}は${levels}に使われています。選ぶまで何も変わりません。`;
+      case "ko":
+        return `${provider}에서 ${model}을 추가했어요. 지금은 ${levels}에 ${older}을 쓰고 있어요. 선택하기 전까지는 아무것도 바뀌지 않아요.`;
+      case "pt-BR":
+        return `${provider} adicionou ${model}. Você usa ${older} em ${levels}. Nada muda até você escolher.`;
+      case "ru":
+        return `${provider} добавил ${model}. Сейчас ${older} берёт ${levels}. Ничего не изменится, пока вы не выберете.`;
+      case "vi":
+        return `${provider} đã thêm ${model}. Bạn đang dùng ${older} cho ${levels}. Không có gì thay đổi cho đến khi bạn chọn.`;
+      case "zh-Hans":
+        return `${provider}新增了${model}。你目前用${older}处理${levels}。在你选择之前不会有任何改变。`;
+      case "zh-Hant":
+        return `${provider}新增了${model}。你目前用${older}處理${levels}。在你選擇之前不會有任何改變。`;
+      case "en-XA":
+        return `[${provider} áððéð ${model}. Ýöû ûšé ${older} ƒöŕ ${levels}. Ñöţĥîñĝ çĥáñĝéš ûñţîļ ýöû çĥööšé. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${provider}‮ added ‬${model}‮. You use ‬${older}‮ for ‬${levels}‮. Nothing changes until you choose.‬`;
+    }
+    return `${provider} added ${model}. You use ${older} for ${levels}. Nothing changes until you choose.`;
+  }
+  function cardNewerModelChoices(input2) {
+    const model = input2.model;
+    const older = input2.older;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاستبدال يمنح ${model} المستويات والاستدلال والسرعة نفسها ويزيل ${older}. الإبقاء على الاثنين يترك ${older} بجانبه. و«عدم استخدامه» يُبقي ${model} خارج مستوياتك.`;
+      case "de":
+        return `Ersetzen gibt ${model} dieselben Stufen, denselben Denkaufwand und dieselbe Geschwindigkeit und nimmt ${older} heraus. Beide behalten lässt ${older} daneben. „Nicht verwenden“ lässt ${model} außerhalb deiner Stufen.`;
+      case "es":
+        return `Reemplazar da a ${model} los mismos niveles, razonamiento y velocidad, y quita ${older}. Conservar ambos deja ${older} a su lado. Dejarlo fuera mantiene ${model} fuera de tus niveles.`;
+      case "fr":
+        return `Remplacer donne à ${model} les mêmes niveaux, le même raisonnement et la même vitesse, et retire ${older}. Garder les deux laisse ${older} à côté. « Ne pas l’utiliser » garde ${model} hors de vos niveaux.`;
+      case "ja":
+        return `「置き換える」は${model}に同じレベル、推論、速度を引き継ぎ、${older}を外します。「両方残す」は${older}も一緒に残します。「使わない」は${model}をどのレベルにも入れません。`;
+      case "ko":
+        return `교체하면 ${model}이 같은 수준, 추론, 속도를 이어받고 ${older}은 빠져요. 둘 다 유지하면 ${older}도 함께 남아요. 사용 안 함을 고르면 ${model}은 어느 수준에도 들어가지 않아요.`;
+      case "pt-BR":
+        return `Substituir dá a ${model} os mesmos níveis, raciocínio e velocidade, e tira ${older}. Manter os dois deixa ${older} ao lado. Deixar de fora mantém ${model} fora dos seus níveis.`;
+      case "ru":
+        return `«Заменить» даёт ${model} те же уровни, рассуждения и скорость и убирает ${older}. «Оставить обе» сохраняет ${older} рядом. «Не использовать» оставляет ${model} вне ваших уровней.`;
+      case "vi":
+        return `Thay thế sẽ chuyển cho ${model} cùng mức, suy luận và tốc độ, rồi bỏ ${older}. Giữ cả hai sẽ để ${older} bên cạnh. Không dùng sẽ để ${model} nằm ngoài các mức của bạn.`;
+      case "zh-Hans":
+        return `“替换”会让${model}沿用相同的级别、推理和速度，并移出${older}。“两个都保留”则让${older}继续并列使用。“暂不使用”则不把${model}放入任何级别。`;
+      case "zh-Hant":
+        return `「取代」會讓${model}沿用相同的等級、推理和速度，並移出${older}。「兩個都保留」則讓${older}繼續並列使用。「暫不使用」則不把${model}放入任何等級。`;
+      case "en-XA":
+        return `[Ŕéþļáçé ĝîṽéš ${model} ţĥé šáɱé ļéṽéļš, ŕéášöñîñĝ áñð šþééð, áñð ţáķéš ${older} öûţ. Ķééþ ƀöţĥ ļéáṽéš ${older} ƀéšîðé îţ. Ļéáṽé îţ öƒƒ ķééþš ${model} öûţ öƒ ýöûŕ ļéṽéļš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Replace gives ‬${model}‮ the same levels, reasoning and speed, and takes ‬${older}‮ out. Keep both leaves ‬${older}‮ beside it. Leave it off keeps ‬${model}‮ out of your levels.‬`;
+    }
+    return `Replace gives ${model} the same levels, reasoning and speed, and takes ${older} out. Keep both leaves ${older} beside it. Leave it off keeps ${model} out of your levels.`;
+  }
+  function cardNewerModelKeepBoth() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإبقاء على الاثنين`;
+      case "de":
+        return `Beide behalten`;
+      case "es":
+        return `Conservar ambos`;
+      case "fr":
+        return `Garder les deux`;
+      case "ja":
+        return `両方残す`;
+      case "ko":
+        return `둘 다 유지`;
+      case "pt-BR":
+        return `Manter os dois`;
+      case "ru":
+        return `Оставить обе`;
+      case "vi":
+        return `Giữ cả hai`;
+      case "zh-Hans":
+        return `两个都保留`;
+      case "zh-Hant":
+        return `兩個都保留`;
+      case "en-XA":
+        return `[Ķééþ ƀöţĥ ~~~]`;
+      case "ar-XB":
+        return `‮Keep both‬`;
+    }
+    return `Keep both`;
+  }
+  function cardNewerModelLeave() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عدم استخدامه`;
+      case "de":
+        return `Nicht verwenden`;
+      case "es":
+        return `Dejarlo fuera`;
+      case "fr":
+        return `Ne pas l’utiliser`;
+      case "ja":
+        return `使わない`;
+      case "ko":
+        return `사용 안 함`;
+      case "pt-BR":
+        return `Deixar de fora`;
+      case "ru":
+        return `Не использовать`;
+      case "vi":
+        return `Không dùng`;
+      case "zh-Hans":
+        return `暂不使用`;
+      case "zh-Hant":
+        return `暫不使用`;
+      case "en-XA":
+        return `[Ļéáṽé îţ öƒƒ ~~~~]`;
+      case "ar-XB":
+        return `‮Leave it off‬`;
+    }
+    return `Leave it off`;
+  }
+  function cardNewerModelOnlyOlder(input2) {
+    const older = input2.older;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هناك حساب يوفر ${older} دون النموذج الأحدث، لذا يبقى ${older} في كلتا الحالتين.`;
+      case "de":
+        return `Ein Konto bietet ${older} ohne das neuere Modell an, deshalb bleibt ${older} in jedem Fall.`;
+      case "es":
+        return `Una cuenta ofrece ${older} sin el modelo más nuevo, así que ${older} se queda en cualquier caso.`;
+      case "fr":
+        return `Un compte propose ${older} sans le modèle plus récent : ${older} reste dans tous les cas.`;
+      case "ja":
+        return `新しいモデルがなく${older}だけを提供するアカウントがあるため、${older}はどちらの場合も残ります。`;
+      case "ko":
+        return `새 모델 없이 ${older}만 제공하는 계정이 있어 ${older}은 어느 쪽이든 남아요.`;
+      case "pt-BR":
+        return `Uma conta oferece ${older} sem o modelo mais novo, então ${older} fica de qualquer forma.`;
+      case "ru":
+        return `Один из аккаунтов предлагает ${older} без новой модели, поэтому ${older} останется в любом случае.`;
+      case "vi":
+        return `Có tài khoản cung cấp ${older} mà không có mô hình mới hơn, nên ${older} vẫn được giữ trong mọi trường hợp.`;
+      case "zh-Hans":
+        return `有账户只提供${older}而没有新模型，因此无论如何都会保留${older}。`;
+      case "zh-Hant":
+        return `有帳號只提供${older}而沒有新模型，因此無論如何都會保留${older}。`;
+      case "en-XA":
+        return `[Åñ áççöûñţ šéŕṽéš ${older} ŵîţĥöûţ ţĥé ñéŵéŕ ɱöðéļ, šö ${older} šţáýš éîţĥéŕ ŵáý. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮An account serves ‬${older}‮ without the newer model, so ‬${older}‮ stays either way.‬`;
+    }
+    return `An account serves ${older} without the newer model, so ${older} stays either way.`;
+  }
+  function cardNewerModelReplace() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استبدال`;
+      case "de":
+        return `Ersetzen`;
+      case "es":
+        return `Reemplazar`;
+      case "fr":
+        return `Remplacer`;
+      case "ja":
+        return `置き換える`;
+      case "ko":
+        return `교체`;
+      case "pt-BR":
+        return `Substituir`;
+      case "ru":
+        return `Заменить`;
+      case "vi":
+        return `Thay thế`;
+      case "zh-Hans":
+        return `替换`;
+      case "zh-Hant":
+        return `取代`;
+      case "en-XA":
+        return `[Ŕéþļáçé ~~~]`;
+      case "ar-XB":
+        return `‮Replace‬`;
+    }
+    return `Replace`;
+  }
+  function cardNewerModelSettings() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكنك أيضاً تغيير ذلك في الإعدادات ← الذكاء ← النماذج.`;
+      case "de":
+        return `Du kannst das auch unter Einstellungen → Intelligenz → Modelle ändern.`;
+      case "es":
+        return `También puedes cambiarlo en Ajustes → Inteligencia → Modelos.`;
+      case "fr":
+        return `Vous pouvez aussi le modifier dans Réglages → Intelligence → Modèles.`;
+      case "ja":
+        return `設定 → インテリジェンス → モデルでも変更できます。`;
+      case "ko":
+        return `설정 → 인텔리전스 → 모델에서도 바꿀 수 있어요.`;
+      case "pt-BR":
+        return `Você também pode mudar isso em Ajustes → Inteligência → Modelos.`;
+      case "ru":
+        return `Это также можно изменить в разделе «Настройки» → «Интеллект» → «Модели».`;
+      case "vi":
+        return `Bạn cũng có thể đổi trong Cài đặt → Trí tuệ → Mô hình.`;
+      case "zh-Hans":
+        return `你也可以在设置 → 智能 → 模型中更改。`;
+      case "zh-Hant":
+        return `你也可以在設定 → 智慧 → 模型中變更。`;
+      case "en-XA":
+        return `[Ýöû çáñ áļšö çĥáñĝé ţĥîš îñ Šéţţîñĝš → Îñţéļļîĝéñçé → Ṁöðéļš. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮You can also change this in Settings → Intelligence → Models.‬`;
+    }
+    return `You can also change this in Settings → Intelligence → Models.`;
+  }
+  function cardNewerModelTitle(input2) {
+    const model = input2.model;
+    const older = input2.older;
+    switch (currentLanguage()) {
+      case "ar":
+        return `استخدام ${model} بدلاً من ${older}؟`;
+      case "de":
+        return `${model} anstelle von ${older} verwenden?`;
+      case "es":
+        return `¿Usar ${model} en lugar de ${older}?`;
+      case "fr":
+        return `Utiliser ${model} à la place de ${older} ?`;
+      case "ja":
+        return `${older}の代わりに${model}を使いますか？`;
+      case "ko":
+        return `${older} 대신 ${model}을 사용할까요?`;
+      case "pt-BR":
+        return `Usar ${model} no lugar de ${older}?`;
+      case "ru":
+        return `Использовать ${model} вместо ${older}?`;
+      case "vi":
+        return `Dùng ${model} thay cho ${older}?`;
+      case "zh-Hans":
+        return `用${model}代替${older}吗？`;
+      case "zh-Hant":
+        return `要用${model}取代${older}嗎？`;
+      case "en-XA":
+        return `[Ûšé ${model} îñ þļáçé öƒ ${older}? ~~~~~~]`;
+      case "ar-XB":
+        return `‮Use ‬${model}‮ in place of ‬${older}‮?‬`;
+    }
+    return `Use ${model} in place of ${older}?`;
+  }
   function cardNoteAnnotate() {
     switch (currentLanguage()) {
       case "ar":
@@ -70085,6 +70408,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `merges on its own`;
   }
+  function feedModelAsks(input2) {
+    const levels = input2.levels;
+    const model = input2.model;
+    const older = input2.older;
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أضاف ${provider} النموذج ${model}. تسأل بطاقة إن كان سيحل محل ${older} في المستويات: ${levels}.`;
+      case "de":
+        return `${provider} hat ${model} hinzugefügt. Eine Karte fragt, ob es ${older} in diesen Stufen ablöst: ${levels}.`;
+      case "es":
+        return `${provider} añadió ${model}. Una tarjeta pregunta si toma el relevo de ${older} en: ${levels}.`;
+      case "fr":
+        return `${provider} a ajouté ${model}. Une carte demande s’il prend la relève de ${older} pour : ${levels}.`;
+      case "ja":
+        return `${provider}が${model}を追加しました。${older}から引き継ぐかをカードで確認しています: ${levels}。`;
+      case "ko":
+        return `${provider}에서 ${model}을 추가했어요. ${older}의 자리를 이어받을지 카드에서 묻고 있어요: ${levels}.`;
+      case "pt-BR":
+        return `${provider} adicionou ${model}. Um cartão pergunta se ele assume o lugar de ${older} em: ${levels}.`;
+      case "ru":
+        return `${provider} добавил ${model}. Карточка спрашивает, заменить ли ей ${older} на уровнях: ${levels}.`;
+      case "vi":
+        return `${provider} đã thêm ${model}. Một thẻ đang hỏi liệu nó có thay ${older} ở các mức: ${levels}.`;
+      case "zh-Hans":
+        return `${provider}新增了${model}。有一张卡片询问它是否接替${older}，级别：${levels}。`;
+      case "zh-Hant":
+        return `${provider}新增了${model}。有一張卡片詢問它是否接替${older}，等級：${levels}。`;
+      case "en-XA":
+        return `[${provider} áððéð ${model}. Å çáŕð ášķš ŵĥéţĥéŕ îţ ţáķéš öṽéŕ ƒŕöɱ ${older} îñ: ${levels}. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${provider}‮ added ‬${model}‮. A card asks whether it takes over from ‬${older}‮ in: ‬${levels}‮.‬`;
+    }
+    return `${provider} added ${model}. A card asks whether it takes over from ${older} in: ${levels}.`;
+  }
   function feedModelCreditsRanOut() {
     switch (currentLanguage()) {
       case "ar":
@@ -70115,6 +70473,74 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮this model needs extra usage, and it is used up - it goes on once extra usage has room again or the plan resets‬`;
     }
     return `this model needs extra usage, and it is used up - it goes on once extra usage has room again or the plan resets`;
+  }
+  function feedModelJoined(input2) {
+    const levels = input2.levels;
+    const model = input2.model;
+    const older = input2.older;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انضم ${model} إلى ${older} في المستويات: ${levels}.`;
+      case "de":
+        return `${model} steht jetzt neben ${older} in: ${levels}.`;
+      case "es":
+        return `${model} se sumó a ${older} en: ${levels}.`;
+      case "fr":
+        return `${model} a rejoint ${older} pour : ${levels}.`;
+      case "ja":
+        return `${model}が${older}と並んで使われます: ${levels}。`;
+      case "ko":
+        return `${model}이 ${older}과 함께 사용돼요: ${levels}.`;
+      case "pt-BR":
+        return `${model} se juntou a ${older} em: ${levels}.`;
+      case "ru":
+        return `${model} теперь рядом с ${older} на уровнях: ${levels}.`;
+      case "vi":
+        return `${model} đã cùng ${older} ở các mức: ${levels}.`;
+      case "zh-Hans":
+        return `${model}已与${older}并列使用，级别：${levels}。`;
+      case "zh-Hant":
+        return `${model}已與${older}並列使用，等級：${levels}。`;
+      case "en-XA":
+        return `[${model} ĵöîñéð ${older} îñ: ${levels}. ~~~~~]`;
+      case "ar-XB":
+        return `${model}‮ joined ‬${older}‮ in: ‬${levels}‮.‬`;
+    }
+    return `${model} joined ${older} in: ${levels}.`;
+  }
+  function feedModelReplaced(input2) {
+    const levels = input2.levels;
+    const model = input2.model;
+    const older = input2.older;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حل ${model} محل ${older} في المستويات: ${levels}.`;
+      case "de":
+        return `${model} hat ${older} ersetzt in: ${levels}.`;
+      case "es":
+        return `${model} reemplazó a ${older} en: ${levels}.`;
+      case "fr":
+        return `${model} a remplacé ${older} pour : ${levels}.`;
+      case "ja":
+        return `${model}が${older}を置き換えました: ${levels}。`;
+      case "ko":
+        return `${model}이 ${older}을 교체했어요: ${levels}.`;
+      case "pt-BR":
+        return `${model} substituiu ${older} em: ${levels}.`;
+      case "ru":
+        return `${model} заменила ${older} на уровнях: ${levels}.`;
+      case "vi":
+        return `${model} đã thay ${older} ở các mức: ${levels}.`;
+      case "zh-Hans":
+        return `${model}已替换${older}，级别：${levels}。`;
+      case "zh-Hant":
+        return `${model}已取代${older}，等級：${levels}。`;
+      case "en-XA":
+        return `[${model} ŕéþļáçéð ${older} îñ: ${levels}. ~~~~~~]`;
+      case "ar-XB":
+        return `${model}‮ replaced ‬${older}‮ in: ‬${levels}‮.‬`;
+    }
+    return `${model} replaced ${older} in: ${levels}.`;
   }
   function feedMoved(input2) {
     const key = input2.key;
@@ -157707,6 +158133,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `new`;
   }
+  function settingsLevelsNewJoined(input2) {
+    const levels = input2.levels;
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جديد هنا - يتولى ${levels} بجانب ${model}.`;
+      case "de":
+        return `Neu hier – übernimmt ${levels}, neben ${model}.`;
+      case "es":
+        return `Nuevo aquí: realiza ${levels}, junto a ${model}.`;
+      case "fr":
+        return `Nouveau ici : prend en charge les ${levels}, à côté de ${model}.`;
+      case "ja":
+        return `新着 - ${model}と一緒に${levels}を担当します。`;
+      case "ko":
+        return `새 모델 - ${model}과 함께 ${levels}을 담당합니다.`;
+      case "pt-BR":
+        return `Novo aqui: executa ${levels}, ao lado de ${model}.`;
+      case "ru":
+        return `Новая здесь — берёт ${levels}, рядом с ${model}.`;
+      case "vi":
+        return `Mới thêm — đang dùng cho ${levels}, cùng với ${model}.`;
+      case "zh-Hans":
+        return `新加入 - 处理${levels}，与${model}并列。`;
+      case "zh-Hant":
+        return `新加入 - 處理${levels}，與${model}並列。`;
+      case "en-XA":
+        return `[Ñéŵ ĥéŕé - îţ ţáķéš ${levels}, ƀéšîðé ${model}. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮New here - it takes ‬${levels}‮, beside ‬${model}‮.‬`;
+    }
+    return `New here - it takes ${levels}, beside ${model}.`;
+  }
   function settingsLevelsNewNotInUse() {
     switch (currentLanguage()) {
       case "ar":
@@ -157737,6 +158196,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮New here - it is not in use until you give it a level.‬`;
     }
     return `New here - it is not in use until you give it a level.`;
+  }
+  function settingsLevelsNewReplaced(input2) {
+    const levels = input2.levels;
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جديد هنا - حل محل ${model} في ${levels}.`;
+      case "de":
+        return `Neu hier – hat ${model} ersetzt: ${levels}.`;
+      case "es":
+        return `Nuevo aquí: reemplazó a ${model} en ${levels}.`;
+      case "fr":
+        return `Nouveau ici : a remplacé ${model} pour les ${levels}.`;
+      case "ja":
+        return `新着 - ${levels}で${model}を置き換えました。`;
+      case "ko":
+        return `새 모델 - ${levels}에서 ${model}을 교체했어요.`;
+      case "pt-BR":
+        return `Novo aqui: substituiu ${model} em ${levels}.`;
+      case "ru":
+        return `Новая здесь — заменила ${model}: ${levels}.`;
+      case "vi":
+        return `Mới thêm — đã thay ${model} cho ${levels}.`;
+      case "zh-Hans":
+        return `新加入 - 已在${levels}中替换${model}。`;
+      case "zh-Hant":
+        return `新加入 - 已在${levels}中取代${model}。`;
+      case "en-XA":
+        return `[Ñéŵ ĥéŕé - îţ ŕéþļáçéð ${model} ƒöŕ ${levels}. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮New here - it replaced ‬${model}‮ for ‬${levels}‮.‬`;
+    }
+    return `New here - it replaced ${model} for ${levels}.`;
   }
   function settingsLevelsNewUsedAt(input2) {
     const levels = input2.levels;
@@ -222745,6 +223237,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardMoveBackStay,
     cardMoveBackStayHere,
     cardMoveBackTitle,
+    cardNewerModelAddChoices,
+    cardNewerModelAddTitle,
+    cardNewerModelBody,
+    cardNewerModelChoices,
+    cardNewerModelKeepBoth,
+    cardNewerModelLeave,
+    cardNewerModelOnlyOlder,
+    cardNewerModelReplace,
+    cardNewerModelSettings,
+    cardNewerModelTitle,
     cardNoteAnnotate,
     cardNoteCancel,
     cardNoteCommentLabel,
@@ -223880,7 +224382,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedHeavyRunStoppedShort,
     feedMerged,
     feedMergesOnItsOwn,
+    feedModelAsks,
     feedModelCreditsRanOut,
+    feedModelJoined,
+    feedModelReplaced,
     feedMoved,
     feedMovedOnTier,
     feedNoChecksEnded,
@@ -226470,7 +226975,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsLevelsHintMedium,
     settingsLevelsHintPremium,
     settingsLevelsNew,
+    settingsLevelsNewJoined,
     settingsLevelsNewNotInUse,
+    settingsLevelsNewReplaced,
     settingsLevelsNewUsedAt,
     settingsLevelsNotInUse,
     settingsLevelsNotInUseHint,
@@ -229149,6 +229656,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardMoveBackStay": ["provider"],
     "cardMoveBackStayHere": [],
     "cardMoveBackTitle": ["provider"],
+    "cardNewerModelAddChoices": ["model", "older"],
+    "cardNewerModelAddTitle": ["model", "older"],
+    "cardNewerModelBody": ["levels", "model", "older", "provider"],
+    "cardNewerModelChoices": ["model", "older"],
+    "cardNewerModelKeepBoth": [],
+    "cardNewerModelLeave": [],
+    "cardNewerModelOnlyOlder": ["older"],
+    "cardNewerModelReplace": [],
+    "cardNewerModelSettings": [],
+    "cardNewerModelTitle": ["model", "older"],
     "cardNoteAnnotate": [],
     "cardNoteCancel": [],
     "cardNoteCommentLabel": [],
@@ -230284,7 +230801,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedHeavyRunStoppedShort": ["asked", "used"],
     "feedMerged": [],
     "feedMergesOnItsOwn": [],
+    "feedModelAsks": ["levels", "model", "older", "provider"],
     "feedModelCreditsRanOut": [],
+    "feedModelJoined": ["levels", "model", "older"],
+    "feedModelReplaced": ["levels", "model", "older"],
     "feedMoved": ["key"],
     "feedMovedOnTier": ["key", "tier"],
     "feedNoChecksEnded": ["change", "check", "name"],
@@ -232874,7 +233394,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsLevelsHintMedium": [],
     "settingsLevelsHintPremium": [],
     "settingsLevelsNew": [],
+    "settingsLevelsNewJoined": ["levels", "model"],
     "settingsLevelsNewNotInUse": [],
+    "settingsLevelsNewReplaced": ["levels", "model"],
     "settingsLevelsNewUsedAt": ["levels"],
     "settingsLevelsNotInUse": [],
     "settingsLevelsNotInUseHint": [],
@@ -235289,6 +235811,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "turn-on-event-screen",
     "secrets-bring",
     "answer-run-card",
+    "answer-newer-model",
     // Run in Terminal on a step's card (`arg` = `TerminalStepPress` as JSON; docs/required-actions.md).
     TERMINAL_STEP_OP
   ];
@@ -250704,7 +251227,15 @@ ${startersHtml()}`;
      * "new" mark. Saved, so a later catalog read or a restart keeps the mark
      * until the person changes the model's levels or it has had a week.
      */
-    arrived: record(string(), number()).optional()
+    arrived: record(string(), number()).optional(),
+    /**
+     * offering → the question whether it takes the levels of an older version
+     * the person placed (docs/model-lists.md, "A newer version"). `asked`
+     * marks its card as raised, so a card put away is not raised again.
+     */
+    offers: record(string(), object({ asked: boolean().optional() })).optional(),
+    /** offering → the older version its levels came from, for the "new" mark. */
+    took: record(string(), object({ from: array(string()), replaced: boolean() })).optional()
   });
   record(string(), array(string()));
   const servedStartersSchema = object({
@@ -250745,6 +251276,11 @@ ${startersHtml()}`;
      * provider's catalog, within the last week and with its levels untouched since.
      */
     isNew: boolean().optional(),
+    /**
+     * On a new model that took an older version's levels: that version's name,
+     * and whether the older one left those levels.
+     */
+    took: object({ model: string(), replaced: boolean() }).optional(),
     /** The computer the model runs on, when it is not this Mac's. */
     place: string().min(1).max(64).optional()
   });

@@ -841,6 +841,16 @@
 "cardMoveBackStay" = "Ficar em %1$@";
 "cardMoveBackStayHere" = "Ficar no provedor atual";
 "cardMoveBackTitle" = "Trazer seu imediato de volta para %1$@?";
+"cardNewerModelAddChoices" = "Manter os dois dá a %1$@ os mesmos níveis, raciocínio e velocidade, e deixa %2$@ ao lado. Deixar de fora mantém %1$@ fora dos seus níveis.";
+"cardNewerModelAddTitle" = "Adicionar %1$@ ao lado de %2$@?";
+"cardNewerModelBody" = "%4$@ adicionou %2$@. Você usa %3$@ em %1$@. Nada muda até você escolher.";
+"cardNewerModelChoices" = "Substituir dá a %1$@ os mesmos níveis, raciocínio e velocidade, e tira %2$@. Manter os dois deixa %2$@ ao lado. Deixar de fora mantém %1$@ fora dos seus níveis.";
+"cardNewerModelKeepBoth" = "Manter os dois";
+"cardNewerModelLeave" = "Deixar de fora";
+"cardNewerModelOnlyOlder" = "Uma conta oferece %1$@ sem o modelo mais novo, então %1$@ fica de qualquer forma.";
+"cardNewerModelReplace" = "Substituir";
+"cardNewerModelSettings" = "Você também pode mudar isso em Ajustes → Inteligência → Modelos.";
+"cardNewerModelTitle" = "Usar %1$@ no lugar de %2$@?";
 "cardNoteAnnotate" = "Anotar";
 "cardNoteCancel" = "Cancelar";
 "cardNoteCommentLabel" = "Comentar esta parte";
@@ -1948,7 +1958,10 @@
 "feedHeavyRunStoppedShort" = "Com pouca memória, você interrompeu uma execução pesada que usava %2$@ GB dos %1$@ GB que pediu";
 "feedMerged" = "Mesclada";
 "feedMergesOnItsOwn" = "mescla por conta própria";
+"feedModelAsks" = "%4$@ adicionou %2$@. Um cartão pergunta se ele assume o lugar de %3$@ em: %1$@.";
 "feedModelCreditsRanOut" = "este modelo precisa de uso extra, e ele acabou - continua assim que o uso extra tiver espaço de novo ou o plano for renovado";
+"feedModelJoined" = "%2$@ se juntou a %3$@ em: %1$@.";
+"feedModelReplaced" = "%2$@ substituiu %3$@ em: %1$@.";
 "feedMoved" = "Passou para um modelo mais forte: continua como %1$@";
 "feedMovedOnTier" = "Passou para um modelo mais forte: %2$@; continua como %1$@";
 "feedNoChecksEnded" = "Projeto %3$@ · volta a exigir verificações: %2$@ rodou em %1$@.";
@@ -5570,7 +5583,9 @@
 "settingsLevelsHintMedium" = "Construir ou corrigir a partir de um plano, especificação ou reprodução verificados";
 "settingsLevelsHintPremium" = "A tripulação nunca escolhe este modelo automaticamente; Auto pode recorrer a ele depois dos seus modelos para tarefas difíceis e normais.";
 "settingsLevelsNew" = "novo";
+"settingsLevelsNewJoined" = "Novo aqui: executa %1$@, ao lado de %2$@.";
 "settingsLevelsNewNotInUse" = "Novo aqui - não é usado até você dar um nível a ele.";
+"settingsLevelsNewReplaced" = "Novo aqui: substituiu %2$@ em %1$@.";
 "settingsLevelsNewUsedAt" = "Novo aqui: executa %1$@.";
 "settingsLevelsNotInUse" = "Sem uso";
 "settingsLevelsNotInUseHint" = "Nunca são escolhidos sozinhos. Arraste um para um nível para posicioná-lo.";

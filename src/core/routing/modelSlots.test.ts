@@ -120,8 +120,15 @@ describe("ModelSlots.reconcile - first activation only", () => {
     expect(slots.slotsOf({ provider: "anthropic-claude", id: "claude-haiku-4-5" })).toEqual([
       "low",
     ]);
-    expect(slots.slotsOf({ provider: "anthropic-claude", id: "claude-haiku-5-5" })).toEqual([
-      "low",
+    // A newer version of a placed model waits for the person (INA-76: "ask me
+    // on a card: you decide each time, but it waits for you").
+    expect(slots.slotsOf({ provider: "anthropic-claude", id: "claude-haiku-5-5" })).toEqual([]);
+    expect(slots.offers()).toEqual([
+      expect.objectContaining({
+        key: "anthropic-claude/claude-haiku-5-5",
+        from: ["claude-haiku-4-5"],
+        slots: ["low"],
+      }),
     ]);
   });
 
@@ -216,7 +223,13 @@ describe("ModelSlots.reconcile - first activation only", () => {
         models: [...codex.models, { provider: "openai-codex", id: "gpt-7-sol" }],
       },
     ]);
-    expect(slots.reconcile()).toEqual([{ providerId: "openai-codex", id: "gpt-7-sol" }]);
+    expect(slots.reconcile()).toEqual([
+      {
+        providerId: "openai-codex",
+        id: "gpt-7-sol",
+        asks: { from: ["gpt-6.1-sol"], slots: ["high"] },
+      },
+    ]);
     expect(slots.slotsOf({ provider: "openai-codex", id: "gpt-7-sol" })).toEqual([]);
     expect(slots.reconcile()).toEqual([]);
   });
@@ -257,8 +270,16 @@ describe("ModelSlots.reconcile - first activation only", () => {
     };
     rows = [withNew];
     expect(slots.reconcile()).toEqual([]);
-    // Seen now: the read that later brings the same model does not re-announce.
+    // The account's own read is what announces it, and asks about the version
+    // of Opus the person has placed; a later read says nothing again.
     readSucceeded = true;
+    expect(slots.reconcile()).toEqual([
+      {
+        providerId: "anthropic-claude",
+        id: "claude-opus-6",
+        asks: { from: ["claude-opus-5-5"], slots: ["high"] },
+      },
+    ]);
     expect(slots.reconcile()).toEqual([]);
     rows = [
       {
@@ -266,7 +287,13 @@ describe("ModelSlots.reconcile - first activation only", () => {
         models: [...withNew.models, { provider: "anthropic-claude", id: "claude-sonnet-6" }],
       },
     ];
-    expect(slots.reconcile()).toEqual([{ providerId: "anthropic-claude", id: "claude-sonnet-6" }]);
+    expect(slots.reconcile()).toEqual([
+      {
+        providerId: "anthropic-claude",
+        id: "claude-sonnet-6",
+        asks: { from: ["claude-sonnet-5-5"], slots: ["medium"] },
+      },
+    ]);
   });
 
   it("places a mapped newcomer and names the slot in the notice", () => {

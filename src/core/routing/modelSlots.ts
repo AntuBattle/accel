@@ -1,8 +1,9 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CrewSpeed } from "@shared/crewSpeed";
 import { isCustomApiProvider } from "@shared/customApi";
+import { formatList } from "@shared/i18n/format";
 import { modelDisplayName } from "@shared/modelDisplayName";
-import { isTrackedProvider, listedIds } from "@shared/modelListing";
+import { compareVersions, isTrackedProvider, listedIds, modelLine } from "@shared/modelListing";
 import {
   allStarterKeys,
   type ModelSlotsState,
@@ -18,6 +19,7 @@ import {
   starterMap,
   starterSlots,
 } from "@shared/modelSlots";
+import type { NewerModelChoice } from "@shared/newerModel";
 import { catalogEntry, providerServesRole, speedOfferFor } from "@shared/providers";
 import type { ModelsCatalogView } from "@shared/quota";
 import { servedModelKey } from "@shared/quota";
@@ -40,6 +42,9 @@ import type { PiModelRef, SlottedRef } from "./routingEngine";
  *   pool, reachable by name only: never listed, announced or auto-picked.
  * - SEEDING. An offering this install has never seen is placed from the
  *   starter map (or left off). Seeding never overwrites a seen key.
+ * - NEWER VERSIONS. A listed arrival newer than a version the person placed
+ *   is not seeded: it sits in no level while a card asks whether it takes
+ *   that version's place (`offers`, `answerOffer`).
  * - NEWS. A listed arrival is announced once - in the map → placed; not in
  *   the map → off until the user places it - and a listed or kept model a
  *   successful read no longer serves is announced once as gone. Both come
@@ -68,7 +73,25 @@ export type NewModelNotice = {
   id: string;
   /** Set when the starter map placed it; omitted when it arrived off. */
   slots?: readonly Slot[];
+  /** The older versions whose levels a card asks whether it takes. */
+  asks?: { from: readonly string[]; slots: readonly Slot[] };
 };
+
+/** An open question: does this newer version take its older ones' levels? */
+export type NewerModelOffer = {
+  key: string;
+  ref: PiModelRef;
+  /** The placed older versions of its line, newest first. */
+  from: string[];
+  /** Every level those versions sit in. */
+  slots: Slot[];
+  /** Those of `from` some account serves without the new one: replacing keeps them. */
+  onlyOlder: string[];
+  asked: boolean;
+};
+
+/** What an answered offer did; `removed` is empty when every older version stayed. */
+export type NewerModelTaken = { ref: PiModelRef; from: string[]; removed: string[]; slots: Slot[] };
 
 /** A listed or kept model a successful read no longer serves. */
 export type DepartureNotice = {
@@ -113,6 +136,12 @@ export type ModelSlotsOptions = {
   ) => { speed: CrewSpeed; at: number } | undefined;
   reasoningCapabilities?: (ref: PiModelRef) => ReasoningCapabilities | undefined;
   accounts: () => AccountModels[];
+  /**
+   * What each account on any computer serves. `accounts` leaves a computer's
+   * model out when this one offers it too, so it cannot say who serves only
+   * an older version. Absent: `accounts` says it.
+   */
+  served?: () => readonly { models: readonly PiModelRef[] }[];
   quotaModels: () => ModelsCatalogView | undefined;
   /**
    * What the user named outside the slots - routing pins and the Firstmate
@@ -146,9 +175,84 @@ export type RoutingRung = "placed" | "starter" | "listed" | "signed-in";
 
 export class ModelSlots {
   private readonly now: () => number;
+  private offersChanged: (() => void) | undefined;
 
   constructor(private readonly options: ModelSlotsOptions) {
     this.now = options.now ?? Date.now;
+  }
+
+  /** Runs `listener` after every write of the record, and once now: the offers' cards follow it. */
+  watchOffers(listener: () => void): void {
+    this.offersChanged = listener;
+    listener();
+  }
+
+  /** The open questions about newer versions. */
+  offers(): NewerModelOffer[] {
+    const state = this.read();
+    return Object.entries(state.offers ?? {}).flatMap(([key, offer]) => {
+      const ref = parseOfferingKey(key);
+      const from = placedOlder(state, ref);
+      if (from.length === 0 || (state.assignments[key]?.length ?? 0) > 0) return [];
+      return [
+        {
+          key,
+          ref,
+          from,
+          slots: slotsAcross(state, ref.provider, from),
+          onlyOlder: this.servedWithout(ref, from),
+          asked: offer.asked === true,
+        },
+      ];
+    });
+  }
+
+  /** Records that an offer's card went up. */
+  markAsked(key: string): void {
+    const state = this.read();
+    const offer = state.offers?.[key];
+    if (!offer) return;
+    offer.asked = true;
+    // Written directly: the card is up, so there is nothing to follow.
+    this.options.settings.setModelSlots(state);
+  }
+
+  /**
+   * The captain's click on an offer's card. `replace` and `keep_both` give
+   * the newer version every level its older ones hold, with the newest one's
+   * reasoning choices and speed; `replace` also takes the older ones out,
+   * except one that some account serves without the newer. `leave` moves
+   * nothing. Undefined when the question is already gone.
+   */
+  answerOffer(key: string, choice: NewerModelChoice): NewerModelTaken | undefined {
+    const offer = this.offers().find((open) => open.key === key);
+    if (!offer) return undefined;
+    const state = this.read();
+    delete state.offers?.[key];
+    const { ref, from, slots } = offer;
+    let removed: string[] = [];
+    if (choice !== "leave") {
+      state.assignments[key] = [...slots];
+      const older = offeringKey({ provider: ref.provider, id: from[0] ?? "" });
+      const choices = state.reasoning?.[older];
+      if (choices && !state.reasoning?.[key])
+        state.reasoning = { ...state.reasoning, [key]: { ...choices } };
+      const speed = state.speed?.[older];
+      if (speed && !state.speed?.[key]) state.speed = { ...state.speed, [key]: speed };
+      if (choice === "replace") removed = from.filter((id) => !offer.onlyOlder.includes(id));
+      for (const id of removed) {
+        const gone = offeringKey({ provider: ref.provider, id });
+        delete state.assignments[gone];
+        dropMark(state, gone);
+      }
+      state.arrived = { ...state.arrived, [key]: this.now() };
+      state.took = {
+        ...state.took,
+        [key]: { from: removed.length > 0 ? removed : from, replaced: removed.length > 0 },
+      };
+    }
+    this.write(state);
+    return { ref, from, removed, slots };
   }
 
   /**
@@ -174,26 +278,39 @@ export class ModelSlots {
 
     for (const account of this.options.accounts()) {
       const announce = this.options.canAnnounce?.(account.accountId) ?? true;
-      const listed = announce ? this.listedKeysOf([account]) : new Set<string>();
+      const listed = this.listedKeysOf([account]);
       for (const model of account.models) {
         const key = offeringKey(model);
         if (seen.has(key)) continue;
+        const news = hadHistory.has(model.provider) && listed.has(key);
+        const older = news ? placedOlder(state, model) : [];
+        // A shipped list is no proof the account serves it: its own read asks.
+        if (older.length > 0 && !announce) continue;
         seen.add(key);
         state.seen.push(key);
         changed = true;
-        const seed = starterSlots(model.provider, model.id);
+        const seed = older.length > 0 ? [] : starterSlots(model.provider, model.id);
         if (seed.length > 0) state.assignments[key] = [...seed];
-        if (hadHistory.has(model.provider) && listed.has(key)) {
+        if (older.length > 0) {
+          dropOlderOffers(state, model);
+          state.offers = { ...state.offers, [key]: {} };
+        }
+        if (news && announce) {
           notices.push({
             providerId: model.provider,
             id: model.id,
             ...(seed.length > 0 ? { slots: seed } : {}),
+            ...(older.length > 0
+              ? { asks: { from: older, slots: slotsAcross(state, model.provider, older) } }
+              : {}),
           });
           state.arrived = { ...state.arrived, [key]: now };
         }
       }
     }
     if (changed) this.write(state);
+    // A read may have changed who serves only an older version.
+    else this.offersChanged?.();
     return notices;
   }
 
@@ -427,8 +544,9 @@ export class ModelSlots {
       : current.filter((existing) => existing !== slot);
     if (next.length > 0) state.assignments[key] = next;
     else delete state.assignments[key];
-    // The person has placed it themselves: it is no longer news.
+    // The person has placed it themselves: it is no longer news, or a question.
     dropMark(state, key);
+    delete state.offers?.[key];
     this.write(state);
   }
 
@@ -486,6 +604,8 @@ export class ModelSlots {
       if (key.startsWith(prefix)) dropMark(state, key);
     for (const key of Object.keys(state.reasoning ?? {}))
       if (key.startsWith(prefix)) delete state.reasoning?.[key];
+    for (const key of Object.keys(state.offers ?? {}))
+      if (key.startsWith(prefix)) delete state.offers?.[key];
     this.write(state);
   }
 
@@ -501,6 +621,7 @@ export class ModelSlots {
       const seed = starterSlots(provider, id);
       if (seed.length > 0) state.assignments[key] = [...seed];
       else delete state.assignments[key];
+      delete state.offers?.[key];
     }
     this.write(state);
   }
@@ -543,6 +664,7 @@ export class ModelSlots {
         }
         if (served) servedAt.set(key, served.at);
         const row = catalog.get(key);
+        const took = isMarked(state, key, now) ? state.took?.[key] : undefined;
         const capabilities =
           model.reasoningCapabilities ?? this.options.reasoningCapabilities?.(model);
         const choices = state.reasoning?.[key];
@@ -589,6 +711,16 @@ export class ModelSlots {
           ...(capabilities ? { reasoningCapabilities: capabilities } : {}),
           ...(reasoning ? { reasoning } : {}),
           ...(isMarked(state, key, now) ? { isNew: true as const } : {}),
+          ...(took
+            ? {
+                took: {
+                  model: formatList(
+                    took.from.map((id) => this.nameOf({ provider: model.provider, id })),
+                  ),
+                  replaced: took.replaced,
+                },
+              }
+            : {}),
           ...(account.place ? { place: account.place } : {}),
         });
       }
@@ -706,8 +838,28 @@ export class ModelSlots {
     return this.options.settings.getModelSlots();
   }
 
+  /** Those of `from` that some account serves without `ref`. */
+  private servedWithout(ref: PiModelRef, from: readonly string[]): string[] {
+    const accounts = this.options.served?.() ?? this.options.accounts();
+    return from.filter((id) =>
+      accounts.some((account) => {
+        const serves = (wanted: string) =>
+          account.models.some((model) => model.provider === ref.provider && model.id === wanted);
+        return serves(id) && !serves(ref.id);
+      }),
+    );
+  }
+
   private write(state: ModelSlotsState): void {
+    // A question the person has answered in Settings is gone: the newer one
+    // placed, or no older one left.
+    for (const key of Object.keys(state.offers ?? {})) {
+      const placed = (state.assignments[key]?.length ?? 0) > 0;
+      if (placed || placedOlder(state, parseOfferingKey(key)).length === 0)
+        delete state.offers?.[key];
+    }
     this.options.settings.setModelSlots(state);
+    this.offersChanged?.();
   }
 }
 
@@ -717,8 +869,47 @@ function isMarked(state: ModelSlotsState, key: string, now: number): boolean {
   return at !== undefined && now - at < NEW_MARK_MS;
 }
 
+/** The placed versions of `ref`'s line older than it, newest first. */
+function placedOlder(state: ModelSlotsState, ref: PiModelRef): string[] {
+  const own = modelLine(ref.id);
+  if (own.version.length === 0) return [];
+  return Object.entries(state.assignments)
+    .flatMap(([key, slots]) => {
+      const other = parseOfferingKey(key);
+      if (other.provider !== ref.provider || slots.length === 0) return [];
+      const { line, version } = modelLine(other.id);
+      return line === own.line && compareVersions(own.version, version) > 0
+        ? [{ id: other.id, version }]
+        : [];
+    })
+    .sort((a, b) => compareVersions(b.version, a.version))
+    .map((older) => older.id);
+}
+
+/** Every level any of these offerings sits in, in board order. */
+function slotsAcross(state: ModelSlotsState, provider: string, ids: readonly string[]): Slot[] {
+  const held = ids.flatMap((id) => state.assignments[offeringKey({ provider, id })] ?? []);
+  return SLOTS.filter((slot) => held.includes(slot));
+}
+
+/** A still newer version supersedes the question about an older unanswered one. */
+function dropOlderOffers(state: ModelSlotsState, ref: PiModelRef): void {
+  const own = modelLine(ref.id);
+  for (const key of Object.keys(state.offers ?? {})) {
+    const other = parseOfferingKey(key);
+    const { line, version } = modelLine(other.id);
+    if (
+      other.provider === ref.provider &&
+      line === own.line &&
+      compareVersions(own.version, version) > 0
+    )
+      delete state.offers?.[key];
+  }
+}
+
 /** Takes one offering's "new" mark off, and the record's field once none is left. */
 function dropMark(state: ModelSlotsState, key: string): void {
+  delete state.took?.[key];
   if (!state.arrived) return;
   delete state.arrived[key];
   if (Object.keys(state.arrived).length === 0) delete state.arrived;

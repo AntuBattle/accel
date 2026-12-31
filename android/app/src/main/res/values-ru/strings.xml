@@ -1144,6 +1144,16 @@
     <string name="cardMoveBackStay">Оставить провайдера %1$s</string>
     <string name="cardMoveBackStayHere">Оставить текущего провайдера</string>
     <string name="cardMoveBackTitle">Вернуть вашего старпома к провайдеру %1$s?</string>
+    <string name="cardNewerModelAddChoices">«Оставить обе» даёт %1$s те же уровни, рассуждения и скорость и сохраняет %2$s рядом. «Не использовать» оставляет %1$s вне ваших уровней.</string>
+    <string name="cardNewerModelAddTitle">Добавить %1$s рядом с %2$s?</string>
+    <string name="cardNewerModelBody">%4$s добавил %2$s. Сейчас %3$s берёт %1$s. Ничего не изменится, пока вы не выберете.</string>
+    <string name="cardNewerModelChoices">«Заменить» даёт %1$s те же уровни, рассуждения и скорость и убирает %2$s. «Оставить обе» сохраняет %2$s рядом. «Не использовать» оставляет %1$s вне ваших уровней.</string>
+    <string name="cardNewerModelKeepBoth">Оставить обе</string>
+    <string name="cardNewerModelLeave">Не использовать</string>
+    <string name="cardNewerModelOnlyOlder">Один из аккаунтов предлагает %1$s без новой модели, поэтому %1$s останется в любом случае.</string>
+    <string name="cardNewerModelReplace">Заменить</string>
+    <string name="cardNewerModelSettings">Это также можно изменить в разделе «Настройки» → «Интеллект» → «Модели».</string>
+    <string name="cardNewerModelTitle">Использовать %1$s вместо %2$s?</string>
     <string name="cardNoteAnnotate">Пометить</string>
     <string name="cardNoteCancel">Отменить</string>
     <string name="cardNoteCommentLabel">Комментарий к этой части</string>
@@ -2419,7 +2429,10 @@
     <string name="feedHeavyRunStoppedShort">При нехватке памяти вы остановили тяжёлый запуск, занимавший %2$s ГБ из запрошенных %1$s ГБ</string>
     <string name="feedMerged">Слита</string>
     <string name="feedMergesOnItsOwn">сливает сам</string>
+    <string name="feedModelAsks">%4$s добавил %2$s. Карточка спрашивает, заменить ли ей %3$s на уровнях: %1$s.</string>
     <string name="feedModelCreditsRanOut">этой модели нужно дополнительное использование, а оно исчерпано — работа продолжится, когда дополнительное использование снова станет доступно или лимит тарифа обновится</string>
+    <string name="feedModelJoined">%2$s теперь рядом с %3$s на уровнях: %1$s.</string>
+    <string name="feedModelReplaced">%2$s заменила %3$s на уровнях: %1$s.</string>
     <string name="feedMoved">Передана более сильной модели: продолжается как %1$s</string>
     <string name="feedMovedOnTier">Передана более сильной модели: %2$s; продолжается как %1$s</string>
     <string name="feedNoChecksEnded">Проект %3$s · снова требует проверок пул-реквестов: проверка %2$s выполнена для %1$s.</string>
@@ -6851,7 +6864,9 @@
     <string name="settingsLevelsHintMedium">Сборка или исправление по проверенному плану, спецификации или воспроизведению</string>
     <string name="settingsLevelsHintPremium">Экипаж никогда не выбирает этот уровень сам; «Авто» у старпома может перейти к нему после ваших моделей для сложных и обычных задач.</string>
     <string name="settingsLevelsNew">новая</string>
+    <string name="settingsLevelsNewJoined">Новая здесь — берёт %1$s, рядом с %2$s.</string>
     <string name="settingsLevelsNewNotInUse">Новая здесь — не используется, пока вы не дадите ей уровень.</string>
+    <string name="settingsLevelsNewReplaced">Новая здесь — заменила %2$s: %1$s.</string>
     <string name="settingsLevelsNewUsedAt">Новая здесь — берёт %1$s.</string>
     <string name="settingsLevelsNotInUse">Не используются</string>
     <string name="settingsLevelsNotInUseHint">Сами никогда не выбираются. Перетащите модель на уровень, чтобы назначить её.</string>

@@ -1044,6 +1044,16 @@
     <string name="cardMoveBackStay">Bei %1$s bleiben</string>
     <string name="cardMoveBackStayHere">Beim aktuellen Anbieter bleiben</string>
     <string name="cardMoveBackTitle">Deinen ersten Offizier zurück zu %1$s verschieben?</string>
+    <string name="cardNewerModelAddChoices">Beide behalten gibt %1$s dieselben Stufen, denselben Denkaufwand und dieselbe Geschwindigkeit und lässt %2$s daneben. „Nicht verwenden“ lässt %1$s außerhalb deiner Stufen.</string>
+    <string name="cardNewerModelAddTitle">%1$s neben %2$s hinzufügen?</string>
+    <string name="cardNewerModelBody">%4$s hat %2$s hinzugefügt. Du verwendest %3$s für %1$s. Nichts ändert sich, bis du wählst.</string>
+    <string name="cardNewerModelChoices">Ersetzen gibt %1$s dieselben Stufen, denselben Denkaufwand und dieselbe Geschwindigkeit und nimmt %2$s heraus. Beide behalten lässt %2$s daneben. „Nicht verwenden“ lässt %1$s außerhalb deiner Stufen.</string>
+    <string name="cardNewerModelKeepBoth">Beide behalten</string>
+    <string name="cardNewerModelLeave">Nicht verwenden</string>
+    <string name="cardNewerModelOnlyOlder">Ein Konto bietet %1$s ohne das neuere Modell an, deshalb bleibt %1$s in jedem Fall.</string>
+    <string name="cardNewerModelReplace">Ersetzen</string>
+    <string name="cardNewerModelSettings">Du kannst das auch unter Einstellungen → Intelligenz → Modelle ändern.</string>
+    <string name="cardNewerModelTitle">%1$s anstelle von %2$s verwenden?</string>
     <string name="cardNoteAnnotate">Anmerken</string>
     <string name="cardNoteCancel">Abbrechen</string>
     <string name="cardNoteCommentLabel">Diesen Teil kommentieren</string>
@@ -2263,7 +2273,10 @@
     <string name="feedHeavyRunStoppedShort">Du hast bei knappem Speicher einen schweren Lauf beendet, der %2$s GB der angefragten %1$s GB belegte</string>
     <string name="feedMerged">Zusammengeführt</string>
     <string name="feedMergesOnItsOwn">führt selbst zusammen</string>
+    <string name="feedModelAsks">%4$s hat %2$s hinzugefügt. Eine Karte fragt, ob es %3$s in diesen Stufen ablöst: %1$s.</string>
     <string name="feedModelCreditsRanOut">dieses Modell braucht zusätzliche Nutzung, und die ist aufgebraucht - es geht weiter, sobald die zusätzliche Nutzung wieder Raum hat oder der Tarif zurückgesetzt wird</string>
+    <string name="feedModelJoined">%2$s steht jetzt neben %3$s in: %1$s.</string>
+    <string name="feedModelReplaced">%2$s hat %3$s ersetzt in: %1$s.</string>
     <string name="feedMoved">Zu einem stärkeren Modell gewechselt: geht weiter als %1$s</string>
     <string name="feedMovedOnTier">Zu einem stärkeren Modell gewechselt: %2$s; geht weiter als %1$s</string>
     <string name="feedNoChecksEnded">Projekt %3$s · verlangt wieder Überprüfungen für Pull Requests: %2$s lief auf %1$s.</string>
@@ -6425,7 +6438,9 @@
     <string name="settingsLevelsHintMedium">Bauen oder Korrigieren nach einem geprüften Plan, einer Spezifikation oder einer Nachstellung</string>
     <string name="settingsLevelsHintPremium">Die Crew wählt dies nie automatisch; Auto kann nach deinen Modellen für schwierige und normale Aufgaben darauf zurückfallen.</string>
     <string name="settingsLevelsNew">neu</string>
+    <string name="settingsLevelsNewJoined">Neu hier – übernimmt %1$s, neben %2$s.</string>
     <string name="settingsLevelsNewNotInUse">Neu hier – es ist nicht in Gebrauch, bis du ihm eine Stufe gibst.</string>
+    <string name="settingsLevelsNewReplaced">Neu hier – hat %2$s ersetzt: %1$s.</string>
     <string name="settingsLevelsNewUsedAt">Neu hier – übernimmt %1$s.</string>
     <string name="settingsLevelsNotInUse">Nicht in Gebrauch</string>
     <string name="settingsLevelsNotInUseHint">Werden nie von selbst gewählt. Zieh eines in eine Stufe, um es dort einzuordnen.</string>

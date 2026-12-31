@@ -15,9 +15,13 @@ import {
   forgeSignInTitle,
   LOCAL_PROJECTS_UNAFFECTED,
 } from "@shared/forges";
+import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { cardWordsMark, englishOf, type Said, said, saidMark } from "@shared/i18n/said";
 import { INTEGRATIONS_WORDS } from "@shared/integrations";
+import { levelWord } from "@shared/levelWords";
+import type { Slot } from "@shared/modelSlots";
+import { encodeNewerModelAnswer, type NewerModelChoice } from "@shared/newerModel";
 import { encodeDeclineOffer, normalizeOfferChoices } from "@shared/offerAnswers";
 import { SAVED_RESETS_PAGE } from "@shared/quota";
 import type { PlaceWords, SignInPlace } from "@shared/signIns";
@@ -1268,6 +1272,83 @@ export function claudeSwitchCard(input: {
           }),
         },
       },
+    ],
+  });
+}
+
+/** Every card asking about a newer model version (`newerModelCard`) starts with this. */
+export const NEWER_MODEL_CARD_PREFIX = "card-newer-model-";
+
+export function newerModelCardId(key: string): string {
+  return `${NEWER_MODEL_CARD_PREFIX}${key.replace(/[^A-Za-z0-9.-]+/g, "-")}`;
+}
+
+/**
+ * The one card a newer version of a model the person placed raises
+ * (docs/model-lists.md, "A newer version"): nothing moves until the click.
+ * A reply is the first mate's to follow, so the body names both models by id.
+ */
+export function newerModelCard(input: {
+  key: string;
+  provider: string;
+  model: string;
+  older: string;
+  levels: readonly Slot[];
+  /** Older versions some account serves without the new one; replacing keeps them. */
+  onlyOlder?: string;
+  /** False when every older version stays, so replacing would be keeping both. */
+  replaces: boolean;
+  ids: { model: string; older: readonly string[] };
+}): HostCard {
+  const { model, older } = input;
+  const levels = m.settingsLevelTasks({
+    levels: formatList(input.levels.map((slot) => levelWord(slot).toLocaleLowerCase())),
+  });
+  const action = (
+    choice: NewerModelChoice,
+    label: string,
+    rest: Partial<CardAction> = {},
+  ): CardAction => ({
+    id: choice.replace("_", "-"),
+    label,
+    variant: "secondary",
+    ...rest,
+    effect: {
+      kind: "host",
+      op: "answer-newer-model",
+      arg: encodeNewerModelAnswer({ key: input.key, choice }),
+    },
+  });
+  return hostCard({
+    id: newerModelCardId(input.key),
+    title: input.replaces
+      ? m.cardNewerModelTitle({ model, older })
+      : m.cardNewerModelAddTitle({ model, older }),
+    meta: FIRSTMATE_CARD_META,
+    body: [
+      `<p>${escapeHtml(m.cardNewerModelBody({ provider: input.provider, model, older, levels }))}</p>`,
+      `<p>${escapeHtml(
+        input.replaces
+          ? m.cardNewerModelChoices({ model, older })
+          : m.cardNewerModelAddChoices({ model, older }),
+      )}</p>`,
+      ...(input.onlyOlder !== undefined
+        ? [`<p>${escapeHtml(m.cardNewerModelOnlyOlder({ older: input.onlyOlder }))}</p>`]
+        : []),
+      `<p>${escapeHtml(m.cardNewerModelSettings())}</p>`,
+      `<p><code>${escapeHtml(input.ids.older.join(", "))}</code> → <code>${escapeHtml(input.ids.model)}</code></p>`,
+    ].join(""),
+    actions: [
+      ...(input.replaces
+        ? [
+            action("replace", m.cardNewerModelReplace(), {
+              variant: "primary",
+              default: true,
+            }),
+            action("keep_both", m.cardNewerModelKeepBoth()),
+          ]
+        : [action("keep_both", m.cardNewerModelKeepBoth(), { variant: "primary", default: true })]),
+      action("leave", m.cardNewerModelLeave(), { declines: true }),
     ],
   });
 }

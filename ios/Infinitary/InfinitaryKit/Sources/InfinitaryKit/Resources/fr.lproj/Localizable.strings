@@ -841,6 +841,16 @@
 "cardMoveBackStay" = "Rester sur %1$@";
 "cardMoveBackStayHere" = "Rester sur le fournisseur actuel";
 "cardMoveBackTitle" = "Ramener votre second sur %1$@ ?";
+"cardNewerModelAddChoices" = "Garder les deux donne à %1$@ les mêmes niveaux, le même raisonnement et la même vitesse, et laisse %2$@ à côté. « Ne pas l’utiliser » garde %1$@ hors de vos niveaux.";
+"cardNewerModelAddTitle" = "Ajouter %1$@ à côté de %2$@ ?";
+"cardNewerModelBody" = "%4$@ a ajouté %2$@. Vous utilisez %3$@ pour les %1$@. Rien ne change tant que vous n’avez pas choisi.";
+"cardNewerModelChoices" = "Remplacer donne à %1$@ les mêmes niveaux, le même raisonnement et la même vitesse, et retire %2$@. Garder les deux laisse %2$@ à côté. « Ne pas l’utiliser » garde %1$@ hors de vos niveaux.";
+"cardNewerModelKeepBoth" = "Garder les deux";
+"cardNewerModelLeave" = "Ne pas l’utiliser";
+"cardNewerModelOnlyOlder" = "Un compte propose %1$@ sans le modèle plus récent : %1$@ reste dans tous les cas.";
+"cardNewerModelReplace" = "Remplacer";
+"cardNewerModelSettings" = "Vous pouvez aussi le modifier dans Réglages → Intelligence → Modèles.";
+"cardNewerModelTitle" = "Utiliser %1$@ à la place de %2$@ ?";
 "cardNoteAnnotate" = "Annoter";
 "cardNoteCancel" = "Annuler";
 "cardNoteCommentLabel" = "Commentaire sur cette partie";
@@ -1948,7 +1958,10 @@
 "feedHeavyRunStoppedShort" = "Mémoire insuffisante : vous avez arrêté une exécution lourde qui utilisait %2$@ Go sur les %1$@ Go demandés";
 "feedMerged" = "Fusionnée";
 "feedMergesOnItsOwn" = "fusionne seul";
+"feedModelAsks" = "%4$@ a ajouté %2$@. Une carte demande s’il prend la relève de %3$@ pour : %1$@.";
 "feedModelCreditsRanOut" = "ce modèle a besoin d’utilisation supplémentaire, et elle est épuisée - le travail reprend dès que l’utilisation supplémentaire a de nouveau de la marge ou que le forfait se réinitialise";
+"feedModelJoined" = "%2$@ a rejoint %3$@ pour : %1$@.";
+"feedModelReplaced" = "%2$@ a remplacé %3$@ pour : %1$@.";
 "feedMoved" = "Passée à un modèle plus puissant : se poursuit en %1$@";
 "feedMovedOnTier" = "Passée à un modèle plus puissant : %2$@ ; se poursuit en %1$@";
 "feedNoChecksEnded" = "Projet %3$@ · exige de nouveau les vérifications : %2$@ s’est exécutée sur %1$@.";
@@ -5570,7 +5583,9 @@
 "settingsLevelsHintMedium" = "Construire ou corriger à partir d’un plan, d’une spécification ou d’une reproduction vérifiés";
 "settingsLevelsHintPremium" = "L’équipage ne choisit jamais ce modèle automatiquement ; Auto peut y recourir après vos modèles pour les tâches difficiles et normales.";
 "settingsLevelsNew" = "nouveau";
+"settingsLevelsNewJoined" = "Nouveau ici : prend en charge les %1$@, à côté de %2$@.";
 "settingsLevelsNewNotInUse" = "Nouveau ici – inutilisé tant que vous ne lui donnez pas de niveau.";
+"settingsLevelsNewReplaced" = "Nouveau ici : a remplacé %2$@ pour les %1$@.";
 "settingsLevelsNewUsedAt" = "Nouveau ici : prend en charge %1$@.";
 "settingsLevelsNotInUse" = "Inutilisés";
 "settingsLevelsNotInUseHint" = "Jamais choisis d’eux-mêmes. Faites-en glisser un vers un niveau pour le placer.";

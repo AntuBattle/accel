@@ -19,7 +19,7 @@ source:
   "#choose-which-account-does-what":
     "6a1e6a723f6a7bfc"
   "#new-models":
-    "a9f8e1fef43080ad"
+    "5f9020c3ba012959"
   "#crew-speed":
     "5ecb43eed8fed359"
   "#when-an-allowance-runs-out":
@@ -227,6 +227,11 @@ Para verificar uma conta na hora, abra o menu **⋯** dela e escolha **Verificar
 Isso não usa a franquia, e a linha mostra **Verificado agora mesmo** ou por que a verificação não pôde ser feita.
 Na conta Claude que o seu imediato usa, a verificação funciona entre os turnos dele; durante um turno, ela roda quando o turno termina.
 Enquanto um tripulante trabalha numa conta Claude, essa conta fica ocupada, e os modelos novos continuam aparecendo quando as sessões começam.
+
+Quando o modelo novo é uma versão mais recente de um que você colocou em um nível, um cartão pergunta o que fazer, e nada muda até você escolher.
+**Substituir** dá ao modelo novo os mesmos níveis, raciocínio e velocidade, e tira o anterior.
+**Manter os dois** adiciona o modelo novo ao lado do anterior, e **Deixar de fora** mantém seus níveis como estão.
+Se outra das suas contas oferece apenas o modelo anterior, o anterior fica.
 
 ## Velocidade da tripulação {#crew-speed}
 

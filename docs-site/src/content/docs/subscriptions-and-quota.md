@@ -177,6 +177,11 @@ It uses no allowance, and the row then says **Checked just now** or why the chec
 On the Claude account your first mate uses, the check works between the first mate's turns; during a turn, it runs when the turn ends.
 While a crewmate is working on a Claude account, that account is busy, and new models still show up as sessions start.
 
+When the new model is a newer version of one you placed in a level, a card asks what to do, and nothing moves until you choose.
+**Replace** gives the new model the same levels, reasoning and speed and takes the older one out.
+**Keep both** adds the new model beside the older one, and **Leave it off** keeps your levels as they are.
+If another of your accounts offers only the older model, the older one stays.
+
 ## Crew speed
 
 Codex and Grok models can run your crew faster for a higher cost.

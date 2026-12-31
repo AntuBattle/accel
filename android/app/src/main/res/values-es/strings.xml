@@ -1094,6 +1094,16 @@
     <string name="cardMoveBackStay">Seguir en %1$s</string>
     <string name="cardMoveBackStayHere">Seguir en el proveedor actual</string>
     <string name="cardMoveBackTitle">¿Devolver a tu primer oficial a %1$s?</string>
+    <string name="cardNewerModelAddChoices">Conservar ambos da a %1$s los mismos niveles, razonamiento y velocidad, y deja %2$s a su lado. Dejarlo fuera mantiene %1$s fuera de tus niveles.</string>
+    <string name="cardNewerModelAddTitle">¿Añadir %1$s junto a %2$s?</string>
+    <string name="cardNewerModelBody">%4$s añadió %2$s. Usas %3$s para %1$s. Nada cambia hasta que elijas.</string>
+    <string name="cardNewerModelChoices">Reemplazar da a %1$s los mismos niveles, razonamiento y velocidad, y quita %2$s. Conservar ambos deja %2$s a su lado. Dejarlo fuera mantiene %1$s fuera de tus niveles.</string>
+    <string name="cardNewerModelKeepBoth">Conservar ambos</string>
+    <string name="cardNewerModelLeave">Dejarlo fuera</string>
+    <string name="cardNewerModelOnlyOlder">Una cuenta ofrece %1$s sin el modelo más nuevo, así que %1$s se queda en cualquier caso.</string>
+    <string name="cardNewerModelReplace">Reemplazar</string>
+    <string name="cardNewerModelSettings">También puedes cambiarlo en Ajustes → Inteligencia → Modelos.</string>
+    <string name="cardNewerModelTitle">¿Usar %1$s en lugar de %2$s?</string>
     <string name="cardNoteAnnotate">Anotar</string>
     <string name="cardNoteCancel">Cancelar</string>
     <string name="cardNoteCommentLabel">Comentar esta parte</string>
@@ -2341,7 +2351,10 @@
     <string name="feedHeavyRunStoppedShort">Con poca memoria, detuviste una ejecución pesada que usaba %2$s GB de los %1$s GB que pidió</string>
     <string name="feedMerged">Fusionada</string>
     <string name="feedMergesOnItsOwn">fusiona por su cuenta</string>
+    <string name="feedModelAsks">%4$s añadió %2$s. Una tarjeta pregunta si toma el relevo de %3$s en: %1$s.</string>
     <string name="feedModelCreditsRanOut">este modelo necesita uso adicional, y está agotado - sigue en cuanto el uso adicional vuelva a tener margen o el plan se restablezca</string>
+    <string name="feedModelJoined">%2$s se sumó a %3$s en: %1$s.</string>
+    <string name="feedModelReplaced">%2$s reemplazó a %3$s en: %1$s.</string>
     <string name="feedMoved">Pasó a un modelo más potente: continúa como %1$s</string>
     <string name="feedMovedOnTier">Pasó a un modelo más potente: %2$s; continúa como %1$s</string>
     <string name="feedNoChecksEnded">Proyecto %3$s · vuelve a exigir comprobaciones: %2$s se ejecutó en %1$s.</string>
@@ -6638,7 +6651,9 @@
     <string name="settingsLevelsHintMedium">Construir o corregir a partir de un plan, una especificación o una reproducción verificados</string>
     <string name="settingsLevelsHintPremium">La tripulación nunca elige este modelo automáticamente; Auto puede recurrir a él después de tus modelos para tareas difíciles y normales.</string>
     <string name="settingsLevelsNew">nuevo</string>
+    <string name="settingsLevelsNewJoined">Nuevo aquí: realiza %1$s, junto a %2$s.</string>
     <string name="settingsLevelsNewNotInUse">Nuevo aquí: no se usa hasta que le asignes un nivel.</string>
+    <string name="settingsLevelsNewReplaced">Nuevo aquí: reemplazó a %2$s en %1$s.</string>
     <string name="settingsLevelsNewUsedAt">Nuevo aquí: realiza %1$s.</string>
     <string name="settingsLevelsNotInUse">Sin usar</string>
     <string name="settingsLevelsNotInUseHint">Nunca se eligen por sí solos. Arrastra uno a un nivel para ubicarlo.</string>

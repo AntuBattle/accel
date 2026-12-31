@@ -841,6 +841,16 @@
 "cardMoveBackStay" = "Bei %1$@ bleiben";
 "cardMoveBackStayHere" = "Beim aktuellen Anbieter bleiben";
 "cardMoveBackTitle" = "Deinen ersten Offizier zurück zu %1$@ verschieben?";
+"cardNewerModelAddChoices" = "Beide behalten gibt %1$@ dieselben Stufen, denselben Denkaufwand und dieselbe Geschwindigkeit und lässt %2$@ daneben. „Nicht verwenden“ lässt %1$@ außerhalb deiner Stufen.";
+"cardNewerModelAddTitle" = "%1$@ neben %2$@ hinzufügen?";
+"cardNewerModelBody" = "%4$@ hat %2$@ hinzugefügt. Du verwendest %3$@ für %1$@. Nichts ändert sich, bis du wählst.";
+"cardNewerModelChoices" = "Ersetzen gibt %1$@ dieselben Stufen, denselben Denkaufwand und dieselbe Geschwindigkeit und nimmt %2$@ heraus. Beide behalten lässt %2$@ daneben. „Nicht verwenden“ lässt %1$@ außerhalb deiner Stufen.";
+"cardNewerModelKeepBoth" = "Beide behalten";
+"cardNewerModelLeave" = "Nicht verwenden";
+"cardNewerModelOnlyOlder" = "Ein Konto bietet %1$@ ohne das neuere Modell an, deshalb bleibt %1$@ in jedem Fall.";
+"cardNewerModelReplace" = "Ersetzen";
+"cardNewerModelSettings" = "Du kannst das auch unter Einstellungen → Intelligenz → Modelle ändern.";
+"cardNewerModelTitle" = "%1$@ anstelle von %2$@ verwenden?";
 "cardNoteAnnotate" = "Anmerken";
 "cardNoteCancel" = "Abbrechen";
 "cardNoteCommentLabel" = "Diesen Teil kommentieren";
@@ -1948,7 +1958,10 @@
 "feedHeavyRunStoppedShort" = "Du hast bei knappem Speicher einen schweren Lauf beendet, der %2$@ GB der angefragten %1$@ GB belegte";
 "feedMerged" = "Zusammengeführt";
 "feedMergesOnItsOwn" = "führt selbst zusammen";
+"feedModelAsks" = "%4$@ hat %2$@ hinzugefügt. Eine Karte fragt, ob es %3$@ in diesen Stufen ablöst: %1$@.";
 "feedModelCreditsRanOut" = "dieses Modell braucht zusätzliche Nutzung, und die ist aufgebraucht - es geht weiter, sobald die zusätzliche Nutzung wieder Raum hat oder der Tarif zurückgesetzt wird";
+"feedModelJoined" = "%2$@ steht jetzt neben %3$@ in: %1$@.";
+"feedModelReplaced" = "%2$@ hat %3$@ ersetzt in: %1$@.";
 "feedMoved" = "Zu einem stärkeren Modell gewechselt: geht weiter als %1$@";
 "feedMovedOnTier" = "Zu einem stärkeren Modell gewechselt: %2$@; geht weiter als %1$@";
 "feedNoChecksEnded" = "Projekt %3$@ · verlangt wieder Überprüfungen für Pull Requests: %2$@ lief auf %1$@.";
@@ -5570,7 +5583,9 @@
 "settingsLevelsHintMedium" = "Bauen oder Korrigieren nach einem geprüften Plan, einer Spezifikation oder einer Nachstellung";
 "settingsLevelsHintPremium" = "Die Crew wählt dies nie automatisch; Auto kann nach deinen Modellen für schwierige und normale Aufgaben darauf zurückfallen.";
 "settingsLevelsNew" = "neu";
+"settingsLevelsNewJoined" = "Neu hier – übernimmt %1$@, neben %2$@.";
 "settingsLevelsNewNotInUse" = "Neu hier – es ist nicht in Gebrauch, bis du ihm eine Stufe gibst.";
+"settingsLevelsNewReplaced" = "Neu hier – hat %2$@ ersetzt: %1$@.";
 "settingsLevelsNewUsedAt" = "Neu hier – übernimmt %1$@.";
 "settingsLevelsNotInUse" = "Nicht in Gebrauch";
 "settingsLevelsNotInUseHint" = "Werden nie von selbst gewählt. Zieh eines in eine Stufe, um es dort einzuordnen.";

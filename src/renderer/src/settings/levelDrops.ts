@@ -104,13 +104,19 @@ export function removeAllLine(model: Pick<SlotModelView, "slots">): string {
  * its panel: where the model is used now. An arrival the starter levels
  * placed is already in use there; one they did not place waits for a level.
  */
-export function newModelNote(model: Pick<SlotModelView, "slots">): string {
+export function newModelNote(model: Pick<SlotModelView, "slots" | "took">): string {
+  if (model.took && model.slots.length > 0) {
+    const fills = { levels: levelList(model.slots), model: model.took.model };
+    return model.took.replaced
+      ? m.settingsLevelsNewReplaced(fills)
+      : m.settingsLevelsNewJoined(fills);
+  }
   return model.slots.length > 0
     ? m.settingsLevelsNewUsedAt({ levels: levelList(model.slots) })
     : m.settingsLevelsNewNotInUse();
 }
 
-export function usedLine(model: Pick<SlotModelView, "slots" | "isNew">): string {
+export function usedLine(model: Pick<SlotModelView, "slots" | "isNew" | "took">): string {
   if (model.isNew) return newModelNote(model);
   return model.slots.length > 0
     ? m.settingsLevelsUsedAt({ levels: levelList(model.slots) })

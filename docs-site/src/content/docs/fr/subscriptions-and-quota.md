@@ -19,7 +19,7 @@ source:
   "#choose-which-account-does-what":
     "6a1e6a723f6a7bfc"
   "#new-models":
-    "a9f8e1fef43080ad"
+    "5f9020c3ba012959"
   "#crew-speed":
     "5ecb43eed8fed359"
   "#when-an-allowance-runs-out":
@@ -227,6 +227,11 @@ Pour vérifier un compte tout de suite, ouvrez son menu **⋯** et choisissez **
 Cela n’utilise pas l’allocation, et la ligne indique ensuite **Vérifié à l’instant** ou pourquoi la vérification n’a pas pu se faire.
 Sur le compte Claude qu’utilise votre second, la vérification fonctionne entre ses tours ; pendant un tour, elle s’exécute à la fin de celui-ci.
 Tant qu’un membre d’équipage travaille sur un compte Claude, ce compte est occupé, et les nouveaux modèles apparaissent quand même au démarrage des sessions.
+
+Lorsque le nouveau modèle est une version plus récente d’un modèle que vous avez placé dans un niveau, une carte demande quoi faire, et rien ne change avant votre choix.
+**Remplacer** donne au nouveau modèle les mêmes niveaux, le même raisonnement et la même vitesse, et retire l’ancien.
+**Garder les deux** ajoute le nouveau modèle à côté de l’ancien, et **Ne pas l’utiliser** conserve vos niveaux tels quels.
+Si un autre de vos comptes ne propose que l’ancien modèle, l’ancien reste.
 
 ## Vitesse de l’équipage {#crew-speed}
 
