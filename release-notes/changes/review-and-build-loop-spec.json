@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "review-and-build-loop-spec",
+      "reason": "Saves the accepted spec and its glossary entries; nothing in the app changes."
+    }
+  ]
+}
