@@ -61,6 +61,8 @@
     // "The browser layer"); their Node side is under tests/helpers/.
     "tests/browser/**/*.ts",
     "tests/browser/**/*.tsx",
+    // Accel's mascot, which the browser layer draws (accel/README.md).
+    "accel/mascot-painter.ts",
     "tests/helpers/browserProvided.ts",
     // The home's drafts for one window, shared by the browser layer and the window's unit test.
     "tests/helpers/cardDraftStandIn.ts",
