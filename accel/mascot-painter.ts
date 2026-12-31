@@ -160,12 +160,15 @@ function tf(m: Mat, x: number, y: number, z: number): void {
 /** An arc of a circle in `m`'s xy plane, split between a far and a near path by depth. */
 function arc3(m: Mat, r: number, from: number, to: number, steps: number, far: Path2D, near: Path2D): void {
   let px = 0, py = 0, pz = 0;
+  let open: Path2D | null = null;
   for (let i = 0; i <= steps; i++) {
     const a = from + ((to - from) * i) / steps;
     tf(m, r * cos(a), r * sin(a), 0);
     if (i) {
       const path = (pz + Z) / 2 < 0 ? far : near;
-      path.moveTo(px, py);
+      // One polyline while it stays on one side: a subpath per step costs far more to stroke.
+      if (path !== open) path.moveTo(px, py);
+      open = path;
       path.lineTo(SX, SY);
     }
     px = SX;
@@ -249,6 +252,11 @@ function fill(ctx: CanvasRenderingContext2D, path: Path2D, tint: Rgb, alpha: num
 }
 
 function dot(path: Path2D, x: number, y: number, r: number): void {
+  // At a pixel or so a square of the same area reads as a dot and costs far less to fill.
+  if (r < 1.5) {
+    path.rect(x - r * 0.89, y - r * 0.89, r * 1.78, r * 1.78);
+    return;
+  }
   path.moveTo(x + r, y);
   path.arc(x, y, r, 0, TAU);
 }
@@ -782,7 +790,10 @@ type Frame = {
   y: number;
   lift: number;
   light: number;
+  /** The shell's brightness; the meteor storm puts it out. */
   shine: number;
+  /** The core's, which stays lit through the storm. */
+  coreShine: number;
   breathe: number;
   /** The beam ring's and nodes' own turn. */
   B: Mat;
@@ -792,7 +803,7 @@ type Frame = {
 
 /** The reactor core: a six-sided aperture that turns to where the mascot looks. */
 function nucleus(F: Frame, size: number, crystal: number): void {
-  const { ctx, inks, s, E, lift, shine, rig } = F;
+  const { ctx, inks, s, E, lift, coreShine, rig } = F;
   const k = size * (1 + 0.06 * F.breathe + 0.1 * lift + 0.16 * rig.level + 0.3 * crystal);
   halo(ctx, R * 2.3 * size * (1 + 0.25 * lift), inks.reactor, (0.34 + 0.2 * lift + 0.12 * rig.level) * inks.halo * F.light);
   const ringA = new Path2D(), ringB = new Path2D(), hex = new Path2D();
@@ -824,10 +835,10 @@ function nucleus(F: Frame, size: number, crystal: number): void {
     else hex.moveTo(SX, SY);
   }
   hex.closePath();
-  stroke(ctx, ringB, inks.reactor, 0.5 * shine, 0.9 * s);
+  stroke(ctx, ringB, inks.reactor, 0.5 * coreShine, 0.9 * s);
   stroke(ctx, ringA, inks.reactor, 0.2 * F.light, 4.2 * s);
-  stroke(ctx, ringA, inks.core, 0.92 * shine, 1.2 * s);
-  fill(ctx, hex, inks.core, 0.97 * shine);
+  stroke(ctx, ringA, inks.core, 0.92 * coreShine, 1.2 * s);
+  fill(ctx, hex, inks.core, 0.97 * coreShine);
 }
 
 /** The particle field: motes on slow orbits, brighter on the side the mascot looks toward. */
@@ -860,13 +871,15 @@ type Bunches = { head: Path2D; headFar: Path2D; tail: Path2D; tail2: Path2D; tai
 /** A bunch of particles on the beam ring: a bright head and a fading tail behind it. */
 function bunch(F: Frame, m: Mat, r: number, at: number, turn: number, tail: number, into: Bunches): void {
   let px = 0, py = 0;
+  let open: Path2D | null = null;
   for (let i = 0; i <= 5; i++) {
     const a = at - turn * tail * (i / 5);
     tf(m, r * cos(a), r * sin(a), 0);
     if (i === 0) (Z < -0.05 ? into.headFar : into.head).rect(SX - 1.7 * F.s, SY - 1.7 * F.s, 3.4 * F.s, 3.4 * F.s);
     else {
       const path = Z < -0.05 ? into.tailFar : i < 3 ? into.tail : into.tail2;
-      path.moveTo(px, py);
+      if (path !== open) path.moveTo(px, py);
+      open = path;
       path.lineTo(SX, SY);
     }
     px = SX;
@@ -937,11 +950,14 @@ function plexus(F: Frame, crystal: number): void {
   bunch(F, ringMat, rr, rig.ring[0] + PI, 1, tail, bunches);
   bunch(F, ringMat, rr, -rig.ring[1], -1, tail, bunches);
   if (P.waveK > 0) arc3(ringMat, rr * 1.03, P.wave - 0.5, P.wave + 0.1, 8, waveRing, waveRing);
+  // Round caps cost the most on the many thin lines, where nothing shows them.
+  ctx.lineCap = "butt";
   stroke(ctx, rail, inks.far, 0.3 * shine, 0.7 * s);
   stroke(ctx, ringFar, inks.far, 0.6 * shine, 1.05 * s);
   stroke(ctx, bunches.tailFar, inks.far, 0.6 * shine, 1.5 * s);
   fill(ctx, bunches.headFar, inks.signal, 0.5 * shine);
   stroke(ctx, linksFar, inks.far, 0.42 * shine, 0.7 * s);
+  ctx.lineCap = "round";
   fill(ctx, far, inks.far, 0.6 * shine);
   // The inner solid turns the other way; the crystal makes it grow and light up.
   const inner = mul(F.B, mat(-rig.spin * 1.4, 0.5, 0.3));
@@ -960,7 +976,9 @@ function plexus(F: Frame, crystal: number): void {
   motes(F);
   nucleus(F, 0.2, crystal);
   stroke(ctx, innerNear, crystal > 0.5 ? inks.core : inks.wire, (0.55 + 0.4 * crystal) * shine, (0.85 + 0.6 * crystal) * s);
+  ctx.lineCap = "butt";
   stroke(ctx, linksNear, inks.wire, 0.74 * shine, 0.95 * s);
+  ctx.lineCap = "round";
   stroke(ctx, signals, inks.core, 0.95 * shine, 1.7 * s);
   fill(ctx, near, inks.signal, 0.9 * shine);
   stroke(ctx, hub, inks.wire, 0.55 * shine, 0.8 * s);
@@ -1034,8 +1052,9 @@ const BODY_SCALE = 0.86; // Leaves room for the beam ring and the voice bars ins
 const F_TICK = TICK_RADIUS / (0.267 * BODY_SCALE); // Tick's radius in body radii.
 
 /**
- * Draw one frame, and say whether anything moved: false only while the mascot
- * rests with nothing playing, when the canvas already holds that still frame.
+ * Draw one frame, and say whether anything moved. False does not mean the canvas
+ * was left alone: under reduced motion it is repainted on every call, with
+ * whatever the state now is. Only a resting mascot's still frame is painted once.
  */
 export const drawFrame: (...args: Parameters<typeof UpstreamDrawFrame>) => boolean = (
   sim, canvas, now, real, snap, level, _kick, pointerSetup,
@@ -1182,9 +1201,9 @@ export const drawFrame: (...args: Parameters<typeof UpstreamDrawFrame>) => boole
   const follow = min(1.5, MASCOT.cursorFollow);
   const x = size / 2 + P.tx * size;
   const y = size / 2 - size * 0.018 + P.ty * size;
+  const shine = (0.92 + 0.1 * breathe + 0.5 * lift + 0.3 * flicker) * light * inks.boost;
   const F: Frame = {
-    ctx, inks, P, rig, size, s, x, y, lift, light, breathe,
-    shine: (0.92 + 0.1 * breathe + 0.5 * lift + 0.3 * flicker) * light * inks.boost,
+    ctx, inks, P, rig, size, s, x, y, lift, light, breathe, shine, coreShine: shine,
     // The body leans a little toward where it looks; the aperture turns furthest.
     B: mat(P.yaw + 0.34 * follow * rig.gx * rig.gw, P.pitch - 0.3 * follow * rig.gy * rig.gw, P.roll),
     E: mat(P.yaw + 0.95 * rig.gx * rig.gw, P.pitch - 0.9 * rig.gy * rig.gw, P.roll),
