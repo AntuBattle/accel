@@ -124,6 +124,12 @@ describe("ModelSlots.reconcile - first activation only", () => {
     // on a card: you decide each time, but it waits for you").
     expect(slots.slotsOf({ provider: "anthropic-claude", id: "claude-haiku-5-5" })).toEqual([]);
     expect(slots.offers()).toEqual([
+      // Sonnet 5.6 ships with the app, so it waits to be asked about too.
+      expect.objectContaining({
+        key: "anthropic-claude/claude-sonnet-5-6",
+        from: ["claude-sonnet-5-5"],
+        slots: ["medium", "low"],
+      }),
       expect.objectContaining({
         key: "anthropic-claude/claude-haiku-5-5",
         from: ["claude-haiku-4-5"],

@@ -156,6 +156,7 @@ export const APP_PANEL_HEADER_WORDS: Readonly<Record<string, () => string>> = {
   "knowledge/open": m.commandPanelKnowledgeOpen,
   "automation/open": m.commandSettingsAutomation,
   "batches-panel/open": m.commandPanelBatchesPanelOpen,
+  "features-panel/open": m.commandPanelFeaturesPanelOpen,
 };
 
 /**
@@ -168,6 +169,7 @@ export const APP_PANEL_CARD_TITLE_WORDS: Readonly<Record<string, () => string>> 
   "now/board": APP_PANEL_TITLE_WORDS.now,
   "knowledge/browser": APP_PANEL_TITLE_WORDS.knowledge,
   "batches-panel/details": APP_PANEL_TITLE_WORDS["batches-panel"],
+  "features-panel/details": APP_PANEL_TITLE_WORDS["features-panel"],
 };
 
 /** The words of one of the app's own panels' header button labels; none for any other panel's. */

@@ -205,7 +205,7 @@ test("a Claude account read at runtime: the newest generations, a kept model tha
       // A newer version of the starter in Normal asks before anything moves
       // (docs/model-lists.md, "A newer version").
       const newer = "Claude Sonnet 5.7";
-      const older = "Claude Sonnet 5.6";
+      const older = "Claude Sonnet 5.5";
       await expect(
         feedLine(app.page, modelAsksLine(CLAUDE, newer, older, ["medium"]).text),
       ).toBeVisible({ timeout: 25_000 });
