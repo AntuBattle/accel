@@ -41,7 +41,7 @@ Bảy quy trình bắt đầu ở trạng thái tắt cho đến khi bạn bật
 **Dọn dẹp máy tính** chỉ bắt đầu ở trạng thái tắt khi cài mới: nếu bạn đã dùng Infinitary trước đây, nó giữ cài đặt bạn đã có.
 
 - **Quy trình làm việc thường gặp**: cách thuyền phó tiếp cận việc lập kế hoạch, xây dựng, sửa lỗi và nghiên cứu.
-- **Tính năng**: yêu cầu lớn bắt đầu bằng một buổi phỏng vấn, rồi đến bản đặc tả bạn duyệt và các tác vụ cần làm.
+- **Tính năng**: tính năng lớn được nghiên cứu, phỏng vấn, viết đặc tả và lập kế hoạch để bạn duyệt trước khi viết mã.
   Xem [Bạn có thể yêu cầu gì](/vi/what-you-can-ask-for/#a-big-feature).
 - **Đánh giá bàn giao**: cách các thủy thủ đánh giá các kiểm tra, các bản sửa và khi nào một thay đổi sẵn sàng để gộp, cho công việc đi qua pull request.
 - **Quy tắc kiểm thử**: cần kiểm thử gì khi một thủy thủ lập kế hoạch hoặc thay đổi một dự án.

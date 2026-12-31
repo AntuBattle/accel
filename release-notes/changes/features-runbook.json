@@ -4,8 +4,8 @@
       "id": "features-runbook",
       "kind": "feature",
       "area": "tasks",
-      "title": "Big features start with an interview and a spec",
-      "body": "Ask for something that takes more than one merge and a crewmate interviews you on one card, with a recommended answer for each question. You then read the spec. Accept it to save it in your repository and file the tasks it needs, or keep it for later.",
+      "title": "Big features are planned with you before any code",
+      "body": "Ask for something big and one crewmate plans it with you: a card saying what it found in your project, an interview, a spec and a plan. Nothing is built until you approve the plan.",
       "picture": {
         "dark": "features-runbook-dark.webp",
         "light": "features-runbook-light.webp",

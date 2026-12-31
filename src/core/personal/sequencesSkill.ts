@@ -92,11 +92,19 @@ A step whose answer the next needs as data gets result_schema (JSON Schema, obje
 one continuing another's code names it in branch_from, and one combining several steps' code
 names them in merge_from instead and waits for each (update_task: {}, "" or an empty list
 clears each).
-Skip the plan only when you can name
-one place the change touches, no rule, state transition, or meaning changes, and the
-result is checkable by looking. Declare why in shape.skipped_plan_because.
-Plan first for a symptom without a reproduction, a wording or look that needs choosing,
-trust, what a click or setting means, motion, or several screens. In doubt plan. A plan
+Three ways lead from an ask to a change. Size counts hand-written code, not tests,
+documents, translations or generated files; estimate it before work starts.
+
+| The ask | Its way |
+| --- | --- |
+| Something new that needs more than one pull request, or one over 5 code files or 1,000 lines; any change to a business rule or architecture choice, at any size; "interview me" | The Features runbook's flow; without that runbook, one plan card |
+| A look, wording or movement to choose, or an ask that is not yet clear | One plan card |
+| Everything else | Straight to a task, with why in shape.skipped_plan_because |
+
+"Just build it" goes straight to a task. A game, a toy, a lesson and work in the personal
+workspace never take the Features flow. A bug fix that changes a business rule is a rule
+change; a symptom without a reproduction is reproduced first. A step that finds its change
+bigger than its way took it for says so, and I choose whether to switch. A plan
 is a crewmate task, never your own card. A step's line from this
 document reaches its crewmate word for word: put it in the step's constraints when you
 spawn or create it.
@@ -112,15 +120,14 @@ it.
 
 ## ideation - choosing what to build
 - plan: ${PLAN_STEP}
-- An idea that needs more than one merge is the Features runbook's. Judge that before you
-  plan it; a plan that then finds separate pieces declares them on its own card.
 - A phase a plan puts off, such as a later step at another place or time, is declared on the
   plan card as a part with later true, usually of kind plan, never only in the card's prose.
   Approval files it in Backlog under the parent, waiting for my Start, so the parent stays
   open until it closes.
 
 ## feature - new work, or an ask that is not yet clear
-- The plan is the ideation plan line, relayed whole; wait for my choice.
+- Where the ask takes one plan card, that plan is the ideation plan line, relayed whole; wait
+  for my choice.
 - implement: on request until I accept, then Queued. Ground it on the plan (basis) - its
   recorded spec and my choice - from the plan's branch if it has one; on Save and defer it
   waits on request until I press Start or ask. The simplest change that meets the accepted

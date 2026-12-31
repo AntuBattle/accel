@@ -41,7 +41,7 @@ Sete começam desativados até você ativá-los: **Batched pull requests**, **Pu
 **Computer cleanup** começa desativado só em uma instalação nova: se você já usava o Infinitary, ele mantém a configuração que você tinha.
 
 - **Common workflows**: como seu imediato encara o planejamento, a construção, as correções e a pesquisa.
-- **Funcionalidades**: pedidos grandes começam com uma entrevista, depois vêm uma especificação que você aprova e as tarefas necessárias.
+- **Funcionalidades**: funcionalidades grandes recebem pesquisa, uma entrevista, uma especificação e um plano que você aprova antes de qualquer código.
   Veja [O que você pode pedir](/pt-br/what-you-can-ask-for/#a-big-feature).
 - **Delivery judgment**: como os tripulantes avaliam as verificações, os reparos e quando uma mudança está pronta para ser mesclada, no trabalho que passa por uma solicitação de pull.
 - **Testing rules**: o que testar quando um tripulante planeja ou muda um projeto.

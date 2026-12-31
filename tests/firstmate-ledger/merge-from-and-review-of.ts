@@ -24,8 +24,8 @@ export default [
     says: "review_of: pass the user's original words and same repo_id. It runs on its builder's computer: omit runs_on_ask.",
   },
   {
-    rule: "the plan is skipped only for one nameable place, no changed rule and a result checkable by looking",
+    rule: "something big, or a changed rule or architecture choice, takes the Features flow",
     home: "sequences",
-    says: "Skip the plan only when you can name one place the change touches, no rule, state transition, or meaning changes, and the result is checkable by looking.",
+    says: "| Something new that needs more than one pull request, or one over 5 code files or 1,000 lines; any change to a business rule or architecture choice, at any size;",
   },
 ] satisfies LedgerEntry[];

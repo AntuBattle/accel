@@ -1,9 +1,9 @@
 {
   "id": "features",
   "name": "Features",
-  "description": "Big asks start with an interview, then a spec you approve and the tasks it needs.",
+  "description": "Big features get research, an interview, a spec and a plan you approve before any code.",
   "firstmate": "guide.md",
-  "firstmateWhen": "before you plan or file an ask that needs more than one merge, or when the captain asks to be interviewed.",
+  "firstmateWhen": "before you plan or file something new that needs more than one pull request, or one over 5 hand-written code files or 1,000 lines, or a change to a business rule or architecture choice at any size, or when the captain asks to be interviewed.",
   "skills": "skills",
   "panels": ["panel"]
 }

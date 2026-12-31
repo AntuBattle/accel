@@ -43,16 +43,21 @@ Eine Karte, die für oder gegen eine Änderung rät, sagt neben ihrer Empfehlung
 Bitte um einen Prototyp oder einen Entwurf, und die Karte enthält eine Vorschau, die du ausprobieren und anpassen kannst, bevor etwas gebaut wird.
 Zum Vergleichen bitte um mehrere Prototypen nebeneinander und nenne für jeden ein Modell, wenn du willst: „Zeig mir zwei Varianten der Anmeldeseite, eine von Claude und eine von Codex.“
 Jede Karte kann die Form annehmen, um die du bittest: Bitte deinen ersten Offizier oder ein Crewmitglied um eine Karte, die sich bewegt, auf deine Klicks reagiert oder einem Aussehen folgt, das du beschreibst, und die ganze Karte wird so gebaut.
-Dein erster Offizier plant auch von sich aus zuerst, wenn ein Auftrag unklar ist oder mehrere Bildschirme berührt.
+Dein erster Offizier plant auch von sich aus zuerst, wenn ein Auftrag unklar ist oder Aussehen, Wortlaut oder Bewegung erst gewählt werden müssen.
 
 ## Eine große Funktion {#a-big-feature}
 
-Bitte um etwas, das mehr als einen Merge braucht, etwa „füge eine Anmeldung mit Zustimmung zum Tracking hinzu“, und dein erster Offizier öffnet eine Aufgabe für die Funktion.
-Ein Crewmitglied befragt dich auf einer Karte, Runde für Runde, jede Frage mit empfohlener Antwort. Fakten schlägt es selbst nach.
-Drücke **Send answers**, um eine Runde zu senden; die Karte bleibt und zeigt die nächste, sobald sie fertig ist. Wähle jederzeit **Stop and write the spec**.
-Die nächste Karte ist die Spezifikation. **Accept and merge** speichert sie in deinem Repository, führt diese Datei zusammen und legt die Aufgaben in der Reihenfolge der Karte an. **Keep for later** schreibt nichts in dein Repository.
+Manche Aufträge brauchen vor dem ersten Code mehr Schritte: etwas Neues, das mehr als einen Pull Request oder mehr als 5 Codedateien oder 1.000 Zeilen braucht, und jede Änderung an einer Geschäftsregel oder Architekturentscheidung, so klein sie auch ist.
+Für einen solchen Auftrag, etwa „füge eine Anmeldung mit Zustimmung zum Tracking hinzu“, öffnet dein erster Offizier eine Aufgabe für die Funktion, und ein Crewmitglied plant sie.
+
+1. Es liest dein Projekt und bringt eine **Funktionskarte**: was du wolltest, das Endziel, was es gibt und was fehlt, die Warnungen und alles, womit dein Auftrag in Konflikt steht, mit Quelle. Wähle **Approve and start the interview**, **Speichern und zurückstellen** oder **Abandon**.
+2. Es befragt dich, eine Karte pro Thema, jede Frage mit empfohlener Antwort. Fakten schlägt es selbst nach. Drücke **Send answers**, um eine Runde zu senden, oder jederzeit **Stop and write the spec**. Die Befragung folgt Matt Pococks öffentlichem Skill grill-with-docs, der jedes Mal neu gelesen wird.
+3. Es bringt die **Spezifikation**: das Problem, die Lösung, was Menschen damit tun können, wie es aussieht, wie es gebaut und getestet wird und was offen bleibt. Antworte, um sie zu ändern. **Approve the spec** geht weiter.
+4. Es bringt den **Plan**: die Teile, ihre Reihenfolge und welche sorgfältig geprüft werden. Erst **Freigeben und bauen** startet den Code.
+
+Danach wird die Spezifikation in deinem Repository gespeichert. Die Teile kommen ohne Rückfrage auf einen Branch für die Funktion, eine letzte Aufgabe prüft die ganze Funktion, und dein Hauptbranch ändert sich erst, wenn du sie mergst.
 Das Panel **Funktionen** listet jede Funktion mit ihrem Stand: **Interview**, **Spezifikation fertig**, **Wird gebaut** n von m, **Gebaut** oder **Für später aufgehoben**, und markiert die, die auf dich warten. Drücke eine an, um ihre Spezifikation neben ihren Aufgaben zu lesen.
-Sag „befrag mich“, um jeden Auftrag so zu beginnen, oder „bau es einfach“, um das zu überspringen.
+Sag „befrag mich“, um so bei jedem Auftrag zu beginnen, oder „bau es einfach“, um es zu überspringen. Spaßprojekte, Lektionen und dein persönlicher Arbeitsbereich nutzen diese Schritte nie.
 
 ## Recherche {#research}
 

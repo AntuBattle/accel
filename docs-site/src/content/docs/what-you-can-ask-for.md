@@ -43,16 +43,21 @@ A card recommending for or against a change says beside its recommendation how s
 Ask for a prototype or a mock-up, and the card holds a preview you can try and adjust before anything is built.
 To compare, ask for several prototypes side by side, and name the model for each one if you like: "Show me two takes on the sign-up page, one from Claude and one from Codex."
 Any card can take the form you ask for: ask your first mate or a crewmate for a card that moves, responds to your clicks or follows a look you describe, and it builds the whole card that way.
-Your first mate also plans first on its own when an ask is unclear or touches several screens.
+Your first mate also plans first on its own when an ask is unclear, or a look, wording or movement needs choosing.
 
 ## A big feature
 
-Ask for something that takes more than one merge, such as "add sign-in with tracking consent", and your first mate opens one task for the feature.
-A crewmate interviews you on one card, a round of questions at a time, each with its recommended answer. It looks facts up itself.
-Press **Send answers** to send a round; the card stays and shows the next one when it is ready. Choose **Stop and write the spec** at any point.
-The next card is the spec. **Accept and merge** saves it in your repository, merges that file, and files the tasks in the order the card shows. **Keep for later** writes nothing to your repository.
+Some asks take more steps before any code: something new that needs more than one pull request or over 5 code files or 1,000 lines, and any change to a business rule or an architecture choice, however small.
+For such an ask, such as "add sign-in with tracking consent", your first mate opens one task for the feature, and one crewmate plans it.
+
+1. It reads your project and brings a **feature card**: what you asked, the end goal, what exists and what is missing, the warnings, and anything your ask conflicts with, with its source. Choose **Approve and start the interview**, **Save and defer** or **Abandon**.
+2. It interviews you, one card per topic, each question with its recommended answer. It looks facts up itself. Press **Send answers** to send a round, or **Stop and write the spec** at any point. The interview follows Matt Pocock's public grill-with-docs skill, read fresh each time.
+3. It brings the **spec**: the problem, the solution, what people can do with it, how it looks, how it is built and tested, and what is left open. Reply to change it. **Approve the spec** moves on.
+4. It brings the **plan**: the pieces, their order and which get a careful review. Only **Approve and build** starts code.
+
+The spec is then saved in your repository. The pieces join one branch for the feature without asking, a last task checks the whole feature, and your main branch changes only when you merge it.
 The **Features** panel lists each feature with where it stands: **Interview**, **Spec ready**, **Building** n of m, **Built** or **Kept for later**, and marks the ones waiting on you. Press one to read its spec beside its tasks.
-Say "interview me" to start this way for any ask, or "just build it" to skip it.
+Say "interview me" to start this way for any ask, or "just build it" to skip it. Casual projects, lessons and your personal workspace never use these steps.
 
 ## Research
 

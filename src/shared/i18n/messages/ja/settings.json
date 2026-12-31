@@ -2468,7 +2468,7 @@
   "settingsRunbookComputerCleanupName": "コンピューターの片付け",
   "settingsRunbookDeliveryDescription": "乗組員がチェック、修復、マージの準備ができたかをどう判断するか。",
   "settingsRunbookDeliveryName": "届け方の判断",
-  "settingsRunbookFeaturesDescription": "大きな依頼はまず聞き取りから始まり、承認する仕様書と必要なタスクが続きます。",
+  "settingsRunbookFeaturesDescription": "大きな機能は、コードの前に調査、インタビュー、仕様、そしてあなたが承認する計画を経ます。",
   "settingsRunbookFeaturesName": "機能開発",
   "settingsRunbookFeaturesPanel": "機能開発",
   "settingsRunbookFeedbackDescription": "/feedback を Accel の作り手への Issue にし、公開前にあなたが確認します。",

@@ -1,46 +1,50 @@
 <!-- part: spec. Each article with data-file is one file, saved word for word. Use only h1, h2,
-     p, ul, ol, li, strong, code, a, details and summary inside an article. Replace every example. -->
-<p><strong>The login spec is ready: accepting saves it, merges it and starts the work.</strong> All 2 of 2 answers are in its text.</p>
+     p, ul, ol, li, strong, code, a, details and summary inside an article. A prototype goes
+     outside the articles. Replace every example. -->
+<p><strong>The order again spec is ready, and all 2 of 2 answers are in its text.</strong></p>
+<p>Approving it leads to the plan card; nothing is saved or built yet. Interview skill read at commit 558baad of Dec 28.</p>
 
-<article data-file="docs/specs/login.md">
-  <h1>Login with tracking consent</h1>
+<article data-file="docs/specs/order-again.md">
+  <h1>Order again</h1>
   <p>Status: Accepted, 2026-01-15.</p>
   <h2>Problem</h2>
-  <p>Visitors are tracked before they agree to it.</p>
+  <p>Customers who buy the same things each month search for them again.</p>
   <h2>Solution</h2>
-  <p>People sign in as before and choose whether to be tracked.</p>
+  <p>One button on a past order fills the basket with what is still sold.</p>
   <details>
     <summary><h2>User stories</h2></summary>
     <ol>
-      <li>As a visitor, I want to refuse tracking, so that I can still sign in.</li>
+      <li>As a customer, I want to order again, so that I do not search for each item.</li>
     </ol>
   </details>
   <h2>Decisions</h2>
   <ul>
-    <li><strong>Q1.</strong> Passwords stay as they are, because people already manage them.</li>
-    <li><strong>Q2.</strong> Consent comes before the cookie, because the law requires it.</li>
+    <li><strong>Q1.</strong> Today's price applies, because a basket shows today's price.</li>
+    <li><strong>Q2.</strong> Changed prices are named, because customers compare them.</li>
   </ul>
+  <h2>How it looks</h2>
+  <p>An order of 3 items, 1 sold out, gives 2 items in the basket and one line naming the third.</p>
   <details>
     <summary><h2>How it is built</h2></summary>
-    <p>The session keeps the consent answer. No tracking cookie is set without it.</p>
+    <p>The basket service takes a past order and reads each item's stock and price.</p>
   </details>
   <details>
     <summary><h2>How it is tested</h2></summary>
-    <p>A journey signs in after refusing and finds no tracking cookie.</p>
+    <p>A journey orders again with one item sold out and sees the line naming it.</p>
   </details>
-  <h2>Not decided yet</h2>
-  <ul>
-    <li>How long consent lasts. Recommended: one year.</li>
-  </ul>
   <h2>Out of scope</h2>
   <ul>
-    <li>Sign-in through another company's account.</li>
+    <li>Orders that repeat on a schedule.</li>
+  </ul>
+  <h2>Not answered</h2>
+  <ul>
+    <li>None.</li>
   </ul>
 </article>
 
 <details>
   <summary>Also saved: glossary entries</summary>
   <article data-file="GLOSSARY.md" data-append>
-    <p><strong>Visitor</strong>: someone who has not signed in. Avoid: guest, anonymous user.</p>
+    <p><strong>Order again</strong>: filling the basket from a past order. Avoid: reorder, repeat.</p>
   </article>
 </details>

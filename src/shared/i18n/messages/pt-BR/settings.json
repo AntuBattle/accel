@@ -2580,7 +2580,7 @@
   "settingsRunbookComputerCleanupName": "Limpeza do computador",
   "settingsRunbookDeliveryDescription": "Como os tripulantes julgam verificações, reparos e se algo está pronto para o merge.",
   "settingsRunbookDeliveryName": "Critério de entrega",
-  "settingsRunbookFeaturesDescription": "Pedidos grandes começam com uma entrevista, depois vêm uma especificação que você aprova e as tarefas necessárias.",
+  "settingsRunbookFeaturesDescription": "Funcionalidades grandes recebem pesquisa, uma entrevista, uma especificação e um plano que você aprova antes de qualquer código.",
   "settingsRunbookFeaturesName": "Funcionalidades",
   "settingsRunbookFeaturesPanel": "Funcionalidades",
   "settingsRunbookFeedbackDescription": "Transforma /feedback em uma issue para quem faz o Accel, que você revisa antes de ser publicada.",

@@ -11,7 +11,7 @@ In an ambiguous ask, choose a lesson when the words name something to learn, oth
   rigor standard, a plan first, and follow the chosen stack. Otherwise casual (for fun or
   yourself, small, nothing to ship): propose local-only, autonomy true, rigor quick, work
   naming the project and why it is assumed casual; build plain HTML, CSS and JavaScript
-  whose index.html opens with no install or server, not a panel. Plan skipping
-  follows the Common workflows skip rule. If your task has a browser, play-test and photograph a casual web project in your task
+  whose index.html opens with no install or server, not a panel. Whether work
+  needs a plan first follows the Common workflows table of ways. If your task has a browser, play-test and photograph a casual web project in your task
   browser via a local server; when done, emit a note beside the merge card
   with that picture, browser_button Open and browser_page index.html; never wait on it.

@@ -1,0 +1,40 @@
+[
+  {
+    "id": "spec",
+    "title": "Save the order again spec",
+    "short_title": "Save spec",
+    "goal": "Save the articles of spec card spec-order-again as their files, by the features skill, and nothing else.",
+    "kind": "implement",
+    "needs": []
+  },
+  {
+    "id": "build-basket",
+    "title": "Order again for items in stock",
+    "short_title": "Order again",
+    "goal": "A button on a past order fills the basket, as docs/specs/order-again.md says, with its unit and integration tests.",
+    "kind": "implement",
+    "needs": [{ "on": "spec" }]
+  },
+  {
+    "id": "build-sold-out",
+    "title": "Handle sold-out items",
+    "short_title": "Sold out",
+    "goal": "A sold-out item is left out and named, as docs/specs/order-again.md says, with its unit and integration tests.",
+    "kind": "implement",
+    "needs": [{ "on": "build-basket" }],
+    "review": "It changes what a customer pays for."
+  },
+  {
+    "id": "whole",
+    "title": "Check the whole order again feature",
+    "short_title": "Whole check",
+    "goal": "Check the whole feature against docs/specs/order-again.md, by the features skill and the Review loop.",
+    "kind": "implement",
+    "needs": [
+      { "on": "spec", "moment": "merged", "why": "it runs what was merged" },
+      { "on": "build-basket", "moment": "merged", "why": "it runs what was merged" },
+      { "on": "build-sold-out", "moment": "merged", "why": "it runs what was merged" }
+    ],
+    "review": "It covers the whole feature, so it is always careful."
+  }
+]

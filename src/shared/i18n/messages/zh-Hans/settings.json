@@ -2468,7 +2468,7 @@
   "settingsRunbookComputerCleanupName": "电脑清理",
   "settingsRunbookDeliveryDescription": "船员如何判断检查、修复以及是否可以合并。",
   "settingsRunbookDeliveryName": "交付判断",
-  "settingsRunbookFeaturesDescription": "大型需求先进行访谈，然后是由你批准的规格说明和所需任务。",
+  "settingsRunbookFeaturesDescription": "大型功能在写代码之前要经过调研、访谈、规格说明和一份由你批准的计划。",
   "settingsRunbookFeaturesName": "功能开发",
   "settingsRunbookFeaturesPanel": "功能开发",
   "settingsRunbookFeedbackDescription": "把 /feedback 变成发给 Accel 制作者的议题，发布前由你审阅。",
