@@ -34,7 +34,7 @@ A casual project is made for fun or for yourself: the ask names who it is for or
 When the ask does not say, the first mate treats it as casual and writes the reason in the setup card's work text; the captain's submitted settings govern the work afterward.
 For a casual web project it proposes local-only delivery, automatic merging, quick care and plain HTML, CSS and JavaScript opening from index.html without installation or a server.
 A serious project names a framework, engine or build step, hosting or a store, a sign-in or a database, a team or a customer, or a release or a launch, and gets asks-first, standard care and a plan first.
-Plan skipping stays governed by the existing skip rule, and the full project line reaches the crewmate as a constraint.
+Whether work needs a plan first follows the Common workflows table of ways, and the full project line reaches the crewmate as a constraint.
 A casual web project's crewmate play-tests and photographs it in its task browser through a local server, then puts up a note beside its merge card with that picture and `browser_button` Open with `browser_page` index.html, and never waits on that note (`docs/task-browser.md`, "A page from the project").
 
 Each step is one of the task kinds the classifier already speaks (plan, retrieval, research, reproduce, implement, fix), so the document's line for a step, the kind the host records and the tier it routes to agree.

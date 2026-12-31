@@ -101,9 +101,8 @@ A feature with something to see brings a prototype on the card: pictures, a vide
 seconds, or a preview they can use. It stays outside the article. Without something to see,
 How it looks holds worked examples of input and result.
 
-The spec lives in the repository's `docs/specs/<name>.md`; a project that already keeps such
-files (`docs/prd/`, `PRDs/`) keeps its own folder and name style. Write it in the
-repository's language, for anyone who can read the repository: no task keys, no private
+The spec lives at the path your brief names, which the parent task holds as spec_path; write
+its file there and nowhere else. Write it in the repository's language, for anyone who can read the repository: no task keys, no private
 details, no secrets. Glossary entries and decision records follow the formats the skill you
 read links, or the project's own where it has them; each is its own article. Show them, or
 say there are none.
@@ -125,8 +124,8 @@ since the feature card.
 
 Declare the parts as `parts/plan.json` does; the app draws their order and careful ticks:
 
-- `spec`: kind implement, needs nothing. Its goal names the spec card's id and says to save
-  that card's articles as their files, by the features skill, and nothing else.
+- `spec`: kind implement, needs nothing. Its goal names the spec card by the id emit_card
+  returned, the full one, and says to save that card's articles as their files, by the features skill, and nothing else.
 - `build-*`: kind implement, one per vertical piece: a thin path through every layer it
   touches, such as data, services and interface, worth merging alone, with its unit and
   integration tests; never a layer by itself. A change too wide for one piece goes add the
@@ -143,8 +142,9 @@ recommendation or leaving it for a later part, so their approval is of a choice 
 
 ## The spec file task
 
-The spec card your goal names holds the files: read it with tasks, or from the saved file
-where your brief gives one. Each of its articles with a `data-file` is one file: write it at
+The spec card your goal names holds the files: read it with tasks card. A spec file task filed
+from an earlier spec card's own plan instead reads that card, saved whole in the file its brief
+names. Each of its articles with a `data-file` is one file: write it at
 that path, adding nothing, dropping nothing and rewording nothing. An article with
 `data-append` adds its entries to the end of the file that is there. Its elements become
 Markdown one for one: `h1` `#`, `h2` `##`, a `summary`'s heading too, `p` a paragraph, `li` a

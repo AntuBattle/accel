@@ -50,7 +50,7 @@ Tu primer oficial también planifica primero por su cuenta cuando un encargo no 
 Algunos encargos requieren más pasos antes del código: algo nuevo que necesite más de una pull request, o más de 5 archivos de código o 1000 líneas, y cualquier cambio en una regla de negocio o una decisión de arquitectura, por pequeño que sea.
 Para un encargo así, como «añade inicio de sesión con consentimiento de seguimiento», tu primer oficial abre una tarea para la función, y un tripulante la planifica.
 
-1. Lee tu proyecto y trae una **ficha de la función**: lo que pediste, el objetivo final, lo que existe y lo que falta, las advertencias y todo aquello con lo que tu encargo choca, con su fuente. Elige **Approve and start the interview**, **Guardar y aplazar** o **Abandon**.
+1. Lee tu proyecto y trae una **tarjeta de la función**: lo que pediste, el objetivo final, lo que existe y lo que falta, las advertencias y todo aquello con lo que tu encargo choca, con su fuente. Elige **Approve and start the interview**, **Guardar y aplazar** o **Abandon**.
 2. Te entrevista, una tarjeta por tema, cada pregunta con su respuesta recomendada. Los hechos los busca por su cuenta. Pulsa **Send answers** para enviar una ronda, o **Stop and write the spec** en cualquier momento. La entrevista sigue la skill pública grill-with-docs de Matt Pocock, leída de nuevo cada vez.
 3. Trae la **especificación**: el problema, la solución, lo que se podrá hacer con ella, cómo se ve, cómo se construye y se prueba, y lo que queda abierto. Responde para cambiarla. **Approve the spec** pasa al siguiente paso.
 4. Trae el **plan**: las partes, su orden y cuáles reciben una revisión cuidadosa. Solo **Aprobar y construir** empieza el código.

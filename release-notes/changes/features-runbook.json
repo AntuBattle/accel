@@ -9,7 +9,7 @@
       "picture": {
         "dark": "features-runbook-dark.webp",
         "light": "features-runbook-light.webp",
-        "alt": "An interview card asking how long before asking for consent again, with a recommended answer, an own-words choice and a Stop and write the spec button"
+        "alt": "An interview card with two questions, about a sold-out item and a full basket, each with a recommended answer and a Something else choice, above Stop and write the spec and Send answers buttons"
       },
       "docsSite": ["what-you-can-ask-for", "runbooks"],
       "provenance": { "origin": "change" }

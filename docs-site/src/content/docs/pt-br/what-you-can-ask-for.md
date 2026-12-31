@@ -48,7 +48,7 @@ Seu imediato também planeja primeiro por conta própria quando um pedido não e
 ## Uma funcionalidade grande {#a-big-feature}
 
 Alguns pedidos passam por mais etapas antes do código: algo novo que precise de mais de um pull request, ou de mais de 5 arquivos de código ou 1.000 linhas, e qualquer mudança em uma regra de negócio ou escolha de arquitetura, por menor que seja.
-Para um pedido assim, como "adicione login com consentimento de rastreamento", seu imediato abre uma tarefa para a funcionalidade, e um tripulante a planeja.
+Para um pedido assim, como “adicione login com consentimento de rastreamento”, seu imediato abre uma tarefa para a funcionalidade, e um tripulante a planeja.
 
 1. Ele lê seu projeto e traz um **cartão da funcionalidade**: o que você pediu, o objetivo final, o que existe e o que falta, os avisos e tudo com que seu pedido entra em conflito, com a fonte. Escolha **Approve and start the interview**, **Salvar e adiar** ou **Abandon**.
 2. Ele entrevista você, um cartão por assunto, cada pergunta com a resposta recomendada. Os fatos ele mesmo procura. Pressione **Send answers** para enviar uma rodada, ou **Stop and write the spec** a qualquer momento. A entrevista segue a skill pública grill-with-docs de Matt Pocock, lida de novo a cada vez.
@@ -57,7 +57,7 @@ Para um pedido assim, como "adicione login com consentimento de rastreamento", s
 
 Depois a especificação é salva no seu repositório. As partes entram em um branch da funcionalidade sem perguntar, uma última tarefa confere a funcionalidade inteira, e seu branch principal só muda quando você faz o merge.
 O painel **Funcionalidades** lista cada funcionalidade e em que ponto ela está: **Entrevista**, **Especificação pronta**, **Construindo** n de m, **Construída** ou **Guardada para depois**, e marca as que aguardam você. Pressione uma para ler a especificação ao lado das tarefas.
-Diga "me entreviste" para começar assim em qualquer pedido, ou "só construa" para pular. Projetos por diversão, lições e seu espaço de trabalho pessoal nunca usam essas etapas.
+Diga “me entreviste” para começar assim em qualquer pedido, ou “só construa” para pular. Projetos por diversão, lições e seu espaço de trabalho pessoal nunca usam essas etapas.
 
 ## Pesquisa {#research}
 

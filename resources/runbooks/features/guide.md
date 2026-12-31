@@ -31,7 +31,8 @@ When it reports the feature abandoned, drop the planner and the parent.
   gets the whole feature in one merge that waits for the captain. Use "together-ask" when the
   captain asked to approve each piece. A refusal says why; where the feature cannot have one
   branch, such as one spanning two projects, start without feature_branch, and each merge asks.
-- Save and defer: file nothing. When the captain asks for it, start_plan as above.
+- Save and defer: not a saved build, so file none. The plan is saved and nothing is filed. When
+  the captain asks for it, start_plan as above.
 - Abandon: drop the parent.
 
 ## While it is built
