@@ -88,13 +88,20 @@ The minor stays where it is until the next major: major 10 keeps 10.1, the last 
 The published file and the phone's generated file carry the version, so they change it only with a major too.
 
 A computer that runs work is answered every request only on the home's own major (`PROTOCOL_MAJORS_BEHIND`, 0), because the home updates it over the connection from the same release.
-A view - a phone, or a computer with Infinitary open that controls the home - updates on its own schedule, a phone through TestFlight or App Review, so it is answered every request from the home's view floor (`VIEW_FLOOR`, `src/shared/protocolVersion.ts`) up to the home's major.
+A view - a phone,
+or a computer with Infinitary open that controls the home - updates on its own schedule,
+a phone through TestFlight or App Review,
+so it is answered every request from the home's view floor (`VIEW_FLOOR`,
+`src/shared/protocolVersion.ts`) up to the home's major.
 A newer view says its own floor in its hello (`viewFloor`), and is answered every request on an older home whose major that floor reaches.
 A computer viewing from before the floor says none and reads closed lists strictly, so it is answered as a computer that runs work is; a phone from before it reads those lists as text and is measured against the floor all the same.
 A client outside its window is answered its reads (`effect: "read"`) and sent every push, and each change (`effect: "change"`) is refused, as the result's error, until the older side is updated.
 A view outside its window is still answered the few changes `READ_ONLY_ASKS` lists (`src/shared/contractFeatures.ts`), each in a shape no major changes: a plain-text message to the first mate, `inf:converse` with one string, so the captain keeps talking to the first mate across a version split (`messages-while-reading`).
 The home's own update is the other: `inf:home-update:install` and `inf:home-update:later`, beside the read `inf:home-update:status`, keep their names and shapes on every major, so a view can end the split it is on (`home-update`, `src/shared/homeUpdate.ts`).
-`inf:home-update:check` passes too, since it changes nothing there but what the home last read, and so does `inf:devices:app-follow`, an older app's own word on whether it can catch up by itself (`home-update-check`).
+`inf:home-update:check` passes too,
+since it changes nothing there but what the home last read,
+and so does `inf:devices:app-follow`,
+an older app's own word on whether it can catch up by itself (`home-update-check`).
 A view keeps its message box on while reading only from a home that lists that change or speaks a newer major (`homeHearsWhileReading`), and sends it words alone.
 A client on an answered major keeps everything it knows whatever its minor, because a minor only adds.
 
@@ -181,7 +188,13 @@ They also carry an optional `continues`, a crewmate's declaration that the capta
 They also carry an optional `answering`, the author's declaration that the card answers the captain's message it is about, and a card in the snapshot carries an optional `asked`, when that message was sent and its words, which the home reads from the saved message and a view draws as the "You asked" line; an older view ignores both.
 Its optional `kind`, `choice`, `key` and `through` say when the work came from a click, an automation or another task instead (added before major 14 as `card-origin-line`).
 A card in the snapshot may carry an optional `answeredBy`, "firstmate" on every host card the first mate answers (`docs/card-threads.md`, "Who answers a card"), which a view reads as taking a reply that the first mate answers; an older view draws no reply row on it, as before.
-A card action's effect may be `request_write`: a crewmate's ask to send a write it kept where its project lives, which only the captain's click, or their spoken yes on a call (`docs/live-voice.md`, "Buttons held for the click"), sends (`docs/forge.md`, "A write that asks").
+A card action's effect may be `request_write`:
+a crewmate's ask to send a write it kept where its project lives,
+which only the captain's click,
+or their spoken yes on a call (`docs/live-voice.md`,
+"Buttons held for the click"),
+sends (`docs/forge.md`,
+"A write that asks").
 The setup card's Start / Add project and Not now carry the host ops `add-project` and `decline-project` (`docs/fleet.md`, "Asking the first mate to add a project"), and the project-change card's Apply change and Not now carry `apply-project-change` and `decline-project-change`.
 A setting's card carries `change-setting`,
 whose argument names the card,
@@ -321,7 +334,13 @@ A `device_update` event may carry `copy` and `run`, a computer's `otherVersion` 
 ### Calls
 
 A call's pushes (`inf:call:live`) go only to the window or phone that started it (`docs/live-voice.md`, "A call").
-A listener whose connection lists `call-turns` also hears `turn`, each exchange of the call whole each time it changes, and an optional `reply` on each `audio` push, the reply the turn holding the voice's words names (`callTurnSchema`, `src/shared/liveVoice.ts`; `docs/live-voice.md`, "Turns").
+A listener whose connection lists `call-turns` also hears `turn`,
+each exchange of the call whole each time it changes,
+and an optional `reply` on each `audio` push,
+the reply the turn holding the voice's words names (`callTurnSchema`,
+`src/shared/liveVoice.ts`;
+`docs/live-voice.md`,
+"Turns").
 One that does not list it hears exactly the kinds and fields it heard before, `words` included, since its strict reader drops a push with a kind or field it does not know.
 A spoken message's `user_turn` event, its last round and its conversation round carry an optional `callTurn`, the key of the turn it was spoken in, which an older side ignores.
 

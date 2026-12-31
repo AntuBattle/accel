@@ -74,7 +74,13 @@ The data is `DecisionRecord` (`src/shared/provenance.ts`, zod schema):
 | `served.steers` | captain words steered into the running turn, located the same way |
 | `disposition` | `outcome` (`clean` / `failed` / `interrupted`, a first mate turn the captain interrupted / `unreported`), the redacted error, what happened to the inbox rows (`acked` / `released` / `reassigned` / `none`), the asks and where they attached, Pi tool call ids (the exact join to arguments and results in the session), card ids emitted, tasks touched, and for a triage the verdict, the `supervision_outcomes` row id and the first mate's lane row an escalation handed off (the id the consuming first mate decision lists on its wake segment) |
 
-A Pi session keeps, with its prompt, the live messages the prompt was appended to, and fingerprints them when its owner reads its served state (`ServedPrefix`, `src/core/pi/servedPrefix.ts`), through the digest a Claude-served seat uses (`PrefixDigest`, section 4).
+A Pi session keeps,
+with its prompt,
+the live messages the prompt was appended to,
+and fingerprints them when its owner reads its served state (`ServedPrefix`,
+`src/core/pi/servedPrefix.ts`),
+through the digest a Claude-served seat uses (`PrefixDigest`,
+section 4).
 Nothing is serialized while Pi serves the prompt: the digest reads the messages ahead, one per turn of the event loop, while the model answers, so the read hashes only what is left.
 The failed-turn thinking strip is the one change made to a message in place after it is served, so it lets go of the digest whenever it changes anything.
 
@@ -107,7 +113,15 @@ The card-derived captain-contact path (`card_resolved` plus the card's declared 
 **The stamp is the role's; the backend only writes it.**
 A rolling session's spec may carry a `ContractStamp` - `{version, promptSha, toolsSha, tools?, build?}` on `shape.record.stamp` (`src/core/session/session.ts`).
 The seat preset sets one (`firstmateContractStamp` in `src/core/orchestrator/seat.ts`: `FIRSTMATE_CONTRACT_VERSION`, the served system prompt's sha, the tool surface's sha, and `tools`, each tool's own sha), so a Claude-served seat starts over when an update reworded, added or removed a tool (`docs/claude-client.md`).
-The crewmate preset sets one too (`crewmateContractStamp` in `src/core/orchestrator/crewSession.ts`: the version `crewmate`, the sha of the prompt exactly as served, the tool surface's sha, `tools`, each tool's own sha, and `build`, the app builds that wrote them when known), so a Claude crewmate's conversation starts over when an upgrade changed what it was started under (`docs/claude-client.md`).
+The crewmate preset sets one too (`crewmateContractStamp` in `src/core/orchestrator/crewSession.ts`:
+the version `crewmate`,
+the sha of the prompt exactly as served,
+the tool surface's sha,
+`tools`,
+each tool's own sha,
+and `build`,
+the app builds that wrote them when known),
+so a Claude crewmate's conversation starts over when an upgrade changed what it was started under (`docs/claude-client.md`).
 The backend adds `instructions_sha` when captain-served instructions are on the session (`docs/sequences.md`) and writes the stamp in its own dialect, again whenever any field changes, never when it is the session's newest one already:
 
 - **Pi**: an `fm-contract` custom entry in the session JSONL, `{version, prompt_sha, instructions_sha?, tools_sha}` (`recordContract`, `src/core/pi/rollingSession.ts`).
@@ -115,12 +129,21 @@ The backend adds `instructions_sha` when captain-served instructions are on the 
 - **Claude**: a `contract` line in the record's sidecar, the same fields (below).
 
 A Pi crewmate's session writes no `fm-contract` entry: Pi serves the current prompt on every request, so nothing compares it.
-A Claude-served seat's and a Claude crewmate's sidecar hold their `contract` lines, with `tool_shas`, beside their `served` ones, and a Claude crewmate's also name its `build`; Pi's `fm-contract` entry names neither, since Pi serves each tool's current description on every request.
+A Claude-served seat's and a Claude crewmate's sidecar hold their `contract` lines,
+with `tool_shas`,
+beside their `served` ones,
+and a Claude crewmate's also name its `build`;
+Pi's `fm-contract` entry names neither,
+since Pi serves each tool's current description on every request.
 
 A Claude-served session has no Pi JSONL.
 Its record is the app's copy of the client's own transcript in the spec's record dir - the seat's `userData/firstmate/claude/<sessionId>.jsonl`, a crewmate's `crewmates/<taskId>/sessions/<sessionId>.jsonl` (`SessionRecordStore`, `src/core/storage/sessionRecordStore.ts`; copied at each idle boundary, reattach and client exit, and on each host tick while the client is attached) - and beside it a sidecar, `<sessionId>.served.jsonl`, one JSON line per stamp:
 
-- `{kind: "contract", at, version, prompt_sha, instructions_sha?, tools_sha, tool_shas?, build?}` - written at attach and at each instructions change, only when it differs from the session's newest one (the `fm-contract` entry's job); `tool_shas` when the stamp names each tool's sha, and `build` when it names the app builds, so a conversation that starts over says whether the app was updated (`docs/claude-client.md`).
+- `{kind: "contract", at, version, prompt_sha, instructions_sha?, tools_sha, tool_shas?, build?}` - written at attach and at each instructions change,
+  only when it differs from the session's newest one (the `fm-contract` entry's job);
+  `tool_shas` when the stamp names each tool's sha,
+  and `build` when it names the app builds,
+  so a conversation that starts over says whether the app was updated (`docs/claude-client.md`).
 - `{kind: "served", at, prompt: {textSha256, uuid} | null, steers: [{textSha256, uuid}]}` - written as each prompt settles, with the uuid the client acknowledged each message by.
   The client's transcript records the prompt as its own entry under that uuid and a steer folded into a running turn as an `attachment` (`queued_command`) whose `source_uuid` is that uuid, so a reader joins the two whenever the copy holds them.
 - `{kind: "cut", at, from, lines}` - written once,

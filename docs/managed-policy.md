@@ -59,7 +59,11 @@ A Mac profile's own `Payload…` keys belong to the profile and are not listed.
 The one key `_manualProfile`, which macOS adds to the managed preferences of a profile installed by hand, is not listed for a Mac profile either, while any other key that starts with an underscore is.
 
 This page covers reading, reporting and showing the policy; a part that a key turns off says on its own page how it reads the effective policy below.
-Diagnostics and the usage report leave only from the computer that keeps the first mate, so `disableDiagnostics`, and `disableUsageConnection` follow that computer's own policy alone, as does `disableSecretsWithoutAsking`, since Secrets decides every use there.
+Diagnostics and the usage report leave only from the computer that keeps the first mate,
+so `disableDiagnostics`,
+and `disableUsageConnection` follow that computer's own policy alone,
+as does `disableSecretsWithoutAsking`,
+since Secrets decides every use there.
 
 ## Sources
 
@@ -122,37 +126,78 @@ A profile value of a type JSON cannot hold, such as a date or data, makes that p
 The registry is read with Windows' own `reg.exe` in `C:\Windows\System32` in its 64-bit view; only on a PC with Windows installed elsewhere is it found through `SystemRoot`.
 `reg` answers a missing key and a refused one with the same exit code, in the system's language, so it first lists the key's parent `SOFTWARE\Policies`: a hive whose Policies does not list the key has no source, at the cost of one `reg` a hive on a PC with no policy.
 Where `reg` cannot list Policies or read a listed key - an organization can block registry tools, `reg` among them, for every account - Windows PowerShell from `C:\Windows\System32` reads every hive `reg` could not answer, in one start, through its registry provider's cmdlets, which that block leaves open; a key neither can read is unreadable.
-The script calls only cmdlets and type checks, so it runs in Constrained Language Mode, where AppLocker or WDAC script rules put PowerShell, and it starts without the .NET profiler variables and with its module path pinned to Windows' own modules folder, as every Windows PowerShell the app runs its own scripts in is (`docs/windows.md`, "Windows PowerShell"), since a standard user can set either.
+The script calls only cmdlets and type checks,
+so it runs in Constrained Language Mode,
+where AppLocker or WDAC script rules put PowerShell,
+and it starts without the .NET profiler variables and with its module path pinned to Windows' own modules folder,
+as every Windows PowerShell the app runs its own scripts in is (`docs/windows.md`,
+"Windows PowerShell"),
+since a standard user can set either.
 Once `reg` has refused, later reads go to PowerShell alone.
 A `reg` that could not start counts as refused, but one stopped at its 10-second time limit has not refused: that read goes to PowerShell, and the next asks `reg` again (outside issue #2124).
 A hive with no `SOFTWARE\Policies` key has no source; `reg` cannot list it, so PowerShell answers that, and any other error it meets stays unreadable.
 Every program runs with the environment `hostEnv()` gives, and every source is read side by side.
 
-An unreadable source says why (`problem`, `src/shared/managedPolicy.ts`): `no-answer` when every program asked for it was stopped at its 10-second limit (`reg` and Windows PowerShell for a registry key, `plutil` for a profile), `refused` when a program refused or could not start or a file or folder may not be opened, and `not-policy` when it is not JSON, a known key holds a value of the wrong kind or a list is past its caps, with the first key at fault where there is one (`problemKey`).
+An unreadable source says why (`problem`,
+`src/shared/managedPolicy.ts`):
+`no-answer` when every program asked for it was stopped at its 10-second limit (`reg` and Windows PowerShell for a registry key,
+`plutil` for a profile),
+`refused` when a program refused or could not start or a file or folder may not be opened,
+and `not-policy` when it is not JSON,
+a known key holds a value of the wrong kind or a list is past its caps,
+with the first key at fault where there is one (`problemKey`).
 A profile `plutil` opens but cannot convert is `not-policy`.
 The owner stamps each unreadable source with when it turned unreadable (`unreadableSince`), kept across reads while it stays unreadable; the stamp lives in memory, so it restarts with the app.
 An older computer's source carries none of these, and an older side reads a newer one's as before (`src/shared/contract-changes/policy-read-reason.md`).
 
 Each computer keeps `logs/policy-changes.jsonl` in its data folder, newest 1,000 lines, never sent (`src/core/policy/policyChangeRecord.ts`, `docs/sharing.md`, "What the app reads and never sends").
-It gets one line each time a source's state or reason changes, and one for each source the first read of a run finds: when, the source's location and kind, from and to (`start`, `absent`, `read`, `held` or `unreadable`), the reason, and each program the read started, with its outcome and milliseconds.
+It gets one line each time a source's state or reason changes,
+and one for each source the first read of a run finds:
+when,
+the source's location and kind,
+from and to (`start`,
+`absent`,
+`read`,
+`held` or `unreadable`),
+the reason,
+and each program the read started,
+with its outcome and milliseconds.
 It holds no policy value.
-Only the owner that keeps the data folder's policy address copies writes it, so each data folder has one writer, on the home and on every computer that runs work; an owner that only loads them, such as an update command's, writes nothing.
+Only the owner that keeps the data folder's policy address copies writes it,
+so each data folder has one writer,
+on the home and on every computer that runs work;
+an owner that only loads them,
+such as an update command's,
+writes nothing.
 
 On Windows, `C:\ProgramData\Infinitary` is always read; when `ProgramData` names another folder, that folder's `Infinitary` is read beside it, so a changed environment can only add a source.
 `C:\ProgramData` lets every account make a folder in it, and the account that makes a folder owns it and can delete what is put there, so the administrator creates `Infinitary` and its `managed-policy.d` themselves, with standard users allowed only to read.
 
 ### When a read gets no answer
 
-A registry key or a Mac profile whose read gets no answer (`no-answer`) keeps the reading its last answered read gave, for 60 seconds from the end of the first read that got none (`POLICY_HOLD_MS`, `ManagedPolicyOwner`, `src/core/policy/managedPolicy.ts`; outside issue #2124).
+A registry key or a Mac profile whose read gets no answer (`no-answer`) keeps the reading its last answered read gave,
+for 60 seconds from the end of the first read that got none (`POLICY_HOLD_MS`,
+`ManagedPolicyOwner`,
+`src/core/policy/managedPolicy.ts`;
+outside issue #2124).
 A last reading of no source counts too: a hive or profile that held no policy holds none, so a computer nobody manages stays unmanaged through a short spell.
-A held source applies that reading's values and says since when its reads have gone unanswered (`notAnsweringSince`) and until when the reading applies (`heldUntil`); a place that held no source shows nothing.
+A held source applies that reading's values and says since when its reads have gone unanswered (`notAnsweringSince`) and until when the reading applies (`heldUntil`);
+a place that held no source shows nothing.
 At 60 seconds a timer makes the source unreadable at once, without waiting for a read; a later read with no answer keeps it unreadable.
 Any answer ends the hold: a reading applies at once, and a refusal or a value that is not a policy makes the source unreadable at that read.
-The reading is held in memory only, never on disk, so the first read after the app starts that gets no answer makes the source unreadable, as does a read with no answer at a source that was already unreadable.
+The reading is held in memory only,
+never on disk,
+so the first read after the app starts that gets no answer makes the source unreadable,
+as does a read with no answer at a source that was already unreadable.
 Policy files, and every source on Linux, are read with no time limit, so they never go unanswered and never hold.
 The hold lives in the owner, not in `readRegistryKey`, which an installed browser's own policy read shares.
 An older side reads a held source as a read source with the same values (`src/shared/contract-changes/policy-read-hold.md`).
-`src/core/policy/policyReadHold.bounded.test.ts` checks the rule on the real owner and reader with a stand-in clock, `reg` and Windows PowerShell, over every run of up to four reads, each an answer, no answer, a refusal or a value that is not a policy.
+`src/core/policy/policyReadHold.bounded.test.ts` checks the rule on the real owner and reader with a stand-in clock,
+`reg` and Windows PowerShell,
+over every run of up to four reads,
+each an answer,
+no answer,
+a refusal or a value that is not a policy.
 
 ## The strictest value wins
 
@@ -240,7 +285,14 @@ How much the crew does without a person's yes is one of three modes, least stric
 | `ask` | Ask first | Runs only on the captain's yes on a consent card naming that exact call, once |
 
 The action gate applies the mode to every crewmate call and every command the first mate runs itself, on every model (`docs/action-gate.md`); reads and edits inside the working copy run in every mode.
-The one consent check applies it to each outside write a crewmate asks through an integration or `github_write`: its reads run, and under Ask first each change or send asks once, on Only this time, whatever yes is kept, except a shipping task's write to its own project, which goes in every mode with no card and no review (`docs/integrations.md`, "The crew's mode").
+The one consent check applies it to each outside write a crewmate asks through an integration or `github_write`:
+its reads run,
+and under Ask first each change or send asks once,
+on Only this time,
+whatever yes is kept,
+except a shipping task's write to its own project,
+which goes in every mode with no card and no review (`docs/integrations.md`,
+"The crew's mode").
 
 Everyone gets the Crew actions setting in Settings > General, Full access by default, saved on the first mate's computer (`crew-approval-mode`).
 The crew runs in the person's pick when the policy allows it, and otherwise in the nearest allowed mode stricter than it, or, when none is stricter, the nearest less strict one (`crewApprovalMode`).
@@ -277,7 +329,9 @@ The phone door and `infinitary link` stay while any network kind is allowed, sin
 While no network kind is allowed, `infinitary link` refuses before asking and prints the kinds the organization still allows, as Settings names them (`remotePolicyLine`).
 The home announces itself on the local network for the paired devices the list still lets in over the network, and looks for computers nearby only while `work-computers` is allowed.
 A device's Can control and Can take work switches of a closed kind read off, fixed with the reason `policy`, and Settings → Devices names the allowed kinds and offers only their ways to pair.
-The first launch offers only the choices of where the first mate lives that the allowed kinds leave open, with the organization's line in place of the rest (`docs/first-launch.md`, "What a fresh install shows").
+The first launch offers only the choices of where the first mate lives that the allowed kinds leave open,
+with the organization's line in place of the rest (`docs/first-launch.md`,
+"What a fresh install shows").
 When the policy changes while the app runs, each connection of a kind no longer allowed closes at once, the work held for that kind is cancelled (`remoteAccessSignal`), and listening follows.
 A computer that runs work reads its own kind from its grant (`workKindsOf`, `src/core/helper/homePlace.ts`), so its run waits while that kind is closed, and before it joins reads the kind from the link's own address (`linkWorkKinds`), refusing a link whose kind is closed before it dials.
 Refusals on the command line name the kinds the organization allows, as Settings → Devices does (`remotePolicyLine`, `src/shared/remoteAccessWords.ts`).
@@ -332,7 +386,9 @@ Diagnostics and the reporting connection leave from the computer that keeps them
 ## A session's own computer
 
 One function gives every crew session its approval mode and runbooks: what the home sent, held to the policy of the computer that runs the session, the strictest winning (`sessionPolicy`, `src/core/policy/sessionPolicy.ts`).
-The home calls it with the task's policy as it opens a session (`crewSessions.ts`), and a computer that runs work calls it with its own policy at each open, and for the mode at each prompt (`sessionHostOpen.ts`).
+The home calls it with the task's policy as it opens a session (`crewSessions.ts`),
+and a computer that runs work calls it with its own policy at each open,
+and for the mode at each prompt (`sessionHostOpen.ts`).
 
 - The mode is the least strict one at least as strict as the home's that the computer's own policy allows, or `ask` when none is; the review rules are both sides' together, and Automatic review leaves when they are past their caps.
   A home that sends no approval, as an older home does, or as any home sends Full access, gets the computer's own policy that way, never Full access the policy does not allow.
@@ -379,7 +435,19 @@ A refused order carries `refusal` in its `result` frame beside its words (`local
 The home reads it as `LocalYesRefusal`:
 
 - a task's start on that computer goes back in line with the refusal's words, so its row reads Waiting for a yes on that computer, and starts again on a later sweep (`starts.ts`);
-- after Not now, Automatic placement leaves that computer out for that task while this run lasts (`AutomaticPlacement.refusedThere`), and its choice of that computer is cleared with the computer its record names (`clearPlacement`), so the next start compares the other computers and may start on one (`docs/helper.md`, "Automatic starts"); a task named for that computer instead goes back to the backlog, on request, and its row reads Not now with This task waits in the backlog until you start it (`localYesHeldOn`), so nothing asks that person again until the captain's Start (`StartReturn` `retry` with `backlog`); a Start while that Not now still stands meets it unasked, so the task stays in line, reading Waiting for a yes, and starts again at each sweep until the Not now ends and the person is asked (`Starts.heldAfterNotNow`);
+- after Not now,
+  Automatic placement leaves that computer out for that task while this run lasts (`AutomaticPlacement.refusedThere`),
+  and its choice of that computer is cleared with the computer its record names (`clearPlacement`),
+  so the next start compares the other computers and may start on one (`docs/helper.md`,
+  "Automatic starts");
+  a task named for that computer instead goes back to the backlog,
+  on request,
+  and its row reads Not now with This task waits in the backlog until you start it (`localYesHeldOn`),
+  so nothing asks that person again until the captain's Start (`StartReturn` `retry` with `backlog`);
+  a Start while that Not now still stands meets it unasked,
+  so the task stays in line,
+  reading Waiting for a yes,
+  and starts again at each sweep until the Not now ends and the person is asked (`Starts.heldAfterNotNow`);
 - a conversation that waits to open holds its lane with the words, as an open that was not accepted does, and opens on a later pass.
 - a running task whose turn that computer refuses - its yes ran out or was ended, or its policy began asking mid-task - stays open: its words go back to its lane unspent, its lane holds them (`LaneHold` `local-yes`), its timeline says Waiting for a yes on that computer once per change, and the lane's next sweep gives them again (`crewTurns.ts`, `CrewFacts.waitForYes`); after Not now, the host moves the task to the backlog with that line instead, its words wait there whatever sweeps, wakes or steers it, since only a Start releases that hold (`CrewFacts.startedAfterYesWait`), and the captain's Start gives them again, which asks the person there again (`TaskStarts.setQueued`, `HostOps.startFromBacklog`); a Start while that Not now still stands meets it unasked, so the words stay out of the backlog and go again at each sweep until it ends and the person is asked, and a Not now said to that ask holds them in the backlog again.
 
@@ -387,8 +455,19 @@ Only the person at that computer answers:
 
 - a sheet in Infinitary's window there, over everything, naming the device, what it asks and for how long, with Not now focused first and Allow a Tab away (`LocalYesSheet`); the home's own asks come over `inf:local-yes` and `inf:local-yes:get`, answered with `inf:local-yes:answer` and ended with `inf:local-yes:end`, which only this computer's own window asks (`reach: "home"`), a command never reaches (`PERSON_HERE_CHANNELS`) and the local door refuses to a program the crew started (`crewAtDoor`); a computer that runs work for another first mate shows that run's asks too, read from its file and answered through its door (`WorkLocalYes`, `src/main/localYesWork.ts`);
 - a system notification with Allow and Not now, posted by the process that keeps the yes and answered there (`localYesNotices`): Electron's on macOS and Windows, `notify-send --action` on a Linux desktop;
-- at the first mate’s computer, `infinitary allow [name]` in a terminal as the account running Infinitary, even when no window is open: the local door answers only while policy requires approval, and the command names the controlling device when more than one is waiting;
-- on a computer that runs work, `work allow [name]`, `work allow --update [name]` for an update, and `work end [name]`, which answer through the running work's loopback door (`LocalYesDoorServer`, `src/core/policy/localYesDoor.ts`), and `work status`, which names each ask waiting and each yes standing.
+- at the first mate’s computer,
+  `infinitary allow [name]` in a terminal as the account running Infinitary,
+  even when no window is open:
+  the local door answers only while policy requires approval,
+  and the command names the controlling device when more than one is waiting;
+- on a computer that runs work,
+  `work allow [name]`,
+  `work allow --update [name]` for an update,
+  and `work end [name]`,
+  which answer through the running work's loopback door (`LocalYesDoorServer`,
+  `src/core/policy/localYesDoor.ts`),
+  and `work status`,
+  which names each ask waiting and each yes standing.
 
 The door listens on a loopback port of its own and writes its port and a random key to `local-yes-door.json`, readable by this account alone, and like `accel-axi`'s (`docs/axi-commands.md`, "Never the crew's") it refuses a program the run started, directly or through programs it started, one in a crewmate shell's process group while its task is open, even once the run no longer counts it as its own (`ShellGroups`), and one whose caller it could not read.
 
@@ -403,7 +482,9 @@ Removing a saved reporting connection is never refused, since it only stops send
 These three keys hold crew sessions, read at each session's open from the task's policy, so a key turned on or off applies at that task's next open.
 A conversation already open keeps what it read until it opens again.
 
-- `disablePersonalResources`: `crewSessions.ts` opens every crew session without personal resources, and a computer that runs work reads neither the home's kept copy nor its own home folder when its own policy sets the key (`sessionHostOpen.ts`).
+- `disablePersonalResources`:
+  `crewSessions.ts` opens every crew session without personal resources,
+  and a computer that runs work reads neither the home's kept copy nor its own home folder when its own policy sets the key (`sessionHostOpen.ts`).
   `PersonalSync` sends a computer nothing while the key holds for it.
   It waits for this contact's policy report from a computer that lists `managed-policy` (`SaidPolicies.reportedInContact`), and that report sends the set it held back.
   A computer whose own policy sets the key refuses `inf:session:personal`.
@@ -414,8 +495,15 @@ A conversation already open keeps what it read until it opens again.
 - `disableClaudePluginSkills`: `personalPluginSource` serves no plugin, so `personalSet` sends no plugin files and no session reads a kept plugin.
   A computer too old to leave plugin skills out is asked for no personal resources at all (`askedSpec`).
 - `disableRepositorySkills`: the crew session's spec carries `noRepositorySkills`, and `projectResources.ts` lists no skill from the working copy for Claude's staged project skills, Pi's loader, Antigravity's instructions and the name precedence beside personal skills.
-  No runbook from a project's own folder serves (`crewServing`), the computer that runs the session holds one the home sent off (`sessionPolicy`), Settings → Runbooks shows each such row Off with why, and its switch refuses to turn one on.
-  No panel from a project's own folder, nor one a project runbook lists, draws (`ProjectPanels.serving`, `ProjectRunbooks.panelEntries`), and Settings → Panels says why under From your projects and shows no switch.
+  No runbook from a project's own folder serves (`crewServing`),
+  the computer that runs the session holds one the home sent off (`sessionPolicy`),
+  Settings → Runbooks shows each such row Off with why,
+  and its switch refuses to turn one on.
+  No panel from a project's own folder,
+  nor one a project runbook lists,
+  draws (`ProjectPanels.serving`,
+  `ProjectRunbooks.panelEntries`),
+  and Settings → Panels says why under From your projects and shows no switch.
   The working copy's instruction file still loads, the runbook skills the app serves still do, and the crewmate's prompt says that the policy keeps project skills out instead of naming them.
   The personal workspace's seeded skills are the app's, so a task there keeps them.
   A computer whose version cannot leave project skills out takes no turn: the task waits, open, for its update and carries on by itself once it lists `policy-skill-switches` (`docs/helper.md`, "Waiting for its update").
@@ -428,7 +516,13 @@ A computer that says its policy from an earlier version names none of these keys
 `updateChannel` locks the channel of the computer whose copy updates, read from that computer's own policy (`lockedChannel`, `src/core/update/channelLock.ts`); the person's saved choice stays saved for when no policy locks it.
 
 - A direct Mac copy, a Windows PC and a Linux copy read only the locked channel's releases, and the Update channel row in Settings > General shows its value and sources in place of Stable and Alpha.
-  On a window that controls a first mate's computer whose update it leads (`home-update-check`), that row is about the first mate's computer instead: it shows that computer's channel, and where a policy locks it there, says it is set at that computer (`HomeChannelRow`, `docs/view.md`, "Updating the first mate's computer").
+  On a window that controls a first mate's computer whose update it leads (`home-update-check`),
+  that row is about the first mate's computer instead:
+  it shows that computer's channel,
+  and where a policy locks it there,
+  says it is set at that computer (`HomeChannelRow`,
+  `docs/view.md`,
+  "Updating the first mate's computer").
   Changing the channel, from Settings or the first mate's settings actions, is refused with `PolicyLocked`.
   A copy on an alpha locked to Stable is offered nothing older: it waits for the next stable newer than itself.
   A lock that changes lets go of what the last channel found, as a person's change would, unless an update is already being installed.
@@ -506,8 +600,16 @@ Settings > General shows a Set by your organization section only on a computer s
 While `disableBrowser` is on too, the Built-in browser engine row says the crew opens no browser at all, since that key wins, so it never offers an installed Chrome or Edge beside a Task browsers row that reads Off.
 The A yes on this computer row says a yes is required, and while a yes stands, a Yeses given on this computer row lists each with when it ends, beside End every yes.
 An unreadable source, a source with unknown keys, a source with unknown list items and a source with unknown choices each get a row naming the source.
-The Policy that could not be read row also says why - no answer within 10 seconds, a refusal, or not a policy the app can read, naming the key at fault - and since when, for a source whose computer says so.
-While a source's reads get no answer and its last reading still applies, a Policy not answering row names the source, says its computer gave no answer within 10 seconds, since when, and until when the last reading applies.
+The Policy that could not be read row also says why - no answer within 10 seconds,
+a refusal,
+or not a policy the app can read,
+naming the key at fault - and since when,
+for a source whose computer says so.
+While a source's reads get no answer and its last reading still applies,
+a Policy not answering row names the source,
+says its computer gave no answer within 10 seconds,
+since when,
+and until when the last reading applies.
 Where the organization's managed Claude Code settings name a collector the app can send to, the section shows on that computer too, with a row naming its host as where usage and error reports go (`usage.reporting`'s `managed`; `docs/usage-report.md`, "Errors, the heartbeat and kept batches").
 Each policy address gets a row naming the address, the serial of the last copy accepted and when it last answered, marked Applied or Unreadable, and while it is unreadable, why.
 The rows have no switch; nothing a person does in the app changes them.

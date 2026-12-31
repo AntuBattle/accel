@@ -213,7 +213,11 @@ A stamp left in the last commit by a task that is still open but idle holds noth
 A panel no task holds goes to the turn that is ending, else to the one live task, else to the one live task whose turn is underway (activity `running` or `starting`); with several underway it waits unstamped for a turn's end.
 A folder that is not a panel yet and that no live task's tool wrote goes with whichever turn commits first.
 The stamp writes a whole new manifest and renames it over the old one, and a live task's reconcile reads what changed and stamps in the write queue below, so neither a reader nor the turn's `git add` ever takes the manifest empty or partial.
-The other reads of what changed - the lint and place tools, and a reconcile with no live task - can run while the host commits a turn, so they never take git's index lock, which the turn's `git add` and `git commit` need (`docs/forge.md`, "The app's own git").
+The other reads of what changed - the lint and place tools,
+and a reconcile with no live task - can run while the host commits a turn,
+so they never take git's index lock,
+which the turn's `git add` and `git commit` need (`docs/forge.md`,
+"The app's own git").
 Only a live crewmate holds `lint_panel`, `place_panel` and `capture_panel` (`src/core/pi/panelTools.ts`, entries of the crewmate tool spec both runtimes generate from; `CrewmateSpec.onLintPanel` / `onPlacePanel` / `onCapturePanel`, absent on every other workspace): the lint runs the real `pluginLint` over the extension's files and adds the compiler's verdict on the files as they are now; the place puts the working files on the captain's rail ("Placed on the rail", below); the capture asks the host (`HostCapabilities.capture`, Chromium's own screenshot command on a hidden copy of the panel with that copy's token theme set, which draws a fresh frame for the picture without ever showing the copy) for both themes - the draft while there is one, else the docked panel, and it says which - writes the PNGs under `crewmates/<taskId>/captures/`, and returns them as image content beside the paths.
 On Linux and Windows the hidden copy draws offscreen (`webPreferences.offscreen`, at the scale of the display under the window).
 A Wayland session and Windows give a hidden window no frames, so the screenshot command would never answer (outside issues #1111 and #1507).
@@ -255,7 +259,15 @@ That window answers for every panel it knows (`startPanelMounts`, `src/renderer/
 Its states are `drawn`, `collapsed`, `folded`, `gathered`, `loading`, `stopped`, `off`, `hidden` and `refused`, each with its version, its rail and the reason (`src/shared/personal/mounts.ts`).
 `folded` is a panel the rail folded to its header because it is too short for its body, and `gathered` one it gathered into its More row because it is too short even for its header; a gathered panel reads gathered whatever its collapse choice, since nothing of it is on the rail.
 A body that stopped reads stopped wherever it sits, and a panel out of sight reads by where it went even before its frame drew, since a frame out of sight may not draw until it is shown again; only a panel in sight whose body has not spoken for its version reads `loading`.
-A row whose state puts something on a rail also says when the rails themselves are out of sight (`away`, `RAILS_AWAY`): `folded` while they are folded away for a card that needs their room, a maximized card short of a Full card's width between them or with no panel expanded, or the main message (`foldRails`, `src/renderer/src/app/shellLayout.ts`), and `settings` while Settings is open, which folds the rails away too, out of its own centred composition.
+A row whose state puts something on a rail also says when the rails themselves are out of sight (`away`,
+`RAILS_AWAY`):
+`folded` while they are folded away for a card that needs their room,
+a maximized card short of a Full card's width between them or with no panel expanded,
+or the main message (`foldRails`,
+`src/renderer/src/app/shellLayout.ts`),
+and `settings` while Settings is open,
+which folds the rails away too,
+out of its own centred composition.
 A folded rail keeps its panels at their size, so a docked panel is still photographed, with Settings open as well.
 A frame on a folded rail is out of sight and throttled, so its height report never comes and a version placed there keeps the earlier one's height; the capture sizes each auto-height frame from its own document instead (`readFrames` in `src/main/host/panelCapture.ts`), so the picture is the panel as it draws once the rails come back, and the live window is never touched.
 Each panel is named by its kind - the app's own, the captain's own, or one the captain added - as well as its id, since a refused panel of the captain's and the app's panel holding its id share the id, and every reader matches both (`mountOf`).
@@ -306,7 +318,14 @@ each after a question whose Cancel has focus (design skill `components/panel/Pan
 "Removing a panel",
 and `components/core/PanelsSettings.prompt.md`,
 "Removing a row").
-Every door runs the one removal, `removePanel` (`src/core/personal/panelRemoval.ts`), over `inf:plugins:remove` for the window: a panel of the captain's own leaves the workspace in one commit, an added one goes through its installer with its data, its place in the arrangement and the captain's press in it are forgotten (so a new panel under its name starts no sound before a press of its own, `docs/live-prototype-security.md` "Sound"), and the feed says which.
+Every door runs the one removal,
+`removePanel` (`src/core/personal/panelRemoval.ts`),
+over `inf:plugins:remove` for the window:
+a panel of the captain's own leaves the workspace in one commit,
+an added one goes through its installer with its data,
+its place in the arrangement and the captain's press in it are forgotten (so a new panel under its name starts no sound before a press of its own,
+`docs/live-prototype-security.md` "Sound"),
+and the feed says which.
 The app's own panels are only hidden and a runbook's panel goes with its runbook, so neither offers a Remove.
 
 **Share.**
@@ -404,7 +423,16 @@ A `server.ts` keeps a file with `context.files.keep(path, { name })`, and the pa
 **Keeping.**
 `keep` answers `{ id, name, size, kind }` (`PanelKeptFile`, `src/shared/personal/contracts.ts`), or refuses in words that start `Not kept:` and say why.
 `PanelKeptFiles` (`src/core/personal/panelKeptFiles.ts`) is the one writer of every panel's kept files, in a folder of its own per panel under `panel-files/` in the app's data folder.
-It refuses a relative path, a link, a folder, an empty file, a file in a place closed to the files command (`isProtectedFile`, `docs/files.md`, "What is refused"), a file over 1 GB, a file whose own first bytes say no kind the viewer shows, and a PDF over the viewer's 256 MB.
+It refuses a relative path,
+a link,
+a folder,
+an empty file,
+a file in a place closed to the files command (`isProtectedFile`,
+`docs/files.md`,
+"What is refused"),
+a file over 1 GB,
+a file whose own first bytes say no kind the viewer shows,
+and a PDF over the viewer's 256 MB.
 It copies the file it looked at as the files command sets a file aside (`setAsideFile`, `docs/files.md`), in a process of its own, because the core holds the app's databases and closing any handle to one of their files there would drop its locks; a link swapped in after the look is refused.
 It then judges the copy, never the file named: the kind, the limits and the hash all come from the bytes kept, so what it keeps is what it judged.
 Each copy is named by its SHA-256 and its id is that hash's first 32 hex characters, so keeping the same bytes again keeps one copy, under the newest name, and makes it the newest.
@@ -459,7 +487,12 @@ A stop is written to the record before the process is killed (`PanelStops`, the 
 Its fields follow the freeze record's incident: an `incidentId`, the wall-clock `at` as a label, how long the loop was silent on a monotonic clock, and whether the process was seen to end.
 The owner kills the process, waits `PANEL_KILL_WAIT_MS` for its end, and kills it by its process id when it is still there; `termination` says whether the end was seen.
 A process that ends on its own is stopped the same way, with reason `exited`, for the rest of that launch only.
-An app-wide stop, such as a Linux scope stop or an out-of-memory stop of the whole app, can end the panels' processes before the app's own quit reaches them, and reads the same; so the next launch starts each `exited` panel again, and one that ends again is stopped again.
+An app-wide stop,
+such as a Linux scope stop or an out-of-memory stop of the whole app,
+can end the panels' processes before the app's own quit reaches them,
+and reads the same;
+so the next launch starts each `exited` panel again,
+and one that ends again is stopped again.
 Every call waiting on it is refused with the stop's words; an unconfirmed outside effect is never replayed.
 
 A stop is keyed by source, panel id, `live` or `draft`, and the code version stopped.
@@ -522,7 +555,11 @@ Its card views (`cards/<view>.tsx`) are checked and pinned with its panel when i
 The capability keys are the grant it asks for and the consent card words: `reads` (the app's own reads, `PANEL_READ_NAMES`), `sql` (published views, by their exact versioned names: `v_usage_v1`), `integrations` (each connection it uses, with its actions, events and why, listed on the card), `storage` (a byte cap under the store's own), `moves` (it queues, starts and drops the captain's tasks on the captain's click or key, in a line of its own on the card), and `actions` (the settings it may change by their action catalog names, each while the captain's click or key is in the panel, each on a line of its own on the card; `docs/ui-plugins.md`, "Changing settings").
 The retired `net` and `secrets` are refused for every panel, saying to name an integration instead: a panel reaches a service outside your projects only through the captain's own connections, each action under its rule in Settings (`docs/integrations.md`, "How a panel reaches them").
 There is no `server.ts`: a tree holding one is refused.
-A panel in a repository's own `.infinitary/panels/` folder carries neither either: its repository is its attribution, its project's name the owner word in its header, and its commit its version (`docs/project-files.md`, "Panels").
+A panel in a repository's own `.infinitary/panels/` folder carries neither either:
+its repository is its attribution,
+its project's name the owner word in its header,
+and its commit its version (`docs/project-files.md`,
+"Panels").
 A newer version of it that asks for more than was agreed never applies by merge; the agreed one keeps drawing and its status mark offers Allow, which asks again on the add card.
 A runbook's panels are agreed on that runbook's own add card, which lists each with its grants, rather than on a card of their own; a runbook in the captain's workspace is served what its panels ask, as the captain's own panels are.
 
@@ -593,7 +630,17 @@ the `registry` branch of this repository (`docs/public-ci.md`,
 "The registry"):
 a file that points at a panel or runbook in its author's own public GitHub repository,
 whose schema `listingSchema` in `src/shared/listings.ts` owns.
-It holds the id, the kind (`panel` or `runbook`), the name, a one-line description, the author's GitHub login, the repository's address and GitHub's number for it, the folder when it is not at the repository's top, the licence's SPDX name, and its versions, each a version number, a whole 40-character commit and the day it was listed.
+It holds the id,
+the kind (`panel` or `runbook`),
+the name,
+a one-line description,
+the author's GitHub login,
+the repository's address and GitHub's number for it,
+the folder when it is not at the repository's top,
+the licence's SPDX name,
+and its versions,
+each a version number,
+a whole 40-character commit and the day it was listed.
 A listing taken back keeps its file and gains `withdrawn` with a reason: `harmful`, `author` (its author took it back) or `gone` (its repository or commit is no longer there).
 
 `pnpm listing:check` says whether a panel or runbook may be listed, outside the app:
@@ -604,7 +651,10 @@ pnpm listing:check https://github.com/octocat/panels --commit 7fd1a60b01f91b314f
 ```
 
 It prints Pass and exits 0, or prints each refusal with its file and its fix and exits 1; a call it cannot read exits 2.
-It fetches with the installer's own fetcher and judges with the installer's own `checkInstallTree` (`src/core/plugins/installTree.ts`), as a fresh app with nothing added would, so its verdict and its reason are the installer's; `src/core/plugins/listingCheck.integration.test.ts` holds the two to one answer.
+It fetches with the installer's own fetcher and judges with the installer's own `checkInstallTree` (`src/core/plugins/installTree.ts`),
+as a fresh app with nothing added would,
+so its verdict and its reason are the installer's;
+`src/core/plugins/listingCheck.integration.test.ts` holds the two to one answer.
 The one difference is a missing `name` or `version`, which the installer takes from a person's own folder and a listing never does.
 A panel's id is its folder's name, or the repository's when it is at the top.
 Nothing the files hold runs.

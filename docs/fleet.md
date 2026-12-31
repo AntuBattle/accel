@@ -12,11 +12,26 @@ A project already on the list - the same folder, or another project with the sam
 Otherwise the host puts up one card it writes itself (design skill `components/projects/SetupCard`), under an id made from the project or the batch's set of projects, so asking again for the same project or set revises that card.
 For a single proposal (or a batch with only one project not already on the list), when the proposal carries `work` the card leads with it (INF-9573 part 2): its title names the work (`<work> in a new project?`, `<work> in <name>?` for a folder or existing project, or `<work> in a clone of <name>?`), its first sentence says Start adds the project and a crewmate begins the work, the facts row stays, the five settings fold under one `Suggested settings · <delivery> · <asks first or merges on its own> · <care>` disclosure that opens to the same rows, and the primary button reads Start; its title, lead, summary and buttons are saved catalog facts (`saidMark`, `cardWordsMark`), so every window and the phone word them in their own language.
 When a single proposal carries no `work` (including a dropped folder), it keeps the open layout: it names the project, where it comes from and how it lands on this computer, and the task key when the first mate named one, then the rows of its Settings entry: Runs on (when it has a remote), Where changes go, Ask before merging and Care, with the first mate's suggestions selected and today's defaults otherwise, and its primary button reads Add project (Add repository when joining an existing project).
-Where changes go lists the deliveries Settings would offer that project (`deliveryChoices`, `src/shared/repos.ts`), which are exactly the suggestions the proposal accepts: batched pull requests only where its host takes a batch pull request and a runbook that is on offers them (`docs/runbooks.md`), so a batched suggestion arrives selected and stays pickable after the captain picks another.
+Where changes go lists the deliveries Settings would offer that project (`deliveryChoices`,
+`src/shared/repos.ts`),
+which are exactly the suggestions the proposal accepts:
+batched pull requests only where its host takes a batch pull request and a runbook that is on offers them (`docs/runbooks.md`),
+so a batched suggestion arrives selected and stays pickable after the captain picks another.
 For 2 to 24 projects, the batch card shows one row per project with its name, where it comes from, a tick box that arrives ticked, and any one-line note; each row opens to the same facts and five setting rows with the first mate's suggestions selected.
 Runs on defaults to Automatic for a project with a remote; an explicit This computer selection stays explicit.
-A folder on the first mate's computer with a remote is linked where it is by default, and the card offers a fresh clone into the projects folder instead; a folder on another computer is always copied ("A folder on another computer" below).
-Start, Add project, Add repository, Add projects and Not now carry host ops (`add-project`, `decline-project`) whose argument is the card's own offer; an effect is never declared to the body's frame, so only the captain's click on the card's own button, or their spoken yes on a call (`docs/live-voice.md`, "Buttons held for the click"), adds a project.
+A folder on the first mate's computer with a remote is linked where it is by default,
+and the card offers a fresh clone into the projects folder instead;
+a folder on another computer is always copied ("A folder on another computer" below).
+Start,
+Add project,
+Add repository,
+Add projects and Not now carry host ops (`add-project`,
+`decline-project`) whose argument is the card's own offer;
+an effect is never declared to the body's frame,
+so only the captain's click on the card's own button,
+or their spoken yes on a call (`docs/live-voice.md`,
+"Buttons held for the click"),
+adds a project.
 Start, Add project, Add repository or Add projects runs, as the captain, the same dispatcher Settings uses: for a batch, once per ticked row in order, so one row's failure never stops the others and unticked rows are never passed to setup; each row runs setup, then the settings the captain chose that differ from the new row, then Runs on; each writes its own feed line and operation, and all are saved before the first mate hears.
 The first mate then hears as an `[fm-op]` `project-setup` wake: for a single card, added with its settings and the work the card named, which it starts, already on the list, not now, or failed with the reason; for a batch card, every row's outcome in order (added with its settings, already on the list, not ticked, or failed with its reason, carrying a clone's typed sign-in refusal (`docs/forge.md`)), or Not now for the whole set.
 When a clone fails only because its host is not signed in, the host keeps that offer with the captain's chosen settings and `work`, drops it if the repository is added another way, declined, or superseded, and otherwise retries it once when that host's sign-in becomes ready, sending a follow-up `project-setup` wake with the retry's outcome (`docs/forge.md`).
@@ -42,35 +57,79 @@ A Choose folder action is an open effect with target `projects` and `folder: tru
 In a window on the first mate's own computer its click opens the system's folder picker and adds the folder picked as Settings -> Projects does (`pickProjectFolder`, `src/renderer/src/app/projectFolder.ts`), and only then sends the click, so the first mate hears it once the project is on the list.
 Cancel keeps the card up and sends nothing, and a refusal shows on the card.
 A view, or a window from before the flag, opens Settings -> Projects instead, as an open effect with target `projects` always did.
-When the path is not there but a computer that runs work, in reach and on a version that adds folders from it, has folders named like its last part, the refusal also lists each of those folders under its computer's name and says to propose one with `adopt`, its path and its computer ("A folder on another computer", below).
+When the path is not there but a computer that runs work,
+in reach and on a version that adds folders from it,
+has folders named like its last part,
+the refusal also lists each of those folders under its computer's name and says to propose one with `adopt`,
+its path and its computer ("A folder on another computer",
+below).
 
 ## A folder on another computer
 
 A folder on a computer that runs work can be added as a project without a remote: the home copies it into its projects folder, and the folder there stays as it is.
-The first mate proposes it with `adopt`, its `path` as that computer reads it (absolute, or `~` for that computer's home folder) and its `computer`, the computer's name or id; a batch item takes the same `computer` (`src/shared/projectSetup.ts`).
+The first mate proposes it with `adopt`,
+its `path` as that computer reads it (absolute,
+or `~` for that computer's home folder) and its `computer`,
+the computer's name or id;
+a batch item takes the same `computer` (`src/shared/projectSetup.ts`).
 `computer` naming the first mate's own computer (`home`, its name, or the computer the first mate is on) is an ordinary `adopt` that links the folder in place.
 Another name is matched among the computers that run work as Runs on matches one (`resolveWorkComputer`), and a name that matches none or several is refused in its words.
-The setup card's facts name the folder, the computer, the folder's origin when it has one, and "Copied into your projects folder" for how it lands; its catalog sentence says what travels and that the folder there stays as it is and gets none of the crew's work (`projectsSetupFolderElsewhere`, or `projectsSetupFolderElsewherePlain` for a folder without git, whose files arrive as the copy's first commit), worded in every window's and phone's own language.
+The setup card's facts name the folder,
+the computer,
+the folder's origin when it has one,
+and "Copied into your projects folder" for how it lands;
+its catalog sentence says what travels and that the folder there stays as it is and gets none of the crew's work (`projectsSetupFolderElsewhere`,
+or `projectsSetupFolderElsewherePlain` for a folder without git,
+whose files arrive as the copy's first commit),
+worded in every window's and phone's own language.
 A copy offers no fresh clone, and the folder's runbooks and panels are not read from that computer.
 
-Settings' Add project shows Folder on <computer> for each computer that runs work, once the first mate's computer lists the `folder-bundle` contract change: a path typed there is checked on that computer, and its reason shows when it cannot be used.
+Settings' Add project shows Folder on <computer> for each computer that runs work,
+once the first mate's computer lists the `folder-bundle` contract change:
+a path typed there is checked on that computer,
+and its reason shows when it cannot be used.
 A window on that computer itself shows its own folder picker in that pill's place, since the folder it picks is that computer's.
 
-`RepoRegistry.setup` (`bringOver`, `src/core/workspace/repoRegistry.ts`, through `FolderArrivals`, `src/core/workspace/folderArrivals.ts`) asks that computer through the computer port (`ComputerFoldersSide`, `src/core/computers/folders.ts`):
+`RepoRegistry.setup` (`bringOver`,
+`src/core/workspace/repoRegistry.ts`,
+through `FolderArrivals`,
+`src/core/workspace/folderArrivals.ts`) asks that computer through the computer port (`ComputerFoldersSide`,
+`src/core/computers/folders.ts`):
 
 1. `look` reads the folder with git's read-only commands: its name, whether it is a git repository's top, its branch and its remotes, each address with any sign-in taken out.
    A folder with the origin of a project already on the list is answered as that project.
-2. `bundle` makes a git bundle there of every branch and tag and, as one commit on `refs/infinitary/folder-worktree`, the files git does not ignore that differ from the checkout: edited, staged, untracked and deleted ones.
+2. `bundle` makes a git bundle there of every branch and tag and,
+   as one commit on `refs/infinitary/folder-worktree`,
+   the files git does not ignore that differ from the checkout:
+   edited,
+   staged,
+   untracked and deleted ones.
    The bundle is made in a git folder of the app's own outside the folder, so nothing is written into it, its `.git` included (`bundleFolder`, `src/core/files/folderBundle.ts`).
    A folder without git becomes one commit on `main`, its `.gitignore` files followed.
    Ignored files, such as `.env`, stay there.
 3. The home reads the bundle piece by piece, as it reads a file (`docs/files.md`, "A folder added as a project"), checks its sha256 and lets it go there.
-4. `landFolder` makes the new folder in the projects folder with `git init`, a `fetch --update-head-ok` of `refs/heads/*` and `refs/tags/*` from the bundle and a checkout of the folder's branch, never `git clone`, which would keep the bundle as its origin.
+4. `landFolder` makes the new folder in the projects folder with `git init`,
+   a `fetch --update-head-ok` of `refs/heads/*` and `refs/tags/*` from the bundle and a checkout of the folder's branch,
+   never `git clone`,
+   which would keep the bundle as its origin.
    The changed files are laid on as uncommitted changes, and the folder's remotes are added, so a folder with a remote keeps it.
-   A remote that is a folder path on that computer, absolute, relative or `file://`, names nothing at the home, so it is added as `<name>-on-<computer>` instead (`remotesForCopy`): such an origin never becomes the project's origin, the project starts with Local merge, and the setup card says so (`projectsSetupFolderOrigin`).
+   A remote that is a folder path on that computer,
+   absolute,
+   relative or `file://`,
+   names nothing at the home,
+   so it is added as `<name>-on-<computer>` instead (`remotesForCopy`):
+   such an origin never becomes the project's origin,
+   the project starts with Local merge,
+   and the setup card says so (`projectsSetupFolderOrigin`).
 5. The copy is then added as `adopt` adds a folder: under the projects folder's name for it, with Local merge when it has no origin.
 
-A computer out of reach, on a version without `folder-bundle`, or that refuses the folder answers in words that say what passes: add it once that computer is back in reach, update Infinitary there, or the reason the folder cannot be used, such as a folder that holds the app's own sign-ins or keys.
+A computer out of reach,
+on a version without `folder-bundle`,
+or that refuses the folder answers in words that say what passes:
+add it once that computer is back in reach,
+update Infinitary there,
+or the reason the folder cannot be used,
+such as a folder that holds the app's own sign-ins or keys.
 A step that fails removes the new folder.
 
 ## Adding a repository to a project
@@ -265,13 +324,43 @@ Decide automatically then puts up a note (`<card id>-chosen`) naming the chosen 
 
 Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
-- Adding and configuring projects are shared by Settings and the first mate through `app_change project-setup` and `app_change project-settings` (`src/shared/actions.ts`); the first mate's `project-setup` puts up the setup card above, and only the captain's click there, or their spoken yes on a call, adds; removal is the own-words `project-remove` line (`inf:repos:remove`, guarded by `inf:repos:removal`), and `unregister_repo` is retired.
-  The app-owned fleet root is `userData/fleet` (`paths.fleetDir`), the index of every managed repo: clone/init and a folder copied from another computer create real directories in the projects folder, which is the fleet root unless the person chose another folder in Settings → Projects (the projects folder's line under Add project, `RepoRegistry.setProjectsFolder` over the `projects-folder` settings row, picked with the shell's `inf:app:choose-folder`); a project created or cloned in a chosen folder gets a fleet-root symlink exactly like an adopted one; adopt links an existing folder in place via a fleet-root symlink (captain's call - adopted data never moves), and an adopt naming another computer copies that folder into the projects folder and leaves the original as it is ("A folder on another computer" above), and a folder a removed project left in the fleet root is linked where it is ("Adding a removed project back" above), so `RepoView.path` is always the real working directory.
+- Adding and configuring projects are shared by Settings and the first mate through `app_change project-setup` and `app_change project-settings` (`src/shared/actions.ts`);
+  the first mate's `project-setup` puts up the setup card above,
+  and only the captain's click there,
+  or their spoken yes on a call,
+  adds;
+  removal is the own-words `project-remove` line (`inf:repos:remove`,
+  guarded by `inf:repos:removal`),
+  and `unregister_repo` is retired.
+  The app-owned fleet root is `userData/fleet` (`paths.fleetDir`),
+  the index of every managed repo:
+  clone/init and a folder copied from another computer create real directories in the projects folder,
+  which is the fleet root unless the person chose another folder in Settings → Projects (the projects folder's line under Add project,
+  `RepoRegistry.setProjectsFolder` over the `projects-folder` settings row,
+  picked with the shell's `inf:app:choose-folder`);
+  a project created or cloned in a chosen folder gets a fleet-root symlink exactly like an adopted one;
+  adopt links an existing folder in place via a fleet-root symlink (captain's call - adopted data never moves),
+  and an adopt naming another computer copies that folder into the projects folder and leaves the original as it is ("A folder on another computer" above),
+  and a folder a removed project left in the fleet root is linked where it is ("Adding a removed project back" above),
+  so `RepoView.path` is always the real working directory.
   Changing the projects folder never moves a project already set up.
   A chosen folder is refused, with the reason beside the row, when it is not there, sits inside the app's own data or inside a managed project, or cannot be written to; one that has gone missing since (a drive not plugged in) refuses the next clone/init rather than being created anew.
   The person changes it in Settings or asks the first mate to change it on their own words through the action catalog's `projects-folder` line.
   Each repo carries a workspace KIND (`repoKindSchema`: `project` | `personal`, migration 37 - the personal workspace is a kind, never a posture), a delivery posture (`direct-pr` | `local-only`, defaulted by remote presence - new postures extend `repoDeliverySchema` in `src/shared/repos.ts`, the seam a future validation pipeline plugs into) and an autonomy flag (on = the agent may land green work itself).
-  Autonomy has delivery's and rigor's shape since contract v3.9 (captain ruling F7 A, 2026-09-20): the repository column is the default, `spawn_crewmate autonomy_ask` carries the captain's own words for one task, or, while the merge decision use is on, a heard direction naming the task's kind with `direction` and `direction_item` (`docs/delivery-rigor.md`, "Merging set at start from a direction"), and `autonomyFor`/`autonomyForRecord` in `src/shared/repos.ts` is the one derivation - the ask (read by PRESENCE, so `false` is an ask), then the repo; a repo-less task, a personal-workspace task and an answer task are not held at all - no standing answer to enforce, and no merge to hold (v3.8's deliverable refusal speaks first on the last).
+  Autonomy has delivery's and rigor's shape since contract v3.9 (captain ruling F7 A,
+  2026-09-20):
+  the repository column is the default,
+  `spawn_crewmate autonomy_ask` carries the captain's own words for one task,
+  or,
+  while the merge decision use is on,
+  a heard direction naming the task's kind with `direction` and `direction_item` (`docs/delivery-rigor.md`,
+  "Merging set at start from a direction"),
+  and `autonomyFor`/`autonomyForRecord` in `src/shared/repos.ts` is the one derivation - the ask (read by PRESENCE,
+  so `false` is an ask),
+  then the repo;
+  a repo-less task,
+  a personal-workspace task and an answer task are not held at all - no standing answer to enforce,
+  and no merge to hold (v3.8's deliverable refusal speaks first on the last).
   The HOST enforces it, not just the prompt: `settleTaskOnce` refuses a first-mate-actor `merge-pr`/`land` on an autonomy-off task with the structured `autonomy-off` `SettleRefusal`, whose one way out is the open merge card's own merge action (a `SettleWay` carrying a `card`, not a `tool`), unless the app holds that card's Merge after its change moved on, when it offers no way and says the card waits for its crewmate, or no card is up because the captain's click already approved the merge and that approval stands, when it offers no way and says the host merges once the gates pass and the click is no override (INF-4525); a captain click (`actor: "captain"`) is never refused.
   The mint stamps `WorkShape.autonomy` as provenance the quiet way rigor is stamped, while every decision derives the effective value live; `SettleFacts.strip`, `crew_status` and the context crew lines carry it per task.
   Removal refuses while tasks are on the repo (naming them by key) and never deletes repo data.

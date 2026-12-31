@@ -13,7 +13,9 @@ For each session it builds an in-memory app from the app's own migrations and ru
 
 - **FirstmateAgent** - context block, `emit_card` lint and ownership rules, ask capture, the inbox drain.
 - **CrewSupervisor** - the whose-turn sort (`docs/report-sort.md`), wake routing, report plausibility, closes, boot fleet hygiene, the 60 s tick on recorded time.
-  The tick runs the idle ladder and its next-move check (`CrewWatch.reconcileIdle`) before the gate sweep, in the app ticker's order, so a replay raises the ladder's nudges and first mate wakes and the next-move check's wakes.
+  The tick runs the idle ladder and its next-move check (`CrewWatch.reconcileIdle`) before the gate sweep,
+  in the app ticker's order,
+  so a replay raises the ladder's nudges and first mate wakes and the next-move check's wakes.
 
 Only the models are recorded.
 The first mate's recording is whichever seat served it: every session file under `firstmate/sessions/` (Pi) and `firstmate/claude/` (the Claude seat's copy of its client's transcript, with the served sidecar beside it) is read through the one session reader (`src/core/storage/sessionReader.ts`, `docs/dispatch-extractor.md` "One reader, either seat"), which hands a Claude-served session over in the Pi dialect, so it replays through the same turns, wakes and scores as a Pi one - there is no exclusion line (W1 S11).
@@ -125,7 +127,9 @@ An ordinary note read or a duplicate closure can steer the card's crewmate throu
 Only an ordinary read acknowledges its note; a marked saved answer waits for explicit Done, which closes an answer deliverable `done/answered` without that steer.
 When the recording's next turn does not answer a `card-closed` steer, the replay plays it as a silent turn counted under `fidelity.unrecorded_crewmate_turns` and never spends the crewmate's next recorded turn on it (`unrecordedClose`).
 A recording whose next turn answers a close plays that turn.
-The idle ladder's nudge is played the same way (`unrecordedNudge`): a nudge the recording holds no answer to is a silent turn, so its rung-2 wakes reach the first mate as they would with a crewmate that did not answer.
+The idle ladder's nudge is played the same way (`unrecordedNudge`):
+a nudge the recording holds no answer to is a silent turn,
+so its rung-2 wakes reach the first mate as they would with a crewmate that did not answer.
 A steer that lands while such a silent turn waits to play still plays its own recorded answer.
 
 A captain's reply in a card's thread (`docs/card-threads.md`) is an input too (FI3-429).
@@ -167,7 +171,10 @@ Each input the host serves a crewmate plays the recorded turn that answered it (
 That is the turn not yet played whose recorded input holds the same words, within ten minutes of when the recording shows it, as a wake is matched to its recorded answer.
 A steer reaches the replay as its first mate turn begins, a moment before the crewmate's recording shows it, so its own turn plays, and the turns before it whose moment has gone by are passed over: they waited on inputs the current host never served.
 A steer that reaches the replay later than recorded still plays the turn that answered it.
-Words the recording holds no answer to from there - a steer the recording refused that lands today, or an input whose turn has already played - play a silent turn counted under `fidelity.unrecorded_crewmate_turns`, never the crewmate's recorded answer to something else, as a close or an idle nudge the recording never saw does.
+Words the recording holds no answer to from there - a steer the recording refused that lands today,
+or an input whose turn has already played - play a silent turn counted under `fidelity.unrecorded_crewmate_turns`,
+never the crewmate's recorded answer to something else,
+as a close or an idle nudge the recording never saw does.
 Any other input - a brief, a choice in today's words, a thread reply - plays the next recorded turn.
 A job notice the host batched behind another input, a blank line between, is served on its own, as the current host serves it.
 
@@ -245,7 +252,14 @@ It carries:
   A card recommending no change, a merge offer with no default among them, carries no verdict and is out of the denominator; the labels file's header says what counts, and `tests/interaction-metrics.test.ts` fails when a verdict has no note.
   It is graded `higher`, and it is not a lint.
 - **The orientation rows** (INF-16227): `oriented_share` and `next_step_share`, the same cards read for the orient-first rule `CARD_AUTHORING` states.
-  Every recorded card carries `oriented`: true when a person who forgot the work learns from its opening which request or finding it is about and where that work stands, before its answer, and `next_step`: true when it says what happens next and who does it and, when it offers choices, each choice says what follows; each verdict has a note naming the words or what is missing.
+  Every recorded card carries `oriented`:
+  true when a person who forgot the work learns from its opening which request or finding it is about and where that work stands,
+  before its answer,
+  and `next_step`:
+  true when it says what happens next and who does it and,
+  when it offers choices,
+  each choice says what follows;
+  each verdict has a note naming the words or what is missing.
   `tests/interaction-metrics.test.ts` fails when a recorded card has no verdict or a verdict has no note.
   Both are graded `higher`, and neither is a lint.
 - **The two decision rows** (INF-2715): `section_question_share` and `task_verb_share`, the same cards read for the two decision rules `CARD_AUTHORING` states.
@@ -271,7 +285,10 @@ pnpm replay:gate
 ```
 
 replays every session under `tests/fixtures/replay/`, writes `replay-report.json`, and compares against `tests/fixtures/replay/baseline.json`.
-It then plays every session again with `--commands`, the first mate served commands in place of its tools ("The first mate's commands" in `docs/axi-commands.md`): each recorded call is written as its command's line and run through the command tool, and the same baseline judges it.
+It then plays every session again with `--commands`,
+the first mate served commands in place of its tools ("The first mate's commands" in `docs/axi-commands.md`):
+each recorded call is written as its command's line and run through the command tool,
+and the same baseline judges it.
 A metric that moved in its bad direction, or became unmeasurable, exits 1 and names itself.
 It runs as a step of the `mac` lane in `.github/workflows/verify.yml` - inside every alpha, and on demand (crewmates use `github_write` for the ref their task needs; `docs/forge.md`, "Verification workflow requests"), never per PR since captain decision B (2026-09-15) - so a PR that touches any of these runs it locally before pushing:
 

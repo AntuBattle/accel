@@ -102,9 +102,17 @@ An open task that has not started protects the entire upstream chain too, so a s
 Once no live task reaches it, the week counts from the task's own close; the hold does not restart the clock.
 Open and active tasks are never touched, and neither is anything outside the folder: the record, cards, answers, attachments, the kept ref and knowledge stay.
 
-The same pass also removes the skills the task's sessions staged inside `sessions/`: every folder under `sessions/staged/` and the shared staging folders earlier versions left at its top (`removeStaging` in `src/core/session/stagingFolders.ts`).
-They are no part of the conversation's record D2 keeps, only copies and links of skills for a session that has ended, so they go whatever the person chose to keep, and links in them are removed, never followed (#1997).
-A task on another computer loses them on both sides: the home's copy at the pass even while that computer is out of reach or its files wait for the chosen time, and that computer's own with its `inf:session:clean-files`, a `keep` or none.
+The same pass also removes the skills the task's sessions staged inside `sessions/`:
+every folder under `sessions/staged/` and the shared staging folders earlier versions left at its top (`removeStaging` in `src/core/session/stagingFolders.ts`).
+They are no part of the conversation's record D2 keeps,
+only copies and links of skills for a session that has ended,
+so they go whatever the person chose to keep,
+and links in them are removed,
+never followed (#1997).
+A task on another computer loses them on both sides:
+the home's copy at the pass even while that computer is out of reach or its files wait for the chosen time,
+and that computer's own with its `inf:session:clean-files`,
+a `keep` or none.
 The first pass after start-up reads every close a week old, so it also clears what earlier versions left.
 A task held by live work keeps them until the pass that clears its other leftovers.
 
@@ -112,8 +120,17 @@ The Antigravity program's own folder in `sessions/` goes sooner, at the close ("
 
 `ClosedTaskFiles` runs one pass at start-up, once an hour on the shared ticker, each time a task closes, and when a work computer comes back into reach.
 A close can free the tasks it held, and the hourly pass lets a continuously running app cross the week without another close.
-For closes that come due, one recursive statement follows upstream holds from the live set and returns only the paths to those candidates (`TaskStore.retentionHolds`): each held task's links, basis and stronger-model retry, each reference resolved by id or else by case-insensitive key, as `get` and `byKey` resolve them.
-It composes no task record, so its cost follows the number of held tasks and their links, never the size of their records; it seeks each held task's older `escalated` rows through their own index (`task_events_escalated`), since left to itself SQLite walks every `escalated` row in the record for each held task.
+For closes that come due,
+one recursive statement follows upstream holds from the live set and returns only the paths to those candidates (`TaskStore.retentionHolds`):
+each held task's links,
+basis and stronger-model retry,
+each reference resolved by id or else by case-insensitive key,
+as `get` and `byKey` resolve them.
+It composes no task record,
+so its cost follows the number of held tasks and their links,
+never the size of their records;
+it seeks each held task's older `escalated` rows through their own index (`task_events_escalated`),
+since left to itself SQLite walks every `escalated` row in the record for each held task.
 The pass reads it in the read-only record process (`RecordReader.retentionHolds`),
 since the walk from every live task takes 26 to 47 ms of processor time on a record of 25,000 tasks (INF-18707);
 a host with no record process,
@@ -124,7 +141,12 @@ The pass keeps these paths until a write to their source, a removal or a reset.
 A close rechecks only candidates without a surviving path from a live root, including through closed intermediates; a new holder can still protect them.
 An unrelated close with no candidates runs no hold query.
 An explicit sweep, including the hourly pass, checks afresh.
-The first pass reads every close a week old; a later one reads only the closes that turned a week old since the last pass, the tasks that pass found held and this one does not, those it could not clear, and those waiting for a computer that is in reach again, so a close never reads the whole record (INF-3032).
+The first pass reads every close a week old;
+a later one reads only the closes that turned a week old since the last pass,
+the tasks that pass found held and this one does not,
+those it could not clear,
+and those waiting for a computer that is in reach again,
+so a close never reads the whole record (INF-3032).
 A pass moves each leftover part, in one rename apiece, into one folder under `worktree-trash/`, writes one quiet timeline note saying what went and how many bytes (`removedFiles` and `bytes` in its data), and deletes that folder in the background below the UI (`WorkspaceService.deleteInBackground`).
 A folder a build or a package manager left read-only in it,
 as Go leaves its module cache,
@@ -194,9 +216,15 @@ An out-of-reach computer, or one that needs an update, is not reported as cleane
 `TaskTempFiles` runs a pass at start-up, once an hour, each time a task closes, and when a work computer comes back into reach.
 Its first pass reads every closed task; a later one reads only the closes since the last pass and the tasks it could not clear.
 The Settings purge still removes the whole folder with the record.
-It lets every crewmate go first and waits up to `PURGE_SETTLE_MS` (10 seconds) for their sessions to close, since a closing session still writes its record's last lines into its task's `sessions/`; the folder of a session still closing then goes as it stands and again once the session closes, so a session that never closes leaves no more than it writes after that (`src/core/orchestrator/purgedFolders.ts`).
+It lets every crewmate go first and waits up to `PURGE_SETTLE_MS` (10 seconds) for their sessions to close,
+since a closing session still writes its record's last lines into its task's `sessions/`;
+the folder of a session still closing then goes as it stands and again once the session closes,
+so a session that never closes leaves no more than it writes after that (`src/core/orchestrator/purgedFolders.ts`).
 The purge holds each task whose session it let go of in the settings table (`purged-task-folders`, `PurgedFolderHolds`) until a removal after that session's close.
-So what a session still closing when the app quits wrote after the removal goes at the next start: each start removes the folder of every held task that has no record, lets go of a held task that still has one, and keeps holding a folder that refuses for the start after.
+So what a session still closing when the app quits wrote after the removal goes at the next start:
+each start removes the folder of every held task that has no record,
+lets go of a held task that still has one,
+and keeps holding a folder that refuses for the start after.
 A start removes no folder the purge did not hold, whatever record it lacks.
 A folder that refuses removal leaves every other task, every row and the rest of the purge to finish, and the purge then answers that refusal.
 What stands beside the file or folder that refuses goes too (`removePastRefusals`), and a folder left read-only in a task's folder, working copy or kept files goes with them.
@@ -307,7 +335,13 @@ While the choice is longer than a week and its time has not ended, the two momen
 
 Three things are never kept:
 - the app's own parts of the task folder (`APP_KEPT_PARTS`), which never move;
-- what the app derives there: the completions journal and its SQLite sidecars, the task browser's `browser.json`, `stops.json`, and the captain's words the merge question last read, `captain-words.json` with its `captain-words.json.next` (`NEVER_KEPT_PARTS`), which go at that moment as today;
+- what the app derives there:
+  the completions journal and its SQLite sidecars,
+  the task browser's `browser.json`,
+  `stops.json`,
+  and the captain's words the merge question last read,
+  `captain-words.json` with its `captain-words.json.next` (`NEVER_KEPT_PARTS`),
+  which go at that moment as today;
 - words from outside:
   each hand-over file the outside-data ledger names is deleted and leaves the ledger,
   and `temp/answers/` goes,
@@ -595,7 +629,15 @@ that no store keeps a due word and none goes without one.
 What an integration hands an agent from a kind that fences its words, Google's Gmail, Calendar, Drive, Docs and Sheets today (`google-data`, [Integrations](integrations.md#data-from-outside)), stays in saved conversations only for the days that kind declares (`IntegrationBinding.kept`).
 Google keeps 30, the same as the Claude client's own sweep (`GOOGLE_DATA_KEPT`, the captain's INF-952 answer).
 Once they pass, a note, `[Google content deleted]`, takes the place of each passage (`[Gmail and Calendar content deleted]` in a passage an earlier version replaced), and the conversation stays (the captain's INF-952 answer: "Yes, replace the passage and keep the conversation").
-Delete Google content, in Settings → Integrations' Data section, does the same at once for Google's words read so far, and only Google's (`inf:retention:delete-outside` with the kind's label), and the captain can ask the first mate to delete one kind's, Google's or X's, or every kind's (`delete-outside` with its `kind`, or none for every kind); a home without the `x-integration` change offers one row that deletes every kind's.
+Delete Google content,
+in Settings → Integrations' Data section,
+does the same at once for Google's words read so far,
+and only Google's (`inf:retention:delete-outside` with the kind's label),
+and the captain can ask the first mate to delete one kind's,
+Google's or X's,
+or every kind's (`delete-outside` with its `kind`,
+or none for every kind);
+a home without the `x-integration` change offers one row that deletes every kind's.
 Removing Google from Settings → Integrations deletes at once Google's words read so far,
 and only Google's,
 since Infinitary takes a removal as the captain's request to delete (`IntegrationsServiceOptions.deleteOutside`,
@@ -609,7 +651,18 @@ how many are cleaned once their work pauses,
 and how many on each computer that runs work follow once it is back in reach or Infinitary there is updated (`elsewhere`),
 and that old copies stay until they are removed ("Old copies").
 
-X's words (`x-data`) follow the same clock under X's own label: 30 days (`X_DATA_KEPT_DAYS`, the captain's answer on the X plan), a note naming X content in their place, the Data section's own Delete X content row, shown while an X row is there, which deletes only X's words, and, when an X row is removed, a delete of X's words read so far, and only X's, which leaves Google's to their days ([Integrations](integrations.md#x)).
+X's words (`x-data`) follow the same clock under X's own label:
+30 days (`X_DATA_KEPT_DAYS`,
+the captain's answer on the X plan),
+a note naming X content in their place,
+the Data section's own Delete X content row,
+shown while an X row is there,
+which deletes only X's words,
+and,
+when an X row is removed,
+a delete of X's words read so far,
+and only X's,
+which leaves Google's to their days ([Integrations](integrations.md#x)).
 
 A file from outside saved into a task's hand-over folder, such as a Gmail attachment (`save_attachment`, [Integrations](integrations.md#google)), goes on the same clock: `OutsideReads` keeps its kept name, kind and time per task, and the pass that replaces that task's words removes each due file, or the delete removes it at once.
 On a computer that runs work the pass names the due files in `inf:session:delete-outside`'s `files`, and that computer removes them first, whatever its conversation is doing.
@@ -659,7 +712,10 @@ With fewer notes than calls the whole answer goes in the same pass,
 since a command can strip the marks from an answer it filters.
 `src/core/storage/outsideDataAgain.bounded.test.ts` holds that a second delete finds nothing and that the first leaves none of Google's words.
 A kept conversation is rewritten line by line, keeping every other line byte for byte, through a temporary file and one rename, and keeps its file times: the live copy of a Claude conversation left in several login folders is the one written last (`docs/claude-client.md`), so a rewrite never dates a frozen copy now.
-A pass lists each Claude login folder's `projects/` once, the first time a conversation on this computer needs it, a folder at a time with the app's other work let in between reads, and asks whether a conversation is working before it lists anything (`ClaudeFiles.list`).
+A pass lists each Claude login folder's `projects/` once,
+the first time a conversation on this computer needs it,
+a folder at a time with the app's other work let in between reads,
+and asks whether a conversation is working before it lists anything (`ClaudeFiles.list`).
 A pass reads each file of a conversation 1 MiB at a time into one buffer,
 letting the app's other work run between pieces,
 and keeps only the lines it would change (`src/core/integrations/outsideDataFiles.ts`):
@@ -673,7 +729,9 @@ the file's own bytes with the kept lines in their places while the file is still
 and otherwise the file read and replaced again (`writeDue`).
 `src/core/integrations/outsideDataPieces.bounded.test.ts` holds that the same words go wherever a read ends and that a visit tried again misses nothing due,
 and `src/core/integrations/outsideDataFiles.test.ts` holds the memory a pass takes.
-Only then does it ask whether a turn holds the conversation, and from that check to the last rename it reads only each file's size and change time and renames, so no turn opens a file between its check and its rename.
+Only then does it ask whether a turn holds the conversation,
+and from that check to the last rename it reads only each file's size and change time and renames,
+so no turn opens a file between its check and its rename.
 A file written since its replacement was read keeps what was written: it is read and replaced again, up to three times in a pass, and otherwise the conversation is read again on a later sweep.
 A line the client is still writing is left as it is.
 A line cut inside its JSON that has more of the conversation after it, as Pi leaves one when it opens the conversation again, loses its due words by its text, up to where it was cut.

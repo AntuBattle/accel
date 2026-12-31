@@ -77,7 +77,14 @@ Each command in `KEYBOARD_COMMANDS` has:
 - a risk, what running it may change: `view` (how the window looks), `edit` (the focused field's words), `navigate` (where focus is and what the window shows, with nothing saved) or `close` (a card it closes);
 - its default keys, the first of which a menu and a hint show; a window command may have none and is then chosen by name in command search.
 - optionally other words command search finds it by (`searchWords`), the words a person might type for it that its label does not hold.
-- optionally the part of the app it acts in (`section`), a Settings section this build may not offer, or calls, which a first mate's computer on a stable build from before calls left alpha does not: command search and Keyboard settings list it only where that part shows (`commandOffered`, read from the shell's `devicesShown`, `secretsShown` and `callsShown`), and it is refused anywhere else.
+- optionally the part of the app it acts in (`section`),
+  a Settings section this build may not offer,
+  or calls,
+  which a first mate's computer on a stable build from before calls left alpha does not:
+  command search and Keyboard settings list it only where that part shows (`commandOffered`,
+  read from the shell's `devicesShown`,
+  `secretsShown` and `callsShown`),
+  and it is refused anywhere else.
   A key is one chord or, for a window command, two pressed one after the other (`KeyBinding`, "Two-key shortcuts").
 
 A command that opens, closes or moves focus never repeats while its key is held; only the size keys and a message field's edits do.
@@ -204,7 +211,15 @@ These keys are not commands and keep their own owners:
 
 A side panel adds its own commands to the window's (`commands` in its `manifest.json`; `docs/ui-plugins.md`, "A panel's cards"), whoever made it.
 Each is a window command the shell page runs, `panel:<panel>/<command>`, that never repeats on a held key and only shows or brings forward: it puts up one of the panel's named cards at the front of the stack, from anywhere, the panel collapsed or not, with the keyboard's focus in the card once it is drawn, or it presses one of the panel's header buttons, or asks the panel by a name of its own with no button (`asks`), either of which opens the panel and asks it.
-An ask brings its panel into sight: a shown card that folds the docks gives up what folds them, as its Show panels edge tabs would, its thread collapsed into its foot and then its width returned to regular, each only where the docks need it (`askPanelRoom`; `panelsBack` in `app/stage/entryView.ts`), so what the ask opens, such as the Tasks search, keeps its caret.
+An ask brings its panel into sight:
+a shown card that folds the docks gives up what folds them,
+as its Show panels edge tabs would,
+its thread collapsed into its foot and then its width returned to regular,
+each only where the docks need it (`askPanelRoom`;
+`panelsBack` in `app/stage/entryView.ts`),
+so what the ask opens,
+such as the Tasks search,
+keeps its caret.
 A maximized card, or one that would still fold the docks after both moves, as any card does in the smallest window with a dock open, gives up nothing, and the panel stays folded with it.
 A focus move still waiting for the card to draw is forgotten once command search opens or the stage has shown that card and then shows another entry, even if the first card returns before it draws.
 The id is how a key a person gives it is kept: a saved key whose panel is not here now is listed under the commands this window does not know, runs nothing, survives Reset all keys, and works again when the panel comes back.
@@ -432,7 +447,10 @@ The main process's own commands, the size keys, are never refused by the page.
   It refuses unless an update is saving work ("No update is saving work now"); once the copy is being replaced it cannot wait.
 - `updates.check`, Check for updates, opens Settings at General with focus on the Version row's next step and presses Check for updates, reading the release source now (`docs/alpha.md`, "Update channels"); it works from Settings too.
   It refuses on a copy whose installation the app could not confirm, which has no button.
-  On a window that controls another computer whose first mate lists `home-update-check`, it opens Settings at General with focus on the first mate's computer's Check for updates and reads that computer's release source instead (`docs/view.md`, "Updating the first mate's computer"); it refuses while that computer is out of reach.
+  On a window that controls another computer whose first mate lists `home-update-check`,
+  it opens Settings at General with focus on the first mate's computer's Check for updates and reads that computer's release source instead (`docs/view.md`,
+  "Updating the first mate's computer");
+  it refuses while that computer is out of reach.
 - `updates.home`, Update the first mate's computer, opens Settings at General with focus on the row for the first mate's computer's update, on a Mac that controls another (`docs/view.md`, "Updating the first mate's computer"); it works from Settings too.
   It installs nothing: the row's Update asks first.
   It refuses where this window is the first mate's own, or the first mate there does not answer its update from here.
@@ -475,9 +493,16 @@ The main process's own commands, the size keys, are never refused by the page.
 - `ambient.toggle`, Play or stop ambient music (⌥⌘P, INF-5053), turns Settings → Appearance's Ambient music switch on or off, as the top bar's sound button does (`docs/ambient-music.md`).
 - `ambient.style`, Choose ambient music (INF-5610), turns the music on if it was off and opens the sound button's style list with focus on the chosen style (`docs/ambient-music.md`, "Turning it on").
 - `private.toggle`, Show or hide personal details (⌥⌘S), turns Settings → General's Show personal details switch on or off (`docs/private-details.md`).
-- `crew-grouping.computer`, `crew-grouping.project` and `crew-grouping.none` (INF-6955, INF-14053) pick By computer, By project or No grouping in Settings → Appearance's Group crew animation on this computer (`docs/crew-orbits.md`, "Grouping the crew").
+- `crew-grouping.computer`,
+  `crew-grouping.project` and `crew-grouping.none` (INF-6955,
+  INF-14053) pick By computer,
+  By project or No grouping in Settings → Appearance's Group crew animation on this computer (`docs/crew-orbits.md`,
+  "Grouping the crew").
   They replace `crew-grouping.toggle`, whose saved key carries to `crew-grouping.project` (`RETIRED_COMMANDS`).
-  While the crew sit by project, command search shows `computers.previous` and `computers.next` as Previous projects and Next projects, found by those words, and their refusals say projects (`commandRows`' `labels`).
+  While the crew sit by project,
+  command search shows `computers.previous` and `computers.next` as Previous projects and Next projects,
+  found by those words,
+  and their refusals say projects (`commandRows`' `labels`).
 - Browse crew (Shift-Command-C on Mac, Ctrl-Shift-C on Windows and Linux) takes focus to the bare stage and outlines the room.
   The arrows pan, Plus and Minus zoom, and 0 returns to fit.
   Tab and Shift-Tab move among crewmates and bring the focused crewmate into view; Escape leaves browsing.
@@ -501,9 +526,22 @@ The main process's own commands, the size keys, are never refused by the page.
   Command search also lists Show your first mate on each kept one by its computer's name.
 - On the iPhone and iPad, ⇧⌘P opens the Filter sheet with focus on the checked row, where the arrows move, Return or Space picks and Escape closes, and Show all projects is a View menu command with no key; holding ⌘ on an iPad lists both, and ⌘I still opens Settings at Your computer (`docs/ios.md`, "The project filter").
   Android has no menu bar, so its app gives Show all projects Ctrl+Alt+Shift+P and lists it with the other commands in Android's own shortcut list (`docs/android.md`, "Keyboard").
-- On the iPhone and iPad, Report this card and Report this reply are View menu commands with no key, since a long press has no key; in the Report sheet the arrows move through the reasons, Return or Space picks, ⌘Return sends and Escape closes (`docs/ios.md`, "Reporting a model's words").
+- On the iPhone and iPad,
+  Report this card and Report this reply are View menu commands with no key,
+  since a long press has no key;
+  in the Report sheet the arrows move through the reasons,
+  Return or Space picks,
+  ⌘Return sends and Escape closes (`docs/ios.md`,
+  "Reporting a model's words").
   Android opens the reply's Report with the context-menu key or Shift+F10 on the strip's round (`docs/android.md`, "Reporting a model's words").
-- On the iPhone and iPad, Tab in the message box, a card's field or a task's steer box goes to its first photo waiting to be sent; Tab and the arrows move between them, Return or Space opens one full screen, and Escape closes it, or goes back to the field from the row (`docs/ios.md`, "Talk and tasks").
+- On the iPhone and iPad,
+  Tab in the message box,
+  a card's field or a task's steer box goes to its first photo waiting to be sent;
+  Tab and the arrows move between them,
+  Return or Space opens one full screen,
+  and Escape closes it,
+  or goes back to the field from the row (`docs/ios.md`,
+  "Talk and tasks").
 - While Keyboard settings records a key every shell command refuses ("Settings is recording a key"), after the dictation key's pick.
 
 ## Parts of the window
@@ -600,13 +638,33 @@ A list is one Tab stop, and the arrows move through it, as lists do on a Mac.
 - Over Settings' tabs, a search field is its own Tab stop, just before the tab list (`SettingsFindField.tsx`): reaching it opens nothing, typing in it opens **Search settings** with the words typed so far, a click, Enter or ↓ opens it empty, and Escape there gives focus back to the field ("Command search").
 - Settings' tabs run down a column on the left and follow the vertical tabs pattern (`tabStep`, `aria-orientation="vertical"`): one Tab stop, the chosen tab; ↑ and ↓ move to the previous and next tab and open it, wrapping round, and ← and → do the same; Home and End go to the ends.
   Each tab names the section it opens (`aria-controls`), and the section is a `tabpanel` named by its tab.
-- The models board: a model chosen with the keyboard (Enter or Space on its pill) opens its levels with focus on the first level, the keyboard's way to do what a drag does; Escape there closes the levels alone and goes back to the model's pill: the one it came from, or, once a level change took the model out of that lane, its first pill from the top.
+- The models board:
+  a model chosen with the keyboard (Enter or Space on its pill) opens its levels with focus on the first level,
+  the keyboard's way to do what a drag does;
+  Escape there closes the levels alone and goes back to the model's pill:
+  the one it came from,
+  or,
+  once a level change took the model out of that lane,
+  its first pill from the top.
   Levels the pointer opened leave focus on the pill, and Escape there closes them alone too; Escape during a drag cancels the drag alone, and Settings stays open in every case.
-  The Models section disables its controls while a change saves, and Chromium then blurs the focused one; once the save ends, focus comes back to the control pressed, a level, Try first or any other, ringed when a key pressed it, unless focus moved meanwhile, so the next Escape still closes the levels (`useFocusThroughSave`).
+  The Models section disables its controls while a change saves,
+  and Chromium then blurs the focused one;
+  once the save ends,
+  focus comes back to the control pressed,
+  a level,
+  Try first or any other,
+  ringed when a key pressed it,
+  unless focus moved meanwhile,
+  so the next Escape still closes the levels (`useFocusThroughSave`).
 - Usage: a model's name is a button; Enter or Space opens its details with focus on Close details, and Escape closes them alone and goes back to the model (`docs/usage.md`).
 - Usage's Wrapped view: each number on the picture is a button; Enter or Space opens its menu, the arrows, Home and End move, Enter or Space swaps the pick into that place, and Escape closes the menu onto the number, or else leaves the view for the Wrapped button, or for the top bar's door when the door opened it (`docs/usage.md`, "Keys").
 - The Macs nearby under Settings -> Devices' address field (`docs/devices.md`, "Macs nearby") are one stop, the row last focused or else the first: ↑ and ↓ move between rows, Home and End to its ends, ↓ in the address field goes to it and ↑ from its first row back to the field; Enter picks the row as a click does (`nearbyStep`).
-- Settings -> Intelligence's computer tabs over AI subscriptions (`docs/subscriptions-tab.md`, "One computer at a time") are one tablist and one Tab stop, the shown computer: ← and → (mirrored in a right-to-left language), Home and End move to another computer and show it, with focus following (`TabStrip` in `src/renderer/src/design/core/TabStrip.tsx`).
+- Settings -> Intelligence's computer tabs over AI subscriptions (`docs/subscriptions-tab.md`,
+  "One computer at a time") are one tablist and one Tab stop,
+  the shown computer:
+  ← and → (mirrored in a right-to-left language),
+  Home and End move to another computer and show it,
+  with focus following (`TabStrip` in `src/renderer/src/design/core/TabStrip.tsx`).
 - Settings -> Community's four tabs (`docs/personal-panels.md`,
   "In Community") are the same `TabStrip`,
   one Tab stop before the shown tab's own controls;
@@ -639,7 +697,18 @@ A list is one Tab stop, and the arrows move through it, as lists do on a Mac.
   Escape on a page goes back to the list with focus on that project's line, and Escape on the list closes Settings.
 - Settings → Intelligence, a one-active provider's group (`docs/subscriptions-tab.md`): a hollow stop is a button of its own; Enter or Space arms the switch question under the group with focus on its Make {to} active, as the row menu's Make active does, and Escape closes the question alone, changing nothing, with focus back on the stop.
   The lit stop is a fact shown on rest (below).
-- Settings → Integrations, an open connection's actions (`IntegrationGroups.tsx`; `docs/integrations.md`, "Group rules"): Tab goes through Find an action where it shows, then each group line's name, which Enter or Space folds and opens (`aria-expanded`), then its rule button, which Enter or Space presses as a click does, then the group's actions' own rule buttons and switches; typing in Find an action opens every group with a match, and emptying it folds them back.
+- Settings → Integrations,
+  an open connection's actions (`IntegrationGroups.tsx`;
+  `docs/integrations.md`,
+  "Group rules"):
+  Tab goes through Find an action where it shows,
+  then each group line's name,
+  which Enter or Space folds and opens (`aria-expanded`),
+  then its rule button,
+  which Enter or Space presses as a click does,
+  then the group's actions' own rule buttons and switches;
+  typing in Find an action opens every group with a match,
+  and emptying it folds them back.
 - Every other list in Settings (the Keyboard settings rows, the accounts, the devices) keeps Tab through its controls, because each row holds several.
 
 ### Seeing where focus is
@@ -709,7 +778,16 @@ The shown card is one of the window's parts, and inside it a person reads its bo
   Keyboard settings can change both keys.
   On a Mac, Emacs’s ⌃V presses Page Down into the field, so it scrolls the card while Page Down is still bound to Scroll the card down.
 - Go to the card's body, Go to the card's buttons and Go to the card's reply (⇧⌘L) go to the card's own places (`toShownPart`), each found inside the `StageEntry` that names the entry; a prepared, leaving or not-yet-ready entry is inert and takes none.
-- Except for Enter on the final Discard beside Cancel, a button pressed with Enter or Space is the click itself: it reads the body's answers fresh, a default with a question unanswered puts focus on that question inside the body instead of sending, a default sent with every answer given leaves focus in the window's own page, the shared minus preserves picked answers without a close question, and a choice carries the offer the card showed (`docs/card-evidence.md`, "What a click carries"). ⌘1 presses the default and ⌘2 through ⌘4 the other footer choices from right to left, through that same click, and the button shows the key (`cards.choice-1` and the three after it).
+- Except for Enter on the final Discard beside Cancel,
+  a button pressed with Enter or Space is the click itself:
+  it reads the body's answers fresh,
+  a default with a question unanswered puts focus on that question inside the body instead of sending,
+  a default sent with every answer given leaves focus in the window's own page,
+  the shared minus preserves picked answers without a close question,
+  and a choice carries the offer the card showed (`docs/card-evidence.md`,
+  "What a click carries"). ⌘1 presses the default and ⌘2 through ⌘4 the other footer choices from right to left,
+  through that same click,
+  and the button shows the key (`cards.choice-1` and the three after it).
   They work from inside the card's one field too, which Tab reaches after the body's last control and before the buttons, so its words go with the choice; Enter there sends them as a reply instead.
   Chat, after the choices, takes no number key: it shows ⏎, which does the same from the field, and ⌘⏎ (Ctrl+Enter on Linux and Windows) while focus rests on one of the body's questions, where that key sends the reply ("Moving between a card's questions").
 - A held key presses a control once: the window drops a held Enter's repeats on its buttons and links (`guardHeldPresses`), and a message field's held Enter sends once (`enterAction`), so an Enter held on a button that closes its card never sends the main message focus goes back to.
@@ -786,8 +864,22 @@ Before it draws, the record notes that control's place: the part of the record i
 Once the bridge has linked the new keys, the control in that place takes focus again, only while the record's frame still holds the window's focus (`record.frame.js`, FI3-1279).
 
 A frame's own script can say anything, so these focus requests move focus only inside itself or out to its card; a separate witnessed key offer is described below.
-A frame's gesture that opens something over the window or in the browser, or moves the captain's focus, counts only while that frame holds the window's focus, which the captain's own click or key gives it (`whenFrameHeld`): opening a picture, opening a task, opening a link, leaving the body.
-The gate reads the window's page first and, when the page never names the frame, asks where Chromium itself keeps focus (`frameHoldsFocus`, `inf:frames:focused`), for a card's frame as for a panel's: after the shell put focus on a panel's frame itself, such as a press on a panel's header button or command search closing back into the panel, the page goes on naming that panel when the captain's click moves focus straight into a card.
+A frame's gesture that opens something over the window or in the browser,
+or moves the captain's focus,
+counts only while that frame holds the window's focus,
+which the captain's own click or key gives it (`whenFrameHeld`):
+opening a picture,
+opening a task,
+opening a link,
+leaving the body.
+The gate reads the window's page first and,
+when the page never names the frame,
+asks where Chromium itself keeps focus (`frameHoldsFocus`,
+`inf:frames:focused`),
+for a card's frame as for a panel's:
+after the shell put focus on a panel's frame itself,
+such as a press on a panel's header button or command search closing back into the panel,
+the page goes on naming that panel when the captain's click moves focus straight into a card.
 In the app a frame's own script cannot take that focus itself:
 only the captain's click or key,
 or the shell's own move,
@@ -834,7 +926,10 @@ A preview's unnamed controls, hidden fields and staged settings are not steps; a
 
 The shell asks the shown body through `askQuestionStep` (`questionEvent.ts`), and the card takes the step through its frame's `question` message, which the bridge answers with `questioned`: the box of the question it landed on, or the end (`bridge.ts`).
 A frame's own script cannot be relied on to take focus, so a step by a key gives the frame focus first and its bridge then moves focus to the question (`useQuestions` in `PrototypeBody.tsx`).
-The body's own Enter or Shift+Enter on a question answers no request, so its `questioned` carries no number; past the last question it puts focus on the default button only while its frame holds the window's focus (`whenFrameHeld`), since a card's script can post the same message and the person's next Enter would then press that button.
+The body's own Enter or Shift+Enter on a question answers no request,
+so its `questioned` carries no number;
+past the last question it puts focus on the default button only while its frame holds the window's focus (`whenFrameHeld`),
+since a card's script can post the same message and the person's next Enter would then press that button.
 Only the person's own press sends.
 The bridge hears the send key at capture, before the body's script, and offers it back after every handler (`send` in `bridge.ts`, `frameQuestionScript.ts`), saying whether it asks to send: from a named question still open, a key nothing used, not composed and not repeated.
 It offers every trusted press, asking or not, so the main process takes each native press back once and none waits for an offer the body makes up.
@@ -859,7 +954,12 @@ A question's radio and checkbox options are not typing ("Keys used when not typi
 The words a card shows are found from the keyboard, as a browser finds words in its page (the captain: "cmd + f search functionality within cards").
 One finding runs at a time, in whichever entry the stage shows: a card, a past card, the conversation, or a task's record or Crewmate tab.
 
-- ⌘F, or Find in this card, the first row of the head's ⋯ menu between Point at and Maximize, opens a find field in the head in place of the meta line, the task's key and the model chip, so nothing under the head moves (`CardFindField.tsx`).
+- ⌘F,
+  or Find in this card,
+  the first row of the head's ⋯ menu between Point at and Maximize,
+  opens a find field in the head in place of the meta line,
+  the task's key and the model chip,
+  so nothing under the head moves (`CardFindField.tsx`).
   Focus goes into the field with its words selected; ⌘F while it is open selects them again.
 - Matching starts as the person types and ignores case, accents and curly quotes, reads a Greek final sigma (ς) as σ, since a capital Σ alone lowercases to σ, and reads a run of spaces, in the words and in what was typed, as the one space a page draws (`findMatches` in `src/shared/cardFind.ts`); the field counts "2 of 7" in reading order, title, body, facts strip and thread, or says there are no matches.
 - What is read is the words shown: prose, code, tables, a figure's labels, a folded section's summary and its words while it is closed; never a script, a style, a field's value, a picture's description or words hidden on their own (`visibility`, `display: none`, `hidden`), which no opening shows.
@@ -930,7 +1030,11 @@ The card overlay's panel runs the same fallback (`docs/card-overlay.md`): focus 
 
 Focus that rests anywhere else, such as in a side panel, stays there when a card changes: the card stack never asks for the main message.
 Closing something that opened over the work returns focus where it was: command search gives back the control it remembered ("Command search"), and leaving Settings lands by the fact from before Settings opened, in the main message when no card is left.
-The main message answers each request to focus it once, so leaving Settings never answers an earlier one again, nor one made while Settings stayed open; a request that itself goes home still lands (`focusHandled`, `App.tsx`).
+The main message answers each request to focus it once,
+so leaving Settings never answers an earlier one again,
+nor one made while Settings stayed open;
+a request that itself goes home still lands (`focusHandled`,
+`App.tsx`).
 A pointer click that removes its own control, such as Got it, leaves the caret in the main message.
 A card's Sign in for a model account opens Settings -> Intelligence with focus on that account's row, or on its group's Add account foot for a new account: on the sign-in step's first control once it shows, else the row's or foot's own button, else its actions menu (`AccountGroup`, `src/renderer/src/settings/accountArrival.ts`); focus the landing placed, or that fell back while the row's button turned pending, moves to the step when it shows a round trip later, while a control the person moved to keeps it; for a computer that has not reported its rows yet, focus rests on the waiting line's Cancel; the row stays marked until focus or a press leaves it.
 A card's button that opens one Settings row (an open effect's section and item from `src/shared/settingsPlaces.ts`), the first mate's `show-settings` and a panel's `openSettings` naming such a row open its section with focus on the row's first control, ringed, once that control enables; the row stays marked until focus or a press leaves it, a later visit to the section in the same Settings lands nowhere, and a row this window does not draw leaves focus where the section puts it beside one line saying so (`src/renderer/src/settings/settingsLanding.ts`).
@@ -945,14 +1049,35 @@ read as the window would stand once search closes.
 A kept first mate that cannot be shown now waits for typed words the same way.
 Typed words narrow the list to the commands whose words hold every one, its label's and the other words it is found by (`commandMatches`); ↑ and ↓ choose, Enter runs the chosen command when it can run, Escape or ⌘K closes it.
 With any words typed, **Search commands, cards and settings** lists matching open cards under **Cards**, after the window's and panels' commands.
-A typed word counts for a card when it starts a word, or shares its first four letters with one, in the card's title, its task's title, its task key, its project or its author, so disconnecting finds a card about disconnect; in Chinese, Japanese and Thai, written without spaces, it counts anywhere inside a word (`cardSearchRows.ts`).
+A typed word counts for a card when it starts a word,
+or shares its first four letters with one,
+in the card's title,
+its task's title,
+its task key,
+its project or its author,
+so disconnecting finds a card about disconnect;
+in Chinese,
+Japanese and Thai,
+written without spaces,
+it counts anywhere inside a word (`cardSearchRows.ts`).
 A card holding any typed word is listed, and cards holding more of them come first; the person still picks the row, and nothing opens on its own.
 Card rows show the title, project (or First mate for its own cards), task key if there is one, and whether the card is shown, new, put aside, in another project or waiting.
-Among cards holding as many words, rows follow the pager's order, then the put-aside cards by newest creation, then cards held by the project focus, then cards waiting off the stack by newest creation.
+Among cards holding as many words,
+rows follow the pager's order,
+then the put-aside cards by newest creation,
+then cards held by the project focus,
+then cards waiting off the stack by newest creation.
 A row drawn inside an automation card follows that card and shares its state, and choosing it brings the automation card, as a call's voice does (`docs/live-voice.md`, "Moving through the cards").
-The window reads the rows and the waiting cards' places from the home (`inf:cards:places`) while search lists cards, and again when its cards change; until the home answers, only the window's own cards are listed.
+The window reads the rows and the waiting cards' places from the home (`inf:cards:places`) while search lists cards,
+and again when its cards change;
+until the home answers,
+only the window's own cards are listed.
 Enter or a click closes search and focuses the card, bringing it back from aside or letting it through without changing project focus (`focusCard`).
-A crewmate's card waiting for its close-out comes forward through the bring forward request (`bringForwardHeld`); any other waiting card says when it comes back - once its change merges, its author answers, or the first mate's, its crewmate's or its author's turn ends - and Enter leaves it waiting.
+A crewmate's card waiting for its close-out comes forward through the bring forward request (`bringForwardHeld`);
+any other waiting card says when it comes back - once its change merges,
+its author answers,
+or the first mate's,
+its crewmate's or its author's turn ends - and Enter leaves it waiting.
 A put-aside card in a read-only view still matches but says why it cannot come back.
 If a selected result disappears while either search is open, Enter does not open another result in its place.
 Select a new result or change the query to continue.
@@ -1032,7 +1157,13 @@ A hint draws both keys (`⌘K S`); a menu cannot show two keys, so it shows the 
 
 ## Changing keys
 
-Settings → Keyboard lists every command in the catalog's order: its words, where it works (`SCOPE_WORDS`, catalog messages worded in the window's language), its keys as key caps, and "Changed" when a person changed them; a search narrows it by words or keys.
+Settings → Keyboard lists every command in the catalog's order:
+its words,
+where it works (`SCOPE_WORDS`,
+catalog messages worded in the window's language),
+its keys as key caps,
+and "Changed" when a person changed them;
+a search narrows it by words or keys.
 Each row has Record, Remove (no key at all) and Reset (the chosen preset's keys); Reset all keys, beside the search, asks once ("Confirm reset") and puts every command back to the chosen preset's keys.
 The customization is Keyboard settings only (the captain's `customization=ui-only` on FI3-800): there is no file to import or export, and the first mate never changes keys.
 
@@ -1089,14 +1220,27 @@ One pair of core requests carries them, on the first mate's own computer only: t
 - two keys for a command that is not a window command, and two keys whose first neither holds ⌘ or ⌃ nor works only when not typing;
 - a second key with its own job, except an arrow, which may finish a pair.
 
-A key held with ⌥ alone works anywhere, as Emacs's ⌥X does; it no longer types its character in any text field, so the recorder warns, naming the character (`bindingWarning`: "⌥X types “≈”, which no text field will take from this key once it is a shortcut."); each warning is one catalog message in the window's language, with the key and the character filled in.
+A key held with ⌥ alone works anywhere,
+as Emacs's ⌥X does;
+it no longer types its character in any text field,
+so the recorder warns,
+naming the character (`bindingWarning`:
+"⌥X types “≈”,
+which no text field will take from this key once it is a shortcut.");
+each warning is one catalog message in the window's language,
+with the key and the character filled in.
 
 On a Ctrl system an anywhere shortcut holds Ctrl or Alt instead, and the keys it keeps for itself are its own (`CTRL_SYSTEM_KEYS`): Ctrl+Q and Ctrl+W, Alt+F4, the editing keys with Ctrl+Y and Ctrl+Shift+V, the input method's Ctrl+Space, Ctrl+Shift+U and Ctrl+., a terminal's Ctrl+Alt+T, and Ctrl+Alt with a function key; every chord that holds the Super key belongs to the desktop.
 Ctrl+X and Ctrl+V cut and paste only in a text field, so, like a Mac text field's Control keys, they may work when not typing or be a second key; Ctrl+C copies text selected anywhere and keeps its job.
 
 Recall's ↑, the card scroll commands' Page Up and Page Down, and the size keys' catalog keys stay what they are; the rules judge only what a person records and what a preset adds.
 
-Every reason a key is refused - `bindingProblem`'s, `prefixProblem`'s, a clash's (`clashWords`) and a refused save's (`keymapRefusal`) - is one catalog message in the window's language, each a whole sentence with the keys and commands filled in, so no reason is glued from English pieces (`docs/i18n.md`); a kept key's job (`ReservedKey.job`) is given the key as Keyboard settings writes it.
+Every reason a key is refused - `bindingProblem`'s,
+`prefixProblem`'s,
+a clash's (`clashWords`) and a refused save's (`keymapRefusal`) - is one catalog message in the window's language,
+each a whole sentence with the keys and commands filled in,
+so no reason is glued from English pieces (`docs/i18n.md`);
+a kept key's job (`ReservedKey.job`) is given the key as Keyboard settings writes it.
 
 ### Clashes
 
@@ -1157,7 +1301,22 @@ A hint shows a command's first key as its system draws it (`keyHint`, `chordLabe
 Command search shows it on every row, and every control that does what a command does names that command's current key, so a person learns the key from the control.
 An icon button or a tab shows it after its words in the label the app draws on rest, and names every key in `aria-keyshortcuts` (`commandKeys`, `useCommandKeys`): the Settings gear (`settings.open`), the card pager's arrows (`cards.previous`, `cards.next`), the card corner's Maximize or Restore card (`cards.maximize`) and Put aside (`cards.minimize`, or `cards.minimize-all` while ⌥ is held), the reply row's Point at (`cards.point-at`), the thread's Collapse thread and the folded docks' Show panels (`cards.thread`; the thread's latest line names the key in `aria-keyshortcuts` alone), the revert icon beside the newest message (`message.take-back`), the project pill (`project-focus.open`) and its Show all projects (`project-focus.clear`), the top line's first mate switcher (`first-mates.open`, as its title and `aria-keyshortcuts`), the Update button (`updates.show`), the ambient sound button (`ambient.toggle`), a task card's tabs (`cards.show-info`, `cards.show-timeline`, `cards.show-cards`, `cards.show-files`, `cards.show-activity`, `cards.show-crewmate`, and `cards.show-browser` on the first page's tab), Settings' tabs (`settings.keyboard`, `settings.panels`, `settings.runbooks`, `settings.usage`, `settings.automation`, `settings.integrations`, which draw a label only once their command has a key), and a panel's header buttons (`panel:<panel>/<command>`), the Tasks panel's Search tasks (⇧⌘F) and Open task board (⌘B) among them, and the Automation panel's Open Automation (`settings.automation`, which the panel declares no command for).
 The first mate's reply line above the message box, and a card round's name there, names Open the conversation's key (`firstmate.reply`) after its words when they are cut short, else after the command's own words.
-A text button shows the key inside itself after its words, the label moved left to make most of the room and the button six pixels wider (`Button`'s `keys`): a card's footer choices (`cards.choice-1` to `cards.choice-4`), an answer's Done (`cards.done`), the record's Move to a computer (`task.move-computer`) and Close as done (`task.close-done`), Take or Return control (`browser.control`), Update later and Check for updates (`updates.later`, `updates.check`), Open your runbooks folder (`runbooks.open-folder`), Settings → Projects' Migrate a kunchenguid/firstmate setup (`projects.move-from-firstmate`), Settings → Secrets' Move from another tool (`secrets.move`), Settings → Automation's Pause all (`automation.pause-all`), Subscriptions' Refresh (`allowance.recheck`) and the crew ring's Previous and Next computers (`computers.previous`, `computers.next`); Usage's Tokens and Dollars choice draws it after its pills (`usage.unit`, `GroupedPills`' `keys`).
+A text button shows the key inside itself after its words,
+the label moved left to make most of the room and the button six pixels wider (`Button`'s `keys`):
+a card's footer choices (`cards.choice-1` to `cards.choice-4`),
+an answer's Done (`cards.done`),
+the record's Move to a computer (`task.move-computer`) and Close as done (`task.close-done`),
+Take or Return control (`browser.control`),
+Update later and Check for updates (`updates.later`,
+`updates.check`),
+Open your runbooks folder (`runbooks.open-folder`),
+Settings → Projects' Migrate a kunchenguid/firstmate setup (`projects.move-from-firstmate`),
+Settings → Secrets' Move from another tool (`secrets.move`),
+Settings → Automation's Pause all (`automation.pause-all`),
+Subscriptions' Refresh (`allowance.recheck`) and the crew ring's Previous and Next computers (`computers.previous`,
+`computers.next`);
+Usage's Tokens and Dollars choice draws it after its pills (`usage.unit`,
+`GroupedPills`' `keys`).
 The empty reply field shows Go to the card's reply at its far end until it has focus or words.
 A panel's own page shows its commands' keys from `PanelProps.keys` the same ways: the task board's empty Find shows Find on task board's key at its far end until it has focus or words, its Backlog, Done · 7d and Dropped show Show the backlog's, Show done tasks' and Show dropped tasks' inside them after their counts, and a tile's ⋯ names Move the selected task's in its label (`RowMenu`'s `keys`).
 Each names the key in `aria-keyshortcuts` and hides the drawn key from the accessible name.
@@ -1202,7 +1361,98 @@ and its rules are in `docs/live-voice/mute-key.md`.
 
 ## Tests
 
-- Unit: `src/shared/keyReminders.test.ts` (when a reminder shows, the keys a press keeps, ⌘1 to ⌘4 stopping together, a changed key showing it again), `src/main/keyReminders.test.ts` (the switch and the keys pressed kept across a restart), `src/shared/keyPresets.test.ts` (each preset's keys survive the resolve and the rules, each hint names the preset's own key, Legacy is the catalog's, ⌘1 to ⌘4 in every preset, which presets are offered), `src/shared/keyboard.test.ts` (the catalog, who runs each window command, chords, scopes, repeat, changed keys, two-key shortcuts, accelerators, hints), `src/shared/keymap.test.ts` (what is saved, which keys a command may take, clashes, the installed map, a refused change, the changes Keyboard settings makes, a panel's commands and their first-come keys, every refusal worded from the catalog), `src/renderer/src/plugins/panelCards.test.ts` (a panel's commands listed, refused and run), `src/main/keyboard.test.ts` (a window command runs once and its key is cancelled, held or not; ordinary dispatch tells the shell the command's id without the key or typed text; every other key reaches the page; two keys, their wait with no time limit, the next keys told to the page, a plain first key when not typing and an arrow second; recording; installs; a movement key pressed into the page or handed to the frame holding focus, and never pressing another), `src/renderer/src/app/regions.test.ts` (the directional part commands' nearest part), `src/main/shell.test.ts` (a view's keys are its own), `src/core/preferences/shellPreferences.test.ts` (the `keyboard` row), `src/renderer/src/settings/keyRecorder.test.ts` (the recorder's keys, verdicts and saves), `composerKeys.test.ts` (the shell keys and recall through `messageKey`), `src/renderer/src/app/composer.test.ts` ("going to the main message"), `commandRefusals.test.ts` (why each command cannot run), `commandRows.test.ts` (command search's list, matching by a label's and other words, the app's own panels' commands in another language, and arrows), `src/shared/appPanelWords.test.ts` (the app's own panels' commands worded from the catalog, their English the manifest's), `footerGroups.test.ts` (the order the choice keys press a card's buttons), `CardThread.test.tsx` (the thread's Collapse thread and its latest line, pressed by a key or the pointer), `src/main/appMenu.test.ts` (the release View boundary and the Help menu's What’s New, greyed out until a note was shown, and its key), `src/main/rendererRecovery.test.ts` (crash recovery, the one-minute limit and exits that do not reload), `src/panels/now/nav.test.ts` (the Tasks list's stops and keys), `boardTiles.test.ts` (the task board's arrows), `boardMoves.test.ts` (its menu's entries), `SettingsScreen.test.tsx` (the tabs' keys and their one Tab stop), `src/renderer/src/settings/panelsWords.test.ts` (Settings → Panels' rows and their arrows), `src/renderer/src/plugins/panelDrag.test.ts` (a panel's ⌥ and arrow chords), `railStore.test.ts` (a panel's body asked to take focus), `panelCards.test.ts` (an ask's way in and F6's ask for focus), `frameRealm/panelProps.test.ts` (both heard in a frame, and a panel's keys read from its view state, each marked with its command), `frameRealm/keyClicks.test.ts` (a panel page's mouse click on a marked control told to the window, and no other click), `src/renderer/src/plugins/panelActions.test.ts` (`keys.clicked` answered only while the page holds focus, for its own panel, and never for a draft), `src/renderer/src/app/keyHints.test.ts` (a panel's keys: its own commands that have one, as each system draws them, following a change), `keymap.test.ts` (a key saved under a retired command carried over), `cardKeys.test.ts` (the card's reading keys), `heldKeys.test.ts` (a held Enter presses once), `frameController.test.ts` ("a card body's keyboard": `keys`, `escape` from the current document only, `focus` to a born document; "stepping through a card body's questions") and `bridge.test.ts` (the `escape` envelope).
+- Unit:
+  `src/shared/keyReminders.test.ts` (when a reminder shows,
+  the keys a press keeps,
+  ⌘1 to ⌘4 stopping together,
+  a changed key showing it again),
+  `src/main/keyReminders.test.ts` (the switch and the keys pressed kept across a restart),
+  `src/shared/keyPresets.test.ts` (each preset's keys survive the resolve and the rules,
+  each hint names the preset's own key,
+  Legacy is the catalog's,
+  ⌘1 to ⌘4 in every preset,
+  which presets are offered),
+  `src/shared/keyboard.test.ts` (the catalog,
+  who runs each window command,
+  chords,
+  scopes,
+  repeat,
+  changed keys,
+  two-key shortcuts,
+  accelerators,
+  hints),
+  `src/shared/keymap.test.ts` (what is saved,
+  which keys a command may take,
+  clashes,
+  the installed map,
+  a refused change,
+  the changes Keyboard settings makes,
+  a panel's commands and their first-come keys,
+  every refusal worded from the catalog),
+  `src/renderer/src/plugins/panelCards.test.ts` (a panel's commands listed,
+  refused and run),
+  `src/main/keyboard.test.ts` (a window command runs once and its key is cancelled,
+  held or not;
+  ordinary dispatch tells the shell the command's id without the key or typed text;
+  every other key reaches the page;
+  two keys,
+  their wait with no time limit,
+  the next keys told to the page,
+  a plain first key when not typing and an arrow second;
+  recording;
+  installs;
+  a movement key pressed into the page or handed to the frame holding focus,
+  and never pressing another),
+  `src/renderer/src/app/regions.test.ts` (the directional part commands' nearest part),
+  `src/main/shell.test.ts` (a view's keys are its own),
+  `src/core/preferences/shellPreferences.test.ts` (the `keyboard` row),
+  `src/renderer/src/settings/keyRecorder.test.ts` (the recorder's keys,
+  verdicts and saves),
+  `composerKeys.test.ts` (the shell keys and recall through `messageKey`),
+  `src/renderer/src/app/composer.test.ts` ("going to the main message"),
+  `commandRefusals.test.ts` (why each command cannot run),
+  `commandRows.test.ts` (command search's list,
+  matching by a label's and other words,
+  the app's own panels' commands in another language,
+  and arrows),
+  `src/shared/appPanelWords.test.ts` (the app's own panels' commands worded from the catalog,
+  their English the manifest's),
+  `footerGroups.test.ts` (the order the choice keys press a card's buttons),
+  `CardThread.test.tsx` (the thread's Collapse thread and its latest line,
+  pressed by a key or the pointer),
+  `src/main/appMenu.test.ts` (the release View boundary and the Help menu's What’s New,
+  greyed out until a note was shown,
+  and its key),
+  `src/main/rendererRecovery.test.ts` (crash recovery,
+  the one-minute limit and exits that do not reload),
+  `src/panels/now/nav.test.ts` (the Tasks list's stops and keys),
+  `boardTiles.test.ts` (the task board's arrows),
+  `boardMoves.test.ts` (its menu's entries),
+  `SettingsScreen.test.tsx` (the tabs' keys and their one Tab stop),
+  `src/renderer/src/settings/panelsWords.test.ts` (Settings → Panels' rows and their arrows),
+  `src/renderer/src/plugins/panelDrag.test.ts` (a panel's ⌥ and arrow chords),
+  `railStore.test.ts` (a panel's body asked to take focus),
+  `panelCards.test.ts` (an ask's way in and F6's ask for focus),
+  `frameRealm/panelProps.test.ts` (both heard in a frame,
+  and a panel's keys read from its view state,
+  each marked with its command),
+  `frameRealm/keyClicks.test.ts` (a panel page's mouse click on a marked control told to the window,
+  and no other click),
+  `src/renderer/src/plugins/panelActions.test.ts` (`keys.clicked` answered only while the page holds focus,
+  for its own panel,
+  and never for a draft),
+  `src/renderer/src/app/keyHints.test.ts` (a panel's keys:
+  its own commands that have one,
+  as each system draws them,
+  following a change),
+  `keymap.test.ts` (a key saved under a retired command carried over),
+  `cardKeys.test.ts` (the card's reading keys),
+  `heldKeys.test.ts` (a held Enter presses once),
+  `frameController.test.ts` ("a card body's keyboard":
+  `keys`,
+  `escape` from the current document only,
+  `focus` to a born document;
+  "stepping through a card body's questions") and `bridge.test.ts` (the `escape` envelope).
 - E2E: `tests/e2e/release-menu.spec.ts` (the developer boundary in development, stamped local packages and release, a real crashed page recovered and a second crash stopped), `tests/e2e/window-size.spec.ts` (the size keys, the menu and the picker share one saved size), `tests/e2e/keyboard-routing.spec.ts` (⌘L from a card drawn inline, a card served at its own host, a card's reply, the Tasks panel and Settings; command search from inside a card, its reasons, Escape and running a row; the reply, card, task and Settings keys from inside a card; putting a card with unsent answers aside from command search without a confirmation) and `tests/e2e/multiline-composer.spec.ts` (the shell keys with undo, Ctrl+P and recall).
   `tests/e2e/key-reminder.spec.ts`: a mouse click on Put aside shows its key at the bottom of the window and Enter on it shows none, pressing that key stops its reminder for good, and Keyboard settings' switch, reached by Tab and switched by Space, turns every reminder off; a mouse click on the task board's Backlog and Done · 7d names the key the Tasks panel's command has, a press inside the board takes it away, and that command's key pressed once stops it.
   `tests/e2e/key-hints.spec.ts`: a key Keyboard settings sets, changes and removes, followed by Settings' Automation tab's label and `aria-keyshortcuts`; and the task board's Find, Backlog, Done · 7d, Dropped and a tile's ⋯ naming the keys the Tasks panel's commands have, Find's going while the caret is in it, and a changed and a removed key followed.

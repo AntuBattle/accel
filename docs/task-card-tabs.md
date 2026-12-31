@@ -117,7 +117,15 @@ It reads three things and stores nothing:
   The revision names each session by its file's name and its follower's generation, which no other follower shares, because the client's own file and the app's copy share a name: when one stands in for the other, the transcript moves too, and never keeps lines from before the swap.
   It also carries a digest of the task's working copy path,
   since a call names its file by its place there and a move between computers changes that path alone.
-  The merge question reads only the words of the lines the captain sent (`captainSent`), from the task's steer, interrupt and brief events alone (`TaskService.eventsOfKinds`), which the reader keeps per task with each session file's path, inode, size and last write and the record's own part of the revision; while none of them moved, a read takes those words without reading or redacting a session, even after other tasks' reads pushed the task out of the followers and transcripts the reader keeps.
+  The merge question reads only the words of the lines the captain sent (`captainSent`),
+  from the task's steer,
+  interrupt and brief events alone (`TaskService.eventsOfKinds`),
+  which the reader keeps per task with each session file's path,
+  inode,
+  size and last write and the record's own part of the revision;
+  while none of them moved,
+  a read takes those words without reading or redacting a session,
+  even after other tasks' reads pushed the task out of the followers and transcripts the reader keeps.
   The record's part of the revision is read without the events' words (`TaskService.transcriptMarks`):
   the steers,
   the newest one's id and the inputs that carried them from the `task_events_steer_reads` index,
@@ -168,7 +176,13 @@ The transcript's lines (`CrewLine`, `src/shared/crewTranscript.ts`):
   in what it said and in the words it is still writing.
   Every other mark stays the text it was, a pair of `**` closes only on its own line, and words with no mark read exactly as written.
 - Every call to a tool, in two lines: the tool's name, its target - a path in the working copy relative to it, a command, a page - and the line the crewmate wrote with the call, then what it answered, folded to its first line and a count a press opens.
-  A task command such as `accel-browser-axi`, in the shell or in the tool that carries the app's commands under a sandbox policy, for an unsafe data reader or with no task channel (`app_command`), names only what it was asked to do (`accel-browser-axi fill`, `taskCommandShown`), never its other words, which may hold what a crewmate typed into a page (`docs/axi-commands.md`).
+  A task command such as `accel-browser-axi`,
+  in the shell or in the tool that carries the app's commands under a sandbox policy,
+  for an unsafe data reader or with no task channel (`app_command`),
+  names only what it was asked to do (`accel-browser-axi fill`,
+  `taskCommandShown`),
+  never its other words,
+  which may hold what a crewmate typed into a page (`docs/axi-commands.md`).
   The whole text is read on its own when the fold opens (`inf:tasks:crewmate:result`), so a long session's transcript stays small.
   A call with no answer reads `running…` in the running turn, else `no result`.
 - The app's own tools as blocks: a progress note's plan, a report with its headline that opens to its whole text, a card it put up with Show the card once the stage can show it or once it closed, and the pull request it opened, with its label and page from the record and its checks while the work is live.
@@ -224,7 +238,10 @@ A card's citation reads the reply's saved caption, never its thread row with the
 A task on another computer gets each file's whole copy in its hand-over folder before the line counts as sent; a copy that cannot cross refuses the line, which stays in the box.
 A reply under a card to such a task, or a note's Got it carrying files, is refused before anything is recorded or the note closes when that computer cannot take files.
 Otherwise the reply is recorded on the lane at once, with its guidance hold, its row saying its files have not arrived, and the lane is held while they cross; then only the row's `files` fact carries them (`CrewSteer.steerReplyWithFiles`).
-Until then the row keeps the files still to cross, so a quit or crash cannot leave the crewmate reading that they did not arrive: the next launch holds the lane and copies them again first (`docs/inbox.md`, "A lane behind a hand-over of files").
+Until then the row keeps the files still to cross,
+so a quit or crash cannot leave the crewmate reading that they did not arrive:
+the next launch holds the lane and copies them again first (`docs/inbox.md`,
+"A lane behind a hand-over of files").
 Every message sent meanwhile, the captain's too, waits on the lane behind it, and guidance marks stay in order until the conversation takes each one, through a delivery still crossing or a retry (`docs/inbox.md`), so no newer guidance mark reaches the crewmate before the reply's; guidance the lane sets aside holds the kept merge until the first mate's next message puts it back and the crewmate declares it.
 A desktop view offers them only when its home lists `crewmate-tab-files`, read again each time the link to the home comes back, and refuses a line with files, or pictures alone, to a home without it, and a line longer than one frame of the link.
 The iPhone and iPad app's Crewmate tab offers Photos from the library in its box under the same condition, and sends their pictures with the line, or alone, the same way (`docs/ios.md`, "Talk and tasks").

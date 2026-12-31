@@ -87,7 +87,11 @@ The host enables native replacement only for an installed release Mac, not a dev
   While an update downloads the line shows its progress; while it saves the crew's work it says Saving work and whose running work it waits for, with Update later and when its 2-minute limit passes, when what still runs is cut, then Updating, and after the restart Resuming work until every turn the update stopped has started again.
   A staged update whose restart did not finish offers Restart; a copy of unknown installation explains itself beside Open the releases page.
   The Update channel row shows only its own problem, a failed channel change.
-  A computer controlling another whose first mate lists `home-update-check` checks and changes the channel of the first mate's computer, which its own copy then follows, and never offers or installs a version newer than that computer says it runs (`docs/view.md`, "Following the home's version"); against an older first mate it changes and checks its own installed app.
+  A computer controlling another whose first mate lists `home-update-check` checks and changes the channel of the first mate's computer,
+  which its own copy then follows,
+  and never offers or installs a version newer than that computer says it runs (`docs/view.md`,
+  "Following the home's version");
+  against an older first mate it changes and checks its own installed app.
   The release indicator and Settings share one renderer status store.
 
 ## Builds by system and chip
@@ -469,10 +473,24 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
   with nothing failed (`tests/release-workflows-alpha-cut.test.ts` reads the whole workflow this way,
   and the job order stand-ins ask GitHub itself,
   `docs/testing/job-order.md`).
-  The last job, `<trigger> · Fail a release that skipped its publication`, starts when the gate did not skip the run, nobody cancelled it, no job failed and the publication did not pass, and fails naming the publication's result, so such a run shows as a failed release rather than a green one with no release.
-  It needs every other job of the run, the watch included, and reads their results itself rather than through `failure()`: in the alpha cut of main run 249 a Linux package check failed and the watch stopped the cut, yet `failure()` read false and the last job ran, saying no job failed.
+  The last job,
+  `<trigger> · Fail a release that skipped its publication`,
+  starts when the gate did not skip the run,
+  nobody cancelled it,
+  no job failed and the publication did not pass,
+  and fails naming the publication's result,
+  so such a run shows as a failed release rather than a green one with no release.
+  It needs every other job of the run,
+  the watch included,
+  and reads their results itself rather than through `failure()`:
+  in the alpha cut of main run 249 a Linux package check failed and the watch stopped the cut,
+  yet `failure()` read false and the last job ran,
+  saying no job failed.
   A cut the watch stopped therefore never starts it, since the watch fails once it stops the cut, and the watch never stops the cut for the last job.
-  Otherwise the watch ends once a reading lists the upload by its name, or once two readings in a row find every other listed job ended, as when the upload skipped and GitHub lists it under its unrendered name, so waiting for the watch adds at most two of its half-minute readings.
+  Otherwise the watch ends once a reading lists the upload by its name,
+  or once two readings in a row find every other listed job ended,
+  as when the upload skipped and GitHub lists it under its unrendered name,
+  so waiting for the watch adds at most two of its half-minute readings.
 - **Published bytes never change** (`scripts/publish-release-asset.sh`).
   The source release is the record: its tag must name the source commit.
   When GitHub answers a release's create with a server error,
@@ -705,7 +723,13 @@ the captain:
 "remove phone check from main altogether. we run all phone check parts at release").
 The daily phone run on main is a run of its own, which no alpha reads (`docs/testing/daily-phone-run.md`).
 `scripts/main-alpha-proof.mjs` therefore reads every job of the main run, and `release.yml`'s resolve job starts only on a successful one.
-The phone's own gates run where the phone ships: `ios-release.yml` runs every part on the iPhone and the parts about the iPad and the iPhone Duo on each before a TestFlight upload, once for each commit, dealt into jobs of about 20 minutes that run side by side (`docs/ios.md`, "TestFlight releases"), and the release's phone job still waits for a TestFlight build ("The phone goes first", below).
+The phone's own gates run where the phone ships:
+`ios-release.yml` runs every part on the iPhone and the parts about the iPad and the iPhone Duo on each before a TestFlight upload,
+once for each commit,
+dealt into jobs of about 20 minutes that run side by side (`docs/ios.md`,
+"TestFlight releases"),
+and the release's phone job still waits for a TestFlight build ("The phone goes first",
+below).
 
 For a failed release's recovery, a manual alpha request can name `candidate=<exact source>` and `verified_main_run=<successful main run id>`; the resolver reads and validates that proof again.
 A manual candidate without reusable proof follows the existing full-verification route, including its notes-only candidate and release-specific gates.
@@ -736,13 +760,25 @@ A phone build keeps changing things on a release when the release's view floor r
   A stable waits until every build Play has published on its production track is such a build, whatever moved it there: `android-release.yml`'s move or Play Console.
   A build in a staged or halted rollout counts, as Play still offers it; one in review or approved but not yet published does not; while Play publishes none, a stable waits for no Android build.
   Each build's contract is the commit of the upload run its version code names, so a published build with no such run makes a stable wait.
-  Play's service account lives only in the main-only `android-release` environment, so the release's Play job, which runs only for a stable from main, lists the production track there without opening an edit and hands the phone job what Play listed; the phone job holds no Play credential.
+  Play's service account lives only in the main-only `android-release` environment,
+  so the release's Play job,
+  which runs only for a stable from main,
+  lists the production track there without opening an edit and hands the phone job what Play listed;
+  the phone job holds no Play credential.
   It hands that list on as base64: GitHub masks each line of the key's JSON file as a secret of its own, a lone brace among them, and drops a job output that holds one.
   An output GitHub dropped reaches the phone job empty, which it refuses as unread.
   After a major that broke views, the release crewmate dispatches `android-release.yml` from main beside `ios-release.yml`, and dispatches the alpha once both builds are confirmed.
 
 The Linux packages and the desktop checks wait for the phone job too, so a failed phone job spends no hosted machine minutes on packages that can never publish (INF-3059).
-Only an answer about the phone builds fails the phone job or the Play job: a server error (HTTP 5xx, 408 or 429) or a lost connection from GitHub or Play says nothing about them, so each read waits it out, 30 seconds apart, for up to 30 minutes, naming each wait in the job's log, as the keyless downloads do (INF-4061: an alpha failed on one 502 while a build that fit was on TestFlight).
+Only an answer about the phone builds fails the phone job or the Play job:
+a server error (HTTP 5xx,
+408 or 429) or a lost connection from GitHub or Play says nothing about them,
+so each read waits it out,
+30 seconds apart,
+for up to 30 minutes,
+naming each wait in the job's log,
+as the keyless downloads do (INF-4061:
+an alpha failed on one 502 while a build that fit was on TestFlight).
 Any other answer, such as a 404, or an answer that is not JSON, fails the job at once, and each job's time limit leaves room for one such wait.
 Play answers a track that lists no release with HTTP 204 and no body, which reads as no release.
 Without such a build the phone job fails, and the release job neither signs nor publishes anything; a rehearsal says what it would wait for and never fails on it.
@@ -822,7 +858,12 @@ The Discord job follows these checks and steps; the first failed check stops tha
    GitHub creates a ref only once, so only the run that created it may post.
    If the claim already exists and `refs/announcements/discord-posted/v<version>` does too, the run ends green as `already_announced`; with no posted marker it stops red as `ambiguous`.
    Any other answer, such as a rule refusing the name, stops red as `github_error` with nothing posted.
-8. It posts once, with `?wait=true`, as a multipart body with the message in `payload_json` and the card in `files[0]`, and on Discord's answer with a message id prints the id, then creates the posted marker, a ref to an annotated tag holding the message id and a SHA-256 of the payload followed by the card's bytes.
+8. It posts once,
+   with `?wait=true`,
+   as a multipart body with the message in `payload_json` and the card in `files[0]`,
+   and on Discord's answer with a message id prints the id,
+   then creates the posted marker,
+   a ref to an annotated tag holding the message id and a SHA-256 of the payload followed by the card's bytes.
 
 Discord's other answers:
 
@@ -856,10 +897,23 @@ The release card comes first, followed by the available dark hero pictures at th
 
 Both jobs draw the same card with `scripts/release-card.ts`: it reads only work and thank-yous dated by the stable's publication, so the Discord and X jobs of one run draw the same card.
 A later preview or replay can differ where a person changed their picture, login or permission.
-It is a 1600 × 900 PNG in the project fonts, drawn by headless Chrome from a page holding every font and picture inline, so Chrome loads nothing; its words stay inside the middle 800 × 900, which X's two- and three-picture crops keep.
-It shows the version, the changes shipped since the previous stable (counted as above), and `N days since <previous stable>` (`1 day` for one), counted in calendar days on Pacific time between the two stables' release records' publication dates; it names no date.
+It is a 1600 × 900 PNG in the project fonts,
+drawn by headless Chrome from a page holding every font and picture inline,
+so Chrome loads nothing;
+its words stay inside the middle 800 × 900,
+which X's two- and three-picture crops keep.
+It shows the version,
+the changes shipped since the previous stable (counted as above),
+and `N days since <previous stable>` (`1 day` for one),
+counted in calendar days on Pacific time between the two stables' release records' publication dates;
+it names no date.
 
-Under the days line, `Thanks to N contributors` heads a row of round GitHub pictures of the outside people the stable credits, ten to a row, up to 30 cells of 62 px; with more people, the last cell reads `+N` for the rest.
+Under the days line,
+`Thanks to N contributors` heads a row of round GitHub pictures of the outside people the stable credits,
+ten to a row,
+up to 30 cells of 62 px;
+with more people,
+the last cell reads `+N` for the rest.
 With nobody to thank the card is the same as without the row.
 Each picture is fetched at twice its drawn size as PNG, JPEG, GIF or WebP; one that cannot be fetched draws the login's first letter instead.
 The alt text is the card's line, then `Thanks to N contributors:` and every drawn login, naming fewer and counting the rest as `and N more` to stay within X's 1,000 characters.
@@ -867,11 +921,19 @@ The alt text is the card's line, then `Thanks to N contributors:` and every draw
 For stable S with previous stable P, the card credits:
 
 - each merged pull request whose merge commit S holds and P does not, by its author;
-- each issue whose first thank-you from the crew, a comment carrying the `released` triage mark (`docs/outside-intake.md`) by an account with write or admin permission, names a release S holds and came no later than S's publication, unless P holds that release and the thank-you came before P's publication, by the issue's own author, never words from a comment.
+- each issue whose first thank-you from the crew,
+  a comment carrying the `released` triage mark (`docs/outside-intake.md`) by an account with write or admin permission,
+  names a release S holds and came no later than S's publication,
+  unless P holds that release and the thank-you came before P's publication,
+  by the issue's own author,
+  never words from a comment.
   A thank-you posted after its stable came out goes on the next stable's card; a thank-you on a pull request credits nothing, since its merge does.
 
 Only outside accounts count: not a bot or dependency updater and without write or admin permission from GitHub's collaborator permission answer.
-The card shares the bot test and the write permissions with intake's list (`scripts/intake/outside.mjs`) but judges by permission alone, where intake's writer test also asks for an owner, member, collaborator or contributor association.
+The card shares the bot test and the write permissions with intake's list (`scripts/intake/outside.mjs`) but judges by permission alone,
+where intake's writer test also asks for an owner,
+member,
+collaborator or contributor association.
 People are ranked by items, then by merged pull requests, then by login A to Z, and an item counts once.
 The reads start a day before the commit P's tag names, since work P does not hold came after it.
 
@@ -1023,7 +1085,13 @@ The release's disabled node-options fuse strips `NODE_EXTRA_CA_CERTS`, so the fi
 One environment builder supplies both direct launches and the guest's LaunchServices values, which cleanup restores or unsets; the opt-in also reaches the fixture app's child processes.
 This opt-in is confined to disposable verification, retains certificate and hostname checks, and does not make an unregistered root trusted.
 The active-work setup, status reads and cleanup waits record their phases and have limits; the probe records a failure before starting cleanup.
-A command that reads or writes the whole app (mounting a disk image, unpacking or copying the app, checking every signature in it) has five minutes, as in the update check, and other commands have one (`WHOLE_APP_COMMAND_MS`, `scripts/installer-command.ts`): a virtual Mac on a busy host can take over a minute to copy the app out of its disk image.
+A command that reads or writes the whole app (mounting a disk image,
+unpacking or copying the app,
+checking every signature in it) has five minutes,
+as in the update check,
+and other commands have one (`WHOLE_APP_COMMAND_MS`,
+`scripts/installer-command.ts`):
+a virtual Mac on a busy host can take over a minute to copy the app out of its disk image.
 Between fresh-install scenarios, the probe stops the app and removes only the download cache named by `packaging/app-update.yml`, so a previous download cannot bypass the next scenario's transport check.
 It leaves the shared `Library/Caches` directory and other cache owners intact; stopping the app's main process does not establish that every macOS cache writer has stopped.
 The fixture certificate is registered in the disposable System keychain and must appear in the admin trust listing; cleanup deletes that certificate by SHA-1 rather than removing the last admin trust record.
@@ -1045,7 +1113,12 @@ They do not repeat Apple's online ticket lookup, which can lose its network on a
 Uninstalling without `--zap` and installing the direct copy must retain the saved task and draft and restore direct ownership and in-app channels.
 A real streaming turn through a local custom connection must stop before replacement, and its message must survive restart alongside a saved task and personal draft.
 The first fresh copy of each channel keeps a picture of the installer's Finder window, `installer-alpha.png` and `installer-stable.png` (`scripts/installer-picture.ts`).
-It checks screen recording access and finds the window through CoreGraphics, never through an Apple Event to Finder, which waits on an automation consent nobody answers in a virtual Mac; where the job may not record the screen, or one picture fails, the check records why and leaves Finder closed for the rest of the run.
+It checks screen recording access and finds the window through CoreGraphics,
+never through an Apple Event to Finder,
+which waits on an automation consent nobody answers in a virtual Mac;
+where the job may not record the screen,
+or one picture fails,
+the check records why and leaves Finder closed for the rest of the run.
 Finder draws the app's icon a moment after the window opens, so the picture is kept once the window has looked the same for two seconds, or after fifteen.
 Its observed transcript and pictures are artifacts; fixtures and signing material are not released.
 Hermetic UI journeys and unit tests do not substitute for this signed proof.
@@ -1064,7 +1137,9 @@ The normal release call supplies no declaration and still builds fresh copies.
 Preparing this route does not itself authorize a verification run, new signing or publication.
 
 `scripts/installer-reuse.ts` checks the clean checkout and exact declared differences, then reads the original run, artifact and successful build through the job's read-only GitHub access.
-The original run is a `verify.yml` installer request or an alpha's `release.yml` run, and its build is the one job named as that workflow calls `mac-installer.yml` (the signed installer checks or the publication gate), whatever started it.
+The original run is a `verify.yml` installer request or an alpha's `release.yml` run,
+and its build is the one job named as that workflow calls `mac-installer.yml` (the signed installer checks or the publication gate),
+whatever started it.
 The artifact must belong to that run and workflow version and have been created during the original build job, whose signing step passed; that job's own installed check, which is why it kept the copies, may have failed.
 The selected artifact ID and SHA-256 are explicit, and an expired, missing or changed artifact fails rather than silently starting a build.
 The download streams to disk, matches GitHub's byte count and the declared archive digest, and forwards no GitHub sign-in header to the download host.

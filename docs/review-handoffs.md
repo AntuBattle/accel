@@ -26,7 +26,12 @@ the merge card the captain read,
 the steps handed to the captain,
 the delivery and any repair.
 
-The constraints and delivery note the review was started with, such as an ask the first mate passed beside `review_of`, are a part of their own after the goal, each constraint in the words a builder's brief gives it (`constraintText`, `src/core/orchestrator/briefLines.ts`), since the review's own goal replaces the one it was started with.
+The constraints and delivery note the review was started with,
+such as an ask the first mate passed beside `review_of`,
+are a part of their own after the goal,
+each constraint in the words a builder's brief gives it (`constraintText`,
+`src/core/orchestrator/briefLines.ts`),
+since the review's own goal replaces the one it was started with.
 A review started with neither serves no such part.
 
 The runbook sections are the crew sections whose `when` names `changes` that match the checklist (`docs/runbooks.md`, "Reach by file names"), read again each round.

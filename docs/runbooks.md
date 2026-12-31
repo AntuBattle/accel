@@ -21,7 +21,10 @@ Runbook rows carry optional source and error fields (`runbookViewSchema`, `src/s
 A built-in's View button opens a fresh read-only copy in a private temporary folder, never the signed app's own files.
 Its label on pointer rest or keyboard focus tells the person to ask the first mate to customize it.
 Open folder creates the personal runbooks folder if needed and opens it through a local host request using `shell.openPath`; that request accepts only a built-in identity or the personal folder, never an arbitrary path.
-On a controlling computer, View and Open folder instead show a read-only file list in the row (`inf:runbooks:files`) and open a selected file there (`inf:runbooks:read`), without creating a folder, opening a desktop program or running its contents.
+On a controlling computer,
+View and Open folder instead show a read-only file list in the row (`inf:runbooks:files`) and open a selected file there (`inf:runbooks:read`),
+without creating a folder,
+opening a desktop program or running its contents.
 The first mate selects the built-in by its manifest id or uses the personal runbooks root, lists relative names, and checks each component against its directory's entries on every read.
 It skips links and sends a plain file in pieces; the window displays pictures as images and source, including HTML, as text.
 A controlling window paired with an older first mate still names the computer that can open the folder.
@@ -81,11 +84,16 @@ The `app_state` description says the reads include it; the read changes nothing 
 ## From a project
 
 A repository's own `.infinitary/runbooks/` folder brings runbooks for the project it is in (docs/project-files.md, "Runbooks").
-`ProjectRunbooks` (`src/core/projectFiles/projectRunbooks.ts`) reads them with the project's files and keeps the switches and kept copies of those the captain added; `Runbooks.bindProjects` serves them.
+`ProjectRunbooks` (`src/core/projectFiles/projectRunbooks.ts`) reads them with the project's files and keeps the switches and kept copies of those the captain added;
+`Runbooks.bindProjects` serves them.
 Each one's id is its folder's name and its repository's id joined by `@`, so it never shares an id with a built-in, added or personal runbook, or with another project's.
 
 Settings → Runbooks lists them under From your projects, after Yours, grouped by project, each row naming its repository and commit.
-Its switch, or the first mate's `app_change runbook`, puts up the host's add card the first time (`runbookConsentBody`, with Reaches naming the project), and turns a runbook already added in that project back on or off at once.
+Its switch,
+or the first mate's `app_change runbook`,
+puts up the host's add card the first time (`runbookConsentBody`,
+with Reaches naming the project),
+and turns a runbook already added in that project back on or off at once.
 A change the captain did not merge shows each changed file Before and After, with Apply, which sends the commit shown (`inf:settings:runbooks:apply`).
 The iPhone, iPad and Android Runbooks pages list the same group per project, with the switch, the waiting change's files Before and After and Apply.
 
@@ -153,10 +161,19 @@ The first mate's surfaces name each runbook's panel by its runbook and list the 
 A personal runbook's panel is served what its manifest asks, as your own panels are.
 An added runbook's panels are agreed on its own add card: under Shows panels the card names each panel with one line for what it reads, each integration it uses, whether it moves tasks and each setting it may change, and Add it records those grants on the runbook's record (`plugins.panels_json`).
 The exact names it reads, each integration's rule and reason, the moves and settings fine print and what each panel keeps sit under the card's Full details, as on a panel's own card.
-A panel whose files on disk ask for more than was agreed, or one with no recorded agreement, mounts nothing and says to add its runbook again; a project runbook's panel with no recorded agreement says instead that Allow on its runbook's row in Settings → Runbooks asks, as that row and the phone's Runbooks page offer it.
+A panel whose files on disk ask for more than was agreed,
+or one with no recorded agreement,
+mounts nothing and says to add its runbook again;
+a project runbook's panel with no recorded agreement says instead that Allow on its runbook's row in Settings → Runbooks asks,
+as that row and the phone's Runbooks page offer it.
 Settings → Runbooks names a runbook's panels under its switch.
 An added runbook is read only under its record's id: files changed to name another runbook are listed as not available, never served under that one's agreement.
-Removing an added runbook clears every slice of saved data its id owns, whatever its files list now, and forgets the captain's press in its panels, so a panel it brings back waits for a press before it starts sound (`docs/live-prototype-security.md`, "Sound"); asking the first mate to remove a runbook's panel answers that its runbook's switch takes it away.
+Removing an added runbook clears every slice of saved data its id owns,
+whatever its files list now,
+and forgets the captain's press in its panels,
+so a panel it brings back waits for a press before it starts sound (`docs/live-prototype-security.md`,
+"Sound");
+asking the first mate to remove a runbook's panel answers that its runbook's switch takes it away.
 The same folder can still be added as a panel of its own through the installer's separate panel card, with its own record, grant and lifecycle.
 
 ### Built-in panels
@@ -206,11 +223,20 @@ A task whose computer's own policy sets the key is served the same way, through 
 
 ## Rules a runbook brings
 
-A built-in or personal runbook may hold a `rules` folder whose `<key>.json` and `<key>.md` pairs are automation rules in the project rule file's shape, read by `runbookRulesOf` (`src/core/runbooks/runbookFiles.ts`) and answered from the last walk by `Runbooks.rules`.
-While the runbook serves, the host keeps each rule in Automation as the captain's, under an id made of the runbook's lineage and the key, and removes it when the runbook stops serving (`docs/automation.md`, "Rules a runbook brings").
+A built-in or personal runbook may hold a `rules` folder whose `<key>.json` and `<key>.md` pairs are automation rules in the project rule file's shape,
+read by `runbookRulesOf` (`src/core/runbooks/runbookFiles.ts`) and answered from the last walk by `Runbooks.rules`.
+While the runbook serves,
+the host keeps each rule in Automation as the captain's,
+under an id made of the runbook's lineage and the key,
+and removes it when the runbook stops serving (`docs/automation.md`,
+"Rules a runbook brings").
 A guide whose rule needs the person's own repository or choices asks the first mate to plan it with them and tie the rule it makes to the runbook through `schedule_prompt`'s `runbook`.
-An added runbook or a project's runbook may bring no rules: a folder holding `rules` reads as unreadable with that reason, since a rule runs turns on its own and only a runbook the app ships or the person wrote may start them.
-A personal runbook whose `rules` folder already held files before runbooks brought rules now reads as unreadable until each file there is a valid pair, and an added or project runbook that held one is refused the same way; nothing in the folder is changed.
+An added runbook or a project's runbook may bring no rules:
+a folder holding `rules` reads as unreadable with that reason,
+since a rule runs turns on its own and only a runbook the app ships or the person wrote may start them.
+A personal runbook whose `rules` folder already held files before runbooks brought rules now reads as unreadable until each file there is a valid pair,
+and an added or project runbook that held one is refused the same way;
+nothing in the folder is changed.
 
 ## Card sections
 
@@ -388,7 +414,13 @@ no push or card until the review passed - the care notice for work already built
 and its first-mate guide says when to commission the review,
 how to relay findings and when to steer the push and the card.
 Its review section (`review.md`, selected by `kind: review`) reaches every independent review, which carries no care of its own: it makes a useless comment the change adds, edits or makes untrue a finding, and an excuse comment's shortcut the finding; a project's own rule on comments wins over it.
-Its radar section (`radar.md`, selected at every care) says how a crewmate reads its standing directions against the risk radar it declares before its first push or review request: a direction raising care to Careful or lowering it is reported with `needs_firstmate`, a direction leaving the merge to the person is `asks_first`, and one asking findings and comments answered holds the merge card until they are; its first-mate guide says how the first mate sets that care (`docs/delivery-rigor.md`, "Directions that read the risk radar").
+Its radar section (`radar.md`,
+selected at every care) says how a crewmate reads its standing directions against the risk radar it declares before its first push or review request:
+a direction raising care to Careful or lowering it is reported with `needs_firstmate`,
+a direction leaving the merge to the person is `asks_first`,
+and one asking findings and comments answered holds the merge card until they are;
+its first-mate guide says how the first mate sets that care (`docs/delivery-rigor.md`,
+"Directions that read the risk radar").
 A crewmate that can open its guides reads that section as its `risk-radar` guide,
 named in one sentence where the section would stand;
 a copy the person edited stays in the prompt as they wrote it (`withRadarGuide`,
@@ -435,7 +467,11 @@ Its first-mate guide says when a task reading an item starts as an unsafe data r
 Its crew section is served only to a side-effect task (`when: {sideEffect: [true]}`) and holds how its crewmate replies once and closes the item the tracker's own way, each write waiting for the captain's click unless they allowed it: the host keeps every write a side-effect task makes where a project lives, but a run start or rerun on its own, and an integration call follows that action's rule.
 It declares the reader offers Reproduce first, for a bug, and Plan first, for an idea ("Reader offers"), each with Start now, Keep for later and Don't file, and Plan first with Welcome a pull request, which files nothing; its second crew section, served only to an unsafe data reader (`when: {reader: [true]}`), says when to propose each and what to write after a pick, such as a reply welcoming a pull request the project's own way after Welcome a pull request.
 Heartbeat starts off (`startsOff`) and is one switch for the whole app.
-It brings its heartbeat rule from `rules/heartbeat.json` and `rules/heartbeat.md` ("Rules a runbook brings"): while it serves, the host keeps the rule in Automation, and once it stops it removes it (`docs/automation.md`, "The heartbeat").
+It brings its heartbeat rule from `rules/heartbeat.json` and `rules/heartbeat.md` ("Rules a runbook brings"):
+while it serves,
+the host keeps the rule in Automation,
+and once it stops it removes it (`docs/automation.md`,
+"The heartbeat").
 Its first-mate guide holds every judgment about a beat:
 what to do with each due row,
 the one answer each takes,

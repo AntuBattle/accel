@@ -27,7 +27,12 @@ Directions are instructions to weigh with the work, not data to search: they nev
 - Owner: `StandingDirections` in [`../src/core/knowledge/directions.ts`](../src/core/knowledge/directions.ts), reached as `KnowledgeService.directions` and borrowing the store of `KnowledgeService` ([`../src/core/knowledge/knowledgeService.ts`](../src/core/knowledge/knowledgeService.ts)), the one writer over `userData/knowledge/` (see [knowledge-graph.md](knowledge-graph.md), "Owner and entry points", for the one-writer rule).
 - Write: `StandingDirections.change` (`add`, `revise`, `retire`, with an optional `expectedRevision` and a required reason).
 - Read for a turn: `StandingDirections.standing(actor)`, the full active set visible to that actor, never shortened to a search or formatting budget.
-- Read for one project's work: `StandingDirections.applying(repoId)`, which one task read projection shares for each project (`StandingDirections.readProjection`, joined to `TaskService.readProjection`), so a pass over every approved change reads the collection once; a committed write or purge in the read reads anew.
+- Read for one project's work:
+  `StandingDirections.applying(repoId)`,
+  which one task read projection shares for each project (`StandingDirections.readProjection`,
+  joined to `TaskService.readProjection`),
+  so a pass over every approved change reads the collection once;
+  a committed write or purge in the read reads anew.
 - Render for a turn:
   `renderDirections`,
   `directionsTable` (the same rules,

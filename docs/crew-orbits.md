@@ -42,8 +42,14 @@ Production uses the first orbit even for a small roster; the historical single-r
 Geometry, radius and angular slots follow the existing springs, so an orbit that widens or shrinks glides there.
 A settled boot roster is placed on its planes immediately, without re-emitting already active crewmates.
 Waits and tasks with parts come from the board the Tasks panel reads (`tasks.board` through the read executor), so the folded deltas move them as a whole board does, and a gap reads the board again.
-At start the window seats that roster from the first of those boards, so the start asks the first mate for the board once, whichever reader subscribes first (`followStageBoard`, `src/renderer/src/app/stageBoard.ts`).
-It reads the roster again on each catch-up and each time its link to the first mate comes back, so a window whose first read was refused while the link was down seats the whole crew once the link returns (`readBoard`, `src/renderer/src/app/store.ts`; `tests/browser/crew-link-back.test.tsx`).
+At start the window seats that roster from the first of those boards,
+so the start asks the first mate for the board once,
+whichever reader subscribes first (`followStageBoard`,
+`src/renderer/src/app/stageBoard.ts`).
+It reads the roster again on each catch-up and each time its link to the first mate comes back,
+so a window whose first read was refused while the link was down seats the whole crew once the link returns (`readBoard`,
+`src/renderer/src/app/store.ts`;
+`tests/browser/crew-link-back.test.tsx`).
 The same board is the roster's last word: a crewmate it no longer lists as active work drifts away, once the board's `seq` has reached the `task_changed` that sent it out (`reconcileCrew`), so a task a failed start erased, which closes with no event of its own, leaves the ring as it leaves the phone's.
 Reduced motion snaps the formation and lifecycle clips to their settled state.
 
@@ -88,7 +94,12 @@ Every clip rides along: sparks, departures, reports, waiting circles and arrows,
 A waiting or reviewing crewmate's circle and a program's rings shrink with the glyphs of the arm they sit on (`FleetLook.circleShare`), so as the arms fill each circle stays round its own crewmate (the captain's choice, "Scale moon rings and reviewer circles with arm glyphs").
 The scene's reach grows to the galaxy's rim, so the window fit and the clusters' spacing follow it; a fixed star keeps its place in the sky.
 Hover targets follow the drawn size, and the crew label rule is unchanged, since labels never show past twelve crew.
-Reduced motion paints one settled frame: the galaxy whole from 49 to 96, the orbits at 48 or fewer, with no glide, shimmer or twinkle; past 96 it paints the crew web's settled frame ("The massive fleet" below).
+Reduced motion paints one settled frame:
+the galaxy whole from 49 to 96,
+the orbits at 48 or fewer,
+with no glide,
+shimmer or twinkle;
+past 96 it paints the crew web's settled frame ("The massive fleet" below).
 An unreachable computer's cluster freezes its glide and dust along with its crew, dimmed until it returns.
 The near crew canvas publishes settled galaxies in `data-large-fleet` and formations between looks in `data-gliding-fleets`, both as sorted, space-separated computer ids (`home` for the home stage), compare-before-write.
 The large-fleet journey reads both so a half-finished glide cannot pass as a return to the original orbits.
@@ -99,7 +110,11 @@ On iPhone and iPad the scene draws the same galaxy (`PhoneLargeFleet.swift`): `s
 
 Past 96 crew a formation takes the crew web in place of the galaxy, the captain's picks on INF-16390's plan: the halo web, with each crewmate a point of light.
 A fixed star keeps its solid and glint at its sky place past 96, as in the galaxy.
-The captain's staged `massive_fleet` settings and answers are preserved in `tests/fixtures/crew-orbits/massive-fleet-settings.json`; `MASSIVE_FLEET` in `orbitalPlanes.ts` owns the numbers, `crewWeb.ts` (`CrewWeb`) the places, links and switch, and `crewWebPaint.ts` the look.
+The captain's staged `massive_fleet` settings and answers are preserved in `tests/fixtures/crew-orbits/massive-fleet-settings.json`;
+`MASSIVE_FLEET` in `orbitalPlanes.ts` owns the numbers,
+`crewWeb.ts` (`CrewWeb`) the places,
+links and switch,
+and `crewWebPaint.ts` the look.
 The halo is wider than the staged 190 px, at the captain's ask that its lights stop overlapping the first mate: "can we increase the radius by a bit to avoid the overlap?"
 The home stage and each other computer's or project's cluster switch on their own count, as for the galaxy; orbits up to 48 and the galaxy from 49 to 96 are unchanged.
 
@@ -118,19 +133,41 @@ The home stage and each other computer's or project's cluster switch on their ow
 | Glide back | 0.6 s at 96 or fewer, with no light |
 
 Each crewmate's place is seeded by its task id, so the web changes only as crew join, leave or change project, and a new place eases in over 0.45 s.
-A crewmate's project is the board's (`setProjectOf`, fed from `HomeMate.tsx`), a task's own change naming it first in a cluster; a crewmate whose project the board does not name sits with the unnamed project.
+A crewmate's project is the board's (`setProjectOf`,
+fed from `HomeMate.tsx`),
+a task's own change naming it first in a cluster;
+a crewmate whose project the board does not name sits with the unnamed project.
 The web moves only where each seat is drawn, over the galaxy: sparks, departures, reports, the warps (which open the halo toward face-on) and the black hole's rush ride along.
 The formation's edge is the halo's 300 px rim, so the window fit and the clusters' spacing follow it, as they follow the galaxy's.
-A crewmate circling another, a program's part and a fixed star take no links of their own; waiting and reviewing crewmates circle at 11 px, and a program's parts ride a 16 px ring round its mark with spokes to it.
+A crewmate circling another,
+a program's part and a fixed star take no links of their own;
+waiting and reviewing crewmates circle at 11 px,
+and a program's parts ride a 16 px ring round its mark with spokes to it.
 Links take both ends' colours, and each fades as the drift stretches it past its reach.
 The token flicker drives the signals past the threshold, so a crewmate's request flash is the web's own.
-Under the pointer a light's model solid opens at the orbits' 25 px glyph with its brackets, its links brighten, and its summary lights its project as the project focus does, leaving other projects a quarter of their light ("The project focus"); a light answers the pointer within 12 px, so the pointer moves from light to light.
+Under the pointer a light's model solid opens at the orbits' 25 px glyph with its brackets,
+its links brighten,
+and its summary lights its project as the project focus does,
+leaving other projects a quarter of their light ("The project focus");
+a light answers the pointer within 12 px,
+so the pointer moves from light to light.
 The stage slows near the web and pauses on a crewmate as it does on the orbits.
 Reduced motion paints one settled frame: the web whole past 96, the galaxy at 96 or fewer, with no turn, drift, pulses or breathing.
 An unreachable computer's cluster keeps its web dimmed and sends no pulses until it returns.
-The near crew canvas publishes settled webs in `data-crew-web` and formations between looks in `data-gliding-webs`, both as sorted, space-separated computer ids, compare-before-write; the large-fleet journey reads them beside the galaxy's.
+The near crew canvas publishes settled webs in `data-crew-web` and formations between looks in `data-gliding-webs`,
+both as sorted,
+space-separated computer ids,
+compare-before-write;
+the large-fleet journey reads them beside the galaxy's.
 
-On iPhone, iPad and Android the scene draws the same web (`PhoneCrewWeb`): `scripts/generate-phone-scene.ts` carries `MASSIVE_FLEET` to the phones, and `PhoneCrewWebTests` (iOS) and `PhoneCrewWebTest` (Android) read back the desktop's seeds, places, links, projection, switch and the home stage at 96 and 97.
+On iPhone,
+iPad and Android the scene draws the same web (`PhoneCrewWeb`):
+`scripts/generate-phone-scene.ts` carries `MASSIVE_FLEET` to the phones,
+and `PhoneCrewWebTests` (iOS) and `PhoneCrewWebTest` (Android) read back the desktop's seeds,
+places,
+links,
+projection,
+switch and the home stage at 96 and 97.
 
 ## The spark out to a crewmate
 
@@ -163,7 +200,13 @@ A seat glides on a spring when the formations around it grow or shrink (each of 
 The machine name sits 20 px under the cluster's edge and follows its seat.
 
 **The crew layer is the window.**
-With one computer or several, the two crew canvases grow to the window's width and to its height less the room the activity line and the input keep (`sceneBox` in `crewCanvas.ts`), centered on the first mate and never smaller than the home formation's 560 px square or than the scene reaches; they already lie under the rails, their panels, the cards and the message box, and nothing in the app moves or resizes for them.
+With one computer or several,
+the two crew canvases grow to the window's width and to its height less the room the activity line and the input keep (`sceneBox` in `crewCanvas.ts`),
+centered on the first mate and never smaller than the home formation's 560 px square or than the scene reaches;
+they already lie under the rails,
+their panels,
+the cards and the message box,
+and nothing in the app moves or resizes for them.
 At rest the scene keeps clear of each rail that reserves room from it (below); a crewmate under a panel or a card takes no pointer and no hover, since the pointer counts only on the stage itself.
 A rail's empty space is stage: only its panels, the create-your-own-panel slot and More take the pointer (`design/styles.css`), so a crewmate under the space above collapsed headers at a rail's foot opens its summary and its task as anywhere else (`tests/browser/crew-under-rail.test.tsx`).
 No box holds a crewmate in (captain, INF-5726: "why can't we just let the crewmates render anywhere without being bounded? two computers' animations can totally overlap"): a companion's circle and a task's moons keep their formation-scaled radii wherever they ride, so they may pass beyond the window's edge, under the top bar or the input, or over another computer's cluster or the first mate, and no cluster's seat moves apart for them.
@@ -227,7 +270,9 @@ That line says why it is away with the word Devices uses (`awayWord`, `docs/devi
 A removed computer that still owns active work keeps an unavailable cluster until those tasks leave.
 
 Each page shows home and at most five other computers, without limiting tasks or computers.
-Previous computers and Next computers are Tab-reachable controls; Previous work computers and Next work computers are commands in command search, with no default shortcut (`tests/browser/crew-orbit-pages.test.ts`).
+Previous computers and Next computers are Tab-reachable controls;
+Previous work computers and Next work computers are commands in command search,
+with no default shortcut (`tests/browser/crew-orbit-pages.test.ts`).
 Every crew glyph on the page remains keyboard-inspectable even when model names are hidden or unassigned.
 While the crew is browsed from the keyboard, Tab to a crewmate the camera left outside the room moves the scene until it stands inside (`tests/browser/crew-orbit-browse.test.ts`).
 Such a glyph's keyboard target is at least 24 px, which can cover a neighbour drawn closer than that, as a crowded galaxy draws them, so the pointer over one reads, focuses and opens the nearest painted crewmate (`crewHit`), which is the target's own unless a neighbour's target covers it (`tests/browser/crew-galaxy-hover.test.tsx`).
@@ -239,16 +284,42 @@ All clusters and their controls hide with the character frame under cards.
 
 ## Grouping the crew
 
-Settings → Appearance's **Group crew animation** (the captain's INF-6955 and INF-14053 plans) seats the crew By computer (the default), By project, whichever computer runs each crewmate, or with No grouping, every crewmate on the first mate's ring.
-Each device keeps its own choice, so different devices draw different groupings: the computer where the first mate lives keeps its choice in its own settings row (`crew-grouping`, kept only while it is other than By computer) for its windows; a computer that controls the first mate from elsewhere keeps its own in its look (`docs/view.md`); each phone keeps its own beside its Theme and never sends it (`docs/ios.md`, `docs/android.md`, "Grouping the crew").
-The row's line reads "Which crew orbit together in the crew animation" and then "Set on this computer only", and the row shows with two projects of the person's own (the project pill, `docs/project-focus.md`), a second computer that runs work, or a choice other than By computer (`useCrewGroupingShown`); it is one Tab stop of three pills whose left and right arrows move the choice.
-Command search's Group crew animation by computer, by project and No grouping in crew animation (`crew-grouping.computer`, `crew-grouping.project`, `crew-grouping.none`, no default key) and the first mate's `crew-grouping` appearance action set it on this computer too; a key saved under the retired `crew-grouping.toggle` runs By project.
+Settings → Appearance's **Group crew animation** (the captain's INF-6955 and INF-14053 plans) seats the crew By computer (the default),
+By project,
+whichever computer runs each crewmate,
+or with No grouping,
+every crewmate on the first mate's ring.
+Each device keeps its own choice,
+so different devices draw different groupings:
+the computer where the first mate lives keeps its choice in its own settings row (`crew-grouping`,
+kept only while it is other than By computer) for its windows;
+a computer that controls the first mate from elsewhere keeps its own in its look (`docs/view.md`);
+each phone keeps its own beside its Theme and never sends it (`docs/ios.md`,
+`docs/android.md`,
+"Grouping the crew").
+The row's line reads "Which crew orbit together in the crew animation" and then "Set on this computer only",
+and the row shows with two projects of the person's own (the project pill,
+`docs/project-focus.md`),
+a second computer that runs work,
+or a choice other than By computer (`useCrewGroupingShown`);
+it is one Tab stop of three pills whose left and right arrows move the choice.
+Command search's Group crew animation by computer,
+by project and No grouping in crew animation (`crew-grouping.computer`,
+`crew-grouping.project`,
+`crew-grouping.none`,
+no default key) and the first mate's `crew-grouping` appearance action set it on this computer too;
+a key saved under the retired `crew-grouping.toggle` runs By project.
 A computer or phone without `crew-grouping-none` is never sent No grouping and reads By computer (`src/shared/contract-changes/crew-grouping-none.md`).
 
 The rule is `groupPlanOf` and `groupOf` in `character/crew/crewGroups.ts`, pure so the phone replays its own readings; `ComputerOrbits.setGrouping` hands it to the stage:
 
 - A crewmate whose computer is away (out of reach, updating, connecting or removed) stays in that computer's frozen group, as above, whatever the grouping (the captain's answer A on INF-14053).
-- With No grouping, every other crewmate sits on the first mate's ring, which has no name (the captain: "everything grouped under the default first mate cluster"); no board is needed, and the rest of this list is By project's.
+- With No grouping,
+  every other crewmate sits on the first mate's ring,
+  which has no name (the captain:
+  "everything grouped under the default first mate cluster");
+  no board is needed,
+  and the rest of this list is By project's.
 - The built-in projects, Scratch and the app's own workspace (`builtInProject`: no repository, or a `personal` one), always sit with the first mate (the captain: "the default built-in projects should always stay with first mate").
 - So does the middle project: the only project of the person's own with crew outside an away computer's frozen group, else the window's focused project, else none (the captain's written-in answer).
 - A starting crewmate takes its project's group from its first frame: its start's change (`task_changed`'s `projectId`) names its project ahead of the board, which is pushed after it, and the stage prefers the change's word (`ComputerOrbits.setProject`).
@@ -262,8 +333,26 @@ A spark still flies from the first mate; the page controls and their commands in
 A project group whose last crewmate is leaving stays on the stage until its fall home lands, so its cue reaches the first mate (`ComputerOrbits.computers`).
 With one group of the person's own, or No grouping, and nothing away, everyone sits on the first mate's ring and the stage is the single-computer one.
 Until the board names any project, as before the first board or with an older home, By project stays grouped by computer.
-By project, while a crewmate's summary is open, the light falls on its computer's crew across every group (the captain's answer: "Its computer's crew, across every group"; `restedLight` with the stage's `computerOf`), in place of its project's.
-`crewGroups.test.ts` holds the rule and the stage: one project across two computers in one group, an away computer's frozen group, a starting crewmate seated in its project's group from its start's change, a crewmate whose project is not named yet and its late placement, one the board stops naming as it closes in a project group or on the first mate's ring, a stage of one group, a program drawn once, a leaving group's fall home, switching off, the rest light, No grouping's single unnamed ring beside an away computer's group, and a seeded check of No grouping's rule over generated rosters on the real stage.
+By project,
+while a crewmate's summary is open,
+the light falls on its computer's crew across every group (the captain's answer:
+"Its computer's crew,
+across every group";
+`restedLight` with the stage's `computerOf`),
+in place of its project's.
+`crewGroups.test.ts` holds the rule and the stage:
+one project across two computers in one group,
+an away computer's frozen group,
+a starting crewmate seated in its project's group from its start's change,
+a crewmate whose project is not named yet and its late placement,
+one the board stops naming as it closes in a project group or on the first mate's ring,
+a stage of one group,
+a program drawn once,
+a leaving group's fall home,
+switching off,
+the rest light,
+No grouping's single unnamed ring beside an away computer's group,
+and a seeded check of No grouping's rule over generated rosters on the real stage.
 
 ## Visible seats
 
@@ -406,9 +495,41 @@ The light is the last thing the orbit's frame passes through before it is painte
 ## Verification
 
 - `orbitalPlanes.test.ts`: the staged two orbits' geometry and signed rates from the captain's settings, measured travel of rendered frames, the first orbit's growth a notch per arrival, its widening on the springs, depth/radius/bounds, the second orbit's opening at 25 and packing through 96, outward refills, the inner orbit's shrinking and closing, churn, stable survivors, packets/cues and reduced motion.
-- `largeFleet.test.ts`: the switch at 48 and 49, crew evenly along one spiral with the arms half a turn apart, the turn, the glyph sizes at home and in a cluster, every crewmate of a 96-crew galaxy within reach of the pointer, the glide waiting for the 49th to land and playing again on the next crossing, the way back with no light, a crewmate moving orbit inside the galaxy gliding at an even pace, reduced motion, each formation switching on its own count, the arrows, circles and program rings staying round their crew, and the circles and rings shrinking with the arm's glyphs.
-- `crewWeb.test.ts`: the link rule as a fixed-seed property test over generated rosters (up to 4 same-project links within 46 px each, and bridges only between neighbouring projects), every member placed on the halo, the switch at 96 and 97, each formation switching on its own count, places by project, the wire-up from the newcomer once the 97th lands and again on the next crossing, the way back with no light, the settled frame under reduced motion, a finished request's pulses along a working crewmate's links, waiters and reviewers at 11 px and program parts on a 16 px ring, the pointer finding each light within its reach, and a fixed star keeping its glint in the web.
-- `tests/e2e/large-fleet.spec.ts`: in the hermetic app, each formation takes the galaxy on its own count as home crosses 48 to 49 and back, and the crew web as home crosses 96 to 97 and back, beside two other computers' clusters, read off `data-large-fleet` and `data-gliding-fleets`, and `data-crew-web` and `data-gliding-webs`.
+- `largeFleet.test.ts`:
+  the switch at 48 and 49,
+  crew evenly along one spiral with the arms half a turn apart,
+  the turn,
+  the glyph sizes at home and in a cluster,
+  every crewmate of a 96-crew galaxy within reach of the pointer,
+  the glide waiting for the 49th to land and playing again on the next crossing,
+  the way back with no light,
+  a crewmate moving orbit inside the galaxy gliding at an even pace,
+  reduced motion,
+  each formation switching on its own count,
+  the arrows,
+  circles and program rings staying round their crew,
+  and the circles and rings shrinking with the arm's glyphs.
+- `crewWeb.test.ts`:
+  the link rule as a fixed-seed property test over generated rosters (up to 4 same-project links within 46 px each,
+  and bridges only between neighbouring projects),
+  every member placed on the halo,
+  the switch at 96 and 97,
+  each formation switching on its own count,
+  places by project,
+  the wire-up from the newcomer once the 97th lands and again on the next crossing,
+  the way back with no light,
+  the settled frame under reduced motion,
+  a finished request's pulses along a working crewmate's links,
+  waiters and reviewers at 11 px and program parts on a 16 px ring,
+  the pointer finding each light within its reach,
+  and a fixed star keeping its glint in the web.
+- `tests/e2e/large-fleet.spec.ts`:
+  in the hermetic app,
+  each formation takes the galaxy on its own count as home crosses 48 to 49 and back,
+  and the crew web as home crosses 96 to 97 and back,
+  beside two other computers' clusters,
+  read off `data-large-fleet` and `data-gliding-fleets`,
+  and `data-crew-web` and `data-gliding-webs`.
 - `tests/browser/crew-planes.test.tsx`: 48 idle crew seeded through the core's own task store, booted by a real core, at the smallest window: all on the stage, the crowded orbit inside the window and clear of the prompt as the crew are placed and once the planes have opened out, and a crewmate's summary still opens whole in the window.
   It reads the board the window's first read brings, with no push after it, so it fails if that read is dropped (INF-2526).
 - The `orbit`, `crewSignal`, painter/cue and crew ring browser tests exercise the unchanged lifecycle, commissioning, solids, posture and review cues.
@@ -481,7 +602,12 @@ Each crewmate's label shows one thing, the captain's choice in Settings → Appe
 | Off | no label |
 
 Captain-approved after the playable prototype: the label follows each crewmate’s painted frame, 4 px above its glyph sphere, in secondary 11 px text with a 128 px maximum width.
-It follows the sequenced task board (including reroutes, title changes and a builder's new short title on its reviewer's label) and, for Model, the available catalog, including by-name offerings (`crewLabelNames`, `crew/useCrewBoard.ts`).
+It follows the sequenced task board (including reroutes,
+title changes and a builder's new short title on its reviewer's label) and,
+for Model,
+the available catalog,
+including by-name offerings (`crewLabelNames`,
+`crew/useCrewBoard.ts`).
 An unknown model falls back to its ID; before assignment a model label stays empty (captain: “when it's not assigned yet, just leave it empty”).
 Known OpenRouter maker prefixes are removed for display by the namespace-keyed exact map in `src/shared/modelDisplayName.ts`.
 Unknown/custom labels remain unchanged; catalog labels, provider/model identity and routing are untouched.
@@ -502,12 +628,25 @@ Labels hide with the character’s mounted, inert frame behind cards and do not 
 The last turn above the input is separate (`docs/composer.md` "The last turn").
 
 Settings → Appearance → Crew labels is four pills, Model, Task key, Short title and Off, and writes the core-owned appearance record through ShellPreferencesService (`crewLabels`).
-It reads Short title on a fresh install, and Off where the older Crew model names switch was turned off: the look keeps that switch (`showCrewModelNames`) false for Off and true for every other choice, so an older build still shows or hides model names as the choice says (`crewLabelsOf`, `docs/saved-data-compatibility.md`).
-Short title is the default, at the captain's ask "including swapping users who have been on the current default to the new default": a look on Model, chosen or never chosen, moves to Short title once, Task key and Off stay, and a Model picked afterwards stays (`DEFAULT_CREW_LABELS`).
+It reads Short title on a fresh install,
+and Off where the older Crew model names switch was turned off:
+the look keeps that switch (`showCrewModelNames`) false for Off and true for every other choice,
+so an older build still shows or hides model names as the choice says (`crewLabelsOf`,
+`docs/saved-data-compatibility.md`).
+Short title is the default,
+at the captain's ask "including swapping users who have been on the current default to the new default":
+a look on Model,
+chosen or never chosen,
+moves to Short title once,
+Task key and Off stay,
+and a Model picked afterwards stays (`DEFAULT_CREW_LABELS`).
 Automatic orbit visibility never changes that stored choice.
 The choice takes effect at once and survives a restart with a fresh window profile; theme and wash writes preserve it.
 A computer that shows another's first mate keeps its own choice, as it keeps the rest of its look (`docs/view.md`).
-The first mate changes it through the `crew-labels` line when asked; a panel reads and changes `crew-labels`, and still reads and changes the older `crew-model-names`, whose visible means anything but Off and whose turning on shows Short title after Off and keeps any other choice (`docs/ui-plugins.md`).
+The first mate changes it through the `crew-labels` line when asked;
+a panel reads and changes `crew-labels`,
+and still reads and changes the older `crew-model-names`,
+whose visible means anything but Off and whose turning on shows Short title after Off and keeps any other choice (`docs/ui-plugins.md`).
 The phone apps draw no crew labels and have no such row.
 
 A crewmate's state word ("Working" while ember, "Idle" once cyan) is a second line on the same anchors, 4 px under the solid, drawn for someone new until each word has been seen in full (docs/first-launch.md "The crewmate's state words").
@@ -590,7 +729,11 @@ Once the record's read answers, the whole projection is that read's, the same on
 The status, the task title, the project, the tags and the first mate's verdict wrap in full.
 The other facts stay one line, the panel is as wide as its longest line up to 360 px, and a longer note ends in an ellipsis while the note's age stays whole at the panel's right edge.
 360 px leaves every state the app can show whole beside its key (`crew-hover.spec.ts` checks that the shown state reads whole).
-The strip's row never wraps: a value the record cannot say leaves no gap, a pull request's number and the checks' time are never cut, and the rest gives way in the design skill's order (`components/mate/Crewmate`), each part ending in an ellipsis inside its cell.
+The strip's row never wraps:
+a value the record cannot say leaves no gap,
+a pull request's number and the checks' time are never cut,
+and the rest gives way in the design skill's order (`components/mate/Crewmate`),
+each part ending in an ellipsis inside its cell.
 The status may wrap, to two lines at most, as may the task title and the project.
 A cut-short line is not expanded in place; the record has the full text.
 The panel sits beside the crewmate on the side away from the character, level with it; where that has no room, under or over it; and only then on the character's side.

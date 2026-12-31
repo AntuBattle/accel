@@ -108,11 +108,33 @@ The Edit menu's Redo item reaches the page only when the platform has something 
   The voice hint has a shortest form too, "hold right ⌥ to talk", for a key whose name is longer than a Mac's glyph: at that window Linux's "press/hold right Ctrl to talk" is a few pixels too wide, and "hold right Ctrl to talk" fits.
   The first-run hint has the same form before its frame, "give your first mate a task, or hold right ⌥ to talk": at the default window Linux's full first-run hint is too wide, and that one fits.
   After its frame comes the typed-only line, "message your first mate", for a language whose frame is wider than the narrowest input, as German's is.
-  The return hint, "press i to write a message" while keys that run only when not typing are installed and the box lacks focus (`docs/keyboard.md`), has a shorter form, "press ⌃X m to write", and a shortest one, "⌃X m to write": at that window Emacs's "press ⌃X m to write a message" is too wide, and in German, Spanish, French, Portuguese and Russian so is Vim's "press i" sentence.
+  The return hint,
+  "press i to write a message" while keys that run only when not typing are installed and the box lacks focus (`docs/keyboard.md`),
+  has a shorter form,
+  "press ⌃X m to write",
+  and a shortest one,
+  "⌃X m to write":
+  at that window Emacs's "press ⌃X m to write a message" is too wide,
+  and in German,
+  Spanish,
+  French,
+  Portuguese and Russian so is Vim's "press i" sentence.
   After them comes the typed-only line, for a key a person set that is longer still.
-  Every hint is a catalog message in the language the window speaks (`shellPrompt*`, `docs/i18n.md`), and one that names the dictation key takes its cap, such as ⌥ or Ctrl, so each language puts its own word for "right" where its grammar wants it.
-  Each language keeps these fits with Linux's longest key name, Super: its shortest voice hint and its typed-only line fit the narrowest input whole, its first-run hint before the frame fits the default window, and its gated lines fit the disabled input, which has no Add files button.
-  Its return hint keeps its fit with the longest key a preset gives Go to the main message, Emacs's Ctrl+X m: the shortest form fits the narrowest input whole, and the shorter form fits it with Vim's i.
+  Every hint is a catalog message in the language the window speaks (`shellPrompt*`,
+  `docs/i18n.md`),
+  and one that names the dictation key takes its cap,
+  such as ⌥ or Ctrl,
+  so each language puts its own word for "right" where its grammar wants it.
+  Each language keeps these fits with Linux's longest key name,
+  Super:
+  its shortest voice hint and its typed-only line fit the narrowest input whole,
+  its first-run hint before the frame fits the default window,
+  and its gated lines fit the disabled input,
+  which has no Add files button.
+  Its return hint keeps its fit with the longest key a preset gives Go to the main message,
+  Emacs's Ctrl+X m:
+  the shortest form fits the narrowest input whole,
+  and the shorter form fits it with Vim's i.
 - The room: the shell is at most `promptShellMax(innerHeight)` tall, which puts its top exactly at the first mate's frame bottom once the frame has lifted (8 lines at 800 px, about 6 at the 640 px minimum), less `LAST_TURN_RISE` while the last turn shows, and less what collapsed panel headers lift its foot by.
 - Multi-line means a line break, a wrap, or a chip.
   Then the foot row appears (hint, count, send).
@@ -244,7 +266,13 @@ A round is one thing the captain did and what came back: a message and the reply
   Dissolving never clears a saved message or reply line, and it does not move the input: the older round's room stays reserved and empty, with no link and no dim text.
   Reduced motion cuts the dissolve to an instant and does not shorten the 15 seconds.
   Fading does not move focus, change the draft, or read the reply out again.
-  The saved rounds are the two newest shown `captain_asks` rows, which leave out a message a call's finished request replaced (`shownAsk`; "The conversation" below), and the reply lines kept beside them (`TaskService.capture.setAskReply`, migration 68), read as the window opens and again after a spoken message (`inf:conversation:last-turn`, the older round as its `previous`).
+  The saved rounds are the two newest shown `captain_asks` rows,
+  which leave out a message a call's finished request replaced (`shownAsk`;
+  "The conversation" below),
+  and the reply lines kept beside them (`TaskService.capture.setAskReply`,
+  migration 68),
+  read as the window opens and again after a spoken message (`inf:conversation:last-turn`,
+  the older round as its `previous`).
 - **The conversation.**
   Pressing a round,
   or Enter or Space on its reply line or a card round's name,
@@ -272,7 +300,10 @@ A round is one thing the captain did and what came back: a message and the reply
   the messages it sent in one bubble with every answer the record keeps,
   and during a call the live turn is drawn there too,
   in the inks of the strip (`docs/live-voice/the-words.md`).
-  A call's spoken request that finished the message before it is the exception: the message it replaced is left out of the strip and the conversation, and the request draws no Edited mark (`docs/live-voice.md`, "The bridge").
+  A call's spoken request that finished the message before it is the exception:
+  the message it replaced is left out of the strip and the conversation,
+  and the request draws no Edited mark (`docs/live-voice.md`,
+  "The bridge").
   Cards lists the cards waiting on the captain first, those put aside included and those still waiting on their author's first close-out left out, newest first, then the cards they answered, newest first, each once with what they last did and when.
   Under a project focus both views keep to it: Everything reads only the rounds about the focused project and those about no project, Waiting on you leaves out the cards the stack holds back, and All projects brings every round back (`docs/project-focus.md`, "The conversation").
   Pressing a view's name brings the reader to where that view starts: Cards at its top, on the cards waiting on the captain, and Everything at its newest round, since both views share one scroller.
@@ -282,7 +313,11 @@ A round is one thing the captain did and what came back: a message and the reply
   The rounds come from the core a page at a time (`inf:conversation:thread`, `src/core/storage/conversationRead.ts`): the newest 30, and the 30 before the oldest one shown as a reader scrolls to the oldest end, or at once while what is read does not fill the card; Find in this card searches the rounds read so far.
   A page asked for one project (`projectId`) reads on past the rounds it leaves out, so it still holds 30; a change of focus reads the newest page afresh.
   Everything draws only the rounds near the card's visible box, however many pages were read ([`docs/renderer.md`](renderer.md), "Long lists"); a round pressed on the strip that is not drawn yet is scrolled to, drawn, then centred and outlined.
-  Everything keeps the reader at its newest round as rounds arrive and grow only while they stand there: a scroll up of any length, such as a trackpad's slow stroke, leaves them where it stopped, and scrolling back to the newest round follows again.
+  Everything keeps the reader at its newest round as rounds arrive and grow only while they stand there:
+  a scroll up of any length,
+  such as a trackpad's slow stroke,
+  leaves them where it stopped,
+  and scrolling back to the newest round follows again.
   A round is a `captain_asks` row, a `card_observations` action whose actor is the captain, or a `card_messages` line of the captain's; a choice a card's own script made, a card put aside or taken down, and anything an agent did alone are not rounds.
   A line typed under the first mate's own card is saved both as a message and as a card line that message names (`typed_card_id`, `typed_line`), and it draws once, as a line under that card; one saved before that link existed draws twice.
   A card deleted with its task takes its tile rounds with it, and a message typed under a card now gone draws as a plain message.
@@ -361,16 +396,50 @@ The task prompt, a card's reply row (both layouts) and a task's Crewmate tab box
   While a file is read the chip says *Preparing* with a Cancel control; send waits until none is preparing (a voice send waits for it, `whenPrepared`), and a refused send keeps its draft and chips.
   A non-picture file over 25 MB up to 1 GB (`REFERENCED_FILE_MAX_BYTES`, matching `HANDOVER_FILE_BYTES`), or a file that does not fit what is left of the 25 MB kept-file budget, becomes a reference chip (`size · Stays on this computer`) on the first mate's computer and on any paired computer that runs work when its home lists `message-file-references`: nothing is copied at send, the local host stream-hashes it at intake, the core stamps the sending computer from the authenticated connection and records `{ kind: "reference", name, path, bytes, sha256, computer, computerId }` on `images_json`, the words carry `[attached file: name, size, stays on <computer>: <path>]` with `REFERENCED_FILE_FIRSTMATE_HINT` for the first mate, and the crewmate's brief or steer tells it to copy the file with `accel-files-axi get <computer>:<path>` (or read it locally on the same computer), checking its sha256 and saying so plainly if that computer is out of reach or the file changed.
   A non-picture file over 1 GB gets `file-over-1gb`, a generated file over 25 MB with no place on disk gets `file-not-local`, and a full text allowance, a folder, a shortcut (never followed) or a read failure each get their own notice.
-- **Pictures waiting to be sent** draw one chip each, the same in the task prompt and the card overlay's message box (`VoiceInput`), a card's reply row, a choice's field included (`ReplyRow`), and a task's Crewmate tab box (`WaitingPictures` in `src/renderer/src/design/cards/WaitingPictures.tsx`): a thumbnail 48px tall (`--space-7`) at the picture's own shape, 32px to 88px wide, then its name and size, then Remove.
+- **Pictures waiting to be sent** draw one chip each,
+  the same in the task prompt and the card overlay's message box (`VoiceInput`),
+  a card's reply row,
+  a choice's field included (`ReplyRow`),
+  and a task's Crewmate tab box (`WaitingPictures` in `src/renderer/src/design/cards/WaitingPictures.tsx`):
+  a thumbnail 48px tall (`--space-7`) at the picture's own shape,
+  32px to 88px wide,
+  then its name and size,
+  then Remove.
   Every pasted screenshot is named `image.png`, so the thumbnail, its peek and the viewer are what tell two apart.
-  A mouse resting on a thumbnail for `--delay-label`, or Tab reaching it, shows a peek: the picture fitted within 320 × 240px at its own shape, above the message box and clear of it (below it only where the window has no room above), with its name and "Click or Enter to open".
-  Resting on another thumbnail while one shows, or just after it went, moves the peek there at once; leaving the thumbnail, pressing it, any key, a drag or the window losing focus takes it away, or cancels one still waiting to show, and Esc takes it away and nothing else.
+  A mouse resting on a thumbnail for `--delay-label`,
+  or Tab reaching it,
+  shows a peek:
+  the picture fitted within 320 × 240px at its own shape,
+  above the message box and clear of it (below it only where the window has no room above),
+  with its name and "Click or Enter to open".
+  Resting on another thumbnail while one shows,
+  or just after it went,
+  moves the peek there at once;
+  leaving the thumbnail,
+  pressing it,
+  any key,
+  a drag or the window losing focus takes it away,
+  or cancels one still waiting to show,
+  and Esc takes it away and nothing else.
   A scroll that moves the thumbnail, such as Tab bringing a cut-off one into its chip row, places the peek again; one that leaves the thumbnail where it was changes nothing.
   The peek takes no pointer, is hidden from assistive technology (the thumbnail's name, "Open image.png", says the same) and never shows for touch.
-  The thumbnail is a button: a press, Enter or Space opens the picture viewer titled "Pictures not sent yet" at that picture, the arrows page the box's waiting pictures, and Esc closes it with the focus back on the thumbnail that opened it, or on the shown picture's thumbnail when that one was removed.
-  Its header's **Remove from message** takes the shown picture out of that box's draft and shows the next one, or the one before at the end; removing the last closes the viewer with the focus in the box's field.
+  The thumbnail is a button:
+  a press,
+  Enter or Space opens the picture viewer titled "Pictures not sent yet" at that picture,
+  the arrows page the box's waiting pictures,
+  and Esc closes it with the focus back on the thumbnail that opened it,
+  or on the shown picture's thumbnail when that one was removed.
+  Its header's **Remove from message** takes the shown picture out of that box's draft and shows the next one,
+  or the one before at the end;
+  removing the last closes the viewer with the focus in the box's field.
   While a reply or a steer is leaving, Remove from message and the chip's Remove are off.
-- **Text waiting to be sent**, a long paste or a text file, opens from its chip (`PastedTextChip`) in the same three places: a press, Enter or Space shows its whole text read-only over the window in the reader a proof log uses (`TextReader` in `src/renderer/src/design/cards/TextReader.tsx`), from the text in memory, so nothing is written before send.
+- **Text waiting to be sent**,
+  a long paste or a text file,
+  opens from its chip (`PastedTextChip`) in the same three places:
+  a press,
+  Enter or Space shows its whole text read-only over the window in the reader a proof log uses (`TextReader` in `src/renderer/src/design/cards/TextReader.tsx`),
+  from the text in memory,
+  so nothing is written before send.
   The header names the file, or a paste by its first line (cut at 120 characters), beside its lines and size.
   Line endings are normalized for reading only, so the reader's lines are the ones the chip counts; the message still carries the clipboard's own.
   Its **Remove from message** takes the text out of that box's draft and puts the focus in the box's field; Esc, Close or a click beside the text closes it with the focus back on the chip.
@@ -582,7 +651,14 @@ It differs from the prompt only where a card needs it to:
 - it grows to 5 lines, then scrolls; the clip stays centred in the pill;
 - the limit is `CARD_REPLY_MAX_CHARS` (4,000): the count shows from 80% under the field (`[data-card-reply-limit]`), and past it Chat is off (`aria-disabled`), Enter does nothing, and the too-long words sit beside the count; `sendReply` refuses the same way for any other path, and the draft stays;
 - the text sent is `composeTurnText(draft, [])` plus core-written file previews/pointers, so typed words trim as the prompt does;
-- a long paste becomes the same file chip (four, 5 MB each); the 4,000-character limit counts only typed words, and there is no hint row and no recall: every key but the dictation key stops at the field (`stopPropagation`), and the dictation key records into the reply ("Voice", "Where the words go"), whose Esc abandons the recording before the reply's own Escape;
+- a long paste becomes the same file chip (four,
+  5 MB each);
+  the 4,000-character limit counts only typed words,
+  and there is no hint row and no recall:
+  every key but the dictation key stops at the field (`stopPropagation`),
+  and the dictation key records into the reply ("Voice",
+  "Where the words go"),
+  whose Esc abandons the recording before the reply's own Escape;
 - on send the words and chips clear immediately; while the core takes the reply, the empty field stays read-only, never disabled, so it keeps the focus: Enter and a paste do nothing until the reply is taken, and a click on Chat puts the caret back in the field, so the next reply is typed straight away;
 - a reply the core refused restores its exact draft, pictures and file chips (`replyDrafts` and `replyPastes`, per card);
 - picture pastes use the main message's budget and size limit ("Paste and limits"); refused pictures show the same shared notice beside the reply, without changing the main prompt's notice;
@@ -645,7 +721,63 @@ Thread messages render with `white-space: pre-wrap`, so a multi-line reply keeps
   a mid-turn message receiving its own reply,
   and both bubbles reachable below a tallest card at the minimum window).
 - Unit: `composerKeys.test.ts` (the whole Enter table, composing with every modifier; the shell keys, their ranges and joined kills; fence edge cases; the undo keys), `composerHistory.test.ts` (runs, lines, steps, redo, the smallest change), `src/shared/composer.test.ts` (trim, chip boundaries, line endings, the limit band at both limits, words, the hint form that fits), `dictation.test.ts` (each hint's forms), `voiceInput.test.ts` (transcript at the caret; chips inside the shell), `composer.test.ts` ("the multi-line composer") and `stackActions.test.ts` (a reply's lines and its limit), `CardThread.test.tsx` (a message keeps its line breaks), `promptGeometry.test.ts`.
-- E2E: `tests/e2e/multiline-composer.spec.ts` (application lane: the long paste's chip and its file, and the shell keys with undo and Ctrl+P), `tests/browser/waiting-pastes.test.tsx` (a long paste's and a text file's chip open whole, what Remove from message takes, and the exact text sent, in the main box, a card's reply and the Crewmate tab), `tests/e2e/waiting-pastes-keys.spec.ts` (the same reader by keys in the real window), `tests/browser/multiline-composer.test.tsx` (keys, fence, a short paste inline, recall, and undo and redo by the run and by the line while something else leaves the page, read from the turns the window sends), `tests/browser/multiline-composer-smallest.test.tsx` (at the smallest window a tall draft stays in view and clear of the card, as order between measured boxes), `tests/browser/voice-prompt-focus.test.tsx` (a click on send leaves the prompt focused for the next turn), `tests/browser/composer-safety.test.tsx` (PR 1's never-lose-a-draft, and an input method's Enter that never sends, read from the turns the window sends), `tests/e2e/now-panel.spec.ts` (at the narrowest stage the empty hint stays on its one line), `tests/browser/return-hint-narrow.test.tsx` (at the narrowest box, every language's return hint names Emacs's Ctrl+X m whole on its one line), `tests/e2e/card-threads.spec.ts` (a reply past the limit sends nothing; the reply field keeps its empty height on the first character and grows one line at a time; a reply typed over two lines with Shift+Enter keeps them in the thread; a reply's typing undoes and redoes as one run), `tests/browser/card-threads.test.tsx` (a reply takes a whole set of pictures and refuses one past the shared size with the shared notice, and a reply typed over two lines with Shift+Enter shows both), the desktop lane's `voice-prompt-focus.spec.ts` (a transcript at the caret mid-draft, the draft visible while recording), the desktop lane's `voice-fields.spec.ts` (the dictation key writes into a card's reply by a hold and a note's comment by taps, at their caret with the focus kept, and Esc while the reply records abandons it and keeps the draft; both voice journeys supply their speech through `tests/e2e/speech.ts`), `src/renderer/src/app/store.voice.test.ts` (a recording into the focused field never touches the main message, and a field that leaves first hands its words to the main message), `tests/browser/stage-reveals-reply-focus.test.tsx` (after a reply by Enter or by Chat, the next reply is typed straight into the field), `tests/browser/waiting-pictures.test.tsx` (a waiting picture's thumbnail at its shape, its peek on a mouse rest and on Tab and gone on leaving and Esc, the second of two opening at 2 / 2, Esc back to the thumbnail, Remove from message, and the same chip in a card's reply and the Crewmate tab), `tests/e2e/waiting-pictures-keys.spec.ts` (Tab, Enter, the arrows, Esc and Space on a waiting picture in the real window), and `tests/browser/crewmate-tab-files.test.tsx` (the Crewmate tab's box sends chosen pictures and files with nothing typed, keeps them on a refusal, and takes a whole set of pictures beside marked ones, or, on a view of a home that takes no whole set, only the pictures the marks leave room for).
+- E2E:
+  `tests/e2e/multiline-composer.spec.ts` (application lane:
+  the long paste's chip and its file,
+  and the shell keys with undo and Ctrl+P),
+  `tests/browser/waiting-pastes.test.tsx` (a long paste's and a text file's chip open whole,
+  what Remove from message takes,
+  and the exact text sent,
+  in the main box,
+  a card's reply and the Crewmate tab),
+  `tests/e2e/waiting-pastes-keys.spec.ts` (the same reader by keys in the real window),
+  `tests/browser/multiline-composer.test.tsx` (keys,
+  fence,
+  a short paste inline,
+  recall,
+  and undo and redo by the run and by the line while something else leaves the page,
+  read from the turns the window sends),
+  `tests/browser/multiline-composer-smallest.test.tsx` (at the smallest window a tall draft stays in view and clear of the card,
+  as order between measured boxes),
+  `tests/browser/voice-prompt-focus.test.tsx` (a click on send leaves the prompt focused for the next turn),
+  `tests/browser/composer-safety.test.tsx` (PR 1's never-lose-a-draft,
+  and an input method's Enter that never sends,
+  read from the turns the window sends),
+  `tests/e2e/now-panel.spec.ts` (at the narrowest stage the empty hint stays on its one line),
+  `tests/browser/return-hint-narrow.test.tsx` (at the narrowest box,
+  every language's return hint names Emacs's Ctrl+X m whole on its one line),
+  `tests/e2e/card-threads.spec.ts` (a reply past the limit sends nothing;
+  the reply field keeps its empty height on the first character and grows one line at a time;
+  a reply typed over two lines with Shift+Enter keeps them in the thread;
+  a reply's typing undoes and redoes as one run),
+  `tests/browser/card-threads.test.tsx` (a reply takes a whole set of pictures and refuses one past the shared size with the shared notice,
+  and a reply typed over two lines with Shift+Enter shows both),
+  the desktop lane's `voice-prompt-focus.spec.ts` (a transcript at the caret mid-draft,
+  the draft visible while recording),
+  the desktop lane's `voice-fields.spec.ts` (the dictation key writes into a card's reply by a hold and a note's comment by taps,
+  at their caret with the focus kept,
+  and Esc while the reply records abandons it and keeps the draft;
+  both voice journeys supply their speech through `tests/e2e/speech.ts`),
+  `src/renderer/src/app/store.voice.test.ts` (a recording into the focused field never touches the main message,
+  and a field that leaves first hands its words to the main message),
+  `tests/browser/stage-reveals-reply-focus.test.tsx` (after a reply by Enter or by Chat,
+  the next reply is typed straight into the field),
+  `tests/browser/waiting-pictures.test.tsx` (a waiting picture's thumbnail at its shape,
+  its peek on a mouse rest and on Tab and gone on leaving and Esc,
+  the second of two opening at 2 / 2,
+  Esc back to the thumbnail,
+  Remove from message,
+  and the same chip in a card's reply and the Crewmate tab),
+  `tests/e2e/waiting-pictures-keys.spec.ts` (Tab,
+  Enter,
+  the arrows,
+  Esc and Space on a waiting picture in the real window),
+  and `tests/browser/crewmate-tab-files.test.tsx` (the Crewmate tab's box sends chosen pictures and files with nothing typed,
+  keeps them on a refusal,
+  and takes a whole set of pictures beside marked ones,
+  or,
+  on a view of a home that takes no whole set,
+  only the pictures the marks leave room for).
 - Not automated: a real input method.
   The synthetic e2e proves the handler's branch, not an IME; a manual pass with Japanese (Kotoeri), Chinese (Pinyin) and Korean (2-Set) on the built app is the check.
   The Korean expectation: Enter commits the syllable and does not send; a second Enter sends.

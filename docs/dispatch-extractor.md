@@ -135,7 +135,14 @@ The duplicate candidates carry both columns beside `chosen_action`.
 The rest of this section reads a row saved before those columns, or any row of a profile exported before them.
 
 The record's own `card_resolved` event is the authority on *who* closed a card and how.
-Its `how` names the ending (`chose`, `answer-done`, `signed-off`, `settled`, `author-withdrawal` or `duplicate`), because a declared id may be spelled like one of the app's own endings; `action` keeps the chosen id or the app's spelling, `closed` for a withdrawal or a duplicate flag.
+Its `how` names the ending (`chose`,
+`answer-done`,
+`signed-off`,
+`settled`,
+`author-withdrawal` or `duplicate`),
+because a declared id may be spelled like one of the app's own endings;
+`action` keeps the chosen id or the app's spelling,
+`closed` for a withdrawal or a duplicate flag.
 An event saved before `how` existed carries none: there `dismissed` is chrome dismissal, `closed` an emitter withdrawal or a duplicate flag, and a declared action id a choice.
 The extractor matches the declared action before either name, so a captain's choice whose id is `closed` still reads as **acted**.
 This matters when a current action legally uses the id `close`.

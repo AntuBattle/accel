@@ -58,7 +58,11 @@ Rules every caller gets for free and cannot opt out of:
 
 - the call is bounded (the caller's signal, plus the transport's own 15 s);
 - it **never throws** - every failure is the question's abstention;
-- the burn lands in `usage_events` under `caller.taskId`, or under the caller's `purpose` when no task exists, and names the question by that `purpose` in `question`, so a question asked about a task stays apart from the task's own conversation (`docs/usage.md`, "What the ledger records");
+- the burn lands in `usage_events` under `caller.taskId`,
+  or under the caller's `purpose` when no task exists,
+  and names the question by that `purpose` in `question`,
+  so a question asked about a task stays apart from the task's own conversation (`docs/usage.md`,
+  "What the ledger records");
 - a native model that fails is answered for by the adapter, never by silence.
 
 ## The implementations
@@ -101,7 +105,12 @@ The adapter asks each question of a set in its own call, unless the asker sets `
 Then it asks the whole set in one call (`renderTogetherInstruction`): each question under its id, and a reply of one line per question, written as its id, a colon and its answer.
 That call carries no answer-only output cap, because its reply grows with the set.
 `parseTogether` reads each line against its own question's options, so a missing, repeated or unreadable line fails only its own question, with `unparsed` as its reason, and a failed call fails them all.
-A caller that also sets `working` has the model first write a few lines of its own, each starting `working:`, in which it works out what that sentence names, before the answer lines; `parseTogether` reads only the lines that start with a question's id, so the working is neither read nor kept.
+A caller that also sets `working` has the model first write a few lines of its own,
+each starting `working:`,
+in which it works out what that sentence names,
+before the answer lines;
+`parseTogether` reads only the lines that start with a question's id,
+so the working is neither read nor kept.
 The computer question's signals set both (`SIGNALS_WORKING`): they are scored with both, a chat model first working out what each direction means for each computer ("Scoring it").
 The tagging question (`decisions/tagQuestion.ts`) is asked together too, and `docs/task-tags-eval.md` measures both ways.
 Every other consumer leaves `together` unset.
@@ -198,8 +207,24 @@ a section of its own beside Models (the captain's pick on INF-17677),
 introduced as "One model answers quick questions,
 such as which level a task needs."
 
-One line, by state, names what answers now: `auto · your cheapest slotted model` by default; the pinned model's name while it answers; `Jev · TypeSafe · on` or `Gemini Decision 1 · Google · on` with `last answer · Task classification: Fix · 412 tokens` when the native option is ready; the provider model and its price while a provider pick answers.
-A saved choice that does not answer yet says so, who answers in its place and until when, so a choice saved where no approval is asked, as a configuration command saves it, never reads as auto (INF-12346): `You chose Jev · your cheapest placed model answers until you turn it on`, `… until its key is added`, `… until its key is replaced` after the vendor refuses the key (a 401, and for Google a 400 naming `API_KEY_INVALID`), `… until OpenRouter is signed in`, or `… until OpenRouter lists it again`.
+One line,
+by state,
+names what answers now:
+`auto · your cheapest slotted model` by default;
+the pinned model's name while it answers;
+`Jev · TypeSafe · on` or `Gemini Decision 1 · Google · on` with `last answer · Task classification: Fix · 412 tokens` when the native option is ready;
+the provider model and its price while a provider pick answers.
+A saved choice that does not answer yet says so,
+who answers in its place and until when,
+so a choice saved where no approval is asked,
+as a configuration command saves it,
+never reads as auto (INF-12346):
+`You chose Jev · your cheapest placed model answers until you turn it on`,
+`… until its key is added`,
+`… until its key is replaced` after the vendor refuses the key (a 401,
+and for Google a 400 naming `API_KEY_INVALID`),
+`… until OpenRouter is signed in`,
+or `… until OpenRouter lists it again`.
 The last answer is the newest call that answered, from whichever use asked: the home keeps the use and every answer of that call in memory until the app quits, and the row names the use and words each answer from the catalog in the window's language (`decisionLastAnswerLine`, `src/shared/decisionAnswerWords.ts`), on a smaller line beneath the answerer line that wraps rather than being cut, such as `last answer · Reader check on cards: sentences too long and opening says what it means · 612 tokens`, never an option id.
 A failed call leaves it as it was (rule 5), and a home that does not send the use (`src/shared/contract-changes/decision-last-use.md`) gets the tokens alone.
 The line names a pinned model only while it is the model answering: the view's `pinned` state comes from the same checks the call makes before it picks an account (`AdaptedDecisionModel.pinState`).
@@ -208,20 +233,50 @@ Neither names the model, since a model that is gone may have only its id left.
 
 ### Every provider in the list
 
-Below the line, every choice shows in the open as one list, laid out like Live voice's (`.claude/skills/infinitary-design/components/core/SupportedChoices.prompt.md`), so a person who signed in to one provider still sees what else can answer and what each needs (INF-16365, from the captain's report that people took the providers they were signed in to as the only ones supported):
+Below the line,
+every choice shows in the open as one list,
+laid out like Live voice's (`.claude/skills/infinitary-design/components/core/SupportedChoices.prompt.md`),
+so a person who signed in to one provider still sees what else can answer and what each needs (INF-16365,
+from the captain's report that people took the providers they were signed in to as the only ones supported):
 
 - **Auto**, your cheapest placed model.
-- **A specific model**, which opens the picker of placed models; it lists the listed models, and a pick binds from the whole signed-in pool, slot or no slot, so every model it offers can answer (naming a model is its own placement, so a premium offering, or one that is not in use, is allowed here as it is everywhere a user names one).
+- **A specific model**,
+  which opens the picker of placed models;
+  it lists the listed models,
+  and a pick binds from the whole signed-in pool,
+  slot or no slot,
+  so every model it offers can answer (naming a model is its own placement,
+  so a premium offering,
+  or one that is not in use,
+  is allowed here as it is everywhere a user names one).
 - **Jev** and **Gemini Decision 1**, each under its maker's name with `key kept`, `key rejected` or `not connected`.
-  Without a key the row says it needs one, kept in Secrets for Decisions (Gemini Decision 1's adds that Live voice's Gemini key, when one is kept, stays apart: each key is spent only through its own broker), and its one button, "Add a TypeSafe key" or "Add a Google key", opens the consent dialog with the three rows, a write-only key field inside it, and one "Turn on".
+  Without a key the row says it needs one,
+  kept in Secrets for Decisions (Gemini Decision 1's adds that Live voice's Gemini key,
+  when one is kept,
+  stays apart:
+  each key is spent only through its own broker),
+  and its one button,
+  "Add a TypeSafe key" or "Add a Google key",
+  opens the consent dialog with the three rows,
+  a write-only key field inside it,
+  and one "Turn on".
   With a key kept, the row picks the model (the dialog first if it was never approved), and the maker's key menu holds "Replace key", which opens the same dialog, and "Remove".
-  The list offers only the native models the home sends in the view's `natives`, so a newer view on an older home never offers one the home would refuse (`src/shared/contract-changes/gemini-decision-model.md`).
+  The list offers only the native models the home sends in the view's `natives`,
+  so a newer view on an older home never offers one the home would refuse (`src/shared/contract-changes/gemini-decision-model.md`).
 - **OpenRouter** and **OpenCode Go**, one row each for every decision provider (`DECISION_PROVIDERS`), named with how many decision models its catalog lists.
   A ready one opens its grouped model list ("Decision models from a provider" below).
-  A locked one says it needs a sign-in, why when it has one (paused, signed out, or a catalog that lists no decision model), and its one button, "Connect OpenRouter", opens Add account for that provider in Intelligence.
+  A locked one says it needs a sign-in,
+  why when it has one (paused,
+  signed out,
+  or a catalog that lists no decision model),
+  and its one button,
+  "Connect OpenRouter",
+  opens Add account for that provider in Intelligence.
 
 The home sends every provider in the view's `catalog`, ready or locked, each with its model count, which it reads from Pi's catalog with no sign-in (`src/core/decisions/decisionCatalog.ts`).
-One reading gives each provider's entry and the models a person can pick, so the list never shows a provider ready that a pick would refuse: ready exactly when one of its accounts is turned on and signed in and its catalog lists a decision model.
+One reading gives each provider's entry and the models a person can pick,
+so the list never shows a provider ready that a pick would refuse:
+ready exactly when one of its accounts is turned on and signed in and its catalog lists a decision model.
 The view reads the list again when an account changes, so a sign-in finished with Settings open turns its row ready in place.
 A view that does not list `decision-catalog` gets the view without it (`src/shared/contract-changes/decision-catalog.md`), and a home that sends none shows only its ready providers.
 
@@ -262,7 +317,14 @@ reads line and disclosure are the same catalog messages in English.
 Each entry has a kind:
 
 - `always-on`: Infinitary needs it to work; its switch shows on and locked (task classification).
-- `default-on`: on until the person turns it off (reply checks, which Settings names Propose standing direction, the computer question, the awake question, the reviewer question, the saved-reset question, the merge question and the action review).
+- `default-on`:
+  on until the person turns it off (reply checks,
+  which Settings names Propose standing direction,
+  the computer question,
+  the awake question,
+  the reviewer question,
+  the saved-reset question,
+  the merge question and the action review).
 - `needs-ok`: off until the person agrees to its own disclosure in the consent dialog, once (the event screen, the reader check and requests inside a job, below).
 
 The person's switches are their own settings row, `decision-uses`, holding only the uses they switched.
@@ -296,14 +358,29 @@ The listed uses are:
   "Waiting work that moves").
   Off, nothing is asked and the ordinary rules choose.
   It is on by default because, like the reply checks, it reaches only the person's own models or a decision model they approved.
-- `awake`, Keep a computer awake while it works: when work starts on a computer, the questions read the local time, whether that computer is plugged in or on battery and every current standing direction, and answer for plugged in and for battery whether the directions say to keep it awake, let it sleep or say nothing, whether that depends on the time, and which direction decided (`docs/helper.md`, "Staying awake while it works").
+- `awake`,
+  Keep a computer awake while it works:
+  when work starts on a computer,
+  the questions read the local time,
+  whether that computer is plugged in or on battery and every current standing direction,
+  and answer for plugged in and for battery whether the directions say to keep it awake,
+  let it sleep or say nothing,
+  whether that depends on the time,
+  and which direction decided (`docs/helper.md`,
+  "Staying awake while it works").
   Nothing is asked while there is no standing direction; off, nothing is asked and a computer stays awake while it works plugged in only.
   It is on by default for the same reason as the computer question.
 - `reviewer`, Choose a model for reviews: before an independent review starts with no model named for it, the question reads the builder's task, how the review started, the usual pick, the standing directions that apply to its project and each placed model, and answers usual or a model a direction calls for, and, when that model cannot review now, whether to wait for it (`docs/delivery-rigor.md`, "The review").
   It is on by default for the same reason as the computer question.
 - `event-screen`, Screen automation events: a new event of an automation that says what it waits for is asked `match`, `unrelated` or `unclear`, and only `unrelated` keeps it from the first mate (`docs/automation.md`, "The event screen").
   Its disclosure names what leaves: each event's summary, such as an email's sender and subject, which anyone who can email the person writes.
-- `card-reader`, Reader check on cards: three readings of a crewmate's card once it is up (short sentences, an opening that says what the card is about and where it stands, and the next step), told to its author as facts (`docs/card-authoring.md`, "The reader check").
+- `card-reader`,
+  Reader check on cards:
+  three readings of a crewmate's card once it is up (short sentences,
+  an opening that says what the card is about and where it stands,
+  and the next step),
+  told to its author as facts (`docs/card-authoring.md`,
+  "The reader check").
   It needs the person's OK because it asks three questions on every crewmate card, which on the person's own models costs a few seconds and some allowance each time.
 - `saved-reset`, Use a saved reset or wait: when work waits on a Codex account whose Use saved resets on their own is on, and no account at that level has room, the question reads the account's plan, each allowance's percent left and hours until it refills, its saved resets and which work waits, and answers `use` or `wait`; an abstention waits (`docs/quota.md`, "Saved resets on their own").
   It is asked once per spent allowance and only for an account whose switch the person turned on, and its facts are allowance numbers, so it is on by default like the reviewer question.
@@ -311,12 +388,51 @@ The listed uses are:
   It is on by default like task classification, whose facts it reads, and asks nothing while no project has a tag.
 - `inside-job`, Screen approval requests: when a crewmate's ordinary add or change in a project would raise a card and its task already holds the person's Allow for this task on adds and changes in another project, the question reads one such yes at a time, its lines and the reason on the card it was given on, and the new request's method, project and path, never its own reason, and answers `inside`, `outside` or `unsure` within one 15-second screening; only `inside` runs the call, once, after the captain's checks are read again (`docs/integrations.md`, "Inside a job you allowed").
   It needs the person's OK because a yes they gave then reaches a request they never saw.
-- `merge`, Merge under your directions: at a merge offer the app compares the card’s account with the status and added and deleted line counts of every changed file, and for a changed test file how many tests the change added, removed and newly skipped there, the task’s recorded origin, its care by the name the person sees, such as Careful, and its review at the offered version, the risk radar the crewmate declared on the card, the person’s words and the applicable standing directions.
-  The computer holding the working copy counts a test file's tests from both versions of the file (`testCounts`, `src/core/workspace/changeTestCounts.ts`) and sends only the counts, never code lines, for a change touching at most 100 test files, each up to 2 MiB; a test is a declaration a common test framework names, such as `it`, `test`, `def test_`, `func Test` or `@Test`, and newly skipped counts the skipped declarations gained, such as `it.skip`, `describe.skip`, `@pytest.mark.skip` or `#[ignore]`, never a skip decided at run time; a renamed or moved test counts as removed where it was and added where it is now.
+- `merge`,
+  Merge under your directions:
+  at a merge offer the app compares the card’s account with the status and added and deleted line counts of every changed file,
+  and for a changed test file how many tests the change added,
+  removed and newly skipped there,
+  the task’s recorded origin,
+  its care by the name the person sees,
+  such as Careful,
+  and its review at the offered version,
+  the risk radar the crewmate declared on the card,
+  the person’s words and the applicable standing directions.
+  The computer holding the working copy counts a test file's tests from both versions of the file (`testCounts`,
+  `src/core/workspace/changeTestCounts.ts`) and sends only the counts,
+  never code lines,
+  for a change touching at most 100 test files,
+  each up to 2 MiB;
+  a test is a declaration a common test framework names,
+  such as `it`,
+  `test`,
+  `def test_`,
+  `func Test` or `@Test`,
+  and newly skipped counts the skipped declarations gained,
+  such as `it.skip`,
+  `describe.skip`,
+  `@pytest.mark.skip` or `#[ignore]`,
+  never a skip decided at run time;
+  a renamed or moved test counts as removed where it was and added where it is now.
   The question tells the model that these counts are facts, never the card's account, so a change that removes or skips a test the card does not mention is read as deleting or skipping one.
   It also tells the model that the counts miss a removed row of a table of cases and a skip decided at run time, so a zero does not show that no test was deleted or skipped.
-  It also tells the model that the files a project asks of every change, such as a release note, the docs a change makes stale and the translated words for text it adds leave a change's kind as it is, that any other file, and any source, script or configuration file even when only its words change, does not, and that a change under a direction's own exception, or missing a condition it sets such as a level of care, is that direction's ask.
-  The radar is its own fact, each dimension listed under its declared level, or "none declared", so a direction naming a reading, such as one letting a change rated low on every dimension merge, is judged on the declared levels (`riskRadarFact`).
+  It also tells the model that the files a project asks of every change,
+  such as a release note,
+  the docs a change makes stale and the translated words for text it adds leave a change's kind as it is,
+  that any other file,
+  and any source,
+  script or configuration file even when only its words change,
+  does not,
+  and that a change under a direction's own exception,
+  or missing a condition it sets such as a level of care,
+  is that direction's ask.
+  The radar is its own fact,
+  each dimension listed under its declared level,
+  or "none declared",
+  so a direction naming a reading,
+  such as one letting a change rated low on every dimension merge,
+  is judged on the declared levels (`riskRadarFact`).
   Which reading each direction's words name,
   a direction letting some changes merge at a level reading as that merge level,
   is its own question,
@@ -347,12 +463,43 @@ The listed uses are:
   where the app holds no sign-in,
   it says instead that the app pushes the change's own commits with git as a fast-forward,
   through whatever sign-in the person's computer has there.
-  A kept reading is a `merge-reading` row in the decisions ledger keyed by the direction, a hash of its words and the reading question's version, so a reworded direction or a new question version reads again; three different answers keep unsure, and two different answers beside a failed or abstained one, or fewer than two answers, keep nothing, so the next read asks again.
-  Only an answer is a vote: a native model's abstention, below its floor, keeps nothing and is never answered for by the person's own model, which answers only a failed call; an adapter's unsure, or a native model's confident choice of it, counts as an answer because the question offers it as an option (`explicitAbstention`).
-  Words most votes abstained on read as unsure for that offer only and are kept nowhere, so merges under directions the model reads stand while merges under that direction ask, and the next offer asks again.
-  A kept unsure stops every merge under its direction until its words change, and a direction most votes abstained on asks at every offer until a model can read it, so for either the app says once in the feed, naming the direction by its id and opening words, with a told mark in the decisions ledger keeping it to once per words across restarts; the offer's Activity line names the direction whose unclear or missing reading stopped a merge answer, as covering the merge only when the answer named it.
+  A kept reading is a `merge-reading` row in the decisions ledger keyed by the direction,
+  a hash of its words and the reading question's version,
+  so a reworded direction or a new question version reads again;
+  three different answers keep unsure,
+  and two different answers beside a failed or abstained one,
+  or fewer than two answers,
+  keep nothing,
+  so the next read asks again.
+  Only an answer is a vote:
+  a native model's abstention,
+  below its floor,
+  keeps nothing and is never answered for by the person's own model,
+  which answers only a failed call;
+  an adapter's unsure,
+  or a native model's confident choice of it,
+  counts as an answer because the question offers it as an option (`explicitAbstention`).
+  Words most votes abstained on read as unsure for that offer only and are kept nowhere,
+  so merges under directions the model reads stand while merges under that direction ask,
+  and the next offer asks again.
+  A kept unsure stops every merge under its direction until its words change,
+  and a direction most votes abstained on asks at every offer until a model can read it,
+  so for either the app says once in the feed,
+  naming the direction by its id and opening words,
+  with a told mark in the decisions ledger keeping it to once per words across restarts;
+  the offer's Activity line names the direction whose unclear or missing reading stopped a merge answer,
+  as covering the merge only when the answer named it.
   A read ahead skips words most votes just abstained on until a use switch moves, so a start or knowledge write does not ask the same model again; a merge offer still asks.
-  The merge question is served each direction's kept reading as `risk_condition`, in words such as "merges when every dimension is rated low", beside `risk_condition_met`, already compared with the declared levels in code, so the model judges only the direction's other conditions; the automation run is served with its rule's name and schedule in English, so a direction naming a nightly sweep matches it; it is the run that started the work, such as a sweep starting a task another run or a report filed (`TaskCapture.startingRun`), else the run that filed it.
+  The merge question is served each direction's kept reading as `risk_condition`,
+  in words such as "merges when every dimension is rated low",
+  beside `risk_condition_met`,
+  already compared with the declared levels in code,
+  so the model judges only the direction's other conditions;
+  the automation run is served with its rule's name and schedule in English,
+  so a direction naming a nightly sweep matches it;
+  it is the run that started the work,
+  such as a sweep starting a task another run or a report filed (`TaskCapture.startingRun`),
+  else the run that filed it.
   All three questions are reasoned (`reasoned` on the question):
   the adapter lets the model write at most three short sentences and reads the last line only when it is one option alone,
   after an optional label such as "Answer:"
@@ -365,11 +512,31 @@ The listed uses are:
   Showing the same version with unchanged card words and facts reuses the recorded answer without another model call or Activity line.
   An explicit abstention counts as an answer; a timeout or failed call does not, so the next offer tries again.
   Changing the words or facts asks again; a kept approval waits without sending until that check finishes.
-  Each answer keeps the card's words it read and a hash of each fact apart, so an approval the app took under a direction is asked again at the same version, with those words, once a direction is added, revised or retired or another fact changes, rather than ended (`MergeDirections.recheck`).
-  The approval stands on an answer naming a current, heard direction; any other answer, a timeout or a failed call ends it, so the project setting decides, in words naming each direction added, changed or no longer applying and each other fact that changed (`docs/delivery-rigor.md`, "Changing policy on open work").
+  Each answer keeps the card's words it read and a hash of each fact apart,
+  so an approval the app took under a direction is asked again at the same version,
+  with those words,
+  once a direction is added,
+  revised or retired or another fact changes,
+  rather than ended (`MergeDirections.recheck`).
+  The approval stands on an answer naming a current,
+  heard direction;
+  any other answer,
+  a timeout or a failed call ends it,
+  so the project setting decides,
+  in words naming each direction added,
+  changed or no longer applying and each other fact that changed (`docs/delivery-rigor.md`,
+  "Changing policy on open work").
   Activity records each new answer with the offered version and any direction it names.
-  The ledger row keeps the model's own answer beside the final choice: its option, how it came about, who answered, a failure's word and its detail, such as a native model's certainty, so an abstention can be told from a merge a reading stopped.
-  A merge card the app does not merge from itself opens with the answer when a direction leaves the merge to the person or none covers it; an unsure answer, a timeout or a failed call adds nothing to the card.
+  The ledger row keeps the model's own answer beside the final choice:
+  its option,
+  how it came about,
+  who answered,
+  a failure's word and its detail,
+  such as a native model's certainty,
+  so an abstention can be told from a merge a reading stopped.
+  A merge card the app does not merge from itself opens with the answer when a direction leaves the merge to the person or none covers it;
+  an unsure answer,
+  a timeout or a failed call adds nothing to the card.
   A contributor’s fork review stays with the maintainer and asks no merge question.
   No patch text goes to the model, and no change category has special standing.
   Only one current, heard direction from the person can permit the whole change; a contrary requirement to ask keeps the decision on the card.
@@ -399,9 +566,30 @@ The listed uses are:
   `docs/delivery-rigor.md`,
   "Merging set at start from a direction").
   The answer's ledger row keeps the cited direction and any hold (`start` on the merge receipt).
-  `pnpm score:merge` asks the real low-tier Claude adapter about held-out public changes from this repository's history in `tests/fixtures/merge/eval.jsonl`, many read under several directions at once, some naming a risk radar reading, both letting a change merge and leaving it to the person; `--split development` selects the separate tuning cases, `--split all` both, `--model` another model, and `--out` writes each outcome, including the model’s reply on a miss when one arrived.
-  `--decision-model jev` answers both questions on Jev first, as the app does with Jev picked, the Claude model answering only where a Jev call fails, reading `TYPESAFE_API_KEY` for that run only; the report counts which model answered each case, and the reading scorer counts a Jev abstention as its own outcome, `abstained`, since the app keeps nothing for it.
-  `pnpm score:merge --question reading` asks the reading question alone about the direction wordings in `tests/fixtures/merge/readings.jsonl` and reports accuracy, macro precision, recall and F1 over the readings, the answer rate (wordings that got an option, not an abstention or a failure), each reading's own, loose misses (the wrong side of merge or ask) and lost asks (an ask wording read as anything but an ask).
+  `pnpm score:merge` asks the real low-tier Claude adapter about held-out public changes from this repository's history in `tests/fixtures/merge/eval.jsonl`,
+  many read under several directions at once,
+  some naming a risk radar reading,
+  both letting a change merge and leaving it to the person;
+  `--split development` selects the separate tuning cases,
+  `--split all` both,
+  `--model` another model,
+  and `--out` writes each outcome,
+  including the model’s reply on a miss when one arrived.
+  `--decision-model jev` answers both questions on Jev first,
+  as the app does with Jev picked,
+  the Claude model answering only where a Jev call fails,
+  reading `TYPESAFE_API_KEY` for that run only;
+  the report counts which model answered each case,
+  and the reading scorer counts a Jev abstention as its own outcome,
+  `abstained`,
+  since the app keeps nothing for it.
+  `pnpm score:merge --question reading` asks the reading question alone about the direction wordings in `tests/fixtures/merge/readings.jsonl` and reports accuracy,
+  macro precision,
+  recall and F1 over the readings,
+  the answer rate (wordings that got an option,
+  not an abstention or a failure),
+  each reading's own,
+  loose misses (the wrong side of merge or ask) and lost asks (an ask wording read as anything but an ask).
   `pnpm score:merge --question words` does the same for what a direction says about merging, over `tests/fixtures/merge/words.jsonl`,
   counting as a wrong permission any wording read as permitting that does not, and as a lost ban any ban read as anything weaker.
   `pnpm score:merge --study` runs the separate [offline model comparison](merge-model-study.md) with fixed readings and no fallback to another model.
@@ -410,7 +598,11 @@ The listed uses are:
   Disposition accuracy counts how often the resulting merge or wait matches the expected disposition, regardless of the option's spelling.
   Failed calls count as misses for exact-option accuracy.
   The scorer reports a wrong merge even when it came from a project fallback rather than an explicit model grant.
-  It keeps readings for the run as the app does and reports `directionWordings`, the distinct direction wordings read, beside `readingCalls`, the reading requests it sent, which kept readings hold to three per wording.
+  It keeps readings for the run as the app does and reports `directionWordings`,
+  the distinct direction wordings read,
+  beside `readingCalls`,
+  the reading requests it sent,
+  which kept readings hold to three per wording.
 - `action-review`, Review crew actions: under Automatic review, each crewmate command, web request and edit outside its working copy is asked `allow` or a block, reading the call, the task's goal, the captain's own words, the crewmate's newest work and the organization's review rules; anything but `allow` within 20 seconds stops the call (`docs/action-gate.md`, "The reviewer").
   It is on by default because it asks only in the mode the person or their administrator chose for this review; turned off, every call it would read is stopped.
 
@@ -456,9 +648,23 @@ every ask counts toward a share, and a reply that cannot be read counts as a mis
 A normal or low priority case the usual rules would start on the reserved computer names that computer as both `usual` and `keptOff`,
 so `startedKeptOff` also counts a start the usual rules make there after such a reply, which `reservedStarted`, about answers alone, does not.
 
-`pnpm score:awake --cases <cases.jsonl> [--split <name>] [--model <Claude model>] [--out report.json]` scores the awake question through the real low-tier Claude adapter, over labeled cases of a computer, its power source, the local time and the standing directions, each labeled keep, sleep or usual for plugged in and for battery, with whether the answer depends on the time and with the direction that decided.
-A decided power source is the positive class: precision counts decided answers that match the label, recall the labeled decisions answered right, F1 combines them, and accuracy needs both power sources, the time answer and the deciding direction right.
-The report counts the time answers apart: `clockMissed` is a direction with hours whose answer would be kept past them, the number to keep at zero, and `clockNeedless` one asked again each quarter hour for nothing.
+`pnpm score:awake --cases <cases.jsonl> [--split <name>] [--model <Claude model>] [--out report.json]` scores the awake question through the real low-tier Claude adapter,
+over labeled cases of a computer,
+its power source,
+the local time and the standing directions,
+each labeled keep,
+sleep or usual for plugged in and for battery,
+with whether the answer depends on the time and with the direction that decided.
+A decided power source is the positive class:
+precision counts decided answers that match the label,
+recall the labeled decisions answered right,
+F1 combines them,
+and accuracy needs both power sources,
+the time answer and the deciding direction right.
+The report counts the time answers apart:
+`clockMissed` is a direction with hours whose answer would be kept past them,
+the number to keep at zero,
+and `clockNeedless` one asked again each quarter hour for nothing.
 
 `pnpm score:reviewers --cases <cases.jsonl> --decision-model jev --provider <p> --model <m>` scores the reviewer question the same way, over labeled cases of a builder's task, how its review started, the usual pick, the standing directions and the placed models, each with whether it can review now; the expected answer is usual, a model to prefer or a model to wait for.
 A case of a plan's critique,

@@ -29,9 +29,23 @@ Three equal cards follow in one row, each a button whose line says how that setu
 Tab reaches each card, the arrow keys move between them, and Enter or Space opens one; a narrow stage stacks them.
 `tests/browser/first-launch-choices.test.tsx` drives the cards by keys, the commands route to the paste box, and Where I live back.
 Under the cards, "You can move me to another computer later, in Settings → Devices." says the move after setup stays the fallback (`docs/devices.md`).
-An organization's remote access policy (`disableRemoteAccess`, or an `allowRemoteAccess` list; `docs/managed-policy.md`, "Remote access by kind") leaves only the cards whose kind it allows (`gateChoicesOpen`, `src/renderer/src/app/firstRunGateWords.ts`).
-Another computer and One already running both need `computer-windows`, since each ends with this app as another first mate's window, which the shell refuses while that kind is closed (`src/main/shellJoin.ts`); the move-later line needs `work-computers`, which moving the first mate takes.
-In place of whatever the policy took away, a line under the cards names what it allows, worded as Settings → Devices words it (`remotePolicyLine`): with remote access off, This computer is the one card, and the line reads "Set by your organization · Connections from other devices: Off.
+An organization's remote access policy (`disableRemoteAccess`,
+or an `allowRemoteAccess` list;
+`docs/managed-policy.md`,
+"Remote access by kind") leaves only the cards whose kind it allows (`gateChoicesOpen`,
+`src/renderer/src/app/firstRunGateWords.ts`).
+Another computer and One already running both need `computer-windows`,
+since each ends with this app as another first mate's window,
+which the shell refuses while that kind is closed (`src/main/shellJoin.ts`);
+the move-later line needs `work-computers`,
+which moving the first mate takes.
+In place of whatever the policy took away,
+a line under the cards names what it allows,
+worded as Settings → Devices words it (`remotePolicyLine`):
+with remote access off,
+This computer is the one card,
+and the line reads "Set by your organization · Connections from other devices:
+Off.
 Only this computer's window and command line reach your first mate."
 The cards left keep a third of the row each, centred.
 A gate up for a fresh check leaves out One already running's group the same way, with the same line.
@@ -136,7 +150,16 @@ The first-run steps themselves (the gate shown, the first sign-in, the first tur
 The captain's approved plan on INF-9573 (2026-12-05) replaces the five-page “How we work” welcome card for new profiles with an empty-stage greeting, so a new person's first card is the answer to their own ask rather than arriving behind a welcome card.
 On an eligible new profile, the host commits no How we work card: when a usable model closes the gate, `FirstRunService` records `welcomeState: "consumed"`, `welcomedAt`, and `greetingState: "stage"` (`src/shared/firstRun.ts`).
 
-While the gate is closed, `greetingState` is `"stage"`, no captain message has been accepted (`firstTurnAt === null`), and no card is up (`showsStageGreeting`), the empty stage shows the greeting in the gate caption's place under the first mate (`StageGreeting`, `src/renderer/src/app/StageGreeting.tsx`), on iPhone and iPad on the empty Home stage (`PhoneStageGreeting`, `ios/Infinitary/InfinitaryApp/PhoneStageGreeting.swift`), and on Android on the empty Home stage (`StageGreeting`, `android/app/src/main/kotlin/com/getinfinitary/app/StageGreeting.kt`):
+While the gate is closed,
+`greetingState` is `"stage"`,
+no captain message has been accepted (`firstTurnAt === null`),
+and no card is up (`showsStageGreeting`),
+the empty stage shows the greeting in the gate caption's place under the first mate (`StageGreeting`,
+`src/renderer/src/app/StageGreeting.tsx`),
+on iPhone and iPad on the empty Home stage (`PhoneStageGreeting`,
+`ios/Infinitary/InfinitaryApp/PhoneStageGreeting.swift`),
+and on Android on the empty Home stage (`StageGreeting`,
+`android/app/src/main/kotlin/com/getinfinitary/app/StageGreeting.kt`):
 
 - Heading: “What should we work on first?”
 - Line: “Tell me in the message box.”
@@ -194,7 +217,10 @@ Reconciliation never overwrites authored changes.
 Obsolete typed welcome inbox requests are retired before draining; unrelated work and legacy cards remain intact.
 
 The input's hint follows the record: the gated line while the gate is up; “give your first mate a task, or press/hold right ⌥ to talk” from creation until the captain's first accepted turn; then the standard hint.
-`src/shared/firstRun.ts` holds the record and when the first-run hint shows (`isFirstRunHint`); the hints themselves are catalog messages in the captain's language, picked by `inputPlaceholder` (`docs/composer.md`, "Growth and reflow").
+`src/shared/firstRun.ts` holds the record and when the first-run hint shows (`isFirstRunHint`);
+the hints themselves are catalog messages in the captain's language,
+picked by `inputPlaceholder` (`docs/composer.md`,
+"Growth and reflow").
 
 ## The first turn
 

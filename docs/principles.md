@@ -182,14 +182,22 @@ A plan or a change that leaves a setup out names the setup and its reason, and t
 
 ## A first mate's computer may be one nobody visits (captain, 2026-12-20)
 
-The captain's words: "we should assume the first mate machine may run on a headless machine no one visits. the user should be able to FULLY control the first mate from another machine's infinitary window"
+The captain's words:
+"we should assume the first mate machine may run on a headless machine no one visits. the user should be able to FULLY control the first mate from another machine's infinitary window"
 
 The first mate's computer may have no screen and nobody at it.
-Every captain control - each choice, consent, sign-in, setting, upkeep step and move - works from an Infinitary window on any computer that controls the first mate, the same as from the window on its own computer.
+Every captain control - each choice,
+consent,
+sign-in,
+setting,
+upkeep step and move - works from an Infinitary window on any computer that controls the first mate,
+the same as from the window on its own computer.
 No captain step is offered only there, and no feature waits on a prompt or dialog on its screen.
 A consent that needs the person confirmed is confirmed on the computer they are at, under its own confirmation and a key the first mate's computer checks.
 A window's own look, keys, voice, frames and files stay its own.
-A control stays on the first mate's computer only for one of the seven reasons in "A new feature works in every setup", or where an organization's policy there asks for the person at that computer, and the change names it under Not done.
+A control stays on the first mate's computer only for one of the seven reasons in "A new feature works in every setup",
+or where an organization's policy there asks for the person at that computer,
+and the change names it under Not done.
 
 ## A refusal carries what passes (captain, 2026-12-04)
 

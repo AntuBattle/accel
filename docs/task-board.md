@@ -1,6 +1,14 @@
 # The task board
 
-The task board shows every task the Tasks panel reads, on the stage beside the cards, as a focused board: Waiting on you above the work not yet done in three columns, Backlog, Queued and Working, with the whole backlog, this week's done work, dropped work and older finds in short paged lists.
+The task board shows every task the Tasks panel reads,
+on the stage beside the cards,
+as a focused board:
+Waiting on you above the work not yet done in three columns,
+Backlog,
+Queued and Working,
+with the whole backlog,
+this week's done work,
+dropped work and older finds in short paged lists.
 However many tasks there are, it draws a page of each lane at a time and counts every lane whole, so a busy week never becomes one long scroll.
 Its look is the design skill's `components/now/TaskBoard.prompt.md`.
 
@@ -248,7 +256,10 @@ A confirmed failure returns it to Backlog with Could not start, first in Backlog
 Every start that began no crewmate ends in one place (`TaskStarts.returnStart`), whoever started it: the captain's Start, the ready sweep, or the first mate.
 It leaves the task open and never started, so its record always offers Drop task: Could not start in Backlog, which Start tries again, or, when a sign-in refused it, queued behind that sign-in until it is back.
 The record says Could not start and its reason in its bar, between Drop task and Try again, never in its title row.
-Its row says the reason under its title in Backlog too, as its wait line, and whether it starts again by itself once a subscription where it runs has room (`docs/task-graph.md`, "A start that found no room").
+Its row says the reason under its title in Backlog too,
+as its wait line,
+and whether it starts again by itself once a subscription where it runs has room (`docs/task-graph.md`,
+"A start that found no room").
 A start the first mate asked for - a spawn, a review or its `start_now` - keeps any working copy the start made for the retry, and the first mate hears that the task is still open (`queued-start-failed` with `open`).
 A start a spent allowance stopped is the exception: its group's one `spent-start` wake tells the first mate instead, or nothing once that wake went, and after the captain chose Wait each later one is told on its own with `spent-start` and `left` (docs/routing.md, "A start a spent allowance stops").
 A start behind the first mate's answer queues a backlog task while it starts (`TaskStarts.queueForStart`), so a quit that stops it tells nobody it failed and the next launch's ready sweep starts it, and a wait it ends in starts it when that wait ends; a failure puts it back in Backlog, and once it starts it is back on request (`TaskStarts.keepOnRequest`), as a started backlog task always was.
@@ -312,18 +323,39 @@ to close it or to triage a filing they read unasked,
 and a reopen does not carry its turn on.
 Words the captain or the first mate send still reach it, with a line that it waits in the backlog and stays there; that turn carries whatever waited on its lane with it, except a review handoff to a change its crew stopped (below).
 `Reviews.returnToReview` returns none of its versions to its reviewer while it waits, and the builder's report wake says so (`backlog`).
-Unless the captain moved it there, the first mate recorded that the captain asked for the wait, or the captain put off a card of it until a moment, it is begun work with no next move: the next-move check wakes the first mate, again each time a wake goes unanswered, and shows the captain one card only after two unanswered wakes on a wait nobody else owns (`docs/report-sort.md`, "The next-move check" and "Who owns a wait").
+Unless the captain moved it there,
+the first mate recorded that the captain asked for the wait,
+or the captain put off a card of it until a moment,
+it is begun work with no next move:
+the next-move check wakes the first mate,
+again each time a wake goes unanswered,
+and shows the captain one card only after two unanswered wakes on a wait nobody else owns (`docs/report-sort.md`,
+"The next-move check" and "Who owns a wait").
 Start, from the board, the record or `start_now`, takes it out (`TaskService.starts.leaveBacklog`) and delivers what waited, with one line that it left the backlog, in the same conversation; a task whose turn is crash-held delivers nothing, and its Start says the turn stays held (`docs/inbox.md`, "A turn the app stops under twice").
 The board lists it under Backlog, its status "Started", with how long it has waited; `crew_status` lists it with status `backlog`.
 
 ### A stop the crew declared
 
 A crewmate whose project's instructions, a check that asks for a person or the captain's words say to pause or ask before a review handoff or repair goes on reports with `stop`, why and until (#357; INF-10347's plan, part crew-stop).
-The stop names its owner, who ends the wait (INF-15889's plan, part wait-owner): `task`, `firstmate`, `outside` (someone outside the captain and crew) or `captain`; until stays as words for the record.
-A `task` owner names the work in the same report's `waits_on`, the one way a task wait is named, and `ReportIntake` records it as `blocks` links, so a stop owned by `task` without `waits_on` is refused; `waits_on` beside another owner is kept too, for a wait on a task's close that ends in someone else's move.
+The stop names its owner,
+who ends the wait (INF-15889's plan,
+part wait-owner):
+`task`,
+`firstmate`,
+`outside` (someone outside the captain and crew) or `captain`;
+until stays as words for the record.
+A `task` owner names the work in the same report's `waits_on`,
+the one way a task wait is named,
+and `ReportIntake` records it as `blocks` links,
+so a stop owned by `task` without `waits_on` is refused;
+`waits_on` beside another owner is kept too,
+for a wait on a task's close that ends in someone else's move.
 A reviewer's stop links that work onto the change it reads.
 A crewmate on a computer that runs work sends the owner with its report (`src/shared/contract-changes/crew-stop-owner.md`).
-The first mate's refused start of a crew stop names the captain's card only when the captain owns the wait or no owner is saved; when the first mate owns it, it says to do what the stop waits until and start with that reason; otherwise it says to leave the task waiting or link it.
+The first mate's refused start of a crew stop names the captain's card only when the captain owns the wait or no owner is saved;
+when the first mate owns it,
+it says to do what the stop waits until and start with that reason;
+otherwise it says to leave the task waiting or link it.
 While the linked work is open, the next-move check reads the link as the wait's owner and asks nobody (`docs/report-sort.md`, "The next-move check").
 A stop saved before owners were typed has none and reads as before, and its wake lists every move.
 `ReportIntake` applies it when the report is made, through `HostOps.crewStop`: the task goes to the backlog as the crew's own move, its line by its crewmate with the stop's why and until (`crewStop` on the event's data).

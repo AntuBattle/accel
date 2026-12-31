@@ -232,7 +232,9 @@ what a later round needs to know also lives on GitHub as labels and replies.
 
 Every task the first mate files or starts for intake, a list, a read, a proposer, a picks task, a review, a send task, a thank-you send task or an issue's waiting task, is declared an internal step (`shape.internal_step`, `docs/task-graph.md`), since the maintainer asked for none of their results.
 Its crewmate reports to the first mate, which closes it as answered, and it raises no outcome card and never waits for the maintainer's Done, so one send task never holds up the next.
-A review that reports a wait on its accepted reply stays open ("The review"); a review still ends on its merge card, and a write or row that waits for the maintainer's tick still waits on its approval card.
+A review that reports a wait on its accepted reply stays open ("The review");
+a review still ends on its merge card,
+and a write or row that waits for the maintainer's tick still waits on its approval card.
 The picks task waits only for the choices it asks the maintainer to make, and it never counts as an open round ("The picks").
 
 ### For the first mate
@@ -383,8 +385,16 @@ Not now, an unanswered offer, or rewording a waiting reply after `skip`, `welcom
 
 The first step of each round is an ordinary read-only crewmate with a shell titled "Outside intake list" (`internal_step` true, "The rule").
 It decides which items the round owes a look from GitHub's metadata alone, numbers, times, logins, author associations, labels and comment counts, and never reads an item's words.
-It reads GitHub only through `accel-forge-axi read` in its shell, each read naming its `fields` and saved straight to a file in its temporary folder (`> FILE`), and never prints a saved file; `scripts/intake/owed-items.mjs` reads the files and prints only item numbers, counts and the reads still to save.
-`node scripts/intake/owed-items.mjs reads --dir DIR --repo OWNER/REPO --since "PREVIOUS ROUND STARTED"`, with the repository the project lives in on GitHub, prints each of these reads still to save as one whole command that saves it to its file, by its page number; the list step runs each command as printed and runs `reads` again until it prints that every GitHub read is saved:
+It reads GitHub only through `accel-forge-axi read` in its shell,
+each read naming its `fields` and saved straight to a file in its temporary folder (`> FILE`),
+and never prints a saved file;
+`scripts/intake/owed-items.mjs` reads the files and prints only item numbers,
+counts and the reads still to save.
+`node scripts/intake/owed-items.mjs reads --dir DIR --repo OWNER/REPO --since "PREVIOUS ROUND STARTED"`,
+with the repository the project lives in on GitHub,
+prints each of these reads still to save as one whole command that saves it to its file,
+by its page number;
+the list step runs each command as printed and runs `reads` again until it prints that every GitHub read is saved:
 
 | File | Read | Fields |
 | --- | --- | --- |
@@ -397,9 +407,19 @@ It reads GitHub only through `accel-forge-axi read` in its shell, each read nami
 | `botcomment-ID` | `/repos/{owner}/{repo}/issues/comments/{id}` for each comment of the workflow's bot that can change the list, once every permission is saved, since a task's GitHub reads are limited: one on an open issue the list does not leave out anyway ("What a round lists"), newer than the issue's newest reply from an account that can write, and not under `needs reproduce`, `needs maintainer` or `pr-welcome`, where that bot's comments count as replies unread; the script keeps only whether it opens with the crewmate line | `body` |
 | `handoff-run`, `handoff-artifact`, `handoff-index` | while GitHub's side hands over, the successful runs of `intake-handoff.yml` on `main`, the artifacts by its name, and the `index.json` of the newest one those runs made, by creation time, which holds numbers, labels, times and file names alone ("The hand-off") | `workflow_runs.id`; `artifacts.id`, `artifacts.expired`, `artifacts.created_at`, `artifacts.workflow_run.id` |
 
-SINCE is the brief's "Previous round started:" time; on "none today", the day's first round, it is the oldest open item's `created_at` for comments, so that round sees every open item's comments, and the hour a day before the round for pushes.
+SINCE is the brief's "Previous round started:"
+time;
+on "none today",
+the day's first round,
+it is the oldest open item's `created_at` for comments,
+so that round sees every open item's comments,
+and the hour a day before the round for pushes.
 While GitHub's side hands over, SINCE is 6 hours earlier than the previous round's start, since a round then takes up what GitHub left for that long ("What a round lists").
-`reads` works SINCE out from the saved open pages, so the list step never needs a saved file's contents to write a read, and it names a read whose saved answer GitHub refused, or that holds no list, again.
+`reads` works SINCE out from the saved open pages,
+so the list step never needs a saved file's contents to write a read,
+and it names a read whose saved answer GitHub refused,
+or that holds no list,
+again.
 `check-file-flag.yml` runs once on each push to a pull request, so its runs date each version.
 `batches` refuses while any of these reads is missing, so every round decides from every page, and whether an account can write is always GitHub's collaborator permission ("What a round lists").
 
@@ -1420,7 +1440,12 @@ A run card goes up only when the review would show the merge card for that versi
 
 A pull request from a fork waits for a maintainer's approval before GitHub runs its checks (`docs/public-ci.md`, "Outside contributors").
 A round never drafts a run approval and puts no run row in any follow-up or card: every run on an outside pull request's version starts on the maintainer's click on the review's run card ("The review"), whoever pushed that version.
-Two runs go on a click the maintainer already gave: a crew update, once they allowed the checks of the reviewed version or after their merge click, that only brings the pull request up to date with `main` ("Carrying it to the merge"), and a rerun of failed jobs on a version whose checks they already ran, once `main` passes ("Once main passes").
+Two runs go on a click the maintainer already gave:
+a crew update,
+once they allowed the checks of the reviewed version or after their merge click,
+that only brings the pull request up to date with `main` ("Carrying it to the merge"),
+and a rerun of failed jobs on a version whose checks they already ran,
+once `main` passes ("Once main passes").
 A proposer asks the first mate for a review of each pull request of its batch that reaches the review ("Which pull requests reach the review",
 "The review"),
 and the first mate keeps at most 3 reviews open at once,
@@ -1583,7 +1608,11 @@ it reviews the change and shows a merge card with `asks_first` only if the chang
 otherwise it uses the same reply rule as a review before checks.
 
 Before it shows any run card, it reads each commit of the newest version with `github_read` (`pulls/{n}/commits`: `sha`, `author.login`, `commit.author.email`).
-A commit holds the pull request when its `author.login` is empty, so GitHub links it to no account, or when its `commit.author.email` is one `creditable` (`src/shared/batches.ts`) refuses, such as `infinitary@localhost`, since a batch's commit then credits nobody.
+A commit holds the pull request when its `author.login` is empty,
+so GitHub links it to no account,
+or when its `commit.author.email` is one `creditable` (`src/shared/batches.ts`) refuses,
+such as `infinitary@localhost`,
+since a batch's commit then credits nobody.
 Then it sends a `changes-requested` reply by the review reply rule below, and the run card waits for the author’s next version.
 It asks the author to set their commit name (Commits as in Infinitary,
 or `git config user.email`) and to re-author those commits,
@@ -1681,7 +1710,11 @@ When both hold, the review's crewmate:
 3. Pushes the merge to the author's branch at the pull request's head repository, never with force.
 4. Reviews only the update: `check_change pull` again stores a review of the new version, and the crewmate reads what the update adds beyond the reviewed version and `main`, the files the merge resolved by hand.
 5. Reads the new version's runs.
-   A run GitHub holds for approval on the update starts with no new run card when the maintainer already allowed the checks of the reviewed version and the update changes no check file beyond what `main` holds, and after their merge click when it is declared with `conflictRepair` impact `none` (below), so the crewmate approves each run waiting on the update's version (`POST /repos/{owner}/{repo}/actions/runs/{run_id}/approve`); any other change in what runs gets a new run card, whose click approves its runs ("The review").
+   A run GitHub holds for approval on the update starts with no new run card when the maintainer already allowed the checks of the reviewed version and the update changes no check file beyond what `main` holds,
+   and after their merge click when it is declared with `conflictRepair` impact `none` (below),
+   so the crewmate approves each run waiting on the update's version (`POST /repos/{owner}/{repo}/actions/runs/{run_id}/approve`);
+   any other change in what runs gets a new run card,
+   whose click approves its runs ("The review").
    A check that fails because of the update is the crew's to fix, and the fix goes out as one push and a run card; one that fails because of the author's change sends the pull request back to its author ("Check starts").
 6. Once every check passed, publishes the story at the new version, saying that the crew brought it up to date and what that changed, and shows one merge card with `asks_first`.
 
@@ -2222,7 +2255,10 @@ so it hands each over with its draft and posts nothing.
    but never one labeled `pr-welcome`,
    whose later replies may carry no mark to take a hand-off label off:
    a local round lists that one by itself.
-   The run's token cannot see a private organization membership, so a crew account that has committed reads as `CONTRIBUTOR` there; the list reads a contributor's collaborator permission too, so its replies still count as the crew's.
+   The run's token cannot see a private organization membership,
+   so a crew account that has committed reads as `CONTRIBUTOR` there;
+   the list reads a contributor's collaborator permission too,
+   so its replies still count as the crew's.
    An item GitHub left unanswered stays owed: it is read once a Pacific day for each outside act, and again only after a new one or when its batch did not finish.
    It starts at most 25 batches in one run, and in a day no more than what 60 full batches of 20 use of the plan; the rest wait for a later run.
    A run starts on each new issue,
@@ -2231,7 +2267,11 @@ so it hands each over with its draft and posts nothing.
    its items and 5 more for starting it (`batchShare` in `list.mjs`),
    so 250 issues that each come alone fit in a day.
    The count is kept in a run artifact that names each attempt it counts.
-   When it has batches to start, it installs Claude Code and checks that it starts with each role's settings, holding no token (`start-check.mjs`); a failed check fails the run there, before any batch is counted or read.
+   When it has batches to start,
+   it installs Claude Code and checks that it starts with each role's settings,
+   holding no token (`start-check.mjs`);
+   a failed check fails the run there,
+   before any batch is counted or read.
    The run's last job, which starts even when a batch failed, keeps the window and the items read in a run artifact (`cursor.mjs`): an item counts as read once its batch went through steps 2 to 6.
    When a step of a batch fails, gives no usable answer or is stopped at its time limit, the batch's items are read once more by a later run the same day, and no other batch is read again with them.
    A post job that failed or was stopped counts as every batch of the run not finishing, and an issue it already answered or labeled is owed nothing more.
@@ -2249,7 +2289,13 @@ so it hands each over with its draft and posts nothing.
    and leaves out an item whose fields hold a link or break the schema,
    which is read again after a new outside act or on the next Pacific day.
    The scripts, never the reader, store with each digest when the author or another outside account last acted on the item as it was read; every later step decides about that act.
-3. **Draft**: a drafter sees the digest, the project's files on `main` and its published releases, never an item's words, and drafts only replies whose claims rest on the item, a file or a release; a reply resting on the crew's tasks is left to the local round.
+3. **Draft**:
+   a drafter sees the digest,
+   the project's files on `main` and its published releases,
+   never an item's words,
+   and drafts only replies whose claims rest on the item,
+   a file or a release;
+   a reply resting on the crew's tasks is left to the local round.
    Beside each issue's draft it names every answer that fits the issue ("Every answer that fits").
    Beside an idea's it gives the recommendation, its reason and the reply under each choice ("Which ideas to start, welcome or reject"), which a script checks (`idea.mjs`).
    A batch whose read left no digest is skipped here with a notice, as the check skips one with no drafts, so a failed read spends no more of the plan.
@@ -2336,7 +2382,13 @@ Each agent's usage record keeps how many tool calls its settings refused and whi
 The steps with no model read GitHub through `github.mjs`, which sends a read again twice, after a short pause each time, when the network fails or GitHub answers a 5xx.
 A read that still fails names its request and the network code or status, never a header.
 
-The list takes the day's count and the window from the newest artifact of each that this workflow's own run on `main` made, picked by when it was made (`newest-artifact.mjs`): any run of the repository, an outside pull request's included, can upload an artifact by the same name, and GitHub lists artifacts by id, where one can sort below another made most of an hour earlier.
+The list takes the day's count and the window from the newest artifact of each that this workflow's own run on `main` made,
+picked by when it was made (`newest-artifact.mjs`):
+any run of the repository,
+an outside pull request's included,
+can upload an artifact by the same name,
+and GitHub lists artifacts by id,
+where one can sort below another made most of an hour earlier.
 A failed run's count is taken too, since its batches started, and so is its window, which leaves out the batches it did not finish.
 When GitHub does not hand one over, the run stops before it starts a batch.
 
@@ -2351,7 +2403,12 @@ and adds the batches the count it found leaves out,
 each as a full one,
 even after a rerun whose list never finished (`rerunBatches` and `recount` in `list.mjs`).
 A run made before yesterday starts nothing when started again, since a later list would not look back that far; it says to start a new run.
-Re-run failed jobs, or starting one job again, reuses the run's earlier list without counting, so `agent.mjs` starts an agent only in the attempt whose list counted its batch; in any other, a job that would start one fails with that advice and uses none of the plan.
+Re-run failed jobs,
+or starting one job again,
+reuses the run's earlier list without counting,
+so `agent.mjs` starts an agent only in the attempt whose list counted its batch;
+in any other,
+a job that would start one fails with that advice and uses none of the plan.
 The gate, post and hand-off jobs run no agent, so they can still run again on their own; the post job reads each issue afresh, so it never answers one twice.
 The cursor is kept only in the attempt whose list ran, since a newer run may have kept one meanwhile and an older one would replace it.
 

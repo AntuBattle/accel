@@ -49,16 +49,27 @@ Target project in Settings changes a previously selected destination once existi
 Task-owned native remotes bind prepared task branches independently of the shared folder, including a new, pooled or moved copy.
 The host's `git worktree` commands and task-remote configuration writes run one at a time per canonical common Git directory, so concurrent starts and pool maintenance never read another command's unfinished administrative files.
 Linked checkouts and aliases share that queue; unrelated repositories and ordinary Git commands do not wait on it, and a failed command releases it without a retry.
-A fetch the app makes starts none of Git's automatic cleanup, because the fetch's time limit would stop it partway and leave a lock file that fails every later one (`git` in `src/core/workspace/git.ts`).
-The app runs that cleanup itself after each fetch that ends well: one at a time per canonical common Git directory, with no time limit, and with nothing waiting on it (`GitCleanups` in `src/core/workspace/gitCleanup.ts`).
+A fetch the app makes starts none of Git's automatic cleanup,
+because the fetch's time limit would stop it partway and leave a lock file that fails every later one (`git` in `src/core/workspace/git.ts`).
+The app runs that cleanup itself after each fetch that ends well:
+one at a time per canonical common Git directory,
+with no time limit,
+and with nothing waiting on it (`GitCleanups` in `src/core/workspace/gitCleanup.ts`).
 It runs in two passes:
 the tasks that can prune a folder under `.git/worktrees` (`gc`,
 `worktree-prune`) run inside the worktree queue,
 since a prune takes a copy `git worktree add` has not yet locked for a dead one,
 and every other task runs outside it (`WITHOUT_WORKTREE_PRUNING` in `src/core/workspace/gitCleanup.ts`).
 After a cleanup that fails, the next one there waits at least an hour, then twice as long after each further failure in a row, up to a day; a restart of the app forgets the wait.
-A cleanup that fails first removes each lock on a ref or its history that a stopped git left, an empty file at least an hour old at `HEAD.lock` or under `refs/` or `logs/`, in the git folder or a working copy's own, and runs once more when it removed one; only a cleanup that still fails starts that wait (`removeLeftOverLocks` in `src/core/workspace/gitLeftOverLocks.ts`).
-A fetch that failed to write or prune a ref, which git says by exiting 1, removes the same locks and fetches once more when it removed one, so such a lock beside a branch the app fetches does not fail that fetch for good (`git` in `src/core/workspace/git.ts`).
+A cleanup that fails first removes each lock on a ref or its history that a stopped git left,
+an empty file at least an hour old at `HEAD.lock` or under `refs/` or `logs/`,
+in the git folder or a working copy's own,
+and runs once more when it removed one;
+only a cleanup that still fails starts that wait (`removeLeftOverLocks` in `src/core/workspace/gitLeftOverLocks.ts`).
+A fetch that failed to write or prune a ref,
+which git says by exiting 1,
+removes the same locks and fetches once more when it removed one,
+so such a lock beside a branch the app fetches does not fail that fetch for good (`git` in `src/core/workspace/git.ts`).
 While a launch names kept work again, no command the app runs starts a cleanup, since one deletes a save no ref names; the project's next fetch, commit or merge does.
 A repository whose `maintenance.auto` is off, and a fetch that passes `--no-auto-maintenance` as a hand-over's does, get no cleanup.
 Outside that time the app's own commits and merges keep Git's own cleanup, and a crewmate's shell always does: neither runs under such a limit.
@@ -111,7 +122,10 @@ A setup refusal (a taken key, a folder already managed, a clone's typed sign-in 
 A "Not signed in" forge answer is a refusal whose ways are the sign-in and keeping the project on this Mac; a forge is never required.
 A failed kept-work save keeps the tree; a discard of unlanded work is refused without `confirm`.
 Kept work stays on its hidden ref, outside `refs/heads`, never named on a surface; nothing expires it yet.
-A kept ref the task record names and a project's folder lacks is made again at launch, from its recorded commit, and one that is there is never moved ([the task record](../docs/task-record.md), "Saved work named again").
+A kept ref the task record names and a project's folder lacks is made again at launch,
+from its recorded commit,
+and one that is there is never moved ([the task record](../docs/task-record.md),
+"Saved work named again").
 
 ## Uses
 

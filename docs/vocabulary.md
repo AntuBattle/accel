@@ -24,6 +24,12 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 - How a card names a task's start (INF-2715; the design skill's `copy/Vocabulary.prompt.md` table row; `CARD_AUTHORING` carries it): file means the backlog alone, where work waits for Start; start is for work begun now, or with its moment for work that starts by itself ("starts once INF-12 merges"); a decision proposing new tasks lets the captain file or start each.
   The first mate's reply and feed line after `create_task` follow it ("Filed INF-12 in the backlog", "waits in the backlog", "starts when INF-11 finishes"; `src/core/orchestrator/firstmateTaskTools.ts`, `intake.ts`).
   MEASURED, never linted: `task_verb_share` and `section_question_share` in the replay gate score two more hand readings in the same rows (`task_words` and `sections`, each with a note).
-- What a device is called (FI3-1440, the captain's "computer everywhere" for the Linux plan): `src/shared/deviceNames.ts` owns the shared device terms in code: "this computer", "another computer", "the computer where your first mate lives", and "a computer" or "a phone" by the system a device reports (`deviceNoun`).
+- What a device is called (FI3-1440,
+  the captain's "computer everywhere" for the Linux plan):
+  `src/shared/deviceNames.ts` owns the shared device terms in code:
+  "this computer",
+  "another computer",
+  "the computer where your first mate lives",
+  and "a computer" or "a phone" by the system a device reports (`deviceNoun`).
   The design skill’s computer naming row decides when to use a computer’s name instead.
   Saved ids keep their older names (the `mac` device kind, `this-mac` for where a task runs), and macOS's own names for its settings stay where the sentence points at macOS.

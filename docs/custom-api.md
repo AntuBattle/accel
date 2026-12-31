@@ -108,7 +108,10 @@ This is a transport lifetime, not the account Pause policy.
    There is no network question and no no-key checkbox.
    A live line under the address reads "Sends to (canonical address) · (network)" (`inf:accounts:custom:address`, DNS only, nothing sent to the server).
    Before the first answer its place is held blank and one line tall, so a one-line answer does not move the plain HTTP approval under it; after that, a changed address keeps the earlier answer's words until its own answer comes.
-   An answer that comes while a pointer press in the form is held is drawn on its release (`useHeldUnderPress`), so a refusal's sentence and its exception never move the pressed control, such as **+ Add by hand**, away before the release lands.
+   An answer that comes while a pointer press in the form is held is drawn on its release (`useHeldUnderPress`),
+   so a refusal's sentence and its exception never move the pressed control,
+   such as **+ Add by hand**,
+   away before the release lands.
    On Edit at the same address the key field reads "Saved key kept · type to replace", beside **Remove saved key**; an empty key there keeps the saved one.
    Each model row has its check status, ID, context and output tokens, Reasoning profile, Cache retention and a remove button.
    A folded **Name and price** part under it takes an optional display name,
@@ -328,7 +331,15 @@ Nothing reads a model's name to guess that it is Claude, since a gateway can nam
 Pi puts `cache_control` on the system prompt, the last tool and the last message, and reads `cache_read_input_tokens` and `cache_creation_input_tokens`; the presence observer counts those names, so neither count is reported as unknown.
 A selected compatible Pi catalog profile supplies its reasoning capability, level mapping and protocol compatibility, never its address, key, protocol or model ID; its limits are only offered to a line the server left unsized, and fill it only on the person's press ("Setup, models and selection").
 On Anthropic Messages the captured compatibility drops Pi's per-message effort, per-message system and mid-conversation tool flags (`supportsMidConvoEffort`, `supportsMidConvoSystemMessages`, `supportsMidConvoToolChanges`): Pi sends those fields only behind its `anthropic-beta` header, which the connection never forwards, so Anthropic and a gateway in front of it refuse them (`messages.1.output_config: Extra inputs are not permitted`); each level then goes as the top-level `output_config.effort`.
-A profile's strict-tool flag (`supportsStrictMode`) never reaches a custom address on Chat or Responses: Pi marks only the tools that prefer strict sampling (read, edit, write) strict and every other tool non-strict, so each crew request would mix both, which some routers refuse (`Cannot use strict tool with non-strict tool in the same request`) while Save's one-tool check passes; `customPiModel` turns it off at request time, so a connection saved before needs no new Save, and Save's check and every turn send tools with no `strict` field.
+A profile's strict-tool flag (`supportsStrictMode`) never reaches a custom address on Chat or Responses:
+Pi marks only the tools that prefer strict sampling (read,
+edit,
+write) strict and every other tool non-strict,
+so each crew request would mix both,
+which some routers refuse (`Cannot use strict tool with non-strict tool in the same request`) while Save's one-tool check passes;
+`customPiModel` turns it off at request time,
+so a connection saved before needs no new Save,
+and Save's check and every turn send tools with no `strict` field.
 On Chat, a profile whose format is OpenRouter's (`thinkingFormat: "openrouter"`, the only Claude profiles Chat lists) keeps it only for an `openrouter.ai` address; any other address captures the OpenAI format with `reasoning_effort`, which LiteLLM-style gateways map to Claude's adaptive thinking, instead of OpenRouter's own top-level `reasoning` object that strict gateways refuse.
 A connection saved before keeps its saved snapshot until it is saved again, when Save captures every line's snapshot anew.
 The profile list reads the same catalog as the name and price lookup, so a model pi.dev lists appears once a runtime fetched it, with no new release; reading it waits on no network.
@@ -533,7 +544,10 @@ An earlier compaction trigger for price or conversation length does not increase
 On Anthropic Messages the assistant turns kept from before the summary are sent without their thinking blocks, signed and redacted alike, and keep every other block (`withoutCompactedThinking`, `src/core/pi/customCompactedThinking.ts`).
 Claude binds a thinking block to everything before it, and the summary replaced that conversation, so it would refuse each kept block as "bound to a different conversation" on every retry; Pi's own guard, `thinking.block_binding`, needs an `anthropic-beta` header the connection never forwards.
 Thinking produced after the summary is sent back as usual.
-The session's record decides which turns follow the summary, never the turns' stamps: Pi stamps the summary and each turn in whole milliseconds, and the first turn after a summary often starts in the summary's own millisecond.
+The session's record decides which turns follow the summary,
+never the turns' stamps:
+Pi stamps the summary and each turn in whole milliseconds,
+and the first turn after a summary often starts in the summary's own millisecond.
 A turn keeps its thinking when it matches, by value, an assistant message the record holds after its latest compaction, and any other turn loses it, the remedy Claude's refusal names.
 Budget thinking (`type: "enabled"`, a profile without adaptive thinking) keeps the kept turns' thinking, since its final tool turn must start with it and those models bind none.
 A model whose window is larger still summarizes at the summary point chosen in Settings,

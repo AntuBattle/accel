@@ -2,7 +2,11 @@
 
 Claude sessions renew the sign-in they run under.
 Infinitary’s health tick reads the shared modification-date cache without running a status request or proactive renewal.
-After Anthropic rejects an allowance request, `ClaudeAuthBackend.renew` asks the installed client to renew, only when no Claude client, a session or a model list read, is live and the store slot is free.
+After Anthropic rejects an allowance request,
+`ClaudeAuthBackend.renew` asks the installed client to renew,
+only when no Claude client,
+a session or a model list read,
+is live and the store slot is free.
 There is no command ladder, fallback command, or wait for a busy store.
 
 ## The step
@@ -29,13 +33,21 @@ The after read happens on every path, so only the saved sign-in decides: a chang
 An unchanged credential after an answered step is `unchanged`; after a refused, failed or timed-out step it is `failed`.
 An unreadable store, a missing credential and a busy store or live session stay distinct non-terminal outcomes, never fabricated recovery or sign-out.
 Infinitary takes no allowance reading from the step’s answer, never reads or spends a refresh token and never speaks Anthropic’s sign-in protocol; the record below notes only whether the answer carried plan windows.
-Login and logout retain the same single store slot, a model list read counts as one more client and is ended by a login or logout, and a live client retains its count until it exits (`docs/claude-client.md`).
+Login and logout retain the same single store slot,
+a model list read counts as one more client and is ended by a login or logout,
+and a live client retains its count until it exits (`docs/claude-client.md`).
 `src/core/claude/claudeRenewRules.test.ts` checks these outcomes, the gates and the closing over every case of their small space.
 
 ## The record
 
 Each renewal past the reason gate appends one JSON line to `logs/claude-renewals.jsonl` in the app’s data folder on the computer that ran it (`AppPaths.claudeRenewalRecordPath`; a computer that runs work for another Mac keeps its own in its data folder).
-`ClaudeRenewalRecord` (`src/core/claude/claudeRenewalRecord.ts`), a `KeptRecord` (`src/core/keptRecord.ts`), is the file’s one writer: appends are serialized, each write is whole, the newest 200 lines are kept, and a line that cannot be written is lost without changing the renewal’s outcome.
+`ClaudeRenewalRecord` (`src/core/claude/claudeRenewalRecord.ts`),
+a `KeptRecord` (`src/core/keptRecord.ts`),
+is the file’s one writer:
+appends are serialized,
+each write is whole,
+the newest 200 lines are kept,
+and a line that cannot be written is lost without changing the renewal’s outcome.
 Nothing sends it anywhere; a person or a crewmate looking into why a renewal did not renew reads it on that computer.
 
 The file is 0600 in a 0700 folder.

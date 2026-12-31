@@ -103,7 +103,14 @@ Findings relate to each other as contradicts, supersedes (the newer replaces the
 A finding's status is one of not yet checked, checked, disputed, superseded or retired.
 
 Retiring an entry takes the captain's word, through the first mate on that turn; a crewmate cannot retire one, and its history stays readable.
-Each refusal names the path that passes (`assertRetirer`, `src/core/knowledge/access.ts`): a crewmate is told to report the ids to retire, such as findings it marked superseded after a re-import, with `needs_firstmate`; the first mate on any other turn, a crewmate's report or a card's closing wake included, is told to ask the captain on a card naming the ids and retire on their click.
+Each refusal names the path that passes (`assertRetirer`,
+`src/core/knowledge/access.ts`):
+a crewmate is told to report the ids to retire,
+such as findings it marked superseded after a re-import,
+with `needs_firstmate`;
+the first mate on any other turn,
+a crewmate's report or a card's closing wake included,
+is told to ask the captain on a card naming the ids and retire on their click.
 `retire_many` retires a whole approved list in one write (`id` names the approving task, plus `reason`), only on an action that names a source carrying the captain's authority.
 The approval is the closing choice on a task's card: the card must have been resolved with a choice (a dismissal approves nothing), it retires every active entry that card names (the service also takes `ids` and `except` to narrow the list; the tool leaves them out to keep the first mate's fixed context inside its budget).
 The first mate judges that the choice approved removal; the host reads no words.
@@ -192,7 +199,14 @@ Served directions name the task as `"until": "<key> is done"`, with one line say
 ### Heard from the captain
 
 Each revision of a direction records whether the captain's own words for it were heard, and from where (`direction_heard` in the knowledge store, kept by `StandingDirections.change`).
-The first mate says where with the `direction` line's `from`: `turn` for words the captain typed this turn, a card's id for the captain's reply or click there (a turn that carries only a click cites its card, never `turn`; words spoken on a voice call are never `turn`, so a change from them saves unheard or cites a card the captain answered), or `crewmate-tab` or `standing` with `task` naming the task (INF-6987, the captain's plan).
+The first mate says where with the `direction` line's `from`:
+`turn` for words the captain typed this turn,
+a card's id for the captain's reply or click there (a turn that carries only a click cites its card,
+never `turn`;
+words spoken on a voice call are never `turn`,
+so a change from them saves unheard or cites a card the captain answered),
+or `crewmate-tab` or `standing` with `task` naming the task (INF-6987,
+the captain's plan).
 The host checks the citation by the rule an override's citation keeps (`heardDirection`, `src/core/orchestrator/captainOverrides.ts`, beside `captainWordsIn`), on the source the action names (`docs/task-capture.md`, "Mechanics"): that source is words the captain typed, the card holds their reply or click, the task's Crewmate tab holds a line they typed, or the task's standing reply stands.
 An action on a scheduled wake carries none of the captain's words and cites none, and a citation the record does not hold is refused, so nothing is saved.
 A click whose answers name directions by `d:` id heard only the ones it names, and a click on a merge is consent to that merge, never words about a direction.

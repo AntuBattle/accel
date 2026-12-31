@@ -183,8 +183,21 @@ as its context grows ("The first mate's own point" below),
 or before the context reaches a price step in the model's listed prices (`inputTokensAbove`),
 where every input token costs more,
 when that comes sooner.
-A crewmate served the app's tools as commands (`docs/axi-commands.md`, "The switch") carries fewer tokens than one served them as tools, so under Automatic its point comes sooner by the difference, read from what its own session was served: each bridged tool's name, description and schema, less the command lines served in their place, at four characters a token (`unservedToolTokens`, `automaticCompaction`).
-The first mate served commands (`docs/axi-commands.md`, "The first mate's commands") does the same on Claude and on Pi: its point comes sooner by the typed tools and prompt a seat served tools would be sent, less its command tool, `read_more` and the prompt that lists the commands (`seatUnservedToolTokens`), about 9,000 tokens at four characters a token.
+A crewmate served the app's tools as commands (`docs/axi-commands.md`,
+"The switch") carries fewer tokens than one served them as tools,
+so under Automatic its point comes sooner by the difference,
+read from what its own session was served:
+each bridged tool's name,
+description and schema,
+less the command lines served in their place,
+at four characters a token (`unservedToolTokens`,
+`automaticCompaction`).
+The first mate served commands (`docs/axi-commands.md`,
+"The first mate's commands") does the same on Claude and on Pi:
+its point comes sooner by the typed tools and prompt a seat served tools would be sent,
+less its command tool,
+`read_more` and the prompt that lists the commands (`seatUnservedToolTokens`),
+about 9,000 tokens at four characters a token.
 Each then summarizes after the same work as a session served tools,
 and its smaller start holds on every call;
 a price step stays where it is,
@@ -192,7 +205,14 @@ since it prices the tokens actually sent,
 and a session served tools keeps 300,000,
 the first mate as the floor its own point rises from.
 Four characters a token counts a schema's dense JSON as fewer tokens than a provider does, so the point never falls below where a session served tools would summarize.
-A number (150,000, 200,000, 300,000 or 500,000) is a ceiling that wins over price steps (the captain's answer on INF-6693's plan), the same for every session, and the row names the models on the person's accounts that charge more past it (`priceSteps`, Copilot's left out); "Each model's limit" states no rule, so Pi's own trigger applies (`summaryCompaction`).
+A number (150,000,
+200,000,
+300,000 or 500,000) is a ceiling that wins over price steps (the captain's answer on INF-6693's plan),
+the same for every session,
+and the row names the models on the person's accounts that charge more past it (`priceSteps`,
+Copilot's left out);
+"Each model's limit" states no rule,
+so Pi's own trigger applies (`summaryCompaction`).
 The first mate's seat and a crewmate at home read the setting at every prompt,
 so a changed point reaches a conversation already open at its next message;
 a Claude session takes it when it next attaches,
@@ -260,7 +280,14 @@ The rows the failed turn held go again once, as the fresh conversation's first t
 The feed says so, and the first mate is not woken.
 A second refusal in that fresh conversation, before any turn there ends clean, is not retried: its rows are acknowledged, since they are already in the conversation that overflowed, and the first mate is woken once with the failed turn (`turn-failed`) to act on.
 That conversation is marked full (`TaskRuntime.contextSpent`): whatever next wakes the task - a steer, a check or job result, a card answer or reply, the stall card's Nudge - opens another fresh conversation the same way and goes there as its first turn, instead of failing in the full one again.
-The wake says the conversation has to be replaced and names `update_task unstick restart`, which replaces it at once (`CrewRenewals.unstick`), and the crewmate's failure line on the feed, the task record and the stall card says it goes on in a new conversation (`crewProblem`), whatever words the provider used, since the failed turn's record keeps `contextOverflow` beside them; the first mate's own failure line keeps "try again", since its full conversation stays.
+The wake says the conversation has to be replaced and names `update_task unstick restart`,
+which replaces it at once (`CrewRenewals.unstick`),
+and the crewmate's failure line on the feed,
+the task record and the stall card says it goes on in a new conversation (`crewProblem`),
+whatever words the provider used,
+since the failed turn's record keeps `contextOverflow` beside them;
+the first mate's own failure line keeps "try again",
+since its full conversation stays.
 Each fresh conversation waits for something to wake it, so a brief that alone overflows fails once per wake, never in a loop.
 The mark lives in memory: after an app restart the full conversation reopens unmarked, and its next overflow is recovered as a first one.
 

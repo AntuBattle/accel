@@ -75,7 +75,9 @@ A key the file leaves out keeps the app's value, which stays editable in Setting
 The registry lays the applied file's values over the repository's saved row (`RepoRegistry.viewOf`, `src/core/workspace/repoFileSettings.ts`), so every reader of a repository, from a new task's rigor to the first mate's context, gets the value in effect.
 The applied settings are kept as `repos.file_settings_json` with their commit and are written only by `ProjectFileRules` through `RepoRegistry.applyFileSettings`.
 
-They take effect by the rule in "Which text runs": a read takes the file's settings only when every commit since the applied one that changed `settings.json` landed through a merge that counts as the captain's, and otherwise the change waits for Apply.
+They take effect by the rule in "Which text runs":
+a read takes the file's settings only when every commit since the applied one that changed `settings.json` landed through a merge that counts as the captain's,
+and otherwise the change waits for Apply.
 A repository's first read applies a file that sets nothing at once, and a file that sets something waits for Apply, as a repository joining the app brings its file as a change the captain did not merge.
 While a recorded no-checks finding would change Require pull request checks, a file that sets it keeps its value: the record is neither written nor ended.
 A faulty `settings.json` keeps the settings last applied and clears a waiting change.
@@ -106,9 +108,22 @@ and one makes the file faulty by name.
 `ProjectFileRules` (`src/core/projectFiles/projectFileRules.ts`) reads every registered repository's folder in its folder on the computer that runs the first mate.
 It reads git's object store at the default branch's commit (`git ls-tree`, `git cat-file`), never the checked-out files, so uncommitted edits and other branches never reach a rule.
 It reads at start, once a minute when the default branch moved, and before each run of one of a repository's rules, fetching the default branch first.
-A read that fetches nothing first reads, with no git, the files the git folder keeps those refs in and the identity of its `packed-refs`, and keeps the last commit while they are unchanged (`ProjectFilesHeads`), since the whole read takes five to eight gits and on Linux each git start holds the main thread 10 to 30 ms.
-Once one changed, it lists the refs the default branch's commit is read from in one git, reads origin's `HEAD` from its file in the git folder, and keeps the last commit while both are unchanged, as when git packs its refs and no ref moves.
-A default branch the checked-out branch decides is read whole each time, and so is one in a repository whose refs git keeps in a reftable unless origin's `HEAD` names a branch origin has; a reftable folder's read always lists its refs in one git; a change to the repository's remotes alone, with no ref moving, is read at the next read that fetches first or finds a ref moved.
+A read that fetches nothing first reads,
+with no git,
+the files the git folder keeps those refs in and the identity of its `packed-refs`,
+and keeps the last commit while they are unchanged (`ProjectFilesHeads`),
+since the whole read takes five to eight gits and on Linux each git start holds the main thread 10 to 30 ms.
+Once one changed,
+it lists the refs the default branch's commit is read from in one git,
+reads origin's `HEAD` from its file in the git folder,
+and keeps the last commit while both are unchanged,
+as when git packs its refs and no ref moves.
+A default branch the checked-out branch decides is read whole each time,
+and so is one in a repository whose refs git keeps in a reftable unless origin's `HEAD` names a branch origin has;
+a reftable folder's read always lists its refs in one git;
+a change to the repository's remotes alone,
+with no ref moving,
+is read at the next read that fetches first or finds a ref moved.
 A read runs in the background and never holds up the Scheduler's tick: a due file rule waits for a read of its repository that fetched first since it came due (`SchedulerOptions.fileRuleReady`), then runs, with what it last applied when the fetch failed.
 A repository whose folder or default branch cannot be read changes nothing: its rules keep what they last applied.
 The personal workspace has no project files.
@@ -123,24 +138,88 @@ Turning it on stamps the captain's authority, as for any draft.
 A draft follows its file: each read gives it the file's text.
 
 A rule that is on, or paused, takes new text at a read only when every commit since the text it runs that changed its two files landed through a merge that counts as the captain's.
-Every merge the app makes counts as the captain's, whoever sent it: the captain's merge card click, his words to the first mate, the project's autonomy or a standing merge direction, as he granted each (`ChangeReceipt.approved`, `src/core/projectFiles/captainMerges.ts`).
-It counts only when the host put in a version its approval covers: the approved head, or one an accepted repair carried the approval to (`MergeAuthorization.lineage`); for a merge with no kept approval, or a reviewed pull request, the version the app sent.
-A merge whose host put in a push made after that version, as a host whose merge names no version may, waits, and so does one the app found already made on the host, even of the approved version: `ChangeReceipt.approved` is false for both.
-A merge the app sent whose answer never came is its own when a later read finds it made at the version it sent, whether that read follows the request, a later try or a later run, and counts as any merge it sent does; one found made at another version waits (`mergeResult`, `src/core/storage/mergeReceipt.ts`).
-A merge the host's own merge queue made of the version a kept approval handed to it is the app's own too, until a read finds the host took it out of the queue, after which the app sends nothing unasked; one made after that removal, or at another version, waits (`mergeResult`).
+Every merge the app makes counts as the captain's,
+whoever sent it:
+the captain's merge card click,
+his words to the first mate,
+the project's autonomy or a standing merge direction,
+as he granted each (`ChangeReceipt.approved`,
+`src/core/projectFiles/captainMerges.ts`).
+It counts only when the host put in a version its approval covers:
+the approved head,
+or one an accepted repair carried the approval to (`MergeAuthorization.lineage`);
+for a merge with no kept approval,
+or a reviewed pull request,
+the version the app sent.
+A merge whose host put in a push made after that version,
+as a host whose merge names no version may,
+waits,
+and so does one the app found already made on the host,
+even of the approved version:
+`ChangeReceipt.approved` is false for both.
+A merge the app sent whose answer never came is its own when a later read finds it made at the version it sent,
+whether that read follows the request,
+a later try or a later run,
+and counts as any merge it sent does;
+one found made at another version waits (`mergeResult`,
+`src/core/storage/mergeReceipt.ts`).
+A merge the host's own merge queue made of the version a kept approval handed to it is the app's own too,
+until a read finds the host took it out of the queue,
+after which the app sends nothing unasked;
+one made after that removal,
+or at another version,
+waits (`mergeResult`).
 A merge commit lands each commit it brings in; a squash or a batch lands its one commit.
-In a project that lives only on the computer, a local merge lands every commit between where the default branch stood and where it left it, a fast-forward included: its receipt names both commits (`ChangeReceipt.from`, `src/core/orchestrator/localLandReceipt.ts`).
-On a plain Git host, the merge's push lands every commit between where the host's default branch stood just before the push and the head it sent: the merge approval's receipt names both commits (`MergeAnswer.from`, `MergeAuthorization.receipt.from`).
-On GitHub, a rebase merge lands every commit it wrote onto the default branch: the app reads where the default branch stood before it from the repository's activity, so the receipt names both commits, for the task's own pull request and a reviewed one alike (`MergeAnswer.from`, `MergeReview.receipt.from`).
-The app counts the rewritten suffix ending at that merge only when the subjects and file changes match the nonempty commits of the sent version in order; a preceding push in the same activity range does not count.
-When GitHub does not list that merge within about two seconds, or the source commits are unavailable or do not match, only the merge's last commit counts, and a change an earlier commit made waits for Apply.
-On GitLab, a merge without squash under the project's fast-forward merge method moves the default branch straight to the merge request's head: the receipt names that head and the start of the diff version GitLab merged, so every commit of that version counts, for the task's own merge request and a reviewed one alike (`MergeAnswer.from`, `MergeReview.receipt.from`).
+In a project that lives only on the computer,
+a local merge lands every commit between where the default branch stood and where it left it,
+a fast-forward included:
+its receipt names both commits (`ChangeReceipt.from`,
+`src/core/orchestrator/localLandReceipt.ts`).
+On a plain Git host,
+the merge's push lands every commit between where the host's default branch stood just before the push and the head it sent:
+the merge approval's receipt names both commits (`MergeAnswer.from`,
+`MergeAuthorization.receipt.from`).
+On GitHub,
+a rebase merge lands every commit it wrote onto the default branch:
+the app reads where the default branch stood before it from the repository's activity,
+so the receipt names both commits,
+for the task's own pull request and a reviewed one alike (`MergeAnswer.from`,
+`MergeReview.receipt.from`).
+The app counts the rewritten suffix ending at that merge only when the subjects and file changes match the nonempty commits of the sent version in order;
+a preceding push in the same activity range does not count.
+When GitHub does not list that merge within about two seconds,
+or the source commits are unavailable or do not match,
+only the merge's last commit counts,
+and a change an earlier commit made waits for Apply.
+On GitLab,
+a merge without squash under the project's fast-forward merge method moves the default branch straight to the merge request's head:
+the receipt names that head and the start of the diff version GitLab merged,
+so every commit of that version counts,
+for the task's own merge request and a reviewed one alike (`MergeAnswer.from`,
+`MergeReview.receipt.from`).
 When GitLab's answer names no diff version for the merged head, only the head counts.
-A change merged outside the app, by someone else on the project's host, by hand before the app's merge, or pushed straight to the default branch, waits: Settings shows Before, After and Apply, and the rule runs its last applied text until the captain applies it.
-A merge the app sent with no kept approval, which the host's own merge queue took, is not one: the queue's merge of the version handed to it counts as any merge the app sent does, and one made at another version waits (`TaskDelivery.handedToQueue`, `mergeResult`).
+A change merged outside the app,
+by someone else on the project's host,
+by hand before the app's merge,
+or pushed straight to the default branch,
+waits:
+Settings shows Before,
+After and Apply,
+and the rule runs its last applied text until the captain applies it.
+A merge the app sent with no kept approval,
+which the host's own merge queue took,
+is not one:
+the queue's merge of the version handed to it counts as any merge the app sent does,
+and one made at another version waits (`TaskDelivery.handedToQueue`,
+`mergeResult`).
 A default branch rewritten so it no longer holds the commit a rule runs also waits for Apply.
 A change that removes a rule's files deletes a draft at once and otherwise waits for Apply, which deletes the rule.
-A merge the app reads back from the host, after the host answered it as still merging or its answer was lost, names the commits the host's reading names: on GitLab, a merge request merged by the project's fast-forward merge method without squash names the head it left the default branch at and the start of the diff version GitLab merged (`ForgePull.mergedFrom`, `MergeReview.receipt.from`).
+A merge the app reads back from the host,
+after the host answered it as still merging or its answer was lost,
+names the commits the host's reading names:
+on GitLab,
+a merge request merged by the project's fast-forward merge method without squash names the head it left the default branch at and the start of the diff version GitLab merged (`ForgePull.mergedFrom`,
+`MergeReview.receipt.from`).
 When such a merge counts as the captain's, every commit of that version counts; one the app found already made keeps the start on its receipt and still waits (`changeOutcome`).
 
 Changed text is a new revision of the rule, and a delivery not yet handed to the first mate is taken back, as for an edit in Setup.
@@ -175,17 +254,25 @@ It may not declare `wakes`, `offers`, `startsOff`, `projects` or `naming`: each 
 `replaces` may name only a built-in runbook, which it turns off for its own project's tasks while it is on.
 A manifest naming `panels` lists folders inside the runbook's own folder, each checked and shown as a project's panel is ("Panels").
 A folder holds at most 400 files and 8 MB, of plain files only; its 64 KB cap per file does not apply.
-A repository brings at most 20 runbooks (`PROJECT_RUNBOOK_FOLDERS`), those already added first and then by name, since each is written to the data folder before anyone adds it; every folder past that is a fault.
+A repository brings at most 20 runbooks (`PROJECT_RUNBOOK_FOLDERS`),
+those already added first and then by name,
+since each is written to the data folder before anyone adds it;
+every folder past that is a fault.
 A folder's name is lowercase words joined by hyphens, and a folder or file whose name leaves the folder it is in is a fault and is never written.
 The editor's schema is published at `https://docs.getinfinitary.com/schemas/project-runbook.schema.json`.
 
 A runbook arrives off and serves nothing.
-Turning it on in Settings → Runbooks, or the first mate's `app_change runbook`, puts up the host's add card, which names the repository and commit (From), what it reaches (Reaches) and any built-in it turns off for the project (Turns off).
+Turning it on in Settings → Runbooks,
+or the first mate's `app_change runbook`,
+puts up the host's add card,
+which names the repository and commit (From),
+what it reaches (Reaches) and any built-in it turns off for the project (Turns off).
 The captain's Add it copies the version the card showed into the data folder (`<userData>/project-runbooks/`, written only by `ProjectRunbooks`), and only that kept copy serves.
 A version that landed since the card went up is not the one it adds.
 The card outlives a restart of the app, so what it showed is saved beside the switches; a card out of date adds nothing and says so in the feed.
 
-A later version replaces the kept copy at once only when every commit that touched the runbook's folder since the kept one landed through a merge that counts as the captain's, the rules' own rule ("Which text runs").
+A later version replaces the kept copy at once only when every commit that touched the runbook's folder since the kept one landed through a merge that counts as the captain's,
+the rules' own rule ("Which text runs").
 Any other change waits for Apply in Settings → Runbooks, which shows each changed file Before and After; the kept copy serves meanwhile, and Apply is refused when the change moved since.
 The phone's Runbooks page shows the same text beside its Apply, and the first mate's `app_state` names the changed files without it.
 A change that landed while the add card was up is judged the same way at the next look, since Add it adds the version the card showed.
@@ -199,10 +286,19 @@ An administrator's `disableRepositorySkills`, the home's or the task's computer'
 
 ## Panels
 
-Each folder under `.infinitary/panels/` is one panel for the project the repository is in, read whole from the default branch by `ProjectPanels` (`src/core/projectFiles/projectPanels.ts`), the one writer of `<userData>/project-panels/`.
+Each folder under `.infinitary/panels/` is one panel for the project the repository is in,
+read whole from the default branch by `ProjectPanels` (`src/core/projectFiles/projectPanels.ts`),
+the one writer of `<userData>/project-panels/`.
 It is checked as an added panel is (docs/ui-plugins.md), from its own `manifest.json` and code, and needs no `name` or `version`: its author is the repository and its version the commit.
-A tree holding `server.ts` is refused by name, since a panel from a project's folder may not run code of its own in the app, and so is any other refusal the panel check names; each shows as a fault of the folder.
-A folder's name is lowercase words joined by hyphens, at most 39 characters, and a repository brings at most 20 panel folders, those already added first and then by name, with the same per-folder caps as a runbook's.
+A tree holding `server.ts` is refused by name,
+since a panel from a project's folder may not run code of its own in the app,
+and so is any other refusal the panel check names;
+each shows as a fault of the folder.
+A folder's name is lowercase words joined by hyphens,
+at most 39 characters,
+and a repository brings at most 20 panel folders,
+those already added first and then by name,
+with the same per-folder caps as a runbook's.
 
 A panel arrives off and draws nothing until the captain adds it; each version a read finds is checked and built into the panel cache to name its faults, and none of it runs.
 Turning it on in Settings → Panels,
@@ -213,13 +309,24 @@ never by it,
 and which names the repository and commit (From) and what it reads,
 which integrations it calls,
 which task moves it makes and which settings it changes.
-The captain's Add it copies the version the card showed into the data folder and records those grants; only that kept copy draws, and its first add sets it to show in its own project only (`panelProjects`, docs/personal-panels.md).
-Its id on the rails joins its folder's name and a mark of its repository and its path there, so two panels of one name, in two repositories or two places in one, never clash with each other or with a panel of the captain's own.
+The captain's Add it copies the version the card showed into the data folder and records those grants;
+only that kept copy draws,
+and its first add sets it to show in its own project only (`panelProjects`,
+docs/personal-panels.md).
+Its id on the rails joins its folder's name and a mark of its repository and its path there,
+so two panels of one name,
+in two repositories or two places in one,
+never clash with each other or with a panel of the captain's own.
 Its saved data and settings are keyed by its repository and folder, so they stay across a new version and across the panel being turned off and on.
 
-A later version within the agreed grants follows the runbooks' rule ("Runbooks"): it replaces the kept copy at once when every commit that touched its folder since the kept one landed through a merge that counts as the captain's, and otherwise waits for Apply in Settings → Panels.
+A later version within the agreed grants follows the runbooks' rule ("Runbooks"):
+it replaces the kept copy at once when every commit that touched its folder since the kept one landed through a merge that counts as the captain's,
+and otherwise waits for Apply in Settings → Panels.
 A version that asks to read or do more than was agreed never replaces the kept copy by any merge.
-The kept copy draws on, its status mark on the rail says a newer version asks for more, and Allow there or in Settings → Panels puts up the add card naming the new grants; Add it draws the new version and records them.
+The kept copy draws on,
+its status mark on the rail says a newer version asks for more,
+and Allow there or in Settings → Panels puts up the add card naming the new grants;
+Add it draws the new version and records them.
 A faulty version holds back only its own panel, whose kept copy keeps drawing.
 A removed folder of a panel that is on waits for Apply, and Apply removes it; one that is off goes at once.
 
@@ -229,7 +336,10 @@ An administrator's `disableRepositorySkills` shows none, and Settings → Panels
 The phone's Panels tab draws a project's panel as the computer does, with its project's name as the owner word in its header, and its status mark's Allow sends `inf:plugins:allow` to the computer.
 
 A panel a project runbook lists is added with its runbook: the runbook's add card names the panel's reads and grants beside the runbook's, and Add it records both.
-It draws while its runbook is on, in that project; a later version of the runbook whose panels ask for more never applies by merge, and its Allow puts the runbook's add card up again while the runbook's kept copy serves.
+It draws while its runbook is on,
+in that project;
+a later version of the runbook whose panels ask for more never applies by merge,
+and its Allow puts the runbook's add card up again while the runbook's kept copy serves.
 
 ## Projects and moves
 
@@ -241,7 +351,12 @@ A repository joining the app brings its rules turned off, each waiting for the c
 Its runbooks follow it the same way: a move forgets each one's switch and kept copy, so it arrives off in the new project and its add card asks again, and the move card and the setup card count them.
 An add card still up names the project it was raised in, so it goes with the move and its Add it adds nothing.
 A repository taken off the app stops its runbooks at once, their copies and switches gone, with one feed line.
-Its panels follow too: a move leaves each one's saved data and puts it back to offered, off, in the new project, the move card and the setup card count them, and a repository taken off the app takes its panels off the rails at once and clears their saved data and kept copies.
+Its panels follow too:
+a move leaves each one's saved data and puts it back to offered,
+off,
+in the new project,
+the move card and the setup card count them,
+and a repository taken off the app takes its panels off the rails at once and clears their saved data and kept copies.
 
 ## In Settings and on the phone
 
@@ -263,8 +378,15 @@ The phone's rule page shows the source line, the waiting change and Apply.
 
 The merge card's host strip says what merging does to the repository's rules, one sentence each, from the paths the change touches under `.infinitary/`, such as "Merging changes the Outside intake rule's prompt."
 A change to `settings.json` says what it does to each setting, such as "Merging sets this repository's rigor to Careful.", "Merging sets this repository's working branch to staging." or "Merging returns this repository's scope to the one saved in the app.", and names only the file when either version is faulty.
-A change to a runbook's folder says what it does to that runbook: "Merging adds the Release runbook to Harbour; it arrives off.", "Merging changes the Release runbook's first-mate guide." or "Merging removes the Release runbook."
-A change to a panel's folder says the same of that panel: "Merging adds the Deploys panel to Harbour; it arrives off.", "Merging changes the Deploys panel; a version that asks to read or do more waits for your Allow." or "Merging removes the Deploys panel."
+A change to a runbook's folder says what it does to that runbook:
+"Merging adds the Release runbook to Harbour;
+it arrives off.",
+"Merging changes the Release runbook's first-mate guide." or "Merging removes the Release runbook."
+A change to a panel's folder says the same of that panel:
+"Merging adds the Deploys panel to Harbour;
+it arrives off.",
+"Merging changes the Deploys panel;
+a version that asks to read or do more waits for your Allow." or "Merging removes the Deploys panel."
 The paths and settings are read with the change's lines (`WorkspaceService.changeLines`,
 `projectFolderChanges`),
 so a change built on another task's approved version names only what its own commits do to the rules;

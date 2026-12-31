@@ -95,7 +95,12 @@ Showing the card again files nothing twice: while the step's task is open it tak
 The plan keeps only its other steps for the approval, and `start_plan` files only those; a part that needs a step filed now waits on that step's task instead.
 A revision that leaves the step out takes nothing back; the first mate drops a step no longer needed.
 The emit_card tool reads `now` off each step before the step's shape is saved, so the saved step, its card and every copy keep the shape they had; a computer that runs work hands the ids to its home as `stepsNow` (`src/shared/contract-changes/card-steps-now.md`), and refuses such a card while its home does not list that change.
-The card is refused when a step marked `now` sits on a merge card, whose steps wait for its merge, carries a `when`, which only a kept step takes, or waits on a part of the plan, which is filed only at the approval (`checkStepsNow`).
+The card is refused when a step marked `now` sits on a merge card,
+whose steps wait for its merge,
+carries a `when`,
+which only a kept step takes,
+or waits on a part of the plan,
+which is filed only at the approval (`checkStepsNow`).
 
 ## A step's waits
 
@@ -104,15 +109,35 @@ Its links hold its card as before; besides them it can wait for a tag and for an
 Whether its card may show is the ready query's own rule (`TaskGraph.waitsClear`, `docs/task-graph.md`, "The ready query"), so every wait that holds a start holds the card: any gate other than the step's own card's, a task it waits on that is not done, and a tag wait no matching tag holds yet.
 
 The tag wait is a side-effect task's (`docs/task-graph.md`, "A side-effect task"): while its card waits, shown, put off or waiting on work, the first mate sets `update_task` `side_effect` with `moment` tag and an optional `moment_tag` on it, as on unstarted work.
-A step on a plan, merge or first mate card can name the same `moment` tag and `moment_tag`, and filing the step sets them (`TaskDeliveries.fileStepWait`, `docs/task-graph.md`, "A part or step that waits for a tag"); a merge card's step also waits on the merged task, so the tag that holds that merge shows its card.
+A step on a plan,
+merge or first mate card can name the same `moment` tag and `moment_tag`,
+and filing the step sets them (`TaskDeliveries.fileStepWait`,
+`docs/task-graph.md`,
+"A part or step that waits for a tag");
+a merge card's step also waits on the merged task,
+so the tag that holds that merge shows its card.
 Setting it ends a Not now, so the card comes back once the wait clears.
 The tag watcher reads it with every other tag-moment task (`TagWaits.look`), and the card goes up once every task it waits on closed and one matching tag holds their merged work (`stepWaits`, `src/core/tasks/stepWaits.ts`), as the same rule starts tag-moment work.
 The card then opens with the tag it found, and the step keeps that tag when its card goes up (`keptStepTag`), with the expression and merges it answered for, so a restart before the watcher's next look keeps the card up.
-A wait that was dropped, waits that all closed with nothing merged, or waits whose merges are in more than one project, since a tag belongs to one, can never be in a tag (`TaskGraph.untaggedWaits`), so the card comes back at once with a line naming each such wait, or each wait merged apart from the project holding the most merges, and the captain decides, where such work's start waits for the first mate; a step with no tag wait keeps the rule above, where a dropped prerequisite never clears.
+A wait that was dropped,
+waits that all closed with nothing merged,
+or waits whose merges are in more than one project,
+since a tag belongs to one,
+can never be in a tag (`TaskGraph.untaggedWaits`),
+so the card comes back at once with a line naming each such wait,
+or each wait merged apart from the project holding the most merges,
+and the captain decides,
+where such work's start waits for the first mate;
+a step with no tag wait keeps the rule above,
+where a dropped prerequisite never clears.
 
 The event wait is a plan part's (`docs/task-graph.md`, "A part that waits for an outside event"): a plan card's step declares `waits_for` as a part does, and `start_plan` checks it can be watched, files the step and then watches for it (`HoldRules.watchPlanned`); on a step already filed, `update_task` `hold` with `on_event` and no `until` does the same, and the plan card's strip draws the event among the step's waits (`planPartsStrip`), and on a plan of steps alone, which has no strip, its steps list names it in the same words (`planCardBody`).
 The step's gate waits with no time and the event's words while its card is held, and the event's rule lifts it back to the step's own captain gate (`gateAfterEventWait`), as `hold` null does; the sweep then shows the card once its links clear too.
-A merge card's, a step filed now or the first mate's step takes `waits_for` too, whatever else it waits on: filing it holds its gate with the event's words, and the ready sweep watches for the event once the write that filed it is done (`HoldRules.watchDeclaredSteps`).
+A merge card's,
+a step filed now or the first mate's step takes `waits_for` too,
+whatever else it waits on:
+filing it holds its gate with the event's words,
+and the ready sweep watches for the event once the write that filed it is done (`HoldRules.watchDeclaredSteps`).
 
 A cleared wait only raises the step's card: a step never starts a crewmate.
 While a wait holds its card,
@@ -140,21 +165,50 @@ put off included (`docs/task-record.md`,
 
 ## A step's moment
 
-A step that waits on work says when it can be done, as a side-effect task does (INF-14081's plan, part step-moment; `docs/task-graph.md`, "A side-effect task"): `at_merge` true once that work merges, `moment` tag with an optional `moment_tag` once one of the project's tags holds it, or `waits_for` naming an outside event, such as a deploy run.
-A step waits on work when its card merges a change, or when a prerequisite is a part that ships or a task that is no answer and no step (`isWorkWait`); one waiting on nothing, or only on answers and steps, is asked nothing.
-Every card that files steps asks: a merge card, a plan card, a crewmate's step filed now and the first mate's own card (`checkPlanDeclaration`, `refuseStepsWithoutMoment`); a step with none is refused, and the refusal names every answer and says to follow a standing direction that says which.
+A step that waits on work says when it can be done,
+as a side-effect task does (INF-14081's plan,
+part step-moment;
+`docs/task-graph.md`,
+"A side-effect task"):
+`at_merge` true once that work merges,
+`moment` tag with an optional `moment_tag` once one of the project's tags holds it,
+or `waits_for` naming an outside event,
+such as a deploy run.
+A step waits on work when its card merges a change,
+or when a prerequisite is a part that ships or a task that is no answer and no step (`isWorkWait`);
+one waiting on nothing,
+or only on answers and steps,
+is asked nothing.
+Every card that files steps asks:
+a merge card,
+a plan card,
+a crewmate's step filed now and the first mate's own card (`checkPlanDeclaration`,
+`refuseStepsWithoutMoment`);
+a step with none is refused,
+and the refusal names every answer and says to follow a standing direction that says which.
 A step naming both `at_merge` and `moment` tag is refused too.
 Every declared step lists its `prerequisites`, `[]` when none, as a part's `needs` does (`declaredRequiredActionsSchema`), and a change story's steps take the same moment fields.
-The host never reads a step's words to judge its moment, and prefers no kind of release; the strip under the step, on the Mac and on both phones, says when it asks beyond the merge (`stepMomentLines`).
+The host never reads a step's words to judge its moment,
+and prefers no kind of release;
+the strip under the step,
+on the Mac and on both phones,
+says when it asks beyond the merge (`stepMomentLines`).
 Only new declarations are asked: a step kept on an offer before this update still files at its merge.
-A computer running an older Infinitary cannot send a moment (`src/shared/contract-changes/step-moment.md`), so its card is taken, its steps file at the merge, and the first mate hears which to set (the `steps-moment-unsaid` wake); once after the update the first mate hears of every open step, side-effect task and kept step still waiting on a merge with none, a plan's kept steps that list work included (the `moments-unsaid` wake).
+A computer running an older Infinitary cannot send a moment (`src/shared/contract-changes/step-moment.md`),
+so its card is taken,
+its steps file at the merge,
+and the first mate hears which to set (the `steps-moment-unsaid` wake);
+once after the update the first mate hears of every open step,
+side-effect task and kept step still waiting on a merge with none,
+a plan's kept steps that list work included (the `moments-unsaid` wake).
 
 ## A step on a website
 
 Work on a website is the crew's, done in a task's own browser (`docs/task-browser.md`); the served fleet-work text says so, and that the crew searches the captain's saved knowledge and projects before asking them for a fact (INF-10718, finding 2).
 A step still lands on a website when only the captain can finish it, such as a purchase.
 Its author names the website's host in the action's optional `site`, such as `dash.cloudflare.com` (`requiredActionSchema`).
-A step whose actions all complete by hand and that names a site gets "Do it in the crew's browser" on its card as the card's default, with its completion button beside it for a step the captain already did (`requiredActionCard`).
+A step whose actions all complete by hand and that names a site gets "Do it in the crew's browser" on its card as the card's default,
+with its completion button beside it for a step the captain already did (`requiredActionCard`).
 A step with no site keeps its completion button as the default.
 The phones draw the default the card marks, so they need no rule of their own.
 Like It failed, the choice has no effect of its own: it reaches the card's thread, completes nothing and offers the step again.
@@ -177,7 +231,10 @@ A required action may carry `terminal` (`requiredActionTerminalSchema`, `src/sha
 - `folder`: optional, an absolute folder it runs in.
 - `version`: optional, the full commit the folder must be at; it needs `folder`.
 
-Its completion can be `{ kind: "terminal" }`, which the command's exit status 0 completes, as the captain's I ran it myself also does; a step with manual completion and a `terminal` has the same one completion button and offers Run in Terminal beside it.
+Its completion can be `{ kind: "terminal" }`,
+which the command's exit status 0 completes,
+as the captain's I ran it myself also does;
+a step with manual completion and a `terminal` has the same one completion button and offers Run in Terminal beside it.
 The declaration check refuses, naming the character's position and code, any control character other than newline and tab, any direction-changing or other invisible (Unicode default-ignorable) character and any lone surrogate in the command, and the same, newline and tab included, in the folder: such a character would let a terminal show something other than what runs.
 It also refuses a relative folder, a version without a folder or that is not a full commit id, a computer named twice, completion `terminal` without a `terminal`, and a computer id the first mate's device list does not hold, listing every id it does with its name (`TaskDeliveries.validateRequiredActions`).
 A correction of a step's words never changes its `terminal`, and two filings of one shared step must declare the same one.
@@ -187,8 +244,17 @@ A correction of a step's words never changes its `terminal`, and two filings of 
 The step's card shows the command whole, in mono, with Copy, then where to press Run in Terminal by the computers' names, and the folder and version when it names them (`requiredActionCard`).
 The command sits in a block marked `data-inf-copy`, so its Copy is the card frame's own (docs/card-authoring.md, "Text to take out"); the card carries no script of its own.
 A window or phone app from before that Copy shows the command with no Copy, where selecting it by hand still copies it.
-Every step with a command has one completion button, I ran it myself, in every window and on the phones, so a step someone ran by hand, or from a window where Run in Terminal does not show, finishes there (INF-14990).
-For completion `terminal` the card says the step completes when the command exits with status 0 or when the captain chooses I ran it myself, and Run in Terminal stays its default; for manual completion I ran it myself takes the place of the step's own label and is the default, unless the step names a site, whose crew's browser button is.
+Every step with a command has one completion button,
+I ran it myself,
+in every window and on the phones,
+so a step someone ran by hand,
+or from a window where Run in Terminal does not show,
+finishes there (INF-14990).
+For completion `terminal` the card says the step completes when the command exits with status 0 or when the captain chooses I ran it myself,
+and Run in Terminal stays its default;
+for manual completion I ran it myself takes the place of the step's own label and is the default,
+unless the step names a site,
+whose crew's browser button is.
 
 Run in Terminal shows only in a window in front of a computer the step names (`terminalStepFor`, `src/core/connection/terminalStepCompatibility.ts`):
 
@@ -248,19 +314,39 @@ The opener writes a fixed wrapper, the command embedded as data, into a fresh pr
   A computer that runs work opens it on the display and key file it started with, never on the hidden display it draws its own windows on (`terminalEnv`).
 - A Windows PC opens the PowerShell wrapper in Windows Terminal, or in a console window of its own when Windows Terminal is missing.
   A command that needs elevation carries it in its own text, such as `Start-Process -Verb RunAs`.
-  The terminal gets no module path, so Windows PowerShell builds its own, the person's own module folders included, as when they open it themselves; one handed down from PowerShell 7 would name PowerShell 7's own copies of the modules both ship, and Windows PowerShell cannot load its Security module from there (`docs/windows.md`, "Windows PowerShell").
+  The terminal gets no module path,
+  so Windows PowerShell builds its own,
+  the person's own module folders included,
+  as when they open it themselves;
+  one handed down from PowerShell 7 would name PowerShell 7's own copies of the modules both ship,
+  and Windows PowerShell cannot load its Security module from there (`docs/windows.md`,
+  "Windows PowerShell").
   The wrapper starts with a UTF-8 byte-order mark, sets its console to UTF-8 and appends the output as UTF-8, since Windows PowerShell 5.1 reads a script without the mark in the system's code page.
 
 The wrapper is one function called on its last line, so the shell has read all of it before anything runs (`posixWrapper`, `powershellWrapper`).
 It prints the step's title, folder and version, refuses a folder that is missing, at another commit or with uncommitted edits before asking anything, prints the command and runs exactly that text in the person's login shell only after Return.
 End of input, a closed window or anything typed before Return runs nothing.
 The thread hears that it opened, then how it ended: the exit status and the last 200 lines of output, or why nothing ran; the private folder goes once the result is read.
-Exit 0 in a local terminal completes a step with completion `terminal` as “Ran in your terminal” (`TaskDeliveries.completeCaptainAction`); a card shown again during the run, by Show the card or once a wait set and cleared during it, comes down with it, as an observed completion's does.
+Exit 0 in a local terminal completes a step with completion `terminal` as “Ran in your terminal” (`TaskDeliveries.completeCaptainAction`);
+a card shown again during the run,
+by Show the card or once a wait set and cleared during it,
+comes down with it,
+as an observed completion's does.
 Any other outcome offers the step again, as It failed does; a non-zero exit and a folder that was not ready also wake the first mate once with the outcome (the `terminal-step` wake), while the captain's own no, a closed window or typed text, wakes no one.
 A terminal that ends with no word of its own, such as a killed one or a window closed without a hang-up signal, reads as a closed window before Return and as unknown once the command started; the wrapper's process number and a mark it leaves before the command tell the two apart.
 A run whose result can no longer arrive, because the app restarted while it waited, is offered again at the next start with an unknown outcome.
-I ran it myself pressed while a run is still out, on the card Show the card puts up again, finishes the step on the captain's word, as "Confirmed by you", and the step keeps no run (`TaskDeliveries.completeCaptainAction`).
-When that run ends, a command that ran, or one the captain or its folder stopped before it ran, still says so in the thread, and nothing else happens: the step stays finished on the captain's word, its card stays down and no one is woken (`TerminalSteps.heard`).
+I ran it myself pressed while a run is still out,
+on the card Show the card puts up again,
+finishes the step on the captain's word,
+as "Confirmed by you",
+and the step keeps no run (`TaskDeliveries.completeCaptainAction`).
+When that run ends,
+a command that ran,
+or one the captain or its folder stopped before it ran,
+still says so in the thread,
+and nothing else happens:
+the step stays finished on the captain's word,
+its card stays down and no one is woken (`TerminalSteps.heard`).
 A terminal that never opened, a result that never came back and a run a restart lost add nothing, since their lines tell the captain what to do next.
 After a run that failed, I ran it myself on the card offered again finishes the step the same way.
 A wait the first mate puts on the step while its run is out, such as work it needs, a tag or an outside event, keeps the run on the step, and when the run ends with the wait still holding, the step waits as blocked and its card comes back once the wait clears (`TaskDeliveries.dropTerminalRun`).
@@ -287,10 +373,37 @@ The choice closes its offer without completing the operation; the host offers th
 The first mate arranges repair through the crew and answers with repair status there.
 Chat still sends a reply without choosing an action.
 While the thread awaits the first mate's answer, manual confirmation is paused; the action stays outstanding and Not now remains available.
-The first mate uses `emit_card` with the same id, `task_id` and `reply`, leaving `body` out, for help or status; the host writes only the thread line, keeping the app-owned instructions and confirmation controls intact, and its answer says the card itself is unchanged.
+The first mate uses `emit_card` with the same id,
+`task_id` and `reply`,
+leaving `body` out,
+for help or status;
+the host writes only the thread line,
+keeping the app-owned instructions and confirmation controls intact,
+and its answer says the card itself is unchanged.
 An answer does not complete the action or run the captain's instructions.
-When the thread shows the step must wait for something first, or the captain puts it off until something happens, the served step-reply guidance (`requiredActionGuide`, `src/core/orchestrator/firstmateContext.ts`) tells the first mate to record that wait in the same turn, naming the tag wait first: for a release, a `link_tasks` blocks link from the task whose change it needs and `update_task` `side_effect` with `moment` tag and a `moment_tag` read from the person's words or the project's own tag names, since the guidance prefers no kind of release; for other work, a `link_tasks` blocks link from the task that does or watches it; for an outside event, an `update_task` `hold` with `on_event` naming an event that tells only the outcome the step needs, such as GitHub's "A workflow run succeeds" (`docs/integrations.md`, "GitHub's events"), for a run not yet started, since a run event never hears a run already going or a re-run, which takes the link from a crew task watching it instead, and to name the wait in the step's words with `update_task` `revise_required_action` when the captain should read it on the card.
-A first mate's `emit_card` that sends the step's card a body, with or without `reply`, is refused and writes nothing; the refusal names the reply alone and the same two ways, so a reply never says the card changed when only its thread did.
+When the thread shows the step must wait for something first,
+or the captain puts it off until something happens,
+the served step-reply guidance (`requiredActionGuide`,
+`src/core/orchestrator/firstmateContext.ts`) tells the first mate to record that wait in the same turn,
+naming the tag wait first:
+for a release,
+a `link_tasks` blocks link from the task whose change it needs and `update_task` `side_effect` with `moment` tag and a `moment_tag` read from the person's words or the project's own tag names,
+since the guidance prefers no kind of release;
+for other work,
+a `link_tasks` blocks link from the task that does or watches it;
+for an outside event,
+an `update_task` `hold` with `on_event` naming an event that tells only the outcome the step needs,
+such as GitHub's "A workflow run succeeds" (`docs/integrations.md`,
+"GitHub's events"),
+for a run not yet started,
+since a run event never hears a run already going or a re-run,
+which takes the link from a crew task watching it instead,
+and to name the wait in the step's words with `update_task` `revise_required_action` when the captain should read it on the card.
+A first mate's `emit_card` that sends the step's card a body,
+with or without `reply`,
+is refused and writes nothing;
+the refusal names the reply alone and the same two ways,
+so a reply never says the card changed when only its thread did.
 When the captain asks to take a step card down, or another task does its work, the first mate uses `update_task` with `drop` and a reason.
 With `replaced_by`, the step closes as dropped and superseded, its action is cancelled, its card comes down, and live waits move to the replacement.
 The cancelled action keeps the replacement's key as `carriedBy`, so the step's result reads “Carried on by KEY” where a plain drop reads “Cancelled”.
@@ -302,15 +415,27 @@ Ordinary crewmate continuation tasks remain separate.
 ## A step's way back
 
 A step the captain puts off always has a recorded way back, or the app says it has none (INF-14081, part step-way-back).
-What brings an open step's card back is read from the same waits that hold it (`stepWayBack`, `src/core/tasks/stepWaits.ts`): an outside event's gate, work it waits on, or a tag; the app keeps no list of promises beside them.
+What brings an open step's card back is read from the same waits that hold it (`stepWayBack`,
+`src/core/tasks/stepWaits.ts`):
+an outside event's gate,
+work it waits on,
+or a tag;
+the app keeps no list of promises beside them.
 A tag wait with no link to merged work is no wait, since no tag can hold nothing (`TaskGraph.untaggedWaits`), so it reads as none.
 
 The first mate's `close_card` on an open step's card while no wait holds it is refused (`CardRequiredActions.firstmateCloseRefusal`), since nothing would ever show the card again.
-The refusal names what passes: record one of the three waits, after which the card comes down by itself while the wait holds, or `update_task` drop with a reason, naming `replaced_by` when another task does the step.
+The refusal names what passes:
+record one of the three waits,
+after which the card comes down by itself while the wait holds,
+or `update_task` drop with a reason,
+naming `replaced_by` when another task does the step.
 A close while a wait holds goes through and leaves the step waiting as blocked, so the sweep shows the same card once the wait clears.
 The captain's Not now and Decline are never refused.
 
-A wait recorded after Not now ends the deferral, a link as a tag or an event already does (`holdRequiredAction`), so the line below never names a wait that would not bring the card back; an outstanding local or SSH run keeps its deferral until its result.
+A wait recorded after Not now ends the deferral,
+a link as a tag or an event already does (`holdRequiredAction`),
+so the line below never names a wait that would not bring the card back;
+an outstanding local or SSH run keeps its deferral until its result.
 After Not now, the step's timeline gets the app's own line saying what brings its card back, or that nothing is set to and Show the card puts it up again (`TaskDeliveries.deferCaptainAction`).
 The task's row says the same (`requiredAction.wayBack`,
 `taskStatusOf`),

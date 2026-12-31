@@ -51,8 +51,17 @@ The successor inherits the predecessor's parent only while that parent is still 
 Whether a task's waits are clear is one rule, `TaskGraph.waitsClear`, which the ready query keeps its rows by and a step's card reads too (`docs/required-actions.md`, "A step's waits"): no gate holds it beyond the one it rests on (`TaskGraph.gateHolds`), every task it waits on closed done, and for tag-moment work a matching tag holds their merged work ("A side-effect task").
 A new kind of wait goes in that rule, so it holds a step's card as it holds a start; what a clear task then does stays each caller's, and a step only shows its card.
 `CrewWatch.sweepGates` runs it on the shared 60 s tick, after any close (`closeTask` sweeps), after any graph change (`graphChanged`), on quota refresh, and once at boot.
-The sweep reads in one projection (`docs/task-record.md`, "Specifications and composed records"), so it opens a write only for a change it makes: `TaskGraph.carryAnswers` and the container repair (`reopenHeldContainers`) look for their moves first and open none when nothing moves, since a write reads no kept record and clears the projection's lists and facts for the rest of the sweep.
-Its open-work lists (`listReady`, `listAwaitingApproval`, `listDeadBlocked`) and the work an approval starts (`TaskGraph.approvedCandidates`) are read once per projection, and a waiting task's delivery policy, which reads its project's settings, only once one of its waits is approved (INF-15078).
+The sweep reads in one projection (`docs/task-record.md`,
+"Specifications and composed records"),
+so it opens a write only for a change it makes:
+`TaskGraph.carryAnswers` and the container repair (`reopenHeldContainers`) look for their moves first and open none when nothing moves,
+since a write reads no kept record and clears the projection's lists and facts for the rest of the sweep.
+Its open-work lists (`listReady`,
+`listAwaitingApproval`,
+`listDeadBlocked`) and the work an approval starts (`TaskGraph.approvedCandidates`) are read once per projection,
+and a waiting task's delivery policy,
+which reads its project's settings,
+only once one of its waits is approved (INF-15078).
 The quit (`CrewSupervisor.disposeAll`) runs no new sweep and starts nothing, a start still waiting before its claim included, and it waits, at most `QUIT_SETTLE_MS`, for a sweep already running to end, so a host closes its database only after the sweep's last write; the next launch's sweep starts what the quit left.
 A start the quit stops part way, whoever began it - the sweep, a computer's new sign-in, the captain's Start or the first mate - did not fail: `dispatchQueuedTask` neither settles nor tells its failure, since the database may already be closed, and the next launch starts it, a claimed row that began nothing back in the queue first (`TaskStarts.releaseUnstartedDispatches`).
 If a task closes during the workspace lookup, its start sends no session-open request.
@@ -87,25 +96,59 @@ Reviews and repair assessments follow their builder, a program's parts follow th
 
 ## A start that found no room
 
-A start that could not begin goes back on request with Could not start and its reason (`StartReturn` `failed`, `TaskStarts.returnStart`), and its wait line says that reason in place of the go it waits for (`queueWaitOf`), on its row in every group and in the first mate's task reads.
+A start that could not begin goes back on request with Could not start and its reason (`StartReturn` `failed`,
+`TaskStarts.returnStart`),
+and its wait line says that reason in place of the go it waits for (`queueWaitOf`),
+on its row in every group and in the first mate's task reads.
 A wait it still has, such as a task it waits on, follows the reason ("Also: Waiting for ...") and never stands in for it, since that wait closing starts nothing; the line is dated from the failure.
 The first mate's crew status and the tools' refusals call such a task could not start rather than queued (`describeStatus`, `failedStartOf`).
-When the reason is a typed want of room where the task runs - a computer holding no sign-in that can take the work (`NoModel`), or a spent allowance (`SpentStart`) - its notice keeps that room: the computer, the reset the allowance named, and the room the app last tried (`StartRoom`, `src/core/tasks/roomRetry.ts`), and its wait line says it starts again by itself once a subscription there has room.
-Every allowance reading for that computer - this Mac's quota refresh, or a computer that runs work sending its sign-ins - weighs those tasks before a spent allowance's group (`RoomRetries`, `CrewStarts.allowanceRead`): where a start would now route there (`TaskPlacement.ladderChoice`), the task is queued on the go it already had, one line says it starts again by itself, and the ready sweep starts it (`TaskStarts.retryForRoom`).
+When the reason is a typed want of room where the task runs - a computer holding no sign-in that can take the work (`NoModel`),
+or a spent allowance (`SpentStart`) - its notice keeps that room:
+the computer,
+the reset the allowance named,
+and the room the app last tried (`StartRoom`,
+`src/core/tasks/roomRetry.ts`),
+and its wait line says it starts again by itself once a subscription there has room.
+Every allowance reading for that computer - this Mac's quota refresh,
+or a computer that runs work sending its sign-ins - weighs those tasks before a spent allowance's group (`RoomRetries`,
+`CrewStarts.allowanceRead`):
+where a start would now route there (`TaskPlacement.ladderChoice`),
+the task is queued on the go it already had,
+one line says it starts again by itself,
+and the ready sweep starts it (`TaskStarts.retryForRoom`).
 The rule is `roomRetryDue`, weighed inside the write against the record as it stands:
 
 - only a failure with a typed room on that computer starts again; any other reason waits for a Start and says why;
-- only while its failure's own line is the newest line that stopped or started it, so the captain's stop, the first mate's, a Start, a queue or a drop since then leaves it alone; the captain's stop, and the end of a hold behind other work, also drop the saved room, so its row and record no longer say it starts again by itself (`noticeWithoutRoom`);
+- only while its failure's own line is the newest line that stopped or started it,
+  so the captain's stop,
+  the first mate's,
+  a Start,
+  a queue or a drop since then leaves it alone;
+  the captain's stop,
+  and the end of a hold behind other work,
+  also drop the saved room,
+  so its row and record no longer say it starts again by itself (`noticeWithoutRoom`);
 - only on a go someone already gave (`hadGo`), and never while a start of it is under way;
 - once per room: the model a start would take and the reset the failure named, so a retry that fails again for the same room waits for a new one instead of looping.
 
-A retry that fails again reaches the first mate as any queued start's failure does (`queued-start-failed`), and a spent allowance's group lists only the stopped tasks still on request, so it never tells the first mate to start one the app already queued.
+A retry that fails again reaches the first mate as any queued start's failure does (`queued-start-failed`),
+and a spent allowance's group lists only the stopped tasks still on request,
+so it never tells the first mate to start one the app already queued.
 
 ## A hold behind another task
 
 A hold the captain chose behind other work is a `blocks` link from that work and `update_task` `captain_stop` on the held task (the first mate's guide, "Hold").
-When the last task it waits on closes, after the stop was recorded, the stop ends (`TaskStarts.endCaptainHold`): one line on the held task's timeline says so and keeps its start policy, which makes it the newest stop line, so the task no longer reads as stopped by the captain.
-The first mate hears it once (`captain-hold-ended`, `HoldsBehind`, `src/core/orchestrator/holdsBehind.ts`) and asks the captain on a card whether to start it, unless their words already said to start it once that work closed; nothing starts it by itself.
+When the last task it waits on closes,
+after the stop was recorded,
+the stop ends (`TaskStarts.endCaptainHold`):
+one line on the held task's timeline says so and keeps its start policy,
+which makes it the newest stop line,
+so the task no longer reads as stopped by the captain.
+The first mate hears it once (`captain-hold-ended`,
+`HoldsBehind`,
+`src/core/orchestrator/holdsBehind.ts`) and asks the captain on a card whether to start it,
+unless their words already said to start it once that work closed;
+nothing starts it by itself.
 The check runs on each close, and once at launch for a close while the app was not running.
 
 ## A part that starts at approval
@@ -121,12 +164,21 @@ Without the mark the start follows the unfinished wait in the part's own project
 Removing a wait takes its task out of `needs_merge` in the same write, and moving a wait to a replacement or a carrier moves the name with it (`TaskGraph.unlink`, `TaskLinkWrites.moveWait`).
 The tasks reader shows `start_at_approval` and `needs_merge` in the part's row and in its by-key read.
 `TaskGraph.listReady` adds to the ready query each part whose unfinished waits are that prerequisite and the parts its recorded base carries, while the prerequisite is live and its merge approval is standing or spent by the merge closing it (`TaskGraph.approvedBase`, `TaskStore.listAwaitingApproval`).
-The first mate's `start_now` and the captain's Start count those waits as cleared by the same rule (`HostOps.startRefusal`), so the `ready-start` wake's `start_now` starts the part with the standing directions applied, and its turn's end does not start it as it is.
+The first mate's `start_now` and the captain's Start count those waits as cleared by the same rule (`HostOps.startRefusal`),
+so the `ready-start` wake's `start_now` starts the part with the standing directions applied,
+and its turn's end does not start it as it is.
 A part the prerequisite was started on (its `built_on`), the part that one was started on, and so on down, are carried while each is live, approved to merge and not named in `needs_merge` (`TaskGraph.carriedBy`): the prerequisite's branch holds their work and the batch line merges each one ahead of it.
 So a chain goes on at each approval with no depth limit: the third part starts when the second is approved while the first two are unmerged, even when it waits on both.
 This holds only where the part's delivery is batched pull requests, since the batch line is what holds its merge behind the prerequisite; elsewhere every wait holds until the merge.
 While that approval holds, the wait and the waits it carries neither hold the part's start nor its close; once an approval ends, the wait on that part holds again.
-The part starts in a working copy built on the approved version, fetched from the prerequisite's pushed branch (`WorkspaceService.approvedBaseAt`), and records it as `built_on`; a part placed on a computer that runs work starts only where its prerequisite's working copy is, so Automatic places it only on that computer or on this one, which fetches the version, and otherwise waits in line (`docs/helper.md`, "Automatic starts").
+The part starts in a working copy built on the approved version,
+fetched from the prerequisite's pushed branch (`WorkspaceService.approvedBaseAt`),
+and records it as `built_on`;
+a part placed on a computer that runs work starts only where its prerequisite's working copy is,
+so Automatic places it only on that computer or on this one,
+which fetches the version,
+and otherwise waits in line (`docs/helper.md`,
+"Automatic starts").
 Its brief names that version, says it is not merged yet, and tells it not to bring its branch up to date onto the branch work goes into while the prerequisite waits.
 Its review and its story read its difference against that version while the part's version builds on it and has taken in nothing newer from the default branch,
 whether or not the prerequisite merged since,
@@ -231,8 +283,21 @@ A started waiter keeps its wait as it was.
 The waiter's timeline records the move as a carried wait's does, and `start_plan`'s answer names each waiter and the parts it now waits on.
 A wait added after the plan filed its parts moves the same way in the sweep, before the ready query reads it (`TaskGraph.carryLatePlanWaits`).
 
-When the plan's chain was never filed, its filing left no part, or no part could take the wait, the sweep tells the first mate for each plan and whether it was filed (the `plan-parts-wait` wake, `TaskGraph.listAwaitingPlanParts`), once its turn on each plan's close has ended, since that turn is where it files the parts.
-The wake comes again each thirty minutes it goes unanswered while the go is the first mate's own move (`WaitOwners`, `docs/report-sort.md`, "Who owns a wait"); a card asking the captain about the task, or a plan saved for later, whose saved build only the captain's Start files, makes the wait theirs, and the wake then comes once.
+When the plan's chain was never filed,
+its filing left no part,
+or no part could take the wait,
+the sweep tells the first mate for each plan and whether it was filed (the `plan-parts-wait` wake,
+`TaskGraph.listAwaitingPlanParts`),
+once its turn on each plan's close has ended,
+since that turn is where it files the parts.
+The wake comes again each thirty minutes it goes unanswered while the go is the first mate's own move (`WaitOwners`,
+`docs/report-sort.md`,
+"Who owns a wait");
+a card asking the captain about the task,
+or a plan saved for later,
+whose saved build only the captain's Start files,
+makes the wait theirs,
+and the wake then comes once.
 For a plan never filed it calls `start_plan` on a plan the captain approved or leaves a saved plan's waiter waiting for the saved build's Start; for any plan it links the work that builds the plan, drops the task, or starts it with `update_task start_now` on the captain's word, which this hold does not refuse.
 The wake names `start_plan` only when a plan it names is unfiled, since a filed plan's call already ran.
 A wait on an answer whose card declared no parts, such as a plan of steps alone, clears at its close as any wait does.
@@ -259,8 +324,22 @@ A plan card's part or step can wait until one of the project's tags holds the wo
 It names the tag wait filed work takes ("A side-effect task" above), never a kind of its own: `moment` tag, with an optional `moment_tag` expression the tag's name must match (`planTagWaitShape`).
 The planner judges whether a part or step waits for a tag; the host only checks the wait could ever clear.
 
-The host refuses the card, and `start_plan`, when `moment_tag` comes without `moment` tag, when the expression does not compile, or when the part or step needs no part that ships a change and no existing task that is work, since answers and steps merge nothing a tag could hold (`tagWaitRefusal`); a merge card's step waits on that card's merge, which a tag can hold, so it takes both fields too.
-In its one write `start_plan` files such a part as a side-effect task with the tag moment and the expression on its shape, so every need waits for its merge and none starts it at an approval; filing a step sets the same marks on its task, from a plan, a merge card or the first mate's card alike (`TaskDeliveries.fileStepWait`), and a merge card's step also waits on the merged task, so the tag that holds that merge shows its card.
+The host refuses the card,
+and `start_plan`,
+when `moment_tag` comes without `moment` tag,
+when the expression does not compile,
+or when the part or step needs no part that ships a change and no existing task that is work,
+since answers and steps merge nothing a tag could hold (`tagWaitRefusal`);
+a merge card's step waits on that card's merge,
+which a tag can hold,
+so it takes both fields too.
+In its one write `start_plan` files such a part as a side-effect task with the tag moment and the expression on its shape,
+so every need waits for its merge and none starts it at an approval;
+filing a step sets the same marks on its task,
+from a plan,
+a merge card or the first mate's card alike (`TaskDeliveries.fileStepWait`),
+and a merge card's step also waits on the merged task,
+so the tag that holds that merge shows its card.
 The tag watcher then reads them with every other tag-moment task (`TagWaits.look`): the part starts, and the step's card shows naming the tag, once a matching tag holds their merged work.
 The plan card's strip names the wait in the part's or step's row, after its other waits, and a plan of steps alone lists it beside each step; `start_plan`'s answer names it too.
 `changes` does not edit it: the first mate edits a filed part's or step's tag wait with `update_task`, as on any task.
@@ -279,13 +358,56 @@ A `start_at_approval` on it is refused, on filing and on `update_task`, and noth
 It starts as any task does once each wait closed done and at least one of them merged; dropped work never clears its wait, and the first mate hears of that dead wait once (`listDeadBlocked`), so it points the action at the work that carries on, or drops it.
 When the captain says how an item whose work stopped should hear it, the first mate, while the task is unstarted, records that in its goal, sets `moment` merge, which removes the tag gate a stopped change never reaches, removes each dropped wait with `link_tasks` and starts it with `start_now` once every remaining wait has closed, since `start_now` still checks the gate and every remaining wait (the Outside work items runbook's guide).
 
-Its moment, `side_effect_moment` on its shape, says when the action happens: `tag` or `merge`, set by the first mate on `create_task`'s or `update_task`'s `moment` before it starts, and refused, with nothing filed or changed, on work that is not a side-effect task; clearing the mark clears it, an explicit `merge` is kept, and the tasks reader shows it.
-Instead of a moment it may wait for an outside event, such as a deploy run: `create_task`'s `waits_for`, or `update_task` hold with `on_event` and no `until` on an unstarted side-effect task, which holds its start with the event's gate and watches for it as a plan part's outside event is watched (`HoldRules.watchStart`).
-One blocked by any task but a step for the captain must name one of the three, `moment` merge, `moment` tag or an outside event: filed or turned into a side-effect task without one, it is refused with nothing filed or changed, and the refusal names every answer (`momentMissingRefusal`, INF-14081's plan, part step-moment).
-An investigation counts, unlike for a step, since the host carries an answer's wait onto the work built on it (`TaskGraph.carryAnswers`, a plan's start), so a reply filed after one ends up waiting on that work's merge (`isSideEffectWait`); one blocked only by steps, or by nothing, is asked nothing.
-A wait `update_task`'s `blocked_by` or `link_tasks` adds to a side-effect task with no moment is refused the same way, with nothing linked (`addedWaitRefusal`); the host's own carries are not, since the task already waited on the answer they replace.
-The first mate picks the moment from the person's standing direction where one says which, else from how the project ships: `tag` where the project tags what it ships, with `moment_tag` matching the tags of the product the work ships in, `merge` where it makes no tags (HANDOFF); the host prefers no kind of release.
-A task an earlier build filed with no moment starts at the merge, as one marked `merge` does; once after the update that asks for moments, the first mate hears of each such open task still waiting on unfinished work or an answer, each such step still waiting on unfinished work, a plan's steps kept for its approval that list work among them (`momentsUnsaid`, the `moments-unsaid` wake), and sets each.
+Its moment,
+`side_effect_moment` on its shape,
+says when the action happens:
+`tag` or `merge`,
+set by the first mate on `create_task`'s or `update_task`'s `moment` before it starts,
+and refused,
+with nothing filed or changed,
+on work that is not a side-effect task;
+clearing the mark clears it,
+an explicit `merge` is kept,
+and the tasks reader shows it.
+Instead of a moment it may wait for an outside event,
+such as a deploy run:
+`create_task`'s `waits_for`,
+or `update_task` hold with `on_event` and no `until` on an unstarted side-effect task,
+which holds its start with the event's gate and watches for it as a plan part's outside event is watched (`HoldRules.watchStart`).
+One blocked by any task but a step for the captain must name one of the three,
+`moment` merge,
+`moment` tag or an outside event:
+filed or turned into a side-effect task without one,
+it is refused with nothing filed or changed,
+and the refusal names every answer (`momentMissingRefusal`,
+INF-14081's plan,
+part step-moment).
+An investigation counts,
+unlike for a step,
+since the host carries an answer's wait onto the work built on it (`TaskGraph.carryAnswers`,
+a plan's start),
+so a reply filed after one ends up waiting on that work's merge (`isSideEffectWait`);
+one blocked only by steps,
+or by nothing,
+is asked nothing.
+A wait `update_task`'s `blocked_by` or `link_tasks` adds to a side-effect task with no moment is refused the same way,
+with nothing linked (`addedWaitRefusal`);
+the host's own carries are not,
+since the task already waited on the answer they replace.
+The first mate picks the moment from the person's standing direction where one says which,
+else from how the project ships:
+`tag` where the project tags what it ships,
+with `moment_tag` matching the tags of the product the work ships in,
+`merge` where it makes no tags (HANDOFF);
+the host prefers no kind of release.
+A task an earlier build filed with no moment starts at the merge,
+as one marked `merge` does;
+once after the update that asks for moments,
+the first mate hears of each such open task still waiting on unfinished work or an answer,
+each such step still waiting on unfinished work,
+a plan's steps kept for its approval that list work among them (`momentsUnsaid`,
+the `moments-unsaid` wake),
+and sets each.
 A tag-moment task stays unstarted until one of the project's tags holds every merge it waits on (`TaskGraph.awaitingTag`, INF-7716's plan), read by the host with git (`docs/task-record.md`, "A tag wait"): each wait's merges, its own or, for a parent the host closed when its last part merged, each merged part under it (`TaskGraph.mergedWork`); `waitingOn` names each such merge, so it is blocked and never ready, and `TaskGraph.listReady` leaves it out.
 A wait closed done without a merge, such as an answer, waits for no tag; a merge is the record's own fact (`TaskGraph.workMerged`): a merge that spent its approval, or a done close the record calls `merged` or `landed`.
 A replaced piece's wait moves to its replacement (`TaskService.moveWaits`), as every wait does.
@@ -293,17 +415,46 @@ Its optional `side_effect_tag`, set through `moment_tag`, is a regular expressio
 Its queue line reads "Waiting for a tag holding X", naming those merges, once nothing else it waits on is unfinished (`queueWaitOf`), and its brief names the expression and asks its crewmate to name the tag.
 A release moment an earlier build saved reads as the tag moment with no expression (`docs/saved-data-compatibility.md`, "Release waits moved to tags").
 A step for the captain takes the same mark, moment and expression while its card waits, and the tag holds its card instead of a start (`docs/required-actions.md`, "A step's waits").
-A step that waits on work names its moment on every card that files it, as a side-effect task does (`docs/required-actions.md`, "A step's moment"), and a plan card's part can name the same moment and expression, which `start_plan` sets as it files it ("A part or step that waits for a tag" below).
+A step that waits on work names its moment on every card that files it,
+as a side-effect task does (`docs/required-actions.md`,
+"A step's moment"),
+and a plan card's part can name the same moment and expression,
+which `start_plan` sets as it files it ("A part or step that waits for a tag" below).
 
 When every wait closed done and none merged, such as a plan never built or a reproduce step that did not reproduce, nothing shipped for the action to tell, so the task stays unstarted instead of starting only to say so (INF-7198's plan, part 3).
 `TaskGraph.nothingMerged` names those waits, the ready query leaves the task out, its row reads neither blocked nor ready, and its queue line reads "Waiting for the first mate's go", so only a start begins it.
-The ready sweep tells the first mate for that set of waits (the `nothing-merged` wake, `TaskGraph.listNothingMerged`), again each thirty minutes while the go is still its own move as above, once the first mate has finished a turn on each wait's close, since that turn may file the work built on it; it links the work that ships the change, drops the task, or starts it with `update_task start_now` on the captain's word, which the task's goal or the person's standing directions may already record, so the wake names each of those moves and asks the captain only when neither says; for a tag-moment task it names no start, which work with nothing merged never reaches.
+The ready sweep tells the first mate for that set of waits (the `nothing-merged` wake,
+`TaskGraph.listNothingMerged`),
+again each thirty minutes while the go is still its own move as above,
+once the first mate has finished a turn on each wait's close,
+since that turn may file the work built on it;
+it links the work that ships the change,
+drops the task,
+or starts it with `update_task start_now` on the captain's word,
+which the task's goal or the person's standing directions may already record,
+so the wake names each of those moves and asks the captain only when neither says;
+for a tag-moment task it names no start,
+which work with nothing merged never reaches.
 A wait counts as shipped by `TaskGraph.workShipped`, when it has any merge in `TaskGraph.mergedWork`: closed done by a merge that spent its approval, or with the closed reason merged or landed (`TaskGraph.workMerged`), or done with a part under it that shipped, as a parent the host closes when its last part merges.
 
-A tag belongs to one project, so when a tag-moment task's waits all closed and their merges are in more than one project, no tag will ever hold them all (`TaskGraph.untaggedWaits`, `projectShares` in `src/core/tasks/tagProjects.ts`), even when each project's own tag holds its share.
+A tag belongs to one project,
+so when a tag-moment task's waits all closed and their merges are in more than one project,
+no tag will ever hold them all (`TaskGraph.untaggedWaits`,
+`projectShares` in `src/core/tasks/tagProjects.ts`),
+even when each project's own tag holds its share.
 The task stays unstarted for the first mate as with nothing merged: `TaskGraph.awaitsFirstmateGo` names each project's share, the project holding the most merges first, then the task's own project.
-Its queue line reads "Cannot start by itself: no one tag holds work merged in more than one project (X in P; the rest in Q)", naming the work merged outside the first project and the first project as the rest.
-The ready sweep tells the first mate for those merges (the `tag-projects` wake, `TaskGraph.listMergedApart`), again each thirty minutes while the go is still its own move, once it has finished a turn on each wait's close: it reads the task's goal, and where that tells of one project's release it removes the waits on the other projects' work with `link_tasks` so that project's tag starts it, sets `moment` merge where the merges themselves are the moment, or drops the task.
+Its queue line reads "Cannot start by itself:
+no one tag holds work merged in more than one project (X in P;
+the rest in Q)",
+naming the work merged outside the first project and the first project as the rest.
+The ready sweep tells the first mate for those merges (the `tag-projects` wake,
+`TaskGraph.listMergedApart`),
+again each thirty minutes while the go is still its own move,
+once it has finished a turn on each wait's close:
+it reads the task's goal,
+and where that tells of one project's release it removes the waits on the other projects' work with `link_tasks` so that project's tag starts it,
+sets `moment` merge where the merges themselves are the moment,
+or drops the task.
 
 A wait whose answer carries on in other work moves to that work: before the ready query reads it, the sweep turns each wait of open, unheld, when-ready side-effect work on a task that closed done with nothing shipped into a wait on each task whose basis names it and that is live or shipped (`TaskGraph.carryAnswers`), as a replaced piece's wait moves.
 Work built on it that closed without a merge, a dropped one, the host's own delivery machinery and other side-effect work take no wait, so a wait never moves back; a move that would close a cycle is skipped.
@@ -371,13 +522,21 @@ a branch that holds none was never built on it,
 and its click puts it in line with no part to go behind (docs/forge.md,
 "An outside pull request in a batch").
 A version rebuilt on a batch version that carries the part's newest approved version holds that version through the batch and is not refused (`versionsCarrying`, docs/forge.md, "A change rebuilt on an open batch"); a part whose current tell names such a batch version while that batch stands as told, open on its branch with the same changes at the same versions or, for a practice version, with those changes still ahead, or whose version in line is marked as rebuilt on one, is not also told that the part under it moved, while an earlier tell or one whose batch closed silences nothing (`rebuiltOnCarrier`).
-A kept approval's repair onto that version names it as `newBase`; whatever `newBase` a repair names, its approved paths are read from the version of the part under it that the approved head was built on, the newest of that part's pushed versions the approved head holds, or from another approved task's version it was moved onto with no record of it (docs/delivery-rigor.md, "A kept merge approval").
+A kept approval's repair onto that version names it as `newBase`;
+whatever `newBase` a repair names,
+its approved paths are read from the version of the part under it that the approved head was built on,
+the newest of that part's pushed versions the approved head holds,
+or from another approved task's version it was moved onto with no record of it (docs/delivery-rigor.md,
+"A kept merge approval").
 That version is stored with an unknown repair when it is declared, and the repair's assessment or the review that settles it is briefed from it.
 
 ## Gates on active rows
 
 The gate is one hold, read by every reader of "is this task moving, and whose turn is it" (the primitives review's P2, captain-approved 2026-09-26).
-On an **active** row, `flagsOf` and the board's view both report `held` for a live gate, never for an old allowance gate, and the board's `needsYou` counts a `captain` gate whose ref is a durable open card.
+On an **active** row,
+`flagsOf` and the board's view both report `held` for a live gate,
+never for an old allowance gate,
+and the board's `needsYou` counts a `captain` gate whose ref is a durable open card.
 `waitingCardId` is separate: only an eligible shown ready decision, not the gate itself (`docs/task-record.md`, "Ready waiting is a presentation projection").
 On an active work row the `captain` gate is written in one place, `IdleLadder.syncCaptainGate` (`src/core/orchestrator/idleLadder.ts`), from a card with actions up about it (on it, or its reviewer's question card about it, INF-5004; the one the gate already names while it stays up, else the newest), or a wait on the captain its crewmate declared.
 Every card placement and departure, cap and answer runs it; a change on an idle record restarts its idle clock (`docs/report-sort.md`).
@@ -406,7 +565,12 @@ and the first mate's hold,
 Any turn's start clears it (`TaskService.turns.clearDeclaration`), with the rest of a report's declaration: the task is moving again, so its idle reminders count from that turn.
 A hold that ends sooner on an event names its Automation rule in the gate's `ref`, and that rule's run ends it as its time would (`docs/automation.md`, "A rule that ends a hold").
 A crewmate declares a wait with `waiting_on_captain` (`docs/report-sort.md`); the host does not parse a free-text wait.
-A `quota-reset` gate on an active row names no wait and leaves the row free (`liveGate` in `src/core/tasks/taskHolds.ts`): the sweep reads an allowance reset only on open rows, so the next-move check gives it no owner and it holds nothing on the first mate's close (`gateOwnerWords`, `docs/task-record.md` "One close as done") or on a merge the captain did not click (`decisionsHold` and `gateHoldWords`, `docs/delivery-rigor.md`, "The holds").
+A `quota-reset` gate on an active row names no wait and leaves the row free (`liveGate` in `src/core/tasks/taskHolds.ts`):
+the sweep reads an allowance reset only on open rows,
+so the next-move check gives it no owner and it holds nothing on the first mate's close (`gateOwnerWords`,
+`docs/task-record.md` "One close as done") or on a merge the captain did not click (`decisionsHold` and `gateHoldWords`,
+`docs/delivery-rigor.md`,
+"The holds").
 
 A host card with actions and no task files an open `operation` row, `captain` gate ref = the card id (`TaskService.capture.fileHostCardTask`), so the host's own asks count as waiting on the captain while their shown decisions are ready, like every other card.
 An explicit choice closes the row `done/answered`; host withdrawal records `dropped/superseded`, and a recorded terminal dismissal records `dropped/cancelled`, with no feed line (host bookkeeping).
@@ -442,14 +606,38 @@ A parent closes only when every child is closed (`TaskService.graph.closeRefusal
 The parent edge is the only stored review-to-builder join: which review a builder's verdict came from is read off it (`TaskService.graph.verdictReviewOf`), never cached on the builder.
 The host records no `blocks` edge from a review onto its builder (INF-1876): whether a merge waits for the verdict is the care runbook's guidance, and the edge an earlier release recorded is removed at the upgrade (`docs/saved-data-compatibility.md`, "The review's edge").
 A task also does not close while something it waits on is still live work - open or active (`TaskService.graph.blockerRefusal`, over `blockersHoldingClose`, which reads every live `blocks` edge into the task, INF-3167): a wait has one meaning whoever recorded it, so work still under way never readies the merge of what waits on it.
-Its refusal names the ways out, the ones that need no one first: leaving the task waiting, since the link already holds it; a close `carried_on` by a blocker that does the task's work itself, which that wait then no longer holds; the blocker's close (its merge, or `settle_task` done, why `answered`, when it is a step whose report was all the waiter needed); dropping work that is not wanted; or `link_tasks remove` only when the wait names the wrong task.
+Its refusal names the ways out,
+the ones that need no one first:
+leaving the task waiting,
+since the link already holds it;
+a close `carried_on` by a blocker that does the task's work itself,
+which that wait then no longer holds;
+the blocker's close (its merge,
+or `settle_task` done,
+why `answered`,
+when it is a step whose report was all the waiter needed);
+dropping work that is not wanted;
+or `link_tasks remove` only when the wait names the wrong task.
 That wait is a soft hold (`waits`): the captain's recorded override passes it, and a close refused on it says so (`docs/delivery-rigor.md`, "The holds").
 A **dropped** blocker clears a close, and only a close - for readiness it is a wait that can never end and the first mate answers the dead-gate wake, but that wake names open rows only, so an active task held by a dropped blocker would strand with no way out.
 A `discard` abandons the work rather than completing it, so a wait never forbids it; only containment does, and only on the first mate's own drop (`closeGateRefusal`, `settleRefusals.ts`): the captain's own drop keeps open parts planned (`docs/task-record.md`, "One drop").
 A crewmate's merge card is refused at emit time while that same rule would refuse the click (`CrewmateCards.addCrewmateCard`; open children stay a click-time choice because the captain can override them).
 The `link_tasks` description says a blocks link holds the start and the merge until `from` closes, and that on batched pull requests the start comes at `from`'s merge approval unless `to`'s `needs_merge` names `from`.
 It says `related` is for work neither task is waiting on.
-The first mate records every wait between tasks as `blocks` that turn, from the task whose close gives what the waiter needs, so Tasks draws the arrow and the wait holds, and adds a wait whose merge an unstarted waiter needs with `update_task` `blocked_by` and `needs_merge` in one call, since on batched pull requests a link alone starts it at the other task's approval, possibly at once; when only part of a task would give it, it splits that part into its own step or folds the waiter into that task, never recording a wait that holds nothing (INF-3167); a task already left on request, such as a fix whose basis is that task, starts only on a word and gets no link of the first mate's own, while a hold the captain stated (`captain_stop`, a plan's hold) and the links the plans and follow-ups guides name stay.
+The first mate records every wait between tasks as `blocks` that turn,
+from the task whose close gives what the waiter needs,
+so Tasks draws the arrow and the wait holds,
+and adds a wait whose merge an unstarted waiter needs with `update_task` `blocked_by` and `needs_merge` in one call,
+since on batched pull requests a link alone starts it at the other task's approval,
+possibly at once;
+when only part of a task would give it,
+it splits that part into its own step or folds the waiter into that task,
+never recording a wait that holds nothing (INF-3167);
+a task already left on request,
+such as a fix whose basis is that task,
+starts only on a word and gets no link of the first mate's own,
+while a hold the captain stated (`captain_stop`,
+a plan's hold) and the links the plans and follow-ups guides name stay.
 A click refused by a wait reads in plain words on the feed (captain, 2026-10-01: a second Merge click was needed after a tracking-only wait).
 Because every live edge gates closing, `flagsOf` reports `blocked` for **active** rows too: a task its crewmate works past a recorded wait must say it is held rather than look free until the merge refuses.
 When the captain's recorded override passed that hold (`overridePasses`, `docs/delivery-rigor.md` "The holds"), the row reads free, as its Blocked by and the close gate do.
@@ -485,7 +673,16 @@ A verified file delivery through `steer_crewmate files_from`, or a plain result 
 `settle_task` done, why `answered`, also closes a reported, idle task with that receipt, without requiring `internal_step` or an answer deliverable.
 The first mate judges whether the result completes the task; the receipt proves only that it was handed on.
 Consent, browser handoffs, continuing cards, invalid actions and dismissals record no result receipt.
-Closing on its own, the first mate's close is held on a task still working or with guidance queued, one whose crewmate has not reported, one whose own pull request reads open, one whose commits are not merged when the close names nowhere else the work went, an answer the captain asked for and has not read, one whose own answer card is still up, one whose card still asks the captain something (an unsafe data reader's card asking only to open web pages holds nothing, and the close retires those pages), and open children or dependencies.
+Closing on its own,
+the first mate's close is held on a task still working or with guidance queued,
+one whose crewmate has not reported,
+one whose own pull request reads open,
+one whose commits are not merged when the close names nowhere else the work went,
+an answer the captain asked for and has not read,
+one whose own answer card is still up,
+one whose card still asks the captain something (an unsafe data reader's card asking only to open web pages holds nothing,
+and the close retires those pages),
+and open children or dependencies.
 An answer carried on by the task the captain's reply under its own answer card started is read and answered, so neither its unread answer nor its answer card still up holds it (`docs/task-record.md`, "One close as done").
 Each is a soft hold the captain's own words pass (`captain_words`).
 A first mate note on the task stays on the stack through the close, the same as a crewmate's note, until the captain closes it.
@@ -525,12 +722,97 @@ The host checks these typed facts, never the meaning of the evidence; verificati
 A missing proposed change, a note dismissal or an unverified assertion never closes work; the host does not infer delivery from either.
 Each close refusal is a structured `SettleRefusal` (`{ refused, task, tasks, ways, text }`, cards/tasks/agents P2 WI-12): the tool returns its `.text`, and the ways out ride the settle wake as a fenced JSON block the first mate carries as effect buttons - a merge that keeps a task's open children planned is `settle_task` with `proceed_with_open`.
 `update_task drop` on a parent with open children needs `confirm`, which drops the open descendants as `superseded` (deepest first) and then the parent as `cancelled`; work a crewmate holds (an `active` row, idle included) is never dropped from a field edit - that stays with settle_task and its unlanded-work guard.
-Its refusal names the ways that need no one before the discard: a task waiting on another task stays waiting, since the link holds it, or closes `carried_on` by that task when it does the work; a wait its crew declared in words (`docs/task-board.md`, "A stop the crew declared") is linked with `link_tasks` type blocks from the task whose close ends it, and the task left waiting (`TaskIntake.startedDropRefusal`).
+Its refusal names the ways that need no one before the discard:
+a task waiting on another task stays waiting,
+since the link holds it,
+or closes `carried_on` by that task when it does the work;
+a wait its crew declared in words (`docs/task-board.md`,
+"A stop the crew declared") is linked with `link_tasks` type blocks from the task whose close ends it,
+and the task left waiting (`TaskIntake.startedDropRefusal`).
 Host closes (a failed turn, a cancel) are unguarded by design: a record must always be able to record what happened to it.
 
 ## Tools
 
-The first mate (`src/core/pi/taskTools.ts`): `create_task` (plan without starting by default: the title with `short_title`, the intent - goal, the user's words, and the same `constraints` and `delivery_note` `spawn_crewmate` takes, one shared schema, so a planned step's brief prints a free constraint verbatim under the user's words - `parent`, `blocked_by`, `start_policy` defaulting to on-request, `captain_stop` - recorded at filing when the captain chose to file it for later, as on `update_task` - `priority`, and `basis` - the same fact `spawn_crewmate` carries, recorded as named, a `basis` relationship (`docs/task-record.md`, "Relationships"), its verdict derived at every read and never stored, since the task it names is usually still running when the step is planned; `docs/task-record.md`), `update_task` (`start_again` on the captain's request to replace dropped work and start it, returning the new key; otherwise title with `short_title`, goal, priority, start_policy with `captain_stop` - the first mate's record that the captain asked for the wait, which the next-move check reads as the captain's stop (`docs/report-sort.md`, "The next-move check") - `captain_part`, the outcome that the task waits on what only the captain gives (a choice, consent, a sign-in, money or a device), recorded only while a decision card asks them about it, the first mate's own or the task's crewmate card (`docs/report-sort.md`, "The next-move check") - parent, project for open workspace-less work, `override_model_id` - the model the captain named for a filed task, which keeps its key and links and starts on it with `start_now` in the same call (contract v4.46, FI3-436), and on started work moves the task there between turns (INF-849, `docs/task-record.md` "Moving a started task to another provider") - `unstick`, the first mate's answer to a task stuck at its provider or held after the app stopped under its turn twice - `restart` continues it in a fresh conversation, `move` moves it to the app's pick off that provider (`docs/inbox.md`, "Stuck at its provider" and "A turn the app stops under twice"), and with `refusal`, the provider's words the first mate read in any started task's report, holds that account, so no new crew work starts there and crew work already on it waits, except the account the first mate runs on, before it moves (`docs/inbox.md`, "A refusal in a crewmate's report"), and `restart` also replaces a crewmate's conversation the context limit filled twice (`docs/firstmate-runaway-hardening.md`, "Conversation length") - `runs_on`, where the captain said a task that has not started runs (`docs/helper.md`, "A task's own Runs on"), `withdraw_merge`, the captain taking back a merge the captain clicked, which keeps the work and holds its merge for the captain's next click (contract v4.67, `docs/delivery-rigor.md` "A kept merge approval"), `override`, the soft holds the captain's words in this turn pass and for how long, which the host refuses in a turn without the captain's words (`docs/delivery-rigor.md`, "The holds"), `take_back_yes`, the card id of a yes the captain gave on the task or on work it carries on, taken back on the captain's words (`docs/delivery-rigor.md`, "What the captain already allowed"), or `drop` with `reason`, `confirm` and `replaced_by`, the task that does the dropped one's work, which writes a `replaced-by` link before the close), `link_tasks` (`from`, `to`, `type`, `remove`), and `tasks` (the query: project, status, key, text, parent).
+The first mate (`src/core/pi/taskTools.ts`):
+`create_task` (plan without starting by default:
+the title with `short_title`,
+the intent - goal,
+the user's words,
+and the same `constraints` and `delivery_note` `spawn_crewmate` takes,
+one shared schema,
+so a planned step's brief prints a free constraint verbatim under the user's words - `parent`,
+`blocked_by`,
+`start_policy` defaulting to on-request,
+`captain_stop` - recorded at filing when the captain chose to file it for later,
+as on `update_task` - `priority`,
+and `basis` - the same fact `spawn_crewmate` carries,
+recorded as named,
+a `basis` relationship (`docs/task-record.md`,
+"Relationships"),
+its verdict derived at every read and never stored,
+since the task it names is usually still running when the step is planned;
+`docs/task-record.md`),
+`update_task` (`start_again` on the captain's request to replace dropped work and start it,
+returning the new key;
+otherwise title with `short_title`,
+goal,
+priority,
+start_policy with `captain_stop` - the first mate's record that the captain asked for the wait,
+which the next-move check reads as the captain's stop (`docs/report-sort.md`,
+"The next-move check") - `captain_part`,
+the outcome that the task waits on what only the captain gives (a choice,
+consent,
+a sign-in,
+money or a device),
+recorded only while a decision card asks them about it,
+the first mate's own or the task's crewmate card (`docs/report-sort.md`,
+"The next-move check") - parent,
+project for open workspace-less work,
+`override_model_id` - the model the captain named for a filed task,
+which keeps its key and links and starts on it with `start_now` in the same call (contract v4.46,
+FI3-436),
+and on started work moves the task there between turns (INF-849,
+`docs/task-record.md` "Moving a started task to another provider") - `unstick`,
+the first mate's answer to a task stuck at its provider or held after the app stopped under its turn twice - `restart` continues it in a fresh conversation,
+`move` moves it to the app's pick off that provider (`docs/inbox.md`,
+"Stuck at its provider" and "A turn the app stops under twice"),
+and with `refusal`,
+the provider's words the first mate read in any started task's report,
+holds that account,
+so no new crew work starts there and crew work already on it waits,
+except the account the first mate runs on,
+before it moves (`docs/inbox.md`,
+"A refusal in a crewmate's report"),
+and `restart` also replaces a crewmate's conversation the context limit filled twice (`docs/firstmate-runaway-hardening.md`,
+"Conversation length") - `runs_on`,
+where the captain said a task that has not started runs (`docs/helper.md`,
+"A task's own Runs on"),
+`withdraw_merge`,
+the captain taking back a merge the captain clicked,
+which keeps the work and holds its merge for the captain's next click (contract v4.67,
+`docs/delivery-rigor.md` "A kept merge approval"),
+`override`,
+the soft holds the captain's words in this turn pass and for how long,
+which the host refuses in a turn without the captain's words (`docs/delivery-rigor.md`,
+"The holds"),
+`take_back_yes`,
+the card id of a yes the captain gave on the task or on work it carries on,
+taken back on the captain's words (`docs/delivery-rigor.md`,
+"What the captain already allowed"),
+or `drop` with `reason`,
+`confirm` and `replaced_by`,
+the task that does the dropped one's work,
+which writes a `replaced-by` link before the close),
+`link_tasks` (`from`,
+`to`,
+`type`,
+`remove`),
+and `tasks` (the query:
+project,
+status,
+key,
+text,
+parent).
 The first mate's `create_task` and `update_task` calls setting `start_policy: "when-ready"` must declare `blocked_by` in that same call; `[]` explicitly declares none.
 An omitted list is undeclared, not independent: either tool returns the same typed refusal before any write or combined `start_now`.
 Creation records its declared prerequisites atomically with the new row.
@@ -712,7 +994,11 @@ A new step works in the repository it names (`repository`), else the origin's in
 Any crewmate step may also name the tasks waiting on the origin that still need the step's work (`holds`, INF-3846's "waits follow the work"): a change that ships one slice of the work keeps those tasks waiting for the rest instead of freeing them at its own merge.
 Which waiters still need the rest is the crewmate's judgment; the host only checks that the move can be made.
 Neither the steps nor their dependency lists have an item-count limit, including the merge card's display data.
-The existing whole-story guard accepts at most 60,000 UTF-16 code units of serialized JSON, including punctuation and after-merge work, to bound the stored and published story rather than the amount of work; it leaves out only the note the app adds once when it moves an accepted story to a later version (`afterApplicability`, `docs/forge.md`).
+The existing whole-story guard accepts at most 60,000 UTF-16 code units of serialized JSON,
+including punctuation and after-merge work,
+to bound the stored and published story rather than the amount of work;
+it leaves out only the note the app adds once when it moves an accepted story to a later version (`afterApplicability`,
+`docs/forge.md`).
 An oversized story is refused without truncation: shorten descriptions or file the work as tasks first and list their keys, keeping every authorized task and dependency.
 Each step names who does it (`doer`): a crewmate in a project's working copy, the default, or the first mate, for a change in the app itself such as an Automation rule, a setting or a direction, which no crewmate can reach.
 A first-mate step is a title, goal and why, with any tasks it waits for (`blockedBy`) and no `task`, `project`, `repository`, `holds` or `uses`, and the merge files it as a task assigned to the first mate ("A task assigned to the first mate" above; `TaskDeliveries.activateFirstmateSteps`): a `when-ready` task that keeps the step's title, goal and why, marked `firstmateStep`, `related` to its origin and blocked by each task its `blockedBy` names, filed in the merged or landed close's own transaction beside the required actions, so every merge path - the captain's click, a kept approval, a batch member, a land, a merge that leaves its task open and the first mate's own `settle_task` - files it.
@@ -732,7 +1018,12 @@ Its "You chose" line still names the captain's choice on the origin, since the h
 Its brief names the merge that listed it, the other steps the same card listed, by title, and the tasks whose merge it waited for (`renderAfterMergeFacts`, `src/core/orchestrator/intentBrief.ts`).
 A step may name what it will use that needs the captain's yes (`uses`): the resource, the check and its possible cost or change.
 The merge card draws that line under the step, and the captain's own click on Merge records it as already allowed on the step's task, for the step's crewmate to read instead of asking again (`docs/delivery-rigor.md`); a merge the app makes on its own records nothing.
-The yes holds only when the merge was the captain's own click, or their spoken yes on a call, and the steps it filed are the ones that card showed: a kept approval the merge spent names that card, and a merge with no kept approval - a local branch, or a host with no checks - reads the card the click recorded (`TaskDelivery.mergeClick`) when the captain's own settle closed it.
+The yes holds only when the merge was the captain's own click,
+or their spoken yes on a call,
+and the steps it filed are the ones that card showed:
+a kept approval the merge spent names that card,
+and a merge with no kept approval - a local branch,
+or a host with no checks - reads the card the click recorded (`TaskDelivery.mergeClick`) when the captain's own settle closed it.
 A merge the first mate or the app settled, or one whose steps came from another story than the clicked card's, records nothing (`captainMergeClick` in `src/core/tasks/mergeClick.ts`).
 A first-mate step takes no `uses`.
 Each `blockedBy` key becomes a `blocks` link from that task into the step, so the step starts only once that work merges too; a wait that would close a cycle by the time of the merge is skipped with a note on the step, so the merge is still recorded.

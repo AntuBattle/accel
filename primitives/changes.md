@@ -16,7 +16,8 @@ Let the tools, the merge card and a review name the change by its id, and let ev
 ## When to use it, and when not
 
 The shared [send step](../src/core/forge/sendMerge.ts) distinguishes a merge, a queue handoff, an unconfirmed send and a refusal.
-The [receipt writer](../src/core/storage/mergeReceipt.ts) compares a host reading with the sent version or live queue handoff and records whether the app made the merge, found it made or lacks evidence of its origin.
+The [receipt writer](../src/core/storage/mergeReceipt.ts) compares a host reading with the sent version or live queue handoff and records whether the app made the merge,
+found it made or lacks evidence of its origin.
 A click identifies who asked, not what landed; the change keeps its receipt across later readings, and a replacement request starts without it.
 
 Use the change whenever a feature needs a fact about a pushed version: a check reading, a verdict, a story, a consent or a receipt.
@@ -47,7 +48,10 @@ A version once recorded stays, dated when the host first saw it; a reading of th
 A fact the task no longer names is kept, never erased, so the record accumulates what the delivery facts forget.
 The receipt closes it with the task's closed reason once the change is merged, discarded or closed, and the task's close reaches only the current change.
 Every change takes a merged receipt from its own merge on the record, never from the task's close.
-A merge that keeps the task open stays when the branch names its next pull request: the merged one keeps its handle and receipt as a change of its own, the own change follows the next one with every version the branch pushed, and leads the changes on its branch (INF-15132).
+A merge that keeps the task open stays when the branch names its next pull request:
+the merged one keeps its handle and receipt as a change of its own,
+the own change follows the next one with every version the branch pushed,
+and leads the changes on its branch (INF-15132).
 A batched change's merge is its batch's: the receipt names the change's own commit on the default branch where it could be read, and stays without one where it could not.
 A task's hard delete takes its change; a project removed keeps what its changes recorded.
 In this piece the record is still a projection: the delivery fields stay their writers' and readers' slot, and the change record keeps no second source (INF-1868 piece 5); dropping those fields waits for readers that read the change first.
@@ -95,7 +99,10 @@ A remote version the host has not seen pushed carries nothing until it is; a rev
 ## Checks
 
 - [`../src/core/tasks/changeRecords.test.ts`](../src/core/tasks/changeRecords.test.ts): the projection, the versions, the binding by number and the receipt.
-- [`../src/core/storage/changeStore.nextPull.test.ts`](../src/core/storage/changeStore.nextPull.test.ts): a merge that kept the task open and the next pull request on its branch, over every order of events up to a bound; [`changeStore.ownFirst.test.ts`](../src/core/storage/changeStore.ownFirst.test.ts) keeps the own change first on its branch.
+- [`../src/core/storage/changeStore.nextPull.test.ts`](../src/core/storage/changeStore.nextPull.test.ts):
+  a merge that kept the task open and the next pull request on its branch,
+  over every order of events up to a bound;
+  [`changeStore.ownFirst.test.ts`](../src/core/storage/changeStore.ownFirst.test.ts) keeps the own change first on its branch.
 - [`../src/core/tasks/taskDeliveryRecords.test.ts`](../src/core/tasks/taskDeliveryRecords.test.ts): the delivery facts the record is read from.
 - [`../src/core/orchestrator/changeChecks.test.ts`](../src/core/orchestrator/changeChecks.test.ts): the readings and the change a reading names.
 - [`../src/core/orchestrator/changeChecks.watch.test.ts`](../src/core/orchestrator/changeChecks.watch.test.ts): the check watch's side of a reading.
