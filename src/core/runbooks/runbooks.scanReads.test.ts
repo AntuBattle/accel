@@ -277,6 +277,7 @@ describe("the kept runbook scan", () => {
         knowledge: false,
         automation: false,
         "runbook-batches": false,
+        "runbook-features": true,
       });
       expect(programsWithheld(withheld, { repoId: null })).toBeUndefined();
       expect(books.wakes()).toEqual(new Set());

@@ -115,6 +115,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | exclusive full screen (a game's display mode) | plein écran exclusif | As games name it in their display settings. |
 | exempt (from a host's rule set) | exemptée | GitHub's French docs; the rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | utilisation supplémentaire | |
+| feature (a big change with its own spec) | fonctionnalité | |
 | feed / activity | Activité | |
 | feedback (/feedback, to Infinitary's maker) | avis | "Envoyer un avis"; the card's button is "Envoyer l’avis". |
 | fetch (a server's list of models) | récupérer | "Récupérer depuis le serveur", "Récupération…". |
@@ -275,6 +276,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | sign in / sign in again | se connecter / se reconnecter | |
 | sign-in | connexion | "votre connexion GitHub", "la connexion {place} de l’app". |
 | skill (a runbook's, for crewmates) | compétence | Feminine, as the Runbooks examples already say. |
+| spec (the design document of a feature) | spécification | |
 | spending budget (a pay-per-use account's own amount per day, week or month) | budget de dépenses | "Budget" alone on the button, the row and the task's facts; the crew "répartit son travail" (paces) according to it. |
 | squash (the host's merge method) | squash | Kept as GitHub's method name. |
 | Stable, Alpha (the update channels) | Stable, Alpha | Quoted in a sentence, as in: sur le canal « Stable ». |

@@ -162,7 +162,7 @@ The same folder can still be added as a panel of its own through the installer's
 ### Built-in panels
 
 A built-in runbook's panels are the app's own: each folder is listed in `RUNBOOK_FRAME_PANELS` (`src/shared/plugins/frameLib.ts`) and in `APP_PANEL_FOLDERS`, and the main build compiles it into the frame lib with the folders under `src/panels/`, under the id `<runbook>-<folder>` (`builtinPanelSource`).
-The first is Batches, the Batched pull requests runbook's `panel` folder (`docs/forge.md`, "The Batches panel").
+The first is Batches, the Batched pull requests runbook's `panel` folder (`docs/forge.md`, "The Batches panel"); the second is Features, below.
 `Runbooks.panels()` leaves a built-in's panels out; each waits instead on its runbook's gate, `runbook-<id>`, open while that built-in is on (`runbookGate`, `runbookGatesOf`, `src/shared/surfaces.ts`), which the window asks at start, after each `runbooks_changed`, on each home-window resync, and each time the window's link comes back, on a view too when it stayed in reach ("A folder that waits on a gate" in `docs/ui-plugins.md`).
 Whether the panel then takes room on its rail is the panel's own choice, as for any panel.
 A built-in panel's words are catalog messages under `src/shared/i18n/messages/<language>/`, compiled into a `messages.generated.ts` beside it (`RUNBOOK_PANEL_DIRS`, `scripts/generate-messages.ts`), which is never committed.
@@ -315,6 +315,28 @@ Each session writes them in a staging folder of its own beside its record, so no
 HTML parts stay beside their skill and can be read through the same file access.
 Only the folders a manifest lists in `panels` show as panels; panel source or parts anywhere else in a runbook show nothing.
 
+### The Features panel
+
+The Features runbook's `panel` folder lists each feature across projects, narrowed to the project the window is focused on.
+A feature is a task holding `spec_path`, the repository path of its spec file, saved with the task's other shape facts; the first mate sets it (`create_task`, `update_task`) as the runbook's guide says, and a task key never goes in the file.
+
+Each feature has one state, read from its tasks and cards at each call and never stored (`featureStateOf`, `src/shared/features.ts`):
+
+- **Built**: the feature's task is done.
+- **Building n of m**: the spec card's plan was filed; n of its m tasks that were not dropped are done.
+- **Spec ready**: the spec card is up, or the captain took its default, and nothing is filed yet.
+- **Kept for later**: the spec card was closed another way and its interview is done.
+- **Interview**: anything before that.
+
+A dropped feature task is no feature.
+The plan task is the first task under the feature whose card declared a chain of parts.
+A feature waits on the captain when it or a task under it has a card of theirs, a saved answer or its crewmate's word that it waits.
+
+`features.list` answers the list and `features.spec` one feature's spec.
+The spec is the linked path as committed on the default branch, read from git's object store as `.infinitary` files are, without a fetch, and no other path: a symbolic link reads as absent and a file past `SPEC_MAX_BYTES` is not drawn.
+Before the file is there the answer names the card that holds the spec, which `point.showCard` opens.
+Both reads run again on a task or card change and each minute, since a fetch that brings the file in sends no event.
+
 ## Built-ins
 
 Common workflows is the single switch for planning, features, bugfixes, refactors and explanations.
@@ -323,6 +345,7 @@ Programs has its own switch, so turning Common workflows off does not remove the
 Its first-mate guide sends a programs ask to one crewmate nudged to use `start_program`, and its `programs` skill holds the dialect, the shapes and the bound for that crewmate; turning it off serves neither, and no crewmate is served `start_program` (`docs/programs.md`, "Starting a program").
 Features holds what an ask that needs more than one merge goes through, so Common workflows says only that such an ask is this runbook's.
 Its first-mate guide opens one parent task with an interview under it, and its `features` skill holds the interview, the spec card, the spec file task and the check task, with the two card parts and the MIT notice of the skills it is adapted from.
+Its `panel` folder is the Features panel ("The Features panel").
 The interview is one card revised each round, on an answer task whose card declares `continues`; a round travels as a reply under it.
 The spec card holds each file it saves as an `article` naming its path, so the file task writes the words the captain read.
 The captain's INA-88 choices set the rest: accepting the spec also merges the spec file, with autonomy turned on for that task alone, and a built spec stays in the repository marked Built.

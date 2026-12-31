@@ -51,6 +51,7 @@ Bitte um etwas, das mehr als einen Merge braucht, etwa „füge eine Anmeldung m
 Ein Crewmitglied befragt dich auf einer Karte, Runde für Runde, jede Frage mit empfohlener Antwort. Fakten schlägt es selbst nach.
 Drücke auf einer Frage Ctrl+Enter (⌘↵ auf dem Mac), um eine Runde zu senden, oder wähle jederzeit **Stop and write the spec**.
 Die nächste Karte ist die Spezifikation. **Accept and merge** speichert sie in deinem Repository, führt diese Datei zusammen und legt die Aufgaben in der Reihenfolge der Karte an. **Keep for later** schreibt nichts in dein Repository.
+Das Panel **Funktionen** listet jede Funktion mit ihrem Stand: **Interview**, **Spezifikation fertig**, **Wird gebaut** n von m, **Gebaut** oder **Für später aufgehoben**, und markiert die, die auf dich warten. Drücke eine an, um ihre Spezifikation neben ihren Aufgaben zu lesen.
 Sag „befrag mich“, um jeden Auftrag so zu beginnen, oder „bau es einfach“, um das zu überspringen.
 
 ## Recherche {#research}

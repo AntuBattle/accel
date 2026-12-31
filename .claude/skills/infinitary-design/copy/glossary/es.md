@@ -111,6 +111,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | exclusive full screen (a game's display mode) | pantalla completa exclusiva | As games name it in their display settings. |
 | exempt (from a host's rule set) | exento | The rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | uso adicional | |
+| feature (a big change with its own spec) | función | |
 | feed / activity | Actividad | |
 | feedback (/feedback, to Infinitary's maker) | comentarios | Plural: "Enviar comentarios"; a comment on a card part stays "comentario" in the singular. |
 | fetch (a server's list of models) | obtener | "Obtener del servidor", "Obteniendo…". |
@@ -272,6 +273,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | sign (a commit), signing key | firmar, clave de firma | "confirmaciones firmadas". |
 | sign-in / sign in | inicio de sesión / iniciar sesión | "tu inicio de sesión", "vuelve a iniciar sesión". |
 | skill (a runbook's, for crewmates) | habilidad | Feminine, as the Runbooks examples already say. |
+| spec (the design document of a feature) | especificación | |
 | spending budget (a pay-per-use account's own amount per day, week or month) | presupuesto de gasto | "Presupuesto" alone on the button, the row and the task's facts; the crew "reparte su trabajo" (paces) according to it. |
 | squash (the host's merge method) | squash | Kept as GitHub's method name, as its Spanish docs say "fusión con squash". |
 | Stable, Alpha (the update channels) | Estable, Alfa | Quoted in a sentence, as in: en el canal «Estable». |

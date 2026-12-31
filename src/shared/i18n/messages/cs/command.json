@@ -216,6 +216,8 @@
   "commandPanelBatchesPanelStartNowWords": "dávka, spustit, hned, dřív, vytvořit",
   "commandPanelBatchesPanelStop": "Zastavit otevřenou dávku",
   "commandPanelBatchesPanelStopWords": "dávka, zastavit, zavřít, zrušit",
+  "commandPanelFeaturesPanelOpen": "Zobrazit vaše funkce",
+  "commandPanelFeaturesPanelOpenWords": "funkce, specifikace, rozhovor, plán, návrh",
   "commandPanelKnowledgeOpen": "Otevřít Znalosti",
   "commandPanelKnowledgeOpenWords": "pojmy, zjištění, graf, naučené, důkazy, zásady, poznámky",
   "commandPanelNowBoard": "Otevřít nástěnku úkolů",

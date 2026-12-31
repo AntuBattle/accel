@@ -115,6 +115,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | exclusive full screen (a game's display mode) | 排他的フルスクリーン | As games name it in their display settings. |
 | exempt (from a host's rule set) | 免除 | 「適用を免除されている」; the rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | 追加使用量 | |
+| feature (a big change with its own spec) | 機能 | |
 | feed / activity | アクティビティ | The pane's name. |
 | feedback (/feedback, to Infinitary's maker) | フィードバック | 「フィードバックを送信」. |
 | file (to the backlog) | バックログに登録 | 登録 for filing; a task that starts now is 開始, never 登録. |
@@ -273,6 +274,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Settings | 設定 | macOS Japanese. |
 | sign (a commit), signing key | 署名、署名キー | 「署名済みのコミット」; never サインイン, which is signing in. |
 | sign-in / sign in | サインイン / サインインする | Apple and GitHub Japanese use サインイン; never トークン or 認証情報. |
+| spec (the design document of a feature) | 仕様書 | |
 | spending budget (a pay-per-use account's own amount per day, week or month) | 支出予算 | 「予算」 alone on the button, the row and the task's facts; the crew paces its work to it (作業ペースを配分). |
 | squash (the host's merge method) | スカッシュ | GitHub Japanese docs' スカッシュマージ. |
 | Stable, Alpha (the update channels) | 安定版、アルファ版 | Quoted in a sentence: 「安定版」チャンネル. |

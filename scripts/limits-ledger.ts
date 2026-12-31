@@ -9,6 +9,12 @@ export const physical = (way: string): LimitEntry => ({ rests: "physical limit",
  * its way out; those of `src/core` are in `limits-ledger-core.ts`.
  */
 export const LIMITS: Record<string, Record<string, LimitEntry>> = {
+  // A feature's spec crosses one panel read whole and is drawn in one frame.
+  "src/shared/features.ts": {
+    SPEC_MAX_BYTES: physical(
+      "a spec file past 256 KiB is not drawn and the panel says so with its path; the person reads it in the repository or splits it",
+    ),
+  },
   // What a person types into Settings, Community's Find (docs/personal-panels.md, "Finding one").
   "src/shared/listings.ts": {
     LISTED_WORDS_MAX: physical(

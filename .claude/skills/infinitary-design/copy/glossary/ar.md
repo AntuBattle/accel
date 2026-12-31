@@ -118,6 +118,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | exclusive full screen (a game's display mode) | ملء الشاشة الحصري | As games name it in their display settings. |
 | exempt (from a host's rule set) | معفى | The rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | الاستخدام الإضافي | |
+| feature (a big change with its own spec) | ميزة | |
 | feed / activity | النشاط | |
 | feedback (/feedback, to Infinitary's maker) | ملاحظات | Plural, as in "إرسال ملاحظات"; the card's button is "تقديم الملاحظات". |
 | file (to the backlog) | إدراج | Used only for the backlog, never for a task that starts now. |
@@ -287,6 +288,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | sign (a commit), signing key | توقيع، مفتاح التوقيع | "إيداعات موقّعة"; never "تسجيل الدخول", which is signing in. |
 | sign-in / sign in | تسجيل الدخول / سجّل الدخول | The usual Arabic interface words. |
 | skill (a runbook's, for crewmates) | مهارة | Plural "المهارات", as the Runbooks examples already say. |
+| spec (the design document of a feature) | مواصفة | |
 | spending budget (a pay-per-use account's own amount per day, week or month) | ميزانية الإنفاق | "الميزانية" alone on the button, the row and the task's facts; the crew "يوزّع عمله" (paces) on it. |
 | squash (the host's merge method) | squash | Kept in Latin letters as GitHub's method name. |
 | Stable, Alpha (the update channels) | المستقرة، ألفا | Feminine, agreeing with القناة, and quoted in a sentence: القناة «المستقرة». |

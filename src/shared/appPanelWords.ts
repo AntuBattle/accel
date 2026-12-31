@@ -17,6 +17,7 @@ export const APP_PANEL_TITLE_WORDS: Readonly<Record<BuiltinFramePanel, () => str
   knowledge: m.panelTitleKnowledge,
   now: m.panelTitleTasks,
   "batches-panel": m.panelTitleBatches,
+  "features-panel": m.settingsRunbookFeaturesPanel,
 };
 
 /** The words of one of the app's own panels' title, by the panel's id; none for any other panel. */
@@ -40,6 +41,7 @@ export const APP_PANEL_TITLE_SAID: Readonly<Record<BuiltinFramePanel, SaidPart>>
   knowledge: saidPart("panelTitleKnowledge"),
   now: saidPart("panelTitleTasks"),
   "batches-panel": saidPart("panelTitleBatches"),
+  "features-panel": saidPart("settingsRunbookFeaturesPanel"),
 };
 
 /** One of the app's own panels' title as a saved fact, by the panel's id; none for any other panel. */
@@ -111,6 +113,10 @@ export const APP_PANEL_COMMAND_WORDS: Readonly<
   "panel:knowledge/open": {
     label: m.commandPanelKnowledgeOpen,
     words: m.commandPanelKnowledgeOpenWords,
+  },
+  "panel:features-panel/open": {
+    label: m.commandPanelFeaturesPanelOpen,
+    words: m.commandPanelFeaturesPanelOpenWords,
   },
   "panel:batches-panel/open": {
     label: m.commandPanelBatchesPanelOpen,

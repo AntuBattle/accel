@@ -1177,6 +1177,19 @@ export class TaskStore {
     return this.getMany(ids);
   }
 
+  /** The parent tasks of features: those holding a spec path (`shape.spec_path`). */
+  listFeatures(): TaskRecord[] {
+    if (!this.shapes.exists()) return this.list().filter((record) => record.shape?.spec_path);
+    const ids = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      "SELECT task_id FROM task_contracts WHERE json_type(value_json, '$.spec_path') = 'text'",
+    )
+      .pluck()
+      .all() as string[];
+    return this.getMany(ids);
+  }
+
   /**
    * Closed plans whose plan card declared a chain that start_plan never
    * filed and whose first mate has not been told so (docs/task-graph.md, "An

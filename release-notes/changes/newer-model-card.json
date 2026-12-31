@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "newer-model-card",
+      "kind": "improvement",
+      "area": "settings",
+      "title": "A newer version of your model asks to take its place",
+      "body": "When a subscription starts offering a newer version of a model you placed in a level, a card asks whether it takes that place. Replace gives it the same levels, reasoning and speed, Keep both adds it beside the older one, and Leave it off changes nothing. Nothing moves until you choose.",
+      "picture": {
+        "dark": "newer-model-card-dark.webp",
+        "light": "newer-model-card-light.webp",
+        "alt": "A card asks whether to use Claude Opus 5.6 in place of Claude Opus 5.5, with the choices Keep both, Leave it off and Replace."
+      },
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

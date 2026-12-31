@@ -1062,6 +1062,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           savedReset: false,
           autoSavedResets: false,
           runCard: false,
+          newerModelCard: false,
           openWrapped: false,
           settingPress: false,
         },

@@ -13,7 +13,8 @@ import {
   fileOrders,
 } from "@shared/files";
 import { englishOf, said } from "@shared/i18n/said";
-import { USER_DATA_FOLDERS } from "@shared/userDataFolders";
+import { PHONE_DOOR_FOLDER } from "@shared/phoneLink";
+import { INFINITARY_USER_DATA_FOLDERS, USER_DATA_FOLDERS } from "@shared/userDataFolders";
 import type { HostChildSpawner } from "../host";
 import { readableAppPath, readableWorkPath } from "../paths";
 import { hostPlatform } from "../platform";
@@ -66,13 +67,15 @@ const QUIET_COPY_MS = 10 * 60 * 1000;
 const SIGN_IN_FILE_NAMES = new Set([".credentials.json"]);
 
 /**
- * The app's data folders, which sit side by side: both flavors of every
+ * The app data folders, which sit side by side: both flavors of every
  * spelling, the older ones the one-time move leaves in place included
- * (docs/saved-data-compatibility.md, "The one-time move").
+ * (docs/saved-data-compatibility.md, "The one-time move"), and of
+ * Infinitary, which installs beside this app with its own sign-ins.
  */
-const APP_FOLDER_NAMES = Object.values(USER_DATA_FOLDERS).flatMap((flavors) =>
-  Object.values(flavors),
-);
+const APP_FOLDER_NAMES = [
+  ...Object.values(USER_DATA_FOLDERS),
+  INFINITARY_USER_DATA_FOLDERS,
+].flatMap((flavors) => Object.values(flavors));
 
 /**
  * A user's private folders, which another macOS user on the same computer

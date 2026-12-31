@@ -110,6 +110,8 @@ export function startHomeRouting(options: {
     view?: () => ReturnType<DeviceSignIns["view"]>;
     lastSaid?: DeviceSignIns["lastSaid"];
   } = {};
+  const computers = () => computerSignIns.view?.() ?? [];
+  const homeModels = () => vault.availableModelsByAccount();
   const slots = new ModelSlots({
     settings,
     speeds: () => {
@@ -163,14 +165,18 @@ export function startHomeRouting(options: {
       return undefined;
     },
     accounts: () => {
-      const home = vault.availableModelsByAccount().map((row) => ({
+      const home = homeModels().map((row) => ({
         accountId: row.accountId,
         accountLabel: row.accountLabel,
         providerId: row.providerId,
         models: row.models,
       }));
-      return [...home, ...computerBoardModels(computerSignIns.view?.() ?? [], home)];
+      return [...home, ...computerBoardModels(computers(), home)];
     },
+    served: () => [
+      ...homeModels(),
+      ...computers().flatMap((device) => device.signIns?.served ?? []),
+    ],
     quotaModels: () => quota.latestModels(),
     // Pins and the Firstmate model keep a model listed like a slot does.
     kept: () => {

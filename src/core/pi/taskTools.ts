@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import type { CostLimit } from "@shared/costLimit";
 import { HOME } from "@shared/deviceNames";
+import { SPEC_PATH_REFUSAL, specPathSchema } from "@shared/features";
 import { HOLD_KINDS, isOverridable, type OverridableHold, overrideRefusal } from "@shared/holds";
 import { type ReasoningPick, reasoningPickSchema } from "@shared/modelSlots";
 import type { PlacementRequirements } from "@shared/placement";
@@ -168,6 +169,7 @@ export type TaskToolsDelegate = NamedWords & {
     momentTag?: string;
     /** Whether the work is the first mate's own, not the captain's ask (INF-1467). */
     internalStep?: boolean;
+    specPath?: string;
     /** A program's new bound on its task() calls (INF-799), on the captain's words. */
     programBound?: number;
     /** The model the user named (override_model_id); empty clears it. */
@@ -252,6 +254,9 @@ export type TaskToolsDelegate = NamedWords & {
       }
     | Promise<{ rows: TaskQueryRow[]; total: number; projects?: TaskQueryProject[] }>;
 };
+
+const SPEC_PATH_DESCRIPTION =
+  "A feature parent task's spec file, as a repository path such as docs/specs/login.md: the Features panel lists the task and reads that file alone.";
 
 const PRIORITY = Type.Optional(
   Type.Integer({
@@ -419,6 +424,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       unsafe_data_reader: Type.Optional(
         Type.Boolean({ description: "As spawn_crewmate's shape.unsafe_data_reader." }),
       ),
+      spec_path: Type.Optional(Type.String({ description: SPEC_PATH_DESCRIPTION })),
       branch: Type.Optional(Type.String({ description: "As spawn_crewmate's branch." })),
       into: Type.Optional(Type.String({ description: "As spawn_crewmate's into." })),
       tags: Type.Optional(TAGS_PARAM),
@@ -438,6 +444,8 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.branch ? { branch: params.branch } : {}),
       });
       if (into && "refused" in into) return { text: `Nothing was filed. ${into.refused}` };
+      if (params.spec_path && !specPathSchema.safeParse(params.spec_path).success)
+        return { text: `Nothing was filed. ${SPEC_PATH_REFUSAL}` };
       const basis = params.basis?.trim();
       const shape = {
         ...(params.placement_requirements
@@ -463,6 +471,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.moment ? { side_effect_moment: params.moment } : {}),
         ...(params.moment_tag?.trim() ? { side_effect_tag: params.moment_tag.trim() } : {}),
         ...(params.unsafe_data_reader ? { unsafe_data_reader: true } : {}),
+        ...(params.spec_path ? { spec_path: params.spec_path } : {}),
         ...(params.branch === undefined ? {} : { branch: params.branch }),
         ...(into && "into" in into && into.into ? { into: into.into } : {}),
       };
@@ -577,6 +586,9 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           description:
             "As spawn_crewmate's shape.internal_step, on open work before start (e.g. unasked filing).",
         }),
+      ),
+      spec_path: Type.Optional(
+        Type.String({ description: "As create_task's spec_path; empty clears it." }),
       ),
       result_schema: Type.Optional(RESULT_SCHEMA_PARAM),
       branch_from: Type.Optional(Type.String()),
@@ -1026,6 +1038,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.moment !== undefined ? { moment: params.moment } : {}),
         ...(params.moment_tag !== undefined ? { momentTag: params.moment_tag } : {}),
         ...(params.internal_step !== undefined ? { internalStep: params.internal_step } : {}),
+        ...(params.spec_path !== undefined ? { specPath: params.spec_path } : {}),
         ...(params.program_bound !== undefined ? { programBound: params.program_bound } : {}),
         ...(params.crew_speed !== undefined ? { speed: params.crew_speed } : {}),
         ...(params.override_model_id !== undefined ? { model: params.override_model_id } : {}),

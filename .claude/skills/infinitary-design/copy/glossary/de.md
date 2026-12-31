@@ -117,6 +117,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | exclusive full screen (a game's display mode) | exklusives Vollbild | As games name it in their display settings. |
 | exempt (from a host's rule set) | ausgenommen | The rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | zusätzliche Nutzung | |
+| feature (a big change with its own spec) | Funktion | |
 | feed / activity | Aktivität | |
 | feedback (/feedback, to Infinitary's maker) | Feedback | "Feedback senden"; the card's button is "Feedback absenden". |
 | file (to the backlog) | im Backlog ablegen | "Warum sie abgelegt wurde". |
@@ -273,6 +274,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | sign (a commit), signing key | signieren, Signaturschlüssel | "signierte Commits"; never "anmelden", which is signing in. |
 | sign-in / sign in | Anmeldung / anmelden | "sich erneut anmelden". |
 | skill (a runbook's, for crewmates) | Skill | Masculine, plural "Skills", as the Runbooks examples already say. |
+| spec (the design document of a feature) | Spezifikation | |
 | spending budget (a pay-per-use account's own amount per day, week or month) | Ausgabenbudget | "Budget" alone on the button, the row and the task's facts; the crew "teilt ihre Arbeit ein" (paces) to it. |
 | squash (the host's merge method) | Squash | Kept as GitHub's method name; "Squash" on the merge strip's call line. |
 | Stable, Alpha (the update channels) | Stabil, Alpha | Quoted in a sentence, as in: im Kanal „Stabil“. |

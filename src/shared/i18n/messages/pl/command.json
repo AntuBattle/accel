@@ -216,6 +216,8 @@
   "commandPanelBatchesPanelStartNowWords": "pakiet, uruchom, teraz, wcześniej, utwórz",
   "commandPanelBatchesPanelStop": "Przerwij otwarty pakiet",
   "commandPanelBatchesPanelStopWords": "pakiet, przerwij, zatrzymaj, zamknij, anuluj",
+  "commandPanelFeaturesPanelOpen": "Pokaż swoje funkcje",
+  "commandPanelFeaturesPanelOpenWords": "funkcja, specyfikacja, wywiad, plan, projekt",
   "commandPanelKnowledgeOpen": "Otwórz Wiedzę",
   "commandPanelKnowledgeOpenWords": "pojęcia, ustalenia, graf, nauczone, dowody, wytyczne, notatki",
   "commandPanelNowBoard": "Otwórz tablicę zadań",

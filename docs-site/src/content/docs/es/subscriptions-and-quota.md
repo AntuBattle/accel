@@ -199,6 +199,11 @@ En cualquier cuenta, nombra cada modelo nuevo en el tablero de modelos y dónde 
 Una cuenta con sesión iniciada en otra de tus computadoras que ejecuta trabajo ofrece la misma opción bajo el nombre de esa computadora, y la comprobación se hace en esa computadora.
 Si el Infinitary de esa computadora es más antiguo, la opción dice que primero actualices Infinitary allí.
 
+Cuando el modelo nuevo es una versión más reciente de uno que colocaste en un nivel, una tarjeta pregunta qué hacer y nada cambia hasta que elijas.
+**Reemplazar** da al modelo nuevo los mismos niveles, razonamiento y velocidad, y quita el anterior.
+**Conservar ambos** añade el modelo nuevo junto al anterior, y **Dejarlo fuera** mantiene tus niveles como están.
+Si otra de tus cuentas solo ofrece el modelo anterior, el anterior se queda.
+
 ## Velocidad de la tripulación {#crew-speed}
 
 Los modelos de Codex y Grok pueden hacer que tu tripulación trabaje más rápido a un costo mayor.

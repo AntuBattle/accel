@@ -203,6 +203,22 @@ describe("point", () => {
     expect(focusCard).toHaveBeenCalledTimes(1);
   });
 
+  // The Features panel's ask (docs/runbooks.md, "The Features panel"): before the spec file is
+  // on the default branch, the panel opens the accepted spec card, which no longer waits.
+  it("opens an answered card for a panel that reads a feature's spec, from a click or key", async () => {
+    const showPast = vi.fn(async (_cardId: string) => ({}));
+    vi.stubGlobal("window", { infinitary: { cards: { showPast } } });
+    onTestFinished(() => void vi.unstubAllGlobals());
+    const specs = (asked: boolean) => ({ ...page(asked), reads: ["tasks.board", "features.spec"] });
+    await expect(panelPoint("desk", page(true)).showCard("card-answered")).resolves.toBe(false);
+    await expect(panelPoint("desk", specs(false)).showCard("card-answered")).resolves.toBe(false);
+    expect(showPast).not.toHaveBeenCalled();
+    await expect(panelPoint("desk", specs(true)).showCard("card-answered")).resolves.toBe(true);
+    expect(showPast).toHaveBeenCalledWith("card-answered");
+    showPast.mockRejectedValueOnce(new Error("No closed card card-gone."));
+    await expect(panelPoint("desk", specs(true)).showCard("card-gone")).resolves.toBe(false);
+  });
+
   it("aims the turn from a card view at a task the board lists, and lets go", async () => {
     shell().emitPanelCard("desk", { ...reader, id: "r" }, true);
     await expect(panelPoint("desk", page(true)).aim("t-open")).rejects.toThrow(

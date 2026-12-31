@@ -129,6 +129,16 @@ export const modelSlotsStateSchema = z.object({
    * until the person changes the model's levels or it has had a week.
    */
   arrived: z.record(z.string(), z.number()).optional(),
+  /**
+   * offering → the question whether it takes the levels of an older version
+   * the person placed (docs/model-lists.md, "A newer version"). `asked`
+   * marks its card as raised, so a card put away is not raised again.
+   */
+  offers: z.record(z.string(), z.object({ asked: z.boolean().optional() })).optional(),
+  /** offering → the older version its levels came from, for the "new" mark. */
+  took: z
+    .record(z.string(), z.object({ from: z.array(z.string()), replaced: z.boolean() }))
+    .optional(),
 });
 export type ModelSlotsState = z.infer<typeof modelSlotsStateSchema>;
 
@@ -492,6 +502,11 @@ export const slotModelViewSchema = z.object({
    * provider's catalog, within the last week and with its levels untouched since.
    */
   isNew: z.boolean().optional(),
+  /**
+   * On a new model that took an older version's levels: that version's name,
+   * and whether the older one left those levels.
+   */
+  took: z.object({ model: z.string(), replaced: z.boolean() }).optional(),
   /** The computer the model runs on, when it is not this Mac's. */
   place: z.string().min(1).max(64).optional(),
 });

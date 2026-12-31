@@ -345,6 +345,37 @@ export const readCatalog = {
     description:
       "Each project on batched pull requests: the approved changes in line, the open batch with its checks, the changes left out and the batches that ended in the last day.",
   }),
+  // The Features panel (docs/runbooks.md, "The Features panel"): a state
+  // follows the tasks and cards it is read from, so any change to either
+  // re-reads it, and a merged spec file arrives with a fetch no event tells.
+  "features.list": entry({
+    channel: "inf:features:list",
+    args: noArgs,
+    toRequest: () => [],
+    invalidate: {
+      pushes: ["inf:tasks", "inf:tasks:delta", "inf:cards"],
+      events: (event) => event.type === "task_changed",
+      pollMs: 60_000,
+      sameValue: (current, next) => JSON.stringify(current) === JSON.stringify(next),
+    },
+    // i18n-exempt: served only to the first mate, as the read's description (src/core/pi/appReads.ts).
+    description: "Each feature with a spec file: its state and the tasks under it.",
+  }),
+  "features.spec": entry({
+    channel: "inf:features:spec",
+    args: taskArgs,
+    toRequest: (args) => [args.id],
+    invalidate: {
+      pushes: ["inf:cards"],
+      events: (event, args) =>
+        (event.type === "task_changed" && event.taskId === args.id) ||
+        event.type === "repo_configured",
+      pollMs: 60_000,
+      sameValue: (current, next) => JSON.stringify(current) === JSON.stringify(next),
+    },
+    // i18n-exempt: served only to the first mate, as the read's description (src/core/pi/appReads.ts).
+    description: "One feature's spec: its file on the default branch, or the card holding it.",
+  }),
   // A delivery is handled when a Firstmate turn ends, which no feed line says.
   "automation.history": entry({
     channel: "inf:automation:history",

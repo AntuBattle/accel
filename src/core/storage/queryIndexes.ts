@@ -483,6 +483,11 @@ export const QUERY_INDEXES: readonly QueryIndexDefinition[] = [
     table: "change_versions",
     sql: "CREATE INDEX change_versions_head ON change_versions (head, change_id)",
   },
+  {
+    name: "task_contracts_spec_path",
+    table: "task_contracts",
+    sql: "CREATE INDEX task_contracts_spec_path ON task_contracts (json_type(value_json, '$.spec_path'))",
+  },
 ];
 
 function normalizeIndexSql(sql: string): string {

@@ -1,0 +1,30 @@
+{
+  "featuresPanelBuilding": "Đang xây dựng {done}/{total}",
+  "featuresPanelBuilt": "Đã xây dựng",
+  "featuresPanelCount": {
+    "plural": "count",
+    "other": "{count} tính năng"
+  },
+  "featuresPanelEmpty": "Chưa có tính năng nào",
+  "featuresPanelGone": "Tính năng này không còn trong danh sách.",
+  "featuresPanelInterview": "Phỏng vấn",
+  "featuresPanelKept": "Để dành sau",
+  "featuresPanelNoSpec": "Chưa có bản đặc tả. Bản này được viết khi buổi phỏng vấn kết thúc.",
+  "featuresPanelNoTasks": "Chưa có tác vụ nào",
+  "featuresPanelOnCard": "Tệp đặc tả chưa có trên nhánh mặc định. Trong lúc đó, bản đặc tả nằm trên thẻ của nó.",
+  "featuresPanelOpenSpecCard": "Mở thẻ đặc tả",
+  "featuresPanelSpec": "Bản đặc tả",
+  "featuresPanelSpecReady": "Bản đặc tả đã sẵn sàng",
+  "featuresPanelTaskDone": "Đã xong",
+  "featuresPanelTaskOpen": "Chưa xong",
+  "featuresPanelTasks": "Tác vụ",
+  "featuresPanelTitle": "Tính năng",
+  "featuresPanelTooLarge": "Tệp đặc tả quá dài để hiển thị ở đây.",
+  "featuresPanelWaiting": "Đang chờ bạn",
+  "featuresPanelWaitingCount": {
+    "plural": "count",
+    "other": "{count} mục đang chờ bạn"
+  },
+  "featuresReadWords": "các tính năng của bạn và trạng thái của chúng",
+  "featuresSpecReadWords": "bản đặc tả của một tính năng"
+}

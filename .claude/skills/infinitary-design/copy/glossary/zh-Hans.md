@@ -113,6 +113,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | exclusive full screen (a game's display mode) | 独占全屏 | As games name it in their display settings. |
 | exempt (from a host's rule set) | 不受……约束 | 「不受规则集 X 约束」; the rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | 额外用量 | |
+| feature (a big change with its own spec) | 功能 | |
 | feed / activity | 动态 | |
 | feedback (/feedback, to Infinitary's maker) | 反馈 | “发送反馈”; the card's button is “提交反馈”. |
 | file (to the backlog) | 放入待办 | Used only for the backlog, never for a task that starts now. |
@@ -278,6 +279,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | sign-in / sign in | 登录 | Used instead of token, OAuth or credential. |
 | Signed-in sites (Settings → Secrets) | 已登录的网站 | The sites the crew's browser stays signed in to. |
 | skills (an agent's) | 技能 | |
+| spec (the design document of a feature) | 规格说明 | |
 | squash (the host's merge method) | 压缩合并 | GitHub's Chinese docs. |
 | Stable, Alpha (the update channels) | 稳定版、Alpha 版 | Quoted in a sentence: “稳定版”渠道. |
 | standing direction | 长期指引 | 指引 with 长期 for standing. |

@@ -1,0 +1,30 @@
+{
+  "featuresPanelBuilding": "构建中 {done}/{total}",
+  "featuresPanelBuilt": "已构建",
+  "featuresPanelCount": {
+    "plural": "count",
+    "other": "{count} 项功能"
+  },
+  "featuresPanelEmpty": "还没有功能",
+  "featuresPanelGone": "此功能已不在列表中。",
+  "featuresPanelInterview": "访谈",
+  "featuresPanelKept": "留待以后",
+  "featuresPanelNoSpec": "还没有规格说明。访谈结束时会写好。",
+  "featuresPanelNoTasks": "还没有任务",
+  "featuresPanelOnCard": "规格说明文件还不在默认分支上。在此之前，规格说明在它的卡片上。",
+  "featuresPanelOpenSpecCard": "打开规格说明卡片",
+  "featuresPanelSpec": "规格说明",
+  "featuresPanelSpecReady": "规格说明已就绪",
+  "featuresPanelTaskDone": "已完成",
+  "featuresPanelTaskOpen": "未完成",
+  "featuresPanelTasks": "任务",
+  "featuresPanelTitle": "功能开发",
+  "featuresPanelTooLarge": "规格说明文件太长，无法在这里显示。",
+  "featuresPanelWaiting": "等你处理",
+  "featuresPanelWaitingCount": {
+    "plural": "count",
+    "other": "{count} 项等你处理"
+  },
+  "featuresReadWords": "你的功能及其状态",
+  "featuresSpecReadWords": "某项功能的规格说明"
+}

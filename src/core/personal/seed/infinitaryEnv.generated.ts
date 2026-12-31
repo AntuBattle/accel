@@ -80,6 +80,8 @@ declare module "@infinitary/contracts" {
     | "automation.list"
     | "automation.kept"
     | "batches.list"
+    | "features.list"
+    | "features.spec"
     | "knowledge.collections"
     | "knowledge.graph"
     | "knowledge.concepts"
@@ -716,6 +718,44 @@ declare module "@infinitary/contracts" {
   /** \`batches.list\`'s answer: each project on batched pull requests, or whose record still holds a batch. */
   export type PanelBatches = { repos: PanelBatchRepo[] };
 
+  /** One task under a feature, as \`features.list\` gives it. */
+  export type PanelFeatureTask = {
+    id: string;
+    key: string;
+    title: string;
+    status: "open" | "active" | "done" | "dropped";
+  };
+
+  /** One feature: a parent task with a spec file, in the one state its tasks and cards give it. */
+  export type PanelFeature = {
+    id: string;
+    key: string;
+    title: string;
+    projectId: string;
+    /** The spec file's path in its repository. */
+    path: string;
+    state: "interview" | "spec_ready" | "building" | "built" | "kept";
+    /** Parts done and filed, while \`state\` is building. */
+    done?: number;
+    total?: number;
+    /** Every task under the feature that was not dropped, oldest first. */
+    tasks: PanelFeatureTask[];
+  };
+
+  /** \`features.list\`'s answer (\`reads.subscribe("features.list", listener)\`). */
+  export type PanelFeatures = { features: PanelFeature[] };
+
+  /**
+   * \`features.spec\` (\`reads.subscribe("features.spec", { id }, listener)\`): one feature's spec, from
+   * its file on the default branch or, before it is there, the card that holds it (\`point.showCard\`
+   * opens it). \`large\` is a file too long to draw, \`none\` no file and no card.
+   */
+  export type PanelFeatureSpec =
+    | { source: "file"; path: string; text: string }
+    | { source: "card"; path: string; cardId: string }
+    | { source: "large"; path: string }
+    | { source: "none"; path: string };
+
   /**
    * \`tasks.search\` (\`reads.subscribe("tasks.search", { query }, listener)\`): closed work the board no
    * longer lists - done before its seven days, or dropped - that the words find anywhere in its record,
@@ -1174,6 +1214,10 @@ declare module "@infinitary/contracts" {
                     ? PanelKeptJobs
                     : N extends "batches.list"
                       ? PanelBatches
+                    : N extends "features.list"
+                      ? PanelFeatures
+                      : N extends "features.spec"
+                        ? PanelFeatureSpec
                       : N extends "knowledge.collections"
                         ? PanelKnowledgeCollections
                         : N extends "knowledge.graph"
@@ -1290,6 +1334,7 @@ declare module "@infinitary/contracts" {
           PanelReadName,
           | "tasks.detail"
           | "tasks.search"
+          | "features.spec"
           | "knowledge.graph"
           | "knowledge.concepts"
           | "knowledge.findings"
@@ -1316,6 +1361,11 @@ declare module "@infinitary/contracts" {
         name: "tasks.search",
         args: { query: string },
         listener: (value: PanelTaskSearch) => void,
+      ): () => void;
+      (
+        name: "features.spec",
+        args: { id: string },
+        listener: (value: PanelFeatureSpec) => void,
       ): () => void;
       (
         name: "knowledge.graph",
@@ -1516,7 +1566,8 @@ declare module "@infinitary/contracts" {
     peekLine: (peek: { line: PanelFeedLine; box: PanelBox } | null) => void;
     /**
      * Brings a task's waiting card forward on the stack, by the
-     * \`waitingCardId\` the read gave; answers whether it came forward.
+     * \`waitingCardId\` the read gave; answers whether it came forward. A panel that reads
+     * \`features.spec\` may also name the closed card that read gave, which opens to be read.
      */
     showCard: (cardId: string) => Promise<boolean>;
     /**

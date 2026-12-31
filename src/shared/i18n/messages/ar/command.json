@@ -216,6 +216,8 @@
   "commandPanelBatchesPanelStartNowWords": "دفعة, ابدأ, الآن, مبكرًا, تكوين",
   "commandPanelBatchesPanelStop": "أوقف الدفعة المفتوحة",
   "commandPanelBatchesPanelStopWords": "دفعة, إيقاف, إغلاق, إلغاء",
+  "commandPanelFeaturesPanelOpen": "عرض ميزاتك",
+  "commandPanelFeaturesPanelOpenWords": "ميزة, مواصفة, مقابلة, خطة, تصميم",
   "commandPanelKnowledgeOpen": "فتح المعرفة",
   "commandPanelKnowledgeOpenWords": "مفاهيم, نتائج, المخطط, ما تعلّمه, الأدلة, توجيهات, ملاحظات",
   "commandPanelNowBoard": "فتح لوح المهام",

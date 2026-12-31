@@ -462,6 +462,8 @@ const READ_MESSAGES: Readonly<Record<string, BareMessage>> = {
   "automation.list": "panelReadsAutomations",
   "automation.kept": "panelReadsKeptJobs",
   "batches.list": "batchesReadWords",
+  "features.list": "featuresReadWords",
+  "features.spec": "featuresSpecReadWords",
   "knowledge.collections": "panelReadsKnowledgeCollections",
   "knowledge.graph": "panelReadsKnowledgeGraph",
   "knowledge.concepts": "panelReadsKnowledgeIdeas",

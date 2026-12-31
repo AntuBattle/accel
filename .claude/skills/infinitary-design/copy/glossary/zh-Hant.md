@@ -111,6 +111,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | exclusive full screen (a game's display mode) | 獨佔全螢幕 | As games name it in their display settings. |
 | exempt (from a host's rule set) | 不受……約束 | 「不受規則集 X 約束」; the rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | 額外用量 | |
+| feature (a big change with its own spec) | 功能 | |
 | feed / activity | 動態 | The Activity label. |
 | feedback (/feedback, to Infinitary's maker) | 意見回饋 | 「傳送意見回饋」; the card's button is 「送出意見回饋」. |
 | file (to the backlog) | 排入 | Only for the backlog, as in 排入的原因. |
@@ -285,6 +286,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | sign in again | 重新登入 | Standard. |
 | sign-in / sign in | 登入 | Taiwan's word; 登錄 is mainland. |
 | skills (an agent's) | 技能 | |
+| spec (the design document of a feature) | 規格書 | |
 | squash (the host's merge method) | 壓縮合併 | |
 | Stable, Alpha (the update channels) | 穩定版、Alpha 版 | Quoted in a sentence: 「穩定版」管道. |
 | standing direction | 長期指引 | A direction meant to last; 指引 alone where the context is clear. |

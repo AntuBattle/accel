@@ -126,6 +126,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | exclusive full screen (a game's display mode) | эксклюзивный полноэкранный режим | As games name it in their display settings. |
 | exempt (from a host's rule set) | освобождён | The rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | дополнительное использование | |
+| feature (a big change with its own spec) | функция | |
 | feed / activity | Активность | |
 | feedback (/feedback, to Infinitary's maker) | отзыв | "Отправить отзыв". |
 | file (to the backlog) | отложить в бэклог | "Почему её отложили в бэклог". |
@@ -301,6 +302,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | sign (a commit), signing key | подписать, ключ для подписи | "подписанные коммиты". |
 | sign-in / sign in | вход / войти | "войти снова". |
 | skills (an agent's) | навыки | |
+| spec (the design document of a feature) | спецификация | |
 | spending budget (a pay-per-use account's own amount per day, week or month) | бюджет расходов | «Бюджет» alone on the button, the row and the task's facts; the menu item says «Бюджет расходов» and the command «Задать бюджет расходов»; the crew «распределяет работу» (paces) within it. Kept apart from «лимит» (a plan's allowance). |
 | squash (the host's merge method) | squash | Kept in Latin letters as GitHub's method name. |
 | Stable, Alpha (the update channels) | Stable, Alpha | The names stay in Latin letters, quoted in a sentence: канала «Stable». |

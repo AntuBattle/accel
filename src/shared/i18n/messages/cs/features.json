@@ -1,0 +1,36 @@
+{
+  "featuresPanelBuilding": "Sestavuje se {done} z {total}",
+  "featuresPanelBuilt": "Hotová",
+  "featuresPanelCount": {
+    "plural": "count",
+    "one": "{count} funkce",
+    "few": "{count} funkce",
+    "many": "{count} funkce",
+    "other": "{count} funkcí"
+  },
+  "featuresPanelEmpty": "Zatím žádné funkce",
+  "featuresPanelGone": "Tato funkce už v seznamu není.",
+  "featuresPanelInterview": "Rozhovor",
+  "featuresPanelKept": "Odloženo na později",
+  "featuresPanelNoSpec": "Zatím bez specifikace. Napíše se po skončení rozhovoru.",
+  "featuresPanelNoTasks": "Zatím žádné úkoly",
+  "featuresPanelOnCard": "Soubor se specifikací zatím není ve výchozí větvi. Do té doby je specifikace na své kartě.",
+  "featuresPanelOpenSpecCard": "Otevřít kartu specifikace",
+  "featuresPanelSpec": "Specifikace",
+  "featuresPanelSpecReady": "Specifikace hotová",
+  "featuresPanelTaskDone": "Hotovo",
+  "featuresPanelTaskOpen": "Nehotovo",
+  "featuresPanelTasks": "Úkoly",
+  "featuresPanelTitle": "Funkce",
+  "featuresPanelTooLarge": "Soubor se specifikací je příliš dlouhý na zobrazení.",
+  "featuresPanelWaiting": "Čeká na vás",
+  "featuresPanelWaitingCount": {
+    "plural": "count",
+    "one": "{count} čeká na vás",
+    "few": "{count} čekají na vás",
+    "many": "{count} čeká na vás",
+    "other": "{count} čeká na vás"
+  },
+  "featuresReadWords": "vaše funkce a jejich stav",
+  "featuresSpecReadWords": "specifikace funkce"
+}

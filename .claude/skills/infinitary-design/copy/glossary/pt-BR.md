@@ -107,6 +107,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | exclusive full screen (a game's display mode) | tela cheia exclusiva | As games name it in their display settings. |
 | exempt (from a host's rule set) | isento | The rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | uso extra | |
+| feature (a big change with its own spec) | funcionalidade | |
 | feed / activity | Atividade | |
 | feedback (/feedback, to Infinitary's maker) | feedback | Masculine: "Enviar feedback", "o feedback". |
 | fetch (a server's list of models) | buscar | "Buscar no servidor", "Buscando…". |
@@ -266,6 +267,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | Settings | Ajustes | Follows Apple's Brazilian Portuguese; macOS's own is "Ajustes do Sistema". |
 | sign (a commit), signing key | assinar, chave de assinatura | "commits assinados". |
 | sign-in / sign in | login, fazer login | "seu login do GitHub", "faça login de novo". |
+| spec (the design document of a feature) | especificação | |
 | squash (the host's merge method) | squash | Kept as GitHub's method name. |
 | Stable, Alpha (the update channels) | Estável, Alfa | Quoted in a sentence, as in: no canal “Estável”. |
 | standing reply (your words kept on a task, which pass its holds) | resposta permanente | Feminine. |

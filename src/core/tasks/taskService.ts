@@ -231,6 +231,8 @@ export type UpdateTaskPatch = {
    * crewmate's filing unasked.
    */
   internalStep?: boolean;
+  /** The spec file of the feature this task holds (`shape.spec_path`); empty clears it. */
+  specPath?: string;
   /** A program's new bound on its task() calls (INF-799), on the captain's words. */
   programBound?: number;
   /**
@@ -696,6 +698,11 @@ export class TaskService {
   /** The tasks with a copy of their folder on a computer they left (`TaskOwnedShapeStore.withLeftCopies`). */
   withLeftCopies(): string[] {
     return this.writer.store.shapes.withLeftCopies();
+  }
+
+  /** The parent tasks of features, those with a spec path. */
+  listFeatures(): TaskRecord[] {
+    return this.writer.store.listFeatures();
   }
 
   /** Closed plans whose declared chain was never filed nor reminded of. */

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "files-guard-beside-infinitary",
+      "reason": "The files command's guard names Infinitary's data folders again beside Accel's, which Accel's own rename took off its list; no screen changes, and everything a crewmate could copy before the rename still copies."
+    }
+  ]
+}

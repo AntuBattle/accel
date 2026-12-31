@@ -74,6 +74,7 @@ import { openHomeInbox, recoverHomeInbox } from "./orchestrator/homeInbox";
 import { startHomeJobs } from "./orchestrator/homeJobs";
 import { settleRestoredCards } from "./orchestrator/homeRestoredCards";
 import { startHomeSeat } from "./orchestrator/homeSeat";
+import { startNewerModelCards } from "./orchestrator/newerModelCards";
 import { openHomeTicker } from "./orchestrator/homeTicker";
 import { homeWorkCapacity } from "./orchestrator/homeWorkCapacity";
 import { OfferAnswers } from "./orchestrator/offerAnswers";
@@ -1176,6 +1177,12 @@ async function buildServices(
   supervisor.hostOps.setDeclineOffer((arg) => {
     offerAnswers.recordFromArg(arg);
   });
+  const newerModels = startNewerModelCards({
+    slots,
+    cards: supervisor.cards.hostCards,
+    note: (line) => broadcastEvent({ type: "firstmate_note", ...line }),
+  });
+  supervisor.hostOps.setNewerModel(newerModels.answer);
   const { scheduleStore, eventScreenOffer, scheduler, letRowsWait, projectFiles } =
     startHomeAutomation({
       db,

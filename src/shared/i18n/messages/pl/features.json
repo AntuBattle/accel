@@ -1,0 +1,36 @@
+{
+  "featuresPanelBuilding": "Budowanie {done} z {total}",
+  "featuresPanelBuilt": "Zbudowana",
+  "featuresPanelCount": {
+    "plural": "count",
+    "one": "{count} funkcja",
+    "few": "{count} funkcje",
+    "many": "{count} funkcji",
+    "other": "{count} funkcji"
+  },
+  "featuresPanelEmpty": "Nie ma jeszcze funkcji",
+  "featuresPanelGone": "Tej funkcji nie ma już na liście.",
+  "featuresPanelInterview": "Wywiad",
+  "featuresPanelKept": "Odłożona na później",
+  "featuresPanelNoSpec": "Nie ma jeszcze specyfikacji. Powstanie po zakończeniu wywiadu.",
+  "featuresPanelNoTasks": "Nie ma jeszcze zadań",
+  "featuresPanelOnCard": "Pliku specyfikacji nie ma jeszcze w gałęzi domyślnej. Do tego czasu specyfikacja jest na swojej karcie.",
+  "featuresPanelOpenSpecCard": "Otwórz kartę specyfikacji",
+  "featuresPanelSpec": "Specyfikacja",
+  "featuresPanelSpecReady": "Specyfikacja gotowa",
+  "featuresPanelTaskDone": "Gotowe",
+  "featuresPanelTaskOpen": "Niegotowe",
+  "featuresPanelTasks": "Zadania",
+  "featuresPanelTitle": "Funkcje",
+  "featuresPanelTooLarge": "Plik specyfikacji jest zbyt długi, żeby go tu pokazać.",
+  "featuresPanelWaiting": "Czeka na ciebie",
+  "featuresPanelWaitingCount": {
+    "plural": "count",
+    "one": "{count} czeka na ciebie",
+    "few": "{count} czekają na ciebie",
+    "many": "{count} czeka na ciebie",
+    "other": "{count} czeka na ciebie"
+  },
+  "featuresReadWords": "twoje funkcje i ich stan",
+  "featuresSpecReadWords": "specyfikacja funkcji"
+}

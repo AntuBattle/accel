@@ -199,6 +199,11 @@ For every account, it names each model that is new on the **Models** board and w
 An account signed in on another of your computers that runs work offers the same item on that computer's tab, and the check runs on that computer.
 If that computer's Infinitary is older, the item says to update Infinitary there first.
 
+When the new model is a newer version of one you placed in a level, a card asks what to do, and nothing moves until you choose.
+**Replace** gives the new model the same levels, reasoning and speed and takes the older one out.
+**Keep both** adds the new model beside the older one, and **Leave it off** keeps your levels as they are.
+If another of your accounts offers only the older model, the older one stays.
+
 ## Crew speed
 
 Codex and Grok models can run your crew faster for a higher cost.

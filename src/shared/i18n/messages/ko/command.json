@@ -216,6 +216,8 @@
   "commandPanelBatchesPanelStartNowWords": "일괄, 시작, 지금, 일찍, 만들기",
   "commandPanelBatchesPanelStop": "열린 일괄 끌어오기 요청 중지",
   "commandPanelBatchesPanelStopWords": "일괄, 중지, 닫기, 취소",
+  "commandPanelFeaturesPanelOpen": "기능 보기",
+  "commandPanelFeaturesPanelOpenWords": "기능, 명세서, 인터뷰, 계획, 설계",
   "commandPanelKnowledgeOpen": "지식 열기",
   "commandPanelKnowledgeOpenWords": "개념, 발견, 그래프, 배운 것, 근거, 지침, 노트",
   "commandPanelNowBoard": "작업 보드 열기",

@@ -1,0 +1,34 @@
+{
+  "featuresPanelBuilding": "Construction : {done} sur {total}",
+  "featuresPanelBuilt": "Construite",
+  "featuresPanelCount": {
+    "plural": "count",
+    "one": "{count} fonctionnalité",
+    "many": "{count} fonctionnalités",
+    "other": "{count} fonctionnalités"
+  },
+  "featuresPanelEmpty": "Aucune fonctionnalité pour le moment",
+  "featuresPanelGone": "Cette fonctionnalité n’est plus dans la liste.",
+  "featuresPanelInterview": "Entretien",
+  "featuresPanelKept": "Gardée pour plus tard",
+  "featuresPanelNoSpec": "Pas encore de spécification. Elle est rédigée à la fin de l’entretien.",
+  "featuresPanelNoTasks": "Aucune tâche pour le moment",
+  "featuresPanelOnCard": "Le fichier de la spécification n’est pas encore sur la branche par défaut. D’ici là, la spécification est sur sa carte.",
+  "featuresPanelOpenSpecCard": "Ouvrir la carte de la spécification",
+  "featuresPanelSpec": "Spécification",
+  "featuresPanelSpecReady": "Spécification prête",
+  "featuresPanelTaskDone": "Terminée",
+  "featuresPanelTaskOpen": "Non terminée",
+  "featuresPanelTasks": "Tâches",
+  "featuresPanelTitle": "Fonctionnalités",
+  "featuresPanelTooLarge": "Le fichier de la spécification est trop long pour être affiché ici.",
+  "featuresPanelWaiting": "En attente de vous",
+  "featuresPanelWaitingCount": {
+    "plural": "count",
+    "one": "{count} en attente de vous",
+    "many": "{count} en attente de vous",
+    "other": "{count} en attente de vous"
+  },
+  "featuresReadWords": "vos fonctionnalités et leur état",
+  "featuresSpecReadWords": "la spécification d’une fonctionnalité"
+}

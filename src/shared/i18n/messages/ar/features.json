@@ -1,0 +1,40 @@
+{
+  "featuresPanelBuilding": "قيد البناء: {done} من {total}",
+  "featuresPanelBuilt": "بُنيت",
+  "featuresPanelCount": {
+    "plural": "count",
+    "zero": "الميزات: {count}",
+    "one": "الميزات: {count}",
+    "two": "الميزات: {count}",
+    "few": "الميزات: {count}",
+    "many": "الميزات: {count}",
+    "other": "الميزات: {count}"
+  },
+  "featuresPanelEmpty": "لا توجد ميزات بعد",
+  "featuresPanelGone": "لم تعد هذه الميزة مدرجة.",
+  "featuresPanelInterview": "مقابلة",
+  "featuresPanelKept": "محفوظة لوقت لاحق",
+  "featuresPanelNoSpec": "لا توجد مواصفة بعد. تُكتب عند انتهاء المقابلة.",
+  "featuresPanelNoTasks": "لا توجد مهام بعد",
+  "featuresPanelOnCard": "ملف المواصفة ليس على الفرع الافتراضي بعد. إلى حينها، المواصفة على بطاقتها.",
+  "featuresPanelOpenSpecCard": "فتح بطاقة المواصفة",
+  "featuresPanelSpec": "المواصفة",
+  "featuresPanelSpecReady": "المواصفة جاهزة",
+  "featuresPanelTaskDone": "منتهية",
+  "featuresPanelTaskOpen": "غير منتهية",
+  "featuresPanelTasks": "المهام",
+  "featuresPanelTitle": "الميزات",
+  "featuresPanelTooLarge": "ملف المواصفة أطول من أن يُعرض هنا.",
+  "featuresPanelWaiting": "بانتظارك",
+  "featuresPanelWaitingCount": {
+    "plural": "count",
+    "zero": "بانتظارك: {count}",
+    "one": "بانتظارك: {count}",
+    "two": "بانتظارك: {count}",
+    "few": "بانتظارك: {count}",
+    "many": "بانتظارك: {count}",
+    "other": "بانتظارك: {count}"
+  },
+  "featuresReadWords": "ميزاتك وحالة كل منها",
+  "featuresSpecReadWords": "مواصفة إحدى الميزات"
+}

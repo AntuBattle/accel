@@ -199,6 +199,11 @@ Pour tout compte, elle nomme chaque modèle nouveau sur le tableau des modèles 
 Un compte connecté sur un autre de vos ordinateurs qui exécute du travail propose la même option sous le nom de cet ordinateur, et la vérification se fait sur cet ordinateur.
 Si l’Infinitary de cet ordinateur est plus ancien, l’option vous demande d’abord de mettre Infinitary à jour là-bas.
 
+Lorsque le nouveau modèle est une version plus récente d’un modèle que vous avez placé dans un niveau, une carte demande quoi faire, et rien ne change avant votre choix.
+**Remplacer** donne au nouveau modèle les mêmes niveaux, le même raisonnement et la même vitesse, et retire l’ancien.
+**Garder les deux** ajoute le nouveau modèle à côté de l’ancien, et **Ne pas l’utiliser** conserve vos niveaux tels quels.
+Si un autre de vos comptes ne propose que l’ancien modèle, l’ancien reste.
+
 ## Vitesse de l’équipage {#crew-speed}
 
 Les modèles Codex et Grok peuvent faire travailler votre équipage plus vite, pour un coût plus élevé.

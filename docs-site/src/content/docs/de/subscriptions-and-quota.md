@@ -199,6 +199,11 @@ Bei jedem Konto nennt sie jedes Modell, das auf der Modelltafel neu ist, und wo 
 Ein Konto, das auf einem anderen deiner Computer angemeldet ist, der Arbeit ausführt, bietet denselben Eintrag unter dem Namen dieses Computers an, und die Prüfung läuft auf diesem Computer.
 Ist Infinitary auf diesem Computer älter, sagt der Eintrag, dass du Infinitary dort zuerst aktualisieren sollst.
 
+Ist das neue Modell eine neuere Version eines Modells, das du in eine Stufe gelegt hast, fragt eine Karte, was geschehen soll, und nichts ändert sich, bevor du wählst.
+**Ersetzen** gibt dem neuen Modell dieselben Stufen, denselben Denkaufwand und dieselbe Geschwindigkeit und nimmt das ältere heraus.
+**Beide behalten** fügt das neue Modell neben dem älteren hinzu, und **Nicht verwenden** lässt deine Stufen, wie sie sind.
+Bietet ein anderes deiner Konten nur das ältere Modell an, bleibt das ältere.
+
 ## Crew-Tempo {#crew-speed}
 
 Codex- und Grok-Modelle können deine Crew gegen höhere Kosten schneller arbeiten lassen.

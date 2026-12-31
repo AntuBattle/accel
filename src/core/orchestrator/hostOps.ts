@@ -167,6 +167,13 @@ export class HostOps {
     this.eventScreen = turnOn;
   }
 
+  private newerModel: ((arg: string | undefined) => void) | undefined;
+
+  /** The newer-version card's choices (docs/model-lists.md, "A newer version"). */
+  setNewerModel(answer: (arg: string | undefined) => void): void {
+    this.newerModel = answer;
+  }
+
   /** App-raised offer cards record a no across restarts (`OfferAnswers`, INF-9313 part 2). */
   setDeclineOffer(decline: (arg: string | undefined) => void): void {
     this.declineOffer = decline;
@@ -342,6 +349,9 @@ export class HostOps {
         return {};
       case CHANGE_SETTING_OP:
         void this.settingPress?.start(effect.arg);
+        return {};
+      case "answer-newer-model":
+        this.newerModel?.(effect.arg);
         return {};
       case "answer-run-card":
         // Answered in `CardActions`, which holds the clicked card's offer.

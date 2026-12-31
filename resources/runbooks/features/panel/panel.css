@@ -1,0 +1,135 @@
+/* The Features panel (./panel.tsx) and its card (./cards/details.tsx;
+   docs/runbooks.md, "The Features panel"): the features by project, then one
+   feature's spec beside its tasks. */
+
+.fm-features-panel,
+.fm-features-card {
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+}
+
+.fm-features-panel-heading {
+  margin: 0;
+  padding: 6px 6px 2px;
+  color: var(--fg-3);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.fm-features-panel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fm-features-card-title {
+  margin: 0;
+  color: var(--fg-1);
+  font-size: var(--text-md);
+}
+
+.fm-features-card-state {
+  margin: 4px 0 12px;
+}
+
+/* One column in a narrow card or on a phone, the tasks first there so they
+   are not below a long spec. */
+.fm-features-card-columns {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  /* Reversed wrapping turns the cross axis over: its end is the top. */
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.fm-features-card-spec {
+  flex: 3 1 360px;
+  min-inline-size: 0;
+  /* Not a viewport unit: the card's frame takes its height from this content. */
+  max-block-size: 26rem;
+  overflow: auto;
+  overflow-wrap: break-word;
+  padding: 0 12px;
+  border: 1px solid var(--line-1);
+  border-radius: var(--radius-s);
+}
+
+.fm-features-card-spec h2 {
+  color: var(--fg-1);
+  font-size: var(--text-md);
+}
+
+.fm-features-card-spec :is(h3, h4, h5, h6) {
+  color: var(--fg-1);
+  font-size: var(--text-sm);
+}
+
+.fm-features-card-spec pre {
+  overflow: auto;
+  padding: 8px;
+  border-radius: var(--radius-s);
+  background: var(--bg-2);
+}
+
+.fm-features-card-spec code,
+.fm-features-card-path,
+.fm-features-card-key {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.fm-features-card-spec blockquote {
+  margin: 0;
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid var(--line-2);
+}
+
+.fm-features-card-path,
+.fm-features-card-key,
+.fm-features-card-said {
+  color: var(--fg-3);
+}
+
+.fm-features-card-tasks {
+  flex: 2 1 240px;
+  min-inline-size: 0;
+}
+
+.fm-features-card-tasks h3 {
+  margin: 0 0 4px;
+  color: var(--fg-3);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.fm-features-card-tasks ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fm-features-card-tasks button {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  inline-size: 100%;
+  margin: 0;
+  padding: 5px 6px;
+  border: none;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.fm-features-card-tasks button:hover {
+  background: var(--bg-3);
+}

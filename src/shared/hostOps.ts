@@ -42,7 +42,10 @@ import { TERMINAL_STEP_OP } from "./terminalStep.ts";
  * with `change-setting` (`arg` = `SettingPressArg` as JSON;
  * primitives/app-actions.md, "A card whose press changes the setting"). A rule's run card answers
  * its rows with `answer-run-card` (`arg` = `send` or `decline` and the
- * rule's id, joined by a colon; docs/automation.md, "A run's card"). `plan-queue`
+ * rule's id, joined by a colon; docs/automation.md, "A run's card"). The card
+ * asking whether a newer model takes an older one's levels answers with
+ * `answer-newer-model` (`arg` = the offering's key and the choice as JSON,
+ * `NewerModelAnswer`; docs/model-lists.md, "A newer version"). `plan-queue`
  * and `keep-delivery` are retired: a card saved by an earlier version may
  * still carry one, and it does nothing. An effect is
  * never declared to a body's frame, so only the captain's click on the
@@ -108,6 +111,7 @@ export const HOST_OPS = [
   "secrets-bring",
   CHANGE_SETTING_OP,
   "answer-run-card",
+  "answer-newer-model",
   // Run in Terminal on a step's card (`arg` = `TerminalStepPress` as JSON; docs/required-actions.md).
   TERMINAL_STEP_OP,
 ] as const;

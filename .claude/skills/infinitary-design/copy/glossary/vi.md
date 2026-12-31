@@ -117,6 +117,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | exclusive full screen (a game's display mode) | toàn màn hình độc quyền | As games name it in their display settings. |
 | exempt (from a host's rule set) | được miễn | The rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | mức dùng thêm | |
+| feature (a big change with its own spec) | tính năng | |
 | feed / activity | Hoạt động | |
 | feedback (/feedback, to Infinitary's maker) | phản hồi | "Gửi phản hồi". |
 | fetch (a server's list of models) | lấy danh sách | "Lấy từ máy chủ", "Đang lấy…". |
@@ -290,6 +291,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | sign-in | đăng nhập | "tài khoản đăng nhập GitHub của bạn", "đăng nhập {place} của ứng dụng". |
 | skills (an agent's) | kỹ năng | |
 | Something else (a card question's last option) | Điều khác | |
+| spec (the design document of a feature) | bản đặc tả | |
 | squash (the host's merge method) | squash | Kept as GitHub's method name. |
 | Stable, Alpha (the update channels) | Ổn định, Alpha | Quoted in a sentence, as in: trên kênh “Ổn định”. |
 | standing direction | chỉ dẫn cố định | As the card's "Có, và đặt làm chỉ dẫn cố định". |

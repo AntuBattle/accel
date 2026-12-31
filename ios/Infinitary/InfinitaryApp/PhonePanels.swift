@@ -263,8 +263,14 @@ import SwiftUI
             context.pointTask = PhoneMessageContext.PointTask(id: id, record: payload["op"].text == "record")
             return true
         case "card":
-            guard let id = payload["cardId"].text, session.openStack.contains(where: { $0.id == id }) else { return false }
-            context.showOnHome = id
+            guard let id = payload["cardId"].text else { return false }
+            if session.openStack.contains(where: { $0.id == id }) { context.showOnHome = id; return true }
+            // An answered card is read first, so Home finds it among the past cards.
+            guard payload["past"] == .bool(true) else { return false }
+            Task { [session, context] in
+                try? await session.readPast(id)
+                context.showOnHome = id
+            }
             return true
         default:
             return false

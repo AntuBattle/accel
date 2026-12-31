@@ -1,0 +1,21 @@
+{
+  "api": 1,
+  "title": "Features",
+  "placement": { "x": "right", "y": "bottom" },
+  "order": 14,
+  "size": "content",
+  "presence": { "code": true },
+  "reads": ["features.list", "features.spec", "tasks.board"],
+  "cards": {
+    "details": { "view": "details", "title": "Features", "width": "full" }
+  },
+  "header": [{ "id": "open", "icon": "open", "label": "Show your features", "emits": "details" }],
+  "commands": [
+    {
+      "id": "open",
+      "label": "Show your features",
+      "emits": "details",
+      "words": ["feature", "spec", "interview", "plan", "design"]
+    }
+  ]
+}

@@ -77,6 +77,7 @@ import { resetHandlers } from "./dispatcher/resetHandlers";
 import { signInActionHandlers } from "./dispatcher/signInActions";
 import { starHandlers } from "./dispatcher/starHandlers";
 import type { CoreEventSink } from "./events";
+import { featureSourcesOf, featureSpec, featuresView } from "./features/view";
 import { SignInRequiredError, signInRefusal } from "./forge";
 import {
   configureWithAccount,
@@ -558,6 +559,20 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:repos:batch-control": (repoId, control, wake?: boolean) =>
       services.batches.controlOrThrow(repoId, control, wake),
     "inf:batches:list": () => batchesViewOf(services),
+    "inf:features:list": () => featuresView(featureSourcesOf(services)),
+    "inf:features:spec": async (taskId) => {
+      const spec = await featureSpec(
+        {
+          ...featureSourcesOf(services),
+          repos: services.repos,
+          head: (repoDir) => services.workspace.projectFilesHead(repoDir, false),
+        },
+        taskId,
+      );
+      // i18n-exempt: a refusal the panel logs, never shown to a person
+      if (!spec) throw new Error(`No feature ${taskId}.`);
+      return spec;
+    },
     "inf:repos:configure": async (repoId, changes) => {
       if (changes.contributionDestination !== undefined) {
         const { contributionDestination, ...rest } = changes;

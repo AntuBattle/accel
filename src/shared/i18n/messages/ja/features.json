@@ -1,0 +1,30 @@
+{
+  "featuresPanelBuilding": "作成中 {total}件中{done}件",
+  "featuresPanelBuilt": "作成済み",
+  "featuresPanelCount": {
+    "plural": "count",
+    "other": "機能{count}件"
+  },
+  "featuresPanelEmpty": "機能はまだありません",
+  "featuresPanelGone": "この機能は一覧にありません。",
+  "featuresPanelInterview": "聞き取り",
+  "featuresPanelKept": "後で対応",
+  "featuresPanelNoSpec": "仕様書はまだありません。聞き取りが終わると作成されます。",
+  "featuresPanelNoTasks": "タスクはまだありません",
+  "featuresPanelOnCard": "仕様書ファイルはまだデフォルトブランチにありません。それまでは仕様書はカードにあります。",
+  "featuresPanelOpenSpecCard": "仕様書のカードを開く",
+  "featuresPanelSpec": "仕様書",
+  "featuresPanelSpecReady": "仕様書の準備完了",
+  "featuresPanelTaskDone": "完了",
+  "featuresPanelTaskOpen": "未完了",
+  "featuresPanelTasks": "タスク",
+  "featuresPanelTitle": "機能開発",
+  "featuresPanelTooLarge": "仕様書ファイルは長すぎてここに表示できません。",
+  "featuresPanelWaiting": "あなた待ち",
+  "featuresPanelWaitingCount": {
+    "plural": "count",
+    "other": "あなた待ち{count}件"
+  },
+  "featuresReadWords": "あなたの機能とその状態",
+  "featuresSpecReadWords": "機能の仕様書"
+}

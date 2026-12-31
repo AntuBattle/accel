@@ -1,4 +1,5 @@
 import { DECISION_CARDS_ENGLISH, decisionCardsFor } from "@shared/decisionCards";
+import { SPEC_PATH_REFUSAL, specPathSchema } from "@shared/features";
 import { fixedHoldWords } from "@shared/holds";
 import { said, saidLine } from "@shared/i18n/said";
 import { savedPick } from "@shared/modelSlots";
@@ -213,6 +214,9 @@ export function updateTaskFields(
         "internal_step can only change on open work that has not started.",
       );
     }
+    if (patch.specPath && !specPathSchema.safeParse(patch.specPath).success) {
+      throw new TaskGraphRefusal(SPEC_PATH_REFUSAL);
+    }
     const handOff = [patch.resultSchema, patch.branchFrom, patch.branch];
     if (handOff.some((field) => field !== undefined) && !unstarted) {
       throw new TaskGraphRefusal(
@@ -364,6 +368,15 @@ export function updateTaskFields(
         );
         changes.push(patch.internalStep ? "marked an internal step" : "internal step cleared");
       }
+    }
+    if (patch.specPath !== undefined && patch.specPath !== (record.shape?.spec_path ?? "")) {
+      update.shape = withShapeKey(
+        update.shape ?? record.shape,
+        "spec_path",
+        patch.specPath || undefined,
+      );
+      // i18n-exempt: served to the first mate's tool, never shown to a person
+      changes.push(patch.specPath ? `spec file ${patch.specPath}` : "spec file cleared");
     }
     if (patch.branchFrom !== undefined) {
       const branchFrom = patch.branchFrom.trim() || undefined;

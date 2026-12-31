@@ -1,0 +1,30 @@
+{
+  "featuresPanelBuilding": "만드는 중 {total}개 중 {done}개",
+  "featuresPanelBuilt": "만듦",
+  "featuresPanelCount": {
+    "plural": "count",
+    "other": "기능 {count}개"
+  },
+  "featuresPanelEmpty": "아직 기능이 없습니다",
+  "featuresPanelGone": "이 기능은 더 이상 목록에 없습니다.",
+  "featuresPanelInterview": "인터뷰",
+  "featuresPanelKept": "나중을 위해 보관",
+  "featuresPanelNoSpec": "아직 명세서가 없습니다. 인터뷰가 끝나면 작성됩니다.",
+  "featuresPanelNoTasks": "아직 작업이 없습니다",
+  "featuresPanelOnCard": "명세서 파일이 아직 기본 브랜치에 없습니다. 그때까지 명세서는 카드에 있습니다.",
+  "featuresPanelOpenSpecCard": "명세서 카드 열기",
+  "featuresPanelSpec": "명세서",
+  "featuresPanelSpecReady": "명세서 준비됨",
+  "featuresPanelTaskDone": "완료",
+  "featuresPanelTaskOpen": "미완료",
+  "featuresPanelTasks": "작업",
+  "featuresPanelTitle": "기능",
+  "featuresPanelTooLarge": "명세서 파일이 너무 길어 여기에 표시할 수 없습니다.",
+  "featuresPanelWaiting": "선장님을 기다림",
+  "featuresPanelWaitingCount": {
+    "plural": "count",
+    "other": "선장님을 기다리는 {count}개"
+  },
+  "featuresReadWords": "기능과 그 상태",
+  "featuresSpecReadWords": "기능의 명세서"
+}

@@ -199,6 +199,13 @@ export class HostCardStack {
     this.withdraw(id, reason);
   }
 
+  /** The host's own cards up under ids starting with `prefix`. */
+  hostCardsStarting(prefix: string): Card[] {
+    return [...this.cards.values()].filter(
+      (card) => card.author === "host" && card.id.startsWith(prefix),
+    );
+  }
+
   /**
    * The Firstmate's own quiet card (P4 extension): informational only,
    * since it holds no control that interrupts the turn. A later

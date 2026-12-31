@@ -121,6 +121,7 @@ export const BUILTIN_RUNBOOK_WORDS: Readonly<
  */
 export const BUILTIN_RUNBOOK_PANEL_TITLES: Readonly<Record<string, () => string>> = {
   "batches-panel": APP_PANEL_TITLE_WORDS["batches-panel"],
+  "features-panel": APP_PANEL_TITLE_WORDS["features-panel"],
 };
 
 type ShownRunbook = Pick<RunbookView, "id" | "name" | "description" | "source" | "panels">;
