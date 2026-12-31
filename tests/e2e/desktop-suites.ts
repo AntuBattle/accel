@@ -1,5 +1,6 @@
 // The serial lane stays explicit so that a newly added spec cannot join it by accident.
 export const DESKTOP_SUITES = [
+  "features-panel.spec.ts",
   "first-start-late-command.spec.ts",
   "herdr-terminal.spec.ts",
   "record-parts-tree.spec.ts",
@@ -76,6 +77,7 @@ export const DESKTOP_SUITES = [
   "card-question-send-keys.spec.ts",
   "card-search-keys.spec.ts",
   "card-sections-keys.spec.ts",
+  "card-send-answers.spec.ts",
   "card-sound.spec.ts",
   "card-stack-task-priority.spec.ts",
   "card-thread-place.spec.ts",
