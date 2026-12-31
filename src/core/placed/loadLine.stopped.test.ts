@@ -98,6 +98,9 @@ describe("a heavy-run line whose holds could not be kept (#1536)", () => {
     );
     expect((await journal(stateFile)).find((entry) => entry.event === "refuse")?.why).toBe(refusal);
 
+    // The refused claim asked the line to save again. That attempt ends before the folder takes a write again,
+    // or the reading below finds one still pending and starts no new one (seen under load).
+    await made.written();
     chmodSync(folder, 0o700);
     firstRunEnds(made);
     await made.written();
