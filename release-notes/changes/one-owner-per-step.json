@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "one-owner-per-step",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Approving an early card of a plan moves to the next step",
+      "body": "Saying “looks good, build it” on an interview or other card ahead of the plan now moves to the next step, and Critique is offered only on the plan card. “Just build it” or “skip the interview” still starts right away.",
+      "noPicture": "No view changes its look: an early card only leaves out the Critique button it wrongly offered.",
+      "noDocsSite": "The pages already say that just build it skips a feature interview, and that stays true.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

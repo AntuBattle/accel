@@ -924,7 +924,8 @@ Beside the wait, its `sort` job reads each push against the swept batch ("The sw
 
 ## The swept batch
 
-This project merges in batches of the person's own (`docs/forge.md`, "Batches of your own"), so a change merges only when it passed the alpha's whole check together with every change approved beside it, and the alpha needs no second run of it (INF-2430's plan, piece 3; INF-2952's plan, piece 3; INF-3759's plan, piece 3).
+This repository merges one pull request per change now: a task's branch, its own pull request into `main`, merged on the captain's click.
+The rest of this section is how a change merges where a project turns on batches of the person's own (`docs/forge.md`, "Batches of your own"), where a change merges only when it passed the alpha's whole check together with every change approved beside it, and the alpha needs no second run of it (INF-2430's plan, piece 3; INF-2952's plan, piece 3; INF-3759's plan, piece 3).
 A change is a task's pushed branch with no pull request of its own, and each push of that branch runs the change's own check ("A pushed branch").
 The captain's merge click on its merge card puts the approved version in line.
 The app at the captain's home combines the line into one branch, `infinitary-batch/<id>`, one commit per change, and opens it as one pull request with the captain's sign-in ("A batch pull request").

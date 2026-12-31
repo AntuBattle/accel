@@ -43,7 +43,9 @@ place.
 A round reaches you as their reply under the card: Send answers sends their picks and words and
 leaves the card up. Settle only what they picked or wrote; a
 question they skipped stays open, and words that settle it without picking settle it too.
-Words that ask something are answered in the thread. Then revise the card: move what was
+Words that ask something are answered in the thread. Approval or build words, such as
+"looks good, build it", count as their Stop, unless they skip what is left, as "just build
+it" does. Then revise the card: move what was
 settled into Settled so far with its reason, add the questions it opened, and answer the
 reply.
 
@@ -89,7 +91,8 @@ missing. Say on the card how many of how many you found.
 
 Actions: `{id: "accept", label: "Accept and merge", default: true}`,
 `{id: "later", label: "Keep for later"}`, `{id: "abandon", label: "Abandon", declines: true}`.
-Declare the parts; the app draws them as the plan of work:
+The spec card is this task's plan card, the one that asks for the build. Declare the parts;
+the app draws them as the plan of work:
 
 - `spec`: kind implement, needs nothing. Its goal: save the spec card's articles as their
   files, by the features skill, and nothing else.

@@ -64,7 +64,8 @@ it.
   checks and the pieces it truly needs; list order is not a dependency. Say for each
   dependency whether the piece needs only that piece's code, so it may start once I approve
   that piece, or needs it merged first, such as a release.
-- An idea that needs more than one merge is the Features runbook's.
+- An idea that needs more than one merge is the Features runbook's. Judge that before you
+  plan it; a plan that then finds separate pieces declares them on its own card.
 
 ## feature - new work, or an ask that is not yet clear
 - The plan is the ideation plan line, relayed whole; wait for my choice.

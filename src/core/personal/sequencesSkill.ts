@@ -112,7 +112,8 @@ it.
 
 ## ideation - choosing what to build
 - plan: ${PLAN_STEP}
-- An idea that needs more than one merge is the Features runbook's.
+- An idea that needs more than one merge is the Features runbook's. Judge that before you
+  plan it; a plan that then finds separate pieces declares them on its own card.
 - A phase a plan puts off, such as a later step at another place or time, is declared on the
   plan card as a part with later true, usually of kind plan, never only in the card's prose.
   Approval files it in Backlog under the parent, waiting for my Start, so the parent stays
