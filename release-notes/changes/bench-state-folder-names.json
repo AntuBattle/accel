@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "bench-state-folder-names",
+      "reason": "Benchmark tooling only: the attempt driver's guard names Infinitary's data folders again beside Accel's, and its test expects the folders Accel uses; no app behavior changes."
+    }
+  ]
+}
