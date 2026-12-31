@@ -199,8 +199,15 @@ export function panelPoint(panel: string, page: PointPage): PanelPoint {
       const waits = boardOnScreen()?.tasks.some(
         (task) => task.waitingCardId === id.data || task.minimizedCardId === id.data,
       );
-      if (!waits || !(await page.gate())) return false;
-      return useShellStore.getState().focusCard(id.data, since);
+      // A features panel also opens a spec card the captain already answered: it is no longer
+      // waiting, and stands alone on the stage to be read.
+      const past = !waits && page.reads.includes("features.spec");
+      if (!(waits || past) || !(await page.gate())) return false;
+      if (waits) return useShellStore.getState().focusCard(id.data, since);
+      return window.infinitary.cards.showPast(id.data).then(
+        () => true,
+        () => false,
+      );
     },
     aim: async (taskId) => {
       need("aim");

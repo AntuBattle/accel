@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { crewSpeedSchema } from "./crewSpeed";
+import { specPathSchema } from "./features";
 import { folderNoticedSchema, folderRefreshCauseSchema } from "./folderRefresh";
 import {
   type IntelligenceBucket,
@@ -295,6 +296,12 @@ export const workShapeSchema = z.object({
    */
   unsafe_data_reader: z.boolean().optional(),
   /**
+   * The repository path of the spec of the feature this parent task holds
+   * (docs/runbooks.md, "The Features panel"), set by the first mate; the
+   * panel reads that file alone and lists the task as a feature.
+   */
+  spec_path: specPathSchema.optional(),
+  /**
    * The shape this task's report must carry as its typed result (INF-799
    * piece 1): a JSON Schema object with an object at its root, declared by
    * the first mate when it plans or spawns the task. The host prints it in
@@ -554,6 +561,7 @@ export const CAPTAIN_OWNED_SHAPE_FIELDS = [
   "internal_step",
   "doer",
   "unsafe_data_reader",
+  "spec_path",
   "skipped_plan_because",
   "result_schema",
   "branch_from",

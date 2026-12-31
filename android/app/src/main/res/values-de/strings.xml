@@ -1516,6 +1516,8 @@
     <string name="commandPanelBatchesPanelStartNowWords">Bündel, starten, jetzt, früh, bilden</string>
     <string name="commandPanelBatchesPanelStop">Offenes Bündel stoppen</string>
     <string name="commandPanelBatchesPanelStopWords">Bündel, stoppen, schließen, abbrechen</string>
+    <string name="commandPanelFeaturesPanelOpen">Deine Funktionen anzeigen</string>
+    <string name="commandPanelFeaturesPanelOpenWords">Funktion, Spezifikation, Interview, Plan, Entwurf</string>
     <string name="commandPanelKnowledgeOpen">Wissen öffnen</string>
     <string name="commandPanelKnowledgeOpenWords">Begriffe, Erkenntnisse, Graph, gelernt, Belege, Vorgaben, Notizen</string>
     <string name="commandPanelNowBoard">Aufgabenboard öffnen</string>
@@ -2157,6 +2159,34 @@
     <string name="displayXvfbSaid">Xvfb meldete: %1$s</string>
     <string name="displayXvfbSilent">Xvfb hat sich beendet, ohne einen Grund zu nennen.</string>
     <string name="displayXvfbSlow">Xvfb startete noch, als Accel aufhörte, darauf zu warten.</string>
+    <string name="featuresPanelBuilding">Wird gebaut: %1$s von %2$s</string>
+    <string name="featuresPanelBuilt">Gebaut</string>
+    <plurals name="featuresPanelCount">
+        <item quantity="one">%1$s Funktion</item>
+        <item quantity="other">%1$s Funktionen</item>
+    </plurals>
+    <string name="featuresPanelEmpty">Noch keine Funktionen</string>
+    <string name="featuresPanelGone">Diese Funktion wird nicht mehr aufgeführt.</string>
+    <string name="featuresPanelInterview">Interview</string>
+    <string name="featuresPanelKept">Für später aufgehoben</string>
+    <string name="featuresPanelNoSpec">Noch keine Spezifikation. Sie wird geschrieben, wenn das Interview endet.</string>
+    <string name="featuresPanelNoTasks">Noch keine Aufgaben</string>
+    <string name="featuresPanelOnCard">Die Spezifikationsdatei ist noch nicht im Standardbranch. Bis dahin steht die Spezifikation auf ihrer Karte.</string>
+    <string name="featuresPanelOpenSpecCard">Spezifikationskarte öffnen</string>
+    <string name="featuresPanelSpec">Spezifikation</string>
+    <string name="featuresPanelSpecReady">Spezifikation fertig</string>
+    <string name="featuresPanelTaskDone">Erledigt</string>
+    <string name="featuresPanelTaskOpen">Nicht erledigt</string>
+    <string name="featuresPanelTasks">Aufgaben</string>
+    <string name="featuresPanelTitle">Funktionen</string>
+    <string name="featuresPanelTooLarge">Die Spezifikationsdatei ist zu lang, um sie hier anzuzeigen.</string>
+    <string name="featuresPanelWaiting">Wartet auf dich</string>
+    <plurals name="featuresPanelWaitingCount">
+        <item quantity="one">%1$s wartet auf dich</item>
+        <item quantity="other">%1$s warten auf dich</item>
+    </plurals>
+    <string name="featuresReadWords">deine Funktionen und ihren Stand</string>
+    <string name="featuresSpecReadWords">die Spezifikation einer Funktion</string>
     <string name="feedAddRefusedNowhere">„%1$s“ konnte nicht hinzugefügt werden: Die Richtlinie deiner Organisation erlaubt Leitfäden und Panels von nirgendwo.</string>
     <string name="feedAddRefusedSources">„%2$s“ konnte nicht hinzugefügt werden: Die Richtlinie deiner Organisation erlaubt Leitfäden und Panels nur von %1$s.</string>
     <string name="feedAddRefusedUnreadable">„%1$s“ konnte nicht hinzugefügt werden: Eine Quelle der Richtlinie deiner Organisation ließ sich nicht lesen, daher lässt sich kein Leitfaden und kein Panel von irgendwo hinzufügen.</string>
@@ -6980,6 +7010,7 @@
     <string name="settingsRunbookDeliveryName">Lieferurteil</string>
     <string name="settingsRunbookFeaturesDescription">Große Aufträge beginnen mit einem Interview, dann folgen eine Spezifikation, die du freigibst, und die nötigen Aufgaben.</string>
     <string name="settingsRunbookFeaturesName">Funktionen</string>
+    <string name="settingsRunbookFeaturesPanel">Funktionen</string>
     <string name="settingsRunbookFeedbackDescription">Macht aus /feedback ein Issue für den Hersteller von Accel, das du prüfst, bevor es veröffentlicht wird.</string>
     <string name="settingsRunbookFeedbackName">Feedback</string>
     <string name="settingsRunbookFormalVerificationDescription">Prüfe maschinell über viele Fälle jede Regel, die eine Änderung aufstellt und die in jedem Fall gelten muss. Experimentell.</string>

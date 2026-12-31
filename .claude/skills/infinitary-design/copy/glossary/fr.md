@@ -83,6 +83,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | evidence | éléments | "Éléments divergents", "Ouvrez ses éléments"; plain and countable. |
 | exclusive full screen (a game's display mode) | plein écran exclusif | As games name it in their display settings. |
 | extra usage (Claude's credits past the allowance) | utilisation supplémentaire | |
+| feature (a big change with its own spec) | fonctionnalité | |
 | feed / activity | Activité | |
 | feedback (/feedback, to Infinitary's maker) | avis | "Envoyer un avis"; the card's button is "Envoyer l’avis". |
 | fetch (a server's list of models) | récupérer | "Récupérer depuis le serveur", "Récupération…". |
@@ -200,6 +201,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | Settings | Réglages | As macOS French says it; macOS's own "System Settings" is "Réglages Système". |
 | sign in / sign in again | se connecter / se reconnecter | |
 | sign-in | connexion | "votre connexion GitHub", "la connexion {place} de l’app". |
+| spec (the design document of a feature) | spécification | |
 | spending budget (a pay-per-use account's own amount per day, week or month) | budget de dépenses | "Budget" alone on the button, the row and the task's facts; the crew "répartit son travail" (paces) according to it. |
 | standing reply (your words kept on a task, which pass its holds) | réponse permanente | Feminine. |
 | start | démarrer | "Démarrée", "Démarrer un nouveau projet". |

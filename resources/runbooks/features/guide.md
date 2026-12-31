@@ -8,11 +8,13 @@ build it" skips it.
 ## Open it
 
 1. File the parent with create_task, left on request: its title names the feature and its
-   goal describes the end state, as it will look once reached. It never gets a crewmate.
+   goal describes the end state, as it will look once reached. It never gets a crewmate. Set its
+   spec_path to where the spec file will live: docs/specs/<name>.md, or the folder and name style
+   the project already keeps such files in. The Features panel lists it by that.
 2. Spawn one child under it, kind plan with the read-only constraint, as the interview. It is
    not an internal step. Its
    goal carries the captain's words whole. Put in its constraints: read the features skill before
-   the first card; commit nothing.
+   the first card; commit nothing; name that spec_path.
 3. Interview and spec are that one task's cards. Do not ask the captain about the feature
    yourself, and do not steer rounds: their replies reach the interview.
 

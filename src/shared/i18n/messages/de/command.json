@@ -163,6 +163,8 @@
   "commandPanelBatchesPanelStartNowWords": "Bündel, starten, jetzt, früh, bilden",
   "commandPanelBatchesPanelStop": "Offenes Bündel stoppen",
   "commandPanelBatchesPanelStopWords": "Bündel, stoppen, schließen, abbrechen",
+  "commandPanelFeaturesPanelOpen": "Deine Funktionen anzeigen",
+  "commandPanelFeaturesPanelOpenWords": "Funktion, Spezifikation, Interview, Plan, Entwurf",
   "commandPanelKnowledgeOpen": "Wissen öffnen",
   "commandPanelKnowledgeOpenWords": "Begriffe, Erkenntnisse, Graph, gelernt, Belege, Vorgaben, Notizen",
   "commandPanelNowBoard": "Aufgabenboard öffnen",

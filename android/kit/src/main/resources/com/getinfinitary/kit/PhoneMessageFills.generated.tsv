@@ -1320,6 +1320,8 @@ commandPanelBatchesPanelStartNow
 commandPanelBatchesPanelStartNowWords		
 commandPanelBatchesPanelStop		
 commandPanelBatchesPanelStopWords		
+commandPanelFeaturesPanelOpen		
+commandPanelFeaturesPanelOpenWords		
 commandPanelKnowledgeOpen		
 commandPanelKnowledgeOpenWords		
 commandPanelNowBoard		
@@ -1928,6 +1930,28 @@ displayXvfbFix
 displayXvfbSaid	said	
 displayXvfbSilent		
 displayXvfbSlow		
+featuresPanelBuilding	done,total	
+featuresPanelBuilt		
+featuresPanelCount	count	count
+featuresPanelEmpty		
+featuresPanelGone		
+featuresPanelInterview		
+featuresPanelKept		
+featuresPanelNoSpec		
+featuresPanelNoTasks		
+featuresPanelOnCard		
+featuresPanelOpenSpecCard		
+featuresPanelSpec		
+featuresPanelSpecReady		
+featuresPanelTaskDone		
+featuresPanelTaskOpen		
+featuresPanelTasks		
+featuresPanelTitle		
+featuresPanelTooLarge		
+featuresPanelWaiting		
+featuresPanelWaitingCount	count	count
+featuresReadWords		
+featuresSpecReadWords		
 feedAddRefusedNowhere	title	
 feedAddRefusedSources	entries,title	
 feedAddRefusedUnreadable	title	
@@ -6295,6 +6319,7 @@ settingsRunbookDeliveryDescription
 settingsRunbookDeliveryName		
 settingsRunbookFeaturesDescription		
 settingsRunbookFeaturesName		
+settingsRunbookFeaturesPanel		
 settingsRunbookFeedbackDescription		
 settingsRunbookFeedbackName		
 settingsRunbookFormalVerificationDescription		

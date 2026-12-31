@@ -240,7 +240,8 @@ async function onPointAction(id: string, value: unknown): Promise<unknown> {
       return native({ type: "point", op: id === "point.openTask" ? "task" : "record", taskId: arg.taskId });
     case "point.showCard":
       if (typeof arg?.cardId !== "string" || !pressed()) return false;
-      return native({ type: "point", op: "card", cardId: arg.cardId });
+      // `past` lets a features panel open its spec card once answered, as the desktop's does.
+      return native({ type: "point", op: "card", cardId: arg.cardId, past: input.panel.reads.includes("features.spec") });
     case "point.peekTask":
     case PANEL_LINE_PEEK_ACTION:
       return undefined;

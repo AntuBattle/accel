@@ -11,6 +11,7 @@ import {
 } from "../cards";
 import { conversationPageRequestSchema, conversationPageSchema } from "../conversation";
 import { crewSendResultSchema } from "../crewTranscript";
+import { featureSpecSchema, featuresViewSchema } from "../features";
 import { lastTurnSchema } from "../lastTurn";
 import { slotSchema } from "../modelSlots";
 import { switchOptionsSchema } from "../modelSwitch";
@@ -421,6 +422,22 @@ export const talkChannels = {
     reach: "views",
     request: z.tuple([]),
     response: batchesViewSchema,
+  },
+  // The Features panel's reads (docs/runbooks.md, "The Features panel"): every
+  // feature with its state, and one feature's spec.
+  "inf:features:list": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: featuresViewSchema,
+  },
+  "inf:features:spec": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(64)]),
+    response: featureSpecSchema,
   },
   // Where new projects go (Settings -> Projects): the folder clone and init
   // create their directories in. Null puts it back to the app's own fleet

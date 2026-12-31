@@ -163,6 +163,8 @@
   "commandPanelBatchesPanelStartNowWords": "batch, start, now, early, form",
   "commandPanelBatchesPanelStop": "Stop the open batch",
   "commandPanelBatchesPanelStopWords": "batch, stop, close, cancel",
+  "commandPanelFeaturesPanelOpen": "Show your features",
+  "commandPanelFeaturesPanelOpenWords": "feature, spec, interview, plan, design",
   "commandPanelKnowledgeOpen": "Open Knowledge",
   "commandPanelKnowledgeOpenWords": "concepts, findings, graph, learned, evidence, directions, notes",
   "commandPanelNowBoard": "Open task board",

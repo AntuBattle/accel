@@ -9,7 +9,7 @@ source:
   "#a-plan-before-building":
     "5e49c9f051684600"
   "#a-big-feature":
-    "b864ab7dc685cd26"
+    "80cd34754eaf0393"
   "#research":
     "906ba319089d713f"
   "#a-schedule":
@@ -77,6 +77,7 @@ Demandez quelque chose qui exige plus d’une fusion, par exemple « ajoute une 
 Un équipier vous interroge sur une seule carte, une série de questions à la fois, chacune avec sa réponse recommandée. Il cherche lui-même les faits.
 Appuyez sur Ctrl+Entrée (⌘↵ sur Mac) sur une question pour envoyer la série, ou choisissez **Stop and write the spec** à tout moment.
 La carte suivante est la spécification. **Accept and merge** l’enregistre dans votre dépôt, fusionne ce fichier et crée les tâches dans l’ordre affiché. **Keep for later** n’écrit rien dans votre dépôt.
+Le panneau **Fonctionnalités** liste chaque fonctionnalité et son avancement : **Entretien**, **Spécification prête**, **Construction** n sur m, **Construite** ou **Gardée pour plus tard**, et signale celles qui vous attendent. Appuyez sur l’une d’elles pour lire sa spécification à côté de ses tâches.
 Dites « interroge-moi » pour commencer ainsi quelle que soit la demande, ou « construis-le directement » pour l’éviter.
 
 ## Une recherche {#research}

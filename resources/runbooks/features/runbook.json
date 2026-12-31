@@ -4,5 +4,6 @@
   "description": "Big asks start with an interview, then a spec you approve and the tasks it needs.",
   "firstmate": "guide.md",
   "firstmateWhen": "before you plan or file an ask that needs more than one merge, or when the captain asks to be interviewed.",
-  "skills": "skills"
+  "skills": "skills",
+  "panels": ["panel"]
 }

@@ -104,6 +104,7 @@ export const BUILTIN_RUNBOOK_WORDS: Readonly<
 /** A built-in runbook's panels' titles in the app's words, by panel id; a panel's manifest keeps its English. */
 export const BUILTIN_RUNBOOK_PANEL_TITLES: Readonly<Record<string, () => string>> = {
   "batches-panel": m.settingsRunbookBatchesPanel,
+  "features-panel": m.settingsRunbookFeaturesPanel,
 };
 
 type ShownRunbook = Pick<RunbookView, "id" | "name" | "description" | "source" | "panels">;

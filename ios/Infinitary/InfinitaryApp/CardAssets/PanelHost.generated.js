@@ -46904,6 +46904,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `batch, stop, close, cancel`;
   }
+  function commandPanelFeaturesPanelOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض ميزاتك`;
+      case "de":
+        return `Deine Funktionen anzeigen`;
+      case "es":
+        return `Mostrar tus funciones`;
+      case "fr":
+        return `Afficher vos fonctionnalités`;
+      case "ja":
+        return `機能を表示`;
+      case "ko":
+        return `기능 보기`;
+      case "pt-BR":
+        return `Mostrar suas funcionalidades`;
+      case "ru":
+        return `Показать ваши функции`;
+      case "vi":
+        return `Hiện các tính năng của bạn`;
+      case "zh-Hans":
+        return `显示你的功能`;
+      case "zh-Hant":
+        return `顯示你的功能`;
+      case "en-XA":
+        return `[Šĥöŵ ýöûŕ ƒéáţûŕéš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Show your features‬`;
+    }
+    return `Show your features`;
+  }
+  function commandPanelFeaturesPanelOpenWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ميزة, مواصفة, مقابلة, خطة, تصميم`;
+      case "de":
+        return `Funktion, Spezifikation, Interview, Plan, Entwurf`;
+      case "es":
+        return `función, especificación, entrevista, plan, diseño`;
+      case "fr":
+        return `fonctionnalité, spécification, entretien, plan, conception`;
+      case "ja":
+        return `機能, 仕様書, 聞き取り, 計画, 設計`;
+      case "ko":
+        return `기능, 명세서, 인터뷰, 계획, 설계`;
+      case "pt-BR":
+        return `funcionalidade, especificação, entrevista, plano, design`;
+      case "ru":
+        return `функция, спецификация, интервью, план, дизайн`;
+      case "vi":
+        return `tính năng, đặc tả, phỏng vấn, kế hoạch, thiết kế`;
+      case "zh-Hans":
+        return `功能, 规格说明, 访谈, 计划, 设计`;
+      case "zh-Hant":
+        return `功能, 規格書, 訪談, 計畫, 設計`;
+      case "en-XA":
+        return `[ƒéáţûŕé, šþéç, îñţéŕṽîéŵ, þļáñ, ðéšîĝñ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮feature, spec, interview, plan, design‬`;
+    }
+    return `feature, spec, interview, plan, design`;
+  }
   function commandPanelKnowledgeOpen() {
     switch (currentLanguage()) {
       case "ar":
@@ -66932,6 +66994,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Xvfb was still starting when Accel stopped waiting for it.‬`;
     }
     return `Xvfb was still starting when Accel stopped waiting for it.`;
+  }
+  function featuresReadWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ميزاتك وحالة كل منها`;
+      case "de":
+        return `deine Funktionen und ihren Stand`;
+      case "es":
+        return `tus funciones y su estado`;
+      case "fr":
+        return `vos fonctionnalités et leur état`;
+      case "ja":
+        return `あなたの機能とその状態`;
+      case "ko":
+        return `기능과 그 상태`;
+      case "pt-BR":
+        return `suas funcionalidades e o estado delas`;
+      case "ru":
+        return `ваши функции и их состояние`;
+      case "vi":
+        return `các tính năng của bạn và trạng thái của chúng`;
+      case "zh-Hans":
+        return `你的功能及其状态`;
+      case "zh-Hant":
+        return `你的功能及其狀態`;
+      case "en-XA":
+        return `[ýöûŕ ƒéáţûŕéš áñð ţĥéîŕ šţáţé ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮your features and their state‬`;
+    }
+    return `your features and their state`;
+  }
+  function featuresSpecReadWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مواصفة إحدى الميزات`;
+      case "de":
+        return `die Spezifikation einer Funktion`;
+      case "es":
+        return `la especificación de una función`;
+      case "fr":
+        return `la spécification d’une fonctionnalité`;
+      case "ja":
+        return `機能の仕様書`;
+      case "ko":
+        return `기능의 명세서`;
+      case "pt-BR":
+        return `a especificação de uma funcionalidade`;
+      case "ru":
+        return `спецификацию функции`;
+      case "vi":
+        return `bản đặc tả của một tính năng`;
+      case "zh-Hans":
+        return `某项功能的规格说明`;
+      case "zh-Hant":
+        return `某項功能的規格書`;
+      case "en-XA":
+        return `[ţĥé šþéç öƒ á ƒéáţûŕé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮the spec of a feature‬`;
+    }
+    return `the spec of a feature`;
   }
   function feedAddRefusedNowhere(input2) {
     const title = input2.title;
@@ -175126,6 +175250,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Features`;
   }
+  function settingsRunbookFeaturesPanel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الميزات`;
+      case "de":
+        return `Funktionen`;
+      case "es":
+        return `Funciones`;
+      case "fr":
+        return `Fonctionnalités`;
+      case "ja":
+        return `機能開発`;
+      case "ko":
+        return `기능`;
+      case "pt-BR":
+        return `Funcionalidades`;
+      case "ru":
+        return `Функции`;
+      case "vi":
+        return `Tính năng`;
+      case "zh-Hans":
+        return `功能开发`;
+      case "zh-Hant":
+        return `功能開發`;
+      case "en-XA":
+        return `[Ƒéáţûŕéš ~~~]`;
+      case "ar-XB":
+        return `‮Features‬`;
+    }
+    return `Features`;
+  }
   function settingsRunbookFeedbackDescription() {
     switch (currentLanguage()) {
       case "ar":
@@ -223903,6 +224058,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandPanelBatchesPanelStartNowWords,
     commandPanelBatchesPanelStop,
     commandPanelBatchesPanelStopWords,
+    commandPanelFeaturesPanelOpen,
+    commandPanelFeaturesPanelOpenWords,
     commandPanelKnowledgeOpen,
     commandPanelKnowledgeOpenWords,
     commandPanelNowBoard,
@@ -224511,6 +224668,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     displayXvfbSaid,
     displayXvfbSilent,
     displayXvfbSlow,
+    featuresReadWords,
+    featuresSpecReadWords,
     feedAddRefusedNowhere,
     feedAddRefusedSources,
     feedAddRefusedUnreadable,
@@ -227711,6 +227870,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsRunbookDeliveryName,
     settingsRunbookFeaturesDescription,
     settingsRunbookFeaturesName,
+    settingsRunbookFeaturesPanel,
     settingsRunbookFeedbackDescription,
     settingsRunbookFeedbackName,
     settingsRunbookFormalVerificationDescription,
@@ -230322,6 +230482,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandPanelBatchesPanelStartNowWords": [],
     "commandPanelBatchesPanelStop": [],
     "commandPanelBatchesPanelStopWords": [],
+    "commandPanelFeaturesPanelOpen": [],
+    "commandPanelFeaturesPanelOpenWords": [],
     "commandPanelKnowledgeOpen": [],
     "commandPanelKnowledgeOpenWords": [],
     "commandPanelNowBoard": [],
@@ -230930,6 +231092,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "displayXvfbSaid": ["said"],
     "displayXvfbSilent": [],
     "displayXvfbSlow": [],
+    "featuresReadWords": [],
+    "featuresSpecReadWords": [],
     "feedAddRefusedNowhere": ["title"],
     "feedAddRefusedSources": ["entries", "title"],
     "feedAddRefusedUnreadable": ["title"],
@@ -234130,6 +234294,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsRunbookDeliveryName": [],
     "settingsRunbookFeaturesDescription": [],
     "settingsRunbookFeaturesName": [],
+    "settingsRunbookFeaturesPanel": [],
     "settingsRunbookFeedbackDescription": [],
     "settingsRunbookFeedbackName": [],
     "settingsRunbookFormalVerificationDescription": [],
@@ -237522,6 +237687,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "automation.list",
     "automation.kept",
     "batches.list",
+    "features.list",
+    "features.spec",
     "knowledge.collections",
     "knowledge.graph",
     "knowledge.concepts",
@@ -244784,7 +244951,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     "automation",
     "knowledge",
     "now",
-    "batches-panel"
+    "batches-panel",
+    "features-panel"
   ];
   function frameLibUrl(file, host = FRAME_LIB_HOST) {
     return `${APP_FRAME_SCHEME}://${host}/${file}`;
@@ -250333,7 +250501,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** The model a refusal for usage credits held, where the plan's allowance did not (`docs/quota.md`, "A hold on one model"). */
     model: string().min(1).optional()
   });
-  const taskStatusSchema$1 = _enum(["completed", "cancelled", "failed"]);
+  const taskStatusSchema$2 = _enum(["completed", "cancelled", "failed"]);
   const feedRunSchema = object({ id: string(), withdrawn: boolean().optional() });
   const turnFailedSchema = object({
     type: literal("turn_failed"),
@@ -250432,7 +250600,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     object({
       type: literal("task_finished"),
       taskId: string(),
-      status: taskStatusSchema$1,
+      status: taskStatusSchema$2,
       error: string().optional(),
       title: string().optional()
     }),
@@ -251777,6 +251945,45 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** How many offered models sat at no level; absent on a decision saved before INF-11730. */
     unplaced: number().int().nonnegative().optional()
   });
+  const SPEC_PATH_REFUSAL = (
+    // i18n-exempt: served to the first mate's tool, never shown to a person
+    "spec_path is a Markdown file's path from the repository's root, with forward slashes, such as docs/specs/login.md."
+  );
+  const specPathSchema = string().min(1).max(300).refine(
+    (path) => path.endsWith(".md") && // A leading colon is git's pathspec magic.
+    !path.startsWith(":") && // biome-ignore lint/suspicious/noControlCharactersInRegex: a path with control characters is no file name
+    !/[\\\u0000-\u001f]/.test(path) && path.split("/").every((part) => part !== "" && part !== "." && part !== ".."),
+    { message: SPEC_PATH_REFUSAL }
+  );
+  const FEATURE_STATES = ["interview", "spec_ready", "building", "built", "kept"];
+  const taskStatusSchema$1 = _enum(["open", "active", "done", "dropped"]);
+  const featureTaskSchema = object({
+    id: string(),
+    key: string(),
+    title: string(),
+    status: taskStatusSchema$1
+  });
+  const featureViewSchema = object({
+    /** The parent task's id. */
+    id: string(),
+    key: string(),
+    title: string(),
+    projectId: string(),
+    path: string(),
+    state: _enum(FEATURE_STATES),
+    /** Parts done and filed, while `state` is building. */
+    done: number().int().nonnegative().optional(),
+    total: number().int().nonnegative().optional(),
+    /** Every task under the feature that was not dropped, oldest first. */
+    tasks: array(featureTaskSchema)
+  });
+  object({ features: array(featureViewSchema) });
+  discriminatedUnion("source", [
+    object({ source: literal("file"), path: string(), text: string() }),
+    object({ source: literal("card"), path: string(), cardId: string() }),
+    object({ source: literal("large"), path: string() }),
+    object({ source: literal("none"), path: string() })
+  ]);
   const folderRefreshCauseSchema = _enum([
     "missing",
     "no-origin",
@@ -252032,6 +252239,12 @@ ${FRAME_KEYBOARD_SCRIPT}
      * not an answer, and the task runs only on the computer keeping the record.
      */
     unsafe_data_reader: boolean().optional(),
+    /**
+     * The repository path of the spec of the feature this parent task holds
+     * (docs/runbooks.md, "The Features panel"), set by the first mate; the
+     * panel reads that file alone and lists the task as a feature.
+     */
+    spec_path: specPathSchema.optional(),
     /**
      * The shape this task's report must carry as its typed result (INF-799
      * piece 1): a JSON Schema object with an object at its root, declared by
@@ -255175,6 +255388,35 @@ ${FRAME_KEYBOARD_SCRIPT}
       },
       // i18n-exempt: served only to the first mate, as the read's description (src/core/pi/appReads.ts).
       description: "Each project on batched pull requests: the approved changes in line, the open batch with its checks, the changes left out and the batches that ended in the last day."
+    }),
+    // The Features panel (docs/runbooks.md, "The Features panel"): a state
+    // follows the tasks and cards it is read from, so any change to either
+    // re-reads it, and a merged spec file arrives with a fetch no event tells.
+    "features.list": entry({
+      channel: "inf:features:list",
+      args: noArgs,
+      toRequest: () => [],
+      invalidate: {
+        pushes: ["inf:tasks", "inf:tasks:delta", "inf:cards"],
+        events: (event) => event.type === "task_changed",
+        pollMs: 6e4,
+        sameValue: (current, next) => JSON.stringify(current) === JSON.stringify(next)
+      },
+      // i18n-exempt: served only to the first mate, as the read's description (src/core/pi/appReads.ts).
+      description: "Each feature with a spec file: its state and the tasks under it."
+    }),
+    "features.spec": entry({
+      channel: "inf:features:spec",
+      args: taskArgs,
+      toRequest: (args) => [args.id],
+      invalidate: {
+        pushes: ["inf:cards"],
+        events: (event, args) => event.type === "task_changed" && event.taskId === args.id || event.type === "repo_configured",
+        pollMs: 6e4,
+        sameValue: (current, next) => JSON.stringify(current) === JSON.stringify(next)
+      },
+      // i18n-exempt: served only to the first mate, as the read's description (src/core/pi/appReads.ts).
+      description: "One feature's spec: its file on the default branch, or the card holding it."
     }),
     // A delivery is handled when a Firstmate turn ends, which no feed line says.
     "automation.history": entry({
@@ -258346,7 +258588,7 @@ svg { ${pinned} }
         return native({ type: "point", op: id2 === "point.openTask" ? "task" : "record", taskId: arg.taskId });
       case "point.showCard":
         if (typeof arg?.cardId !== "string" || !pressed()) return false;
-        return native({ type: "point", op: "card", cardId: arg.cardId });
+        return native({ type: "point", op: "card", cardId: arg.cardId, past: input.panel.reads.includes("features.spec") });
       case "point.peekTask":
       case PANEL_LINE_PEEK_ACTION:
         return void 0;

@@ -163,6 +163,8 @@
   "commandPanelBatchesPanelStartNowWords": "lot, démarrer, maintenant, tôt, former",
   "commandPanelBatchesPanelStop": "Arrêter le lot ouvert",
   "commandPanelBatchesPanelStopWords": "lot, arrêter, fermer, annuler",
+  "commandPanelFeaturesPanelOpen": "Afficher vos fonctionnalités",
+  "commandPanelFeaturesPanelOpenWords": "fonctionnalité, spécification, entretien, plan, conception",
   "commandPanelKnowledgeOpen": "Ouvrir Connaissances",
   "commandPanelKnowledgeOpenWords": "concepts, constats, graphe, appris, éléments, consignes, notes",
   "commandPanelNowBoard": "Ouvrir le tableau des tâches",

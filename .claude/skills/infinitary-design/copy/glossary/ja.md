@@ -90,6 +90,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | evidence / source | 根拠 / 出典 | A finding's support and what it cites. |
 | exclusive full screen (a game's display mode) | 排他的フルスクリーン | As games name it in their display settings. |
 | extra usage (Claude's credits past the allowance) | 追加使用量 | |
+| feature (a big change with its own spec) | 機能 | |
 | feed / activity | アクティビティ | The pane's name. |
 | feedback (/feedback, to Infinitary's maker) | フィードバック | 「フィードバックを送信」. |
 | file (to the backlog) | バックログに登録 | 登録 for filing; a task that starts now is 開始, never 登録. |
@@ -209,6 +210,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Set by your organization | 組織による設定 | Settings → General's heading on a managed computer. |
 | Settings | 設定 | macOS Japanese. |
 | sign-in / sign in | サインイン / サインインする | Apple and GitHub Japanese use サインイン; never トークン or 認証情報. |
+| spec (the design document of a feature) | 仕様書 | |
 | spending budget (a pay-per-use account's own amount per day, week or month) | 支出予算 | 「予算」 alone on the button, the row and the task's facts; the crew paces its work to it (作業ペースを配分). |
 | standing reply (your words kept on a task, which pass its holds) | 有効な返信 | |
 | start | 開始 | Standard. |

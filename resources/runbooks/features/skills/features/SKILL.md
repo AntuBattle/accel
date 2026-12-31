@@ -58,9 +58,8 @@ decision they did not give you.
 
 ### The spec
 
-`parts/spec.html` is the template. The spec lives in the repository's `docs/specs/<name>.md`;
-a project that already keeps such files (`docs/prd/`, `PRDs/`) keeps its own folder and name
-style. Write it in the repository's language, for anyone who can read the repository: no
+`parts/spec.html` is the template. The spec lives at the path your brief names, which the
+parent task holds as spec_path; write its file there and nowhere else. Write it in the repository's language, for anyone who can read the repository: no
 task keys, no private details, no secrets.
 
 - **Status**: Accepted, with today's date.

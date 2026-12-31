@@ -1,6 +1,9 @@
 import batchesManifest from "../../resources/runbooks/batches/panel/manifest.json" with {
   type: "json",
 };
+import featuresManifest from "../../resources/runbooks/features/panel/manifest.json" with {
+  type: "json",
+};
 import activityManifest from "../panels/activity/manifest.json" with { type: "json" };
 import automationManifest from "../panels/automation/manifest.json" with { type: "json" };
 import knowledgeManifest from "../panels/knowledge/manifest.json" with { type: "json" };
@@ -114,6 +117,12 @@ export const APP_PANEL_FOLDERS: readonly AppPanelFolder[] = [
     manifest: personalManifestSchema.parse(batchesManifest),
     views: ["details"],
     gate: runbookGate("batches"),
+  },
+  {
+    id: "features-panel",
+    manifest: personalManifestSchema.parse(featuresManifest),
+    views: ["details"],
+    gate: runbookGate("features"),
   },
 ];
 

@@ -1890,6 +1890,7 @@
   "settingsRunbookDeliveryName": "Criterio de entrega",
   "settingsRunbookFeaturesDescription": "Los encargos grandes empiezan con una entrevista; después vienen una especificación que apruebas y las tareas que necesita.",
   "settingsRunbookFeaturesName": "Funciones",
+  "settingsRunbookFeaturesPanel": "Funciones",
   "settingsRunbookFeedbackDescription": "Convierte /feedback en una incidencia para quien hace Accel, que revisas antes de que se publique.",
   "settingsRunbookFeedbackName": "Comentarios",
   "settingsRunbookFormalVerificationDescription": "Comprueba a máquina, en muchos casos, cada regla que crea un cambio y que debe cumplirse en todos los casos. Experimental.",

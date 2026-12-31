@@ -80,6 +80,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | End access (on a secret's row) | Encerrar acesso | Ends what Allow for this task allowed. |
 | exclusive full screen (a game's display mode) | tela cheia exclusiva | As games name it in their display settings. |
 | extra usage (Claude's credits past the allowance) | uso extra | |
+| feature (a big change with its own spec) | funcionalidade | |
 | feed / activity | Atividade | |
 | feedback (/feedback, to Infinitary's maker) | feedback | Masculine: "Enviar feedback", "o feedback". |
 | fetch (a server's list of models) | buscar | "Buscar no servidor", "Buscando…". |
@@ -200,6 +201,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | session (avoided in sentences) | conversa | "sessão" survives only as the crewmate's log name and a search word. |
 | Settings | Ajustes | Follows Apple's Brazilian Portuguese; macOS's own is "Ajustes do Sistema". |
 | sign-in / sign in | login, fazer login | "seu login do GitHub", "faça login de novo". |
+| spec (the design document of a feature) | especificação | |
 | standing reply (your words kept on a task, which pass its holds) | resposta permanente | Feminine. |
 | start | iniciar, começar | |
 | starter | ponto de partida | |

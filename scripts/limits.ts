@@ -55,6 +55,12 @@ const physical = (way: string): LimitEntry => ({ rests: "physical limit", way })
 
 /** Each limit that rests on a fact, consent or a physical limit, by file, with its way out. */
 export const LIMITS: Record<string, Record<string, LimitEntry>> = {
+  // A feature's spec crosses one panel read whole and is drawn in one frame.
+  "src/shared/features.ts": {
+    SPEC_MAX_BYTES: physical(
+      "a spec file past 256 KiB is not drawn and the panel says so with its path; the person reads it in the repository or splits it",
+    ),
+  },
   // The Herdr terminal card and its panes (docs/herdr.md): a line a pane sends
   // and the words a pane prints stay inside one request and one screen row's reading.
   "src/core/herdr/transcriptText.ts": {

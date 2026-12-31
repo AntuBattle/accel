@@ -90,6 +90,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | evidence | الأدلة | "أدلة متعارضة" for differing evidence. |
 | exclusive full screen (a game's display mode) | ملء الشاشة الحصري | As games name it in their display settings. |
 | extra usage (Claude's credits past the allowance) | الاستخدام الإضافي | |
+| feature (a big change with its own spec) | ميزة | |
 | feed / activity | النشاط | |
 | feedback (/feedback, to Infinitary's maker) | ملاحظات | Plural, as in "إرسال ملاحظات"; the card's button is "تقديم الملاحظات". |
 | file (to the backlog) | إدراج | Used only for the backlog, never for a task that starts now. |
@@ -218,6 +219,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | Set by your organization (Settings → General) | مضبوط من مؤسستك |  |
 | Settings | الإعدادات | |
 | sign-in / sign in | تسجيل الدخول / سجّل الدخول | The usual Arabic interface words. |
+| spec (the design document of a feature) | مواصفة | |
 | spending budget (a pay-per-use account's own amount per day, week or month) | ميزانية الإنفاق | "الميزانية" alone on the button, the row and the task's facts; the crew "يوزّع عمله" (paces) on it. |
 | standing direction | توجيه دائم | Plural "توجيهات دائمة". |
 | standing reply (your words kept on a task, which pass its holds) | الرد القائم | |

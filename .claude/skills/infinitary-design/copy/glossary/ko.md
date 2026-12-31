@@ -84,6 +84,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | evidence | 근거 | "Differing evidence" is 엇갈리는 근거 |
 | exclusive full screen (a game's display mode) | 독점 전체 화면 | As games name it in their display settings. |
 | extra usage (Claude's credits past the allowance) | 추가 사용량 | |
+| feature (a big change with its own spec) | 기능 | |
 | feed / activity | 활동 | |
 | feedback (/feedback, to Infinitary's maker) | 피드백 | "피드백 보내기"; the card's button is "피드백 제출". |
 | file (to the backlog) | 백로그에 등록 | "Why it was filed" is 등록한 이유 |
@@ -210,6 +211,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Set by your organization | 조직에서 설정함 | Settings → General's heading on a managed computer. |
 | Settings | 설정 | |
 | sign-in / sign in | 로그인 / 로그인하다 | Korean software uses 로그인 for both the noun and the verb |
+| spec (the design document of a feature) | 명세서 | |
 | standing reply (your words kept on a task, which pass its holds) | 유효한 답장 | |
 | start | 시작 | |
 | starter | 시작 문구 | |

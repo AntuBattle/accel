@@ -1998,6 +1998,7 @@
   "settingsRunbookDeliveryName": "تقدير التسليم",
   "settingsRunbookFeaturesDescription": "تبدأ الطلبات الكبيرة بمقابلة، ثم مواصفة توافق عليها والمهام التي تحتاجها.",
   "settingsRunbookFeaturesName": "الميزات",
+  "settingsRunbookFeaturesPanel": "الميزات",
   "settingsRunbookFeedbackDescription": "يحوّل /feedback إلى بلاغ لصانع Accel تراجعه قبل نشره.",
   "settingsRunbookFeedbackName": "الملاحظات",
   "settingsRunbookFormalVerificationDescription": "افحص آليًا، عبر حالات كثيرة، كل قاعدة يضعها التغيير ويجب أن تصح في كل حالة. تجريبي.",

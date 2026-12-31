@@ -25,6 +25,7 @@ import com.getinfinitary.kit.PhonePanelOrder
 import com.getinfinitary.kit.PhonePanelPush
 import com.getinfinitary.kit.PhonePanelRequest
 import com.getinfinitary.kit.PhoneSession
+import com.getinfinitary.kit.flag
 import com.getinfinitary.kit.get
 import com.getinfinitary.kit.text
 import kotlinx.coroutines.CancellationException
@@ -319,7 +320,19 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
         }
         "card" -> {
             val id = payload["cardId"].text
-            if (id == null || session.cards.value.none { it.id == id && !it.isPast }) false else { session.show(id); true }
+            when {
+                id == null -> false
+                session.cards.value.any { it.id == id && !it.isPast } -> { session.show(id); true }
+                !payload["past"].flag -> false
+                // An answered card is read first, so Home finds it among the past cards.
+                else -> {
+                    scope.launch {
+                        try { session.readPast(id) } catch (error: CancellationException) { throw error } catch (_: Exception) {}
+                        session.show(id)
+                    }
+                    true
+                }
+            }
         }
         else -> false
     }

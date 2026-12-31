@@ -157,6 +157,7 @@ export const APP_PANEL_PREFIXES: Readonly<Record<string, string>> = {
   knowledge: "knowledgePanel",
   now: "nowPanel",
   "batches-panel": "batchesPanel",
+  "features-panel": "featuresPanel",
 };
 
 /**
@@ -166,6 +167,7 @@ export const APP_PANEL_PREFIXES: Readonly<Record<string, string>> = {
  */
 export const RUNBOOK_PANEL_DIRS: Readonly<Record<string, string>> = {
   "batches-panel": "resources/runbooks/batches/panel",
+  "features-panel": "resources/runbooks/features/panel",
 };
 
 /** Where an app panel's messages compile to: beside its panel, in its folder. */

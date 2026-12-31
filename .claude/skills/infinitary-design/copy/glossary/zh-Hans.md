@@ -85,6 +85,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | evidence / source | 证据 / 来源 | A finding's support and what it cites. |
 | exclusive full screen (a game's display mode) | 独占全屏 | As games name it in their display settings. |
 | extra usage (Claude's credits past the allowance) | 额外用量 | |
+| feature (a big change with its own spec) | 功能 | |
 | feed / activity | 动态 | |
 | feedback (/feedback, to Infinitary's maker) | 反馈 | “发送反馈”; the card's button is “提交反馈”. |
 | file (to the backlog) | 放入待办 | Used only for the backlog, never for a task that starts now. |
@@ -207,6 +208,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Settings | 设置 | |
 | sign-in / sign in | 登录 | Used instead of token, OAuth or credential. |
 | Signed-in sites (Settings → Secrets) | 已登录的网站 | The sites the crew's browser stays signed in to. |
+| spec (the design document of a feature) | 规格说明 | |
 | standing direction | 长期指引 | 指引 with 长期 for standing. |
 | standing reply (your words kept on a task, which pass its holds) | 有效回复 | |
 | start | 开始 | |

@@ -463,8 +463,8 @@ describe("the your-surfaces section", () => {
       { id: "batches", source: "builtin", enabled: false },
       { id: "batches", source: "personal", enabled: true },
     ]);
-    expect(builtinOn).toEqual({ "runbook-batches": true });
-    expect(copyOn).toEqual({ "runbook-batches": false });
+    expect(builtinOn).toEqual({ "runbook-batches": true, "runbook-features": false });
+    expect(copyOn).toEqual({ "runbook-batches": false, "runbook-features": false });
     const copy = {
       extensions: [{ ...extension("batches-panel", "Batches"), source: "installed" as const }],
     };

@@ -8,6 +8,7 @@ export const CONTRACT_FIELDS = [
   "internal_step",
   "doer",
   "unsafe_data_reader",
+  "spec_path",
   "result_schema",
   "skipped_plan_because",
   "deliverable",

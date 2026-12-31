@@ -1,0 +1,32 @@
+{
+  "featuresPanelBuilding": "Building {done} of {total}",
+  "featuresPanelBuilt": "Built",
+  "featuresPanelCount": {
+    "plural": "count",
+    "one": "{count} feature",
+    "other": "{count} features"
+  },
+  "featuresPanelEmpty": "No features yet",
+  "featuresPanelGone": "This feature is no longer listed.",
+  "featuresPanelInterview": "Interview",
+  "featuresPanelKept": "Kept for later",
+  "featuresPanelNoSpec": "No spec yet. It is written when the interview ends.",
+  "featuresPanelNoTasks": "No tasks yet",
+  "featuresPanelOnCard": "The spec file is not on the default branch yet. Until it is, the spec is on its card.",
+  "featuresPanelOpenSpecCard": "Open the spec card",
+  "featuresPanelSpec": "Spec",
+  "featuresPanelSpecReady": "Spec ready",
+  "featuresPanelTaskDone": "Done",
+  "featuresPanelTaskOpen": "Not done",
+  "featuresPanelTasks": "Tasks",
+  "featuresPanelTitle": "Features",
+  "featuresPanelTooLarge": "The spec file is too long to show here.",
+  "featuresPanelWaiting": "Waiting on you",
+  "featuresPanelWaitingCount": {
+    "plural": "count",
+    "one": "{count} waiting on you",
+    "other": "{count} waiting on you"
+  },
+  "featuresReadWords": "your features and their state",
+  "featuresSpecReadWords": "the spec of a feature"
+}

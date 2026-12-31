@@ -163,6 +163,8 @@
   "commandPanelBatchesPanelStartNowWords": "lote, empezar, ahora, antes, formar",
   "commandPanelBatchesPanelStop": "Detener el lote abierto",
   "commandPanelBatchesPanelStopWords": "lote, detener, cerrar, cancelar",
+  "commandPanelFeaturesPanelOpen": "Mostrar tus funciones",
+  "commandPanelFeaturesPanelOpenWords": "función, especificación, entrevista, plan, diseño",
   "commandPanelKnowledgeOpen": "Abrir Conocimiento",
   "commandPanelKnowledgeOpenWords": "conceptos, hallazgos, grafo, aprendido, evidencias, directrices, notas",
   "commandPanelNowBoard": "Abrir el tablero de tareas",

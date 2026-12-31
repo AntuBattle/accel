@@ -1452,6 +1452,8 @@
     <string name="commandPanelBatchesPanelStartNowWords">lô, bắt đầu, ngay, sớm, tạo</string>
     <string name="commandPanelBatchesPanelStop">Dừng lô đang mở</string>
     <string name="commandPanelBatchesPanelStopWords">lô, dừng, đóng, hủy</string>
+    <string name="commandPanelFeaturesPanelOpen">Hiện các tính năng của bạn</string>
+    <string name="commandPanelFeaturesPanelOpenWords">tính năng, đặc tả, phỏng vấn, kế hoạch, thiết kế</string>
     <string name="commandPanelKnowledgeOpen">Mở Kiến thức</string>
     <string name="commandPanelKnowledgeOpenWords">khái niệm, phát hiện, đồ thị, đã học, bằng chứng, chỉ dẫn, ghi chú</string>
     <string name="commandPanelNowBoard">Mở bảng tác vụ</string>
@@ -2082,6 +2084,32 @@
     <string name="displayXvfbSaid">Xvfb báo: %1$s</string>
     <string name="displayXvfbSilent">Xvfb đã dừng mà không nêu lý do.</string>
     <string name="displayXvfbSlow">Xvfb vẫn đang khởi chạy khi Accel ngừng chờ.</string>
+    <string name="featuresPanelBuilding">Đang xây dựng %1$s/%2$s</string>
+    <string name="featuresPanelBuilt">Đã xây dựng</string>
+    <plurals name="featuresPanelCount">
+        <item quantity="other">%1$s tính năng</item>
+    </plurals>
+    <string name="featuresPanelEmpty">Chưa có tính năng nào</string>
+    <string name="featuresPanelGone">Tính năng này không còn trong danh sách.</string>
+    <string name="featuresPanelInterview">Phỏng vấn</string>
+    <string name="featuresPanelKept">Để dành sau</string>
+    <string name="featuresPanelNoSpec">Chưa có bản đặc tả. Bản này được viết khi buổi phỏng vấn kết thúc.</string>
+    <string name="featuresPanelNoTasks">Chưa có tác vụ nào</string>
+    <string name="featuresPanelOnCard">Tệp đặc tả chưa có trên nhánh mặc định. Trong lúc đó, bản đặc tả nằm trên thẻ của nó.</string>
+    <string name="featuresPanelOpenSpecCard">Mở thẻ đặc tả</string>
+    <string name="featuresPanelSpec">Bản đặc tả</string>
+    <string name="featuresPanelSpecReady">Bản đặc tả đã sẵn sàng</string>
+    <string name="featuresPanelTaskDone">Đã xong</string>
+    <string name="featuresPanelTaskOpen">Chưa xong</string>
+    <string name="featuresPanelTasks">Tác vụ</string>
+    <string name="featuresPanelTitle">Tính năng</string>
+    <string name="featuresPanelTooLarge">Tệp đặc tả quá dài để hiển thị ở đây.</string>
+    <string name="featuresPanelWaiting">Đang chờ bạn</string>
+    <plurals name="featuresPanelWaitingCount">
+        <item quantity="other">%1$s mục đang chờ bạn</item>
+    </plurals>
+    <string name="featuresReadWords">các tính năng của bạn và trạng thái của chúng</string>
+    <string name="featuresSpecReadWords">bản đặc tả của một tính năng</string>
     <string name="feedAddRefusedNowhere">Không thể thêm \"%1$s\": chính sách của tổ chức bạn không cho phép thêm quy trình và bảng từ bất kỳ đâu.</string>
     <string name="feedAddRefusedSources">Không thể thêm \"%2$s\": chính sách của tổ chức bạn chỉ cho phép thêm quy trình và bảng từ %1$s.</string>
     <string name="feedAddRefusedUnreadable">Không thể thêm \"%1$s\": không đọc được một nguồn trong chính sách của tổ chức bạn, nên không thể thêm quy trình hay bảng nào từ bất kỳ đâu.</string>
@@ -6753,6 +6781,7 @@
     <string name="settingsRunbookDeliveryName">Đánh giá bàn giao</string>
     <string name="settingsRunbookFeaturesDescription">Yêu cầu lớn bắt đầu bằng một buổi phỏng vấn, rồi đến bản đặc tả bạn duyệt và các tác vụ cần làm.</string>
     <string name="settingsRunbookFeaturesName">Tính năng</string>
+    <string name="settingsRunbookFeaturesPanel">Tính năng</string>
     <string name="settingsRunbookFeedbackDescription">Chuyển /feedback thành một issue gửi tới người tạo ra Accel để bạn rà soát trước khi đăng.</string>
     <string name="settingsRunbookFeedbackName">Phản hồi</string>
     <string name="settingsRunbookFormalVerificationDescription">Kiểm tra tự động bằng máy, qua nhiều trường hợp, từng quy tắc mà một thay đổi đặt ra và phải đúng trong mọi tình huống. Thử nghiệm.</string>

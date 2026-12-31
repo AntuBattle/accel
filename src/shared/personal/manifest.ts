@@ -110,6 +110,8 @@ export const PANEL_READ_NAMES = [
   "automation.list",
   "automation.kept",
   "batches.list",
+  "features.list",
+  "features.spec",
   "knowledge.collections",
   "knowledge.graph",
   "knowledge.concepts",

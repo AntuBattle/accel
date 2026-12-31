@@ -1452,6 +1452,8 @@
     <string name="commandPanelBatchesPanelStartNowWords">批量, 开始, 立即, 提前, 组成</string>
     <string name="commandPanelBatchesPanelStop">停止开着的这批</string>
     <string name="commandPanelBatchesPanelStopWords">批量, 停止, 关闭, 取消</string>
+    <string name="commandPanelFeaturesPanelOpen">显示你的功能</string>
+    <string name="commandPanelFeaturesPanelOpenWords">功能, 规格说明, 访谈, 计划, 设计</string>
     <string name="commandPanelKnowledgeOpen">打开知识</string>
     <string name="commandPanelKnowledgeOpenWords">概念, 发现, 图谱, 学到, 证据, 指引, 笔记</string>
     <string name="commandPanelNowBoard">打开任务看板</string>
@@ -2082,6 +2084,32 @@
     <string name="displayXvfbSaid">Xvfb 提示：%1$s</string>
     <string name="displayXvfbSilent">Xvfb 停止了，没有说明原因。</string>
     <string name="displayXvfbSlow">Accel 停止等待时，Xvfb 仍在启动。</string>
+    <string name="featuresPanelBuilding">构建中 %1$s/%2$s</string>
+    <string name="featuresPanelBuilt">已构建</string>
+    <plurals name="featuresPanelCount">
+        <item quantity="other">%1$s 项功能</item>
+    </plurals>
+    <string name="featuresPanelEmpty">还没有功能</string>
+    <string name="featuresPanelGone">此功能已不在列表中。</string>
+    <string name="featuresPanelInterview">访谈</string>
+    <string name="featuresPanelKept">留待以后</string>
+    <string name="featuresPanelNoSpec">还没有规格说明。访谈结束时会写好。</string>
+    <string name="featuresPanelNoTasks">还没有任务</string>
+    <string name="featuresPanelOnCard">规格说明文件还不在默认分支上。在此之前，规格说明在它的卡片上。</string>
+    <string name="featuresPanelOpenSpecCard">打开规格说明卡片</string>
+    <string name="featuresPanelSpec">规格说明</string>
+    <string name="featuresPanelSpecReady">规格说明已就绪</string>
+    <string name="featuresPanelTaskDone">已完成</string>
+    <string name="featuresPanelTaskOpen">未完成</string>
+    <string name="featuresPanelTasks">任务</string>
+    <string name="featuresPanelTitle">功能开发</string>
+    <string name="featuresPanelTooLarge">规格说明文件太长，无法在这里显示。</string>
+    <string name="featuresPanelWaiting">等你处理</string>
+    <plurals name="featuresPanelWaitingCount">
+        <item quantity="other">%1$s 项等你处理</item>
+    </plurals>
+    <string name="featuresReadWords">你的功能及其状态</string>
+    <string name="featuresSpecReadWords">某项功能的规格说明</string>
     <string name="feedAddRefusedNowhere">无法添加“%1$s”：你所在组织的策略不允许从任何位置添加操作手册和面板。</string>
     <string name="feedAddRefusedSources">无法添加“%2$s”：你所在组织的策略只允许从 %1$s 添加操作手册和面板。</string>
     <string name="feedAddRefusedUnreadable">无法添加“%1$s”：无法读取你所在组织策略的某个来源，因此无法从任何位置添加操作手册或面板。</string>
@@ -6753,6 +6781,7 @@
     <string name="settingsRunbookDeliveryName">交付判断</string>
     <string name="settingsRunbookFeaturesDescription">大型需求先进行访谈，然后是由你批准的规格说明和所需任务。</string>
     <string name="settingsRunbookFeaturesName">功能开发</string>
+    <string name="settingsRunbookFeaturesPanel">功能开发</string>
     <string name="settingsRunbookFeedbackDescription">把 /feedback 变成发给 Accel 制作者的议题，发布前由你审阅。</string>
     <string name="settingsRunbookFeedbackName">反馈</string>
     <string name="settingsRunbookFormalVerificationDescription">用机器在大量情形中检查一次改动定下的、必须在每种情形下都成立的每条规则。实验性。</string>
