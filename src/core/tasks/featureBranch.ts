@@ -65,10 +65,16 @@ export function featureShape(
   ].find(
     (one) => one.moment === "tag" && (one.id === last.id || one.on.some((id) => pieces.has(id))),
   );
+  // A change to the approval cannot take a part's moment off, so the last part's way through is a new card.
+  if (waiting?.id === last.id)
+    // i18n-exempt: served only to the model that files the chain
+    return {
+      refused: `${last.id} ends this feature and waits for a tag, which would have to hold every piece's own merge, and no tag ever does. Put the plan up again without moment tag on ${last.id}, or start it without feature_branch.`,
+    };
   if (waiting)
     // i18n-exempt: served only to the model that files the chain
     return {
-      refused: `${waiting.id} waits for a tag that would have to hold a piece of this feature, or is the part that ends it, and no tag ever holds a piece's own merge. Have it wait on part ${last.id}, whose merge brings the whole feature in.`,
+      refused: `${waiting.id} waits for a tag that would have to hold a piece of this feature, and no tag ever holds a piece's own merge. Have it wait on part ${last.id}, whose merge brings the whole feature in.`,
     };
   return { last: last.id, pieces };
 }

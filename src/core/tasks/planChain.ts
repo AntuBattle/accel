@@ -662,6 +662,11 @@ export function preparePlan(
     resolved.stepNeeds,
   );
   if (refusal) return { refused: refusal };
+  // A step's needs that name parts are kept apart from the tasks it names.
+  const needsOfStep = (step: RequiredAction) => [
+    ...step.prerequisites,
+    ...(resolved.stepNeeds[step.id] ?? []),
+  ];
   for (const step of resolved.steps) {
     // i18n-exempt: served only to the model that declared or files the chain
     const unwatched = eventWaitRefusal(deps, `step ${step.id}`, step.waits_for);
@@ -670,7 +675,7 @@ export function preparePlan(
       // i18n-exempt: served only to the model that declared or files the chain
       `step ${step.id}`,
       step,
-      [...step.prerequisites, ...(resolved.stepNeeds[step.id] ?? [])],
+      needsOfStep(step),
       resolved.parts,
       resolved.steps.map((one) => one.id),
     );
@@ -687,7 +692,7 @@ export function preparePlan(
     const shape = featureShape(
       resolved.parts,
       (part) => partRepoId(deps.repos, part, planRepo),
-      resolved.steps,
+      resolved.steps.map((step) => ({ ...step, prerequisites: needsOfStep(step) })),
     );
     if ("refused" in shape) return shape;
     feature = shape;

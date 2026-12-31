@@ -134,8 +134,10 @@ describe("a feature's parts", () => {
     const tag = { moment: "tag" as const };
     const pieces = [part("a", []), part("b", [])];
     const last = part("z", ["a", "b"]);
+    const ends = featureShape([...pieces, part("z", ["a", "b"], tag)], () => "meter");
+    // The part that ends the feature cannot be told to wait on itself.
+    expect("refused" in ends ? ends.refused : "filed").toContain("without moment tag on z");
     for (const [parts, steps] of [
-      [[...pieces, part("z", ["a", "b"], tag)], []],
       [[part("a", []), part("b", ["a"], tag), last], []],
       [[...pieces, last, part("announce", ["a"], { kind: "research", ...tag })], []],
       [[...pieces, last], [{ id: "ship", prerequisites: ["a"], ...tag }]],

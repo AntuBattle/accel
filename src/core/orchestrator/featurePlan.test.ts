@@ -33,9 +33,9 @@ const part = (id: string, needs: string[]) => ({
 });
 const PARTS = [part("rules", []), part("page", []), part("switch-on", ["rules", "page"])];
 
-async function planned(autonomy = false, inProject = false) {
+async function planned(autonomy = false, inProject = false, steps: object[] = []) {
   const git = host();
-  const card = { parts: PARTS, required_actions: [] };
+  const card = { parts: PARTS, required_actions: steps };
   const project = (home: Parameters<NonNullable<Parameters<typeof plannerWithPlanCard>[1]>>[0]) => {
     const repo = seedProject(home.db, {
       id: "meter",
@@ -116,6 +116,30 @@ describe("start_plan naming a feature branch", () => {
         false,
       ]);
     }
+  });
+
+  // docs/task-graph.md: a tag wait on something that needs a piece is refused, a captain's step
+  // too, whose needs on parts the card's declaration keeps apart from its needs on tasks.
+  it("files nothing for a step that waits for a tag holding a piece", async () => {
+    const h = await planned(false, false, [
+      {
+        id: "announce",
+        target: "the meter's page",
+        title: "Announce the alerts",
+        consequence: "People hear that alerts shipped.",
+        instructions: ["Post the announcement."],
+        whyOnlyYou: "It is sent under your name.",
+        criterion: "The announcement is up.",
+        prerequisites: ["rules"],
+        completion: { kind: "manual", label: "Posted" },
+        moment: "tag",
+      },
+    ]);
+    await h.approve();
+    const started = await h.start();
+    expect("refused" in started ? started.refused : "filed").toContain("wait on part switch-on");
+    expect(h.filed()).toHaveLength(0);
+    expect(h.tip(`refs/heads/${BRANCH}`)).toBeUndefined();
   });
 
   it("files nothing and says why on a bad name, the project's own branch or a branch with other work", async () => {
