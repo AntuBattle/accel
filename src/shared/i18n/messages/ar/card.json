@@ -33,6 +33,8 @@
     "other": "{counted} · {count} افتراضي"
   },
   "cardAnswersPicked": "اختير {answered} من {total}",
+  "cardAnswersSentCrewmate": "أُرسلت الإجابات. يجهّز فرد الطاقم الجولة التالية.",
+  "cardAnswersSentFirstmate": "أُرسلت الإجابات. يجهّز نائب القبطان الجولة التالية.",
   "cardAnswersToAnswer": {
     "plural": "count",
     "zero": "بقي {count} للإجابة",
@@ -942,6 +944,7 @@
     "other": "لدى {account} إعادات تعيين محفوظة ({count}) يمكنك استخدام إحداها الآن لتجديد رصيده."
   },
   "cardSavedResetsOpenPage": "افتح صفحة الاستخدام على {site}",
+  "cardSendAnswersNothing": "اختر إجابة أو اكتب واحدة أولاً",
   "cardShareAllowance": "الروابط المجانية المستخدمة: {inUse} من {links}.",
   "cardShareAllowanceUnlimited": {
     "plural": "count",

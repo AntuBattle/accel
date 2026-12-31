@@ -23,6 +23,8 @@
     "other": "{counted} · {count} mặc định"
   },
   "cardAnswersPicked": "Đã chọn {answered} trên {total}",
+  "cardAnswersSentCrewmate": "Đã gửi câu trả lời. Thủy thủ đang chuẩn bị vòng tiếp theo.",
+  "cardAnswersSentFirstmate": "Đã gửi câu trả lời. Thuyền phó của bạn đang chuẩn bị vòng tiếp theo.",
   "cardAnswersToAnswer": {
     "plural": "count",
     "other": "Còn {count} mục cần trả lời"
@@ -737,6 +739,7 @@
     "other": "{account} có {count} lượt đặt lại đã lưu mà bạn có thể dùng ngay để nạp lại hạn mức."
   },
   "cardSavedResetsOpenPage": "Mở trang sử dụng trên {site}",
+  "cardSendAnswersNothing": "Hãy chọn hoặc viết một câu trả lời trước",
   "cardShareAllowance": "Đang dùng {inUse}/{links} liên kết miễn phí.",
   "cardShareAllowanceUnlimited": {
     "plural": "count",

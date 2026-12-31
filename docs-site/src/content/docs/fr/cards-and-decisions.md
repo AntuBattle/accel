@@ -83,6 +83,7 @@ Certaines cartes posent plusieurs questions dans leur corps, à côté de la par
 Choisissez une réponse pour chacune, puis appuyez sur un bouton pour les envoyer toutes ensemble.
 Cliquer dans la carte n’envoie jamais rien à lui seul.
 Pour envoyer vos réponses sans choisir, appuyez sur ⌘Enter (Ctrl+Enter sous Linux et Windows) dans une question : elles partent en réponse, avec ce que contient le champ de réponse, et la carte reste.
+Une carte qui interroge par tours a un bouton **Send answers** qui fait la même chose, et indique que le tour suivant se prépare jusqu’à son arrivée.
 
 - Une question montre ses options en clair, chacune disant ce qu’elle vous apporte et ce qu’elle vous fait abandonner.
   Une longue liste de noms semblables, comme vos projets, se présente en liste déroulante.

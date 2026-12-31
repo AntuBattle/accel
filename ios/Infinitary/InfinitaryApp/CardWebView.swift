@@ -471,7 +471,7 @@ import SwiftUI
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        let effectIDs = Set(card.actions.filter { $0["effect"] != .null }.compactMap { $0["id"].text })
+        let effectIDs = Set(card.actions.filter { $0["effect"] != .null || PhoneSwipeDecision.sendsAnswers($0) }.compactMap { $0["id"].text })
         let actions = card.actions.compactMap { action -> PhoneJSON? in
             guard let id = action["id"].text, !effectIDs.contains(id) else { return nil }; return .string(id)
         }
@@ -582,7 +582,7 @@ import SwiftUI
         case "action":
             guard !card.isPast, let id = payload["id"].text,
                   card.actions.contains(where: { $0["id"].text == id }),
-                  !card.actions.contains(where: { $0["id"].text == id && $0["effect"] != .null }) else {
+                  !card.actions.contains(where: { $0["id"].text == id && ($0["effect"] != .null || PhoneSwipeDecision.sendsAnswers($0)) }) else {
                 replyHandler(nil, PhoneMessages.phoneCardWebFooterOnly()); return
             }
             guard beginChange() else {

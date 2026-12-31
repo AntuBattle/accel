@@ -238,6 +238,15 @@ describe("INF-11899 part G: the captain accepts a task's proof gaps on the first
         validationDecision: { request: GAP_IDS[0] as string, action: ACCEPT.id },
       }),
     ).toThrow("cannot also merge or send another write");
+    // A Send answers press is never an approval (the Send answers brief).
+    expect(() =>
+      h.supervisor.addFirstmateCard({
+        ...card,
+        taskId: h.taskId,
+        actions: [{ ...ACCEPT, sendsAnswers: true }, HOLD] as typeof card.actions,
+        validationDecision: { request: GAP_IDS[0] as string, action: ACCEPT.id },
+      }),
+    ).toThrow("must be an ordinary decision action");
     expect(JSON.stringify(h.permissions())).toBe(before);
     expect(h.supervisor.cards.snapshot().filter((entry) => entry.author === "firstmate")).toEqual(
       [],

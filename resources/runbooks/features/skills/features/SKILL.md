@@ -33,13 +33,15 @@ whole interview: the same id, `interview-<feature>`, on every round, so it is re
 place.
 
 - `asking: true`, `continues: true` (a click must not close the task).
-- Actions: `{id: "stop", label: "Stop and write the spec", default: true}` and
+- Actions: `{id: "send", label: "Send answers", default: true, effect: {kind: "send_answers"}}`,
+  `{id: "stop", label: "Stop and write the spec"}` and
   `{id: "abandon", label: "Abandon", declines: true}`.
 - Numbers never restart and are never reused: the question's name is its number (`q4`).
 - No question is `required` and nothing is picked for them.
 - Options that differ under two or more qualities carry a tradeoff table, as on any card.
 
-A round reaches you as their reply under the card. Settle only what they picked or wrote; a
+A round reaches you as their reply under the card: Send answers sends their picks and words and
+leaves the card up. Settle only what they picked or wrote; a
 question they skipped stays open, and words that settle it without picking settle it too.
 Words that ask something are answered in the thread. Then revise the card: move what was
 settled into Settled so far with its reason, add the questions it opened, and answer the

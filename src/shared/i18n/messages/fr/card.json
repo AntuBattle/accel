@@ -27,6 +27,8 @@
     "other": "{counted} · {count} par défaut"
   },
   "cardAnswersPicked": "{answered} sur {total} choisies",
+  "cardAnswersSentCrewmate": "Réponses envoyées. L’équipier prépare le tour suivant.",
+  "cardAnswersSentFirstmate": "Réponses envoyées. Votre second prépare le tour suivant.",
   "cardAnswersToAnswer": {
     "plural": "count",
     "one": "{count} à répondre",
@@ -819,6 +821,7 @@
     "other": "{account} a {count} réinitialisations enregistrées que vous pouvez utiliser maintenant pour renouveler son allocation."
   },
   "cardSavedResetsOpenPage": "Ouvrir la page d’utilisation sur {site}",
+  "cardSendAnswersNothing": "Choisissez ou écrivez d’abord une réponse",
   "cardShareAllowance": "{inUse} liens gratuits utilisés sur {links}.",
   "cardShareAllowanceUnlimited": {
     "plural": "count",

@@ -34,7 +34,7 @@ export function allowsRefusal(input: DeclaredCardInput): void {
   const allows = input.allows;
   if (!allows) return;
   const action = input.actions.find((entry) => entry.id === allows.action);
-  if (!action || action.effect)
+  if (!action || action.effect || action.sendsAnswers)
     throw new Error(
       `Card refused: allows names "${allows.action}", which is not an ordinary action of this card. Name the action whose click is the captain's yes, one with no effect.`,
     );

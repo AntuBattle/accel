@@ -301,7 +301,7 @@ class CardBody(
     }
 
     private fun mount() {
-        val effects = card.actions.filter { it["effect"] != null && it["effect"] !is JsonNull }.mapNotNull { it["id"].text }.toSet()
+        val effects = card.actions.filter { (it["effect"] != null && it["effect"] !is JsonNull) || PhoneCard.sendsAnswers(it) }.mapNotNull { it["id"].text }.toSet()
         val actions = card.actions.mapNotNull { it["id"].text }.filter { it !in effects }
         val fields = mutableMapOf<String, JsonElement>(
             "body" to JsonPrimitive(card.body),
@@ -551,7 +551,7 @@ class CardBody(
             }
             "action" -> {
                 val action = payload["id"].text
-                val known = card.actions.any { it["id"].text == action && (it["effect"] == null || it["effect"] is JsonNull) }
+                val known = card.actions.any { it["id"].text == action && (it["effect"] == null || it["effect"] is JsonNull) && !PhoneCard.sendsAnswers(it) }
                 if (card.isPast || covering != null || action == null || !known) return answer(null, PhoneMessages.`phoneCardWebFooterOnly`())
                 scope.launch {
                     try { answer(events.action(action, payload["value"] ?: JsonNull)) } catch (error: Exception) {

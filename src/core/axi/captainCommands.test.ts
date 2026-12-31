@@ -366,7 +366,7 @@ describe("accel-axi", () => {
       expect.objectContaining({ id: cardId, place: "on_stack" }),
     );
     expect(homeRows.tasks).toMatch(
-      /^\d+ waiting on you · \d+ waiting on other work · \d+ working · /,
+      /^\d+ waiting on you · \d+ working · /,
     );
     expect(homeRows.help).toContain(`${INFINITARY_COMMAND} card show <id>`);
 

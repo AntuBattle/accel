@@ -254,8 +254,20 @@ public enum PhoneSwipeDecision {
         action["critique"].flag || action["advise"].flag
     }
 
+    /// Send answers: its press sends the body's answers and leaves the card up for its next version.
+    public static func sendsAnswers(_ action: PhoneJSON) -> Bool {
+        action["sendsAnswers"].flag
+    }
+
+    /// A press that answers nothing, so the card never flies off and no throw makes it.
+    public static func staysUp(_ action: PhoneJSON) -> Bool {
+        sendsAnswers(action)
+    }
+
     /// Which way a tapped footer button flies a card off the deck in Swipe to decide mode.
-    public static func tapDirection(for action: PhoneJSON, on card: PhoneCard) -> PhoneSwipeTapDirection {
+    /// Nil when the press leaves the card up.
+    public static func tapDirection(for action: PhoneJSON, on card: PhoneCard) -> PhoneSwipeTapDirection? {
+        if staysUp(action) { return nil }
         if action["default"].flag { return .towardMain }
         let others = footerOrder(of: card).filter { !$0["default"].flag }
         if let noIdx = noActionIndex(in: others, on: card), others[noIdx] == action, !isDanger(action) {
@@ -313,8 +325,8 @@ public enum PhoneSwipeDecision {
         let hiddenOnBack: Set<String> = state.showsBack
             ? Set([PhoneSecretAsk.of(card)?.pass, PhoneSecretBring.of(card)?.pass].compactMap { $0 })
             : []
-        // A throw only decides: Critique and Advise take a tap, so neither side nor the menu ever offers it.
-        let ordered = footerOrder(of: card).filter { !hiddenOnBack.contains($0["id"].text ?? "") && !asksSecondRead($0) }
+        // A throw only decides: Critique, Advise and Send answers take a tap, so neither side nor the menu ever offers them.
+        let ordered = footerOrder(of: card).filter { !hiddenOnBack.contains($0["id"].text ?? "") && !asksSecondRead($0) && !staysUp($0) }
 
         switch side {
         case .towardMain:

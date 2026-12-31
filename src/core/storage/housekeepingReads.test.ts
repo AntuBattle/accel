@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { LEND_CARD_ANSWERS_SENT } from "../../../tests/helpers/migrations";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
@@ -34,6 +35,7 @@ it("upgrades existing saved data with card/feed seeks and keeps their results", 
   before.exec("ALTER TABLE cards ADD COLUMN live_reads_json TEXT");
   addCardWriterColumns(before);
   addCardAppNote(before);
+  before.exec(LEND_CARD_ANSWERS_SENT);
   new CardStore(before).upsert({
     id: "review-card",
     taskId: task.id,

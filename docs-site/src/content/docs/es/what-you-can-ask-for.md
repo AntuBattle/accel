@@ -49,7 +49,7 @@ Tu primer oficial también planea primero por su cuenta cuando un pedido no est�
 
 Pide algo que necesite más de una fusión, como «añade un inicio de sesión con consentimiento de rastreo», y tu primer oficial abre una tarea para la función.
 Un tripulante te entrevista en una sola tarjeta, una ronda de preguntas cada vez, cada una con su respuesta recomendada. Los datos los busca por su cuenta.
-Pulsa Ctrl+Enter (⌘↵ en un Mac) sobre una pregunta para enviar la ronda, o elige **Stop and write the spec** cuando quieras.
+Pulsa **Send answers** para enviar una ronda; la tarjeta se queda y muestra la siguiente cuando está lista. Elige **Stop and write the spec** cuando quieras.
 La siguiente tarjeta es la especificación. **Accept and merge** la guarda en tu repositorio, fusiona ese archivo y crea las tareas en el orden que muestra la tarjeta. **Keep for later** no escribe nada en tu repositorio.
 El panel **Funciones** muestra cada función y en qué punto está: **Entrevista**, **Especificación lista**, **Construyendo** n de m, **Construida** o **Guardada para después**, y marca las que te esperan. Pulsa una para leer su especificación junto a sus tareas.
 Di «entrevístame» para empezar así con cualquier encargo, o «constrúyelo sin más» para saltártelo.

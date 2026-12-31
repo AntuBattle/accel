@@ -88,6 +88,9 @@ class PhoneCard private constructor(val value: JsonObject, internal val worded: 
      * strip's own changes are not one.
      */
     val faceId: String get() = (offerId ?: body).let { offer -> value["theirs"]["story"].text?.let { "$offer:$it" } ?: offer }
+
+    /** Whether this round's answers went and the next version is awaited, as the Mac's `answersPending` reads it. */
+    val answersPending: Boolean get() = awaiting != null && offerId != null && value["answersSent"].text == offerId
     val lifecycleId: String? get() = value["lifecycleId"].text
     val currentUpdateId: String? get() = value["currentUpdateId"].text
     val currentUpdateSeen: Boolean get() = value["currentUpdateSeen"].flag
@@ -325,6 +328,12 @@ class PhoneCard private constructor(val value: JsonObject, internal val worded: 
          * it is never a throw's answer and Decide automatically never presses it.
          */
         fun asksSecondRead(action: JsonElement): Boolean = action["critique"].flag || action["advise"].flag
+
+        /** Send answers: its press sends the body's answers and the card stays for its next version. */
+        fun sendsAnswers(action: JsonElement): Boolean = action["sendsAnswers"].flag
+
+        /** A press that answers nothing, so the card stays on the stage. */
+        fun staysUp(action: JsonElement): Boolean = sendsAnswers(action)
     }
 }
 

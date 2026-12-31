@@ -252,7 +252,7 @@ object PhoneSwipeDecision {
         if (!state.revealed || state.carryHolds) return PhoneSwipeOutcome.Resist(PhoneSwipeBlockReason.Unavailable)
         // The thread's foot leaves out Save secret and Bring into Secrets, so a throw from it never sends either.
         val hidden = if (state.showsBack) setOfNotNull(PhoneSecretAsk.of(card)?.pass, PhoneSecretBring.of(card)?.pass) else emptySet()
-        val ordered = footerOrder(card).filter { it["id"].text !in hidden && !asksSecondRead(it) }
+        val ordered = footerOrder(card).filter { it["id"].text !in hidden && !asksSecondRead(it) && !PhoneCard.staysUp(it) }
         return when (side) {
             PhoneSwipeSide.TowardMain -> {
                 val main = ordered.firstOrNull { it["default"].flag } ?: return PhoneSwipeOutcome.Resist(PhoneSwipeBlockReason.TakesATap)

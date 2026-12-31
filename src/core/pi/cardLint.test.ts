@@ -211,6 +211,22 @@ describe("lintCardShape (both boundaries)", () => {
     ).toMatch(/exactly one default, and this one marks 2 \(wait, merge-pr\)/);
   });
 
+  // The captain's ask for round-by-round interviews: one action sends the round
+  // and the card stays, so nothing on that action can end the card.
+  it("takes one Send answers action, and none that also ends the card", () => {
+    const send = { id: "send", label: "Send answers", default: true, sendsAnswers: true } as const;
+    const stop = { id: "stop", label: "Stop and write the spec" };
+    expect(lintCardShape(decision({ actions: [send, stop] }))).toBeUndefined();
+    expect(
+      lintCardShape(
+        decision({ actions: [send, { id: "again", label: "Send again", sendsAnswers: true }] }),
+      ),
+    ).toMatch(/this one declares 2 with a send_answers effect \(send, again\)/);
+    expect(lintCardShape(decision({ actions: [{ ...send, declines: true }, stop] }))).toMatch(
+      /takes no declines, until or danger/,
+    );
+  });
+
   it("leaves how a decision opens and where its evidence sits to its author (INF-484 move 5)", () => {
     // The Sep 15 completion cards led with two sentences and were refused
     // for it; E16 (INF-365) counted the cards refused for no lead paragraph

@@ -2,6 +2,7 @@ import { NOTE_DONE_ACTION_ID, wordedNoteDone } from "@shared/cardLeave";
 import { queuedNotesWords } from "@shared/cardNotes";
 import { openCardGrant } from "@shared/cardReads";
 import {
+  answersPending,
   CARD_FILES_FIRST,
   type Card,
   type CardAction,
@@ -473,8 +474,16 @@ export function StackedCard({
     carries && (card.actions.length > 0 || noteDone)
       ? carriedWithChoiceWords({ pictures: pictureCount, files: fileCount, notes: noteCount })
       : null;
-  // The line at the left, before the choices: the hold's or what goes with them.
-  const footLine = filesFirst || carriedLine !== null;
+  // This round's answers went and the next one is not on screen yet.
+  const sentAnswers = !bare && answersPending(card);
+  const sentLine = sentAnswers
+    ? card.author === "firstmate"
+      ? m.cardAnswersSentFirstmate()
+      : m.cardAnswersSentCrewmate()
+    : null;
+  // The line at the left, before the choices: the hold's, the sent round's or
+  // what goes with them.
+  const footLine = filesFirst || carriedLine !== null || sentLine !== null;
   // Chat ends the choices wherever the card's field is drawn: under the card's
   // own field, or in the thread's slot under its field (INF-924, INF-9039).
   const chat =
@@ -591,7 +600,7 @@ export function StackedCard({
                 ...half?.style,
               }}
               pending={pending?.actionId === action.id}
-              disabled={Boolean(pending)}
+              disabled={Boolean(pending) || (action.sendsAnswers && sentAnswers)}
               off={actionOff !== null || filesFirst}
               note={
                 noticeCovers
@@ -851,6 +860,20 @@ export function StackedCard({
             }}
           >
             {pendingReplyWords}
+          </span>
+        )}
+        {sentLine !== null && (
+          <span
+            data-card-answers-sent=""
+            role="status"
+            style={{
+              alignSelf: "center",
+              marginInlineEnd: "auto",
+              fontSize: "var(--text-xs)",
+              color: "var(--fg-3)",
+            }}
+          >
+            {sentLine}
           </span>
         )}
         {carriedLine !== null && (

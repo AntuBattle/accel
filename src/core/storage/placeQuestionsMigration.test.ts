@@ -6,6 +6,7 @@ import { fencedSpans, GOOGLE_DATA_FENCE, spansLeftOut } from "@shared/outsideDat
 import type { IntegrationAsk } from "@shared/writeAsk";
 import { X_DATA_FENCE } from "@shared/x";
 import { describe, expect, it, onTestFinished } from "vitest";
+import { LEND_CARD_ANSWERS_SENT } from "../../../tests/helpers/migrations";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { withPlaceQuestion } from "../orchestrator/placeQuestion";
@@ -94,6 +95,8 @@ const everywhere = (db: AppDatabase) =>
 it("marks each question kept before it with the day it was asked, and takes its copies out of the cards", () => {
   const dir = scratchDir("infinitary-place-questions-migration-");
   const old = openDatabase(dir, MIGRATIONS.indexOf(placeQuestions));
+  // Today's card writer saves the Send answers mark, lent to the older schema.
+  old.exec(LEND_CARD_ANSWERS_SENT);
   const before = new TaskService({ db: old, strict: true });
   seedTask(before, { id: "t-1", title: "Answer Lena", status: "idle" });
   seedDelivery(before, "t-1", { writeAsks: [ask("ia-1", QUESTION), ask("ia-2")] });
@@ -155,6 +158,8 @@ it("marks each question kept before it with the day it was asked, and takes its 
 function updated(fill: (db: AppDatabase, tasks: TaskService) => void): AppDatabase {
   const dir = scratchDir("infinitary-place-questions-migration-");
   const old = openDatabase(dir, MIGRATIONS.indexOf(placeQuestions));
+  // Today's card writer saves the Send answers mark, lent to the older schema.
+  old.exec(LEND_CARD_ANSWERS_SENT);
   const before = new TaskService({ db: old, strict: true });
   seedTask(before, { id: "t-1", title: "Answer Lena", status: "idle" });
   fill(old, before);

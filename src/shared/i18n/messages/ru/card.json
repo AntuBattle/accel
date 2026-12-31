@@ -29,6 +29,8 @@
     "other": "{counted} · {count} по умолчанию"
   },
   "cardAnswersPicked": "Выбрано {answered} из {total}",
+  "cardAnswersSentCrewmate": "Ответы отправлены. Член экипажа готовит следующий раунд.",
+  "cardAnswersSentFirstmate": "Ответы отправлены. Ваш старпом готовит следующий раунд.",
   "cardAnswersToAnswer": {
     "plural": "count",
     "one": "{count} ждёт ответа",
@@ -860,6 +862,7 @@
     "other": "У аккаунта {account} есть {count} сохранённых сброса, которыми можно сейчас восполнить лимит."
   },
   "cardSavedResetsOpenPage": "Открыть страницу использования на {site}",
+  "cardSendAnswersNothing": "Сначала выберите или напишите ответ",
   "cardShareAllowance": "Используется бесплатных ссылок: {inUse} из {links}.",
   "cardShareAllowanceUnlimited": {
     "plural": "count",

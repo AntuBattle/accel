@@ -189,6 +189,11 @@ public struct PhoneCard: Decodable, Identifiable, Sendable, Equatable {
         let offer = offerID ?? body
         return value["theirs"]["story"].text.map { "\(offer):\($0)" } ?? offer
     }
+
+    /// Whether this round's answers went and the next version is awaited, as the Mac's `answersPending` reads it.
+    public var answersPending: Bool {
+        awaiting != nil && offerID != nil && value["answersSent"].text == offerID
+    }
     public var lifecycleID: String? { value["lifecycleId"].text }
     public var currentUpdateID: String? { value["currentUpdateId"].text }
     public var currentUpdateSeen: Bool { value["currentUpdateSeen"].flag }

@@ -251,6 +251,19 @@ import Testing
             == .pressAction(leave))
     }
 
+    /// The Send answers brief: the press never closes the card, so an interview's default is neither flown off nor thrown.
+    @Test func sendAnswersTakesATapThatLeavesTheCard() throws {
+        let send: PhoneJSON = .object([
+            "id": .string("send"), "label": .string("Send answers"), "default": .bool(true), "sendsAnswers": .bool(true),
+        ])
+        let stop = action("stop", label: "Stop and write the spec")
+        let card = try makeCard(actions: [stop, send])
+
+        #expect(PhoneSwipeDecision.tapDirection(for: send, on: card) == nil)
+        #expect(PhoneSwipeDecision.resolve(card, side: .towardMain, state: PhoneSwipeCardState()) == .resist(.takesATap))
+        #expect(PhoneSwipeDecision.resolve(card, side: .towardOther, state: PhoneSwipeCardState()) == .pressAction(stop))
+    }
+
     @Test func noteCardPressesNoteOnMainAndPutsAsideOnOther() throws {
         let card = try makeCard(actions: [], noteDoneLabel: "Got it")
         #expect(PhoneSwipeDecision.resolve(card, side: .towardMain, state: PhoneSwipeCardState()) == .pressNote(label: "Got it"))

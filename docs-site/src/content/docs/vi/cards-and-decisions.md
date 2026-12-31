@@ -83,6 +83,7 @@ Một số thẻ hỏi nhiều hơn một câu hỏi trong phần thân, đặt 
 Chọn một câu trả lời cho từng câu, rồi nhấn một nút để gửi tất cả cùng lúc.
 Nhấp vào bên trong thẻ không bao giờ tự gửi đi điều gì.
 Để gửi câu trả lời mà không chọn, nhấn ⌘Enter (Ctrl+Enter trên Linux và Windows) trong một câu hỏi: chúng được gửi như một phản hồi, kèm những gì đã gõ trong ô phản hồi, và thẻ vẫn ở lại.
+Thẻ hỏi theo từng lượt có nút **Send answers** làm việc tương tự, và báo rằng lượt tiếp theo đang được chuẩn bị cho đến khi nó đến.
 
 - Câu hỏi hiện mọi lựa chọn ra ngoài, mỗi lựa chọn nói bạn được gì và đánh đổi gì khi chọn nó.
   Một danh sách dài các tên giống nhau, như các dự án của bạn, hiện thành danh sách thả xuống.

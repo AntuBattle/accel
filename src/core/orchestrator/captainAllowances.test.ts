@@ -743,6 +743,8 @@ describe("a yes the captain gave on a crewmate's card", () => {
         actions: [
           { id: "yes", label: "Use my account", default: true },
           { id: "drop", label: "Drop it", effect: { kind: "settle", mode: "discard" } },
+          // Its press leaves the card up, so it is no yes (the Send answers brief).
+          { id: "send", label: "Send answers", sendsAnswers: true },
         ],
         allows,
       });
@@ -756,6 +758,7 @@ describe("a yes the captain gave on a crewmate's card", () => {
     };
     expect(await refusal({ action: "drop", covers: COVERS })).toContain("not an ordinary action");
     expect(await refusal({ action: "maybe", covers: COVERS })).toContain("not an ordinary action");
+    expect(await refusal({ action: "send", covers: COVERS })).toContain("not an ordinary action");
     expect(await refusal({ action: "yes", covers: " " })).toContain("allows needs covers");
   });
 

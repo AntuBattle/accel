@@ -106,11 +106,18 @@ export function stagedVersion(card: Card, hold: StageHold): Card {
   const { shown: version, aside: heldAside } = hold;
   const aside = !card.minimized && heldAside === true;
   if (!version) return aside ? { ...card, minimized: true } : card;
-  const { awaiting: _awaiting, sentBackAt: _sentBackAt, minimized: _minimized, ...shown } = version;
+  const {
+    awaiting: _awaiting,
+    sentBackAt: _sentBackAt,
+    answersSent: _answersSent,
+    minimized: _minimized,
+    ...shown
+  } = version;
   return {
     ...shown,
     ...(card.minimized || aside ? { minimized: true as const } : {}),
     ...(card.awaiting ? { awaiting: card.awaiting } : {}),
     ...(card.sentBackAt !== undefined ? { sentBackAt: card.sentBackAt } : {}),
+    ...(card.answersSent !== undefined ? { answersSent: card.answersSent } : {}),
   };
 }

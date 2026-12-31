@@ -23,6 +23,8 @@
     "other": "{counted} · 기본값 {count}개"
   },
   "cardAnswersPicked": "{total}개 중 {answered}개 고름",
+  "cardAnswersSentCrewmate": "답변을 보냈어요. 선원이 다음 라운드를 준비하고 있어요.",
+  "cardAnswersSentFirstmate": "답변을 보냈어요. 일등항해사가 다음 라운드를 준비하고 있어요.",
   "cardAnswersToAnswer": {
     "plural": "count",
     "other": "{count}개 답해야 함"
@@ -737,6 +739,7 @@
     "other": "{account}에 지금 사용할 수 있는 저장된 재설정이 {count}개 있어 한도를 다시 채울 수 있어요."
   },
   "cardSavedResetsOpenPage": "{site}에서 사용량 페이지 열기",
+  "cardSendAnswersNothing": "먼저 답을 고르거나 적어 주세요",
   "cardShareAllowance": "무료 링크 {links}개 중 {inUse}개 사용 중이에요.",
   "cardShareAllowanceUnlimited": {
     "plural": "count",

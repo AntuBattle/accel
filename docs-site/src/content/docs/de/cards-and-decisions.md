@@ -83,6 +83,7 @@ Manche Karten stellen in ihrem Text mehr als eine Frage, jeweils neben dem Teil,
 Wähl für jede eine Antwort und drück dann eine Schaltfläche, um alle zusammen zu senden.
 Ein Klick in die Karte sendet nie von selbst etwas.
 Um deine Antworten zu senden, ohne zu wählen, drück in einer Frage ⌘Enter (Ctrl+Enter unter Linux und Windows): Sie gehen als Antwort mit allem, was im Antwortfeld steht, und die Karte bleibt.
+Eine Karte, die in Runden fragt, hat eine Schaltfläche **Send answers**, die dasselbe tut und anzeigt, dass die nächste Runde vorbereitet wird, bis sie da ist.
 
 - Eine Frage zeigt ihre Möglichkeiten offen, und jede sagt, was du mit ihr gewinnst und was du aufgibst.
   Eine lange Liste gleichartiger Namen, etwa deine Projekte, erscheint als Auswahlliste.

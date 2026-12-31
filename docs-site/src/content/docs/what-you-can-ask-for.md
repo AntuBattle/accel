@@ -49,7 +49,7 @@ Your first mate also plans first on its own when an ask is unclear or touches se
 
 Ask for something that takes more than one merge, such as "add sign-in with tracking consent", and your first mate opens one task for the feature.
 A crewmate interviews you on one card, a round of questions at a time, each with its recommended answer. It looks facts up itself.
-Press Ctrl+Enter (⌘↵ on a Mac) on a question to send a round, or choose **Stop and write the spec** at any point.
+Press **Send answers** to send a round; the card stays and shows the next one when it is ready. Choose **Stop and write the spec** at any point.
 The next card is the spec. **Accept and merge** saves it in your repository, merges that file, and files the tasks in the order the card shows. **Keep for later** writes nothing to your repository.
 The **Features** panel lists each feature with where it stands: **Interview**, **Spec ready**, **Building** n of m, **Built** or **Kept for later**, and marks the ones waiting on you. Press one to read its spec beside its tasks.
 Say "interview me" to start this way for any ask, or "just build it" to skip it.

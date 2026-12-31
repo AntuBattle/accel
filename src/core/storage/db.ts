@@ -15,6 +15,7 @@ import {
   addCardLiveReads,
   clearInterimAnswers,
 } from "./cardMigrations";
+import { addAccelColumns } from "./accelColumns";
 import { addOriginalCaptainText } from "./correctionMigrations";
 import { addCrewResponses } from "./inboxMigrations";
 import { limitLogFile, syncFoldsFully } from "./logFold";
@@ -297,6 +298,7 @@ function migrate(db: AppDatabase, throughVersion?: number, deferQueryIndexes = f
     run();
   });
   if (through === DATABASE_VERSION) {
+    addAccelColumns(db);
     if (deferQueryIndexes && !fresh) markDeferredQueryIndexes(db);
     else createQueryIndexes(db);
   }

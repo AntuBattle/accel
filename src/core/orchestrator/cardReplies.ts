@@ -72,6 +72,8 @@ export class CardReplies {
     /** The project filter the captain's window or phone sent with it; absent keeps the last one. */
     projectFilter?: ProjectFilter | null,
     attachedFiles?: readonly TurnFile[],
+    /** The offer whose Send answers press these words are. */
+    answersSent?: string,
   ): CardThread {
     const id = cardId.trim();
     // An ended card keeps its reply field (INF-3071): the words reach its
@@ -169,6 +171,7 @@ export class CardReplies {
         ...(kept ? { attachments: kept } : {}),
         ...(messageFiles.length ? { files: messageFiles } : {}),
         ...(feedback ? { owesNoAnswer: true as const } : {}),
+        ...(answersSent ? { answersSent } : {}),
       },
     );
     if (toFirstmate) {

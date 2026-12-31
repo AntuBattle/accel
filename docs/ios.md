@@ -501,6 +501,7 @@ in either mode,
 sends the press with no choice intent and flies the card off like any tapped button;
 the computer sends the card away and brings it back once the critique or advice is in (`docs/delivery-rigor.md`,
 "Critiquing a plan" and "Advising on review findings").
+A Send answers tap leaves the card up, sent with no choice intent and no fly-off, and no throw or menu offers it (`PhoneSwipeDecision.staysUp`).
 Under Reduce Motion the card stays still and darkens while a side pill chip carries the label and the reason, with no bookmark, and cards trade with a 160 ms fade.
 `PhoneSwipeToDecideTests` holds the pure resolver,
 real card fixtures and bounded checks for both safety rules,

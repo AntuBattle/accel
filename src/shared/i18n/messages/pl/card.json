@@ -29,6 +29,8 @@
     "other": "{counted} · {count} opcji domyślnej"
   },
   "cardAnswersPicked": "Wybrano {answered} z {total}",
+  "cardAnswersSentCrewmate": "Odpowiedzi wysłane, członek załogi przygotowuje kolejną rundę",
+  "cardAnswersSentFirstmate": "Odpowiedzi wysłane, pierwszy oficer przygotowuje kolejną rundę",
   "cardAnswersToAnswer": {
     "plural": "count",
     "one": "{count} do odpowiedzi",
@@ -860,6 +862,7 @@
     "other": "Konto {account} ma {count} zapisanego resetu, którego możesz teraz użyć, aby odnowić jego limit."
   },
   "cardSavedResetsOpenPage": "Otwórz stronę użycia w serwisie {site}",
+  "cardSendAnswersNothing": "Najpierw wybierz albo wpisz odpowiedź",
   "cardShareAllowance": "Używane darmowe linki: {inUse} z {links}.",
   "cardShareAllowanceUnlimited": {
     "plural": "count",

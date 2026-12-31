@@ -233,7 +233,13 @@ export class CardRelease {
     }
     const { forChecks: before, forCritique: critiqued } = this.stage.of(card);
     this.stage.release(card, "forMerge", "forChecks", "forCritique");
-    const { awaiting: _awaiting, sentBackAt: _sentBackAt, minimized: _aside, ...shown } = card;
+    const {
+      awaiting: _awaiting,
+      sentBackAt: _sentBackAt,
+      answersSent: _answersSent,
+      minimized: _aside,
+      ...shown
+    } = card;
     this.host.cardStore.transaction(() => {
       this.host.cardStore.upsert(shown);
       this.evidence.noteStage({ head: shown, shown }, "close-out", {
@@ -396,6 +402,8 @@ export class CardRelease {
     id: string,
     awaiting: CardAwaiting,
     by: { actor: CardObservationActor; source: CardObservationSource },
+    /** Written with the hold, so the reply and its mark stand or fall together. */
+    answersSent?: string,
     { away = false }: { away?: boolean } = {},
   ): Card | undefined {
     const card = this.cards.get(id);
@@ -409,6 +417,7 @@ export class CardRelease {
     const held: Card = {
       ...rest,
       ...(away || !card.minimized ? {} : { minimized: true as const }),
+      ...(answersSent ? { answersSent } : {}),
       awaiting,
       ...(awaiting === "answer"
         ? { sentBackAt: this.sentBackStamp() }

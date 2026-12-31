@@ -27,6 +27,8 @@
     "other": "{counted} · {count} padrão"
   },
   "cardAnswersPicked": "{answered} de {total} escolhidas",
+  "cardAnswersSentCrewmate": "Respostas enviadas. O tripulante está preparando a próxima rodada.",
+  "cardAnswersSentFirstmate": "Respostas enviadas. Seu imediato está preparando a próxima rodada.",
   "cardAnswersToAnswer": {
     "plural": "count",
     "one": "{count} para responder",
@@ -819,6 +821,7 @@
     "other": "{account} tem {count} redefinições salvas que você pode usar agora para renovar a franquia."
   },
   "cardSavedResetsOpenPage": "Abrir a página de uso em {site}",
+  "cardSendAnswersNothing": "Primeiro escolha ou escreva uma resposta",
   "cardShareAllowance": "{inUse} de {links} links gratuitos em uso.",
   "cardShareAllowanceUnlimited": {
     "plural": "count",

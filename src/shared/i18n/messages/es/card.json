@@ -27,6 +27,8 @@
     "other": "{counted} · {count} predeterminadas"
   },
   "cardAnswersPicked": "{answered} de {total} elegidas",
+  "cardAnswersSentCrewmate": "Respuestas enviadas. El tripulante está preparando la siguiente ronda.",
+  "cardAnswersSentFirstmate": "Respuestas enviadas. Tu primer oficial está preparando la siguiente ronda.",
   "cardAnswersToAnswer": {
     "plural": "count",
     "one": "{count} por responder",
@@ -819,6 +821,7 @@
     "other": "{account} tiene {count} restablecimientos guardados que puedes usar ahora para renovar su asignación."
   },
   "cardSavedResetsOpenPage": "Abrir la página de uso en {site}",
+  "cardSendAnswersNothing": "Primero elige una respuesta o escribe una",
   "cardShareAllowance": "{inUse} de {links} enlaces gratuitos en uso.",
   "cardShareAllowanceUnlimited": {
     "plural": "count",

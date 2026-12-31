@@ -83,6 +83,7 @@ Alguns cartões fazem mais de uma pergunta no corpo, ao lado da parte de que cad
 Escolha uma resposta para cada uma e depois pressione um botão para enviar todas juntas.
 Clicar dentro do cartão nunca envia nada por conta própria.
 Para enviar suas respostas sem escolher, pressione ⌘Enter (Ctrl+Enter no Linux e no Windows) em uma pergunta: elas vão como resposta, com o que estiver no campo de resposta, e o cartão continua.
+Um cartão que pergunta em rodadas tem um botão **Send answers** que faz o mesmo, e avisa que a próxima rodada está sendo preparada até ela chegar.
 
 - Uma pergunta mostra suas opções à vista, e cada uma diz o que você ganha ao escolhê-la e do que abre mão.
   Uma lista longa de nomes parecidos, como seus projetos, aparece como uma lista suspensa.

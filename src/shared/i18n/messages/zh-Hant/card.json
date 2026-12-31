@@ -23,6 +23,8 @@
     "other": "{counted} · {count} 項預設"
   },
   "cardAnswersPicked": "已選 {answered}/{total}",
+  "cardAnswersSentCrewmate": "回答已送出。船員正在準備下一輪。",
+  "cardAnswersSentFirstmate": "回答已送出。你的大副正在準備下一輪。",
   "cardAnswersToAnswer": {
     "plural": "count",
     "other": "待回答 {count} 項"
@@ -737,6 +739,7 @@
     "other": "{account} 有 {count} 次已儲存的重設可以立即使用，用來恢復額度。"
   },
   "cardSavedResetsOpenPage": "在 {site} 開啟用量頁面",
+  "cardSendAnswersNothing": "請先選擇或寫下一個回答",
   "cardShareAllowance": "已使用 {inUse} 個免費連結，共 {links} 個。",
   "cardShareAllowanceUnlimited": {
     "plural": "count",

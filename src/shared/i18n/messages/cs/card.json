@@ -29,6 +29,8 @@
     "other": "{counted} · {count} výchozích voleb"
   },
   "cardAnswersPicked": "Vybráno {answered} z {total}",
+  "cardAnswersSentCrewmate": "Odpovědi odeslány, člen posádky připravuje další kolo",
+  "cardAnswersSentFirstmate": "Odpovědi odeslány, váš první důstojník připravuje další kolo",
   "cardAnswersToAnswer": {
     "plural": "count",
     "one": "{count} k zodpovězení",
@@ -860,6 +862,7 @@
     "other": "Účet {account} má {count} uložených resetů, které teď můžete uplatnit a obnovit jeho limit."
   },
   "cardSavedResetsOpenPage": "Otevřít stránku využití na webu {site}",
+  "cardSendAnswersNothing": "Nejdřív vyberte nebo napište odpověď",
   "cardShareAllowance": "Používané bezplatné odkazy: {inUse} z {links}.",
   "cardShareAllowanceUnlimited": {
     "plural": "count",

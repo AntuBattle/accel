@@ -86,6 +86,14 @@ created (`src/core/storage/cardLinkTables.ts`), so the schema and its
 migration numbers stay upstream's: never drop or renumber an upstream
 migration.
 
+**Accel's saved columns.** A saved record keeps a migration by its number, so
+Accel adds no entry to `MIGRATIONS` and no file to `migration-steps/`: a later
+upstream step would take that number, and records that ran Accel's would skip
+it. Accel's own columns go in `src/core/storage/accelColumns.ts`, which adds
+what is missing on every full open. It also adds `captain_asks.spoken`, which a
+record saved by the build that numbered `answers_sent` never gets from
+upstream's step.
+
 **System resource scheduler.** It is on by default, so a heavy run waits for
 memory; upstream's is off.
 

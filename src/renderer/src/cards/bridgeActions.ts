@@ -21,12 +21,19 @@ import { asksSecondRead } from "@shared/reviewAdvice";
  * the host keeps the card off the stack, which only the captain may ask.
  * So are Critique on a plan card and Advise on a Review finding card: each
  * starts another model's read, which only the captain's own press may.
+ * So is Send answers: it sends what the person picked, which a body's script
+ * must not say for them.
  */
 export function bridgeActionIds(actions: readonly CardAction[]): string[] {
   const effectIds = new Set(
     actions
-      .filter(
-        (action) => action.effect || action.until || asksSecondRead(action) || action.sendDraft,
+.filter(
+        (action) =>
+          action.effect ||
+          action.until ||
+          asksSecondRead(action) ||
+          action.sendDraft ||
+          action.sendsAnswers,
       )
       .map((action) => action.id),
   );

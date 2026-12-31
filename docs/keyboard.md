@@ -824,6 +824,7 @@ A preview's unnamed controls, hidden fields and staged settings are not steps; a
   A key a modifier holds, one an input method composes, one the body's own script took, and every key once the card is answered pass these by.
 - ⌘Enter, or Ctrl+Enter on Linux and Windows, on a named question of the shown card's body sends what Chat sends, as a reply that never closes the card (outside request #429): the card's field's words, notes, files and pictures with the body's answers.
   With the field empty it sends the answers alone once the person picked one, a Recommended option included; with nothing picked and nothing typed it puts the caret in the card's field, as Chat does.
+  A card's `send_answers` action sends the same reply as a button, on ⌘1 when it is the default (`docs/card-authoring.md`, "Send answers").
   It works on a field, an option, a checkbox or a select alike, as ⌘J counts questions; Enter keeps every job above, so a box of lines still adds a line, and ⌘1 to ⌘4 stay the only keys that choose.
   A card that takes no replies, a preview's unnamed control, a key the body's own script used, one an input method composes, a held key's repeats and every key once the card is answered send nothing.
   While focus rests on a question, Chat names the key.

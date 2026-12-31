@@ -1,6 +1,6 @@
 import type { WorkShape } from "@shared/routingPolicy";
 import { describe, expect, it, vi } from "vitest";
-import { tmpUserData } from "../../../tests/helpers/migrations";
+import { LEND_CARD_ANSWERS_SENT, tmpUserData } from "../../../tests/helpers/migrations";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { Scheduler } from "../orchestrator/scheduler";
 import { withTaskEvents } from "../orchestrator/taskEvents";
@@ -35,6 +35,7 @@ describe("moving release waits to tags (INF-7716 Part 3)", () => {
     // Today's card writer saves how a row ended, lent to the older schema the same way.
     addCardRowEndings(older);
     addCardAppNote(older);
+    older.exec(LEND_CARD_ANSWERS_SENT);
     const tasks = new TaskService({ db: older, now: () => 1_000 });
     seedTask(tasks, { id: "fix", title: "Fix the negative reading", status: "idle" });
     tasks.close("fix", { status: "done", reason: "merged", actor: "host" });

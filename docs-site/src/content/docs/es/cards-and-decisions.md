@@ -83,6 +83,7 @@ Algunas tarjetas hacen más de una pregunta en su cuerpo, junto a la parte a la 
 Elige una respuesta para cada una y luego presiona un botón para enviarlas todas juntas.
 Hacer clic dentro de la tarjeta nunca envía nada por sí solo.
 Para enviar tus respuestas sin elegir, presiona ⌘Enter (Ctrl+Enter en Linux y Windows) en una pregunta: van como respuesta, con lo que hayas escrito en el campo de respuesta, y la tarjeta se queda.
+Una tarjeta que pregunta por rondas tiene un botón **Send answers** que hace lo mismo, e indica que se está preparando la siguiente ronda hasta que llega.
 
 - Una pregunta muestra sus opciones a la vista, y cada una dice qué consigues al elegirla y a qué renuncias.
   Una lista larga de nombres parecidos, como tus proyectos, aparece como una lista desplegable.

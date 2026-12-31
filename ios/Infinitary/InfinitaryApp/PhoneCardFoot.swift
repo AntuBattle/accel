@@ -89,11 +89,19 @@ extension PhoneCardPane {
                 secretFields(ask).modifier(PhoneFaceOnly(angle: turnAngle))
             }
             if pick == nil { PhoneCarryLine(carry: carry).modifier(PhoneFaceOnly(angle: turnAngle)) }
+            if pick == nil, card.answersPending { answersSentLine.modifier(PhoneFaceOnly(angle: turnAngle)) }
             if pick == nil { PhoneCardChoices(pane: self, back: false).modifier(PhoneFaceOnly(angle: turnAngle)) }
         }
         .padding(.horizontal, PhoneTheme.space4).padding(.top, PhoneTheme.space2).padding(.bottom, PhoneTheme.space3)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .top) { if runsOn && pinsFrame { Rectangle().fill(PhoneTheme.line).frame(height: 1) } }
+    }
+
+    /// This round's answers went and the next one is not in yet, said over the choices.
+    var answersSentLine: some View {
+        Text(card.author == "firstmate" ? PhoneMessages.cardAnswersSentFirstmate() : PhoneMessages.cardAnswersSentCrewmate())
+            .font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
+            .accessibilityIdentifier("answers-sent")
     }
 
     /// The button a call's voice got ready on this card, lit with a ring while it waits for the captain's yes
@@ -173,7 +181,8 @@ extension PhoneCardPane {
                             }
                         }
                         .buttonStyle(PhoneChoiceStyle(replyTyping ? .muted : footerKind(action), chosen: chosenID == action["id"], armed: lit))
-                        .disabled(card.isPast || host.changing || !session.canChange || !host.cardReady || carry.holds || bringsNothing(action))
+                        .disabled(card.isPast || host.changing || !session.canChange || !host.cardReady || carry.holds || bringsNothing(action)
+                            || (card.answersPending && PhoneSwipeDecision.sendsAnswers(action)))
                         .accessibilityValue(lit ? PhoneMessages.uiCallArmed() : chosenID == action["id"] ? PhoneMessages.phoneCardsChosen() : "")
                         .accessibilityIdentifier("card-action-\(action["id"].text ?? "")")
                     }

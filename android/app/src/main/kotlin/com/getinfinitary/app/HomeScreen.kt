@@ -991,8 +991,10 @@ internal fun CardPage(
         val kind = PhoneIntent.Kind.Choose(card.id, card.lifecycleId, card.offerId)
         return {
             CharacterReactions.pressed(card.id)
-            // Critique and Advise leave the stage at once too: the computer sends the card away until that read is in.
-            session.change(kind, PhoneCardRequest.`act`, args, restore = { drafts.type(card.id, words) }, taps = true)
+            // Send answers answers nothing, so the card stays on the stage. Critique and Advise leave it at once: the
+            // computer sends the card away until that read is in.
+            if (PhoneCard.staysUp(action)) session.pressInPlace(PhoneCardRequest.`act`, args, card.id, taps = true)
+            else session.change(kind, PhoneCardRequest.`act`, args, restore = { drafts.type(card.id, words) }, taps = true)
             drafts.type(card.id, "")
             letGo(held)
         }
@@ -1195,6 +1197,7 @@ internal fun CardPage(
         } else {
             // The line names what goes with a button, so it shows only over a foot that has one.
             if (card.actions.isNotEmpty() || card.value["noteDone"]["label"].text != null) CarriedLine(carry)
+            if (card.answersPending) AnswersSentLine(card)
             CardChoices(
                 card, reading, enabled = enabled && draw.ready && !carry.holds,
                 onChoose = { if (replyTyping) keyboardDown() else choose(it) }, onNoteDone = { if (replyTyping) keyboardDown() else noteDone() },
@@ -1523,7 +1526,8 @@ internal fun CardChoices(
             PhoneButton(
                 card.label(action) ?: PhoneMessages.`phoneCardsChooseFallback`(),
                 primary = default, danger = action["danger"].flag, muted = quiet || (default && waits),
-                enabled = enabled && !card.isPast && action["id"].text !in waiting, tag = "card-action-${action["id"].text}",
+                enabled = enabled && !card.isPast && action["id"].text !in waiting && !(card.answersPending && PhoneCard.sendsAnswers(action)),
+                tag = "card-action-${action["id"].text}",
                 chosen = chosen != null && action["id"].text == chosen,
                 armed = armed != null && !card.isPast && action["id"].text == armed,
             ) { onChoose(action) }

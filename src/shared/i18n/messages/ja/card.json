@@ -23,6 +23,8 @@
     "other": "{counted} · 既定 {count}件"
   },
   "cardAnswersPicked": "{answered}/{total} 選択済み",
+  "cardAnswersSentCrewmate": "回答を送りました。乗組員が次のラウンドを準備しています。",
+  "cardAnswersSentFirstmate": "回答を送りました。一等航海士が次のラウンドを準備しています。",
   "cardAnswersToAnswer": {
     "plural": "count",
     "other": "未回答 {count}件"
@@ -737,6 +739,7 @@
     "other": "{account} には今すぐ使える保存済みのリセットが {count} 回分あり、利用枠を回復できます。"
   },
   "cardSavedResetsOpenPage": "{site} の使用量ページを開く",
+  "cardSendAnswersNothing": "先に回答を選ぶか入力してください",
   "cardShareAllowance": "無料リンク：{links}件中{inUse}件を使用中。",
   "cardShareAllowanceUnlimited": {
     "plural": "count",
