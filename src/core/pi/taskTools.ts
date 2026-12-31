@@ -616,7 +616,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
             feature_branch: Type.Optional(
               Type.Object({
                 name: Type.String(),
-                pieces: Type.Union([Type.Literal("together"), Type.Literal("together-ask")]),
+                pieces: stringEnum(["together", "together-ask"]),
               }),
             ),
           },

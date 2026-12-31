@@ -614,7 +614,7 @@ export class CrewStarts {
           spec.repoId,
           builder && headSha ? { task: builder.id, headSha } : approved,
           branch,
-          feature?.branch,
+          ...(feature ? [feature.branch] : []),
         );
         cwd = elsewhere.cwd;
       } else if ((live || inPlace) && repoDir) {
