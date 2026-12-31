@@ -10,9 +10,10 @@ import { ciJourneyWorkers, LOCAL_JOURNEY_WORKERS } from "./scripts/heavy-run-pla
 import { jobCores, jobMemory } from "./scripts/job-cores.ts";
 // Each worker reloads this config, so each starts the load clock its waits run on (INF-1083).
 import "./tests/helpers/budgets";
-import { E2E_MAX_WORKERS, E2E_PROJECTS } from "./tests/e2e/lanes";
+import { E2E_MAX_WORKERS, E2E_PROJECTS, namedFileProjects } from "./tests/e2e/lanes";
 import { runDir } from "./tests/e2e/runEvidence";
 
+let projects: ReturnType<typeof namedFileProjects> | typeof E2E_PROJECTS = E2E_PROJECTS;
 // Only the CLI runner has the selection arguments; workers reload this config.
 // Listing is discovery, not execution (tests/e2e-lanes.test.ts uses it locally).
 if (process.argv[2] === "test" && !process.env.CI) {
@@ -44,23 +45,20 @@ if (process.argv[2] === "test" && !process.env.CI) {
       optionValue = false;
     }
   }
-  if (
-    !process.argv.includes("--list") &&
-    !(
-      filters.length > 0 &&
-      filters.every((arg) => {
-        const file = arg.replace(/:\d+(?::\d+)?$/, "");
-        return (
-          /\.spec\.tsx?$/.test(file) && (existsSync(file) || existsSync(join("tests/e2e", file)))
-        );
-      })
-    )
-  ) {
+  const namesSpecFiles =
+    filters.length > 0 &&
+    filters.every((arg) => {
+      const file = arg.replace(/:\d+(?::\d+)?$/, "");
+      return (
+        /\.spec\.tsx?$/.test(file) && (existsSync(file) || existsSync(join("tests/e2e", file)))
+      );
+    });
+  if (namesSpecFiles) projects = namedFileProjects(filters);
+  if (!process.argv.includes("--list") && !namesSpecFiles) {
     throw new Error(
       "Full end-to-end runs are CI-only. Start verify.yml for your branch: " +
         "gh workflow run verify.yml --ref <branch>. Locally, name the affected " +
-        "test file: pnpm exec playwright test tests/e2e/<file>.spec.ts " +
-        "(add --no-deps for renderer/application specs).",
+        "test file: pnpm exec playwright test tests/e2e/<file>.spec.ts",
     );
   }
   // INF-800: with CI mode on, a committed journey runs only through CI
@@ -122,7 +120,7 @@ export default defineConfig({
   // --grep filters only the lanes a run names, so a teardown lane would still
   // run all its tests (docs/testing.md, "E2E scheduling and launch diagnostics").
   grep: laneTag(process.env.INFINITARY_E2E_TAG),
-  projects: E2E_PROJECTS,
+  projects,
   reporter: [
     // The console reporter Playwright picks on its own: dots on CI, a line per test here.
     [process.env.CI ? "dot" : "list"],

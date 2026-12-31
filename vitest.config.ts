@@ -33,7 +33,14 @@ const integration = integrationTests();
 
 // The catalogs' compiled modules are built, never committed (docs/i18n.md,
 // "The catalog"): the tests read the ones the catalogs make now.
-writeCompiledMessages(__dirname);
+// Vitest loads this file for the run and again for each project that extends
+// it, each time as a new module, so only the process's own global can say the
+// catalogs are already compiled; each compile costs seconds.
+const run = globalThis as { catalogsCompiled?: true };
+if (!run.catalogsCompiled) {
+  writeCompiledMessages(__dirname);
+  run.catalogsCompiled = true;
+}
 
 // The probes (docs/test-cohorts.md, "Probes"): integration files that can fail
 // with no code change. They stay on the integration list, so the unit fence
