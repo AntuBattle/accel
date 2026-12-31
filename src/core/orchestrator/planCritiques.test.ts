@@ -167,6 +167,12 @@ describe("Critique on a ready plan card", () => {
     expect(h.shown()?.actions.some((action) => action.critique)).toBe(false);
   });
 
+  // The brief: Critique is offered only on a ready plan card that does not continue its task.
+  it("is not offered on a card that continues its task", async () => {
+    const h = await planned({ ...PLAN, continues: true });
+    expect(h.shown()?.actions.some((action) => action.critique)).toBe(false);
+  });
+
   it("is not offered on a round of questions that sends its answers", async () => {
     const h = await planned({
       ...PLAN,

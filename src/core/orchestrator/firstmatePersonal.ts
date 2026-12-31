@@ -106,7 +106,7 @@ export class FirstmatePersonal {
     const more = this.skills.length - lines.length;
     return [
       // i18n-exempt: served to the first mate, a model, never shown
-      `The user's personal skills. A crewmate is served them as it works; you have no file read, so read one whole with app_state read ${PERSONAL_SKILL_READ}, args {"name": "<skill>"}, when its line fits the work, and put what a crewmate needs from it in its brief.`,
+      `The user's personal skills. A crewmate is served them as it works; you have no file read, so read one whole with app_state read ${PERSONAL_SKILL_READ}, args {"name": "<skill>"}, when its line fits the work, and put what a crewmate needs from it in its brief. Where a runbook that is on and a personal skill both describe how work is planned, asked about or reviewed, the runbook decides.`,
       ...lines,
       // i18n-exempt: served to the first mate, a model, never shown
       ...(more > 0 ? [`- ${more} more, read by name through ${PERSONAL_SKILL_READ}.`] : []),

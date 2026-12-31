@@ -101,10 +101,25 @@ export function checkPlanDeclaration(
   { tasks, repos }: PlanStartHost["options"],
   taskId: string,
   isAnswer: boolean,
-  input: { body?: string; planParts?: PlanPart[]; requiredActions?: RequiredAction[] },
+  input: {
+    body?: string;
+    planParts?: PlanPart[];
+    requiredActions?: RequiredAction[];
+    continues?: boolean;
+    stepsNow?: readonly string[];
+  },
   events?: PlanEventCheck,
 ): void {
   if (!isAnswer) refuseStepWhen(input.requiredActions);
+  // Approval files what the kept card declared, and a choice on a card that
+  // continues its task is no approval: such a card may keep no chain.
+  const waits = (input.requiredActions ?? []).filter((step) => !input.stepsNow?.includes(step.id));
+  if (isAnswer && input.continues && (input.planParts?.length || waits.length))
+    throw new CardRefusedError(
+      "Card refused: a card that continues its task asks for no build, so it declares no parts and no plan steps: declare them on the plan card, whose approval files them. A step the captain needs now takes now: true.",
+      "shape",
+      "a plan declared on a card that continues its task",
+    );
   for (const step of input.requiredActions ?? []) {
     const unwatched = eventWaitRefusal(
       events?.eventRefusal ? { events: (event) => events.eventRefusal?.(event) } : {},

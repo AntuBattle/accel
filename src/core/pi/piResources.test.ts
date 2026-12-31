@@ -839,8 +839,9 @@ it("keeps the full authoring and handoff sources word for word", () => {
   // Accel's visible-brand rename (accel/rebrand.ts) names the app Accel in a preview's look sentence.
   // INA-36 (#13, the captain's INA-28 ask) adds the crew's rule picking a demo, a whole video, a recorded page, a replay part or a still.
   const hash = (text: string) => createHash("sha256").update(text).digest("hex");
+  // INA-116 lets an optional question stay optional where a runbook says a skipped one stays open.
   expect(hash(CARD_AUTHORING)).toBe(
-    "4120d28fe42e447bbc0b94c2e3889fa27346b97f9cd70fb41245e5cfb316163a",
+    "4e0defabd3c4efc7cb72172b246b4262f2350acf9dfe59b7a0eb1f3acd6fcc91",
   );
   // INF-416 piece H drops HANDOFF's restatement of reading the saved plan by key; the core still says it.
   // INF-976 widens the first mate's check before a start to filing, read off the built-on work.
@@ -887,5 +888,7 @@ it("keeps the full authoring and handoff sources word for word", () => {
   // INF-13270's approved plan (the captain's "Approve and build") widens the How this fits check to any card recommending that a change be started, filed or skipped,
   // and has one that undoes no earlier choice say so beside its recommendation.
   // A plan card declares a phase it puts off as a part with later true, never only in its prose.
-  expect(hash(HANDOFF)).toBe("ef02b34c86723df9020c97775750e84824319462f91a4fafcb0d2e796d13fcdb");
+  // INA-116 (INA-108's approved plan, one owner per step) keeps parts, careful ticks, How this fits and Approve and build to the card that asks for a build,
+  // and has approval or build words on an earlier card move to its next step.
+  expect(hash(HANDOFF)).toBe("6b177a36ad6c9bbfcdb33c180fb8ede6f37698d64ecfdd9f7fcf0f94e10ca188");
 });

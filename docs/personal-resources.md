@@ -84,6 +84,7 @@ The personal file is framed as `personal_instructions` with its local path.
 Crew rules win on delivery, scope, safety, credentials, tools, approvals and unrelated work.
 The project's or personal workspace's own instructions win over crew rules on how tests are written and run.
 Personal instructions win on style and judgment otherwise.
+Where a runbook that is on and a personal skill both describe how work is planned, asked about or reviewed, the runbook decides.
 The project's or personal workspace's own instructions and skills take precedence over personal resources.
 A personal skill does not authorize a different sign-in route, MCP or hooks.
 The backend serves this ranking even when skills exist without an instruction file.

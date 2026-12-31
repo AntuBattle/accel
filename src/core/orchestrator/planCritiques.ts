@@ -57,8 +57,10 @@ export function planCardVersion(card: {
 /**
  * Whether a card is a ready plan its captain may have critiqued: an open
  * answer task's decision that is a plan (its task's shape, or parts it
- * declares), asks nothing more, is no design-only preview, and has exactly
- * one default and no host effect or Send answers, so its one choice is the approval.
+ * declares), asks nothing more, does not continue its task (a choice there
+ * leads to the next step, not to a build), is no design-only preview, and has
+ * exactly one default and no host effect or Send answers, so its one choice is
+ * the approval.
  */
 export function isReadyPlanCard(
   task: TaskRecord | undefined,
@@ -66,6 +68,7 @@ export function isReadyPlanCard(
     planParts?: readonly unknown[];
     asking?: boolean;
     designOnly?: boolean;
+    continues?: boolean;
     actions?: readonly {
       default?: boolean;
       effect?: unknown;
@@ -78,7 +81,7 @@ export function isReadyPlanCard(
   if (task?.kind !== "work" || TaskService.isClosed(task)) return false;
   if (deliverableOf(task) !== "answer" || task.shape?.kind === "review") return false;
   if (task.shape?.kind !== "plan" && !card.planParts?.length) return false;
-  if (card.asking || card.designOnly) return false;
+  if (card.asking || card.designOnly || card.continues) return false;
   const actions = card.actions ?? [];
   return (
     actions.filter((action) => action.default).length === 1 &&
