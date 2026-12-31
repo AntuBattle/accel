@@ -2598,6 +2598,8 @@
   "settingsRunbookProgramsName": "Programmes",
   "settingsRunbookPullCommentsDescription": "Un équipier répond aux commentaires de sa demande de tirage jusqu’à la fusion : les correctifs clairs par lui-même, les autres sous forme de choix pour vous.",
   "settingsRunbookPullCommentsName": "Commentaires de demande de tirage",
+  "settingsRunbookReviewLoopDescription": "Les étapes entre une partie terminée d’une fonctionnalité et la carte qui annonce que la fonctionnalité est complète.",
+  "settingsRunbookReviewLoopName": "Boucle de relecture",
   "settingsRunbookSelfImprovementDescription": "Ajoute une revue hebdomadaire de l’équipage qui propose des changements à votre configuration, et une carte de planification où votre second vous aide à choisir les revues de chaque projet.",
   "settingsRunbookSelfImprovementName": "Auto-amélioration",
   "settingsRunbookSequencesDescription": "Comment le second aborde la planification, la construction, les correctifs et la recherche.",

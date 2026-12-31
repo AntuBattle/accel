@@ -47,6 +47,9 @@ Sept restent désactivées jusqu’à ce que vous les activiez : **Demandes de 
 - **Règles de test** : ce qu’il faut tester quand un équipier planifie ou modifie un projet.
 - **Niveaux de soin** : ce que chaque niveau demande à une modification : **Rapide**, **Par défaut** et **Minutieux**.
   Voir [Soin](/fr/tasks-and-crewmates/#rigor).
+- **Boucle de relecture** : les étapes entre une partie terminée d’une fonctionnalité et la carte qui annonce que la fonctionnalité est complète.
+  Une dernière tâche minutieuse lit le code, exécute une fois toute la fonctionnalité avec des substituts des services externes et la compare à ce que vous avez demandé.
+  Pendant cette exécution, un service réel n’est que lu, après votre accord sur une carte.
 - **Nommage des commits et des demandes de tirage** : la façon de nommer les commits, les demandes de tirage et les branches de travail.
   L’équipage suit en priorité les instructions du projet et les consignes permanentes applicables. La procédure fournit des valeurs par défaut ; les motifs des anciennes procédures ne bloquent aucun nom.
 - **Interface épurée** : ce qui garde un écran épuré, comme dire chaque information une seule fois et donner à chaque vue un seul bouton principal.

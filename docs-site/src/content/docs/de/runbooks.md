@@ -47,6 +47,9 @@ Sieben sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**,
 - **Testregeln**: was getestet wird, wenn ein Crewmitglied ein Projekt plant oder ändert.
 - **Sorgfaltsstufen**: was jede Stufe von einer Änderung verlangt: **Schnell**, **Standard** und **Sorgfältig**.
   Siehe [Sorgfalt](/de/tasks-and-crewmates/#rigor).
+- **Prüfschleife**: die Schritte von einem fertigen Teil einer Funktion bis zur Karte, die meldet, dass die Funktion fertig ist.
+  Eine sorgfältige letzte Aufgabe liest den Code, führt die ganze Funktion einmal mit Stellvertretern für externe Dienste aus und prüft sie gegen das, worum du gebeten hast.
+  In diesem Lauf wird ein echter Dienst nur gelesen, nachdem du auf einer Karte zugestimmt hast.
 - **Commit- und PR-Namen**: wie Commits, Pull Requests und Arbeits-Branches benannt werden.
   Die Crew folgt zuerst den Projektanweisungen und den geltenden dauerhaften Vorgaben. Der Leitfaden liefert Standardwerte; Muster in älteren Leitfäden führen nicht zur Ablehnung eines Namens.
 - **Aufgeräumte Oberfläche**: was eine Ansicht aufgeräumt hält, etwa jede Angabe nur einmal zu zeigen und jeder Ansicht einen Hauptknopf zu geben.

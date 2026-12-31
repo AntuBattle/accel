@@ -47,6 +47,9 @@ Sete começam desativados até você ativá-los: **Batched pull requests**, **Pu
 - **Testing rules**: o que testar quando um tripulante planeja ou muda um projeto.
 - **Rigor levels**: o que cada nível pede de uma mudança: **Rápido**, **Padrão** e **Cuidadoso**.
   Veja [Cuidado](/pt-br/tasks-and-crewmates/#rigor).
+- **Review loop**: os passos desde uma parte concluída de uma funcionalidade até o cartão que diz que ela está completa.
+  Uma última tarefa cuidadosa lê o código, executa a funcionalidade inteira uma vez com substitutos dos serviços externos e a confere com o que você pediu.
+  Nessa execução, um serviço real é apenas lido, depois do seu sim em um cartão.
 - **Commit and PR naming**: como commits, solicitações de pull e branches de trabalho são nomeados.
   A tripulação segue primeiro as instruções do projeto e as orientações permanentes aplicáveis. O manual oferece padrões de nomenclatura, mas as expressões de manuais antigos não rejeitam nomes.
 - **Interface limpa**: o que mantém uma tela limpa, como dizer cada informação uma só vez e dar a cada tela um único botão principal.

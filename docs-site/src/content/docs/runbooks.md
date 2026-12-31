@@ -47,6 +47,9 @@ Seven start off until you turn them on: **Batched pull requests**, **Pull reques
 - **Testing rules**: what to test when a crewmate plans or changes a project.
 - **Rigor levels**: what each level asks of a change: **Quick**, **Default** and **Careful**.
   See [Rigor](/tasks-and-crewmates/#rigor).
+- **Review loop**: the steps from a finished piece of a feature to the card saying the feature is complete.
+  A careful last task reads the code, runs the whole feature once against stand-ins for outside services and checks it against what you asked.
+  In that run a real service is only read, after your yes on a card.
 - **Commit and PR naming**: how commits, pull requests and work branches are named.
   Agents use the project’s instructions and applicable standing directions first. The guide supplies defaults; older runbook patterns do not reject names.
 - **Clean UI**: what keeps a screen clean, such as saying each fact once and giving a view one main button.

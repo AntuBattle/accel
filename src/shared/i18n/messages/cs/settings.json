@@ -2654,6 +2654,8 @@
   "settingsRunbookProgramsName": "Programy",
   "settingsRunbookPullCommentsDescription": "Člen posádky odpovídá na komentáře ke svému pull requestu, dokud se nesloučí: jasné opravy provede sám, nejasné vám předloží k rozhodnutí.",
   "settingsRunbookPullCommentsName": "Komentáře k pull requestům",
+  "settingsRunbookReviewLoopDescription": "Kroky od dokončené části funkce po kartu s oznámením, že je funkce hotová.",
+  "settingsRunbookReviewLoopName": "Smyčka posouzení",
   "settingsRunbookSelfImprovementDescription": "Přidá týdenní posouzení posádky, které navrhuje změny vašeho nastavení, a plánovací kartu, na které vám první důstojník pomůže vybrat posouzení pro každý projekt.",
   "settingsRunbookSelfImprovementName": "Sebezlepšování",
   "settingsRunbookSequencesDescription": "Jak první důstojník přistupuje k plánování, vývoji, opravám a průzkumu.",

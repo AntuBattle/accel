@@ -41,6 +41,7 @@ The index lists them in list order - the shared `BUILTIN_RUNBOOK_ORDER` (Common 
 Delivery judgment,
 Testing rules,
 Rigor levels,
+Review loop,
 Commit and PR naming,
 Clean UI,
 Programs,
@@ -329,6 +330,12 @@ Casual projects holds the small-project setup guidance.
 Lessons holds its first-mate section and the lesson skill with its tested card parts and warm voice.
 Its guide points to the workspace-owned `personal-panel/parts/lesson/` template; executable panel source is not inside the runbook's guidance skill.
 It declares ongoing work and a requested intelligence rather than a special task kind.
+Review loop starts on and holds the path from a finished piece of a feature to its completion card (`resources/runbooks/review-loop`).
+It adds no second kind of review: how tests are written stays Testing rules', how a review runs Rigor levels', and green checks and the merge card Delivery judgment's.
+Its crew section, served to plan, implement, fix and chore tasks on a project, says that each vertical piece has unit tests and an integration test across its layers and that one last task, always Careful, covers the whole feature.
+That task runs the whole system once, on the spec's user stories, with a stand-in for every outside service, only reading a real one after a consent card, and its merge card is the completion card.
+Its review section (`review.md`, selected by `kind: review` and a project) has that task's reviewer read the code no careful review has read, what changed since one did and how the pieces join, then answer four questions about the run.
+Common workflows names it as the one case where validation is a step of its own, and a project whose own instructions set another review loop keeps its own.
 Testing rules supplies only its selected crew sections: the six words on tests to plan, reproduce, implement, fix and chore tasks on a project, and a review section (`review.md`, selected by `kind: review`) that makes a test the change adds or edits, or any test in a test file it edits, a finding when it cannot fail - its expected value computed by the code under test, its assertion on what a stand-in was set to return, or no assertion at all - and a new or edited test the builder did not show failing once a finding too; a project's own rule on tests wins over it.
 Clean UI holds what keeps a screen clean, and has no first-mate part.
 Its `clean-ui` skill holds 19 practices,

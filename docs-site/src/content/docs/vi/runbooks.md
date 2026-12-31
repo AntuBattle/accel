@@ -47,6 +47,9 @@ Bảy quy trình bắt đầu ở trạng thái tắt cho đến khi bạn bật
 - **Quy tắc kiểm thử**: cần kiểm thử gì khi một thủy thủ lập kế hoạch hoặc thay đổi một dự án.
 - **Các mức độ kỹ lưỡng**: mỗi mức đòi hỏi gì ở một thay đổi: **Nhanh**, **Mặc định** và **Cẩn thận**.
   Xem [Độ kỹ lưỡng](/vi/tasks-and-crewmates/#rigor).
+- **Vòng rà soát**: các bước từ khi xong một phần của tính năng đến thẻ báo tính năng đã hoàn tất.
+  Một tác vụ cuối cẩn thận đọc mã, chạy toàn bộ tính năng một lần với bản thay thế cho các dịch vụ bên ngoài và đối chiếu với điều bạn yêu cầu.
+  Trong lần chạy đó, dịch vụ thật chỉ được đọc, sau khi bạn đồng ý trên một thẻ.
 - **Đặt tên commit và PR**: cách đặt tên commit, pull request và nhánh làm việc.
   Thủy thủ đoàn ưu tiên hướng dẫn của dự án và các chỉ dẫn thường trực có liên quan. Quy trình cung cấp quy tắc mặc định; mẫu trong quy trình cũ không khiến tên bị từ chối.
 - **Giao diện gọn gàng**: những điều giữ cho màn hình gọn gàng, chẳng hạn chỉ nói mỗi thông tin một lần và cho mỗi màn hình một nút chính.

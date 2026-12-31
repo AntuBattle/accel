@@ -954,6 +954,41 @@ describe("runbooks over existing prompt and skill doors", () => {
     const off = new Runbooks(root, new SettingsStore(db));
     expect(off.crewSections({ ...code, kind: "review", care: "none" })).not.toContain(passage);
   });
+  // Intent: the captain's ask for one review loop explained in its own playbook,
+  // from a finished piece to the card saying a feature is complete: builders and
+  // planners carry it, reviewers carry their half, and its switch removes both.
+  it("puts the Review loop's section in builder and reviewer prompts, on by default", () => {
+    const { books } = fixture();
+    const builders = readFileSync(join(root, "review-loop/crew.md"), "utf8").trim();
+    const reviewers = readFileSync(join(root, "review-loop/review.md"), "utf8").trim();
+    const cwd = scratchDir("inf-review-loop-prompt-");
+    for (const backend of ["pi", "claude"] as const) {
+      const binding = backend === "pi" ? fakeBinding("test") : { backend, accountId: "test" };
+      const prompt = (kind: string) =>
+        crewmateSessionSpec(
+          appPathsFor(cwd),
+          {
+            taskId: "review-loop",
+            machineId: "local",
+            cwd,
+            runbookText: books.crew({ ...code, kind, backend }).text,
+            procedure: { delivery: "direct-pr", rigor: "standard" },
+          },
+          binding,
+        ).instructions.base;
+      for (const kind of ["plan", "implement", "fix", "chore"]) {
+        expect(prompt(kind)).toContain(builders);
+        expect(prompt(kind)).not.toContain(reviewers);
+      }
+      expect(prompt("review")).toContain(reviewers);
+      expect(prompt("review")).not.toContain(builders);
+      expect(prompt("research")).not.toContain("# Review loop");
+      books.set("review-loop", false);
+      expect(prompt("implement")).not.toContain("# Review loop");
+      expect(prompt("review")).not.toContain("# Review loop");
+      books.set("review-loop", true);
+    }
+  });
   it("serves each care its own sections from one manifest with several selectors (INF-1876)", () => {
     // Intent: the host knows the three care names as typed facts; what each
     // asks is the care runbook's. Default and Careful share the Default

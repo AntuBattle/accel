@@ -96,6 +96,10 @@ export const BUILTIN_RUNBOOK_WORDS: Readonly<
     name: m.settingsRunbookSelfImprovementName,
     description: m.settingsRunbookSelfImprovementDescription,
   },
+  "review-loop": {
+    name: m.settingsRunbookReviewLoopName,
+    description: m.settingsRunbookReviewLoopDescription,
+  },
   sequences: {
     name: m.settingsRunbookSequencesName,
     description: m.settingsRunbookSequencesDescription,

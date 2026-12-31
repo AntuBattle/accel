@@ -37,6 +37,9 @@ const PATHSPECS = [
   "tests/*/*.tsx",
   ":!*.generated.ts",
   ":!src/shared/i18n/**",
+  // The iPhone app's process is still named Infinitary, and these helpers find
+  // it by that name in the simulator's logs.
+  ":!tests/helpers/phone*",
   // It reads the design skill's own title, and the skill keeps Infinitary's name.
   ":!src/core/personal/workspaceSkills.test.ts",
   // Managed policy keeps Infinitary's places (registry key, ProgramData folder)
