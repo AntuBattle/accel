@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "063e21dd28f4633a"
   "#how-changes-reach-your-project":
-    "62de0ab6e1da3899"
+    "b85bf3b6b1bb101d"
   "#settings-from-a-projects-files":
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
@@ -255,6 +255,12 @@ pull request 的描述包含變更說明，沒有隱藏的行。
 對變更透過 pull request 進入的專案，**說明 AI 協助** 預設開啟。
 船員審查他人的 pull request 時，發布的留言以一行說明由 Infinitary 船員撰寫的文字開頭。
 修改這一行並按 **儲存**，或關閉開關不加這一行。
+
+需要多項變更的功能，可以先彙集到一個分支上。
+當你核准它的計畫時，大副可以指定一個功能分支：應用程式從專案的分支建立它，除最後一部分外，每個部分都合併到這個分支。
+如果你選擇讓這些部分一起合併，它們會在檢查和謹慎審查（如有）通過後進入該分支。
+最後一部分從該分支開始，透過一次合併把整個功能帶入專案的分支，這次合併一律等你點擊。
+合併之後，該分支會被刪除。
 
 ## 來自專案檔案的設定 {#settings-from-a-projects-files}
 

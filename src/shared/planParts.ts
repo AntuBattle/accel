@@ -185,6 +185,8 @@ export type PlanChain = {
     changes: PlanChange[];
     parts: PlanPart[];
   };
+  /** A feature branch this plan's start set out to make, recorded before it is pushed. */
+  branchMade?: string;
   /** The first mate heard once that the approved plan is not filed. */
   remindedAt?: number;
 };

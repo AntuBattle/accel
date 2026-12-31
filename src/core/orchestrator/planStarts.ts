@@ -5,13 +5,17 @@ import { appTool } from "../axi/appToolWords";
 import { CardRefusedError } from "../session/tools";
 import type { CardResolution } from "../storage/cardStore";
 import type { TaskRecord } from "../storage/taskRecords";
+import { type FeatureAsk, featureNameRefusal } from "../tasks/featureBranch";
 import {
   answerPartRefusal,
   eventWaitRefusal,
   mergedNeedRefusal,
   missingKindRefusal,
+  partRepoId,
   planChainRefusal,
+  preparePlan,
   type StartedPlan,
+  type StartPlanInput,
   splitPlanDeclaration,
   startPlan,
   tagWaitRefusal,
@@ -19,6 +23,8 @@ import {
 import { TaskGraphRefusal } from "../tasks/taskGraph";
 import type { SavedOrigin } from "../tasks/taskOrigin";
 import { TaskService } from "../tasks/taskService";
+import { defaultBranchName } from "../workspace/changeReading";
+import { makeFeatureBranch } from "../workspace/featureBranchRefs";
 import type { CardService } from "./cardService";
 import type { CrewSupervisorOptions, FirstmateHooks } from "./crewSupervisorOptions";
 import type { TaskIntake } from "./intake";
@@ -187,7 +193,12 @@ export function checkPlanDeclaration(
 export function startApprovedPlan(
   host: PlanStartHost,
   planId: string,
-  input: { changes?: PlanChange[]; careful?: string[] },
+  input: {
+    changes?: PlanChange[];
+    careful?: string[];
+    /** A feature branch already made where the project lives (`startFeaturePlan`). */
+    feature?: FeatureAsk & { made: boolean };
+  },
 ):
   | (StartedPlan & {
       replaced: TaskRecord[];
@@ -216,7 +227,12 @@ export function startApprovedPlan(
       ...(host.events ? { events: host.events.refusal } : {}),
     },
     planId,
-    { changes: input.changes ?? [], answers, ...(input.careful ? { careful: input.careful } : {}) },
+    {
+      changes: input.changes ?? [],
+      answers,
+      ...(input.careful ? { careful: input.careful } : {}),
+      ...(input.feature ? { feature: { ...input.feature, approved: origin !== undefined } } : {}),
+    },
   );
   if ("refused" in started) return started;
   if (started.again) return { ...started, replaced: [], standing: [], watched: [] };
@@ -262,6 +278,97 @@ export function startApprovedPlan(
     standing: open.filter((task) => !replaced.includes(task)),
     watched,
   };
+}
+
+/**
+ * start_plan naming a feature branch: the branch is made where the project
+ * lives, then the plan is filed into it in one write, so every change part
+ * goes to the branch or none is filed.
+ */
+export async function startFeaturePlan(
+  host: PlanStartHost,
+  planId: string,
+  input: { changes?: PlanChange[]; careful?: string[]; featureBranch: FeatureAsk },
+): Promise<ReturnType<typeof startApprovedPlan>> {
+  const { changes, careful, featureBranch } = input;
+  const offer = host.options.tasks.get(planId)?.delivery?.requiredActionOffer;
+  const resolution = offer
+    ? host.cards.newestResolutionForTask(planId, offer.cardId, true)
+    : undefined;
+  const asked = {
+    changes: changes ?? [],
+    answers: resolution?.answers ?? [],
+    ...(careful ? { careful } : {}),
+  };
+  const branch = await makePlanBranch(host, planId, asked, featureBranch);
+  if ("refused" in branch) return branch;
+  return startApprovedPlan(host, planId, {
+    ...(changes ? { changes } : {}),
+    ...(careful ? { careful } : {}),
+    feature: { ...featureBranch, made: branch.made },
+  });
+}
+
+/**
+ * The plan's feature branch, made where the project lives once every other
+ * check of the start passed, so a refusal there leaves nothing behind and
+ * the filing that follows has only the branch to put its parts on. A plan
+ * filed already touches no branch.
+ */
+async function makePlanBranch(
+  host: PlanStartHost,
+  planId: string,
+  asked: StartPlanInput,
+  ask: FeatureAsk,
+): Promise<{ made: boolean } | { refused: string }> {
+  const { tasks, repos } = host.options;
+  const ready = preparePlan(
+    { tasks, repos, ...(host.events ? { events: host.events.refusal } : {}) },
+    planId,
+    { ...asked, feature: { ...ask, approved: false, made: false } },
+  );
+  if ("refused" in ready) return ready;
+  if ("again" in ready) return { made: false };
+  const last = ready.resolved.parts.find((part) => part.id === ready.feature?.last);
+  const repoId = last && partRepoId(repos, last, ready.plan.repoId ?? undefined);
+  const repo = repoId ? repos.get(repoId) : undefined;
+  if (!repo || repo.kind === "personal")
+    // i18n-exempt: served only to the model that files the chain
+    return { refused: "a feature branch needs a project with a repository." };
+  try {
+    const main = repo.workingBranch?.trim() || (await defaultBranchName(repo.path));
+    const unused = featureNameRefusal(ask.name, main, branchesInUse(tasks, repo.id));
+    if (unused) return { refused: unused };
+    return await makeFeatureBranch({
+      path: repo.path,
+      branch: ask.name,
+      main,
+      ours: ready.chain.branchMade === ask.name,
+      claim: () =>
+        tasks.delivery.recordPermissionRecords(planId, {
+          requiredActionOffer: {
+            ...ready.offer,
+            chain: { ...ready.chain, branchMade: ask.name },
+          },
+        }),
+    });
+  } catch (caught) {
+    // i18n-exempt: served only to the model that files the chain
+    return {
+      refused: `the branch ${ask.name} could not be made where ${repo.name} lives: ${caught instanceof Error ? caught.message : String(caught)}. Call start_plan again once that is fixed.`,
+    };
+  }
+}
+
+/** The branches open tasks of a project work on or merge into. */
+function branchesInUse(tasks: TaskService, repoId: string): Set<string> {
+  return new Set(
+    tasks
+      .listLive()
+      .filter((task) => task.repoId === repoId)
+      .flatMap((task) => [task.branch, task.shape?.branch, task.shape?.into])
+      .filter((name): name is string => !!name),
+  );
 }
 
 /**

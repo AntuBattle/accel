@@ -257020,6 +257020,22 @@ ${startersHtml()}`;
      */
     into: string().optional(),
     /**
+     * The task's place in a feature branch a plan named (docs/task-graph.md,
+     * "A plan that names a feature branch"), written by the host at the filing:
+     * a `piece` goes into `branch` and merges nowhere else; the `last` part
+     * starts at the branch and goes into the project's own. `together` pieces
+     * merge alone at green. `from` is the branch's version the last part
+     * started at, which is all `remove` lets its merge delete.
+     */
+    feature: object({
+      plan: string(),
+      branch: string(),
+      part: _enum(["piece", "last"]),
+      together: boolean().optional(),
+      remove: boolean().optional(),
+      from: string().optional()
+    }).optional(),
+    /**
      * The program this task runs (INF-799 piece 2, docs/programs.md): a plain
      * JavaScript script the first mate declared, the args it reads, and the
      * upper bound it proposed on the script's task() calls. A task with a

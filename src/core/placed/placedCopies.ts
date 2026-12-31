@@ -188,6 +188,8 @@ export class PlacedCopies {
     repoId: string | null,
     base?: WorkingCopyBase,
     named?: string,
+    /** A branch the copy starts at instead of the one the task's work goes into. */
+    startBranch?: string,
   ): Promise<PlacedCopy> {
     const name = this.options.deviceName(deviceId);
     const committed = this.options.tasks.get(taskId)?.placement?.snapshot;
@@ -226,14 +228,16 @@ export class PlacedCopies {
     // computer from before names were sent makes `fm/task-<id>`, and the
     // answer's branch is saved (docs/architecture.md, "A task's branch").
     const branch = this.options.tasks.get(taskId)?.branch || named || undefined;
-    const from = repoId && !base ? this.options.workingBranch?.(repoId, taskId)?.trim() : undefined;
+    const from =
+      startBranch ??
+      (repoId && !base ? this.options.workingBranch?.(repoId, taskId)?.trim() : undefined);
     if (from && !this.takesWorkingBranch(deviceId))
       throw new ComputerBehindError(
         m.projectsWorkingBranchUpdate({ name, branch: from }),
         deviceId,
         WORKING_BRANCH_PREPARE,
         // A working branch cleared meanwhile ends the wait: the start needs no update.
-        () => !!(repoId && this.options.workingBranch?.(repoId, taskId)?.trim()),
+        () => !!(startBranch ?? (repoId && this.options.workingBranch?.(repoId, taskId)?.trim())),
       );
     let answer: WorkOrderResponse<"inf:working-copy:prepare">;
     try {

@@ -38,6 +38,7 @@ import {
 import { wayToSend } from "../forge/mergeWays";
 import { currentChange } from "../storage/changeProjection";
 import type { QueueApprovalRemoval, TaskRecord } from "../storage/taskRecords";
+import { featureMergeRefusal } from "../tasks/featureBranch";
 import { batchPlaceAttempt, heldInLine } from "./batchPlaceAttempt";
 import type { ChangeChecks } from "./changeChecks";
 import {
@@ -514,6 +515,10 @@ export class ChangeMerge {
         );
         if (lined) return lined;
       }
+      const outside = hasChangeRequests(forge.kind)
+        ? featureMergeRefusal(this.options.tasks.get(taskId)?.shape?.feature, publishedChange.base)
+        : undefined;
+      if (outside) return { ok: false, text: outside, stop: "identity" };
       // The merge the project allows, read where it lives before anything is sent.
       const way = await wayToSend(forge, publishedChange);
       const held = guard?.held?.();

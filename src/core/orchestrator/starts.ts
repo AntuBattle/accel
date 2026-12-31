@@ -33,6 +33,7 @@ import { LOCAL_MACHINE_ID } from "../session/session";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import { UNCONFIRMED_START_RETURNED } from "../tasks/taskStarts";
+import { featureBranchTip } from "../workspace/featureBranchRefs";
 import { ForgeAuthRequiredError } from "../workspace/forgeAuth";
 import { taskRemoteName } from "../workspace/git";
 import { type TaskBranchStem, taskBranchStem } from "../workspace/taskBranches";
@@ -253,6 +254,27 @@ export class CrewStarts {
   }
 
   /**
+   * The feature branch the last part of a plan's feature starts at, and its
+   * version there, kept on the record until the task has a branch of its own
+   * so its merge deletes only what it carried. A branch that is gone refuses
+   * the start: starting on the project's branch would lose the pieces.
+   */
+  private async featureStart(
+    record: TaskRecord,
+    repoDir: string | undefined,
+  ): Promise<{ branch: string; tip: string } | undefined> {
+    const feature = record.shape?.feature;
+    if (feature?.part !== "last" || !repoDir) return undefined;
+    const tip = await featureBranchTip(repoDir, feature.branch);
+    if (!tip)
+      throw new Error(
+        `The feature branch ${feature.branch} is not where the project lives, so this last part of the feature cannot start.`,
+      );
+    if (!record.branch) this.core.options.tasks.placement.setFeatureStart(record.id, tip);
+    return { branch: feature.branch, tip };
+  }
+
+  /**
    * The commit a branching task's working copy starts at, or undefined when
    * it names none. A task with no project (`repoDir` undefined) branches in
    * the default workspace, where its source's branch and kept ref live.
@@ -263,6 +285,17 @@ export class CrewStarts {
   ): Promise<{ base?: DispatchBase; fromSource: boolean }> {
     if (!record) return { fromSource: false };
     const repo = async () => repoDir ?? (await this.core.options.workspace.ensureDefaultRepo());
+    // The last part of a feature starts where its pieces gathered, whatever else it names.
+    const feature = await this.featureStart(record, repoDir);
+    if (feature)
+      return {
+        base: await this.core.options.workspace.approvedBaseAt(
+          await repo(),
+          feature.tip,
+          feature.branch,
+        ),
+        fromSource: false,
+      };
     // A part that starts at an earlier part's approval begins on the version
     // the captain approved, before it merges (docs/task-graph.md).
     const approved = this.core.options.tasks.graph.approvedBase(record);
@@ -573,12 +606,15 @@ export class CrewStarts {
           ));
         this.core.options.tasks.placement.beginPlacementPreparation(taskId);
         step = "working-copy";
+        const feature =
+          record && !(builder && headSha) ? await this.featureStart(record, repoDir) : undefined;
         elsewhere = await machines.prepare(
           machine,
           taskId,
           spec.repoId,
           builder && headSha ? { task: builder.id, headSha } : approved,
           branch,
+          ...(feature ? [feature.branch] : []),
         );
         cwd = elsewhere.cwd;
       } else if ((live || inPlace) && repoDir) {

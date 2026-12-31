@@ -39,6 +39,7 @@ export type PolicyRecord = {
     rigor_ask?: NonNullable<RepoView["rigor"]>;
     policies?: TaskPolicyState;
     into?: string;
+    feature?: { part: string };
     /** Present on a task that works in place in its project's folder: it ships nothing. */
     in_place?: object;
   } | null;
@@ -96,7 +97,9 @@ export function effectiveTaskPolicies(
     },
     autonomy: {
       value: autonomyForRecord(record, repo?.autonomy),
-      source: autonomyAsk === undefined ? "project" : "task",
+      // A feature's last part asks by what it is, so no standing direction on the project's
+      // merging applies to it.
+      source: autonomyAsk === undefined && shape?.feature?.part !== "last" ? "project" : "task",
     },
     rigor: {
       value: rigor,

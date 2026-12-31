@@ -386,6 +386,24 @@ export const workShapeSchema = z.object({
    */
   into: z.string().optional(),
   /**
+   * The task's place in a feature branch a plan named (docs/task-graph.md,
+   * "A plan that names a feature branch"), written by the host at the filing:
+   * a `piece` goes into `branch` and merges nowhere else; the `last` part
+   * starts at the branch and goes into the project's own. `together` pieces
+   * merge alone at green. `from` is the branch's version the last part
+   * started at, which is all `remove` lets its merge delete.
+   */
+  feature: z
+    .object({
+      plan: z.string(),
+      branch: z.string(),
+      part: z.enum(["piece", "last"]),
+      together: z.boolean().optional(),
+      remove: z.boolean().optional(),
+      from: z.string().optional(),
+    })
+    .optional(),
+  /**
    * The program this task runs (INF-799 piece 2, docs/programs.md): a plain
    * JavaScript script the first mate declared, the args it reads, and the
    * upper bound it proposed on the script's task() calls. A task with a
@@ -516,6 +534,7 @@ export const workShapeSchema = z.object({
     .optional(),
 });
 export type WorkShape = z.infer<typeof workShapeSchema>;
+export type TaskFeature = NonNullable<WorkShape["feature"]>;
 export type InPlaceWork = NonNullable<WorkShape["in_place"]>;
 /** The facts of a folder a merge left behind. */
 export type InPlaceFacts = Extract<InPlaceWork, { cause: unknown }>;
@@ -604,6 +623,7 @@ export const HOST_KEPT_SHAPE_FIELDS = [
   "program_part",
   "built_on",
   "review_model",
+  "feature",
 ] as const satisfies readonly (keyof WorkShape)[];
 
 /** Derived at every read and never stored. */

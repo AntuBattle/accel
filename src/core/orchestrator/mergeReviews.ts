@@ -23,6 +23,7 @@ import {
   isTransientForgeFailure,
 } from "../forge";
 import { wayToSend } from "../forge/mergeWays";
+import { featureMergeRefusal } from "../tasks/featureBranch";
 import type { ChangeChecks } from "./changeChecks";
 import {
   type ChangeContext,
@@ -387,6 +388,9 @@ export class MergeReviews {
         },
       };
     }
+    // Both routes below hold the pull request to the base its review read.
+    const outside = featureMergeRefusal(record.shape?.feature, review.base);
+    if (outside) return { ok: false, text: outside, stop: "identity" };
     if (review.skips) return this.mergeSkippingRules(taskId, review, guard);
     // A merge GitHub refused because the main branch moved is tried again
     // as the task's own merge is (`ChangeMerge.merge`): each try reads the

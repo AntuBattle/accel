@@ -13,11 +13,17 @@ import {
 } from "@shared/planParts";
 import type { RepoView } from "@shared/repos";
 import type { RequiredAction } from "@shared/requiredActions";
-import { KINDS_BY_DELIVERABLE } from "@shared/routingPolicy";
+import { KINDS_BY_DELIVERABLE, type TaskFeature } from "@shared/routingPolicy";
 import { tagExpressionRefusal } from "@shared/tagExpression";
 import { zodRefusal } from "@shared/zodRefusal";
 import type { SpawnIntent } from "../orchestrator/intentBrief";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
+import {
+  type FeatureAsk,
+  type FeatureShape,
+  featurePartShape,
+  featureShape,
+} from "./featureBranch";
 import { TaskGraphRefusal } from "./taskGraph";
 import type { TaskService } from "./taskService";
 
@@ -551,7 +557,11 @@ export type PlanPartFiling = {
   gate?: TaskGate;
   /** A later part waits in the backlog for the captain's Start; every other part starts when its needs clear. */
   startPolicy: "when-ready" | "on-request";
+  /** A change part's place in the plan's feature branch. */
+  feature?: TaskFeature;
   shape: {
+    into?: string;
+    autonomy_ask?: boolean;
     basis: string;
     kind: PlanPartKind;
     needs_merge?: string[];
@@ -594,23 +604,41 @@ export type StartPlanDeps = {
   file(input: PlanPartFiling): TaskRecord;
 };
 
+export type StartPlanInput = {
+  changes: readonly PlanChange[];
+  careful?: readonly string[];
+  answers: readonly CardAnswer[];
+  /**
+   * The feature branch the change parts go into, already made where the
+   * project lives. `approved` says the captain's own click approved the
+   * plan, without which no piece merges alone; `made` that this plan made
+   * the branch.
+   */
+  feature?: FeatureAsk & { approved: boolean; made: boolean };
+};
+
+/** What one `start_plan` would file, read before anything is made or written. */
+export type PreparedPlan =
+  | { refused: string }
+  | { again: StartedPlan }
+  | {
+      plan: TaskRecord;
+      offer: NonNullable<NonNullable<TaskRecord["delivery"]>["requiredActionOffer"]>;
+      chain: PlanChain;
+      resolved: Exclude<ReturnType<typeof resolvePlan>, { refused: string }>;
+      careful: string[];
+      feature: FeatureShape | undefined;
+    };
+
 /**
- * Files an approved plan's steps and parts and every link between them in
- * one write. Each part waits on exactly what it needs: its part and task
- * needs as blocked_by (merged ones, and an approved one in another
- * project, in needs_merge), and each step it needs as a link
- * from the step's task. A refusal rolls the whole write back. The plan
- * keeps what it filed, so a second call answers the same tasks.
+ * Every check of an approved plan's start, writing nothing: what it would
+ * file, the tasks it filed already, or why it cannot.
  */
-export function startPlan(
-  deps: StartPlanDeps,
+export function preparePlan(
+  deps: Omit<StartPlanDeps, "file">,
   planId: string,
-  input: {
-    changes: readonly PlanChange[];
-    careful?: readonly string[];
-    answers: readonly CardAnswer[];
-  },
-): StartedPlan | { refused: string } {
+  input: StartPlanInput,
+): PreparedPlan {
   const { tasks } = deps;
   const plan = tasks.get(planId);
   const offer = plan?.delivery?.requiredActionOffer;
@@ -622,7 +650,8 @@ export function startPlan(
     return { refused: "no-chain" };
   const chain: PlanChain = offer.chain ?? { parts: [], stepNeeds: {} };
   // The write that filed the chain recorded every part and step, so a second call answers them.
-  if (chain.filed) return { ...summary(tasks, chain, chain.filed, [], [], true), carried: [] };
+  if (chain.filed)
+    return { again: { ...summary(tasks, chain, chain.filed, [], [], true), carried: [] } };
   const resolved = resolvePlan(chain, offer.actions, input.changes, input.answers);
   if ("refused" in resolved) return resolved;
   const refusal = planChainRefusal(
@@ -633,6 +662,11 @@ export function startPlan(
     resolved.stepNeeds,
   );
   if (refusal) return { refused: refusal };
+  // A step's needs that name parts are kept apart from the tasks it names.
+  const needsOfStep = (step: RequiredAction) => [
+    ...step.prerequisites,
+    ...(resolved.stepNeeds[step.id] ?? []),
+  ];
   for (const step of resolved.steps) {
     // i18n-exempt: served only to the model that declared or files the chain
     const unwatched = eventWaitRefusal(deps, `step ${step.id}`, step.waits_for);
@@ -641,18 +675,63 @@ export function startPlan(
       // i18n-exempt: served only to the model that declared or files the chain
       `step ${step.id}`,
       step,
-      [...step.prerequisites, ...(resolved.stepNeeds[step.id] ?? [])],
+      needsOfStep(step),
       resolved.parts,
       resolved.steps.map((one) => one.id),
     );
     if (untagged) return { refused: untagged };
   }
-  const partIds = new Set(resolved.parts.map((part) => part.id));
   const careful = input.careful ? [...input.careful] : carefulFromAnswers(chain, input.answers);
   const unknownCareful = careful.find((id) => !chain.parts.some((part) => part.id === id));
   if (unknownCareful)
     // i18n-exempt: served only to the model that declared or files the chain
     return { refused: `careful names ${unknownCareful}, which is no part on the plan card.` };
+  let feature: FeatureShape | undefined;
+  if (input.feature) {
+    const planRepo = plan.repoId ?? undefined;
+    const shape = featureShape(
+      resolved.parts,
+      (part) => partRepoId(deps.repos, part, planRepo),
+      resolved.steps.map((step) => ({ ...step, prerequisites: needsOfStep(step) })),
+    );
+    if ("refused" in shape) return shape;
+    feature = shape;
+    resolved.parts = resolved.parts.map((part) =>
+      part.id === shape.last ? { ...part, needs: onMerged(part.needs, shape.pieces) } : part,
+    );
+  }
+  return { plan, offer, chain, resolved, careful, feature };
+}
+
+/** The last part's needs, with a merged one on every piece: it starts only once the branch holds them all. */
+function onMerged(needs: readonly PlanNeed[], pieces: ReadonlySet<string>): PlanNeed[] {
+  // i18n-exempt: served only to the model that reads the filed part
+  const why = "its work must be in the feature branch";
+  return [
+    ...needs.filter((need) => !pieces.has(need.on)),
+    ...[...pieces].map((on) => ({ on, moment: "merged" as const, why })),
+  ];
+}
+
+/**
+ * Files an approved plan's steps and parts and every link between them in
+ * one write. Each part waits on exactly what it needs: its part and task
+ * needs as blocked_by (merged ones, and an approved one in another
+ * project, in needs_merge), and each step it needs as a link
+ * from the step's task. A refusal rolls the whole write back. The plan
+ * keeps what it filed, so a second call answers the same tasks.
+ */
+export function startPlan(
+  deps: StartPlanDeps,
+  planId: string,
+  input: StartPlanInput,
+): StartedPlan | { refused: string } {
+  const { tasks } = deps;
+  const ready = preparePlan(deps, planId, input);
+  if ("refused" in ready) return ready;
+  if ("again" in ready) return ready.again;
+  const { plan, offer, chain, resolved, careful, feature } = ready;
+  const partIds = new Set(resolved.parts.map((part) => part.id));
   const stepIds = new Set(resolved.steps.map((step) => step.id));
   const answered = new Set(resolved.parts.filter(isAnswerPart).map((part) => part.id));
   try {
@@ -710,6 +789,16 @@ export function startPlan(
             ...(part.waits_for ? [`the outside event: ${part.waits_for.why}`] : []),
             ...(part.moment === "tag" ? [tagWaitWords(part.moment_tag)] : []),
           ];
+          const placed =
+            feature && input.feature && !isAnswerPart(part)
+              ? featurePartShape({
+                  plan: planId,
+                  branch: input.feature.name,
+                  last: part.id === feature.last,
+                  together: input.feature.pieces === "together" && input.feature.approved,
+                  made: input.feature.made,
+                })
+              : undefined;
           const record = deps.file({
             title: part.title,
             ...(part.short_title ? { shortTitle: part.short_title } : {}),
@@ -733,7 +822,10 @@ export function startPlan(
               ? { gate: { kind: "at-time" as const, reason: part.waits_for.why } }
               : {}),
             startPolicy: part.later ? "on-request" : "when-ready",
+            ...(placed ? { feature: placed.feature } : {}),
             shape: {
+              ...(placed?.into ? { into: placed.into } : {}),
+              ...(placed ? { autonomy_ask: placed.autonomy_ask } : {}),
               basis: planId,
               // A part saved before kinds were asked for builds.
               kind: part.kind ?? "implement",

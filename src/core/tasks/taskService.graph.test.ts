@@ -207,6 +207,25 @@ describe("the task graph (task-system P2)", () => {
       expect(tasks.graph.waitingOn("later").map((r) => r.id)).toEqual(["first"]);
     });
 
+    // The feature branch's goal: the last part starts from that branch, which holds the pieces, so it
+    // never starts on another task's approved version instead, whose base would leave them out.
+    it("never starts a feature's last part at another task's approval", () => {
+      const { tasks, work } = setup();
+      const first = work("first", { startPolicy: "on-request" });
+      const later = work("later", {
+        blockedBy: ["first"],
+        shape: {
+          ...BATCHED,
+          kind: "implement",
+          feature: { plan: "plan1", branch: "feature/alerts", part: "last" },
+        },
+      });
+      approve(tasks, first.id);
+      expect(tasks.graph.approvedBase(later)).toBeUndefined();
+      expect(tasks.graph.listReady().map((r) => r.id)).toEqual([]);
+      expect(tasks.graph.waitingOn("later").map((r) => r.id)).toEqual(["first"]);
+    });
+
     it("waits for the merge where no batch line holds the later part behind the earlier one", () => {
       const { tasks, work } = setup();
       const first = work("first", { startPolicy: "on-request" });

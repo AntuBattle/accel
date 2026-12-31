@@ -16,6 +16,8 @@ export type StubPull = {
   number: number;
   /** The head when no branch head is read (`headOf`): only for a change never put in. */
   headSha?: string;
+  /** The branch it goes into, when the app named one other than main. */
+  base?: string;
   branch?: string;
   title: string;
   body?: string;
@@ -275,8 +277,11 @@ export type GitHubStub = {
    * that lands between the app's check and its put-in.
    */
   onMergeRequest: (apply: () => void) => void;
-  /** Move a local stand-in's main ref when GitHub accepts a put-in. */
-  onPutIn: (apply: (sha: string) => void) => void;
+  /**
+   * Move a local stand-in's ref for `base` when GitHub accepts a put-in. A spec
+   * that writes the merge commit itself returns its id.
+   */
+  onPutIn: (apply: (sha: string, base: string) => unknown) => void;
   /** Every pull request the app opened here, in the order opened, as GitHub holds each now. */
   pulls: () => StubOpenedPull[];
   /**

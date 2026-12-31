@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "plan-feature-branch",
+      "kind": "feature",
+      "title": "Merge a many-part feature once",
+      "body": "A plan can gather its parts on one feature branch. They join the branch as each is ready, and your project gets the whole feature in one merge that waits for your click.",
+      "area": "tasks",
+      "noPicture": "Nothing new is drawn on screen; the parts and the merge use the cards already there.",
+      "docsSite": ["projects"],
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

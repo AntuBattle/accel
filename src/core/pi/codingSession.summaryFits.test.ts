@@ -232,7 +232,9 @@ it("ends the conversation at the next message, with nothing sent, once the summa
   expect(tried?.requests.map((request) => request.summary)).toEqual([true, false]);
   expect(closings(tried?.events ?? [])).toEqual(["Aye."]);
   // The next message is the context limit at once: its conversation's summary cannot be written.
-  const next = await promptOnce(fm, `[fm-op] context (not the user)\n${rows(STEP)}`);
+  // Short, so it fits beside the conversation: how much the first mate's tools weigh must not
+  // decide which of the two limits the turn reports.
+  const next = await promptOnce(fm, `[fm-op] context (not the user)\n${rows(1_000)}`);
   expect(next.requests).toEqual([]);
   expect(failures(next.events)).toEqual([
     expect.objectContaining({
