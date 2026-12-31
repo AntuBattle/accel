@@ -507,6 +507,11 @@ export function updateTaskFields(
     }
     const into = patch.into?.trim() || undefined;
     if (patch.into !== undefined && into !== record.shape?.into) {
+      if (record.shape?.feature)
+        // i18n-exempt: served to the first mate's tool, never shown to a person
+        throw new TaskGraphRefusal(
+          `Not updated: this task is part of the feature on ${record.shape.feature.branch}, which fixes where its change goes. Leave into out.`,
+        );
       update.shape = withShapeKey(update.shape ?? record.shape, "into", into);
       // i18n-exempt: served to the first mate's tool, never shown to a person
       changes.push(into ? `goes into ${into}` : "into cleared");
@@ -583,6 +588,15 @@ export function updateTaskFields(
     // is not one of the merge policies below and moves no policy revision,
     // which only invalidates merge attempts.
     const { decisionCards, ...mergePolicies } = patch.policies ?? {};
+    if (
+      record.shape?.feature?.part === "last" &&
+      mergePolicies.autonomy !== undefined &&
+      mergePolicies.autonomy !== false
+    )
+      throw new TaskGraphRefusal(
+        // i18n-exempt: served to the first mate's tool, never shown to a person
+        `Not updated: this task ends the feature on ${record.shape.feature.branch}, and its change merges only at the captain's click. Leave autonomy out.`,
+      );
     if (decisionCards !== undefined) {
       const repo = record.repoId ? service.repoOf(record.repoId) : undefined;
       if (service.isClosed(record) || !repo || repo.kind === "personal")

@@ -755,6 +755,9 @@ export class TaskGraph {
   ): ApprovedBase | undefined {
     const full = this.writer.store.get(record.id);
     if (!full || full.shape?.side_effect || full.shape?.merge_from?.length) return undefined;
+    // A feature's last part starts from its branch, which holds the pieces; another task's
+    // approved version would leave them out.
+    if (full.shape?.feature?.part === "last") return undefined;
     const needs = this.needsMerge(record);
     const waits = this.blocksIn(
       record.id,

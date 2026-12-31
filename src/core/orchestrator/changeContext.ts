@@ -399,7 +399,13 @@ export class ChangeContext {
         elsewhere: true,
       };
     }
-    const destination = repo ? publicationRepo(record, repo) : repo;
+    const publication = repo ? publicationRepo(record, repo) : repo;
+    // A piece of a feature goes into its branch on every host, one that merges by push included.
+    const feature = record.shape?.feature;
+    const destination =
+      publication && feature?.part === "piece"
+        ? { ...publication, workingBranch: feature.branch }
+        : publication;
     const ownHandle = this.options.tasks.changeHandleFor(record.id);
     const ownNumber = record.delivery?.checkTarget ? ownHandle?.number : record.delivery?.prNumber;
     const ownURL = record.delivery?.checkTarget ? ownHandle?.url : record.delivery?.prUrl;

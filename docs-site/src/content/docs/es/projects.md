@@ -280,6 +280,12 @@ En GitHub, un cambio **Cuidadoso** la termina con un registro de revisión, ocul
 Cuando un tripulante revisa la solicitud de incorporación de cambios de otra persona, el comentario que publica empieza con una línea que dice que lo escribió un tripulante de Infinitary.
 Cambia la línea y pulsa **Guardar**, o desactiva el interruptor para no incluirla.
 
+Una función que requiere varios cambios puede reunirlos primero en una rama.
+Cuando apruebas su plan, tu primer oficial puede nombrar una rama de función: la aplicación la crea a partir de la rama de tu proyecto y cada parte, salvo la última, se fusiona en ella.
+Si elegiste que las partes se fusionen juntas, entran en la rama cuando pasan sus comprobaciones y cualquier revisión cuidadosa.
+La última parte parte de esa rama y lleva toda la función a la rama de tu proyecto en una sola fusión, que siempre espera tu clic.
+La rama se elimina después de esa fusión.
+
 ## Ajustes desde los archivos de un proyecto {#settings-from-a-projects-files}
 
 Un repositorio puede fijar su propio **Alcance**, **Cuidado**, **Exigir comprobaciones en las solicitudes de incorporación de cambios** y **Rama de trabajo** en `.infinitary/settings.json` de su rama predeterminada, para que todos los que trabajan en él los compartan.

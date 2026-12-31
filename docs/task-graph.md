@@ -270,6 +270,31 @@ A plan of steps alone keeps its saved build, which starts as any Start does, sin
 When the first mate's turn on the plan's close has ended and a plan the captain approved with its card's default choice, with no words beside it, still has its chain unfiled, the sweep tells the first mate once (the `plan-unfiled` wake, `TaskStore.listUnfiledPlans`); any other choice or words are the first mate's to read, so they wake nothing.
 The sweep runs at least once a minute, so that read seeks the unfiled chains through their own partial index (`task_permissions_unfiled_chain`), never every finished task by status.
 
+## A plan that names a feature branch
+
+A feature is several change parts that reach the project's branch in one merge.
+`start_plan` names its branch with `feature_branch: {name, pieces}`; a plan that names none files as above.
+
+The host checks the whole start first (`preparePlan`, `featureShape`, `featureNameRefusal`), then makes the branch where the project lives from the project's branch (`makeFeatureBranch`), then files the plan in one write.
+So either every change part is filed with its place in the feature, or nothing is filed and the answer says why.
+The refusals: fewer than two change parts, a change part outside the one project or marked later, no change part that needs every other one, a name git takes as no branch, one under `infinitary-batch/`, the project's own branch, a branch an open task works on or goes into, a tag wait on the last part or on something that directly needs a piece (no tag ever holds a piece's own merge), a branch already there with commits the project's branch lacks, and a branch that could not be read or pushed.
+The plan records a branch before it pushes it, so asking again after a failure takes that branch and ends where one call would have.
+
+- The **last part** is the change part that needs every other change part, directly or through other parts.
+  It takes a merged need on each of them, starts from the feature branch and its change goes into the project's own branch.
+  It never merges alone: the captain's click is the only way, whatever the project's autonomy says, their click on the plan card does not turn it on, `update_task` refuses turning it on, standing merge directions do not apply, and another task's approval never starts it.
+- Every other change part, a **piece**, is filed with `into` set to the feature branch, so its change opens its own pull request onto it and merges there.
+  That merge closes the piece, so the parts that need it go on.
+  With `pieces: together` a piece merges once its checks and any careful review pass, when the captain's own click approved the plan; with `together-ask`, or with no such click, each piece asks.
+- A piece's merge is refused when its pull request goes anywhere but the feature branch, and `update_task` cannot change its `into`.
+  A retry, a Start again and unstarted work that replaces a part keep its place in the feature; a replacement asks before it merges, since the captain's click covered only the parts the plan filed.
+- The last part's merge deletes the branch, only when this plan made it, no open task still goes into it and it is still at the version the last part started from; otherwise it is kept and the task's record says why.
+
+Where a project's automatic checks do not run on a pull request into a branch other than its own, the project's local gate and the part's tests at the published version stand in for them, and the part declares the checks absent naming that run; the checks still run on the last part's pull request.
+
+The record is `shape.feature` on each change part (`plan`, `branch`, `part`, `together`, `remove`, `from`), and `branchMade` on the plan's chain.
+Evidence: `featureBranch.test.ts`, `featurePlan.test.ts` and `feature-branch.spec.ts`.
+
 ## A wait on a later plan
 
 Work can wait on a plan before the plan is answered, such as a part of an earlier plan that needs a later plan's work (INF-7341's plan, part 2).

@@ -355,6 +355,7 @@ export type CrewMachines = {
     repoId: string | null,
     base?: WorkingCopyBase,
     branch?: string,
+    startBranch?: string,
   ): Promise<PlacedCopy>;
   /**
    * Copy a source file to the task folder, returning its verified path

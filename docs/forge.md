@@ -113,8 +113,8 @@ An `open_change` or `show_merge_card` that names no base, for a branch whose pul
 The host is asked for the pull request the task names for the branch (its current change or its published story's),
 so when it answers another while that one is still open,
 the call stops and writes nothing.
-A change going into a branch other than the project's working branch opens its own pull request onto it and merges alone at the captain's click, on a batched project too; a batch never carries it.
-`github_write` refuses moving or deleting the branch an open task of that project goes into, as it refuses the working branch.
+A change going into a branch other than the project's working branch opens its own pull request onto it and merges alone, on a batched project too; a batch never carries it.
+`github_write` refuses moving or deleting the branch an open task of that project goes into, or a live feature task's branch, as it refuses the working branch.
 The task's details, the merge card's fact strip and the phone's task page name the branch while it is not the project's own.
 
 ## One branch onto several bases
@@ -142,6 +142,14 @@ The pull request opened or read last is the task's current one; its merge leaves
 Evidence:
 `src/core/forge/changeLookup.bounded.test.ts` (each host's own adapter over every list of up to three open requests),
 `src/core/orchestrator/branchOntoBases.bounded.test.ts` (every three-step order of offers onto two bases and none) and `branchOntoBases.test.ts`.
+
+## A feature branch
+
+A plan that names a feature branch (docs/task-graph.md, "A plan that names a feature branch") makes the one branch the app creates for work to gather on.
+`src/core/workspace/featureBranchRefs.ts` writes it on origin, or in the folder of a project kept only on this computer, each write leased on what was read.
+It is made from the project's branch and deleted after the last part's merge, under the conditions on that page.
+Its pieces are tasks with their own branch, `into`, and "A task's own branch" holds for them, except that a together piece merges with no click once its checks and any careful review pass; on a plain Git host, where a merge is a push, a piece's push goes to the feature branch.
+Local merges run one at a time per repository (`WorkspaceService.landTaskWork`): a merge moves a branch only from the commit it read, and pieces that merge alone turn green together.
 
 ## A rebuild on a new branch
 

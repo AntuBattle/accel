@@ -8,6 +8,7 @@ import {
   assignedToFirstmate,
   isFolderWork,
   planSkippedText,
+  type TaskFeature,
   type WorkShape,
   type WorkShapeAsk,
 } from "@shared/routingPolicy";
@@ -506,6 +507,10 @@ export class TaskIntake {
         ...workShape(this.options.tasks, input.shape, escalation),
         ...crewStarted,
         ...handOff,
+        // A fresh attempt keeps its place in the feature the one it replaces had.
+        ...(escalation?.previous.shape?.feature
+          ? { feature: escalation.previous.shape.feature }
+          : {}),
         ...(runsOnAsk ? { runs_on_ask: runsOnAsk } : {}),
       },
       intent,
@@ -652,6 +657,8 @@ export class TaskIntake {
       startPolicy?: TaskStartPolicy;
       priority?: number;
       shape?: WorkShapeAsk;
+      /** A plan part's place in its feature branch, which only start_plan sets. */
+      feature?: TaskFeature;
       /** The automation run or report the first mate files this answering, as `commission`'s. */
       origin?: SavedOrigin;
     },
@@ -740,6 +747,7 @@ export class TaskIntake {
       ...(moment ? { side_effect_moment: moment } : {}),
       ...(momentTag ? { side_effect_tag: momentTag } : {}),
       ...(program ? { program } : {}),
+      ...(input.feature ? { feature: input.feature } : {}),
     };
     let shape: WorkShape;
     try {

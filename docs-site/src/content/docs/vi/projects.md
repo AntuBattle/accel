@@ -280,6 +280,12 @@ Trên GitHub, một thay đổi **Cẩn thận** kết thúc phần mô tả b�
 Khi một thủy thủ rà soát pull request của người khác, bình luận nó đăng sẽ mở đầu bằng một dòng cho biết một thủy thủ của Infinitary đã viết bình luận đó.
 Hãy sửa dòng đó và nhấn **Lưu**, hoặc tắt công tắc để bỏ dòng đó đi.
 
+Một tính năng cần nhiều thay đổi có thể gom chúng trên một nhánh trước.
+Khi bạn phê duyệt kế hoạch của nó, thuyền phó có thể đặt tên một nhánh tính năng: ứng dụng tạo nhánh đó từ nhánh của dự án, và mọi phần trừ phần cuối được hợp nhất vào nhánh đó.
+Nếu bạn chọn để các phần cùng hợp nhất, chúng vào nhánh khi các kiểm tra và đợt rà soát cẩn thận (nếu có) đã qua.
+Phần cuối bắt đầu từ nhánh đó và đưa toàn bộ tính năng vào nhánh của dự án trong một lần hợp nhất, luôn chờ bạn bấm.
+Nhánh được xóa sau lần hợp nhất đó.
+
 ## Cài đặt từ các tệp của dự án {#settings-from-a-projects-files}
 
 Một kho lưu trữ có thể tự đặt **Phạm vi**, **Độ kỹ lưỡng**, **Yêu cầu các kiểm tra pull request** và **Nhánh làm việc** trong `.infinitary/settings.json` trên nhánh mặc định của nó, để mọi người làm việc trên đó cùng dùng chung.

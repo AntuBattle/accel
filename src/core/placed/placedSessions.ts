@@ -632,8 +632,9 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     repoId: string | null,
     base?: WorkingCopyBase,
     branch?: string,
+    startBranch?: string,
   ): Promise<PlacedCopy> {
-    return this.copies.prepare(machine, taskId, repoId, base, branch);
+    return this.copies.prepare(machine, taskId, repoId, base, branch, startBranch);
   }
 
   sourceFile(

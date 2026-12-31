@@ -217,7 +217,7 @@ export async function startGitHubStub(
     }));
   let headOf: ((branch: string) => string) | null = null;
   let onMergeRequest: () => void = () => {};
-  let onPutIn: (sha: string) => void = () => {};
+  let onPutIn: (sha: string, base: string) => unknown = () => {};
   let onBranchDelete: (branch: string) => void = () => {};
   const deletedBranches: string[] = [];
   let openedChecks: StubCheckRun[] | undefined;
@@ -269,15 +269,17 @@ export async function startGitHubStub(
    * read merged to the app while main never held its commit.
    */
   const land = (pull: StubPull, sha: string): string | undefined => {
+    let written: unknown;
     try {
-      onPutIn(sha);
+      written = onPutIn(sha, pull.base ?? "main");
     } catch (caught) {
       const refusal = `The default branch did not move: ${caught instanceof Error ? caught.message : String(caught)}`;
       console.warn(`[github stand-in] #${pull.number} stays open. ${refusal}`);
       return refusal;
     }
     pull.merged = true;
-    pull.mergedSha = sha;
+    // A spec that writes the merge itself names the commit, as GitHub's squash does.
+    pull.mergedSha = typeof written === "string" && written ? written : sha;
     pull.headSha = sha;
     return undefined;
   };
@@ -286,7 +288,7 @@ export async function startGitHubStub(
     number: pull.number,
     title: pull.title,
     html_url: `https://${webHost}/${owner}/${name}/pull/${pull.number}`,
-    base: { ref: "main" },
+    base: { ref: pull.base ?? "main" },
     head: {
       sha: headOfPull(pull),
       ref: pull.branch ?? "",
@@ -976,6 +978,7 @@ export async function startGitHubStub(
             title?: string;
             body?: string;
             draft?: boolean;
+            base?: string;
           };
           if (tooLong(body.body, presentationBodyLimit("github.com"))) return;
           const branch = body.head ?? "";
@@ -986,6 +989,7 @@ export async function startGitHubStub(
           }
           const pull: StubPull = { number: nextNumber++, branch, title: body.title ?? "" };
           if (body.body !== undefined) pull.body = body.body;
+          if (body.base) pull.base = body.base;
           if (openedChecks) pull.checks = openedChecks;
           if (openedFiles) pull.files = [...openedFiles];
           if (body.draft === true) pull.draft = true;
@@ -1025,7 +1029,7 @@ export async function startGitHubStub(
             draft: pull.draft === true,
             node_id: `PR_${number}`,
             user: pull.author ?? { login: "octo-crew" },
-            base: { ref: "main" },
+            base: { ref: pull.base ?? "main" },
             mergeable: undecided ? null : !conflict,
             mergeable_state: undecided
               ? "unknown"

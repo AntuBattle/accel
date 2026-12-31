@@ -617,6 +617,8 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/batches/practice.behind.test.ts` | real git against a bare host: the version a clashing change is told and its place once it comes back, at the run's own priority | 10 s (Mac slowest 2 s) |
 | `src/core/batches/practice.moves.bounded.test.ts` | real git against a bare host once per question, then every move of the line, and pairs of the ones that reach the tip, at every step a practice waits on, the same with changes whose own checks still run, in memory, at the run's own priority | 90 s (Mac slowest case 55 s on a loaded host) |
 | `src/core/batches/ownEdits.bounded.test.ts` | real git in a scratch repository: whether two changes' own edits clash, for every pair of edits and starts, at the run's own priority | 90 s per case (Mac slowest 6.91 s) |
+| `src/core/orchestrator/featureMerge.test.ts` | real git at the run's own priority | 5 s default |
+| `src/core/orchestrator/featurePlan.test.ts` | real git against a bare host, through the whole crew host, at the run's own priority; one case files a plan several times over | 30 s |
 | `src/core/orchestrator/baseFollow.test.ts` | real git in a scratch repository, at the run's own priority | 12 s (Mac slowest 2.4 s) |
 | `src/core/orchestrator/repairLineage.bounded.test.ts` | real git in a scratch repository: every case of the rule that a repair declared none is accepted only when its paths and the approved version's own paths agree, at the run's own priority | 55 s for each approved base, one test of 18 cases (Mac slowest 10.1 s) |
 | `src/core/forge/providers/plainGit.test.ts` | real git, at the run's own priority | 5 s default (five times its slowest is 2.5 s) |

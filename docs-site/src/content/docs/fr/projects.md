@@ -280,6 +280,12 @@ Sur GitHub, un changement **Minutieux** la termine par une fiche de revue, masqu
 Quand un équipier relit la demande de tirage d’une autre personne, le commentaire qu’il publie commence par une ligne qui dit qu’un équipier d’Infinitary l’a écrit.
 Modifiez la ligne et appuyez sur **Enregistrer**, ou désactivez l’interrupteur pour ne pas l’ajouter.
 
+Une fonctionnalité qui demande plusieurs changements peut d’abord les rassembler sur une branche.
+Quand vous approuvez son plan, votre second peut nommer une branche de fonctionnalité : l’application la crée à partir de la branche de votre projet, et chaque partie sauf la dernière y est fusionnée.
+Si vous avez choisi que les parties soient fusionnées ensemble, elles rejoignent la branche une fois leurs vérifications et toute revue minutieuse réussies.
+La dernière partie démarre de cette branche et apporte toute la fonctionnalité dans la branche de votre projet en une seule fusion, qui attend toujours votre clic.
+La branche est supprimée après cette fusion.
+
 ## Réglages depuis les fichiers d’un projet {#settings-from-a-projects-files}
 
 Un dépôt peut définir son propre **Périmètre**, son **Soin**, **Exiger les vérifications des demandes de tirage** et sa **Branche de travail** dans `.infinitary/settings.json` sur sa branche par défaut, pour que tous ceux qui y travaillent les partagent.

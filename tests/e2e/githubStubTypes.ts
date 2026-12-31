@@ -16,6 +16,8 @@ export type StubPull = {
   number: number;
   /** The head when no branch head is read (`headOf`): only for a change never put in. */
   headSha?: string;
+  /** The branch it goes into, when the app named one other than main. */
+  base?: string;
   branch?: string;
   title: string;
   body?: string;
@@ -324,11 +326,11 @@ export type GitHubStub = {
    */
   onMergeRequest: (apply: () => void) => void;
   /**
-   * Move the default branch of the project's repository to this version when GitHub merges.
-   * A throw is the branch refusing the move: the app reads the merge failed, with the thrown
-   * words, and the pull request stays open.
+   * Move a local stand-in's ref for `base` when GitHub merges. A spec that writes the merge
+   * commit itself returns its id. A throw is the branch refusing the move: the app reads the
+   * merge failed, with the thrown words, and the pull request stays open.
    */
-  onPutIn: (apply: (sha: string) => void) => void;
+  onPutIn: (apply: (sha: string, base: string) => unknown) => void;
   /** Every pull request the app opened here, in the order opened, as GitHub holds each now. */
   pulls: () => StubOpenedPull[];
   /** The checks one pushed commit answers with, over `setChecks`. */

@@ -1206,6 +1206,7 @@ The ask is read by PRESENCE, so `autonomy_ask: false` - "ask me before merging t
 While the merge decision use is on, `update_task` turns autonomy on only for words of the captain's about that task: this turn's, or their reply or click on its cards, cited with `from`.
 One more card counts, for the edit of autonomy alone: the card of a plan, for a part `start_plan` filed from it, so one click can accept a plan and name the merge of what it files, such as a feature's spec file.
 It counts only as their click on a choice that does not decline, and passes no hold by itself; no other task, step, stop or override reaches that card.
+A plan that names a feature branch narrows it: its click never turns autonomy on for the last part, nor for a piece whose plan answer was to ask (docs/task-graph.md, "A plan that names a feature branch").
 The mint stamps the effective value on `WorkShape.autonomy` the quiet way rigor is stamped, as provenance; every reader that decides anything derives it live from the record instead, so turning a repository autonomous reaches work already in flight.
 
 It is a host-enforced merge rule, beside v3.8's answer task, and the only one that had been prompt-only: with autonomy off, `settleTaskOnce` refuses a `merge-pr` or `land` whose actor is the first mate and settles nothing, returning the structured `autonomy-off` `SettleRefusal` (WI-12).

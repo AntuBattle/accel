@@ -40,6 +40,7 @@ import { mergeResult } from "../storage/mergeReceipt";
 import type { QueueApprovalRemoval, TaskRecord } from "../storage/taskRecords";
 import type { SettleRefusal } from "../tasks/taskGraph";
 import { batchChange, stackedOn, tryEarly } from "./batchEntry";
+import { featureMergeRefusal } from "../tasks/featureBranch";
 import { batchPlaceAttempt, heldInLine } from "./batchPlaceAttempt";
 import { branchCheckTarget } from "./branchCheckException";
 import type { ChangeChecks } from "./changeChecks";
@@ -592,6 +593,10 @@ export class ChangeMerge {
         );
         if (lined) return lined;
       }
+      const outside = hasChangeRequests(forge.kind)
+        ? featureMergeRefusal(this.options.tasks.get(taskId)?.shape?.feature, publishedChange.base)
+        : undefined;
+      if (outside) return { ok: false, text: outside, stop: "identity" };
       // The merge the project allows, read where it lives before anything is sent.
       const way = await wayToSend(forge, publishedChange);
       const held = guard?.held?.();

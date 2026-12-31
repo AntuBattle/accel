@@ -31,6 +31,7 @@ import {
 } from "../session/tools";
 import type { TaskLinkType } from "../storage/taskLinkStore";
 import type { TaskStartPolicy, TaskStatus } from "../storage/taskRecords";
+import type { FeatureAsk } from "../tasks/featureBranch";
 import { parsePlanChanges } from "../tasks/planChain";
 import { markersRefusal } from "../tasks/taskMarkers";
 import {
@@ -212,7 +213,12 @@ export type TaskToolsDelegate = NamedWords & {
   /** Correct a required action's words, keeping its filing (docs/required-actions.md). */
   reviseRequiredAction?(input: RequiredActionRevisionInput): string;
   /** File an approved plan's parts and steps in one write (docs/task-graph.md, "An approved plan's chain"). */
-  startPlan?(input: { task: string; changes: PlanChange[]; careful?: string[] }): string;
+  startPlan?(input: {
+    task: string;
+    changes: PlanChange[];
+    careful?: string[];
+    featureBranch?: FeatureAsk;
+  }): string | Promise<string>;
   /**
    * Record the captain's override (docs/delivery-rigor.md, "The holds"):
    * his words from this turn, or from the message `from` cites - his reply
@@ -725,6 +731,12 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
             }),
           ),
           careful: Type.Optional(Type.Array(Type.String())),
+          feature_branch: Type.Optional(
+            Type.Object({
+              name: Type.String(),
+              pieces: stringEnum(["together", "together-ask"]),
+            }),
+          ),
         }),
       ),
       revise_required_action: Type.Optional(
@@ -928,10 +940,13 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         const changes = parsePlanChanges(params.start_plan.changes ?? []);
         if ("refused" in changes) return { text: `Nothing was filed. ${changes.refused}` };
         return {
-          text: delegate.startPlan({
+          text: await delegate.startPlan({
             task: params.task,
             changes,
             ...(params.start_plan.careful ? { careful: params.start_plan.careful } : {}),
+            ...(params.start_plan.feature_branch
+              ? { featureBranch: params.start_plan.feature_branch }
+              : {}),
           }),
         };
       }

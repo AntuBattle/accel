@@ -280,6 +280,12 @@ No GitHub, uma mudança **Cuidadoso** termina a descrição com um registro de r
 Quando um tripulante revisa a solicitação de pull de outra pessoa, o comentário que ele publica começa com uma linha dizendo que um tripulante do Infinitary o escreveu.
 Mude a linha e pressione **Salvar**, ou desligue a chave para deixá-la de fora.
 
+Um recurso que precisa de várias mudanças pode reuni-las primeiro em um branch.
+Quando você aprova o plano dele, seu primeiro imediato pode nomear um branch de recurso: o app o cria a partir do branch do seu projeto, e cada parte, menos a última, é mesclada nele.
+Se você escolheu que as partes sejam mescladas juntas, elas entram no branch quando as verificações e qualquer revisão cuidadosa passam.
+A última parte começa nesse branch e leva o recurso inteiro para o branch do seu projeto em uma única mesclagem, que sempre espera o seu clique.
+O branch é excluído depois dessa mesclagem.
+
 ## Ajustes a partir dos arquivos de um projeto {#settings-from-a-projects-files}
 
 Um repositório pode definir seu próprio **Escopo**, **Cuidado**, **Exigir verificações nas solicitações de pull** e **Branch de trabalho** em `.infinitary/settings.json` no seu branch padrão, para que todos que trabalham nele os compartilhem.

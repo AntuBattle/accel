@@ -9,11 +9,14 @@ type NamedRepo = {
 };
 
 /** An open task as the guard reads it: its project and the branch its work goes into. */
-type IntoTask = { repoId: string | null; shape?: { into?: string } | null };
+type IntoTask = {
+  repoId: string | null;
+  shape?: { into?: string; feature?: { branch: string } } | null;
+};
 
 /**
- * Working branches of registered projects the route names, and the branches
- * their open tasks go into (docs/forge.md, "A task's own branch"), protected
+ * Working branches of registered projects the route names, the branches their
+ * open tasks go into, and the feature branches their open tasks are part of (docs/forge.md, "A task's own branch"), protected
  * as the default branch is.
  */
 export function routeWorkingBranches(
@@ -27,7 +30,7 @@ export function routeWorkingBranches(
     const names = repos.list().flatMap((repo) => {
       const into = live
         .filter((task) => repo.id !== undefined && task.repoId === repo.id)
-        .map((task) => task.shape?.into?.trim())
+        .flatMap((task) => [task.shape?.into?.trim(), task.shape?.feature?.branch])
         .filter((name): name is string => !!name);
       const branches = [repo.workingBranch?.trim(), ...into].filter(
         (name): name is string => !!name,

@@ -75,8 +75,8 @@ export async function changeGoesInto(
 
 /**
  * Whether a task's change goes into a branch other than its project's
- * working branch: it then opens its own pull request and merges alone at
- * the captain's click, on a batched project too. The tool call keeps no
+ * working branch: it then opens its own pull request and merges alone, never
+ * in a batch. The tool call keeps no
  * `into` equal to the project's branch, so a set `into` differs from the
  * host's default branch when the project names none.
  */

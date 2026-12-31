@@ -713,14 +713,21 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
         }
         return cardMutationText(mutation);
       }),
-    startPlan: (input) =>
-      asText(() => {
+    startPlan: (input) => {
+      const ask = {
+        changes: input.changes,
+        ...(input.careful ? { careful: input.careful } : {}),
+      };
+      const attach = () => {
         const record = resolve(input.task);
         host.asks.attach(record.id, "update_task", undefined, "tie");
-        const started = supervisor.startPlan(record.id, {
-          changes: input.changes,
-          ...(input.careful ? { careful: input.careful } : {}),
-        });
+        return record;
+      };
+      const answer = (
+        record: TaskRecord,
+        started: ReturnType<typeof supervisor.startPlan>,
+        branch?: string,
+      ): string => {
         if ("refused" in started)
           return started.refused === "no-chain"
             ? `${record.key} declared no parts or steps on a plan card, so nothing was filed; file its pieces with ${seatTool("create_task")}.`
@@ -775,8 +782,25 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
               `Still open on ${record.key}: ${started.standing.map((task) => `${task.key} "${task.title}"`).join(", ")}; drop any this chain replaces with ${seatTool("update_task")} drop.`,
             ]
           : [];
-        return `${started.again ? `${record.key} was already filed; nothing new was filed.` : `Filed ${record.key}'s approved plan in one write.`}\n${[...lines, ...left, ...unneeded, ...unwatched, ...carried, ...replaced, ...standing].join("\n")}\nFile and link none of these by hand, and put up no card for a step.`;
-      }),
+        return `${started.again ? `${record.key} was already filed; nothing new was filed.` : `Filed ${record.key}'s approved plan in one write.${branch ? ` Its feature branch is ${branch}.` : ""}`}\n${[...lines, ...left, ...unneeded, ...unwatched, ...carried, ...replaced, ...standing].join("\n")}\nFile and link none of these by hand, and put up no card for a step.`;
+      };
+      const { featureBranch } = input;
+      if (!featureBranch)
+        return asText(() => {
+          const record = attach();
+          return answer(record, supervisor.startPlan(record.id, ask));
+        });
+      return (async () => {
+        try {
+          const record = attach();
+          const started = await supervisor.startFeaturePlan(record.id, { ...ask, featureBranch });
+          return answer(record, started, featureBranch.name);
+        } catch (caught) {
+          if (caught instanceof TaskGraphRefusal) return caught.message;
+          throw caught;
+        }
+      })();
+    },
     withdrawMerge: (input) =>
       asText(() => {
         const record = resolve(input.task);

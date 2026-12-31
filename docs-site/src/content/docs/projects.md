@@ -280,6 +280,12 @@ On GitHub, a **Careful** change ends it with a review record, hidden from the pa
 When a crewmate reviews someone else's pull request, the comment it posts opens with a line saying an Infinitary crewmate wrote it.
 Change the line and press **Save**, or turn the switch off to leave it out.
 
+A feature that takes several changes can gather them on one branch first.
+When you approve its plan, your first mate can name a feature branch: the app makes it from your project's branch, and each part but the last merges into it.
+If you chose to have the parts merge together, they join the branch once their checks and any careful review pass.
+The last part starts from that branch and brings the whole feature into your project's branch in one merge, which always waits for your click.
+The branch is deleted after that merge.
+
 ## Settings from a project's files
 
 A repository can set its own **Scope**, **Rigor**, **Require pull request checks** and **Working branch** in `.infinitary/settings.json` on its default branch, so everyone who works on it shares them.

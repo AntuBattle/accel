@@ -106,6 +106,8 @@ export async function plannerWithPlanCard(
     h: ReturnType<typeof setup>,
   ) => Record<string, unknown> | undefined | Promise<Record<string, unknown> | undefined>,
   options: Parameters<typeof setup>[1] = {},
+  /** The project the planner plans in; absent, it plans in none. */
+  repoId?: string,
 ) {
   const crewmate = fakeCrewmate();
   const h = setup(crewmate, {
@@ -118,6 +120,7 @@ export async function plannerWithPlanCard(
   const declared = (await prepare?.(h)) ?? first;
   const { taskId } = await h.supervisor.intake.commission({
     title: "Plan the Gemini sign-in",
+    ...(repoId ? { repoId } : {}),
     intent: {
       ...intentOf("plan a Google sign-in for Gemini plans"),
       constraints: [{ kind: "read-only" }],

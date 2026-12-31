@@ -212,6 +212,7 @@ export class TaskLinkWrites {
     const to = this.writer.store.get(toId);
     if (from && TaskService.isDeliveryChild(from)) return;
     if (to && TaskService.isDeliveryChild(to)) return;
+    if (from && to) this.carryFeature(from, to);
     const move = (link: TaskLink, next: { fromId: string; toId: string }) =>
       this.moveWait(link, next, toId, actor, at);
     for (const link of this.writer.links.listFrom(fromId, "blocks")) {
@@ -276,6 +277,28 @@ export class TaskLinkWrites {
       feed: false,
     });
     return true;
+  }
+
+  /**
+   * Unstarted work that replaces a part of a feature takes its place in it,
+   * so it never goes into the project's own branch where the replaced part
+   * did not (docs/task-graph.md, "A plan that names a feature branch").
+   */
+  private carryFeature(from: TaskRecord, to: TaskRecord): void {
+    const feature = from.shape?.feature;
+    if (!feature || to.shape?.feature || to.startedAt !== null || to.repoId !== from.repoId) return;
+    // The plan card's click reached the part the plan filed, not what replaces it, so a
+    // replacement merges alone only on an ask of its own.
+    const alone = to.shape?.autonomy_ask === true;
+    const { together, ...kept } = feature;
+    this.writer.patch(to.id, {
+      shape: {
+        ...(to.shape ?? { kind: "unclear" as const }),
+        feature: alone && together ? feature : kept,
+        ...(feature.part === "piece" ? { into: feature.branch } : {}),
+        autonomy_ask: alone && feature.part === "piece",
+      },
+    });
   }
 
   /**

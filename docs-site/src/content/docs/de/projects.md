@@ -280,6 +280,12 @@ Auf GitHub endet sie bei einer **Sorgfältig** geprüften Änderung nur dann mit
 Wenn ein Crewmitglied den Pull Request einer anderen Person prüft, beginnt sein Kommentar mit einer Zeile, die sagt, dass ein Infinitary-Crewmitglied ihn geschrieben hat.
 Ändere die Zeile und drücke **Speichern**, oder schalte den Schalter aus, um sie wegzulassen.
 
+Eine Funktion, die mehrere Änderungen braucht, kann sie zuerst auf einem Branch sammeln.
+Wenn du ihren Plan genehmigst, kann dein Erster Offizier einen Funktionsbranch benennen: Die App legt ihn vom Branch deines Projekts an, und jeder Teil außer dem letzten wird in ihn gemergt.
+Wenn du gewählt hast, dass die Teile zusammen gemergt werden, kommen sie in den Branch, sobald ihre Überprüfungen und eine etwaige sorgfältige Prüfung bestanden sind.
+Der letzte Teil startet von diesem Branch und bringt die ganze Funktion in einem Merge in den Branch deines Projekts, der immer auf deinen Klick wartet.
+Nach diesem Merge wird der Branch gelöscht.
+
 ## Einstellungen aus den Dateien eines Projekts {#settings-from-a-projects-files}
 
 Ein Repository kann seinen eigenen **Umfang**, seine **Sorgfalt**, **Überprüfungen für Pull Requests verlangen** und seinen **Arbeitsbranch** in `.infinitary/settings.json` auf seinem Standard-Branch festlegen, damit alle, die daran arbeiten, sie teilen.
