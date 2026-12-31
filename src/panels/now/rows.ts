@@ -7,12 +7,13 @@ import type {
 } from "@infinitary/contracts";
 import {
   closedPastWeek,
-  foldForSearch,
+  matchesEveryWord,
   NOW_GROUP_TITLES,
   NOW_GROUPS,
   type NowGroup,
   nowGroupOf,
   nowGroupsOf,
+  searchWords,
   TASK_PRIORITY_GROUPS,
   type TaskPriorityGroup,
   taskPriorityGroupOf,
@@ -297,13 +298,10 @@ export function carriesTag(task: PanelTaskRow, tag: TagFilter | undefined): bool
   return (task.tags ?? []).some((carried) => carried.id === tag);
 }
 
-/** Whether Find's words are in a task's key, title or short name; no words match every task. */
+/** Whether every word Find holds is in a task's key, title or short name, in any order; no words match every task. */
 export function wordsMatch(task: PanelTaskRow, query: string): boolean {
-  const q = foldForSearch(query.trim());
-  if (!q) return true;
-  return [task.key, task.title, task.shortTitle ?? ""].some((text) =>
-    foldForSearch(text).includes(q),
-  );
+  const words = searchWords(query);
+  return words.length === 0 || matchesEveryWord(words, [task.key, task.title, task.shortTitle]);
 }
 
 function matches(task: PanelTaskRow, filter: NowFilter): boolean {

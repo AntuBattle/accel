@@ -773,6 +773,8 @@ describe("the task protocol (task-system P3)", () => {
     expect((await protocol.search("team that owns", { board: true })).map((t) => t.id)).toEqual([
       "a",
     ]);
+    // The captain's approved ask: every typed word, in any order.
+    expect((await protocol.search("owns team", { board: true })).map((t) => t.id)).toEqual(["a"]);
     expect(await protocol.search("team that owns")).toEqual([]);
   });
 

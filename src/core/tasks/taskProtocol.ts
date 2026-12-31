@@ -10,7 +10,7 @@ import {
 import type { FmEvent } from "@shared/events";
 import type { SecretAsk, ShownSecret } from "@shared/hiddenSecrets";
 import { onLanguageChange } from "@shared/i18n/current";
-import { foldForSearch } from "@shared/searchText";
+import { foldForSearch, matchesEveryWord, searchWords } from "@shared/searchText";
 import type { TaskMatchView } from "@shared/taskMatch";
 import {
   BOARD_RECENT_MS,
@@ -548,7 +548,7 @@ export class TaskProtocol {
    * most `SEARCH_LIMIT`. The record
    * process finds the matches when the host has one (`searchClosed`), so a
    * burst of lookups never walks the closed history on the main thread.
-   * With `{ board: true }`, the board's rows whose goal holds the text come
+   * With `{ board: true }`, the board's rows that hold every word come
    * first, and the closed matches follow without any task already listed,
    * since a dropped task or a question closed this week is on both.
    */
@@ -569,16 +569,18 @@ export class TaskProtocol {
   }
 
   /**
-   * The board's rows whose goal holds the typed text, in board order: a
+   * The board's rows whose key, titles and goal hold every typed word, in board order: a
    * Tasks row carries no goal (`board-rows-slim`), so a reader that matched
    * goals on the board it holds asks here, where the row cache keeps each
    * shown record whole.
    */
   private boardGoalMatches(text: string): TaskView[] {
-    const needle = foldForSearch(text.trim());
+    const words = searchWords(text);
     const { tasks } = this.board();
     const records = this.cache?.index.records;
-    return tasks.filter((row) => foldForSearch(records?.get(row.id)?.goal ?? "").includes(needle));
+    return tasks.filter((row) =>
+      matchesEveryWord(words, [row.key, row.title, row.shortTitle, records?.get(row.id)?.goal]),
+    );
   }
 
   /** The views of the rows a search found, in its order; whole rows are read only for these. */

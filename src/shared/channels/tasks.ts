@@ -138,7 +138,7 @@ export const taskChannels = {
   // Closed work the board no longer lists, found by words anywhere in its
   // record (FI3-579 piece 3, INF-8383 part 2), each row with where they
   // matched: the Tasks filter's "earlier" group. Empty text finds nothing.
-  // `{ board: true }` lists the board's rows whose goal holds it first.
+  // `{ board: true }` lists first the board's rows whose key, titles and goal hold every word.
   "inf:tasks:search": {
     effect: "read",
     surface: "core",

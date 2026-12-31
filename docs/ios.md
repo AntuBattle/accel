@@ -1548,7 +1548,7 @@ While the phone cannot make changes, it brings nothing back and shows again no s
 A first mate question is the one exception: its card shows no task key and the phone's cards have no Info tab, so its row opens its record, where Decline is.
 A search keeps the groups,
 opens every one,
-matches as the Mac's does (`PhoneTaskList.matchesEveryWord`): a row lists when every typed word is in its key, title, short title or goal, in any order,
+matches as the Mac's does (`PhoneTaskList.matchesEveryWord`): a row lists when every typed word is in its key, title or short title, in any order (or in its goal, when the computer sends one with the row),
 and adds Earlier with the Mac's older closed matches in the Mac's own order,
 each row found outside its key and title saying under its title where the words matched (`PhoneTaskList.matchLine`).
 Under the field sits the Mac's tag row: the focused project's tags, or with no focus those of the only project with tags that is not archived (`docs/task-tags.md`): All tags, each of its tags with how many open tasks pressing it would list, then No tag (`PhoneTaskList.tagChips`, the Mac's `tagChipsOf`).

@@ -350,7 +350,7 @@ a search that also finds older closed work on the computer by its words,
 each such row saying where they matched,
 and the tag row;
 Backlog and Done fold.
-The search is the Mac's one rule (`PhoneTaskList.matchesEveryWord`, the desktop's `matchesEveryWord`): every typed word must appear in the task's key, title or goal, in any order, so "terminal Herder" and "Herder terminal" list the same rows; the computer reads the captain's words, outcome summary and outcome for the older matches it adds.
+The search is the Mac's one rule (`PhoneTaskList.matchesEveryWord`, the desktop's `matchesEveryWord`): every typed word must appear in the task's key, title or short title, in any order (or in its goal, when the computer sends one with the row), so "terminal Herder" and "Herder terminal" list the same rows; the computer reads the captain's words, outcome summary and outcome for the older matches it adds.
 An older match that is a part says "part of KEY" after its title when its parent's key is known (`PhoneTaskList.partOf`).
 The board has no Parents view: the captain chose the tree in each parent's record alone.
 An urgent, high or low open or active task adds the Mac's priority mark between the status mark and the key (`TaskPriorityMark`, read by `PhoneTaskList.priority` as the Mac's `taskPriorityMarkOf` reads it), and its word ends the row's spoken label.

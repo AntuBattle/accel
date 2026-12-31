@@ -921,7 +921,7 @@ export type TaskBoardRead = z.infer<typeof taskBoardReadSchema>;
 
 /**
  * How a reader asks `inf:tasks:search` (`board-rows-slim`): `board: true`
- * also lists, first, the board's rows whose goal holds the text, for a
+ * also lists, first, the board's rows whose key, titles and goal hold every word, for a
  * reader that matched goals on board rows before they left the goal off.
  */
 export const taskSearchReadSchema = z.strictObject({ board: z.literal(true).optional() });

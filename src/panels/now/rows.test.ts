@@ -184,6 +184,19 @@ describe("the Tasks panel's rows", () => {
     expect(rows.get("backlog")?.map((row) => row.task.key)).toEqual(["FI3-33", "FI3-34"]);
   });
 
+  // The captain's approved ask: every typed word finds its task, in any order.
+  it("finds a listed task by every typed word, in either order, across its key and title", () => {
+    const current = board({
+      tasks: [task({ key: "FI3-12", title: "Herder terminal rows" })],
+    });
+    const keys = (query: string) =>
+      [...rowsOf(current, { query, projectId: null }).values()].flat().map((row) => row.task.key);
+    expect(keys("herder terminal")).toEqual(["FI3-12"]);
+    expect(keys("terminal Herder")).toEqual(["FI3-12"]);
+    expect(keys("rows fi3-12")).toEqual(["FI3-12"]);
+    expect(keys("terminal herdsman")).toEqual([]);
+  });
+
   it("filters by key or title and by project, and offers chips only for two projects with rows", () => {
     const current = board({
       projects: [project(), scratch],

@@ -86,7 +86,7 @@ the views,
 the project chips (All projects,
 then each project's key,
 only when two or more projects have tiles),
-and Find (a task's key or title,
+and Find (every word in a task's key or titles, in any order,
 for this board alone).
 When they do not all fit, the chips and Find take a second row together.
 The chip and Find narrow every lane before it is paged, and every count is the whole narrowed lane's, never only the tiles drawn.
@@ -201,7 +201,7 @@ The project chip and a tag keep a message while one of its tasks passes them, an
 
 ### Find and the earlier matches
 
-Find narrows every lane by a task's key or title.
+Find narrows every lane by the words in a task's key, title or short name, in any order.
 While it has words,
 it also asks the app for done work from before the board's seven days (`tasks.search`,
 the panel read),
