@@ -13,6 +13,7 @@ import { host, run, write } from "../../../tests/helpers/combineHost";
 import { fakeCrewTimersEachTest, tick } from "../../../tests/helpers/crewHarness";
 import { plannerWithPlanCard } from "../../../tests/helpers/planCards";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { appPathsFor } from "../paths";
 import { seedTask } from "../tasks/seedTask";
 import { TaskGraphRefusal } from "../tasks/taskGraph";
@@ -32,9 +33,10 @@ const part = (id: string, needs: string[]) => ({
 });
 const PARTS = [part("rules", []), part("page", []), part("switch-on", ["rules", "page"])];
 
-async function planned(autonomy = false) {
+async function planned(autonomy = false, inProject = false) {
   const git = host();
-  const h = await plannerWithPlanCard({ parts: PARTS, required_actions: [] }, (home) => {
+  const card = { parts: PARTS, required_actions: [] };
+  const project = (home: Parameters<NonNullable<Parameters<typeof plannerWithPlanCard>[1]>>[0]) => {
     const repo = seedProject(home.db, {
       id: "meter",
       name: "meter",
@@ -47,7 +49,8 @@ async function planned(autonomy = false) {
       autonomy,
     });
     return undefined;
-  });
+  };
+  const h = await plannerWithPlanCard(card, project, {}, inProject ? "meter" : undefined);
   const approve = async () => {
     h.supervisor.cardActions.act(h.plan.id, "build", "chrome", { answers: [] });
     await tick();
@@ -253,5 +256,114 @@ describe("start_plan naming a feature branch", () => {
     });
     expect(files).toContain("rules.txt");
     expect(files).toContain("page.txt");
+  });
+
+  // The goal's words: "No answer ever lets a merge into main go without a click". The parts sit
+  // under a plan in their own project, where the captain's words on the plan reach them.
+  it("never lets the last part merge alone, through the plan card or any other words", async () => {
+    for (const pieces of ["together", "together-ask"] as const) {
+      const h = await planned(false, true);
+      await h.approve();
+      const started = await h.start(pieces);
+      if ("refused" in started) throw new Error(started.refused);
+      const task = (id: string) => {
+        const entry = started.filed.find((one) => one.id === id);
+        if (!entry) throw new Error(`no part ${id}`);
+        return entry.task;
+      };
+      expect(task("rules").parentId).toBe(h.taskId);
+      const reach = (id: string) =>
+        h.supervisor.overrides.citedCaptainWords(task(id).id, h.plan.id, {
+          partOf: true,
+          filedBy: true,
+        }).ok;
+      expect([reach("rules"), reach("switch-on")]).toEqual([pieces === "together", false]);
+      expect(() =>
+        h.tasks.updateFields(task("switch-on").id, { policies: { autonomy: true } }, "firstmate"),
+      ).toThrow("merges only at the captain's click");
+    }
+  });
+
+  // The plan card's click turns autonomy on only for parts that plan filed (the approved plan).
+  it("asks before merging the work that replaces a part", async () => {
+    const h = await planned(true);
+    await h.approve();
+    const started = await h.start();
+    if ("refused" in started) throw new Error(started.refused);
+    const repo = h.repos.get("meter");
+    for (const id of ["rules", "switch-on"]) {
+      const part = started.filed.find((entry) => entry.id === id)?.task;
+      if (!part) throw new Error(`no part ${id}`);
+      const replacement = seedTask(h.tasks, {
+        id: `again-${id}`,
+        title: `Build the alert ${id} again`,
+        repoId: "meter",
+        status: "queued",
+        startPolicy: "on-request",
+        shape: {
+          kind: "implement",
+          ...(id === "switch-on" ? { policies: { autonomy: true, revision: 1 } } : {}),
+        },
+      });
+      h.tasks.graph.link(part.id, replacement.id, "replaced-by", "firstmate");
+      const after = h.tasks.get(replacement.id);
+      expect(after?.shape?.feature?.branch).toBe(BRANCH);
+      expect(after?.shape?.feature?.together).toBeUndefined();
+      expect(after && autonomyForRecord(after, repo?.autonomy)).toBe(false);
+    }
+  });
+
+  // A replacement or a retry takes over the part's place, so what a part reads about that place
+  // comes from its record at dispatch, never from the words it was filed with.
+  it("briefs a piece from its record, once", async () => {
+    const h = await planned();
+    await h.approve();
+    const started = await h.start();
+    if ("refused" in started) throw new Error(started.refused);
+    await tick();
+    const brief = h.crewmate.promptCalls.find((prompt) => prompt.includes("Part rules of "));
+    expect(brief).toBeDefined();
+    expect(brief?.split(`one piece of a feature on the branch ${BRANCH}`)).toHaveLength(2);
+    expect(brief?.split("once its checks and any")).toHaveLength(2);
+    const piece = started.filed.find((entry) => entry.id === "rules")?.task;
+    expect(JSON.stringify(piece?.intent)).not.toContain("piece of a feature");
+  });
+
+  // The branch is deleted after its merge into main, also when the last part's session fails
+  // after that merge and the record closes as the merge. docs/task-graph.md: one that holds
+  // newer work where the project lives is kept, and the task's record says why.
+  it.each([
+    ["deletes the branch", false],
+    ["keeps a branch that holds newer work", true],
+  ])("%s when the merged last part's session fails", async (_, newer) => {
+    const h = await planned();
+    await h.approve();
+    const started = await h.start();
+    if ("refused" in started) throw new Error(started.refused);
+    const last = started.filed.find((entry) => entry.id === "switch-on")?.task;
+    if (!last) throw new Error("no last part");
+    const tip = h.tip(`refs/heads/${BRANCH}`);
+    if (!tip) throw new Error("no feature branch");
+    h.tasks.placement.setFeatureStart(last.id, tip);
+    // The pieces are done by then: a branch an open task still goes into is kept.
+    for (const piece of started.filed)
+      if (piece.id !== "switch-on")
+        h.supervisor.settling.closing.closeRecord(piece.task.id, "cancelled", undefined, "host");
+    if (newer) {
+      execFileSync("git", ["-C", h.git.work, "checkout", "--quiet", "-B", "late", tip]);
+      writeFileSync(join(h.git.work, "late.txt"), "late work\n");
+      execFileSync("git", ["-C", h.git.work, "add", "-A"]);
+      execFileSync("git", ["-C", h.git.work, "commit", "--quiet", "-m", "feat: late work"]);
+      execFileSync("git", ["-C", h.git.work, "push", "--quiet", "origin", `late:${BRANCH}`]);
+    }
+    const moved = h.tip(`refs/heads/${BRANCH}`);
+    seedDelivery(h.tasks, last.id, { ci: "merged" });
+    h.supervisor.settling.closing.closeRecord(last.id, "failed", "The session ended.", "host");
+    const notes = () => JSON.stringify(h.tasks.timeline(last.id));
+    if (newer) {
+      await vi.waitFor(() => expect(notes()).toContain(`Kept the feature branch ${BRANCH}`));
+      expect(notes()).toContain("holds work newer");
+      expect(h.tip(`refs/heads/${BRANCH}`)).toBe(moved);
+    } else await vi.waitFor(() => expect(h.tip(`refs/heads/${BRANCH}`)).toBeUndefined());
   });
 });

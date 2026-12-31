@@ -32,54 +32,64 @@ export const featurePartTask = (part: FeaturePart) => `${FEATURE_MARKER} ${part}
 /** A part's checked title: its merge card's title and its commit's subject. */
 export const featurePartTitle = (part: FeaturePart) => `feat(${part}): add the meter's ${part}`;
 
-export const featureBranch: Scenario = () => {
-  let planner = "";
-  return ({ body, isFirstmate, wantsStream, latestUserTail }) => {
-    if (!wantsStream) return undefined;
-    if (!isFirstmate) return crewMove(body, latestUserTail);
-    const { user, results } = sinceLastUser(body);
-    // The approval reaches the first mate as the plan task's answered close, naming the button.
-    if (planner && user.includes("answer_task_closed") && user.includes(FEATURE_APPROVE)) {
-      if (results.length) return { text: "Filed." };
+/** A hosted project's crewmate also pushes its branch and opens its pull request. */
+const scenario =
+  (hosted: boolean): Scenario =>
+  () => {
+    let planner = "";
+    return ({ body, isFirstmate, wantsStream, latestUserTail }) => {
+      if (!wantsStream) return undefined;
+      if (!isFirstmate) return crewMove(body, latestUserTail, hosted);
+      const { user, results } = sinceLastUser(body);
+      // The approval reaches the first mate as the plan task's answered close, naming the button.
+      if (planner && user.includes("answer_task_closed") && user.includes(FEATURE_APPROVE)) {
+        if (results.length) return { text: "Filed." };
+        return {
+          calls: [
+            {
+              name: "update_task",
+              args: {
+                task: planner,
+                start_plan: { feature_branch: { name: FEATURE_BRANCH, pieces: "together" } },
+              },
+            },
+          ],
+        };
+      }
+      if (!user.includes(`${SPAWN_PROMPT_MARKER} `) || !user.includes(FEATURE_MARKER))
+        return undefined;
+      if (results.length) {
+        planner = spawnedTaskOf(results[0]) ?? planner;
+        return { text: "Planning." };
+      }
+      const asked = user.slice(user.indexOf(SPAWN_PROMPT_MARKER) + SPAWN_PROMPT_MARKER.length);
+      const project = asked.trim().split(` ${FEATURE_MARKER}`)[0] ?? "";
       return {
         calls: [
           {
-            name: "update_task",
+            name: "spawn_crewmate",
             args: {
-              task: planner,
-              start_plan: { feature_branch: { name: FEATURE_BRANCH, pieces: "together" } },
+              title: `${FEATURE_MARKER} plan`,
+              goal: "Plan the meter's feature and put the plan up for approval.",
+              user_words: `${FEATURE_MARKER} plan`,
+              repo_id: contextRepos(body).find(([name]) => name === project)?.[1],
+              constraints: [{ kind: "read-only" }],
+              shape: { kind: "plan" },
             },
           },
         ],
       };
-    }
-    if (!user.includes(`${SPAWN_PROMPT_MARKER} `) || !user.includes(FEATURE_MARKER))
-      return undefined;
-    if (results.length) {
-      planner = spawnedTaskOf(results[0]) ?? planner;
-      return { text: "Planning." };
-    }
-    const asked = user.slice(user.indexOf(SPAWN_PROMPT_MARKER) + SPAWN_PROMPT_MARKER.length);
-    const project = asked.trim().split(` ${FEATURE_MARKER}`)[0] ?? "";
-    return {
-      calls: [
-        {
-          name: "spawn_crewmate",
-          args: {
-            title: `${FEATURE_MARKER} plan`,
-            goal: "Plan the meter's feature and put the plan up for approval.",
-            user_words: `${FEATURE_MARKER} plan`,
-            repo_id: contextRepos(body).find(([name]) => name === project)?.[1],
-            constraints: [{ kind: "read-only" }],
-            shape: { kind: "plan" },
-          },
-        },
-      ],
     };
   };
-};
 
-function crewMove(body: string, latestUserTail: string): ScenarioAnswer | undefined {
+export const featureBranch = scenario(false);
+export const hostedFeatureBranch = scenario(true);
+
+function crewMove(
+  body: string,
+  latestUserTail: string,
+  hosted: boolean,
+): ScenarioAnswer | undefined {
   const { user, results, pending } = mergeShellTurn(body, FEATURE_MARKER);
   if (pending) return { text: "" };
   // A part's brief names the plan it was filed from and which part it is.
@@ -118,6 +128,7 @@ function crewMove(body: string, latestUserTail: string): ScenarioAnswer | undefi
     ...needed.map((name) => `test -f ${name}.txt`),
     `printf '${part}\\n' > ${part}.txt && git add ${part}.txt && git commit -m "${title}"`,
     // The last part's change is the whole feature against the project's branch.
+    ...(hosted ? ["git push -q -u origin HEAD"] : []),
     part === "page" ? "git rev-parse main HEAD" : "git rev-parse HEAD~1 HEAD",
   ].join(" && ");
   const steps: ScriptedCall[] = [
@@ -129,6 +140,14 @@ function crewMove(body: string, latestUserTail: string): ScenarioAnswer | undefi
       before: [`The meter had no ${part}.`],
       after: [`The meter has its ${part}.`],
     }),
+    ...(hosted
+      ? [
+          {
+            name: "open_change" as const,
+            args: { title, presentation: preparedRevision(results.join("\n")) },
+          },
+        ]
+      : []),
     {
       name: "emit_card",
       args: {
@@ -139,7 +158,7 @@ function crewMove(body: string, latestUserTail: string): ScenarioAnswer | undefi
         ],
       },
     },
-    { name: "report", args: { text: `${featurePartTask(part)}: the change is ready.` } },
+    { name: "report" as const, args: { text: `${featurePartTask(part)}: the change is ready.` } },
   ];
   const next = steps[results.length];
   return next ? { calls: [next] } : { text: "Ready." };

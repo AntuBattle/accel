@@ -2,7 +2,7 @@ import type { CheckChangeInput } from "@shared/checkRepair";
 import { checkSnapshotSummary } from "@shared/checkSnapshot";
 import { CONTRIBUTION_MERGE_REFUSAL } from "@shared/contributions";
 import { contributorDisclosureLine } from "@shared/contributorDisclosure";
-import { changeNumberLabel, forgeOf, hasChangeRequests } from "@shared/forge";
+import { changeNumberLabel, forgeOf } from "@shared/forge";
 import { changePageUrl } from "@shared/forgeKinds";
 import { fixedHoldWords, overridePasses } from "@shared/holds";
 import type { AbsentChecksDeclaration, MergeReview } from "@shared/mergeReview";
@@ -388,6 +388,9 @@ export class MergeReviews {
         },
       };
     }
+    // Both routes below hold the pull request to the base its review read.
+    const outside = featureMergeRefusal(record.shape?.feature, review.base);
+    if (outside) return { ok: false, text: outside, stop: "identity" };
     if (review.skips) return this.mergeSkippingRules(taskId, review, guard);
     // A merge GitHub refused because the main branch moved is tried again
     // as the task's own merge is (`ChangeMerge.merge`): each try reads the
@@ -973,10 +976,6 @@ export class MergeReviews {
         const lined = await this.merges.outsideInLine(taskId, review, forge, change, guard);
         if (lined) return lined;
       }
-      const outside = hasChangeRequests(forge.kind)
-        ? featureMergeRefusal(this.options.tasks.get(taskId)?.shape?.feature, change.base)
-        : undefined;
-      if (outside) return { ok: false, text: outside, stop: "identity" };
       // The merge the project allows, read where it lives before anything is sent.
       const way = await wayToSend(forge, change);
       const leaving = atDispatch(

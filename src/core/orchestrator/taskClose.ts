@@ -733,6 +733,7 @@ export class TaskClosing {
       if (record) this.placeOutcome(record, merged, actor, undefined);
       this.host.cards.releaseNotes(taskId);
     } else this.host.cards.retireTaskCards(taskId, status);
+    if (merged && record) void this.endFeature(record);
     if (record && status === "cancelled") this.placeOutcome(record, "cancelled", actor, sentence);
     this.host.asksMoved?.();
     void this.retireDeliveryChildren(taskId, this.host.tasks.get(taskId)?.title);

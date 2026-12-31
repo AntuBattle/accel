@@ -556,6 +556,15 @@ export function updateTaskFields(
     // is not one of the merge policies below and moves no policy revision,
     // which only invalidates merge attempts.
     const { decisionCards, ...mergePolicies } = patch.policies ?? {};
+    if (
+      record.shape?.feature?.part === "last" &&
+      mergePolicies.autonomy !== undefined &&
+      mergePolicies.autonomy !== false
+    )
+      throw new TaskGraphRefusal(
+        // i18n-exempt: served to the first mate's tool, never shown to a person
+        `Not updated: this task ends the feature on ${record.shape.feature.branch}, and its change merges only at the captain's click. Leave autonomy out.`,
+      );
     if (decisionCards !== undefined) {
       const repo = record.repoId ? service.repoOf(record.repoId) : undefined;
       if (service.isClosed(record) || !repo || repo.kind === "personal")

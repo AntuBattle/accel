@@ -5,7 +5,9 @@
  * pure decisions over every small case; featurePlan.test.ts checks the filing.
  */
 import type { PlanPart } from "@shared/planParts";
+import { effectiveTaskPolicies } from "@shared/taskPolicies";
 import { describe, expect, it } from "vitest";
+import { routeWorkingBranches } from "../orchestrator/protectedBranches";
 import { featureMergeRefusal, featurePartShape, featureShape } from "./featureBranch";
 
 const IDS = ["a", "b", "c", "d"];
@@ -116,5 +118,71 @@ describe("a feature's parts", () => {
       expect(featureMergeRefusal({ plan: "p", branch, part: "last" }, base)).toBeUndefined();
       expect(featureMergeRefusal(undefined, base)).toBeUndefined();
     }
+  });
+
+  // A tag must hold the merge commit of what it waits on, and the last part's squash merge leaves a
+  // piece's commit out of main: such a wait would never end.
+  it("refuses a tag wait on a piece, and a last part that waits for a tag", () => {
+    const part = (id: string, needs: string[], extra: Partial<PlanPart> = {}): PlanPart => ({
+      id,
+      title: id,
+      goal: id,
+      kind: "implement",
+      needs: needs.map((on) => ({ on, moment: "approved" })),
+      ...extra,
+    });
+    const tag = { moment: "tag" as const };
+    const pieces = [part("a", []), part("b", [])];
+    const last = part("z", ["a", "b"]);
+    for (const [parts, steps] of [
+      [[...pieces, part("z", ["a", "b"], tag)], []],
+      [[part("a", []), part("b", ["a"], tag), last], []],
+      [[...pieces, last, part("announce", ["a"], { kind: "research", ...tag })], []],
+      [[...pieces, last], [{ id: "ship", prerequisites: ["a"], ...tag }]],
+    ] as const) {
+      const shape = featureShape(parts, () => "meter", steps);
+      expect("refused" in shape ? shape.refused : "filed").toContain("wait on part z");
+    }
+    // A wait on the last part's merge ends, since that merge is the one the tag holds.
+    expect(
+      featureShape(
+        [...pieces, last, part("announce", ["z"], { kind: "research", ...tag })],
+        () => "meter",
+        [{ id: "ship", prerequisites: ["z"], ...tag }],
+      ),
+    ).toHaveProperty("last", "z");
+  });
+
+  // The pieces' work sits only on the feature branch until the last part merges, so it is kept from
+  // a task's writes where the project lives as long as any part of the feature is open.
+  it("keeps the feature branch from writes while only the last part is open", async () => {
+    const protect = routeWorkingBranches(
+      { list: () => [{ id: "meter", origin: "https://github.com/o/meter.git" }] },
+      "/repos/o/meter/git/refs/heads/feature/alerts",
+      {
+        listLive: () => [
+          {
+            repoId: "meter",
+            shape: { feature: { plan: "p", branch: "feature/alerts", part: "last" } },
+          },
+        ],
+      },
+    );
+    expect(await protect()).toEqual(["feature/alerts"]);
+  });
+
+  // "No answer ever lets a merge into main go without a click": whatever a filing, a start or an
+  // edit left on the record, and with no standing direction on the project's merging applying.
+  it("reads the last part as asking, whatever its record asked for", () => {
+    const feature = { plan: "p", branch: "feature/alerts", part: "last" as const };
+    for (const shape of [
+      { kind: "implement" as const, feature, autonomy_ask: true },
+      { kind: "implement" as const, feature, policies: { revision: 1, autonomy: true } },
+      { kind: "implement" as const, feature, policies: { revision: 1, autonomy: null } },
+      { kind: "implement" as const, feature },
+    ])
+      expect(
+        effectiveTaskPolicies({ shape }, { delivery: "direct-pr", autonomy: true })?.autonomy,
+      ).toEqual({ value: false, source: "task" });
   });
 });

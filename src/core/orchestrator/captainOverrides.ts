@@ -610,7 +610,11 @@ export class CaptainOverrides {
           };
     }
     let found = this.typedWords(taskId, cited);
-    if (!found.ok && found.missing === "elsewhere" && reach.partOf) {
+    // The card of the plan that filed a feature's part says only what `approvingPlanClick` reads
+    // on it, though its plan is also a task the part is part of.
+    const featureCard =
+      reach.filedBy && record.shape?.feature !== undefined && this.filingPlan(taskId, cited);
+    if (!found.ok && found.missing === "elsewhere" && reach.partOf && !featureCard) {
       // His words on a card of a task this one is part of reach it too; a
       // click on that task's merge stays one, so the caller refuses it.
       const owner = (this.host.cards.get(cited) ?? this.host.cards.stored(cited))?.taskId;
@@ -847,6 +851,16 @@ export class CaptainOverrides {
     return words ? { ok: true, ...words } : { ok: false, missing: "silent", card: card.title };
   }
 
+  /** The plan card, and its plan, when `cardId` is the card whose plan filed this part. */
+  private filingPlan(taskId: string, cardId: string) {
+    const card = this.host.cards.get(cardId) ?? this.host.cards.stored(cardId);
+    const plan = card?.taskId ? this.options.tasks.get(card.taskId) : undefined;
+    const offer = plan?.delivery?.requiredActionOffer;
+    const filed = offer?.chain?.filed;
+    if (!card || !plan || offer?.cardId !== card.id || !filed) return undefined;
+    return filed.parts.some((part) => filed.tasks[part.id] === taskId) ? { card, plan } : undefined;
+  }
+
   /**
    * The captain's click on the card of the plan that filed this part
    * (docs/delivery-rigor.md, "The autonomy hold"), read from the plan's own
@@ -855,12 +869,9 @@ export class CaptainOverrides {
    * count.
    */
   private approvingPlanClick(taskId: string, cardId: string) {
-    const card = this.host.cards.get(cardId) ?? this.host.cards.stored(cardId);
-    const plan = card?.taskId ? this.options.tasks.get(card.taskId) : undefined;
-    const offer = plan?.delivery?.requiredActionOffer;
-    const filed = offer?.chain?.filed;
-    if (!card || !plan || offer?.cardId !== card.id || !filed) return undefined;
-    if (!filed.parts.some((part) => filed.tasks[part.id] === taskId)) return undefined;
+    const filing = this.filingPlan(taskId, cardId);
+    if (!filing) return undefined;
+    const { card, plan } = filing;
     // A feature's plan card never lets its last part, nor a piece that asks, merge alone.
     const feature = this.options.tasks.get(taskId)?.shape?.feature;
     if (feature && !feature.together) return undefined;

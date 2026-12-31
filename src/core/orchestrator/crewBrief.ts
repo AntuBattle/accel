@@ -76,7 +76,7 @@ import {
   handoverHost,
 } from "./pictureHandover";
 import { renderSideEffectSection } from "./sideEffectBrief";
-import { renderIntoLine } from "./taskInto";
+import { renderFeatureLine, renderIntoLine } from "./taskInto";
 import {
   basisFacts,
   branchFromSource,
@@ -571,6 +571,7 @@ export class CrewBrief {
       ]);
     }
     const into = record?.shape?.into?.trim();
+    let saidHowItMerges = false;
     if (record && into && deliverable === "change") {
       const project = record.repoId ? this.options.repos.get(record.repoId) : undefined;
       // Only a delivery that opens a pull request where the project lives has one of its own to open.
@@ -579,7 +580,11 @@ export class CrewBrief {
         opensPullRequest(deliveryForRecord(record, project?.delivery, project)) &&
         hasChangeRequests(project?.host?.kind);
       sections.push([renderIntoLine({ into, alone, together: record.shape?.feature?.together })]);
+      saidHowItMerges = alone;
     }
+    const feature = record?.shape?.feature;
+    if (feature && deliverable === "change")
+      sections.push([renderFeatureLine(feature, saidHowItMerges)]);
     if (deliverable === "change") sections.push([CHANGE_AUDIENCE]);
     if (deliverable === "change") {
       if (record?.delivery?.publicationOrigin && record.branch)

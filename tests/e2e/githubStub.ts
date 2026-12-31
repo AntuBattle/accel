@@ -196,7 +196,7 @@ export async function startGitHubStub(
   let projects = [{ fullName: "octo/meterlab", private: true, updatedAt: "2026-09-20T10:00:00Z" }];
   let headOf: ((branch: string) => string) | null = null;
   let onMergeRequest: () => void = () => {};
-  let onPutIn: (sha: string) => void = () => {};
+  let onPutIn: (sha: string, base: string) => unknown = () => {};
   let onBranchDelete: (branch: string) => void = () => {};
   const deletedBranches: string[] = [];
   let openedChecks: StubCheckRun[] | undefined;
@@ -244,7 +244,7 @@ export async function startGitHubStub(
     number: pull.number,
     title: pull.title,
     html_url: `https://${webHost}/${owner}/${name}/pull/${pull.number}`,
-    base: { ref: "main" },
+    base: { ref: pull.base ?? "main" },
     head: {
       sha: headOfPull(pull),
       ref: pull.branch ?? "",
@@ -898,6 +898,7 @@ export async function startGitHubStub(
             title?: string;
             body?: string;
             draft?: boolean;
+            base?: string;
           };
           if (tooLong(body.body, presentationBodyLimit("github.com"))) return;
           const branch = body.head ?? "";
@@ -908,6 +909,7 @@ export async function startGitHubStub(
           }
           const pull: StubPull = { number: nextNumber++, branch, title: body.title ?? "" };
           if (body.body !== undefined) pull.body = body.body;
+          if (body.base) pull.base = body.base;
           if (openedChecks) pull.checks = openedChecks;
           if (openedFiles) pull.files = [...openedFiles];
           if (body.draft === true) pull.draft = true;
@@ -947,7 +949,7 @@ export async function startGitHubStub(
             draft: pull.draft === true,
             node_id: `PR_${number}`,
             user: { login: "octo-crew" },
-            base: { ref: "main" },
+            base: { ref: pull.base ?? "main" },
             mergeable: undecided ? null : !conflict,
             mergeable_state: undecided
               ? "unknown"
@@ -1230,7 +1232,9 @@ export async function startGitHubStub(
             pull.merged = true;
             pull.mergedSha = body.sha;
             if (ordinary) pull.headSha = body.sha;
-            onPutIn(body.sha);
+            // A spec that writes the merge itself names the commit, as GitHub's squash does.
+            const written = onPutIn(body.sha, pull.base ?? "main");
+            if (typeof written === "string" && written) pull.mergedSha = written;
             asyncResults.set(uuid, {
               status: "merged",
               details: {
@@ -1304,7 +1308,7 @@ export async function startGitHubStub(
           pull.merged = true;
           pull.mergedSha = body.sha;
           pull.headSha = body.sha;
-          onPutIn(body.sha);
+          onPutIn(body.sha, pull.base ?? "main");
           send(200, { merged: true, sha: body.sha });
           return;
         }
@@ -1377,7 +1381,7 @@ export async function startGitHubStub(
       if (head) {
         pull.headSha = head;
         pull.mergedSha = head;
-        onPutIn(head);
+        onPutIn(head, pull.base ?? "main");
       }
     },
     queueRemoves: (number) => {

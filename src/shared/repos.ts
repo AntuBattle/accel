@@ -219,9 +219,18 @@ export function autonomyFor(input: AutonomyInput): AutonomyDecision {
  * so flipping a repository's default reaches work already in flight.
  */
 export function autonomyForRecord(
-  record: { shape?: { autonomy_ask?: boolean; policies?: { autonomy?: boolean | null } } | null },
+  record: {
+    shape?: {
+      autonomy_ask?: boolean;
+      policies?: { autonomy?: boolean | null };
+      feature?: { part: string };
+    } | null;
+  },
   repo?: boolean,
 ): boolean {
+  // The part that ends a feature carries it into the project's branch, which only a click does,
+  // whatever a filing, a start or an edit asked for.
+  if (record.shape?.feature?.part === "last") return false;
   return autonomyFor({
     ...(repo !== undefined ? { repo } : {}),
     ask:

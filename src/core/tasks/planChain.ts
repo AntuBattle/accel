@@ -604,14 +604,6 @@ export type StartPlanDeps = {
   file(input: PlanPartFiling): TaskRecord;
 };
 
-/**
- * Files an approved plan's steps and parts and every link between them in
- * one write. Each part waits on exactly what it needs: its part and task
- * needs as blocked_by (merged ones, and an approved one in another
- * project, in needs_merge), and each step it needs as a link
- * from the step's task. A refusal rolls the whole write back. The plan
- * keeps what it filed, so a second call answers the same tasks.
- */
 export type StartPlanInput = {
   changes: readonly PlanChange[];
   careful?: readonly string[];
@@ -692,7 +684,11 @@ export function preparePlan(
   let feature: FeatureShape | undefined;
   if (input.feature) {
     const planRepo = plan.repoId ?? undefined;
-    const shape = featureShape(resolved.parts, (part) => partRepoId(deps.repos, part, planRepo));
+    const shape = featureShape(
+      resolved.parts,
+      (part) => partRepoId(deps.repos, part, planRepo),
+      resolved.steps,
+    );
     if ("refused" in shape) return shape;
     feature = shape;
     resolved.parts = resolved.parts.map((part) =>
@@ -712,6 +708,14 @@ function onMerged(needs: readonly PlanNeed[], pieces: ReadonlySet<string>): Plan
   ];
 }
 
+/**
+ * Files an approved plan's steps and parts and every link between them in
+ * one write. Each part waits on exactly what it needs: its part and task
+ * needs as blocked_by (merged ones, and an approved one in another
+ * project, in needs_merge), and each step it needs as a link
+ * from the step's task. A refusal rolls the whole write back. The plan
+ * keeps what it filed, so a second call answers the same tasks.
+ */
 export function startPlan(
   deps: StartPlanDeps,
   planId: string,
@@ -803,7 +807,6 @@ export function startPlan(
                   // i18n-exempt: served only to the model that declared or files the chain
                   text: `Part ${part.id} of ${plan.key}'s approved plan, filed as approved. It needs: ${named.length ? named.join(", ") : part.later ? "nothing" : "nothing, so it starts at approval"}${part.later ? "; the plan puts it off, so it waits in the backlog for the captain's Start" : ""}.`,
                 },
-                ...(placed ? [{ kind: "free" as const, text: featureWords(placed.feature) }] : []),
               ],
             },
             ...(repoId ? { repoId } : {}),
@@ -906,18 +909,6 @@ export function startPlan(
     if (caught instanceof TaskGraphRefusal) return { refused: caught.message };
     throw caught;
   }
-}
-
-/** What a part of a feature reads about its place in it, in its brief. */
-function featureWords(feature: TaskFeature): string {
-  const checks =
-    // i18n-exempt: served to the crewmate in its brief, stays English
-    "Where the project's automatic checks do not run on a pull request into a branch other than its own, the project's local gate and your tests at the published version stand in for them: run them, and declare the checks absent naming that run.";
-  return feature.part === "piece"
-    ? // i18n-exempt: served to the crewmate in its brief, stays English
-      `It is one piece of a feature on the branch ${feature.branch}: its change goes into that branch and never into the project's own, and ${feature.together ? "merges there once its checks and any careful review pass" : "merges there at the captain's click"}. ${checks}`
-    : // i18n-exempt: served to the crewmate in its brief, stays English
-      `It ends the feature on the branch ${feature.branch}: your working copy starts at that branch, which holds the other pieces, and your change goes into the project's own branch carrying them all, merging only at the captain's click. Keep their work when you bring your branch up to date.`;
 }
 
 /** A part's tag wait as filed: the side-effect task's tag moment and its expression. */

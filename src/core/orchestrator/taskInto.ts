@@ -1,5 +1,6 @@
 import { BATCH_BRANCH_PREFIX } from "@shared/batches";
 import type { RepoView } from "@shared/repos";
+import type { TaskFeature } from "@shared/routingPolicy";
 import { isWorkingBranchName } from "@shared/workingBranch";
 import type { IntoChecker } from "../pi/crewTools";
 import { branchWhereProjectLives } from "../workspace/branchWhereProjectLives";
@@ -111,4 +112,25 @@ export function renderIntoLine(input: {
 }): string {
   // i18n-exempt: served to the crewmate in its brief, stays English
   return `Your work goes into \`${input.into}\`, the branch set for this task: your working copy started there, bring your branch up to date with it, and offer your change onto it, never onto the project's own branch.${input.alone ? ` Your change opens its own pull request onto it and merges alone ${input.together ? "once its checks and any review pass" : "at the captain's click"}, never in a batch.` : ""}`;
+}
+
+/**
+ * The brief's lines for a part of a feature, rendered from its record at
+ * dispatch, so a retry or a replacement that takes its place reads them too.
+ * `told` says the task's own-branch line already said how a piece merges.
+ */
+export function renderFeatureLine(feature: TaskFeature, told: boolean): string {
+  const checks =
+    // i18n-exempt: served to the crewmate in its brief, stays English
+    "Where the project's automatic checks do not run on a pull request into a branch other than its own, the project's local gate and your tests at the published version stand in for them: run them, and declare the checks absent naming that run.";
+  const merges = feature.together
+    ? // i18n-exempt: served to the crewmate in its brief, stays English
+      "merges there once its checks and any careful review pass"
+    : // i18n-exempt: served to the crewmate in its brief, stays English
+      "merges there at the captain's click";
+  return feature.part === "piece"
+    ? // i18n-exempt: served to the crewmate in its brief, stays English
+      `It is one piece of a feature on the branch ${feature.branch}: its change goes into that branch and never into the project's own${told ? "" : `, and ${merges}`}. ${checks}`
+    : // i18n-exempt: served to the crewmate in its brief, stays English
+      `It ends the feature on the branch ${feature.branch}: your working copy starts at that branch, which holds the other pieces, and your change goes into the project's own branch carrying them all, merging only at the captain's click. Keep their work when you bring your branch up to date.`;
 }

@@ -1,5 +1,5 @@
 import { BATCH_BRANCH_PREFIX } from "@shared/batches";
-import { isAnswerPart, type PlanPart } from "@shared/planParts";
+import { isAnswerPart, type PlanPart, type PlanTagWait } from "@shared/planParts";
 import type { TaskFeature } from "@shared/routingPolicy";
 import { isWorkingBranchName } from "@shared/workingBranch";
 
@@ -21,6 +21,7 @@ export type FeatureShape = { last: string; pieces: ReadonlySet<string> };
 export function featureShape(
   parts: readonly PlanPart[],
   repoOf: (part: PlanPart) => string | undefined,
+  steps: readonly (PlanTagWait & { id: string; prerequisites: readonly string[] })[] = [],
 ): FeatureShape | { refused: string } {
   const changes = parts.filter((part) => !isAnswerPart(part));
   if (changes.length < 2)
@@ -55,10 +56,21 @@ export function featureShape(
       refused:
         "no change part needs every other change part. The part that ends the feature takes a need on each of the others, through changes.",
     };
-  return {
-    last: last.id,
-    pieces: new Set(changes.filter((part) => part !== last).map((part) => part.id)),
-  };
+  const pieces = new Set(changes.filter((part) => part !== last).map((part) => part.id));
+  // A tag must hold the merge commit of the work it waits on, and the last part's squash merge
+  // leaves a piece's commit out of the project's branch.
+  const waiting = [
+    ...parts.map((part) => ({ ...part, on: part.needs.map((need) => need.on) })),
+    ...steps.map((step) => ({ ...step, on: step.prerequisites })),
+  ].find(
+    (one) => one.moment === "tag" && (one.id === last.id || one.on.some((id) => pieces.has(id))),
+  );
+  if (waiting)
+    // i18n-exempt: served only to the model that files the chain
+    return {
+      refused: `${waiting.id} waits for a tag that would have to hold a piece of this feature, or is the part that ends it, and no tag ever holds a piece's own merge. Have it wait on part ${last.id}, whose merge brings the whole feature in.`,
+    };
+  return { last: last.id, pieces };
 }
 
 /** Why the name cannot be a feature branch, judged before anything is read where the project lives. */

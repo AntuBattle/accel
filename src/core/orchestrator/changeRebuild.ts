@@ -110,7 +110,7 @@ export async function declareRebuild(
         ...options.tasks
           .listLive()
           .filter((task) => task.repoId === record.repoId)
-          .map((task) => task.shape?.into?.trim()),
+          .flatMap((task) => [task.shape?.into?.trim(), task.shape?.feature?.branch]),
       ].filter(Boolean),
     );
     if (kept.has(branch)) return REBUILD_WORDS.workGoesInto(branch);
