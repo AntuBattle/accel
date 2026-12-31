@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "checks-here-while-no-github-quota",
+      "reason": "Documents how the project's checks run while GitHub's Mac and phone checks are out of quota: project instructions and testing docs only. No app behavior changes."
+    }
+  ]
+}
