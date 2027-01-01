@@ -437,7 +437,7 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
       "An ask-user finding's text may run past one sentence: it says what the code does now, lists every way forward with a rough size in your own words (what the code does now is sized as no further change), gives each way's level under each heading where the ways differ, and names the way you recommend with one reason and what it gives up, or says you recommend none; an approval names only its yes and its no.",
     );
     expect(brief).toContain(
-      "An error, a warning or an ask-user finding blocks; info findings never block, so they ride a clear review",
+      "An error, a warning or an ask-user finding blocks, a marked small fix apart; info findings never block, so they ride a clear review",
     );
     expect(brief).not.toContain("verdict: pass|findings|blocked");
     // INF-125 convergence, carried by the app since INF-993: the decided

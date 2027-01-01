@@ -383,7 +383,7 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
         });
         expect(ops.slice(before)).toEqual([]);
         expect(tasks.get(reviewId)?.status).toBe("active");
-        expect(received(builder)).toContain("Run live proof once after this code review");
+        expect(received(builder)).toContain("Run the full checks and the live proof once on it");
         // F2/F3: an unchanged prose blocker takes the normal sort, and a retained
         // idle reader cannot hide a stopped builder from the one-clock ladder.
         const blocker = "The proof is blocked: the disposable launcher cannot start yet.";
