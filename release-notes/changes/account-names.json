@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "account-names",
+      "kind": "feature",
+      "area": "subscriptions",
+      "title": "Name your accounts",
+      "body": "Press the pencil beside an account in Settings, or in a panel that may rename accounts, to give it a name. Both change the same name, which replaces Account 1, Account 2 and so on.",
+      "picture": {
+        "dark": "account-names-dark.webp",
+        "light": "account-names-light.webp",
+        "alt": "Settings listing two named Claude accounts, Home and Work, each with a pencil beside its name."
+      },
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -420,6 +420,8 @@
   "accountsMacAsks": "macOS demande sur {computer} si Accel peut lire, pour {program} : {place}.",
   "accountsMacAsksAny": "macOS demande une autorisation sur {computer}, pour {program}.",
   "accountsMacPromptFailed": "Vérifiez la demande sur {computer} et réessayez.",
+  "accountsNameEmpty": "Le nom du compte ne peut pas être vide.",
+  "accountsNameTaken": "Un autre compte s'appelle déjà {name}.",
   "accountsOpenScreenSharing": "Ouvrir Partage d’écran",
   "accountsPanelPlace": "Compte {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go n’a trouvé aucun forfait Go actif pour cette clé.",

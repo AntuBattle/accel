@@ -524,6 +524,12 @@ test("emails, network addresses and keys are hidden on screen until shown", asyn
     await pressKey(page.getByRole("button", { name: "Settings", exact: true }), "Enter");
 
     // Two accounts named by their emails read as Email 1 and Email 2, and say the real words to a screen reader.
+    await page.evaluate(
+      async (emails) => {
+        for (const [id, email] of emails) await window.infinitary.accounts.rename(id, email);
+      },
+      Object.entries({ acct_claude_studio: OTHER_EMAIL, acct_claude_home: EMAIL }),
+    );
     await pressKey(page.getByRole("tab", { name: "Intelligence", exact: true }), "Enter");
     const list = page.locator("[data-subscriptions-list]");
     await expect(list.locator("[data-account-row]")).toHaveCount(2);

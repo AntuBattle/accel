@@ -1293,15 +1293,15 @@ const actionLines = {
     current: "inf:accounts:list",
     value: z.strictObject({
       accountId: z.string().min(1),
-      label: z.string().trim().min(1).max(64),
+      label: z.string().trim().max(64),
       deviceId: z.string().min(1).max(64).optional(),
     }),
-    line: "Rename an account by id. For an account on a computer that runs work, also pass its deviceId; device-sign-in's state lists its accounts by id.",
+    line: "Rename an account by id; an empty label takes a Claude account back to its default name. For an account on a computer that runs work, also pass its deviceId; device-sign-in's state lists its accounts by id.",
     toRequest: (v) => withOptional([v.accountId, v.label], v.deviceId),
     readValue: (c) => ({
       accounts: (c as AccountView[]).map((a) => ({ id: a.id, label: a.label })),
     }),
-    done: (v) => `account ${v.accountId} renamed ${v.label}`,
+    done: (v) => `account ${v.accountId} renamed ${v.label || "default"}`,
   },
   "account-pause": {
     area: "intelligence",

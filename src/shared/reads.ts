@@ -113,11 +113,14 @@ export type ReadInvalidation<A> = {
  * plugin may query (`capabilities.sql`, or a personal manifest's `sql`), and
  * `panel`, which every frame but the app's own carries (`FrameSubscriptions`),
  * so its feed and task record name each Claude account without its sign-in
- * email (`panelReadSchema`). A read that takes no grant ignores it.
+ * email (`panelReadSchema`). `accountIds` is a panel whose manifest names
+ * `account-rename`: its `quota.snapshot` rows carry the id that change takes.
+ * A read that takes no grant ignores it.
  */
 export type ReadGrant = {
   sql?: readonly string[];
   panel?: true;
+  accountIds?: true;
 };
 
 /**

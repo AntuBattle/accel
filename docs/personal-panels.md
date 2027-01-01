@@ -94,8 +94,22 @@ Step 4 serves it: `manifest.json` `reads` names any of `quota.snapshot`, `tasks.
 In every build `reads` may name `knowledge.collections`, `knowledge.graph`, `knowledge.concepts`, `knowledge.findings`, `knowledge.entry`, `knowledge.directions` and `knowledge.direction` (`docs/knowledge.md`, "The browser"), which take arguments as `tasks.detail` does.
 The value types a panel sees are the structural `PanelQuotaSnapshot`, `PanelTaskBoard` and `PanelFeedLine` in `src/shared/personal/contracts.ts` (so `infinitary-env.d.ts` stays self-contained), and `contracts.test.ts` pins that the wire schemas are assignable to them.
 Assignable is not the same as equal, so `quota.snapshot` reaches a panel or a card through `panelQuotaSnapshot` (`src/shared/quota.ts`), which the read executor applies in a desktop window and on the phone alike and which builds `PanelQuotaSnapshot` field by field.
-Each account's internal id, the identity the provider reports (an email or an organization), credits, saved resets and the sensor's machine reasons stay on the reading Settings draws, and a field later added to the reading reaches no panel until the panel contract names it.
-A panel's `accountLabel` is the reading's `panelAccountLabel`, which the home lays on every reading it keeps (`stampPanelAccountLabels`, `src/core/quota/panelAccountLabels.ts`): the label the captain gave the account, or for a Claude account, whose label is the sign-in email its client reports, its place among the Claude accounts in the order Settings lists them ("Account 2"), paused ones counted.
+Each account's internal id (except for a panel whose manifest names `account-rename`),
+the identity the provider reports (an email or an organization),
+credits,
+saved resets and the sensor's machine reasons stay on the reading Settings draws,
+and a field later added to the reading reaches no panel until the panel contract names it.
+A panel's `accountLabel` is the reading's `panelAccountLabel`,
+which the home lays on every reading it keeps (`stampPanelAccountLabels`,
+`src/core/quota/panelAccountLabels.ts`):
+the one name Settings shows for the account (`shownAccountNames`,
+`src/core/pi/accountNames.ts`):
+the name the captain gave it,
+or for an unnamed Claude account its place among the Claude accounts in the order Settings lists them ("Account 2"),
+paused ones counted.
+A panel draws that name with the `AccountName` part of `@infinitary/ui`,
+passing the row's `accountId` and its `settings` prop to offer the pencil;
+without `account-rename` in the manifest the row has no id and the part draws the name alone.
 A row the home named nothing gives a panel no account name, and `v_quota_windows_v1` and `v_usage_v1` name accounts by the same field (`docs/ui-plugins.md`, "The record, through SQL (plugin data surface, Phase B)").
 A line in `v_feed_v1` or `v_task_events_v1` names a Claude account the same way: the home also lays on each reading it keeps the name of every Claude sign-in email it knows (`panelSignInNames`, `src/core/quota/panelAccountLabels.ts`), this computer's accounts by their places and then the accounts of computers that run work and those no longer listed, and the views write each such email in a line as that name.
 The list never reaches a panel, since it holds the emails.

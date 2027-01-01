@@ -34,7 +34,13 @@ import {
 } from "./AccountGroup";
 import { useReaderSheet } from "./AllowanceReaderSheet";
 import { type AccountArrival, type ArrivalReach, HOME_GROUP } from "./accountArrival";
-import { awayNote, computerTabWhy, DEVICE_SIGN_INS_WORDS, groupRowView } from "./accountRows";
+import {
+  asSettingsShows,
+  awayNote,
+  computerTabWhy,
+  DEVICE_SIGN_INS_WORDS,
+  groupRowView,
+} from "./accountRows";
 import { DeviceSignInWait, deviceSignInWaitLine } from "./DeviceSignInWait";
 import { checkLineKey, checkModels, computerModelCheck, useModelChecks } from "./modelChecks";
 import { useDeviceSignIns } from "./useDeviceSignIns";
@@ -379,14 +385,14 @@ function ComputerGroup({
   });
   const flowOf = (step: SignInView) => drawn.find((entry) => entry.step.key === step.key)?.flow;
   const busy = own.find((entry) => !entry.ended);
-  const accounts = device.signIns?.accounts ?? [];
+  const accounts = (device.signIns?.accounts ?? []).map(asSettingsShows);
   const providers = device.signIns?.providers ?? [];
   const placeWords = { who: place.who, on: place.where };
   const customClient = deviceCustomClient(device.deviceId);
   const quotaRow = (account: AccountView) =>
     device.signIns?.quota?.providers.find((row) => row.accountId === account.id);
   const customAccount = (accountId: string | undefined) => {
-    const account = device.signIns?.accounts?.find((entry) => entry.id === accountId);
+    const account = accounts.find((entry) => entry.id === accountId);
     const row = account && quotaRow(account);
     return { ...(account ? { account } : {}), ...(row ? { quotaRow: row } : {}) };
   };

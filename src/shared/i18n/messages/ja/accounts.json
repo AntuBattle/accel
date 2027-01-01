@@ -408,6 +408,8 @@
   "accountsMacAsks": "{computer} で macOS が、{program} のために Accel が{place}を読み取ってよいか尋ねています。",
   "accountsMacAsksAny": "{computer} で macOS が、{program} のための許可を求めています。",
   "accountsMacPromptFailed": "{computer} の確認画面を見て、もう一度お試しください。",
+  "accountsNameEmpty": "アカウント名は空にできません。",
+  "accountsNameTaken": "{name} という名前は別のアカウントで使われています。",
   "accountsOpenScreenSharing": "画面共有を開く",
   "accountsPanelPlace": "アカウント {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go で、このキーに有効な Go プランが見つかりませんでした。",

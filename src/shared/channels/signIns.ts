@@ -270,7 +270,8 @@ export const signInChannels = {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([z.string(), z.string().min(1).max(ACCOUNT_LABEL_MAX), DEVICE]),
+    // An empty name takes a Claude account back to its default name.
+    request: z.tuple([z.string(), z.string().max(ACCOUNT_LABEL_MAX), DEVICE]),
     response: okSchema,
   },
   "inf:accounts:set-enabled": {

@@ -1,5 +1,6 @@
 import { panelQuotaSnapshot, type QuotaProviderView, type QuotaSnapshotView } from "@shared/quota";
 import { describe, expect, it } from "vitest";
+import { shownAccountNames } from "../pi/accountNames";
 import { type AppDatabase, openInMemoryDatabase } from "../storage/db";
 import { QuotaSnapshotStore } from "../storage/quotaSnapshotStore";
 import { UsageStore } from "../storage/usageStore";
@@ -40,6 +41,10 @@ const reading = (providers: QuotaProviderView[]): QuotaSnapshotView => ({
   providers,
 });
 
+/** The names a vault holding these Claude accounts, none named, shows them by. */
+const unnamed = (accounts: (readonly [id: string, email: string])[]) =>
+  shownAccountNames(accounts.map(([id, label]) => ({ id, providerId: "anthropic-claude", label })));
+
 const namesOf = (snapshot: QuotaSnapshotView) =>
   snapshot.providers.map((row) => row.panelAccountLabel);
 
@@ -54,7 +59,11 @@ describe("stampPanelAccountLabels", () => {
         claudeRow("acct-claude-gone", "old@example.com"),
         { provider: "grok", label: "Grok", status: "unavailable", stale: false, windows: [] },
       ]),
-      ["acct-claude-home", "acct-claude-paused", "acct-claude-work"],
+      unnamed([
+        ["acct-claude-home", "sam@example.com"],
+        ["acct-claude-paused", "sam@paused.example.org"],
+        ["acct-claude-work", "sam@work.example.org"],
+      ]),
     );
     expect(namesOf(stamped)).toEqual(["Account 1", "Team", "Account 3", undefined, undefined]);
     // Settings still reads the label the vault keeps.
@@ -68,13 +77,18 @@ describe("stampPanelAccountLabels", () => {
   });
 
   it("renames an account whose place moved since the reading was last named", () => {
-    const earlier = stampPanelAccountLabels(reading([claudeRow("acct-b", "b@example.com")]), [
-      "acct-a",
-      "acct-b",
-    ]);
+    const earlier = stampPanelAccountLabels(
+      reading([claudeRow("acct-b", "b@example.com")]),
+      unnamed([
+        ["acct-a", "a@example.com"],
+        ["acct-b", "b@example.com"],
+      ]),
+    );
     expect(namesOf(earlier)).toEqual(["Account 2"]);
-    expect(namesOf(stampPanelAccountLabels(earlier, ["acct-b"]))).toEqual(["Account 1"]);
-    expect(namesOf(stampPanelAccountLabels(earlier, []))).toEqual([undefined]);
+    expect(
+      namesOf(stampPanelAccountLabels(earlier, unnamed([["acct-b", "b@example.com"]]))),
+    ).toEqual(["Account 1"]);
+    expect(namesOf(stampPanelAccountLabels(earlier, unnamed([])))).toEqual([undefined]);
   });
 });
 
@@ -114,8 +128,10 @@ describe("every vault of up to four accounts", () => {
     for (const kinds of vaults()) {
       cases++;
       const emails = kinds.map((_, place) => `person${place}@example.com`);
-      const claudeIds = kinds.flatMap((kind, place) =>
-        kind === "claude" || kind === "claude-paused" ? [`acct-${place}`] : [],
+      const held = kinds.flatMap((kind, place) =>
+        kind === "claude" || kind === "claude-paused"
+          ? [[`acct-${place}`, emails[place] ?? ""] as const]
+          : [],
       );
       const rows = kinds.flatMap((kind, place): QuotaProviderView[] => {
         if (kind === "claude" || kind === "claude-removed")
@@ -123,7 +139,7 @@ describe("every vault of up to four accounts", () => {
         if (kind === "codex") return [codexRow(`acct-${place}`, `Team ${place}`)];
         return [];
       });
-      const stamped = stampPanelAccountLabels(reading(rows), claudeIds);
+      const stamped = stampPanelAccountLabels(reading(rows), unnamed(held));
       const panel = panelQuotaSnapshot(stamped);
       store.record(stamped);
       const windows = all<{ provider: string; account_label: string | null }>(

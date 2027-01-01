@@ -408,6 +408,8 @@
   "accountsMacAsks": "{computer}에서 macOS가 {program} 실행을 위해 Accel가 다음을 읽어도 되는지 묻고 있습니다: {place}.",
   "accountsMacAsksAny": "{computer}에서 macOS가 {program} 실행을 위한 권한을 요청하고 있습니다.",
   "accountsMacPromptFailed": "{computer}에서 요청을 확인하고 다시 시도하세요.",
+  "accountsNameEmpty": "계정 이름은 비워 둘 수 없습니다.",
+  "accountsNameTaken": "다른 계정이 이미 {name}(이)라는 이름을 사용하고 있습니다.",
   "accountsOpenScreenSharing": "화면 공유 열기",
   "accountsPanelPlace": "계정 {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go에서 이 키에 활성 Go 요금제를 찾지 못했어요.",

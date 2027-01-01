@@ -408,6 +408,8 @@
   "accountsMacAsks": "macOS 正在 {computer} 上询问 Accel 能否为 {program} 读取{place}。",
   "accountsMacAsksAny": "macOS 正在 {computer} 上为 {program} 请求一项权限。",
   "accountsMacPromptFailed": "请查看 {computer} 上的提示后重试。",
+  "accountsNameEmpty": "账户名称不能为空。",
+  "accountsNameTaken": "已有另一个账户名为 {name}。",
   "accountsOpenScreenSharing": "打开屏幕共享",
   "accountsPanelPlace": "账户 {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go 没有找到这个密钥的有效 Go 套餐。",

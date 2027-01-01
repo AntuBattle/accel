@@ -24,8 +24,19 @@ export const accountViewSchema = z.object({
   id: z.string(),
   providerId: z.string(),
   kind: credentialKindSchema,
-  /** User-facing name: Claude follows its current identity; other providers can be renamed. */
+  /**
+   * The name cards and records use: a Claude account's chosen name, else its
+   * current identity; another provider's is the one given or kept.
+   */
   label: z.string(),
+  /**
+   * What Settings and panels call the account, never two alike within a
+   * provider: a Claude account with no chosen name is "Account 1" by place.
+   * Absent on an older side, which cannot name a Claude account.
+   */
+  shownName: z.string().optional(),
+  /** The Claude name the person chose, while it is the one shown. */
+  chosenName: z.string().optional(),
   /** Disabled accounts keep their credentials but leave the selection pool. */
   enabled: z.boolean(),
   /** Whether the store currently holds a usable credential. */

@@ -26,11 +26,14 @@ Lorsque vous ajoutez un autre compte en vous connectant ici, sa nouvelle ligne v
 
 Chaque compte a un libellé, pour distinguer un compte personnel d’un compte professionnel.
 Quand la connexion ne nomme pas le compte, un champ s’ouvre pour que vous en tapiez un.
-Pour le changer plus tard, ouvrez le menu du compte et choisissez **Renommer**.
+Pour le changer plus tard, appuyez sur le crayon à côté du nom, ou ouvrez le menu du compte et choisissez **Renommer**.
+Un panneau autorisé à renommer les comptes a le même crayon, et les deux changent le même nom.
 
 Un compte Claude est différent.
 Chacun se connecte avec la connexion de Claude Code dans votre navigateur, dans un dossier Claude Code à lui dans votre dossier de départ, à côté de celui de Claude Code, vous pouvez donc en ajouter plusieurs.
-Sa ligne affiche la personne connectée et son forfait, et il n’a pas de **Renommer**.
+Tant que vous ne l’avez pas nommé, un compte Claude s’affiche comme **Compte 1**, **Compte 2** et ainsi de suite, et un nom vide y revient.
+Le nom reste lié à l’adresse e-mail sous laquelle vous l’avez donné : connectez le compte à une autre adresse et il affiche de nouveau son numéro.
+Sa ligne affiche la personne connectée et son forfait.
 Sa ligne indique aussi quelle connexion il utilise : une connexion pour Infinitary uniquement, ou la connexion Claude de votre terminal.
 Les limites d’un abonnement supposent un usage ordinaire par une seule personne.
 Chacun doit être votre propre abonnement Claude, et le même compte Claude ne peut pas être ajouté deux fois.

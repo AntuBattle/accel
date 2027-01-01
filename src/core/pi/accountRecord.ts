@@ -7,6 +7,7 @@ import {
 } from "@shared/authFailure";
 import type { AccountBudget } from "@shared/budget";
 import type { CredentialStamp } from "../accounts/credentialHealth";
+import type { ChosenName } from "./accountNames";
 import type { ModelHold } from "./modelHolds";
 
 /**
@@ -18,6 +19,8 @@ export type AccountRecord = {
   providerId: string;
   kind: CredentialKind;
   label: string;
+  /** A Claude account's chosen name (`./accountNames`); absent is none. */
+  name?: ChosenName;
   enabled: boolean;
   createdAt: number;
   lastConnectedAt?: number;

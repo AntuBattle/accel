@@ -91,6 +91,8 @@ export { taskWaitSummary, waitStopsOf } from "@shared/taskWaits";
 export { CARD_STACK_WIDTH, CardStack, type CardStackProps } from "./cards/CardStack";
 export { ResponseCard, type ResponseCardKind, type ResponseCardProps } from "./cards/ResponseCard";
 export { WaitingPictures, type WaitingPicturesProps } from "./cards/WaitingPictures";
+// An account's name with the pencil that renames it, for a panel that names accounts.
+export { AccountName, type AccountNameProps } from "./core/AccountName";
 export { Badge, type BadgeProps, type BadgeTone } from "./core/Badge";
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./core/Button";
 export type { ImageAttachment } from "./core/ComposerField";

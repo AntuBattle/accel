@@ -95,6 +95,19 @@ describe("panelQuotaSnapshot", () => {
     });
   });
 
+  /** The ask: a panel can rename an account, so one that names account-rename learns which. */
+  it("adds each account's id, and nothing else, for a panel that may rename accounts", () => {
+    const ungranted = panelQuotaSnapshot(reading);
+    expect(panelQuotaSnapshot(reading, true)).toStrictEqual({
+      ...ungranted,
+      providers: ungranted?.providers.map((provider, place) => ({
+        ...provider,
+        accountId: reading.providers[place]?.accountId,
+      })),
+    });
+    expect(JSON.stringify(panelQuotaSnapshot(reading, true))).not.toContain("@");
+  });
+
   it("leaves a field the reading does not set absent rather than undefined", () => {
     const projected = panelQuotaSnapshot({
       generatedAt: "2026-11-26T00:00:00.000Z",

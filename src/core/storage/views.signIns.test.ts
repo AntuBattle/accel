@@ -4,6 +4,7 @@ import { said, saidLine } from "@shared/i18n/said";
 import type { QuotaProviderView, QuotaSnapshotView } from "@shared/quota";
 import { describe, expect, it } from "vitest";
 import { switchedOn } from "../../../tests/helpers/creditsHeld";
+import { shownAccountNames } from "../pi/accountNames";
 import { CreditsWatch, stampSnapshot } from "../quota/creditsSwitch";
 import { panelSignInNames, stampPanelAccountLabels } from "../quota/panelAccountLabels";
 import { parseClaudeUsage } from "../quota/providers/claude";
@@ -143,7 +144,13 @@ describe("every vault of up to four accounts", () => {
       snapshots.record({
         ...stampPanelAccountLabels(
           { generatedAt: "", fetchedAt: NOW, providers: rows },
-          here.map((place) => `acct-${place}`),
+          shownAccountNames(
+            here.map((place) => ({
+              id: `acct-${place}`,
+              providerId: "anthropic-claude",
+              label: emailOf(place),
+            })),
+          ),
         ),
         panelSignInNames: panelSignInNames(here.map(signIn), there.map(signIn), earlier),
       });

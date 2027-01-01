@@ -632,7 +632,7 @@ export const signInOrders = {
     request: z.tuple([
       z.object({
         accountId: z.string().min(1).max(256),
-        label: z.string().min(1).max(ACCOUNT_LABEL_MAX),
+        label: z.string().max(ACCOUNT_LABEL_MAX),
       }),
     ]),
     response: okSchema,

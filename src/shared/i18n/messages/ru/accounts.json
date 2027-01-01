@@ -426,6 +426,8 @@
   "accountsMacAsks": "macOS спрашивает на компьютере {computer}, можно ли Accel прочитать для программы {program}: {place}.",
   "accountsMacAsksAny": "macOS запрашивает разрешение на компьютере {computer} для программы {program}.",
   "accountsMacPromptFailed": "Проверьте запрос на {computer} и повторите попытку.",
+  "accountsNameEmpty": "Название аккаунта не может быть пустым.",
+  "accountsNameTaken": "Другой аккаунт уже называется {name}.",
   "accountsOpenScreenSharing": "Открыть «Общий экран»",
   "accountsPanelPlace": "Аккаунт {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go не нашёл активного тарифа Go для этого ключа.",

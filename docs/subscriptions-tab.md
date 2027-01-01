@@ -38,7 +38,13 @@ The login-item interface is boxed because login items are shared OS state; all o
 Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 - The Subscriptions tab is the Instruments direction (captain's pick from the three-way prototype review, 2026-09-05; spec and evidence in the mini's `fm3000-subscriptions-ux-proto-s1/report.md`, handoff section): ONE flat list of accounts in catalog order then age - status dot, provider, label + plan/identity, every window as a `QuotaMicroMeter` with the row's one verdict, actions behind a `RowMenu` kebab - providers with no account are chips in the "Add account" foot, and Models is a disclosure expanded by default.
-  Claude's row follows the current identity from the shared store reader, including when that reading arrives with its allowance, and has no Rename action; other providers retain their account labels and Rename.
+  Claude's row follows the current identity from the shared store reader, including when that reading arrives with its allowance.
+  Every account shows one name, with a pencil beside it that opens the row's name field, and Rename stays in the row's menu.
+  `shownAccountNames` (`src/core/pi/accountNames.ts`) decides that name for Settings, panels, cards and records, and no two accounts of one provider show the same one.
+  A Claude account is "Account 1", "Account 2" by its place until a person names it; a default skips a number a chosen name took, and an empty name goes back to the default.
+  The chosen name is kept with the sign-in email it was given under, so it gives way to the default while another email is signed in and returns with the first.
+  Other providers' Rename writes the account's label.
+  An account on a computer that runs work is renamed on that computer, and the pencil there is dim with a note to update Accel when its build sends no shown name.
   A row's second line names the identity only when it differs from the row's name (`readRow` in `src/renderer/src/settings/accountRows.ts`),
   so a Claude row says its email once and stays two lines tall,
   while a renamed account keeps its email there;
@@ -274,7 +280,16 @@ this computer's own included.
 A browser sign-in whose link sends the browser back to the Mac it opens on (Codex, OpenRouter) asks for the address of the page the browser ends on, which cannot be reached from another Mac; running as another user on this Mac, it says that user finishes the sign-in itself when the browser comes back.
 A computer older than `FORGE_SIGN_INS_SINCE` still ends a Claude sign-in with no login there as "Claude Code signs in on Mac mini itself", and the step says to log in there once.
 A Claude row shows the allowance that computer read with its own login, or, when macOS there would have to ask first, why it is not read there, with no Retry: that computer never asks on a screen nobody may be at (`docs/helper.md`, "Claude's allowance, never asking").
-A row's menu holds Prefer for crew work, Rename (not for Claude) and Pause, each saved on that computer (`docs/helper.md`, "Prefer, rename and pause, saved here"), and Disconnect, which signs that computer out, and the feed says so; Sign in again runs on that computer too.
+A row's menu holds Prefer for crew work,
+Rename and Pause,
+each saved on that computer (`docs/helper.md`,
+"Prefer,
+rename and pause,
+saved here"),
+and Disconnect,
+which signs that computer out,
+and the feed says so;
+Sign in again runs on that computer too.
 A computer whose Infinitary predates those orders shows the three dimmed, with a note to update it there first; its saved Custom API connections gain Pause and Resume beside Disconnect on the same terms.
 Refresh asks each computer to read its allowance now, and shows once any computer's account has a reading.
 For Claude, Disconnect signs the account's own folder there out, leaves that computer's terminal login, and the feed line says which (`docs/helper.md`, "Its own sign-ins").

@@ -358,13 +358,14 @@ export function useFrameController(
 
   const readsKey = spec.reads.join(",");
   const viewsKey = (spec.grant?.sql ?? []).join(",");
+  const accountIds = spec.grant?.accountIds;
   useEffect(() => {
     controllerRef.current?.update({
       reads: readsKey ? readsKey.split(",") : [],
       actions: spec.actions,
-      grant: { sql: viewsKey ? viewsKey.split(",") : [] },
+      grant: { sql: viewsKey ? viewsKey.split(",") : [], ...(accountIds ? { accountIds } : {}) },
     });
-  }, [readsKey, viewsKey, spec.actions]);
+  }, [readsKey, viewsKey, accountIds, spec.actions]);
 
   // A revised body may name other data files: compared by content.
   const dataKey = spec.data ? [...spec.data].join(",") : undefined;

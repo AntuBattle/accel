@@ -442,22 +442,30 @@ export type QuotaSnapshotView = z.infer<typeof quotaSnapshotViewSchema>;
  * What a panel or a card granted `quota.snapshot` is handed: exactly
  * `PanelQuotaSnapshot`, built field by field. The account's internal id, the
  * identity the provider reports (an email or an organization), credits, saved
- * resets and the sensor's machine reasons stay on the reading Settings draws.
+ * resets and the sensor's machine reasons stay on the reading Settings draws;
+ * the id is handed only to a panel that may rename the account (`ReadGrant`).
  * Naming what a panel keeps, rather than what it loses, keeps a field later
  * added to the reading away from panels until the panel contract names it.
  * The account is named by `panelAccountLabel` alone: `accountLabel` is a
  * Claude account's sign-in email, so a row the home never named reaches a
  * panel with no account name rather than that one.
  */
-export function panelQuotaSnapshot(view: QuotaSnapshotView | null): PanelQuotaSnapshot {
+export function panelQuotaSnapshot(
+  view: QuotaSnapshotView | null,
+  accountIds = false,
+): PanelQuotaSnapshot {
   if (!view) return null;
-  return { fetchedAt: view.fetchedAt, providers: view.providers.map(panelQuotaProvider) };
+  return {
+    fetchedAt: view.fetchedAt,
+    providers: view.providers.map((row) => panelQuotaProvider(row, accountIds)),
+  };
 }
 
-function panelQuotaProvider(row: QuotaProviderView): PanelQuotaProvider {
+function panelQuotaProvider(row: QuotaProviderView, accountIds: boolean): PanelQuotaProvider {
   return {
     provider: row.provider,
     label: row.label,
+    ...(accountIds && row.accountId !== undefined ? { accountId: row.accountId } : {}),
     ...(row.panelAccountLabel === undefined ? {} : { accountLabel: row.panelAccountLabel }),
     ...(row.plan === undefined ? {} : { plan: row.plan }),
     status: row.status,
