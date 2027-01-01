@@ -1277,12 +1277,8 @@ export class CrewSupervisor {
   }
 
   /** start_plan naming a feature branch (`startFeaturePlan`). */
-  startFeaturePlan(
-    planId: string,
-    input: Parameters<typeof startFeaturePlan>[2],
-  ): ReturnType<typeof startFeaturePlan> {
-    return startFeaturePlan(this.planStarts(), planId, input);
-  }
+  readonly startFeaturePlan = (planId: string, input: Parameters<typeof startFeaturePlan>[2]) =>
+    startFeaturePlan(this.planStarts(), planId, input);
 
   remindUnfiledPlans(): void {
     remindUnfiledPlans(this.planStarts());

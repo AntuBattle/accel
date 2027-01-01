@@ -1,5 +1,6 @@
 // The serial lane stays explicit so that a newly added spec cannot join it by accident.
 export const DESKTOP_SUITES = [
+  "feature-branch.spec.ts",
   "features-panel.spec.ts",
   "first-start-late-command.spec.ts",
   "herdr-terminal.spec.ts",

@@ -49,6 +49,7 @@ import {
   placementAsk,
   RESULT_SCHEMA_PARAM,
 } from "./crewTools";
+import { FEATURE_BRANCH_PARAM, SPEC_PATH_PARAM } from "./featureToolParams";
 import { carriedWords, handOverTitle, type NamedWords } from "./handOver";
 import {
   LIST_NOTE,
@@ -261,9 +262,6 @@ export type TaskToolsDelegate = NamedWords & {
     | Promise<{ rows: TaskQueryRow[]; total: number; projects?: TaskQueryProject[] }>;
 };
 
-const SPEC_PATH_DESCRIPTION =
-  "A feature parent task's spec file, as a repository path such as docs/specs/login.md: the Features panel lists the task and reads that file alone.";
-
 const PRIORITY = Type.Optional(
   Type.Integer({
     minimum: 0,
@@ -430,7 +428,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       unsafe_data_reader: Type.Optional(
         Type.Boolean({ description: "As spawn_crewmate's shape.unsafe_data_reader." }),
       ),
-      spec_path: Type.Optional(Type.String({ description: SPEC_PATH_DESCRIPTION })),
+      spec_path: SPEC_PATH_PARAM,
       branch: Type.Optional(Type.String({ description: "As spawn_crewmate's branch." })),
       into: Type.Optional(Type.String({ description: "As spawn_crewmate's into." })),
       tags: Type.Optional(TAGS_PARAM),
@@ -731,12 +729,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
             }),
           ),
           careful: Type.Optional(Type.Array(Type.String())),
-          feature_branch: Type.Optional(
-            Type.Object({
-              name: Type.String(),
-              pieces: stringEnum(["together", "together-ask"]),
-            }),
-          ),
+          feature_branch: FEATURE_BRANCH_PARAM,
         }),
       ),
       revise_required_action: Type.Optional(

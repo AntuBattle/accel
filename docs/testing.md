@@ -1274,7 +1274,10 @@ A break that others' changes bring into a branch file the rebase did not touch, 
 
 ### A conflict repair's gate
 
-A conflict repair is a rebuild a project's batch line asked for, a change brought up to date on a batch's or practice version or on `main`, declared with `check_change conflictRepair` (`docs/forge.md`, "A change rebuilt while it waits").
+A conflict repair is a rebuild a project's batch line asked for,
+a change brought up to date on a batch's or practice version or on `main`,
+declared with `check_change conflictRepair` (`docs/forge.md`,
+"A change rebuilt while it waits").
 It passes one gate, its branch checks (INF-10875's plan, the captain's pick "Start now" on fix-one-gate).
 A rebuild on `main` runs no local tests before the push (the captain's pick "Skip them on main only").
 A rebuild on a batch or practice version skips the [local checks listed in the pre-push gate](testing/conflict-repair-pre-push.md) and runs focused tests once each, and none when nothing clashed.

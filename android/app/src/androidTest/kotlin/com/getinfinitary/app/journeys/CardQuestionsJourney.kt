@@ -237,7 +237,7 @@ class CardQuestionsJourney : TalkJourney() {
             for (number in 1..3) {
                 requireWordsOnPage(round.getString("question"), "round $number's question", 20_000)
                 tap(By.clazz("android.widget.RadioButton").textStartsWith(if (number == 2) "The second" else "The first"))
-                foot("card-action-send", "Send answers").click()
+                foot("card-action-send", "Send answers").tapWhenStill()
                 requireVisible(By.res("answers-sent"), "the line saying round $number's answers went")
                 if (number == 2) picture("send-answers-sent")
                 // The card keeps the place it was read at, which can hold its title above its view (docs/android.md, "Home").

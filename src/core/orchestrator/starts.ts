@@ -658,8 +658,7 @@ export class CrewStarts {
           ));
         this.core.options.tasks.placement.beginPlacementPreparation(taskId);
         step = "working-copy";
-        const feature =
-          record && !reads ? await this.featureStart(record, repoDir) : undefined;
+        const feature = record && !reads ? await this.featureStart(record, repoDir) : undefined;
         elsewhere = await machines.prepare(
           machine,
           taskId,

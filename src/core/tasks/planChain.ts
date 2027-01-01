@@ -18,13 +18,13 @@ import { tagExpressionRefusal } from "@shared/tagExpression";
 import { zodRefusal } from "@shared/zodRefusal";
 import type { SpawnIntent } from "../orchestrator/intentBrief";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
-import { isWorkWait } from "./sideEffectMoment";
 import {
   type FeatureAsk,
   type FeatureShape,
   featurePartShape,
   featureShape,
 } from "./featureBranch";
+import { isWorkWait } from "./sideEffectMoment";
 import { TaskGraphRefusal } from "./taskGraph";
 import type { TaskService } from "./taskService";
 

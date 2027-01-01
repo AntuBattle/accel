@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { presentationBodyLimit, presentationCommentLimit } from "../../src/core/forge/presentation";
 import {
   type GitHubStub,
+  runStatus,
   STUB_REVIEW_REFUSAL,
   type StubAccount,
   type StubAsyncMerge,
@@ -1678,18 +1679,6 @@ function isGraphqlRead(body: string): boolean {
   } catch {
     return false;
   }
-}
-
-/**
- * A workflow run's status from its check runs, as GitHub reads one: finished
- * once every check run is, in progress once a machine runs one, and otherwise
- * what its check runs say - `pending` for a run a concurrency group holds,
- * `queued` for one waiting for a machine.
- */
-function runStatus(checks: readonly StubCheckRun[]): string {
-  if (checks.every((check) => check.status === "completed")) return "completed";
-  if (checks.some((check) => check.status === "in_progress")) return "in_progress";
-  return checks.find((check) => check.status !== "completed")?.status ?? "in_progress";
 }
 
 /**
