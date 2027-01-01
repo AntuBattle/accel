@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "upstream-merge-test-names-accel",
+      "reason": "Corrects the app's name in two tests' expected values after the Infinitary 0.8.23 merge; the phone's Settings wording and the evaluation setting they check are unchanged."
+    }
+  ]
+}
