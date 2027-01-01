@@ -1983,7 +1983,11 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 Careful change work uses the builder to gather proof, with first-mate coordination when needed, and its existing independent review as the judge of coverage and proof (captain's accepted INF-125 plan, implemented by INF-100).
 The code is reviewed first and the proof runs once, after the code passes, as no-mistakes runs its Test step after its review (captain's INF-2672 direction A): code rounds judge the code and the scenario list and record no proof, each fix runs one focused check of what it changed, and one proof read judges the run before the push.
-A check the project requires before a push runs beside those rounds rather than after them: the builder starts it at each version it commits and states its result at the exact head in the report before the push, and the read that accepts the proof confirms it, as "The review" above says.
+The project's full checks run before the first review and on the final version after the last one,
+never beside those rounds ("When the full checks run"):
+the builder states each result at the exact head,
+and the read that accepts the proof confirms it,
+as "The review" above says.
 Quick, Default, answer-only and personal-workspace work keep their existing rules.
 A change keeps its validation records and validation questions at every care and every delivery, local-only included, so a raise to Careful mid-task keeps them; the host holds nothing on them, and Careful's guidance is what reads them (captain's INF-994 direction A; INF-1876).
 The careful-change skill (`resources/runbooks/care/skills/careful-change/SKILL.md`) carries the contract to both model families, on this computer or a work computer, staged as a runbook skill.

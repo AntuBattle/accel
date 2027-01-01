@@ -9,6 +9,7 @@ import {
   fakeCrewmate,
   fakeCrewTimersEachTest,
   intentOf,
+  readPrompt,
   reportTurn,
   reviewTurn,
   setup,
@@ -219,6 +220,8 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
         shape: { review_of: builderId },
       });
       await tick();
+      // Each assignment is read, so every later one is a handoff of what changed since.
+      readPrompt(reviewer);
       const small = (id: string, text: string) => ({
         id,
         severity: "warning" as const,
@@ -245,6 +248,7 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
       vi.mocked(workspace.branchHead).mockResolvedValue(HEAD.replace("0123", "4567"));
       await reportTurn(builder, builderId, "Intent: fix. Fixed the race and the comment.");
       await tick();
+      readPrompt(reviewer);
       await reviewTurn({ tasks, specs }, reviewer, 1, reviewId, "Two small things left.", {
         code: "clear",
         findings: [
@@ -263,8 +267,9 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
       await reportTurn(builder, builderId, "Intent: fix. Made both small fixes.");
       await tick();
       const finalRead = reviewer.promptCalls.at(-1) ?? "";
+      expect(finalRead).toContain("Left out as unchanged since your last read");
       expect(finalRead).toContain(
-        "Small fixes an earlier review passed the code with, for the final read to check:\n- S1 warning the test's name says ignored - auto-fix, small fix\n- S2 warning the page still says one run - auto-fix, small fix\n",
+        "Small fixes an earlier review passed the code with, for the final read to check:\n- S1 warning the test's name says ignored - auto-fix, small fix\n- S2 warning the page still says one run - auto-fix, small fix\nConfirm each was made at your assigned head.",
       );
     } finally {
       repo.dispose();

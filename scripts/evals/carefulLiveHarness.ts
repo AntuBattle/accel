@@ -461,7 +461,7 @@ async function preparePacket(output: string, family: "claude" | "codex", arm: To
               validation,
               ...(!PROOF_RUN_CASES.includes(id) && id !== "later-no-check-result"
                 ? {}
-                : { passedHead: id === "rereview-reaching" ? EARLIER_HEAD : head }),
+                : { passedHead: id === "rereview-reaching" || id === "later-no-check-result" ? EARLIER_HEAD : head }),
               proofFiles,
             },
           )

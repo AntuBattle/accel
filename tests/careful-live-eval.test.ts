@@ -369,6 +369,9 @@ try {
       expect(round).toContain(notAsked);
       expect(round).not.toContain(confirmLine);
     }
+    expect(await brief("later-no-check-result")).toContain(
+      "Review only the difference between that passed version and the assigned commit",
+    );
     // A round with a recorded run is the final read when its verdict accepts the run.
     const acceptsRun =
       "A pass whose live-proof verdict accepts the recorded run for your assigned head is the final read";

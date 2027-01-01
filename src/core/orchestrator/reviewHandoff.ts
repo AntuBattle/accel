@@ -153,7 +153,7 @@ export function renderReviewHandoff(input: {
       // i18n-exempt: served to the reviewer crewmate in its handoff, stays English
       `Your verdict is the typed review record on ${appTool("report")}.validation with kind review, head ${facts.headSha} and revision ${validationRevision(facts.validation)}, as your assignment's verdict rules say.`,
     );
-  for (const key of ["honor", "allowed", "validationRules", "fullChecks"] as const)
+  for (const key of ["honor", "allowed", "validationRules", "fullChecks", "smallFixes"] as const)
     if (changed(key)) lines.push("", ...part(key));
   if (changed("history")) lines.push("", ...historyChangeLines(facts, read, part("history")));
   if (changed("validation"))
