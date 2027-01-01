@@ -945,7 +945,7 @@ describe("outside intake replay seats' tools", () => {
     const host = await seat(caseById("inc-10-list-new-comment"), "intake-replay-list-help-");
     try {
       const help = await call(host, "shell", {
-        command: "accel-forge-axi read --help\ninfinitary-task-axi tasks --help",
+        command: "accel-forge-axi read --help\naccel-task-axi tasks --help",
       });
       expect(help).toMatch(/^exit 0\n/);
       expect(help).toContain("--fields");

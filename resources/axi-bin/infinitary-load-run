@@ -531,12 +531,12 @@ while :; do
       lost=$((lost + 1))
       if [ "$lost" -ge "$lostLimit" ]; then
         printf '%s\n' "$answer" >&2
-        printf 'ended: Infinitary could not be reached %s times in a row, so this run stopped waiting in line; its program never started\n' "$lost" >&2
+        printf 'ended: Accel could not be reached %s times in a row, so this run stopped waiting in line; its program never started\n' "$lost" >&2
         exit "$code"
       fi
       # Said once for each loss: curl's words name a changing number of milliseconds.
       if [ "$lost" -eq 1 ]; then
-        printf '%s\nstate: waiting; this run lost its connection to Infinitary and asks again every %s seconds\n' "$answer" "${retryDelay:-2}" >&2
+        printf '%s\nstate: waiting; this run lost its connection to Accel and asks again every %s seconds\n' "$answer" "${retryDelay:-2}" >&2
         last=
       fi
       # A transport timeout brings no cadence; two seconds is the app's own.

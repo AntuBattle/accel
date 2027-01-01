@@ -45,8 +45,8 @@ export const OLD_WORDS: readonly (readonly [now: string, before: string])[] = [
     "title and body each stand alone and name the work plainly, not only a PR number or SHA.",
   ],
   [
-    "never a revise button. An action's effect",
-    "never a revise button. A note is one fact the user needs surfaced, never an unasked FYI. An action's effect",
+    "never a revise button; send_answers leaves it up. An action's effect",
+    "never a revise button; send_answers leaves it up. A note is one fact the user needs surfaced, never an unasked FYI. An action's effect",
   ],
   [
     "What this write does and why, which the captain reads on the app's approval card as your only words there: written for a captain who has forgotten the task, naming any choice of theirs it changes and what follows it.",

@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "task-commands-name-accel",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Accel's own commands say Accel when they cannot reach the app",
+      "body": "Run in a terminal while the app was closed, accel-axi said that Infinitary was not open. It now names Accel, as every other command does. When a run with your secrets fails because it called one of these commands, the crewmate hears that as the reason again.",
+      "noPicture": "No screen changes: only the words a command prints, and the reason a crewmate hears when a run with secrets fails.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": [
+    {
+      "id": "main-checks-stale-values",
+      "reason": "Corrects values in tests, an evaluation script and a generated type file that the Infinitary 0.8.23 merge and Accel's own defaults left out of date, and gives the year recap's button text a line as tall as its letters, which draws the same; the app does the same as before."
+    }
+  ]
+}

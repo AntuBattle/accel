@@ -752,7 +752,6 @@
           "data-crew-formation vertical overflow",
           "data-crew-scene horizontal overflow",
           "data-gate-title vertical overflow",
-          "span vertical overflow",
           "span vertical overflow"
         ]
       },
@@ -885,7 +884,6 @@
           "data-crew-scene horizontal overflow",
           "data-crew-scene vertical overflow",
           "data-gate-title vertical overflow",
-          "span vertical overflow",
           "span vertical overflow",
           "span vertical overflow",
           "span vertical overflow"
@@ -1501,7 +1499,6 @@
           "data-crew-formation vertical overflow",
           "data-crew-scene horizontal overflow",
           "data-gate-title vertical overflow",
-          "span vertical overflow",
           "span vertical overflow"
         ]
       },
@@ -1730,7 +1727,6 @@
           "data-gate-title vertical overflow",
           "span text: Create your own panel",
           "span text: Tell your first mate what this should show",
-          "span vertical overflow",
           "span vertical overflow",
           "span vertical overflow",
           "span vertical overflow"

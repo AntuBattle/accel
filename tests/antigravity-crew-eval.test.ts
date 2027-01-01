@@ -438,7 +438,7 @@ describe("an evaluated Antigravity crewmate's own shell", { timeout: 15_000 }, (
     expect(app.reached).toEqual([]);
     expect(ran[0]).toMatchObject({ exitCode: 1 });
     expect(ran[0]!.output).toContain("code: NO_CHANNEL");
-    expect(ran[1]!.output).toContain("Infinitary is not open");
+    expect(ran[1]!.output).toContain("Accel is not open");
     expect(file.results).toEqual([]);
     expect(file.state.antigravity.cards).toEqual([]);
   });

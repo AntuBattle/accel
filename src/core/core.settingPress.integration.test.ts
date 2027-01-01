@@ -35,6 +35,8 @@ function offerScheduler(on: boolean) {
 }
 
 it("turns the scheduler on by the captain's press, and by neither a card's script nor a call", async () => {
+  // It starts on (accel/README.md, "Standing differences"), and a card that changes nothing is refused.
+  await core.dispatch("inf:devices:set-scheduler", [null, false, true]);
   const { card, button } = offerScheduler(true);
   const { cardActions } = core.services.supervisor;
   for (const source of ["frame", "voice"] as const)
@@ -44,7 +46,7 @@ it("turns the scheduler on by the captain's press, and by neither a card's scrip
   cardActions.act(card.id, button.id);
   const lines = async () =>
     (await core.dispatch("inf:feed:recent", [])).filter((line) =>
-      line.text.includes("System resource scheduler"),
+      line.text.includes("System resource scheduler is on"),
     );
   // The switch reads on before its file is saved, and the line comes only after that.
   await expect.poll(async () => (await lines()).length).toBe(1);

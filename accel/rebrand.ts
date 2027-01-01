@@ -96,10 +96,12 @@ export function rebrandSource(path: string, text: string): string {
 /**
  * A task command's name, `infinitary-<tool>-axi` or the person's own
  * `infinitary-axi`, as a whole word: never inside a header such as
- * `x-infinitary-axi-key`. Accel names them `accel-<tool>-axi`; the app still
- * reads an older name (src/core/axi/names.ts).
+ * `x-infinitary-axi-key`. In source text a command that starts a line follows the
+ * two characters of an escaped newline, whose `n` is no part of a word. Accel
+ * names them `accel-<tool>-axi`; the app still reads an older name
+ * (src/core/axi/names.ts).
  */
-const COMMAND = /(?<![\w-])infinitary-((?:[a-z][a-z0-9]*-)*)axi(?![\w-])/g;
+const COMMAND = /(?:(?<![\w-])|(?<=\\n))infinitary-((?:[a-z][a-z0-9]*-)*)axi(?![\w-])/g;
 
 /** Where task command names are written: the desktop app, its launchers, scripts and pages. */
 const COMMAND_PATHSPECS = [
@@ -122,6 +124,9 @@ const COMMAND_PATHSPECS = [
 
 const LAUNCHERS = "resources/axi-bin/";
 
+/** A launcher's line that prints to the shell; its comments keep Infinitary's name. */
+const PRINTED = /^ *printf .*$/gm;
+
 /** The file's text with task commands named as Accel names them. */
 export function renameCommands(path: string, text: string): string {
   let out = text
@@ -131,7 +136,9 @@ export function renameCommands(path: string, text: string): string {
     // The person's own command finds Accel's data folder, and an older name still runs.
     out = out
       .replace(/(Application Support|\.config\})\/infinitary"/g, '$1/accel"')
-      .replace("accel-axi | infinitary-*-axi |", "accel-axi | accel-*-axi | infinitary-*-axi |");
+      .replace("accel-axi | infinitary-*-axi |", "accel-axi | accel-*-axi | infinitary-*-axi |")
+      // The app reads a launcher's failure by Accel's words (src/core/secrets/useFailure.ts).
+      .replace(PRINTED, (line) => line.replace(BRAND, "Accel"));
   }
   return out;
 }
@@ -172,6 +179,7 @@ function main(check: boolean): number {
     listed(`${COMMAND.source}|infinitary-<tool>-axi|/infinitary"`, COMMAND_PATHSPECS),
     renameCommands,
   );
+  rewrite(listed("^ *printf .*Infinitary", [LAUNCHERS]), renameCommands);
   // Each launcher copy takes its command's new name.
   const copies = execFileSync("git", ["ls-files", "--", `${LAUNCHERS}infinitary-*axi*`], {
     cwd: ROOT,

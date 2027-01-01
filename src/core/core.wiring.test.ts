@@ -471,6 +471,9 @@ describe("the app wiring's own answers, through the booted core", () => {
     });
     // Nor from a program no shell of the task's leads to, so this one stands for its crewmate's shell.
     core.services.shellGroups.add(run.pid ?? 0, "sounding-task");
+    // With the scheduler on, the run would wait for a reading of this computer's free memory,
+    // which the home takes only while a crewmate works, and for room on a busy computer.
+    await core.dispatch("inf:devices:set-scheduler", [null, false, true]);
     try {
       const line = core.services.loadLine.forTask("sounding-task");
       const claim = { pid: run.pid ?? 0, demand: { cpu: 1, memoryBytes: 512 * 1024 ** 2 } };
@@ -480,6 +483,7 @@ describe("the app wiring's own answers, through the booted core", () => {
       await vi.waitFor(async () => expect(await checksMs()).toBeGreaterThan(0), 5_000);
     } finally {
       run.kill();
+      await core.dispatch("inf:devices:set-scheduler", [null, true, true]);
     }
   }, 15_000);
 
