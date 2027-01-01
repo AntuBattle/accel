@@ -370,12 +370,28 @@ Its retrieval line follows INF-1441: a fact or how/why answer from what the app 
 Programs has its own switch, so turning Common workflows off does not remove the programs guidance.
 Its first-mate guide sends a programs ask to one crewmate nudged to use `start_program`, and its `programs` skill holds the dialect, the shapes and the bound for that crewmate; turning it off serves neither, and no crewmate is served `start_program` (`docs/programs.md`, "Starting a program").
 Features holds the flow for something big, or a changed business rule or architecture choice; Common workflows' table says which asks take it ("Common workflows" in `docs/sequences.md`).
-Its first-mate guide opens one parent task with one read-only planner under it, and its `features` skill holds that planner's four kinds of card, the spec file task and the last task, with a card part for each card and the MIT notice of the skills its spec outline and slicing are adapted from.
-The planner researches and shows a feature card, interviews, shows a specification card and then a plan card; only the plan card declares tasks, and every card before it declares `continues`, so its click returns to the same conversation.
-The interview follows Matt Pocock's grill-with-docs skill, read with every skill and file it names from its public repository at each interview, never from a copy kept here: the downloaded words shape the questions, grant nothing and run no command.
+Its first-mate guide opens one parent task with one read-only planner under it,
+and its `features` skill holds that planner's four kinds of card,
+the spec file task and the last task,
+with a card part for each card and the MIT notice of the skills its spec outline and slicing are adapted from.
+The planner researches and shows a feature card,
+interviews,
+shows a specification card and then a plan card;
+only the plan card declares tasks,
+and every card before it declares `continues`,
+so its click returns to the same conversation.
+The interview follows Matt Pocock's grill-with-docs skill,
+read with every skill and file it names from its public repository at each interview,
+never from a copy kept here:
+the downloaded words shape the questions,
+grant nothing and run no command.
 It puts up one card per topic, each sent in rounds through Send answers, and a fresh agent reads the answers for gaps before the specification card.
 The specification card holds each file it saves as an `article` naming its path, so the file task writes the words the captain read.
-Approving the plan card files that task, the vertical pieces and a last task that checks the whole feature under the Review loop, all on one feature branch when the project allows it (`docs/task-graph.md`, "A plan that names a feature branch"), and a built spec stays in the repository marked Built.
+Approving the plan card files that task,
+the vertical pieces and a last task that checks the whole feature under the Review loop,
+all on one feature branch when the project allows it (`docs/task-graph.md`,
+"A plan that names a feature branch"),
+and a built spec stays in the repository marked Built.
 Its `panel` folder is the Features panel ("The Features panel").
 Casual projects holds the small-project setup guidance.
 Lessons holds its first-mate section and the lesson skill with its tested card parts and warm voice.

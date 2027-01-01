@@ -14,9 +14,9 @@ Read the section for your task.
 - Only the plan card declares parts or starts code. Every card before it declares
   `continues: true`, so its click comes back to you.
 - Revise a card in place when a reply changes it.
-- On Save and defer on a card before the plan card, report with stop: the captain kept the
+- On Save and defer on a card before the plan card, {{tool:report}} with stop: the captain kept the
   feature for later, until they ask to resume it.
-- On Abandon, report with finished true and needs_firstmate "Feature abandoned".
+- On Abandon, {{tool:report}} with finished true and needs_firstmate "Feature abandoned".
 - Words that skip what is left, such as "just build it", go to the first mate word for word
   with needs_firstmate, naming the card.
 - A small change to a rule or to the architecture uses the same cards, shorter.
@@ -72,7 +72,7 @@ only what they picked or wrote: a question they skipped stays open, an answer ma
 is your recommendation and never their choice, and words that settle a question without a
 pick settle it too. Words that ask something are answered in the thread. Then revise the
 card: move what was settled into Settled so far with its reason, add the questions it opened,
-and answer the reply. Close a topic's card with close_card once nothing in it can still open.
+and answer the reply. Close a topic's card with {{tool:close_card}} once nothing in it can still open.
 
 On Stop and write the spec, stop the whole interview: close the other interview cards and go
 to the spec card, listing every open question under Not answered with your recommendation
@@ -124,7 +124,7 @@ since the feature card.
 
 Declare the parts as `parts/plan.json` does; the app draws their order and careful ticks:
 
-- `spec`: kind implement, needs nothing. Its goal names the spec card by the id emit_card
+- `spec`: kind implement, needs nothing. Its goal names the spec card by the id that {{tool:emit_card}}
   returned, the full one, and says to save that card's articles as their files, by the features skill, and nothing else.
 - `build-*`: kind implement, one per vertical piece: a thin path through every layer it
   touches, such as data, services and interface, worth merging alone, with its unit and
@@ -142,7 +142,7 @@ recommendation or leaving it for a later part, so their approval is of a choice 
 
 ## The spec file task
 
-The spec card your goal names holds the files: read it with tasks card. A spec file task filed
+The spec card your goal names holds the files: read it with {{tool:tasks}} card. A spec file task filed
 from an earlier spec card's own plan instead reads that card, saved whole in the file its brief
 names. Each of its articles with a `data-file` is one file: write it at
 that path, adding nothing, dropping nothing and rewording nothing. An article with
