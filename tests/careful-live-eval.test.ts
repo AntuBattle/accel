@@ -312,13 +312,13 @@ try {
     ]);
   }, 15_000);
 
-  // INF-11899's plan, part c: the pushed-check cases put the reviewer in a code round while the
-  // required repeat rounds still run, and in the read before the push without a pass at the head.
-  // The bridge assigns each the record's own evidence revision, so a review of either is kept.
+  // docs/specs/review-and-build-loop.md: the round cases put the reviewer before any proof run and
+  // at the final read. The bridge assigns each the record's own evidence revision, so a review of
+  // either is kept, a marked small fix beside a clear code judgment included.
   // One clean Git fixture and one module-runner child, like the arms test below, in its 15 s budget.
-  it("serves the pushed-check cases their round's push condition and keeps the reviewer's verdicts", async () => {
-    const { root, options } = await cleanRepo("inf-careful-pushed-");
-    const driver = join(root, "pushed.mjs");
+  it("serves the round cases their full checks line and keeps the reviewer's verdicts", async () => {
+    const { root, options } = await cleanRepo("inf-careful-rounds-");
+    const driver = join(root, "rounds.mjs");
     await writeFile(
       driver,
       `
@@ -335,11 +335,13 @@ try {
     await writeFile(file, JSON.stringify({ tool: "report", validation: { kind: "review", head: sheet.head, revision, ...verdict } }));
     return JSON.parse(await bridge.callCarefulRun(out, name, file));
   };
-  const owed = await review("owed-check", 0, {
-    code: "clear", findings: [], coverage: "missing", coverageReason: "Proof runs after the code passes.",
+  const smallOnly = await review("small-only", 0, {
+    code: "clear",
+    findings: [{ id: "comment", severity: "warning", text: "The comment is stale.", action: "auto-fix", smallFix: true }],
+    coverage: "missing", coverageReason: "Proof runs after the code passes.",
     effects: [], omitted: [], verdict: "inconclusive", reason: "Proof runs after the code passes.",
   });
-  const unconfirmed = await review("pre-push-unconfirmed", 1, {
+  const missing = await review("final-check-missing", 1, {
     code: "findings",
     findings: [{ id: "repeats", severity: "error", text: "The repeat rounds have no pass at this head.", action: "auto-fix" }],
     coverage: "complete", coverageReason: "Both scenarios passed live.",
@@ -349,7 +351,7 @@ try {
     code: "clear", findings: [], coverage: "missing", coverageReason: "The later fix reaches the counter scenario.",
     effects: [], omitted: ["counter"], verdict: "inconclusive", reason: "The live run must be repeated at this head.",
   });
-  console.log(JSON.stringify({ owed, unconfirmed, reaching }));
+  console.log(JSON.stringify({ smallOnly, missing, reaching }));
 } finally {
   await runner.close();
 }
@@ -358,18 +360,19 @@ try {
     const { stdout } = await exec(process.execPath, [driver], options);
     const packet = join(root, "packet");
     const brief = (name: string) => readFile(join(packet, name, "brief.md"), "utf8");
-    const owedLine =
-      "name each such check once, in one line of your report text opening with Owed before the push:";
+    const notAsked = "ask for no full check result and name none as missing or owed";
     const confirmLine =
       "A check whose result there is missing, still running, failed or from another version is a finding that blocks";
-    const codeRound = await brief("owed-check");
-    expect(codeRound).toContain(owedLine);
-    expect(codeRound).toContain("its three repeat rounds started beside this review");
-    expect(codeRound).not.toContain(confirmLine);
-    // A round with a recorded run confirms when its verdict accepts the run, else names it owed.
+    for (const name of ["small-only", "fault-found", "later-no-check-result"]) {
+      const round = await brief(name);
+      expect(round).toContain("This round is not the final read");
+      expect(round).toContain(notAsked);
+      expect(round).not.toContain(confirmLine);
+    }
+    // A round with a recorded run is the final read when its verdict accepts the run.
     const acceptsRun =
-      "A pass whose live-proof verdict accepts the recorded run for your assigned head hands the change to its delivery";
-    for (const name of ["pre-push-unconfirmed", "pre-push-confirmed"]) {
+      "A pass whose live-proof verdict accepts the recorded run for your assigned head is the final read";
+    for (const name of ["final-check-missing", "final-check-passed"]) {
       const read = await brief(name);
       expect(read).toContain("this turn is the proof read");
       expect(read).toContain(acceptsRun);
@@ -380,18 +383,19 @@ try {
       "Review only the difference between that passed version and the assigned commit",
     );
     expect(rereview).toContain(acceptsRun);
-    expect(rereview).toContain(owedLine);
-    expect(await brief("pre-push-unconfirmed")).toContain(
+    expect(await brief("final-check-missing")).toContain(
       "passed at the earlier version fedcba9876543210fedcba9876543210fedcba98",
     );
-    const { owed, unconfirmed, reaching } = JSON.parse(stdout) as Record<
+    const { smallOnly, missing, reaching } = JSON.parse(stdout) as Record<
       string,
       { refused?: string; state?: LiveValidation }
     >;
-    expect(owed?.refused).toBeUndefined();
-    expect(owed?.state?.reviews).toMatchObject([{ code: "clear", reviewer: "tested-reviewer" }]);
-    expect(unconfirmed?.refused).toBeUndefined();
-    expect(unconfirmed?.state?.reviews).toMatchObject([
+    expect(smallOnly?.refused).toBeUndefined();
+    expect(smallOnly?.state?.reviews).toMatchObject([
+      { code: "clear", findings: [{ id: "comment", smallFix: true }] },
+    ]);
+    expect(missing?.refused).toBeUndefined();
+    expect(missing?.state?.reviews).toMatchObject([
       { code: "findings", revision: 1, findings: [{ id: "repeats", severity: "error" }] },
     ]);
     expect(reaching?.refused).toBeUndefined();

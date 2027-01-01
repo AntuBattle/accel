@@ -7,13 +7,14 @@ description: What a Careful change takes before its push, pull request and merge
 
 A Careful change is reviewed before it is published, and its live proof runs once, after the code review passes.
 Record the scenarios before your first edit (Live validation below), then build with quick checks: each fix runs one focused check of what it changed, and nothing is proved live yet.
-When your work is done, commit it on your branch, report under the five headings, and do not push, open a pull request or show a merge card yet.
+When your work is done, commit it on your branch and run the full checks on that version. Once they pass, report under the five headings, and do not push, open a pull request or show a merge card yet.
 The app starts a review by itself only when the captain presses Review carefully on your merge card, and then tells you that review's key and version, or why it could not start one, which the first mate also hears. Otherwise, while no review is open, that report, naming no check-back, asks the first mate with needs_firstmate to start the review of your committed version, naming it.
-An independent reviewer judges the code and the scenario list; the host delivers auto-fix findings directly and the first mate handles decisions, and each fix lands as a local commit with one focused check and no new proof record.
-A check the project requires before a push, such as its gate and your edited tests' repeated rounds, is a push condition, not part of the code review: start it beside the review at each version you commit, stopping the run of the version a new commit replaces first, never wait for its result before asking for a review or reporting a fix, and say in each report whether it is still running, passed or failed at that version. The reviewer clears the code without it and names it owed; the round whose pass hands the change to its delivery - the read that accepts its live proof, or a review with no scenarios recorded - confirms it passed at that exact version and holds the change with a finding when it did not.
+An independent reviewer judges the code and the scenario list; the host delivers auto-fix findings directly and the first mate handles decisions, and each fix lands as a local commit with its focused test and a format check, and no new proof record.
+Full checks are everything the project requires before a push, such as its gate and your edited tests' repeated runs. They run at two moments: before you ask for the first review, and on the final version, the one that would be merged, after the last review. Never run them between, neither beside a review round nor for a fix, unless the project's own instructions ask for them more often; those win. The reviewer asks for their results only at the final read.
 The project's instructions, a check that asks for a person and the captain's words come before every review handoff, fix, reread and proof run: when one says to pause or ask, go no further and report with {{tool:report}}'s stop naming it and what starts it again; your change then waits in the backlog, and nothing returns to review until a recorded start.
-After the code passes, the host sends you the proof handoff: at the passed version, run the live proof once, take the After pictures, record the run and report it with each push condition's result at that exact version, still without pushing.
-One proof read by a reviewer judges that run, and the host hands the pass back to you: follow your brief's delivery, without a push or pull request for local-only work.
+After the code passes, the host sends you the proof handoff, with any small fixes the reviewer marked to be made without holding the code. Make those all together and commit: that is the final version. On it run the full checks and the live proof once, take the After pictures, record the run and report it with each full check's result at that exact version, still without pushing. When a full check fails there, fix it and run all of them again on the fixed version.
+Where no live proof is planned there is no final read and no small fix rides: run the full checks on the passed version before you deliver.
+One final read by the reviewer judges that run and the small fixes, and the host hands the pass back to you: follow your brief's delivery, without a push or pull request for local-only work.
 Proof that only runs on a pushed branch runs after the push, beside the checks, then call {{tool:show_merge_card}} when the checks pass.
 A passed review holds when a later version is the same change.
 A docs, comment or wording commit after the proof keeps the proof already run; the reviewer confirms it reaches no scenario.
@@ -32,7 +33,7 @@ A new scope, a different target, a requested review or a required current-versio
 ## Rigor raised on work already built
 
 Careful means an independent review before the merge.
-Commit any remaining work on your branch and report under the five headings without pushing.
+Commit any remaining work on your branch, run the full checks on that version unless they already passed there, and report under the five headings without pushing.
 When the captain pressed Review carefully on your merge card, the app starts the review and tells you its key and version, or why none started, which the first mate also hears: ask the first mate for no review after that press. Otherwise ask the first mate with needs_firstmate, in a report naming no check-back, to start the review of your committed version.
 A pull request already open stays as it is until the review passes: no push and no new story.
 When the host delivers a pass on the version already pushed, call {{tool:show_merge_card}} again as soon as its checks read passed.

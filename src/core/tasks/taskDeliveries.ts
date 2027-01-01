@@ -43,6 +43,7 @@ import {
   withWriteAskOutcome,
 } from "@shared/writeAsk";
 import { zodRefusal } from "@shared/zodRefusal";
+import { sameFilesOf } from "../orchestrator/reviewCarry";
 import {
   branchStories,
   currentChange,
@@ -177,6 +178,7 @@ export class TaskDeliveries {
         ...(task.repoId && task.branch
           ? { publication: { repoId: task.repoId, branch: task.branch } }
           : {}),
+        sameFiles: sameFilesOf(task.delivery),
         ...context,
         at: this.writer.now(),
         deviceId: task.deviceId ?? null,

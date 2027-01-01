@@ -29,7 +29,6 @@ import { taskFeedLine } from "../tasks/taskFeed";
 import type { CrewmateSpec } from "./crewSession";
 import { REVIEW_BRIEF_OPENING } from "./intentBrief";
 import { earlierPassText } from "./reportWakes";
-import { PUSH_CONDITION_OWED } from "./reviewBrief";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -652,8 +651,8 @@ describe("a review bound to the version it read (INF-3141)", () => {
       expect(first.split("Assigned live-validation record:")).toHaveLength(2);
       expect(first).not.toContain(REVIEW_BRIEF_OPENING);
       expect(first).not.toContain("Intent: fix. Committed the flush.");
-      // The plan moves the push condition from confirming the pre-push checks to owing them.
-      expect(first).toContain(PUSH_CONDITION_OWED);
+      // The plan turns a review with no final read into one whose final read is still to come.
+      expect(first).toContain("This round is not the final read");
       readPrompt(reviewer);
       await reportTurn(reviewer, reviewId, "Read the plan.");
       await plan(1, "Run the meter test with a flush that takes a second.");
@@ -665,9 +664,9 @@ describe("a review bound to the version it read (INF-3141)", () => {
       );
       expect(second).not.toContain("- scenario meter-runs: ");
       expect(second).not.toContain("Assigned live-validation record:");
-      expect(second).not.toContain(PUSH_CONDITION_OWED);
+      expect(second).not.toContain("This round is not the final read");
       expect(second).toMatch(
-        /Left out as unchanged since your last read: [^\n]*the push condition/,
+        /Left out as unchanged since your last read: [^\n]*the full checks line/,
       );
 
       reviewer.emit({

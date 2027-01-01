@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import {
   acceptedValidation,
+  emptyValidation,
   type LiveValidation,
   observationEvidence,
   proofAwaitingReader,
@@ -9,6 +10,7 @@ import {
 } from "@shared/liveValidation";
 import { liveValidationSummary } from "@shared/liveValidationSummary";
 import { presentationValidation } from "@shared/presentationValidation";
+import type { ReviewFinding } from "@shared/rigor";
 import { describe, expect, it } from "vitest";
 import {
   approve,
@@ -635,6 +637,39 @@ describe("Careful's accepted live-validation contract", () => {
       "clear",
     );
     expect(review(state, head, { code: "blocked" }).reviews.at(-1)?.code).toBe("blocked");
+  });
+
+  // docs/specs/review-and-build-loop.md: a finding gains a small-fix mark, such fixes ride a
+  // passing code review to the final read, and a review with no live proof planned keeps sending
+  // them back. A finding recorded without the mark keeps its meaning.
+  it("passes code beside a marked small fix only while live proof is still to be read", () => {
+    const stale = {
+      id: "S1",
+      severity: "warning" as const,
+      text: "the comment names the removed timer",
+      action: "auto-fix" as const,
+      smallFix: true,
+    };
+    const unmarked = { ...stale, smallFix: undefined };
+    const clear = (state: LiveValidation, findings: ReviewFinding[]) =>
+      review(state, head, { code: "clear", findings });
+    expect(clear(plan(), [stale]).reviews.at(-1)).toMatchObject({
+      code: "clear",
+      findings: [stale],
+    });
+    expect(() => clear(plan(), [unmarked])).toThrow("contradicts a finding that blocks");
+    expect(() => review(plan(), head, { code: "findings", findings: [stale] })).toThrow(
+      "needs a finding that blocks",
+    );
+    // No live proof planned: no final read would check the fix.
+    expect(() => clear(emptyValidation(), [stale])).toThrow("A small fix holds the code here");
+    // This review accepts the proof, so the change is handed to its delivery with it.
+    expect(() => clear(run(plan()), [stale])).toThrow("A small fix holds the code here");
+    for (const other of [
+      { ...stale, action: "ask-user" as const },
+      { ...stale, severity: "info" as const },
+    ])
+      expect(() => clear(plan(), [other])).toThrow("smallFix marks only an auto-fix finding");
   });
 
   // INF-2672, the captain's direction A: "review the code first, prove once, and the reviewer

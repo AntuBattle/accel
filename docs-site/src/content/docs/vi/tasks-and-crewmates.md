@@ -188,7 +188,7 @@ Tác vụ vẫn mở, và bạn có thể bảo nó việc cần làm tiếp the
 Nó có ba mức:
 
 - **Nhanh**: các kiểm tra đạt, và không mấy hơn thế.
-- **Mặc định**: thủy thủ cho thấy thay đổi hoạt động, kèm ảnh, và chạy các kiểm thử quan trọng.
+- **Mặc định**: thủy thủ cho thấy thay đổi hoạt động, kèm ảnh, và chạy các bước kiểm tra của dự án trên phiên bản cuối trước khi đẩy lên.
 - **Cẩn thận**: Mặc định, rồi thêm một lượt rà soát độc lập và bằng chứng rằng thay đổi hoạt động, trước thẻ gộp.
 
 Mỗi dự án có Độ kỹ lưỡng riêng, trong Cài đặt → Dự án.
@@ -205,7 +205,8 @@ Một điểm mà thủy thủ bỏ trống không bao giờ được tính là 
 Ở mức Cẩn thận, lượt rà soát độc lập và bằng chứng áp dụng cho phiên bản mà chúng đã đọc.
 Một lần đẩy lên sau đó giữ nguyên cả hai khi các tệp vẫn như cũ, chẳng hạn một lần đẩy lên chỉ sửa lời, sắp xếp lại hoặc gộp các commit thành một.
 Khi đó, thông tin **Rà soát** của tác vụ ghi “cùng tệp với phiên bản này”.
-Các bước kiểm tra mà dự án của bạn yêu cầu trước khi đẩy lên, chẳng hạn chạy lại kiểm thử nhiều lần, chạy song song với lượt rà soát thay vì giữ nó lại: người rà soát duyệt mã trong lúc chúng chạy, và lượt rà soát cuối cùng trước khi đẩy lên xác nhận chúng đã đạt ở phiên bản đó.
+Các bước kiểm tra mà dự án của bạn yêu cầu trước khi đẩy lên, chẳng hạn toàn bộ bộ kiểm thử và chạy lại nhiều lần, ở mức Cẩn thận chạy vào hai thời điểm: trước lượt rà soát đầu tiên và trên phiên bản cuối sau lượt cuối cùng. Mỗi bản sửa ở giữa chỉ chạy kiểm thử riêng cho chỗ đã sửa. Ở mức Mặc định, chúng chạy một lần trên phiên bản cuối. Hướng dẫn riêng của dự án về thời điểm kiểm tra được ưu tiên.
+Một bản sửa nhỏ ở chú thích, tài liệu, kiểm thử hoặc bằng chứng mà không thay đổi gì trong hoạt động của dự án không còn tốn thêm một vòng rà soát mã khi bằng chứng vẫn chờ được đọc: thủy thủ sửa cùng lúc với bằng chứng, và lượt rà soát cuối xác nhận.
 Một lần đẩy lên để cập nhật tác vụ theo nhánh chính của nó giữ nguyên lượt rà soát mã khi bản thân thay đổi đọc vẫn như cũ, và người rà soát đánh giá xem bằng chứng có còn đúng không.
 Một lần đẩy lên dựng lại thay đổi trên các thay đổi đã phê duyệt khác đang được gộp cùng nó cũng giữ lượt rà soát mã theo cách đó: chỉ các dòng của chính thay đổi được tính, và các tệp mà dự án đánh dấu là được tạo tự động bị bỏ ra.
 Trước khi bạn duyệt gộp, một lần đẩy mã làm đổi phần việc có thể cần rà soát phần chênh lệch và kiểm chứng lại các tình huống bị ảnh hưởng.

@@ -188,7 +188,7 @@ Le soin est le degré de vérification du travail avant qu’il ne vous parvienn
 Il a trois niveaux :
 
 - **Rapide** : les vérifications réussissent, et guère plus.
-- **Par défaut** : l’équipier montre le changement en marche, avec des images, et exécute les tests qui comptent.
+- **Par défaut** : l’équipier montre le changement en marche, avec des images, et exécute les vérifications de ton projet sur la version finale avant de l’envoyer.
 - **Minutieux** : Par défaut, puis une revue indépendante et la preuve que le changement fonctionne, avant la carte de fusion.
 
 Chaque projet a son propre Soin, dans Réglages → Projets.
@@ -205,7 +205,8 @@ Une note que l’équipier a omise ne compte jamais comme faible, et sans une te
 En Minutieux, la revue indépendante et la preuve couvrent la version qu'elles ont lue.
 Un envoi ultérieur garde les deux quand ses fichiers sont les mêmes, par exemple un envoi qui ne fait que reformuler, réordonner ou regrouper des commits.
 L'information **Revue** de la tâche indique alors « mêmes fichiers que cette version ».
-Les vérifications que ton projet exige avant un envoi, comme des tests relancés plusieurs fois, tournent à côté de la revue au lieu de la bloquer : le relecteur valide le code pendant qu'elles tournent, et la dernière revue avant l'envoi confirme qu'elles ont réussi sur cette version.
+Les vérifications que ton projet exige avant un envoi, comme toute sa suite de tests et des tests relancés plusieurs fois, tournent à deux moments en Minutieux : avant la première revue, et sur la version finale après la dernière. Entre les deux, chaque correction n’a que son propre test ciblé. En Par défaut, elles tournent une fois, sur la version finale. Les instructions de ton projet sur le moment des vérifications l’emportent.
+Une petite correction d’un commentaire, d’un document, d’un test ou d’un élément de preuve, qui ne change rien à ce que fait ton projet, ne coûte plus un nouveau tour de revue du code quand la preuve reste à lire : l’équipier la fait avec la preuve, et la dernière revue la confirme.
 Un envoi qui met la tâche à jour avec sa branche principale garde la revue du code quand le changement lui-même se lit de la même façon, et le relecteur juge si la preuve tient toujours.
 Un envoi qui reconstruit le changement sur d'autres changements approuvés fusionnés avec lui garde la revue du code de la même façon : seules comptent les lignes propres au changement, et les fichiers que le projet marque comme générés sont laissés de côté.
 Avant que vous approuviez la fusion, un envoi qui modifie le travail peut demander une revue des différences et de nouvelles preuves pour les scénarios touchés.

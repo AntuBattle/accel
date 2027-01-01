@@ -402,7 +402,7 @@ Rigor levels holds what each of the three care names asks (`resources/runbooks/c
 Its Default section,
 served at Default and Careful,
 carries the procedure before a pull request,
-the one check of the final version,
+when the full checks run,
 the five report headings and which code comments to write (only a decision record,
 never a tautology,
 an excuse or a stale comment);
