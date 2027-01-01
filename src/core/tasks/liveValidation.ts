@@ -340,11 +340,13 @@ export function recordValidation(
       };
       // A marked fix rides only a pass the host answers with a request for
       // live proof, whose read then checks it. Where this review leaves no
-      // proof to read, nothing would, so the finding holds the code.
+      // proof to read, nothing would, so the finding holds the code. Judged
+      // as if the code passed: judged by the submitted code, a final read's
+      // lone small fix would be refused both as clear and as findings.
       const ride =
         state.scenarioRevision > 0 &&
         !acceptedValidation(
-          { ...state, reviews: [...state.reviews, review] },
+          { ...state, reviews: [...state.reviews, { ...review, code: "clear" }] },
           input.head,
           context.sameFiles,
         ).ready;

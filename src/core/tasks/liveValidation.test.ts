@@ -672,6 +672,63 @@ describe("Careful's accepted live-validation contract", () => {
       expect(() => clear(plan(), [other])).toThrow("smallFix marks only an auto-fix finding");
   });
 
+  // docs/specs/review-and-build-loop.md, every case: a marked small fix stops holding the code only
+  // while live proof is still to be read, a fault always holds it, and a finding without the mark
+  // holds it as before. Bound: every list of up to two findings, at each point of a review.
+  it("accepts exactly one code verdict for every list of up to two findings", () => {
+    const shapes = (["error", "warning", "info"] as const).flatMap((severity) =>
+      (["auto-fix", "ask-user", "no-op"] as const).flatMap((action) =>
+        [undefined, false, true].map((smallFix) => ({ severity, action, smallFix })),
+      ),
+    );
+    const named = (id: string, shape: (typeof shapes)[number]): ReviewFinding => ({
+      ...shape,
+      id,
+      text: "the comment names the removed timer",
+    });
+    const lists = [
+      [],
+      ...shapes.map((a) => [named("A", a)]),
+      ...shapes.flatMap((a) => shapes.map((b) => [named("A", a), named("B", b)])),
+    ];
+    const points = [
+      { state: plan(), proofToRead: true },
+      { state: emptyValidation(), proofToRead: false },
+      // The review helper's default verdict accepts this run, so this read is the final one.
+      { state: run(plan()), proofToRead: false },
+    ];
+    const accepts = (
+      state: LiveValidation,
+      code: "clear" | "findings",
+      findings: ReviewFinding[],
+    ) => {
+      try {
+        review(state, head, { code, findings });
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    const wrong: string[] = [];
+    for (const { state, proofToRead } of points)
+      for (const findings of lists) {
+        const misplaced = findings.some(
+          (f) => f.smallFix && (f.action !== "auto-fix" || f.severity === "info"),
+        );
+        const holds = findings.some(
+          (f) => !(f.smallFix && proofToRead) && (f.severity !== "info" || f.action === "ask-user"),
+        );
+        const clear = accepts(state, "clear", findings);
+        const found = accepts(state, "findings", findings);
+        if (clear !== (!misplaced && !holds) || found !== (!misplaced && holds))
+          wrong.push(
+            `proof to read ${proofToRead}, run ${state.runs.length}: ${JSON.stringify(findings)}`,
+          );
+      }
+    expect(wrong.slice(0, 3)).toEqual([]);
+    expect(wrong).toHaveLength(0);
+  });
+
   // INF-2672, the captain's direction A: "review the code first, prove once, and the reviewer
   // reads that proof once"; a wording-only commit "keeps the proof already run; the reviewer
   // confirms it reaches no scenario".
