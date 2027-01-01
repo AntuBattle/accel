@@ -234,13 +234,6 @@ export class HostOps {
     | { check: (id: string | undefined) => void; start: (id: string | undefined) => void }
     | undefined;
 
-  private memoryWarnings: { stop: (arg: string | undefined) => void } | undefined;
-
-  /** A memory warning card's button (docs/heavy-runs.md, "A memory warning"). */
-  setMemoryWarnings(handler: { stop: (arg: string | undefined) => void }): void {
-    this.memoryWarnings = handler;
-  }
-
   setFseventsdOff(handler: NonNullable<HostOps["fseventsdOff"]>): void {
     this.fseventsdOff = handler;
   }
@@ -333,9 +326,6 @@ export class HostOps {
       case FSEVENTSD_AUTO_OFF_OP:
         void this.fseventsdOff?.start(effect.arg);
         return {};
-      case STOP_WARNED_RUN_OP:
-        this.memoryWarnings?.stop(effect.arg);
-        return {};
       case "secrets-decision":
         // A use card's rows are read off the click's answers (docs/secrets.md, "Uses that wait together").
         if (effect.arg) void this.secretsDecision?.(effect.arg, answers);
@@ -425,7 +415,8 @@ export class HostOps {
       case "decline-project-change":
         this.projectChange?.decline(effect.arg);
         return {};
-      // The two choices of a card the app no longer puts up: a saved one does nothing.
+      // Choices of cards the app no longer puts up: a saved one does nothing.
+      case STOP_WARNED_RUN_OP:
       case "plan-queue":
       case "keep-delivery":
         return {};

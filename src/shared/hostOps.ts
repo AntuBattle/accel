@@ -45,10 +45,10 @@ import { TERMINAL_STEP_OP } from "./terminalStep.ts";
  * rule's id, joined by a colon; docs/automation.md, "A run's card"). The card
  * asking whether a newer model takes an older one's levels answers with
  * `answer-newer-model` (`arg` = the offering's key and the choice as JSON,
- * `NewerModelAnswer`; docs/model-lists.md, "A newer version"). `plan-queue`
- * and `keep-delivery` are retired: a card saved by an earlier version may
- * still carry one, and it does nothing. An effect is
- * never declared to a body's frame, so only the captain's click on the
+ * `NewerModelAnswer`; docs/model-lists.md, "A newer version"). `plan-queue`,
+ * `keep-delivery` and `stop-warned-run` are retired: a card saved by an earlier
+ * version may still carry one, and it does nothing. An effect is never
+ * declared to a body's frame, so only the captain's click on the
  * card's own controls runs one.
  *
  * The task record's footer (`TASK_LIFECYCLE_OPS`, `inf:task:run`) runs the
@@ -62,11 +62,12 @@ export const FSEVENTSD_AUTO_RESTART_OP = "restart-fseventsd-automatic" as const;
 /** Removes a Mac's automatic restart job once Computer cleanup is off. */
 export const FSEVENTSD_AUTO_OFF_OP = "turn-off-fseventsd-automatic" as const;
 
-/** Stops the one crew run a memory warning's button names (`arg` = JSON `WarnedRunArg`). */
+/** Retired: a memory warning card saved by an earlier version carries it, and it does nothing. */
 export const STOP_WARNED_RUN_OP = "stop-warned-run" as const;
 /**
- * Starts that card's id. Apart from the resource feed's `memory-warning:`, whose
- * cards it must not take down, and it marks a card redrawn with other buttons.
+ * Starts the id of a memory warning card an earlier version raised, which is
+ * taken down at start. Apart from the resource feed's `memory-warning:`, whose
+ * cards must stay.
  */
 export const MEMORY_ALERT_CARD = "memory-limit:";
 

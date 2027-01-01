@@ -1,10 +1,8 @@
-import { randomUUID } from "node:crypto";
-import type { LoadDemand, LoadEnding, LoadStop } from "@shared/load";
+import type { LoadDemand, LoadEnding } from "@shared/load";
 import { loadDemandSchema } from "@shared/load";
 import { z } from "zod";
 import { hostPlatform } from "../platform";
 import { appGroupsOf, type GroupOwners, NOT_SIGNALLED, neverATasks } from "./groupOwners";
-import { type CrewProcesses, type StopDecision, type StopHold, stopUnits } from "./loadStop";
 import type { ProcessReading } from "./processResources";
 import { readReceiptProcess } from "./processResources";
 import { isWindowsBirth } from "./windowsProcesses";
@@ -124,8 +122,6 @@ export type LoadPeak = {
   peakFootprint?: true;
   readings: number;
   ended: boolean;
-  /** The limit the run was past, when the person stopped it from a warning. */
-  stopped?: LoadStop;
   cancelled?: true;
 };
 
@@ -138,11 +134,6 @@ const CANCEL_KILL_MS = 2_000;
 const CANCEL_POLL_MS = 100;
 // i18n-exempt: the cancelled run's journal and release reason, never shown in the window
 export const CANCELLED_WHY = "its task cancelled it";
-// i18n-exempt: the stopped run's journal and release reason, never shown in the window
-export const STOPPED_WHY = "the person stopped it from a memory warning";
-// i18n-exempt: a refusal the crewmate's command reads, served to a model in English
-const STOPPED_GONE = "The person stopped this run from a memory warning, so it left the line.";
-
 /** A running hold's highest reading, whether it is a footprint, how many readings measured it, and those sorted. */
 export type RunPeak = { bytes: number; footprint?: true; readings: number; reads: number[] };
 
@@ -175,12 +166,6 @@ export type LoadRunHost = {
     caller?: { pid: number; started: string };
     until: number;
   })[];
-  stopHolds: () => StopHold[];
-  crew: () => CrewProcesses;
-  /** What is being stopped, under its hold's id or, for a command with none, a new one. */
-  stopping: Map<string, { stopped: LoadStop; groups: number[] }>;
-  /** Records a stop as its first signal goes out. */
-  stopStarted: (taskId: string, held: Held | undefined, stopped: LoadStop) => void;
 };
 
 export class LoadRunCalls {
@@ -277,63 +262,6 @@ export class LoadRunCalls {
   }
 
   /**
-   * Stops what the person chose: its groups take a termination signal, then
-   * a kill after `CANCEL_GRACE_MS`, as a cancel's do. Ownership and each group's
-   * identity are read again first, since the pick was made on an older table.
-   */
-  async stop({ why, unit }: StopDecision): Promise<void> {
-    const rows = await this.host.processes();
-    this.host.check();
-    if (rows === null) return;
-    const owned = new Map(
-      stopUnits(rows, this.host.stopHolds(), this.host.crew())
-        .filter((fresh) => fresh.taskId === unit.taskId)
-        .flatMap((fresh) => fresh.groups)
-        .map(({ group, members }) => [group, members] as const),
-    );
-    const groups = unit.groups
-      .filter(({ group, members }) =>
-        owned
-          .get(group)
-          ?.some((row) =>
-            members.some((was) => was.pid === row.pid && was.started === row.started),
-          ),
-      )
-      .map(({ group }) => group);
-    if (!groups.length) return;
-    const held = this.host.held().find((held) => held.id === unit.hold);
-    const stopped = { why, usedBytes: unit.usedBytes };
-    const key = unit.hold ?? randomUUID();
-    this.host.stopping.set(key, { stopped, groups });
-    if (held) this.host.left.set(`${held.pid}:${held.started}`, STOPPED_GONE);
-    this.host.stopStarted(unit.taskId, held, stopped);
-    try {
-      const signal = this.host.stopGroup();
-      for (const group of groups) await this.sent(signal, group, "SIGTERM");
-      const left = await Promise.all(
-        groups.map(async (group) =>
-          (await this.stopEnded(group, CANCEL_GRACE_MS)) ? [] : [group],
-        ),
-      );
-      for (const group of left.flat()) {
-        if (await this.sent(signal, group, "SIGKILL")) await this.stopEnded(group, CANCEL_KILL_MS);
-      }
-      if (
-        held &&
-        this.host.held().some((each) => each.id === held.id) &&
-        (await this.ended(held, 0))
-      )
-        this.host.commit(
-          this.host.held().filter((each) => each.id !== held.id),
-          STOPPED_WHY,
-          false,
-        );
-    } finally {
-      this.host.stopping.delete(key);
-    }
-  }
-
-  /**
    * The peak of the task's running or just-ended run whose recorded caller is the
    * asking wrapper. A group that has ended leaves the line here rather than at the
    * next pass, so the answer and the release entry carry one figure.
@@ -357,17 +285,14 @@ export class LoadRunCalls {
         this.host.commit(this.host.held().filter((each) => each.id !== held.id));
       await this.host.landed();
       const current = this.host.held().find((each) => each.id === held.id);
-      if (current) {
-        const stopped = this.host.stopping.get(current.id)?.stopped;
+      if (current)
         return {
           id: current.id,
           demand: current.demand,
           ...this.peakOf(current),
           ended: false,
           ...(this.host.cancelling.get(current.id) ? { cancelled: true as const } : {}),
-          ...(stopped ? { stopped } : {}),
         };
-      }
     }
     const now = this.host.now();
     const run = this.host
@@ -388,7 +313,6 @@ export class LoadRunCalls {
       ...(run.peakBytes === undefined ? {} : { peakBytes: run.peakBytes }),
       ...(run.peakFootprint ? { peakFootprint: true } : {}),
       ended: true,
-      ...(run.stopped ? { stopped: run.stopped } : {}),
       ...(run.cancelled ? { cancelled: true as const } : {}),
     };
   }
@@ -414,11 +338,6 @@ export class LoadRunCalls {
    */
   private ended(held: Held, ms: number): Promise<boolean> {
     return this.emptied(() => this.host.groupLives(held), held.pid, ms);
-  }
-
-  /** `ended` for a group the person's stop signals, which need not be a held run's leader group. */
-  private stopEnded(group: number, ms: number): Promise<boolean> {
-    return this.emptied(() => this.host.groupExists(group), group, ms);
   }
 
   private async emptied(lives: () => boolean, group: number, ms: number): Promise<boolean> {

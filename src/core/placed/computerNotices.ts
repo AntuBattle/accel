@@ -11,11 +11,12 @@ import type { ComputerMoveEligibility } from "../orchestrator/computerMoveEligib
 import { keptOn } from "../orchestrator/lineKeep";
 import type { TaskMoves } from "../orchestrator/taskMoves";
 import type { TypedWake } from "../orchestrator/wakes";
-import type { InboxStore } from "../storage/inboxStore";
+import { FIRSTMATE_RECIPIENT, type InboxStore } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { LeftBehindHere } from "../tasks/leftBehind";
 import type { TaskService } from "../tasks/taskService";
 import { CaptureStopNotices } from "./captureStopNotices";
+import type { ComputerLoads } from "./computerLoads";
 import type { ComputerResources } from "./computerResources";
 import { type CrewMemoryFacts, CrewMemoryNotices } from "./crewMemoryNotices";
 import { type DiskComputerSample, DiskWarning } from "./diskWarning";
@@ -28,6 +29,7 @@ import { recordedPressureLeftovers, resolveClearedLeftovers } from "./pressureLe
 import { PrivacyWaitNotices } from "./privacyWaitNotices";
 import { QuietRun } from "./quietRun";
 import { ResourcePressure } from "./resourcePressure";
+import { RunMemoryWarnings } from "./runMemoryWarnings";
 import type { WaitingMovesFeed } from "./waitingMoves";
 import type { WorkDevices } from "./workDevices";
 import { hoursOpen } from "./workHours";
@@ -46,6 +48,8 @@ export function attachComputerNotices(
       readNext?: (computerIds: readonly (string | null)[]) => Promise<unknown>;
     };
     computerResources: Pick<ComputerResources, "acknowledgeDisk">;
+    /** What each computer's line finds past a memory limit (`RunMemoryWarnings`). */
+    computerLoads?: Pick<ComputerLoads, "onWarning">;
     /** Each computer's own work hours; a feed without them reads as any time. */
     pairing?: { hours: Pick<PairingHours, "of"> };
   },
@@ -59,6 +63,7 @@ export function attachComputerNotices(
       | "note"
       | "noteProgress"
       | "together"
+      | "eventsOfKinds"
     >;
     /** The move card's id in its series, past the ones the captain already answered. */
     cards?: Pick<CardService, "offerCardId">;
@@ -78,7 +83,18 @@ export function attachComputerNotices(
      * reaching one that waits on the run (`OverAskNotice`, `GraphicsRunNotice`).
      */
     steerOverAsk: (taskId: string, wake: TypedWake & { facts: LiveRunFacts }) => unknown;
-    inbox: Pick<InboxStore, "wokenNames" | "wokenTimes" | "recordOnce" | "woken">;
+    /** Who a memory warning reaches, and how (`RunMemoryWarnings`). */
+    memory?: {
+      /** Tells a task's crewmate of a warning its first mate did not. */
+      steer: (taskId: string, wake: TypedWake & { once: string }) => unknown;
+      /** Moves the command a crewmate waits on to the background, so a warning reaches it. */
+      moveWaiting: (taskId: string) => Promise<true | undefined>;
+      computerName: (computerId: string | null) => string;
+    };
+    inbox: Pick<
+      InboxStore,
+      "wokenNames" | "wokenTimes" | "recordOnce" | "woken" | "allFor" | "withdraw"
+    >;
     broadcast: (event: FmEvent) => void;
     observeDaemon?: (view: ComputerResourcesView) => void;
     /** A task's work posture, so a memory warning reads a background job as working. */
@@ -222,6 +238,41 @@ export function attachComputerNotices(
   const woken = (taskId: string, once: string) => inbox.woken(taskId, once);
   const quietRun = new QuietRun({ open, woken, steer: options.steer });
   const overAsk = new OverAskNotice({ open, woken, steer: options.steerOverAsk });
+  const toldBy = options.memory;
+  const memory = toldBy
+    ? new RunMemoryWarnings({
+        openTask: (id) => (open(id) ? tasks.get(id)?.key || id : undefined),
+        computerName: toldBy.computerName,
+        wakeNames: heard,
+        wokenAt: (once) => inbox.wokenTimes("", once)[0]?.at,
+        steeredSince: (taskId, at) =>
+          tasks
+            .eventsOfKinds(taskId, ["steered"])
+            .some((event) => event.actor === "firstmate" && event.at >= at),
+        notify: options.notify,
+        takeBack: (once) =>
+          inbox.withdraw(
+            inbox
+              .allFor(FIRSTMATE_RECIPIENT)
+              .filter((row) => row.facts?.kind === "run-memory-warning" && row.facts.once === once)
+              .map((row) => row.id),
+          ),
+        crewTold: woken,
+        move: toldBy.moveWaiting,
+        steer: toldBy.steer,
+        activity: (line, taskId) => {
+          if (taskId === undefined)
+            options.broadcast({ type: "firstmate_note", ...line, tone: "warn" });
+          else
+            tasks.note(taskId, line.text, {
+              news: true,
+              feed: true,
+              data: { ...line, feedLine: true },
+            });
+        },
+      })
+    : undefined;
+  feed.computerLoads?.onWarning((computerId, warning) => memory?.warning(computerId, warning));
   const graphicsRun = new GraphicsRunNotice({ open, woken, steer: options.steerOverAsk });
   const steerProgram = options.steerProgram;
   const crewMemory = steerProgram
@@ -301,6 +352,7 @@ export function attachComputerNotices(
     });
     quietRun.observe(view);
     overAsk.observe(view);
+    memory?.observe(view);
     graphicsRun.observe(view);
     crewMemory?.observe(view);
     captureStops.observe(view);

@@ -237,6 +237,17 @@ export class CrewSteer {
     await this.steerRun(taskId, moved ? { ...wake, facts: { ...wake.facts, moved } } : wake);
   }
 
+  /** So that a warning the first mate sends reaches a crewmate waiting on a command. */
+  moveWaiting(taskId: string): Promise<true | undefined> {
+    return moveWaitingCommands(this.core, taskId);
+  }
+
+  /** The app's own warning: the first mate stayed silent, or the computer is short. */
+  async memoryWarning(taskId: string, wake: TypedWake & { once: string }): Promise<void> {
+    if (this.core.options.inbox.woken(taskId, wake.once)) return;
+    await this.steerRun(taskId, wake);
+  }
+
   private async steerRun(taskId: string, wake: TypedWake): Promise<void> {
     this.core.options.tasks.turns.endIdle(taskId);
     await this.steerInternal(taskId, wake, SUPERVISION).catch(() => {

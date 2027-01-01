@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "memory-warning-to-crewmate",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "Crewmates handle their own memory warnings",
+      "body": "When a crewmate's work uses far more memory than expected, you are no longer asked whether to stop it. The crewmate is told to use less and to check smaller parts of the project, and it asks you only when something cannot be checked that way.",
+      "noPicture": "The change removes a card and adds one line to Activity and to a task's Timeline.",
+      "noDocsSite": "No page describes the memory warning card.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -4,7 +4,6 @@ import {
   type LoadDemand,
   type LoadEndedRun,
   type LoadEnding,
-  type LoadStop,
   loadDemandSchema,
   loadStopSchema,
   peakFootprintSchema,
@@ -27,6 +26,7 @@ const endedSchema = z.object({
   taskId: z.string().min(1),
   how: z.enum(LOAD_ENDINGS),
   demand: loadDemandSchema.optional(),
+  /** Only an ended run saved by an app that could stop one from a warning. */
   stopped: loadStopSchema.optional(),
   peakBytes: z.number().int().nonnegative().optional(),
   peakFootprint: peakFootprintSchema,
@@ -64,14 +64,12 @@ export function lineEndedOf(
   ran: boolean,
   peak: LinePeak,
   ended: number,
-  stopped?: LoadStop,
 ): LineEnded {
   return {
     id: held.id,
     taskId: held.taskId,
     how,
     demand: held.demand,
-    ...(stopped ? { stopped } : {}),
     ...(peak.peakBytes === undefined ? {} : { peakBytes: peak.peakBytes }),
     ...(peak.peakFootprint ? { peakFootprint: true } : {}),
     readings: peak.readings ?? 0,

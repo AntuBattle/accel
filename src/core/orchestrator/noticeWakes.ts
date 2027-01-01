@@ -52,7 +52,9 @@ import type {
   PressureMachine,
   PressureTaskShare,
 } from "../placed/resourcePressure";
+import type { RunMemoryFacts, UnownedMemoryFacts } from "../placed/runMemoryWarnings";
 import { type SentBackFacts, sentBackLine } from "./deliveryWakes";
+import { runMemoryWords, servedSize } from "./jobWakes";
 import { critiqueFindingsWords } from "./planCritiqueWords";
 import { readerSavedAnswer } from "./readerData";
 import { reviewAdviceWords } from "./reviewAdviceWords";
@@ -135,6 +137,10 @@ export type NoticeFacts =
       clearMinutes: number;
       endedAt: string;
     }
+  /** A task's run passed a memory limit; its first mate tells the crewmate. */
+  | ({ kind: "run-memory-warning" } & RunMemoryFacts)
+  /** A computer short of memory that no open task holds: one note, at most. */
+  | ({ kind: "run-memory-unowned" } & UnownedMemoryFacts)
   | {
       kind: "disk-filling";
       computerId: string | null;
@@ -1062,7 +1068,7 @@ const FSEVENTSD_PRESSURE_WORDS =
 
 // i18n-exempt: typed operational guidance served to the first mate.
 const pressureIdleAskWords = () =>
-  ` Each task's state is working (its crewmate's turn, a background job or a heavy run of it runs), idle, or waiting-in-line (a heavy run of it waits for room); a task with no state is closed or unknown. That card names each task's holding and state: its memory, and its machines from machines by kind and size, such as two iOS simulators at 23 GB; name a machine with two or more task keys as shared by those tasks, and name no kind of machine the facts do not list. For an idle task's holding, the card may offer one press beside any other offer that asks that task to shut down what it holds, such as simulators, emulators or virtual machines, until it needs them again. Only on that press, ask it with ${seatTool("steer_crewmate")}: its crewmate decides whether shutting down now costs more than it frees. Never ask a working or waiting task this way, and never stop its programs yourself.`;
+  ` Each task's state is working (its crewmate's turn, a background job or a heavy run of it runs), idle, or waiting-in-line (a heavy run of it waits for room); a task with no state is closed or unknown. That card names each task's holding and state: its memory, and its machines from machines by kind and size, such as two iOS simulators at 23 GB; name a machine with two or more task keys as shared by those tasks, and name no kind of machine the facts do not list. For an idle task's holding, ask that task at once with ${seatTool("steer_crewmate")} to shut down what it holds, such as simulators, emulators or virtual machines, until it needs them again: its crewmate decides whether shutting down now costs more than it frees. Do not offer the captain a button for it. Never ask a working or waiting task this way, and never stop its programs yourself.`;
 
 export const NOTICE_WORDS: KindWords<NoticeFacts> = {
   "kept-project-direction": (facts) =>
@@ -1100,6 +1106,10 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
     `[fm-op] ${facts.label} reports ${facts.pressure} memory pressure. Nothing was killed, paused or slowed. In response to this notice, do not kill, pause or slow running work; judge these facts and steer future work instead. Current resource facts: ${JSON.stringify(facts)}. Task use is attributed only to known process trees, programs working in a task's folders, and container or virtual machines, simulators and emulators one task's folder, registered stop or name ties, with the programs they started; everything else is unclaimed, resident bytes may count shared pages more than once, and missing facts are unknown.${holdsMore(facts) ? HELD_BYTES_WORDS : ""}${facts.fseventsd ? FSEVENTSD_PRESSURE_WORDS : ""}${facts.warning ? ` This is memory warning ${facts.warning.id}: the computer has read warning or critical since ${facts.warning.since} without a normal reading. It is told once: while it lasts, only a first turn to critical is told again, and its end is told when the computer reads normal after a quiet stretch. Offer the captain at most one card for this warning ID; after their answer, offer again only for a new warning ID.${pressureIdleAskWords()}` : ""}`,
   "memory-warning-ended": (facts) =>
     `[fm-op] Memory warning ${facts.warning.id} on ${facts.label}, begun ${facts.warning.since}, ended at ${facts.endedAt}: the computer read normal after ${facts.clearMinutes} minutes without warning or critical. Show no card for this. Take down an offer about this warning that nobody answered. Facts: ${JSON.stringify(facts)}.`,
+  "run-memory-warning": (facts) => renderRunMemoryWarning(facts),
+  "run-memory-unowned": (facts) =>
+    // i18n-exempt: a wake served to the first mate, never shown to a person
+    `[fm-op] ${facts.label} is short of memory and no open task holds it.${facts.availableBytes === undefined ? "" : ` ${servedSize(facts.availableBytes)} of ${servedSize(facts.totalBytes)} is free.`} Nothing was stopped. You may show the captain at most one note naming the program to close; ask them nothing. Largest programs: ${JSON.stringify(facts.programs)}.`,
   "disk-filling": (facts) =>
     [
       `[fm-op] Disk warning ${facts.warningId}. Nothing was stopped or deleted. Space returns only when nothing holds the file open. Work starts and places as usual, but while the disk holding a task's work reads under 10 GiB free, that computer's heavy-run line starts one heavy run at a time on that disk, never none; runs already going keep going, and a waiting run starts once the run going there ends or the disk reads more.`,
@@ -1329,4 +1339,32 @@ function renderLineWait(facts: LineWaitFacts): string {
     // i18n-exempt: structured facts served to the first mate
     `Facts: ${JSON.stringify(served)}`,
   ].join("\n");
+}
+
+/** A run past a memory limit as its first mate hears it, with the words its crewmate gets. */
+function renderRunMemoryWarning(facts: RunMemoryFacts): string {
+  const { usedBytes, declaredBytes, grownBytes, grownMs, availableBytes } = facts;
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  const program = facts.program ? `run of ${facts.program}` : "run";
+  const asked =
+    declaredBytes === undefined
+      ? ""
+      : // i18n-exempt: a wake served to the first mate, never shown to a person
+        ` It asked for ${servedSize(declaredBytes)}`;
+  const growth =
+    grownBytes !== undefined && grownMs !== undefined && grownBytes > 0 && grownMs >= 1000
+      ? // i18n-exempt: a wake served to the first mate, never shown to a person
+        `${asked ? " and" : " It"} grew ${servedSize(grownBytes)} in ${Math.round(grownMs / 1000)} seconds`
+      : "";
+  const free =
+    availableBytes === undefined
+      ? ""
+      : // i18n-exempt: a wake served to the first mate, never shown to a person
+        ` ${servedSize(availableBytes)} of ${servedSize(facts.totalBytes)} is free.`;
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  const told = facts.short
+    ? " The computer is short of memory, so the app told its crewmate too."
+    : "";
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  return `[fm-op] Memory warning on ${facts.label}. ${facts.taskKey}'s ${program} uses ${servedSize(usedBytes)}.${asked}${growth}${asked || growth ? "." : ""}${free} Nothing was stopped.${told} Send its crewmate these facts with ${seatTool("steer_crewmate")} at once. Do not ask the captain whether to stop it, and show no card while an open task owns the run. Words for the crewmate: "${runMemoryWords(facts)}"`;
 }

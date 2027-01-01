@@ -7,7 +7,7 @@ For heavy or possibly heavy work,
 the caller judges and declares the entire run's processor and memory needs before launch,
 independent of process count;
 the app never estimates a request,
-and it stops a running process only when its task cancels it or the person chooses to ("A memory warning");
+and it stops a running process only when its task cancels it;
 on Linux with a user systemd every task program also runs under the crew's memory ceiling ([helper.md](helper.md),
 "Task programs in groups of their own"),
 and on Windows every crew shell command does ([windows.md](windows.md),
@@ -247,7 +247,7 @@ A listed command whose own place-taking breaks therefore runs unheld; listing it
 ## Where a run works
 
 A heavy run takes processors after the person's own programs, and on Linux it works outside the app's systemd scope.
-The line itself neither limits memory nor ends anything: past a limit it only warns ("A memory warning").
+The line itself neither limits memory nor ends anything: past a limit it only tells ("A memory warning").
 
 On Linux,
 a run asked for from a task program already in the crew slice ([helper.md](helper.md),
@@ -455,7 +455,7 @@ A macOS warning or critical pressure reading suspends new admissions, passing on
 A disk under the floor holds a task's new runs too ("A disk filling", "The line holds new runs on a low disk").
 The resource-pressure Activity and first-mate wake carry the [file change service footprint](fseventsd.md) separately from what tasks hold when the Mac reports it.
 Each memory warning is one thing with an ID: memory, the computer, and when the warning began on the home's clock (`memory-warning:<computer or home>:<began, ms>`).
-The card a crossed line limit raises is another thing, with its own ID prefix, `memory-limit:` ("A memory warning").
+A run past the line's own memory limit is told apart from it ("A memory warning").
 A warning opens only on sustained pressure, the captain's numbers (INF-8213): a computer with no open warning opens one at a fresh warning or critical reading that comes at least 2 minutes after the first high reading of its stretch, or at a fresh critical reading at least 1 minute after the stretch's first critical one.
 A stretch is the fresh warning and critical readings since the last fresh normal one; missing or stale readings neither end nor extend it.
 The warning began at the stretch's first high reading, which gives its ID and the wake's since, and the wake says pressure has held since then; it is critical only when critical readings held their minute.
@@ -484,12 +484,10 @@ and tells the first mate that its one card names each task's holding,
 its memory and machines by kind and size,
 a machine two or more tasks tie as shared,
 and each task's state,
-and may offer,
-for an idle task,
-one press that asks that task with `steer_crewmate` to shut down what it holds,
+and asks an idle task at once with `steer_crewmate` to shut down what it holds,
 such as a simulator,
 emulator or virtual machine,
-until it needs it again.
+until it needs it again, with no button for the person.
 The crewmate decides whether shutting down costs more than it frees; the app stops nothing, and a working or waiting task is never asked this way.
 When a finished task's run still counts as running in a computer's line while another run waits there, the first mate hears it once for that run (`line-blocked`, `LineBlocked` in `src/core/placed/leftBehindNotices.ts`), with the same list; this reads the line facts the resource feed already carries and stops nothing.
 It tells only once that computer's own list names the run, which it does only after the task's close has finished its own cleanup there; a list that cannot be read, or a computer without the list, tells nothing.
@@ -764,7 +762,7 @@ is never compared with one as the same reading (`held-memory.md`).
 
 ## A run past its ask
 
-A running run that uses at least twice what it declared wakes its task's crewmate,
+A running run that uses at least twice what it declared is told,
 whether or not another run waits,
 whatever the memory pressure,
 and with the scheduler on or off (INF-17878,
@@ -796,16 +794,17 @@ The processor average starts at the newest reading at least five minutes old, an
 A run whose program has ended while processes it left live on still counts, since they hold the memory and the run's cancel stops them.
 Both live in memory, so a restart starts the minute and the five minutes again.
 The computer that owns the line measures it and carries it on the run as `overAsk` (`heavy-run-over-ask.md`): the level, what the run uses now, and for how long.
-The home reads it from the resource feed (`OverAskNotice`,
-`src/core/placed/overAskNotice.ts`) and sends the run's open or active task a `heavy-run-over-ask` wake through its own lane,
-remembered across restarts by `heavy-run-over-ask:<computer or home>:<hold>:<memory or processors>:<level>`.
+The home reads it from the resource feed.
+Memory goes the memory warning's way ("A memory warning"), so no level is told twice.
+Processors go straight to the run's open or active task (`OverAskNotice`,
+`src/core/placed/overAskNotice.ts`) as a `heavy-run-over-ask` wake through its own lane,
+remembered across restarts by `heavy-run-over-ask:<computer or home>:<hold>:processors:<level>`.
 The wake names the computer,
 the run's hold,
 what it uses and what it declared,
 and tells the crewmate to cancel the run and start it again with a limit of its own if it was not meant to grow,
 or to leave it and declare more next time,
 and to say which in its next report.
-On a Mac it names `taskpolicy -m`, which ends a program that passes a memory limit, as the crewmate's own choice.
 The app only informs: it never stops, pauses, limits or re-queues the run (INF-1621).
 Memory outside the run's own process group, such as a simulator's, a container's or a separate model server's, is not counted.
 
@@ -1059,7 +1058,7 @@ ending it at once would leave the outer wrapper unable to say a waiting run was 
 since only a run whose program started asks for its peak.
 A waiting wrapper has no program: one the termination catches between requests asks the line again, prints the refusal saying its task cancelled the run and its program never started, and exits with that refusal's status, so its outer wrapper prints no ended line; one caught during a request exits with that request's status 143, and its outer wrapper prints the ended line for a run that waited.
 The cancelled run leaves the line and keeps no place in it, and the answer says whether its program had started and which signal ended it.
-While its task is open, the app stops a run only here and at the person's choice on a memory warning ("A memory warning"); it never pauses one, and lowers a run's priority only as it starts ("Where a run works").
+While its task is open, the app stops a run only here; it never pauses one, and lowers a run's priority only as it starts ("Where a run works").
 
 The same `cancel` takes one of the task's own background jobs, by the eight-character id its shell answered when the command became a job; a run's id is a whole UUID, so the two never meet (`JOB_ID`, `src/core/jobs/jobManager.ts`).
 A Pi crewmate's job receipt names the command when its shell has the load command, and a timed wait's steer about a still-running job names the job's id and the cancel; a Claude client's background work, which the job manager never runs, is named by neither.
@@ -1119,7 +1118,7 @@ A program's own crash or broken pipe is its own exit status and prints nothing.
 
 ## A memory warning
 
-The line stops nothing for memory by itself: past a limit it warns the person, who may choose a stop.
+The line stops nothing and asks the person nothing: past a limit it tells the first mate, who tells the task's crewmate.
 Each pass reads two limits from its process table and memory figure (`LimitRules` in `src/core/placed/loadStop.ts`).
 
 - Run limit: a declared run whose processes use more than its declaration plus `RUN_LIMIT_BYTES` (3 GiB).
@@ -1131,34 +1130,50 @@ Each limit must hold in two readings in a row, `CONFIRM_SPAN_MS` apart or more.
 A missing reading, a reading older than the freshness allowance and a gap start the count again.
 A Windows reading whose WSL 2 machine has no Linux figures yet reads no computer as short.
 
-The home puts each computer's crossing on one card (`src/core/placed/memoryWarningCards.ts`).
-The card says which limit was crossed and by what, then lists the crew's runs and commands, those past their declaration first, with the task, the program, the memory held, the declared amount and the growth over up to `GROWTH_SPAN_MS`.
-On a short computer it also names the other programs holding the most memory.
-Programs are named by their file name alone, never by arguments, environment or folder.
-Under Ways out it offers to stop one of the first two runs past their limit, or of the first two listed while the computer is short, to close other programs, or to have the task declare more; Keep running is the default choice.
-Each stop button is named by its run, so a press on an older drawing of the card never stops another run.
-A card is redrawn when what it says changes.
-After Keep running the computer is quiet until another run or limit is crossed.
-A chosen stop that leaves a limit crossed for `STOP_SETTLE_MS` raises the warning again.
-The card is withdrawn once readings have found nothing for `WARNING_CLEAR_MS`, and a restart withdraws the cards from before it.
+A run far over its ask but under the run limit counts too: twice its ask for a minute, and again at 2, 4 and 8 times that ("A run far over its ask").
+`src/core/placed/runMemoryWarnings.ts` owns who hears of either.
 
-A work computer's crossing rides its answer to the load order (`warning`), and the chosen stop goes back in the next order (`stop`, `load-memory-warning.md`).
-So a computer out of reach warns once it answers again, and a stop chosen while it is out of reach is dropped.
-An older computer sends no warning, and an older window shows the card with only Keep running.
+- The first mate is woken once for each run and level (`run-memory-warning`),
+  with the task,
+  the program,
+  what it uses,
+  what it asked for,
+  how fast it grew and what is free,
+  and with the words to send the crewmate.
+  The levels are the run's memory past twice, 4, 8 and 16 times its ask;
+  a crossing of the run limit counts as the highest level the run already holds, and a level told covers those below it.
+- The app tells the crewmate itself (`run-memory`),
+  once for each level,
+  when no `steered` event by the first mate is on the task `STEER_AFTER_MS` (30 seconds) after the wake and the run is still past the limit on a new reading.
+  The wait counts from any unanswered wake of the run, so a run that grows to a new level restarts none.
+  A wake the first mate has not read by then is taken back.
+- On a computer short of memory both are told at once.
+  The runs told are those past their limit, or with none the one holding the most.
+- A computer short of memory that no open task's program holds wakes the first mate once in `MEMORY_WARNING_CLEAR_MS` (`run-memory-unowned`), which may show one note.
 
-A warning names, and a stop reaches, only crew programs.
+What was told is kept as the inbox's once-names, so a restart tells nothing twice and still owes what it had not told.
+Before either message,
+a shell command the crewmate waits on moves to the background,
+as for the graphics wake ("A run that fills the graphics chip"),
+so a waiting crewmate may hear up to about two minutes later.
+Each warning leaves one Activity line and one fact on the task's Timeline.
+
+The crewmate is told that Accel stopped nothing.
+On a short computer it ends the run at once; otherwise it ends it if free memory will not last until the run does, and lets it finish if it will.
+Then it verifies in smaller parts, one after another, with fewer workers, each asking for its measured peak.
+When no smaller part can verify the change, it puts up one card saying what is unverified, what it tried and the ways to go on.
+
+A work computer's crossing rides its answer to the load order (`warning`, `load-memory-warning.md`), so a computer out of reach warns once it answers again.
+An older computer sends no warning.
+A memory warning card an earlier version left is taken down at start, and its stop button does nothing.
+
+A warning names only crew programs.
 A program is a task's when a parent of it is that task's shell, hook or agent session, or it is in a declared run's group or below one.
 A program whose line of parents is broken is nobody's, even one working in a task's folder.
-A group holding the app, a parent of it, an agent session or a page server is never signalled, nor is anything of the first mate's, and a waiting run's group is never named.
-A command that never joined the line counts as declaring nothing, from `UNDECLARED_MIN_BYTES` (256 MiB) up, so an idle shell is never offered.
-Containers are never stopped, since their runtime owns their programs.
+Programs are named by their file name alone, never by arguments, environment or folder.
+A command that never joined the line counts as declaring nothing, from `UNDECLARED_MIN_BYTES` (256 MiB) up, so an idle shell is never named.
 An override passes admission, never a memory warning.
-
-The chosen stop goes as a cancel's does: the table is read again to check each group's identity, then each group takes a termination signal, and a kill after `CANCEL_GRACE_MS`.
-A stopped run leaves the line keeping no place, ends as `stopped`, its task's Activity carries one line, and its task's Timeline marks the run as Stopped.
-Its wrapper's last line says the person stopped it, what it used and declared, and to declare more or fix a leak before running it again.
-A command that never joined the line has no wrapper to tell, so its task's Activity carries the line.
-On Windows only a declared run can be named, since a command outside the line has no job of its own.
+A run kept as `stopped` from a version that offered the stop still reads as one.
 
 ## A task that moves
 
@@ -1399,7 +1414,7 @@ never its command,
 arguments,
 environment or process.How it left is `released` when its group ended after its wrapper was told to start it,
 `cancelled` when its task cancelled it,
-`stopped` when the person stopped it from a memory warning (with the limit it was past and what it used;
+`stopped` only on a run kept by a version whose memory warning offered a stop (with the limit it was past and what it used;
 a command that never joined the line has a `stopped` ending with no declaration),
 `left` when it left before its wrapper was told to start it (its caller or group ended,
 or its task moved,
@@ -1562,8 +1577,14 @@ and a restart's kept place is on the disk before the holds stop listing its run.
 `src/core/placed/loadPlace.integration.test.ts` runs the real wrapper on Linux: with a user systemd, the program's scope, weight, memory limit, kill policy, arguments, group and exit status; with none answering, nice 10; `src/core/placed/windowsProcesses.integration.test.ts` reads the program's priority on Windows.
 `src/core/placed/loadStop.test.ts` covers the two memory limits' figures and what a warning names.
 `src/core/placed/loadStop.bounded.test.ts` checks that a warning names only a crew task's processes over every table of four more programs, and that nothing warns within the limits or on one reading over every six readings.
-`src/core/placed/loadLineStop.test.ts` covers on the real line that a crossing signals nothing, a chosen stop's signals and record, a work computer's warning and stop through the load order, and every free figure on 8, 16 and 32 GiB computers against the start rule.
-`src/core/placed/memoryWarningCards.test.ts` covers the card's words and choices, when it is redrawn, quieted and withdrawn, and that a stop follows only the chosen button.
+`src/core/placed/loadLineStop.test.ts` covers on the real line that a crossing signals nothing,
+a work computer's warning through the load order,
+and every free figure on 8,
+16 and 32 GiB computers against the start rule.
+`src/core/placed/runMemoryWarnings.bounded.test.ts` checks who is told over every order of readings,
+first mate messages and restarts,
+and `runMemoryWarnings.integration.test.ts` covers the wakes,
+their words and the Activity line on the real stores.
 `src/core/placed/loadLineOrder.test.ts` covers the line's order: a run too big for its computer refused and released, the warning a waiting run asking over half of an empty computer gets and its words, the 5-minute passing window and its journal entry, its bound under a stream of small runs, runs starting by priority with a less urgent run never passing and a put-back first in line keeping its window time, a seeded property check of the ordering rules with generated priorities and priority changes, the run whose task holds the least starting first and passing the first in line only for a task holding no more, with a seeded property check of that order over generated arrivals of several runs per task, ends, readings, measured memory above declarations and clocks, what "ahead" counts, and a dropped wait's place.
 `src/core/placed/loadLineRebuild.bounded.test.ts` checks an owed rebuild's rank on the real line:
 every mix of priorities and owed rebuilds over three waiting tasks,

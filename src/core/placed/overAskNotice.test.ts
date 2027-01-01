@@ -5,15 +5,18 @@ import { afterEach, describe, expect, it } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { TypedWake } from "../orchestrator/wakes";
-import { InboxStore } from "../storage/inboxStore";
+import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
 import { type LoadJournalEntry, LoadLine } from "./loadLine";
 import { OverAskNotice } from "./overAskNotice";
 import { type ProcessReading, processesFromPs } from "./processResources";
+import { RunMemoryWarnings } from "./runMemoryWarnings";
 
 // The captain, on a voice run that filled a Mac's memory: "if a crewmate asked for A, but used
 // much more than A, we should automatically nudge the crewmate to do something about it"
 // (INF-17878). Fixture: that run as the computer read it (SCR-3109): 9,000 MiB asked on a
 // 48 GB Mac, 4.6 GB resident, 36 GB held, 33 GB of it graphics memory.
+// INA-120: memory goes to the first mate, who tells the crewmate (`RunMemoryWarnings`);
+// processors still go straight to the crewmate.
 const GIB = 1024 ** 3;
 const MIB = 1024 ** 2;
 const ask = { cpu: 4, memoryBytes: 9_000 * MIB };
@@ -68,15 +71,33 @@ async function fixture(open: (taskId: string) => boolean = () => true) {
   const db = freshDatabase();
   let inbox = new InboxStore(db);
   const wakes: TypedWake[] = [];
-  const start = () =>
-    new OverAskNotice({
+  const start = () => ({
+    processors: new OverAskNotice({
       open,
       woken: (_taskId, once) => inbox.woken("voice", once),
       steer: (_taskId, wake) => {
         inbox.enqueueWake("voice", wake, "scheduled", "voice");
         wakes.push(wake);
       },
-    });
+    }),
+    memory: new RunMemoryWarnings({
+      openTask: (taskId) => (open(taskId) ? "INA-1" : undefined),
+      computerName: () => "MacBook Pro",
+      wakeNames: (prefix) => inbox.wokenNames("", prefix),
+      wokenAt: (once) => inbox.wokenTimes("", once)[0]?.at,
+      steeredSince: () => true,
+      notify: (wake) => {
+        if (inbox.enqueueWake(FIRSTMATE_RECIPIENT, wake, "scheduled") === null) return null;
+        wakes.push(wake);
+        return true;
+      },
+      takeBack: () => {},
+      crewTold: (_taskId, once) => inbox.woken("voice", once),
+      move: async () => undefined,
+      steer: () => {},
+      activity: () => {},
+    }),
+  });
   let notice = start();
   const hear = () => {
     const view: ComputerResourcesView = {
@@ -89,7 +110,8 @@ async function fixture(open: (taskId: string) => boolean = () => true) {
         },
       ],
     };
-    notice.observe(view);
+    notice.processors.observe(view);
+    notice.memory.observe(view);
   };
   return {
     id,
@@ -106,12 +128,14 @@ async function fixture(open: (taskId: string) => boolean = () => true) {
       now = { ...reading, memory: { ...reading.memory, freeBytes } };
     },
     /** The two-second readings of `seconds`, each holding `next`. */
-    read: (seconds: number, next: ProcessReading[]) => {
+    read: async (seconds: number, next: ProcessReading[]) => {
       rows = next;
       for (let at = 0; at < seconds; at += 2) {
         clock.now += 2_000;
         line.observe(now, rows);
         hear();
+        // A memory warning is sent after the crewmate's waiting command moved.
+        await new Promise((resolve) => setImmediate(resolve));
       }
     },
   };
@@ -120,80 +144,69 @@ async function fixture(open: (taskId: string) => boolean = () => true) {
 /** Two-second readings in which the run's program spends that many processors. */
 function spending(f: Awaited<ReturnType<typeof fixture>>) {
   let spent = 0;
-  return (minutes: number, processors: number) => {
+  return async (minutes: number, processors: number) => {
     for (let at = 0; at < minutes * 30; at++) {
       spent += processors * 2;
       const time = `${Math.floor(spent / 60)}:${String(spent % 60).padStart(2, "0")}.00`;
-      f.read(2, voiceRun(8 * GIB, time));
+      await f.read(2, voiceRun(8 * GIB, time));
     }
   };
 }
 
 describe("a heavy run that outgrows its ask", () => {
-  it("wakes its crewmate at twice the ask and again at four times it, once each", async () => {
+  it("warns of it at twice the ask and again at four times it, once each", async () => {
     const f = await fixture();
-    f.read(120, voiceRun(8 * GIB));
+    await f.read(120, voiceRun(8 * GIB));
     expect(f.wakes).toEqual([]);
-    f.read(120, voiceRun(18 * GIB));
-    f.read(600, voiceRun(36 * GIB));
-    const facts = {
-      kind: "heavy-run-over-ask",
-      label: "MacBook Pro",
-      hold: f.id,
-      demand: ask,
-    };
+    await f.read(120, voiceRun(18 * GIB));
+    await f.read(600, voiceRun(36 * GIB));
     const wrapper = 3100 * 1024;
+    const facts = {
+      kind: "run-memory-warning",
+      computerId: "macbook",
+      label: "MacBook Pro",
+      taskId: "voice",
+      taskKey: "INA-1",
+      hold: f.id,
+      program: "",
+      declaredBytes: ask.memoryBytes,
+      totalBytes: 48 * GIB,
+      availableBytes: 30 * GIB,
+      short: false,
+    };
     expect(f.wakes).toEqual([
       {
-        once: `heavy-run-over-ask:macbook:${f.id}:memory:1`,
-        facts: {
-          ...facts,
-          use: {
-            resource: "memory",
-            times: 1,
-            heldBytes: 18 * GIB + wrapper,
-            footprint: true,
-            overMs: 60_000,
-          },
-        },
+        once: `run-memory:macbook:${f.id}:1`,
+        facts: { ...facts, once: `run-memory:macbook:${f.id}:1`, usedBytes: 18 * GIB + wrapper },
       },
       {
-        once: `heavy-run-over-ask:macbook:${f.id}:memory:2`,
-        facts: {
-          ...facts,
-          use: {
-            resource: "memory",
-            times: 2,
-            heldBytes: 36 * GIB + wrapper,
-            footprint: true,
-            overMs: 60_000,
-          },
-        },
+        once: `run-memory:macbook:${f.id}:2`,
+        facts: { ...facts, once: `run-memory:macbook:${f.id}:2`, usedBytes: 36 * GIB + wrapper },
       },
     ]);
   });
 
   it("would wake nobody by resident memory alone, which leaves the graphics memory out", async () => {
     const f = await fixture();
-    f.read(600, voiceRun(undefined));
+    await f.read(600, voiceRun(undefined));
     expect(f.wakes).toEqual([]);
   });
 
   it("tells nothing again after the home restarts, and still tells a level not yet told", async () => {
     const f = await fixture();
-    f.read(120, voiceRun(18 * GIB));
+    await f.read(120, voiceRun(18 * GIB));
     f.restartHome();
-    f.read(120, voiceRun(18 * GIB));
+    await f.read(120, voiceRun(18 * GIB));
     expect(f.wakes).toHaveLength(1);
-    f.read(120, voiceRun(36 * GIB));
+    await f.read(120, voiceRun(36 * GIB));
     f.restartHome();
-    f.read(120, voiceRun(18 * GIB));
+    await f.read(120, voiceRun(18 * GIB));
     expect(f.wakes.map((wake) => wake.once?.slice(-1))).toEqual(["1", "2"]);
   });
 
   it("tells no crewmate of a closed task", async () => {
     const f = await fixture(() => false);
-    f.read(120, voiceRun(36 * GIB));
+    await f.read(120, voiceRun(36 * GIB));
     expect(f.wakes).toEqual([]);
   });
 
@@ -234,24 +247,24 @@ describe("a heavy run that outgrows its ask", () => {
   it("wakes its crewmate once for processors after five minutes at twice its ask", async () => {
     const f = await fixture();
     const busy = spending(f);
-    busy(1, 0);
-    busy(4, 12);
-    busy(1, 2);
+    await busy(1, 0);
+    await busy(4, 12);
+    await busy(1, 2);
     // Four minutes at 12 and two at under 3 average 9 at most, over an ask of 4: twice it.
     expect(f.wakes.map(({ facts }) => facts)).toMatchObject([
       { use: { resource: "processors", times: 1, overMs: 300_000 } },
     ]);
-    busy(10, 12);
+    await busy(10, 12);
     expect(f.wakes).toHaveLength(1);
   });
 
   it("wakes nobody for four minutes at twice its processors, or ten at one and a half times", async () => {
     const f = await fixture();
     const busy = spending(f);
-    busy(5, 0);
-    busy(4, 8);
-    busy(5, 0);
-    busy(10, 6);
+    await busy(5, 0);
+    await busy(4, 8);
+    await busy(5, 0);
+    await busy(10, 6);
     expect(f.wakes).toEqual([]);
   });
 
@@ -263,11 +276,11 @@ describe("a heavy run that outgrows its ask", () => {
       [undefined, 36 * GIB].map(async (heldBytes) => {
         const f = await fixture();
         f.free(22 * GIB);
-        f.read(10, voiceRun(heldBytes));
+        await f.read(10, voiceRun(heldBytes));
         const second = processesFromPs(
           "  6203  4301  6203 0:00.03  3100 Thu Dec 24 22:16:10 2026\n",
         );
-        f.read(2, [...voiceRun(heldBytes), ...(second ?? [])]);
+        await f.read(2, [...voiceRun(heldBytes), ...(second ?? [])]);
         const waiting = await f.line
           .forTask("other")
           .claim({ pid: 6203, demand: { cpu: 1, memoryBytes: 40 * GIB } });

@@ -5,7 +5,6 @@ import {
   type LoadPlace,
   type LoadRun,
   type LoadSnapshot,
-  type LoadStopReason,
   type LoadWarning,
   loadEndedRunSchema,
   loadPriority,
@@ -68,8 +67,6 @@ export class ComputerLoads {
    * kept, named in its next order so that line stops answering them.
    */
   private readonly endedKept = new Map<string, string[]>();
-  /** The stops the person chose that each computer's next order carries. */
-  private readonly stops = new Map<string, Map<string, LoadStopReason>>();
   private warned: ((computerId: string | null, warning?: LoadWarning) => void) | undefined;
   /** Computers whose newest kept answer carried ended runs: the next order names what the home kept, or asks again. */
   private readonly endedAnswered = new Set<string>();
@@ -79,12 +76,7 @@ export class ComputerLoads {
   constructor(
     private readonly options: {
       local: Pick<LoadLine, "snapshot" | "reconsider" | "taskIds"> &
-        Partial<
-          Pick<
-            LoadLine,
-            "endedRuns" | "endedKept" | "warning" | "stopWarned" | "takePlaces" | "stoppedBy"
-          >
-        >;
+        Partial<Pick<LoadLine, "endedRuns" | "endedKept" | "warning" | "takePlaces" | "stoppedBy">>;
       work: Pick<WorkDevices, "ask" | "inReach" | "takesCurrentWork" | "onWorkDevice">;
       overrides: (computerId: string) => string[];
       /** Tasks whose move off this computer waits: their waiting runs leave its line. */
@@ -296,18 +288,6 @@ export class ComputerLoads {
     this.warned = listener;
   }
 
-  /** Carries the person's choice to stop one run a warning named to the computer that runs it. */
-  stopWarned(computerId: string | null, key: string, why: LoadStopReason): void {
-    if (computerId === null) {
-      // A stop that fails leaves the run, which the next warning names again.
-      void this.options.local.stopWarned?.(key, why).catch(() => {});
-      return;
-    }
-    const stops = this.stops.get(computerId) ?? new Map<string, LoadStopReason>();
-    this.stops.set(computerId, stops.set(key, why));
-    void this.refresh(computerId, true);
-  }
-
   /**
    * Called by the resource feed's two-second rounds and, for a Mac at rest,
    * its once-a-minute reading, never by a sampling loop of its own.
@@ -326,8 +306,6 @@ export class ComputerLoads {
     }
     const { work } = this.options;
     if (!work.inReach(computerId) || !this.supports(computerId)) {
-      // No order goes out, so a chosen stop is dropped rather than sent on return.
-      this.stops.delete(computerId);
       return false;
     }
     if (!now && this.asking.has(computerId)) return false;
@@ -339,17 +317,12 @@ export class ComputerLoads {
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const priorities = this.prioritiesFor(computerId);
-      // Sent once: a choice that could not be delivered is asked again by the
-      // next warning, never carried out after the computer comes back.
-      const stop = [...(this.stops.get(computerId) ?? [])].map(([key, why]) => ({ key, why }));
-      this.stops.delete(computerId);
       const rebuilds = [...(this.options.rebuilds?.(computerId) ?? [])];
       this.sentLevels.set(computerId, levelsKey(priorities, rebuilds));
       const places = this.placesFor(computerId);
       const scheduler = this.options.scheduler?.on(computerId);
       const request = work.ask(computerId, LOAD_ORDER, [
         {
-          ...(stop.length > 0 ? { stop } : {}),
           overrides: this.options.overrides(computerId),
           moving: [...this.options.moving(computerId)],
           // Only tasks not at normal, so an order for a line of normal runs reads as before.

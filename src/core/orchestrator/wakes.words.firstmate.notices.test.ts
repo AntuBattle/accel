@@ -144,6 +144,50 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
         '[fm-op] fseventsd is using more than 1 GB on Work Mac. Its measured footprint includes compressed memory, and its CPU is reported as a percent of one core. This notice is sent once per daemon instance. Nothing has been stopped. Facts: {"kind":"fseventsd-high-footprint","computerId":"work-mac","label":"Work Mac","daemon":{"pid":4487,"started":1795464000000,"footprintBytes":80530636800,"compressedBytes":67645734912,"cpuPercent":51}}.',
     },
   ],
+  // INA-120, the captain: "an alert to the first mate that talks to the agent".
+  "run-memory-warning": [
+    {
+      name: "a run past its ask, with the words for its crewmate",
+      wake: {
+        facts: {
+          kind: "run-memory-warning",
+          computerId: null,
+          label: "the Linux PC",
+          taskId: "479823ee",
+          taskKey: "INA-91",
+          once: "run-memory:home:6c885cbb-4212-4df1-9232-9efb813d614d:1",
+          hold: "6c885cbb-4212-4df1-9232-9efb813d614d",
+          program: "node",
+          usedBytes: 6 * 1024 ** 3,
+          declaredBytes: 2 * 1024 ** 3,
+          grownBytes: 1024 ** 3,
+          grownMs: 10_000,
+          availableBytes: 5.6 * 1024 ** 3,
+          totalBytes: 31 * 1024 ** 3,
+          short: false,
+        },
+      },
+      words:
+        '[fm-op] Memory warning on the Linux PC. INA-91\'s run of node uses 6 GB. It asked for 2 GB and grew 1 GB in 10 seconds. 5.6 GB of 31 GB is free. Nothing was stopped. Send its crewmate these facts with steer_crewmate at once. Do not ask the captain whether to stop it, and show no card while an open task owns the run. Words for the crewmate: "Your run 6c885cbb-4212-4df1-9232-9efb813d614d on the Linux PC uses too much memory and can slow this computer: 6 GB, 4 GB more than you asked for, up 1 GB in 10 seconds. 5.6 GB is free, about 56 seconds at this growth. Accel stopped nothing. If free memory will not last until it ends, cancel it now with `accel-load-axi cancel 6c885cbb-4212-4df1-9232-9efb813d614d`. Otherwise let it finish. Then verify in smaller parts, one after another, with fewer workers, each asking for its measured peak. If no smaller part can verify the change, put up one card: what is unverified, what you tried, and the ways to go on. Do not ask whether to stop the run. Say which you did in your next report."',
+    },
+  ],
+  "run-memory-unowned": [
+    {
+      name: "a short computer no open task holds",
+      wake: {
+        facts: {
+          kind: "run-memory-unowned",
+          computerId: "mini",
+          label: "Mini",
+          availableBytes: 512 * 1024 ** 2,
+          totalBytes: 16 * 1024 ** 3,
+          programs: [{ program: "video-editor", usedBytes: 20 * 1024 ** 3, count: 1 }],
+        },
+      },
+      words:
+        '[fm-op] Mini is short of memory and no open task holds it. 512 MB of 16 GB is free. Nothing was stopped. You may show the captain at most one note naming the program to close; ask them nothing. Largest programs: [{"program":"video-editor","usedBytes":21474836480,"count":1}].',
+    },
+  ],
   "resource-pressure": [
     {
       name: "a critical computer",
@@ -189,7 +233,7 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
         },
       },
       words:
-        '[fm-op] Mac mini reports warning memory pressure. Nothing was killed, paused or slowed. In response to this notice, do not kill, pause or slow running work; judge these facts and steer future work instead. Current resource facts: {"kind":"resource-pressure","computerId":"mac-mini","label":"Mac mini","pressure":"warning","warning":{"id":"memory-warning:mac-mini:1794574800000","since":"2026-11-13T13:00:00.000Z"},"tasks":[],"other":{"residentBytes":20548157440,"processCount":936},"processCount":936,"swapUsedBytes":13448972861}. Task use is attributed only to known process trees, programs working in a task\'s folders, and container or virtual machines, simulators and emulators one task\'s folder, registered stop or name ties, with the programs they started; everything else is unclaimed, resident bytes may count shared pages more than once, and missing facts are unknown. This is memory warning memory-warning:mac-mini:1794574800000: the computer has read warning or critical since 2026-11-13T13:00:00.000Z without a normal reading. It is told once: while it lasts, only a first turn to critical is told again, and its end is told when the computer reads normal after a quiet stretch. Offer the captain at most one card for this warning ID; after their answer, offer again only for a new warning ID. Each task\'s state is working (its crewmate\'s turn, a background job or a heavy run of it runs), idle, or waiting-in-line (a heavy run of it waits for room); a task with no state is closed or unknown. That card names each task\'s holding and state: its memory, and its machines from machines by kind and size, such as two iOS simulators at 23 GB; name a machine with two or more task keys as shared by those tasks, and name no kind of machine the facts do not list. For an idle task\'s holding, the card may offer one press beside any other offer that asks that task to shut down what it holds, such as simulators, emulators or virtual machines, until it needs them again. Only on that press, ask it with steer_crewmate: its crewmate decides whether shutting down now costs more than it frees. Never ask a working or waiting task this way, and never stop its programs yourself.',
+        '[fm-op] Mac mini reports warning memory pressure. Nothing was killed, paused or slowed. In response to this notice, do not kill, pause or slow running work; judge these facts and steer future work instead. Current resource facts: {"kind":"resource-pressure","computerId":"mac-mini","label":"Mac mini","pressure":"warning","warning":{"id":"memory-warning:mac-mini:1794574800000","since":"2026-11-13T13:00:00.000Z"},"tasks":[],"other":{"residentBytes":20548157440,"processCount":936},"processCount":936,"swapUsedBytes":13448972861}. Task use is attributed only to known process trees, programs working in a task\'s folders, and container or virtual machines, simulators and emulators one task\'s folder, registered stop or name ties, with the programs they started; everything else is unclaimed, resident bytes may count shared pages more than once, and missing facts are unknown. This is memory warning memory-warning:mac-mini:1794574800000: the computer has read warning or critical since 2026-11-13T13:00:00.000Z without a normal reading. It is told once: while it lasts, only a first turn to critical is told again, and its end is told when the computer reads normal after a quiet stretch. Offer the captain at most one card for this warning ID; after their answer, offer again only for a new warning ID. Each task\'s state is working (its crewmate\'s turn, a background job or a heavy run of it runs), idle, or waiting-in-line (a heavy run of it waits for room); a task with no state is closed or unknown. That card names each task\'s holding and state: its memory, and its machines from machines by kind and size, such as two iOS simulators at 23 GB; name a machine with two or more task keys as shared by those tasks, and name no kind of machine the facts do not list. For an idle task\'s holding, ask that task at once with steer_crewmate to shut down what it holds, such as simulators, emulators or virtual machines, until it needs them again: its crewmate decides whether shutting down now costs more than it frees. Do not offer the captain a button for it. Never ask a working or waiting task this way, and never stop its programs yourself.',
     },
   ],
   "memory-warning-ended": [
