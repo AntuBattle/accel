@@ -1,23 +1,4 @@
 ---
-source:
-  start:
-    "0dc910d2444e7f37"
-  "#start-a-round-on-a-schedule":
-    "007c29018e1e6e12"
-  "#the-crewmate-that-reads":
-    "9e770d9d9cdd5198"
-  "#let-plain-replies-go-without-your-click":
-    "9e666e907a14bfe9"
-  "#answer-offers-to-start-work-once":
-    "6d6e59e7a39a33ac"
-  "#what-still-waits-for-you":
-    "4bb662c9b91303be"
-  "#see-what-went-out":
-    "8c6b4bffce165db3"
-  "#stop-it":
-    "07deda20b6680a49"
-  "#next":
-    "889af31b9411279d"
 title: Một lượt tiếp nhận
 description: Cho thủy thủ đoàn đọc các issue và pull request mới của một dự án theo lịch, soạn sẵn phản hồi, và đăng những phản hồi đơn giản theo một chỉ dẫn bằng chính lời của bạn.
 ---
@@ -51,12 +32,12 @@ Một phản hồi có thể được gửi đi mà không cần thẻ khi bạn
    Ví dụ: “Các tác vụ gửi của lượt tiếp nhận được đăng những phản hồi rõ ràng theo đúng cách tiếp nhận của chúng ta, và không gì khác; bất cứ điều gì lạ hoặc mơ hồ đều chờ tôi nhấn.”
 2. Trong cách làm của bạn, hãy nhờ thuyền phó khởi chạy một tác vụ riêng cho từng phản hồi đã soạn, tác vụ này đăng phản hồi và không đọc bất kỳ lời nào của người lạ.
 3. Khi một phản hồi rõ ràng thuộc phạm vi chỉ dẫn của bạn, thủy thủ của tác vụ đó đăng nó một lần, không cần thẻ, có nêu tên chỉ dẫn của bạn.
-   Một phản hồi mà thủy thủ thấy lạ, hoặc không thuộc phạm vi chỉ dẫn của bạn, sẽ chờ trên một thẻ để bạn nhấn.
+   Một phản hồi mà thủy thủ thấy lạ, hoặc không thuộc phạm vi chỉ dẫn của bạn, sẽ chờ trên thẻ phê duyệt của Infinitary để bạn nhấn.
 
 Infinitary chỉ kiểm tra rằng chỉ dẫn của bạn vẫn còn hiệu lực: cách diễn đạt hiện tại của nó là nghe từ bạn, và nó chưa bị ngừng dùng.
 Một phản hồi có nằm trong những gì lời của bạn cho phép hay không là do thủy thủ của bạn phán đoán.
 Một lần đồng ý bạn đã đưa ra trên thẻ cho cùng công việc cũng cho phép một phản hồi đi theo cùng cách.
-Khi trước đây bạn đã phê duyệt cùng loại phản hồi, thẻ của nó còn có thể đề xuất **Có, và đặt làm chỉ dẫn cố định**.
+Khi trước đây bạn đã phê duyệt cùng loại phản hồi, thẻ phê duyệt của nó còn có thể đề xuất **Có, và đặt làm chỉ dẫn cố định**.
 Nút đó gửi phản hồi và nhờ thuyền phó giữ những lời bên dưới nó làm chỉ dẫn cho dự án, để các phản hồi sau thuộc phạm vi đó được gửi mà không cần thẻ.
 Xem [Ai tuân theo một chỉ dẫn](/vi/knowledge/#who-follows-a-direction).
 

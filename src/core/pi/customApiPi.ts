@@ -2,7 +2,6 @@ import {
   type AssistantMessage,
   type AssistantMessageEvent,
   calculateCost,
-  getCurrentTools,
   getSupportedThinkingLevels,
   isContextOverflow,
   isRecoverableLength,
@@ -19,11 +18,12 @@ import { CUSTOM_PI_BASE, CUSTOM_PI_MESSAGES_BASE, customPiModel } from "./custom
 import { CustomApiError } from "./customApiPolicy";
 import {
   type CustomGeneration,
-  customCallId,
   customPictures,
   customToolName,
+  isCustomCallId,
 } from "./customApiProtocol";
 import type { CustomApiTransport } from "./customApiTransport";
+import { assertUnofferedToolBound } from "./customApiUnofferedTool";
 import { rememberCustomEffort, type WireEffort, wireEffort } from "./piCardWriter";
 import {
   readReportedCounts,
@@ -85,7 +85,19 @@ export async function readCustomApiWithPi(
     env: {},
     onPayload: (payload) => {
       const body = enforcePolicy(input, payload);
-      sentEffort = wireEffort(body);
+      // A gateway that takes the level in its own field gets it from the model's
+      // per-level fields (docs/custom-api.md, "Request fields"). Pi merges the
+      // chosen level's fields only when it sends that level (`options.reasoning`),
+      // and the off level's otherwise, which may share their keys.
+      const levelFields =
+        input.capabilities?.reasoning && input.reasoning
+          ? model.samplingParamsByThinkingLevel?.[input.reasoning]
+          : undefined;
+      sentEffort =
+        wireEffort(body) ??
+        (levelFields && Object.keys(levelFields).some((key) => body[key] !== undefined)
+          ? input.reasoning
+          : undefined);
       onSent?.({ reasoning: sendsReasoning(body, model) });
       const field = ["max_tokens", "max_completion_tokens", "max_output_tokens"].find(
         (key) => typeof body[key] === "number",
@@ -237,13 +249,14 @@ function enforcePolicy(input: CustomGeneration, payload: unknown): Record<string
 function validateReply(message: AssistantMessage, input: CustomGeneration): void {
   if (!["stop", "toolUse", "length"].includes(message.stopReason))
     throw new CustomApiError("incompatible");
-  const tools = getCurrentTools(input.context.messages);
   const calls = message.content.filter((block) => block.type === "toolCall");
   for (const call of calls) {
     if (
-      !customCallId.test(call.id) ||
+      !isCustomCallId(call.id) ||
+      // Pi splits the id it joined at every `|`, so a server's own `|` would
+      // send back only the part before it.
+      (input.protocol === "openai-responses" && call.id.split("|").length > 2) ||
       !customToolName.test(call.name) ||
-      !tools.some((tool) => tool.name === call.name) ||
       !call.arguments ||
       typeof call.arguments !== "object" ||
       Array.isArray(call.arguments)
@@ -263,6 +276,7 @@ function validateReply(message: AssistantMessage, input: CustomGeneration): void
     new Set(calls.map((call) => call.id)).size !== calls.length
   )
     throw new CustomApiError("incompatible");
+  assertUnofferedToolBound(message, input);
 }
 
 function record(value: unknown): Record<string, unknown> {

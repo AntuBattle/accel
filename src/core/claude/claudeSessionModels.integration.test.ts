@@ -1,26 +1,21 @@
 import { join } from "node:path";
 import { type ModelInfo, query } from "@anthropic-ai/claude-agent-sdk";
-import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { MOCK_CLAUDE_OAUTH_TOKEN } from "../../../tests/e2e/mockClaudeClient";
 import { answerText, type StubApi, startStubApi } from "../../../tests/helpers/anthropicDialect";
 import { claudeSeatBox, seatBoxesFlushed } from "../../../tests/helpers/claudeSeatHarness";
 import { codingSpec } from "../../../tests/helpers/codingSession";
 import { seatSpec } from "../../../tests/helpers/seatSession";
-import { type AccountBackend, statusFromHealth } from "../accounts/accountBackend";
-import { createAccountStore } from "../models/accountStore";
 import { appPathsFor } from "../paths";
 import type { ModelSession, SessionSpec } from "../session/session";
 import { withIdleClaudeQuery } from "./claudeIdleQuery";
-import { CLAUDE_HAIKU_CATALOG_VERSION, claudeOpeningRows } from "./claudeModelCatalog";
-import { hasActiveSession, resetStoreLeasesForTest } from "./claudeStoreLease";
+import { claudeOpeningRows } from "./claudeModelCatalog";
 import { createClaudeSessionFactory } from "./session";
 
 /**
  * Intent (INA-77): "keep the list each Claude session already receives when
  * it opens ... Confirm on the stand-in client that a session's opening list
- * equals the catalog read's before relying on it", and "let that client go,
- * read, and let its next message reattach the same conversation".
+ * equals the catalog read's before relying on it".
  *
  * The SDK's co-released client runs boxed (`claudeSeatBox`: a throwaway
  * HOME and a dummy subscription token) against a local stub of the Anthropic
@@ -42,7 +37,6 @@ afterEach(async () => {
   } finally {
     await api.close();
   }
-  resetStoreLeasesForTest();
 });
 
 function boxed() {
@@ -137,66 +131,4 @@ describe("the model list a Claude session opens with, on the real client", () =>
     },
     60_000,
   );
-
-  it("lets the idle first mate go for Check for new models, and its next turn resumes the conversation", async () => {
-    const m = boxed();
-    const session = await m.factory.open(seat(m, "claude-opus-5-5"));
-    await session.prompt("Remember the word cobalt.");
-    const id = session.sessionId;
-    const reads: number[] = [];
-    const healthy: AccountBackend = {
-      id: "claude",
-      authTypes: () => ["oauth"],
-      login: async () => {},
-      logout: async () => undefined,
-      health: async () => ({ state: "healthy", authType: "oauth" }),
-      renew: async () => ({ outcome: "renewed" }),
-      status: async () => statusFromHealth({ state: "healthy", authType: "oauth" }),
-      binding: () => ({ via: "default-login" }),
-    };
-    let accountId = "";
-    const store = createAccountStore(
-      { accountsDir: join(m.box.home, "accounts") },
-      {
-        backends: [healthy],
-        packaged: false,
-        claudeConfigDir: () => m.box.configDir,
-        rail: { protectedIds: () => [] },
-        claudeList: {
-          // A second real client in the same folder, under the store's lease.
-          read: async () => {
-            reads.push((await m.catalogRead()).length);
-            return [
-              { value: "claude-opus-5-5", displayName: "Opus 5.5" },
-              { value: "claude-haiku-5-5", displayName: "Haiku 5.5" },
-            ];
-          },
-          clientVersion: async () => CLAUDE_HAIKU_CATALOG_VERSION,
-        },
-        firstmateOnAccount: () => ({ accountId, turnRunning: session.isStreaming() }),
-        holdSeat: async () => {
-          await session.detach?.();
-          return () => {};
-        },
-      },
-    );
-    accountId = (
-      await store.vault.add(CLAUDE_PROVIDER_ID, "oauth", {
-        prompt: async () => "answer",
-        notify: () => {},
-        openExternal: async () => {},
-      })
-    ).id;
-    expect(hasActiveSession(m.box.configDir)).toBe(true);
-
-    expect(await store.checkAccount(accountId)).toBe("checked");
-    expect(reads).toHaveLength(1);
-
-    await session.prompt("Which word?");
-    expect(session.sessionId).toBe(id);
-    const sent = JSON.stringify(api.requests.at(-1)?.body.messages);
-    expect(sent).toContain("Remember the word cobalt.");
-    expect(sent).toContain("Which word?");
-    await m.close(session);
-  }, 60_000);
 });

@@ -118,25 +118,14 @@ describe("a captain's click on a plan card names the merge of what that plan fil
       });
 
   it("turns autonomy on through update_task from that click, and not without citing it", async () => {
-    let db: ConstructorParameters<typeof DecisionStore>[0] | undefined;
-    const h = await plannerWithPlanCard(
-      FIRST,
-      (home) => {
-        db = home.db;
-        return meter(home);
-      },
-      {
-        mergeDecision: {
-          models: { allowsUse: () => true, switchMark: () => 0, decide: async () => ({}) },
-          ledger: {
-            merge: () => undefined,
-            recordMerge: (...args) => new DecisionStore(db as never).recordMerge(...args),
-          },
-          words: () => "",
-          directions: () => [],
-        },
-      },
-    );
+    const h = await plannerWithPlanCard(FIRST, meter, {
+      mergeDecision: (db) => ({
+        models: { allowsUse: () => true, switchMark: () => 0, decide: async () => ({}) },
+        ledger: new DecisionStore(db),
+        words: () => "",
+        directions: () => [],
+      }),
+    });
     await play(h, h.plan.id, HISTORIES.approve);
     const part = filedPart(h);
     const update = (await firstmateSeat(h)).tools.find((tool) => tool.name === "update_task");

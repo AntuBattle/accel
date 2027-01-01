@@ -19,6 +19,7 @@ import {
   loginAgentFile,
   type RunAgentContext,
   readMacStart,
+  refreshRunAgentUnit,
   restartOwnJob,
   restartRunAgent,
   runAgentAtLogin,
@@ -30,7 +31,8 @@ import {
   stopRunAgent,
 } from "./runAgent";
 import { RUN_FORCE_DIR } from "./runForce";
-import { wantedBy } from "./serviceLifecycle";
+import { type LaunchctlResult, wantedBy } from "./serviceLifecycle";
+import { stopRequested } from "./unaskedStop";
 import {
   RUN_RECORD_FILE,
   RUN_STOP_FILE,
@@ -526,6 +528,72 @@ function heldLaunchd(starts: "at-load" | "when-asked" | "never") {
   return { context: { ...context, launchctl }, asked, job };
 }
 
+// The spec of a stop signal nobody asked for (docs/run.md): "Every stop the app asks for writes that
+// request first: Settings' Stop [...] and stopRunAgent."
+describe("the request a run its agent started reads before its service manager's stop", () => {
+  const RUN = { pid: 4242, startedAt: "2026-10-25T17:00:00.000Z" };
+  for (const [name, made, stops, replaces] of [
+    ["launchd", mac, "bootout", "bootout"],
+    ["systemd", linux, "stop", "restart"],
+  ] as const) {
+    it.each([
+      { asks: "names the agent's run", agent: true, written: true },
+      { asks: "leaves a run started by hand alone", agent: false, written: false },
+    ])(`with ${name}: $asks`, async ({ agent, written }) => {
+      const { context } = made();
+      await startRunAgent(context);
+      writeFileSync(join(context.dataDir, RUN_RECORD_FILE), JSON.stringify({ ...RUN, agent }));
+      const atStop: boolean[] = [];
+      const heard =
+        (ask: (args: readonly string[]) => Promise<LaunchctlResult>) =>
+        async (args: readonly string[]) => {
+          if (args.includes(stops)) atStop.push(stopRequested(context.dataDir, RUN));
+          return ask(args);
+        };
+      const asked =
+        "launchctl" in context
+          ? { ...context, launchctl: heard(context.launchctl) }
+          : { ...context, systemctl: heard(context.systemctl) };
+      await stopRunAgent(asked as RunAgentContext, { forget: false });
+      expect(atStop).toEqual([written]);
+    });
+
+    it(`with ${name}: names the agent's run before a start replaces it`, async () => {
+      const { context } = made();
+      writeFileSync(
+        join(context.dataDir, RUN_RECORD_FILE),
+        JSON.stringify({ ...RUN, agent: true }),
+      );
+      const atReplace: boolean[] = [];
+      const heard =
+        (ask: (args: readonly string[]) => Promise<LaunchctlResult>) =>
+        async (args: readonly string[]) => {
+          if (args.includes(replaces)) atReplace.push(stopRequested(context.dataDir, RUN));
+          return ask(args);
+        };
+      const asked =
+        "launchctl" in context
+          ? { ...context, launchctl: heard(context.launchctl) }
+          : { ...context, systemctl: heard(context.systemctl) };
+      await startRunAgent(asked as RunAgentContext);
+      expect(atReplace).toEqual([true]);
+    });
+  }
+});
+
+describe("a start where this user's systemd cannot be asked", () => {
+  // The review of the stop nobody asked for: the run going there would read the request, end with 0 and stay down.
+  it("asks no run to stop", async () => {
+    const { context } = linux({ session: false });
+    writeFileSync(
+      join(context.dataDir, RUN_RECORD_FILE),
+      JSON.stringify({ ...NAMED, agent: true }),
+    );
+    await startRunAgent(context);
+    expect(stopRequested(context.dataDir, NAMED)).toBe(false);
+  });
+});
+
 describe("a Mac agent launchd took and did not start", () => {
   it("answers running once the start at load comes, asking nothing more", async () => {
     const { context, asked, job } = heldLaunchd("at-load");
@@ -849,6 +917,65 @@ function windows(answers: { create?: boolean; remove?: boolean } = {}) {
   return { context, asked, programs };
 }
 
+// The captain's answer on the review of #480's fix (run-unit = refresh-now): a run its own unit
+// started brings that unit up to the version running, so `OOMPolicy=continue` reaches an install
+// whose run systemd keeps starting, with no restart of the run that holds the person's work.
+describe("a Linux run its own unit started, under a unit an earlier version wrote", () => {
+  it("writes the unit again, keeping its settings file, and has systemd read it without a restart", async () => {
+    const { context, asked, unit } = linux();
+    const settings = "/home/kai/run 100%.json";
+    const current = bootUnit({
+      launcher: context.launcher,
+      settings,
+      env: runAgentEnv(context.label, context.env),
+    });
+    mkdirSync(dirname(unit), { recursive: true });
+    writeFileSync(unit, current.replace("OOMPolicy=continue\n", ""));
+    expect(await refreshRunAgentUnit(context)).toBe(true);
+    expect(readFileSync(unit, "utf8")).toBe(current);
+    expect(asked).toEqual([["--user", "daemon-reload"]]);
+  });
+
+  it("asks systemd nothing when the unit is already this version's", async () => {
+    const { context, asked, unit } = linux();
+    const current = bootUnit({
+      launcher: context.launcher,
+      env: runAgentEnv(context.label, context.env),
+    });
+    mkdirSync(dirname(unit), { recursive: true });
+    writeFileSync(unit, current);
+    expect(await refreshRunAgentUnit(context)).toBe(false);
+    expect(readFileSync(unit, "utf8")).toBe(current);
+    expect(asked).toEqual([]);
+  });
+
+  it("writes no unit where none is", async () => {
+    const { context, asked, unit } = linux();
+    expect(await refreshRunAgentUnit(context)).toBe(false);
+    expect(existsSync(unit)).toBe(false);
+    expect(asked).toEqual([]);
+  });
+
+  // Review of the refresh: a refused reload was answered as a refresh and logged nowhere.
+  it("says so when systemd refuses to read the unit again", async () => {
+    const { context, unit } = linux();
+    const current = bootUnit({
+      launcher: context.launcher,
+      env: runAgentEnv(context.label, context.env),
+    });
+    mkdirSync(dirname(unit), { recursive: true });
+    writeFileSync(unit, current.replace("OOMPolicy=continue\n", ""));
+    const refused: RunAgentContext = {
+      ...context,
+      systemctl: async (args) =>
+        args.includes("daemon-reload")
+          ? { ok: false, output: "Failed to connect to bus", code: 1 }
+          : { ok: true, output: "" },
+    };
+    await expect(refreshRunAgentUnit(refused)).rejects.toThrow("systemd did not read it again.");
+  });
+});
+
 // INF-4243's plan, piece 5: "<app> run is registered at your login through Windows' Task
 // Scheduler, and the window starts it as on Mac and Linux."
 describe("the command the window starts, on Windows", () => {
@@ -867,6 +994,37 @@ describe("the command the window starts, on Windows", () => {
     expect(runAgentAtLogin(context)).toBe(true);
     setRunAgentAtLogin(context, false);
     expect(runAgentAtLogin(context)).toBe(false);
+  });
+
+  // INF-13729's finding 2: a move sets Start at login on the new computer, then starts the first mate.
+  it("answers Start at login once Task Scheduler took the task, so a start after it registers it last", async () => {
+    const { context } = windows();
+    let took = () => {};
+    const taking = new Promise<void>((resolve) => {
+      took = resolve;
+    });
+    let answered = false;
+    const set = setRunAgentAtLogin(
+      {
+        ...context,
+        schtasks: Object.assign(
+          async () => {
+            await taking;
+            return { ok: true, output: "SUCCESS" };
+          },
+          { lookup: async () => "there" as const },
+        ),
+      } as RunAgentContext,
+      true,
+    ).then(() => {
+      answered = true;
+    });
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(answered).toBe(false);
+    took();
+    await set;
+    expect(await startRunAgent(context)).toBe("running");
+    expect(runAgentAtLogin(context)).toBe(true);
   });
 
   it("registers the task again for a program that moved, keeping start-at-boot's settings and trigger", async () => {
@@ -894,6 +1052,16 @@ describe("the command the window starts, on Windows", () => {
     const { context, asked } = windows({ create: false });
     expect(await startRunAgent(context)).toBe("failed");
     expect(asked.map((args) => args[0])).toEqual(["/Create"]);
+  });
+
+  // Outside request #2404: Task Scheduler answered success and kept the task Queued.
+  it("says a run Windows holds back never ran, and ends the waiting start so no second run opens later", async () => {
+    const { context, asked } = windows();
+    Object.assign((context as { schtasks: object }).schtasks, {
+      held: { read: async () => "held", keep: async () => true, letGo: async () => {} },
+    });
+    expect(await startRunAgent(context)).toBe("never-ran");
+    expect(asked.map((args) => args[0])).toEqual(["/Create", "/Run", "/End"]);
   });
 
   it("asks the run to stop itself rather than ending it, and with forget takes the task away", async () => {

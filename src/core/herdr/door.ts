@@ -1,8 +1,10 @@
 import { createHash, randomBytes } from "node:crypto";
-import { chmodSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, rmSync, writeFileSync } from "node:fs";
+import { chmod, mkdir, rm } from "node:fs/promises";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
+import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { ViewGrant } from "./port";
 import { withoutControls } from "./transcriptText";
@@ -69,9 +71,9 @@ export class PaneDoor {
 
   /** Opens the door on a port of the loopback and empties the keys folder. */
   async open(): Promise<void> {
-    this.empty();
-    mkdirSync(this.dir, { recursive: true, mode: 0o700 });
-    chmodSync(this.dir, 0o700);
+    await rm(this.dir, { recursive: true, force: true });
+    await mkdir(this.dir, { recursive: true, mode: 0o700 });
+    await chmod(this.dir, 0o700);
     const server = createServer((request, response) => void this.answer(request, response));
     await new Promise<void>((resolve, reject) => {
       server.once("error", reject);
@@ -79,14 +81,6 @@ export class PaneDoor {
     });
     this.server = server;
     this.port = (server.address() as AddressInfo).port;
-  }
-
-  private empty(): void {
-    try {
-      for (const name of readdirSync(this.dir)) rmSync(join(this.dir, name), { force: true });
-    } catch {
-      // No folder yet: nothing to empty.
-    }
   }
 
   /** The key an agent's pane reads: made once, kept while the agent lives. */
@@ -195,9 +189,7 @@ export class PaneDoor {
     for (const name of [...this.streams.keys()]) this.endStreams(name);
     this.server?.close();
     this.server = undefined;
-    this.granted.clear();
-    this.byDigest.clear();
-    this.empty();
+    for (const name of [...this.granted.keys()]) this.revoke(name);
   }
 
   private async answer(request: IncomingMessage, response: ServerResponse): Promise<void> {
@@ -238,7 +230,7 @@ export class PaneDoor {
         if (max === null) return refuse(410, m.herdrPaneAgentEnded());
         // A line's UTF-8 bytes are at most four to a character, so a longer body is too long whole.
         const text = await body(request, max);
-        if (text === null) return refuse(413, m.herdrPaneLineTooLong({ max: String(max) }));
+        if (text === null) return refuse(413, m.herdrPaneLineTooLong({ max: formatNumber(max) }));
         const sent = await this.agents.send(name, text);
         response.writeHead(sent.ok ? 200 : 409, PLAIN);
         response.end(sent.ok ? "sent\n" : `${sent.text}\n`);

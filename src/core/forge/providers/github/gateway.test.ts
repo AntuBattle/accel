@@ -10,6 +10,7 @@ import {
   HEAD,
   INVENTED_CLONE_TOKEN,
   INVENTED_DOWNLOAD_TOKEN,
+  OPEN_ISSUES,
   RUN_LISTING,
   RUNS,
   repository,
@@ -26,7 +27,7 @@ import {
 } from "../../../integrations";
 import { CLONE_TOKEN_NOTE, DOWNLOAD_TOKEN_NOTE } from "../../../orchestrator/gatewayAnswer";
 import { writeAskStrip } from "../../../orchestrator/requestStrips";
-import { API_CALLS_PER_TASK, API_RESPONSE_MAX_BYTES } from "../../api";
+import { API_RESPONSE_MAX_BYTES } from "../../api";
 import { GitHubForge } from "./githubForge";
 
 afterEach(async () => {
@@ -218,6 +219,15 @@ describe("the GitHub gateway through crewmate tools and the app's sign-in", () =
     expect(JSON.stringify(answer)).not.toContain("gho_");
   });
 
+  // INF-15661: crew reads were refused 47 times in 807 for a path given
+  // without its leading slash.
+  it("reads a path given without its leading slash at the same place on GitHub", async () => {
+    const { read, seen } = await fixture();
+    const answer = JSON.parse((await read.run({ path: "repos/octo/meter/pulls?per_page=1" })).text);
+    expect(answer).toMatchObject({ status: 200, ok: true, body: [{ number: 1 }] });
+    expect(seen.map((request) => request.path)).toEqual(["/repos/octo/meter/pulls?per_page=1"]);
+  });
+
   it("reads another repository, the repo list and search, and keeps a write there for the captain", async () => {
     const { read, write, seen } = await fixture();
     const other = JSON.parse((await read.run({ path: "/repos/acme/site/issues" })).text);
@@ -397,9 +407,10 @@ describe("the GitHub gateway through crewmate tools and the app's sign-in", () =
   });
 
   // INF-775 piece 1: GitHub as an integration, every caller through the github.com sign-in;
-  // a read runs and a change asks the captain (the captain's q5). INF-1108: the
+  // a read runs and a change asks the captain (the captain's q5). INF-17599: a change
+  // github_write sends at once asks nothing and is answered with that call. INF-1108: the
   // first mate's change waits for the same click, then goes as its own call.
-  it("reaches GitHub through the integration: reads run, and a crewmate's or the first mate's change waits for the captain's click", async () => {
+  it("reaches GitHub through the integration: reads run, a crewmate's own-project change is answered with github_write's call, and any other change waits for the captain's click", async () => {
     const { service, seen, tasks } = await fixture();
     const firstmateAsks: IntegrationAsk[] = [];
     const integrations = new IntegrationsService({
@@ -414,6 +425,7 @@ describe("the GitHub gateway through crewmate tools and the app's sign-in", () =
           gateway: {
             read: (task, input, through) => service.read(task, input, through),
             write: (task, input, through) => service.write(task, input, through, true),
+            ownCall: (task, input, through) => service.ownCall(task, input, through),
             readAsSeat: (input) => service.readAsSeat(input),
             writeAsSeat: (input) => service.writeAsSeat(input),
           },
@@ -442,16 +454,32 @@ describe("the GitHub gateway through crewmate tools and the app's sign-in", () =
     );
     expect(JSON.parse(other.text)).toMatchObject({ status: 200, body: [{ number: 5 }] });
 
-    // Even on the task's own project, a change through the integration is kept as an ask.
+    // On the task's own project, a change github_write sends at once is answered with that call.
     const comment = {
       method: "POST",
       path: "/repos/octo/meter/issues/1/comments",
       body: JSON.stringify({ body: "Thanks" }),
     };
-    const kept = await crewmate.call(
+    const own = await crewmate.call(
       "github",
       "write",
       comment,
+      undefined,
+      "To perform the task’s requested action.",
+    );
+    expect(own.refused).toBe("refused");
+    expect(own.text).toContain(`method POST, path ${comment.path}`);
+    expect(tasks.get("task-1")?.delivery?.writeAsks ?? []).toEqual([]);
+    // Any other change through the integration is kept as an ask.
+    const issue = {
+      method: "POST",
+      path: "/repos/acme/site/issues",
+      body: JSON.stringify({ title: "meter" }),
+    };
+    const kept = await crewmate.call(
+      "github",
+      "write",
+      issue,
       undefined,
       "To perform the task’s requested action.",
     );
@@ -463,16 +491,16 @@ describe("the GitHub gateway through crewmate tools and the app's sign-in", () =
     expect(ask).toMatchObject({
       kind: "integration",
       action: "write",
-      input: JSON.stringify(comment),
+      input: JSON.stringify(issue),
     });
     const click = await integrations.sendAsk("task-1", ask?.id ?? "");
     expect(click).toMatchObject({ ok: true, outcome: { kind: "ran" } });
     expect(seen.filter((request) => request.method === "POST")).toEqual([
       {
         method: "POST",
-        path: comment.path,
+        path: issue.path,
         auth: "Bearer gho_fixture_owned_by_app",
-        body: comment.body,
+        body: issue.body,
       },
     ]);
 
@@ -808,13 +836,52 @@ describe("the GitHub gateway through crewmate tools and the app's sign-in", () =
     const answer = JSON.parse(
       (await read.run({ path: "/repos/octo/meter/actions/runs?per_page=50&page=2" })).text,
     );
+    const ids = (runs: { id: number }[]) => runs.map((run) => run.id);
     const served = answer.body.workflow_runs.length;
-    expect(50 % served).toBe(0);
-    expect(answer.body.workflow_runs[0].id).toBe(RUNS[50]?.id);
-    expect(answer.body.workflow_runs.at(-1).id).toBe(RUNS[50 + served - 1]?.id);
-    expect(seen.at(-1)?.path).toBe(
-      `/repos/octo/meter/actions/runs?per_page=${served}&page=${50 / served + 1}`,
+    expect(served).toBeGreaterThan(0);
+    expect(ids(answer.body.workflow_runs)).toEqual(ids(RUNS.slice(50, 50 + served)));
+    // INF-16134: the smaller page asks for as many runs from the 51st on as fit.
+    const bytes = (count: number) =>
+      Buffer.byteLength(JSON.stringify(RUN_LISTING(RUNS.slice(50, 50 + count))));
+    const asked = Number(
+      new URL(seen.at(-1)?.path ?? "", "http://api").searchParams.get("per_page"),
     );
+    expect(bytes(asked)).toBeLessThanOrEqual(API_RESPONSE_MAX_BYTES);
+    expect(bytes(asked + 1)).toBeGreaterThan(API_RESPONSE_MAX_BYTES);
+
+    const next = JSON.parse((await read.run({ path: answer.nextPath })).text);
+    expect(ids(next.body.workflow_runs)).toEqual(ids(RUNS.slice(50 + served, 50 + served + asked)));
+  });
+
+  // INF-16134, from INF-16131's live read: each smaller page's size had to
+  // divide the issues before it, so after a page of 47 the list went on one
+  // issue a call, and 50 reads got 96 of the project's 1,224 open issues.
+  it.each([
+    [
+      "the open issues GitHub pages by a cursor",
+      "/repos/octo/lamp/issues?state=open&sort=created&direction=asc&per_page=100",
+      OPEN_ISSUES,
+    ],
+    [
+      "an issue search GitHub pages by number",
+      "/search/issues?q=repo%3Aocto%2Flamp+is%3Aissue+is%3Aopen&per_page=100",
+      OPEN_ISSUES.slice(0, 1000),
+    ],
+  ])("reads %s in tens of calls, each issue once and in order", async (_list, first, issues) => {
+    const { read, seen } = await fixture();
+    const numbers: number[] = [];
+    let path: string | null = first;
+    while (path) {
+      const text = (await read.run({ path })).text;
+      expect(seen.length, path).toBeLessThan(100);
+      const answer = JSON.parse(text);
+      const page: { number: number }[] = Array.isArray(answer.body)
+        ? answer.body
+        : answer.body.items;
+      numbers.push(...page.map((item) => item.number));
+      path = answer.nextPath;
+    }
+    expect(numbers).toEqual(issues.map((item) => item.number));
   });
 
   it("refuses an answer no smaller page would shrink, and says why", async () => {
@@ -862,6 +929,25 @@ describe("the GitHub gateway through crewmate tools and the app's sign-in", () =
     expect((await write.run(rerun)).text).toContain('"status": 201');
     expect(seen).toHaveLength(2);
     expect(tasks.get("task-1")?.delivery?.ciRepair).toEqual(delivery);
+  });
+
+  // Outside request #1748's plan: checks that only run on past the two-hour notice start no watch,
+  // but the rerun of a stuck one is a new run whose end the crewmate waits for.
+  it("lets an accepted rerun be watched again after the notice that its checks still ran", async () => {
+    const { write, tasks } = await fixture();
+    seedDelivery(tasks, "task-1", {
+      ciToldRunning: {
+        head: "a".repeat(40),
+        since: 0,
+        at: 1,
+        checks: [{ name: "linux", state: "pending" }],
+      },
+    });
+    await write.run({
+      method: "POST",
+      path: "/repos/octo/meter/actions/runs/9/rerun-failed-jobs",
+    });
+    expect(tasks.get("task-1")?.delivery?.ciToldRunning).toBeUndefined();
   });
 
   it("allows a rerun without a reservation and does not invent repair history", async () => {
@@ -1066,20 +1152,21 @@ describe("the GitHub gateway through crewmate tools and the app's sign-in", () =
     ]);
   });
 
-  it("stops a task at its call budget", async () => {
-    const { read, seen } = await fixture();
-    for (let call = 0; call < 200; call++) await read.run({ path: "/repos/octo/meter/pulls" });
-    expect(seen).toHaveLength(200);
+  // INF-18500's approved plan, part 3: the fixed 200 calls a task are gone.
+  it("stops a task at the hour's last tenth, whatever number of calls it made", async () => {
+    const { read, seen } = await fixture({ count: { used: 4250, limit: 5000 } });
+    for (let call = 0; call < 250; call++) await read.run({ path: "/repos/octo/meter/pulls" });
+    expect(seen).toHaveLength(250);
     expect((await read.run({ path: "/repos/octo/meter/pulls" })).text).toContain(
-      "200 GitHub calls",
+      "4,500 of the 5,000 calls GitHub allows this sign-in are used",
     );
-    expect(seen).toHaveLength(200);
+    expect(seen).toHaveLength(250);
   });
 
   // INF-2334 piece 1: a panel is no task and no seat, so its reads through
-  // the integration spend no allowance; the action's rule bounds them.
-  it("reads as a panel past a task's whole budget, through the integration", async () => {
-    const { service, seen } = await fixture();
+  // the integration take no share; the action's rule bounds them.
+  it("reads as a panel while a task's own reads wait for the hour, through the integration", async () => {
+    const { service, seen, read } = await fixture({ count: { used: 4600, limit: 5000 } });
     const integrations = new IntegrationsService({
       bindings: [
         githubIntegration({
@@ -1107,11 +1194,12 @@ describe("the GitHub gateway through crewmate tools and the app's sign-in", () =
       title: "PR checks",
       uses: [{ integration: "github", actions: ["read"], why: "Shows your pull requests." }],
     });
-    for (let call = 0; call <= API_CALLS_PER_TASK; call++) {
-      const answer = await panel.call("github", "read", { path: "/repos/acme/site/issues" });
-      expect(answer.refused, `call ${call}`).toBeUndefined();
-    }
-    expect(seen).toHaveLength(API_CALLS_PER_TASK + 1);
+    const path = "/repos/acme/site/issues";
+    for (let call = 0; call < 3; call++)
+      expect((await panel.call("github", "read", { path })).refused).toBeUndefined();
+    expect((await read.run({ path })).text).toContain("the last tenth is kept");
+    expect((await panel.call("github", "read", { path })).refused).toBeUndefined();
+    expect(seen).toHaveLength(4);
   });
 
   it("INF-125: refuses to substitute release-file bytes for an approved JSON validation write", async () => {
@@ -1254,4 +1342,42 @@ it("sends an operation's own-project write but holds an outside write", async ()
     ).text,
   ).toContain("Not sent");
   expect(seen).toHaveLength(before);
+});
+
+// Several accounts on one host (docs/forge.md, "Several accounts on one host"): a write kept for
+// the captain's click goes through the account it was asked through, or is not sent.
+describe("a kept write through a host's sign-in", () => {
+  it("is refused when the sign-in holds another account by the click", async () => {
+    let holds = "5821403";
+    const { service, tasks, writeWithoutProject, seen } = await fixture({
+      accountOfSignIn: () => holds,
+    });
+    await writeWithoutProject.run({
+      method: "POST",
+      path: "/repos/octo/meter/issues/1/comments",
+      body: JSON.stringify({ body: "Thanks" }),
+    });
+    const ask = tasks.get("task-2")?.delivery?.writeAsks?.at(-1) as ForgeWriteAsk | undefined;
+    expect(ask?.account).toBe("5821403");
+    holds = "7310442";
+    expect(await service.sendAsk("task-2", ask?.id ?? "")).toMatchObject({
+      ok: false,
+      outcome: { kind: "refused" },
+    });
+    expect(seen.filter((item) => item.method === "POST")).toEqual([]);
+  });
+
+  it("is sent while the sign-in still holds the account it was asked through", async () => {
+    const { service, tasks, writeWithoutProject, seen } = await fixture({
+      accountOfSignIn: () => "5821403",
+    });
+    await writeWithoutProject.run({
+      method: "POST",
+      path: "/repos/octo/meter/issues/1/comments",
+      body: JSON.stringify({ body: "Thanks" }),
+    });
+    const ask = tasks.get("task-2")?.delivery?.writeAsks?.at(-1) as ForgeWriteAsk | undefined;
+    await service.sendAsk("task-2", ask?.id ?? "");
+    expect(seen.filter((item) => item.method === "POST")).toHaveLength(1);
+  });
 });

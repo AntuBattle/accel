@@ -7,29 +7,28 @@ import type {
   FirstmateAfterMergeStep,
   RaisedRequiredAction,
 } from "@shared/afterMerge";
+import type { AllowanceOffer, CaptainAllowance } from "@shared/captainAllowances";
+import type { ChangePresentationRecord, PresentationReceipt } from "@shared/changePresentation";
+import { englishOf, type Said, type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
 import {
-  type AllowanceOffer,
-  allowanceRowWords,
-  type CaptainAllowance,
-} from "@shared/captainAllowances";
-import type { ChangePresentationRecord } from "@shared/changePresentation";
-import { englishOf, type Said } from "@shared/i18n/said";
-import {
-  checkYesCovers,
   type KeptValidationInput,
   type LiveValidation,
   validationConsentWords,
+  yesesAfterChecks,
 } from "@shared/liveValidation";
 import { isForkReview } from "@shared/mergeReview";
+import { samePresentationDestination } from "@shared/presentationDestination";
 import {
   type CaptainAction,
-  captainActionResult,
+  captainActionDoneSaid,
   REQUIRED_ACTION_TEXT_FIELDS,
   type RequiredAction,
   type RequiredActionCorrection,
   type RequiredActionOffer,
   type RequiredActionText,
   requiredActionSchema,
+  type StepReceipt,
+  stepWayBackSaid,
 } from "@shared/requiredActions";
 import { shortTaskTitle } from "@shared/taskTitle";
 import { cutText } from "@shared/textCut";
@@ -45,31 +44,50 @@ import {
 } from "@shared/writeAsk";
 import { zodRefusal } from "@shared/zodRefusal";
 import {
+  branchStories,
   currentChange,
-  placeStories,
+  type StoryRequest,
+  storyKeptFor,
   storyLedgerOf,
   storyLedgers,
   storyNeverSent,
 } from "../storage/changeProjection";
+import type { RowScrub } from "../storage/outsideDataScrub";
 import {
   HISTORY_FIELDS,
   PERMISSION_COLUMNS,
   type PermissionField,
 } from "../storage/taskDeliveryFields";
 import { TURN_DECLARATION_FIELDS } from "../storage/taskExecutionStore";
-import type { CardRefusal, PendingSettleIntent, TaskDelivery } from "../storage/taskRecords";
+import type {
+  CardRefusal,
+  PendingSettleIntent,
+  TaskDelivery,
+  TaskRecord,
+} from "../storage/taskRecords";
 import { completionAllowed, TerminalComputerList } from "../terminalStep/terminalComputers";
 import { AfterMergeSteps } from "./afterMergeSteps";
 import { decideValidation, recordValidation } from "./liveValidation";
 import { captainMergeCard, clickedShownRevision } from "./mergeClick";
 import { moveOwnBranch, type OwnBranchMove } from "./ownBranchMove";
-import { keptStepTag, stepWaits } from "./stepWaits";
+import { isWorkWait } from "./sideEffectMoment";
+import { keptStepTag, stepWaits, stepWayBack } from "./stepWaits";
 import { deliveryRetiredAtOrigin } from "./taskDeliveryRetire";
 import { TaskGraphRefusal } from "./taskGraph";
 import { TaskService } from "./taskService";
-import { type DeliveryObservation, keyOrId, type TaskWriter } from "./taskWriter";
+import { type DeliveryObservation, keyOrId, type TaskWriter, withShapeKey } from "./taskWriter";
 
 export { captainMergeCard, clickedShownRevision };
+
+/** What a live-validation note records, by the word its English line has always used. */
+const VALIDATION_KIND: Record<KeptValidationInput["kind"], SaidPart> = {
+  plan: saidPart("recordNoteTaskValidationPlan"),
+  run: saidPart("recordNoteTaskValidationRun"),
+  review: saidPart("recordNoteTaskValidationReview"),
+  request: saidPart("recordNoteTaskValidationRequest"),
+  decision: saidPart("recordNoteTaskValidationDecision"),
+  "effect-state": saidPart("recordNoteTaskValidationEffectState"),
+};
 
 /** What a required-action correction did (`TaskService.delivery.reviseRequiredAction`). */
 export type RequiredActionRevision =
@@ -101,6 +119,34 @@ export type ChangeEvidenceUpdate = Partial<
     | "liveValidation"
   >
 >;
+
+/**
+ * Where a story named by branch is kept: that branch, or the current change's with none named,
+ * and the review's number where the branch is the selected contributor's.
+ */
+function storyPlace(
+  record: TaskRecord,
+  branch: string | undefined,
+): { target: string; forkNumber: number | undefined } {
+  const target = branch ?? currentChange(record.delivery, record.branch).branch;
+  const selected = record.delivery?.checkTarget;
+  return {
+    target,
+    forkNumber:
+      selected && isForkReview(selected) && target === selected.branch
+        ? selected.number
+        : undefined,
+  };
+}
+
+/** One file sent to one place, whichever request's story keeps the receipt. */
+function sameReceipt(left: PresentationReceipt, right: PresentationReceipt): boolean {
+  return (
+    left.digest === right.digest &&
+    left.mediaType === right.mediaType &&
+    samePresentationDestination(left.destination, right.destination)
+  );
+}
 
 /**
  * The delivery records of a task's change: its evidence and presentation,
@@ -152,14 +198,21 @@ export class TaskDeliveries {
         ...new Set(permissions.flatMap((permission) => (permission.yes ? [permission.yes] : []))),
       ];
       const words = [...new Set(permissions.map(validationConsentWords).filter(Boolean))];
+      const kind = VALIDATION_KIND[input.kind];
+      const line = saidLine(
+        words.length
+          ? said("recordNoteTaskValidationConsent", { kind, consent: words.join("; ") })
+          : said("recordNoteTaskValidation", { kind }),
+      );
       this.writer.writeDeliveryRecords(
         id,
         { liveValidation },
         {
           kind: "note",
-          text: `Live validation: ${input.kind}${words.length ? ` · ${words.join("; ")}` : ""}`,
+          text: line.text,
           feed: false,
           data: {
+            said: line.said,
             validation: {
               kind: input.kind,
               scenarioRevision: liveValidation.scenarioRevision,
@@ -214,10 +267,11 @@ export class TaskDeliveries {
   }
 
   /**
-   * The captain's answer on a validation card. INF-4446: a yes to a check is
-   * kept in the one record of their yeses, as the check's card showed what
-   * it covers, so it is served on the Already allowed list and taken back
-   * like any other yes; the check's approval rests on it. True when it kept one.
+   * The captain's answer on a validation card. INF-4446: a yes to checks is
+   * kept in the one record of their yeses, as the card showed what it
+   * covers, so it is served on the Already allowed list and taken back like
+   * any other yes; each check's approval rests on it. INF-18616: one click
+   * keeps one yes listing exactly the checks it approved. True when it kept one.
    */
   decideLiveValidation(
     id: string,
@@ -232,36 +286,23 @@ export class TaskDeliveries {
       const at = this.writer.now();
       const { words, ...decision } = input;
       const liveValidation = decideValidation(task.delivery.liveValidation, { ...decision, at });
-      const approved = liveValidation.permissions.find(
-        (permission) =>
-          permission.request.kind === "check" &&
-          permission.state === "approved" &&
-          permission.yes === input.card &&
-          permission.answer?.at === at,
+      const captainAllowances = yesesAfterChecks(
+        task.delivery.captainAllowances ?? [],
+        liveValidation,
+        { words: words ?? decision.label, card: input.card, at },
       );
-      const kept = task.delivery.captainAllowances ?? [];
-      const captainAllowances = approved
-        ? [
-            ...kept.filter((entry) => entry.card !== input.card),
-            {
-              words: words ?? decision.label,
-              covers: checkYesCovers(approved.scenario),
-              card: input.card,
-              at,
-            },
-          ]
-        : kept;
+      const line = saidLine(said("recordNoteTaskValidationAnswered"));
       this.writer.writeDeliveryRecords(
         id,
-        { liveValidation, ...(approved ? { captainAllowances } : {}) },
+        { liveValidation, ...(captainAllowances ? { captainAllowances } : {}) },
         {
           kind: "note",
-          text: "The captain answered a live-validation request",
+          text: line.text,
           feed: false,
-          data: { validationDecision: decision },
+          data: { validationDecision: decision, said: line.said },
         },
       );
-      return approved !== undefined;
+      return captainAllowances !== undefined;
     })();
   }
 
@@ -364,6 +405,7 @@ export class TaskDeliveries {
       ciStartedAt: undefined,
       ciFinishedAt: undefined,
       mainChecks: undefined,
+      handedToQueue: undefined,
     });
   }
 
@@ -429,16 +471,29 @@ export class TaskDeliveries {
         ? unbound
         : undefined;
     }
-    return storyLedgerOf(
-      record.delivery,
-      record.branch,
-      branch ?? currentChange(record.delivery, record.branch).branch,
-      record.delivery?.checkTarget &&
-        isForkReview(record.delivery.checkTarget) &&
-        (!branch || branch === record.delivery.checkTarget.branch)
-        ? record.delivery.checkTarget.number
-        : undefined,
-    );
+    return this.presentationFor(id, branch);
+  }
+
+  /**
+   * The story ledger one request of `branch` writes to (#354), the current change's with none
+   * named. A branch whose stories are all on other requests answers its first, so the caller
+   * can say what that one is on.
+   */
+  presentationFor(
+    id: string,
+    branch?: string,
+    request?: StoryRequest,
+  ): ChangePresentationRecord | undefined {
+    const record = this.writer.mustGet(id);
+    const { target, forkNumber } = storyPlace(record, branch);
+    return storyLedgerOf(record.delivery, record.branch, target, forkNumber, request);
+  }
+
+  /** Every story `branch` keeps, one for each request that went from it (#354). */
+  presentationsOn(id: string, branch?: string): ChangePresentationRecord[] {
+    const record = this.writer.mustGet(id);
+    const { target, forkNumber } = storyPlace(record, branch);
+    return branchStories(record.delivery, record.branch, target, forkNumber);
   }
 
   /** Retire active ledgers only; the change record keeps its historical versions. */
@@ -453,37 +508,79 @@ export class TaskDeliveries {
     id: string,
     update: (current: ChangePresentationRecord | undefined) => ChangePresentationRecord,
     branch?: string,
+    request?: StoryRequest,
   ): void {
     this.writer.write(() => {
       const record = this.writer.mustGet(id);
       if (record.status === "done" || record.status === "dropped")
         throw new Error("A closed task cannot publish another story.");
-      const target = branch ?? currentChange(record.delivery, record.branch).branch;
-      const ledgers = storyLedgers(record.delivery);
-      const forkNumber =
-        record.delivery?.checkTarget &&
-        isForkReview(record.delivery.checkTarget) &&
-        target === record.delivery.checkTarget.branch
-          ? record.delivery.checkTarget.number
-          : undefined;
-      const previous = storyLedgerOf(record.delivery, record.branch, target, forkNumber);
+      const { target, forkNumber } = storyPlace(record, branch);
+      const previous = storyLedgerOf(record.delivery, record.branch, target, forkNumber, request);
       const next = {
         ...update(previous),
         branch: target,
         ...(forkNumber !== undefined ? { forkNumber } : {}),
       };
-      this.writer.patch(id, {
-        delivery: this.writer.mergeDelivery(
-          record,
-          placeStories(
-            [...ledgers.filter((ledger) => ledger !== previous), next],
-            record.branch,
-            currentChange(record.delivery, record.branch).branch,
-            forkNumber,
-          ),
-        ),
-        updatedAt: this.writer.now(),
-      });
+      this.keepStories(record, [
+        next,
+        ...storyLedgers(record.delivery).filter((ledger) => ledger !== previous),
+      ]);
+    })();
+  }
+
+  /** `mergeDelivery` places the current change's; the one last written leads its branch's others. */
+  private keepStories(record: TaskRecord, ledgers: ChangePresentationRecord[]): void {
+    this.writer.patch(record.id, {
+      delivery: this.writer.mergeDelivery(record, {
+        presentation: undefined,
+        presentations: ledgers,
+      }),
+      updatedAt: this.writer.now(),
+    });
+  }
+
+  /**
+   * Offer a branch's newest saved `revision` onto a base that none of its stories is for (#354):
+   * the new request takes a ledger of its own, so the others keep theirs as they are. A revision
+   * another request carries is copied and one it never carried moves, since it is this request's
+   * now; a file already sent keeps its receipt, and is not sent again.
+   */
+  offerPresentation(id: string, branch: string, revision: number, request: StoryRequest): void {
+    this.writer.write(() => {
+      const record = this.writer.mustGet(id);
+      if (record.status === "done" || record.status === "dropped")
+        throw new Error("A closed task cannot publish another story.");
+      const { target, forkNumber } = storyPlace(record, branch);
+      const stories = branchStories(record.delivery, record.branch, target, forkNumber);
+      const kept = storyKeptFor(stories, request);
+      const newest = (ledger: ChangePresentationRecord) => ledger.revisions.at(-1)?.revision;
+      const source = stories.find((ledger) => ledger !== kept && newest(ledger) === revision);
+      const story = source?.revisions.at(-1);
+      if (!source || !story || revision <= ((kept && newest(kept)) ?? 0)) return;
+      const carried = [source.publication, source.published, source.completion].some(
+        (sent) => sent?.revision === revision,
+      );
+      const held = kept?.receipts ?? [];
+      const offered: ChangePresentationRecord = {
+        ...kept,
+        branch,
+        revisions: [...(kept?.revisions ?? []), story],
+        receipts: [
+          ...held,
+          ...source.receipts.filter((receipt) => !held.some((own) => sameReceipt(own, receipt))),
+        ],
+        ...(source.pipelineRecord ? { pipelineRecord: true as const } : {}),
+      };
+      const left =
+        carried || source.revisions.length === 1
+          ? source
+          : { ...source, revisions: source.revisions.slice(0, -1) };
+      this.keepStories(record, [
+        offered,
+        ...storyLedgers(record.delivery)
+          .filter((ledger) => ledger !== kept)
+          .map((ledger) => (ledger === source ? left : ledger)),
+      ]);
     })();
   }
 
@@ -505,22 +602,10 @@ export class TaskDeliveries {
         throw new Error(`${to} keeps a story of its own.`);
       if (!storyNeverSent(source))
         throw new Error(`The story of ${from} was sent where the project lives and stays with it.`);
-      const target = record.delivery?.checkTarget;
-      this.writer.patch(id, {
-        delivery: this.writer.mergeDelivery(
-          record,
-          placeStories(
-            [
-              ...storyLedgers(record.delivery).filter((ledger) => ledger !== source),
-              { ...source, branch: to },
-            ],
-            record.branch,
-            currentChange(record.delivery, record.branch).branch,
-            target && isForkReview(target) ? target.number : undefined,
-          ),
-        ),
-        updatedAt: this.writer.now(),
-      });
+      this.keepStories(record, [
+        { ...source, branch: to },
+        ...storyLedgers(record.delivery).filter((ledger) => ledger !== source),
+      ]);
     })();
   }
 
@@ -700,6 +785,10 @@ export class TaskDeliveries {
         ...(record.delivery?.captainAllowances ?? []).filter((kept) => kept.card !== entry.card),
         entry,
       ];
+      // The English `allowanceRowWords` gives the row.
+      const line = saidLine(
+        said("recordNoteTaskYesGiven", { words: entry.words, covers: entry.covers }),
+      );
       this.writer.writeDeliveryRecords(
         id,
         { captainAllowances },
@@ -707,8 +796,8 @@ export class TaskDeliveries {
           kind: "note",
           actor: "captain",
           feed: true,
-          text: allowanceRowWords(entry),
-          data: { news: true },
+          text: line.text,
+          data: { news: true, said: line.said },
         },
       );
     })();
@@ -723,6 +812,7 @@ export class TaskDeliveries {
       taken = kept.find((entry) => entry.card === card);
       if (!taken) return;
       const rest = kept.filter((entry) => entry.card !== card);
+      const line = saidLine(said("recordNoteTaskYesTakenBack", { words: taken.words }));
       this.writer.writeDeliveryRecords(
         id,
         { captainAllowances: rest.length > 0 ? rest : undefined },
@@ -730,8 +820,8 @@ export class TaskDeliveries {
           kind: "note",
           actor: "firstmate",
           feed: true,
-          text: `You took back your yes: "${taken.words}"`,
-          data: { news: true, allowanceWithdrawn: taken },
+          text: line.text,
+          data: { news: true, allowanceWithdrawn: taken, said: line.said },
         },
       );
     })();
@@ -775,6 +865,36 @@ export class TaskDeliveries {
   }
 
   /**
+   * Every kept call holding words from outside - what a place asked or
+   * answered - written again through `scrub`, which answers it with what is
+   * due replaced (docs/task-retention.md, "Words from outside"). Answers the
+   * tasks whose calls changed, whose updated time stays, or undefined while
+   * they cannot be read yet.
+   */
+  rewriteOutsideAsks(scrub: RowScrub): Set<string> | undefined {
+    const ids = this.writer.store.delivery.outsideAskTaskIds();
+    if (!ids) return undefined;
+    const changed = new Set<string>();
+    this.writer.write(() => {
+      for (const id of ids) {
+        const record = this.writer.store.get(id);
+        const asks = record?.delivery?.writeAsks;
+        if (!record || !asks) continue;
+        let replaced = 0;
+        const writeAsks = asks.map((ask) => {
+          const done = scrub(ask, ask.at);
+          replaced += done.replaced;
+          return done.value;
+        });
+        if (replaced === 0) continue;
+        this.writer.patch(id, { delivery: this.writer.mergeDelivery(record, { writeAsks }) });
+        changed.add(id);
+      }
+    })();
+    return changed;
+  }
+
+  /**
    * The host refused this task's completion card (FI3-401): the refusal
    * stands on the delivery facts until a completion card goes up, and the
    * timeline keeps it as a host note.
@@ -788,13 +908,16 @@ export class TaskDeliveries {
         delivery: this.writer.mergeDelivery(record, { cardRefusal }),
         updatedAt: at,
       });
+      const line = saidLine(
+        said("recordNoteTaskMergeCardRefused", { title: refusal.title, why: refusal.why }),
+      );
       this.writer.addEvent({
         taskId: id,
         at,
         actor: "host",
         kind: "note",
-        text: `merge card "${refusal.title}" refused: ${refusal.why}`,
-        data: { cardRefusal, news: false },
+        text: line.text,
+        data: { cardRefusal, news: false, said: line.said },
         feed: false,
       });
     });
@@ -906,8 +1029,10 @@ export class TaskDeliveries {
   /**
    * Called inside successful close's transaction; receipts make restart/retry
    * recovery idempotent. `given` files that offer instead of the kept one.
+   * `atMerge` says the source's merge raised them, so each step waits on
+   * that merge (docs/required-actions.md, "A step's waits").
    */
-  activateRequiredActions(sourceId: string, given?: RequiredActionOffer): void {
+  activateRequiredActions(sourceId: string, given?: RequiredActionOffer, atMerge = false): void {
     const source = this.writer.mustGet(sourceId);
     const offer = given ?? source.delivery?.requiredActionOffer;
     if (!offer) return; // Historical offers are unknown, not an empty declaration.
@@ -985,7 +1110,7 @@ export class TaskDeliveries {
         cardId: `card-fm-required-action-${id}`,
         presentedGeneration: prior?.presentedGeneration ?? 0,
         activatedAt: prior?.activatedAt ?? this.writer.now(),
-        // A re-filing leaves a Run in Terminal still out on the step (`dropTerminalRun`).
+        // A re-filing leaves an outstanding local or SSH run on the step (`dropTerminalRun`).
         ...(prior?.opened ? { opened: prior.opened } : {}),
       };
       this.writer.writeDeliveryRecords(id, { captainAction: state });
@@ -1006,16 +1131,64 @@ export class TaskDeliveries {
           throw new Error(`Required action prerequisite ${prerequisite} does not exist.`);
         this.tasks.graph.insertLink(prerequisite, id, "blocks", "host", this.writer.now(), true);
       }
+      if (changed) this.fileStepWait(id, sourceId, action, atMerge);
+      const line = saidLine(
+        said("recordNoteTaskRequiredActionFrom", { key: source.key, title: action.title }),
+      );
       this.writer.addEvent({
         taskId: id,
         at: this.writer.now(),
         actor: "host",
         kind: "note",
-        text: `Required action from ${source.key}: ${action.title}`,
-        data: { source: sourceId, offer: offer.offerId },
+        text: line.text,
+        data: { source: sourceId, offer: offer.offerId, said: line.said },
         feed: false,
       });
     }
+  }
+
+  /**
+   * A step that waits on work files as a side-effect task with the moment
+   * its author declared (docs/task-graph.md, "A side-effect task"): a tag,
+   * which on a step its source's merge raised holds that merge, so the source
+   * becomes its wait; the merge itself; or an outside event, which holds its
+   * card with no time until the event's rule lifts it (`HoldRules.watchStart`,
+   * reached by the ready sweep's `watchDeclaredSteps`). The event holds its
+   * card whatever the step waits on, a step on nothing included; only the
+   * side-effect marks need work. A step that declared none keeps today's
+   * filing, as a saved offer does.
+   */
+  private fileStepWait(
+    id: string,
+    sourceId: string,
+    action: RequiredAction,
+    atMerge: boolean,
+  ): void {
+    const moment = action.moment === "tag" ? "tag" : action.at_merge ? "merge" : undefined;
+    if (!moment && !action.waits_for) return;
+    const waitsOnWork =
+      atMerge ||
+      action.prerequisites.some((prerequisite) => isWorkWait(this.tasks.resolve(prerequisite)));
+    if (waitsOnWork && atMerge && moment === "tag")
+      this.tasks.graph.insertLink(sourceId, id, "blocks", "host", this.writer.now(), true);
+    const row = this.writer.mustGet(id);
+    let shape = row.shape;
+    if (waitsOnWork) {
+      shape = withShapeKey(shape, "side_effect", true);
+      shape = withShapeKey(shape, "side_effect_moment", moment);
+      shape = withShapeKey(
+        shape,
+        "side_effect_tag",
+        moment === "tag" ? action.moment_tag : undefined,
+      );
+    }
+    this.writer.patch(id, {
+      shape,
+      ...(action.waits_for
+        ? { gate: { kind: "at-time", reason: cutText(action.waits_for.why, 120) } }
+        : {}),
+      updatedAt: this.writer.now(),
+    });
   }
 
   /**
@@ -1224,12 +1397,19 @@ export class TaskDeliveries {
           goal: first.criterion,
           updatedAt: this.writer.now(),
         });
+      const line = saidLine(
+        said("recordNoteTaskRequiredActionCorrected", {
+          who: correction.label,
+          fields: changed.join(", "),
+          reason: correction.reason,
+        }),
+      );
       this.writer.addEvent({
         taskId: row.id,
         at: correction.at,
         actor: input.by.actor === "firstmate" ? "firstmate" : "crewmate",
         kind: "note",
-        text: `${correction.label} corrected the required action's ${changed.join(", ")}: ${correction.reason}`,
+        text: line.text,
         data: {
           source: sourceId,
           action: input.actionId,
@@ -1237,6 +1417,7 @@ export class TaskDeliveries {
           operationId: input.operationId,
           previous: correction.previous,
           ...(input.by.taskId ? { contributor: input.by.taskId } : {}),
+          said: line.said,
         },
         feed: false,
       });
@@ -1272,7 +1453,7 @@ export class TaskDeliveries {
   }
 
   /**
-   * "blocked" waits for work it needs; `opened` marks a Run in Terminal still out, and a
+   * "blocked" waits for work it needs; `opened` marks a local or SSH run still out, and a
    * deferral keeps it, since only the run's own result or loss ends it (`dropTerminalRun`).
    */
   deferCaptainAction(id: string, to?: Pick<CaptainAction, "state" | "opened">): void {
@@ -1281,10 +1462,25 @@ export class TaskDeliveries {
     this.writer.writeDeliveryRecords(id, {
       captainAction: { ...action, state: "deferred", ...to },
     });
+    // The captain's Not now: the timeline says what brings the card back, or
+    // that nothing is set to (docs/required-actions.md, "A step's way back").
+    // Every path a Not now takes reaches here, so only the first one notes it.
+    if (!to && action.state !== "deferred") {
+      const back = stepWayBackSaid(stepWayBack(this.tasks.graph, this.tasks.get(id)));
+      this.tasks.note(
+        id,
+        back ? said("taskNoteStepPutOff", { back }) : said("taskNoteStepPutOffNothing"),
+        {
+          news: false,
+          feed: false,
+          actor: "host",
+        },
+      );
+    }
   }
 
   /**
-   * A Run in Terminal was heard or lost: `opened` goes. Its start put the card away as
+   * A terminal or SSH run was heard or lost: `opened` goes. Its start put the card away as
    * deferred; an open step a wait holds now waits as blocked instead, so the sweep shows it
    * once its waits clear, whichever wait came during the run: work linked meanwhile marks
    * nothing blocked while the card is away (`holdRequiredAction`), unlike a tag or event wait.
@@ -1298,12 +1494,12 @@ export class TaskDeliveries {
     this.writer.writeDeliveryRecords(id, { captainAction: kept });
   }
 
-  /** Only the captain's button, a fresh typed observation or their terminal's exit 0 finish this. */
+  /** Only the captain's button, a fresh typed observation or their command's exit 0 finish this. */
   completeCaptainAction(
     id: string,
     generation: number,
     mode: "confirmed" | "checked" | "ran",
-    ran?: { runId: string; computer: string },
+    ran?: StepReceipt,
   ): boolean {
     return this.writer.write(() => {
       const action = this.tasks.get(id)?.delivery?.captainAction;
@@ -1311,13 +1507,16 @@ export class TaskDeliveries {
       if (!completionAllowed(action, generation, mode, ran)) return false;
       const kept = mode === "ran" && ran ? { ran } : {};
       const state = mode === "checked" ? "checked" : "confirmed";
-      const next: CaptainAction = { ...action, state, completedAt: this.writer.now(), ...kept };
+      // A run still out when the captain's word finishes the step is awaited no
+      // more: its end only adds its line to the thread (`TerminalSteps.heard`).
+      const { opened: _outstanding, ...finished } = action;
+      const next: CaptainAction = { ...finished, state, completedAt: this.writer.now(), ...kept };
       this.writer.writeDeliveryRecords(id, { captainAction: next });
       this.tasks.close(id, {
         status: "done",
         reason: "answered",
         actor: mode === "checked" ? "host" : "captain",
-        text: captainActionResult(next),
+        said: captainActionDoneSaid(state, next.ran),
         data: { generation, requirements: action.requirements, ...kept },
       });
       return true;

@@ -13,8 +13,6 @@ A crewmate's evidence and other working files stay a week after the task closes,
 Tasks, on the right of the window, lists your tasks by where they stand:
 
 - **Waiting on you**: a card on the task needs your decision.
-- **Waiting on other work**: a step for you that cannot start until other tasks finish.
-  It moves to **Waiting on you** once its card goes up.
 - **Working**: a crewmate is on it now.
   A task only someone else can move, such as another project's maintainers, lists last under **waiting on others**, and one you put off until you say lists under **put off by you**; neither counts as working.
   A task you put off leaves **put off by you** once it goes back to work on its own.
@@ -26,9 +24,22 @@ Tasks, on the right of the window, lists your tasks by where they stand:
 
 A row may add a word after its title, such as "blocked", "held", "checks" or "could not start".
 A task that could not start offers **Try again**.
+Its row says why.
+When the computer it runs on had no subscription with room, it starts again by itself once one there has room.
+A task you asked to keep waiting behind another task comes back to your first mate, who asks you about it, once that task closes.
 
 Click a row to open the task.
 If a card on it waits for you, that card comes forward first.
+
+### Find earlier work
+
+Press **Search tasks** in the Tasks header and type a key or a few words.
+The groups narrow to the tasks whose key or title holds what you typed.
+Under **earlier**, you also find finished and dropped work by words anywhere in its record: its goal, a report, a card, your answers, your messages and the replies on its cards.
+A line under a title says where the words were, such as "In a report", with the words around them.
+It finds words, not meanings, so "login" does not find "sign-in".
+Put words in quotes to find them side by side.
+**Search tasks** on your phone finds the same work.
 
 ### The mark beside each task
 
@@ -77,13 +88,15 @@ To read a task's status and its reason in words, rest the pointer on its row, or
 ## The task board
 
 For a fuller view, press **Open task board** in the Tasks header.
-The board shows Waiting on you at the top, then four columns: Backlog, Queued, Working and Waiting on other work.
+The board shows Waiting on you at the top, then three columns: Backlog, Queued and Working.
 
-<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="The task board: two tasks waiting on you at the top, then the Backlog, Queued, Working and Waiting on other work columns." width="1118" height="629" />
-<img class="picture-light" src="/pictures/task-board-light.webp" alt="The task board: two tasks waiting on you at the top, then the Backlog, Queued, Working and Waiting on other work columns." width="1118" height="629" />
+<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="The task board: a row of the project's tags, one task waiting on you at the top, then the Backlog, Queued and Working columns." width="876" height="493" />
+<img class="picture-light" src="/pictures/task-board-light.webp" alt="The task board: a row of the project's tags, one task waiting on you at the top, then the Backlog, Queued and Working columns." width="876" height="493" />
 
 Its views also list the whole backlog, Done · 7d, and work dropped this week.
-Type a key or title in **Find a task** to narrow every lane, including older done work.
+**Your asks** lists each of your messages that started work on the board, newest first, with the tasks it started.
+A merged task says whether your app has it yet, and finished tasks fold into one line you can open.
+Type words in **Find a task** to narrow every lane by key or title; **Earlier matches** lists older done work that holds the words anywhere in its record.
 When your project has tags, the board shows a row of them, and pressing one narrows the board to its tasks; see [Tags](#tags).
 
 To move a task, drag its tile to another column, or use its ⋯ menu:
@@ -108,7 +121,7 @@ Open a task to see its card.
 Under its title is a row of tabs:
 
 - **Info**: what you asked, where it stands, its tags, and how it is delivered.
-- **Timeline**: where the task's time went, from when it was created to when it closed, or to now. Each lane - Working, Checks, Review, Waiting on you, Waiting in line, Merging and Nothing recorded - shows its stretches on one clock and its total. Lanes can overlap, so their totals can add up to more than the whole. Move between lanes with the up and down arrows to hear each one's total and see its stretches. Once a task closes, the app keeps its whole time and each lane's total, so you can ask the first mate where a week of tasks spent their time, or chart it in a panel of your own.
+- **Timeline**: where the task's time went, from when it was created to when it closed, or to now. Each lane - Working, Checks, Review, Waiting on you, Waiting on other work, Waiting for Start, Waiting in line, Merging and Nothing recorded - shows its stretches on one clock and its total. The waits before a start say why the task had not begun: it needed other work first, nobody had asked for its start yet, or it stood in line for its turn. Lanes can overlap, so their totals can add up to more than the whole. Move between lanes with the up and down arrows to hear each one's total and see its stretches. Once a task closes, the app keeps its whole time and each lane's total, so you can ask the first mate where a week of tasks spent their time, or chart it in a panel of your own.
 - **Cards**: the cards the task has shown you, with how many.
 - **Files**: every file, picture, recording and sound clip on the task's cards, each once, with how many. Save or open the files, save them all at once, and open the pictures and recordings in the picture viewer. A file that is a PDF, a recording, a picture or a sound has **View**, which opens it in the app's own viewer.
 - **Activity**: every line the task has written, in order.
@@ -182,6 +195,11 @@ Each project has its own Rigor, in Settings → Projects.
 For one task, say how careful to be when you ask, such as "be careful with this one".
 On a merge card, **Review carefully** raises that task to Careful.
 
+A [standing direction](/knowledge/) can set Rigor from the risk drawing on a merge card, such as "a change rated high on Sensitivity gets a careful review" or "a change rated low on everything can run at Default".
+The crewmate checks its own ratings against your directions before it publishes, and your first mate changes that task's Rigor, naming the direction.
+A direction that lowers Rigor never lowers it on a task where you asked for that Rigor yourself or another direction set it.
+A rating the crewmate left out never counts as low, and with no such direction the drawing changes nothing.
+
 ### When a new review runs
 
 At Careful, the independent review and the proof cover the version they read.
@@ -196,6 +214,13 @@ A repair that changes the approved work ends that merge approval; required check
 Each step between the review and the crewmate reads on the task's **Activity** as one line, such as "Review round 2 at 7551832 found 8 things to fix; the app sent them to the crewmate.", and the words the crewmate was sent stay in its **Crewmate** tab.
 A line from a review round also says how big the change was at that version, such as "The change at 7551832 counts +4,621 −0 lines.", with files the project marks as generated counted apart, so you can see a change grow from one round to the next.
 When a change grows well past its approved plan across review rounds, the reviewer, or the crewmate when no review is open, stops adding to the same design and asks you on one card: take a smaller step that still works, keep every guarantee with a simpler design, or go on as built. Your answer stands until the change outgrows what you accepted.
+
+### When a live check needs your yes
+
+When checks in the proof use your accounts, plans or devices, the crewmate asks for your yes on one card, with a row for each check: what it does, what it uses and what one run costs.
+Every row arrives ticked, so one click approves them all; untick any you refuse.
+Your yes covers later runs of the checks you left ticked, and any other check asks you on a new card.
+The card also names a planned check that still needs your yes and is not on it.
 
 ### When a live check cannot run
 
@@ -225,7 +250,7 @@ A task that has started can switch to another model and keep going where it is.
 It keeps its key, its branch, its working copy, its record and its pull request; only the model doing the work changes.
 
 On the task's **Info** tab, press the **Model** value, or run **Switch the task's model** from command search.
-The menu lists the four Difficulty levels, Premium, Hard, Normal and Simple.
+The menu lists the four Difficulty levels, On demand, Hard, Normal and Simple.
 Each level opens a list beside it:
 
 - **Auto** names the model the app would pick at that level now; choose it to let the app pick.
@@ -248,12 +273,26 @@ Each step gets a line in the task's **Activity**.
 Switching is not the same as asking for a better result.
 A retry on a stronger model starts a new task that carries the work on, with its own key; a switch keeps the same task.
 
+## Change a task's reasoning
+
+A task that has started can work at another reasoning level, such as **Low** or **Extra high**, and keep going in the same conversation on the same model.
+Ask your first mate, such as "Give WEB-12 high reasoning".
+
+A crewmate in the middle of a turn finishes it first: the task's record reads "Changing reasoning to" the new level "when this turn ends", and the crewmate works at the current level until then.
+While it waits:
+
+- **Change now** stops the turn, and the crewmate carries the work on at the new level.
+- **Keep**, followed by the current level, stays at it.
+
+The change is kept if you quit, and each step gets a line in the task's **Activity**.
+
 ## Asking before merging
 
 Each project either asks before merging or merges on its own.
 The **Ask before merging** switch in Settings → Projects sets it.
 When it is on, finished work waits for your merge card.
 When it is off, work that passes the checks may merge without asking you, and you get a card with its story afterwards.
+Turn off **Show a note when work merges on its own** under it, and that card stays away.
 To change it for one task, tell your first mate.
 
 ## A step that waits on work
@@ -273,7 +312,9 @@ Infinitary adds no closing words to a merged change, so an issue closes through 
 Most tasks close by themselves:
 
 - Merging its change closes the task.
-- **Discard** on its merge card drops the work.
+- **Discard** on its merge card asks for confirmation before ending the task without merging.
+  Your work stays saved.
+  To restore saved work, open the task’s record and choose **Start again**. A new task continues from the saved version.
 - **Done** on a note that answers your question closes it as answered.
 
 You can also close one from its card:

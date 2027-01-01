@@ -7,6 +7,7 @@ import {
   type RestartOutcome,
   type RunAgentContext,
   type RunManager,
+  refreshRunAgentUnit,
   restartRunAgent,
   runAgentAtLogin,
   runAgentHeld,
@@ -48,6 +49,12 @@ export type CommandStarter = {
    * start is overdue says the first mate is starting while this holds, not that it stopped.
    */
   starting?: () => Promise<boolean>;
+  /**
+   * On Linux, for a run its own unit started: writes that unit again when it
+   * differs from this version's, and has systemd read it without a restart
+   * (`refreshRunAgentUnit`).
+   */
+  refresh?: () => Promise<void>;
   macStartReason?: (startedAt: number) => Promise<MacStartReason>;
   /**
    * On a Mac, asks launchd to start the run now, for a run that ended and was
@@ -55,7 +62,7 @@ export type CommandStarter = {
    */
   kick?: () => Promise<KickOutcome>;
   /** Start at login, for the command rather than the window. */
-  atLogin: { get: () => boolean; set: (enabled: boolean) => void };
+  atLogin: NonNullable<HostPresence["commandLogin"]>;
   /** Whether its agent is in place, as a start entry that starts the run again. */
   inPlace: () => boolean;
   /**
@@ -177,6 +184,13 @@ export function commandStarter(options: {
       ? {
           startable: () => runAgentStartable(context),
           starting: () => runAgentHeld(context),
+          refresh: async () => {
+            try {
+              await refreshRunAgentUnit(context);
+            } catch (error) {
+              console.warn(`[run] could not refresh its service file: ${(error as Error).message}`);
+            }
+          },
         }
       : {}),
     start: async () => {
@@ -235,8 +249,8 @@ export async function moveLoginToCommand(
 ): Promise<void> {
   if (!(await started) || !presence.getStartAtLogin()) return;
   try {
-    starter.atLogin.set(true);
-    presence.setStartAtLogin(false);
+    await starter.atLogin.set(true);
+    if (starter.atLogin.get()) presence.setStartAtLogin(false);
   } catch (error) {
     console.warn(`[run] Start at login stays the window's: ${(error as Error).message}`);
   }

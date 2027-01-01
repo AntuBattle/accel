@@ -1,21 +1,4 @@
 ---
-source:
-  start:
-    "fbd0ab74252b686a"
-  "#the-sections":
-    "acc8f324980df860"
-  "#general":
-    "6e59a6c9882e4288"
-  "#appearance":
-    "501de18110f14488"
-  "#fonts":
-    "1aabbfb466bd221d"
-  "#language":
-    "525df963d359e5a4"
-  "#sound":
-    "ce8c318fad843683"
-  "#runbooks":
-    "c087bb55ce4698c1"
 title: Réglages
 description: Ce que contient chaque section des Réglages, avec Général et Apparence expliqués ici et un lien pour le reste.
 ---
@@ -35,8 +18,8 @@ Des mots comme boîte de réception, thème ou dépenses trouvent le réglage m�
 <img class="picture-dark" src="/pictures/command-search-settings-dark.webp" alt="La recherche de commandes après avoir tapé inbox : un groupe Réglages affiche Commande Infinitary, avec sa section, Intégrations, sur la ligne du dessous. Au-dessus figure une commande de la fenêtre dont les mots contiennent inbox." width="600" height="300" />
 <img class="picture-light" src="/pictures/command-search-settings-light.webp" alt="La recherche de commandes après avoir tapé inbox : un groupe Réglages affiche Commande Infinitary, avec sa section, Intégrations, sur la ligne du dessous. Au-dessus figure une commande de la fenêtre dont les mots contiennent inbox." width="600" height="300" />
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Les Réglages ouverts sur Général : les sections sur la gauche, de Général à Appareils avec Observer en dessous, et les lignes Ouvrir à la connexion, Afficher dans le Dock, notification, Dictée, Vos panneaux, Garder les fichiers de travail d’une tâche close, Effacer les données des tâches et Réinitialiser Infinitary. Le champ Trouver un réglage se trouve au-dessus des sections, et la ligne des actions de l'équipage sous la ligne de notification." width="1280" height="866" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="Les Réglages ouverts sur Général : les sections sur la gauche, de Général à Appareils avec Observer en dessous, et les lignes Ouvrir à la connexion, Afficher dans le Dock, notification, Dictée, Vos panneaux, Garder les fichiers de travail d’une tâche close, Effacer les données des tâches et Réinitialiser Infinitary. Le champ Trouver un réglage se trouve au-dessus des sections, et la ligne des actions de l'équipage sous la ligne de notification." width="1280" height="866" />
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Les Réglages ouverts sur Général : les sections sur la gauche en trois groupes, de Général à Observer, avec le champ Trouver un réglage au-dessus, et à côté les réglages de Général en lignes courtes." width="1280" height="920" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="Les Réglages ouverts sur Général : les sections sur la gauche en trois groupes, de Général à Observer, avec le champ Trouver un réglage au-dessus, et à côté les réglages de Général en lignes courtes." width="1280" height="920" />
 
 ## Les sections {#the-sections}
 
@@ -53,17 +36,26 @@ Des mots comme boîte de réception, thème ou dépenses trouvent le réglage m�
 | **Automatisation** | Des messages qui s’exécutent selon un horaire ou quand quelque chose se produit, et des travaux maintenus en marche | [Automatisation](/fr/automation/) |
 | **Intégrations** | Vos connexions à GitHub, GitLab et Bitbucket, les services que vous connectez comme Google, et ce que chacun peut faire sans vous demander | [Intégrations](/fr/integrations/) |
 | **Secrets** | Des valeurs qu’utilise votre équipage sans jamais les voir, et les sites auxquels vous vous êtes connecté dans le navigateur d’une tâche | [Secrets](/fr/secrets/) |
-| **Appareils** | Vos autres ordinateurs et téléphones, et la façon dont ils trouvent cet ordinateur | [Vos autres ordinateurs](/fr/your-other-computers/), [iPhone et iPad](/fr/iphone-and-ipad/) |
+| **Appareils** | Vos autres ordinateurs et téléphones, et la façon dont ils trouvent l’ordinateur où vit votre second | [Vos autres ordinateurs](/fr/your-other-computers/), [iPhone et iPad](/fr/iphone-and-ipad/) |
+| **Communauté** | Les procédures et panneaux que les gens partagent, et le projet sur GitHub, Discord et X | [Ci-dessous](#community) |
 
 Sur un ordinateur qui pilote votre second depuis ailleurs, Apparence, Clavier et Panneaux appartiennent à cet ordinateur, et les autres sections à l’ordinateur où vit votre second.
 Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 
 ## Général {#general}
 
-- **Ouvrir à la connexion** ouvre Infinitary quand vous vous connectez à votre ordinateur.
+- **Ouvrir à la connexion** démarre votre second quand vous ouvrez une session sur l’ordinateur où il vit.
 - **Afficher dans le Dock**, sur un Mac, masque l’icône du Dock quand il est désactivé, tandis que la fenêtre reste.
 - **M’avertir quand mon second a besoin de moi** envoie une notification discrète pour les décisions et les rapports pendant que la fenêtre est à l’arrière-plan.
   Il ne concerne que vos ordinateurs : les téléphones et les tablettes suivent leurs propres réglages de notifications.
+  Les notes d’Infinitary lui-même, comme les nouveautés après une mise à jour, n’envoient de notification sur aucun appareil à leur arrivée ; une réponse à ce que vous écrivez sous l’une d’elles en envoie une.
+- **Afficher les données personnelles** est désactivé dès le départ : les adresses e-mail, les adresses réseau et les clés s’affichent en barres grises, et tu peux partager, enregistrer ou diffuser ton écran sans les montrer.
+  Pointe une barre pour voir ce qu’elle masque, puis clique dessus, ou appuie sur Retour dessus, pour l’afficher ; Échap la masque à nouveau.
+  Les mots de passe et autres secrets de l’onglet **Équipier** d’une tâche et de ses rapports enregistrés sont aussi des barres.
+  Chacun attend son propre clic, même quand l’interrupteur est activé.
+  ⌥⌘S (Ctrl+Alt+S sous Linux et Windows) active ou désactive l’interrupteur.
+  Les images restent telles qu’elles sont dessinées, et rien de ce que lisent ton second et ton équipage ne change.
+  Les notifications et les demandes de Touch ID, de mot de passe ou de Windows Hello disent [adresse e-mail masquée] et autres à leur place.
 - **Hooks** exécute vos propres hooks Claude Code avant et après chaque appel d’un équipier et chaque commande que lance votre second, sur les modèles Claude, Pi et Antigravity sans distinction.
   Il est désactivé au départ ; une fois activé, il liste chaque hook de vos réglages utilisateur Claude Code, des réglages `.claude` de vos projets et ceux que vous y ajoutez, avec sa commande exacte et les fichiers qu’il exécute.
   Aucun ne s’exécute tant que vous n’appuyez pas sur son **Activer**, et un hook peut arrêter un appel ou faire échouer son résultat.
@@ -83,25 +75,29 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
   Un ordinateur qui exécute une version plus ancienne supprime toujours le dossier temporaire d’une tâche à sa clôture, et laisse ses autres fichiers en place jusqu’à la fin de la durée.
   Certains fichiers partent selon leur propre règle, quoi que vous choisissiez : les fichiers venus de Google au bout de 30 jours, la copie de travail d’une tâche à sa clôture, et les fichiers qu’Infinitary construit pour lui-même.
   D’autres sont hors de portée d’Infinitary : les fichiers propres aux programmes d’IA, les brouillons qu’ils laissent dans le dossier temporaire de votre ordinateur, ce que gardent les fournisseurs d’IA, les journaux chez l’hébergeur de votre projet et vos sauvegardes.
+- **Anciennes copies d’un déplacement** apparaît quand un ordinateur garde ce qu’un déplacement de votre second a mis de côté.
+  Quand votre second se déplace vers un autre ordinateur ou y reprend le travail, ce qui s’y trouvait avant est mis de côté, pas supprimé, et peut prendre beaucoup de place.
+  Chaque ligne nomme l’ordinateur, la date et l’espace que vous récupérez au plus ; ce peut être moins, car les copies sur un Mac peuvent partager de l’espace.
+  Appuyez sur **Retirer**, puis sur **Supprimer définitivement** : ce qui n’existe que dans cette copie, comme une branche jamais poussée, disparaît aussi.
+  Les fichiers de travail que vous avez choisi de garder restent, tout comme les fichiers d’un programme en arrière-plan que vous avez demandé de laisser tourner.
+  Une copie dont le déplacement a encore besoin n’a pas encore **Retirer**, et un ordinateur hors de portée ou sur une version plus ancienne n’est pas listé.
 - **Effacer les données des tâches** supprime chaque tâche, avec sa copie de travail, ses notes, ses cartes et ses fichiers de travail gardés, ainsi que les connaissances enregistrées par votre équipage.
   Vos projets, connexions et réglages restent.
   Appuyez sur **Effacer**, puis sur **Confirmer l’effacement**.
-- **Réinitialiser Infinitary** remet Infinitary sur cet ordinateur dans l’état où il était juste après l’installation.
-  Il supprime tout ce qu’Infinitary garde ici, y compris les tâches, les connexions, les Secrets, les réglages et les appareils jumelés, tandis que les projets dans vos propres dossiers gardent tous leurs fichiers et commits.
+- **Réinitialiser Infinitary** remet Infinitary sur l’ordinateur que vous utilisez dans l’état où il était juste après l’installation, et, sur un ordinateur qui contrôle votre second, l’ordinateur où vit votre second aussi.
+  Il supprime tout ce qu’Infinitary y garde, y compris les tâches, les connexions, les Secrets, les réglages et les appareils jumelés, tandis que les projets dans vos propres dossiers gardent tous leurs fichiers et commits.
   Appuyez sur **Réinitialiser**, puis sur **Réinitialiser Infinitary**, et confirmez que c’est bien vous, comme votre ordinateur le demande.
   Voir [Réinitialiser Infinitary](/fr/update-and-remove/#reset-infinitary).
 - **Partage** contient l’interrupteur **Diagnostics**, une ligne sur ce que nous apprend la recherche de mises à jour quel que soit cet interrupteur, et **Ce qui quitterait cet ordinateur**.
-  **Politique de confidentialité** ouvre notre politique de confidentialité, rédigée en anglais, dans votre navigateur ; les Réglages du téléphone → **Général** l’ont aussi.
+  **Politique de confidentialité** ouvre notre politique de confidentialité, rédigée en anglais, dans votre navigateur ; les Réglages du téléphone → **Ce téléphone** → **À propos** l’ont aussi.
   Voir [Ce qui quitte votre ordinateur](/fr/what-leaves-your-computer/#diagnostics-the-one-switch-that-sends-to-us).
 - **Version** nomme la version que vous utilisez, et rouvre chaque note de version qui vous a été montrée.
   En dessous, Infinitary indique si vous êtes à jour, avec un bouton comme **Rechercher les mises à jour**.
+  Sur un ordinateur qui pilote votre second, la zone de mise à jour s’ouvre plutôt sur l’ordinateur où vit votre second, puis sur chaque ordinateur qui suit sa version.
   Voir [Mettre à jour et supprimer Infinitary](/fr/update-and-remove/).
 
 Sur un ordinateur que gère votre organisation, Général affiche aussi **Défini par votre organisation** : ce que sa stratégie désactive, et d’où vient chaque réglage.
 Rien n’y peut être modifié dans l’app ; voir [Gérer Infinitary dans votre organisation](/fr/manage-in-your-organization/).
-
-Sur un ordinateur qui pilote votre second depuis ailleurs, Général liste aussi **Connexions aux sites web** : les sites auxquels vous vous êtes connecté dans le [navigateur d’une tâche](/fr/the-crews-browser/#signed-in-sites) sur cet ordinateur.
-Sur l’ordinateur où vit votre second, ils se trouvent sous **Sites connectés** dans **Secrets**.
 
 Vous pouvez retirer un panneau personnel ou ajouté depuis la liste sans réactiver les panneaux, même en mode sans échec.
 Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur dans **Réglages → Général**. Choisissez **Retirer** en regard du panneau, puis confirmez.
@@ -113,16 +109,18 @@ Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur
   Vous pouvez toujours redimensionner chaque carte.
 - **Garder les cartes agrandies** garde chaque carte agrandie après que vous en avez agrandi une, jusqu’à ce que vous en restauriez une.
 - **Afficher les vues côte à côte dans les fenêtres larges** est activé par défaut et affiche la liste des cartes, la carte et la conversation en colonnes dans une fenêtre large.
-- **Étiquettes de l’équipage** choisit ce qu’affiche l’étiquette de chaque équipier dans l’animation de l’équipage : **Modèle**, par défaut, **Clé de tâche**, **Titre court**, quelques mots qui nomment sa tâche, ou **Désactivé**.
+- **Étiquettes de l’équipage** choisit ce qu’affiche l’étiquette de chaque équipier dans l’animation de l’équipage : **Modèle**, **Clé de tâche**, **Titre court** (par défaut), quelques mots qui nomment sa tâche, ou **Désactivé**.
   Les étiquettes s’affichent tant qu’une orbite compte 12 équipiers ou moins, et pointer un équipier ouvre toujours son résumé.
-- **Grouper l’animation de l’équipage par projet** réunit les équipiers de chaque projet dans l’animation de l’équipage, quel que soit l’ordinateur qui les exécute.
-  Il est désactivé par défaut et apparaît tant que vous avez au moins deux projets.
-  La recherche de commandes et votre second peuvent aussi le basculer.
+- **Grouper l’animation de l’équipage** place l’équipage dans l’animation **Par ordinateur**, le réglage par défaut, **Par projet**, les équipiers de chaque projet ensemble quel que soit l’ordinateur qui les exécute, ou **Sans groupes**, tous les équipiers autour de votre second.
+  Il ne vaut que pour cet ordinateur, et vos autres ordinateurs et téléphones gardent leur propre choix.
+  Il apparaît dès que vous avez au moins deux projets ou un deuxième ordinateur qui exécute du travail, et la recherche de commandes et votre second peuvent aussi le changer.
 - **Voile de la fenêtre**, sur un Mac, règle la part de la couleur du thème qui recouvre l’arrière-plan flouté.
   40 % est la valeur par défaut, qui garde le texte lisible sur un bureau clair.
 - **Thème** est **Sombre**, **Clair** ou l’un de treize thèmes sous le nom que leur a donné leur auteur, comme **Dracula**, **Catppuccin Mocha** ou **Rosé Pine Dawn**.
+  La ligne en montre quelques-uns ; appuyez sur **Afficher les 15 thèmes** pour voir les autres.
   Votre choix recolore aussitôt la fenêtre, ses cartes et ses panneaux, et les touches fléchées passent d’un choix à l’autre.
   Pour avoir votre propre thème, décrivez-le à votre second, par exemple « un vieux terminal vert » : il l’enregistre sous **Les vôtres** et l’applique aussitôt, et Infinitary garde chaque couleur facile à lire.
+  Un thème à vous peut aussi changer l’apparence d’Infinitary : demandez des coins carrés, des lignes plus marquées, aucune lueur, un texte de carte plus blanc ou une barre de défilement plus large.
   **Décrire le vôtre** commence ce message, et **Supprimer** retire le thème à vous que vous portez.
   Vos thèmes sont sur tous vos ordinateurs : **Supprimer** en retire un de tous, et un ordinateur qui le portait revient à **Sombre** ou **Clair**.
 
@@ -141,7 +139,7 @@ Chacune propose la police d’Infinitary, **Police de cet ordinateur**, ou l’u
 
 **Langue** règle les mots qu’affiche Infinitary, et la langue dans laquelle votre second et votre équipage vous écrivent.
 L’anglais est la langue par défaut.
-Les autres sont le chinois simplifié, le chinois traditionnel, le japonais, le coréen, l’espagnol, le français, l’allemand, le portugais tel qu’il s’écrit au Brésil, le vietnamien, l’arabe et le russe, chacune nommée dans sa propre langue.
+Les autres sont le chinois simplifié, le chinois traditionnel, le japonais, le coréen, l’espagnol, le français, l’allemand, le portugais tel qu’il s’écrit au Brésil, le vietnamien, l’arabe, le russe, le polonais et le tchèque, chacune nommée dans sa propre langue.
 Certaines parties d’Infinitary s’affichent encore en anglais.
 
 ### Son {#sound}
@@ -177,3 +175,26 @@ Une procédure est une consigne écrite que suivent votre second et votre équip
 
 [Ce que vous pouvez demander](/fr/what-you-can-ask-for/) montre une partie du travail que guident les procédures intégrées, comme les leçons et les petits projets pour le plaisir.
 Voir [Procédures](/fr/runbooks/).
+
+## Communauté {#community}
+
+Communauté a quatre onglets et s’ouvre sur le dernier utilisé, jusqu’à la fermeture de la fenêtre.
+
+- **Rechercher** liste les procédures et panneaux que les gens partagent.
+  Il s’ouvre sur les plus récents de chaque type, et **Afficher les…** ouvre la liste complète des procédures ou des panneaux.
+  Écrivez dans **Rechercher une procédure ou un panneau** pour chercher dans les deux listes, les plus pertinents d’abord.
+  Appuyez sur un élément pour ouvrir sa page, qui dit ce qu’il contient d’après ses propres fichiers : quand une procédure est utilisée et par qui, ses compétences et tous ses fichiers, ou ce qu’un panneau lit, utilise et modifie.
+  La page donne aussi ses versions, sa licence, son dépôt, **Signaler** et d’autres éléments de la même personne ; le bouton de retour ou Esc vous ramène où vous étiez dans la liste.
+  **Ajouter** ouvre la même carte qu’une demande à votre second, et rien n’est ajouté tant que vous n’y avez pas appuyé sur **L’ajouter**.
+- **Ajoutés** liste chaque procédure et panneau que vous avez ajoutés d’ailleurs, avec **Retirer**, et **Mettre à jour** quand une version plus récente est listée.
+- **De moi** liste chaque procédure et panneau que vous avez créés, et dit si chacun est partagé.
+  **Partager**, **Partager une nouvelle version** et **Retirer** lancent chacun un équipier, et rien n’est rendu public ni retiré avant que vous appuyiez sur le bouton de sa carte.
+- **GitHub, Discord et X** réunit les lieux où se retrouvent les personnes qui utilisent Infinitary.
+
+Chaque bouton de ce dernier onglet ouvre une page dans votre navigateur.
+
+- **Infinitary sur GitHub** ouvre la page du projet, où vous pouvez ajouter l’étoile vous-même.
+  Infinitary n’ajoute jamais d’étoile à votre place.
+  Si vous êtes connecté à GitHub dans Infinitary, l’app demande à GitHub, au plus une fois par jour, si vous avez ajouté une étoile au projet, et le dit ici dès que c’est le cas.
+- **Discord** ouvre une invitation au Discord du projet, pour les questions et ce que chacun crée.
+- **X** ouvre le compte du projet sur X, pour les nouvelles et les nouvelles versions.

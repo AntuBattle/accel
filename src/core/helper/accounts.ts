@@ -3,6 +3,7 @@ import type { AllowanceReaderCheck } from "@shared/allowanceReader";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CutOff } from "@shared/authFailure";
 import type { CrewSpeed } from "@shared/crewSpeed";
+import type { ModelCheck } from "@shared/modelCheck";
 import type { ProviderView } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
 import type { AntigravityMoved, LimitRefusal } from "@shared/signIns";
@@ -20,6 +21,7 @@ import {
   type AccountStoreOptions,
   CATALOG_REFRESH_EVERY_MS,
 } from "../models/accountStore";
+import { servedStartersFile } from "../models/servedStarters";
 import { appPathsFor } from "../paths";
 import type { AccountVault } from "../pi/accountVault";
 import { PiAccountBackend } from "../pi/piAccountBackend";
@@ -29,6 +31,7 @@ import { stampSnapshot } from "../quota/creditsSwitch";
 import { createQuotaHttp, type QuotaHttp } from "../quota/http";
 import { PushedQuotaStore, pushedProviderViews } from "../quota/pushedQuota";
 import { mergeStaleProviders } from "../quota/quotaService";
+import { readStandIns } from "../standIns";
 
 /**
  * A computer that runs work's own sign-ins (docs/helper.md, "Its own
@@ -55,9 +58,9 @@ import { mergeStaleProviders } from "../quota/quotaService";
 const ALLOWANCE_EVERY_MS = 5 * 60 * 1000;
 
 /**
- * How often an account's own model list is read again, failed or not: once a
- * day, as this Mac's own pass. Claude's read starts its client and holds the
- * login's store while it runs, so it never rides each allowance read.
+ * How often an allowance read also reads an account's own model list again,
+ * failed or not: once a day. Claude's read starts a client of its own, so it
+ * never rides each allowance read; the catalog pass reads every list too.
  */
 const MODEL_LISTS_EVERY_MS = 24 * 60 * 60 * 1000;
 
@@ -68,6 +71,8 @@ export type ComputerAccounts = {
   antigravityMoved?: () => AntigravityMoved | undefined;
   speedCapabilities?: (accountId: string, id: string) => readonly CrewSpeed[] | undefined;
   speedExpiresAt?: (accountId: string, id: string) => number | undefined;
+  /** Until when an account's list here names Persistent for a model (`ServedModels.persistentUntil`). */
+  persistentUntil?: (accountId: string, id: string) => number | undefined;
   /** Keeps a session's opening model list as the account's (`AccountStore.noteClaudeSessionModels`). */
   noteClaudeSessionModels?: AccountStore["noteClaudeSessionModels"];
   /** Keeps a faster crew reply's served speed for the sign-ins report (`ServedModels.noteServedSpeed`). */
@@ -92,6 +97,10 @@ export type ComputerAccounts = {
    * reading.
    */
   setKeepGoingOnCredits: (accountId: string, on: boolean) => void;
+  /** The captain's own Recheck: ends refusals held where the switch is on (`OwnAllowance.recheckCredits`). */
+  recheckCredits?: () => void;
+  /** A paid request a provider served a session here (`OwnAllowance.noteServedPaid`); the home hears a change. */
+  noteServedPaid?: (accountId: string, startedAt: number) => void;
   /**
    * Records a typed cut-off a turn here met on its account
    * (`OwnAllowance.noteCutOff`), against this computer's latest reading.
@@ -107,6 +116,13 @@ export type ComputerAccounts = {
   limitRefused?: (accountId: string) => Promise<void>;
   /** Check now in the allowance reader's sheet, run here (`OwnAllowance.checkReader`). */
   checkReader?: (command: string) => Promise<AllowanceReaderCheck>;
+  /**
+   * Check for new models on one account here, as the home's own rows check
+   * theirs (`AccountStore.checkAccount`, Antigravity's offer check
+   * included). This computer keeps no Models board, so the answer names no
+   * new models; the home adds them.
+   */
+  checkModels?: (accountId: string) => Promise<ModelCheck>;
   /** Saves or removes an account's allowance reader here, and reads its allowance with it. */
   setAllowanceReader?: (accountId: string, command: string | undefined) => void;
   /**
@@ -163,6 +179,7 @@ export async function startComputerAccounts(
   const now = options.now ?? Date.now;
   const accountsDir = join(options.dataDir, "accounts");
   const baseDir = join(options.dataDir, "pi-base");
+  const standIns = readStandIns(options.packaged ?? false, process.env);
   const base = await PiAuthService.create({
     authDir: baseDir,
     authPath: join(baseDir, "auth.json"),
@@ -198,6 +215,7 @@ export async function startComputerAccounts(
   // passwords locked - is said in the row at the home, in words for a
   // computer (`KEYCHAIN_VALUE_FAILURE_THERE`), and the next read tries
   // again: with no Retry here, a refusal is never held.
+  const startersFile = servedStartersFile(join(options.dataDir, "served-starters.json"));
   const own = createOwnAccounts({
     paths: { accountsDir },
     ...(options.clientVersion ? { clientVersion: options.clientVersion } : {}),
@@ -215,6 +233,13 @@ export async function startComputerAccounts(
       ...(options.log ? { log: options.log } : {}),
     },
     claude: { access: () => claude.access(), keychain, mayAsk: false },
+    // The served Codex client version reaches this computer's own Codex list
+    // reads as the home's do; the starting levels stay the home's.
+    servedStarters: {
+      store: () => startersFile,
+      url: readStandIns(options.packaged ?? false, process.env).startersUrl,
+      starters: false,
+    },
     now,
   });
   const {
@@ -226,6 +251,7 @@ export async function startComputerAccounts(
     health,
     allowance: sensor,
     antigravity,
+    servedStarters,
   } = own;
   const providers = () => providerViewsOf(vault, base, [claude, antigravity.backend]);
   const pushed = new PushedQuotaStore();
@@ -236,7 +262,16 @@ export async function startComputerAccounts(
   const words = sensor.pushedWords(pushed);
   const fetch = sensor.reading(
     sensor.sensor({
-      http: options.http ?? createQuotaHttp(),
+      // The stand-in allowance addresses an unpackaged run names, as the
+      // home's own (`startHomeQuota`), for the real transport alone: a test
+      // that stands in its own `http` already holds every request, at the
+      // providers' own addresses.
+      ...(options.http
+        ? { http: options.http }
+        : {
+            http: createQuotaHttp(),
+            ...(standIns.quotaEndpoints ? { endpoints: standIns.quotaEndpoints } : {}),
+          }),
       overlay: words.overlay,
       refusalEnded: words.refusalEnded,
       pushed: (at) =>
@@ -263,8 +298,7 @@ export async function startComputerAccounts(
   // Keep going on credits (docs/quota.md), saved on this computer's own
   // accounts: laid over each reading as the home lays its own, so the home
   // routes a spent account here on credits while the switch serves.
-  const stamped = (): QuotaSnapshotView | null =>
-    latest && stampSnapshot(latest, (accountId) => vault.servesOnCredits(accountId));
+  const stamped = (): QuotaSnapshotView | null => latest && stampSnapshot(latest, vault);
   let reading: Promise<QuotaSnapshotView | null> | undefined;
   const readAllowance = (reason: string): Promise<QuotaSnapshotView | null> => {
     // Each account's own model list is read here when it is first seen and
@@ -339,11 +373,15 @@ export async function startComputerAccounts(
   };
   let timers: NodeJS.Timeout[] = [];
   if (options.clock !== false) {
+    void servedStarters.refresh();
     timers = [
       setInterval(() => void readAntigravity("interval"), ALLOWANCE_EVERY_MS),
       setInterval(() => void health.tick().catch(() => undefined), 60_000),
-      // As the home's own: a model published since reaches these lists too.
+      // As the home's own, Claude's client lists included: a model published
+      // since reaches these lists too.
       setInterval(() => void refreshCatalogs(), CATALOG_REFRESH_EVERY_MS),
+      // Hourly, as the home's ticker asks: the reader itself asks the feed once a day.
+      setInterval(() => void servedStarters.refresh(), 60 * 60 * 1000),
     ];
     for (const timer of timers) timer.unref();
   }
@@ -354,8 +392,15 @@ export async function startComputerAccounts(
     antigravitySessions: antigravity.sessions(options.clientVersion ?? "0.0.0", served),
     antigravityMoved: () => antigravity.moved(),
     readModels: readAccount,
+    checkModels: own.checkAccount,
     setKeepGoingOnCredits: (accountId, on) =>
       sensor.setKeepGoingOnCredits(accountId, on, stamped()),
+    recheckCredits: () => sensor.recheckCredits(),
+    noteServedPaid: (accountId, startedAt) => {
+      if (!sensor.noteServedPaid(accountId, startedAt, stamped())) return;
+      const view = stamped();
+      if (view) options.onAllowance(view);
+    },
     noteClaudeSessionModels: own.noteClaudeSessionModels,
     noteCutOff,
     recordClaudeRateLimit: (accountId, reading) =>

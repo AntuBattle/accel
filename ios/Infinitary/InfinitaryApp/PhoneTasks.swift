@@ -70,8 +70,10 @@ struct PhoneTasks: View {
     private var searchShown: Bool { searchOpen || !query.isEmpty || tag != nil || voiceOver }
     private var searching: Bool { !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || tag != nil }
     /// INF-2928, the captain's pick: a title may take two lines on an iPhone, which has no pointer to show the rest, and
-    /// one on an iPad, as on the Mac.
-    private var titleLines: Int { UIDevice.current.userInterfaceIdiom == .pad ? 1 : 2 }
+    /// one on an iPad, as on the Mac, where only a task with no short name takes a second line.
+    private func titleLines(_ task: PhoneTask) -> Int {
+        UIDevice.current.userInterfaceIdiom == .pad && task.shortTitle != nil ? 1 : 2
+    }
 
     /// INF-2553: on an iPhone on its side, a card brought back and put aside again by its refusal says why on this
     /// list's line, as a refused bring-back did before.
@@ -177,16 +179,19 @@ struct PhoneTasks: View {
         // list has let go of it, so the view does too, as the Mac's panel does; otherwise it would keep the search open
         // and narrow again by itself if the row came back.
         .onChange(of: list.board != nil && tag != nil && list.tag == nil) { _, stale in if stale { tag = nil } }
-        .task(id: "\(query)|\(session.contact)") {
+        .task(id: query) {
             earlier = []; problem = nil
             let requested = query
-            guard !requested.isEmpty, session.contact == "in-reach" else { return }
-            guard requested.utf16.count <= 200 else { problem = PhoneMessages.phoneTasksSearchTooLong(); return }
-            do {
-                let found: [PhoneTask] = try await session.request(.search, args: [requested])
-                guard !Task.isCancelled, query == requested else { return }
-                earlier = found
-            } catch { if !Task.isCancelled { problem = error.localizedDescription } }
+            guard !requested.isEmpty else { return }
+            await session.follow {
+                problem = nil
+                guard requested.utf16.count <= 200 else { problem = PhoneMessages.phoneTasksSearchTooLong(); return }
+                do {
+                    let found: [PhoneTask] = try await session.request(.search, args: [requested])
+                    guard !Task.isCancelled, query == requested else { return }
+                    earlier = found
+                } catch { if !Task.isCancelled { problem = error.localizedDescription } }
+            }
         }
         // INF-3764: Done opened or a search reads the closed rows the first board read left out. Only a list on screen
         // asks, and only it reads the board for it (INF-2764).
@@ -355,7 +360,7 @@ struct PhoneTasks: View {
             .accessibilityAddTraits(.isHeader).accessibilityIdentifier("subline-\(rest.rawValue)")
     }
 
-    /// The Mac's row: its status mark, the key and title with the one dim word after them, then, only while its computer
+    /// The Mac's row: its status mark, the key and the short name, or the title without one, with the one dim word after them, then, only while its computer
     /// cannot take work now, why not. A part sits indented under its parent, and a Queued row adds the home's dated wait
     /// line below.
     private func taskRow(_ row: PhoneTaskList.Row, in part: PhoneTaskList.Part, list: PhoneTaskList, last: Bool) -> some View {
@@ -365,13 +370,16 @@ struct PhoneTasks: View {
         let trailing = list.trailing(of: task)
         let wait = part.waitLine(of: task)
         let priority = PhoneTaskList.priority(task)
-        var title = Text("\(task.key) ").font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted)
-            + Text(task.title).font(PhoneFont.body)
+        let said = PhoneWords.row(key: task.key, title: task.shortTitle ?? task.title, then: word.isEmpty ? [] : [word])
+        var title = Text(said[0]).font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted)
+            + Text(said[1]).font(PhoneFont.body)
             .foregroundStyle(part.section == .group(.waiting) ? PhoneTheme.text : PhoneTheme.secondary)
         if !word.isEmpty {
-            title = title + Text(" · \(word)").font(PhoneFont.body)
+            title = title + Text(said[2]).font(PhoneFont.body)
                 .foregroundStyle(word == PhoneTaskRowWords.couldNotStart ? PhoneTheme.warning : PhoneTheme.muted)
         }
+        // Where a search's words matched a row of Earlier, as the Mac's row says under its title.
+        let match = part.section == .earlier ? PhoneTaskList.matchLine(task) : nil
         // The spoken label still names the project and where the task runs; the row shows neither.
         let ends = [list.projectName(of: task), task.place?.wordedWhere ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
         // What the Mac's row shows at rest. INF-2928 piece 3: a Backlog row's Start, which a swipe shows, says why under the
@@ -395,7 +403,7 @@ struct PhoneTasks: View {
                             PhoneTaskPriorityMark(level: priority).accessibilityHidden(true)
                                 .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 4 }
                         }
-                        title.lineLimit(titleLines).layoutPriority(1)
+                        title.lineLimit(titleLines(task)).layoutPriority(1)
                         Spacer(minLength: PhoneTheme.space2)
                         if trailing.outOfReach {
                             Text(trailing.reach).font(PhoneFont.mono)
@@ -406,13 +414,18 @@ struct PhoneTasks: View {
                         Text(wait).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    if let match {
+                        // The snippet keeps its own direction beside words in another, as the Mac's `bdi` does.
+                        Text("\(match.place) · \u{2068}\(match.snippet)\u{2069}").font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
+                            .lineLimit(1).truncationMode(.tail)
+                    }
                 }
             }.padding(.leading, CGFloat(row.depth) * Self.markWidth)
                 .padding(.vertical, PhoneTheme.space3).frame(minHeight: 44)
                 .contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityIdentifier("task-\(task.id)")
             .accessibilityLabel([task.key, task.title, word.isEmpty ? nil : word, ends.isEmpty ? nil : ends,
-                                 trailing.outOfReach ? trailing.reach : nil, status.label, priority?.word].compactMap(\.self).joined(separator: ", "))
+                                 trailing.outOfReach ? trailing.reach : nil, status.label, priority?.word, match.map { "\($0.place): \($0.snippet)" }].compactMap(\.self).joined(separator: ", "))
             // A long press stands in for resting the pointer on the Mac's row: the crew summary, with the row's moves
             // under it.
             .contextMenu { moves(task, lane: lane, controls: controls) } preview: {
@@ -488,19 +501,24 @@ struct PhoneTasks: View {
     }
 
     /// The Mac's move (`boardMoveOf`): a refusal says why and writes nothing, an at-once move runs, and a move that asks
-    /// asks once; a never-started Drop task asks in its record's words, from the effects the record lists now.
+    /// asks once; Drop task asks in its record's words, from the cards and effects the record lists now.
     private func perform(_ task: PhoneTask, from lane: PhoneRowMoves.Lane, to target: PhoneRowMoves.Target) {
         switch PhoneRowMoves.move(task, from: lane, to: target) {
         case .none(let why), .refused(let why): say(why)
         case .now(let op, _, _): run(task, args: [task.id, op])
         case .card(let card, _): messageContext.restoring = card
         case .ask(let op, let sentence, let confirm):
-            guard op == "drop-task" else {
+            guard op == "drop-task" || op == "stop-task" else {
                 asking = RowAsk(task: task, op: op, sentence: sentence, confirm: confirm, review: nil); return
             }
             Task {
-                let effects = try? await session.readDetail(task.id).dropEffects
-                switch PhoneRowMoves.dropAsk(task.key, effects: effects) {
+                let detail = try? await session.readDetail(task.id)
+                if op == "stop-task" {
+                    asking = RowAsk(task: task, op: op, sentence: PhoneRowMoves.stopSentence(task.key, questions: detail?.openQuestions),
+                                    confirm: confirm, review: nil)
+                    return
+                }
+                switch PhoneRowMoves.dropAsk(task.key, effects: detail?.dropEffects, questions: detail?.openQuestions) {
                 case .refused(let why): say(why)
                 case .ask(let sentence, let review):
                     asking = RowAsk(task: task, op: op, sentence: sentence, confirm: confirm, review: review)
@@ -525,7 +543,7 @@ struct PhoneTasks: View {
         Task {
             do {
                 let answer: PhoneAnswer = try await session.request(.pin, args: [task.id, task.pinnedAt == nil])
-                if !answer.ok { say(answer.text ?? PhoneMessages.phoneTaskChangeRefused()) }
+                if !answer.ok { say(answer.text ?? PhoneMessages.phoneTaskChangeRefused(computer: session.mac.name)) }
             } catch { say(error.localizedDescription) }
         }
     }
@@ -536,7 +554,7 @@ struct PhoneTasks: View {
         Task {
             do {
                 let answer: PhoneAnswer = try await session.request(.run, args: args)
-                if !answer.ok { say(answer.text ?? PhoneMessages.phoneTaskChangeRefused()) }
+                if !answer.ok { say(answer.text ?? PhoneMessages.phoneTaskChangeRefused(computer: session.mac.name)) }
             } catch { say(error.localizedDescription) }
         }
     }
@@ -597,7 +615,7 @@ struct PhoneTasks: View {
         Task {
             do {
                 let answer: PhoneAnswer = try await session.request(.run, args: [task.id, "show-card"])
-                if answer.ok, let card = try await session.readDetail(task.id).waitingCardId {
+                if answer.ok, let card = try await session.readDetail(task.id).waitingCardId ?? task.awayCardId {
                     messageContext.restoring = card; return
                 }
             } catch {}

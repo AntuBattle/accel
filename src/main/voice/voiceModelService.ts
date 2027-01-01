@@ -11,7 +11,7 @@ export const VOICE_MODEL_REPO = "onnx-community/whisper-large-v3-turbo";
 /**
  * Pinned revision so the downloaded file set stays deterministic even if the
  * repo's `main` changes (docs/architecture.md section 8). Bump deliberately
- * if the manifest below needs to move.
+ * if the manifest below needs to move, and read its sizes again with it.
  */
 export const VOICE_MODEL_REVISION = "360ebcde2559d60bb474678be3c1de9ef347d01a";
 
@@ -31,10 +31,37 @@ export const VOICE_MODEL_FILES = [
   "onnx/decoder_model_merged_q4.onnx",
 ] as const;
 
+export type VoiceModelFile = (typeof VOICE_MODEL_FILES)[number];
+
+/**
+ * Each manifest file's exact size in bytes at `VOICE_MODEL_REVISION`, from
+ * the model host's file listing for that revision. The download bar counts
+ * bytes against these rather than an answer's content-length, which the
+ * host need not send.
+ */
+export const VOICE_MODEL_FILE_BYTES: Readonly<Record<VoiceModelFile, number>> = {
+  "config.json": 1_332,
+  "generation_config.json": 3_897,
+  "preprocessor_config.json": 340,
+  "tokenizer.json": 2_480_617,
+  "tokenizer_config.json": 282_843,
+  "onnx/encoder_model_fp16.onnx": 1_274_342_603,
+  "onnx/decoder_model_merged_q4.onnx": 334_147_222,
+};
+
+/**
+ * The share of the run's bytes between two progress events. An event per
+ * network chunk would send the window about 20,000 messages for the whole
+ * model, for a bar that draws whole percents.
+ */
+export const VOICE_PROGRESS_STEP = 0.001;
+
 export type FetchImpl = (url: string, signal?: AbortSignal) => Promise<Response>;
 
 type VoiceModelDeps = {
   fetchImpl?: FetchImpl;
+  /** The sizes the bar counts against; tests serve files smaller than the model's. */
+  fileBytes?: Readonly<Record<VoiceModelFile, number>>;
 };
 
 /**
@@ -48,6 +75,7 @@ type VoiceModelDeps = {
  */
 export class VoiceModelService {
   private readonly fetchImpl: FetchImpl;
+  private readonly fileBytes: Readonly<Record<VoiceModelFile, number>>;
   // One shared download at a time; concurrent callers await the same run.
   private inFlight: Promise<void> | null = null;
   private readonly progressListeners = new Set<(progress: VoiceDownloadProgress) => void>();
@@ -57,6 +85,7 @@ export class VoiceModelService {
     deps: VoiceModelDeps = {},
   ) {
     this.fetchImpl = deps.fetchImpl ?? ((url, signal) => fetch(url, { signal }));
+    this.fileBytes = deps.fileBytes ?? VOICE_MODEL_FILE_BYTES;
   }
 
   modelDir(): string {
@@ -113,8 +142,13 @@ export class VoiceModelService {
     for (const listener of this.progressListeners) listener(progress);
   }
 
+  /**
+   * A finished file counts its whole pinned size and the file on its way at
+   * most that, so the fraction never passes 1 or goes back, and the last
+   * file's end reads exactly 1 whatever the host sent.
+   */
   private async runDownload(): Promise<void> {
-    const missing: string[] = [];
+    const missing: VoiceModelFile[] = [];
     for (const file of VOICE_MODEL_FILES) {
       try {
         const info = await stat(join(this.modelDir(), file));
@@ -124,35 +158,39 @@ export class VoiceModelService {
     }
     if (missing.length === 0) return;
 
-    for (let i = 0; i < missing.length; i++) {
-      const file = missing[i] as string;
-      await this.downloadFile(file, (fileFraction) => {
-        this.emitProgress({
-          file,
-          fileIndex: i,
-          fileCount: missing.length,
-          fraction: (i + fileFraction) / missing.length,
-        });
-      });
+    const runBytes = missing.reduce((sum, file) => sum + this.fileBytes[file], 0);
+    let doneBytes = 0;
+    let shown = 0;
+    const report = (file: VoiceModelFile, fileIndex: number, bytes: number, fileEnd: boolean) => {
+      const fraction = bytes / runBytes;
+      if (fileEnd ? fraction === shown : fraction - shown < VOICE_PROGRESS_STEP) return;
+      shown = fraction;
       this.emitProgress({
         file,
-        fileIndex: i,
+        fileIndex,
         fileCount: missing.length,
-        fraction: (i + 1) / missing.length,
+        fraction,
       });
+    };
+
+    for (let i = 0; i < missing.length; i++) {
+      const file = missing[i] as VoiceModelFile;
+      const size = this.fileBytes[file];
+      await this.downloadFile(file, (received) =>
+        report(file, i, doneBytes + Math.min(received, size), false),
+      );
+      doneBytes += size;
+      report(file, i, doneBytes, true);
     }
   }
 
-  private async downloadFile(
-    file: string,
-    onFileProgress: (fraction: number) => void,
-  ): Promise<void> {
+  private async downloadFile(file: string, onReceived: (bytes: number) => void): Promise<void> {
     await downloadToFile({
       fetchImpl: this.fetchImpl,
       url: `https://huggingface.co/${VOICE_MODEL_REPO}/resolve/${VOICE_MODEL_REVISION}/${file}`,
       target: join(this.modelDir(), file),
       name: file,
-      onProgress: onFileProgress,
+      onReceived,
     });
   }
 }
@@ -172,9 +210,11 @@ export async function downloadToFile(request: {
   /** The file's expected SHA-256, lowercase hex; checked before the rename. */
   sha256?: string;
   onProgress?: (fraction: number) => void;
+  /** The bytes received so far, for a caller that knows the file's size itself. */
+  onReceived?: (bytes: number) => void;
   signal?: AbortSignal;
 }): Promise<void> {
-  const { target, name, onProgress } = request;
+  const { target, name, onProgress, onReceived } = request;
   request.signal?.throwIfAborted();
   const response = await request.fetchImpl(request.url, request.signal);
   if (!response.ok) {
@@ -198,6 +238,7 @@ export async function downloadToFile(request: {
             await handle.write(value);
             digest.update(value);
             received += value.byteLength;
+            onReceived?.(received);
             if (total > 0) onProgress?.(Math.min(1, received / total));
           }
         }

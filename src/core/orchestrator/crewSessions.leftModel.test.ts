@@ -49,6 +49,7 @@ import { seedTask } from "../tasks/seedTask";
 import { TaskProtocol } from "../tasks/taskProtocol";
 import { TaskService } from "../tasks/taskService";
 import { TaskTimeline } from "../tasks/taskTimeline";
+import { TIMELINE_CAP } from "../tasks/timelineCompaction";
 import type { CrewmateSpec } from "./crewSession";
 import type { AccountAttachment } from "./crewSupervisorOptions";
 
@@ -173,7 +174,7 @@ it("words the reroute's Activity line from its saved fact", async () => {
     left: h.router?.modelLabel(sol) ?? "",
     model: h.router?.modelLabel(terra) ?? "",
   });
-  const row = record.activityLog.find((line) => line.said);
+  const row = record.activityLog.find((line) => line.said?.m === fact.m);
   expect(row).toMatchObject({ text: englishOf(fact), said: fact });
   // A window in German shows the line in German, both as the Activity row and
   // as the timeline reading of its event, which the record draws in its place.
@@ -221,7 +222,7 @@ it("words the reroute's whole line where a custom connection's long model names 
   }).detail(id);
   const german = inLanguage("de", () => wordSaid(fact)) ?? "";
   const shown = inLanguage("de", () => wordedActivity(record));
-  const row = record.activityLog.find((line) => line.said);
+  const row = record.activityLog.find((line) => line.said?.m === fact.m);
   const reading = shown.timeline?.find(
     (entry) =>
       entry.entry.content.ref.source === "task-event" &&
@@ -395,6 +396,25 @@ it("waits and says so once when no other model can take the task, and its lane h
   await swept.disposeAll();
 
   expect(await relaunchAndSteer(h, taskId, terra, noAccount.accounts)).toBeUndefined();
+  expect(waitNotes(h, taskId)).toEqual([words]);
+});
+
+// The captain's ask after #1784, "check other hasNoteWith guards for the same
+// fault": past the cap the wait's line folded as it was written, so each later
+// launch said it again, in the feed too.
+it("says a wait for a model once across launches on a timeline past the compaction cap", async () => {
+  const routing = realRouting();
+  const crewmate = fakeCrewmate({ model: sol });
+  const h = setup(crewmate, { realRouter: routing.make });
+  const taskId = await startedOnSol(h, crewmate);
+  for (let pass = 1; pass <= TIMELINE_CAP + 1; pass += 1)
+    h.tasks.turns.recordReport(taskId, { text: `Pass ${pass} of the nightly build is green.` });
+  routing.takeSolOffEveryLevel();
+  const noAccount = pausedAccounts(undefined, () => {});
+  noAccount.release();
+  expect(await relaunchAndSteer(h, taskId, terra, noAccount.accounts)).toBeUndefined();
+  expect(await relaunchAndSteer(h, taskId, terra, noAccount.accounts)).toBeUndefined();
+  const words = englishOf(said("crewmateWaitsForModel", { left: h.router?.modelLabel(sol) ?? "" }));
   expect(waitNotes(h, taskId)).toEqual([words]);
 });
 
@@ -581,7 +601,8 @@ it("waits rather than let the starter map stand in when the only model on the le
 
 // INF-5438 finding 3 and 4: a context-limit restart that waited for a model
 // opens fresh by itself once an account can serve one - with no new message
-// and no relaunch - its brief served on its first turn.
+// and no relaunch - its brief served on its first turn. Outside request
+// #1523: after that brief comes the yes the captain gave during the task.
 it("opens a restart that waited for a model once an account serves one, with no message or relaunch", async () => {
   const routing = realRouting();
   let terraSignedIn = false;
@@ -611,6 +632,12 @@ it("opens a restart that waited for a model once an account serves one, with no 
     intent: intentOf("read every log part and report"),
   });
   await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
+  h.tasks.delivery.recordAllowance(taskId, {
+    words: 'You chose "Allow for this task" on "May I read the archived logs?"',
+    covers: "read the archived log parts on the shared drive, for the rest of this task",
+    card: "card-archived-logs",
+    at: Date.now(),
+  });
   routing.takeSolOffEveryLevel();
   crewmate.emit({
     type: "turn_failed",
@@ -634,7 +661,11 @@ it("opens a restart that waited for a model once an account serves one, with no 
   expect(reopened?.turns === "rolling" && reopened.record.resume).toBeUndefined();
   expect(routedModels(h, taskId)).toEqual([sol.id, terra.id]);
   await vi.waitFor(() => expect(fresh.promptCalls).toHaveLength(1));
-  expect(fresh.promptCalls[0]).toContain("read every log part and report");
+  const first = fresh.promptCalls[0] ?? "";
+  expect(first).toContain("read every log part and report");
+  expect(first.slice(first.lastIndexOf("read every log part and report"))).toContain(
+    "read the archived log parts on the shared drive, for the rest of this task",
+  );
   await tick();
   expect(fresh.promptCalls).toHaveLength(1);
   await h.supervisor.disposeAll();

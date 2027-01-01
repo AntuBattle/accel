@@ -5,6 +5,17 @@
     "plural": "count",
     "other": "{count} tác vụ trong {project} hiện xây dựng cục bộ, không tạo pull request."
   },
+  "projectsFolderCopyStranded": "Bản sao làm việc tại {copy} thuộc về một thư mục dự án không còn ở {folder}, nên được giữ nguyên. Nếu thư mục đã được di chuyển, hãy nhập vị trí mới trong Cài đặt → Dự án.",
+  "projectsFolderFollowed": {
+    "plural": "count",
+    "other": "{project} hiện dùng thư mục đã di chuyển. {count} tác vụ đang mở đi cùng."
+  },
+  "projectsFolderHoldsSignIns": "{path} chứa thông tin đăng nhập hoặc khóa riêng của ứng dụng, vốn không bao giờ được sao chép: hãy chỉ ra một thư mục không chứa chúng.",
+  "projectsFolderIsFile": "{path} là một tệp, không phải thư mục: hãy chỉ ra thư mục của dự án.",
+  "projectsFolderLacksWork": "Thư mục này không chứa công việc của {tasks}, nên không có gì thay đổi. Hãy chọn thư mục đã được di chuyển, không phải một bản sao khác của dự án.",
+  "projectsFolderMoveFirst": "Hãy di chuyển thư mục của dự án trước; đổi thư mục ở đây không bao giờ di chuyển tệp.",
+  "projectsFolderNotBundled": "Không thể đóng gói {path}: {reason}.",
+  "projectsForgeAccountUpdate": "Cần cập nhật {name} trước khi máy này có thể làm việc trên một dự án dùng một trong nhiều tài khoản trên máy chủ mã nguồn của dự án.",
   "projectsHost": "máy chủ dự án",
   "projectsMoveAfterNew": "Dự án riêng ({key})",
   "projectsMoveAfterRevive": "Trở lại làm dự án riêng ({key})",
@@ -46,6 +57,14 @@
     "plural": "count",
     "other": "{count} tác vụ đang mở gia nhập {project}, giữ nguyên mã:"
   },
+  "projectsMovePanels": {
+    "plural": "count",
+    "other": "{count} bảng từ tệp của các kho lưu trữ được chuyển sẽ đến {project} ở trạng thái tắt; hãy thêm lại từng bảng ở đó để hiển thị."
+  },
+  "projectsMoveRunbooks": {
+    "plural": "count",
+    "other": "{count} quy trình từ tệp của các kho lưu trữ được chuyển sẽ đến {project} ở trạng thái tắt; hãy thêm lại từng quy trình ở đó để dùng."
+  },
   "projectsMoveTitleInto": "Chuyển {repositories} vào {project}?",
   "projectsMoveTitleOwn": "Chuyển {repositories} thành dự án riêng?",
   "projectsPickerAll": "Tất cả dự án",
@@ -74,7 +93,18 @@
   "projectsSetupDeliveryDirectPr": "Pull request",
   "projectsSetupDeliveryLocalOnly": "Gộp cục bộ",
   "projectsSetupDeliveryQueuePr": "Pull request theo lô",
+  "projectsSetupFolderElsewhere": "Khi thêm, thư mục trên {computer} được sao chép vào thư mục dự án của bạn: mọi nhánh và tag, cùng các tệp đã thay đổi kể từ commit gần nhất. Các tệp git bỏ qua, như .env, vẫn ở lại đó. Thư mục trên {computer} vẫn giữ nguyên và không nhận phần việc nào của thủy thủ đoàn.",
+  "projectsSetupFolderElsewherePlain": "Khi thêm, thư mục trên {computer} được sao chép vào thư mục dự án của bạn, các tệp của nó thành commit đầu tiên của bản sao. Chỉ các tệp mà .gitignore của nó nêu tên ở lại đó. Thư mục trên {computer} giữ nguyên và không nhận phần việc nào của thủy thủ đoàn.",
+  "projectsSetupFolderOrigin": "origin của nó, {address}, là một thư mục trên {computer}, nên bản sao giữ nó làm remote {remote} và bắt đầu với Gộp cục bộ.",
   "projectsSetupLeftFolder": "Thư mục của kho vẫn còn trong thư mục dự án của bạn, nên việc thêm sẽ liên kết tới thư mục đó thay vì clone thêm một bản thứ hai.",
+  "projectsSetupPanels": {
+    "plural": "count",
+    "other": "Các tệp của nó có {count} bảng, ban đầu ở trạng thái tắt; bạn có thể bật từng bảng trong Cài đặt → Bảng."
+  },
+  "projectsSetupRunbooks": {
+    "plural": "count",
+    "other": "Các tệp của nó có {count} quy trình, ban đầu ở trạng thái tắt; bạn có thể bật từng quy trình trong Cài đặt → Quy trình."
+  },
   "projectsSetupWorkLead": "Bắt đầu sẽ thêm {name} vào các dự án của bạn và một thủy thủ sẽ bắt đầu công việc. Chưa có gì thay đổi cho đến khi bạn nhấp Bắt đầu.",
   "projectsSetupWorkLeadInto": "Bắt đầu sẽ thêm kho lưu trữ {name} vào {project} (mã {key}) và một thủy thủ sẽ bắt đầu công việc. Chưa có gì thay đổi cho đến khi bạn nhấp Bắt đầu.",
   "projectsSetupWorkStart": "Bắt đầu",

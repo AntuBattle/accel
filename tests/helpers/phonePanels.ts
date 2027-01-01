@@ -11,6 +11,7 @@ import type { PersonalExtensionView, PersonalSnapshot } from "@shared/personal/m
 import batchesManifest from "../../resources/runbooks/batches/panel/manifest.json" with {
   type: "json",
 };
+import { readCatalogs } from "../../scripts/generate-messages";
 import { budgetTimer } from "./budgets";
 import { seedDelivery } from "./taskDelivery";
 
@@ -43,6 +44,8 @@ export const PHONE_SHY_ID = "phone-shy";
 export const PHONE_DESK_ID = "phone-desk";
 /** The task the desk queues: waiting for the captain's word. */
 export const PHONE_DESK_TASK = "phone-desk-task";
+/** The task the computer makes while the desk is out of sight. */
+export const PHONE_DESK_LATER = "phone-desk-later";
 /** The batched project whose waiting change the Batches panel shows on the phone. */
 export const PHONE_BATCHED_REPO = "repo-meterlab";
 
@@ -188,11 +191,13 @@ export function phonePanelControls(
         "POST panel-automation-on": () => this.automationOn(),
         "POST panel-automation-off": () => this.automationOff(),
         "POST panel-desk-seed": () => this.deskSeed(),
+        "POST panel-desk-later": async () => this.deskLater(),
         "POST panel-desk-remove": () => this.deskRemove(),
         "GET panel-desk-state": () => this.deskState(),
         "POST panel-batches-seed": () => this.batchesSeed(),
         "POST panel-batches-remove": () => this.batchesRemove(),
         "GET panel-batches-state": () => this.batchesState(),
+        "GET panel-batches-words": async () => this.batchesWords(),
       };
       return controls[route]?.();
     },
@@ -387,6 +392,16 @@ export function phonePanelControls(
         panel: moved?.data?.panel ?? null,
       };
     },
+    /** Work the desk's board read shows, made on the computer while the phone shows another tab. */
+    deskLater() {
+      seedTask(core.services.tasks, {
+        id: PHONE_DESK_LATER,
+        title: "Chart the spring tide",
+        status: "queued",
+        startPolicy: "on-request",
+      });
+      return { ok: true };
+    },
     async deskRemove() {
       rmSync(join(core.paths.personalWorkspaceDir, PHONE_DESK_ID), {
         recursive: true,
@@ -513,6 +528,38 @@ export function phonePanelControls(
         namedPanel: lines.filter((line) => line.text.startsWith(named)).length,
       };
     },
+    /**
+     * The Batches panel's own words for the seeded waiting change, in every catalog language, from the catalog its
+     * compiled messages word them from, English where a language lacks one as there: its Start now and Pause, and the
+     * Change column of the card its Show button puts up on Home (INF-16933's goal, docs/i18n.md, "The app's own panels");
+     * its title, which the phone words by the panel's id (INF-16922's goal) and which that card reads too, being the
+     * panel opened wide; and the Show button's name, which the phone words by the button's id (INF-16928's goal).
+     */
+    batchesWords() {
+      const catalogs = Object.fromEntries(
+        Object.entries(readCatalogs(process.cwd())).map(([tag, text]) => [
+          tag,
+          JSON.parse(text) as Record<string, unknown>,
+        ]),
+      );
+      const word = (tag: string, id: string) => {
+        const words = catalogs[tag]?.[id] ?? catalogs.en?.[id];
+        if (typeof words !== "string") throw new Error(`The catalog has no plain ${id}`);
+        return words;
+      };
+      return Object.fromEntries(
+        Object.keys(catalogs).map((tag) => [
+          tag,
+          {
+            title: word(tag, "panelTitleBatches"),
+            show: word(tag, "commandPanelBatchesPanelOpen"),
+            startNow: word(tag, "batchesPanelStartNow"),
+            pause: word(tag, "batchesPanelPause"),
+            change: word(tag, "batchesPanelColumnChange"),
+          },
+        ]),
+      );
+    },
     async removeShy() {
       rmSync(join(core.paths.personalWorkspaceDir, PHONE_SHY_ID), { recursive: true, force: true });
       await until((panel) => panel === undefined, "The shy panel was not forgotten", PHONE_SHY_ID);
@@ -564,6 +611,7 @@ export function phonePanelControls(
         listed: panel !== undefined,
         stopped: panel?.stopped?.reason ?? null,
         tally: tally.value ?? null,
+        pressed: panel?.pressed === true,
       };
     },
   };

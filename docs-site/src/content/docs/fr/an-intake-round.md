@@ -1,23 +1,4 @@
 ---
-source:
-  start:
-    "0dc910d2444e7f37"
-  "#start-a-round-on-a-schedule":
-    "007c29018e1e6e12"
-  "#the-crewmate-that-reads":
-    "9e770d9d9cdd5198"
-  "#let-plain-replies-go-without-your-click":
-    "9e666e907a14bfe9"
-  "#answer-offers-to-start-work-once":
-    "6d6e59e7a39a33ac"
-  "#what-still-waits-for-you":
-    "4bb662c9b91303be"
-  "#see-what-went-out":
-    "8c6b4bffce165db3"
-  "#stop-it":
-    "07deda20b6680a49"
-  "#next":
-    "889af31b9411279d"
 title: Une tournée de réception
 description: Faites lire par votre équipage les nouveaux tickets et demandes de tirage d’un projet selon un horaire, rédiger les réponses et publier les plus simples sous une consigne dans vos propres mots.
 ---
@@ -51,12 +32,12 @@ Une réponse peut partir sans carte quand vous avez dit, dans vos propres mots, 
    Par exemple : « Les tâches d’envoi de la tournée de réception peuvent publier des réponses qui suivent clairement notre méthode de réception, et rien d’autre ; tout ce qui est étrange ou ambigu attend mon clic. »
 2. Dans votre méthode, demandez à votre second de lancer une tâche à part pour chaque réponse rédigée, qui la publie et ne lit aucun des mots des inconnus.
 3. Quand une réponse est clairement couverte par votre consigne, l’équipier de cette tâche la publie une fois, sans carte, en nommant votre consigne.
-   Une réponse qu’il trouve étrange, ou que votre consigne ne couvre pas, attend votre clic sur une carte.
+   Une réponse qu’il trouve étrange, ou que votre consigne ne couvre pas, attend votre clic sur la carte d’approbation d’Infinitary.
 
 Infinitary vérifie seulement que votre consigne tient toujours : sa formulation actuelle a été entendue de vous, et elle n’est pas retirée.
 C’est votre équipier qui juge si une réponse est de celles que vos mots autorisent.
 Un oui que vous avez déjà donné sur une carte pour le même travail laisse partir une réponse de la même façon.
-Si vous avez déjà approuvé le même type de réponse, sa carte peut aussi proposer **Oui, et de façon permanente**.
+Si vous avez déjà approuvé le même type de réponse, sa carte d’approbation peut aussi proposer **Oui, et de façon permanente**.
 Ce bouton envoie la réponse et demande à votre second de garder les mots en dessous comme consigne pour le projet, pour que les réponses suivantes qu’ils couvrent partent sans carte.
 Voir [Qui suit une consigne](/fr/knowledge/#who-follows-a-direction).
 

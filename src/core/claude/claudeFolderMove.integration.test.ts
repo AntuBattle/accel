@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync } from "node:fs";
+import { chmodSync, mkdirSync, renameSync } from "node:fs";
 import { join } from "node:path";
 import { Type } from "typebox";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -10,7 +10,7 @@ import { appPathsFor } from "../paths";
 import type { ModelSession, SessionEvent, SessionSpec } from "../session/session";
 import { boundTool } from "../session/tools";
 import { resetStoreLeasesForTest } from "./claudeStoreLease";
-import { locateClaudeTranscript } from "./claudeTranscript";
+import { locateClaudeTranscriptAsync } from "./claudeTranscript";
 import { createClaudeSessionFactory } from "./session";
 
 /**
@@ -124,7 +124,7 @@ function lastRequestUserTexts(): string[] {
 
 async function transcriptLanded(folder: string, cwd: string, sessionId: string): Promise<void> {
   for (let i = 0; i < 200; i++) {
-    if (locateClaudeTranscript({ configDir: folder, cwd, sessionId })) return;
+    if (await locateClaudeTranscriptAsync({ configDir: folder, cwd, sessionId })) return;
     await new Promise((resolve) => setTimeout(resolve, 25));
   }
   throw new Error(`the client wrote no transcript of ${sessionId} in ${folder}`);
@@ -154,9 +154,9 @@ describe("a live Claude session whose account moves into its own folder, on the 
       expect(sent.filter((text) => text.includes("Remember the word cobalt."))).toHaveLength(1);
       expect(sent.filter((text) => text.includes("And the number 42."))).toHaveLength(1);
       expect(sent.filter((text) => text.includes("Which word and number?"))).toHaveLength(1);
-      expect(locateClaudeTranscript({ configDir: m.own, cwd: m.box.cwd, sessionId: id })).not.toBe(
-        null,
-      );
+      expect(
+        await locateClaudeTranscriptAsync({ configDir: m.own, cwd: m.box.cwd, sessionId: id }),
+      ).not.toBe(null);
       await m.close(session);
     },
     15_000,
@@ -192,3 +192,42 @@ describe("a live Claude session whose account moves into its own folder, on the 
     await m.close(session);
   }, 15_000);
 });
+
+/**
+ * Intent (#1808): a task that works in the project's folder itself goes on in
+ * the same conversation once that folder moved and the project was told where.
+ */
+it("a crewmate that worked in a folder that moved goes on in its conversation from the new place", async () => {
+  const m = movingAccount();
+  const folder = join(m.box.home, "code", "meter lab");
+  const moved = join(m.box.home, "Work 2027", "meter lab");
+  mkdirSync(folder, { recursive: true });
+  mkdirSync(join(m.box.home, "Work 2027"));
+  const before = await m.open({ ...crewmate(m), cwd: folder });
+  const id = before.session.sessionId;
+  await before.session.prompt("Remember the word cobalt.");
+  await transcriptLanded(m.terminal, folder, id);
+  const resume = before.session.resume();
+  if (!resume) throw new Error("the conversation has nothing to resume from");
+  await m.close(before.session);
+  renameSync(folder, moved);
+
+  const spec = crewmate(m);
+  if (spec.shape.turns !== "rolling") throw new Error("a crewmate's session rolls");
+  const after = await m.open({
+    ...spec,
+    cwd: moved,
+    shape: { ...spec.shape, record: { ...spec.shape.record, resume } },
+  });
+  await after.session.prompt("Which word?");
+
+  expect(after.failures).toEqual([]);
+  expect(after.session.sessionId).toBe(id);
+  const sent = lastRequestUserTexts();
+  expect(sent.filter((text) => text.includes("Remember the word cobalt."))).toHaveLength(1);
+  expect(sent.filter((text) => text.includes("Which word?"))).toHaveLength(1);
+  // The client tells the model where it works; the last it said is the new place.
+  const told = JSON.stringify(api.requests.at(-1)?.body);
+  expect(told.lastIndexOf(moved)).toBeGreaterThan(told.lastIndexOf(folder));
+  await m.close(after.session);
+}, 15_000);

@@ -3,12 +3,16 @@ import type { CrewApproval } from "@shared/approvalMode";
 import type { HookRun } from "@shared/hooks";
 import { offeringKey } from "@shared/modelSlots";
 import { backendForProvider, type SpeedOffer, speedOfferFor } from "@shared/providers";
+import { ROUTED_SEARCH } from "@shared/webSearch";
 import { type PlacedSpec, type PlacedState, placedSpecSchema, workOrders } from "@shared/work";
+import { APP_COMMAND_TOOL_NAME } from "../axi/names";
 import {
   ComputerBehindError,
   type ContractChangeName,
   contractChange,
 } from "../connection/contractChanges";
+import { GENERATE_IMAGE_TOOL_NAME } from "../pi/generateImageTool";
+import { GENERATE_VIDEO_TOOL_NAME } from "../pi/generateVideoTool";
 import { compactionNow } from "../session/compaction";
 import type { SessionBackend, SessionShape, SessionSpec } from "../session/session";
 import { sameNames } from "../session/workRecovery";
@@ -22,15 +26,39 @@ import {
 
 /** A computer that applies the skill switches of a task's policy (`policy-skill-switches.md`). */
 export const POLICY_SKILL_SWITCHES = contractChange("policy-skill-switches");
+/** A computer that holds runbooks from a project's own folder in a session's policy (`project-runbooks.md`). */
+export const PROJECT_RUNBOOKS = contractChange("project-runbooks");
+
+/** Whether a session serves a runbook from a project's own folder, which only a computer listing `PROJECT_RUNBOOKS` reads. */
+export function servesProjectRunbook(spec: Pick<SessionSpec, "runbooks">): boolean {
+  return spec.runbooks?.some((runbook) => runbook.source === "project") === true;
+}
+
+/**
+ * The runbooks an open names to a computer, by what it lists now: an older
+ * one cannot read a project source, and takes no turn of that session until
+ * it is updated (`placedOpens`). Each open and reopen asks again, so an
+ * updated computer hears every one and holds it to its own policy.
+ */
+export function runbooksThere(
+  runbooks: NonNullable<SessionSpec["runbooks"]>,
+  takesProjects: boolean,
+): NonNullable<SessionSpec["runbooks"]> {
+  return takesProjects ? runbooks : runbooks.filter((runbook) => runbook.source !== "project");
+}
 
 /** A computer that opens a session at the Max reasoning level (`reasoning-max.md`). */
 const REASONING_ABOVE_XHIGH = contractChange("reasoning-max");
+/** A computer that sends a crew conversation's requests at Persistent (`persistent-reasoning.md`). */
+export const PERSISTENT_REASONING = contractChange("persistent-reasoning");
 /** A computer that serves the routed `web_search` and takes `providerSearch` (`web-search-list.md`). */
 const WEB_SEARCH_LIST = contractChange("web-search-list");
 
 const BROWSER_POLICY = contractChange("task-browser-policy");
 /** A computer that builds an unsafe data reader's fence (`fenced-reader.md`). */
 export const FENCED_READER = contractChange("fenced-reader");
+/** A computer that opens a task's container for its commands (`project-runs-in.md`). */
+export const PROJECT_RUNS_IN = contractChange("project-runs-in");
 /** A computer that opens a crewmate under the crew's approval mode (`crew-approval.md`). */
 export const CREW_APPROVAL = contractChange("crew-approval");
 /** A computer that asks the home's action gate before a crewmate's calls (`action-gate.md`). */
@@ -211,6 +239,13 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
       deviceId,
       FENCED_READER,
     );
+  // Sent without it, the task's commands would run on that computer itself.
+  if (spec.runsIn && !takes.listsChange(deviceId, PROJECT_RUNS_IN))
+    throw new ComputerBehindError(
+      "The computer must be updated before it can run this task's commands in a container.",
+      deviceId,
+      PROJECT_RUNS_IN,
+    );
   return placedSpecSchema.parse({
     binding: {
       backend,
@@ -220,6 +255,9 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
     },
     ...(spec.model ? { model: spec.model } : {}),
     ...(spec.speed && supportsSpeed ? { speed: true } : {}),
+    ...(spec.persistent && takes.listsChange(deviceId, PERSISTENT_REASONING)
+      ? { persistent: true }
+      : {}),
     thinking: {
       // An older computer refuses the whole spec over a level it has no word for.
       level:
@@ -231,7 +269,9 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
     instructions: spec.instructions.base,
     ...(spec.homeSource ? { homeSource: spec.homeSource } : {}),
     ...(spec.runbookSkills ? { runbookSkills: spec.runbookSkills } : {}),
-    ...(spec.runbooks ? { runbooks: spec.runbooks } : {}),
+    ...(spec.runbooks
+      ? { runbooks: runbooksThere(spec.runbooks, takes.listsChange(deviceId, PROJECT_RUNBOOKS)) }
+      : {}),
     ...(spec.personalResources !== undefined
       ? {
           // A computer that cannot leave plugin skills out reads no personal
@@ -248,9 +288,22 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
     ...(taskKey ? { taskKey } : {}),
     // Only to a computer that builds the fence, refused above for any other.
     ...(spec.fenced ? { fenced: true } : {}),
-    // Served commands, it binds the bridged tools there too, for its shell alone.
-    tools: [...spec.tools, ...(spec.appCommands ?? [])].map((tool) => tool.name),
-    ...(spec.appCommands ? { appCommands: true } : {}),
+    ...(spec.runsIn ? { runsIn: spec.runsIn } : {}),
+    // Served commands, it binds the bridged tools there too, for its shell alone
+    // or for the command tool that computer builds over them in place of the home's;
+    // served tools, it binds the command-only ones there for its shell alone.
+    tools: [
+      ...(spec.appCommandTool
+        ? spec.tools.filter((tool) => tool.name !== APP_COMMAND_TOOL_NAME)
+        : spec.tools),
+      ...(spec.appCommands ?? []),
+      ...(spec.shellCommands ?? []),
+    ].map((tool) => tool.name),
+    ...(spec.appCommands
+      ? spec.appCommandTool
+        ? { appCommandTool: true }
+        : { appCommands: true }
+      : {}),
     ...(spec.providerSearch !== undefined && takes.listsChange(deviceId, WEB_SEARCH_LIST)
       ? { providerSearch: placedProviderSearch(spec.providerSearch) }
       : {}),
@@ -304,12 +357,32 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
 }
 
 /**
- * The spec to open there again. Tool names are what the supervisor binds
- * now (`names`); instructions stay exactly as the home opened the
- * conversation with them, so a restart does not start it over.
+ * The tools a session is served beside its crewmate's own (`crewHostedTools`),
+ * each only where its instructions name it: the routed `web_search`
+ * (docs/web-search.md), `generate_image` (docs/image-generation.md) and
+ * `generate_video` (docs/video-generation.md).
+ */
+const HOSTED_TOOLS: ReadonlySet<string> = new Set([
+  ROUTED_SEARCH.tool,
+  GENERATE_IMAGE_TOOL_NAME,
+  GENERATE_VIDEO_TOOL_NAME,
+]);
+
+/**
+ * The spec to open there again. Instructions stay exactly as the home
+ * opened the conversation with them, so a restart does not start it over,
+ * and so do the hosted tools, which those instructions name: the supervisor
+ * binds no hosted tool (`toolsNow`), so taking them from `names` would drop
+ * them, and a Claude conversation whose tools changed starts over
+ * (`renewIfChanged`). The other tool names are what the supervisor binds now.
  */
 export function withToolsNow(spec: PlacedSpec, names: readonly string[] | undefined): PlacedSpec {
-  return names && !sameNames(names, spec.tools) ? { ...spec, tools: [...names] } : spec;
+  if (!names) return spec;
+  const tools = [
+    ...names.filter((name) => !HOSTED_TOOLS.has(name)),
+    ...spec.tools.filter((name) => HOSTED_TOOLS.has(name)),
+  ];
+  return sameNames(tools, spec.tools) ? spec : { ...spec, tools };
 }
 
 export function withReplacementBrowser(

@@ -1,7 +1,8 @@
 import { automationEventWords } from "@shared/automationWords";
+import { HEARTBEAT_RULE_ID } from "@shared/heartbeat";
 import { rulePaths } from "@shared/projectFiles";
 import type { CoreServices } from "./coreServices";
-import type { EventFinder } from "./orchestrator/scheduler";
+import type { EventFinder, Scheduler } from "./orchestrator/scheduler";
 import type { RuleNotesVersion, ScheduleRecord } from "./storage/scheduleStore";
 
 /**
@@ -43,7 +44,7 @@ export function automationRuleOf(
 ) {
   const scheduler = services.scheduler;
   const listened = scheduler.listening(record, events);
-  const stopped = scheduler.stopped(record, events);
+  const stopped = scheduler.stopReason(record, events);
   const failing = scheduler.lookingFails(record);
   return {
     id: record.id,
@@ -59,10 +60,29 @@ export function automationRuleOf(
     lastFired: scheduler.lastFiredAt(record.id) ?? null,
     captainRequested: record.captainRequested === true,
     ...(listened ? { when: automationEventWords(listened.label, listened.name) } : {}),
-    ...(stopped ? { stopped } : {}),
+    ...(stopped ? { stopped: stopped.words, stoppedBy: stopped.by } : {}),
     ...(failing ? { failing } : {}),
-    ...(record.brought ? { brought: record.brought } : {}),
+    ...runbookOf(scheduler, record),
     ...fileSourceOf(services, record),
+  };
+}
+
+/** The runbook a rule comes with, and the older field the Heartbeat runbook's rule keeps. */
+function runbookOf(
+  scheduler: Pick<Scheduler, "runbookName" | "runbookIsBuiltin">,
+  record: ScheduleRecord,
+) {
+  const runbook = record.runbook;
+  if (!runbook) return {};
+  const brought = runbook.key !== undefined;
+  return {
+    ...(brought && record.id === HEARTBEAT_RULE_ID ? { brought: "heartbeat" as const } : {}),
+    runbook: {
+      id: runbook.id,
+      name: scheduler.runbookName(record) ?? runbook.id,
+      brought,
+      ...(scheduler.runbookIsBuiltin(record) ? { builtin: true } : {}),
+    },
   };
 }
 

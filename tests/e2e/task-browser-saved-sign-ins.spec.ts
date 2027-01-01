@@ -107,6 +107,19 @@ function savedCardRegion(): Locator {
   return shownCard(launched.page, MOCK_SAVED_CARD_TITLE);
 }
 
+/**
+ * Presses the request's saved sign-in on its label's last word. The label names the site by its address, and a click
+ * on an address the window hides shows it and presses nothing (docs/private-details.md, "Showing a detail"). A plain
+ * click aims at the button's middle: a few pixels past the address on Linux, where a card still sliding in moves the
+ * address under it, and on the address itself for some ports on a Mac, whose shorter key narrows the button.
+ */
+async function pressSavedSignIn(site: string): Promise<void> {
+  const button = savedCardRegion().getByRole("button", { name: savedSignInLabel(site) });
+  const box = await button.boundingBox();
+  if (!box) throw new Error("The request draws no saved sign-in to press");
+  await button.click({ position: { x: box.width * 0.75, y: box.height / 2 } });
+}
+
 function crewmateCalls(title: string): string[] {
   return (launched.mockProvider?.requestBodies() ?? []).filter((body) =>
     isTaskRequest(body, title),
@@ -124,13 +137,27 @@ async function askToSignIn(title: string): Promise<TaskDetail> {
   return (await detailTitled(title)) as TaskDetail;
 }
 
-async function openGeneralSettings(): Promise<Locator> {
+/**
+ * Signed-in sites, last in Settings -> Secrets: a journey's home keeps no
+ * protected storage, so the tab holds them alone (INF-15602's plan, the
+ * captain's pick "A Secrets tab holding only Signed-in sites").
+ */
+async function openSignedInSites(): Promise<Locator> {
   const { page } = launched;
   await page.getByRole("button", { name: "Settings", exact: true }).click();
-  await page.getByRole("tab", { name: "General", exact: true }).click();
+  await page.getByRole("tab", { name: "Secrets", exact: true }).click();
   const section = page.locator("[data-website-sign-ins]");
   await expect(section).toBeVisible();
   return section;
+}
+
+/** A site's row in Signed-in sites, opened on its rule and Remove. */
+async function openSite(section: Locator, site: string): Promise<Locator> {
+  const row = section.locator(`[data-website-sign-in="${site}"]`);
+  if ((await row.locator("details").getAttribute("open")) === null)
+    await row.locator("summary").click();
+  await expect(row.getByRole("button", { name: "Remove" })).toBeVisible();
+  return row;
 }
 
 async function closeSettings(): Promise<void> {
@@ -297,8 +324,8 @@ test("a sign-in kept in this computer's profile signs in a later task on the cap
     });
 
     await test.step("Settings lists it with its rule, and the browser's stop leaves the kept profile signed in", async () => {
-      const section = await openGeneralSettings();
-      const row = section.locator(`[data-website-sign-in="${site}"]`);
+      const section = await openSignedInSites();
+      const row = await openSite(section, site);
       await expect(row).toContainText(site);
       await expect(row.getByRole("combobox")).toHaveValue("ask");
       await shoot(section, "settings-website-sign-ins-dark.png");
@@ -335,9 +362,7 @@ test("a sign-in kept in this computer's profile signs in a later task on the cap
       });
 
     await test.step("one click opens its page in the kept profile, signed in with nothing copied, and the crewmate carries on", async () => {
-      await savedCardRegion()
-        .getByRole("button", { name: savedSignInLabel(site) })
-        .click();
+      await pressSavedSignIn(site);
       await expect(view(page, b.id)).toBeVisible();
       await expect
         .poll(async () => (await detailTitled(second))?.outcome ?? "", { timeout: 60_000 })
@@ -365,11 +390,8 @@ test("a sign-in kept in this computer's profile signs in a later task on the cap
     });
 
     await test.step("Remove in Settings signs the kept profile out of the site, and the browser using it with it", async () => {
-      const section = await openGeneralSettings();
-      await section
-        .locator(`[data-website-sign-in="${site}"]`)
-        .getByRole("button", { name: "Remove" })
-        .click();
+      const section = await openSignedInSites();
+      await (await openSite(section, site)).getByRole("button", { name: "Remove" }).click();
       await expect(section.locator("[data-website-sign-ins-empty]")).toBeVisible();
       await expect(section.locator(`[data-website-sign-in="${site}"]`)).toHaveCount(0);
       await shoot(section, "settings-website-sign-ins-removed-dark.png");
@@ -492,10 +514,10 @@ test("a site that keeps its sign-in in its own page storage stays signed in for 
           },
         ]);
         expect(filesHolding(launched.userDataDir, PASSWORD)).toEqual([]);
-        const section = await openGeneralSettings();
-        await expect(
-          section.locator(`[data-website-sign-in="${site}"]`).getByRole("combobox"),
-        ).toHaveValue("automatic");
+        const section = await openSignedInSites();
+        await expect((await openSite(section, site)).getByRole("combobox")).toHaveValue(
+          "automatic",
+        );
         await shoot(section, "settings-stored-sign-in-rule-dark.png");
         await closeSettings();
         return task;
@@ -528,11 +550,8 @@ test("a site that keeps its sign-in in its own page storage stays signed in for 
       });
 
     await test.step("Remove in Settings clears the site's storage in the kept profile", async () => {
-      const section = await openGeneralSettings();
-      await section
-        .locator(`[data-website-sign-in="${site}"]`)
-        .getByRole("button", { name: "Remove" })
-        .click();
+      const section = await openSignedInSites();
+      await (await openSite(section, site)).getByRole("button", { name: "Remove" }).click();
       await expect(section.locator(`[data-website-sign-in="${site}"]`)).toHaveCount(0);
       await closeSettings();
       expect(savedSignInFiles()).toEqual([]);
@@ -651,9 +670,7 @@ test("a kept sign-in the site turned away is marked by the crewmate, and the nex
             name: "card-saved-sign-in-before",
             dir: evidence,
           });
-        await savedCardRegion()
-          .getByRole("button", { name: savedSignInLabel(site) })
-          .click();
+        await pressSavedSignIn(site);
         await expect
           .poll(async () => (await detailTitled(second))?.outcome ?? "", { timeout: 60_000 })
           .toContain(MOCK_SAVED_FAILED_REPORT);

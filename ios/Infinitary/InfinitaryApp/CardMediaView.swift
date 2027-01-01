@@ -14,6 +14,10 @@ struct CardMediaView: View {
     /// The shown picture's place, for a caller that keeps the selection itself, as one paging a growing list does: the
     /// viewer then draws that place in the same update as the list and only reports a page through onIndex.
     var selected: Int? = nil
+    /// Takes the shown picture out of where it waits; only the pictures not sent yet offer it, and only they take the
+    /// keyboard: the arrows page, Tab rings Remove from message, Return presses it and Escape closes.
+    var remove: (() -> Void)? = nil
+    @State private var removeRinged = false
     @State private var index = 0
     private var at: Int { selected ?? index }
     @State private var recording: MemoryCardRecording?
@@ -72,12 +76,14 @@ struct CardMediaView: View {
                         // kept row's whole accessibility: neither its count nor its buttons can be found.
                         pager.opacity(0).allowsHitTesting(false).accessibilityRepresentation { Color.clear }
                     }
+                    if let remove { removal(remove) }
                 }
             }.background(PhoneTheme.background)
                 .phoneTitle(title ?? (presentation["type"].text == "demo" ? PhoneMessages.phoneMediaTitleRecording()
                     : (pictures.indices.contains(at) && pictures[at]["src"].text?.hasPrefix(CardDrawing.prefix) == true)
                         ? PhoneMessages.phoneMediaTitleDiagram() : PhoneMessages.phoneMediaTitlePicture()))
                 .toolbar { ToolbarItem(placement: .confirmationAction) { Button(PhoneMessages.phoneCommonDone()) { dismiss() } } }
+                .background { if let remove { keys(remove) } }
         }.onAppear { index = Int(presentation["index"].numeric ?? 0); playGif = presentation["play"].flag }
         .onChange(of: index) { _, now in onIndex?(now) }
             .task { if presentation["type"].text == "demo" { await loadRecording() } }
@@ -85,13 +91,44 @@ struct CardMediaView: View {
     private var pager: some View {
         HStack {
             Button(PhoneMessages.phoneMediaPreviousPicture()) { page(to: at - 1) }.disabled(at == 0)
-            let count = Text(PhoneMessages.phoneMediaPicturePosition(count: max(pictures.count, 2), position: String(at + 1)))
+            // The message writes the total in the phone region's digits, ungrouped, so the place is written alike: in
+            // Egypt's Arabic ٢ من ٣, never 2 من ٣ (INF-14151).
+            let place = (at + 1).formatted(.number.locale(PhoneFormats.locale).grouping(.never))
+            let count = Text(PhoneMessages.phoneMediaPicturePosition(count: max(pictures.count, 2), position: place))
             // Equal-width digits keep the kept row's count as wide as the shown row's, so both wrap alike.
             if selected != nil { count.monospacedDigit() } else { count }
             // INF-7148: the card's own name for the picture's column or section, such as After.
             if let place = pictures[at]["where"].text { Text(place).font(PhoneFont.caption) }
             Button(PhoneMessages.phoneMediaNextPicture()) { page(to: at + 1) }.disabled(at >= pictures.count - 1)
         }.padding()
+    }
+    private func removal(_ remove: @escaping () -> Void) -> some View {
+        Button(role: .destructive, action: remove) {
+            Label(PhoneMessages.uiPictureViewerRemove(), systemImage: "trash").font(PhoneFont.callout)
+                .foregroundStyle(PhoneTheme.danger)
+                .padding(.horizontal, PhoneTheme.space3).frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .overlay {
+            if removeRinged {
+                RoundedRectangle(cornerRadius: PhoneTheme.controlRadius)
+                    .strokeBorder(PhoneTheme.accent, lineWidth: 1.5).allowsHitTesting(false)
+            }
+        }
+        .padding(.bottom, PhoneTheme.space2)
+        .accessibilityIdentifier("remove-from-message")
+    }
+    private func keys(_ remove: @escaping () -> Void) -> some View {
+        PhoneBrowsingKeys(active: true, returnOpens: true, keys: [.left, .right, .next, .open, .stop]) { key in
+            switch key {
+            case .left: if at > 0 { page(to: at - 1) }
+            case .right: if at < pictures.count - 1 { page(to: at + 1) }
+            case .next: removeRinged.toggle()
+            case .open: if removeRinged { remove() }
+            case .stop: dismiss()
+            case .up, .down: break
+            }
+        }.frame(width: 0, height: 0).accessibilityHidden(true)
     }
     private func page(to place: Int) {
         if selected == nil { index = place } else { onIndex?(place) }
@@ -104,9 +141,13 @@ struct CardMediaView: View {
             let (bytes, type) = try await CardAssets(session: session).load(url)
             try Task.checkCancellation()
             guard type == "video/mp4" || type == "image/gif" else { throw PhoneError.invalidReply }
-            if type == "video/mp4" { recording = MemoryCardRecording(bytes: bytes) }
-            else { gif = "data:image/gif;base64,\(bytes.base64EncodedString())" }
-        } catch { if !Task.isCancelled { failure = PhoneMessages.phoneMediaRecordingLoadFailed() } }
+            if type == "video/mp4" {
+                let loaded = MemoryCardRecording(bytes: bytes, onCall: { [call = session.call] in call.on })
+                await loaded.readySound()
+                try Task.checkCancellation()
+                recording = loaded
+            } else { gif = "data:image/gif;base64,\(bytes.base64EncodedString())" }
+        } catch { if !Task.isCancelled { failure = PhoneMessages.phoneMediaRecordingLoadFailed(computer: session.mac.name) } }
     }
 }
 
@@ -314,8 +355,12 @@ private final class FittingWebView: WKWebView {
 
 /// AVFoundation's resource loader is a byte reader, not a URL fetcher. Nothing is written to disk.
 // The delegate is registered exclusively on the main queue below.
-@MainActor private final class MemoryCardRecording: NSObject, @preconcurrency AVAssetResourceLoaderDelegate {
+@MainActor final class MemoryCardRecording: NSObject, @preconcurrency AVAssetResourceLoaderDelegate {
     private let bytes: Data
+    private let onCall: @MainActor () -> Bool
+    private let ready: @MainActor (_ sounding: Bool) async -> Void
+    private let end: @MainActor () -> Void
+    private var watch: NSKeyValueObservation?
     lazy var player: AVPlayer = {
         let asset = AVURLAsset(url: URL(string: "infinitary-recording://local/clip.mp4")!, options: [
             AVURLAssetReferenceRestrictionsKey: AVAssetReferenceRestrictions.forbidAll.rawValue,
@@ -325,7 +370,30 @@ private final class FittingWebView: WKWebView {
         player.allowsExternalPlayback = false
         return player
     }()
-    init(bytes: Data) { self.bytes = bytes }
+    /// `ready` and `end` reach the phone's sound session, which a test keeps count of instead.
+    init(bytes: Data, onCall: @escaping @MainActor () -> Bool,
+         ready: @escaping @MainActor (_ sounding: Bool) async -> Void = CardSound.Output.ready(sounding:),
+         end: @escaping @MainActor () -> Void = CardSound.Output.endSession) {
+        self.bytes = bytes; self.onCall = onCall; self.ready = ready; self.end = end
+    }
+    /// Runs before the player shows, so whatever starts it, its own button included, is heard from the first word with the
+    /// silent switch on. The system player takes the sound as it plays; only its pause, at the end or a close too, is
+    /// watched to let the sound go. A call owns the sound session while it is on, so the recording leaves it as it is.
+    func readySound() async {
+        let sounding = (try? await player.currentItem?.asset.loadTracks(withMediaType: .audio))?.isEmpty == false
+        if sounding {
+            // AVPlayer tells its observers on the main thread.
+            watch = player.observe(\.timeControlStatus) { [weak self] player, _ in
+                MainActor.assumeIsolated {
+                    if let self, player.timeControlStatus == .paused, !self.onCall() { self.end() }
+                }
+            }
+        }
+        guard !onCall() else { return }
+        // Letting the recording's sound go would cut a clip still playing in the card's strip.
+        if sounding { CardSound.shared.stop() }
+        await ready(sounding)
+    }
     func resourceLoader(_ resourceLoader: AVAssetResourceLoader,
                         shouldWaitForLoadingOfRequestedResource request: AVAssetResourceLoadingRequest) -> Bool {
         if let information = request.contentInformationRequest {
@@ -343,9 +411,11 @@ private final class FittingWebView: WKWebView {
     }
 }
 
-private struct CardRecordingPlayer: UIViewControllerRepresentable {
+struct CardRecordingPlayer: UIViewControllerRepresentable {
     let recording: MemoryCardRecording
     let play: Bool
+    /// Keeps the recording, and so its watch on the player, until the close has paused it.
+    func makeCoordinator() -> MemoryCardRecording { recording }
     func makeUIViewController(context: Context) -> AVPlayerViewController {
         let controller = AVPlayerViewController()
         controller.player = recording.player
@@ -355,7 +425,7 @@ private struct CardRecordingPlayer: UIViewControllerRepresentable {
         return controller
     }
     func updateUIViewController(_ controller: AVPlayerViewController, context: Context) {}
-    static func dismantleUIViewController(_ controller: AVPlayerViewController, coordinator: ()) {
+    static func dismantleUIViewController(_ controller: AVPlayerViewController, coordinator: MemoryCardRecording) {
         controller.player?.pause(); controller.player = nil
     }
 }

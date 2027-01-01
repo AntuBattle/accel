@@ -4,8 +4,8 @@
     "iphone": 250276
   },
   "talk-tasks": {
-    "ipad": 155932,
-    "iphone": 216223
+    "ipad": 238491,
+    "iphone": 232892
   },
   "address": {
     "ipad": 47471,
@@ -20,8 +20,8 @@
     "iphone": 71276
   },
   "settings-pages": {
-    "ipad": 120283,
-    "iphone": 112319
+    "ipad": 180114,
+    "iphone": 207058
   },
   "panels": {
     "ipad": 172611,
@@ -32,8 +32,8 @@
     "iphone": 218664
   },
   "talk-compose": {
-    "ipad": 143658,
-    "iphone": 151726
+    "ipad": 469328,
+    "iphone": 307480
   },
   "rest": {
     "ipad": 448129,
@@ -74,7 +74,7 @@
     "iphone": 39889
   },
   "cards-top-bar": {
-    "iphone": 120000
+    "iphone": 285000
   },
   "cards-revised-scroll": {
     "iphone": 200000
@@ -99,6 +99,9 @@
   },
   "cards-run": {
     "iphone": 80941
+  },
+  "cards-copy": {
+    "iphone": 60000
   },
   "sent-rows": {
     "iphone": 240000
@@ -207,7 +210,15 @@
     "iphone": 152970
   },
   "cards-swipe": {
-    "ipad": 165993,
-    "iphone": 205854
+    "ipad": 334316,
+    "iphone": 305681
+  },
+  "call": {
+    "ipad": 123102,
+    "iphone": 122935
+  },
+  "big-home": {
+    "ipad": 195081,
+    "iphone": 195252
   }
 }

@@ -1,37 +1,4 @@
 ---
-source:
-  start:
-    "806201a37b5f0720"
-  "#where-a-task-stands":
-    "c2bcf12b98df140d"
-  "#the-mark-beside-each-task":
-    "ebf508fa38b04a21"
-  "#the-task-board":
-    "484c814e7051b1b0"
-  "#a-tasks-card":
-    "4364e2928c2d27d5"
-  "#a-task-split-into-parts":
-    "7f969e7b0a444851"
-  "#tags":
-    "6bed00f97966b8f6"
-  "#steering-a-crewmate":
-    "1d3f51a22bed8474"
-  "#rigor":
-    "ef3bd6c097ab587b"
-  "#when-a-new-review-runs":
-    "6a247cbcabfa7cff"
-  "#when-a-live-check-cannot-run":
-    "9eacaca65498afce"
-  "#which-model-reviews":
-    "aafa49e9940f1417"
-  "#switch-a-tasks-model":
-    "d0c2bc351801c401"
-  "#asking-before-merging":
-    "253f96cb080d6559"
-  "#a-step-that-waits-on-work":
-    "0b054ac81962355a"
-  "#closing-a-task":
-    "7c8ffc068dacebfc"
 title: Tarefas e tripulantes
 description: O que é uma tarefa, como ela vai do backlog até concluída, onde acompanhá-la e como orientar o tripulante que a faz.
 ---
@@ -46,8 +13,6 @@ As evidências e outros arquivos de trabalho de um tripulante ficam uma semana d
 Tarefas, à direita da janela, lista suas tarefas conforme onde cada uma está:
 
 - **Aguardando você**: um cartão da tarefa precisa da sua decisão.
-- **Aguardando outro trabalho**: uma etapa sua que não pode começar até que outras tarefas terminem.
-  Ela passa para **Aguardando você** quando o cartão dela aparece.
 - **Trabalhando**: um tripulante está nela agora.
   Uma tarefa que só outra pessoa pode mover, como os mantenedores de outro projeto, aparece por último em **aguardando outras pessoas**, e uma que você adiou até dizer aparece em **adiado por você**; nenhuma conta como trabalhando.
   Uma tarefa que você adiou sai de **adiado por você** assim que volta a trabalhar por conta própria.
@@ -59,9 +24,22 @@ Tarefas, à direita da janela, lista suas tarefas conforme onde cada uma está:
 
 Uma linha pode trazer uma palavra depois do título, como “bloqueada”, “retida”, “verificações” ou “não iniciou”.
 Uma tarefa que não iniciou oferece **Tentar de novo**.
+A linha dela diz o porquê.
+Se o computador onde ela roda não tinha assinatura com folga, ela inicia de novo sozinha quando uma assinatura lá tiver folga.
+Uma tarefa que você pediu para esperar atrás de outra volta ao seu imediato, que pergunta a você sobre ela, quando essa outra fecha.
 
 Clique em uma linha para abrir a tarefa.
 Se um cartão dela estiver esperando por você, esse cartão aparece primeiro.
+
+### Encontrar trabalhos anteriores {#find-earlier-work}
+
+Pressione **Buscar tarefas** no topo de Tarefas e digite uma chave ou algumas palavras.
+Os grupos passam a mostrar só as tarefas cuja chave ou título contém o que você digitou.
+Em **anteriores**, você também encontra trabalhos concluídos e abandonados por palavras em qualquer parte do registro: o objetivo, um relatório, um cartão, suas respostas, suas mensagens e as respostas nos cartões.
+Uma linha abaixo do título diz onde as palavras estavam, como “Em um relatório”, com as palavras ao redor.
+A busca encontra palavras, não significados, então “login” não encontra “entrada”.
+Coloque palavras entre aspas retas ("") para encontrá-las lado a lado.
+**Buscar tarefas** no seu celular encontra os mesmos trabalhos.
 
 ### A marca ao lado de cada tarefa {#the-mark-beside-each-task}
 
@@ -110,13 +88,15 @@ Para ler em palavras o status de uma tarefa e o motivo dele, deixe o ponteiro so
 ## O quadro de tarefas {#the-task-board}
 
 Para uma visão mais completa, pressione **Abrir o quadro de tarefas** no topo de Tarefas.
-O quadro mostra Aguardando você no alto e depois quatro colunas: Backlog, Na fila, Trabalhando e Aguardando outro trabalho.
+O quadro mostra Aguardando você no alto e depois três colunas: Backlog, Na fila e Trabalhando.
 
-<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="O quadro de tarefas: duas tarefas aguardando você no alto e depois as colunas Backlog, Na fila, Trabalhando e Aguardando outro trabalho." width="1118" height="629" />
-<img class="picture-light" src="/pictures/task-board-light.webp" alt="O quadro de tarefas: duas tarefas aguardando você no alto e depois as colunas Backlog, Na fila, Trabalhando e Aguardando outro trabalho." width="1118" height="629" />
+<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="O quadro de tarefas: uma fileira com as etiquetas do projeto, uma tarefa aguardando você no alto e depois as colunas Backlog, Na fila e Trabalhando." width="876" height="493" />
+<img class="picture-light" src="/pictures/task-board-light.webp" alt="O quadro de tarefas: uma fileira com as etiquetas do projeto, uma tarefa aguardando você no alto e depois as colunas Backlog, Na fila e Trabalhando." width="876" height="493" />
 
 As visualizações dele também listam o backlog inteiro, Concluídas · 7 d e o trabalho abandonado nesta semana.
-Digite uma chave ou um título em **Buscar uma tarefa** para filtrar todas as faixas, inclusive trabalhos concluídos mais antigos.
+**Seus pedidos** lista cada mensagem sua que iniciou trabalho no quadro, a mais recente primeiro, com as tarefas que ela iniciou.
+Uma tarefa mesclada diz se o seu app já a tem, e as tarefas concluídas ficam recolhidas em uma linha que você pode abrir.
+Digite palavras em **Buscar uma tarefa** para filtrar todas as faixas por chave ou título; **Resultados anteriores** lista trabalhos concluídos mais antigos que contêm as palavras em qualquer parte do registro.
 Quando seu projeto tem etiquetas, o quadro mostra uma fileira com elas, e pressionar uma delas deixa no quadro só as tarefas que a levam; veja [Etiquetas](#tags).
 
 Para mover uma tarefa, arraste o bloco dela para outra coluna ou use o menu ⋯ dela:
@@ -141,7 +121,7 @@ Abra uma tarefa para ver o cartão dela.
 Embaixo do título fica uma fileira de abas:
 
 - **Info**: o que você pediu, onde ela está, as etiquetas dela e como ela é entregue.
-- **Linha do tempo**: para onde foi o tempo da tarefa, de quando ela foi criada até quando foi fechada, ou até agora. Cada faixa - Trabalhando, Verificações, Revisão, Aguardando você, Esperando na fila, Mesclagem e Nada registrado - mostra seus trechos em um mesmo relógio e seu total. As faixas podem se sobrepor, então os totais podem somar mais que o todo. Passe de uma faixa para outra com as setas para cima e para baixo para ouvir o total de cada uma e ver seus trechos. Quando uma tarefa é fechada, o app guarda o tempo total dela e o total de cada faixa, então você pode perguntar ao imediato para onde foi o tempo das tarefas de uma semana, ou mostrá-lo em um painel seu.
+- **Linha do tempo**: para onde foi o tempo da tarefa, de quando ela foi criada até quando foi fechada, ou até agora. Cada faixa - Trabalhando, Verificações, Revisão, Aguardando você, Aguardando outro trabalho, Aguardando Iniciar, Esperando na fila, Mesclagem e Nada registrado - mostra seus trechos em um mesmo relógio e seu total. As esperas antes do início dizem por que a tarefa ainda não tinha começado: precisava antes de outro trabalho, ninguém tinha pedido o início dela ou ela esperava a vez na fila. As faixas podem se sobrepor, então os totais podem somar mais que o todo. Passe de uma faixa para outra com as setas para cima e para baixo para ouvir o total de cada uma e ver seus trechos. Quando uma tarefa é fechada, o app guarda o tempo total dela e o total de cada faixa, então você pode perguntar ao imediato para onde foi o tempo das tarefas de uma semana, ou mostrá-lo em um painel seu.
 - **Cartões**: os cartões que a tarefa mostrou a você, com a quantidade.
 - **Arquivos**: cada arquivo, imagem, gravação e clipe de som dos cartões da tarefa, cada um uma vez, com a quantidade. Salve ou abra os arquivos, salve todos de uma vez e abra as imagens e gravações no visualizador de imagens. Um arquivo que é um PDF, uma gravação, uma imagem ou um som tem **Ver**, que o abre no visualizador do próprio app.
 - **Atividade**: cada linha que a tarefa escreveu, em ordem.
@@ -215,6 +195,11 @@ Cada projeto tem o próprio Cuidado, em Ajustes → Projetos.
 Para uma tarefa só, diga quanto cuidado ter quando pedir, como “tenha cuidado com esta”.
 Em um cartão de mesclagem, **Revisar com cuidado** eleva essa tarefa para Cuidadoso.
 
+Uma [diretriz permanente](/pt-br/knowledge/) pode definir o Cuidado a partir do desenho de risco de um cartão de mesclagem, como “uma mudança avaliada como alta em Sensibilidade recebe uma revisão cuidadosa” ou “uma mudança avaliada como baixa em tudo pode rodar no Padrão”.
+O tripulante confere as próprias avaliações com suas diretrizes antes de publicar, e seu imediato muda o Cuidado dessa tarefa, citando a diretriz.
+Uma diretriz que baixa o Cuidado nunca o baixa numa tarefa em que você mesmo pediu esse Cuidado ou em que outra diretriz o definiu.
+Uma avaliação que o tripulante deixou de fora nunca conta como baixa, e sem uma diretriz assim o desenho não muda nada.
+
 ### Quando acontece uma nova revisão {#when-a-new-review-runs}
 
 No Cuidadoso, a revisão independente e a prova cobrem a versão que leram.
@@ -229,6 +214,13 @@ Um reparo que altera o trabalho aprovado encerra a aprovação da mesclagem; as 
 Cada passo entre a revisão e o tripulante aparece na **Atividade** da tarefa como uma linha, como "A rodada de revisão 2 em 7551832 encontrou 8 pontos a corrigir; o app os enviou ao tripulante.", e as palavras enviadas ao tripulante ficam na aba **Tripulante**.
 Uma linha de uma rodada de revisão também diz o tamanho da mudança naquela versão, como "A mudança em 7551832 soma +4.621 −0 linhas.", contando à parte os arquivos que o projeto marca como gerados, para você ver uma mudança crescer de uma rodada para a outra.
 Quando uma mudança cresce muito além do plano aprovado ao longo das rodadas de revisão, o revisor, ou o tripulante quando não há revisão aberta, para de acrescentar ao mesmo desenho e pergunta a você em um cartão: um passo menor que já funcione, um desenho mais simples que mantenha cada garantia, ou seguir como está. Sua resposta vale até a mudança ultrapassar o que você aceitou.
+
+### Quando uma verificação ao vivo precisa do seu sim {#when-a-live-check-needs-your-yes}
+
+Quando verificações da prova usam suas contas, planos ou dispositivos, o tripulante pede o seu sim em um só cartão, com uma linha por verificação: o que ela faz, o que usa e quanto custa uma execução.
+Todas as linhas vêm marcadas, então um clique aprova todas; desmarque as que você recusar.
+Seu sim cobre as execuções posteriores das verificações que você deixou marcadas, e qualquer outra pergunta a você em um novo cartão.
+O cartão também nomeia uma verificação planejada que ainda precisa do seu sim e não está nele.
 
 ### Quando uma verificação ao vivo não pode rodar {#when-a-live-check-cannot-run}
 
@@ -258,7 +250,7 @@ Uma tarefa que já começou pode trocar para outro modelo e continuar de onde es
 Ela mantém a chave, a branch, a cópia de trabalho, o registro e o pull request; só muda o modelo que faz o trabalho.
 
 Na aba **Info** da tarefa, toque no valor de **Modelo**, ou execute **Trocar o modelo da tarefa** na busca de comandos.
-O menu lista os quatro níveis de Dificuldade, Premium, Difícil, Normal e Simples.
+O menu lista os quatro níveis de Dificuldade, Sob demanda, Difícil, Normal e Simples.
 Cada nível abre uma lista ao lado:
 
 - **Auto** nomeia o modelo que o app escolheria agora naquele nível; escolha-o para deixar o app escolher.
@@ -281,12 +273,26 @@ Cada passo ganha uma linha na **Atividade** da tarefa.
 Trocar não é o mesmo que pedir um resultado melhor.
 Uma nova tentativa em um modelo mais forte começa uma tarefa nova que continua o trabalho, com a própria chave; uma troca mantém a mesma tarefa.
 
+## Mudar o raciocínio de uma tarefa {#change-a-tasks-reasoning}
+
+Uma tarefa que já começou pode trabalhar em outro nível de raciocínio, como **Baixo** ou **Muito alto**, e continuar na mesma conversa, no mesmo modelo.
+Peça ao seu imediato, por exemplo "Dê raciocínio alto para WEB-12".
+
+Um tripulante no meio de um turno termina o turno primeiro: o registro da tarefa diz "O raciocínio vai mudar para" o novo nível "quando este turno terminar", e o tripulante trabalha no nível atual até lá.
+Enquanto ela espera:
+
+- **Mudar agora** interrompe o turno, e o tripulante continua o trabalho no novo nível.
+- **Manter**, seguido do nível atual, continua nele.
+
+A mudança é mantida se você sair do app, e cada passo ganha uma linha na **Atividade** da tarefa.
+
 ## Perguntar antes de mesclar {#asking-before-merging}
 
 Cada projeto pergunta antes de mesclar ou mescla por conta própria.
 O interruptor **Perguntar antes de mesclar** em Ajustes → Projetos define isso.
 Quando ele está ligado, o trabalho terminado espera o seu cartão de mesclagem.
 Quando está desligado, o trabalho que passa nas verificações pode ser mesclado sem perguntar a você, e você recebe depois um cartão com a história dele.
+Desligue **Mostrar uma nota quando o trabalho é mesclado por conta própria**, logo abaixo, e esse cartão não chega.
 Para mudar isso em uma tarefa só, diga ao seu imediato.
 
 ## Um passo que espera o trabalho {#a-step-that-waits-on-work}
@@ -306,7 +312,9 @@ O Infinitary não adiciona a uma mudança mesclada palavras que fechem uma issue
 A maioria das tarefas se fecha sozinha:
 
 - Mesclar a mudança dela fecha a tarefa.
-- **Descartar** no cartão de mesclagem dela abandona o trabalho.
+- **Descartar** no cartão de mesclagem dela pede confirmação antes de encerrar a tarefa sem mesclar as alterações.
+  Seu trabalho fica salvo.
+  Para recuperar o trabalho salvo, abra o registro da tarefa e escolha **Iniciar de novo**. Uma nova tarefa continua a partir da versão salva.
 - **Concluído** em uma nota que responde à sua pergunta fecha a tarefa como respondida.
 
 Você também pode fechar uma pelo cartão dela:

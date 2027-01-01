@@ -48,6 +48,13 @@ const PATHSPECS = [
   // The panel frame's script is code in a string, its text pinned by the frame's policy.
   ":!src/shared/plugins/frameScript.ts",
   ":!src/core/policy/policySamples.test.ts",
+  ":!src/core/policy/policyReadHold.bounded.test.ts",
+  // They read the iPhone app's own log, under Infinitary's name.
+  ":!tests/helpers/phoneStacks.ts",
+  ":!tests/helpers/phoneWebStacks.ts",
+  ":!tests/helpers/phoneGuestLaunches.ts",
+  ":!tests/helpers/phoneKeyboard.ts",
+  ":!tests/helpers/phoneWebContent.ts",
 ];
 
 const TEXT_KINDS = new Set([
@@ -108,6 +115,9 @@ const COMMAND_PATHSPECS = [
   ":!scripts/old-names.ts",
   // Upstream's record of its own rename, whose old-name rules quote it.
   ":!docs/infinitary-rename.md",
+  // Frozen records: a study's hashed history, and the reading of recorded command lines by scripts/.
+  ":!tests/fixtures/merge/**",
+  ":!tests/claude-code-compare-readings.test.ts",
 ];
 
 const LAUNCHERS = "resources/axi-bin/";

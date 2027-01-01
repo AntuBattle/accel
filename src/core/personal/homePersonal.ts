@@ -3,6 +3,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { knownPanels } from "@shared/panelArrangement";
 import type { PersonalSnapshot } from "@shared/personal/manifest";
+import { isProjectPanelSliceOf } from "@shared/projectPanels";
 import type { CoreEventSink } from "../events";
 import { protectedPlaces } from "../files/fileReach";
 import type { HostCapabilities } from "../host";
@@ -19,15 +20,19 @@ import { PanelStops } from "../panels/panelStops";
 import type { AppPaths } from "../paths";
 import type { PluginRecords } from "../plugins/pluginRecords";
 import type { ShellPreferencesService } from "../preferences/shellPreferences";
+import type { ProjectPanels } from "../projectFiles/projectPanels";
+import type { ProjectRunbooks } from "../projectFiles/projectRunbooks";
 import type { Runbooks } from "../runbooks/runbooks";
 import type { SqlService } from "../sql/sqlService";
 import type { AppDatabase } from "../storage/db";
+import type { SettingsStore } from "../storage/settingsStore";
 import type { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
-import { agreedGrant } from "./framedPanels";
+import { agreedGrant, type RunbookPanelEntry } from "./framedPanels";
 import { carryPanelInstructions } from "./panelInstructions";
 import { PanelKeptFiles } from "./panelKeptFiles";
 import { PanelMountsHolder } from "./panelMounts";
+import { PanelPresses } from "./panelPresses";
 import { PanelReadFailures } from "./panelReadFailures";
 import { PersonalExtensions } from "./personalExtensions";
 import type { PersonalStore } from "./personalStore";
@@ -54,8 +59,25 @@ export type HomePersonal = {
   attachFirstmate: (tell: (wake: TypedWake) => void) => void;
 };
 
+/** The home's one writer of the files its panels keep, which the panels and the clean-up of words from outside share. */
+export function homePanelFiles(
+  host: Pick<HostCapabilities, "setAsideProcess">,
+  paths: Pick<AppPaths, "panelFilesDir" | "userData">,
+): PanelKeptFiles {
+  return new PanelKeptFiles({
+    root: paths.panelFilesDir,
+    // Keeping a file for the viewer must not bypass the files command’s closed places.
+    protectedPlaces: protectedPlaces({
+      userData: paths.userData,
+      home: hostEnv().HOME ?? homedir(),
+    }),
+    // This process holds the app's databases: a file is copied in a process of its own.
+    ...(host.setAsideProcess ? { setAsideProcess: host.setAsideProcess } : {}),
+  });
+}
+
 export async function startHomePersonal(options: {
-  host: Pick<HostCapabilities, "capture" | "panelProcess" | "setAsideProcess">;
+  host: Pick<HostCapabilities, "capture" | "panelProcess">;
   paths: Pick<
     AppPaths,
     | "personalWorkspaceDir"
@@ -64,12 +86,13 @@ export async function startHomePersonal(options: {
     | "crewmatesDir"
     | "pluginsDir"
     | "installedCacheDir"
-    | "panelFilesDir"
-    | "userData"
   >;
   db: AppDatabase;
+  /** Where the panels the captain has pressed in are kept (`PanelPresses`). */
+  settings: Pick<SettingsStore, "getPressedPanels" | "setPressedPanels">;
   /** The installed plugins' and panels' saved data. */
   store: PersonalStore;
+  keptFiles: PanelKeptFiles;
   repos: Pick<RepoRegistry, "ensurePersonal" | "personal">;
   knowledge: Pick<KnowledgeService, "directions">;
   /** The tree the Firstmate reads itself from, which seeds the workspace's skills. */
@@ -77,16 +100,22 @@ export async function startHomePersonal(options: {
   /** The host-owned switch (Step 5), as this launch read it. */
   enabled: boolean;
   tasks: Pick<TaskService, "get" | "onChange">;
-  preferences: Pick<ShellPreferencesService, "reconcile" | "subscribe">;
+  preferences: Pick<
+    ShellPreferencesService,
+    "reconcile" | "subscribe" | "setPanelProjects" | "clearPanel" | "get"
+  >;
   sql: Pick<SqlService, "query">;
-  integrations: Pick<IntegrationsService, "forPanel">;
+  integrations: Pick<IntegrationsService, "forPanel" | "tieSavedPanels">;
   panelAsks: PanelAsks;
   /** The crew, built after the panels and read only once the captain asks again. */
   crew: () => Pick<CrewSupervisor, "cards" | "integrationAsks">;
   /** Its panels serve as the home's policy allows where each was added from (`allowedInstallSources`). */
   pluginRecords: Pick<PluginRecords, "servedPanels" | "blockedPanels" | "get">;
   /** The runbooks, whose panels show while each is on (docs/runbooks.md, "Panels"). */
-  runbooks: Pick<Runbooks, "panels" | "subscribe">;
+  runbooks: Pick<Runbooks, "panels" | "subscribe" | "projectsAllowed">;
+  /** The panels a project's own folder brings, alone or listed by its runbooks (docs/project-files.md, "Panels"). */
+  projectPanels?: Pick<ProjectPanels, "serving" | "subscribe" | "bindHome">;
+  projectRunbooks?: Pick<ProjectRunbooks, "panelEntries" | "subscribe" | "bindPlace">;
   /** The app's clock and tick period, which sets how long a panel's reads fail before they show. */
   clock: Pick<Ticker, "now" | "periodMs">;
   emit: CoreEventSink;
@@ -138,17 +167,7 @@ export async function startHomePersonal(options: {
     ...(host.capture ? { capture: host.capture } : {}),
     captureDirFor: (taskId) => join(paths.crewmatesDir, taskId, "captures"),
     mounts: panelMounts,
-    // The files the captain's own panels keep to show in the app's viewer,
-    // never the app's own sign-ins or keys (docs/personal-panels.md, "Files a panel shows").
-    keptFiles: new PanelKeptFiles({
-      root: paths.panelFilesDir,
-      protectedPlaces: protectedPlaces({
-        userData: paths.userData,
-        home: hostEnv().HOME ?? homedir(),
-      }),
-      // This process holds the app's databases: a file is copied in a process of its own.
-      ...(host.setAsideProcess ? { setAsideProcess: host.setAsideProcess } : {}),
-    }),
+    keptFiles: options.keptFiles,
     sql: (request) => options.sql.query(request),
     // The one owner of every panel's background work (INF-2205 piece B):
     // each permitted module in a process of its own, watched from outside,
@@ -157,6 +176,7 @@ export async function startHomePersonal(options: {
       ...(host.panelProcess ? { spawner: host.panelProcess } : {}),
       stops: new PanelStops(options.db),
     }),
+    presses: new PanelPresses(options.settings),
     askUpdate: (ask) => {
       const repoId = repos.personal()?.id;
       tellFirstmate({
@@ -198,6 +218,7 @@ export async function startHomePersonal(options: {
     // Every panel reaches outside your projects through the integrations,
     // the same way every other caller does (docs/integrations.md, "Panels").
     integrations: (panel) => options.integrations.forPanel(panel),
+    savedPanels: (panels) => options.integrations.tieSavedPanels(panels),
     panelAsks: {
       of: (panel) => panelAsks.of(panel),
       subscribe: (listener) => panelAsks.subscribe(listener),
@@ -227,21 +248,42 @@ export async function startHomePersonal(options: {
       // The third root (docs/runbooks.md, "Panels"): a runbook in your
       // workspace is served what its panels ask, and an added one what you
       // agreed to on its add card.
-      runbooks: () =>
-        runbooks.panels().map((panel) => ({
-          id: panel.id,
-          slice: panel.slice,
-          dir: panel.dir,
-          runbook: { id: panel.runbook.id, name: panel.runbook.name },
-          grants:
-            panel.runbook.source === "personal"
-              ? "own"
-              : agreedGrant(pluginRecords.get(panel.runbook.id)?.panels, panel.folder),
-        })),
+      runbooks: (): RunbookPanelEntry[] => [
+        ...runbooks.panels().map(
+          (panel): RunbookPanelEntry => ({
+            id: panel.id,
+            slice: panel.slice,
+            dir: panel.dir,
+            runbook: { id: panel.runbook.id, name: panel.runbook.name },
+            grants:
+              panel.runbook.source === "personal"
+                ? "own"
+                : agreedGrant(pluginRecords.get(panel.runbook.id)?.panels, panel.folder),
+          }),
+        ),
+        // Then the panels a project's own folder brings, each only within what you agreed to.
+        ...(options.projectPanels?.serving(runbooks.projectsAllowed()) ?? []),
+        ...(options.projectRunbooks?.panelEntries(runbooks.projectsAllowed()) ?? []),
+      ],
     },
   });
   // A switch, a copy, an add or a removal can change which runbook panels show.
   runbooks.subscribe(() => void personal.refresh());
+  options.projectPanels?.subscribe(() => void personal.refresh());
+  // A project's panel is set to its own project on its first turn-on; a removed repository's leave with their data.
+  const place = (shownId: string, projectId: string) =>
+    void preferences.setPanelProjects(shownId, [projectId]);
+  const clearData = async (repoId: string, shownIds: string[]) => {
+    await personal.refresh();
+    await personal.clearSlices((slice) => isProjectPanelSliceOf(slice, repoId));
+    for (const id of shownIds) preferences.clearPanel(id);
+  };
+  options.projectRunbooks?.bindPlace(place, clearData);
+  options.projectPanels?.bindHome({
+    place,
+    panelsOn: () => preferences.get().panels.enabled,
+    clearData,
+  });
   // The app's own panels have their places even when no snapshot was pushed
   // (the captain's panels off at launch).
   preferences.reconcile(knownPanels(personal.snapshot()));
@@ -282,7 +324,7 @@ export async function startHomePersonal(options: {
     wrote: (taskId, path) => personal.wrote(taskId, path),
     lint: (input) => personal.lint(input.id),
     place: (input) => personal.place(input.taskId, input.id),
-    capture: (input) => personal.capture(input.id, input.taskId),
+    capture: (input, signal) => personal.capture(input.id, input.taskId, signal),
   };
   return {
     personal,

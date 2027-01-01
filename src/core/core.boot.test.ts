@@ -1,7 +1,7 @@
-import { X509Certificate } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { randomUUID, X509Certificate } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import type { IncomingMessage } from "node:http";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { CONNECTION_PORT } from "@shared/connection";
 import { parsePairingLink } from "@shared/devices";
 import { currentLanguage, setCurrentLanguage } from "@shared/i18n/current";
@@ -16,9 +16,18 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { MOCK_PROVIDER_ID, mockModelsJson } from "../../tests/e2e/mockModels";
 import { fakeHost, listening, quotaFixture, waitFor } from "../../tests/helpers/bootedCore";
 import { recordNewerMigration } from "../../tests/helpers/database";
+import {
+  lacks,
+  leaveAsBefore,
+  relinkCopy,
+  serviceCopy,
+  setCloneAside,
+  WORK,
+} from "../../tests/helpers/handedOverCopy";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { PrivateSites } from "./browser/privateSites";
 import { WebSignIns } from "./browser/webSignIns";
+import { SYSTEM_DNS_SD } from "./devices/dnsSd";
 import { createKeyIdentity } from "./devices/identity";
 import { RemoteLoginRefusedError } from "./devices/remoteLogin";
 import { JOINING_FILE, JOINING_STEPS_FILE, JoinHeldError } from "./homeMove/joinHere";
@@ -26,6 +35,7 @@ import { absentKeychain, type HostCapabilities, type HostTaskBrowser } from "./h
 import { type Core, startCore } from "./index";
 import { KnowledgeService } from "./knowledge/knowledgeService";
 import { cutOffOnce } from "./orchestrator/outageWakes";
+import { PurgedFolderHolds } from "./orchestrator/purgedFolders";
 import { appPathsFor, PERSONAL_WORKSPACE_NAME } from "./paths";
 import { createAppTools } from "./pi/appTools";
 import { EMIT_CARD_TOOL } from "./pi/cardTool";
@@ -49,6 +59,15 @@ import { WorkspaceService } from "./workspace/workspaceService";
 vi.mock("./utilityQos", async (importOriginal) =>
   (await import("../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
+
+// A packaged core reads no stand-in (src/core/standIns.ts), so with a link open
+// it announces itself with macOS's own dns-sd on the network of the computer
+// running the tests; here that program is a stand-in of this file's own
+// (tests/helpers/dnsSdStandIn.ts).
+vi.mock("./devices/dnsSd", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./devices/dnsSd")>()),
+  SYSTEM_DNS_SD: (await import("../../tests/helpers/dnsSdStandIn")).standInDnsSd([]),
+}));
 
 /**
  * What the whole core does at boot, by build and by what an earlier run
@@ -145,6 +164,18 @@ describe("the dev-only local orchestrator (roadmap 1.7)", () => {
         if (state === "failed") await expect(earlier).rejects.toThrow("configured reader failed");
         else expect((await earlier).map((task) => task.id)).toEqual(["archived-audit"]);
         expect(windowSearch).toHaveBeenCalledTimes(state === "absent" ? 0 : 1);
+        // So does the first mate's card search (`open_work` search).
+        const shown = booted.services.supervisor.cards.addFirstmateCard({
+          id: "audit-export",
+          title: "Send the audit export?",
+          body: "<p>The export is drafted.</p>",
+          actions: [{ id: "send", label: "Send it", default: true }],
+        } as never);
+        const cardSearch = vi.spyOn(booted.services.recordReader, "cards");
+        const cards = booted.services.supervisor.cards.search(["AUDIT"], 20);
+        if (state === "failed") await expect(cards).rejects.toThrow("configured reader failed");
+        else expect((await cards).map((card) => card.id)).toEqual([shown]);
+        expect(cardSearch).toHaveBeenCalledTimes(state === "absent" ? 0 : 1);
         seedTask(tasks, {
           id: "ranking",
           title: "Audit the next session",
@@ -315,7 +346,7 @@ describe("the dev-only local orchestrator (roadmap 1.7)", () => {
       expect(Object.hasOwn(emitCard.parameters.properties, "browser_button")).toBe(hasBrowser);
       // So does its request that the captain take the browser over.
       expect(Object.hasOwn(emitCard.parameters.properties, "browser_handoff")).toBe(hasBrowser);
-      booted.dispose();
+      await booted.dispose();
       core = undefined;
       await catalogRefreshesSettled();
     }
@@ -343,11 +374,24 @@ describe("the dev-only local orchestrator (roadmap 1.7)", () => {
       // another computer; an installed release sends the Firstmate published
       // for that computer's system (docs/devices.md, "Firstmate for another
       // system"). A command adds only a computer that runs work.
-      if (packaged)
+      if (packaged) {
         await expect(
           booted.dispatch("inf:devices:invite", [{ kind: "mac", command: "another-mac" }]),
         ).resolves.toMatchObject({ kind: "mac", command: { for: "another-mac" } });
-      else
+        // INF-14705: this link's announcement ran the stand-in, never macOS's own dns-sd.
+        // Only a Mac's packaged core picks that program, so this file is on the Mac lane's
+        // list (scripts/mac-unit-tests.ts).
+        if (process.platform === "darwin") {
+          const args = join(dirname(SYSTEM_DNS_SD), "args");
+          await vi.waitFor(
+            () =>
+              expect(existsSync(args) ? readFileSync(args, "utf8") : "").toMatch(
+                new RegExp(`^-R .+ _infinitary\\._tcp local\\. ${CONNECTION_PORT}$`, "m"),
+              ),
+            { timeout: 10_000, interval: 50 },
+          );
+        }
+      } else
         await expect(
           booted.dispatch("inf:devices:invite", [{ kind: "mac", command: "another-mac" }]),
         ).rejects.toThrow("cannot send itself to another computer");
@@ -398,13 +442,14 @@ describe("the dev-only local orchestrator (roadmap 1.7)", () => {
       ).rejects.toThrow("No computer that runs work has that id");
       // A crewmate's conversation on a computer that runs work: every work
       // request is read, here refused only for its malformed request. The Web
-      // search list's and Image generation's asks carry nothing beyond the
+      // search, Image generation and Video generation lists' asks carry nothing beyond the
       // task and its call, so they read whole and are refused for the task
       // that is not on that computer.
       const device = { kind: "device" as const, deviceId: "mini" };
       const nothingToRead = new Set<string>([
         "inf:work:web-search-choice",
         "inf:work:image-choice",
+        "inf:work:video-choice",
       ]);
       for (const channel of WORK_INVOKE_CHANNELS)
         await expect(
@@ -595,7 +640,7 @@ describe("the dev-only local orchestrator (roadmap 1.7)", () => {
       expect(await booted.dispatch("inf:devices:list", [])).toEqual([
         expect.objectContaining({ id: held.grant.deviceId, heldOnLocalNetwork: true }),
       ]);
-      booted.dispose();
+      await booted.dispose();
       core = undefined;
       await catalogRefreshesSettled();
     }
@@ -718,7 +763,7 @@ describe("safe mode takes back the panels the captain added", () => {
   let quotaDir: string;
 
   afterEach(async () => {
-    core?.dispose();
+    await core?.dispose();
     core = undefined;
     await catalogRefreshesSettled();
     rmSync(userDataDir, { recursive: true, force: true });
@@ -780,6 +825,44 @@ describe("safe mode takes back the panels the captain added", () => {
   });
 });
 
+// The captain, ending the alpha gate on the desktop call: "make a change to make
+// it available in every build".
+describe("calls, offered by every build", () => {
+  let core: Core | undefined;
+  let userDataDir: string;
+
+  afterEach(async () => {
+    await core?.dispose();
+    core = undefined;
+    await catalogRefreshesSettled();
+    rmSync(userDataDir, { recursive: true, force: true });
+    delete process.env.INFINITARY_QUOTA_FIXTURE_DIR;
+  });
+
+  it.each(["0.2.0", "0.2.0-alpha.1"])(
+    "an installed %s offers calls, to the window and in the keys its first mate reads",
+    async (version) => {
+      userDataDir = scratchDir("infinitary-core-calls-");
+      quotaFixture("infinitary-core-calls-quota-");
+      process.env.PI_OFFLINE = "1";
+      const { host } = fakeHost(userDataDir, true);
+      core = await startCore({ ...host, app: { ...host.app, version } });
+      expect(await core.dispatch("inf:call:shown", [])).toEqual({ shown: true });
+      const state = createAppTools({
+        dispatch: core.dispatch,
+        actor: () => ({ kind: "firstmate", wake: "captain" }),
+        platform: "darwin",
+      }).find((tool) => tool.name === "app_state");
+      const keys = JSON.parse((await state?.run({ read: "keyboard.keys" }))?.text ?? "").value;
+      const ids = keys.commands.map((command: { id: string }) => command.id);
+      expect(ids).toContain("firstmate.reply");
+      expect(ids).toContain("call.toggle");
+      expect(ids).toContain("call.mute");
+    },
+    60_000,
+  );
+});
+
 /**
  * The knowledge browser's reads at the protocol (docs/knowledge.md, "The
  * browser"): installed stable and alpha builds answer them, scoped and
@@ -801,7 +884,7 @@ describe("the knowledge browser's reads, gated at the protocol", () => {
   }
 
   afterEach(async () => {
-    core?.dispose();
+    await core?.dispose();
     core = undefined;
     await catalogRefreshesSettled();
     rmSync(userDataDir, { recursive: true, force: true });
@@ -1281,6 +1364,51 @@ describe("a run from source on the person's own data", () => {
   }, 60_000);
 });
 
+/**
+ * The ask (INF-15353): a purged task's folder that a session still closing
+ * when the app quit wrote into, after the purge's removal, goes at the next
+ * start. What the record keeps of it is the purge's hold (`PurgedFolderHolds`).
+ */
+describe("a purged task's folder a quit left", () => {
+  let core: Core | undefined;
+  let userDataDir: string;
+
+  afterEach(async () => {
+    await core?.dispose();
+    core = undefined;
+    await catalogRefreshesSettled();
+    rmSync(userDataDir, { recursive: true, force: true });
+  });
+
+  it("goes at the next start, and a folder the purge did not hold stays", async () => {
+    userDataDir = scratchDir("infinitary-core-purged-folder-");
+    process.env.PI_OFFLINE = "1";
+    const paths = appPathsFor(userDataDir);
+    const sessionRecord = (taskId: string, words: string) => {
+      const sessions = join(paths.crewmatesDir, taskId, "sessions");
+      mkdirSync(sessions, { recursive: true });
+      writeFileSync(
+        join(sessions, "11111111-2222-4333-8444-555555555555.jsonl"),
+        `${JSON.stringify({ type: "assistant", uuid: `${taskId}-c`, message: { content: words } })}\n`,
+      );
+      return join(paths.crewmatesDir, taskId);
+    };
+    // The session's last copy, written after the purge removed its task.
+    const purged = sessionRecord("3f9a1c2e", "Counting");
+    // No task's record names it either, but no purge held it.
+    const unheld = sessionRecord("7b2d4e6f", "On it.");
+    const db = openDatabase(userDataDir);
+    new PurgedFolderHolds(new SettingsStore(db)).hold(["3f9a1c2e"]);
+    db.close();
+
+    core = await startCore(fakeHost(userDataDir).host);
+    const settings = core.services.settings;
+    await waitFor(() => settings.getPurgedTaskFolders().length === 0);
+    expect(existsSync(purged)).toBe(false);
+    expect(existsSync(unheld)).toBe(true);
+  }, 60_000);
+});
+
 describe("unsupported saved work stops before services start", () => {
   it("leaves accounts, conversations and launch state untouched", async () => {
     const userData = scratchDir("fm-core-refusal-");
@@ -1328,6 +1456,27 @@ describe("a join of the work beside the first mate held part way", () => {
     ).rejects.toBeInstanceOf(JoinHeldError);
     expect(existsSync(join(userData, "firstmate.db"))).toBe(false);
     expect(readFileSync(join(userData, JOINING_STEPS_FILE), "utf8")).toBe(steps);
+  });
+});
+
+// INF-14072: a computer whose work an earlier version handed over to its first mate keeps the
+// project folders that version left short, so the start after the update repairs them.
+describe("a project folder an earlier hand-over left short", () => {
+  it("holds what its working copy names after the next start", async () => {
+    const userData = realpathSync(scratchDir("fm-core-hand-over-"));
+    const { project, copy } = await serviceCopy(userData, 2);
+    await WORK.rebase(copy, "Hello");
+    expect(await relinkCopy(userData)).toBe("linked");
+    await leaveAsBefore(copy, project);
+    setCloneAside(userData);
+    expect(await lacks(project)).not.toEqual([]);
+
+    const core = await startCore(fakeHost(userData).host);
+    try {
+      await vi.waitFor(async () => expect(await lacks(project)).toEqual([]));
+    } finally {
+      await core.dispose();
+    }
   });
 });
 
@@ -1382,5 +1531,40 @@ describe("Batched pull requests across the update that starts it off", () => {
       offerInUse(BATCHED_PULL_REQUESTS_OFFER, ["meter"]),
     );
     expect(await batches(next)).toBe(true);
+  }, 60_000);
+});
+
+// INF-18873 (outside report #2384): after a move by an earlier version and the join that followed,
+// the computer kept its whole copy of the record, the first mate's own key in it, through every
+// later start and update.
+describe("a copy of the record left by a work service since joined", () => {
+  it("goes at the first mate's next start, with the first mate's own record as it was", async () => {
+    const userData = scratchDir("fm-core-left-copy-");
+    const db = openDatabase(userData);
+    seedTask(new TaskService({ db }), { id: "t1", title: "Fix the title", status: "queued" });
+    db.close();
+    mkdirSync(join(userData, "devices"), { mode: 0o700 });
+    writeFileSync(join(userData, "devices", "home-key.pem"), createKeyIdentity("Accel home").key);
+    // As the lab's computer held them after its join: no grant beside the copy.
+    const standby = join(userData, "work", "standby");
+    const copy = join(standby, "copy");
+    mkdirSync(join(copy, "devices"), { recursive: true });
+    for (const file of ["firstmate.db", join("devices", "home-key.pem")])
+      writeFileSync(join(copy, file), readFileSync(join(userData, file)));
+    writeFileSync(join(standby, "home.json"), "{}");
+    writeFileSync(
+      join(standby, "state.json"),
+      JSON.stringify({ version: 1, stream: randomUUID(), seq: 12, at: 1_798_301_443_095 }),
+    );
+    const key = readFileSync(join(userData, "devices", "home-key.pem"), "utf8");
+
+    const core = await startCore(fakeHost(userData).host);
+    try {
+      await waitFor(() => !existsSync(standby));
+      expect(readFileSync(join(userData, "devices", "home-key.pem"), "utf8")).toBe(key);
+      expect(core.services.tasks.get("t1")?.title).toBe("Fix the title");
+    } finally {
+      await core.dispose();
+    }
   }, 60_000);
 });

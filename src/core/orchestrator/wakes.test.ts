@@ -7,6 +7,7 @@ import {
   answerRepairOnce,
   BROWSER_GONE_OPENING,
   isCardClosedSteer,
+  THREAD_STEER_PREAMBLE,
 } from "./captainWakes";
 import { crewHoldWays, idleStallWays } from "./holds";
 import {
@@ -15,6 +16,7 @@ import {
   IDLE_STEP_NUDGE_TEXT,
   IDLE_THREAD_NUDGE_TEXT,
   idleNudge,
+  isIdleNudge,
 } from "./idleWakes";
 import { REVIEW_FIX_RULES, renderRigorSection } from "./intentBrief";
 import { jobBoundWake } from "./jobWakes";
@@ -151,6 +153,28 @@ describe("renderWake", () => {
     expect(renderWake(idleNudge(true, undefined, false, [], true))).toBe(IDLE_THREAD_NUDGE_TEXT);
   });
 
+  // INF-15681: the replay plays a nudge its recording never saw as a silent
+  // turn, so each form the ladder sends reads as a nudge, and no other steer does.
+  it("reads every form of the ladder's nudge, and no other steer, as a nudge (INF-15681)", () => {
+    const note = { id: "card-t1-out", title: "Released 0.1.30" };
+    const stop = { on: "checks" as const, head: "4a2a7a4582d", red: ["lint"] };
+    const forms = [
+      idleNudge(),
+      idleNudge(true),
+      idleNudge(true, undefined, false, [note], false, true),
+      idleNudge(false, note),
+      idleNudge(false, note, true),
+      idleNudge(false, note, false, [], true),
+      idleNudge(false, undefined, true),
+      idleNudge(false, undefined, false, [], true),
+      idleNudge(false, undefined, false, [], false, false, stop),
+    ];
+    expect(forms.filter((nudge) => !isIdleNudge(renderWake(nudge)))).toEqual([]);
+    const card = { id: "card-t1-answer", title: "The answer" };
+    expect(isIdleNudge(renderWake({ facts: { kind: "card-closed", card } }))).toBe(false);
+    expect(isIdleNudge(THREAD_STEER_PREAMBLE)).toBe(false);
+  });
+
   it("a legacy card-closed wake never instructs its author to finish", () => {
     const card = { id: "card-t1-answer", title: "The answer" };
     const plain = renderWake({ facts: { kind: "card-closed", card } });
@@ -212,7 +236,7 @@ describe("renderWake", () => {
           task: { id: "t1", title: "Fix the meter" },
           crewmate: "crewmate 1",
           excerpt: "Blocked by a baseline failure.",
-          filed: [{ key: "SCR-3", title: "Unblock", blocks: true }],
+          filed: [{ key: "SCR-3", title: "Unblock", blocks: true, priority: 1 }],
           ...(waits ? { waits } : {}),
           cards: [],
         },
@@ -222,7 +246,7 @@ describe("renderWake", () => {
       { key: "SCR-3", title: "Unblock", state: "not-started" },
       { key: "SCR-2", title: "Fix main", state: "dropped" },
     ]);
-    expect(waited).toContain('Filed this turn: SCR-3 "Unblock" (blocks this task).');
+    expect(waited).toContain('Filed this turn: SCR-3 "Unblock" (high priority, blocks this task).');
     expect(waited).toContain(
       'It waits on SCR-3 "Unblock" (not started), SCR-2 "Fix main" (dropped); nothing starts that work by itself.',
     );
@@ -263,7 +287,7 @@ describe("renderWake", () => {
     // words say how a wait on this report alone ends, and that the rest end
     // at the close.
     expect(held).toContain(
-      "Every wait holds that work until this task closes, except that on batched pull requests work built on this task stops waiting once this task is approved to merge, and merges after it. If this report carries what such work needs, such as a finding or an answer, pass it on now with steer_crewmate; then, when this task is a step whose report was all that work needed, close it with settle_task done, why answered, which ends the wait, and when only this finding was needed of a task that goes on, remove the wait with link_tasks remove. Any other wait ends when this task closes.",
+      "Every wait holds that work until this task closes, except that on batched pull requests work built on this task stops waiting once this task is approved to merge, and merges after it. The app itself tells work built on this task's approved version when a newer version is approved, so pass no version move on to that work. If this report carries what such work needs, such as a finding or an answer, pass it on now with steer_crewmate; then, when this task is a step whose report was all that work needed, close it with settle_task done, why answered, which ends the wait, and when only this finding was needed of a task that goes on, remove the wait with link_tasks remove. Any other wait ends when this task closes.",
     );
     expect(
       report([
@@ -271,7 +295,7 @@ describe("renderWake", () => {
         { id: "8bc93cc7", key: "INF-660", title: "Move phone checks off the Mac check lock" },
       ]),
     ).toContain(
-      `through your link: INF-595 "Fix: task board Escape skips the open summary under load", INF-660 "Move phone checks off the Mac check lock". Every wait holds that work until this task closes, except that on batched pull requests work built on this task stops waiting once this task is approved to merge, and merges after it. If this report`,
+      `through your link: INF-595 "Fix: task board Escape skips the open summary under load", INF-660 "Move phone checks off the Mac check lock". Every wait holds that work until this task closes, except that on batched pull requests work built on this task stops waiting once this task is approved to merge, and merges after it. The app itself tells work built on this task's approved version`,
     );
     expect(report()).not.toContain("waits on this task");
     expect(report([])).toBe(report());
@@ -898,9 +922,10 @@ describe("the answer-delivery wake", () => {
     );
     expect(text).toContain('Their words, verbatim: "is PR 58 merged?"');
     expect(text).toContain('filed on task t58 "Check PR 58"');
-    // Shared cards (INF-2214): the retry names the card to write on.
+    // Shared cards (INF-2214): the retry names the card that owns the work. A
+    // message typed in the main input is not answered by a line on it (#505).
     expect(text).toContain(
-      "the crewmate's card card-t58-1 is already on screen for that work: write on it with emit_card and its id",
+      "the crewmate's card card-t58-1 is already on screen for that work. They typed this to you, so a line on that card does not answer it: send your card again with emit_card and answering true.",
     );
     expect(text).toContain("refused this turn");
   });

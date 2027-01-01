@@ -1,5 +1,15 @@
 {
   "uiButtonPending": "Đang xử lý…",
+  "uiCallArmed": "Đang chờ sự đồng ý của bạn",
+  "uiCallConnecting": "Đang kết nối…",
+  "uiCallControls": "Cuộc gọi với thuyền phó",
+  "uiCallEnd": "Kết thúc cuộc gọi",
+  "uiCallMute": "Tắt tiếng",
+  "uiCallMuted": "Đã tắt tiếng",
+  "uiCallMutedKey": "Đã tắt tiếng · phím {key} phải mở micro",
+  "uiCallSpoken": "Nói trong cuộc gọi",
+  "uiCallStart": "Gọi thuyền phó",
+  "uiCallUnmute": "Bật tiếng",
   "uiCardFind": "Tìm trong thẻ này",
   "uiCardFindClose": "Đóng tìm kiếm",
   "uiCardFindCount": "{current} / {total}",
@@ -9,6 +19,7 @@
   "uiCardFindPrevious": "Kết quả trước",
   "uiCardKindAttention": "Cần chú ý",
   "uiCardKindDecision": "Quyết định",
+  "uiCardKindEnded": "Đã kết thúc",
   "uiCardKindNote": "Ghi chú",
   "uiCardKindTask": "Tác vụ",
   "uiCardListAside": {
@@ -19,10 +30,10 @@
     "plural": "count",
     "other": "{count} thẻ"
   },
-  "uiCardListLabel": "Các thẻ đang chờ bạn",
+  "uiCardListLabel": "Các thẻ đang mở",
   "uiCardListShow": "Danh sách",
   "uiCardListStack": "Xếp chồng",
-  "uiCardListTitle": "Đang chờ bạn",
+  "uiCardListTitle": "Các thẻ đang mở",
   "uiCardListWorking": "Thủy thủ đang làm việc",
   "uiCardMaximize": "Phóng to thẻ",
   "uiCardNextQuestion": "Câu hỏi tiếp theo",
@@ -77,6 +88,7 @@
   "uiPictureViewerPicturesFrom": "Ảnh từ {title}",
   "uiPictureViewerPlay": "Phát",
   "uiPictureViewerPrevious": "Ảnh trước",
+  "uiPictureViewerRemove": "Gỡ khỏi tin nhắn",
   "uiPictureViewerReplay": "Phát lại",
   "uiPictureViewerSaveFailed": "Không thể lưu ảnh",
   "uiPictureViewerSaveToDownloads": "Lưu vào Tải về",
@@ -97,7 +109,7 @@
   "uiSlotHigh": "Khó",
   "uiSlotLow": "Đơn giản",
   "uiSlotMedium": "Thường",
-  "uiSlotPremium": "Cao cấp",
+  "uiSlotPremium": "Theo yêu cầu",
   "uiSubscriptionPinModel": "Ghim mô hình",
   "uiSubscriptionUnpinModel": "Bỏ ghim mô hình",
   "uiTaskFactsAllDone": "Đã xong hết",
@@ -105,14 +117,18 @@
   "uiTaskFactsBrowser": "Trình duyệt",
   "uiTaskFactsBudget": "Ngân sách: {spent}",
   "uiTaskFactsChecks": "Các kiểm tra",
+  "uiTaskFactsChecksAfter": "{checks} sau {duration}",
+  "uiTaskFactsChecksFor": "{checks} trong {duration}",
+  "uiTaskFactsChecksIn": "{checks} trong {duration}",
+  "uiTaskFactsChecksStarted": "Bắt đầu {started}",
   "uiTaskFactsDifficulty": "Độ khó",
   "uiTaskFactsFoldedDone": {
     "plural": "count",
-    "other": "{count} đã xong"
+    "other": "{count} xong"
   },
   "uiTaskFactsFoldedMore": {
     "plural": "count",
-    "other": "còn {count} mục"
+    "other": "còn {count}"
   },
   "uiTaskFactsModel": "Mô hình",
   "uiTaskFactsNow": "Hiện tại",
@@ -126,6 +142,14 @@
   "uiTaskFactsPriority": "Mức ưu tiên",
   "uiTaskFactsProgress": "Tiến độ",
   "uiTaskFactsProject": "Dự án",
+  "uiTaskFactsPullChecksFailed": "các kiểm tra thất bại",
+  "uiTaskFactsPullChecksMergedOutside": "các kiểm tra đã được gộp bên ngoài ứng dụng",
+  "uiTaskFactsPullChecksPassed": "các kiểm tra đã đạt",
+  "uiTaskFactsPullChecksRunning": "các kiểm tra đang chạy",
+  "uiTaskFactsPullChecksUnread": "chưa đọc các kiểm tra",
+  "uiTaskFactsPullCloses": "gộp nó sẽ đóng tác vụ",
+  "uiTaskFactsPullMerged": "đã gộp",
+  "uiTaskFactsPullRequests": "Pull request",
   "uiTaskFactsReadDaysBefore": "đọc trước đó {days} ng",
   "uiTaskFactsReadHoursBefore": "đọc trước đó {hours} g",
   "uiTaskFactsReadJustBefore": "vừa đọc ngay trước đó",
@@ -140,25 +164,59 @@
   "uiTaskPriorityLow": "Thấp",
   "uiTaskPriorityNormal": "Bình thường",
   "uiTaskPriorityUrgent": "Khẩn cấp",
+  "uiTaskResourceGraphics": "{percent}% chip đồ họa",
+  "uiTaskResourceMemoryGb": "{size} GB bộ nhớ",
+  "uiTaskResourceMemoryMb": "{size} MB bộ nhớ",
   "uiTaskResourceRun": "Lượt chạy",
+  "uiTaskResourceRunAhead": "{ahead} lượt phía trước",
+  "uiTaskResourceRunDeclared": {
+    "plural": "processors",
+    "other": "{processors} bộ xử lý · khai báo {memory} GB"
+  },
+  "uiTaskResourceRunDisk": "đang chờ dung lượng đĩa · còn trống {space} GB",
   "uiTaskResourceRunFree": {
     "plural": "processors",
     "other": "đứng đầu hàng chờ · còn trống {processors} bộ xử lý và {memory} GB"
   },
   "uiTaskResourceRunHigh": "ưu tiên cao",
   "uiTaskResourceRunLow": "ưu tiên thấp",
+  "uiTaskResourceRunPressure": "áp lực bộ nhớ",
   "uiTaskResourceRunProgramEnded": {
     "plural": "processes",
     "other": "Chương trình đã kết thúc trên {computer} · còn {processes} tiến trình"
   },
+  "uiTaskResourceRunProgramEndedHere": {
+    "plural": "processes",
+    "other": "Chương trình đã kết thúc trên máy tính này · còn {processes} tiến trình"
+  },
+  "uiTaskResourceRunReadingsUnavailable": "không có số đo",
+  "uiTaskResourceRunRebuild": "được ưu tiên: xây dựng lại một thay đổi đã duyệt",
+  "uiTaskResourceRunRunning": "Đang chạy trên {computer}",
+  "uiTaskResourceRunRunningHere": "Đang chạy trên máy tính này",
   "uiTaskResourceRunUnavailable": "Không có trạng thái lượt chạy trên {computer}",
+  "uiTaskResourceRunUnavailableHere": "Không có trạng thái lượt chạy trên máy tính này",
   "uiTaskResourceRunUrgent": "khẩn cấp",
   "uiTaskResourceRunWaited": {
     "plural": "minutes",
     "other": "đã chờ {minutes} phút"
   },
   "uiTaskResourceRunWaitedUnderMinute": "đã chờ dưới một phút",
+  "uiTaskResourceRunWaiting": "Đang chờ đến lượt chạy trên {computer}",
+  "uiTaskResourceRunWaitingHere": "Đang chờ đến lượt chạy trên máy tính này",
   "uiTaskResourceUse": "Mức dùng",
+  "uiTaskResourceUseEmpty": "Không có tiến trình nào đang chạy cho tác vụ này",
+  "uiTaskResourceUseGigabytes": "{memory} GB bộ nhớ",
+  "uiTaskResourceUseMegabytes": "{memory} MB bộ nhớ",
+  "uiTaskResourceUseProcesses": {
+    "plural": "processes",
+    "other": "{processes} tiến trình"
+  },
+  "uiTaskResourceUseProcessors": {
+    "plural": "processors",
+    "other": "{used} bộ xử lý"
+  },
+  "uiTaskResourceUseProcessorsUnavailable": "Không có số liệu về bộ xử lý",
+  "uiTaskResourceUseUnavailable": "Không có số liệu về mức dùng",
   "uiVoiceAbandon": "Hủy bỏ",
   "uiVoiceAccept": "Chấp nhận",
   "uiVoiceHint": "nhập chữ, hoặc nhấn giữ phím ⌥ phải để nói",

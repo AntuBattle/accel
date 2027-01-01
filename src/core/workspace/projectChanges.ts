@@ -20,6 +20,7 @@ import {
   RUNS_ON_THIS_MAC,
   reviewGateOn,
 } from "@shared/repos";
+import { runsInLabel } from "@shared/runsInWords";
 import { devicePlace } from "@shared/signIns";
 import { AUTONOMY_WORDS, PROJECT_DELIVERY_WORDS, RIGOR_WORDS } from "@shared/vocabulary";
 import { resolveTakingWork } from "@shared/workComputer";
@@ -378,6 +379,10 @@ function moveBody(plan: RepositoryMove, joining: MoveImpact): string {
     );
   if (joining.fileRules)
     parts.push(saidMark(said("projectsMoveFileRules", { count: joining.fileRules, project }), "p"));
+  if (joining.runbooks)
+    parts.push(saidMark(said("projectsMoveRunbooks", { count: joining.runbooks, project }), "p"));
+  if (joining.panels)
+    parts.push(saidMark(said("projectsMovePanels", { count: joining.panels, project }), "p"));
   if (plan.target.kind === "existing")
     parts.push(saidMark(said("projectsMoveDirections", { project }), "p"));
   const leaving = plan.sources.filter((source) => source.empties);
@@ -417,6 +422,8 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
     delivery: "Where changes go",
     autonomy: "Ask before merging",
     decisionCards: DECISION_CARDS_WORDS.title,
+    mergeNotes: m.settingsProjectsMergeNotes(),
+    runsIn: m.settingsProjectsRunsIn(),
     rigor: "Rigor",
     costLimit: "Cost limit",
     runsOn: "Runs on",
@@ -434,7 +441,9 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
       ? !previous.noChecks
       : key === "reviewGate"
         ? reviewGateOn(previous)
-        : previous[key as keyof typeof previous];
+        : key === "mergeNotes"
+          ? previous.mergeNotes !== false
+          : previous[key as keyof typeof previous];
   const words = (key: string, value: unknown): string => {
     if (key === "costLimit") {
       const limit = value as CostLimit | null | undefined;
@@ -447,7 +456,9 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
     if (key === "rigor")
       return RIGOR_WORDS[(value ?? "standard") as NonNullable<RepoView["rigor"]>];
     if (key === "origin" && value === null) return "Kept on this computer";
-    if (key === "requireChecks" || key === "reviewGate") return value ? "On" : "Off";
+    if (key === "requireChecks" || key === "reviewGate" || key === "mergeNotes")
+      return value ? "On" : "Off";
+    if (key === "runsIn") return runsInLabel(value as string | null | undefined);
     if (key === "batchGap") return BATCH_GAP_WORDS.label(value as number | null | undefined);
     if (key === "contributorDisclosure")
       return value == null

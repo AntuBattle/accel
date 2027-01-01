@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { AttachmentRef } from "@shared/attachments";
 import { alreadyAllowedWords } from "@shared/captainAllowances";
+import { cardPictureFiles } from "@shared/cardPictures";
 import type { TurnImage } from "@shared/cards";
 import { hasChangeRequests } from "@shared/forge";
 import { inheritedOverrideWords } from "@shared/holds";
@@ -9,6 +10,7 @@ import { NO_POLICY } from "@shared/managedPolicy";
 import { ridingAndMore } from "@shared/pictureSets";
 import { isHostAssessment } from "@shared/planCritique";
 import { deliveryForRecord, opensPullRequest } from "@shared/repos";
+import { isReviewAdvice } from "@shared/reviewAdvice";
 import type { Rigor } from "@shared/rigor";
 import type { RunbookFacts } from "@shared/runbooks";
 import type { EffectiveTaskPolicies } from "@shared/taskPolicies";
@@ -16,6 +18,7 @@ import { goesIntoOwnBranch } from "@shared/workingBranch";
 import { attachmentPath, loadImages } from "../attachments";
 import {
   type AppToolWordsMode,
+  appTool,
   renderKeptAppToolMentions,
   withAppToolWords,
 } from "../axi/appToolWords";
@@ -24,6 +27,7 @@ import { renderBriefKnowledge, renderReferenceImport, savedKnowledge } from "../
 import type { KnowledgeService } from "../knowledge/knowledgeService";
 import type { MessageFile } from "../overflow";
 import { crewmateSourceCardsDir } from "../paths";
+import { startDirectionCrewWords } from "../prompts/startDirection";
 import { type CrewServing, crewServing } from "../runbooks/runbooks";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import { currentReceipt } from "../storage/changeProjection";
@@ -31,8 +35,9 @@ import type { TaskRecord } from "../storage/taskRecords";
 import { alreadyAllowed, inheritedOverride } from "../tasks/alreadyAllowed";
 import { sha256OfFile } from "../tasks/handoverFiles";
 import { TaskGraph } from "../tasks/taskGraph";
-import type { TaskService } from "../tasks/taskService";
+import { TaskService } from "../tasks/taskService";
 import { isAncestor, resolveCommit } from "../workspace/changeReading";
+import { giveToClone } from "../workspace/taskClone";
 import { checkedOutRefFor, keptRefFor } from "../workspace/workspaceService";
 import { decisionCardsBriefLine } from "./automaticChoice";
 import type { CardService } from "./cardService";
@@ -43,18 +48,21 @@ import { FLEET_STARTED_CHANGE_WORDS } from "./crewStartedWords";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { handedFilesLines, referencedFilesLines } from "./handedPictures";
 import {
+  type AnsweredCardFacts,
   type BasisBriefFacts,
   type BriefPart,
   type BriefPictures,
   basisSectionParts,
   type CodeElsewhere,
   joinParts,
+  type LeftQuestionFacts,
   renderAnswerBasisSection,
   renderAnswerShapeSection,
   renderBranchFromCarriedLine,
   renderBranchFromLine,
   renderBuiltOnLine,
   renderFiledAtLine,
+  renderLeftQuestions,
   renderMergeFromLine,
   renderOperationShapeSection,
   renderPicturesSection,
@@ -63,10 +71,11 @@ import {
   renderResultShapeSection,
   renderReviewedPlanSection,
   renderRigorSection,
-  UNSAFE_DATA_READER_WORDS,
+  unsafeDataReaderWords,
   withApprovalWords,
   withoutOriginReadLine,
 } from "./intentBrief";
+import { questionsAtRisk, questionsLostBy } from "./lostQuestions";
 import { lostComputer, SourceOutOfReach } from "./lostStarts";
 import {
   HANDOVER_UPDATE_REFUSAL,
@@ -76,6 +85,7 @@ import {
   handoverHost,
 } from "./pictureHandover";
 import { renderSideEffectSection } from "./sideEffectBrief";
+import { type SourceCommit, sourceCommitHere } from "./sourceCommit";
 import { renderFeatureLine, renderIntoLine } from "./taskInto";
 import {
   basisFacts,
@@ -173,6 +183,8 @@ export type CrewBriefHost = {
   ruleNotesSection?(taskId: string): Promise<string | undefined>;
   /** How the task's conversation names the app's tools, which its brief names them in. */
   wordsOf?(taskId: string): AppToolWordsMode;
+  /** Resolves once the retire under way for a closed task has settled (`TaskClosing.workspaceRetired`). */
+  workspaceRetired(taskId: string): Promise<void>;
 };
 
 /**
@@ -182,6 +194,9 @@ export type CrewBriefHost = {
  * its instructions are selected by.
  */
 export class CrewBrief {
+  /** Each repository's tracked file names as last read, for the runbooks that name `files`. */
+  private readonly projectFiles = new Map<string, readonly string[]>();
+
   constructor(
     private readonly options: CrewSupervisorOptions,
     private readonly host: CrewBriefHost,
@@ -291,6 +306,7 @@ export class CrewBrief {
     // Whether this start's working copy begins at its branch_from source,
     // the base the start chose: an approved base or a review's version wins.
     fromSource = false,
+    restart?: { id: string; ref: string },
   ): Promise<BriefPart[]> {
     return withAppToolWords(this.host.wordsOf?.(taskId) ?? "tools", () =>
       this.mintInWords(
@@ -299,6 +315,7 @@ export class CrewBrief {
         repoId,
         pictures,
         fromSource,
+        restart,
       ),
     );
   }
@@ -328,21 +345,22 @@ export class CrewBrief {
     const machines = this.options.machines;
     const sources = [];
     const leftOut = [...read.leftOut];
-    const repoDir = here
-      ? record.repoId
-        ? this.options.repos.get(record.repoId)?.path
-        : await this.options.workspace.ensureDefaultRepo()
-      : undefined;
-    for (const source of read.sources) {
+    for (const listed of read.sources) {
+      const source = await this.sourceNow(listed, record);
+      if ("refused" in source) {
+        leftOut.push({ task: listed.task, why: "nothing-saved" });
+        continue;
+      }
       const named = {
         key: source.task.key || source.task.id,
         title: source.task.title,
         ref: source.ref,
       };
       if (here) {
-        const sha = repoDir ? await this.mergeSourceCommit(repoDir, source, record) : null;
+        const { sha } = source;
         if (!sha)
           throw new Error(`${named.key}'s work names no commit here, so it cannot be combined.`);
+        await this.giveHere(record, sha);
         // A part closed here whose copy is still being retired names its
         // branch; one with no commit past where this task starts saves
         // nothing when it retires, so it is left out as it will be then.
@@ -361,7 +379,7 @@ export class CrewBrief {
         taskId,
         record.repoId,
         source.task.id,
-        source.ref,
+        source.sha ?? source.ref,
       );
       sources.push({ ...named, carried });
     }
@@ -378,25 +396,27 @@ export class CrewBrief {
     );
   }
 
-  /**
-   * The commit a listed part's work is at here. Its branch may go between
-   * the read and this one, as its retire saves the work on its kept ref
-   * first and then deletes the branch, so the part is read once more.
-   */
-  private async mergeSourceCommit(
-    repoDir: string,
+  /** Where a source's work is here now, past a retire that is putting it away (`sourceCommitHere`). */
+  private async sourceNow(
     source: MergeSource,
     record: TaskRecord,
-  ): Promise<string | null> {
-    const sha = await resolveCommit(repoDir, source.ref);
-    if (sha) return sha;
-    const again = branchFromSource(
+  ): Promise<SourceCommit | { refused: string }> {
+    const repoDir = record.repoId
+      ? this.options.repos.get(record.repoId)?.path
+      : await this.options.workspace.ensureDefaultRepo();
+    if (!repoDir) return { ...source, sha: null };
+    return sourceCommitHere(
       this.options.tasks,
-      source.task.key || source.task.id,
-      record.repoId,
-      record.id,
+      (taskId) => this.host.workspaceRetired(taskId),
+      repoDir,
+      source,
+      record,
     );
-    return "refused" in again ? null : resolveCommit(repoDir, again.ref);
+  }
+
+  /** A ref or commit of this Mac's project that a brief names, given to a task here whose copy is a clone of its own. */
+  private async giveHere(record: TaskRecord | undefined, ref: string): Promise<void> {
+    await giveToClone(record?.worktreeDir ?? "", [ref]);
   }
 
   /**
@@ -414,11 +434,14 @@ export class CrewBrief {
     const from = record?.shape?.escalation?.from;
     if (!record || !from) return brief;
     const machine = this.host.machineOf(taskId);
-    if (machine === LOCAL_MACHINE_ID) return brief;
     const previous = this.options.tasks.resolve(from);
     if (!previous) return brief;
     const kept = keptRefFor(previous.id);
     if (!brief.includes(kept)) return brief;
+    if (machine === LOCAL_MACHINE_ID) {
+      await this.giveHere(record, kept);
+      return brief;
+    }
     const repoDir = record.repoId
       ? this.options.repos.get(record.repoId)?.path
       : await this.options.workspace.ensureDefaultRepo();
@@ -442,6 +465,7 @@ export class CrewBrief {
     repoId: string | null,
     pictures: string,
     fromSource: boolean,
+    restart?: { id: string; ref: string },
   ): Promise<BriefPart[]> {
     const sections: BriefPart[][] = [];
     // The captain's pictures sit right under the captain's words.
@@ -456,6 +480,9 @@ export class CrewBrief {
     if (policies)
       sections.push([
         `Current task policies: ${JSON.stringify(policies)}. Read current policies before pushing or merging; later policy notices supersede this brief, not the scope.`,
+        ...(policies.autonomy.value && policies.autonomy.direction
+          ? [startDirectionCrewWords(policies.autonomy.direction)]
+          : []),
       ]);
     // Only a setting other than Ask me is news: Ask me is how every card has waited.
     const cards = record ? this.options.tasks.decisionCardsOf(record) : undefined;
@@ -467,7 +494,11 @@ export class CrewBrief {
     // builder's list in its own brief.
     const allowed =
       record && record.shape?.kind !== "review"
-        ? alreadyAllowedWords(alreadyAllowed(this.options.tasks, record), "crewmate")
+        ? alreadyAllowedWords(
+            alreadyAllowed(this.options.tasks, record),
+            "crewmate",
+            appTool("github_write"),
+          )
         : "";
     if (allowed) sections.push([allowed]);
     // An override on a task this one is part of shows as a labeled fact,
@@ -486,7 +517,7 @@ export class CrewBrief {
       sections.push([ANSWER_AUDIENCE]);
     }
     if (record?.shape?.unsafe_data_reader) {
-      sections.push([UNSAFE_DATA_READER_WORDS]);
+      sections.push([unsafeDataReaderWords()]);
     }
     if (deliverable === "operation") sections.push([OPERATION_AUDIENCE]);
     // The waits' closes are read now, at the start they cleared for.
@@ -526,10 +557,12 @@ export class CrewBrief {
         ? programsWithheld(this.options, record)
         : undefined;
     if (withheld) sections.push([renderProgramsWithheldLine(withheld)]);
-    const branchFrom =
+    const listed =
       fromSource && record?.shape?.branch_from
         ? branchFromSource(this.options.tasks, record.shape.branch_from, record.repoId, record.id)
         : undefined;
+    const branchFrom =
+      record && listed && !("refused" in listed) ? await this.sourceNow(listed, record) : undefined;
     if (branchFrom && !("refused" in branchFrom)) {
       const source = {
         key: branchFrom.task.key || branchFrom.task.id,
@@ -540,8 +573,10 @@ export class CrewBrief {
       // as a replacement's saved work does (INF-5142 part 5).
       const machine = this.host.machineOf(taskId);
       const machines = this.options.machines;
-      if (machine === LOCAL_MACHINE_ID) sections.push([renderBranchFromLine(source)]);
-      else {
+      if (machine === LOCAL_MACHINE_ID) {
+        await this.giveHere(record, branchFrom.ref);
+        sections.push([renderBranchFromLine(source)]);
+      } else {
         if (!machines?.sourceRef)
           throw new Error("Update Accel on the work computer to carry starting work.");
         const carried = await machines.sourceRef(
@@ -549,14 +584,20 @@ export class CrewBrief {
           taskId,
           record?.repoId ?? null,
           branchFrom.task.id,
-          branchFrom.ref,
+          branchFrom.sha ?? branchFrom.ref,
         );
         sections.push([renderBranchFromCarriedLine({ ...source, carried })]);
       }
     }
     const merging = record?.shape?.merge_from;
     // A review's version or an approved base wins over what a part combines, as at the start.
-    if (record && merging?.length && record.shape?.kind !== "review" && !record.shape?.built_on)
+    if (
+      !restart &&
+      record &&
+      merging?.length &&
+      record.shape?.kind !== "review" &&
+      !record.shape?.built_on
+    )
       sections.push([await this.mergeFromLine(taskId, record, merging)]);
     const builtOn = record?.shape?.built_on;
     if (builtOn) {
@@ -612,7 +653,7 @@ export class CrewBrief {
             withWords === base ? facts : { ...facts, carried: undefined },
             "basis",
             builder,
-            !builder && !isHostAssessment(record?.shape),
+            !builder && (!isHostAssessment(record?.shape) || isReviewAdvice(record?.shape)),
           ),
         );
         base = withWords;
@@ -661,13 +702,25 @@ export class CrewBrief {
     // carries that work independently of basisHolds and of the deliverable.
     for (const predecessor of this.options.tasks.graph.replacedPredecessors(taskId)) {
       if (predecessor.id === taskId) continue;
-      sections.push(
-        basisSectionParts(
-          await this.withCardFile(taskId, sourceFacts(this.options, this.host.cards, predecessor)),
-          "replacement",
-        ),
+      const facts = await this.withCardFile(
+        taskId,
+        sourceFacts(this.options, this.host.cards, predecessor),
       );
+      if (restart?.id === predecessor.id) {
+        const source = { key: facts.key, title: facts.title, ref: restart.ref };
+        sections.push([
+          facts.startingRef
+            ? renderBranchFromCarriedLine({ ...source, carried: facts.startingRef })
+            : renderBranchFromLine(source),
+        ]);
+        // The starting line owns recovery. The ordinary provenance line would ask for it a second time.
+        delete facts.keptRef;
+        delete facts.startingRef;
+      }
+      sections.push(basisSectionParts(facts, "replacement"));
     }
+    const left = await this.leftQuestions(taskId, record);
+    if (left) sections.push([left]);
     // A rule's notes: a file for a crewmate its run led to, words fenced as
     // data for an unsafe data reader, which can read no hand-over file.
     const notes = await this.host.ruleNotesSection?.(taskId);
@@ -808,7 +861,16 @@ export class CrewBrief {
         );
       const { branch, keptRef, startingRef: home, ...rest } = facts;
       facts = rest;
-      const startingRef = home ?? branch ?? keptRef;
+      let startingRef = home ?? branch ?? keptRef;
+      const asking = this.options.tasks.get(taskId);
+      if (branch && startingRef === branch && source && asking) {
+        const now = await this.sourceNow({ task: source, ref: branch }, asking);
+        if (!("refused" in now)) startingRef = now.sha ?? now.ref;
+        // Put away with nothing saved: there is nothing to carry. A copy still
+        // recorded keeps the branch, so work that went missing stops the start.
+        else if (this.options.tasks.get(source.id)?.workspaceState !== "present")
+          startingRef = undefined;
+      }
       if (startingRef) {
         facts.startingRef = await machines.sourceRef(
           machine,
@@ -818,6 +880,49 @@ export class CrewBrief {
           startingRef,
         );
       }
+    } else {
+      const named = facts.startingRef ?? facts.branch ?? facts.keptRef;
+      if (named) await this.giveHere(this.options.tasks.get(taskId), named);
+    }
+    const media = `${facts.taskId ?? facts.key}-media`;
+    const name = facts.key.replace(/[^A-Za-z0-9_-]/g, "-");
+    const saved = await this.savedCard(taskId, facts, name, media);
+    if (!saved.others) return saved;
+    const others: NonNullable<BasisBriefFacts["others"]> = [];
+    // The first card's files keep the task's plain name; each other card's add its place.
+    for (const [index, other] of saved.others.entries())
+      others.push(
+        await this.savedCard(taskId, other, `${name}-${index + 2}`, `${media}-${index + 2}`),
+      );
+    return { ...saved, others };
+  }
+
+  /** One card's body saved as `name`, its pictures and recordings carried to the task's computer first. */
+  private async savedCard<Facts extends AnsweredCardFacts>(
+    taskId: string,
+    facts: Facts,
+    name: string,
+    media: string,
+  ): Promise<Facts> {
+    const write = (body: string | undefined): string | undefined => {
+      if (!body) return undefined;
+      const dir = crewmateSourceCardsDir(this.options.paths, taskId);
+      const file = join(dir, `${name}.html`);
+      try {
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(file, body, "utf8");
+        return file;
+      } catch {
+        return undefined;
+      }
+    };
+    const machine = this.host.machineOf(taskId);
+    if (machine === LOCAL_MACHINE_ID) {
+      const cardFile = write(facts.card);
+      return cardFile ? { ...facts, card: undefined, cardFile } : facts;
+    }
+    const sourceFile = this.options.machines?.sourceFile?.bind(this.options.machines);
+    if (sourceFile) {
       const replacements = new Map<string, string>();
       for (const [index, file] of [
         ...(facts.pictures ?? []),
@@ -826,12 +931,7 @@ export class CrewBrief {
         const extension = file.split(".").at(-1) ?? "bin";
         replacements.set(
           file,
-          await machines.sourceFile(
-            machine,
-            taskId,
-            `${facts.taskId ?? facts.key}-media-${index}.${extension}`,
-            file,
-          ),
+          await sourceFile(machine, taskId, `${media}-${index}.${extension}`, file),
         );
       }
       let body = facts.card;
@@ -843,26 +943,59 @@ export class CrewBrief {
         recordings: facts.recordings?.map((file) => replacements.get(file) ?? file),
       };
     }
-    const { card, ...rest } = facts;
-    if (!card) return facts;
-    const dir = crewmateSourceCardsDir(this.options.paths, taskId);
-    const file = join(dir, `${facts.key.replace(/[^A-Za-z0-9_-]/g, "-")}.html`);
-    try {
-      mkdirSync(dir, { recursive: true });
-      writeFileSync(file, card, "utf8");
-    } catch {
-      return facts;
+    const file = write(facts.card);
+    if (!file) return facts;
+    if (!sourceFile) throw new Error("The source card cannot be copied to that computer.");
+    const remoteFile = await sourceFile(machine, taskId, `${name}.html`, file);
+    return { ...facts, card: undefined, cardFile: remoteFile };
+  }
+
+  /**
+   * The questions the attempt a stronger model replaces left unanswered,
+   * each with its card saved for this crewmate. The brief can be written
+   * before that attempt's record closes, so its open cards count too.
+   */
+  private async leftQuestions(
+    taskId: string,
+    record: TaskRecord | undefined,
+  ): Promise<string | undefined> {
+    const from = record?.shape?.escalation?.from;
+    const { tasks } = this.options;
+    const previous = from ? tasks.resolve(from) : undefined;
+    if (!previous) return undefined;
+    const { cards } = this.host;
+    const questions = TaskService.isClosed(previous)
+      ? questionsLostBy(tasks, previous.id)
+      : questionsAtRisk(cards.asking, previous.id, tasks);
+    if (questions.length === 0) return undefined;
+    const left: LeftQuestionFacts[] = [];
+    for (const { cardId, title, choices } of questions) {
+      const card = cards.stored(cardId);
+      const words = card && cards.threads.servedCardWords(card, card.body);
+      const body = words ? cardPictureFiles(words, this.options.paths.crewmatesDir) : undefined;
+      const saved = body
+        ? await this.withCardFile(
+            taskId,
+            {
+              key: cardId,
+              title,
+              card: body.body,
+              pictures: body.pictures,
+              recordings: body.recordings,
+            },
+            "context",
+          )
+        : undefined;
+      left.push({
+        title,
+        choices,
+        ...(saved?.cardFile ? { cardFile: saved.cardFile } : {}),
+        ...(saved?.card ? { card: saved.card } : {}),
+        ...(saved?.pictures ? { pictures: saved.pictures } : {}),
+        ...(saved?.recordings ? { recordings: saved.recordings } : {}),
+      });
     }
-    if (machine === LOCAL_MACHINE_ID) return { ...rest, cardFile: file };
-    if (!machines?.sourceFile)
-      throw new Error("The source card cannot be copied to that computer.");
-    const remoteFile = await machines.sourceFile(
-      machine,
-      taskId,
-      `${facts.key.replace(/[^A-Za-z0-9_-]/g, "-")}.html`,
-      file,
-    );
-    return { ...rest, cardFile: remoteFile };
+    return renderLeftQuestions(previous.key || previous.id, left);
   }
 
   private codeElsewhere(source: TaskRecord): CodeElsewhere {
@@ -950,12 +1083,14 @@ export class CrewBrief {
 
   /**
    * The closed facts the runbook selectors read for a task (docs/runbooks.md,
-   * "Typed crew reach"): its kind, place, delivery, care, backend, project
-   * and whether it is a side-effect task or an unsafe data reader.
+   * "Typed crew reach"): its kind, place, delivery, care, backend, project,
+   * that project's file names once read (`readProjectFiles`), and whether it
+   * is a side-effect task or an unsafe data reader.
    */
   runbookFacts(taskId: string, procedure: CrewmateProcedureFacts, backend: string): RunbookFacts {
     const record = this.options.tasks.get(taskId);
     const repo = record?.repoId ? this.options.repos.get(record.repoId) : undefined;
+    const projectFiles = record?.repoId ? this.projectFiles.get(record.repoId) : undefined;
     return {
       kind: record?.shape?.kind ?? "unclear",
       place: repo?.kind === "personal" ? "personal" : "project",
@@ -963,9 +1098,50 @@ export class CrewBrief {
       care: procedure.rigor,
       backend,
       ...(record?.repoId ? { project: record.repoId } : {}),
+      ...(projectFiles ? { projectFiles } : {}),
       sideEffect: record?.shape?.side_effect === true,
       reader: record?.shape?.unsafe_data_reader === true,
     };
+  }
+
+  /**
+   * Reads the task's project's file names while a runbook that is on asks
+   * for them (docs/runbooks.md, "Reach by file names"), for `runbookFacts` to
+   * hold. Names that cannot be read never stop the crewmate: those runbooks
+   * then do not reach it.
+   */
+  async readProjectFiles(taskId: string): Promise<void> {
+    const repoId = this.options.tasks.get(taskId)?.repoId;
+    const repo = repoId ? this.options.repos.get(repoId) : undefined;
+    if (!repo || !this.options.runbooks?.asksProjectFiles(repo.id, this.runbookServing(taskId)))
+      return;
+    try {
+      this.projectFiles.set(repo.id, await this.options.workspace.projectFileNames(repo.path));
+    } catch (error) {
+      this.projectFiles.delete(repo.id);
+      console.warn(`Could not read the file names of project ${repo.name}`, error);
+    }
+  }
+
+  /**
+   * The runbook sections a review of the builder's change is served for the
+   * files it touches. They are read by the builder's project with the facts
+   * every review has, so the brief made before the review's row exists and
+   * each later round read the same; its backend is not known then either.
+   */
+  async reviewSections(builderId: string, changes: readonly string[]): Promise<string[]> {
+    if (!this.options.runbooks) return [];
+    await this.readProjectFiles(builderId);
+    return this.options.runbooks.reviewSections(
+      {
+        ...this.runbookFacts(builderId, crewmateProcedureFor(null), ""),
+        kind: "review",
+        sideEffect: false,
+        reader: false,
+        changes,
+      },
+      this.runbookServing(builderId),
+    );
   }
 
   /**

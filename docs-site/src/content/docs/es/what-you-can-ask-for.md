@@ -1,31 +1,4 @@
 ---
-source:
-  start:
-    "5750201927aca9d7"
-  "#a-change-to-a-project":
-    "89232d6daceb8748"
-  "#a-question-answered":
-    "874d102d02fd1a48"
-  "#a-plan-before-building":
-    "5e49c9f051684600"
-  "#a-big-feature":
-    "af4b6677edbe4ec3"
-  "#research":
-    "906ba319089d713f"
-  "#a-schedule":
-    "09b345b0f338b280"
-  "#a-panel":
-    "77e772fef5b107b7"
-  "#a-subject-learned-across-days":
-    "7c1f1eb180129934"
-  "#a-small-project-for-fun":
-    "6bc246a97c6ec24d"
-  "#a-look-at-a-computer-under-strain":
-    "902958c7348accca"
-  "#a-job-kept-running":
-    "cc1604b082ef3e64"
-  "#the-guidance-behind-these":
-    "a6e9cc2942dd41b9"
 title: Lo que puedes pedir
 description: Los tipos de pedidos que asumen tu primer oficial y tu tripulación, con un ejemplo de cada uno y lo que vuelve.
 ---
@@ -69,6 +42,7 @@ Una tarjeta que recomienda a favor o en contra de un cambio dice junto a su reco
 
 Pide un prototipo o una maqueta, y la tarjeta contiene una vista previa que puedes probar y ajustar antes de que se construya nada.
 Para comparar, pide varios prototipos uno al lado del otro y, si quieres, nombra el modelo de cada uno: «Muéstrame dos versiones de la página de registro, una de Claude y otra de Codex».
+Cualquier tarjeta puede tomar la forma que pidas: pide a tu primer oficial o a un tripulante una tarjeta que se mueva, responda a tus clics o siga el aspecto que describas, y construirá toda la tarjeta así.
 Tu primer oficial también planea primero por su cuenta cuando un pedido no está claro o toca varias pantallas.
 
 ## Una función grande {#a-big-feature}
@@ -119,7 +93,7 @@ Después de tu primera ronda terminada, el tema recibe un panel con tu objetivo 
 «Hazme un juego pequeño en el que un gato atrapa peces que caen».
 
 Tu primer oficial lo configura como un proyecto propio, en una tarjeta encabezada por tu petición que pliega los ajustes sugeridos en una línea hasta que presionas **Empezar**.
-Propone guardar el proyecto en esta computadora y dejar que el trabajo terminado se fusione sin preguntar.
+Propone guardar el proyecto en la computadora donde vive tu primer oficial y dejar que el trabajo terminado se fusione sin preguntar.
 El tripulante lo construye como una página web sencilla que se abre sin instalar nada.
 Primero juega al juego, y luego trae una nota con una imagen y un botón **Abrir**.
 

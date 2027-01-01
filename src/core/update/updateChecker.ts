@@ -7,13 +7,14 @@ import * as m from "@shared/i18n/messages.generated";
 import { PolicyLocked } from "@shared/managedPolicy";
 import { ALLOW_UPDATES_LINE } from "@shared/passwordFreeUpdates";
 import { isAlphaVersion, isNewerVersion, isStableVersion, parseSemver } from "@shared/semver";
-import type {
-  UpdateChannel,
-  UpdateInstallOptions,
-  UpdateInstallResult,
-  UpdateStatus,
+import {
+  nothingNewerNotice,
+  type UpdateChannel,
+  type UpdateInstallOptions,
+  type UpdateInstallResult,
+  type UpdateStatus,
 } from "@shared/update";
-import { UPDATE_LATER, UPDATE_NOTICES, UPDATE_PROBLEMS } from "@shared/updateWords";
+import { UPDATE_LATER, UPDATE_PROBLEMS } from "@shared/updateWords";
 import { PublishedBuilds } from "../devices/publishedBuilds";
 import { firstCopyOnTrial } from "../helper/firstCopyTrial";
 import type { HostAppInfo } from "../host";
@@ -88,6 +89,11 @@ import {
 // A Mac that came to Infinitary through Firstmate 3000's cask (the old-cask
 // switch) reads that tap instead, and its notice names that cask's command,
 // so it is offered only what the command it uses installs.
+const withQuery = (url: string, name: string, value: string) => {
+  const named = new URL(url);
+  named.searchParams.set(name, value);
+  return named.href;
+};
 const releasesUrlOf = (tap: TapNames) =>
   `https://api.github.com/repos/${tap.repo}/releases?per_page=100`;
 const DEFAULT_INTERVAL_MS = 4 * 60 * 60 * 1000;
@@ -123,6 +129,8 @@ export type UpdateChecker = {
    * with no password"): only a deb or rpm whose package ships the updater.
    */
   passwordFreeOff?: () => Promise<UpdateStatus>;
+  /** Bypass the display cache at the administrator's press and after the rule changes. */
+  readPasswordFree?: () => Promise<boolean | null>;
   /**
    * Gets one exact version ready to install, the version of the computer
    * this app controls (docs/view.md, "Following the home's version"); then
@@ -233,8 +241,8 @@ export type CreateUpdateCheckerOptions = {
    */
   saveChannel?: (channel: UpdateChannel) => Promise<void>;
   /**
-   * The daily and monthly mark a Linux installation's read of the builds
-   * file carries (`src/core/update/activeMark.ts`); absent, none.
+   * The daily and monthly mark an installed Linux or Windows copy's read of
+   * the builds file carries (`src/core/update/activeMark.ts`); absent, none.
    */
   activeMarks?: ActiveMarks;
   /**
@@ -334,6 +342,10 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
   // Both read the builds file of this build's own tap, never a cask's.
   const readsBuilds = !!(linux || windows);
   const buildsUrl = options.buildsUrl ?? publicBuildsUrl;
+  // The download server counts a marked read by its path and query alone,
+  // and Windows and Linux read the same file with the same User-Agent, so a
+  // Windows read names its system or its mark would count as Linux.
+  const windowsBuildsUrl = withQuery(buildsUrl, "system", "windows");
   // The offer each channel's last good status was read from, for install().
   const lastOffer = new Map<string, Offer | null>();
   let installing = false;
@@ -447,7 +459,7 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
     // The mark goes to the download server's builds file alone, never to the tap's fallback.
     const mark = options.activeMarks?.next();
     try {
-      response = await fetchImpl(buildsUrl, {
+      response = await fetchImpl(where.system === "windows" ? windowsBuildsUrl : buildsUrl, {
         headers: {
           Accept: "application/json",
           ...REQUEST_HEADERS,
@@ -511,17 +523,6 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
     return target ? { version: target.version, url: target.releaseUrl } : null;
   }
 
-  const noticeFor = (offer: Offer | null, channel: UpdateChannel): Pick<UpdateStatus, "notice"> => {
-    if (offer && isNewerVersion(offer.version, options.currentVersion)) return {};
-    return {
-      notice: !offer
-        ? UPDATE_NOTICES.none
-        : isNewerVersion(options.currentVersion, offer.version)
-          ? UPDATE_NOTICES.ahead
-          : UPDATE_NOTICES.latest(channel),
-    };
-  };
-
   // One read per channel and tap at a time: a pressed check joins the quiet one.
   const reading = new Map<string, Promise<UpdateStatus>>();
   function read(channel: UpdateChannel, tap: TapNames): Promise<UpdateStatus> {
@@ -532,9 +533,10 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
     const next = (async () => {
       try {
         const offer = await readOffer(channel, tap);
+        const found = statusFor(channel, tap, offer);
         const status = {
-          ...statusFor(channel, tap, offer),
-          ...noticeFor(offer, channel),
+          ...found,
+          ...(found.updateAvailable ? {} : { notice: nothingNewerNotice(found) }),
           checkedAt: now(),
         };
         lastGood.set(key, status);
@@ -676,9 +678,9 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
       ? installerFor(offer, status.channel, asked?.allowPasswordFree === true)
       : null;
     if (!installer) {
-      return { ok: false, problem: "There is no update this app can install itself." };
+      return { ok: false, problem: m.updateNoneToInstall() };
     }
-    if (installing) return { ok: false, problem: "The update is already installing." };
+    if (installing) return { ok: false, problem: m.updateAlreadyInstalling() };
     installing = true;
     handOverProblem = undefined;
     let later = false;
@@ -695,10 +697,7 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
       saving.release();
       return {
         ok: false,
-        problem:
-          caught instanceof UpdateInstallProblem
-            ? caught.message
-            : "The update could not be installed, so nothing changed.",
+        problem: caught instanceof UpdateInstallProblem ? caught.message : m.updateNotInstalled(),
       };
     } finally {
       installing = false;
@@ -853,8 +852,7 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
   async function setChannel(next: UpdateChannel): Promise<UpdateStatus> {
     // install() tracks only its first caller: a second call left installing
     // after the first ended is seen through `installing` alone.
-    if (installing || inFlight)
-      throw new Error("The update is installing. Change channels after Accel restarts.");
+    if (installing || inFlight) throw new Error(m.updateChannelWhileInstalling());
     if (!saveChannel) throw new Error("This installation's channel belongs to its installer.");
     await options.policy?.ready;
     if (locked()) throw new PolicyLocked("updateChannel");
@@ -886,7 +884,7 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
     unfollow: () => {
       followed = undefined;
     },
-    ...(rootUpdater ? { passwordFreeOff } : {}),
+    ...(rootUpdater ? { passwordFreeOff, readPasswordFree: () => readPasswordFree(true) } : {}),
     ...(windowsFollow
       ? { whenFollowable: (ready: () => void) => whenKept(windowsFollow, ready) }
       : {}),
@@ -1210,7 +1208,9 @@ export function createInstalledUpdateChecker(
     ...(windows ? { windows } : {}),
     ...(windowsHandOver ? { windowsHandOverProblem: windowsHandOverProblem(windowsHandOver) } : {}),
     ...(overrides.buildsUrl ? { buildsUrl: overrides.buildsUrl } : {}),
-    ...(linux && app.packaged ? { activeMarks: createActiveMarks(app.userDataDir) } : {}),
+    ...((linux || windows) && app.packaged
+      ? { activeMarks: createActiveMarks(app.userDataDir) }
+      : {}),
     // A copy that takes its channel's newest from its own window offers
     // Stable or Alpha in Settings, as a direct Mac copy does; Homebrew, Arch
     // and NixOS copies follow the channel their package manager installs.

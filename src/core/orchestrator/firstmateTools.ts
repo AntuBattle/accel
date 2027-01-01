@@ -1,44 +1,60 @@
 import { randomUUID } from "node:crypto";
+import { homedir } from "node:os";
 import type { AttachmentRef } from "@shared/attachments";
+import { shownToCaptain } from "@shared/cardPlace";
 import { type CardMutation, TURN_IMAGES_MAX, type TurnImage } from "@shared/cards";
 import { deviceUpdateCardOfOffer } from "@shared/deviceUpdateNudge";
 import type { HostReplyEmote } from "@shared/emotes";
 import { cardWordsMark, saidMark } from "@shared/i18n/said";
+import { isSettingPress } from "@shared/settingPress";
 import { shortTaskTitle } from "@shared/taskTitle";
 import { loadImages } from "../attachments";
+import { seatTool, seatWords } from "../axi/appToolWords";
 import type { CoreDispatch } from "../dispatcher";
+import { protectedPlaces } from "../files/fileReach";
+import { hostEnv } from "../hostEnv";
 import {
   KNOWLEDGE_TOOL,
   knowledgeBinding,
   RECORD_KNOWLEDGE_TOOL,
 } from "../knowledge/knowledgeTools";
+import { crewmateCardPicturesDir, crewmateEvidenceDir } from "../paths";
 import { createAppTools } from "../pi/appTools";
+import { createSayOnCallTool } from "../pi/callTool";
+import type { FirstmateCardFolders, FirstmateCardTask } from "../pi/cardImages";
 import { lintFirstmateCard, steerNotAnswerRefusal } from "../pi/cardLint";
 import {
   createCloseCardTool,
   createEmitCardTool,
   type EmittedCard,
+  mutationReceipt,
+  type NotedMutation,
   resolveFirstmateCardId,
 } from "../pi/cardTool";
 import { createCorrectionTool } from "../pi/correctionTool";
 import { type CrewDelegate, createCrewTools } from "../pi/crewTools";
 import { createIntegrationTools } from "../pi/integrationTools";
+import { createLetWaitTool } from "../pi/letWaitTool";
 import { createLocateProjectTool } from "../pi/locateTool";
 import { createOpenWorkTool } from "../pi/openWorkTool";
 import { createPersonalizeTool } from "../pi/personalizeTool";
 import { createInstallPluginTool } from "../pi/pluginTools";
+import { createProjectReadTools, projectFolders } from "../pi/projectReadTools";
 import { createScheduleTools } from "../pi/scheduleTools";
 import { createSecretTools } from "../pi/secretTools";
 import { createShellTool } from "../pi/shellTool";
+import { createFirstmateSqlTool } from "../pi/sqlTool";
 import {
   createFlagDuplicateTool,
   createFlagMissedEscalationTool,
   createSupervisionLogTool,
 } from "../pi/supervisionTools";
 import { createTaskTools } from "../pi/taskTools";
+import { QUIET_MERGE_WORDS } from "../prompts/quietMergeWords";
+import { START_DIRECTION_NOT_SPAWNED } from "../prompts/startDirection";
 import { secretAskCardId } from "../secrets/askCard";
 import { pageToolAnswers } from "../session/answerPages";
-import type { WritingModel } from "../session/session";
+import { LOCAL_MACHINE_ID, type WritingModel } from "../session/session";
 import { type BoundTool, bindTool } from "../session/tools";
 import type { TaskRecord } from "../storage/taskRecordTypes";
 import type { SettleRefusal } from "../tasks/taskGraph";
@@ -51,7 +67,7 @@ import {
   excerptOf,
 } from "./answerDelivery";
 import type { AnswerDeliveryCheck } from "./answerDeliveryCheck";
-import { withAskAttribution } from "./askAttribution";
+import { callSource, withAskAttribution } from "./askAttribution";
 import type { AskCapture } from "./askCapture";
 import {
   cancelWhyRefusal,
@@ -61,17 +77,21 @@ import {
 } from "./cancelledOnCard";
 import { captainWordsIn, heardDirection, OVERRIDE_REFUSED } from "./captainOverrides";
 import { FIRSTMATE_CARD_PREFIX, type OwnCardWrite } from "./cardEmit";
-import { ownCardLineWords } from "./cardMutationText";
+import { answeringOnCommentWords, isCommentLine, ownCardLineWords } from "./cardMutationText";
 import { escapeCardText } from "./cardText";
 import type { DecisionCapture } from "./decisionCapture";
 import { refuseStepDone } from "./doneClose";
+import { withoutEmoteMarks } from "./emoteMarks";
+import { lineNamesRefusal, linkLineRelated, linkRelated } from "./firstmateLine";
 import { premiumCanServe } from "./firstmateModelPick";
 import { type FirstmateTaskToolsHost, firstmateTaskTools } from "./firstmateTaskTools";
-import { readOpenWork } from "./openWork";
+import { keepInLine, type LineKeepDirection } from "./lineKeep";
+import { lostQuestionsText, questionsAtRisk, questionsLostBy } from "./lostQuestions";
+import { openWorkHost, readOpenWork } from "./openWork";
 import { servedTaskTitle } from "./readerData";
 import { startedReply } from "./replyLine";
 import { writeStartedLine } from "./startedFromCard";
-import { creditedAsks, takenBackOf, takenBackRefusalText } from "./takeBack";
+import { takenBackOf, takenBackRefusalText } from "./takeBack";
 import { intoChecker } from "./taskInto";
 import { unheardDirectionNotice } from "./unheardDirection";
 
@@ -84,7 +104,7 @@ import { unheardDirectionNotice } from "./unheardDirection";
  */
 
 export type FirstmateToolHost = FirstmateTaskToolsHost & {
-  readonly decisions: DecisionCapture;
+  readonly decisions: Pick<DecisionCapture, "noteCard" | "current">;
   readonly delivery: AnswerDeliveryCheck;
   /**
    * Whether the running turn holds this message's words: its session read
@@ -101,14 +121,21 @@ export type FirstmateToolHost = FirstmateTaskToolsHost & {
   appDispatch(): CoreDispatch | undefined;
   replyEmote(emote: HostReplyEmote): void;
   sessionFile(): string | null;
+  /** Holds each tool to the time one command may keep its turn (`commandWaits.ts`). */
+  bounded<Tool extends BoundTool>(tool: Tool): Tool;
 };
 
 // Inferred, never annotated `BoundTool[]`: the e2e stand-ins type their
 // scripted calls from this list (`tests/helpers/scriptedCalls.ts`).
+/**
+ * `commands`: the seat serves its tools as commands, and only then holds
+ * the reads of a project's folder (`projectReadTools.ts`).
+ */
 export function buildFirstmateTools(
   host: FirstmateToolHost,
   answerWhole: number | undefined,
   writingModel: () => WritingModel | undefined,
+  commands = false,
 ) {
   const supervisor = host.options.supervisor;
   // Knowledge (docs/knowledge.md) runs in every build.
@@ -132,6 +159,27 @@ export function buildFirstmateTools(
       },
     ),
   };
+  // A direction move_task's stay_from may cite: one that applies to the
+  // task's project, First mate only ones included, as the computer question
+  // reads them (`computerChoice.ts`); a keep asks nothing of the captain,
+  // whatever its origin. The feed line quotes its words only when the task's
+  // crew reads it, since crew read task timelines (docs/knowledge.md).
+  const standingDirection: LineKeepDirection = (taskId, cited) => {
+    const directions = host.options.knowledge?.directions;
+    // i18n-exempt: tool answers served to the first mate
+    if (!directions) return { ok: false, text: "The standing directions cannot be read here." };
+    const named = directions.resolveId(cited);
+    if (!named.ok) return { ok: false, text: named.text };
+    const repoId = host.options.tasks.get(taskId)?.repoId ?? "";
+    const row = directions.applying(repoId).find((entry) => entry.id === named.id);
+    if (!row)
+      // i18n-exempt: a tool answer served to the first mate
+      return { ok: false, text: `d:${named.id} does not apply to this task's project.` };
+    const crewReads = directions
+      .standing({ kind: "crewmate", taskId, repoId })
+      .some((entry) => entry.id === row.id);
+    return { ok: true, id: row.id, ...(crewReads ? { words: row.text } : {}) };
+  };
   // A close the first mate asked for (INF-547): it carries the first mate's
   // sentence, keyed by the record whichever reference named it, and a
   // close that took effect is the turn's action.
@@ -140,6 +188,8 @@ export function buildFirstmateTools(
     closingSentence: string | undefined,
     close: () => Promise<{ text: string; ok?: boolean; refusal?: SettleRefusal }>,
   ): Promise<{ text: string; ok?: boolean; refusal?: SettleRefusal }> => {
+    const before = host.options.tasks.get(taskId);
+    const wasOpen = before !== undefined && !TaskService.isClosed(before);
     const result = closingSentence
       ? await supervisor.settling.closing.withClosingSentence(
           host.options.tasks.resolve(taskId)?.id ?? taskId,
@@ -153,7 +203,11 @@ export function buildFirstmateTools(
       host.noteDelivery({ outcome: "action", kind: "work", tool: "settle_task", ref: taskId });
       // The parent this close left with no open part, named for the first mate to judge (INF-4509).
       const parent = supervisor.intake.parentCloseNote(taskId);
-      if (parent) return { ...result, text: `${result.text} ${parent}` };
+      const id = host.options.tasks.resolve(taskId)?.id ?? taskId;
+      const quiet = supervisor.askEnding.leavesNoNote(id) ? QUIET_MERGE_WORDS : undefined;
+      const lost = wasOpen ? lostQuestionsText(questionsLostBy(host.options.tasks, taskId)) : "";
+      if (parent || quiet || lost)
+        return { ...result, text: [result.text, quiet, lost, parent].filter(Boolean).join(" ") };
     }
     return result;
   };
@@ -218,17 +272,41 @@ export function buildFirstmateTools(
   };
   const delegate: CrewDelegate = {
     checkInto: intoChecker({ repos: host.options.repos, tasks: host.options.tasks }),
+    namedWords: () => host.asks.namedWords(host.heldSources().messages),
     escalationEligible: (taskId) => supervisor.escalationEligible(taskId),
     premiumCanServe: () => premiumCanServe(host.options),
     ...(host.options.markBatchRepair ? { markBatchRepair: host.options.markBatchRepair } : {}),
-    commission: async ({ direction, ...input }) => {
+    commission: async ({ direction, directionItem, leaveMergingToProject, ...given }) => {
+      let input = given;
       if (
+        input.shape?.autonomy_ask === true &&
+        direction &&
+        supervisor.mergeDirections?.enabled()
+      ) {
+        // INF-15301: a direction heard from the captain may set merging by
+        // itself as the work starts; its merge card is still read to hold.
+        const parent = input.parent ? host.options.tasks.resolve(input.parent.trim()) : undefined;
+        const cited = supervisor.overrides.startDirection(
+          { repoId: input.repoId ?? parent?.repoId ?? "", handle: "this new task" },
+          direction,
+          START_DIRECTION_NOT_SPAWNED,
+        );
+        if (!cited.ok) throw new Error(cited.text);
+        const item = directionItem?.trim();
+        input = {
+          ...input,
+          shape: {
+            ...input.shape,
+            autonomy_direction: { ...cited.direction, ...(item ? { item } : {}) },
+          },
+        };
+      } else if (
         input.shape?.autonomy_ask !== undefined &&
         supervisor.mergeDirections?.enabled() &&
         (direction || !host.authority().asked.some((words) => words.trim() !== ""))
       )
         throw new Error(
-          "Nothing spawned: while the merge decision use is on, autonomy_ask is only for the captain's own words for this task. Omit it: the app reads standing directions at the merge offer.",
+          "Nothing spawned: while the merge decision use is on, autonomy_ask is only for the captain's own words for this task, or true with a heard direction naming its kind. Otherwise omit it and pass leave_merging_to_project true: the app reads standing directions at the merge offer.",
         );
       // The message's pictures ride the brief, which goes out before the
       // message attaches to the new task below.
@@ -237,6 +315,7 @@ export function buildFirstmateTools(
       const origin = host.asks.startOrigin();
       const handle = await supervisor.intake.commission({
         ...input,
+        merging: leaveMergingToProject ? "project" : "unsaid",
         ...(origin ? { origin } : {}),
         messageFiles: host.asks.current()?.messageFiles ?? [],
         ...(attachments.length > 0 ? { attachments } : {}),
@@ -308,6 +387,11 @@ export function buildFirstmateTools(
       // (`recordInterrupt`), said on their cards in the first mate's words.
       const record = host.options.tasks.get(taskId) ?? host.options.tasks.resolve(taskId);
       const clicked = clickedMergeCards(record?.delivery?.mergeAuthorization);
+      // Read before the cancel, whose close can wait behind a move and take them down later.
+      const lost =
+        mode === "cancel" && record && !TaskService.isClosed(record)
+          ? questionsAtRisk(supervisor.cards.asking, record.id, host.options.tasks)
+          : [];
       const refused = clicked.length
         ? cancelWhyRefusal(closingSentence, clicked, "closing_sentence")
         : undefined;
@@ -337,7 +421,11 @@ export function buildFirstmateTools(
         tool: "interrupt_crewmate",
         ref: taskId,
       });
-      return { ...done, ...(wrote.length ? { wrote } : {}) };
+      return {
+        ...done,
+        ...(wrote.length ? { wrote } : {}),
+        ...(lost.length ? { lost: lostQuestionsText(lost) } : {}),
+      };
     },
     crewStatus: (taskId) => supervisor.facts.crewStatus(taskId),
     moveTask: async (taskId, computer, keep, leaveBehind, asked) => {
@@ -346,6 +434,20 @@ export function buildFirstmateTools(
         host.options.tasks,
         { taskId, computer, keep, leaveBehind },
         asked,
+      );
+      if (done.ok) {
+        host.turn.delivered = true;
+        host.noteDelivery({ outcome: "action", kind: "work", tool: "move_task", ref: taskId });
+      }
+      return done;
+    },
+    keepInLine: (taskId, from) => {
+      const done = keepInLine(
+        supervisor.cards,
+        host.options.tasks,
+        standingDirection,
+        taskId,
+        from,
       );
       if (done.ok) {
         host.turn.delivered = true;
@@ -419,6 +521,7 @@ export function buildFirstmateTools(
     },
   };
   const scheduler = host.options.scheduler;
+  const letRowsWait = host.options.letRowsWait?.();
   const flagMissedEscalation = host.options.flagMissedEscalation;
   const flagDuplicate = host.options.flagDuplicate;
   const personalize = host.options.personalize;
@@ -428,13 +531,13 @@ export function buildFirstmateTools(
   const locate =
     host.options.locateProject ??
     (async (name: string) => {
-      const found = locateProject(name, {
+      const located = await locateProject(name, {
         managed: host.options.repos
           .list()
           .map((repo) => ({ id: repo.id, name: repo.name, path: repo.path })),
       });
-      const local = renderLocated(name, found);
-      const remote = forges ? await forges.remoteProjects(name, found.length > 0) : "";
+      const local = renderLocated(name, located);
+      const remote = forges ? await forges.remoteProjects(name, located.found.length > 0) : "";
       return remote ? `${local}\n\n${remote}` : local;
     });
   // The typed reason the last refused card gives, read off the lint: a card
@@ -444,7 +547,9 @@ export function buildFirstmateTools(
   // took no effect and a refusal changed nothing. A line alone in an open
   // card's thread is the first mate's words in its replies, which answer
   // the messages it read; a revision shows the card again. A closed card's
-  // dated clarification keeps the card's kind.
+  // dated clarification keeps the card's kind, except one that names the
+  // captain's newest message: that line is the reply, because the card
+  // often closes on their own click seconds after they write it.
   // A line alone on someone else's card that ends no captain question is a
   // comment: it neither brings the card forward nor notifies anyone, so it
   // answers only the messages typed under that card, whose thread the
@@ -453,18 +558,45 @@ export function buildFirstmateTools(
   // A line that ends a captain question also answers the message typed as
   // that line, even before the session tells its read: Antigravity tells a
   // steer's read only when the turn ends (INF-11151). The agent keeps only
-  // the ones the running turn holds the words of.
-  const answeredAsks = (cardId: string, line: number | undefined): string[] =>
-    line === undefined
-      ? []
-      : host.options.tasks.capture
-          .listOpenAsks()
+  // the ones the running turn holds the words of. The one retry carries back
+  // a message whose own turn has closed, so the messages the drained batch
+  // carried back are read too.
+  const answeredAsks = (cardId: string, line: number | undefined): string[] => {
+    if (line === undefined) return [];
+    const capture = host.options.tasks.capture;
+    const carried = host.delivery.adoptedAsks().flatMap((id) => capture.getAsk(id) ?? []);
+    return [
+      ...new Set(
+        [...capture.listOpenAsks(), ...carried]
           .filter((ask) => ask.typedUnder?.cardId === cardId && ask.typedUnder.line === line)
-          .map((ask) => ask.id);
+          .map((ask) => ask.id),
+      ),
+    ];
+  };
   const noteTyped = (mutation: CardMutation, others: boolean): void => {
     if (mutation.effect === "refused") {
       host.noteDelivery({ outcome: "refused", tool: "emit_card", reason: "card-refused" });
     } else if (mutation.effect !== "unchanged") {
+      const namedOnClosed =
+        mutation.effect === "reply-only" &&
+        mutation.clarification === true &&
+        mutation.answered !== undefined;
+      // The line landed because it named the newest message. It is that
+      // message's reply alone, not a reply to every message this turn read.
+      if (namedOnClosed) {
+        host.noteDelivery(
+          {
+            outcome: "action",
+            kind: "reply",
+            tool: "emit_card",
+            ref: mutation.cardId,
+          },
+          undefined,
+          answeredAsks(mutation.cardId, mutation.answered),
+          "named",
+        );
+        return;
+      }
       const inThread = mutation.effect === "reply-only" && !mutation.clarification;
       const comment = inThread && others && mutation.answered === undefined;
       host.noteDelivery(
@@ -479,15 +611,55 @@ export function buildFirstmateTools(
       );
     }
   };
+  // A comment on someone else's card ignores answering true, so its receipt
+  // says so and names each message the write was read for that the captain
+  // typed in the main message box and that nothing answers yet (INF-16917).
+  const answeringNoted = (
+    mutation: CardMutation,
+    answering: boolean | undefined,
+  ): CardMutation | NotedMutation => {
+    if (answering !== true || !isCommentLine(mutation)) return mutation;
+    const ending = supervisor.askEnding;
+    const open = host.asks.credited(host.turn.read).flatMap((askId) => {
+      const thread = ending.thread(askId);
+      return thread && !thread.ask.typedUnder && ending.state(thread).kind === "missing"
+        ? [{ id: askId, excerpt: excerptOf(thread.ask.text) }]
+        : [];
+    });
+    const note = answeringOnCommentWords(open, mutation.leftOut?.includes("answering"));
+    return note ? { mutation, note } : mutation;
+  };
+  const withNote = (
+    written: CardMutation | NotedMutation,
+    words: string,
+  ): CardMutation | NotedMutation => {
+    if (!words) return written;
+    return "mutation" in written
+      ? { ...written, note: `${written.note} ${words}` }
+      : { mutation: written, note: words };
+  };
   const emitCard = createEmitCardTool(
     (card) => {
       // A write on someone else's card is a contribution
       // (docs/card-threads.md, "Shared cards"): it keeps that card's
       // author, task and answerer, files nothing and answers its typed result.
+      // The tasks it names in related link to that card's record, as a line's do.
+      const target = supervisor.cards.targetOf({ actor: "firstmate" }, card.id);
+      const others = "card" in target ? target.card : undefined;
+      // One that lands as a line never moves the card, as a line without a body never does.
+      const names = {
+        relatedTaskIds: card.relatedTaskIds,
+        ...(card.expectedRevision === undefined ? { taskId: card.taskId } : {}),
+      };
+      const refusal = others && lineNamesRefusal(host.options.tasks, others, false, names);
+      if (refusal) throw new Error(refusal);
       const contribution = supervisor.contributeAsFirstmate(card);
       if (contribution) {
         noteTyped(contribution, true);
-        return contribution;
+        const noted = answeringNoted(contribution, card.answering);
+        return others && contribution.effect !== "refused"
+          ? withNote(noted, linkLineRelated(host.options.tasks, others, names))
+          : noted;
       }
       const written: OwnCardWrite = {};
       const cardId = supervisor.addFirstmateCard(
@@ -501,9 +673,7 @@ export function buildFirstmateTools(
       supervisor.declareStandaloneRequiredActions(card, cardId);
       // A write that left the card as it was and added a line is the first
       // mate's words in the card's thread, never a card shown again, so it is
-      // a reply on that card, named or not (INF-5202). A required-action
-      // card keeps the app's own body and controls, so every write on it is
-      // one (INF-4667 finding 3).
+      // a reply on that card, named or not (INF-5202).
       const inThread = written.line !== undefined && written.changed === false;
       host.noteDelivery(
         {
@@ -546,7 +716,8 @@ export function buildFirstmateTools(
           const crew = supervisor.cards
             .openCardDigests(record.id)
             .findLast(
-              (open) => open.emitter === "crewmate" && !supervisor.cards.stackHold(open.id),
+              (open) =>
+                open.emitter === "crewmate" && shownToCaptain(supervisor.cards.place(open.id)),
             );
           crewCard = crew ? { id: crew.id, title: crew.title, taskId: ref } : undefined;
           return crewCard;
@@ -579,35 +750,54 @@ export function buildFirstmateTools(
     {
       role: "firstmate",
       ...(host.options.cardPictures ? { pictures: host.options.cardPictures } : {}),
+      folders: (refs) => firstmateCardFolders(host, refs),
       // Its body left out, the write is a line on the card's thread alone,
       // on its own card as on anyone's, and the card stays as it is
       // (INF-6128). The id resolves as a revision's would: a card on the
       // record by its own id, else its own card under that stable id.
-      onReplyAlone: (reply) => {
+      onReplyAlone: ({ taskId, relatedTaskIds, answering, ...reply }) => {
         const target = supervisor.cards.targetOf({ actor: "firstmate" }, reply.cardId);
         const cardId = target.kind === "new" ? resolveFirstmateCardId(reply.cardId) : target.id;
         const others = target.kind !== "new" && target.kind !== "own";
-        if (reply.settles !== undefined) {
-          const { settles, ...line } = reply;
-          const settled = supervisor.cards.threads.settleFromFirstmate({
-            ...line,
-            cardId,
-            settles,
-          });
-          if (settled.mutation) noteTyped(settled.mutation, others);
-          else host.noteDelivery({ outcome: "refused", tool: "emit_card", reason: "card-refused" });
-          return settled.text;
-        }
-        if (reply.signsOff) {
-          const { signsOff: _signsOff, ...line } = reply;
-          const signed = supervisor.cards.threads.signOffFromFirstmate({ ...line, cardId });
-          if (signed.mutation) noteTyped(signed.mutation, others);
-          else host.noteDelivery({ outcome: "refused", tool: "emit_card", reason: "card-refused" });
-          return signed.text;
-        }
-        const mutation = supervisor.cards.replyAs({ actor: "firstmate" }, { ...reply, cardId });
-        noteTyped(mutation, others);
-        return mutation;
+        // An id naming no card is refused by the thread writer below.
+        const card = supervisor.cards.get(cardId) ?? supervisor.cards.stored(cardId);
+        const names = { taskId, relatedTaskIds, answering, answersMessage: reply.answersMessage };
+        const refusal = card && lineNamesRefusal(host.options.tasks, card, !others, names);
+        if (refusal) throw new Error(refusal);
+        // A plain line's receipt is worded once its delivery is noted, since the receipt names the
+        // typed messages that delivery left open.
+        type Written =
+          | { text: string; mutation?: CardMutation }
+          | { text: undefined; mutation: CardMutation };
+        const write = (): Written => {
+          const { threads } = supervisor.cards;
+          if (reply.putsOff !== undefined) {
+            return threads.putOffFromFirstmate({ ...reply, cardId, putsOff: reply.putsOff });
+          }
+          if (reply.settles !== undefined) {
+            return threads.settleFromFirstmate({ ...reply, cardId, settles: reply.settles });
+          }
+          if (reply.signsOff) {
+            const { signsOff: _signsOff, ...line } = reply;
+            return threads.signOffFromFirstmate({ ...line, cardId });
+          }
+          return {
+            text: undefined,
+            mutation: supervisor.cards.replyAs({ actor: "firstmate" }, { ...reply, cardId }),
+          };
+        };
+        const written = write();
+        if (written.mutation) noteTyped(written.mutation, others);
+        else host.noteDelivery({ outcome: "refused", tool: "emit_card", reason: "card-refused" });
+        const text =
+          written.text === undefined
+            ? mutationReceipt(
+                others ? answeringNoted(written.mutation, answering) : written.mutation,
+              )
+            : written.text;
+        return card && written.mutation?.effect === "reply-only"
+          ? [text, linkLineRelated(host.options.tasks, card, names)].filter(Boolean).join(" ")
+          : text;
       },
     },
   );
@@ -640,6 +830,10 @@ export function buildFirstmateTools(
     // and related (contract v2.0, INF-2714).
     emitCardTool,
     createCloseCardTool((input) => {
+      // Closing a card that is already closed does nothing, so it delivers
+      // nothing for the captain's messages this turn has read.
+      if (supervisor.cards.alreadyClosed(input.cardId))
+        return supervisor.closeCard(input.cardId, { kind: "firstmate" }, input.reason);
       // The messages a step has read that wait on this card, before the close (INF-2664).
       const ending = supervisor.askEnding;
       const waiting = ending.openThreads(true).filter((thread) => {
@@ -685,7 +879,7 @@ export function buildFirstmateTools(
                 : undefined;
               if (extra.project && (!project || project.archivedAt !== null)) {
                 throw new Error(
-                  `No project "${extra.project}"; use a project key from the backlog or tasks with projects.`,
+                  `No project "${extra.project}"; use a project key from the backlog or ${seatTool("tasks")} with projects.`,
                 );
               }
               const record = scheduler.create(
@@ -694,7 +888,10 @@ export function buildFirstmateTools(
                 host.authority().origin === "captain-turn",
                 extra.name,
                 project?.id,
-                { draft: extra.draft === true },
+                {
+                  draft: extra.draft === true,
+                  ...(extra.runbook ? { runbook: extra.runbook } : {}),
+                },
               );
               host.turn.replyFacts.app =
                 record.state === "draft"
@@ -733,23 +930,11 @@ export function buildFirstmateTools(
           },
         )
       : []),
-    // What is still open, read from the app: a fold's recovery (INF-1712).
+    // What is still open, read from the app (INF-1712).
     createOpenWorkTool((input) =>
-      readOpenWork(
-        {
-          tasks: host.options.tasks,
-          ending: supervisor.askEnding,
-          openCards: () => supervisor.cards.snapshot(),
-          storedCard: (id) => supervisor.cards.get(id) ?? supervisor.cards.stored(id),
-          pastCard: (id) => supervisor.cards.past(id),
-          owed: (id) => supervisor.cards.owed(id),
-          stackHold: (id) => supervisor.cards.stackHold(id),
-          thread: (id) => supervisor.cards.thread(id),
-          served: supervisor.cards.threads,
-        },
-        input,
-      ),
+      readOpenWork(openWorkHost(host.options.tasks, supervisor), input),
     ),
+    ...(letRowsWait ? [createLetWaitTool(letRowsWait)] : []),
     // Design B: the durable outcome store's query side - what the fleet
     // did while the captain was not looking, on demand, never as a turn.
     ...(host.options.supervisionLog ? [createSupervisionLogTool(host.options.supervisionLog)] : []),
@@ -863,14 +1048,17 @@ export function buildFirstmateTools(
           });
         })
       : []),
-    // Asking to keep a secret: Infinitary's own card is what the turn did.
+    // Asking to keep or give a secret: Infinitary's own card is what the turn did.
     ...(host.options.secretAsks
-      ? createSecretTools(host.options.secretAsks, (askId) =>
+      ? createSecretTools(host.options.secretAsks, (id, tool) =>
           host.noteDelivery({
             outcome: "action",
             kind: "card",
-            tool: "ask_secret",
-            ref: secretAskCardId(null, askId),
+            tool,
+            ref:
+              tool === "ask_secret"
+                ? secretAskCardId(null, id)
+                : host.options.secretAsks?.giveCard?.(id),
           }),
         )
       : []),
@@ -887,6 +1075,14 @@ export function buildFirstmateTools(
           ),
         ]
       : []),
+    // The newest message the turn read stands for every spoken one before it,
+    // as the reply line's message does (docs/live-voice.md, "The bridge").
+    createSayOnCallTool((words) => {
+      const askId = [...host.turn.read].at(-1);
+      return askId && host.options.sayOnCall?.(askId, withoutEmoteMarks(words))
+        ? "said"
+        : "no-call";
+    }),
     createCorrectionTool(async (request) =>
       host.options.correctionCase
         ? host.options.correctionCase(request)
@@ -957,10 +1153,12 @@ export function buildFirstmateTools(
       // The setup card is the host's own, written from the checked
       // request: the turn's ask lands on its row, and the card is what
       // the turn did.
-      ...(host.options.proposeProject
+      ...(host.options.proposeProject || host.options.proposeSetting
         ? {
-            propose: async (_action, value) => {
-              const proposed = await host.options.proposeProject?.(value);
+            propose: async (action, value) => {
+              const proposed = isSettingPress(action)
+                ? host.options.proposeSetting?.(action, value)
+                : await host.options.proposeProject?.(value);
               if (!proposed) return "";
               if (proposed.cardId) {
                 const row = host.options.tasks.capture.openCardTaskFor(proposed.cardId);
@@ -1046,6 +1244,9 @@ export function buildFirstmateTools(
           },
         )
       : []),
+    ...(commands ? createProjectReadTools(projectFolders(host.options.repos)) : []),
+    // Served only as a command (`accel-task-axi sql`), so a seat on tools never holds it.
+    ...(commands && host.options.agentSql ? [createFirstmateSqlTool(host.options.agentSql)] : []),
   ];
   // The one retry only shows an answer, and nothing more is done for a
   // message the captain took back: every work-changing tool answers with a
@@ -1058,13 +1259,18 @@ export function buildFirstmateTools(
       (id) => host.options.supervisor.askEnding.nameRefusal(id),
       () => host.unreadSteers(),
       () => host.besideSources(),
+      () => host.heldSources(),
     );
     return {
       ...attributed,
       run: (params: Parameters<typeof tool.run>[0], signal?: AbortSignal) => {
         if (!ANSWER_ONLY_REFUSED_TOOLS.has(tool.name)) return attributed.run(params, signal);
-        if (host.delivery.outputOnly) return Promise.resolve({ text: ANSWER_ONLY_REFUSAL });
-        const takenBack = takenBackOf(host.options.tasks, creditedAsks(params, host.turn.read));
+        if (host.delivery.outputOnly)
+          return Promise.resolve({ text: seatWords(ANSWER_ONLY_REFUSAL) });
+        const takenBack = takenBackOf(
+          host.options.tasks,
+          host.asks.credited(host.turn.read, callSource(params)),
+        );
         return takenBack
           ? Promise.resolve({ text: takenBackRefusalText(takenBack) })
           : attributed.run(params, signal);
@@ -1072,7 +1278,10 @@ export function buildFirstmateTools(
     };
   });
   // Outermost, so a refusal pages like any other answer.
-  return pageToolAnswers(served, answerWhole);
+  return pageToolAnswers(
+    served.map((tool) => host.bounded(tool)),
+    answerWhole,
+  );
 }
 
 /**
@@ -1094,7 +1303,7 @@ function recordCardFiling(host: FirstmateToolHost, card: EmittedCard, cardId: st
     ...new Set(refs.flatMap((ref) => host.options.tasks.resolve(ref)?.id ?? [])),
   ].filter((id) => id !== card.taskId);
   const recordId = fileCard(host, card, cardId, named);
-  linkRelated(host, recordId, refs);
+  linkRelated(host.options.tasks, recordId, refs);
 }
 
 function fileCard(
@@ -1178,26 +1387,6 @@ function fileCard(
   });
   host.asks.attach(row.id, "emit_card", true);
   return row.id;
-}
-
-/**
- * The related links a card declares (INF-2714, the captain's "each record
- * shows a related link to my answer"): from the card's record to each task
- * it names, which the line under a card's title and a question's work never
- * read. A repeat is a no-op; a ref that no longer resolves, or the record
- * itself, is skipped.
- */
-function linkRelated(host: FirstmateToolHost, recordId: string, refs: readonly string[]): void {
-  const tasks = host.options.tasks;
-  for (const ref of refs) {
-    const related = tasks.resolve(ref);
-    if (!related || related.id === recordId) continue;
-    try {
-      tasks.graph.link(recordId, related.id, "related", "firstmate");
-    } catch (caught) {
-      console.warn(`[firstmate] could not link ${ref} as related:`, caught);
-    }
-  }
 }
 
 /**
@@ -1293,4 +1482,42 @@ function personalizeTitle(params: Record<string, unknown>): string {
 
 function stringParam(value: unknown): string | undefined {
   return typeof value === "string" && value.trim() ? value.trim() : undefined;
+}
+
+/**
+ * The folders a first mate card names files from (docs/live-prototype-security.md,
+ * "Who may declare"): the evidence folder of each task it names that resolves,
+ * here when its crewmate runs on this computer. A task whose crewmate runs on
+ * another computer keeps its files there, so it is named only for the refusal.
+ */
+function firstmateCardFolders(host: FirstmateToolHost, refs: string[]): FirstmateCardFolders {
+  const { paths, tasks, supervisor, mediaProbe, typefaceProbe } = host.options;
+  const seen = new Set<string>();
+  const named = refs.flatMap((ref): FirstmateCardTask[] => {
+    const record = tasks.resolve(ref);
+    if (!record || seen.has(record.id)) return [];
+    seen.add(record.id);
+    const dir = crewmateCardPicturesDir(paths, record.id);
+    if ((record.deviceId ?? LOCAL_MACHINE_ID) === LOCAL_MACHINE_ID)
+      return [{ taskId: record.id, ref, evidenceDir: crewmateEvidenceDir(paths, record.id), dir }];
+    const place = supervisor.toolHooks.taskQueryReach().placeOf?.(record);
+    return [
+      {
+        taskId: record.id,
+        ref,
+        dir,
+        elsewhere: place?.computer ?? "another computer",
+        ...(place?.evidence_folder ? { evidenceDir: place.evidence_folder } : {}),
+      },
+    ];
+  });
+  return {
+    tasks: named,
+    protectedPlaces: protectedPlaces({
+      userData: paths.userData,
+      home: hostEnv().HOME ?? homedir(),
+    }),
+    ...(mediaProbe ? { probe: mediaProbe } : {}),
+    ...(typefaceProbe ? { typefaceProbe } : {}),
+  };
 }

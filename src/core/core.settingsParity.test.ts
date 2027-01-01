@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { getBuiltinModelDataGeneratedAt } from "@earendil-works/pi-ai/providers/all";
 import { ACTIONS, type ActionName } from "@shared/actions";
 import { type OwnStyle, ownStyleId, type SavedOwnStyle } from "@shared/ambientOwn";
 import type { DeviceView } from "@shared/devices";
@@ -9,16 +10,15 @@ import { inLanguage } from "@shared/i18n/current";
 import { wordedLine } from "@shared/i18n/said";
 import type { IntegrationsView } from "@shared/integrations";
 import type { CoreInvokeChannel } from "@shared/ipc";
+import type { ModelCheck } from "@shared/modelCheck";
 import { knownPanels } from "@shared/panelArrangement";
-import type { Appearance, Layout } from "@shared/preferences";
 import type { SecretsView } from "@shared/secrets";
 import type { StandbyViews } from "@shared/standby";
-import type { UpdateStatus } from "@shared/update";
-import { answerKeyReminders, answerWindowAsk } from "@shared/windowAnswer";
 import { WINDOW_ASK_WORDS } from "@shared/windowAsks";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { fakeHost, quotaFixture } from "../../tests/helpers/bootedCore";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
+import { playSettingsWindow, type WindowSettings } from "../../tests/helpers/windowSettings";
 import { createActionTrail } from "./dispatcher/actionTrail";
 import { type CoreHandlers, createCatalogDispatch } from "./dispatcher/catalogDispatch";
 import { HOME_MOVE_WORDS } from "./homeMove/words";
@@ -165,6 +165,18 @@ describe("the first mate's Settings actions, driven through the whole core", () 
         .filter((task) => !before.has(task.id))
         .map((task) => task.title),
     ).toEqual(["Crew animation grouped by computer"]);
+  });
+
+  // INF-14053's plan, the captain's "an option for this setting to do no
+  // grouping": the first mate sets it on its own computer's look, with its
+  // own Activity line, and the pair answers it to a view that reads none.
+  it("sets No grouping from the first mate and reads it back", async () => {
+    const was = await appearance();
+    const none = await asked("crew-grouping", { grouping: "none" });
+    expect(await appearance()).toEqual({ ...was, crewGrouping: "none" });
+    expect(none.lines).toEqual(["Crew animation not grouped"]);
+    expect(await core.dispatch("inf:settings:crew-grouping:get", [])).toEqual({ grouping: "none" });
+    await asked("crew-grouping", { grouping: "computer" });
   });
 
   // INF-10333, from the captain's rename of the default style to Infinitary
@@ -525,7 +537,18 @@ describe("the first mate's Settings actions, driven through the whole core", () 
     try {
       await core.dispatch("inf:accounts:rename", [account.id, "Grok work"]);
       const checked = await asked("models-check", { accountId: account.id });
-      expect(checked.reply.answer).toEqual({ outcome: "checked" });
+      // INF-12506's finding 1: a checked answer also names when the catalog
+      // Infinitary runs from was published; this account has no pi.dev
+      // overlay, so that is the date of the data Pi ships. INF-16348's
+      // approved plan, part 2: it also says no new models when the board
+      // marks none of Grok's as new.
+      const shipped = getBuiltinModelDataGeneratedAt();
+      expect(shipped).toEqual(expect.any(Number));
+      expect(checked.reply.answer).toEqual({
+        outcome: "checked",
+        catalogAt: new Date(shipped ?? 0).toISOString(),
+        newModels: [],
+      });
       expect(checked.lines).toEqual(["checked Grok work for new models: checked"]);
 
       await core.dispatch("inf:accounts:set-enabled", [account.id, false]);
@@ -534,6 +557,71 @@ describe("the first mate's Settings actions, driven through the whole core", () 
       expect(paused.lines).toEqual([]);
     } finally {
       await core.dispatch("inf:accounts:remove", [account.id]);
+    }
+  });
+
+  // INF-12506's finding 1 and the review choice to name models Pi leaves out
+  // on purpose apart, "in the row and in the first mate's answer": a Codex
+  // check's answer carries the version asked as, the catalog's date and
+  // both lists of offered models, by id.
+  it("answers a Codex check with the version asked as, the catalog's date and both model lists", async () => {
+    const codexCheck: ModelCheck = {
+      outcome: "checked",
+      list: {
+        clientVersion: "0.178.0",
+        catalogAt: Date.UTC(2026, 11, 11, 9, 30),
+        cannotRun: [{ id: "gpt-6.3-astra", name: "GPT-6.3-Astra" }],
+        failsWithChatGpt: [{ id: "gpt-5.5", name: "GPT-5.5" }],
+      },
+    };
+    const check = vi.spyOn(core.services, "checkModels").mockResolvedValue(codexCheck);
+    try {
+      const checked = await asked("models-check", { accountId: "codex-work" });
+      expect(check).toHaveBeenCalledWith("codex-work");
+      expect(checked.reply.answer).toEqual({
+        outcome: "checked",
+        clientVersion: "0.178.0",
+        catalogAt: "2026-12-11T09:30:00.000Z",
+        cannotRun: ["gpt-6.3-astra"],
+        failsWithChatGpt: ["gpt-5.5"],
+      });
+    } finally {
+      check.mockRestore();
+    }
+  });
+
+  // INF-16348's approved plan, part 2: the first mate's models-check carries
+  // what the row says - the Claude Code version asked as and each model the
+  // board marks new with the levels it takes, or an empty list.
+  it("answers a Claude check with the Claude Code version asked as and each new model's levels", async () => {
+    const claudeCheck: ModelCheck = {
+      outcome: "checked",
+      list: {
+        client: "claude-code",
+        clientVersion: "2.1.330",
+        newModels: [
+          { id: "claude-opus-5-6", name: "Claude Opus 5.6", slots: [] },
+          { id: "claude-sonnet-5-6", slots: ["medium", "low"] },
+        ],
+      },
+    };
+    const check = vi.spyOn(core.services, "checkModels").mockResolvedValue(claudeCheck);
+    try {
+      const checked = await asked("models-check", { accountId: "claude-max" });
+      expect(checked.reply.answer).toEqual({
+        outcome: "checked",
+        newModels: [
+          { id: "claude-opus-5-6", name: "Claude Opus 5.6", levels: [] },
+          { id: "claude-sonnet-5-6", levels: ["medium", "low"] },
+        ],
+        client: "claude-code",
+        clientVersion: "2.1.330",
+      });
+      check.mockResolvedValue({ outcome: "checked", list: { newModels: [] } });
+      const nothingNew = await asked("models-check", { accountId: "claude-max" });
+      expect(nothingNew.reply.answer).toEqual({ outcome: "checked", newModels: [] });
+    } finally {
+      check.mockRestore();
     }
   });
 
@@ -632,7 +720,13 @@ describe("the first mate's Settings actions, driven through the whole core", () 
       ],
     } as IntegrationsView);
     try {
-      const state = (await tool("app_state").run({})).text;
+      const index = JSON.parse((await tool("app_state").run({})).text) as {
+        areas: { area: string }[];
+      };
+      const reads = await Promise.all(
+        index.areas.map(({ area }) => tool("app_state").run({ area })),
+      );
+      const state = JSON.stringify(reads.flatMap((read) => JSON.parse(read.text)));
       // Each sentinel reached the reads app_state makes: the device and the integration are there.
       expect(forgesView).toHaveBeenCalled();
       expect(devices).toHaveBeenCalled();
@@ -1029,6 +1123,8 @@ describe("the first mate's Settings actions, driven through the whole core", () 
         moving = false;
         return { ok: true, text: HOME_MOVE_WORDS.cancelling };
       },
+      // Starting a copy is another line on the same request, whose value is the computers.
+      "inf:devices:list": () => core.dispatch("inf:devices:list", []),
       "inf:standby:list": () => copies,
       "inf:standby:name": (deviceId, on) => {
         if (on || !copies.standbys.some((copy) => copy.deviceId === deviceId))
@@ -1127,80 +1223,8 @@ describe("the first mate's Settings actions, driven through the whole core", () 
     }
   });
 
-  /**
-   * The captain's pick on the review (add-window-target): what the first mate
-   * changes of a window's own Settings goes to the window the captain names.
-   * A Mac's window answers the live frame here through the window's own
-   * answer (`answerWindowAsk`), from a look and key reminder of its own, as
-   * `ViewBackend` answers from that Mac's own look.
-   */
-  const playWindow = (
-    deviceId: string,
-    own: {
-      appearance: Appearance;
-      layout?: Layout;
-      reminders?: boolean;
-      typingMark?: boolean;
-      update?: UpdateStatus;
-      /** The window's own Settings edit, made after the first mate read its look. */
-      editsAfterRead?: (appearance: Appearance) => Appearance;
-      /** The window's own Settings edit, made after the first mate read its layout. */
-      layoutEditsAfterRead?: (layout: Layout) => Layout;
-    },
-  ) =>
-    vi
-      .spyOn(core.services.workDevices, "liveToView")
-      .mockImplementation((to, channel, payload, change, one) => {
-        if (to !== deviceId || channel !== "inf:view:ask" || change !== "window-asks" || !one)
-          return false;
-        void answerWindowAsk(
-          payload,
-          deviceId,
-          async (asked, args) => {
-            if (asked === "inf:settings:appearance:get") return own.appearance;
-            if (asked === "inf:settings:appearance:set") {
-              own.appearance = args[0] as Appearance;
-              return own.appearance;
-            }
-            if (asked === "inf:settings:layout:get" && own.layout) return own.layout;
-            if (asked === "inf:settings:layout:set") {
-              own.layout = args[0] as Layout;
-              return own.layout;
-            }
-            if ((asked === "inf:update:check" || asked === "inf:update:status") && own.update)
-              return own.update;
-            return answerKeyReminders(
-              {
-                current: () => ({
-                  on: own.reminders ?? true,
-                  pressed: {},
-                  typingMark: own.typingMark,
-                }),
-                change: (next) => {
-                  if (typeof next === "boolean") own.reminders = next;
-                  else own.typingMark = next.typingMark;
-                  return { on: own.reminders ?? true, pressed: {}, typingMark: own.typingMark };
-                },
-              },
-              asked,
-              args,
-            );
-          },
-          (id, answer) =>
-            core.dispatch("inf:view:answer", [id, answer], { kind: "captain", view: deviceId }),
-        ).then(() => {
-          // The window's own Settings change something after its look was read.
-          if (own.editsAfterRead) {
-            own.appearance = own.editsAfterRead(own.appearance);
-            own.editsAfterRead = undefined;
-          }
-          if (own.layoutEditsAfterRead && own.layout) {
-            own.layout = own.layoutEditsAfterRead(own.layout);
-            own.layoutEditsAfterRead = undefined;
-          }
-        });
-        return true;
-      });
+  const playWindow = (deviceId: string, own: WindowSettings) =>
+    playSettingsWindow(core, deviceId, own);
 
   // The approved plan's part 1 (panel setting changes from another computer's window): a
   // window's own setting pressed in a panel there changes that window and, as the first
@@ -1251,6 +1275,151 @@ describe("the first mate's Settings actions, driven through the whole core", () 
     }
   });
 
+  // The approved first mate switch must not report success to a window that only stores the view.
+  it("switches the named window's card view only when it follows, leaving manual moves quiet", async () => {
+    const devices = vi
+      .spyOn(core.services.computers, "list")
+      .mockReturnValue([device({ id: "studio", name: "Studio" })]);
+    const home = await appearance();
+    const original = { ...home, cardView: "stack" as const, usageUnit: "tokens" as const };
+    const theirs = { appearance: original, followsCardView: false };
+    const window = playWindow("studio", theirs);
+    const request = {
+      action: "card-view",
+      value: { view: "list" },
+      evidence: "Show my cards as a list on Studio.",
+      computer: "Studio",
+    };
+    const activity: string[] = [];
+    const detach = core.events.subscribe((channel, payload) => {
+      const event = payload as FmEvent;
+      if (channel !== "inf:event" || event.type !== "personalized") return;
+      const line = feedLineFrom(event);
+      // Czech too: the switch reached a batch without its Czech words once Czech was on main.
+      if (line)
+        activity.push(...["de", "cs"].map((tag) => inLanguage(tag, () => wordedLine(line))));
+    });
+    const before = operations().length;
+    try {
+      const refused = await tool("app_change").run(request);
+      expect(refused.text).toMatch(/Studio.*update/);
+      expect(theirs.appearance).toEqual(original);
+      expect(operations()).toHaveLength(before);
+      theirs.followsCardView = true;
+      const answer = await tool("app_change").run(request);
+      expect(JSON.parse(answer.text).current).toEqual({ view: "list" });
+      expect(theirs.appearance).toEqual({ ...original, cardView: "list" });
+      expect(await appearance()).toEqual(home);
+      const lines: { action: string; current: unknown }[] = JSON.parse(
+        (await tool("app_state").run({ area: "appearance", computer: "Studio" })).text,
+      );
+      expect(lines.find((line) => line.action === "card-view")?.current).toEqual({ view: "list" });
+      await core.dispatch("inf:settings:appearance:set", [
+        { ...home, cardView: home.cardView === "list" ? "stack" : "list" },
+      ]);
+      expect(
+        operations()
+          .slice(before)
+          .map((row) => row.title),
+      ).toEqual(["Cards shown as a list on Studio"]);
+      expect(activity).toEqual([
+        "Erster Offizier · Studio · Karten als Liste angezeigt",
+        "První důstojník · Studio · Karty zobrazené jako seznam",
+      ]);
+    } finally {
+      detach();
+      window.mockRestore();
+      devices.mockRestore();
+      await core.dispatch("inf:settings:appearance:set", [home]);
+    }
+  });
+
+  // A window's own setting (docs/view.md): the named first mate action and a panel press each
+  // change only the supplied fields, preserving a concurrent edit to the other one.
+  it("targets dictation at the named or pressing computer, never falling back to this one", async () => {
+    const devices = vi
+      .spyOn(core.services.computers, "list")
+      .mockReturnValue([device({ id: "studio", name: "Studio" })]);
+    const here = await core.dispatch("inf:settings:dictation:get", []);
+    const theirs: Parameters<typeof playWindow>[1] = {
+      appearance: await appearance(),
+      update: await core.dispatch("inf:update:status", []),
+    };
+    const window = playWindow("studio", theirs);
+    const request = (value: Record<string, unknown>) =>
+      tool("app_change").run({
+        action: "dictation",
+        computer: "Studio",
+        value,
+        evidence: "Change dictation on Studio.",
+      });
+    try {
+      expect((await request({ enabled: false })).text).toContain(
+        WINDOW_ASK_WORDS.noWindow("Studio"),
+      );
+      const initial = { enabled: true, key: "AltRight" } as const;
+      for (const via of ["firstmate", "panel"]) {
+        for (const value of [
+          { enabled: false },
+          { key: "ControlRight" },
+          { enabled: false, key: "ControlRight" },
+        ]) {
+          theirs.dictation = initial;
+          theirs.editDictationAfterRead = {
+            enabled: value.enabled !== undefined,
+            key: value.key ? "AltRight" : "ControlRight",
+          };
+          if (via === "firstmate") {
+            const answer = await request(value);
+            expect(JSON.parse(answer.text).current).toEqual({
+              enabled: false,
+              key: "ControlRight",
+            });
+          } else {
+            expect(
+              await panelChange(
+                core.dispatch,
+                () => "Speech",
+                "speech",
+                "dictation",
+                value,
+                { view: "studio" },
+                async () => ({ deviceId: "studio", name: "Studio" }),
+              ),
+            ).toEqual({ ok: true });
+          }
+          expect(theirs.dictation).toEqual({ enabled: false, key: "ControlRight" });
+          expect(await core.dispatch("inf:settings:dictation:get", [])).toEqual(here);
+        }
+      }
+      const state = await tool("app_state").run({ area: "general", computer: "Studio" });
+      expect(JSON.parse(state.text)).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            action: "dictation",
+            window: true,
+            current: { enabled: false, key: "ControlRight" },
+          }),
+          expect.objectContaining({
+            action: "voice-model",
+            window: true,
+            current: { ready: false },
+          }),
+        ]),
+      );
+      const download = await tool("app_change").run({
+        action: "voice-model",
+        computer: "Studio",
+        value: {},
+        evidence: "Download the voice model on Studio.",
+      });
+      expect(JSON.parse(download.text).current).toEqual({ requested: true });
+    } finally {
+      window.mockRestore();
+      devices.mockRestore();
+    }
+  });
+
   it("changes the named Mac's own look through its window, and leaves this computer's alone", async () => {
     const devices = vi
       .spyOn(core.services.computers, "list")
@@ -1290,7 +1459,7 @@ describe("the first mate's Settings actions, driven through the whole core", () 
         evidence: "Tokens on the laptop.",
         computer: "Laptop",
       });
-      expect(unknown.text).toContain("No Mac that controls this one is named Laptop");
+      expect(unknown.text).toContain("No computer that controls this one is named Laptop");
 
       // Its own Settings switch to a light theme after the first mate read its look:
       // the first mate's change of the usage unit keeps that edit, and its one

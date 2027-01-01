@@ -13,17 +13,18 @@ import {
   providerServesRole,
 } from "@shared/providers";
 import {
+  type CreditsOffered,
   creditsOfferOf,
-  formatResetText,
+  formatResetDate,
   type QuotaSnapshotView,
   savedResetsNow,
 } from "@shared/quota";
-import { allowanceSpent } from "@shared/quotaSignals";
+import { allowanceSpent, boundsNothing } from "@shared/quotaSignals";
 import { usedOn } from "../../shared/accountUseOn";
 import { CUT_OFF_REFUSED, CUT_OFF_SIGNED_OUT } from "../accounts/credentialHealth";
 import { claudeModelName } from "../claude/claudeModels";
 import type { ModelRuntime } from "../pi/types";
-import { effectiveFromProvider, heldReadingNote } from "../quota/catalog";
+import { effectiveFromProvider, heldReadingNote, limitingResetOf } from "../quota/catalog";
 import { SessionBinder } from "../session/binding";
 import type { AccountDecisionInput } from "../storage/decisionStore";
 import {
@@ -411,10 +412,10 @@ export class Flagship {
 
   /**
    * The spent-allowance card's offer to keep going (INF-4104 piece 2): the
-   * account's provider says its credits are available and its switch is
-   * off. Undefined when there is nothing to offer.
+   * account's provider says its credits are available, or never says, and
+   * its switch is off. Undefined when there is nothing to offer.
    */
-  creditsOffer(accountId: string): { usedPercent?: number; balance?: string } | undefined {
+  creditsOffer(accountId: string): CreditsOffered | undefined {
     const row = this.snapshotRow(accountId);
     // The switch itself, not the row's mark: a refusal held while it is on
     // leaves the row unmarked, and the switch is not offered again.
@@ -452,7 +453,7 @@ export class Flagship {
       case "no_headroom": {
         if (pause.model) {
           const reset =
-            pause.resetsAt !== undefined ? formatResetText(pause.resetsAt, Date.now()) : undefined;
+            pause.resetsAt !== undefined ? formatResetDate(pause.resetsAt, Date.now()) : undefined;
           const name = claudeModelName(pause.model) ?? pause.model;
           return `${modelCreditsSpentWords(name, label)}${reset ? ` (${reset})` : ""}.`;
         }
@@ -562,14 +563,29 @@ export class Flagship {
     };
   }
 
-  /** When the flagship's quota resets, for user-facing ladder copy. */
+  /**
+   * When the flagship's quota resets, for user-facing ladder copy. A spent
+   * account names when it serves again, the last of its spent windows to
+   * reset, read as routing and the wake read it (`limitingResetOf`): with the
+   * session and the week both spent, the session's reset would name a time
+   * the account still refuses. Otherwise it names the reset of the plan
+   * window with the least left. Overage and extra usage bound none of the
+   * plan's allowance and are left out: spent extra usage reads 0% with no
+   * reset, so it would hide the reset of a spent plan window.
+   */
   resetText(accountId: string): string | undefined {
     const row = this.snapshotRow(accountId);
     if (!row) return undefined;
+    const now = Date.now();
+    const left = effectiveFromProvider(row, now).effectivePercentRemaining;
+    const serves = left !== undefined && left <= 0 ? limitingResetOf(row, now) : undefined;
+    if (serves !== undefined) return formatResetDate(serves, now);
     const bounding = [...row.windows]
-      .filter((window) => typeof window.percentRemaining === "number")
+      .filter((window) => typeof window.percentRemaining === "number" && !boundsNothing(window.id))
       .sort((a, b) => (a.percentRemaining ?? 0) - (b.percentRemaining ?? 0))[0];
-    return bounding?.resetText;
+    return bounding?.resetsAtMs !== undefined
+      ? formatResetDate(bounding.resetsAtMs, now)
+      : bounding?.resetText;
   }
 
   /**

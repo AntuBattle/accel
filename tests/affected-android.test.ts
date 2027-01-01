@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { batchRunsAndroid, namedParts } from "../scripts/affected-android.ts";
 import { ANDROID_SHAPES } from "../scripts/android-devices.ts";
@@ -10,6 +11,7 @@ import {
   type AndroidPartRow,
   dealAndroidJobs,
   dealAndroidParts,
+  journeyFile,
   journeyReach,
   onDefault,
   partShapes,
@@ -17,6 +19,7 @@ import {
   timesOn,
   UNRECORDED_PART_MS,
 } from "../scripts/android-test-plan.ts";
+import { ANDROID_SETTINGS_SCRIPT } from "../scripts/generate-phone-settings.ts";
 import { loadYamlFile } from "./helpers/releaseWorkflows";
 
 // The approved Android plan (INF-10335), part android-ci: the Android check's
@@ -98,6 +101,98 @@ describe("which Android journeys a change reaches", () => {
     expect(journeyReach(["scripts/generate-phone-theme.ts"], parts).parts).toEqual(every);
     expect(journeyReach(["android/app/build.gradle.kts"], parts).parts).toEqual(every);
     expect(journeyReach(undefined, parts).parts).toEqual(every);
+  });
+});
+
+const folder = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/";
+// A superclass is the one supertype Kotlin writes with a call, so the first name before a "(" is it.
+const parents = new Map(
+  readdirSync(folder).flatMap((file) =>
+    [
+      ...readFileSync(folder + file, "utf8").matchAll(/^(?:\w+ )*class (\w+)\b[^{]*?\b(\w+)\(/gm),
+    ].map(([, name, parent]) => [name, parent] as const),
+  ),
+);
+const ancestors = (name: string | undefined): string[] => {
+  const parent = parents.get(name);
+  return parent ? [parent, ...ancestors(parent)] : [];
+};
+
+// INF-14162: TalkTasksJourney extends TalkJourney, but its row did not own that helper, so a change that broke the part
+// through the helper passed its own Android check. FoldJourney and CardsSwipeJourney were left out the same way.
+describe("a change to a shared Android journey helper", () => {
+  it.each([...new Set(parents.values())])(
+    "chooses every part that extends %s, directly or through another",
+    (helper) => {
+      const extending = onDefault()
+        .filter((part) => ancestors(part.test.split(".").at(-1)).includes(helper ?? ""))
+        .map((part) => part.name);
+      const chosen = journeyReach([`${folder}${helper}.kt`]).parts;
+      expect(extending.filter((part) => !chosen.includes(part))).toEqual([]);
+    },
+  );
+});
+
+// INF-16910: no part owned the Settings words bundle, so a regenerated one, mostly desktop code it pulls in, ran every
+// journey on six shapes, though only a journey that opens Settings on a joined computer runs it.
+describe("a change to the Settings words bundle", () => {
+  const helpers = (part: AndroidPartRow) => ancestors(part.test.split(".").at(-1));
+  // `Journey` joins a disposable test home; a class outside it, as the sample's and the stylus's are, shows the sample.
+  const joins = (part: AndroidPartRow) => helpers(part).includes("Journey");
+  const opensSettings = (part: AndroidPartRow) =>
+    [journeyFile(part), ...helpers(part).map((helper) => `${folder}${helper}.kt`)].some((file) => {
+      const text = readFileSync(file, "utf8");
+      return (
+        /\b(?:tap|press)\(By\.res\("settings-button"\)/.test(text) || /KEYCODE_COMMA/.test(text)
+      );
+    });
+
+  it("reaches the parts that open Settings on a joined computer, in fewer jobs than every part", () => {
+    const reach = journeyReach([ANDROID_SETTINGS_SCRIPT]);
+    expect(reach.parts).toEqual([
+      "join-read",
+      "join-away",
+      "homes",
+      "tailscale",
+      "push",
+      "widget",
+      "shortcuts",
+      "cards-swipe",
+      "panels",
+      "big-home",
+      "languages",
+      "rest",
+      "google",
+      "settings-pages",
+      "secrets-approvals",
+      "fold",
+      "keys",
+    ]);
+    const times = readAndroidPartTimes();
+    expect(dealAndroidJobs(reach.parts, times).length).toBeLessThan(
+      dealAndroidJobs(
+        onDefault().map((part) => part.name),
+        times,
+      ).length,
+    );
+  });
+
+  it.each(
+    onDefault()
+      .filter((part) => joins(part) && opensSettings(part))
+      .map((part) => part.name),
+  )(
+    "chooses %s, whose journey opens Settings by its button or Ctrl+Comma on a joined computer",
+    (name) => {
+      expect(journeyReach([ANDROID_SETTINGS_SCRIPT]).parts).toContain(name);
+    },
+  );
+
+  it("leaves out the parts whose Settings shows only the sample", () => {
+    const sampleOnly = onDefault().filter((part) => !joins(part) && opensSettings(part));
+    expect(sampleOnly.map((part) => part.name)).toEqual(["stylus", "sample"]);
+    expect(journeyReach([ANDROID_SETTINGS_SCRIPT]).parts).not.toContain("stylus");
+    expect(journeyReach([ANDROID_SETTINGS_SCRIPT]).parts).not.toContain("sample");
   });
 });
 

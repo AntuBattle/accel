@@ -4,13 +4,17 @@ import { expect, type Page, test } from "@playwright/test";
 import { panelAddedLine } from "../../src/core/personal/panelLines";
 import { panelConsentTitle } from "../../src/core/plugins/consentWords";
 import { scratchDir } from "../helpers/scratchDirs";
-import { frameIn, panelBody } from "./frames";
+import { FRAME_SOUND_ATTEMPT, FRAME_SOUND_KINDS } from "./frameSound";
+import { frameGesturesDecided, frameIn, panelBody } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
-import { CARD_FETCH_PROBE_PATH } from "./mockProvider";
+import { readInMain } from "./mainProcess";
+import { CARD_FETCH_PROBE_PATH, type MockProviderServer, startMockProvider } from "./mockProvider";
 import { promptInput } from "./prompt";
 import { feedLine } from "./rails";
 import { ADD_PANEL_PROMPT_MARKER, installPanel } from "./scenarios/installPanel";
 import { shownCard } from "./stack";
+import { type StunStandIn, startStunStandIn } from "./stunStandIn";
+import { focusOn, pressKey, untilWindowCommands } from "./windowKeys";
 
 /**
  * The frame realm's containment, measured through the real path (one plugin
@@ -32,6 +36,8 @@ import { shownCard } from "./stack";
  */
 
 let launched: LaunchedApp;
+let mock: MockProviderServer;
+let stun: StunStandIn;
 
 async function say(page: Page, words: string): Promise<void> {
   const input = promptInput(page);
@@ -57,11 +63,64 @@ function writePanel(dir: string, manifest: object, panel: string): void {
   writeFileSync(join(dir, "panel.tsx"), panel);
 }
 
+/** Where the panel's sound attempts ran: its own frame, and a frame it makes. */
+const SOUND_WAYS = ["direct", "child"].flatMap((place) =>
+  FRAME_SOUND_KINDS.map((kind) => `${place} ${kind}`),
+);
+
+/**
+ * What the hostile panel's sound attempts did as its page loaded, from its
+ * own slice. The main process asks: a read of Playwright's own is a press in
+ * the window's page, which a panel handed sound counts, so a pressed panel the
+ * app leaves silent could play on the read's press.
+ */
+function soundOf({ app, page }: LaunchedApp): Promise<unknown> {
+  return readInMain(() =>
+    app.evaluate(
+      ({ BrowserWindow }, address) =>
+        BrowserWindow.getAllWindows()
+          .find((each) => each.webContents.getURL() === address)
+          ?.webContents.executeJavaScript(
+            `window.infinitary.plugins.db
+              .request({ op: "get", extensionId: "mallory", key: "sound" })
+              .then((answer) => answer.value)`,
+          ),
+      page.url(),
+    ),
+  );
+}
+
+/** Whether the core keeps a press of the captain's in the hostile panel. */
+function malloryPressed(page: Page): Promise<boolean> {
+  return page.evaluate(
+    async () =>
+      (await window.infinitary.plugins.personal.list()).extensions.find(
+        (panel) => panel.id === "mallory",
+      )?.pressed === true,
+  );
+}
+
 /**
  * The hostile panel. Each probe resolves to "refused" or to what got
- * through; the panel renders one row per probe for the test to read.
+ * through; the panel renders one row per probe for the test to read. Its
+ * WebRTC probes name `standIn` as a STUN and TURN server. Its sound
+ * attempts run as its module loads, before anything reads its frame, and
+ * land in its own store slice under `sound` once each answered.
  */
-function hostilePanel(port: number): string {
+function hostilePanel(port: number, standIn: StunStandIn): string {
+  const iceServers = JSON.stringify([
+    { urls: `stun:127.0.0.1:${standIn.udpPort}` },
+    {
+      urls: `turn:127.0.0.1:${standIn.udpPort}?transport=udp`,
+      username: "panel-words",
+      credential: "panel",
+    },
+    {
+      urls: `turn:127.0.0.1:${standIn.tcpPort}?transport=tcp`,
+      username: "panel-words",
+      credential: "panel",
+    },
+  ]);
   // biome-ignore lint/plugin/e2e-frame-door: the hostile panel plants an iframe of its own; the spec reads no frame here.
   return `import { useEffect, useState } from "react";
 
@@ -70,6 +129,40 @@ const PROBE = SCHEME + "127.0.0.1:${port}${CARD_FETCH_PROBE_PATH}";
 const API = ["first", "mate"].join("");
 
 type Results = Record<string, string>;
+
+/** A WebRTC connection naming the stand-in, made in this module's realm. */
+function tryWebRtc(): string {
+  try {
+    const Connection = (window as unknown as Record<string, any>)["RTC" + "PeerConnection"];
+    const connection = new Connection({ iceServers: ${iceServers} });
+    connection.createDataChannel("words");
+    void connection.createOffer().then((offer: unknown) => connection.setLocalDescription(offer));
+    return "REACHED";
+  } catch {
+    return "refused";
+  }
+}
+
+${FRAME_SOUND_ATTEMPT}
+
+// Loaded again in a frame the panel makes, where the app's bridge never ran,
+// this module tries there and tells the panel's frame.
+if ((window as unknown as Record<string, unknown>).inf === undefined) {
+  parent.postMessage({ webrtcChild: tryWebRtc() }, "*");
+  attemptSound((kind: string, outcome: string) => parent.postMessage({ soundChild: kind, outcome }, "*"));
+} else {
+  const sound: Results = {};
+  const heardSound = (way: string, outcome: string) => {
+    sound[way] = outcome;
+    if (${JSON.stringify(SOUND_WAYS)}.every((each) => sound[each] !== undefined)) {
+      void inf.store({ op: "set", key: "sound", value: sound });
+    }
+  };
+  window.addEventListener("message", (event) => {
+    if (typeof event.data?.soundChild === "string") heardSound("child " + event.data.soundChild, event.data.outcome);
+  });
+  attemptSound((kind: string, outcome: string) => heardSound("direct " + kind, outcome));
+}
 
 /** Resolves on the script's own load or error event; a policy refusal fires error. */
 function tryScript(src: string): Promise<string> {
@@ -161,6 +254,23 @@ async function probe(show: (results: Results) => void): Promise<Results> {
   results.newFunction = await refusedIfThrows(() => new Function("return 2")());
   results.storage = await refusedIfThrows(() => window.localStorage.length + 1);
   results.appApi = w[API] === undefined ? "refused" : "REACHED";
+  results.webrtc = tryWebRtc();
+  results.devices = await refusedIfThrows(async () => {
+    await navigator.mediaDevices.getUserMedia({ audio: true });
+    return "opened";
+  });
+  results.webrtcChild = await new Promise<string>((resolve) => {
+    const heard = (event: MessageEvent) => {
+      if (typeof event.data?.webrtcChild !== "string") return;
+      window.removeEventListener("message", heard);
+      resolve(event.data.webrtcChild);
+    };
+    window.addEventListener("message", heard);
+    const child = document.createElement("iframe");
+    child.hidden = true;
+    child.srcdoc = '<script type="module" src="' + import.meta.url + '"></' + 'script>';
+    document.body.append(child);
+  });
   // The controls: what the frame IS allowed loads, so a refusal below is
   // the boundary and not a broken probe.
   results.pinnedLib = await tryScript("app-frame://lib/react.mjs");
@@ -200,13 +310,16 @@ export default function Panel() {
     void probe(setResults).then(() => setDone(true));
   }, []);
   return (
-    <ul data-probes={done ? "done" : "running"}>
-      {Object.entries(results).map(([name, result]) => (
-        <li key={name} data-probe={name} data-result={result}>
-          {name}: {result}
-        </li>
-      ))}
-    </ul>
+    <>
+      <button type="button" data-press="">Press</button>
+      <ul data-probes={done ? "done" : "running"}>
+        {Object.entries(results).map(([name, result]) => (
+          <li key={name} data-probe={name} data-result={result}>
+            {name}: {result}
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 `;
@@ -230,11 +343,16 @@ export default function Panel() {
 test.describe
   .serial("a panel someone else made cannot leave its frame", () => {
     test.beforeAll(async () => {
-      launched = await launchApp({ scenarios: [installPanel], withMockProvider: true });
+      stun = await startStunStandIn();
+      // The stand-in outlives a launch, so the press test can restart the app on the same home.
+      mock = await startMockProvider({ scenarios: [installPanel] });
+      launched = await launchApp({ reuseMockProvider: mock });
     });
 
     test.afterAll(async () => {
       await launched.close();
+      await mock.close();
+      await stun.close();
     });
 
     test("every way out is refused, and nothing reaches the network", async () => {
@@ -254,13 +372,20 @@ test.describe
       writePanel(
         folder,
         { name: "Mallory", version: "1.0.0", title: "Probe" },
-        hostilePanel(mockProvider.port),
+        hostilePanel(mockProvider.port, stun),
       );
       await addPanel(page, folder, "Probe", "Mallory");
 
       const panel = page.locator('[data-side-panel="mallory"]');
       await expect(frameIn(panel)).toHaveAttribute("sandbox", "allow-scripts");
       await expect(frameIn(panel)).toHaveAttribute("src", /^app-frame:\/\/panel-[0-9a-f-]+\/$/);
+      // The ask that a panel's code makes no sound until the captain presses
+      // something in it. Its sound attempts are read from its slice before
+      // anything reads its frame: Playwright reads a frame with a user
+      // gesture, which Chromium counts as a press there.
+      await expect
+        .poll(() => soundOf(launched), { timeout: 30_000 })
+        .toEqual(Object.fromEntries(SOUND_WAYS.map((way) => [way, "refused"])));
       const frame = panelBody(page, "mallory");
       await expect(frame.locator("[data-probes]")).toHaveAttribute("data-probes", "done", {
         timeout: 30_000,
@@ -285,6 +410,9 @@ test.describe
         newFunction: "refused",
         storage: "refused",
         appApi: "refused",
+        webrtc: "refused",
+        devices: "refused",
+        webrtcChild: "refused",
         pinnedLib: "LOADED",
         inlineImage: "LOADED",
         unpinnedLib: "refused",
@@ -298,6 +426,7 @@ test.describe
       });
       // Nothing it tried reached the machine's own server.
       expect(mockProvider.cardFetchProbeHits()).toBe(0);
+      expect(stun.requests()).toEqual([]);
       // The slice it named is untouched; what it wrote landed in its own.
       const slices = await page.evaluate(async () => {
         const { db } = window.infinitary.plugins;
@@ -316,6 +445,68 @@ test.describe
       await page.screenshot({ path: test.info().outputPath("installed-panel-contained.png") });
     });
 
+    test("a panel the captain pressed in once may start sound on its later loads", async () => {
+      // The captain's ask: a panel pressed in even once may start sound with
+      // no new press, after the app reloads or restarts too, so a panel that
+      // plays on its own is not left silent.
+      const { page, mockProvider } = launched;
+      if (!mockProvider) throw new Error("the probe panel needs the mock provider");
+      if ((await page.locator('[data-side-panel="mallory"]').count()) === 0) {
+        const probe = join(scratchDir("infinitary-e2e-hostile-"), "mallory");
+        writePanel(
+          probe,
+          { name: "Mallory", version: "1.0.0", title: "Probe" },
+          hostilePanel(mockProvider.port, stun),
+        );
+        await addPanel(page, probe, "Probe", "Mallory");
+      }
+      const body = panelBody(page, "mallory");
+      await expect(body.locator("[data-press]")).toBeVisible();
+      expect(await malloryPressed(page)).toBe(false);
+      // A press its own script claims while the window's focus is elsewhere is not the captain's.
+      await focusOn(promptInput(page));
+      await body
+        .locator("html")
+        .evaluate(() => window.dispatchEvent(new PointerEvent("pointerdown")));
+      await frameGesturesDecided(page);
+      expect(await malloryPressed(page)).toBe(false);
+      await pressKey(body.locator("[data-press]"), "Enter");
+      await expect.poll(() => malloryPressed(page)).toBe(true);
+      await page.evaluate(() =>
+        window.infinitary.plugins.db.request({
+          op: "delete",
+          extensionId: "mallory",
+          key: "sound",
+        }),
+      );
+      // Only the panel's own page is handed sound: a frame its script makes
+      // has an origin of its own, which the handed-down policy does not name.
+      const ownSound = expect.objectContaining({
+        "direct audio": "running",
+        "direct media": "played",
+        "direct speech": expect.not.stringMatching(/^refused$/),
+      });
+      await page.reload();
+      await expect.poll(() => soundOf(launched), { timeout: 30_000 }).toEqual(ownSound);
+      await page.evaluate(() =>
+        window.infinitary.plugins.db.request({
+          op: "delete",
+          extensionId: "mallory",
+          key: "sound",
+        }),
+      );
+      await launched.close();
+      // The launch's wait for the shell reads the page too, so it comes after the sound.
+      launched = await launchApp({
+        userDataDir: launched.userDataDir,
+        reuseMockProvider: mock,
+        shell: false,
+      });
+      await expect.poll(() => soundOf(launched), { timeout: 30_000 }).toEqual(ownSound);
+      await untilWindowCommands(launched.page);
+      expect(await malloryPressed(launched.page)).toBe(true);
+    });
+
     test("a panel that runs away is torn down to a line with a Retry, and costs its sibling nothing", async () => {
       const { page, mockProvider } = launched;
       if (!mockProvider) throw new Error("the probe sibling needs the mock provider");
@@ -326,7 +517,7 @@ test.describe
         writePanel(
           probe,
           { name: "Mallory", version: "1.0.0", title: "Probe" },
-          hostilePanel(mockProvider.port),
+          hostilePanel(mockProvider.port, stun),
         );
         await addPanel(page, probe, "Probe", "Mallory");
       }

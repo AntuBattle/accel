@@ -8,6 +8,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -15,9 +16,15 @@ import {
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { buildFseventsdRestartHelper } from "../scripts/build-load-supervisor.ts";
+import releaseIdentity from "../packaging/release-identity.json" with { type: "json" };
+import {
+  buildFolderWatchHelper,
+  buildFseventsdRestartHelper,
+} from "../scripts/build-load-supervisor.ts";
 import { ARCHES, manifestEntry } from "../scripts/ensure-bundled-git.ts";
 import { SIGNING_TEAMS } from "../scripts/release-signing-team.ts";
+import { speechModelPath } from "../src/core/call/speechDetector";
+import { hostEnv } from "../src/core/hostEnv";
 import { BUNDLE_ID, HOMEPAGE, renderCask } from "../src/core/update/tapPublication";
 import {
   buildUpdateTarget,
@@ -30,6 +37,8 @@ import {
 import { packagedFlavor } from "../src/main/userDataDir";
 import { isPseudoLanguage } from "../src/shared/i18n/languages";
 import { CATALOG_LANGUAGES } from "../src/shared/i18n/messages.generated";
+import { RELEASE_DESIGNATED_REQUIREMENT } from "../src/shared/releaseRequirement";
+import { unfenced } from "./helpers/closedRun";
 import { electronBinary } from "./helpers/electronBundle";
 import { loadYamlFile } from "./helpers/releaseWorkflows";
 import { scratchDir } from "./helpers/scratchDirs";
@@ -119,6 +128,10 @@ describe("version pins", () => {
         `git ${release?.[2]} from the dugite-native ${release?.[1]} release`,
       );
       expect(notice).toContain(`https://github.com/git/git/tree/v${release?.[2]}`);
+      // The app's own steps turn a person's configured hooks off by event, which
+      // git reads from 2.55 on (src/core/workspace/gitHooksOff.ts).
+      const [major = 0, minor = 0] = (release?.[2] ?? "").split(".").map(Number);
+      expect(major > 2 || (major === 2 && minor >= 55), url).toBe(true);
     }
     expect(notice).toContain("GNU General Public");
     expect(notice).toContain("dugite (https://github.com/desktop/dugite)");
@@ -336,6 +349,25 @@ describe("electron-builder configuration", () => {
     ).toBe(true);
   });
 
+  /**
+   * The database thread (src/core/storage/sqliteThread.ts) requires
+   * better-sqlite3 by its unpacked path, its JS and its addon both, on every
+   * system, so the shared list names the whole package.
+   */
+  it("unpacks better-sqlite3 whole so the database thread can load it", () => {
+    const patterns = asarUnpackPatterns(parsed);
+    const matches = universalMinimatch();
+    for (const file of [
+      "node_modules/better-sqlite3/lib/index.js",
+      "node_modules/better-sqlite3/lib/methods/transaction.js",
+      "node_modules/better-sqlite3/prebuilds/darwin-arm64.node",
+    ])
+      expect(
+        patterns.some((glob) => matches(file, glob)),
+        `${file} must match asarUnpack`,
+      ).toBe(true);
+  });
+
   it("covers koffi's darwin addons so the universal merge can skip-lipo them", () => {
     const pattern = macX64ArchFiles(parsed);
     const matches = universalMinimatch();
@@ -396,6 +428,28 @@ describe("electron-builder configuration", () => {
       from: "packaging/generated/self-map.json",
       to: "self-map.json",
     });
+  });
+
+  /**
+   * A call closes a quiet session only where its speech detector loads
+   * (docs/live-voice.md, "A quiet call"), so the packaged app carries the
+   * model, with its license, where the core looks for it.
+   */
+  it("ships the speech detector's model and license where a packaged call looks", () => {
+    const entries = (parsed.extraResources as Array<{ from?: unknown; to?: unknown }>).map(
+      (entry) => ({ from: entry.from, to: entry.to }),
+    );
+    const resources = "/Resources";
+    const packaged = speechModelPath({ packaged: true, resourcesDir: resources, appDir: root });
+    const to = dirname(packaged).slice(resources.length + 1);
+    const entry = entries.find((one) => one.to === to);
+    expect(entry, `an extraResources entry must ship ${to}`).toBeDefined();
+    const from = join(root, String(entry?.from));
+    expect(statSync(join(from, "silero_vad.onnx")).size).toBe(2_327_524);
+    expect(readFileSync(join(from, "LICENSE"), "utf8")).toMatch(/MIT License/);
+    expect(speechModelPath({ packaged: false, resourcesDir: "", appDir: root })).toBe(
+      join(from, "silero_vad.onnx"),
+    );
   });
 
   /**
@@ -471,6 +525,8 @@ describe("electron-builder configuration", () => {
       "accel-files-axi",
       // INF-6172's feedback command, which drafts a /feedback report for the captain's click.
       "accel-feedback-axi",
+      // The share command, which keeps a panel or runbook drafted for others for the captain's click.
+      "accel-share-axi",
       // INF-1214's inbox command, now accel-axi's old name for one release (INF-1894).
       "accel-inbox-axi",
       "accel-secrets-axi",
@@ -509,6 +565,7 @@ describe("electron-builder configuration", () => {
       "accel-load-axi",
       "accel-panel-axi",
       "accel-secrets-axi",
+      "accel-share-axi",
       "accel-stops-axi",
       "accel-task-axi",
     ]) {
@@ -521,12 +578,15 @@ describe("electron-builder configuration", () => {
   });
 
   it("ships the app's own git helper outside the archive, executable", () => {
-    // Git runs GIT_ASKPASS by path; a file inside app.asar cannot be spawned.
+    // Git runs its credential helper by path; a file inside app.asar cannot be spawned.
     const entries = (parsed.extraResources as Array<{ from?: unknown; to?: unknown }>).map(
       (entry) => ({ from: entry.from, to: entry.to }),
     );
-    expect(entries).toContainEqual({ from: "resources/git-askpass", to: "git-askpass" });
-    expect(statSync(join(root, "resources/git-askpass")).mode & 0o111).toBe(0o111);
+    expect(entries).toContainEqual({
+      from: "resources/git-credential-infinitary",
+      to: "git-credential-infinitary",
+    });
+    expect(statSync(join(root, "resources/git-credential-infinitary")).mode & 0o111).toBe(0o111);
   });
 });
 
@@ -562,18 +622,35 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
    */
   /**
    * macOS shows this sentence when it first asks for the microphone
-   * (docs/composer.md, "Voice"). electron-builder deep-merges the local
-   * config over the one it `extends`, so the local app keeps the release's
-   * sentence unless it names its own.
+   * (docs/composer.md, "Voice"). It asks once for dictation and calls alike,
+   * so the sentence names where each sends speech, as the phone's does
+   * (docs/live-voice.md). electron-builder deep-merges the local config over
+   * the one it `extends`, so the local app keeps the release's sentence
+   * unless it names its own.
    */
-  it("asks for the microphone in our own words, in the release and the local app", () => {
+  it("asks for the microphone in our own words, naming dictation, calls and cards, in the release and the local app", () => {
     const release = loadYamlFile("electron-builder.yml").mac as Record<string, unknown>;
     expect((release.extendInfo as Record<string, unknown>).NSMicrophoneUsageDescription).toBe(
-      "Infinitary hears you only while you talk to it. What you say becomes text on this computer and is never stored.",
+      "Infinitary hears you only while you dictate, are on a call with your first mate, or let a card use the microphone. Dictation turns what you say into text on this computer, a call sends it to the live voice model you picked, and a card sends what it hears only when you press something in it. Infinitary never keeps the sound.",
     );
     expect(dev.extends).toBe("./electron-builder.yml");
     expect(mac.extendInfo as Record<string, unknown>).not.toHaveProperty(
       "NSMicrophoneUsageDescription",
+    );
+  });
+
+  /**
+   * The approved plan for a card's camera (INF-17658, "Infinitary itself"):
+   * macOS asks in the app's name at the first Allow, and says what a card may
+   * do with the picture.
+   */
+  it("asks for the camera in our own words, naming cards and websites, in the release and the local app", () => {
+    const release = loadYamlFile("electron-builder.yml").mac as Record<string, unknown>;
+    expect((release.extendInfo as Record<string, unknown>).NSCameraUsageDescription).toBe(
+      "Infinitary uses the camera only for a card or a website you allow. A card gets the picture on this computer, only while it is open in front of you, and sends what it sees only when you press something in it. A website you allow in your crew's browser gets the picture itself. Infinitary never keeps the picture.",
+    );
+    expect(mac.extendInfo as Record<string, unknown>).not.toHaveProperty(
+      "NSCameraUsageDescription",
     );
   });
 
@@ -775,19 +852,19 @@ describe("verify-app single-arch allowance is mac.x64ArchFiles", () => {
 `,
     );
     writeFileSync(join(contents, "Resources", "app.asar"), "");
-    const askpass = join(contents, "Resources", "git-askpass");
-    writeFileSync(askpass, readFileSync(join(root, "resources", "git-askpass")));
+    const askpass = join(contents, "Resources", "git-credential-infinitary");
+    writeFileSync(askpass, readFileSync(join(root, "resources", "git-credential-infinitary")));
     chmodSync(askpass, 0o755);
     plantAppGit(contents);
     plantAppTailscale(contents);
     buildFseventsdRestartHelper();
+    buildFolderWatchHelper();
     mkdirSync(join(contents, "Resources", "load-bin"));
-    const helper = join(contents, "Resources", "load-bin", "infinitary-fseventsd-restart");
-    writeFileSync(
-      helper,
-      readFileSync(join(root, "vendor", "load-bin", "infinitary-fseventsd-restart")),
-    );
-    chmodSync(helper, 0o755);
+    for (const name of ["infinitary-fseventsd-restart", "infinitary-folder-watch"]) {
+      const helper = join(contents, "Resources", "load-bin", name);
+      writeFileSync(helper, readFileSync(join(root, "vendor", "load-bin", name)));
+      chmodSync(helper, 0o755);
+    }
     const koffi = createRequire(require.resolve("koffi"));
     const addons: string[] = [];
     for (const name of koffiDarwinPackages()) {
@@ -817,7 +894,7 @@ describe("verify-app single-arch allowance is mac.x64ArchFiles", () => {
       const result = verifyApp(fixtureApp());
       expect(result.stderr).toBe("");
       expect(result.status).toBe(0);
-      expect(result.stdout).toContain("10 Mach-O files, 6 single-arch under mac.x64ArchFiles");
+      expect(result.stdout).toContain("11 Mach-O files, 6 single-arch under mac.x64ArchFiles");
       expect(result.stdout).toMatch(/, git version \d+\.\d+\.\d+\)$/m);
     },
   );
@@ -861,6 +938,18 @@ describe("verify-app single-arch allowance is mac.x64ArchFiles", () => {
       );
     },
   );
+
+  it.skipIf(!darwin)("fails a bundle without the folder watch program, naming it", () => {
+    // docs/fseventsd.md, "The app's own folder watches": without it the app watches by itself,
+    // which froze it for 58 seconds when the file change service restarted (INF-18705).
+    const app = fixtureApp();
+    rmSync(join(app, "Contents/Resources/load-bin/infinitary-folder-watch"));
+    const result = verifyApp(app);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain(
+      "the folder watch program (Contents/Resources/load-bin/infinitary-folder-watch) is missing or not executable",
+    );
+  });
 
   it.skipIf(!darwin)("fails a background file built for one chip only", () => {
     const app = fixtureApp();
@@ -951,6 +1040,96 @@ describe("verify-app single-arch allowance is mac.x64ArchFiles", () => {
       ]);
     },
   );
+
+  /** What `codesign -dvvv` printed for a released alpha's app, its signer and team read from the release identity. */
+  const SIGNED_APP = `Executable=/Applications/Infinitary.app/Contents/MacOS/Infinitary
+Identifier=com.getinfinitary.infinitary
+Format=app bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=488 flags=0x10000(runtime) hashes=4+7 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=0f3173bb60fd82bb0226fc6636cbc740fe7363d4
+CandidateCDHashFull sha256=0f3173bb60fd82bb0226fc6636cbc740fe7363d42505a6cc829c8ad4fadc11f2
+Hash choices=sha256
+CMSDigest=0f3173bb60fd82bb0226fc6636cbc740fe7363d42505a6cc829c8ad4fadc11f2
+CMSDigestType=2
+CDHash=0f3173bb60fd82bb0226fc6636cbc740fe7363d4
+Signature size=9062
+Authority=Developer ID Application: ${releaseIdentity.signer} (${releaseIdentity.teamId})
+Authority=Developer ID Certification Authority
+Authority=Apple Root CA
+Timestamp=Dec 26, 2026 at 3:54:09 PM
+Notarization Ticket=stapled
+Info.plist entries=34
+TeamIdentifier=${releaseIdentity.teamId}
+Runtime Version=26.5.0
+Sealed Resources version=2 rules=13 files=23687
+Internal requirements count=1 size=236
+Total signatures=1
+Chosen signature=1
+`;
+
+  /** Runs the signed and Gatekeeper gate with Apple's signature readers standing in: `app` is what codesign prints for every file, `plugin` for the Plugin helper. */
+  function verifySigned({ app = SIGNED_APP, plugin = app }: { app?: string; plugin?: string }) {
+    const bundle = fixtureApp();
+    mkdirSync(join(bundle, "Contents/Frameworks/Infinitary Helper (Plugin).app"), {
+      recursive: true,
+    });
+    const said = scratchDir("infinitary-verify-signed-");
+    writeFileSync(join(said, "app"), app);
+    writeFileSync(join(said, "plugin"), plugin);
+    writeFileSync(join(said, "requirement"), `${RELEASE_DESIGNATED_REQUIREMENT}\n`);
+    const tool = (name: string, body: string) =>
+      writeFileSync(join(said, name), `#!/bin/bash\nset -eu\n${body}\n`, { mode: 0o755 });
+    tool(
+      "codesign",
+      `said="$(dirname "$0")"
+case "$*" in
+  "--verify "* | "-d --entitlements "*) ;;
+  "-d -r- "*) /usr/bin/csreq -r "=$(cat "$said/requirement")" -t ;;
+  "-dvvv "*"Helper (Plugin).app") cat "$said/plugin" >&2 ;;
+  "-dvvv "*) cat "$said/app" >&2 ;;
+  *) exit 64 ;;
+esac`,
+    );
+    tool("xcrun", '[[ "$1 $2" == "stapler validate" ]]');
+    tool("spctl", 'printf "Infinitary.app: accepted\\nsource=Notarized Developer ID\\n" >&2');
+    return spawnSync(join(root, "scripts", "verify-app.sh"), [bundle, "--signed", "--gatekeeper"], {
+      encoding: "utf8",
+      env: { ...hostEnv(), PATH: `${said}:${hostEnv().PATH}` },
+    });
+  }
+
+  // INF-19892: alpha run 276 refused a properly signed copy as "missing hardened runtime". A busy
+  // Mac stops the text's writer between two lines; text longer than a pipe holds stops it every time.
+  it.skipIf(!darwin)(
+    "passes a properly signed app however slowly its signature is read out",
+    () => {
+      const pipeHolds = 64 * 1024;
+      const app = SIGNED_APP.repeat(Math.ceil((4 * pipeHolds) / SIGNED_APP.length));
+      const result = verifySigned({ app });
+      expect(result.stderr).toBe("");
+      expect(result.status).toBe(0);
+      expect(result.stdout).toContain("verify-app: signatures OK");
+      expect(result.stdout).toContain("verify-app: Gatekeeper OK");
+    },
+  );
+
+  it.skipIf(!darwin).each([
+    ["hardened runtime", /flags=0x10000\(runtime\)/, "flags=0x0(none)", "missing hardened runtime"],
+    [
+      "release signer",
+      /^Authority=Developer ID Application.*$/m,
+      "Authority=Infinitary Local Dev",
+      "not signed by the expected Developer ID identity",
+    ],
+    ["release team", /^TeamIdentifier=.*$/m, "TeamIdentifier=not set", "has wrong Team ID"],
+    ["secure timestamp", /^Timestamp=/m, "Signed Time=", "missing secure timestamp"],
+  ])("refuses an app with one helper that lacks the %s", (_fact, signed, lacking, refusal) => {
+    const result = verifySigned({ plugin: SIGNED_APP.replace(signed, lacking) });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/^verify-app: FAIL: .*Infinitary Helper \(Plugin\)\.app /);
+    expect(result.stderr).toContain(refusal);
+  });
 });
 
 describe("verify-app and the git helper", () => {
@@ -979,29 +1158,31 @@ describe("verify-app and the git helper", () => {
         writeFileSync(executable, "#!/bin/sh\n");
         chmodSync(executable, 0o755);
       }
-      const askpass = join(contents, "Resources", "git-askpass");
-      writeFileSync(askpass, readFileSync(join(root, "resources", "git-askpass")));
+      const askpass = join(contents, "Resources", "git-credential-infinitary");
+      writeFileSync(askpass, readFileSync(join(root, "resources", "git-credential-infinitary")));
       chmodSync(askpass, 0o644);
       const result = spawnSync(join(root, "scripts", "verify-app.sh"), [app], {
         encoding: "utf8",
       });
       expect(result.status).toBe(1);
       expect(result.stderr).toContain(
-        "the git helper (Contents/Resources/git-askpass) is missing or not executable",
+        "the git helper (Contents/Resources/git-credential-infinitary) is missing or not executable",
       );
     },
   );
 });
 
 describe("entitlements", () => {
-  it("allows exactly jit and microphone, nothing else", () => {
+  // The camera is the approved plan's (INF-17658): without its entitlement macOS refuses unasked.
+  it("allows exactly jit, microphone and camera, nothing else", () => {
     const plist = read("packaging/entitlements.plist");
     const keys = [...plist.matchAll(/<key>([^<]+)<\/key>/g)].map((match) => match[1]);
     expect(keys.sort()).toEqual([
       "com.apple.security.cs.allow-jit",
       "com.apple.security.device.audio-input",
+      "com.apple.security.device.camera",
     ]);
-    expect(plist.match(/<true\/>/g)).toHaveLength(2);
+    expect(plist.match(/<true\/>/g)).toHaveLength(3);
     expect(plist).not.toContain("<false/>");
   });
 });
@@ -1359,27 +1540,90 @@ describe("the alpha (roadmap 1.2)", () => {
     // with no trailing punctuation riding into the link.
   });
 
-  const brew = (() => {
+  // `brew --repository` answers before Homebrew reads or writes anything of
+  // its own; `brew --version` already fills the checkout's git description cache.
+  const homebrew = (() => {
     try {
-      execFileSync("brew", ["--version"], { stdio: "ignore" });
-      return true;
+      return execFileSync("brew", ["--repository"], {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"],
+      }).trim();
     } catch {
-      return false;
+      return null;
     }
   })();
 
-  it.skipIf(!brew)(
+  /**
+   * A Homebrew of its own, as tests/cask-consumers.test.ts makes one: a clone
+   * of the installed checkout (its objects borrowed read-only), copies of its
+   * vendored Ruby and gems, and a scratch HOME, cache, logs and temp.
+   * `brew style` turns on developer mode, removes the legacy analytics key and
+   * installs the style gems in the Homebrew that runs it (#1356), so that
+   * Homebrew is never the installed one.
+   */
+  function scratchHomebrew(installed: string, dir: string) {
+    const prefix = join(dir, "homebrew");
+    const home = join(dir, "home");
+    mkdirSync(home);
+    mkdirSync(join(dir, "tmp"));
+    // Nothing of the machine's own Homebrew, git or XDG configuration rides along.
+    const env: NodeJS.ProcessEnv = {};
+    // Homebrew fetches the style gems the installed one lacks, and its own
+    // package list, from the network: the one reach this test makes.
+    for (const [key, value] of Object.entries(unfenced(hostEnv()))) {
+      if (!/^(HOMEBREW_|XDG_|GIT_)/.test(key)) env[key] = value;
+    }
+    Object.assign(env, {
+      HOME: home,
+      GIT_CONFIG_NOSYSTEM: "1",
+      HOMEBREW_CACHE: join(dir, "cache"),
+      HOMEBREW_LOGS: join(dir, "logs"),
+      HOMEBREW_TEMP: join(dir, "tmp"),
+      HOMEBREW_DEVELOPER: "1",
+      HOMEBREW_NO_AUTO_UPDATE: "1",
+      HOMEBREW_NO_ANALYTICS: "1",
+      HOMEBREW_NO_ENV_HINTS: "1",
+    });
+    execFileSync("git", ["clone", "--quiet", "--shared", installed, prefix], {
+      env,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    for (const vendored of ["portable-ruby", "bundle"]) {
+      const from = join(installed, "Library", "Homebrew", "vendor", vendored);
+      // Style gems the installed Homebrew already has are reused; Homebrew
+      // fetches missing ones into the copy.
+      if (existsSync(from)) {
+        const to = join(prefix, "Library", "Homebrew", "vendor", vendored);
+        // Without verbatimSymlinks, cpSync rewrites portable Ruby's relative
+        // `current` link to point back into the installed Homebrew.
+        cpSync(from, to, {
+          recursive: true,
+          verbatimSymlinks: true,
+          mode: constants.COPYFILE_FICLONE,
+        });
+        // A read-only installed Homebrew gives read-only copies, which Homebrew's
+        // gem setup could not write and the scratch cleanup could not remove.
+        execFileSync("chmod", ["-R", "u+w", to]);
+      }
+    }
+    return { brew: join(prefix, "bin", "brew"), env };
+  }
+
+  it.skipIf(homebrew === null)(
     "passes Homebrew's own style cops (the real consumer's read of both casks)",
     () => {
+      const work = realpathSync(scratchDir("infinitary-cask-"));
       // Homebrew reads a file as a cask by its place under Casks/, as in the tap.
-      const dir = join(scratchDir("infinitary-cask-"), "Casks");
+      const dir = join(work, "Casks");
       mkdirSync(dir);
       const stable = join(dir, "infinitary.rb");
       const alpha = join(dir, "infinitary@alpha.rb");
       writeFileSync(stable, stableCask);
       writeFileSync(alpha, alphaCask);
+      const { brew, env } = scratchHomebrew(homebrew as string, work);
       expect(() =>
-        execFileSync("brew", ["style", "--except-cops=Cask/InstallSteps", stable, alpha], {
+        execFileSync(brew, ["style", "--except-cops=Cask/InstallSteps", stable, alpha], {
+          env,
           stdio: ["ignore", "pipe", "pipe"],
           timeout: 120_000,
         }),

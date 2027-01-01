@@ -1,7 +1,7 @@
-import { writeFileSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { shellWord } from "../../src/core/devices/joinCommand";
-import { POLICY_DENIED } from "../../src/core/devices/nearby";
+import { POLICY_DENIED } from "../../src/core/devices/bonjourCodes";
+import { shellWord } from "../../src/core/devices/shellWord";
 import { scratchDir } from "./scratchDirs";
 
 /**
@@ -14,12 +14,18 @@ import { scratchDir } from "./scratchDirs";
  * app use the local network, and announces nothing. Each run adds its
  * process id to `pids` and its arguments to `args` beside the script before it
  * prints anything; `-R` (this Mac announcing itself to a phone) prints nothing and waits.
+ * With `untilStopped`, every run waits until stopped whatever `-t` it was
+ * given, so a test tells a run the app stopped from one whose time ran out.
  */
 export function standInDnsSd(
   macs: readonly { name: string; at: string }[],
-  options: { denied?: boolean } = {},
+  options: { denied?: boolean; untilStopped?: boolean; inDir?: string } = {},
 ): string {
-  const path = join(scratchDir("infinitary-dns-sd-"), "dns-sd");
+  // `inDir` is for a run's own setup, before any worker exists to clean a scratch directory up.
+  const folder = options.inDir
+    ? mkdtempSync(join(options.inDir, "dns-sd-"))
+    : scratchDir("infinitary-dns-sd-");
+  const path = join(folder, "dns-sd");
   const announced = options.denied
     ? [`12:00:00.000  Error code ${POLICY_DENIED}`]
     : macs.map(
@@ -48,7 +54,9 @@ export function standInDnsSd(
       `echo "$@" >> ${shellWord(join(dirname(path), "args"))}`,
       // `-t <seconds>` ends a run cleanly after that long, as dns-sd's does.
       "t=120",
-      'if [ "$1" = "-t" ]; then t="$2"; shift 2; fi',
+      options.untilStopped
+        ? 'if [ "$1" = "-t" ]; then shift 2; fi'
+        : 'if [ "$1" = "-t" ]; then t="$2"; shift 2; fi',
       'case "$1" in',
       "-B)",
       ...browse.map((line) => `  printf '%s\\n' ${shellWord(line)}`),

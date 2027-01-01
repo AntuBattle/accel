@@ -1,8 +1,4 @@
-import {
-  AUTOMATION_UNREADABLE,
-  type AutomationList,
-  type AutomationRule,
-} from "@shared/automation";
+import type { AutomationList, AutomationRule } from "@shared/automation";
 import {
   automationDateWords,
   automationLooksFailingWords,
@@ -26,7 +22,15 @@ import { AutomationHistory } from "./AutomationHistory";
 import { AutomationNotes } from "./AutomationNotes";
 import { AutomationSetup } from "./AutomationSetup";
 import { messageOf } from "./automationParts";
-import { AUTOMATION_SHEET_WORDS, blankForm, formOf } from "./automationWords";
+import {
+  AUTOMATION_SHEET_WORDS,
+  automationRunbookName,
+  automationRunbookNote,
+  automationStoppedNote,
+  automationStoppedWhen,
+  blankForm,
+  formOf,
+} from "./automationWords";
 import { KEPT_ITEM_PREFIX, KeptRunning } from "./KeptRunning";
 import { LABEL_GAP, ROW_GAP, SettingError } from "./settingRows";
 
@@ -154,7 +158,7 @@ export function AutomationTab() {
         </Button>
       </div>
       <SettingError error={error} />
-      {failed && <SettingError error={AUTOMATION_UNREADABLE} />}
+      {failed && <SettingError error={m.settingsAutomationUnreadable()} />}
       <div style={{ display: "grid", gridTemplateColumns: "300px minmax(0, 1fr)", gap: 20 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: LABEL_GAP, minWidth: 0 }}>
           <Input
@@ -186,6 +190,13 @@ export function AutomationTab() {
                       automationNextShort(rule)
                     )
                   }
+                  {...(rule.runbook
+                    ? {
+                        rest: m.settingsAutomationComesWith({
+                          runbook: automationRunbookName(rule.runbook),
+                        }),
+                      }
+                    : {})}
                   selected={selected === rule.id}
                   onClick={() => select(rule.id)}
                 />
@@ -277,8 +288,8 @@ function Sheet({
   const ids = useId();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // A brought rule has no Setup: its runbook owns it (docs/automation.md, "The heartbeat").
-  const parts = rule?.brought ? PARTS.filter((one) => one !== "setup") : PARTS;
+  // A brought rule has no Setup: its runbook owns it (docs/automation.md, "Rules a runbook brings").
+  const parts = rule?.runbook?.brought ? PARTS.filter((one) => one !== "setup") : PARTS;
   const shownPart = !rule ? "setup" : parts.includes(part) ? part : "history";
   const toggle = async () => {
     if (!rule) return;
@@ -403,7 +414,7 @@ function Header({
             <span>
               ·{" "}
               {rule.stopped
-                ? AUTOMATION_SHEET_WORDS.stoppedWhen
+                ? automationStoppedWhen(rule)
                 : automationWhenWords(rule.spec, rule.when)}
             </span>
             {nextFire !== null && (
@@ -459,14 +470,19 @@ function NoteSlot({ rule }: { rule: AutomationRule | undefined }) {
   if (rule?.stopped) {
     return (
       <div data-automation-stopped role="status" style={NOTE_BOX}>
-        {rule.stopped} {AUTOMATION_SHEET_WORDS.stoppedNote}
+        {automationStoppedNote(rule)}
       </div>
     );
   }
-  if (rule?.brought) {
+  if (rule?.runbook) {
     return (
-      <div data-automation-brought role="status" style={NOTE_BOX}>
-        {m.settingsAutomationBroughtNote()}
+      <div
+        data-automation-brought={rule.runbook.brought ? "" : undefined}
+        data-automation-tied={rule.runbook.brought ? undefined : ""}
+        role="status"
+        style={NOTE_BOX}
+      >
+        {automationRunbookNote(rule.runbook)}
       </div>
     );
   }

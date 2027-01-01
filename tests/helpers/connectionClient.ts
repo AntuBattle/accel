@@ -38,7 +38,13 @@ import { WebSocket } from "ws";
  */
 
 type Welcome = Extract<HomeFrame, { t: "welcome" }>;
-export type ReceivedPush = { seq: number; channel: PushChannel; payload: unknown };
+export type ReceivedPush = {
+  seq: number;
+  channel: PushChannel;
+  payload: unknown;
+  /** The home's mark on an event that changes Activity (`feed-push-stamp.md`). */
+  changesFeed?: true;
+};
 /** A `live` frame: for this connection alone, never numbered (docs/connection.md, "Live pushes"). */
 export type ReceivedLive = { channel: string; payload: unknown };
 
@@ -125,6 +131,12 @@ export async function connectClient(
      * hold no grant.
      */
     open?: () => Promise<WebSocket>;
+    /**
+     * Pings the home this often, as every Infinitary device does (a Mac's
+     * `homeLink.ts`, the phone's `pingEvery`), and cuts nothing for an
+     * unanswered one. Absent, it only answers the home's pings.
+     */
+    pingMs?: number;
   } = {},
 ): Promise<ConnectionClient> {
   const socket = options.open
@@ -163,7 +175,12 @@ export async function connectClient(
       // A replayed push a later whole list replaced is numbered and carries nothing.
       if (ownChannel(channel) !== REPLACED_PUSH_CHANNEL)
         pushContract[ownChannel(channel) as PushChannel].payload.parse(frame.payload);
-      pushes.push({ seq: frame.seq, channel, payload: frame.payload });
+      pushes.push({
+        seq: frame.seq,
+        channel,
+        payload: frame.payload,
+        ...(frame.changesFeed ? { changesFeed: frame.changesFeed } : {}),
+      });
       for (const watcher of watchers) watcher();
     } else if (frame.t === "live") {
       // A push channel's payload is checked against the contract; a picture rides its own channel.
@@ -197,6 +214,10 @@ export async function connectClient(
       reject(new Error(`refused: ${response.statusCode}`)),
     );
   });
+  if (options.pingMs !== undefined) {
+    const pinging = setInterval(() => socket.ping(), options.pingMs);
+    socket.once("close", () => clearInterval(pinging));
+  }
   if (options.hello !== false) {
     socket.send(
       JSON.stringify({
@@ -212,19 +233,28 @@ export async function connectClient(
         cursor: options.cursor,
       }),
     );
+    // A home that closes first fails the dial with its close code rather
+    // than leaving it waiting for a welcome that will never come.
+    const cut = closed.then((code) => {
+      throw new Error(`The home closed the connection (${code}) before it was caught up`);
+    });
+    cut.catch(() => {});
     // Caught up means holding every push up to the welcome's number: after
     // a replay, the missed pushes follow the welcome on the wire.
-    const { catchUp, seq } = await firstWelcome;
+    const { catchUp, seq } = await Promise.race([firstWelcome, cut]);
     if (catchUp === "replay" && seq > (options.cursor?.seq ?? 0))
-      await new Promise<void>((resolve) => {
-        const look = () => {
-          if ((pushes.at(-1)?.seq ?? 0) < seq) return;
-          watchers.delete(look);
-          resolve();
-        };
-        watchers.add(look);
-        look();
-      });
+      await Promise.race([
+        new Promise<void>((resolve) => {
+          const look = () => {
+            if ((pushes.at(-1)?.seq ?? 0) < seq) return;
+            watchers.delete(look);
+            resolve();
+          };
+          watchers.add(look);
+          look();
+        }),
+        cut,
+      ]);
   }
   const welcomeFrame = () => {
     if (!welcome) throw new Error("the home has not welcomed this client");

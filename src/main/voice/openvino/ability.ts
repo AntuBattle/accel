@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readdir, readFile } from "node:fs/promises";
 import { hostPlatform } from "../../../core/platform";
 import { linuxRenderDrivers } from "../graphicsCard";
 import { bytesToDownload, runtimeArchivesFor } from "./install";
@@ -45,36 +45,37 @@ const LIB_DIRS = [
   "/usr/local/lib",
 ] as const;
 
-function anyFile(dirs: readonly string[], matches: (name: string) => boolean): boolean {
-  return dirs.some((dir) => {
-    try {
-      return readdirSync(dir).some(matches);
-    } catch {
-      return false;
-    }
-  });
+async function anyFile(
+  dirs: readonly string[],
+  matches: (name: string) => boolean,
+): Promise<boolean> {
+  for (const dir of dirs) {
+    // A folder this computer lacks holds nothing.
+    const names = await readdir(dir).catch((): string[] => []);
+    if (names.some(matches)) return true;
+  }
+  return false;
 }
 
 /**
  * Intel's GPU compute runtime: the Level Zero driver (`libze_intel_gpu.so*`)
  * or the OpenCL driver registered in the ICD folder (`intel*.icd`).
  */
-export function hasIntelComputeRuntime(libDirs: readonly string[], icdDir: string): boolean {
+export async function hasIntelComputeRuntime(
+  libDirs: readonly string[],
+  icdDir: string,
+): Promise<boolean> {
   return (
-    anyFile(libDirs, (name) => name.startsWith("libze_intel_gpu.so")) ||
-    anyFile([icdDir], (name) => name.startsWith("intel") && name.endsWith(".icd"))
+    (await anyFile(libDirs, (name) => name.startsWith("libze_intel_gpu.so"))) ||
+    (await anyFile([icdDir], (name) => name.startsWith("intel") && name.endsWith(".icd")))
   );
 }
 
 type Distro = "arch" | "debian" | "fedora" | "other";
 
-function distroFamily(osRelease: string): Distro {
-  let text: string;
-  try {
-    text = readFileSync(osRelease, "utf8");
-  } catch {
-    return "other";
-  }
+async function distroFamily(osRelease: string): Promise<Distro> {
+  const text = await readFile(osRelease, "utf8").catch(() => undefined);
+  if (text === undefined) return "other";
   const value = (key: string) =>
     (text.match(new RegExp(`^${key}=["']?([^"'\\n]*)`, "m"))?.[1] ?? "").toLowerCase();
   const ids = `${value("ID")} ${value("ID_LIKE")}`.split(/\s+/);
@@ -125,12 +126,15 @@ export async function openVinoAbility(options: AbilityOptions): Promise<OpenVino
   let intelGpu: boolean;
   if (platform === "linux") {
     const libDirs = options.libDirs ?? LIB_DIRS;
-    const distro = distroFamily(options.osRelease ?? "/etc/os-release");
-    intelGpu = linuxRenderDrivers(options.sysfs).some((driver) => INTEL_DRIVERS.has(driver));
-    if (intelGpu && !hasIntelComputeRuntime(libDirs, options.icdDir ?? "/etc/OpenCL/vendors")) {
+    const distro = await distroFamily(options.osRelease ?? "/etc/os-release");
+    intelGpu = [...linuxRenderDrivers(options.sysfs)].some((driver) => INTEL_DRIVERS.has(driver));
+    if (
+      intelGpu &&
+      !(await hasIntelComputeRuntime(libDirs, options.icdDir ?? "/etc/OpenCL/vendors"))
+    ) {
       return { kind: "needs-system-runtime", installHint: COMPUTE_RUNTIME_HINT[distro] };
     }
-    if (!anyFile(libDirs, (name) => name === "libOpenCL.so.1")) {
+    if (!(await anyFile(libDirs, (name) => name === "libOpenCL.so.1"))) {
       return { kind: "needs-system-runtime", installHint: OPENCL_LOADER_HINT[distro] };
     }
   } else {

@@ -27,7 +27,7 @@ extension ReadOnlySession {
         do {
             let answer: PhoneAnswer = try await request(channel, args: args)
             if !answer.ok {
-                let words = answer.text ?? PhoneMessages.phoneSessionChangeFailed()
+                let words = answer.text ?? PhoneMessages.phoneSessionChangeFailed(computer: mac.name)
                 refuse(id, words); throw PhoneError.refused(words)
             }
             accept(id)
@@ -117,6 +117,9 @@ extension ReadOnlySession {
         changeNotice = PhoneChangeNotice(words: words, place: intent.place)
         if let place = intent.place { takenBack[place] = words }
     }
+
+    /// `save-unconfirmed`: the change is made, but the computer's disk did not confirm its save.
+    func saySaveUnconfirmed() { changeNotice = PhoneChangeNotice(words: PhoneMessages.recordNotOnDisk()) }
 
     /// The upright pill showed the notice, so its place's line has nothing left unseen to say.
     public func noticeShown(_ change: PhoneChangeNotice) {

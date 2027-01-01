@@ -11,8 +11,8 @@ import type { ProcessPass } from "./processResources";
 import { type CpuWindow, type ProcessWindow, ResourceSampler } from "./resourceSampler";
 
 /**
- * INF-213: the memory seam is asynchronous because a Mac sample reads vm_stat
- * and the pressure sysctl. The observation must carry what that promise returns.
+ * INF-213: the memory seam is asynchronous because a Mac sample reads its
+ * pages, pressure and swap on worker threads, or from vm_stat and sysctl. The observation must carry what that promise returns.
  */
 describe("ResourceSampler awaits the memory read", () => {
   it("reports the memory a promise returns", async () => {
@@ -49,6 +49,45 @@ describe("ResourceSampler awaits the memory read", () => {
     } finally {
       completeProbe();
     }
+  });
+});
+
+/**
+ * INF-14679: whether someone is using a computer travels with its sample, so
+ * the home's computer question reads it for every computer that runs work;
+ * one whose host cannot tell sends none, read as unknown.
+ */
+describe("ResourceSampler carries whether someone is using the computer", () => {
+  const sampled = async (someoneUsing?: () => boolean | undefined) => {
+    let clock = 0;
+    let idle = 10;
+    const sampler = new ResourceSampler({
+      memory: async () => ({ totalBytes: 8 * 1024 ** 3, freeBytes: 2 * 1024 ** 3 }),
+      cpus: (): CpuInfo[] => [
+        { model: "test", speed: 1, times: { user: 1, nice: 0, sys: 1, idle: idle++, irq: 0 } },
+      ],
+      now: () => clock,
+      wait: async (ms) => {
+        clock += ms;
+      },
+      ...(someoneUsing ? { someoneUsing } : {}),
+    });
+    return sampler.read();
+  };
+
+  it("says yes or no where the host can tell, and nothing where it cannot", async () => {
+    expect(await sampled(() => true)).toMatchObject({ status: "sampled", someoneUsing: true });
+    expect(await sampled(() => false)).toMatchObject({ status: "sampled", someoneUsing: false });
+    expect(await sampled(() => undefined)).not.toHaveProperty("someoneUsing");
+    expect(await sampled()).not.toHaveProperty("someoneUsing");
+  });
+
+  it("keeps the reading, with nothing said of it, when reading it fails", async () => {
+    const failed = await sampled(() => {
+      throw new Error("The system did not say how long it was idle.");
+    });
+    expect(failed).toMatchObject({ status: "sampled", cpu: { logicalCpus: 1 } });
+    expect(failed).not.toHaveProperty("someoneUsing");
   });
 });
 

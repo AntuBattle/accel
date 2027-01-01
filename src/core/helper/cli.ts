@@ -30,11 +30,15 @@ import { homeFinder } from "../devices/findHome";
 import { JoinedHome } from "../devices/joinedHome";
 import { shellWord } from "../devices/shellWord";
 import type { HostCapabilities, HostChildSpawner, HostTaskBrowser } from "../host";
+import type { AwakePort } from "../placed/stayAwake";
 import { hostPlatform } from "../platform";
 import { readLocalYes } from "../policy/localYes";
 import { askDoor } from "../policy/localYesDoor";
 import { createManagedPolicy, type ManagedPolicyOwner } from "../policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "../policy/policyAddress";
+import { policyChangeRecordPath } from "../policy/policyChangeRecord";
+import { appCommandFolders } from "../secrets/commandFolders";
+import type { SilenceGuardHost } from "../silence/serverSide";
 import type { StandbyLockHost } from "../standby/lock";
 import { readStandIns } from "../standIns";
 import { createClientTailscaleDialer, isTailscaleEnabledInDir } from "../tailscale/clientDialer";
@@ -50,6 +54,7 @@ import {
   readInstalled,
   resumeInBackground,
   type ServiceManager,
+  startAgainAfter,
   startInBackground,
   stopUnjoinedTask,
 } from "./background";
@@ -58,19 +63,28 @@ import { connectFromHome } from "./connect";
 import { findTools } from "./found";
 import {
   askUpdateFromHome,
+  backgroundAnswer,
   removeFromHome,
   restartFromHome,
   restartInstalled,
   updateFromHome,
 } from "./fromHome";
+import { homeCopyPlaced, homeSelfUpdate, placeHomeCopy } from "./homeCopy";
 import { linkWorkKinds, workKindsOf } from "./homePlace";
 import { fetchedLauncher, type HelperIO, joinHome } from "./join";
 import { moveWork } from "./moveWork";
 import type { HelperPlace } from "./place";
 import { finishRemoval, helperStatus, startHelper, workLog } from "./run";
-import { startRunAgent } from "./runAgent";
+import {
+  type RunAgentContext,
+  type RunManager,
+  runAgentAtLogin,
+  setRunAgentAtLogin,
+  startRunAgent,
+} from "./runAgent";
 import { type Launcher, userUnitsDir } from "./serviceLifecycle";
 import { runsSourceBuild } from "./sourceBuild";
+import { startsBesideTask, waitBesideHeldStart } from "./windowsHeldTask";
 import { markLegacyWorkTask } from "./windowsTask";
 import { helperWords } from "./words";
 
@@ -93,9 +107,14 @@ export type CliContext = Pick<
   | "typefaceProbe"
   | "resourceMemory"
   | "diskDiscovery"
+  | "graphicsProcess"
   | "setAsideProcess"
 > &
-  Partial<Pick<HostCapabilities, "keychain" | "processesGone">> & {
+  Partial<Pick<HostCapabilities, "keychain" | "processesGone" | "someoneUsing">> & {
+    /** The guard outside a run (docs/run.md, "When the system pauses it"). */
+    silenceGuard?: SilenceGuardHost;
+    /** Whether the background started this run, and so starts it again once it ends (`runCli`). */
+    byBackground?: boolean;
     /** The desktop notification that asks for the yes at this computer (docs/managed-policy.md, "A yes on this computer"). */
     notifications?: Pick<HostCapabilities["notifications"], "ask">;
     source?: import("../selfSource/resolve").SelfSourceReader;
@@ -107,7 +126,7 @@ export type CliContext = Pick<
     /** Where its data lives, and whether it runs from a packaged app. */
     place: HelperPlace;
     /** The app's own git helper, which every git it starts answers a host's sign-in with. */
-    gitAskpass?: string;
+    gitHelper?: string;
     /** The app's own automatic fseventsd restart program, on a Mac (`placed/fseventsdAutoRestart.ts`). */
     fseventsdHelper?: string;
     /**
@@ -118,12 +137,20 @@ export type CliContext = Pick<
     appGit?: BundledGitApp;
     /** This computer's own lock for the secrets kept with its copy (`HelperOptions.standbyLock`). */
     standbyLock?: StandbyLockHost;
+    /** This computer's own way to stay awake while work runs there (`StartHelperOptions.awake`). */
+    awake?: AwakePort;
     /**
      * This computer's browser engine, the process a task's command runs in
      * and the launcher's folder: its tasks' own browsers run here
      * (docs/task-browser.md, "On another computer"). Absent, it keeps none.
      */
-    browser?: { host: HostTaskBrowser; spawner: HostChildSpawner; binDir: string };
+    browser?: {
+      host: HostTaskBrowser;
+      spawner: HostChildSpawner;
+      /** Holds a page's connections to this computer's own servers (`HostCapabilities.localDialProcess`). */
+      localDialProcess?: HostChildSpawner;
+      binDir: string;
+    };
     /** How this app starts itself, which the background starts again at each login. */
     launcher: Launcher;
     /**
@@ -150,6 +177,11 @@ export type CliContext = Pick<
     env: NodeJS.ProcessEnv;
     stdin: NodeJS.ReadableStream;
     stdout: NodeJS.WritableStream;
+    /**
+     * Lets go of what this process itself holds open in the work folder, asked
+     * before a removal deletes it: Windows refuses to delete what a program holds.
+     */
+    letGoOfFolder?: () => Promise<void>;
     /** Resolves when the person asks the running process to stop (Ctrl-C, or a service stopping it). */
     stopSignal: () => Promise<void>;
     /**
@@ -357,6 +389,7 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
     return runCommand(args, context);
   const owner = await createManagedPolicy({
     env: context.env,
+    changes: policyChangeRecordPath(context.place.dataDir),
     standIns: readStandIns(context.place.packaged, context.env),
     address: {
       folder: join(context.place.dataDir, POLICY_ADDRESS_FOLDER),
@@ -396,7 +429,11 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
     }
     if (!installed) return await runCommand(args, context, owner);
     const stop = context.stopSignal().then(() => true);
-    const wrapped = { ...context, stopSignal: () => stop.then(() => {}) };
+    const wrapped = {
+      ...context,
+      byBackground: true,
+      stopSignal: () => stop.then(() => {}),
+    };
     let code = 0;
     for (;;) {
       if (!someRemoteAllowed(owner.current().effective, workKinds())) {
@@ -412,7 +449,12 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
       }
       const runPolicy = owner.remoteAccessSignal(workKinds());
       code = await runCommand(["run"], wrapped, owner);
-      if (!runPolicy.aborted) return code;
+      if (!runPolicy.aborted) {
+        // The folder may be busy, as with a run the app started while Windows held this task back.
+        if (code === 1 && manager && "schtasks" in manager)
+          await waitBesideHeldStart(context.place.dataDir, stop);
+        return code;
+      }
     }
   } finally {
     owner.stop();
@@ -544,7 +586,7 @@ async function runCommand(
           outcome.ok
             ? {
                 firstmate: "joined",
-                background: outcome.background,
+                background: backgroundAnswer(outcome.background),
                 ...(outcome.left ? { left: outcome.left } : {}),
               }
             : { firstmate: "refused", reason: outcome.reason },
@@ -690,7 +732,10 @@ async function runCommand(
           })
         ).login;
       const inBackground = backgroundOf(context, uid, { dataDir, spelling: folderSpelling });
-      const removing = () => cleanUp({ dataDir, background: inBackground, signOutClaude });
+      const removing = async () => {
+        await context.letGoOfFolder?.();
+        return cleanUp({ dataDir, background: inBackground, signOutClaude });
+      };
       // A removal an earlier run could not finish comes first: its home is gone.
       const finished = await finishRemoval({
         dataDir,
@@ -723,6 +768,24 @@ async function runCommand(
           owner !== undefined && !someRemoteAllowed(owner.current().effective, ["work-computers"]),
       });
       const { serviceManager } = context;
+      // The first mate, when its home moves here (docs/devices.md, "Moving
+      // the first mate"): the app's own run on the data folder beside this
+      // work folder, in the background, as the window starts it. A Mac starts
+      // it from a copy in this account's Applications, which can update
+      // itself, never the one kept here (`placeHomeCopy`, #1605).
+      const homeAgent = (
+        manager: RunManager,
+        copy = readInstalled(dataDir).app,
+      ): RunAgentContext => ({
+        label: runLabelOf(place.flavor),
+        dataDir: dirname(dataDir),
+        homeDir: context.homeDir,
+        uid,
+        unitsDir: userUnitsDir(context.env, context.homeDir),
+        launcher: fetchedLauncher(copy) ?? context.launcher,
+        env: context.backgroundEnv,
+        ...manager,
+      });
       const started = startHelper({
         ...(owner && dataDir === place.dataDir ? { managedPolicy: owner } : {}),
         dataDir,
@@ -742,13 +805,23 @@ async function runCommand(
         ...(context.source ? { source: context.source } : {}),
         ...(verifier ? { verifier } : {}),
         background: inBackground ? { context: inBackground, env: context.backgroundEnv } : null,
-        ...(context.gitAskpass ? { gitAskpass: context.gitAskpass } : {}),
+        ...(context.gitHelper ? { gitHelper: context.gitHelper } : {}),
         ...(context.fseventsdHelper ? { fseventsdHelper: context.fseventsdHelper } : {}),
+        ...(context.appGit
+          ? {
+              commandFolders: appCommandFolders(context.appGit),
+              resourcesDir: context.appGit.packaged
+                ? context.appGit.resourcesDir
+                : context.appGit.appDir,
+            }
+          : {}),
         ...(context.keychain ? { keychain: context.keychain } : {}),
         ...(context.standbyLock ? { standbyLock: context.standbyLock } : {}),
+        ...(context.awake ? { awake: context.awake } : {}),
         ...(context.mediaProbe ? { mediaProbe: context.mediaProbe } : {}),
         ...(context.typefaceProbe ? { typefaceProbe: context.typefaceProbe } : {}),
         ...(context.resourceMemory ? { resourceMemory: context.resourceMemory } : {}),
+        ...(context.someoneUsing ? { someoneUsing: context.someoneUsing } : {}),
         ...(context.browser
           ? {
               browser: {
@@ -762,25 +835,43 @@ async function runCommand(
             }
           : {}),
         diskDiscovery: context.diskDiscovery,
+        ...(context.graphicsProcess ? { graphicsProcess: context.graphicsProcess } : {}),
         ...(context.setAsideProcess ? { setAsideProcess: context.setAsideProcess } : {}),
+        ...(context.silenceGuard
+          ? {
+              silenceGuard: {
+                ...context.silenceGuard,
+                startsAgain: context.byBackground === true && inBackground !== null,
+              },
+            }
+          : {}),
         signOutClaude,
         cleanUp: removing,
-        // The first mate, when its home moves here (docs/devices.md, "Moving
-        // the first mate"): the app's own run starts on the data folder beside
-        // this work folder, in the background, as the window's would.
         ...(serviceManager
           ? {
-              startHome: async () =>
-                (await startRunAgent({
-                  label: runLabelOf(place.flavor),
-                  dataDir: dirname(dataDir),
+              startHome: async () => {
+                const kept = readInstalled(dataDir).app;
+                const placed = await placeHomeCopy({
+                  kept,
                   homeDir: context.homeDir,
-                  uid,
-                  unitsDir: userUnitsDir(context.env, context.homeDir),
-                  launcher: fetchedLauncher(readInstalled(dataDir).app) ?? context.launcher,
-                  env: context.backgroundEnv,
-                  ...serviceManager,
-                })) === "running",
+                  log: workLog(dataDir),
+                });
+                return (
+                  (await startRunAgent(homeAgent(serviceManager, placed ?? kept))) === "running"
+                );
+              },
+              homeSelfUpdate: () => homeSelfUpdate(readInstalled(dataDir).app, context.homeDir),
+              homeAtLogin: {
+                get: () => runAgentAtLogin(homeAgent(serviceManager)),
+                set: async (on: boolean) =>
+                  setRunAgentAtLogin(
+                    homeAgent(
+                      serviceManager,
+                      await homeCopyPlaced(readInstalled(dataDir).app, context.homeDir),
+                    ),
+                    on,
+                  ),
+              },
             }
           : {}),
       });
@@ -791,9 +882,13 @@ async function runCommand(
         if (started.reason === "newer" && inBackground) await pauseNewerWork(inBackground);
         return 1;
       }
+      // Windows held the work's task back when this run was started: what starts it again is there.
+      if (inBackground && (await startsBesideTask(dataDir))) void startAgainAfter(inBackground);
       // Updated by its home, the run ends and the background starts the
       // version kept here again (docs/helper.md, "Updated by its home").
       const how = await Promise.race([started.run.ended, context.stopSignal()]);
+      if (inBackground && (how === "restarted" || how === "updated"))
+        await startAgainAfter(inBackground, process.pid);
       // Restarted by its home: its end may be the part that hung, so it is
       // not waited for again, and the run exits with "try again"
       // (`EX_TEMPFAIL`), which every service manager here starts again on
@@ -835,14 +930,18 @@ function localYesStatus(dataDir: string): string[] {
  * every time, naming both versions, so a plain `allow` leaves it waiting and
  * names it; `allow --update [name]` allows that one update.
  */
-async function answerLocalYes(
+export async function answerLocalYes(
   dataDir: string,
-  command: "allow" | "end",
+  command: "allow" | "end" | "home-allow",
   named: string,
   update = false,
 ): Promise<{ ok: boolean; words: readonly string[] }> {
   const read = await askDoor(dataDir, { verb: "state" });
-  if (!read) return { ok: false, words: helperWords.localYesNoRun };
+  if (!read)
+    return {
+      ok: false,
+      words: command === "home-allow" ? helperWords.localYesNothingAsks : helperWords.localYesNoRun,
+    };
   if (!read.ok) return { ok: false, words: [read.refused] };
   if (command === "end") {
     const ended = await askDoor(dataDir, { verb: "end", ...(named ? { device: named } : {}) });

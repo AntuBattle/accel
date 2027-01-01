@@ -1,11 +1,13 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { expect, it } from "vitest";
 import {
+  BATCH_GENERATOR_ARGUMENTS,
   BATCH_GENERATORS,
   changedFiles,
   commitMessage,
+  handOver,
   isRegenerated,
   notGenerated,
   REGENERATED_SUBJECT,
@@ -17,8 +19,12 @@ import {
   phoneFiles,
   readCatalogs,
 } from "../scripts/generate-messages.ts";
+import { WORDING_FILE } from "../scripts/generate-review-fingerprints.ts";
+import { ORDER_FILE } from "../scripts/migration-order.ts";
+import { changeBase } from "../scripts/review-records.ts";
 import { loadYamlFile, workflowString, workflowValue } from "./helpers/releaseWorkflows.ts";
 import { scratchDir } from "./helpers/scratchDirs";
+import { SEAT_TEMPLATES_FILE } from "./helpers/seatTemplates.ts";
 
 /**
  * The captain's pick in the daily velocity review: "Have each batch
@@ -119,6 +125,32 @@ it("regenerates the published contract, and the project marks the file it writes
   expect(notGenerated(process.cwd(), ["docs/contract.json"])).toEqual([]);
 });
 
+// INF-17300's part batch-fingerprints: the batch computes the review
+// fingerprints two changes both moved, so the app must take what it writes.
+it("regenerates the review fingerprints, and the project marks the files it writes generated", () => {
+  expect(BATCH_GENERATORS).toContain("scripts/generate-review-fingerprints.ts");
+  expect(
+    notGenerated(process.cwd(), [WORDING_FILE, "docs-site/fingerprints/install.md.generated.json"]),
+  ).toEqual([]);
+  expect(notGenerated(process.cwd(), ["docs-site/reviews/a-change.txt"])).toHaveLength(1);
+});
+
+// INF-16913: batch #2550 held 40 minutes because two of its changes each
+// rewrote the seats' call templates list from its own base, and the
+// combined file was out of step with the templates they built together.
+it("regenerates the seats' call templates list, and the project marks the file it writes generated", () => {
+  expect(BATCH_GENERATORS).toContain("scripts/generate-seat-templates.ts");
+  expect(notGenerated(process.cwd(), [SEAT_TEMPLATES_FILE])).toEqual([]);
+});
+
+// INF-17172, the captain's pick: each change adds its migration as a file of
+// its own, so only the batch can put two of them in one order.
+it("writes the migration order, and the project marks the file it writes generated", () => {
+  expect(BATCH_GENERATORS).toContain("scripts/migration-order.ts");
+  expect(BATCH_GENERATOR_ARGUMENTS["scripts/migration-order.ts"]).toEqual(["--write"]);
+  expect(notGenerated(process.cwd(), [ORDER_FILE])).toEqual([]);
+});
+
 // A change built on an older compiler carries only the message files that
 // compiler wrote, such as the iPhone's without the Android app's, so the
 // batch writes every phone message file from the combined catalog, and each
@@ -141,6 +173,46 @@ it("regenerates the phone's message files first, and the project marks every one
   expect(notGenerated(process.cwd(), written)).toEqual([]);
 });
 
+// The batch's regenerate step finishes whatever the size of the generated
+// files' difference: batch run 52027124989 ended when regenerating the phone's
+// card and panel pages without the word catalog made a patch over 64 MB, and
+// the batch's other checks were skipped.
+it("hands over the phone card pages' whole old layout, a patch over 64 MB that applies to the batch's version", () => {
+  const dir = scratchDir("infinitary-batch-large-patch-");
+  const { git, write } = project(dir);
+  const root = join(dir, "work");
+  mkdirSync(root);
+  git(root, "init", "-q", "-b", "main");
+  // The four pages at the 19 MB or so each had in that run's batch version, in the committed page's own lines.
+  const page = readFileSync(
+    "ios/Infinitary/InfinitaryApp/CardAssets/CardHost.generated.js",
+    "utf8",
+  );
+  const oldLayout = page.repeat(Math.round(19_000_000 / Buffer.byteLength(page)));
+  const pages = [
+    "android/app/src/main/assets/cards/CardHost.generated.js",
+    "android/app/src/main/assets/cards/PanelHost.generated.js",
+    "ios/Infinitary/InfinitaryApp/CardAssets/CardHost.generated.js",
+    "ios/Infinitary/InfinitaryApp/CardAssets/PanelHost.generated.js",
+  ];
+  for (const path of pages) write(root, path, oldLayout);
+  git(root, "add", "-A");
+  git(root, "commit", "-q", "-m", "feat(cards): pages in the old layout");
+  const batch = join(dir, "batch");
+  git(dir, "clone", "-q", "--shared", root, batch);
+
+  const newLayout = "// The words are in CardCatalog.generated.js.\n";
+  for (const path of pages) write(root, path, newLayout);
+  const out = join(dir, "regenerated");
+  handOver(root, pages, out);
+
+  const patch = join(out, "regenerated.patch");
+  expect(statSync(patch).size).toBeGreaterThan(64 * 1024 * 1024);
+  git(batch, "apply", "--index", patch);
+  expect(git(batch, "diff", "--cached", "--name-only", "HEAD").split("\n")).toEqual(pages);
+  for (const path of pages) expect(readFileSync(join(batch, path), "utf8")).toBe(newLayout);
+});
+
 type Step = { run: string; env: Record<string, string> };
 
 it("pushes the regenerated files as one commit on the batch branch, then ends once the app's own push moves the branch on", () => {
@@ -159,16 +231,11 @@ it("pushes the regenerated files as one commit on the batch branch, then ends on
   const workspace = join(dir, "workspace");
   git(dir, "clone", "-q", "--branch", "infinitary-batch/one", bare, workspace);
 
-  // What the regenerate job handed on: the generators' difference and the commit's words.
+  // What the regenerate job hands on: the generators' difference and the commit's words.
   write(seed, "ios/App/Words.generated.swift", "let words = 2\n");
   const files = join(dir, "regenerated");
-  mkdirSync(files);
-  writeFileSync(
-    join(files, "regenerated.patch"),
-    `${execFileSync("git", ["diff", "--binary"], { cwd: seed, env: gitEnv, encoding: "utf8" })}`,
-  );
-  writeFileSync(join(files, "message.txt"), commitMessage(["ios/App/Words.generated.swift"]));
-  git(seed, "checkout", "-q", "--", ".");
+  handOver(seed, ["ios/App/Words.generated.swift"], files);
+  git(seed, "reset", "-q", "--hard");
 
   // The app's push of the regenerated commit, as the job's first wait sees it:
   // the step's `sleep`, as a shell function, since a login's own shell
@@ -287,4 +354,57 @@ it("checks languages and messages in the batch's first job, after regenerating, 
     expect.arrayContaining(["batch", "sweep", "watch"]),
   );
   expect(startedAfterFirstJob("success", "true")).toEqual(["push-regenerated"]);
+});
+
+// The records check reads each changed text as it was where the batch left main.
+it("still finds where the batch left main after the first job fetches a main that has moved on", () => {
+  const dir = scratchDir("infinitary-batch-base-");
+  const env = {
+    PATH: process.env.PATH,
+    HOME: dir,
+    GIT_CONFIG_GLOBAL: "/dev/null",
+    GIT_CONFIG_NOSYSTEM: "1",
+  };
+  const git = (cwd: string, ...args: string[]) =>
+    execFileSync("git", ["-c", "user.name=batch", "-c", "user.email=batch@localhost", ...args], {
+      cwd,
+      env,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    }).trim();
+  const up = join(dir, "up");
+  git(dir, "init", "-q", "-b", "main", up);
+  git(up, "commit", "-q", "--allow-empty", "-m", "the folder");
+  const left = git(up, "rev-parse", "HEAD");
+  git(up, "switch", "-q", "-c", "infinitary-batch/one");
+  git(up, "commit", "-q", "--allow-empty", "-m", "approved");
+  // The job checks out the whole history, then main lands another commit.
+  const job = join(dir, "job");
+  git(dir, "clone", "-q", "--branch=infinitary-batch/one", `file://${up}`, job);
+  git(up, "switch", "-q", "main");
+  git(up, "commit", "-q", "--allow-empty", "-m", "main moved on");
+  const { steps } = (
+    loadYamlFile(".github/workflows/batch-checks.yml") as {
+      jobs: { regenerate: { steps: { run?: string }[] } };
+    }
+  ).jobs.regenerate;
+  execFileSync(
+    "bash",
+    [
+      "-e",
+      "-c",
+      steps.find((step) => step.run?.includes("RELEASED_MIGRATIONS_AT="))?.run ?? "false",
+    ],
+    {
+      cwd: job,
+      env: {
+        ...env,
+        TOKEN: "token",
+        GITHUB_SERVER_URL: "https://localhost",
+        GITHUB_ENV: join(dir, "github-env"),
+      },
+      stdio: "ignore",
+    },
+  );
+  expect(changeBase(job)).toBe(left);
 });

@@ -1,5 +1,15 @@
 {
   "uiButtonPending": "处理中...",
+  "uiCallArmed": "正在等待许可",
+  "uiCallConnecting": "连接中…",
+  "uiCallControls": "与你的大副通话",
+  "uiCallEnd": "结束通话",
+  "uiCallMute": "静音",
+  "uiCallMuted": "已静音",
+  "uiCallMutedKey": "已静音 · 右侧 {key} 可打开麦克风",
+  "uiCallSpoken": "通话中所说",
+  "uiCallStart": "呼叫你的大副",
+  "uiCallUnmute": "取消静音",
   "uiCardFind": "在此卡片中查找",
   "uiCardFindClose": "关闭查找",
   "uiCardFindCount": "第 {current} 个，共 {total} 个",
@@ -9,6 +19,7 @@
   "uiCardFindPrevious": "上一个匹配",
   "uiCardKindAttention": "注意",
   "uiCardKindDecision": "决定",
+  "uiCardKindEnded": "已结束",
   "uiCardKindNote": "便笺",
   "uiCardKindTask": "任务",
   "uiCardListAside": {
@@ -19,10 +30,10 @@
     "plural": "count",
     "other": "{count} 张卡片"
   },
-  "uiCardListLabel": "等你处理的卡片",
+  "uiCardListLabel": "打开的卡片",
   "uiCardListShow": "列表",
   "uiCardListStack": "卡片堆",
-  "uiCardListTitle": "等你处理",
+  "uiCardListTitle": "打开的卡片",
   "uiCardListWorking": "船员正在工作",
   "uiCardMaximize": "最大化卡片",
   "uiCardNextQuestion": "下一个问题",
@@ -77,6 +88,7 @@
   "uiPictureViewerPicturesFrom": "来自 {title} 的图片",
   "uiPictureViewerPlay": "播放",
   "uiPictureViewerPrevious": "上一张图片",
+  "uiPictureViewerRemove": "从消息中移除",
   "uiPictureViewerReplay": "重播",
   "uiPictureViewerSaveFailed": "无法保存图片",
   "uiPictureViewerSaveToDownloads": "保存到“下载”",
@@ -97,7 +109,7 @@
   "uiSlotHigh": "困难",
   "uiSlotLow": "简单",
   "uiSlotMedium": "普通",
-  "uiSlotPremium": "顶级",
+  "uiSlotPremium": "按需",
   "uiSubscriptionPinModel": "固定模型",
   "uiSubscriptionUnpinModel": "取消固定模型",
   "uiTaskFactsAllDone": "全部完成",
@@ -105,10 +117,14 @@
   "uiTaskFactsBrowser": "浏览器",
   "uiTaskFactsBudget": "预算：{spent}",
   "uiTaskFactsChecks": "检查",
+  "uiTaskFactsChecksAfter": "{checks}，历时 {duration}",
+  "uiTaskFactsChecksFor": "{checks}，已持续 {duration}",
+  "uiTaskFactsChecksIn": "{checks}，用时 {duration}",
+  "uiTaskFactsChecksStarted": "{started} 开始",
   "uiTaskFactsDifficulty": "难度",
   "uiTaskFactsFoldedDone": {
     "plural": "count",
-    "other": "已完成 {count} 项"
+    "other": "完成 {count} 项"
   },
   "uiTaskFactsFoldedMore": {
     "plural": "count",
@@ -126,6 +142,14 @@
   "uiTaskFactsPriority": "优先级",
   "uiTaskFactsProgress": "进度",
   "uiTaskFactsProject": "项目",
+  "uiTaskFactsPullChecksFailed": "检查未通过",
+  "uiTaskFactsPullChecksMergedOutside": "检查：已在应用之外合并",
+  "uiTaskFactsPullChecksPassed": "检查已通过",
+  "uiTaskFactsPullChecksRunning": "检查运行中",
+  "uiTaskFactsPullChecksUnread": "尚未读取检查",
+  "uiTaskFactsPullCloses": "合并它会关闭任务",
+  "uiTaskFactsPullMerged": "已合并",
+  "uiTaskFactsPullRequests": "拉取请求",
   "uiTaskFactsReadDaysBefore": "提前 {days} 天读取",
   "uiTaskFactsReadHoursBefore": "提前 {hours} 小时读取",
   "uiTaskFactsReadJustBefore": "就在之前读取",
@@ -140,25 +164,59 @@
   "uiTaskPriorityLow": "低",
   "uiTaskPriorityNormal": "普通",
   "uiTaskPriorityUrgent": "紧急",
+  "uiTaskResourceGraphics": "图形芯片 {percent}%",
+  "uiTaskResourceMemoryGb": "{size} GB 内存",
+  "uiTaskResourceMemoryMb": "{size} MB 内存",
   "uiTaskResourceRun": "运行",
+  "uiTaskResourceRunAhead": "前面还有 {ahead} 个",
+  "uiTaskResourceRunDeclared": {
+    "plural": "processors",
+    "other": "{processors} 个处理器 · 申报 {memory} GB"
+  },
+  "uiTaskResourceRunDisk": "等待磁盘空间 · 空闲 {space} GB",
   "uiTaskResourceRunFree": {
     "plural": "processors",
     "other": "排在最前 · 空闲 {processors} 个处理器和 {memory} GB"
   },
   "uiTaskResourceRunHigh": "高优先级",
   "uiTaskResourceRunLow": "低优先级",
+  "uiTaskResourceRunPressure": "内存紧张",
   "uiTaskResourceRunProgramEnded": {
     "plural": "processes",
     "other": "{computer} 上的命令已结束 · 剩余 {processes} 个进程"
   },
+  "uiTaskResourceRunProgramEndedHere": {
+    "plural": "processes",
+    "other": "这台电脑上的命令已结束 · 剩余 {processes} 个进程"
+  },
+  "uiTaskResourceRunReadingsUnavailable": "没有读数",
+  "uiTaskResourceRunRebuild": "优先运行：重建已批准的改动",
+  "uiTaskResourceRunRunning": "正在 {computer} 上运行",
+  "uiTaskResourceRunRunningHere": "正在这台电脑上运行",
   "uiTaskResourceRunUnavailable": "无法获取 {computer} 上的运行状态",
+  "uiTaskResourceRunUnavailableHere": "无法获取这台电脑上的运行状态",
   "uiTaskResourceRunUrgent": "紧急",
   "uiTaskResourceRunWaited": {
     "plural": "minutes",
     "other": "已等待 {minutes} 分钟"
   },
   "uiTaskResourceRunWaitedUnderMinute": "已等待不到 1 分钟",
+  "uiTaskResourceRunWaiting": "正在排队等待在 {computer} 上运行",
+  "uiTaskResourceRunWaitingHere": "正在排队等待在这台电脑上运行",
   "uiTaskResourceUse": "占用",
+  "uiTaskResourceUseEmpty": "此任务没有正在运行的进程",
+  "uiTaskResourceUseGigabytes": "内存 {memory} GB",
+  "uiTaskResourceUseMegabytes": "内存 {memory} MB",
+  "uiTaskResourceUseProcesses": {
+    "plural": "processes",
+    "other": "{processes} 个进程"
+  },
+  "uiTaskResourceUseProcessors": {
+    "plural": "processors",
+    "other": "{used} 个处理器"
+  },
+  "uiTaskResourceUseProcessorsUnavailable": "无法获取处理器占用",
+  "uiTaskResourceUseUnavailable": "无法获取占用情况",
   "uiVoiceAbandon": "放弃",
   "uiVoiceAccept": "接受",
   "uiVoiceHint": "输入文字，或按一下/按住右侧 ⌥ 说话",

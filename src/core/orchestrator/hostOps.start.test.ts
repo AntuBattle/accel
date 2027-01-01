@@ -8,7 +8,6 @@
  */
 
 import type { Card } from "@shared/cards";
-import { closeDoneClosedRefusal, closeDoneNotStartedRefusal } from "@shared/recordCloseDone";
 import { queueStartedBacklogRefusal } from "@shared/taskQueue";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -20,10 +19,14 @@ import {
   tick,
 } from "../../../tests/helpers/crewHarness";
 import { firstmateCard } from "../../../tests/helpers/firstmateHarness";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { standingApproval } from "../../../tests/helpers/settleHarness";
+import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskGate } from "../storage/taskRecords";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
+import { seedProject } from "../workspace/seedProject";
 import { CLOSE_AS_DONE_PRESS } from "./doneClose";
 import { IDLE_NUDGE_TEXT } from "./idleWakes";
 
@@ -31,12 +34,12 @@ fakeCrewTimersEachTest();
 
 describe("the task graph (R1)", () => {
   describe("a Start goes through the Firstmate first", () => {
-    const hooked = (cannot?: string) => {
+    const hooked = (cannot?: string | (() => string | undefined)) => {
       const ctx = setup(fakeCrewmate());
       ctx.supervisor.setFirstmateHooks({
         notifyOp: (wake, origin, ref) =>
           ctx.inbox.enqueueWake(FIRSTMATE_RECIPIENT, wake, origin, ref),
-        firstmateCannotAnswer: () => cannot,
+        firstmateCannotAnswer: () => (typeof cannot === "function" ? cannot() : cannot),
         retryConverse: vi.fn(),
       });
       const task = ctx.supervisor.intake.plan({
@@ -66,6 +69,27 @@ describe("the task graph (R1)", () => {
       expect(tasks.get(task.id)).toMatchObject({ status: "active", startPolicy: "on-request" });
       expect(tasks.starts.startAttemptOf(task.id)).toBeUndefined();
       expect(tasks.taskCardClicksSince(0).map(({ op }) => op)).toEqual(["start-task"]);
+    });
+
+    it("ends the Start's attempt when the task is dropped before the Firstmate reads it", async () => {
+      const { supervisor, tasks, inbox, task } = hooked();
+      supervisor.hostOps.runTaskOp(task.id, "start-task");
+      await tick();
+      expect(tasks.starts.startAttemptOf(task.id)?.phase).toBe("preparing");
+      expect(supervisor.hostOps.runTaskOp(task.id, "stop-task")).toBeUndefined();
+      await tick();
+      expect(tasks.get(task.id)).toMatchObject({ status: "dropped", closedReason: "cancelled" });
+      expect(inbox.allFor(FIRSTMATE_RECIPIENT)).toEqual([]);
+      expect(tasks.starts.startAttemptOf(task.id)).toBeUndefined();
+      expect(supervisor.hostOps.captainStartPending(task.id)).toBe(false);
+      // The drop purged the Start's wake, so a later resume finds it gone:
+      // it must not start the dropped task as it is or note that it did.
+      const timeline = tasks.timeline(task.id).length;
+      supervisor.reconcileCutOffs();
+      await tick();
+      expect(tasks.get(task.id)?.status).toBe("dropped");
+      expect(tasks.starts.startAttemptOf(task.id)).toBeUndefined();
+      expect(tasks.timeline(task.id)).toHaveLength(timeline);
     });
 
     it("starts at once, and says why, when the Firstmate's seat cannot answer", async () => {
@@ -100,6 +124,35 @@ describe("the task graph (R1)", () => {
       supervisor.reconcileCutOffs();
       await tick();
       expect(tasks.get(lost.id)?.status).toBe("active");
+    });
+
+    // Intent: INF-19806's approved plan, piece 1: "A task the first mate was
+    // asked about just before a pause no longer waits for the pause to end.
+    // The person's own Start press gains the same end as ready work."
+    it("starts as it is at the next tick when the first mate pauses before reading it", async () => {
+      let cannot: string | undefined;
+      const { supervisor, tasks, inbox, task, notes } = hooked(() => cannot);
+      supervisor.hostOps.runTaskOp(task.id, "start-task");
+      const [row] = inbox.allFor(FIRSTMATE_RECIPIENT);
+      supervisor.reconcileCutOffs();
+      await tick();
+      expect(tasks.get(task.id)?.status).toBe("open");
+
+      // A turn already reading it still decides, whatever pauses meanwhile.
+      cannot = "your first mate is paused";
+      inbox.markDelivered([row?.id ?? 0]);
+      supervisor.reconcileCutOffs();
+      await tick();
+      expect(tasks.get(task.id)?.status).toBe("open");
+
+      inbox.release([row?.id ?? 0]);
+      supervisor.reconcileCutOffs();
+      await tick();
+      expect(tasks.get(task.id)?.status).toBe("active");
+      expect(inbox.allFor(FIRSTMATE_RECIPIENT)).toEqual([]);
+      expect(notes()).toContain(
+        "started without applying your standing directions: your first mate is paused",
+      );
     });
 
     // Intent: INF-3060's review (a quit is not a failed start). The first
@@ -190,10 +243,35 @@ describe("the task graph (R1)", () => {
         status: "open",
         gate: null,
         startPolicy: "on-request",
-        startNotice: JSON.stringify({ reason: "Claude is not signed in here." }),
+      });
+      // A failed start's notice keeps its reason and when it failed, and names no room for an untyped reason.
+      expect(JSON.parse(tasks.get(task.id)?.startNotice ?? "null")).toEqual({
+        reason: "Claude is not signed in here.",
+        at: expect.any(Number),
       });
       expect(workspace.removeTaskWorktree).not.toHaveBeenCalled();
       expect(tasks.graph.listReady().map((ready) => ready.id)).not.toContain(task.id);
+    });
+
+    // INF-16076: crew status read "queued, Waiting for INF-15804" for two parts whose start
+    // had failed, so the first mate expected them to start at the merge and set no check-back.
+    it("reads a failed start as could not start in crew status, ahead of the wait it still has", async () => {
+      const { supervisor, tasks, task, sessions } = hooked();
+      vi.mocked(sessions.open).mockRejectedValueOnce(new Error("Claude is not signed in here."));
+      expect(await supervisor.starts.startQueuedNow(task.id)).toContain("is starting.");
+      await vi.waitFor(() => expect(sessions.open).toHaveBeenCalledTimes(1));
+      await tick();
+      const base = seedTask(tasks, { id: "base", title: "Approve the base", status: "running" });
+      tasks.graph.link(base.id, task.id, "blocks", "firstmate");
+      const row = supervisor.facts.crewStatus(task.id)[0];
+      expect(row?.status).toBe("could not start");
+      expect(row?.gate?.split(" · ")[0]).toBe(
+        `Could not start. Claude is not signed in here. Also: Waiting for ${base.key}`,
+      );
+      expect(await supervisor.moves.requestMove(task.id, { by: "firstmate" })).toEqual({
+        ok: false,
+        text: `${task.key} "${task.title}" is could not start; only started work moves.`,
+      });
     });
 
     it("shows a Start saved in the inbox as Starting again after a quit", async () => {
@@ -548,6 +626,82 @@ describe("the task graph (R1)", () => {
       expect(asks().map((row) => row.facts?.kind)).toEqual(["ready-start"]);
     });
 
+    // Intent: INF-16076's finding, fix 2: the ready query starts a part on batched pull
+    // requests at its prerequisite's approval (docs/task-graph.md, "A part that starts at
+    // approval"), so the ready-start wake's start_now starts it too, rather than refusing it
+    // and leaving the turn's end to start it without the captain's standing directions.
+    it("starts a part waiting only on its prerequisite's approval on the ready-start wake's start_now", async () => {
+      const { supervisor, tasks, inbox, workspace, db } = setup(fakeCrewmate());
+      supervisor.setFirstmateHooks({
+        notifyOp: (wake, origin, ref) => inbox.enqueueWake(FIRSTMATE_RECIPIENT, wake, origin, ref),
+        firstmateCannotAnswer: () => undefined,
+        retryConverse: vi.fn(),
+      });
+      seedProject(db, {
+        id: "meter",
+        name: "Meter",
+        path: scratchDir("inf-approval-start-"),
+        origin: "https://github.com/o/meter.git",
+        delivery: "queue-pr",
+      });
+      // The earlier part finished on its pushed branch; the captain approved its merge, which
+      // waits in the batch line.
+      const branch = "inf/fix-reading-a1b2";
+      const head = "0f3c9a1e4b7d2c6a8e5f1b3d9c7a2e4f6b8d0c1a";
+      seedTask(tasks, {
+        id: "reading",
+        title: "Fix the negative reading",
+        status: "completed",
+        repoId: "meter",
+        worktreeDir: "/work/reading",
+        branch,
+      });
+      const { prNumber: _none, ...target } = standingApproval().target;
+      seedDelivery(tasks, "reading", {
+        mode: "queue-pr",
+        headSha: head,
+        mergeAuthorization: standingApproval({
+          target: { ...target, repoId: "meter", branch },
+          approvedHead: head,
+          waiting: { on: "queue", head, at: 1 },
+        }),
+      });
+      seedTask(tasks, {
+        id: "export",
+        title: "Export the readings",
+        status: "queued",
+        startPolicy: "when-ready",
+        repoId: "meter",
+        blockedBy: ["reading"],
+      });
+      // The stand-in workspace holds the approved version, as a project that fetched it does.
+      const approvedBaseAt = vi.fn(async (_repo: string, sha: string, ref: string) => ({
+        sha,
+        ref,
+        fetch: "none" as const,
+      }));
+      Object.assign(workspace, { approvedBaseAt });
+      await supervisor.watch.sweepGates(Date.now());
+      await tick();
+      const asks = inbox.allFor(FIRSTMATE_RECIPIENT).filter((row) => row.ref === "export");
+      expect(asks.map((row) => row.facts)).toEqual([
+        expect.objectContaining({ kind: "ready-start", waits: ["reading"] }),
+      ]);
+      expect(await supervisor.starts.startQueuedNow("export")).toContain("is starting.");
+      await tick();
+      expect(tasks.get("export")?.status).toBe("active");
+      expect(approvedBaseAt).toHaveBeenCalledWith(expect.any(String), head, branch);
+      expect(tasks.get("export")?.shape?.built_on).toEqual({
+        task: tasks.get("reading")?.key,
+        branch,
+        head,
+      });
+      expect(tasks.starts.hadGo("export")).toBe(true);
+      const notes = tasks.timeline("export").map((event) => event.text);
+      expect(notes.some((text) => text.startsWith(AS_IS))).toBe(false);
+      expect(tasks.get("reading")?.delivery?.mergeAuthorization?.status).toBe("standing");
+    });
+
     it("leaves a ready start queued when the first mate's turn ends with its card asking", async () => {
       const cards: Card[] = [];
       const { supervisor, tasks, task, rows, notes, sweep } = ready(undefined, cards);
@@ -674,7 +828,8 @@ describe("the task graph (R1)", () => {
     const key = tasks.get(unstarted.id)?.key || unstarted.id;
     await expect(supervisor.hostOps.closeDoneFromRecord(unstarted.id)).resolves.toEqual({
       ok: false,
-      text: closeDoneNotStartedRefusal(key),
+      text: `Cannot close ${key} as done: it has not started. Drop task drops it.`,
+      said: { m: "recordCloseDoneNotStarted", a: { key } },
     });
     expect(tasks.get(unstarted.id)?.status).toBe("open");
 
@@ -698,7 +853,11 @@ describe("the task graph (R1)", () => {
       data: { via: "task-card", onWord: true, captainWords: CLOSE_AS_DONE_PRESS, why: "word" },
     });
     const again = await supervisor.hostOps.closeDoneFromRecord(planned.id);
-    expect(again).toEqual({ ok: false, text: closeDoneClosedRefusal(key2) });
+    expect(again).toEqual({
+      ok: false,
+      text: `Cannot close ${key2} as done: it is already closed.`,
+      said: { m: "recordCloseDoneClosed", a: { key: key2 } },
+    });
     // The press reads as itself, never as one of the record's other buttons, and woke nobody.
     expect(tasks.taskCardClicksSince(0).map(({ op }) => op)).toEqual(["close-done", "start-task"]);
     expect(ops).toEqual([]);

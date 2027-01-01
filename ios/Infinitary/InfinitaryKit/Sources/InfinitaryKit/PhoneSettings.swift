@@ -14,6 +14,8 @@ import Observation
     public private(set) var usage: PhoneUsagePage?
     public private(set) var projects: PhoneProjectsPage?
     public private(set) var runbooks: PhoneRunbooksPage?
+    /// Community, which reads and builds on its own: `refresh()` never asks for it.
+    public let community: PhoneCommunity
     /// The automation whose page is open.
     public private(set) var rule: PhoneRulePage?
     /// Whether every page has been asked for once, so Settings can show its rows together.
@@ -45,6 +47,7 @@ import Observation
     public init(session: ReadOnlySession, script: String?, period: String = "30d", unit: String = "tokens") {
         self.session = session
         words = script.flatMap { PhoneSettingsWords(script: $0) }
+        community = PhoneCommunity(session: session, script: words)
         usagePeriod = period
         usageUnit = unit
     }
@@ -295,6 +298,31 @@ import Observation
             self.buildRunbooks()
         }
     }
+
+    /// Applies a project runbook's waiting change at the commit its row shows; the computer refuses one that moved since.
+    public func applyRunbook(_ id: String, commit: String) async {
+        await change(id) {
+            let books = try await self.session.request(.runbookApply, args: [id, commit], as: PhoneJSON.self)
+            self.answers[.books] = books
+            self.buildRunbooks()
+        }
+    }
+
+    /// An added runbook's Update, Turn back on or Remove. An Update that changed nothing says so in the page's words.
+    public func pressAdded(_ book: String, _ press: PhoneRunbooksPage.Press) async {
+        await change(book) {
+            switch press.kind {
+            case .update:
+                let answer = try await self.session.request(.addedUpdate, args: [press.id], as: UpdateAnswer.self)
+                if answer.went == "refused" { self.problem = press.refused }
+            case .turnOn: _ = try await self.session.request(.addedTurnOn, args: [press.id], as: PhoneJSON.self)
+            case .remove: _ = try await self.session.request(.runbookRemove, args: [press.id], as: PhoneJSON.self)
+            }
+            await self.readRunbooks()
+        }
+    }
+
+    private struct UpdateAnswer: Decodable { let went: String }
 
     // MARK: - Reading and changing
 

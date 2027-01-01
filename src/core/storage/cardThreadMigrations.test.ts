@@ -9,6 +9,7 @@ import {
 import { seedTask } from "../tasks/seedTask";
 import { addCardWriterColumns } from "./cardMigrations";
 import { INTERIM_ANSWERS_VERSION, openDatabase } from "./db";
+import { addCardAppNote } from "./migration-steps/card-app-note";
 import { ORIGIN_EVENT } from "./taskEventStore";
 
 // INF-2730's repair: a card an older build left waiting for good, because an
@@ -35,6 +36,7 @@ describe("clearing the answers interim lines kept", () => {
     older.exec("ALTER TABLE cards ADD COLUMN files_json TEXT");
     older.exec("ALTER TABLE cards ADD COLUMN live_reads_json TEXT");
     addCardWriterColumns(older);
+    addCardAppNote(older);
     older.exec(LEND_CARD_ANSWERS_SENT);
     // The current thread reader also names the later optional notes column;
     // lend it to this fixture without changing the interim-answer repair.
@@ -48,6 +50,8 @@ describe("clearing the answers interim lines kept", () => {
     older.exec("ALTER TABLE card_messages ADD COLUMN attachments_json TEXT");
     // The names and sizes of a line's sent text files, read the same way.
     older.exec("ALTER TABLE card_messages ADD COLUMN files_json TEXT");
+    // The fact a host line was worded from, read the same way.
+    older.exec("ALTER TABLE card_messages ADD COLUMN said_json TEXT");
     // Fixture writes use today's card service, which looks up task origins by
     // index even on this database opened before the current schema is installed.
     older.exec(

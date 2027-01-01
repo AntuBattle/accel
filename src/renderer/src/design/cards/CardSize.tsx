@@ -5,7 +5,8 @@ import type React from "react";
 import { createContext, useContext, useEffect, useState } from "react";
 import { fixedKeys } from "../core/fixedKeys";
 import { IconButton } from "../core/IconButton";
-import { CardFindButton } from "./CardFind";
+import { useCardFindRows } from "./CardFind";
+import { CardMenu } from "./CardMenu";
 
 /**
  * The shown card's size, lent by the stage to the card it shows (design
@@ -132,9 +133,8 @@ function useOptionHeld(): [boolean, (event: { altKey: boolean }) => void] {
 
 /**
  * The only card corner: Point at on a card whose field shows (`lead`), the
- * magnifying glass where the stage lends finding, maximize, then a minus that
- * never ends work. With ⌥ held the minus puts every card aside, and its label
- * says so (INF-4002).
+ * card's ⋯ menu where it holds Find in this card, maximize, then a minus that never ends work. With ⌥ held the minus puts
+ * every card aside, and its label says so (INF-4002).
  */
 export function CardCorner({
   buttonRef,
@@ -142,7 +142,7 @@ export function CardCorner({
   style,
 }: {
   buttonRef?: React.Ref<HTMLButtonElement> | undefined;
-  /** What comes first, before find: the card's Point at (INF-9039). */
+  /** What comes first, before the menu: the card's Point at (INF-9039). */
   lead?: React.ReactNode;
   style?: React.CSSProperties;
 }) {
@@ -151,6 +151,8 @@ export function CardCorner({
   const [optionHeld, readOption] = useOptionHeld();
   const all = optionHeld ? size?.minimizeAll : undefined;
   const leave = all ?? size?.minimize;
+  const findRows = useCardFindRows();
+  const menu = findRows.length > 0 && <CardMenu items={findRows} />;
   return (
     <span
       data-card-corner=""
@@ -165,7 +167,7 @@ export function CardCorner({
       }}
     >
       {lead}
-      <CardFindButton />
+      {menu}
       <CardSizeToggle />
       <IconButton
         ref={buttonRef}

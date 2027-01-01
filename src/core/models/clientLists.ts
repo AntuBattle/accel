@@ -1,6 +1,7 @@
 import { CLAUDE_CLIENT_MISSING_TEXT } from "@shared/claudeClient";
 import { accessFlagSettings, readClaudeAccess } from "../claude/claudeAccess";
 import { claudeClientVersion, resolveClaudeExecutable } from "../claude/claudeCli";
+import { IdleClaudeQueryStopped } from "../claude/claudeIdleQuery";
 import {
   type ClaudeModelRow,
   claudeCatalogIsBuiltInPicker,
@@ -8,81 +9,17 @@ import {
   claudeServedModels,
   readClaudeModelCatalog,
 } from "../claude/claudeModelCatalog";
-import { tryExclusiveStoreTask } from "../claude/claudeStoreLease";
+import { tryClientLease } from "../claude/claudeStoreLease";
 import type { CatalogAccount, CatalogReader, CatalogReadResult } from "./servedModels";
 
-/**
- * The runtime read for the one subscription served by its own client
- * (docs/model-lists.md). It asks the client the account runs under - the
- * only authority on what that subscription serves on this machine - and
- * reports a failure as a failure, never as an empty catalog.
- *
- * Claude: the installed client's own account-aware catalog
- * (`supportedModels()`), read in the account's own folder - never another
- * login's, which may serve another plan's models - under that folder's store lease as a one-shot that
- * DEFERS while a session holds the store - the same courtesy the idle
- * rejection request pays (claudeAuth.ts), unless `makeRoom` gets the holder
- * to let go first. A deferred read keeps what is in hand and is retried on
- * the next pass.
- */
-export function claudeListReader(options: {
-  configDir: (account: CatalogAccount) => string;
-  read?: (configDir: string) => Promise<ClaudeModelRow[]>;
-  clientVersion?: () => Promise<string | undefined>;
-  /**
-   * Asked when a session holds the store: a release when that session let
-   * its client go for this read, undefined to leave the read deferred.
-   */
-  makeRoom?: (account: CatalogAccount, configDir: string) => Promise<(() => void) | undefined>;
-}): CatalogReader {
-  const read =
-    options.read ??
-    (async (configDir: string) =>
-      readClaudeModelCatalog({
-        configDir,
-        utilityQos: true,
-        settings: accessFlagSettings(await readClaudeAccess()),
-      }));
-  const version = options.clientVersion ?? installedClaudeVersion;
-  return async (account) => {
-    const configDir = options.configDir(account);
-    const task = async (): Promise<
-      { ok: true; rows: ClaudeModelRow[]; version?: string } | { ok: false; error: string }
-    > => {
-      try {
-        return { ok: true, rows: await read(configDir), version: await version() };
-      } catch (caught) {
-        return { ok: false, error: caught instanceof Error ? caught.message : String(caught) };
-      }
-    };
-    let claimed = await tryExclusiveStoreTask(configDir, task);
-    if (!claimed.ran && claimed.refusal === "session_active") {
-      const release = await options.makeRoom?.(account, configDir);
-      if (release) {
-        try {
-          claimed = await tryExclusiveStoreTask(configDir, task);
-        } finally {
-          release();
-        }
-      }
-    }
-    if (!claimed.ran) return { status: "deferred" };
-    const outcome = claimed.value;
-    if (!outcome.ok) {
-      if (outcome.error === CLAUDE_CLIENT_MISSING_TEXT)
-        return { status: "failed", reason: "no_client" };
-      if (/in time/i.test(outcome.error)) return { status: "failed", reason: "timeout" };
-      return { status: "failed", reason: "error", detail: outcome.error };
-    }
-    return claudeListResult(outcome.rows, outcome.version);
-  };
+/** The version of the installed client, when there is one. */
+export async function installedClaudeVersion(): Promise<string | undefined> {
+  const executable = resolveClaudeExecutable();
+  return executable ? claudeClientVersion(executable) : undefined;
 }
 
-/** A client's rows as a read's answer, whichever client session they came from. */
-export function claudeListResult(
-  rows: readonly ClaudeModelRow[],
-  version: string | undefined,
-): CatalogReadResult {
+/** What a list the client answered is worth, by the guards every kept list passes. */
+export function claudeListResult(rows: ClaudeModelRow[], version?: string): CatalogReadResult {
   if (claudeCatalogIsOutdated(rows, version)) {
     return {
       status: "failed",
@@ -97,11 +34,66 @@ export function claudeListResult(
       detail: "client answered with aliases only, the shape of its built-in picker",
     };
   }
-  return { status: "ok", models: claudeServedModels(rows) };
+  return {
+    status: "ok",
+    models: claudeServedModels(rows),
+    ...(version ? { clientVersion: version } : {}),
+  };
 }
 
-/** The installed client's version, for the outdated-catalog guard. */
-export async function installedClaudeVersion(): Promise<string | undefined> {
-  const executable = resolveClaudeExecutable();
-  return executable ? claudeClientVersion(executable) : undefined;
+/**
+ * The runtime read for the one subscription served by its own client
+ * (docs/model-lists.md). It asks the client the account runs under - the
+ * only authority on what that subscription serves on this machine - and
+ * reports a failure as a failure, never as an empty catalog.
+ *
+ * Claude: the installed client's own account-aware catalog
+ * (`supportedModels()`), read in the account's own folder - never another
+ * login's, which may serve another plan's models. It runs beside the first
+ * mate's and crewmates' clients on that folder as one more client
+ * (`tryClientLease`), and defers only while a sign-in, sign-out or renewal
+ * rewrites the store; a sign-in or sign-out that starts during the read ends
+ * it, which defers it too. A deferred read keeps what is in hand and starts
+ * again at the next allowance reading (`ServedModels.retryDeferred`).
+ */
+export function claudeListReader(options: {
+  configDir: (account: CatalogAccount) => string;
+  /** Settles once its client has exited, and ends early when `stop` aborts. */
+  read?: (configDir: string, stop: AbortSignal) => Promise<ClaudeModelRow[]>;
+  clientVersion?: () => Promise<string | undefined>;
+}): CatalogReader {
+  const read =
+    options.read ??
+    (async (configDir: string, stop: AbortSignal) =>
+      readClaudeModelCatalog({
+        configDir,
+        utilityQos: true,
+        settings: accessFlagSettings(await readClaudeAccess()),
+        stop,
+      }));
+  const version = options.clientVersion ?? installedClaudeVersion;
+  return async (account) => {
+    const configDir = options.configDir(account);
+    const lease = tryClientLease(configDir);
+    if (!lease) return { status: "deferred" };
+    let outcome:
+      | { ok: true; rows: ClaudeModelRow[]; version?: string }
+      | { ok: false; error: string };
+    try {
+      outcome = { ok: true, rows: await read(configDir, lease.stop), version: await version() };
+    } catch (caught) {
+      if (caught instanceof IdleClaudeQueryStopped || lease.stop.aborted)
+        return { status: "deferred" };
+      outcome = { ok: false, error: caught instanceof Error ? caught.message : String(caught) };
+    } finally {
+      lease.release();
+    }
+    if (!outcome.ok) {
+      if (outcome.error === CLAUDE_CLIENT_MISSING_TEXT)
+        return { status: "failed", reason: "no_client" };
+      if (/in time/i.test(outcome.error)) return { status: "failed", reason: "timeout" };
+      return { status: "failed", reason: "error", detail: outcome.error };
+    }
+    return claudeListResult(outcome.rows, outcome.version);
+  };
 }

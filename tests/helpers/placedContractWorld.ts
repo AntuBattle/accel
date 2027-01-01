@@ -13,6 +13,7 @@ import { type HelperRun, startHelper } from "../../src/core/helper/run";
 import { SessionHost } from "../../src/core/helper/sessionHost";
 import { appPathsFor } from "../../src/core/paths";
 import { PlacedSessions } from "../../src/core/placed/placedSessions";
+import { stayOn } from "../../src/core/placed/stays";
 import { WorkDevices } from "../../src/core/placed/workDevices";
 import type { SessionFactory, SessionSpec } from "../../src/core/session/session";
 import { type CrewmateToolDelegate, crewmateTool } from "../../src/core/session/tools";
@@ -115,6 +116,8 @@ export async function placedContractWorld<T extends Pick<ContractWorld, "factory
   inner: T,
   options: {
     protocolVersion?: string;
+    /** The contract changes the computer's hello lists, such as an older computer's. */
+    changes?: string[];
     /** A historical minor-boundary case runs against a matching-major home. */
     homeProtocolVersion?: string;
     now?: () => number;
@@ -137,7 +140,11 @@ export async function placedContractWorld<T extends Pick<ContractWorld, "factory
     ownUid: 501,
   });
   started.pairings.push(pairing);
-  const devices = new WorkDevices();
+  // Orders name the stay they are about and pass its working copy door, as the app wires them (`homeDevices.ts`).
+  const devices = new WorkDevices({
+    stayFor: (deviceId, task, landing) => stayOn(tasks, task, deviceId, landing),
+    door: (task) => tasks.stays.door(task, "working-copy-order"),
+  });
   const accountSelectors = computerSelectors(() => null);
   const placed = new PlacedSessions({
     selectors: () => accountSelectors,
@@ -217,6 +224,7 @@ export async function placedContractWorld<T extends Pick<ContractWorld, "factory
   const run = startHelper({
     dataDir,
     protocolVersion: options.protocolVersion,
+    ...(options.changes ? { changes: options.changes } : {}),
     say: () => {},
     retryMs: [20],
     conversations:

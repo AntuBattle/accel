@@ -143,8 +143,28 @@ describe("versioned phone delivery", () => {
     "1.2.3\n",
     "1.2.3; echo unsafe",
     "-1.2.3",
-  ])("refuses version %j before using release credentials", (value) => {
+  ])("refuses version %j before using release credentials", async (value) => {
     expect(() => releaseVersion(value)).toThrow();
+    const opened: string[] = [];
+    const watched = (env: Record<string, string>) =>
+      new Proxy<Record<string, string>>(env, {
+        get: (target, key: string) => {
+          if (/TOKEN|APP_STORE/.test(key)) opened.push(key);
+          return target[key];
+        },
+      });
+    // The workflow's first job, which every job holding Apple's key waits on.
+    expect(() =>
+      resolveRelease(
+        watched({ ...releaseEnv, APP_STORE_CONNECT_API_KEY: "test-key", PHONE_VERSION: value }),
+      ),
+    ).toThrow("version");
+    const { request, calls } = github([[201, {}]]);
+    await expect(tagRelease(watched({ ...tagEnv, PHONE_VERSION: value }), request)).rejects.toThrow(
+      "version",
+    );
+    expect(opened).toEqual([]);
+    expect(calls).toEqual([]);
   });
   it.each(["0.1", "10000.1", "1.100", "01.1", "1.0", "1.1\n"])(
     "refuses build %j rather than making an invalid Apple build",
@@ -647,7 +667,7 @@ describe("the dispatched workflow's gate", () => {
     expect(call.uses).toBe("./.github/workflows/phone.yml");
     expect(call.secrets).toBeUndefined();
     expect(call.environment).toBeUndefined();
-    expect(call.permissions).toEqual({ contents: "read", actions: "read" });
+    expect(call.permissions).toEqual({ contents: "read", actions: "write" });
     const phone = yaml.load(readFileSync(call.uses, "utf8"));
     // A real merged source; a later main ref must not change the checked or signed tree.
     const source = "3835224557b6764d4455b13c1cee359fbb09b5f1";
@@ -775,13 +795,29 @@ describe("the TestFlight tag", () => {
     expect(job.permissions).toEqual({ contents: "write" });
     expect(job.environment).toBeUndefined();
     expect(workflow.permissions).toEqual({ contents: "read" });
-    expect(
-      Object.entries(workflow.jobs)
-        .filter(([, other]) =>
-          Object.values((other as { permissions?: object }).permissions ?? {}).includes("write"),
-        )
-        .map(([id]) => id),
-    ).toEqual(["tag"]);
+    const writers = (jobs: Record<string, { permissions?: object }>, top: object = {}) =>
+      Object.entries(jobs)
+        .filter(([, other]) => Object.values(other.permissions ?? top).includes("write"))
+        .map(([id]) => id);
+    // The phone call's grant names a write only because GitHub starts no job of a called
+    // workflow unless the grant covers every job's ask, and phone.yml's two jobs that
+    // replace an older request ask for actions: write. A call never runs either, on any branch, so
+    // the tag stays the one job of the release that can write.
+    expect(writers(workflow.jobs)).toEqual(["phone", "tag"]);
+    const phone = yaml.load(readFileSync(workflow.jobs.phone.uses, "utf8"));
+    const replacing = writers(phone.jobs, phone.permissions);
+    expect(replacing).toEqual(["replace-older-request", "replace-older-version"]);
+    // A release's call deals its checks into jobs, so that condition alone keeps neither from running.
+    const dealt = { request: { outputs: { jobs: '[{"key":"job-1"}]' } } };
+    for (const ref of ["refs/heads/main", "refs/heads/inf/release-from-a-branch"])
+      for (const id of replacing)
+        expect(
+          eligible(phone.jobs[id].if, {
+            github: { workflow: workflow.name, ref, run_attempt: "1" },
+            needs: dealt,
+          }),
+          `${id} on ${ref}`,
+        ).toBe(false);
     const needs = (mode: string, availability: string) => ({
       resolve: { result: "success", outputs: { mode } },
       availability: { result: availability },

@@ -34,10 +34,10 @@ class TakeOverJourney : SecretsJourney() {
             By.res("reach-line").hasDescendant(By.textStartsWith(PhoneMessages.`phoneReachOutOfReach`())),
             "the reach line saying out of reach", OUT_OF_REACH_MS,
         )
-        lost.click()
+        lost.tapWhenStill()
         // A drag while the sheet still slides in ends its opening, and it settles closed; it drags once the sheet stands.
         requireVisible(By.res("add-computer"), "the Your computer sheet", 20_000)
-        device.waitForIdle()
+        CardNodes.awaitSettled()
         // That computer's own word that it lost the home too. On a short screen the sheet opens part way with the
         // computers that keep a copy below its fold, and a drag up the sheet pulls it up, then scrolls it, as a person's.
         val word = By.res("standby-$id").hasDescendant(By.text("It cannot reach Test Mac mini either."))
@@ -75,11 +75,16 @@ class TakeOverJourney : SecretsJourney() {
         val after = home("standby-state", method = "GET")
         assertEquals("$after", 2, after.getInt("homeNumber"))
         assertTrue("$after", after.optString("takeOver").isNotEmpty() && !after.isNull("takeOver"))
-        // The pull up left the sheet's top rows scrolled out of view above Take over. The Take over row leaves only once
-        // the phone has caught up at the home that took over, which shrinks the sheet and scrolls those rows back, so the
-        // sheet's own row saying Live is the phone in reach there and the sheet done changing.
+        // The pull up can leave the sheet's top rows scrolled out of view, and the Take over row leaves only once the phone
+        // has caught up at the home that took over. What this phone can do, the computer's update and Tailscale in this app
+        // still run past a small phone's screen after it leaves, so the sheet keeps its scroll: once Take over is gone short
+        // drags bring the sheet's top back, and its own row saying Live is the phone in reach there and the sheet done
+        // changing.
+        if (!waitForGone(button, REACH_MS)) fail("Take over stayed at the home that took over\n${dump()}")
         val live = By.res("computer-row").hasDescendant(By.text(PhoneMessages.`phoneReachLive`()))
-        requireVisible(live, "the Your computer sheet saying Live at the home that took over", REACH_MS)
+        eventually("Never showed: the Your computer sheet saying Live at the home that took over", REACH_MS) {
+            exists(live).also { if (!it) nudgeSheetDown() }
+        }
         // Back lowers a sheet pulled all the way up to its half height first, and closes it from there. The sheet's
         // window covers the workspace's, whose controls UiAutomator then cannot read, so only the workspace's own button
         // showing again says the sheet closed: a row of the sheet can be out of view while the sheet is open.
@@ -113,6 +118,19 @@ class TakeOverJourney : SecretsJourney() {
         val dp = instrumentation.targetContext.resources.displayMetrics.density
         val y = minOf(from.centerY(), device.displayHeight - (96 * dp).toInt())
         device.drag(from.centerX(), y, from.centerX(), (y - device.displayHeight / 2).coerceAtLeast(device.displayHeight / 8), 30)
-        device.waitForIdle()
+        CardNodes.awaitSettled()
+    }
+
+    /**
+     * One short, slow drag down from a row inside the sheet, which scrolls a raised sheet's list back up by about 40 dp.
+     * Material settles a sheet back where it was when a drag moves it less than 56 dp and ends without a fling, so at the
+     * list's top this leaves the sheet open, where a scroll action or a long drag would pull it down.
+     */
+    private fun nudgeSheetDown() {
+        val from = listOf("add-computer", "kept-computer", "this-phone-capability", "tailscale-toggle")
+            .firstNotNullOfOrNull { device.findObject(By.res(it))?.visibleBounds } ?: return
+        val dp = instrumentation.targetContext.resources.displayMetrics.density
+        device.drag(from.centerX(), from.centerY(), from.centerX(), from.centerY() + (40 * dp).toInt(), 60)
+        CardNodes.awaitSettled()
     }
 }

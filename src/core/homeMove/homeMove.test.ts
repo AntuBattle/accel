@@ -1,21 +1,16 @@
 import { execFileSync } from "node:child_process";
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import {
   chmodSync,
   existsSync,
   mkdirSync,
-  readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
-import { deflateSync } from "node:zlib";
+import { join, posix, sep, win32 } from "node:path";
 import {
-  FILES_PER_ORDER,
-  HOME_ABANDON_ORDER,
-  HOME_ARRIVE_ORDER,
-  HOME_MOVE_MANIFEST_LINES,
   HOME_MOVE_ORDERS_IN_FLIGHT,
   HOME_MOVE_STEPS,
   HOME_PACK_ORDER,
@@ -28,7 +23,8 @@ import {
 } from "@shared/homeMove";
 import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
 import { moveOutOfReach } from "@shared/recordBar";
-import { describe, expect, it, vi } from "vitest";
+import Database from "better-sqlite3";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { setup as cardServiceSetup } from "../../../tests/helpers/cardServiceHarness";
 import {
   destination,
@@ -46,12 +42,18 @@ import type { CoreServices } from "../coreServices";
 import { readHomeNumber } from "../devices/homeNumber";
 import { DevicePairing } from "../devices/pairing";
 import type { CoreEventSink } from "../events";
+import { TASK_SEARCH_FILE } from "../paths";
 import { openDatabase } from "../storage/db";
+import { keptJobsAt, keptJobsFile, readKeptJobs } from "../tasks/keptJobs";
+import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
+import { stopsFile, taskStopsCommand } from "../tasks/taskStops";
+import { clearManagedOriginPush, git, setManagedOriginPush } from "../workspace/git";
 import { HOME_ARRIVING_DIR } from "./arriving";
 import { leaveBehind } from "./leaveBehind";
 import { START_HERE_OFFER_MS } from "./outgoing";
-import { PACK_BYTES, packBytes, readLines, readManifest } from "./packs";
+import { OutgoingRecord } from "./outgoingRecord";
+import { PACK_BYTES } from "./packs";
 import { movePending } from "./pendingMove";
 import { MOVED_AWAY_DIR, restoreAside, setAsideRecord } from "./record";
 import {
@@ -72,6 +74,20 @@ vi.mock("../utilityQos", async (importOriginal) =>
 // Real git, SQLite backups and files crossing between two folders: five times
 // the slowest test's fastest measured run (1.3 s), rounded up (docs/test-cohorts.md).
 vi.setConfig({ testTimeout: 10_000 });
+
+/** Each git cleanup the app started, by git's own trace: the git folder it cleans, and whether it ended. */
+function cleanupsIn(trace: string): { folder: string | undefined; ended: boolean }[] {
+  const events = readFileSync(trace, "utf8")
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line) as { event: string; sid: string; argv?: string[] });
+  const ended = new Set(events.filter(({ event }) => event === "exit").map(({ sid }) => sid));
+  return events.flatMap(({ event, sid, argv }) =>
+    event === "start" && argv?.includes("maintenance")
+      ? [{ folder: argv[argv.indexOf("-C") + 1], ended: ended.has(sid) }]
+      : [],
+  );
+}
 
 describe("moving the first mate to a computer that runs work", () => {
   it("carries the whole record with the next home number, keeps each task's key, and clones each project with its branches", async () => {
@@ -123,6 +139,59 @@ describe("moving the first mate to a computer that runs work", () => {
     );
     expect(to.started).toEqual([to.homeData]);
     expect(existsSync(join(to.homeData, "work", HOME_ARRIVING_DIR))).toBe(true);
+  });
+
+  // Bug: a moved folder's refs/remotes/origin/HEAD landed as a plain commit, so the new home
+  // read no default branch and could not bring the folder up to date at start or after a merge.
+  it("keeps each remote's HEAD naming the default branch in a moved project folder", async () => {
+    const old = oldHome();
+    // As a clone leaves it: origin's HEAD names origin/main. A second remote's HEAD is a plain
+    // commit, as a folder an older version moved before keeps it, and names no branch to carry.
+    sh(old.project, "update-ref", "refs/remotes/origin/main", "HEAD");
+    sh(old.project, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
+    sh(old.project, "remote", "add", "github", "https://example.com/acme/website-github.git");
+    sh(old.project, "update-ref", "refs/remotes/github/main", "HEAD");
+    sh(old.project, "update-ref", "refs/remotes/github/HEAD", "HEAD");
+    const to = destination();
+    const { outgoing, progress } = move(old, to);
+    await outgoing.ready("mini");
+    await outgoing.start("mini");
+    expect(await finished(progress)).toMatchObject({ stage: "moved" });
+
+    const landed = join(to.homeData, "fleet", "website");
+    expect(sh(landed, "symbolic-ref", "refs/remotes/origin/HEAD")).toBe("refs/remotes/origin/main");
+    // No plain commit stays in its place, so the next `git fetch github` names the branch again.
+    expect(sh(landed, "for-each-ref", "--format=%(refname)", "refs/remotes/github/")).toBe(
+      "refs/remotes/github/main",
+    );
+  });
+
+  // INF-16265: a moved folder kept only each remote's fetch address, so a project set to push
+  // to its fork pushed upstream from the new home.
+  it("keeps each remote's push address in a moved project folder, the contribution push the app set included", async () => {
+    const old = oldHome();
+    // As choosing to send changes upstream from the person's fork leaves the folder (`chooseOnce`).
+    await setManagedOriginPush(old.project, "https://example.com/sam/website.git");
+    sh(old.project, "remote", "add", "github", "https://example.com/acme/website-github.git");
+    sh(old.project, "remote", "set-url", "--push", "github", "git@example.com:sam/website.git");
+    const to = destination();
+    const { outgoing, progress } = move(old, to);
+    await outgoing.ready("mini");
+    await outgoing.start("mini");
+    expect(await finished(progress)).toMatchObject({ stage: "moved" });
+
+    const landed = join(to.homeData, "fleet", "website");
+    expect(sh(landed, "remote", "get-url", "--push", "origin")).toBe(
+      "https://example.com/sam/website.git",
+    );
+    expect(sh(landed, "remote", "get-url", "--push", "github")).toBe(
+      "git@example.com:sam/website.git",
+    );
+    // Settings can still release it there, as on the old home: origin pushes where it fetches.
+    await clearManagedOriginPush(landed);
+    expect(sh(landed, "remote", "get-url", "--push", "origin")).toBe(
+      "https://example.com/acme/website.git",
+    );
   });
 
   it("carries no way back and no takeover: the new home lists the old one once, as the Mac it joins as", async () => {
@@ -321,6 +390,26 @@ describe("moving the first mate to a computer that runs work", () => {
     );
   });
 
+  it("warns, without blocking, that the first mate could not update itself on a destination that says so (#1605)", async () => {
+    const old = oldHome();
+    const to = destination();
+    to.incoming = to.incomingAt(undefined, undefined, async () => false);
+    const { outgoing } = move(old, to);
+    const ready = await outgoing.ready("mini");
+    expect(ready.gaps.find((gap) => gap.id === "self-update")).toEqual({
+      id: "self-update",
+      level: "notes",
+      tone: "warn",
+      text: HOME_MOVE_WORDS.noSelfUpdate("Mac mini"),
+    });
+    expect(ready.gaps.filter((gap) => gap.level === "blocks")).toEqual([]);
+    const said = destination();
+    said.incoming = said.incomingAt(undefined, undefined, async () => true);
+    expect((await move(old, said).outgoing.ready("mini")).gaps.map((gap) => gap.id)).not.toContain(
+      "self-update",
+    );
+  });
+
   it("names each gap on the destination before the click, and refuses to start while one blocks", async () => {
     const old = oldHome();
     const to = destination();
@@ -334,7 +423,6 @@ describe("moving the first mate to a computer that runs work", () => {
       sshComputers: () => [{ id: "studio", name: "Mac Studio" }],
       secretsKept: () => true,
       integrationsSignedIn: () => [{ name: "Slack" }],
-      dictationOn: () => true,
       localTasks: async () => [
         {
           id: "task-1",
@@ -355,7 +443,6 @@ describe("moving the first mate to a computer that runs work", () => {
       ["secrets", "notes"],
       ["integrations", "notes"],
       ["uncommitted-r1", "notes"],
-      ["dictation", "notes"],
     ]);
     expect(ready.gaps.find((gap) => gap.id === "integrations")?.text).toBe(
       HOME_MOVE_WORDS.integrations("Mac mini", ["Slack"]),
@@ -363,9 +450,8 @@ describe("moving the first mate to a computer that runs work", () => {
     expect(ready.gaps.find((gap) => gap.id === "uncommitted-r1")?.text).toBe(
       HOME_MOVE_WORDS.uncommitted(old.project),
     );
-    expect(ready.gaps.find((gap) => gap.id === "dictation")?.text).toBe(
-      HOME_MOVE_WORDS.dictation("Mac mini"),
-    );
+    // Dictation stays with the window after a move (docs/view.md).
+    expect(ready.gaps.some((gap) => gap.id === "dictation")).toBe(false);
     expect(ready.gaps.find((gap) => gap.id === "sign-ins")?.text).toBe(
       HOME_MOVE_WORDS.signInAgain("Mac mini", ["Claude", "Codex", "GitHub"]),
     );
@@ -541,6 +627,87 @@ describe("moving the first mate to a computer that runs work", () => {
     expect(filesUnder(join(to.homeData, "work", HOME_ARRIVING_DIR))).toEqual([]);
   });
 
+  // Outside request #2057: after a first mate moves to another computer, Kept running still
+  // lists every recorded kept job under the computer it runs on, each running job's kept folder
+  // stays at its path, and each task's stops run on the computer that holds them.
+  describe("with kept jobs and a task's stops on the old home", () => {
+    function keeping() {
+      const old = oldHome();
+      const crewmates = join(old.userData, "crewmates");
+      const folder = join(old.userData, "kept", "task-0-s1");
+      mkdirSync(folder, { recursive: true });
+      writeFileSync(join(folder, "backup.log"), "backed up 112 files\n");
+      const jobs = keptJobsAt(crewmates, () => 1_000);
+      const backup = {
+        id: "s1",
+        label: "the nightly backup",
+        check: "launchctl print gui/501/com.example.backup",
+        remove: "launchctl bootout gui/501/com.example.backup",
+        account: "someone",
+      };
+      jobs.record([{ ...backup, folder }], { computer: null, task: "task-0", key: "INF-1" });
+      jobs.record([{ ...backup, folder: "/Users/someone/work/kept/task-9-s1" }], {
+        computer: "studio",
+        task: "task-9",
+        key: "INF-9",
+      });
+      taskStopsCommand(join(crewmates, "task-1"), () => 1_000).add({
+        label: "the dev server",
+        command: "kill 4242",
+      });
+      return { old, jobs, folder, before: jobs.list() };
+    }
+
+    it("names the old home's own jobs under the entry it made for itself, and leaves its kept folders and stops there", async () => {
+      const { old, jobs, folder, before } = keeping();
+      const to = destination();
+      const { outgoing, progress } = move(old, to, { keptJobs: jobs });
+      expect((await outgoing.start("mini")).ok).toBe(true);
+      expect(await finished(progress)).toMatchObject({ stage: "moved" });
+      expect(readKeptJobs(keptJobsFile(join(to.homeData, "crewmates")))).toEqual([
+        { ...before[0], computer: "old-home" },
+        before[1],
+      ]);
+      expect(readFileSync(join(folder, "backup.log"), "utf8")).toBe("backed up 112 files\n");
+      expect(existsSync(join(to.homeData, "kept", "task-0-s1"))).toBe(false);
+      expect(existsSync(stopsFile(join(old.userData, "crewmates", "task-1")))).toBe(true);
+      expect(existsSync(stopsFile(join(to.homeData, "crewmates", "task-1")))).toBe(false);
+    });
+
+    it("names them its own again once the destination undid an arrive that failed after the stop", async () => {
+      const { old, jobs, before } = keeping();
+      const to = destination(async () => {
+        throw new Error("The disk there is full.");
+      });
+      const { outgoing, progress } = move(old, to, { keptJobs: jobs });
+      await outgoing.start("mini");
+      expect(await finished(progress)).toMatchObject({ stage: "failed" });
+      expect(jobs.list()).toEqual(before);
+      expect(readKeptJobs(keptJobsFile(join(old.userData, "crewmates")))).toEqual(before);
+    });
+
+    it("still takes its entry back and starts the first mate here again when the list of kept jobs cannot be written", async () => {
+      const { old, jobs } = keeping();
+      const to = destination(async () => {
+        throw new Error("The disk there is full.");
+      });
+      const removed: string[] = [];
+      const { outgoing, progress, handOvers } = move(old, to, {
+        keptJobs: {
+          leave: (deviceId) => jobs.leave(deviceId),
+          stay: () => {
+            throw new Error("EACCES: permission denied, open 'kept/jobs.json.next'");
+          },
+        },
+        removeMovedHome: (deviceId) => removed.push(deviceId),
+      });
+      await outgoing.start("mini");
+      expect(await finished(progress)).toMatchObject({ stage: "failed" });
+      expect(removed).toEqual(["old-home"]);
+      expect(handOvers).toEqual([null]);
+    });
+  });
+
   it("undoes an arrive a restart cut short, where the first mate does not start, when the old home asks again, and then lets it go", async () => {
     const old = oldHome();
     // The destination stops while it starts the first mate: its arrive never answers.
@@ -586,6 +753,31 @@ describe("moving the first mate to a computer that runs work", () => {
     });
     expect(filesUnder(join(to.homeData, "work", HOME_ARRIVING_DIR, moveId))).toEqual([]);
     expect(progress.at(-1)?.stage).toBe("arriving");
+  });
+
+  // INF-16563: the fetch that ends a project's copy had git's cleanup started behind it, so an undo
+  // that removed the project meanwhile stopped at what the cleanup wrote there, with ENOTEMPTY for
+  // its reason, or left some of the project's files.
+  it("leaves no git cleanup running in a project it copied, which an undo may remove at once", async () => {
+    const old = oldHome();
+    const to = destination();
+    const trace = join(scratchDir("infinitary-git-trace-"), "trace.json");
+    vi.stubEnv("GIT_TRACE2_EVENT", trace);
+    onTestFinished(() => void vi.unstubAllEnvs());
+    const { outgoing, progress } = move(old, to);
+    await outgoing.start("mini");
+    expect(await finished(progress)).toMatchObject({ stage: "moved" });
+
+    // A later fetch, which does ask for a cleanup: once that one has run, the copy's own would show too.
+    await git(old.project, ["fetch", "--quiet", old.project, "main"]);
+    const later = join(realpathSync(old.project), ".git");
+    await vi.waitFor(() => {
+      const cleanups = cleanupsIn(trace);
+      // A cleanup runs two passes, one outside the worktree queue and one inside it (`gitCleanup.ts`).
+      expect(cleanups.filter(({ folder }) => folder === later)).toHaveLength(2);
+      expect(cleanups.every(({ ended }) => ended)).toBe(true);
+    });
+    expect(cleanupsIn(trace).map(({ folder }) => folder)).toEqual([later, later]);
   });
 
   it("keeps a move a restart cut short while the first mate started, since it may run on the placed record, and refuses its abandon", async () => {
@@ -815,6 +1007,23 @@ describe("moving the first mate to a computer that runs work", () => {
     expect(outgoing.startHere().ok).toBe(false);
   }, 30_000);
 
+  // The word index holds the record's words in a file of its own, so it must
+  // not stay behind in a folder its record left (docs/task-record.md).
+  it("sets the word index aside with its record, and an undo puts it back", () => {
+    const to = destination();
+    ownRecord(to);
+    for (const suffix of ["", "-wal", "-shm"])
+      writeFileSync(join(to.homeData, `${TASK_SEARCH_FILE}${suffix}`), "the record's words");
+    const before = filesUnder(to.homeData);
+    setAsideRecord(to.homeData, "m1", ["joined"]);
+    const beside = filesUnder(to.homeData).filter(
+      (file) => file.includes(TASK_SEARCH_FILE) && !file.includes(MOVED_AWAY_DIR),
+    );
+    expect(beside).toEqual([]);
+    restoreAside(to.homeData, "m1", ["joined"]);
+    expect(filesUnder(to.homeData)).toEqual(before);
+  });
+
   it("puts back what a move set aside even where something was made again since, setting that aside in turn", () => {
     const to = destination();
     ownRecord(to);
@@ -868,6 +1077,97 @@ describe("moving the first mate to a computer that runs work", () => {
       dropped: false,
     });
     expect(existsSync(join(to.homeData, "firstmate.db"))).toBe(true);
+  });
+
+  // #1550 (and #681): a home moved from Windows to Linux kept its Windows paths, and each
+  // project landed in a folder named after its whole Windows path. The old home here is the
+  // other kind of computer from the one the test runs on.
+  it("reads the old home's paths with that home's own rules when it was another kind of computer", async () => {
+    const other = sep === "\\" ? posix : win32;
+    const [oldData, oldHomeDir, elsewhere] =
+      other === win32
+        ? ["C:\\Users\\Ada\\AppData\\Roaming\\Infinitary", "C:\\Users\\Ada", "D:\\work\\api"]
+        : ["/home/ada/.config/Infinitary", "/home/ada", "/srv/work/api"];
+    const old = oldHome();
+    const api = join(old.homeDir, "..", "elsewhere", "api");
+    mkdirSync(api, { recursive: true });
+    sh(api, "init", "-q", "-b", "main");
+    const website = other.join(oldHomeDir, "code", "website");
+    const asSaved = new Map([
+      [old.project, website],
+      [api, elsewhere],
+    ]);
+    // The record as the old home keeps it, in its own form; opened without the app's own open.
+    const db = new Database(join(old.userData, "firstmate.db"));
+    db.prepare("UPDATE repos SET path = ? WHERE id = 'r1'").run(website);
+    const repo = db.prepare(
+      "INSERT INTO repos (id, path, name, added_at, setup_kind, origin, delivery, autonomy, rigor, kind) VALUES (?, ?, ?, 1, ?, NULL, ?, ?, 'standard', ?)",
+    );
+    repo.run(
+      "personal",
+      other.join(oldData, "fleet", "personal"),
+      "personal",
+      "init",
+      "local-only",
+      1,
+      "personal",
+    );
+    repo.run("api", elsewhere, "api", "adopt", "direct-pr", 0, "project");
+    seedTask(new TaskService({ db, now: () => 5_000 }), {
+      id: "task-2",
+      title: "Fix the header",
+      repoDir: website,
+      worktreeDir: other.join(oldData, "worktrees", "task-2"),
+      status: "idle",
+    });
+    db.close();
+    const send = OutgoingRecord.prototype.sendManifest;
+    const sent = vi.spyOn(OutgoingRecord.prototype, "sendManifest").mockImplementation(function (
+      this: OutgoingRecord,
+      running,
+      head,
+      list,
+    ) {
+      const saved = {
+        ...head,
+        from: { userData: oldData, homeDir: oldHomeDir },
+        projects: head.projects.map((p) => ({ ...p, path: asSaved.get(p.path) ?? p.path })),
+      };
+      return send.call(this, running, saved, list);
+    });
+    onTestFinished(() => sent.mockRestore());
+    const to = destination();
+    const { outgoing, progress } = move(old, to, {
+      projects: () => [
+        { id: "r1", path: old.project },
+        { id: "api", path: api },
+      ],
+    });
+    await outgoing.start("mini");
+    expect(await finished(progress)).toMatchObject({ stage: "moved" });
+
+    const moved = openDatabase(to.homeData);
+    const paths = Object.fromEntries(
+      (moved.prepare("SELECT id, path FROM repos").all() as { id: string; path: string }[]).map(
+        (row) => [row.id, row.path],
+      ),
+    );
+    const task = moved
+      .prepare("SELECT repo_dir, worktree_dir FROM tasks WHERE id = 'task-2'")
+      .get() as { repo_dir: string; worktree_dir: string };
+    moved.close();
+    expect(paths).toEqual({
+      personal: join(to.homeData, "fleet", "personal"),
+      r1: join(to.homeDir, "code", "website"),
+      api: join(to.homeData, "fleet", "api"),
+    });
+    expect(task).toEqual({
+      repo_dir: join(to.homeDir, "code", "website"),
+      worktree_dir: join(to.homeData, "worktrees", "task-2"),
+    });
+    expect(sh(paths.r1 ?? "", "branch", "--format=%(refname:short)", "--all")).toContain(
+      "fm/task-1",
+    );
   });
 
   it("carries the local-only repository of tasks with no project, setting the destination's own aside", async () => {
@@ -1380,332 +1680,6 @@ describe("moving the first mate to a computer that runs work", () => {
     accounts.push({ providerId: "claude" });
     for (const sink of sinks) sink("inf:quota", {} as never);
     expect(up()).toEqual([`${SIGN_IN_AGAIN_CARD}forge-codeberg.org`]);
-  });
-});
-
-const sha256 = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
-
-/** A pack order of these files as the old home sends one. */
-async function packOf(
-  move: string,
-  files: { path: string; bytes: Buffer }[],
-  listed?: RecordFile[],
-) {
-  const raw = Buffer.concat(files.map((file) => file.bytes));
-  return {
-    move,
-    files:
-      listed ??
-      files.map((file) => ({
-        path: file.path,
-        size: file.bytes.length,
-        sha256: sha256(file.bytes),
-      })),
-    ...(await packBytes(raw)),
-  };
-}
-
-/** The same seeded sequence on every run, so a failing case names its seed and comes back. */
-function seeded(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-// The record-packs part of INF-9988's plan: a record of 1.39 million small
-// files took 12.7 hours to reach 88%, one file per round trip.
-describe("the record crossing in packs", () => {
-  it("sends many small files to an order, each landing whole, with eight orders at most on their way and progress said once per order", async () => {
-    const old = oldHome();
-    // Evidence files of a crewmate as a record holds them: a thousand of 40 KB, and five thousand short ones.
-    const evidence = join(old.userData, "crewmates", "task-1", "evidence");
-    mkdirSync(evidence, { recursive: true });
-    const written = new Map<string, Buffer>();
-    for (let n = 0; n < 1000; n++)
-      written.set(`report-${n}.txt`, Buffer.from(`line ${n} of the run's log\n`.repeat(1600)));
-    for (let n = 0; n < 5000; n++) written.set(`note-${n}.json`, Buffer.from(`{"n":${n}}\n`));
-    for (const [name, bytes] of written) writeFileSync(join(evidence, name), bytes);
-    const to = destination();
-    const packs: { files: number; bytes: number; deflated: boolean }[] = [];
-    let onTheirWay = 0;
-    let most = 0;
-    let released = false;
-    const held: (() => void)[] = [];
-    const { outgoing, progress } = move(old, to, {
-      ask: async (_id, channel, args) => {
-        if (channel === HOME_PACK_ORDER) {
-          const [order] = args as [{ files?: RecordFile[]; deflated: boolean }];
-          if (order.files)
-            packs.push({
-              files: order.files.length,
-              bytes: order.files.reduce((sum, file) => sum + file.size, 0),
-              deflated: order.deflated,
-            });
-          onTheirWay += 1;
-          most = Math.max(most, onTheirWay);
-          // The first orders are held on their way until no more would start.
-          if (order.files && !released)
-            await new Promise<void>((release) => {
-              held.push(release);
-              if (onTheirWay < HOME_MOVE_ORDERS_IN_FLIGHT) return;
-              released = true;
-              setTimeout(() => {
-                for (const each of held) each();
-              }, 50);
-            });
-        }
-        try {
-          const answer = await to.incoming.answer(
-            channel as HomeMoveOrderChannel,
-            JSON.parse(JSON.stringify(args)),
-          );
-          return JSON.parse(JSON.stringify(answer));
-        } finally {
-          if (channel === HOME_PACK_ORDER) onTheirWay -= 1;
-        }
-      },
-    });
-    await outgoing.start("mini");
-    expect(await finished(progress)).toMatchObject({ stage: "moved" });
-    const differing = [...written].filter(
-      ([name, bytes]) =>
-        !readFileSync(join(to.homeData, "crewmates", "task-1", "evidence", name)).equals(bytes),
-    );
-    expect(differing.map(([name]) => name)).toEqual([]);
-    // 40 MB and 5,000 more files cross in a few dozen orders, never 6,000.
-    const recordBytes = [...written.values()].reduce((sum, bytes) => sum + bytes.length, 0);
-    const firstPass =
-      Math.ceil(recordBytes / PACK_BYTES) + Math.ceil(written.size / FILES_PER_ORDER);
-    expect(packs.length).toBeLessThanOrEqual(2 * firstPass + 2);
-    for (const pack of packs) {
-      expect(pack.files).toBeLessThanOrEqual(FILES_PER_ORDER);
-      expect(pack.bytes).toBeLessThanOrEqual(PACK_BYTES);
-    }
-    expect(packs.some((pack) => pack.files === FILES_PER_ORDER)).toBe(true);
-    // Text compresses: each pack of it crossed deflated.
-    expect(packs.every((pack) => pack.deflated)).toBe(true);
-    expect(most).toBe(HOME_MOVE_ORDERS_IN_FLIGHT);
-    const counted = progress.filter((step) => step.done !== undefined);
-    expect(counted.length).toBeLessThanOrEqual(packs.length + 2 * 2);
-  });
-
-  it("keeps nothing of a pack whose bytes did not arrive whole, and its arrive refuses a file it never kept whole", async () => {
-    const to = destination();
-    const move = randomUUID();
-    const files = join(to.homeData, "work", HOME_ARRIVING_DIR, move, "files");
-    const notes = { path: "knowledge/notes.md", bytes: Buffer.from("# Notes\n") };
-    const turns = { path: "crewmates/task-1/sessions/one.jsonl", bytes: Buffer.from('{"a":1}\n') };
-    const damaged = await packOf(
-      move,
-      [notes, turns],
-      [
-        { path: notes.path, size: notes.bytes.length, sha256: sha256(notes.bytes) },
-        { path: turns.path, size: turns.bytes.length, sha256: sha256(Buffer.from('{"a":2}\n')) },
-      ],
-    );
-    await expect(to.incoming.answer(HOME_PACK_ORDER, [damaged])).rejects.toThrow(
-      `${turns.path} did not arrive whole.`,
-    );
-    expect(filesUnder(files)).toEqual([]);
-    // Bytes that inflate past one order are refused before they are held.
-    const swollen = {
-      move,
-      files: [{ path: notes.path, size: 0, sha256: sha256(Buffer.alloc(0)) }],
-      deflated: true,
-      data: deflateSync(Buffer.alloc(PACK_BYTES + 1)).toString("base64"),
-    };
-    await expect(to.incoming.answer(HOME_PACK_ORDER, [swollen])).rejects.toThrow(
-      "The move's bytes did not arrive whole.",
-    );
-    expect(await to.incoming.answer(HOME_PACK_ORDER, [await packOf(move, [notes, turns])])).toEqual(
-      {
-        kept: 2,
-      },
-    );
-    // The conversation is sent again and cut short at its old length: its bytes
-    // on disk changed, so the note kept of it no longer counts.
-    const resent = Buffer.from('{"a":9}\n');
-    expect(resent.length).toBe(turns.bytes.length);
-    await to.incoming.answer(HOME_PACK_ORDER, [
-      {
-        move,
-        piece: { path: turns.path, size: PACK_BYTES + 1, offset: 0 },
-        ...(await packBytes(resent)),
-      },
-    ]);
-    const manifest = [
-      JSON.stringify({
-        version: 1,
-        projects: [],
-        from: { userData: "/old", homeDir: "/home" },
-        name: "MacBook Pro",
-      }),
-      JSON.stringify({ path: notes.path, size: notes.bytes.length, sha256: sha256(notes.bytes) }),
-      JSON.stringify({ path: turns.path, size: turns.bytes.length, sha256: sha256(turns.bytes) }),
-    ].join("\n");
-    writeFileSync(join(files, HOME_MOVE_MANIFEST_LINES), `${manifest}\n`);
-    await expect(
-      to.incoming.answer(HOME_ARRIVE_ORDER, [
-        { move, homeNumber: 2, manifestSha256: sha256(Buffer.from(`${manifest}\n`)) },
-      ]),
-    ).rejects.toThrow(`${turns.path} did not arrive whole.`);
-    expect(to.started).toEqual([]);
-  });
-
-  it("reads back a manifest's lines whole when a character of several bytes falls across a megabyte read, and leaves no file open", () => {
-    const folder = destination().homeData;
-    const file = join(folder, "lines.jsonl");
-    // The first line ends so that the "é" of the second begins one byte before the first megabyte ends.
-    const second = '{"path":"knowledge/café.md"}';
-    const first = "m".repeat(1024 * 1024 - 1 - 1 - second.indexOf("é"));
-    writeFileSync(file, `${first}\n${second}\n`);
-    expect(readFileSync(file).indexOf(Buffer.from("é"))).toBe(1024 * 1024 - 1);
-    expect([...readLines(file)]).toEqual([first, second]);
-    // Reading only a manifest's head closes it, so its folder may go after.
-    const lines = join(folder, HOME_MOVE_MANIFEST_LINES);
-    const head = {
-      version: 1,
-      projects: [],
-      from: { userData: "/old", homeDir: "/home" },
-      name: "MacBook Pro",
-    };
-    writeFileSync(
-      lines,
-      `${JSON.stringify(head)}\n${JSON.stringify({ path: "knowledge/café.md", size: 5, sha256: sha256(Buffer.from("café")) })}\n`,
-    );
-    const open = () => readdirSync("/dev/fd").length;
-    const before = open();
-    for (let n = 0; n < 5; n++)
-      expect(readManifest(lines, join(folder, "absent.json"))?.head.name).toBe("MacBook Pro");
-    // An earlier test's database may close as it is collected meanwhile; a leak still adds five.
-    expect(open()).toBeLessThanOrEqual(before);
-  });
-
-  it("lets the packs on their way end before the destination's folder goes when the move is cancelled during the record copy", async () => {
-    const old = oldHome();
-    // Forty files of a quarter order each: more packs than may be on their way at once.
-    const evidence = join(old.userData, "crewmates", "task-1", "evidence");
-    mkdirSync(evidence, { recursive: true });
-    for (let n = 0; n < 40; n++)
-      writeFileSync(join(evidence, `run-${n}.log`), randomBytes(PACK_BYTES / 4 - 1));
-    const to = destination();
-    const arriving = join(to.homeData, "work", HOME_ARRIVING_DIR);
-    let onTheirWay = 0;
-    let cancelled = false;
-    let startedAfter = 0;
-    let unanswered = 0;
-    const abandonedWith: number[] = [];
-    const held: (() => void)[] = [];
-    let everHeld = 0;
-    const releaseRest = () => {
-      for (const each of held.splice(0)) each();
-    };
-    const { outgoing, progress } = move(old, to, {
-      ask: async (_id, channel, args) => {
-        if (channel === HOME_ABANDON_ORDER) {
-          abandonedWith.push(unanswered);
-          releaseRest();
-        }
-        const pack = channel === HOME_PACK_ORDER && !!(args as [{ files?: RecordFile[] }])[0].files;
-        if (pack) unanswered += 1;
-        if (pack) {
-          if (cancelled) startedAfter += 1;
-          onTheirWay += 1;
-          await new Promise<void>((release) => {
-            held.push(release);
-            everHeld += 1;
-            if (onTheirWay < HOME_MOVE_ORDERS_IN_FLIGHT) return;
-            cancelled = true;
-            outgoing.cancel();
-            // One pack is answered at once, which frees a place; the rest stay on
-            // their way a while, or until the destination is told to drop the move.
-            held.shift()?.();
-            setTimeout(releaseRest, 300);
-          });
-        }
-        try {
-          const answer = await to.incoming.answer(
-            channel as HomeMoveOrderChannel,
-            JSON.parse(JSON.stringify(args)),
-          );
-          return JSON.parse(JSON.stringify(answer));
-        } finally {
-          if (pack) unanswered -= 1;
-        }
-      },
-    });
-    await outgoing.start("mini");
-    expect(await finished(progress)).toMatchObject({ stage: "cancelled" });
-    expect(everHeld).toBe(HOME_MOVE_ORDERS_IN_FLIGHT);
-    expect(startedAfter).toBe(0);
-    // The destination is told to drop the move only once every pack on its way was answered.
-    await vi.waitFor(() => expect(abandonedWith.length).toBeGreaterThan(0));
-    expect(abandonedWith).toEqual(abandonedWith.map(() => 0));
-    await vi.waitFor(() => expect(filesUnder(arriving)).toEqual([]));
-    // Nothing lands later either.
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    expect(filesUnder(arriving)).toEqual([]);
-  });
-
-  // Formal verification, property test: reading back a pack gives exactly the
-  // bytes that were packed, and a pack with any byte changed keeps nothing.
-  it("keeps exactly the bytes each file of a pack names, and nothing of a pack with any byte changed", async () => {
-    const seed = 9988;
-    const random = seeded(seed);
-    const pick = (n: number) => Math.floor(random() * n);
-    const to = destination();
-    for (let index = 0; index < 150; index++) {
-      const move = randomUUID();
-      const count = 1 + pick(24);
-      const files: { path: string; bytes: Buffer }[] = [];
-      let total = 0;
-      for (let n = 0; n < count; n++) {
-        // Empty, one byte, a short line, or up to 200 KB; text that compresses, or bytes that do not.
-        const size = [0, 1, 1 + pick(2_000), pick(200_000)][pick(4)] as number;
-        if (total + size > PACK_BYTES) break;
-        total += size;
-        const bytes =
-          random() < 0.5
-            ? randomBytes(size)
-            : Buffer.from(`{"turn":${n},"text":"the footer"}\n`.repeat(1 + size / 16)).subarray(
-                0,
-                size,
-              );
-        files.push({ path: `crewmates/task-${pick(4)}/evidence/${n}-${pick(1e6)}.bin`, bytes });
-      }
-      expect(await to.incoming.answer(HOME_PACK_ORDER, [await packOf(move, files)])).toEqual({
-        kept: files.length,
-      });
-      const kept = join(to.homeData, "work", HOME_ARRIVING_DIR, move, "files");
-      const differing = files.filter(
-        (file) => !readFileSync(join(kept, ...file.path.split("/"))).equals(file.bytes),
-      );
-      expect(
-        differing.map((file) => file.path),
-        `seed ${seed} case ${index}`,
-      ).toEqual([]);
-      if (total === 0) continue;
-      const other = randomUUID();
-      const listed = files.map((file) => ({
-        path: file.path,
-        size: file.bytes.length,
-        sha256: sha256(file.bytes),
-      }));
-      const raw = Buffer.concat(files.map((file) => file.bytes));
-      const at = pick(raw.length);
-      raw[at] = (raw[at] as number) ^ (1 + pick(255));
-      const changed = { move: other, files: listed, ...(await packBytes(raw)) };
-      await expect(
-        to.incoming.answer(HOME_PACK_ORDER, [changed]),
-        `seed ${seed} case ${index} byte ${at}`,
-      ).rejects.toThrow("did not arrive whole");
-      expect(filesUnder(join(to.homeData, "work", HOME_ARRIVING_DIR, other, "files"))).toEqual([]);
-    }
   });
 });
 

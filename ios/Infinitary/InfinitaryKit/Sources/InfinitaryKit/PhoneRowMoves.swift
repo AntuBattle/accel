@@ -7,9 +7,9 @@ import Foundation
 /// reason. PhoneRowMovesTests replays the Mac's own readings, recorded by scripts/generate-phone-scene.ts.
 public enum PhoneRowMoves {
     /// The board's lane a task's tile sits in: its Tasks group, Dropped for dropped work, or an earlier search match.
-    public enum Lane: String, Sendable { case waiting, waitingOnWork, working, queued, backlog, landed, dropped, earlier }
+    public enum Lane: String, Sendable { case waiting, working, queued, backlog, landed, dropped, earlier }
     /// Where a move sends the task: a lane, or the Drop task tray.
-    public enum Target: String, Sendable { case waiting, waitingOnWork, working, queued, backlog, landed, drop }
+    public enum Target: String, Sendable { case waiting, working, queued, backlog, landed, drop }
 
     /// What a move does: nothing, a refusal with its reason, a move written at once, a move that asks once, or the
     /// completion card brought forward.
@@ -80,7 +80,6 @@ public enum PhoneRowMoves {
             return .none(PhoneMessages.phoneRowMoveAlreadyHere())
         }
         if target == .waiting { return .refused(PhoneMessages.phoneRowMoveWaitingNeedsDecision()) }
-        if target == .waitingOnWork { return .refused(PhoneMessages.phoneRowMoveWaitingOnWorkNotTarget()) }
         if target == .drop { return dropMove(task) }
         if target == .landed {
             if let card = completionCard(task) {
@@ -88,7 +87,6 @@ public enum PhoneRowMoves {
             }
             return .refused(PhoneMessages.phoneRowMoveNoMergeCard())
         }
-        if from == .waitingOnWork { return .refused(PhoneMessages.phoneRowMoveWaitsOnWork()) }
         if from == .waiting {
             return .refused(task.waitingCardId != nil ? PhoneMessages.phoneRowMoveAnswerCardFirst()
                 : PhoneMessages.phoneRowMoveWaitsForYou())
@@ -156,20 +154,25 @@ public enum PhoneRowMoves {
     }
 
     /// The record's own question for never-started work, from the effects its record lists (`dropAskOf`): the sentence,
-    /// saying its open parts stay planned, and the review the host checks again, or that the record changed.
+    /// naming the cards it takes down unanswered and saying its open parts stay planned, and the review the host checks again, or that the record changed.
     public enum DropAsk: Equatable, Sendable {
         case ask(sentence: String, review: [String: [String]])
         case refused(String)
     }
 
-    public static func dropAsk(_ key: String, effects: PhoneTask.DropEffects?) -> DropAsk {
+    public static func dropAsk(_ key: String, effects: PhoneTask.DropEffects?, questions: [PhoneTask.OpenQuestion]? = nil) -> DropAsk {
         guard let effects else { return .refused(PhoneMessages.phoneRowMoveDropChanged(key: key)) }
-        let sentence = [PhoneRecord.dropLead(key, started: false), PhoneRecord.dropParts(effects.parts),
+        let sentence = [PhoneRecord.dropLead(key, started: false), PhoneRecord.dropOpenCards(questions), PhoneRecord.dropParts(effects.parts),
                         PhoneRecord.dropWaiting(effects.waiting.map(\.key)),
                         PhoneRecord.dropUnderway(effects.underway.map(\.key))].compactMap(\.self).joined(separator: " ")
         return .ask(sentence: sentence, review: ["parts": effects.parts.map(\.key).sorted(),
                                                  "waiting": effects.waiting.map(\.key).sorted(),
                                                  "underway": effects.underway.map(\.key).sorted()])
+    }
+
+    /// The question for started work, naming the cards its stop takes down unanswered (`stopSentenceOf`).
+    public static func stopSentence(_ key: String, questions: [PhoneTask.OpenQuestion]?) -> String {
+        [PhoneRecord.dropLead(key, started: true), PhoneRecord.dropOpenCards(questions)].compactMap(\.self).joined(separator: " ")
     }
 
     /// The menu (`boardMenuOf`): Open record; Show the card while a decision waits; Continue on interrupted work not held; Queue it

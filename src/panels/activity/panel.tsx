@@ -32,16 +32,16 @@ import styles from "./panel.css";
  * (./feedRows.ts), so a push that appends lines builds only those rows and
  * one that slides the full window forward drops the oldest and appends the
  * new - every row in between is the node it was. The list stays pinned to
- * its bottom until the reader scrolls away; overflow keeps the thin
- * left-edge thumb (the scroller is mirrored, its content mirrored back) and
+ * its bottom until the reader scrolls away; overflow keeps its
+ * bar on the rail (the scroller is mirrored, its content mirrored back) and
  * dissolves clipped edges through an alpha mask. A host that gives the panel
  * less room than its page asks shows the page's top, so while pinned the
  * newest line is brought into the host's view too.
  *
  * Collapsed, its header shows the newest line in the title's place - its
- * dot, its key and its words - with the age ticking each minute at the
- * right (`rail.summarize`, a line part); before the first line it reads
- * the title and `quiet`.
+ * dot, its key and its words - with its age at the right, which the app
+ * keeps current (`rail.summarize`, a line part and an age part); before
+ * the first line it reads the title and `quiet`.
  *
  * While the window is focused on a project (`view.focusedProjectId`,
  * docs/project-focus.md), lines about other projects' tasks leave the list
@@ -254,9 +254,9 @@ export default function ActivityPanel({ reads, asks, rail, point, view }: PanelP
         tone: newest.kind,
         feed: newest,
       },
-      { text: feedRelativeAge(newest.at, now) },
+      { since: newest.at },
     ]);
-  }, [rail, lines, newest, now]);
+  }, [rail, lines, newest]);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 60_000);
     return () => window.clearInterval(timer);
@@ -277,7 +277,8 @@ export default function ActivityPanel({ reads, asks, rail, point, view }: PanelP
       const scroller = scrollerRef.current;
       const feed = feedRef.current;
       if (!scroller || !feed) return;
-      feed.toggleAttribute("data-overflow", scroller.scrollHeight > scroller.clientHeight);
+      // Read by the frame bridge: the panel around a list that scrolls draws no second bar.
+      feed.toggleAttribute("data-inf-scrolls", scroller.scrollHeight > scroller.clientHeight);
       feed.toggleAttribute("data-feed-above", scroller.scrollTop > STICK_THRESHOLD_PX);
       feed.toggleAttribute("data-feed-below", !edges.current.atBottom());
     },

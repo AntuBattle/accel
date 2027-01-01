@@ -5,6 +5,8 @@
  * same record, so a second call is a restart.
  */
 import type { Card, CardThread } from "@shared/cards";
+import { onTestFinished } from "vitest";
+import { taskResultResponse } from "../../src/core/orchestrator/answerTaskResponse";
 import { CardService } from "../../src/core/orchestrator/cardService";
 import type { CardServiceHost } from "../../src/core/orchestrator/cardStackTypes";
 import { CardStore } from "../../src/core/storage/cardStore";
@@ -38,8 +40,8 @@ export function setup(
     settleFacts: (taskId: string) => string | undefined = () => undefined,
     captainResponded?: CardServiceHost["captainResponded"],
     extra: Partial<CardServiceHost> = {},
-  ) =>
-    new CardService({
+  ) => {
+    const service = new CardService({
       now,
       tasks,
       cardStore,
@@ -54,5 +56,24 @@ export function setup(
       broadcastThread: (thread) => threads.push(thread),
       ...extra,
     });
+    // Its broadcast timer is real, and the files of one worker share a process: left running, it
+    // fires inside the next file's test (`startReads.test.ts` read it as a stray read).
+    onTestFinished(() => service.dispose());
+    return service;
+  };
   return { db, tasks, cardStore, gates, pushes, threads, make };
+}
+
+/**
+ * An answer task's close without the settle owners: the real
+ * `taskResultResponse` decides it, as `DeclaredCloses.closeAnsweredTask`
+ * does, and the task closes done as answered.
+ */
+export function closesAnswerTask(tasks: TaskService): CardServiceHost["closeAnsweredTask"] {
+  return (card, resolved, by) => {
+    const record = card.taskId ? tasks.get(card.taskId) : undefined;
+    if (!card.taskId || !taskResultResponse(card, record, resolved, by)) return false;
+    tasks.close(card.taskId, { status: "done", reason: "answered", actor: "captain" });
+    return true;
+  };
 }

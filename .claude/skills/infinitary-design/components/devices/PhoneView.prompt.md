@@ -22,12 +22,13 @@ Nothing else taps, not a page turn, an arrival or the ordinary reconnection when
 ## Joining and the computer
 
 At first launch, the native first mate greets once above the centered headline “Welcome aboard Infinitary”, in the words of the Mac's own first launch.
-One line follows: “Your first mate lives on your Mac.
+One line follows: “Your first mate lives on your computer.
 Join it to read your cards and Activity here.”
+It names no kind of computer, since the phone cannot know which kind its first mate lives on before joining.
 The three ways in are rows in one list on the panel fill inside a hairline, a hairline between them: Scan the code, Paste its link and Join by its address, each with its Lucide symbol in the accent, one caption line of guidance under its name and a chevron at the trailing edge.
 Nearby is one plain line under the list, with no box: the way to find a computer, or each computer announcing Infinitary as a status dot, its name and Scan its code; a press opens the scanner, never trusts the announcement.
-Join by its address is for a computer away from this network, or one here that does not run the phone's link.
-It opens a sheet titled Join by its address: one callout line saying to type the account and computer as when signing in to it, with Remote Login or SSH on, a field with the placeholder `kun@studio` and an optional Port (22) field.
+Join by its address is for a Mac or Linux computer away from this network, or one here that does not run the phone's link; its caption names those two kinds, the only ones it reaches.
+It opens a sheet titled Join by its address: one callout line saying to type the account and computer as when signing in to it, with Remote Login on for a Mac or the SSH server on for Linux, a field with the placeholder `you@desktop` and an optional Port (22) field.
 Under them, a micro label On this network heads the computers here with Remote Login on, found while the sheet is open and the app in front, as the Mac's own By its address list finds them.
 While it finds any, a Your account field and one caption line come first, then the computers as rows in the same list shape: the Lucide computer, its name and its address in the data face; a row waits for the account, and a tap fills the whole address and its port.
 While it finds none, one caption line says it is looking, that iOS has not let it look (in the warning color, naming Local Network in Settings) or that it could not look, each ending that an address can still be typed.
@@ -62,13 +63,16 @@ While the computer is out of reach, the first row also offers "Reach <computer> 
 One caption line above the field says what the try found, in the text color when that computer answered and in the warning color when nothing was kept; the line goes once the field's words change, and the offer goes once the phone reaches the computer.
 With the link to another address offered or other computers kept, the page opens with the first of those rows focused, and the arrows, Return and Space reach every row; a key pressed with Command held presses no row.
 Once Escape closes the other-address field, the link holds the keys: Return or Space opens the field again and the arrows stay on the link.
-The Settings button, the Lucide gear, opens a sheet at full height on a list of Your computer, General, Appearance, Projects, Intelligence, Runbooks, Usage, Automation, Integrations and Devices, the desktop's names in the desktop's order.
-Each row has no icon: its section name, one current-state line and a trailing chevron, in the shared list shape; Your computer's line is the computer shown and its reach, such as Test Mac mini · Live.
+The Settings button, the Lucide gear, opens a sheet at full height whose list shows one of two sides under a two-segment switch at its top, in the system's segmented control: **First mate**, the computer's settings, and **This phone** (**This iPad** on a tablet), this device's own (INF-14041).
+First mate opens first, with the computer's row, then Projects, Intelligence, Runbooks, Usage, Automation and Integrations, the desktop's names in the desktop's order; This phone lists Notifications, Appearance, Secrets approvals and About.
+The computer's row carries the computer glyph, its name as the title and one line with its reach, then how many other computers the phone keeps, such as Live · 1 more computer; every other row has no icon: its section name, one current-state line and a trailing chevron, in the shared list shape.
+Notifications says On or Off, and Secrets approvals On, Off, Confirm on Mac mini, or Set up approvals again.
 A row opens its page in the same sheet, on iPad as on iPhone, never a sidebar.
-General shows Infinitary and the version, Appearance shows Theme, Text size, Language, Swipe to decide (off by default, saved on this device only) and, on a device that folds, Split at the fold, and Devices shows This phone (This iPad on a tablet), its current capability and the existing Approves secret uses switch when the computer offers it.
-Sections with nothing to show stay off the list.
-Back returns one page, with Command-[ from the keyboard, and Done closes from any page.
-The list starts focused on General, arrow keys move between its rows and bring the one they reach into view, and Return or Space opens one; native controls retain their keyboard focus treatment.
+The computer's page holds its computers, then a callout line of what this phone can do there and that the conversation stays there, then Infinitary on the computer with its update, then Tailscale in this app.
+About shows Infinitary and the version, Privacy policy and, on iOS, Infinitary on the App Store; Appearance shows Theme, Text size, Language, Swipe to decide (off by default, saved on this device only), Group crew animation (three pills, By computer, By project and No grouping, saved on this device only), and, on a device that folds, Split at the fold; Secrets approvals shows the existing Approves secret uses switch when the computer offers it.
+Sections with nothing to show stay off the list, so the sample shows no Notifications and no Tailscale.
+Back returns one page, to the side the page sits on, with Command-[ from the keyboard, and Done closes from any page.
+The list starts focused on the computer's row; up and down move between rows and bring the one they reach into view, left and right (mirrored in a right-to-left language) move between the sides, and Return or Space opens one; native controls retain their keyboard focus treatment.
 
 Projects, Intelligence, Runbooks, Usage and Automation are the computer's own pages on a phone, and every word, figure and tone on them is the computer's: the phone draws rows the computer's own rules built and writes no sentence of its own.
 A page is one column of the shared list shape under the sheet's title, at the sheet's margins: a quiet line that says what the page is where it needs one, groups under the uppercase micro section label, and a last quiet line that says where the rest is done, by the computer's name.
@@ -133,7 +137,7 @@ A damaged saved connection clears only the saved computer, keeps this device's i
 ## Panels
 
 Panels is the computer's own side panels, one under another in one scrolling column, in the order its rails hold them read left top, left bottom, right top, right bottom.
-Each sits under a header row: its title in micro capitals in the secondary color, the status mark's dot right after it on the title's line when the computer has something to say about the panel, an added panel's maker in the muted color (the person's own panels carry no owner word), and a chevron at the trailing edge that folds it; a fold is kept on the device.
+Each sits under a header row: its title in micro capitals in the secondary color, the status mark's dot right after it on the title's line when the computer has something to say about the panel, an added panel's maker in the muted color (the person's own panels, and an added one that names no maker, carry no owner word), and a chevron at the trailing edge that folds it; a fold is kept on the device.
 The panel draws below in its own frame with the computer's panel stylesheet, as tall as it draws, or most of the column's height when it fills.
 A tap on the dot opens a popover with the desktop's sections: stopped background work with Retry, paused code with Update panel, an integration ask waiting or turned down with Ask again, and reads that keep failing with Ask the first mate.
 A panel whose page stops answering and one that could not be opened each show one callout line in the secondary color, with a secondary Retry where there is one.
@@ -160,13 +164,16 @@ The exact local date and time remains available to VoiceOver; an empty Activity 
 Home shows one card at a time in a row of cards, with the previous and next cards' own edges 8 points wide at its sides, 8 points away, and a quiet pager below it: two chevrons around the count; an ordinary arrival never replaces the card being read.
 The count opens a menu of the current titles; the next chevron carries a dot while an unread card lies ahead.
 With no card to page the pager hides; a card put aside waits in Tasks, and its row there brings it back.
+On a phone, upright or on its side, or a narrow tablet window, with a card shown, the pager is a glass pill at the bottom left, 8 points from a narrower message capsule whose placeholder is "Ask first mate", with no photo glyph and one line until it is focused; focused, the capsule takes the whole row and the pill fades.
+In the pill "N new" has the same space on every side, about 14 points: before it from the arrow as drawn, never from the arrow's touch area, after it to the pill's end, and above and below.
+Reading a long card steps the top bar, the bottom row and the card's pinned foot aside (out over --dur-med on --ease-out, back over --dur-quick, a fade with Reduce Motion), and the card runs from the status bar to 8 points above the screen's edge, its head showing the count, while the words being read keep their place on screen; at the end of the words the foot and the row ride back in with the scroll.
 Home carries a dot in the strip while a card is not yet read, and VoiceOver hears the count.
 The peek stays within the shorter of the foreground card and its scrolling viewport, never filling the empty space beneath a short card or reaching the pager.
 A sideways swipe anywhere on the card moves the row with the finger, the dragged card leaning up to 3 degrees about its own foot and the others two thirds as far; past 35% of the width or a quick flick it slides to the next card (swiping left brings the one after), and anything less glides back.
 On release the row carries on from the finger's speed on a spring with no bounce that settles over `--dur-page` and never overshoots, and the card it brings arrives with its body already drawn.
 A swipe that starts on the body's own slider, canvas, dragged drawing or sideways scroller stays the body's, a mostly vertical drag scrolls, two fingers never swipe, and while the keyboard is up only the chevrons change cards.
 The chevrons slide the row one card as a swipe does; under reduced motion the row stays still, the card dims toward a chevron at the side it heads to, and the next card fades in over `--dur-fade`.
-With Swipe to decide on, Home draws the cards as a deck (up to two peeking edges 8 points apart above the shown card at 97% scale) and a sideways throw, on the card's face or its thread, leans the card up to 8 degrees about its foot with a bookmark behind its trailing edge that slides out to stay on screen (the choice's label at 20 points semibold, a notched ribbon tail, one solid shape outlined while dragging) and fills at the decide line (40% of width, 160 points at most, or an 800 pt/s flick), while a throw that cannot decide shows its reason in a dashed pill in the tab strip's place; throwing toward the main button presses the default or a note's button, throwing the other way puts a note aside, presses one non-danger other button, or opens a popover menu above the pager's centre (danger rows first and set apart, the card's no lowest) with a 4-second Undo capsule (revert icon, choice label, draining ring) taking the count's place; while a card moves, the next card behind it keeps the shown card's height.
+With Swipe to decide on, Home draws the cards as a deck (up to two peeking edges 8 points apart above the shown card at 97% scale) and a sideways throw, on the card's face or its thread, moves the card with the finger, in a right-to-left language too, and leans it up to 8 degrees about its foot with a bookmark behind its trailing edge that slides out to stay on screen (the choice's label at 20 points semibold, a notched ribbon tail, one solid shape outlined while dragging) and fills at the decide line (40% of width, 160 points at most, or an 800 pt/s flick), while a throw that cannot decide shows its reason in a dashed pill in the tab strip's place; throwing toward the main button presses the default or a note's button, throwing the other way puts a note aside, presses one non-danger other button, or opens a popover menu above the pager's centre (danger rows first and set apart, the card's no lowest) with a 4-second Undo capsule (revert icon, choice label, draining ring; in the pill beside the message box "Undo" without the choice, so the card keeps its size) taking the count's place; while a card moves, the next card behind it keeps the shown card's height.
 The card stage fits the shell's available column, up to 560 logical points, and owns neither navigation nor Settings' Your computer page; on an iPad the card's head can maximize it to the stage's whole width.
 A card is the Mac's raised surface: a solid fill, a thin edge, a light line inside its top and a soft drop shadow, and the cards beside it in the row are raised the same way.
 The head, footer buttons and reply field are native controls outside the body’s web view.
@@ -214,7 +221,7 @@ A stopped or lost connection clears that reading; an older home without the scen
 Listening remains a drawing capability, not a live phone state: native keyboard dictation supplies no public listening signal, and focus, typing, tasks and connection traffic never stand in for one.
 
 The conversation owner puts the message box at the foot of Home, with the conversation's last two rounds above it; Tasks and Activity run to the foot with nothing over them.
-One capsule sits in Home's column under the card's pager and grows with the message, photos, last turn and problems; no panel sits behind it.
+One capsule sits in Home's column under the card's pager, or beside its pill on a phone with a card shown, and grows with the message, photos, last turn and problems; no panel sits behind it.
 On iOS 26 the capsule is native glass; on iOS 18 it is the field's fill and hairline.
 In the landscape sidebar layout it sits at the stage's foot.
 The message box stays mounted once, so its own text and photo drafts survive changing tabs or rotating; no tab or orientation branch owns another copy.
@@ -224,7 +231,7 @@ Portrait and iPad retain the stacked layout; a landscape card must show its full
 Dictation is the keyboard's own.
 While the keyboard is open, a native Done button takes the Settings button's leading slot and supports Shift-Command-K without sending or clearing the draft.
 Its command belongs to the persistent navigation bar, not the keyboard's transient accessory view.
-Tasks uses the desktop's six groups, search, status/key/title/project rows and records with their actions at the foot.
+Tasks uses the desktop's five groups, search, status/key/title/project rows and records with their actions at the foot.
 
 ## On the computer
 
@@ -252,10 +259,10 @@ When the Mac still hears words while reading only (`messages-while-reading`, `do
 Buttons come back once Infinitary on this phone is updated.", or "on your computer" when the Mac is the older side.
 Where the Mac answers its own update from afar (`home-update`, `docs/ios.md` "Updating the computer"), the same place under the message box carries its update while the versions differ, an update moves or the last one failed: one centered `caption` `secondary` line, "Mac mini has 0.7.2-alpha.590 ready.", over one secondary choice button (`PhoneChoiceStyle`), Update Mac mini; while it saves, "Saving work on Mac mini." with whose running work it waits for, over Update later.
 Update first asks in the system's confirmation sheet, titled "Update Mac mini to 0.7.2-alpha.590?", whose message names the running work that finishes first, the background jobs that stop, and that nobody can undo it from the phone; its buttons are Update Mac mini and Not now.
-Settings → General carries the same line and buttons as a row under the phone's own version, always, titled "Infinitary on Mac mini".
-The Tasks tab follows the desktop’s six groups: Waiting on you, Waiting on other work, Working, Queued, Backlog and Done, with search across its current list and earlier tasks.
+The computer's page in Settings carries the same line and buttons as a row under its computers, always, titled "Infinitary on Mac mini".
+The Tasks tab follows the desktop’s five groups: Waiting on you, Working, Queued, Backlog and Done, with search across its current list and earlier tasks.
 Each group header is a micro uppercase tracked label with its count, as on the Mac.
-The first four groups start expanded; Backlog and Done start collapsed, with their counts and disclosure chevrons.
+The first three groups start expanded; Backlog and Done start collapsed, with their counts and disclosure chevrons.
 A row starts with its status mark, mono key, title, then the project in mono; dividers start past the mark, and active parent trees stay together.
 An unstarted task adds the home’s quiet mono wait line below its title, wrapping in full, and its record carries the same line.
 The search waits above the list until it is pulled down from the top; Shift-Command-F opens it, and VoiceOver always shows it.
@@ -271,7 +278,7 @@ A closed task remains readable without a message box or actions.
 New cards and answered replies announce themselves while the phone is open; the notice does not read the Mac’s Notifications switch, which covers only computers.
 The notice is a quiet pill at the top of every tab, under the top bar and over the stage beside the landscape sidebar: a mono New card or Reply label in the accent, then the card's title, on the raised surface with a hairline.
 On Home a new card is counted beside the pager instead, in the desktop's badge look (CardStack's accent mono Badge: capitals in the accent on its dim fill, kept 44 points tall to press), and only a reply's pill shows there.
-A press on it shows the first new card in the pager's order, as the desktop's badge does; the chevrons go round past either end and carry the new-card dot on either side (INF-4541).
+A press on it shows the first new card in the pager's order, as the desktop's badge does; the chevrons go round past either end and carry the new-card dot on either side (INF-4541), at the arrow's own top corner as on the desktop.
 A tap opens the card on Home and a swipe dismisses it; a reply notice leaves after a few seconds, a new-card notice when its card is read, and VoiceOver offers Dismiss.
 No notice requests background delivery, and an initial snapshot does not announce old cards.
 
@@ -295,7 +302,7 @@ Nearby lists computers that announce Infinitary on this network, found while the
 An `infinitary://join` link opened from anywhere on the phone shows the same Join alert as the iPhone, naming the address before anything is sent.
 
 Once joined, the top bar is the Settings button at the leading edge and the Home, Tasks and Activity strip in its middle, as segmented buttons in the panel fill with the accent on the one shown; a tab the app does not have yet is not drawn, and with Home alone the strip is not drawn.
-Until the other Settings pages exist, Settings opens Your computer alone, as a bottom sheet with the computer's row and its Leave or Forget.
+Settings is a bottom sheet with the iPhone's two sides, First mate and This phone, its rows and pages; the computer's row opens its computers with Leave or Forget.
 The reach line under the bar, Out of reach with its dot and since time, the catching-up words and the dimmed reply row with "Changes are off until <computer> is back." follow the iPhone's rules.
 Home's row of cards pages sideways with the Compose pager and the same 8 dp neighbour edges and pager under it; each card's body is a sandboxed Android System WebView, kept for the card shown and its neighbours only as far as the phone's memory class allows.
 A card's picture or diagram, and a part that opens live such as the map, opens in a full-screen dialog and its recording and proof log in bottom sheets, each headed by its title with Done at the trailing edge; Back or Escape closes each as Done does.

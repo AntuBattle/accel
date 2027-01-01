@@ -13,6 +13,7 @@
   /* accent — ice cyan, the Firstmate's light */
   --accent: #7fdcff;
   --accent-strong: #38aae6;
+  --accent-hover: #38aae6; /* an accent-filled control under the pointer; --on-accent reads at least 4.5:1 on it */
   --accent-dim: rgba(127, 220, 255, 0.14);
   --accent-glow: rgba(127, 220, 255, 0.35);
   --on-accent: #05070d; /* words and marks on an accent-filled control */
@@ -45,7 +46,10 @@
   --wire-hot: #ffa257;
   --wire-dim: #2e6a8c; /* far side — same cyan family, darker */
   --wire-boost: 1; /* @kind other */ /* alpha multiplier — raised in light theme where thin lines wash out */
-  --halo-boost: 1.2; /* @kind other */ /* the Firstmate's halo, lifted so it reads over the material */
+  --halo-boost: var(
+    --halo,
+    1.2
+  ); /* @kind other */ /* the Firstmate's halo, lifted so it reads over the material */
   color-scheme: dark;
 }
 [data-theme="light"] {
@@ -61,6 +65,7 @@
   --fg-3: #6c7891;
   --accent: #0e8fd0;
   --accent-strong: #0a72a8;
+  --accent-hover: #0c80bc; /* halfway to --accent-strong: --accent-strong itself leaves --on-accent at 3.8:1 */
   --accent-dim: rgba(14, 143, 208, 0.1);
   --accent-glow: rgba(14, 143, 208, 0.25);
   --on-accent: #05070d;
@@ -88,7 +93,7 @@
   --wire-hot: #e8760a;
   --wire-dim: #82b4cf; /* far side — same cyan family, lighter/desaturated */
   --wire-boost: 1.4; /* @kind other */
-  --halo-boost: 1.2; /* @kind other */
+  --halo-boost: var(--halo, 1.2); /* @kind other */
   color-scheme: light;
 }
 /* Semantic aliases — declared on BOTH theme scopes so var() re-resolves inside [data-theme="light"] (aliases declared only on :root would freeze to dark values). */
@@ -99,7 +104,8 @@
   --text-body: var(--fg-1);
   --text-muted: var(--fg-2);
   --text-faint: var(--fg-3);
-  --focus-ring: 0 0 0 1px var(--line-2), 0 0 24px -6px var(--accent-glow);
+  --focus-ring: 0 0 0 1px var(--focus-line, var(--line-2)), 0 0 24px -6px var(--accent-glow);
   /* The same ring, drawn inside an edge that cuts it. */
-  --focus-ring-inset: inset 0 0 0 1px var(--line-2), inset 0 0 24px -6px var(--accent-glow);
+  --focus-ring-inset:
+    inset 0 0 0 1px var(--focus-line, var(--line-2)), inset 0 0 24px -6px var(--accent-glow);
 }

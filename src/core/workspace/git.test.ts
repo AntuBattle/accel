@@ -1,13 +1,15 @@
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
 import { createServer, type Socket } from "node:net";
 import { delimiter, join } from "node:path";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { compileGitLauncher } from "../../../scripts/build-git-launcher";
+import { heldProgram } from "../../../tests/helpers/heldProgram";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { configureBundledGit, hostEnv } from "../hostEnv";
+import { readOnlyShown } from "../privacy/questionWatch";
 import { type BundledGitApp, bundledGitLocation, resolveBundledGit } from "./bundledGit";
-import { git } from "./git";
+import { git, writeGitBlob } from "./git";
 
 /**
  * The app's own git (git integration phase 2, `docs/forge.md` "The app's
@@ -107,11 +109,52 @@ describe("the host's git calls", () => {
     expect(parts).toBe(`parts ${PARTS.map((key) => resolved?.env[key]).join("|")}`);
   });
 
+  // INF-18541's approved plan never ends a program the app runs for itself.
+  it("are known as the app's own work, which no held command's end reaches, while they run", async () => {
+    const app = standInApp();
+    configureBundledGit(resolveBundledGit(app, {}));
+    const held = heldProgram(join(app.dir, "bin", "git"));
+    const dir = scratchDir("infinitary-own-git-");
+    for (const run of [
+      () => git(dir, ["status"]),
+      () => git(dir, ["status"], { onStart: () => {} }),
+      () => writeGitBlob(dir, "HEAD:notes.md", join(dir, "notes.md")),
+    ]) {
+      const running = run();
+      const pid = await held.started();
+      expect(await readOnlyShown(pid)).toBe(true);
+      await held.release();
+      await running;
+      expect(await readOnlyShown(pid)).toBe(false);
+    }
+  });
+
   it("run the git on the search path when the build carries none", async () => {
     configureBundledGit(undefined);
     const repo = scratchDir("infinitary-repo-");
     await git(repo, ["init", "--quiet", "--initial-branch=main"]);
     expect(await git(repo, ["rev-parse", "--is-inside-work-tree"])).toBe("true");
+  });
+
+  // INF-14066: git saves a refreshed index only while it holds index.lock,
+  // and a person's commit made at that moment failed on the lock.
+  it("read a folder's status without taking the lock a commit there needs", async () => {
+    const repo = scratchDir("infinitary-repo-");
+    const file = join(repo, "notes.txt");
+    const index = () => readFileSync(join(repo, ".git", "index"));
+    await git(repo, ["init", "--quiet", "--initial-branch=main"]);
+    writeFileSync(file, "a person's notes\n");
+    await git(repo, ["add", "notes.txt"]);
+    // Saved again with the same words: the index holds the file's old time,
+    // so any status that may lock has something to save.
+    utimesSync(file, new Date(0), new Date(0));
+    const saved = index();
+
+    expect(await git(repo, ["status", "--porcelain"])).toBe("A  notes.txt");
+    expect(index().equals(saved)).toBe(true);
+
+    expect(spawnSync("git", ["-C", repo, "status"], { env: hostEnv() }).status).toBe(0);
+    expect(index().equals(saved)).toBe(false);
   });
 });
 

@@ -5,7 +5,7 @@ import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import * as m from "@shared/i18n/messages.generated";
 import { frameServedInput } from "@shared/servedFrame";
 import { TAKE_BACK_WINDOW_MS, type TakeBackRefusal, type TakeBackResult } from "@shared/takeBack";
-import { throughNow } from "../askedFromTheCommand";
+import { messageThroughNow } from "../askedFromTheCommand";
 import { type AskRecord, askReceipt } from "../storage/askStore";
 import { FIRSTMATE_RECIPIENT, type InboxRow, type InboxStore } from "../storage/inboxStore";
 import type { TaskService } from "../tasks/taskService";
@@ -27,7 +27,7 @@ import { renderWake, type TypedWake } from "./wakes";
  * opens: its id and time let any window take it back without a reload.
  */
 export function receiptOf(ask: AskRecord): FmEvent {
-  const through = throughNow();
+  const through = messageThroughNow();
   const words = ask.deliveryFacts.receipt;
   const files = words === undefined ? undefined : sentFilesOf(ask.messageFiles);
   return {
@@ -35,6 +35,8 @@ export function receiptOf(ask: AskRecord): FmEvent {
     text: askReceipt(ask),
     ...(files && words !== undefined ? { files, words } : {}),
     ...(through ? { through } : {}),
+    ...(ask.spoken ? { spoken: true as const } : {}),
+    ...(ask.callTurn ? { callTurn: ask.callTurn } : {}),
     askId: ask.id,
     sentAt: ask.at,
   };
@@ -84,21 +86,6 @@ export function takenBackOf(tasks: TaskService, askIds: Iterable<string>): strin
   return undefined;
 }
 
-/**
- * The asks the take-back gate counts a tool call as credited to: the message
- * `ask_id` names; none for an empty `ask_id`; none for a filing that names an
- * `origin` and no message, whose work answers a run, click or report and which
- * the delivery record saves for no message either (`AskCapture.credited`);
- * and every message the turn read otherwise.
- */
-export function creditedAsks(params: unknown, read: ReadonlySet<string>): readonly string[] {
-  const named = typeof params === "object" && params !== null ? params : {};
-  const { ask_id: declared, origin } = named as Record<string, unknown>;
-  if (typeof declared === "string") return declared ? [declared] : [];
-  if (declared === undefined && typeof origin === "string" && origin) return [];
-  return [...read];
-}
-
 // i18n-exempt: served to the first mate as a refusal, never shown to a person
 export const TAKEN_BACK_NAMED =
   'ask_id names a message the captain took back: nothing more is done for it. Name another message, or set ask_id to "" for unrelated work.';
@@ -113,7 +100,8 @@ function facts(tasks: TaskService, askId: string, replacement?: string) {
   const ask = tasks.capture.getAsk(askId);
   if (!ask) return undefined;
   const caused = ask.deliveryFacts.entries.flatMap((entry) => {
-    if (entry.outcome !== "action" || entry.kind === "reaction") return [];
+    if (entry.outcome !== "action" || entry.kind === "reaction" || entry.kind === "spoken")
+      return [];
     const task = entry.ref ? tasks.get(entry.ref) : undefined;
     return [
       {
@@ -148,7 +136,9 @@ export function heldWake(
 /**
  * Queues the one wake asking the first mate to undo what the message
  * caused, once per message. The replacement is the newer message whose
- * `correction_of` names it.
+ * `correction_of` names it. A call's spoken request that finished the
+ * message shows in its place (docs/live-voice.md, "The bridge"), so when
+ * nothing came of the message no turn runs to say there was nothing to undo.
  */
 export function queueTakenBackWake(
   tasks: TaskService,
@@ -158,6 +148,7 @@ export function queueTakenBackWake(
   const replacement = tasks.capture.replacementOf(askId);
   const found = facts(tasks, askId, replacement?.text);
   if (!found) return null;
+  if (replacement?.spoken && found.caused.length === 0) return null;
   return inbox.enqueueCaptainOnce(FIRSTMATE_RECIPIENT, takenBackWake(found), TAKEN_BACK_REF);
 }
 
@@ -211,12 +202,15 @@ export class TakeBacks {
 
   /**
    * The message a new one replaces, when it may: the newest and not taken
-   * back. No window applies, since the mark was shown while the draft was open.
+   * back. A view's replacement keeps no window, since the mark was shown
+   * while the draft was open; a call's spoken one shows no draft, so the
+   * window holds for it.
    */
-  replaces(turn: string | { replaces?: string }): string | undefined {
-    const askId = typeof turn === "string" ? undefined : turn.replaces;
-    if (!askId || takeBackRefusal(this.host.tasks, askId, this.host.now(), false)) return undefined;
-    return askId;
+  replaces(turn: string | { replaces?: string; spoken?: true }): string | undefined {
+    if (typeof turn === "string" || !turn.replaces) return undefined;
+    const window = turn.spoken === true;
+    if (takeBackRefusal(this.host.tasks, turn.replaces, this.host.now(), window)) return undefined;
+    return turn.replaces;
   }
 
   /** After the replacement opened, taking `askId` back in the same write. */
@@ -229,9 +223,13 @@ export class TakeBacks {
     this.handingOff.set(askId, steering);
   }
 
-  /** Whether the captain took back a message still being handed on, so its words are dropped. */
+  /**
+   * Whether a message still being handed on was taken back, or deleted by a
+   * purge, which leaves it no record: its words are dropped.
+   */
   dropped(askId: string): boolean {
-    if (this.host.tasks.capture.getAsk(askId)?.takenBackAt === undefined) return false;
+    const ask = this.host.tasks.capture.getAsk(askId);
+    if (ask && ask.takenBackAt === undefined) return false;
     this.handingOff.delete(askId);
     return true;
   }

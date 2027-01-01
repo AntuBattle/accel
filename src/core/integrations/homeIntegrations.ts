@@ -2,8 +2,11 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { settingFrom } from "@shared/envSettings";
 import { SERVER_INTEGRATION_KINDS } from "@shared/forgeKinds";
+import type { IntegrationPlacesView } from "@shared/integrations";
 import type { EffectivePolicy } from "@shared/managedPolicy";
 import type { McpPolicy } from "@shared/mcpPolicy";
+import type { ComputerPort } from "../computers/computers";
+import { contractChange } from "../connection/contractChanges";
 import type { CoreEventSink } from "../events";
 import type { ForgeSignIns } from "../forge";
 import type { HostCapabilities } from "../host";
@@ -17,13 +20,18 @@ import type { ManagedPolicyOwner } from "../policy/managedPolicy";
 import type { SignInReturnTo } from "../signInReturns";
 import type { StandIns } from "../standIns";
 import { FIRSTMATE_USAGE_TASK_ID } from "../storage/usageStore";
+import { sameWorkAllowances } from "../tasks/alreadyAllowed";
 import type { TaskService } from "../tasks/taskService";
 import { atUtilityQos } from "../utilityQos";
 import type { IntegrationCaller } from "./binding";
 import { INFINITARY_COMMAND } from "./commandWords";
 import type { InsideJobModels } from "./insideJob";
+import { integrationGateway } from "./integrationGateway";
+import { keptWriteHand } from "./keptWriteHand";
+import type { KeysReady } from "./keysReady";
 import { OutsideReads } from "./outsideReads";
 import { PanelAsks } from "./panelAsks";
+import { type DiscordBinding, discordIntegration } from "./providers/discord/discordIntegration";
 import { forgeHostIntegration } from "./providers/forgeHosts";
 import { githubIntegration } from "./providers/github";
 import { googleSetup } from "./providers/google/client";
@@ -33,7 +41,7 @@ import { mcpIntegration } from "./providers/mcp/mcpIntegration";
 import { standInIntegration } from "./providers/standIn";
 import type { IntegrationKeys } from "./secrets";
 import { IntegrationsService } from "./service";
-import type { IntegrationCallAudit } from "./serviceTypes";
+import type { CrewModeReach, IntegrationCallAudit } from "./serviceTypes";
 import { IntegrationSettingsStore } from "./store";
 
 /**
@@ -49,6 +57,8 @@ export type HomeIntegrations = {
   integrations: IntegrationsService;
   /** The inbox (docs/integrations.md, "The inbox"): the door the person's own programs drop events through. */
   inbox: Inbox;
+  /** Discord's own asks beside the service's: a row's new token, and which team member is the person. */
+  discord: DiscordBinding;
   /** One ask per panel and action at a time (docs/integrations.md, "Panels"). */
   panelAsks: PanelAsks;
   /** Move a key an earlier version kept outside Secrets - a sign-in's file, an MCP server's line - into Secrets, once Secrets exists. */
@@ -60,6 +70,9 @@ export type HomeIntegrations = {
 /** What an integration's ask and a saved attachment reach of the crew. */
 export type IntegrationsCrew = Pick<CrewSupervisor, "integrationAsks" | "sessions">;
 
+/** A kept github_write asks on the app's approval card with a reason (`github-write-reason.md`). */
+const GITHUB_WRITE_REASON = contractChange("github-write-reason");
+
 export function startHomeIntegrations(options: {
   host: Pick<HostCapabilities, "app" | "openExternal" | "openSignInPage">;
   paths: Pick<AppPaths, "integrationsDir" | "userData">;
@@ -69,8 +82,13 @@ export function startHomeIntegrations(options: {
   forgeSignIns: ForgeSignIns;
   /** Secrets, where a sign-in keeps its key (docs/integrations.md, "Keys"). */
   keys: IntegrationKeys;
+  /** Whether those keys and the code-host sign-ins are attached yet (`KeysReady`). */
+  keysReady?: Pick<KeysReady, "wait" | "end">;
   gateway: GithubGatewayService;
-  tasks: Pick<TaskService, "delivery" | "get" | "listLive" | "note">;
+  tasks: Pick<
+    TaskService,
+    "delivery" | "get" | "byKey" | "graph" | "capture" | "listLive" | "note"
+  >;
   /** The decision models, built after the integrations and read only once a call would ask (INF-7339 piece 6). */
   decisions: () => InsideJobModels;
   /** A panel holds words from outside no longer than their kind does. */
@@ -78,7 +96,7 @@ export function startHomeIntegrations(options: {
   /** The crew, built after the integrations and read only once an ask comes. */
   crew: () => IntegrationsCrew;
   /** The delete of words from outside, built after the integrations (`IntegrationsServiceOptions.deleteOutside`). */
-  deleteOutside: () => Promise<unknown>;
+  deleteOutside: (label: string) => Promise<unknown>;
   /** This computer's administrator policy (docs/managed-policy.md): MCP servers run here, on the home. */
   policy: {
     home: Pick<ManagedPolicyOwner, "current" | "subscribe">;
@@ -91,8 +109,14 @@ export function startHomeIntegrations(options: {
   };
   now: () => number;
   emit: CoreEventSink;
+  /** Where heard directions can let a write go, for Settings (`directionYeses`). */
+  directionYeses?: () => NonNullable<IntegrationPlacesView["directions"]>;
+  /** The computer port, read late because it starts after the integrations. */
+  port: () => ComputerPort;
   /** The home's sender of the organization's audit events (`OrgTelemetry.audit`, docs/audit-stream.md). */
   audit?: (owner: string, call: IntegrationCallAudit) => void;
+  /** The crew's mode and the action gate's reviewer, which the one consent check reads. */
+  crewMode?: CrewModeReach;
 }): HomeIntegrations {
   const { host, paths, standIns, forgeSignIns, gateway: githubGateway, tasks, now } = options;
   // The administrator's MCP limits (docs/managed-policy.md, "MCP servers"):
@@ -110,6 +134,10 @@ export function startHomeIntegrations(options: {
   // a sign-in made with Infinitary's retired client cannot renew.
   const google = googleSetup({ packaged: host.app.packaged });
   const slackReach = host.app.packaged ? undefined : settingFrom(process.env, "SLACK_URL")?.trim();
+  const xReach = host.app.packaged ? undefined : settingFrom(process.env, "X_URL")?.trim();
+  const discordReach = host.app.packaged
+    ? undefined
+    : settingFrom(process.env, "DISCORD_URL")?.trim();
   // A binding's own change reaches the service once it exists.
   let integrationsChanged: () => void = () => {};
   const outsideReads = new OutsideReads(paths.integrationsDir);
@@ -165,6 +193,16 @@ export function startHomeIntegrations(options: {
     mcpPolicy,
     // An unpackaged run may name a stand-in Slack, reached in Slack's place.
     ...(slackReach ? { slackReach } : {}),
+    ...(xReach ? { xReach } : {}),
+  });
+  const discordBinding = discordIntegration({
+    root: paths.integrationsDir,
+    keys: options.keys,
+    now,
+    changed: () => integrationsChanged(),
+    version: host.app.version,
+    // An unpackaged run may name a stand-in Discord, reached in Discord's place.
+    ...(discordReach ? { reach: discordReach } : {}),
   });
   options.policy.home.subscribe(() => {
     void mcpBinding.policyChanged();
@@ -178,37 +216,23 @@ export function startHomeIntegrations(options: {
     bindings: [
       githubIntegration({
         signIns: forgeSignIns,
-        gateway: {
-          read: (taskId, input, through) => githubGateway.read(taskId, input, through),
-          write: (taskId, input, through) => githubGateway.write(taskId, input, through, true),
-          readAsSeat: (input) => githubGateway.readAsSeat(input),
-          writeAsSeat: (input) => githubGateway.writeAsSeat(input),
-          readAsPanel: (panel, input) => githubGateway.readAsPanel(panel, input),
-          writeAsPanel: (panel, input) => githubGateway.writeAsPanel(panel, input),
-          readForLook: (input) => githubGateway.readForLook(input),
-        },
+        gateway: integrationGateway(githubGateway),
         now,
       }),
       ...SERVER_INTEGRATION_KINDS.map((kind) =>
         forgeHostIntegration(kind, {
           signIns: forgeSignIns,
-          gateway: (forgeHost) => ({
-            read: (taskId, input) => githubGateway.read(taskId, input, { host: forgeHost }),
-            write: (taskId, input) => githubGateway.write(taskId, input, { host: forgeHost }, true),
-            readAsSeat: (input) => githubGateway.readAsSeat(input, forgeHost),
-            writeAsSeat: (input) => githubGateway.writeAsSeat(input, forgeHost),
-            readAsPanel: (panel, input) => githubGateway.readAsPanel(panel, input, forgeHost),
-            writeAsPanel: (panel, input) => githubGateway.writeAsPanel(panel, input, forgeHost),
-            readForLook: (input) => githubGateway.readForLook(input, forgeHost),
-          }),
+          gateway: (forgeHost) => integrationGateway(githubGateway, forgeHost),
         }),
       ),
       ...(googleBinding ? [googleBinding] : []),
       mcpBinding,
+      discordBinding,
       integrationInbox.binding(),
       ...(standIns.integrationDir ? [standInIntegration({ dir: standIns.integrationDir })] : []),
     ],
     store: integrationSettings,
+    ...(options.keysReady ? { keysReady: options.keysReady } : {}),
     mcpPolicy,
     // The first mate's calls are its own, a task's its task's, and a panel's by the panel's key.
     ...(options.audit
@@ -243,24 +267,27 @@ export function startHomeIntegrations(options: {
         tasks.delivery.recordWriteAskOutcome(taskId, askId, outcome),
       // Allow for the rest of this task lives on the task's record (INF-2993).
       allow: (taskId, allowance) => tasks.delivery.allowIntegration(taskId, allowance),
-      allowances: (taskId) => tasks.delivery.integrationAllowances(taskId),
+      // Read across the tasks doing the same work (INF-8232 part 3).
+      allowances: (taskId) => sameWorkAllowances(tasks, taskId),
       // A close drops them, as it drops the task's yeses.
       declines: (taskId) => tasks.get(taskId)?.delivery?.integrationDeclines ?? [],
     },
     reads: outsideReads,
     // A panel holds words from outside no longer than their kind does.
     panelReads: (panel, label, at) => options.panelOutside.noted(panel, label, at),
-    // A saved Gmail attachment lands in the calling task's hand-over folder, wherever it runs.
+    // A file a call saves (a Gmail attachment, an MCP tool's picture) lands in the calling task's hand-over folder, wherever it runs.
     files: {
       refusal: (taskId) => options.crew().sessions.outsideFileRefusal(taskId),
       save: (taskId, name, bytes) => options.crew().sessions.saveOutsideFile(taskId, name, bytes),
     },
+    // Use on reads a task's project (docs/integrations.md, "Use on").
+    projectOf: (taskId) => tasks.get(taskId)?.projectId ?? null,
     // An unsafe data reader's calls follow its own rule (docs/agents-reach.md).
     readers: {
       is: (taskId) => tasks.get(taskId)?.shape?.unsafe_data_reader === true,
       holds: (taskId, what) => tasks.delivery.markReaderHolds(taskId, what),
     },
-    deleteOutside: () => options.deleteOutside(),
+    deleteOutside: (label) => options.deleteOutside(label),
     // A decision model may place a call inside a job the captain allowed (INF-7339 piece 6).
     jobs: {
       models: () => options.decisions(),
@@ -269,7 +296,7 @@ export function startHomeIntegrations(options: {
     // Settings lists each open task's yeses by task (INF-7339 piece 2).
     openAllowances: () =>
       tasks.listLive().flatMap((record) => {
-        const allowances = record.delivery?.integrationAllowances ?? [];
+        const allowances = sameWorkAllowances(tasks, record.id);
         return allowances.length
           ? [
               {
@@ -281,14 +308,25 @@ export function startHomeIntegrations(options: {
             ]
           : [];
       }),
+    ...(options.directionYeses ? { directionYeses: options.directionYeses } : {}),
+    ...(options.crewMode ? { crew: options.crewMode } : {}),
     now,
     push: (view) => options.emit("inf:integrations", view),
     ruleChanged: () => options.crew().integrationAsks.redrawQuestions(),
   });
   integrationsChanged = () => integrations.changed();
+  githubGateway.handKeptWritesTo(
+    keptWriteHand(integrations, (taskId) =>
+      options
+        .port()
+        .at(tasks.get(taskId)?.deviceId ?? null)
+        .supports(GITHUB_WRITE_REASON),
+    ),
+  );
   return {
     integrations,
     inbox: integrationInbox,
+    discord: discordBinding,
     panelAsks,
     outsideReads,
     moveKeys: async () => {

@@ -6,7 +6,7 @@ import { runLabelOf } from "../../src/shared/codeNames";
 import { COMMAND_NOTICE_WORDS } from "../../src/shared/commandNotice";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedMockModelCatalog } from "./accountFixtures";
-import { DICTATION_KEY, dictationWords } from "./dictation";
+import { DICTATION_KEY, dictationCap } from "./dictation";
 import { type LaunchedApp, launchApp } from "./launch";
 import { mockModelsJson } from "./mockModels";
 import { startMockProvider } from "./mockProvider";
@@ -113,7 +113,7 @@ test("a window opened before its command is up says it is starting, then takes d
     await showCard(page, CARD_TITLE);
     await expect(page.locator("[data-command-stopped]")).toHaveCount(0);
     // Once the command welcomed the window, the page reads dictation again with no reopening.
-    await expect(promptInput(page)).toHaveAttribute("placeholder", new RegExp(dictationWords()), {
+    await expect(promptInput(page)).toHaveAttribute("placeholder", new RegExp(dictationCap()), {
       timeout: 30_000,
     });
     await page.screenshot({ path: test.info().outputPath("dictation-hint.png") });

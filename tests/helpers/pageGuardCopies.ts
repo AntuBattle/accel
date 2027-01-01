@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import type { BrowserCommandContext } from "vitest/node";
-import { chromiumLaunchOptions } from "./browserChromiumTemp";
+import { commandChromiumOptions } from "./browserChromiumTemp";
 import type { GuardCopyCase, GuardCopyReading } from "./browserProvided";
 
 /**
- * The task browser's page guard (`pickerGuard`, src/main/host/pageProtocol.ts)
+ * The task browser's page guard (`pickerGuard`, src/main/host/pageGuard.ts)
  * in a real Chromium page, installed as the host installs it: a binding and
  * a script every document runs before its own, held as the host holds it
  * while the captain holds the browser (`holdScript`,
@@ -24,14 +24,14 @@ export async function pageGuardCopies(
   cases: GuardCopyCase[],
 ): Promise<GuardCopyReading[]> {
   const { pickerGuard } = await context.project.import<
-    typeof import("../../src/main/host/pageProtocol")
-  >(join(context.project.config.root, "src/main/host/pageProtocol.ts"));
+    typeof import("../../src/main/host/pageGuard")
+  >(join(context.project.config.root, "src/main/host/pageGuard.ts"));
   const { holdScript } = await context.project.import<
     typeof import("../../src/main/host/pageHold")
   >(join(context.project.config.root, "src/main/host/pageHold.ts"));
   const kind = context.page.context().browser()?.browserType();
   if (!kind) throw new Error("The test's page has no browser to launch another of its kind from");
-  const browser = await kind.launch(chromiumLaunchOptions({ headless: true }));
+  const browser = await kind.launch(commandChromiumOptions({ headless: true }));
   try {
     const own = await browser.newContext();
     await own.grantPermissions(["clipboard-read", "clipboard-write"], { origin: SITE_ORIGIN });

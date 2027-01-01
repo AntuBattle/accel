@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "system-resource-scheduler",
+      "kind": "improvement",
+      "area": "devices",
+      "title": "Each computer has a switch for whether heavy runs wait their turn",
+      "body": "Each computer that runs work now has a System resource scheduler switch under While it works on its row in Settings, Devices. It is on unless you turn it off: your crew's builds, test suites and other heavy runs wait their turn so the computer keeps enough processors and memory. Turn it off and they start at once.",
+      "picture": {
+        "dark": "system-resource-scheduler-dark.webp",
+        "light": "system-resource-scheduler-light.webp",
+        "alt": "A computer's row in Settings, Devices with the While it works group holding the awake line and the System resource scheduler switch"
+      },
+      "docsSite": ["your-other-computers"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

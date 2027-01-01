@@ -30,6 +30,8 @@ export type StubPull = {
   checksHead?: string;
   /** A draft: GitHub reads it `draft` until it is marked ready for review. */
   draft?: boolean;
+  /** Who opened it, as GitHub's `user`; `octo-crew` with no number unless a spec names one. */
+  author?: { login: string; id: number };
   /** The paths it changes, as GitHub lists its files. */
   files?: string[];
   /** The review GitHub holds it for once it is marked ready, asking its code owners then. */
@@ -71,7 +73,7 @@ export type StubCheckRun = {
  * `reviewDecision` and review requests say it.
  */
 export type StubReview = {
-  decision: "REVIEW_REQUIRED" | "CHANGES_REQUESTED" | "APPROVED";
+  decision: "REVIEW_REQUIRED" | "CHANGES_REQUESTED" | "APPROVED" | null;
   /** Who was asked and has not answered: a person's login or a team's slug. */
   requested?: { login?: string; team?: string; codeOwner?: boolean }[];
   /** Whose newest review asks for changes. */
@@ -106,12 +108,33 @@ export type StubRuleset = {
   rules: { type: string; parameters?: Record<string, unknown> }[];
 };
 
+/** A further GitHub account (`GitHubStub.addAccount`), as GitHub knows it. */
+export type StubAccount = {
+  /** The token its sign-in carries. */
+  token: string;
+  login: string;
+  /** GitHub's permanent number for the account. */
+  id: number;
+  /** The repositories it can open, newest first, as `GET /user/repos` lists them. */
+  projects: {
+    fullName: string;
+    private?: boolean;
+    updatedAt?: string;
+    /** Whether this account may push there; true when absent. */
+    push?: boolean;
+    /** The first account can open it too, and push there as `push` says (true when absent). */
+    sharedWithFirst?: { push?: boolean };
+  }[];
+};
+
 export type GitHubStub = {
   url: string;
   /** The environment that points the app here. */
   env: Record<string, string>;
   /** Every request, `METHOD /path` (query dropped). */
   requests: () => string[];
+  /** The requests that may change something at GitHub: all but a GET and a GraphQL query, which is a POST that only reads. */
+  writes: () => string[];
   /** Every issue GitHub opened, with the repository's path and the JSON body as it came. */
   openedIssues: () => Array<{ path: string; body: string }>;
   /** The comments GitHub keeps on an issue or pull request, by its number, oldest first. */
@@ -165,6 +188,8 @@ export type GitHubStub = {
    * is a workflow another project keeps that a rule set can require.
    */
   setCheckFiles: (files: Record<string, string>) => void;
+  /** Serves `bytes` at a `github.com/user-attachments/assets/` address, as one an author uploaded. */
+  serveAttachment: (address: string, file: { bytes: Buffer; type: string }) => void;
   /** Every read of a check file or the workflow folder answers this status until cleared. */
   setCheckFileReadFailure: (status: number | undefined) => void;
   /**
@@ -204,6 +229,7 @@ export type GitHubStub = {
     draft?: boolean;
     files?: string[];
     readyReview?: StubReview;
+    author?: { login: string; id: number };
   }) => void;
   /**
    * Earlier pull requests ran workflows, while this head has none, so an
@@ -239,6 +265,11 @@ export type GitHubStub = {
     number: number,
     failure: { status: number; message: string } | undefined,
   ) => void;
+  /**
+   * INF-19750: GitHub leaves every reading of pull request N by its number unanswered, so a
+   * batch pass that asked goes on running, until `release`. `waiting` counts the readings asked.
+   */
+  holdPullReads: (number: number) => { waiting: () => number; release: () => void };
   /** Every failed-job rerun GitHub accepted, `POST /path`, in order. */
   reruns: () => string[];
   /** Every check run's workflow run (`setChecks` `run`) the app cancelled, in order. */
@@ -250,6 +281,11 @@ export type GitHubStub = {
   acceptSignIn: () => void;
   /** From now on a sign-in is short-lived: eight hours, with a refresh token that works once. */
   issueShortLived: () => void;
+  /**
+   * A short-lived sign-in GitHub issued before this run, as an earlier
+   * version of the app kept it: its access token and refresh token are live.
+   */
+  issuedBefore: (token: string) => { token: string; refreshToken: string };
   /** The current short-lived sign-in's eight hours ran out: GitHub answers it 401. */
   endAccess: () => void;
   /** Every refresh token the app spent, in order. */
@@ -266,6 +302,18 @@ export type GitHubStub = {
   };
   /** The person's repositories `GET /user/repos` lists, newest first. */
   setProjects: (projects: { fullName: string; private?: boolean; updatedAt?: string }[]) => void;
+  /** The projects the person starred, `owner/name`, which `GET /user/starred/{owner}/{name}` answers 204 for. */
+  setStarred: (fullNames: readonly string[]) => void;
+  /**
+   * Another GitHub account, whose sign-in carries `token` (`device.approve(token)`):
+   * `GET /user` answers its login and number, `GET /user/repos` its own projects,
+   * and GitHub answers a read of one of its projects only with its token, and a
+   * read of any other project with its token 404, as for a private repository
+   * the account cannot see. The account `setProjects` lists answers every other token.
+   */
+  addAccount: (account: StubAccount) => void;
+  /** Every API request GitHub took a sign-in on, `METHOD /path` (query dropped), with the token it carried. */
+  signedRequests: () => { request: string; token: string }[];
   /** The person's open changes `forge.changes` reads, beside any the app opened. */
   setOpenChanges: (
     changes: { number: number; title: string; draft?: boolean; checks?: string | null }[],
@@ -278,12 +326,15 @@ export type GitHubStub = {
    */
   onMergeRequest: (apply: () => void) => void;
   /**
-   * Move a local stand-in's ref for `base` when GitHub accepts a put-in. A spec
-   * that writes the merge commit itself returns its id.
+   * Move a local stand-in's ref for `base` when GitHub merges. A spec that writes the merge
+   * commit itself returns its id. A throw is the branch refusing the move: the app reads the
+   * merge failed, with the thrown words, and the pull request stays open.
    */
   onPutIn: (apply: (sha: string, base: string) => unknown) => void;
   /** Every pull request the app opened here, in the order opened, as GitHub holds each now. */
   pulls: () => StubOpenedPull[];
+  /** The checks one pushed commit answers with, over `setChecks`. */
+  setCommitChecks: (sha: string, runs: StubCheckRun[]) => void;
   /**
    * The check runs on the head of each pull request the app opens from now
    * on, in place of every head's (`setChecks`): a batch pull request whose
@@ -319,3 +370,15 @@ export type GitHubStub = {
   conflicts: (conflicted: (head: string) => boolean) => void;
   close: () => Promise<void>;
 };
+
+/**
+ * A workflow run's status from its check runs, as GitHub reads one: finished
+ * once every check run is, in progress once a machine runs one, and otherwise
+ * what its check runs say - `pending` for a run a concurrency group holds,
+ * `queued` for one waiting for a machine.
+ */
+export function runStatus(checks: readonly StubCheckRun[]): string {
+  if (checks.every((check) => check.status === "completed")) return "completed";
+  if (checks.some((check) => check.status === "in_progress")) return "in_progress";
+  return checks.find((check) => check.status !== "completed")?.status ?? "in_progress";
+}

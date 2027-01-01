@@ -1,3 +1,4 @@
+import { APP_PANEL_TITLE_WORDS } from "./appPanelWords.ts";
 import * as m from "./i18n/messages.generated.ts";
 import type { RunbookView } from "./runbooks.ts";
 
@@ -41,6 +42,10 @@ export const BUILTIN_RUNBOOK_WORDS: Readonly<
   "casual-projects": {
     name: m.settingsRunbookCasualProjectsName,
     description: m.settingsRunbookCasualProjectsDescription,
+  },
+  "clean-ui": {
+    name: m.settingsRunbookCleanUiName,
+    description: m.settingsRunbookCleanUiDescription,
   },
   "computer-cleanup": {
     name: m.settingsRunbookComputerCleanupName,
@@ -87,6 +92,10 @@ export const BUILTIN_RUNBOOK_WORDS: Readonly<
     name: m.settingsRunbookPullCommentsName,
     description: m.settingsRunbookPullCommentsDescription,
   },
+  "self-improvement": {
+    name: m.settingsRunbookSelfImprovementName,
+    description: m.settingsRunbookSelfImprovementDescription,
+  },
   "review-loop": {
     name: m.settingsRunbookReviewLoopName,
     description: m.settingsRunbookReviewLoopDescription,
@@ -95,28 +104,36 @@ export const BUILTIN_RUNBOOK_WORDS: Readonly<
     name: m.settingsRunbookSequencesName,
     description: m.settingsRunbookSequencesDescription,
   },
+  share: {
+    name: m.settingsRunbookShareName,
+    description: m.settingsRunbookShareDescription,
+  },
   testing: {
     name: m.settingsRunbookTestingName,
     description: m.settingsRunbookTestingDescription,
   },
 };
 
-/** A built-in runbook's panels' titles in the app's words, by panel id; a panel's manifest keeps its English. */
+/**
+ * A built-in runbook's panels' titles in the app's words, by panel id, the
+ * same words its rail header shows (`APP_PANEL_TITLE_WORDS`); a panel's
+ * manifest keeps its English.
+ */
 export const BUILTIN_RUNBOOK_PANEL_TITLES: Readonly<Record<string, () => string>> = {
-  "batches-panel": m.settingsRunbookBatchesPanel,
-  "features-panel": m.settingsRunbookFeaturesPanel,
+  "batches-panel": APP_PANEL_TITLE_WORDS["batches-panel"],
+  "features-panel": APP_PANEL_TITLE_WORDS["features-panel"],
 };
 
 type ShownRunbook = Pick<RunbookView, "id" | "name" | "description" | "source" | "panels">;
 
-function builtinWords(book: ShownRunbook) {
+function builtinWords(book: Pick<RunbookView, "id" | "source">) {
   return book.source === "builtin" && Object.hasOwn(BUILTIN_RUNBOOK_WORDS, book.id)
     ? BUILTIN_RUNBOOK_WORDS[book.id]
     : undefined;
 }
 
 /** A runbook's name as Settings shows it: a built-in's in the app's words, any other as its author wrote it. */
-export function runbookName(book: ShownRunbook): string {
+export function runbookName(book: Pick<RunbookView, "id" | "name" | "source">): string {
   return builtinWords(book)?.name() ?? book.name;
 }
 
@@ -139,5 +156,6 @@ export function runbooksSummary(books: readonly { enabled: boolean; error?: stri
   const usable = books.filter((book) => !book.error);
   const on = usable.filter((book) => book.enabled).length;
   const off = usable.length - on;
-  return off > 0 ? `${on} on · ${off} off` : `${on} on`;
+  const onWords = m.settingsPhoneRunbooksOn({ count: on });
+  return off > 0 ? m.settingsPhoneRunbooksOff({ on: onWords, count: off }) : onWords;
 }

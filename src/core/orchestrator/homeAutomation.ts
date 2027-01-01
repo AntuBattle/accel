@@ -1,5 +1,5 @@
 import type { FmEvent } from "@shared/events";
-import { HEARTBEAT_WAKE } from "@shared/heartbeat";
+import { HEARTBEAT_RULE_ID } from "@shared/heartbeat";
 import { INBOX_WORDS } from "@shared/integrations";
 import type { DecisionModels } from "../decisions/decisionModel";
 import { EventScreenOffer } from "../decisions/eventScreenOffer";
@@ -8,7 +8,7 @@ import { INBOX_EVENT, INBOX_ID } from "../integrations";
 import type { Inbox } from "../integrations/providers/inbox";
 import type { IntegrationsService } from "../integrations/service";
 import { captainMergeCommits } from "../projectFiles/captainMerges";
-import { ProjectFileRules } from "../projectFiles/projectFileRules";
+import { ProjectFileRules, type ProjectFileRulesOptions } from "../projectFiles/projectFileRules";
 import type { Runbooks } from "../runbooks/runbooks";
 import { ChangeStore } from "../storage/changeStore";
 import type { AppDatabase } from "../storage/db";
@@ -20,10 +20,13 @@ import type { RepoRegistry } from "../workspace/repoRegistry";
 import { localTimeZone } from "./calendar";
 import type { CrewSupervisor } from "./crewSupervisor";
 import { heartbeatBeat } from "./heartbeat";
+import { type LetWait, letRowsWait } from "./heartbeatHandoffs";
 import type { OfferAnswers } from "./offerAnswers";
 import { waitThroughAutomation } from "./putOffs";
 import { Scheduler, type SchedulerOptions } from "./scheduler";
 import { integrationEvents, withTaskEvents } from "./taskEvents";
+import type { WatchGate } from "./watchGate";
+import type { WorkCapacityHost } from "./workCapacity";
 
 /**
  * Home wiring for Automation (docs/automation.md): the one scheduler over
@@ -43,15 +46,19 @@ export function startHomeAutomation({
   integrations,
   integrationInbox,
   runbooks,
+  projectRunbooks,
+  projectPanels,
   repos,
   defaultBranchHead,
   offerAnswers,
+  capacity,
+  watchGate,
 }: {
   db: AppDatabase;
   decisions: DecisionModels;
   supervisor: Pick<
     CrewSupervisor,
-    "cards" | "hostOps" | "bindRuleNotes" | "holdRules" | "waits" | "inPlaceWork"
+    "askEnding" | "cards" | "hostOps" | "bindRuleNotes" | "holdRules" | "waits" | "inPlaceWork"
   >;
   broadcastEvent: (event: FmEvent) => void;
   /** Late-bound: the first mate is built after Automation. */
@@ -62,7 +69,11 @@ export function startHomeAutomation({
   integrations: IntegrationsService;
   integrationInbox: Inbox;
   /** Whose wakes bring the heartbeat's rule (docs/automation.md, "The heartbeat"). */
-  runbooks: Pick<Runbooks, "wakes" | "subscribe">;
+  runbooks: Pick<Runbooks, "rules" | "subscribe">;
+  /** The runbooks a repository's own folder brings, read with its rules (docs/project-files.md, "Runbooks"). */
+  projectRunbooks?: ProjectFileRulesOptions["runbooks"];
+  /** The panels a repository's own folder brings, read with its runbooks (docs/project-files.md, "Panels"). */
+  projectPanels?: ProjectFileRulesOptions["panels"];
   /** The repositories whose project files declare rules (docs/project-files.md). */
   repos: Pick<
     RepoRegistry,
@@ -71,6 +82,10 @@ export function startHomeAutomation({
   /** A repository folder's default-branch commit, fetched first when asked. */
   defaultBranchHead: (repoDir: string, fetch: boolean) => Promise<string>;
   offerAnswers?: Pick<OfferAnswers, "isDeclined">;
+  /** What work can run on now, beside each beat's rows (docs/automation.md, "What work can run on"). */
+  capacity: WorkCapacityHost;
+  /** The home's one gate, shared with the crew's run and check watches. */
+  watchGate: WatchGate;
 }) {
   const scheduleStore = new ScheduleStore(db);
   // A reader over the usage ledger, whose one writer is `homeUsage`'s store.
@@ -85,23 +100,31 @@ export function startHomeAutomation({
   supervisor.hostOps.setEventScreen((arg) => eventScreenOffer.turnOn(arg));
   // Bound once the scheduler it writes through exists, below.
   let projectFiles: ProjectFileRules | undefined;
+  const beatHost = {
+    schedules: scheduleStore,
+    usage,
+    tasks,
+    inbox,
+    ending: supervisor.askEnding,
+    waits: supervisor.waits,
+    repos,
+    capacity,
+  };
   const scheduler = new Scheduler({
     store: scheduleStore,
     notify: (wake, origin) => notifyFirstmate(wake, origin),
     inbox,
     broadcastEvent,
     now,
+    watchGate,
     events: withTaskEvents(tasks, integrationEvents(integrations), supervisor.inPlaceWork.tagWaits),
     raise: (cardId) => void supervisor.cards.putOffs.raiseCard(cardId),
     // A hold's event rule ends its task's hold (docs/automation.md, "A rule that ends a hold").
     endHold: (taskId, ruleId, events) => supervisor.holdRules.ran(taskId, ruleId, events),
     removed: (rule) => supervisor.holdRules.ruleGone(rule),
     screen: eventScreen(decisions),
-    heartbeat: (at) =>
-      heartbeatBeat(
-        { schedules: scheduleStore, usage, tasks, inbox, waits: supervisor.waits, repos },
-        at,
-      ),
+    heartbeat: (at, line) => heartbeatBeat(beatHost, at, line),
+    runbookRules: () => runbooks.rules(),
     enabled: (record) => void eventScreenOffer.offer(record),
     // A turn that handled several runs links each to its own rule's tasks (docs/automation.md, "Deliveries").
     startedBy: (taskId) => tasks.capture.automationStart(taskId),
@@ -128,6 +151,8 @@ export function startHomeAutomation({
     head: defaultBranchHead,
     captainMerges: (repoId) => captainMergeCommits(changes.list(), repoId),
     notify: (wake) => notifyFirstmate(wake, "scheduled"),
+    ...(projectRunbooks ? { runbooks: projectRunbooks } : {}),
+    ...(projectPanels ? { panels: projectPanels } : {}),
     now,
     zone: localTimeZone,
     // A repository's own settings (docs/project-files.md, "Settings"); the registry writes them.
@@ -165,9 +190,18 @@ export function startHomeAutomation({
         });
     },
   });
-  // The Heartbeat runbook's rule follows its wake: kept at start and on each switch.
-  const keepHeartbeat = () => scheduler.keepBrought(runbooks.wakes().has(HEARTBEAT_WAKE));
-  keepHeartbeat();
-  runbooks.subscribe(keepHeartbeat);
-  return { scheduleStore, eventScreenOffer, scheduler, projectFiles };
+  // The rules the runbooks bring follow what serves: kept at start and on each switch.
+  scheduler.keepRunbookRules();
+  runbooks.subscribe(() => scheduler.keepRunbookRules());
+  return {
+    scheduleStore,
+    eventScreenOffer,
+    scheduler,
+    // A personal copy serves under the built-in's id, so either one brings the tool.
+    letRowsWait: () =>
+      runbooks.rules().serving.has(HEARTBEAT_RULE_ID)
+        ? (waits: LetWait[]) => letRowsWait(beatHost, waits, now())
+        : undefined,
+    projectFiles,
+  };
 }

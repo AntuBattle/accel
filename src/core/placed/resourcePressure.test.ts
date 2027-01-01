@@ -1,4 +1,5 @@
 import { feedLineFrom } from "@shared/feed";
+import { inLanguage } from "@shared/i18n/current";
 import type { ComputerResourcesView } from "@shared/resources";
 import { describe, expect, it } from "vitest";
 import day from "../../../tests/fixtures/memory-warnings/mac-mini-day.json";
@@ -170,6 +171,37 @@ describe("a memory warning in the feed", () => {
     expect(wakes[0]?.facts).toHaveProperty("tasks.length", shares.length);
   });
 
+  // INF-17878's plan: SCR-3109 held 36 GB on a Mac while its resident memory read 4.6 GB, so
+  // the warning named a smaller task.
+  it("ranks and words a task by the memory it holds where that was read", () => {
+    const wakes: TypedWake[] = [];
+    const activity: string[] = [];
+    const clock = { now: 0 };
+    const pressure = new ResourcePressure({
+      taskKey: (id) => id,
+      now: () => clock.now,
+      notify: (wake) => wakes.push(wake),
+      activity: (fact) => activity.push(fact.text),
+    });
+    const held = [
+      { taskId: "INF-2025", cpuCores: 0.5, residentBytes: 9 * 1024 * MB, processCount: 30 },
+      {
+        taskId: "SCR-3109",
+        cpuCores: 1.5,
+        residentBytes: Math.round(4.6 * 1024 * MB),
+        heldBytes: 36 * 1024 * MB,
+        processCount: 3,
+      },
+    ];
+    hold(pressure, clock, () => view("warning", 1, held, "Kun's Mac mini"));
+    expect(activity).toEqual([
+      "Kun's Mac mini · Memory pressure warning · SCR-3109 uses the most of 2 tasks: 1.50 processors · 36.00 GB memory · 3 processes",
+    ]);
+    expect(wakes[0]?.facts).toMatchObject({
+      tasks: [{ taskId: "INF-2025" }, { taskId: "SCR-3109", heldBytes: 36 * 1024 * MB }],
+    });
+  });
+
   // INF-3060 finding 6: a warning named HEAD-11, holding 268 MB and almost
   // no processor, while the pressure came from outside the crew. The outside
   // share is a reading of the Mac mini's own processes at the time of the fix.
@@ -190,6 +222,26 @@ describe("a memory warning in the feed", () => {
     hold(pressure, clock, () => view("warning", 1, idle, "Kun's Mac mini", outside));
     expect(activity).toEqual([
       "Kun's Mac mini · Memory pressure warning · Programs not linked to open tasks use the most: 1.62 processors · 38.76 GB resident · 977 processes",
+    ]);
+  });
+
+  // The line is saved as English text alone (docs/i18n.md, "Saved facts"), so a
+  // home that speaks German must not put German figures inside it.
+  it("keeps the whole line English on a home that speaks another language", () => {
+    const activity: string[] = [];
+    const clock = { now: 0 };
+    const pressure = new ResourcePressure({
+      taskKey: (id) => id,
+      now: () => clock.now,
+      notify: () => {},
+      activity: (fact) => activity.push(fact.text),
+    });
+    const task = { taskId: "INF-3060", cpuCores: 0.14, residentBytes: 834 * MB, processCount: 30 };
+    inLanguage("de", () =>
+      hold(pressure, clock, () => view("warning", 1, [task], "Kun's Mac mini")),
+    );
+    expect(activity).toEqual([
+      "Kun's Mac mini · Memory pressure warning · INF-3060: 0.14 processors · 834.0 MB resident · 30 processes",
     ]);
   });
 
@@ -609,5 +661,134 @@ describe("a memory warning waits for sustained pressure", () => {
       checked++;
     }
     expect(checked).toBe(262_144);
+  });
+});
+
+// INF-13309 finding 2, the captain's "Start" pick: the warning names each
+// task's holding and whether it is working, idle or waiting in line, so an
+// idle task can be asked to shut down what it holds. Work that outlives its
+// crewmate's turn (a background job, or a heavy run running in the line) is
+// working, so a simulator a running test uses is never offered (INF-14917).
+describe("a memory warning names each task's state", () => {
+  const GB = 1024 ** 3;
+  it("reads each task's state from the record, its work posture and the computer's line, and names its machines", () => {
+    const wakes: TypedWake[] = [];
+    const clock = { now: 0 };
+    const records = {
+      "photo-task": { key: "INF-14056", status: "active", activity: "idle" },
+      "android-a": { key: "INF-14076", status: "active", activity: "running" },
+      "android-b": { key: "INF-13697", status: "active", activity: "running" },
+      "sim-test-job": {
+        key: "INF-7411",
+        status: "active",
+        activity: "idle",
+        posture: { state: "active", reason: "job" },
+      },
+      "sim-heavy-run": { key: "INF-7374", status: "active", activity: "idle" },
+      closed: { key: "INF-6476", status: "done", activity: null },
+    } as const;
+    const pressure = new ResourcePressure({
+      taskKey: (id) => records[id as keyof typeof records]?.key ?? id,
+      task: (id) => records[id as keyof typeof records],
+      now: () => clock.now,
+      notify: (wake) => wakes.push(wake),
+      activity: () => {},
+    });
+    const shares = [
+      { taskId: "photo-task", processCount: 40, residentBytes: Math.round(2.8 * GB) },
+      { taskId: "android-a", processCount: 12, residentBytes: Math.round(1.1 * GB) },
+      { taskId: "android-b", processCount: 9, residentBytes: Math.round(0.9 * GB) },
+      { taskId: "sim-test-job", processCount: 228, residentBytes: Math.round(23.1 * GB) },
+      { taskId: "sim-heavy-run", processCount: 30, residentBytes: Math.round(8.4 * GB) },
+      { taskId: "closed", processCount: 4, residentBytes: 95 * 1024 ** 2 },
+    ];
+    // The captain's pick on INF-14917: the warning names each task's machines
+    // by kind and size, and one several tasks tie as shared, by their keys.
+    const simulatorBytes = Math.round(23.1 * GB);
+    const emulatorBytes = Math.round(4.2 * GB);
+    const machines = [
+      {
+        kind: "ios-simulator",
+        name: "72C3D9BB-44D8-4C57-9B7F-82E4E3994DFF",
+        taskIds: ["sim-test-job"],
+        processCount: 228,
+        residentBytes: simulatorBytes,
+      },
+      {
+        kind: "android-avd",
+        name: "pixel-shared",
+        taskIds: ["android-a", "android-b"],
+        processCount: 6,
+        residentBytes: emulatorBytes,
+      },
+    ];
+    const reading = () => {
+      const [first] = view("warning", 1, shares, "Mac mini").computers;
+      const computer = first as NonNullable<typeof first>;
+      const observation =
+        computer.reading.status === "fresh" ? computer.reading.observation : undefined;
+      const processes = observation?.status === "sampled" ? observation.processes : undefined;
+      if (!observation || observation.status !== "sampled" || processes?.status !== "sampled")
+        throw new Error("the view is a fresh sampled reading");
+      return {
+        computers: [
+          {
+            ...computer,
+            reading: {
+              status: "fresh" as const,
+              ageMs: 0,
+              observation: { ...observation, processes: { ...processes, machines } },
+            },
+            load: {
+              status: "fresh" as const,
+              runs: [
+                {
+                  id: "6f1b5c1e-2f4f-4a3e-9d55-6f0b6f1c2a11",
+                  taskId: "android-b",
+                  demand: { cpu: 4, memoryBytes: 8 * GB },
+                  state: "waiting" as const,
+                  ahead: 0,
+                },
+                {
+                  id: "0b7e2d4a-8c61-4f0e-a3b9-5d2c7e9f1a40",
+                  taskId: "sim-heavy-run",
+                  demand: { cpu: 4, memoryBytes: 8 * GB },
+                  state: "running" as const,
+                  ahead: 0,
+                },
+              ],
+            },
+          },
+        ],
+      };
+    };
+    hold(pressure, clock, reading);
+    expect(wakes).toHaveLength(1);
+    const [wake] = wakes;
+    const tasks = (wake?.facts as { tasks: { key: string; state?: string }[] } | undefined)?.tasks;
+    expect(tasks?.map(({ key, state }) => [key, state])).toEqual([
+      ["INF-14056", "idle"],
+      ["INF-14076", "working"],
+      ["INF-13697", "waiting-in-line"],
+      ["INF-7411", "working"],
+      ["INF-7374", "working"],
+      ["INF-6476", undefined],
+    ]);
+    expect((wake?.facts as { machines?: unknown } | undefined)?.machines).toEqual([
+      {
+        kind: "ios-simulator",
+        name: "72C3D9BB-44D8-4C57-9B7F-82E4E3994DFF",
+        taskKeys: ["INF-7411"],
+        processCount: 228,
+        residentBytes: simulatorBytes,
+      },
+      {
+        kind: "android-avd",
+        name: "pixel-shared",
+        taskKeys: ["INF-14076", "INF-13697"],
+        processCount: 6,
+        residentBytes: emulatorBytes,
+      },
+    ]);
   });
 });

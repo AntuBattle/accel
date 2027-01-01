@@ -89,6 +89,8 @@ describe("signed release workflow", () => {
       "COMPANY_APP_STORE_CONNECT_KEY_ID",
       "COMPANY_APP_STORE_CONNECT_ISSUER_ID",
       "COMPANY_APP_STORE_CONNECT_API_KEY",
+      // A stable lists Play's production track with it (docs/alpha.md, "The phone goes first").
+      "PLAY_SERVICE_ACCOUNT_JSON",
     ];
     const secrets = Object.fromEntries(names.map((name) => [name, `fixture-${name}`]));
     const parsed = loadYamlFile(".github/workflows/release.yml") as {
@@ -144,6 +146,7 @@ describe("signed release workflow", () => {
       ),
       ...["GITHUB_TOKEN", "R2_ENDPOINT", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY"],
       ...["HOMEBREW_TAP_TOKEN", "OLD_TAP_TOKEN"],
+      "PLAY_SERVICE_ACCOUNT_JSON",
     ];
     const secrets = Object.fromEntries(names.map((name) => [name, name]));
     for (const [id, job] of Object.entries(parsed.jobs)) {
@@ -175,20 +178,32 @@ describe("signed release workflow", () => {
       // signs the source; the phone check reads the company's app record.
       MAC_DEVELOPER_ID_CERT_P12: ["release:developer_id_cert"],
       MAC_DEVELOPER_ID_CERT_PASSWORD: ["release:developer_id_cert"],
-      APP_STORE_CONNECT_KEY_ID: ["release:asc-key", "release:notarize", "release:dmg"],
-      APP_STORE_CONNECT_ISSUER_ID: ["release:asc-key", "release:notarize", "release:dmg"],
+      APP_STORE_CONNECT_KEY_ID: [
+        "release:asc-key",
+        "release:notary-start",
+        "release:notarize",
+        "release:dmg",
+      ],
+      APP_STORE_CONNECT_ISSUER_ID: [
+        "release:asc-key",
+        "release:notary-start",
+        "release:notarize",
+        "release:dmg",
+      ],
       APP_STORE_CONNECT_API_KEY: ["release:asc-key"],
       COMPANY_MAC_DEVELOPER_ID_CERT_P12: ["release:developer_id_cert"],
       COMPANY_MAC_DEVELOPER_ID_CERT_PASSWORD: ["release:developer_id_cert"],
       COMPANY_APP_STORE_CONNECT_KEY_ID: [
         phone,
         "release:asc-key",
+        "release:notary-start",
         "release:notarize",
         "release:dmg",
       ],
       COMPANY_APP_STORE_CONNECT_ISSUER_ID: [
         phone,
         "release:asc-key",
+        "release:notary-start",
         "release:notarize",
         "release:dmg",
       ],
@@ -207,6 +222,9 @@ describe("signed release workflow", () => {
       R2_SECRET_ACCESS_KEY: ["upload:adopt", "upload:upload", "publish:feeds"],
       HOMEBREW_TAP_TOKEN: ["upload:adopt", "upload:upload", "publish:tap"],
       OLD_TAP_TOKEN: ["upload:adopt", "upload:upload", "publish:old-tap"],
+      // Play's service account reaches only the stable's Play job, in the main-only
+      // android-release environment, so the phone check holds no Play credential.
+      PLAY_SERVICE_ACCOUNT_JSON: ["play:read"],
     });
     // The workflow token writes only from the hosted upload job.
     expect(parsed.jobs.release?.permissions).toEqual({ contents: "read", actions: "read" });
@@ -232,7 +250,9 @@ describe("signed release workflow", () => {
     // Notarizing, stapling and validating the ticket are the workflow's own
     // scripts/notarize.ts's (tests/installer-notarize.test.ts).
     expect(workflow).toContain("node .release-tooling/scripts/notarize.ts ");
-    expect(workflow).toContain("gh release download");
+    // Every published copy is downloaded again and checked by the workflow's
+    // own scripts/fetch-back-copies.sh (tests/release-workflows-fetch-back.test.ts).
+    expect(workflow).toContain("run: .release-tooling/scripts/fetch-back-copies.sh $PLACES");
     expect(workflow).toContain("shasum -a 256 -c");
   });
 

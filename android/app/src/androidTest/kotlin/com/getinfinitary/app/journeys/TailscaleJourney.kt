@@ -1,17 +1,18 @@
 package com.getinfinitary.app.journeys
 
 import android.net.Uri
-import android.os.SystemClock
 import android.view.KeyEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiObject2
 import com.getinfinitary.app.PhoneApp
 import com.getinfinitary.app.PhoneHome
+import com.getinfinitary.kit.PhoneReach
 import com.getinfinitary.kit.PhoneTailscaleStandIn
 import com.getinfinitary.kit.PhoneTailscaleState
 import com.getinfinitary.kit.StandInSocks5
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.first
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -30,13 +31,17 @@ import org.junit.runner.RunWith
  * Completion: a join no route answers while Tailscale in this app is off offers to turn it on, from the keyboard too,
  * and then joins through the device and reads Live over Tailscale, with the computer's own device list saying the phone
  * runs Tailscale in this app; Your computer shows the device's address when on and the free account's link when off;
- * a link that also answers directly joins and connects directly with nothing through the device; and an expired key
+ * a link that also answers directly joins and connects directly with nothing kept through the device; and an expired key
  * offers Sign in again.
  */
 @RunWith(AndroidJUnit4::class)
 class TailscaleJourney : Journey() {
     private val socks = StandInSocks5(PASSWORD) { asked -> if (asked.startsWith("$TAILNET_ADDRESS:")) asked.substringAfterLast(':').toInt() else null }
     private val tailscale = PhoneTailscaleStandIn(proxy = socks.proxy)
+    private lateinit var phone: PhoneHome
+
+    /** Set once the link joined answers directly, so the device's turn waits for that answer. */
+    @Volatile private var answersDirectly = false
 
     @After fun closeTheProxy() = socks.close()
 
@@ -53,15 +58,18 @@ class TailscaleJourney : Journey() {
         requireVisible(By.res("settings-button"), "Home shows once the link joins through the device", REACH_MS)
         assertTrue("The connection went through the device's SOCKS5 port", socks.forwarded > 0)
         tap(By.res("settings-button"))
-        says("settings-computer", "Test Mac mini · Live over Tailscale", "Settings says the computer is in reach over Tailscale", REACH_MS)
+        says("settings-computer", "Test Mac mini", "Settings names the computer", REACH_MS)
+        says("settings-computer", "Live over Tailscale", "Settings says the computer is in reach over Tailscale", REACH_MS)
         phoneOnTailscaleInApp()
 
-        // Your computer: the device's own address while on, and the free account's link while off.
-        tapStill(By.res("settings-computer"))
+        // The computer's page: the device's own address while on, and the free account's link while off. Tailscale in this
+        // app ends the page, below the fold on a small phone, so each control is paged into view before it is read.
+        tapSettingsRow("settings-computer")
+        settingsReveal(By.res("tailscale-toggle"), "Tailscale in this app on the computer's page")
         says("tailscale-state", "100.64.0.42", "Tailscale in this app names the signed-in device's address")
         picture("tailscale-settings-on")
         tap(By.res("tailscale-toggle"))
-        requireVisible(By.res("tailscale-signup"), "Off, it offers a free Tailscale account")
+        settingsReveal(By.res("tailscale-signup"), "Off, it offers a free Tailscale account")
         says("tailscale-state", "Join your Tailscale network inside Infinitary", "Off, it says what it does")
         picture("tailscale-settings-off")
         tap(By.res("tailscale-toggle"))
@@ -69,20 +77,23 @@ class TailscaleJourney : Journey() {
 
         // A link that answers directly as well joins and connects directly, before the device's turn, with nothing through it.
         val through = socks.forwarded
+        settingsReveal(By.res("add-computer"), "Add another computer under the computer's row")
         tap(By.res("add-computer"))
+        answersDirectly = true
         submitLink(directAndTailscale(linkFrom("link")))
         reach()
         tap(By.res("settings-button"))
-        says("settings-computer", "Test Mac mini · Live", "Settings says the computer is in reach", REACH_MS)
+        says("settings-computer", "Live", "Settings says the computer is in reach", REACH_MS)
         requireAbsent(By.textContains("Live over Tailscale"), "A direct answer wins before the device's turn")
-        assertEquals("Nothing went through the device", through, socks.forwarded)
+        nothingKeptThroughTheDevice(since = through)
 
         // An expired key asks for a new sign-in.
         tailscale.current = PhoneTailscaleState.KeyExpired(null)
-        tapStill(By.res("settings-computer"))
+        tapSettingsRow("settings-computer")
+        settingsReveal(By.res("tailscale-toggle"), "Tailscale in this app on the computer's page")
         tap(By.res("tailscale-toggle"))
         tap(By.res("tailscale-toggle"))
-        requireVisible(By.res("tailscale-sign-in-again"), "An expired key offers Sign in again")
+        settingsReveal(By.res("tailscale-sign-in-again"), "An expired key offers Sign in again")
         picture("tailscale-settings-expired")
     }
 
@@ -90,9 +101,20 @@ class TailscaleJourney : Journey() {
     private fun useStandIn() {
         instrumentation.runOnMainSync {
             val app = instrumentation.targetContext.applicationContext as PhoneApp
-            val home = PhoneHome(app, MainScope(), app.packageManager.getPackageInfo(app.packageName, 0).versionName, tailscaleBackend = tailscale)
-            PhoneApp::class.java.getDeclaredField("home").apply { isAccessible = true }.set(app, home)
+            phone = PhoneHome(app, MainScope(), app.packageManager.getPackageInfo(app.packageName, 0).versionName, tailscaleBackend = tailscale, tailscaleTurn = ::directAnswer)
+            PhoneApp::class.java.getDeclaredField("home").apply { isAccessible = true }.set(app, phone)
         }
+    }
+
+    /**
+     * Holds the device's turn on the direct link until its direct answer arrives. An emulator drawing Home brings that
+     * answer up to 1.8 s after the round began, past the app's lead, and the app then rightly dials the device beside it.
+     * A device dialed without its turn, or still dialed once the direct answer won, is counted as before.
+     */
+    private suspend fun directAnswer() {
+        if (!answersDirectly) return
+        val joined = phone.screen.first { it is PhoneHome.Screen.Joined } as PhoneHome.Screen.Joined
+        joined.session.reach.first { it == PhoneReach.InReach }
     }
 
     /** Tab moves through the first screen's controls until `target` holds the focus, then Enter presses it. */
@@ -103,51 +125,43 @@ class TailscaleJourney : Journey() {
                 return
             }
             device.pressKeyCode(KeyEvent.KEYCODE_TAB)
-            device.waitForIdle()
+            CardNodes.awaitSettled()
         }
         fail("Tab never reached $target\n${dump()}")
     }
 
+    /**
+     * Every connection through the device since the first `since` is closed. The device's turn comes
+     * `PhoneTailscaleRoutePolicy.TAILSCALE_LEAD_MS` after the direct dial, and a direct dial that takes longer, as one to
+     * the test home can on a loaded hosted emulator, also dials through the device, whose connection the phone closes
+     * once the direct one wins. `PhoneTailscaleTest` holds under virtual time that a direct answer within the lead leaves
+     * the device unasked.
+     */
+    private fun nothingKeptThroughTheDevice(since: Int) {
+        CardNodes.waitUntil(WAIT_MS) { socks.heldAfter(since).isEmpty() }
+        assertEquals("Nothing stays connected through the device", emptyList<String>(), socks.heldAfter(since))
+    }
+
     /** The computer's own device list says this phone runs Tailscale in this app (`phone-tailscale`). */
     private fun phoneOnTailscaleInApp() {
-        val deadline = SystemClock.uptimeMillis() + REACH_MS
         var devices = ""
-        while (SystemClock.uptimeMillis() < deadline) {
+        if (CardNodes.waitUntil(REACH_MS, 250) {
             val list = state().getJSONArray("devices")
             devices = list.toString()
             val on = (0 until list.length()).map { list.getJSONObject(it) }.any { device ->
                 device.optString("system") == "android" && device.optJSONObject("phoneTailscale")?.optBoolean("inApp") == true
             }
-            if (on) return
-            SystemClock.sleep(250)
-        }
+            on
+        }) return
         fail("The computer's device list never said this phone runs Tailscale in this app: $devices")
-    }
-
-    /**
-     * Taps a row once it stops moving. Settings slides up as it opens, and a row found mid-slide is tapped where it was
-     * found, which by then is the row below it.
-     */
-    private fun tapStill(selector: androidx.test.uiautomator.BySelector) {
-        var last: android.graphics.Rect? = null
-        val deadline = SystemClock.uptimeMillis() + WAIT_MS
-        while (SystemClock.uptimeMillis() < deadline) {
-            val now = waitFor(selector)?.visibleBounds
-            if (now != null && now == last) { device.click(now.centerX(), now.centerY()); return }
-            last = now
-            SystemClock.sleep(150)
-        }
-        fail("Never stood still: $selector\n${dump()}")
     }
 
     /** Waits until a node tagged `tag`, or one under it, holds `words`. */
     private fun says(tag: String, words: String, why: String, timeout: Long = WAIT_MS) {
-        val deadline = SystemClock.uptimeMillis() + timeout
-        while (SystemClock.uptimeMillis() < deadline) {
+        if (CardNodes.waitUntil(timeout) {
             val nodes = runCatching { device.findObjects(By.res(tag)) }.getOrDefault(emptyList())
-            if (nodes.any { node -> runCatching { words(node).any { it.contains(words) } }.getOrDefault(false) }) return
-            SystemClock.sleep(250)
-        }
+            nodes.any { node -> runCatching { words(node).any { it.contains(words) } }.getOrDefault(false) }
+        }) return
         fail("$why\n${dump()}")
     }
 

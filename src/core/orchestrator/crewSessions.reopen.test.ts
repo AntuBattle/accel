@@ -1111,7 +1111,7 @@ describe("CrewSupervisor", () => {
     });
 
     // INF-1582 finding 5: answer from recorded recovery, without steering the crew.
-    it.each(["resumed", "refused", "missing conversation", "held", "remote running", "guided"])(
+    it.each(["resumed", "refused", "no saved conversation", "held", "remote running", "guided"])(
       "records restart recovery without a wake: %s",
       async (outcome) => {
         let now = 1000;
@@ -1130,7 +1130,7 @@ describe("CrewSupervisor", () => {
           strict: true,
           now: () => now,
         });
-        if (outcome === "missing conversation") h.tasks.turns.setSessionFile(taskId, null);
+        if (outcome === "no saved conversation") h.tasks.turns.setSessionFile(taskId, null);
         if (outcome === "remote running") {
           h.tasks.placement.setDevice(taskId, "mac-mini");
           h.tasks.turns.setActivity(taskId, "running");
@@ -1165,12 +1165,13 @@ describe("CrewSupervisor", () => {
         if (outcome === "guided")
           await fresh.steer.steerCrewmate(taskId, "Please check the restart", "captain");
         else await fresh.watch.sweepInbox(now);
-        if (outcome === "resumed") {
+        // #1083: with no saved conversation it opens a new one and goes on there.
+        if (outcome === "resumed" || outcome === "no saved conversation") {
           await tick();
           expect(resumed.promptCalls).toHaveLength(1);
           resumed.emit({
             type: "input_read",
-            textSha256: createHash("sha256").update(resumed.promptCalls[0]!).digest("hex"),
+            textSha256: createHash("sha256").update(resumed.servedPrompts[0]!).digest("hex"),
           });
           resumed.emit({ type: "request_started" });
           expect(fresh.facts.crewStatus(taskId)[0]?.restart).toEqual({
@@ -1190,13 +1191,11 @@ describe("CrewSupervisor", () => {
           const expected =
             outcome === "held"
               ? "sign-in or allowance"
-              : outcome === "missing conversation"
-                ? "saved conversation is unavailable"
-                : outcome === "remote running"
-                  ? "computer is out of reach"
-                  : outcome === "guided"
-                    ? "new guidance arrived"
-                    : "could not be opened";
+              : outcome === "remote running"
+                ? "computer is out of reach"
+                : outcome === "guided"
+                  ? "new guidance arrived"
+                  : "could not be opened";
           expect(fresh.facts.crewStatus(taskId)[0]?.restart?.text).toContain(expected);
         }
         expect(wake).not.toHaveBeenCalled();
@@ -1542,8 +1541,11 @@ describe("CrewSupervisor", () => {
     // The record says so, and names the new conversation before its turn ends.
     const note = tasks
       .timeline("t-renew")
-      .find((event) => event.kind === "note" && event.text === crewmateRenewedNote(renewal));
-    expect(note?.data).toMatchObject({ conversation: { from: earlier, changed: ["prompt"] } });
+      .find((event) => event.kind === "note" && event.text === crewmateRenewedNote(renewal).text);
+    expect(note?.data).toMatchObject({
+      said: { m: "taskRecordRenewedBoth" },
+      conversation: { from: earlier, changed: ["prompt"] },
+    });
     expect(tasks.get("t-renew")?.sessionFile).toBe("/tmp/s-new.jsonl");
     // INF-1288: renewal is recorded before the first turn completes.
     expect(tasks.archive.sessions("t-renew")).toMatchObject([
@@ -1557,12 +1559,15 @@ describe("CrewSupervisor", () => {
     // Its first prompt says why, where its record and earlier conversation
     // are, and its brief, then the message that woke it.
     expect(crewmate.promptCalls).toHaveLength(1);
+    // After the brief, the task's yeses and policies as they stand now (#1523): none recorded.
+    const policies = tasks.policiesOf(tasks.get("t-renew"));
     expect(crewmate.promptCalls[0]).toBe(
       `${crewmateRestartText({
         restart: renewal,
         taskKey: tasks.get("t-renew")?.key ?? "",
         brief: "Goal: count the rivets.",
         earlier,
+        now: { allowed: { allowances: [] }, ...(policies ? { policies } : {}) },
       })}\n\ncarry on`,
     );
     // Once a turn took it in, the next prompt is the message alone.
@@ -1600,11 +1605,14 @@ describe("CrewSupervisor", () => {
       createdAt: now,
     });
     tasks.recordBrief("t-renew-restart", ["Goal: count the rivets."]);
+    // After the brief, the task's yeses and policies as they stand now (#1523): none recorded.
+    const policies = tasks.policiesOf(tasks.get("t-renew-restart"));
     const reason = crewmateRestartText({
       restart: renewal,
       taskKey: tasks.get("t-renew-restart")?.key ?? "",
       brief: "Goal: count the rivets.",
       earlier,
+      now: { allowed: { allowances: [] }, ...(policies ? { policies } : {}) },
     });
 
     await supervisor.steer.steerCrewmate("t-renew-restart", "carry on");
@@ -1615,7 +1623,10 @@ describe("CrewSupervisor", () => {
     // The app quits before that turn ends clean. A fresh supervisor over the
     // same database is the next boot, and its session reports no renewal.
     supervisor.disposeAll();
-    const bootCrewmate = fakeCrewmate();
+    const bootCrewmate = fakeCrewmate({
+      sessionId: "s-new",
+      resume: { backend: "pi", sessionFile: "/tmp/s-new.jsonl" },
+    });
     const fresh = reboot(
       { paths, db, workspace },
       vi.fn(async () => bootCrewmate),

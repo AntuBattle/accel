@@ -1,5 +1,6 @@
 import { createCipheriv, randomBytes } from "node:crypto";
 import { type Card, onStage } from "@shared/cards";
+import { hereAs } from "@shared/deviceNames";
 import {
   type PhonePushCard,
   type PhonePushGlance,
@@ -11,6 +12,7 @@ import {
 } from "@shared/phonePush";
 import type { TaskBoard } from "@shared/tasks";
 import { cutText } from "@shared/textCut";
+import type { BrowserPushes } from "./browsers/browserPushes";
 import type { DevicePairing } from "./devices/pairing";
 import type { HostNotifications } from "./host";
 import {
@@ -548,22 +550,33 @@ export function cardNotifiers(options: {
     "pushTargets" | "forgetPush" | "letterBoxes" | "noteLetterRead" | "takeLetter"
   >;
   relay: string;
+  /**
+   * The paired browsers (docs/browser-door.md, "Notifications"), sent the
+   * same moments as the phones, held by the same rule; absent, none.
+   */
+  browsers?: Pick<BrowserPushes, "any" | "send" | "observe">;
   /** What the record knows about a card, for both notifiers' words. */
   facts?: CardNotifierOptions["facts"];
   /**
    * The task board as a phone reads it, for the widget's facts each push
-   * carries (`glanceOf`); without it a push carries none.
+   * carries (`glanceOf`); without it, or before it is built, a push carries none.
    */
-  board?: () => TaskBoard;
+  board?: () => TaskBoard | undefined;
   /** Runs `run` every `ms` until the answer is called: the pass that reads boxes due. */
   every?: (run: () => void, ms: number) => () => void;
+  /**
+   * This computer's name as its devices show it, which a push names it by
+   * where a card it wrote itself says this computer: a phone is never this
+   * computer (`namedCard`). Without it a push carries the words as written.
+   */
+  homeName?: () => string;
 }): {
   observe: (cards: Card[]) => void;
   /** Starts reading each phone's box: once now, then from the hourly pass. */
   start: () => void;
   stop: () => void;
 } {
-  const { notifications, switchedOn, phones, facts } = options;
+  const { notifications, switchedOn, phones, facts, browsers } = options;
   const mac = new CardNotifier({
     enabled: () => notifications.supported() && switchedOn(),
     focused: () => notifications.focused(),
@@ -591,7 +604,8 @@ export function cardNotifiers(options: {
   const glance = board
     ? () => {
         try {
-          return glanceOf(board(), latest, Date.now());
+          const read = board();
+          return read ? glanceOf(read, latest, Date.now()) : undefined;
         } catch (error) {
           // The push still goes with its card's words; only the widget's facts stay behind.
           // i18n-exempt: a log line for whoever reads the computer's logs
@@ -610,15 +624,27 @@ export function cardNotifiers(options: {
     onProblem,
   });
   const { someoneHere } = options;
+  const { homeName } = options;
+  // The words of a card this computer wrote itself, as a phone shows them: named, as a window on another computer names them.
+  const named = (notice: CardNotice): CardNotice => {
+    const card = homeName && latest.find((one) => one.id === notice.cardId);
+    if (!homeName || !card || card.author !== "host") return notice;
+    const name = homeName();
+    return { ...notice, title: hereAs(notice.title, name), body: hereAs(notice.body, name) };
+  };
   const hold = new PhoneHold({
     someoneHere: () => someoneHere.any(),
-    send: (notice) => pushes.send(notice),
+    send: (notice) => {
+      const said = named(notice);
+      pushes.send(said);
+      browsers?.send(said);
+    },
     words: (card, kind) => noticeFor(card, kind, facts),
     done: withdrawable,
   });
   someoneHere.onLeft(() => hold.left());
   const phone = new CardNotifier({
-    enabled: () => pushes.any(),
+    enabled: () => pushes.any() || (browsers?.any() ?? false),
     // A program with no window of its own and none in another program to
     // read it, as a core run alone, keeps the rule before presence: quiet
     // while a window of this computer has the focus.
@@ -631,6 +657,7 @@ export function cardNotifiers(options: {
       latest = cards;
       mac.observe(cards);
       phone.observe(cards);
+      browsers?.observe(cards);
       hold.observe(cards);
       // Withdrawals go whether or not someone is at a computer: that is
       // where the captain sees the cards whose notifications the phone removes.

@@ -1,7 +1,10 @@
 import { existsSync } from "node:fs";
 import { TAG_LOOK_MINUTES } from "@shared/tagExpression";
+import { currentReceipt } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
+import { spansProjects } from "../tasks/tagProjects";
 import { TaskGraph } from "../tasks/taskGraph";
+import { blockerCleared } from "../tasks/taskHolds";
 import { TaskService } from "../tasks/taskService";
 import { TagReader } from "../workspace/tagReader";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
@@ -25,9 +28,9 @@ export type TagWaitsHost = {
  * expression, holds the merge commit of every merged part of the work it
  * names. The host answers that itself with git in the project's folder
  * (`TagReader`): it lists origin's tags, fetches the commits of tags the
- * folder lacks and tests ancestry. It keeps no memory of tags it has seen,
- * so every look works the answer out again and a tag that came while the
- * app was closed is found at the first look.
+ * folder lacks and tests ancestry. Every look lists the tags again, so a
+ * tag that came while the app was closed is found at the first look; the
+ * reader reuses an answer only while origin lists the same tags.
  */
 export class TagWaits {
   private looking = false;
@@ -61,12 +64,12 @@ export class TagWaits {
     merged: readonly TaskRecord[],
     expression?: string,
   ): Promise<TagHolding | undefined> {
-    const repoId = merged[0]?.repoId;
+    const repoId = spansProjects(merged) ? undefined : merged[0]?.repoId;
     const commits = new Set<string>();
     for (const task of merged) {
-      const commit = task.delivery?.mergedSha;
+      const commit = currentReceipt(task)?.sha;
       // A merge the record names no commit for can never be found in a tag.
-      if (!repoId || task.repoId !== repoId || !commit) return undefined;
+      if (!repoId || !commit) return undefined;
       commits.add(commit);
     }
     const repo = repoId ? this.options.repos.get(repoId) : undefined;
@@ -91,7 +94,7 @@ export class TagWaits {
         .filter(
           (record) =>
             TaskGraph.startsAtTag(record) &&
-            graph.blockers(record.id).every((wait) => TaskService.blockerCleared(wait)),
+            graph.blockers(record.id).every((wait) => blockerCleared(wait)),
         );
       const answers = await Promise.all(
         waiting.map(async (record) => {

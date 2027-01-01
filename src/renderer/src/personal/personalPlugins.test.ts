@@ -1,12 +1,13 @@
 import type { PersonalExtensionView, PersonalSnapshot } from "@shared/personal/manifest";
 import { READ_NAMES } from "@shared/reads";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import crewReports from "../../../../tests/fixtures/personal-skills/crew-reports/manifest.json";
 import openPrs from "../../../../tests/fixtures/personal-skills/open-prs/manifest.json";
 import quotaGlance from "../../../../tests/fixtures/personal-skills/quota-glance/manifest.json";
 import tokenWatch from "../../../../tests/fixtures/personal-skills/token-watch/manifest.json";
 import tokyoClock from "../../../../tests/fixtures/personal-skills/tokyo-clock/manifest.json";
 import { useShellStore } from "../app/store";
+import { resetShell, settle, viewOfOlderHome } from "../app/storeTestKit";
 import { registerBuiltinPlugin } from "../plugins/builtin";
 import { PluginHost, placeSidePanels } from "../plugins/host";
 import { panelDrafts } from "./PanelDrafts";
@@ -194,6 +195,32 @@ describe("PersonalPlugins", () => {
     expect(host.sidePanels.list()).toEqual([]);
   });
 
+  // Outside issue #2052: a panel added from a person's folder that names no maker matches their own
+  // on every surface that reads these facts; Share still knows its files are not the workspace's.
+  it("titles an added panel that names no maker as the person's own, and one that names it by its maker", () => {
+    const host = new PluginHost();
+    new PersonalPlugins(host, () => {}).apply({
+      extensions: [
+        view({ id: "mine" }),
+        view({ id: "nameless", source: "installed" }),
+        view({ id: "named", source: "installed", by: "Acme" }),
+      ],
+    });
+    const read = Object.fromEntries(
+      host.sidePanels
+        .list()
+        .map(({ id, attribution, removal }) => [
+          id,
+          { attribution, maker: removal?.maker, source: removal?.source },
+        ]),
+    );
+    expect(read).toEqual({
+      mine: { attribution: null, maker: null, source: "yours" },
+      nameless: { attribution: null, maker: null, source: "installed" },
+      named: { attribution: "Acme", maker: "Acme", source: "installed" },
+    });
+  });
+
   it("registers a panel's cards, buttons and commands, and takes its cards off when it leaves", () => {
     const host = new PluginHost();
     const plugins = new PersonalPlugins(host, () => {});
@@ -223,3 +250,45 @@ describe("PersonalPlugins", () => {
     expect(useShellStore.getState().records).toEqual([]);
   });
 });
+
+// docs/view.md: the first reading of the link can itself find a home that refused the boot list.
+it("draws personal panels when the first link reading finds the home already in reach", async () => {
+  stubWindowReads();
+  const host = new PluginHost();
+  const list = vi
+    .fn<() => Promise<PersonalSnapshot>>()
+    .mockRejectedValueOnce(new Error("out of reach"))
+    .mockResolvedValue({
+      extensions: [
+        view({ id: "computers", title: "Computers", placement: { x: "left", y: "top" } }),
+      ],
+    });
+  const stop = startPersonalPlugins(host, { list, onSnapshot: () => () => {} });
+  try {
+    await settle();
+    expect(host.sidePanels.list()).toEqual([]);
+    useShellStore.getState().applyThisMac(viewOfOlderHome.thisMac);
+    await settle();
+    expect(host.sidePanels.list().map((panel) => panel.id)).toEqual(["computers"]);
+  } finally {
+    stop();
+    vi.unstubAllGlobals();
+    resetShell();
+  }
+});
+
+/** What the store reads again when the link comes back or the window catches up, each answering as the core does. */
+function stubWindowReads(): void {
+  vi.stubGlobal("window", {
+    infinitary: {
+      releaseNotes: { list: vi.fn(async () => null) },
+      devices: { shown: vi.fn(async () => ({ shown: true })) },
+      secrets: { shown: vi.fn(async () => ({ shown: true })) },
+      voice: { callShown: vi.fn(async () => ({ shown: true })) },
+      cards: { list: vi.fn(async () => []), thread: vi.fn() },
+      tasks: { board: vi.fn(async () => ({ seq: 1, at: 1, projects: [], tasks: [], links: [] })) },
+      app: { firstRun: vi.fn(async () => null) },
+      conversation: { lastTurn: vi.fn(async () => null) },
+    },
+  });
+}

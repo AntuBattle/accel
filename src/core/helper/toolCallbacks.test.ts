@@ -1,10 +1,18 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { inflateRawSync } from "node:zlib";
 import { PLACED_COPY_CHUNK_BYTES, workRequests } from "@shared/work";
 import { describe, expect, it } from "vitest";
+import { MAP_DATA } from "../../../tests/helpers/architectureMap";
+import {
+  ADDING_ENGINE,
+  HARBOUR_LIBRARY,
+  keptLibraryName,
+} from "../../../tests/helpers/cardLibraryFixture";
 import { storyFixture } from "../../../tests/helpers/savedStory";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { packStoryMap } from "../forge/storyMap";
 import { HANDOVER_OUT_DIR_NAME } from "../tasks/handoverFiles";
 import { PlacedTasks } from "./placedTasks";
 import { integrationsCommand, type TaskAsks, toolCallbacks } from "./toolCallbacks";
@@ -102,6 +110,158 @@ describe("toolCallbacks", () => {
     });
     expect(await newer.onPrepareChange?.(story)).toBe("prepared");
     expect(asked.map((fields) => fields.input)).toEqual([story]);
+  });
+
+  // story-map-packing.md (INF-16025): an older home's strict story schema
+  // refuses a map's packing, so its story's map goes deflated raw, as that
+  // home's merge card reads it, and a home that lists the change gets it as packed.
+  it("sends a home without the map packing its story's map deflated raw", async () => {
+    const tasks = new PlacedTasks(scratchDir("infinitary-tool-callbacks-"));
+    const folders = tasks.ensure(TASK);
+    const asked: { channel: string; input: unknown }[] = [];
+    const asks: TaskAsks = {
+      task: TASK,
+      call: async (channel, fields) => {
+        asked.push({ channel, input: (fields as { input: unknown }).input });
+        return { text: "kept" };
+      },
+      withDeadline: (_channel, run, toolSignal) => run(toolSignal ?? new AbortController().signal),
+      log: () => {},
+    };
+    const story = {
+      title: "fix: link the turn to its cards",
+      views: [
+        {
+          id: "map",
+          caption: "What this change moves on the map",
+          kind: "changed",
+          ...packStoryMap(JSON.stringify(MAP_DATA)),
+          before: [],
+          after: [],
+        },
+      ],
+      pictures: [],
+      assets: [],
+    } as unknown as Parameters<NonNullable<ReturnType<typeof toolCallbacks>["onPrepareChange"]>>[0];
+    type Sent = { views: { map: string; mapPacking?: string }[] };
+
+    const older = toolCallbacks(asks, folders, { tasks, homeChanges: () => ["story-sections"] });
+    await older.onPrepareChange?.(story);
+    await older.onShowMergeCard?.({ story, card: { id: "merge-turn-links" } });
+    const [prepared, shown] = asked.map(({ input }) =>
+      "story" in (input as object) ? (input as { story: Sent }).story : (input as Sent),
+    );
+    for (const sent of [prepared, shown]) {
+      expect(sent?.views[0]).not.toHaveProperty("mapPacking");
+      expect(
+        JSON.parse(inflateRawSync(Buffer.from(sent?.views[0]?.map ?? "", "base64")).toString()),
+      ).toEqual(MAP_DATA);
+    }
+
+    asked.length = 0;
+    const newer = toolCallbacks(asks, folders, {
+      tasks,
+      homeChanges: () => ["story-map-packing"],
+    });
+    await newer.onPrepareChange?.(story);
+    expect(asked).toEqual([{ channel: "inf:work:prepare-change", input: story }]);
+  });
+
+  // short-story.md (INF-15990's plan, "One story, one report"): an older home's strict story
+  // schema refuses the short form's mark, so it gets the same story without it.
+  it("sends the short story's mark only to a home that reads it", async () => {
+    const tasks = new PlacedTasks(scratchDir("infinitary-tool-callbacks-"));
+    const folders = tasks.ensure(TASK);
+    const sent: unknown[] = [];
+    const asks: TaskAsks = {
+      task: TASK,
+      call: async (_channel, fields) => {
+        sent.push((fields as { input: { story: unknown } }).input.story);
+        return { text: "shown" };
+      },
+      withDeadline: (_channel, run, toolSignal) => run(toolSignal ?? new AbortController().signal),
+      log: () => {},
+    };
+    const plain = { title: "fix: link the turn to its cards", views: [], pictures: [], assets: [] };
+    const story = { ...plain, brief: true } as unknown as Parameters<
+      NonNullable<ReturnType<typeof toolCallbacks>["onPrepareChange"]>
+    >[0];
+    for (const homeChanges of [["story-map-packing"], ["story-map-packing", "short-story"]])
+      await toolCallbacks(asks, folders, {
+        tasks,
+        homeChanges: () => homeChanges,
+      }).onShowMergeCard?.({
+        story,
+        card: { id: "merge-turn-links" },
+      });
+    expect(sent).toEqual([plain, { ...plain, brief: true }]);
+  });
+
+  // INF-17658's plan, section 3: a card carries its own code library and binary files, and a merge
+  // card draws a story's markup, so that markup's files reach the home before the story does.
+  it("sends a story's code library and engine before the story, only to a home that keeps them", async () => {
+    const tasks = new PlacedTasks(scratchDir("infinitary-tool-callbacks-"));
+    const folders = tasks.ensure(TASK);
+    const code = keptLibraryName(TASK, HARBOUR_LIBRARY, "js");
+    const binary = keptLibraryName(TASK, ADDING_ENGINE, "bin");
+    writeFileSync(join(folders.cards, code), HARBOUR_LIBRARY);
+    writeFileSync(join(folders.cards, binary), ADDING_ENGINE);
+    const { taskId: _task, revision: _revision, destination: _place, ...saved } = storyFixture();
+    const story = {
+      ...saved,
+      whatChangedPart: `<p>The harbour adds.</p><script src="app-frame://code/${code}"></script>`,
+      sections: [
+        {
+          title: "The engine",
+          heading: "after" as const,
+          text: "The engine adds two numbers.",
+          card: `<script type="application/octet-stream" src="app-frame://binary/${binary}"></script>`,
+        },
+      ],
+    } as unknown as Parameters<NonNullable<ReturnType<typeof toolCallbacks>["onPrepareChange"]>>[0];
+    const asked: { channel: string; file?: string; bytes?: string }[] = [];
+    const asks: TaskAsks = {
+      task: TASK,
+      call: async (channel, fields) => {
+        const { id, extension, data } = fields as Record<string, string>;
+        asked.push(
+          channel === "inf:work:media"
+            ? { channel, file: `${id}.${extension}`, bytes: data ?? "" }
+            : { channel },
+        );
+        return { text: "kept" };
+      },
+      withDeadline: (_channel, run, toolSignal) => run(toolSignal ?? new AbortController().signal),
+      log: () => {},
+    };
+    const known = ["story-sections", "story-map-packing", "story-squash-text"];
+    const older = toolCallbacks(asks, folders, { tasks, homeChanges: () => known });
+    const shown = { story, card: { id: "merge-harbour" } } as Parameters<
+      NonNullable<ReturnType<typeof toolCallbacks>["onShowMergeCard"]>
+    >[0];
+    const refusal =
+      "Refused: the computer where your first mate lives runs an older Accel that cannot keep a story's code library or binary file. Nothing was sent; write the part's own code in its markup until it is updated.";
+    expect(await older.onPrepareChange?.(story)).toBe(refusal);
+    expect(await older.onShowMergeCard?.(shown)).toBe(refusal);
+    expect(asked).toEqual([]);
+
+    const current = toolCallbacks(asks, folders, {
+      tasks,
+      homeChanges: () => [...known, "card-libraries"],
+    });
+    const files = [
+      {
+        channel: "inf:work:media",
+        file: code,
+        bytes: Buffer.from(HARBOUR_LIBRARY).toString("base64"),
+      },
+      { channel: "inf:work:media", file: binary, bytes: ADDING_ENGINE.toString("base64") },
+    ];
+    await current.onPrepareChange?.(story);
+    expect(asked).toEqual([...files, { channel: "inf:work:prepare-change" }]);
+    asked.length = 0;
+    await current.onShowMergeCard?.(shown);
+    expect(asked).toEqual([...files, { channel: "inf:work:show-merge-card" }]);
   });
 
   // Issue #755: an older home must not silently publish a story or accept a reconciliation without its commit words.
@@ -231,6 +391,54 @@ describe("toolCallbacks", () => {
     });
     // It gets past the refusal: this computer holds no poster file to send, which is a different failure.
     await expect(newer.onCard?.(kept)).rejects.not.toThrow(/kept on this computer/);
+  });
+
+  // INF-16650's plan, part 1 (`agent-sql`): a computer that runs work asks
+  // the home for a query's rows over inf:work:sql, and an older home, which
+  // has no such request, answers that it cannot run queries yet.
+  it("asks a home that lists agent-sql for a query's rows, and refuses without asking an older one", async () => {
+    const tasks = new PlacedTasks(scratchDir("infinitary-tool-callbacks-"));
+    const folders = tasks.ensure(TASK);
+    const asked: { channel: string; fields: Record<string, unknown> }[] = [];
+    const rows = {
+      columns: ["project_key", "merged"],
+      rows: [{ project_key: "INF", merged: 41 }],
+      truncated: false,
+      elapsedMs: 9,
+    };
+    const asks: TaskAsks = {
+      task: TASK,
+      call: async (channel, fields) => {
+        asked.push({ channel, fields: fields as Record<string, unknown> });
+        return rows;
+      },
+      withDeadline: (_channel, run, toolSignal) => run(toolSignal ?? new AbortController().signal),
+      log: () => {},
+    };
+    const input = {
+      query:
+        "SELECT project_key, COUNT(*) AS merged FROM v_tasks_v1 WHERE closed_reason = 'merged' AND closed_at > ? GROUP BY project_key",
+      param: ["1797370000000"],
+    };
+    const older = toolCallbacks(asks, folders, {
+      tasks,
+      homeChanges: () => ["github-read-fields"],
+    });
+    expect(await older.onSql?.(input)).toEqual({
+      refused: "sql_invalid",
+      message:
+        "Refused: the computer where your first mate lives runs an older Accel that cannot run queries yet. Nothing was read.",
+    });
+    expect(asked).toEqual([]);
+
+    const newer = toolCallbacks(asks, folders, { tasks, homeChanges: () => ["agent-sql"] });
+    expect(await newer.onSql?.(input)).toEqual(rows);
+    expect(asked.map(({ channel }) => channel)).toEqual(["inf:work:sql"]);
+    const sent = workRequests["inf:work:sql"].request.parse([
+      { task: TASK, ...asked[0]?.fields },
+    ])[0];
+    expect(sent.input).toEqual(input);
+    expect(newer.tempDir).toBe(folders.temp);
   });
 
   // A reword sent to a home that cannot read it would be kept there as a

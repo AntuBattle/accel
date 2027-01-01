@@ -9,7 +9,14 @@ The row resets the computer whose window shows it, and on a computer that contro
 Pressing Reset turns the row into its question, as Secrets' Forget does: what it deletes, including kept working files and their size when there are any (`docs/task-retention.md`, "Keeping working files longer"), how many open tasks stop (`inf:app:reset-scope`), and that projects in the person's own folders keep every file and commit, with Purge task data named for clearing tasks only.
 Keep everything has focus, so Enter never resets; it changes nothing and gives focus back to Reset.
 The danger button, Reset Infinitary, asks the system's own confirmation of the person at this computer, the one Secrets uses: Touch ID or the account password on a Mac, Windows Hello, or the Linux system prompt.
-Cancelling it, or a confirmation that fails, changes nothing and gives focus back to Reset; where the system has none to ask, such as an isolated folder, the row's question alone confirms.
+Cancelling it,
+or a confirmation that fails,
+changes nothing and gives focus back to Reset;
+where the system has none to ask,
+such as an isolated folder,
+or a Windows PC without Windows Hello once an empty entry showed that its account has no password (`docs/secrets.md`,
+"Trusted approvals"),
+the row's question alone confirms.
 Once confirmed, the app quits and starts again.
 
 No agent can start a reset.
@@ -94,7 +101,7 @@ It never touches another task's remote or branch mark, so another run of the app
 
 ## At the next start
 
-`finishResetAtStart` (`src/main/reset/atStart.ts`) runs from the main entry before anything of the start opens the folder, the compile cache included, and before Electron is ready (`finishReset`, `src/core/reset/finish.ts`).
+`finishResetAtStart` (`src/main/reset/atStart.ts`) runs from the main entry before anything of the start opens the folder, and before Electron is ready (`finishReset`, `src/core/reset/finish.ts`).
 It takes the reset's own lock, `<folder>.reset-lock`, by the move lock's rules, so a second start meanwhile quits quietly.
 Then, by the mark's stage:
 
@@ -139,7 +146,13 @@ Nothing answers a waiting computer while no first mate runs on this computer.
 
 Only a run on the person's own folder of a flavor reaches any of these, each by this flavor's own names (`src/main/reset/outside.ts`):
 
-- **The password store**: every slot of the flavor's Secrets, its standby lock and, on a Mac, its approval key, removed through the same native custody that keeps them (`SecretCustody.remove`).
+- **The password store**:
+  every slot of the flavor's Secrets,
+  its standby lock (with the key a computer that runs work seals its code-host sign-ins with) and,
+  on a Mac,
+  its approval key,
+  removed through the same native custody that keeps them (`SecretCustody.remove`).
+  On Linux this includes the flavor’s TPM credential files outside the data folder, the pending selection and any keyring copy, even one superseded while the keyring was locked.
   Left there, Secrets beside the fresh folder would open as tampered ("Starting over", `docs/secrets.md`).
   A locked or unreachable store is left for the next start.
 - **Start entries**: the command's starter, let go for good; the start-at-boot entry, as `start-at-boot --off` removes it; the start-at-login item; and the background agent of work this computer runs for another home.
@@ -149,6 +162,13 @@ Only a run on the person's own folder of a flavor reaches any of these, each by 
 - **The app's own files**, cleared at the next start, once the old app no longer writes them: on a Mac its preferences, caches, the updater's downloads, its saved window state and the logs of its run and its work.
   Other systems keep these inside the data folder.
 - **The window's saved-data key**, cleared at the next start before the window opens: the key Chromium keeps in the password store to encrypt the window's cookies, on a Mac the keychain item `<name> Safe Storage` and on Linux the item of Chromium's own schema, each under the app's name.
+  GNOME Keyring loads a keyring that is locked at its start,
+  as after an automatic login,
+  without each item's schema,
+  so on Linux an item under the app's name in a locked keyring reads as the key still there,
+  never as gone,
+  and is left like any locked item (`removeSafeStorage`,
+  `src/main/host/linuxSecretCustody.ts`).
   Windows keeps it inside the data folder.
 
 Every flavor shares some of these: the window's saved-data key, phone keys and the agent skill.

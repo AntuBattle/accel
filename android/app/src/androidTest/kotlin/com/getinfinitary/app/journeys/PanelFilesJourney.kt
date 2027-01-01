@@ -46,7 +46,7 @@ class PanelFilesJourney : TalkJourney() {
         home("hold-card-action", body = """{"channel":"inf:plugins:kept-file","from":0}""")
         pressPage("Show later")
         home("card-action-held")
-        requireWords(By.res("panel-file-waiting"), "Waiting for your computer", "The strip waits for the computer", 20_000)
+        requireWords(By.res("panel-file-waiting"), "Waiting for Test Mac mini", "The strip waits for the computer", 20_000)
         requireThat(exists(By.res("panel-file-cancel")) && !exists(By.res("panel-file-line")), "The waiting strip has Cancel and names no file")
         picture("panel-file-waiting")
         tap(By.res("panel-file-cancel"))
@@ -133,8 +133,8 @@ class PanelFilesJourney : TalkJourney() {
             part = pageParts().firstOrNull { it.words == words && it.place.height() > 0 && inScreen(it.place) }
             part != null
         }
-        device.click(part!!.place.centerX(), part!!.place.centerY())
-        device.waitForIdle()
+        device.tapWhenStill(part!!.place.centerX(), part!!.place.centerY())
+        CardNodes.awaitSettled()
     }
 
     /** Another app's window shows the file, and the app's cache holds the copy under the file's name; answers the copy. */

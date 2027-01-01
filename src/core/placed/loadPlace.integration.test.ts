@@ -8,6 +8,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { AxiChannel, type TaskShell } from "../axi/channel";
+import { CREW_SLICE, taskSlice } from "../crewGroups";
 import { hostEnv } from "../hostEnv";
 import { forkChildProcess } from "../sql/forkChildProcess";
 import { LoadLine } from "./loadLine";
@@ -17,13 +18,14 @@ vi.setConfig({ testTimeout: 35_000 });
 // The captain's choice on the plan for heavy runs, "They run slower, behind your own programs",
 // and their ask for "a warning and not an automatic kill": on Linux a heavy run takes a systemd
 // scope of its own that weighs a fifth of another program and limits no memory, or nice 10
-// where no user systemd answers.
+// where no user systemd answers. A run asked for inside the crew slice, where the app puts
+// every task program, stays there, under the crew's memory ceiling.
 // Fixture: the real native wrapper, supervisor, task channel and line, with the recorded
 // ordinary-use Mac reading (loadLine.integration.test.ts) for capacity; this computer's real
 // systemd, or a stand-in answering what systemd-run prints where there is no user bus.
 // Failure: a run left in the caller's scope or at the caller's priority, one a memory limit or
-// a kernel kill elsewhere in it would end, arguments systemd rewrote, or a lost process group
-// or exit status.
+// a kernel kill elsewhere in it would end, arguments systemd rewrote, a lost process group
+// or exit status, or a run moved out from under the crew's ceiling.
 
 const reading: ResourceObservation = {
   epoch: "4f0c2a8e-6b1d-4c3e-9a57-2d8f1e0b7c64",
@@ -71,7 +73,14 @@ echo "group:$(ps -o pgid= -p $$ | tr -d ' ')"
 exit 7
 `;
 
-async function run(path?: string) {
+/** `path` leads the run's PATH; `scope` starts the wrapper in that scope, as the app starts a shell. */
+async function run({
+  path,
+  scope,
+}: {
+  path?: string;
+  scope?: { slice: string; unit: string };
+} = {}) {
   const dir = scratchDir("infinitary-load-place-");
   writeFileSync(join(dir, "payload.sh"), PAYLOAD);
   const line = new LoadLine({
@@ -90,9 +99,25 @@ async function run(path?: string) {
   stops.push(() => channel.close());
   const shell: TaskShell = channel.grant("heavy", { load: line.forTask("heavy") });
   const env = hostEnv(shell.env);
+  const launcher = join(bin, "accel-load-axi");
+  const words = ["run", "--processors", "2", "--memory-mib", "1024", "--"];
+  words.push("/bin/sh", "payload.sh", ...WORDS);
   const child = spawn(
-    join(bin, "accel-load-axi"),
-    ["run", "--processors", "2", "--memory-mib", "1024", "--", "/bin/sh", "payload.sh", ...WORDS],
+    scope ? "systemd-run" : launcher,
+    scope
+      ? [
+          "--user",
+          "--scope",
+          "--quiet",
+          "--collect",
+          "--expand-environment=no",
+          `--slice=${scope.slice}`,
+          `--unit=${scope.unit}`,
+          "--",
+          launcher,
+          ...words,
+        ]
+      : words,
     {
       cwd: dir,
       env: path ? { ...env, PATH: `${path}:${env.PATH}` } : env,
@@ -124,12 +149,13 @@ describe.skipIf(!linux)("where a heavy run works on Linux", () => {
   it.skipIf(!userSystemd)(
     "takes a scope of its own that weighs less, limits no memory and outlives a kernel kill",
     async () => {
-      const own = readFileSync("/proc/self/cgroup", "utf8").trim().replace("0::", "");
-      const ran = await run();
+      // Started from the app's slice, wherever these tests themselves run.
+      const unit = `infinitary-loadplace-app-${process.pid}`;
+      const ran = await run({ scope: { slice: "app.slice", unit } });
       expect(ran.code, ran.errors).toBe(7);
       expect(ran.said("word")).toEqual(WORDS);
       expect(ran.said("cgroup")[0]).toMatch(/\.scope$/);
-      expect(ran.said("cgroup")[0]).not.toBe(own);
+      expect(ran.said("cgroup")[0]).not.toContain(unit);
       expect(ran.said("weight")).toEqual(["20"]);
       expect(ran.said("memory")).toEqual(["max"]);
       expect(ran.said("oom")).toEqual(["continue"]);
@@ -141,6 +167,17 @@ describe.skipIf(!linux)("where a heavy run works on Linux", () => {
     },
   );
 
+  it.skipIf(!userSystemd)("stays in the crew slice it was asked from", async () => {
+    const unit = `infinitary-task-loadplace-${process.pid}`;
+    const ran = await run({ scope: { slice: taskSlice("loadplace"), unit } });
+    expect(ran.code, ran.errors).toBe(7);
+    expect(ran.said("word")).toEqual(WORDS);
+    expect(ran.said("cgroup")[0]).toContain(`/${CREW_SLICE}/`);
+    expect(ran.said("cgroup")[0]).toMatch(new RegExp(`/${unit}\\.scope$`));
+    expect(ran.said("group")).toEqual(ran.said("parent"));
+    expect(ran.errors).toMatch(/peak memory/);
+  });
+
   it("runs at nice 10 where no user systemd answers, and otherwise as before", async () => {
     const stand = scratchDir("infinitary-no-user-systemd-");
     mkdirSync(join(stand, "bin"));
@@ -150,7 +187,7 @@ describe.skipIf(!linux)("where a heavy run works on Linux", () => {
       "#!/bin/sh\necho 'Failed to connect to user scope bus via local transport: No such file or directory' >&2\nexit 1\n",
     );
     chmodSync(systemdRun, 0o755);
-    const ran = await run(join(stand, "bin"));
+    const ran = await run({ path: join(stand, "bin") });
     expect(ran.code, ran.errors).toBe(7);
     expect(ran.said("word")).toEqual(WORDS);
     expect(ran.said("nice")).toEqual([String(Math.min(getPriority() + 10, 19))]);

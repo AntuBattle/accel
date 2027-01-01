@@ -1,23 +1,4 @@
 ---
-source:
-  start:
-    "0dc910d2444e7f37"
-  "#start-a-round-on-a-schedule":
-    "007c29018e1e6e12"
-  "#the-crewmate-that-reads":
-    "9e770d9d9cdd5198"
-  "#let-plain-replies-go-without-your-click":
-    "9e666e907a14bfe9"
-  "#answer-offers-to-start-work-once":
-    "6d6e59e7a39a33ac"
-  "#what-still-waits-for-you":
-    "4bb662c9b91303be"
-  "#see-what-went-out":
-    "8c6b4bffce165db3"
-  "#stop-it":
-    "07deda20b6680a49"
-  "#next":
-    "889af31b9411279d"
 title: Una ronda de recepción
 description: Haz que tu tripulación lea las nuevas incidencias y solicitudes de incorporación de cambios de un proyecto según un horario, redacte las respuestas y publique las sencillas bajo una directriz con tus propias palabras.
 ---
@@ -51,12 +32,12 @@ Una respuesta puede salir sin tarjeta cuando dijiste, con tus propias palabras, 
    Por ejemplo: «Las tareas de envío de la ronda de recepción pueden publicar respuestas que sigan claramente nuestro método de recepción, y nada más; todo lo raro o ambiguo espera mi clic.»
 2. En tu método, pide a tu primer oficial que inicie una tarea propia para cada respuesta redactada, que la publique y no lea ninguna de las palabras de los desconocidos.
 3. Cuando una respuesta es claramente una que tu directriz cubre, el tripulante de esa tarea la publica una vez, sin tarjeta, nombrando tu directriz.
-   Una respuesta que le parezca rara, o que tu directriz no cubra, espera tu clic en una tarjeta.
+   Una respuesta que le parezca rara, o que tu directriz no cubra, espera tu clic en la tarjeta de aprobación de Infinitary.
 
 Infinitary solo comprueba que tu directriz sigue vigente: su redacción actual se te oyó a ti y no está retirada.
 Si una respuesta es una que tus palabras permiten lo juzga tu tripulante.
 Un sí que ya diste en una tarjeta para el mismo trabajo deja salir una respuesta de la misma manera.
-Si ya aprobaste antes el mismo tipo de respuesta, su tarjeta también puede ofrecer **Sí, y que sea permanente**.
+Si ya aprobaste antes el mismo tipo de respuesta, su tarjeta de aprobación también puede ofrecer **Sí, y que sea permanente**.
 Ese botón envía la respuesta y pide a tu primer oficial que guarde las palabras de debajo como una directriz del proyecto, para que las respuestas posteriores que cubran se envíen sin tarjeta.
 Consulta [Quién sigue una directriz](/es/knowledge/#who-follows-a-direction).
 

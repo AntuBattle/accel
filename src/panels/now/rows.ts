@@ -1,4 +1,5 @@
 import type {
+  PanelFoundTask,
   PanelProject,
   PanelSummaryPart,
   PanelTaskBoard,
@@ -24,14 +25,7 @@ import {
 } from "@infinitary/ui";
 import * as m from "./messages.generated";
 import type { NavGroup } from "./nav";
-import {
-  foundOnWords,
-  ROW_CATCHING_UP,
-  ROW_REACH_WORDS,
-  ROW_START_LABEL,
-  ROW_TRY_AGAIN_LABEL,
-  ROW_WORDS,
-} from "./words";
+import { foundOnWords, ROW_CATCHING_UP, ROW_REACH_WORDS, ROW_WORDS } from "./words";
 
 /**
  * What the Tasks panel lists, and how each row reads (task-system design
@@ -48,7 +42,7 @@ export { NOW_GROUPS, type NowGroup };
  * board does not list, found only by typed words. `pinned` is the panel's
  * own group at its top (INF-3127): every task the captain pinned, whatever
  * its state, with its parts under it. Neither is a board group, so the
- * shared rule the board and the phone read (`nowGroupOf`) keeps its six.
+ * shared rule the board and the phone read (`nowGroupOf`) keeps its five.
  */
 export type PanelGroup = "pinned" | NowGroup | "earlier";
 
@@ -60,9 +54,6 @@ export const PANEL_GROUP_LABELS: Readonly<Record<PanelGroup, string>> = {
   },
   get waiting() {
     return NOW_GROUP_TITLES.waiting;
-  },
-  get waitingOnWork() {
-    return NOW_GROUP_TITLES.waitingOnWork;
   },
   get working() {
     return NOW_GROUP_TITLES.working;
@@ -84,7 +75,6 @@ export const PANEL_GROUP_LABELS: Readonly<Record<PanelGroup, string>> = {
 export const OPEN_BY_DEFAULT: ReadonlySet<PanelGroup> = new Set([
   "pinned",
   "waiting",
-  "waitingOnWork",
   "working",
   "queued",
   "earlier",
@@ -94,7 +84,8 @@ export const OPEN_BY_DEFAULT: ReadonlySet<PanelGroup> = new Set([
 export const MAX_DEPTH = 3;
 
 export type NowRow = {
-  task: PanelTaskRow;
+  /** Under `earlier`, with where the typed words matched it. */
+  task: PanelFoundTask;
   group: PanelGroup;
   depth: number;
   /** Where a row in Pinned would list otherwise (INF-3127): its Start and wait line follow it. */
@@ -126,6 +117,22 @@ function startMarks(task: PanelTaskRow): StartMarks {
 /** Whether the task's last start failed (Could not start), so it waits in Backlog for Try again. */
 export function startFailed(task: PanelTaskRow): boolean {
   return startMarks(task).startNotice != null;
+}
+
+/**
+ * The dated wait line under a row: under a Queued row, a pinned one that would
+ * list there, and any row whose start failed, so a Backlog row says why too.
+ * The phones' fixture reads it, so both phone apps draw the same rows.
+ */
+export function rowWaitLine(
+  task: PanelTaskRow,
+  group: PanelGroup,
+  home: NowGroup | null | undefined,
+): string | undefined {
+  if (task.status !== "open" || !task.queueWait) return undefined;
+  return group === "queued" || home === "queued" || startFailed(task)
+    ? task.queueWait.line
+    : undefined;
 }
 
 /**
@@ -203,7 +210,7 @@ export function rowStartOf(task: PanelTaskRow): RowStart | null {
   const allowance = task.moves?.["start-task"];
   if (!allowance) return null;
   return {
-    label: startMarks(task).startNotice ? ROW_TRY_AGAIN_LABEL : ROW_START_LABEL,
+    label: startMarks(task).startNotice ? m.nowPanelRowTryAgain() : m.nowPanelRowStart(),
     reason: allowance.ok ? null : allowance.text,
   };
 }
@@ -291,12 +298,15 @@ export function carriesTag(task: PanelTaskRow, tag: TagFilter | undefined): bool
   return (task.tags ?? []).some((carried) => carried.id === tag);
 }
 
+/** Whether every word Find holds is in a task's key, title or short name, in any order; no words match every task. */
+export function wordsMatch(task: PanelTaskRow, query: string): boolean {
+  const words = searchWords(query);
+  return words.length === 0 || matchesEveryWord(words, [task.key, task.title, task.shortTitle]);
+}
+
 function matches(task: PanelTaskRow, filter: NowFilter): boolean {
   if (filter.projectId && task.projectId !== filter.projectId) return false;
-  if (!carriesTag(task, filter.tag)) return false;
-  const words = searchWords(filter.query);
-  if (words.length === 0) return true;
-  return matchesEveryWord(words, [task.key, task.title, task.goal]);
+  return carriesTag(task, filter.tag) && wordsMatch(task, filter.query);
 }
 
 export function isPinned(task: PanelTaskRow): boolean {
@@ -483,10 +493,11 @@ function pinnedRowsOf(
 /**
  * The `earlier` rows for typed words: what the app found (closed beyond the
  * board's window, or dropped), minus any row the panel already lists,
- * narrowed by the project chip, newest closed first. Nothing without words.
+ * narrowed by the project chip, in the search's own order, best first.
+ * Nothing without words.
  */
 export function earlierRowsOf(
-  found: readonly PanelTaskRow[],
+  found: readonly PanelFoundTask[],
   listed: ReadonlyMap<PanelGroup, NowRow[]>,
   filter: NowFilter,
 ): NowRow[] {
@@ -499,7 +510,6 @@ export function earlierRowsOf(
         (!filter.projectId || task.projectId === filter.projectId) &&
         carriesTag(task, filter.tag),
     )
-    .sort((a, b) => (b.closedAt ?? 0) - (a.closedAt ?? 0))
     .map((task) => ({ task, group: "earlier" as const, depth: 0 }));
 }
 
@@ -675,18 +685,11 @@ export type TagGroup = GatheredGroup<TagGroupKey>;
 export type PriorityGroup = GatheredGroup<PriorityGroupKey>;
 
 /** The status groups a gathered group takes its rows from, in the order it lists them. */
-const GATHERED_SOURCES: readonly NowGroup[] = [
-  "waiting",
-  "waitingOnWork",
-  "working",
-  "queued",
-  "backlog",
-];
+const GATHERED_SOURCES: readonly NowGroup[] = ["waiting", "working", "queued", "backlog"];
 
 /**
- * Every task waiting on you, waiting on other work, working, queued or in the
- * backlog, once, flat, nearest first - waiting on you, waiting on other work,
- * working, queued, then backlog, each in its
+ * Every task waiting on you, working, queued or in the backlog, once, flat,
+ * nearest first - waiting on you, working, queued, then backlog, each in its
  * status group's own order - each row keeping the group it would list in by
  * status, so it reads as it does there. Pinned and Done keep their rows, so
  * a pinned task lists there alone.

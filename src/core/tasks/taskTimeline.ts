@@ -1,12 +1,22 @@
 import { shownLineText } from "@shared/attachments";
-import { noteTexts } from "@shared/cardNotes";
+import { DECLINE_ACTION_ID } from "@shared/cardLeave";
 import type { CardMessage, CardObservation, CardObservationKind } from "@shared/cards";
 import { cardWords } from "@shared/cardWords";
-import { reportSummary } from "@shared/feed";
 import { inLanguage } from "@shared/i18n/current";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
-import { pastEndingWords } from "@shared/pastCard";
-import { cutText } from "@shared/textCut";
+import {
+  cardTextSaid,
+  englishOf,
+  type ReaderLine,
+  type Said,
+  type SaidPart,
+  said,
+  saidLine,
+  saidPart,
+  saidPartSchema,
+  verbatim,
+} from "@shared/i18n/said";
+import { pastEndingSaid } from "@shared/pastCard";
 import {
   TIMELINE_SCHEMA_VERSION,
   type TimelineContentKind,
@@ -17,11 +27,16 @@ import {
 } from "@shared/timeline";
 import {
   TIMELINE_BRIEF_REVISED,
+  TIMELINE_BRIEF_REVISED_SAID,
   timelineActorWords,
-  timelineConversationWords,
+  timelineConversationSaid,
+  timelineSummaryLine,
 } from "@shared/timelineWords";
+import { withoutReaderMarks, withoutReaderMarksIn } from "../orchestrator/readerData";
+import { type ReplyUnder, replyUnder, type TypedUnder } from "../orchestrator/readerReplies";
 import type { CardStore } from "../storage/cardStore";
 import {
+  type ConcernedTaskEvent,
   type TaskEvent,
   type TaskEventKind,
   timelineEventIdentity,
@@ -29,6 +44,7 @@ import {
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskSessionObservationRecord } from "../storage/taskSessionStore";
 import type { SavedSpecification } from "../storage/taskSpecificationStore";
+import { atOnce, type Parts } from "../turnParts";
 import type { SourcedAction } from "./crewActions";
 import {
   activityPlaceOf,
@@ -39,6 +55,7 @@ import {
 import { type ReportEntry, reportEntryOf } from "./reportEntry";
 import { savedSaid } from "./taskFeed";
 import type { TaskService } from "./taskService";
+import { threadLineSummary } from "./threadLineSummary";
 
 /**
  * The one reader of a task's durable entries (INF-1296 piece 1,
@@ -104,9 +121,6 @@ export const OBSERVATION_CONTENT: Record<CardObservationKind, TimelineContentKin
 /** Observations a view may fold: where a card stood on the stage, and that it was seen. */
 const QUIET_OBSERVATIONS: ReadonlySet<CardObservationKind> = new Set(["availability", "seen"]);
 
-/** The longest a summary reads; a longer first line ends in an ellipsis. */
-const SUMMARY_CHARS = 200;
-
 /** How many tasks' card words the reader keeps at once, the least recently read let go first. */
 const WORDS_TASKS_MAX = 16;
 
@@ -155,19 +169,46 @@ export type TimelineExpansion =
   | { id: string; status: "available"; record: TimelineRecord }
   | { id: string; status: "unavailable"; reason: "gone" | "unknown" };
 
+/** A task's own events and those of other tasks concerning it, as one read of the record took them. */
+export type TaskEventsRead = {
+  own: readonly TaskEvent[];
+  concerning: readonly ConcernedTaskEvent[];
+};
+
 export type TaskTimelineOptions = {
   tasks: TaskService;
   modelLabel?: (model: string) => string | undefined;
   /** The card evidence and threads; without it the timeline holds the task's events and actions. */
   cards?: Pick<
     CardStore,
-    "observationsForTask" | "observationById" | "messagesForTask" | "messageById"
+    | "observationsForTaskParts"
+    | "observationsMark"
+    | "observationById"
+    | "messagesForTask"
+    | "messageById"
+    | "get"
   >;
   /** What the task's crewmate did, from its kept sessions (`CrewActions.sourced`). */
   actions?: (task: TaskRecord) => readonly SourcedAction[];
+  /** Reads those sessions as far as they go, a piece per part, so `actions` finds little left (`CrewActions.ahead`). */
+  actionsAhead?: (task: TaskRecord) => Parts<void>;
 };
 
+/** An entry with the exact record it names; null when its owner no longer holds it. */
+export type TimelineSourceRead = { entry: TimelineEntry; record: TimelineRecord | null };
+
 type SortKey = { dated: boolean; at: number; rank: number; order: (number | string)[] };
+/** A producer chooses a fact or explicit verbatim words even where older homes omit the fact. */
+type ProducedReading = Omit<TimelineReading, "actorLabel"> & {
+  summarySaid: Said | undefined;
+  textParts: (string | Said)[] | undefined;
+};
+
+type ModelLine = { english: string };
+function modelLine(fact: Said): ModelLine {
+  return { english: englishOf(fact) };
+}
+
 type Placed = { entry: TimelineEntry; key: SortKey };
 
 const SOURCE_RANK: Record<TimelineSource, number> = {
@@ -191,65 +232,129 @@ export class TaskTimeline {
 
   /** The task's whole timeline, in order. */
   entries(taskId: string): TimelineEntry[] {
-    return this.collect(taskId).placed.map((item) => item.entry);
+    return atOnce(this.collect(taskId)).placed.map((item) => item.entry);
   }
 
-  /** Plain readings and exact retained details shared with Activity; no current-row substitution. */
-  history(taskId: string): TimelineReading[] {
-    const { placed, records, activityGroups } = this.collect(taskId, undefined, true);
+  /**
+   * Plain readings and exact retained details shared with Activity; no current-row substitution.
+   * `evidence` is the task's card observations, and `events` its own events
+   * and those concerning it, when the caller already read them.
+   */
+  history(
+    taskId: string,
+    evidence?: readonly CardObservation[],
+    events?: TaskEventsRead,
+  ): TimelineReading[] {
+    return atOnce(this.historyParts(taskId, evidence, events));
+  }
+
+  /** The same history, resting between its readings: an offer's words are read from a whole card body. */
+  *historyParts(
+    taskId: string,
+    evidence?: readonly CardObservation[],
+    events?: TaskEventsRead,
+  ): Parts<TimelineReading[]> {
+    const { placed, records, activityGroups, offers, conversationSaid, lineSaid } =
+      yield* this.collect(taskId, undefined, true, shownEvent, evidence, events);
+    yield;
     const wordsOf = this.offerWords(taskId);
-    return placed
-      .map(({ entry }) => ({ entry, record: records.get(entry.id) ?? null }))
-      .map(({ entry, record }) => {
-        if (!record) return { entry, text: null };
-        switch (record.source) {
-          case "task-event":
-            return {
-              entry,
-              ...(record.specification
-                ? {
-                    text: TIMELINE_BRIEF_REVISED,
-                    details: `${record.event.text}\n\n${JSON.stringify(record.specification, null, 2)}`,
-                  }
-                : { text: record.brief ?? this.options.tasks.capture.eventReceipt(record.event) }),
-            };
-          case "card-message":
-            return { entry, text: shownLineText(record.message) };
-          case "session-action":
-            return { entry, text: record.action.text };
-          case "session-observation": {
-            const observed = record.observation;
-            return {
-              entry,
-              text: entry.summary,
-              details: [
-                `Conversation: ${observed.conversation}`,
-                `Model: ${observed.model ?? "Unknown"}`,
-                `Computer: ${observed.computer ?? "Unknown"}`,
-                `Recorded reason: ${observed.began}`,
-              ].join("\n"),
-            };
-          }
-          case "card-observation": {
-            const observation = record.observation;
-            return {
-              entry,
-              text: observationText(observation, entry.summary, wordsOf),
-              ...(observation.kind === "action" && observation.payload.frameValue !== undefined
-                ? { details: observation.payload.frameValue }
-                : {}),
-            };
-          }
+    const readingOf = (entry: TimelineEntry): ProducedReading => {
+      const record = records.get(entry.id);
+      if (!record) return { entry, text: null, summarySaid: undefined, textParts: undefined };
+      switch (record.source) {
+        case "task-event": {
+          const saved = savedSaid(record.event.data?.said);
+          const fact = lineSaid.get(record.event.id);
+          const receipt = record.brief ?? this.options.tasks.capture.eventReceipt(record.event);
+          return {
+            entry,
+            ...(record.specification
+              ? {
+                  summarySaid: TIMELINE_BRIEF_REVISED_SAID,
+                  text: TIMELINE_BRIEF_REVISED,
+                  textSaid: TIMELINE_BRIEF_REVISED_SAID,
+                  textParts: [TIMELINE_BRIEF_REVISED_SAID],
+                  details: `${record.event.text}\n\n${JSON.stringify(record.specification, null, 2)}`,
+                }
+              : {
+                  summarySaid: fact,
+                  textParts: saved && record.event.kind === "note" ? [saved] : undefined,
+                  ...(readsWhole(record.event) && fact ? { wholeSummary: true as const } : {}),
+                  ...(saved && record.event.kind === "note" ? { textSaid: saved } : {}),
+                  text: receipt,
+                }),
+          };
         }
-        return { entry, text: null };
-      })
-      .map((reading) => ({
-        ...reading,
-        actorLabel: timelineActorWords(reading.entry.actor),
-        ...(activityGroups.has(reading.entry.id)
-          ? { activityRowId: activityGroups.get(reading.entry.id) }
-          : {}),
-      }));
+        case "card-message": {
+          const said = record.message.said;
+          return {
+            entry,
+            summarySaid: said,
+            textParts: said ? [said] : undefined,
+            ...(said ? { textSaid: said } : {}),
+            text: shownLineText(record.message),
+          };
+        }
+        case "session-action":
+          return {
+            entry,
+            text: record.action.text,
+            summarySaid: undefined,
+            textParts: undefined,
+          };
+        case "session-observation": {
+          const observed = record.observation;
+          const fact = conversationSaid.get(entry.id);
+          return {
+            entry,
+            summarySaid: fact,
+            textSaid: fact,
+            textParts: fact ? [fact] : undefined,
+            text: entry.summary,
+            details: [
+              `Conversation: ${observed.conversation}`,
+              `Model: ${observed.model ?? "Unknown"}`,
+              `Computer: ${observed.computer ?? "Unknown"}`,
+              `Recorded reason: ${observed.began}`,
+            ].join("\n"),
+          };
+        }
+        case "card-observation": {
+          const observation = record.observation;
+          const offer = observation.offerId ? offers.get(observation.offerId) : undefined;
+          const summary = observationSummarySaid(observation, offer, asSaid);
+          const said = observationSaid(observation, summary);
+          const choices = observation.kind === "offer" ? offerChoices(observation) : [];
+          const parts = observationParts(observation, summary, wordsOf, said, choices);
+          return {
+            entry,
+            summarySaid: summary,
+            text:
+              parts?.map((part) => (typeof part === "string" ? part : englishOf(part))).join("") ??
+              null,
+            textParts: parts && (said || choices.some((choice) => choice.said)) ? parts : undefined,
+            ...(said ? { textSaid: said } : {}),
+            ...(choices.some((choice) => choice.said)
+              ? { choicesSaid: choices.map((choice) => choice.said ?? null) }
+              : {}),
+            ...(observation.kind === "action" && observation.payload.frameValue !== undefined
+              ? { details: observation.payload.frameValue }
+              : {}),
+          };
+        }
+      }
+      return record satisfies never;
+    };
+    const readings: TimelineReading[] = [];
+    for (const { entry } of placed) {
+      readings.push({
+        ...readingOf(entry),
+        actorLabel: inLanguage(SOURCE_LANGUAGE, () => timelineActorWords(entry.actor)),
+        ...(activityGroups.has(entry.id) ? { activityRowId: activityGroups.get(entry.id) } : {}),
+      });
+      yield;
+    }
+    return readings;
   }
 
   /**
@@ -273,9 +378,40 @@ export class TaskTimeline {
   }
 
   /** Each normalized entry with its owner's exact typed payload, for agent history reads. */
-  sources(taskId: string): { entry: TimelineEntry; record: TimelineRecord | null }[] {
-    const { placed, records } = this.collect(taskId, undefined, true);
+  sources(taskId: string): TimelineSourceRead[] {
+    return atOnce(this.sourceParts(taskId));
+  }
+
+  /** The same sources, resting between their parts; read them as of one `moment`. */
+  *sourceParts(taskId: string): Parts<TimelineSourceRead[]> {
+    const { placed, records } = yield* this.collect(taskId, undefined, true);
     return placed.map(({ entry }) => ({ entry, record: records.get(entry.id) ?? null }));
+  }
+
+  /** Reads the crewmate's kept sessions ahead of a timeline, whose longest part they are. */
+  *ahead(taskId: string): Parts<void> {
+    const task = this.options.tasks.get(taskId);
+    if (task && this.options.actionsAhead) yield* this.options.actionsAhead(task);
+  }
+
+  /**
+   * A mark that moves with every change to what a task's timeline is read
+   * from, for a read that rests between its parts (`atOneMoment`). A kept
+   * session has none here: a read takes what it holds in one part.
+   */
+  moment(taskId: string): string {
+    const { tasks, cards } = this.options;
+    return `${tasks.boardSeq()}/${cards?.observationsMark(taskId) ?? ""}`;
+  }
+
+  /**
+   * The card a captain's reply was typed under and the reply's line in its
+   * thread (`AskRecord.typedUnder`), each as the record keeps it; either is
+   * absent when this timeline holds no cards or the record no longer does.
+   */
+  replyUnder(typed: TypedUnder): ReplyUnder {
+    const cards = this.options.cards;
+    return cards ? replyUnder(cards, typed) : {};
   }
 
   /**
@@ -285,7 +421,7 @@ export class TaskTimeline {
    */
   read(taskId: string, options: { limit?: number; cursor?: string } = {}): TimelinePage {
     const from = options.cursor ? parseCursor(options.cursor) : undefined;
-    const { placed, cut } = this.collect(taskId, from?.cut);
+    const { placed, cut } = atOnce(this.collect(taskId, from?.cut));
     const after = from?.after;
     const rest = after ? placed.filter((item) => compareKeys(item.key, after) > 0) : placed;
     const limit = options.limit ?? rest.length;
@@ -360,23 +496,48 @@ export class TaskTimeline {
     }
   }
 
-  /** Every entry up to `cut` (or up to now, which becomes the cut), aliases folded, in order. */
-  private collect(
+  /**
+   * Every entry up to `cut` (or up to now, which becomes the cut), aliases
+   * folded, in order. `shown` rewrites each task event before its summary
+   * is cut to one line, so a summary keeps the words a reader's marks and
+   * reminders would push past its first line. `evidence` and `events`, the
+   * task's whole card evidence and events a caller already read, stand for
+   * reading them, so only a read with no cut passes them.
+   */
+  private *collect(
     taskId: string,
     cut?: TimelineCut,
     includeRecords = false,
-  ): {
+    shown: <T extends TaskEvent>(event: T) => T = (event) => event,
+    evidence?: readonly CardObservation[],
+    events?: TaskEventsRead,
+  ): Parts<{
     placed: Placed[];
     cut: TimelineCut;
     records: Map<string, TimelineRecord>;
     activityGroups: Map<string, number>;
-  } {
+    /** The task's offers up to the cut, by observation id. */
+    offers: Map<string, OfferObservation>;
+    /** Each conversation observation's summary as a fact, by entry id. */
+    conversationSaid: Map<string, Said>;
+    /** Each Activity line's fact (`condenseActivity`), by its event's id. */
+    lineSaid: Map<number, Said>;
+  }> {
     const { tasks, cards } = this.options;
     const upTo = (id: number, bound: number | undefined) => bound === undefined || id <= bound;
-    const own = tasks.timeline(taskId).filter((event) => upTo(event.id, cut?.event));
-    const concerned = tasks.concerning(taskId).filter((event) => upTo(event.id, cut?.event));
-    const observations = cards?.observationsForTask(taskId, cut?.observation) ?? [];
+    const own = (events?.own ?? (yield* tasks.timelineParts(taskId)))
+      .filter((event) => upTo(event.id, cut?.event))
+      .map(shown);
+    const concerned = (events?.concerning ?? tasks.concerning(taskId))
+      .filter((event) => upTo(event.id, cut?.event))
+      .map(shown);
+    yield;
+    const observations = cards
+      ? (evidence ?? (yield* cards.observationsForTaskParts(taskId, cut?.observation)))
+      : [];
+    yield;
     const messages = cards?.messagesForTask(taskId, cut?.message) ?? [];
+    yield;
     const observedSessions = tasks.archive
       .sessionObservations(taskId)
       .filter((observed) => !cut || observed.seq <= (cut.sessions ?? 0));
@@ -404,35 +565,38 @@ export class TaskTimeline {
       const row = rowOf(id);
       return row ? row.key || row.id : undefined;
     };
-    const others = concerned.flatMap((event): ConcernedEventView[] => {
+    const others: ConcernedEventView[] = [];
+    for (const event of concerned) {
+      // Each may name a task no read has taken yet, whose rows the disk still holds.
+      yield;
       const from = rowOf(event.taskId);
-      if (!from) return [];
+      if (!from) continue;
       const change =
         from.delivery?.changeLabel ??
         (from.delivery?.prNumber ? `#${from.delivery.prNumber}` : undefined);
       const { via, ...facts } = event;
-      return [
-        {
-          ...facts,
-          from: {
-            id: from.id,
-            key: from.key || from.id,
-            ...(change ? { change } : {}),
-            ...(from.delivery?.prUrl ? { changeUrl: from.delivery.prUrl } : {}),
-          },
-          ...(via ? { via: keyOf(via) } : {}),
+      others.push({
+        ...facts,
+        from: {
+          id: from.id,
+          key: from.key || from.id,
+          ...(change ? { change } : {}),
+          ...(from.delivery?.prUrl ? { changeUrl: from.delivery.prUrl } : {}),
         },
-      ];
-    });
+        ...(via ? { via: keyOf(via) } : {}),
+      });
+    }
     // The same typed wording owner as the compatible condensed read. An
     // unreferenced older card title stays unknown, never today's title.
     const summaries = new Map<number, string>();
+    const lineSaid = new Map<number, Said>();
     const labels = new Map<string, string>();
     const label = (model: string) => {
       if (!labels.has(model))
         labels.set(model, this.options.modelLabel?.(model) ?? model.slice(model.indexOf("/") + 1));
       return labels.get(model)!;
     };
+    yield;
     const activityGroups = new Map<string, number>();
     const actionIds = new Map(actions.map((action) => [action, actionId(action)]));
     for (const row of condenseActivity(
@@ -448,9 +612,12 @@ export class TaskTimeline {
         const id = actionIds.get(action as SourcedAction);
         if (id) activityGroups.set(id, row.id);
       }
-      summaries.set(row.id, row.text);
-      for (const folded of row.folded ?? []) summaries.set(folded.id, folded.text);
+      for (const line of [row, ...(row.folded ?? [])]) {
+        summaries.set(line.id, line.text);
+        if (line.said) lineSaid.set(line.id, line.said);
+      }
     }
+    yield;
     const placed = new Map<string, Placed>();
     const eventSummary = (event: TaskEvent) =>
       tasks.archive.specificationFor(event) ? TIMELINE_BRIEF_REVISED : summaries.get(event.id);
@@ -461,9 +628,10 @@ export class TaskTimeline {
       item.entry.links.push({ rel: "concern", taskId: event.taskId, relation: event.relation });
       placed.set(eventId(event), item);
     }
-    const titles = new Map<string, string>();
+    yield;
+    const offers = new Map<string, OfferObservation>();
     for (const observation of observations) {
-      if (observation.kind === "offer") titles.set(observation.id, observation.payload.title);
+      if (observation.kind === "offer") offers.set(observation.id, observation);
     }
     const byInteraction = new Map<string, string>();
     for (const observation of observations) {
@@ -486,7 +654,7 @@ export class TaskTimeline {
       }
       placed.set(
         observationId(observation.id),
-        observationEntry(taskId, observation, titles, byInteraction),
+        observationEntry(taskId, observation, offers, byInteraction),
       );
     }
     // A task event that names the card evidence's record of the same choice
@@ -508,14 +676,18 @@ export class TaskTimeline {
       const id = actionId(action);
       placed.set(id, actionEntry(taskId, id, action));
     }
+    yield;
     const observedConversations = new Set<string>();
+    const conversationSaid = new Map<string, Said>();
     for (const observed of observedSessions) {
-      const summary = timelineConversationWords(
+      const fact = timelineConversationSaid(
         observed.began,
         observedConversations.has(observed.conversation),
       );
+      const summary = englishOf(fact);
       observedConversations.add(observed.conversation);
       const id = `session-observation:${observed.id}`;
+      conversationSaid.set(id, fact);
       placed.set(id, {
         entry: entry({
           id,
@@ -542,10 +714,13 @@ export class TaskTimeline {
         },
       });
     }
+    yield;
     const records = new Map<string, TimelineRecord>();
     if (includeRecords)
-      for (const event of [...own, ...concerned])
+      for (const event of [...own, ...concerned]) {
         records.set(eventId(event), eventRecord(tasks, event));
+        yield;
+      }
     if (includeRecords)
       for (const observation of observations)
         records.set(observationId(observation.id), { source: "card-observation", observation });
@@ -564,11 +739,15 @@ export class TaskTimeline {
           source: "session-observation",
           observation: observed,
         });
+    yield;
     return {
       placed: [...placed.values()].sort((a, b) => compareKeys(a.key, b.key)),
       cut: taken,
       records,
       activityGroups,
+      offers,
+      conversationSaid,
+      lineSaid,
     };
   }
 }
@@ -604,6 +783,21 @@ function eventRecord(tasks: TaskService, event: TaskEvent): TimelineRecord {
   };
 }
 
+/**
+ * A note its writer saved as a fact whose text is one line, however long,
+ * so its summary is that whole line. Any other line saved as a fact, such as
+ * a note quoting a crewmate's several lines or a failure naming a long error,
+ * keeps the one-line summary every reading has, worded from its fact, and its
+ * whole text below it, as a note saved as words reads.
+ */
+function readsWhole(event: TaskEvent): boolean {
+  return (
+    event.kind === "note" &&
+    savedSaid(event.data?.said) !== undefined &&
+    !event.text.trim().includes("\n")
+  );
+}
+
 function eventEntry(taskId: string, event: TaskEvent, words?: string): Placed {
   const summary =
     words ??
@@ -614,8 +808,8 @@ function eventEntry(taskId: string, event: TaskEvent, words?: string): Placed {
       taskId,
       at: event.at,
       actor: { kind: event.actor },
-      // A note saved as a fact reads whole, so the window can word it in its own language.
-      summary: savedSaid(event.data?.said) ? summary.trim() : oneLine(summary),
+      // A one-line note saved as a fact reads whole, so the window can word it in its own language.
+      summary: readsWhole(event) ? summary.trim() : timelineSummaryLine(summary),
       content: {
         kind: EVENT_CONTENT[event.kind],
         version: 1,
@@ -630,7 +824,7 @@ function eventEntry(taskId: string, event: TaskEvent, words?: string): Placed {
 function observationEntry(
   taskId: string,
   observation: CardObservation,
-  titles: ReadonlyMap<string, string>,
+  offers: ReadonlyMap<string, OfferObservation>,
   byInteraction: ReadonlyMap<string, string>,
 ): Placed {
   const links: TimelineLink[] = [];
@@ -643,14 +837,14 @@ function observationEntry(
     const cause = byInteraction.get(observation.payload.interactionId);
     if (cause) links.push({ rel: "cause", to: cause });
   }
-  const title = (offer && titles.get(offer)) ?? undefined;
+  const said = observationSummarySaid(observation, offer ? offers.get(offer) : undefined, asSaved);
   return {
     entry: entry({
       id: observationId(observation.id),
       taskId,
       at: observation.recordedAt,
       actor: { kind: observation.actor },
-      summary: oneLine(observationSummary(observation, title)),
+      summary: timelineSummaryLine(modelLine(said).english),
       content: {
         kind: OBSERVATION_CONTENT[observation.kind],
         version: 1,
@@ -678,22 +872,93 @@ function observationEntry(
 
 type OfferObservation = Extract<CardObservation, { kind: "offer" }>;
 
-/** Saved words for the window; agent reads retain the whole typed record. */
-function observationText(
-  observation: CardObservation,
-  summary: string,
-  wordsOf: (observation: OfferObservation) => string,
-): string | null {
+function exitSaid(observation: Extract<CardObservation, { kind: "exit" }>): Said {
+  const { reason, quietMerge } = observation.payload;
+  return pastEndingSaid({
+    how: reason,
+    at: observation.recordedAt,
+    ...(quietMerge ? { quietMerge } : {}),
+  });
+}
+
+/**
+ * The fact an observation's plain reading opens with, which a window words in
+ * its own language: an offer's title where its body saved it from one, how a
+ * card that left the stage ended, as its past card's line says it, and
+ * otherwise its summary (`summary`, as the window words it).
+ */
+function observationSaid(observation: CardObservation, summary: Said): Said | undefined {
   switch (observation.kind) {
     case "offer": {
-      const choices = observation.payload.actions.map(
-        (action) => `${action.label ?? action.id}${action.default ? " (recommended)" : ""}`,
-      );
-      return [
-        observation.payload.title,
+      const title = cardTextSaid(observation.payload.title, observation.payload.body);
+      return title && englishOf(title) ? title : undefined;
+    }
+    case "exit":
+      return exitSaid(observation);
+    case "message_ref":
+      return undefined;
+    case "action":
+    case "effect_receipt":
+    case "availability":
+    case "seen":
+      return summary;
+  }
+}
+
+/** How a card's title or a button's label fills a summary's blank: as saved, or as a fact. */
+type CardText = (text: string, offer: OfferObservation | undefined) => string | SaidPart;
+
+/** The words as the card saved them, which agents' timeline reads give. */
+const asSaved: CardText = (text) => text;
+
+/**
+ * The fact the card's body saved the words from (`cardWordsMark`), so a
+ * window words a title or label the app wrote in its own language; the words
+ * as saved where the body saved none, or one with blanks of its own.
+ */
+const asSaid: CardText = (text, offer) => {
+  const fact = offer ? cardTextSaid(text, offer.payload.body) : undefined;
+  const part = fact && saidPartSchema.safeParse(fact);
+  return part?.success && englishOf(part.data) ? part.data : text;
+};
+
+/**
+ * An offer's choices as its plain reading lists them, last: each label as
+ * the card saved it, the default marked recommended, and the fact a window
+ * words the line from - the app's own Decline, a label the app wrote
+ * (`asSaid`), the mark around either or around the author's label - or verbatim
+ * where the line is the author's words alone. Older offers identify the app's Decline by id.
+ */
+function offerChoices(observation: OfferObservation): ReaderLine[] {
+  return observation.payload.actions.map((action) => {
+    const label =
+      action.labelSaid && englishOf(action.labelSaid)
+        ? action.labelSaid
+        : action.id === DECLINE_ACTION_ID
+          ? saidPart("cardDecline")
+          : asSaid(action.label ?? action.id, observation);
+    if (action.default) return saidLine(said("timelineCardChoiceRecommended", { label }));
+    return typeof label === "string" ? verbatim(label) : saidLine(label);
+  });
+}
+
+function observationParts(
+  observation: CardObservation,
+  summary: Said,
+  wordsOf: (observation: OfferObservation) => string,
+  opening: Said | undefined,
+  choices: ReaderLine[],
+): (string | Said)[] | null {
+  switch (observation.kind) {
+    case "offer": {
+      const parts: (string | Said)[] = [
+        opening ?? observation.payload.title,
+        "\n\n",
         wordsOf(observation),
-        ...(choices.length ? [choices.join("\n")] : []),
-      ].join("\n\n");
+      ];
+      for (const [index, choice] of choices.entries())
+        parts.push(index ? "\n" : "\n\n", choice.said ?? choice.text);
+      return parts;
     }
     case "action": {
       const answers = (observation.payload.answers ?? []).map((answer) => {
@@ -703,59 +968,97 @@ function observationText(
         const values = (answer.labels ?? answer.values).join(", ");
         return `${prompt}: ${values}${answer.written ? `\n${answer.written}` : ""}`;
       });
-      return [summary, ...answers].join("\n\n");
+      return [summary, ...answers.map((answer) => `\n\n${answer}`)];
     }
     case "exit":
-      return [
-        inLanguage(SOURCE_LANGUAGE, () =>
-          pastEndingWords({ how: observation.payload.reason, at: observation.recordedAt }),
-        ),
-        observation.payload.note,
-      ]
-        .filter(Boolean)
-        .join("\n\n");
     case "effect_receipt":
-      return [summary, observation.payload.note].filter(Boolean).join("\n\n");
+      return [
+        opening ?? summary,
+        ...(observation.payload.note ? [`\n\n${observation.payload.note}`] : []),
+      ];
     case "message_ref":
       return null;
     case "availability":
     case "seen":
-      return summary;
+      return [summary];
   }
 }
 
-/** An observation in one line, from its typed payload; the card's title where the offer names one. */
-function observationSummary(observation: CardObservation, title: string | undefined): string {
-  const card = title ? `"${title}"` : "a card";
+/**
+ * An observation's summary as a fact, from its typed payload: the card's
+ * title where its offer names one, and each title or label filled as `text`
+ * fills it. Its English is the entry's summary.
+ */
+function observationSummarySaid(
+  observation: CardObservation,
+  offer: OfferObservation | undefined,
+  text: CardText,
+): Said {
+  const title = offer?.payload.title ? text(offer.payload.title, offer) : undefined;
+  const about = (what: string | SaidPart) =>
+    title === undefined
+      ? said("timelineCardSaidUntitled", { what })
+      : said("timelineCardSaid", { title, what });
   switch (observation.kind) {
     case "offer":
-      return `Card "${observation.payload.title}"`;
+      return said("timelineCardOffer", { title: text(observation.payload.title, observation) });
     case "availability":
-      return `${card} ${observation.payload.state === "available" ? "on the stage" : "waiting"}`;
+      if (observation.payload.state === "available")
+        return title === undefined
+          ? said("timelineCardOnStageUntitled")
+          : said("timelineCardOnStage", { title });
+      return title === undefined
+        ? said("timelineCardWaitingUntitled")
+        : said("timelineCardWaiting", { title });
     case "action":
-      return `${card}: ${observation.payload.label ?? observation.payload.actionId}`;
+      return about(
+        observation.payload.label === null
+          ? observation.payload.actionId
+          : observation.payload.labelSaid && englishOf(observation.payload.labelSaid)
+            ? observation.payload.labelSaid
+            : text(observation.payload.label, offer),
+      );
     case "message_ref":
-      return `A line under ${card}`;
-    case "exit":
-      return `${card} closed: ${observation.payload.reason}`;
+      return title === undefined
+        ? said("timelineCardLineUntitled")
+        : said("timelineCardLine", { title });
+    case "exit": {
+      const ending = exitSaid(observation);
+      const part = saidPartSchema.safeParse(ending);
+      return about(part.success ? part.data : englishOf(ending));
+    }
     case "effect_receipt":
-      return `${card}: its effect ${observation.payload.outcome}`;
+      return about(effectSaid(observation.payload.outcome));
     case "seen":
-      return `${card} seen`;
+      return title === undefined
+        ? said("timelineCardSeenUntitled")
+        : said("timelineCardSeen", { title });
+  }
+}
+
+function effectSaid(
+  outcome: Extract<CardObservation, { kind: "effect_receipt" }>["payload"]["outcome"],
+): SaidPart {
+  switch (outcome) {
+    case "completed":
+      return saidPart("timelineCardEffectCompleted");
+    case "refused":
+      return saidPart("timelineCardEffectRefused");
+    case "failed":
+      return saidPart("timelineCardEffectFailed");
+    case "queued":
+      return saidPart("timelineCardEffectQueued");
   }
 }
 
 function messageEntry(taskId: string, message: CardMessage): Placed {
-  const words = [shownLineText(message), ...noteTexts(message.notes ?? [])]
-    .filter(Boolean)
-    .join("\n");
   return {
     entry: entry({
       id: messageId(message.id),
       taskId,
       at: message.at,
       actor: { kind: message.who },
-      summary: oneLine(reportSummary(words) || words),
+      summary: threadLineSummary(message),
       content: {
         kind: "card-message",
         version: 1,
@@ -785,7 +1088,7 @@ function actionEntry(taskId: string, id: string, action: SourcedAction): Placed 
       taskId,
       at: dated ? action.at : null,
       actor: { kind: "crewmate" },
-      summary: oneLine(action.text),
+      summary: timelineSummaryLine(action.text),
       content: {
         kind: "session-action",
         version: 1,
@@ -829,9 +1132,15 @@ function countByFile(actions: readonly SourcedAction[]): Record<string, number> 
   return counts;
 }
 
-function oneLine(text: string): string {
-  const line = text.trim().split("\n")[0]?.trim() ?? "";
-  return line.length > SUMMARY_CHARS ? `${cutText(line, SUMMARY_CHARS - 1).trimEnd()}…` : line;
+/**
+ * A task event as the person's history shows it: a reader's words without
+ * their marks, in its text and in the saved fact its line is worded from,
+ * whose English replaces the text (`retainedLine`).
+ */
+function shownEvent<T extends TaskEvent>(event: T): T {
+  const text = withoutReaderMarks(event.text);
+  const data = event.data && withoutReaderMarksIn(event.data);
+  return text === event.text && data === event.data ? event : { ...event, text, data };
 }
 
 function cursorOf(cut: TimelineCut, after: SortKey): string {

@@ -1,4 +1,4 @@
-import type { CaptainAction, RequiredAction } from "@shared/requiredActions";
+import type { CaptainAction, RequiredAction, StepReceipt } from "@shared/requiredActions";
 import { type TerminalComputer, unknownComputersRefusal } from "@shared/terminalStep";
 
 /**
@@ -32,15 +32,15 @@ export class TerminalComputerList {
 
 /**
  * Whether `mode` may finish the captain's action: their own confirmation
- * finishes manual steps it was presented for, a typed observation finishes
- * device versions, and a run the captain started with Return that exited 0
- * (`ran`) finishes terminal steps.
+ * finishes manual and terminal steps it was presented for, a typed
+ * observation finishes device versions, and a run the captain started
+ * that exited 0 (`ran`) finishes terminal steps.
  */
 export function completionAllowed(
   action: CaptainAction,
   generation: number,
   mode: "confirmed" | "checked" | "ran",
-  ran: { runId: string; computer: string } | undefined,
+  ran: StepReceipt | undefined,
 ): boolean {
   const kinds = action.requirements.map((requirement) => requirement.action);
   if (mode === "ran")
@@ -48,6 +48,6 @@ export function completionAllowed(
   if (mode === "checked") return kinds.every((step) => step.completion.kind === "device-version");
   return (
     action.presentedGeneration === generation &&
-    kinds.every((step) => step.completion.kind === "manual")
+    kinds.every((step) => step.completion.kind === "manual" || step.completion.kind === "terminal")
   );
 }

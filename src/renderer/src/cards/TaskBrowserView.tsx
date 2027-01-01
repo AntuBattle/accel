@@ -1,3 +1,4 @@
+import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import type { KeySystem } from "@shared/platform";
 import {
@@ -10,6 +11,7 @@ import {
   browserDriverOf,
   CLOSE_PAGE_LABEL,
   canOpenAgain,
+  googleRefusedWords,
   heldHttpOffer,
   NOT_NOW_LABEL,
   notSecureAddress,
@@ -86,6 +88,7 @@ import { recordPillToneOf } from "./recordFooter";
 import { returnWordsOf } from "./returnWords";
 import { useStageFocusable } from "./SurfaceReveal";
 import { type AddressRefusal, TaskBrowserAddress } from "./TaskBrowserAddress";
+import { TaskBrowserDialog } from "./TaskBrowserDialog";
 import { TaskBrowserHttpOffer } from "./TaskBrowserHttpOffer";
 import { TaskTabStrip } from "./TaskTabStrip";
 import { NO_TAB_FACTS, taskTabFactsOf } from "./taskTabs";
@@ -106,8 +109,8 @@ import { usePlacesHome } from "./useAnnotationHome";
  * control. Take control makes it his (docs/task-browser.md, "Taking
  * control"): his pointer, wheel and keys on the picture go to the page as
  * they came, and nothing records them; Return control hands back directly,
- * with a visible sharing notice and a lasting site save choice (docs/task-browser.md,
- * "Signed-in sites").
+ * with a visible sharing notice, a lasting site save choice (docs/task-browser.md,
+ * "Signed-in sites") and a tick that hides the page ("Hiding the page").
  * The card's tab strip names each page Browser and its title; picking
  * another page is the captain's while he holds the browser, as navigation is.
  * Maximized, the view gives the page its room: the page lays out afresh at
@@ -126,10 +129,12 @@ const CHROME_HEIGHT = 44;
 const FOOT_HEIGHT = 36;
 /** A single notice line, before its hairline. */
 const NOTICE_HEIGHT = 32;
-/** The return question's row: its line, then the rule for later tasks in the kept profile. */
-const QUESTION_HEIGHT = 44 + 28;
+/** One line of the return question under its notice: the rule for later tasks, or hiding the page. */
+const QUESTION_LINE_HEIGHT = 28;
 /** The row of a page's ask: its line and its buttons (docs/task-browser.md, "A site's asks"). */
 const ASK_HEIGHT = 44;
+/** An app link's ask, whose line also says where the app opens, in up to three lines at the smallest window. */
+const APP_ASK_HEIGHT = 76;
 /**
  * The page's room: the card's cap less the surface's own border, the card's
  * top as it draws (`top`), the row above the page with its hairline, any
@@ -753,7 +758,8 @@ export function TaskBrowserView({
     | undefined;
 }) {
   const [detail, setDetail] = useState<TaskDetail | null>(null);
-  const [unreadable, setUnreadable] = useState(false);
+  /** How many times the record's read failed since it last answered. */
+  const [failures, setFailures] = useState(0);
   const [fit, setFit] = useState(true);
   /** Why Open again could not open one now; cleared by the next try. */
   const [refusal, setRefusal] = useState<string | null>(null);
@@ -761,6 +767,8 @@ export function TaskBrowserView({
   const [saveWarning, setSaveWarning] = useState<string | null>(null);
   /** The rule the captain picked for the shown site, by the site it was picked for. */
   const [ruleFor, setRuleFor] = useState<{ key: string; automatic: boolean } | null>(null);
+  /** The captain's tick to hide the page from the crewmate at Return control. */
+  const [hidePage, setHidePage] = useState(false);
   /** Why the address the captain typed did not open, for the line under the row. */
   const [addressRefusal, setAddressRefusal] = useState<AddressRefusal | null>(null);
   /** The captain's Take control or Return control is on its way. */
@@ -792,6 +800,8 @@ export function TaskBrowserView({
   // The words name the computer the first mate lives on, as every other
   // sentence on a computer that controls it does (docs/view.md).
   const place = firstMatePlace(thisMac);
+  // The sign-in legend and caption are still typed in English, so they name this computer in English.
+  const typedPlace = isView(thisMac) ? place : HERE;
   // Every control here changes the browser on the first mate's computer:
   // while changes are off they are marked off with the reason, as every
   // other card button there is.
@@ -801,13 +811,16 @@ export function TaskBrowserView({
 
   useEffect(() => {
     setDetail(null);
-    setUnreadable(false);
+    setFailures(0);
     return appReadExecutor().subscribe(
       "tasks.detail",
       { id: taskId },
       {
-        onValue: (value) => setDetail(value as TaskDetail),
-        onError: () => setUnreadable(true),
+        onValue: (value) => {
+          setDetail(value as TaskDetail);
+          setFailures(0);
+        },
+        onError: () => setFailures((n) => n + 1),
       },
     );
   }, [taskId]);
@@ -853,6 +866,13 @@ export function TaskBrowserView({
   const currentSite = fact?.state === "open" ? fact.site : undefined;
   const kept = fact?.state === "open" && fact.kept === true;
   const currentKey = `${fact?.session}:${fact?.generation}:${currentSite}`;
+  // Another page unticks hiding it, and each hold starts unticked; a move
+  // within the page, which only changes the address after its #, does not.
+  const pageKey = `${fact?.session}:${fact?.generation}:${(fact?.state === "open" && fact.page) || 1}:${factUrl?.split("#")[0]}`;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the page and who holds it are what untick it.
+  useEffect(() => {
+    setHidePage(false);
+  }, [pageKey, captain]);
   // The site's rule on the computer the browser runs on, which its fact
   // carries: a listed site keeps its rule, and a new one starts at Use it
   // without asking, the captain's chosen default (docs/task-browser.md, "Signed-in sites").
@@ -880,10 +900,14 @@ export function TaskBrowserView({
       : fact?.state === "open" && fact.blocked
         ? blockedWords(fact.site, fact.blocked, driver)
         : undefined;
+  // Google's own refusal of a sign-in in the built-in engine: the line says why and what helps.
+  const googleRefused =
+    fact?.state === "open" && fact.googleRefused ? googleRefusedWords(driver) : undefined;
   const noticeWords =
     addressRefusal?.text ??
     unanswered ??
     blocked ??
+    googleRefused ??
     (standing === "same" ? undefined : STALE_ATTACHMENT_WORDS[standing]);
   // A request docks beside the page it asked about, never beside another,
   // and only while that page is the captain's; any other card docks beside
@@ -925,7 +949,15 @@ export function TaskBrowserView({
     noticeWords === undefined ? null : (
       <div
         data-browser-notice={
-          addressRefusal ? "address" : unanswered ? "unanswered" : blocked ? "blocked" : standing
+          addressRefusal
+            ? "address"
+            : unanswered
+              ? "unanswered"
+              : blocked
+                ? "blocked"
+                : googleRefused
+                  ? "google-refused"
+                  : standing
         }
         ref={httpUrl === undefined ? noticeFit.ref : undefined}
         title={httpUrl === undefined ? noticeFit.title : undefined}
@@ -973,7 +1005,8 @@ export function TaskBrowserView({
       <RecordPaneChrome
         reading={facts?.status ?? null}
         pillTone={detail ? recordPillToneOf(detail) : "neutral"}
-        taskKey={detail ? detail.key : unreadable ? "this record could not be read" : null}
+        failures={failures}
+        taskKey={detail?.key ?? null}
         title={facts?.title ?? ""}
         tabs={
           <TaskTabStrip
@@ -1033,7 +1066,7 @@ export function TaskBrowserView({
           <div style={{ color: "var(--fg-1)", fontSize: "var(--text-base)", fontWeight: 500 }}>
             {refusal ??
               words?.lead ??
-              (detail || unreadable ? m.cardBrowserNone({ place: place.this }) : "")}
+              (detail || failures > 0 ? m.cardBrowserNone({ place: place.this }) : "")}
           </div>
           {words && !refusal && (
             <div style={{ color: "var(--fg-2)", fontSize: "var(--text-sm)" }}>{words.detail}</div>
@@ -1095,6 +1128,7 @@ export function TaskBrowserView({
         which === "return"
           ? await window.infinitary.browser.return(taskId, handle, {
               ...(kept ? { site: fact.keepAs ?? fact.site, automatic } : {}),
+              ...(hidePage ? { hidePage: true as const } : {}),
               ...(words ? { words } : {}),
             })
           : await window.infinitary.browser.take(taskId, handle);
@@ -1206,23 +1240,43 @@ export function TaskBrowserView({
       )
     );
   const question = captain && !fact.own;
-  const sharingHeight = !question ? 0 : kept ? QUESTION_HEIGHT : CHROME_HEIGHT;
+  const sharingHeight = !question
+    ? 0
+    : CHROME_HEIGHT + QUESTION_LINE_HEIGHT * ((kept ? 1 : 0) + (fact.canHide ? 1 : 0));
   // What the page asks the captain now, and a passkey or another app it told no to while its site shows.
   const ask = captain ? fact.ask : undefined;
+  // A dialog the page waits on the captain to answer (docs/task-browser.md, "A page's dialog").
+  const dialog = captain ? fact.dialog : undefined;
   const told = captain && !ask && fact.told?.site === fact.site ? fact.told : undefined;
+  // A refused call to a program on the browser's computer, while its site is on the page
+  // (docs/task-browser.md, "A program on the browser's computer").
+  const reach = captain && !ask && fact.reach?.site === fact.site ? fact.reach : undefined;
+  const reachAsks = reach !== undefined && !reach.allowed;
   const toldApp =
-    captain && !ask && !told && fact.toldApp?.site === fact.site ? fact.toldApp : undefined;
+    captain && !ask && !told && !reach && fact.toldApp?.site === fact.site
+      ? fact.toldApp
+      : undefined;
   const toldLine = told
     ? toldWords(told)
     : toldApp
       ? m.cardBrowserToldApp({ site: toldApp.site })
-      : undefined;
+      : reach?.allowed && reach.port
+        ? m.cardBrowserReachAllowed({ site: reach.site, port: reach.port })
+        : undefined;
+  const asked = ask ?? (reachAsks ? reach : undefined);
+  const askLine = ask
+    ? askWords(ask)
+    : reach?.port
+      ? m.cardBrowserReachPort({ site: reach.site, port: reach.port })
+      : reach?.app
+        ? m.cardBrowserReachApp({ site: reach.site, app: reach.app })
+        : "";
   const answerAsk = async (answer: TaskBrowserAskAnswer) => {
-    if (!handle || !ask) return;
+    if (!handle || !asked) return;
     setAnswering(answer);
     setRefusal(null);
     try {
-      const result = await window.infinitary.browser.ask(taskId, handle, ask.id, answer);
+      const result = await window.infinitary.browser.ask(taskId, handle, asked.id, answer);
       if (!result.ok) setRefusal(result.text);
     } catch {
       setRefusal(ASK_FAILED_WORDS);
@@ -1230,7 +1284,9 @@ export function TaskBrowserView({
       setAnswering(null);
     }
   };
-  const asksHeight = (ask ? ASK_HEIGHT + 1 : 0) + (toldLine ? NOTICE_HEIGHT + 1 : 0);
+  const appAsk = !ask && reach?.app !== undefined;
+  const askHeight = appAsk ? APP_ASK_HEIGHT : ASK_HEIGHT;
+  const asksHeight = (asked ? askHeight + 1 : 0) + (toldLine ? NOTICE_HEIGHT + 1 : 0);
   // Use passkey answers "show", which a computer without the ask-first change also takes.
   const askButtons =
     ask?.kind === "passkey"
@@ -1246,16 +1302,18 @@ export function TaskBrowserView({
         ] as const);
   const asks = (
     <>
-      {ask && (
+      {asked && (
         <fieldset
-          aria-label={askWords(ask)}
-          data-browser-ask={ask.kind}
+          aria-label={askLine}
+          {...(ask
+            ? { "data-browser-ask": ask.kind }
+            : { "data-browser-reach": reach?.port ? "port" : "app" })}
           style={{
             margin: 0,
             display: "flex",
             alignItems: "center",
             gap: "var(--space-2)",
-            height: ASK_HEIGHT,
+            height: askHeight,
             padding: "0 var(--space-3)",
             // A fieldset draws a border all round: only the hairline under it stays.
             borderWidth: "0 0 1px",
@@ -1268,8 +1326,22 @@ export function TaskBrowserView({
             minWidth: 0,
           }}
         >
-          <span title={askWords(ask)} style={{ ...LINE, flex: 1 }}>
-            {askWords(ask)}
+          <span
+            title={askLine}
+            style={
+              appAsk
+                ? {
+                    flex: 1,
+                    minWidth: 0,
+                    overflow: "hidden",
+                    display: "-webkit-box",
+                    WebkitLineClamp: 3,
+                    WebkitBoxOrient: "vertical",
+                  }
+                : { ...LINE, flex: 1 }
+            }
+          >
+            {askLine}
           </span>
           {askButtons.map(([answer, label, variant]) => (
             <Button
@@ -1292,7 +1364,7 @@ export function TaskBrowserView({
       {toldLine && (
         <div
           role="status"
-          data-browser-told={told ? told.where : "app"}
+          data-browser-told={told ? told.where : toldApp ? "app" : "reach"}
           title={toldLine}
           style={{
             ...LINE,
@@ -1350,7 +1422,7 @@ export function TaskBrowserView({
                 alignItems: "center",
                 gap: "var(--space-2)",
                 padding: "0 var(--space-2) 0 var(--space-1)",
-                border: "1px solid var(--line-1)",
+                border: "1px solid var(--field-line, var(--line-1))",
                 borderRadius: "var(--radius-m)",
                 background: "var(--bg-1)",
                 fontSize: "var(--text-sm)",
@@ -1441,7 +1513,7 @@ export function TaskBrowserView({
                   }}
                 >
                   <legend style={{ ...LINE, float: "inline-start", padding: 0, maxWidth: "100%" }}>
-                    {signInRuleLegend(fact.keepAs ?? fact.site, signInPlace(fact, place))}
+                    {signInRuleLegend(fact.keepAs ?? fact.site, signInPlace(fact, typedPlace))}
                   </legend>
                   {(
                     [
@@ -1477,81 +1549,132 @@ export function TaskBrowserView({
                   )}
                 </fieldset>
               )}
+              {fact.canHide && (
+                <label
+                  data-browser-hide-page=""
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    alignSelf: "flex-start",
+                    gap: "var(--space-2)",
+                    maxWidth: "100%",
+                    fontSize: "var(--text-xs)",
+                    color: hidePage ? "var(--fg-1)" : "var(--fg-2)",
+                    cursor: "pointer",
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={hidePage}
+                    onChange={(event) => setHidePage(event.target.checked)}
+                    style={{ margin: 0, flex: "none", accentColor: "var(--accent)" }}
+                  />
+                  {m.cardBrowserHidePage()}
+                </label>
+              )}
             </div>
           )}
           {notice}
           {asks}
+          {/* The page's dialog sits over its picture, so the page keeps its room. */}
           <div
-            ref={input.ref}
-            data-browser-page=""
-            data-browser-input={captain && offWords === null && !point.on ? "captain" : undefined}
-            data-browser-off={captain && offWords !== null ? "" : undefined}
-            // Under the captain's control the page takes the keyboard and pointer
-            // as they come, unless changes are off or Point at holds its picture.
-            role={captain && offWords === null && !point.on ? "application" : undefined}
-            {...input.handlers}
             style={{
-              // Point at's marks sit over the picture wherever it is drawn.
               position: "relative",
               display: "flex",
-              justifyContent: fit ? "center" : "flex-start",
-              alignItems: "flex-start",
-              background: "var(--bg-1)",
+              flex: "1 1 auto",
+              minHeight: 0,
+              minWidth: 0,
               maxHeight: pageMaxHeight(
                 notice !== null,
                 sharingHeight,
                 topHeight,
                 (folded ? lineHeight + 1 : 0) + asksHeight,
               ),
-              overflow: fit ? "hidden" : "auto",
-              minHeight: 0,
-              flex: "1 1 auto",
-              outline: "none",
             }}
           >
-            <canvas
-              ref={canvas}
-              width={TASK_BROWSER_PAGE.width}
-              height={TASK_BROWSER_PAGE.height}
-              data-browser-canvas=""
-              data-browser-fit={fit ? "fit" : "actual"}
-              aria-label={
-                captain
-                  ? offWords
-                    ? m.cardBrowserPageYoursOff({ site: fact.site, off: offWords })
-                    : m.cardBrowserPageYours({ site: fact.site })
-                  : m.cardBrowserPageWatching({ site: fact.site })
-              }
-              role="img"
-              style={
-                fit
-                  ? {
-                      display: "block",
-                      width: "auto",
-                      height: "auto",
-                      maxWidth: "100%",
-                      maxHeight: pageMaxHeight(
-                        notice !== null,
-                        sharingHeight,
-                        topHeight,
-                        (folded ? lineHeight + 1 : 0) + asksHeight,
-                      ),
-                    }
-                  : // At its own size: one pixel of the picture per point.
-                    { display: "block", flex: "none" }
-              }
-            />
-            {point.on && (
-              <PagePointAtLayer
-                point={point}
-                owner={noteOwner}
-                canvas={canvasNode}
-                shows={captain}
-                openColumn={() => {
-                  if (!folded) return;
-                  if (docked) docked.onOpen?.();
-                  else talk?.onToggle(true, false);
-                }}
+            <div
+              ref={input.ref}
+              data-browser-page=""
+              data-browser-input={captain && offWords === null && !point.on ? "captain" : undefined}
+              data-browser-off={captain && offWords !== null ? "" : undefined}
+              // Under the captain's control the page takes the keyboard and pointer
+              // as they come, unless changes are off or Point at holds its picture.
+              role={captain && offWords === null && !point.on ? "application" : undefined}
+              {...input.handlers}
+              style={{
+                // Point at's marks sit over the picture wherever it is drawn.
+                position: "relative",
+                display: "flex",
+                justifyContent: fit ? "center" : "flex-start",
+                alignItems: "flex-start",
+                background: "var(--bg-1)",
+                maxHeight: pageMaxHeight(
+                  notice !== null,
+                  sharingHeight,
+                  topHeight,
+                  (folded ? lineHeight + 1 : 0) + asksHeight,
+                ),
+                overflow: fit ? "hidden" : "auto",
+                minHeight: 0,
+                minWidth: 0,
+                flex: "1 1 auto",
+                outline: "none",
+              }}
+            >
+              <canvas
+                ref={canvas}
+                width={TASK_BROWSER_PAGE.width}
+                height={TASK_BROWSER_PAGE.height}
+                data-browser-canvas=""
+                data-browser-fit={fit ? "fit" : "actual"}
+                aria-label={
+                  captain
+                    ? offWords
+                      ? m.cardBrowserPageYoursOff({ site: fact.site, off: offWords })
+                      : m.cardBrowserPageYours({ site: fact.site })
+                    : m.cardBrowserPageWatching({ site: fact.site })
+                }
+                role="img"
+                style={
+                  fit
+                    ? {
+                        display: "block",
+                        width: "auto",
+                        height: "auto",
+                        maxWidth: "100%",
+                        maxHeight: pageMaxHeight(
+                          notice !== null,
+                          sharingHeight,
+                          topHeight,
+                          (folded ? lineHeight + 1 : 0) + asksHeight,
+                        ),
+                      }
+                    : // At its own size: one pixel of the picture per point.
+                      { display: "block", flex: "none" }
+                }
+              />
+              {point.on && (
+                <PagePointAtLayer
+                  point={point}
+                  owner={noteOwner}
+                  canvas={canvasNode}
+                  shows={captain}
+                  openColumn={() => {
+                    if (!folded) return;
+                    if (docked) docked.onOpen?.();
+                    else talk?.onToggle(true, false);
+                  }}
+                />
+              )}
+            </div>
+            {dialog && (
+              <TaskBrowserDialog
+                key={dialog.id}
+                taskId={taskId}
+                dialog={dialog}
+                off={offWords}
+                offNote={offNote}
+                page={input.ref}
               />
             )}
           </div>
@@ -1602,7 +1725,7 @@ export function TaskBrowserView({
               {m.cardBrowserRecord()}
             </button>
             <span data-browser-sign-ins="" style={{ color: "var(--fg-3)", whiteSpace: "nowrap" }}>
-              · {signInCaption(fact, captain, signInPlace(fact, place))}
+              · {signInCaption(fact, captain, signInPlace(fact, typedPlace), hidePage)}
             </span>
           </div>
           {(refusal || saveWarning || (captain && offNote)) && (

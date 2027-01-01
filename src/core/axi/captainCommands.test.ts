@@ -13,15 +13,17 @@ import { secretsChannels } from "@shared/channels/secrets";
 import { COMMAND_PATH, LOCAL_DOOR_KEY_HEADER } from "@shared/connection";
 import { CORE_INVOKE_CHANNELS, invokeContract, PROGRAM_ONLY_CHANNELS } from "@shared/ipc";
 import { decode } from "@toon-format/toon";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
 import { fakeHost, quotaFixture, waitFor } from "../../../tests/helpers/bootedCore";
+import { requestDeadlinesOnLoadClock, unitLoadClock } from "../../../tests/helpers/budgets";
 import { claimedPort } from "../../../tests/helpers/claimedPort";
+import { mulberry32, pick } from "../../../tests/helpers/generatedCalls";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { withCrewShell } from "../claude/claudeCrewShell";
 import { startConnection } from "../connection/connection";
 import { readLocalDoor } from "../connection/localDoor";
-import { VIEWER_CHANNELS } from "../dispatcher";
+import { type CoreDispatch, VIEWER_CHANNELS } from "../dispatcher";
 import { withTaskShell } from "../hostEnv";
 import { type Core, startCore } from "../index";
 import { INBOX_COMMAND, INFINITARY_COMMAND } from "../integrations/commandWords";
@@ -65,6 +67,14 @@ let closeDoor: () => void;
 const sent: string[] = [];
 /** The arguments of every card press the door sent on, in order. */
 const pressedWith: unknown[][] = [];
+/** The words of every message to a crewmate the door sent on, in order. */
+const steeredWith: unknown[] = [];
+/**
+ * Every program's arguments as the system lists them, read each time a
+ * request has reached the door and before it is answered, while the
+ * launcher and its curl wait. Null while no test asks for it.
+ */
+let programsAtTheDoor: string[] | null = null;
 /**
  * The app's own process as the door sees it: every program it runs stands
  * for one Infinitary started, as a crewmate's shell is. The core runs in
@@ -84,6 +94,8 @@ const stuck = [
   "axi-claude",
   "axi-mark",
   "axi-version",
+  "axi-place",
+  "axi-stdin",
 ] as const;
 
 beforeAll(async () => {
@@ -99,7 +111,14 @@ beforeAll(async () => {
   for (const id of stuck) {
     const worktreeDir = join(userDataDir, "worktrees", id);
     mkdirSync(worktreeDir, { recursive: true });
-    seedTask(tasks, { id, title: `Tidy ${id}`, status: "completed", worktreeDir });
+    seedTask(tasks, {
+      id,
+      title: `Tidy ${id}`,
+      // Only its goal names the lighthouse, for task search (`board-rows-slim`).
+      ...(id === "axi-read" ? { goal: "Sweep the lighthouse log before the storm." } : {}),
+      status: "completed",
+      worktreeDir,
+    });
     tasks.turns.recordRecovery(id, {
       rung: 2,
       count: 2,
@@ -118,11 +137,16 @@ beforeAll(async () => {
   const door = openCommandDoor(
     {
       ...core,
-      dispatch: (channel, args, actor, viewer) => {
+      dispatch: (async (channel, args, actor, viewer) => {
         sent.push(channel);
         if (channel === "inf:cards:act") pressedWith.push(args as unknown[]);
+        // No crewmate runs here to hear it, so its words are read as they arrive.
+        if (channel === "inf:task:steer") {
+          steeredWith.push((args as unknown[])[1]);
+          return { ok: true };
+        }
         return booting.dispatch(channel, args, actor, viewer);
-      },
+      }) as CoreDispatch,
     },
     { appPid: app.pid },
   );
@@ -134,7 +158,14 @@ beforeAll(async () => {
     devices: core.services.devices,
     port: await claimedPort(),
     localDoor: core.paths.localDoorDir,
-    command: door.serve,
+    command: (request, response) => {
+      if (!programsAtTheDoor) return door.serve(request, response);
+      const seen = programsAtTheDoor;
+      execFile("ps", ["-axww", "-o", "args="], { maxBuffer: 64 * 1024 * 1024 }, (error, stdout) => {
+        seen.push(error ? `ps failed: ${error.message}` : stdout);
+        door.serve(request, response);
+      });
+    },
   });
   await connection.settled();
   await core.services.integrations.signIn(INBOX_ID);
@@ -148,11 +179,16 @@ beforeAll(async () => {
   );
 }, 90_000);
 
+// The door reads who asked from the system's process list within the app's
+// read limit; on a loaded computer that limit runs on this test's load clock,
+// so a starved run is not refused as a caller the app could not read.
+beforeEach(() => requestDeadlinesOnLoadClock(unitLoadClock()));
+
 afterAll(async () => {
   app?.kill();
   closeDoor?.();
   await connection?.close();
-  core?.dispose();
+  await core?.dispose();
   await catalogRefreshesSettled();
   delete process.env.INFINITARY_QUOTA_FIXTURE_DIR;
 });
@@ -162,9 +198,10 @@ function run(
   args: string[],
   env: NodeJS.ProcessEnv = {},
   command: string = INFINITARY_COMMAND,
+  input = "",
 ): Promise<{ stdout: string; exitCode: number }> {
   return new Promise((done) => {
-    execFile(
+    const child = execFile(
       "/bin/sh",
       ["-c", `'${join(BIN_DIR, command)}' "$@"`, "sh", ...args],
       {
@@ -178,7 +215,22 @@ function run(
       (error, stdout) =>
         done({ stdout, exitCode: error ? Number((error as { code?: number }).code ?? 1) : 0 }),
     );
+    // A command that reads no words may end before it takes them.
+    child.stdin?.on("error", () => {});
+    child.stdin?.end(input);
   });
+}
+
+/** The command given its words on standard input, as `accel-axi <args> < words` runs it. */
+const piped = (args: string[], input: string) => run(args, {}, INFINITARY_COMMAND, input);
+
+/** The newest note the inbox recorded, as it keeps it. */
+function lastNote(): string | undefined {
+  const lines = readFileSync(join(userDataDir, "integrations", INBOX_ID, "events.jsonl"), "utf8")
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line) as { text?: string });
+  return lines.filter((line) => line.text !== undefined).at(-1)?.text;
 }
 
 /**
@@ -306,16 +358,14 @@ describe("accel-axi", () => {
     const bin = join(BIN_DIR, INFINITARY_COMMAND).replace(homedir(), "~");
     expect(home.stdout).toContain(`bin: ${bin}`);
     const homeRows = decode(home.stdout) as {
-      cards: { id: string; kind: string }[];
+      cards: { id: string; place: string }[];
       tasks: string;
       help: string[];
     };
     expect(homeRows.cards).toContainEqual(
-      expect.objectContaining({ id: cardId, kind: "decision" }),
+      expect.objectContaining({ id: cardId, place: "on_stack" }),
     );
-    expect(homeRows.tasks).toMatch(
-      /^\d+ waiting on you · \d+ waiting on other work · \d+ working · /,
-    );
+    expect(homeRows.tasks).toMatch(/^\d+ waiting on you · \d+ working · /);
     expect(homeRows.help).toContain(`${INFINITARY_COMMAND} card show <id>`);
 
     const shown = await run(["card", "show", cardId]);
@@ -337,6 +387,10 @@ describe("accel-axi", () => {
 
     const task = answer((await run(["task", "show", key])).stdout);
     expect(task).toMatchObject({ key, title: "Tidy axi-read" });
+    // A board row carries no goal; task search still finds a live task by its goal's words.
+    const found = await run(["task", "search", "lighthouse"]);
+    expect(found.exitCode).toBe(0);
+    expect(answer(found.stdout).tasks).toEqual([{ key, title: "Tidy axi-read", status: "active" }]);
 
     const detail = answer((await run(["api", "show", "inf:tasks:detail"])).stdout);
     expect(detail).toMatchObject({ channel: "inf:tasks:detail", effect: "read", required: 1 });
@@ -357,6 +411,95 @@ describe("accel-axi", () => {
     };
     expect(listed.channels.length).toBeGreaterThan(0);
     expect(listed.channels.filter((row) => row.channel.includes("secret"))).toEqual([]);
+  });
+
+  // INF-15559: the command listed a put-aside card like any other, so a
+  // reader could not tell what the captain sees from what is put aside.
+  it("says where each card is, and lists only one place with --place", async () => {
+    const cardId = "card-stall-axi-place";
+    const { cards } = core.services.supervisor;
+    const placeOf = async (place: string) =>
+      (answer((await run(["card", "list", "--place", place, "--limit", "200"])).stdout).cards as {
+        id: string;
+        place: string;
+      }[]) ?? [];
+    expect(await placeOf("on_stack")).toContainEqual(
+      expect.objectContaining({ id: cardId, place: "on_stack" }),
+    );
+    cards.setMinimized(cardId, true);
+    try {
+      expect((await placeOf("aside")).map((row) => row.id)).toEqual([cardId]);
+      expect((await placeOf("on_stack")).map((row) => row.id)).not.toContain(cardId);
+      const shown = answer((await run(["card", "show", cardId])).stdout);
+      expect(shown.place).toBe(
+        "aside: put aside by the captain, so it is off their stack until they bring it back or its author answers on it",
+      );
+    } finally {
+      cards.setMinimized(cardId, false);
+    }
+    // The captain's answer on the review: the plain summary shows each card's place instead of its kind.
+    const overview = async () =>
+      (decode((await run([])).stdout) as { cards: { id: string; place: string }[] }).cards;
+    const shownFirst = (await overview())[0];
+    if (!shownFirst) throw new Error("the plain summary lists no card");
+    expect(shownFirst.place).toBe("on_stack");
+    cards.setMinimized(shownFirst.id, true);
+    try {
+      expect(await overview()).toContainEqual({
+        id: shownFirst.id,
+        title: expect.any(String),
+        from: expect.any(String),
+        place: "aside",
+      });
+    } finally {
+      cards.setMinimized(shownFirst.id, false);
+    }
+    const unknown = await run(["card", "list", "--place", "nowhere"]);
+    expect(unknown.exitCode).toBe(2);
+    expect(unknown.stdout).toContain("No place nowhere");
+  });
+
+  // INF-15559's plan, part 2: the captain asked to "move the cards either
+  // from put aside to in front of the user or the other way".
+  it("puts a card aside and brings it forward through the window's own requests", async () => {
+    const cardId = "card-stall-axi-place";
+    const { cards } = core.services.supervisor;
+    // A move from the command is the captain's own, as the window's minus is:
+    // it writes no Activity line, which the first mate's card-aside does.
+    const lines: unknown[] = [];
+    const detach = core.events.subscribe((channel, payload) => {
+      if (channel === "inf:event" && (payload as { type?: string }).type === "personalized")
+        lines.push(payload);
+    });
+    const aside = answer((await run(["card", "aside", cardId])).stdout);
+    expect(aside).toMatchObject({ card: cardId, moved: cardId });
+    expect(aside.place).toMatch(/^aside: /);
+    expect(cards.place(cardId)).toEqual({ place: "aside" });
+    expect(answer((await run(["card", "aside", cardId])).stdout)).toMatchObject({
+      aside: "already",
+    });
+
+    const forward = answer((await run(["card", "forward", cardId])).stdout);
+    expect(forward).toMatchObject({ card: cardId, moved: cardId });
+    expect(forward.place).toMatch(/^on_stack: /);
+    expect(cards.place(cardId)).toEqual({ place: "on_stack" });
+
+    const shown = cards.snapshot().filter((one) => cards.place(one.id)?.place === "on_stack");
+    const two = shown.slice(0, 2).map((one) => one.id);
+    expect(two).toHaveLength(2);
+    for (const id of two) await run(["card", "aside", id]);
+    const back = answer((await run(["card", "forward", "--all"])).stdout);
+    expect(back.brought).toEqual(two.map((id) => ({ id, place: "on_stack" })));
+    for (const id of two) expect(cards.place(id)).toEqual({ place: "on_stack" });
+    expect((await run(["card", "forward", "--all"])).stdout).toContain("0 cards put aside");
+
+    const unknown = await run(["card", "forward", "card-never-there"]);
+    expect(unknown.exitCode).toBe(1);
+    expect(unknown.stdout).toContain("No open card card-never-there");
+    const misplaced = await run(["card", "list", "--all"]);
+    expect(misplaced.exitCode).toBe(2);
+    detach();
+    expect(lines).toEqual([]);
   });
 
   it("changes as you, and records each change as yours from the command", async () => {
@@ -443,6 +586,115 @@ describe("accel-axi", () => {
     expect(turn).toMatchObject({ you: "From my terminal too", through: "command" });
     expect(turn?.previous?.through).toBeUndefined();
   });
+
+  // INF-19430: the words of note, say, card reply and task steer come from standard input when
+  // the last argument is -, and curl reads them there itself.
+  it("reads your words from standard input when the last argument is -", async () => {
+    const cardId = "card-stall-axi-stdin";
+    const key = core.services.tasks.get("axi-stdin")?.key;
+    if (!key) throw new Error("the stuck task has no key");
+    const words = '--source "quoted" words\nand a second line about the garden gate';
+    const programs: string[] = [];
+    programsAtTheDoor = programs;
+    try {
+      for (const args of [
+        ["note", "--source", "ci", "-"],
+        ["say", "-"],
+        ["card", "reply", cardId, "-"],
+        ["task", "steer", key, "-"],
+      ]) {
+        programs.length = 0;
+        const sentOn = await piped(args, `${words}\n`);
+        expect(sentOn, sentOn.stdout).toMatchObject({ exitCode: 0 });
+        expect(programs).toHaveLength(1);
+        // The list was read while this command's curl was running.
+        const listed = programs[0]?.split("\n") ?? [];
+        expect(listed.some((line) => line.includes(`arg=${args[0]}`))).toBe(true);
+        // Only a matching line is ever printed, never the rest of the computer's programs.
+        expect(listed.filter((line) => line.includes("garden gate"))).toEqual([]);
+      }
+    } finally {
+      programsAtTheDoor = null;
+    }
+    expect(lastNote()).toBe(words);
+    expect(core.services.tasks.capture.lastTurn()?.you).toBe(words);
+    const thread = (await core.dispatch("inf:cards:thread", [cardId])) as {
+      messages: { who: string; text: string }[];
+    };
+    expect(thread.messages.filter((one) => one.who === "captain").at(-1)?.text).toBe(words);
+    expect(steeredWith).toEqual([words]);
+  });
+
+  it("refuses - with no words or too many, and keeps - a word after -- and with other commands", async () => {
+    const none = await piped(["note", "-"], "");
+    expect(none.exitCode).toBe(2);
+    expect(none.stdout).toContain("note takes the event's words");
+
+    // Past the 1 MiB one request may hold, as the door counts it.
+    const long = await piped(["note", "-"], "a long line of words\n".repeat(60_000));
+    expect(long.exitCode).toBe(2);
+    expect(long.stdout).toContain("too long");
+    const half = "a long line of words\n".repeat(20_000).trim();
+    expect((await piped(["note", "-"], half)).exitCode).toBe(0);
+    expect(lastNote()).toBe(half);
+
+    expect((await piped(["note", "--", "-"], "not these")).exitCode).toBe(0);
+    expect(lastNote()).toBe("-");
+    const listed = await piped(["task", "search", "-"], "not these");
+    expect(listed.exitCode).toBe(2);
+    expect(listed.stdout).toContain("Unknown flag: -");
+  });
+
+  // The rule: words given on standard input reach the app exactly as they were given, blank ends
+  // aside, whatever characters they hold and however they begin.
+  it("keeps the words from standard input exactly, whatever they hold", async () => {
+    const rng = mulberry32(0x1968_7001);
+    const pieces = [
+      "-",
+      "--",
+      "--json",
+      "--help",
+      "@/etc/hosts",
+      "=",
+      "&arg=x",
+      "%0A",
+      "%",
+      "+",
+      ";",
+      "#",
+      "'",
+      '"',
+      "`id`",
+      "$HOME",
+      "$(id)",
+      "\\",
+      "\\n",
+      "*",
+      "\n",
+      "\r\n",
+      "\n\n",
+      "\t",
+      " ",
+      "  ",
+      "word",
+      "Größe",
+      "日本語",
+      "مرحبا",
+      "🚢",
+      "e\u0301",
+      "\u200d",
+      "\u0001",
+    ];
+    for (let n = 0; n < 40; n++) {
+      const given = Array.from({ length: 1 + Math.floor(rng() * 12) }, () =>
+        pick(rng, pieces),
+      ).join("");
+      const words = given.trim() || `${given}word`.trim();
+      const noted = await piped(["note", "-"], words);
+      expect(noted, JSON.stringify(words)).toMatchObject({ exitCode: 0 });
+      expect(lastNote()).toBe(words);
+    }
+  }, 120_000);
 
   it("watches a change after its cursor, and answers a cursor from before with reloaded", async () => {
     const cardId = "card-stall-axi-watch";
@@ -575,6 +827,28 @@ describe("accel-axi", () => {
     // Nothing only a window asks is listed, such as this computer's own window saying it is open.
     const names = new Set(listed.channels.map((row) => row.channel));
     expect([...VIEWER_CHANNELS].filter((channel) => names.has(channel))).toEqual([]);
+  });
+
+  it("refuses a request whose caller it cannot read in time, sending nothing on", async () => {
+    const onLoadClock = AbortSignal.timeout;
+    AbortSignal.timeout = () => AbortSignal.abort(new DOMException("timed out", "TimeoutError"));
+    sent.length = 0;
+    let asked: { stdout: string; exitCode: number };
+    try {
+      asked = await run(["card", "show", "card-stall-axi-read"]);
+    } finally {
+      AbortSignal.timeout = onLoadClock;
+    }
+    expect(asked.exitCode).toBe(1);
+    expect(asked.stdout).toContain(
+      "error: Accel could not tell which program asked, so nothing was sent.",
+    );
+    expect(sent).toEqual([]);
+
+    // With the time to read it, the same request is answered.
+    const answered = await run(["card", "show", "card-stall-axi-read"]);
+    expect(answered.exitCode).toBe(0);
+    expect(sent.length).toBeGreaterThan(0);
   });
 
   it("refuses a crewmate's shell at the door, even with the task's key cleared", async () => {

@@ -1,27 +1,4 @@
 ---
-source:
-  start:
-    "58f760ea0cb8cda0"
-  "#what-the-window-shows":
-    "67dd11e10c6bbc45"
-  "#connect-a-subscription":
-    "7a7e19bcb81c8068"
-  "#set-it-up-on-another-computer":
-    "7d5b8745b4e7e204"
-  "#with-commands":
-    "786a954212f936e8"
-  "#if-your-first-mate-already-lives-on-another-computer":
-    "999b1884e79f89f8"
-  "#the-diagnostics-notice":
-    "1391c90b9f61dd6d"
-  "#what-greets-you-after-sign-in":
-    "b46ed796cb1e9b44"
-  "#your-first-crewmate":
-    "fcdc6b0e84fb759e"
-  "#add-your-first-project":
-    "c9e6ee30d7a4c9d6"
-  "#later-launches":
-    "929dc9f5544022f1"
 title: 首次启动
 description: 你第一次打开 Infinitary 时会看到什么，如何选择大副住在哪里，如何连接订阅，以及如何添加你的第一个项目。
 ---
@@ -44,24 +21,43 @@ description: 你第一次打开 Infinitary 时会看到什么，如何选择大�
 
 下面是三个选项，每个都说明了它的作用：
 
-- “**这台电脑**”：你在这里登录一个订阅，大副在这台电脑上生活和工作。
+- “**这台电脑**”：你在你正在使用的电脑上登录一个订阅，大副在那里生活和工作。
 - “**另一台电脑**”：大副在另一台电脑上运行，你在这台电脑上控制它。
 - “**一台已在运行的电脑**”：你连接到已经在另一台电脑上运行的大副，并在这里控制它。
 
-<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="首次启动：窗口中央是大副，下面是欢迎语、它应该住在哪里的问题，以及“这台电脑”“另一台电脑”“一台已在运行的电脑”三个选项，位于消息框上方。" width="995" height="560" />
-<img class="picture-light" src="/pictures/first-launch-light.webp" alt="首次启动：窗口中央是大副，下面是欢迎语、它应该住在哪里的问题，以及“这台电脑”“另一台电脑”“一台已在运行的电脑”三个选项，位于消息框上方。" width="995" height="560" />
+<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="首次启动：窗口中央是大副，下面是欢迎语、它应该住在哪里的问题，以及“这台电脑”“另一台电脑”“一台已在运行的电脑”三个选项。" width="995" height="650" />
+<img class="picture-light" src="/pictures/first-launch-light.webp" alt="首次启动：窗口中央是大副，下面是欢迎语、它应该住在哪里的问题，以及“这台电脑”“另一台电脑”“一台已在运行的电脑”三个选项。" width="995" height="650" />
 
 点击一个选项即可打开它。
 用键盘时，按 Tab 可以依次到达每个选项，方向键在选项之间移动，按 Enter 或空格键打开其中一个。
 打开某个选项后，它上方的“**‹ 我住在哪里**”会带你回到全部三个选项。
 在选项下方，大副会告诉你，以后可以在设置 → 设备中把它搬到另一台电脑。
 
-底部的消息框暂时不能输入，写着“请先连接一个订阅”。
+消息框暂时不会显示，连接一个订阅后才会出现。
 在有订阅可以回答你的大副之前，其他功能都无法使用。
+
+### 在你的组织管理的电脑上 {#on-a-computer-your-organization-manages}
+
+在你的组织管理的电脑上，首次启动时提供的选项可能少于三个。
+
+如果你的组织关闭了远程访问，“**这台电脑**”就是唯一的选项。
+在它下方，原本说明以后可以搬走大副的那一行，会换成你的组织的这一行：
+
+> 由你的组织设置 · 来自其他设备的连接：已关闭。
+> 只有这台电脑的窗口和命令行能连到你的大副。
+
+<img class="picture-dark" src="/pictures/first-launch-remote-off-dark.webp" alt="受管理电脑上的首次启动：大副、欢迎语和它应该住在哪里的问题，下面只有“这台电脑”一个选项，再下面是“由你的组织设置 · 来自其他设备的连接：已关闭”这一行。" width="924" height="497" />
+<img class="picture-light" src="/pictures/first-launch-remote-off-light.webp" alt="受管理电脑上的首次启动：大副、欢迎语和它应该住在哪里的问题，下面只有“这台电脑”一个选项，再下面是“由你的组织设置 · 来自其他设备的连接：已关闭”这一行。" width="924" height="497" />
+
+如果你的组织只允许部分类型的连接，首次启动时会提供这些类型允许的选项。
+“**这台电脑**”始终会提供。
+只有在你的组织允许其他电脑的窗口时，才会提供“**另一台电脑**”和“**一台已在运行的电脑**”。
+只有在组织允许其他电脑上的工作时，才会显示说明以后可以搬走大副的那一行。
+缺少某个选项或那一行时，你的组织的那一行会列出它允许的类型。
 
 ## 连接订阅 {#connect-a-subscription}
 
-选择“**这台电脑**”，让大副留在这里。
+选择“**这台电脑**”，让大副留在你正在使用的电脑上。
 随后会出现大副可以使用的每个服务商的按钮：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter、Amazon Bedrock 和自定义 API。
 
 1. 点击你的服务商的按钮。
@@ -70,12 +66,12 @@ description: 你第一次打开 Infinitary 时会看到什么，如何选择大�
    Copilot 和 Kimi Code 会显示一个代码：点击“**复制代码**”，然后在服务商的网站上输入它。
    OpenRouter 需要你粘贴一个 API 密钥。
    OpenCode Go 需要你粘贴来自 OpenCode Console 的密钥。
-   使用 Amazon Bedrock 时，选择一个区域，并使用这台电脑上的 AWS 配置文件，或粘贴一个 Bedrock API 密钥。
+   使用 Amazon Bedrock 时，选择一个区域，并使用你正在使用的电脑上的 AWS 配置文件，或粘贴一个 Bedrock API 密钥。
    两种方式都支持的服务商会询问你是“**用浏览器登录**”，还是粘贴“**API 密钥**”。
 3. 等待窗口显示正在连接。
    当订阅可以回答时，欢迎界面会淡出，消息框随即打开。
 
-如果你使用 Claude，Infinitary 会使用你在这台电脑上安装的 Claude Code。
+如果你使用 Claude，Infinitary 会使用你在大副所在的电脑上安装的 Claude Code。
 没有它的话，Claude 按钮会提示你先安装 Claude Code。
 
 如果订阅已经连接，但仍然无法回答，窗口会显示“**在这台电脑上设置你的大副**”，打开“这台电脑”选项，并说明还缺少什么。
@@ -120,7 +116,7 @@ description: 你第一次打开 Infinitary 时会看到什么，如何选择大�
    infinitary start-at-boot
    ```
 
-3. 在那里为这台电脑生成链接：
+3. 在那里为你正在使用的电脑生成链接：
 
    ```sh
    infinitary link
@@ -138,7 +134,7 @@ description: 你第一次打开 Infinitary 时会看到什么，如何选择大�
 一组选项写着“你的大副在另一台电脑上”，并提供以下几种接入方式：
 
 - “**从你大副的电脑上设置**”排在最前，适用于 Mac 或 x64、ARM64 Linux 电脑。
-  它会显示这台电脑的地址，供你在大副所在的电脑上输入。
+  它会显示你正在使用的电脑的地址，供你在大副所在的电脑上输入。
   那台电脑添加这台电脑后，只要这个窗口里还没有设置过任何东西（例如登录或项目），它就会自己打开你的大副。
 - “**粘贴它的链接**”：粘贴在大副所在电脑上生成的链接（在设置 → 设备中生成，或让大副生成），然后点击“**继续**”。
 - “**通过地址加入**”：输入你用 SSH 登录那台电脑时所用的地址。

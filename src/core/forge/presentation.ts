@@ -12,6 +12,7 @@ import {
   presentationMarkdownText as markdown,
   presentationCommandMarkdown,
   presentationHtmlText,
+  presentationLines,
   presentationRegionMarkers,
 } from "./presentationText";
 import { tieredPresentationCardBody, tieredPresentationMarkdown } from "./presentationTiers";
@@ -23,6 +24,7 @@ import { storyLineBounds } from "./storyLines";
 export {
   BATCH_STORIES_MARKER,
   presentationHtmlText,
+  presentationLines,
   presentationMarkdownText,
   presentationRegionMarkers,
 } from "./presentationText";
@@ -201,6 +203,8 @@ function legacyPresentationMarkdown(
     "## After",
     paragraphs(story.after),
     views("after"),
+    // i18n-exempt: a story line, published where the project lives as its other lines are
+    story.afterApplicability ? `Evidence applicability: ${markdown(story.afterApplicability)}` : "",
     story.noPicture ? `No pictures: ${markdown(story.noPicture)}` : "",
     "### Verified",
     paragraphs(story.verification),
@@ -302,6 +306,9 @@ function legacyPresentationCardBody(story: ChangePresentation): string {
     "<h3>After</h3>",
     paragraphs(story.after),
     views("after"),
+    story.afterApplicability
+      ? `<p>Evidence applicability: ${text(story.afterApplicability)}</p>`
+      : "",
     story.noPicture ? `<p data-inf-no-picture>${text(story.noPicture)}</p>` : "",
     "<h4>Verified</h4>",
     paragraphs(story.verification),
@@ -311,9 +318,6 @@ function legacyPresentationCardBody(story: ChangePresentation): string {
     .filter(Boolean)
     .join("\n");
 }
-
-/** A host's web editor changes line endings, not the person's words. */
-export const presentationLines = (text: string): string => text.replaceAll("\r\n", "\n");
 
 /**
  * The texts the app itself wrote as a change's story, from its saved

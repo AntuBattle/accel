@@ -1,6 +1,8 @@
 {
   "batchesControlNotBatched": "{project} does not send its changes in batches, so nothing was done.",
+  "batchesControlStartCut": "The project's host took too long to answer, so no batch started. The changes keep their place in line.",
   "batchesControlStartEmpty": "{project} has no change in line that can go in a batch now, so no batch started.",
+  "batchesControlStartNone": "None of the changes in line could go in a batch, so no batch started. Each change's task says why.",
   "batchesControlStartOpen": "{project} already has {label} open, so no new batch started. The next one starts once it ends.",
   "batchesControlStartOpenPaused": "{project} already has {label} open, so no new batch started. New batches are paused, so the next one waits until you start it or resume new batches.",
   "batchesControlStopEnded": "That batch is no longer open at that version, so nothing was stopped. The Batches panel shows it as it is now.",
@@ -16,6 +18,22 @@
     "one": "Batch #{number} · {count} change",
     "other": "Batch #{number} · {count} changes"
   },
+  "batchesPanelChangeClashesKey": "Clashes with {key}",
+  "batchesPanelChangeClashesTrial": "Clashes on #{number}’s early run",
+  "batchesPanelChangeClashesWith": "Clashes with {branch}",
+  "batchesPanelChangeFits": "Fits",
+  "batchesPanelChangeFix": "Fix for the held batch",
+  "batchesPanelChangeMoved": "Changed since approval",
+  "batchesPanelChangeRebuilding": "Rebuilding",
+  "batchesPanelChangeRebuildingAhead": "Rebuilding, clashed with {key}",
+  "batchesPanelChangeRefused": "Can’t join: {reason}",
+  "batchesPanelChangeTrying": "Being tried now",
+  "batchesPanelChangeUnchecked": "Not checked yet",
+  "batchesPanelChangeWaitsBatchCombine": "Waits for #{number} to combine again",
+  "batchesPanelChangeWaitsBatchRepair": "Waits for #{number}’s repair",
+  "batchesPanelChangeWaitsFor": "Waits for {key}",
+  "batchesPanelChangeWaitsRepair": "Waits for an earlier repair",
+  "batchesPanelChangeWaitsRepairAhead": "Waits for {key}’s repair",
   "batchesPanelChecking": "checking {duration}",
   "batchesPanelCheckingFix": "checks run with fix {key} before its approval",
   "batchesPanelCheckingFixFor": "checking fix {duration}",
@@ -24,14 +42,21 @@
   "batchesPanelClosed": "closed",
   "batchesPanelClosedNumber": "#{number} closed",
   "batchesPanelColumnBatch": "Batch",
+  "batchesPanelColumnChange": "Change",
   "batchesPanelColumnChanges": "Changes",
   "batchesPanelColumnEnded": "Ended",
   "batchesPanelColumnFormed": "Formed",
   "batchesPanelColumnHeld": "Times held",
+  "batchesPanelColumnJoins": "Joins",
+  "batchesPanelColumnNext": "Next step",
+  "batchesPanelColumnState": "State",
   "batchesPanelColumnTook": "Took",
+  "batchesPanelColumnWhy": "Why",
   "batchesPanelCombining": "combining",
   "batchesPanelCountFailed": "{count} failed",
   "batchesPanelCountPassed": "{count} passed",
+  "batchesPanelCountQueued": "{count} waiting in its CI's queue",
+  "batchesPanelCountQueuedFor": "waiting in its CI's queue for {duration}",
   "batchesPanelCountRunning": "{count} running",
   "batchesPanelEmpty": "No batches in this project",
   "batchesPanelEndedTook": "{time} · took {took}",
@@ -45,8 +70,17 @@
   "batchesPanelHoldMergeWay": "Held since {time}: your project's merge settings refuse this way to merge",
   "batchesPanelHoldRefused": "Held since {time}: the merge was refused ({detail})",
   "batchesPanelHoldRules": "Held since {time}: your project's branch rules refuse the merge",
+  "batchesPanelHoldUnconfirmed": "Held since {time}: the merge was not confirmed where your project lives, and the pull request is still open",
   "batchesPanelHours": "{hours}h {minutes}m",
   "batchesPanelInQueue": "in merge queue",
+  "batchesPanelJoinsAfterBatch": "After #{number}",
+  "batchesPanelJoinsApproved": "Once approved again",
+  "batchesPanelJoinsBehind": "Right behind {key}",
+  "batchesPanelJoinsChecked": "Once checked",
+  "batchesPanelJoinsHeld": "The held batch",
+  "batchesPanelJoinsNext": "The next batch",
+  "batchesPanelJoinsPaused": "Once you start or resume",
+  "batchesPanelJoinsRebuilt": "Once rebuilt",
   "batchesPanelLastDay": "Last day",
   "batchesPanelLeftOut": "left out",
   "batchesPanelLeftOutAhead": "{reason} (after {key})",
@@ -60,6 +94,7 @@
   "batchesPanelMembersLabel": "Changes in this batch",
   "batchesPanelMerged": "merged",
   "batchesPanelMergedNumber": "#{number} merged",
+  "batchesPanelMerging": "merging {duration}",
   "batchesPanelMinutes": {
     "plural": "count",
     "one": "{count}m",
@@ -103,10 +138,21 @@
   "batchesPanelPausedFor": "paused {duration}",
   "batchesPanelPausedHeading": "New batches paused",
   "batchesPanelPausedLine": "You paused new batches at {time}.",
+  "batchesPanelPracticeCheckedAgo": "checked {duration} ago",
   "batchesPanelPracticeClashes": {
     "plural": "count",
     "one": "{count} clashes",
     "other": "{count} clash"
+  },
+  "batchesPanelPracticeClashesKey": {
+    "plural": "count",
+    "one": "{count} clashes with {key}",
+    "other": "{count} clash with {key}"
+  },
+  "batchesPanelPracticeClashesWith": {
+    "plural": "count",
+    "one": "{count} clashes with {branch}",
+    "other": "{count} clash with {branch}"
   },
   "batchesPanelPracticeFits": {
     "plural": "count",
@@ -114,6 +160,11 @@
     "other": "{count} fit"
   },
   "batchesPanelPracticeHeldNote": "Checked on a snapshot of held #{number}. Waiting changes stay out of its repair.",
+  "batchesPanelPracticeMoved": {
+    "plural": "count",
+    "one": "{count} changed since approval",
+    "other": "{count} changed since approval"
+  },
   "batchesPanelPracticeOnHeld": "on held snapshot",
   "batchesPanelPracticeOnTrial": "on early run",
   "batchesPanelPracticeRebuilding": {
@@ -121,7 +172,17 @@
     "one": "{count} rebuilding",
     "other": "{count} rebuilding"
   },
+  "batchesPanelPracticeRefused": {
+    "plural": "count",
+    "one": "{count} can’t join",
+    "other": "{count} can’t join"
+  },
   "batchesPanelPracticeTrialNote": "Checked on the early run of held #{number}. A change that clashes there is told to rebuild only once that run becomes the batch’s version.",
+  "batchesPanelPracticeTrying": {
+    "plural": "count",
+    "one": "{count} being tried now",
+    "other": "{count} being tried now"
+  },
   "batchesPanelPracticeUnchecked": {
     "plural": "count",
     "one": "{count} not checked yet",
@@ -151,9 +212,19 @@
   "batchesPanelRerunPassed": "rerun passed",
   "batchesPanelResume": "Resume",
   "batchesPanelReviewFix": "Review the fix",
+  "batchesPanelStartFailed": "Start now did not work at {time}. {reason}",
   "batchesPanelStartNow": "Start now",
+  "batchesPanelStarting": "starting",
+  "batchesPanelStartingHeading": "A new batch is starting",
+  "batchesPanelStartingLine": "The next batch is starting, asked for at {time}.",
   "batchesPanelStateChecking": "Checking since {time}",
   "batchesPanelStateCombining": "Combining the changes again on the newest main branch",
+  "batchesPanelStateMergeFailing": {
+    "plural": "count",
+    "one": "Checks passed; merging since {time}. The merge failed once where the project lives; the app keeps trying ({detail})",
+    "other": "Checks passed; merging since {time}. The merge failed {count} times where the project lives; the app keeps trying ({detail})"
+  },
+  "batchesPanelStateMerging": "Checks passed; merging since {time}",
   "batchesPanelStateOpening": "Opening the batch's pull request",
   "batchesPanelStateQueue": "Passed its checks and waiting in your project's merge queue",
   "batchesPanelStateWaitsForWords": "Checks passed; waiting since {time} for {key}’s crewmate to answer your newer words",
@@ -182,24 +253,7 @@
     "other": "{count} waiting"
   },
   "batchesPanelWaitingHeading": "waiting",
-  "batchesPanelWaitsAfter": "Goes right behind {key}, which it is built on",
-  "batchesPanelWaitsBase": "Waits for {key} before it is checked for the next batch",
-  "batchesPanelWaitsBatch": "Joins the batch after #{number}",
-  "batchesPanelWaitsBatchCombine": "Waits for #{number} to combine again before it is checked for the next batch",
-  "batchesPanelWaitsBatchRepair": "Waits for #{number}’s repair before it is checked for the next batch",
-  "batchesPanelWaitsClashesTrial": "Clashes on the early run of #{number}; told to rebuild once that run becomes the batch’s version",
-  "batchesPanelWaitsFits": "Fits for the next batch",
-  "batchesPanelWaitsFitsAfter": "Fits for the next batch right behind {key}",
-  "batchesPanelWaitsFix": "Joins the held batch as its fix",
   "batchesPanelWaitsForWords": "waits for {key} {duration}",
-  "batchesPanelWaitsGap": "Joins the next batch at {time}",
-  "batchesPanelWaitsNow": "Joins the next batch",
-  "batchesPanelWaitsPaused": "Goes in the next batch once you start or resume new batches",
-  "batchesPanelWaitsPracticed": "{practice}. {reason}",
-  "batchesPanelWaitsRebuilding": "Rebuilding for the next batch",
-  "batchesPanelWaitsRebuildingAhead": "Rebuilding for the next batch (clashed with {key})",
-  "batchesPanelWaitsRepair": "Waiting for an earlier repair before rebuilding",
-  "batchesPanelWaitsRepairAhead": "Waiting for {key}’s repair before rebuilding",
   "batchesPanelWhoApprove": "{key} made a fix. Approve it to merge this batch.",
   "batchesPanelWhoCard": "{key} needs your answer to go on.",
   "batchesPanelWhoFixFailed": "The checks with {key}’s fix failed.",
@@ -221,5 +275,7 @@
   "batchesPanelWhoRule": "A rule where your project lives holds it, such as a required review.",
   "batchesPanelWhoSentBack": "{key} took out the changes that failed and is fixing the rest.",
   "batchesPanelWhoStalled": "Nothing is moving this batch: {key} stopped and no checks are running.",
-  "batchesReadWords": "your batches of approved changes"
+  "batchesPanelWhoUnconfirmed": "Where your project lives, the merge was not confirmed. Nothing was sent again: Try again sends a new merge.",
+  "batchesReadWords": "your batches of approved changes",
+  "batchesRetryApprovalEnded": "{label} was not combined again and nothing was pushed, because the approval of {keys} ended while the batch was held at {head}. Approve {keys} again at that version, or send back the change whose approval ended; a version approved later waits in line for the next batch."
 }

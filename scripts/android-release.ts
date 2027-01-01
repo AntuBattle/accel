@@ -6,17 +6,18 @@
  *   check-bundle   the signed bundle's own facts, before Play sees it
  *   check-listing  the listing under packaging/play-store/ against Play's limits
  *   internal       Play's internal track holds the uploaded build
+ *   commit         Play commits the edit Gradle Play Publisher left open (the upload or the listing)
  *   move           a build already on the internal track goes to the closed test or production
  *   tag            the source of a build Play confirmed is tagged android-v<version>
  *
- * Gradle Play Publisher uploads the bundle and the listing; this script reads and moves through
- * the Android Publisher API with the service account in ANDROID_PUBLISHER_CREDENTIALS. Plain Node
+ * Gradle Play Publisher uploads the bundle and the listing into an edit it leaves open; this script
+ * commits that edit, reads and moves through the Android Publisher API with the service account in ANDROID_PUBLISHER_CREDENTIALS. Plain Node
  * type stripping, no install.
  */
 import { execFileSync } from "node:child_process";
 import { createSign } from "node:crypto";
-import { appendFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { appendFileSync, existsSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { releaseVersion, tagRelease } from "./phone-release.ts";
@@ -97,10 +98,15 @@ function checkBundle(path: string): string {
 /** Play's listing limits (support.google.com/googleplay/android-developer/answer/9859152). */
 export const LISTING_LIMITS = { "title.txt": 30, "short-description.txt": 80, "full-description.txt": 4000 } as const;
 
-/** The catalog languages, by the locale codes Play's listings use (packaging/play-store/README.md). */
-export const LISTING_LOCALES = [
-  "en-US", "ar", "de-DE", "es-ES", "fr-FR", "ja-JP", "ko-KR", "pt-BR", "ru-RU", "vi", "zh-CN", "zh-TW",
+/** Play folder, Android locale and catalog tag (packaging/play-store/README.md). */
+export const LISTING_LANGUAGES = [
+  ["en-US", "en-US", "en"], ["ar", "ar", "ar"], ["cs-CZ", "cs-CZ", "cs"], ["de-DE", "de-DE", "de"],
+  ["es-ES", "es-ES", "es"], ["fr-FR", "fr-FR", "fr"], ["ja-JP", "ja-JP", "ja"],
+  ["ko-KR", "ko-KR", "ko"], ["pl-PL", "pl-PL", "pl"], ["pt-BR", "pt-BR", "pt-BR"],
+  ["ru-RU", "ru-RU", "ru"], ["vi", "vi", "vi"], ["zh-CN", "zh-Hans-CN", "zh-Hans"],
+  ["zh-TW", "zh-Hant-TW", "zh-Hant"],
 ] as const;
+export const LISTING_LOCALES = LISTING_LANGUAGES.map(([locale]) => locale);
 
 const PNG = "\x89PNG\r\n\x1a\n";
 
@@ -113,10 +119,55 @@ export function pngFacts(bytes: Buffer): { width: number; height: number; alpha:
   return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20), alpha: colorType === 4 || colorType === 6 };
 }
 
-/**
- * What keeps the listing under `root` (GPP's `play` folder layout) from going to Play.
- * A move needs at least two phone screenshots, which Play asks of any track testers open.
- */
+export const PLAY_SCREENSHOTS = {
+  "phone-screenshots": 8,
+  "foldable-screenshots": 3,
+  "ten-inch-screenshots": 4,
+} as const;
+
+const FOLD_ASPECTS = [[1, 1], [4, 3], [10, 16]] as const;
+
+function pictures(listings: string, locale: string, folder: string): string[] {
+  const path = join(listings, locale, "graphics", folder);
+  return existsSync(path) ? readdirSync(path).filter((name) => name.endsWith(".png")).map((name) => join(path, name)) : [];
+}
+
+function screenshotFacts(path: string, folder: keyof typeof PLAY_SCREENSHOTS) {
+  const size = statSync(path).size;
+  if (size > 8_000_000) throw new Error("a screenshot must be at most 8 MB");
+  const facts = pngFacts(readFileSync(path));
+  const [short, long] = [Math.min(facts.width, facts.height), Math.max(facts.width, facts.height)];
+  if (facts.alpha || short < 960 || long > 3840 || (folder !== "foldable-screenshots" && long * 10 > short * 23)) {
+    throw new Error(`${facts.width} by ${facts.height}${facts.alpha ? " with alpha" : ""}; use sides of 960 to 3,840 pixels without alpha and a supported aspect ratio`);
+  }
+  return facts;
+}
+
+function screenshotFindings(listings: string, locale: string, required: boolean): string[] {
+  const findings: string[] = [];
+  for (const [folder, count] of Object.entries(PLAY_SCREENSHOTS) as [keyof typeof PLAY_SCREENSHOTS, number][]) {
+    const paths = pictures(listings, locale, folder);
+    if (required && paths.length !== count) findings.push(`${locale} has ${paths.length} ${folder}; the listing needs ${count}.`);
+    const ratios = new Set<string>();
+    for (const path of paths) {
+      try {
+        const { width, height } = screenshotFacts(path, folder);
+        if (folder === "foldable-screenshots") {
+          const aspect = FOLD_ASPECTS.find(([w, h]) => width * h === height * w);
+          if (!aspect) throw new Error(`${width} by ${height}; use 1:1, 4:3 landscape or 10:16 portrait`);
+          ratios.add(aspect.join(":"));
+        }
+      } catch (error) {
+        findings.push(`${path}: ${(error as Error).message}.`);
+      }
+    }
+    if (required && folder === "foldable-screenshots" && paths.length === count && ratios.size !== FOLD_ASPECTS.length) {
+      findings.push(`${locale} needs a 1:1 inner, 4:3 inner landscape and 10:16 outer portrait foldable screenshot.`);
+    }
+  }
+  return findings;
+}
+
 export function listingFindings(root: string, { forMove }: { forMove: boolean }): string[] {
   const findings: string[] = [];
   const listings = join(root, "listings");
@@ -128,16 +179,12 @@ export function listingFindings(root: string, { forMove }: { forMove: boolean })
         continue;
       }
       const words = readFileSync(path, "utf8").trim();
-      // Play counts characters as people see them, not UTF-16 units.
+      // Play limits characters, not UTF-8 bytes.
       const length = [...words].length;
       if (length === 0 || length > limit) findings.push(`${locale}'s ${file} has ${length} characters; Play takes 1 to ${limit}.`);
     }
   }
-  const graphics = join(listings, "en-US", "graphics");
-  const picture = (folder: string) => {
-    const path = join(graphics, folder);
-    return existsSync(path) ? readdirSync(path).filter((name) => name.endsWith(".png")).map((name) => join(path, name)) : [];
-  };
+  const picture = (folder: string) => pictures(listings, "en-US", folder);
   const [icon] = picture("icon");
   if (!icon) findings.push("The listing has no icon.");
   else {
@@ -152,17 +199,7 @@ export function listingFindings(root: string, { forMove }: { forMove: boolean })
       findings.push(`The feature graphic is ${facts.width} by ${facts.height}${facts.alpha ? " with alpha" : ""}; Play takes 1024 by 500 without alpha.`);
     }
   }
-  const screenshots = picture("phone-screenshots");
-  for (const path of screenshots) {
-    const facts = pngFacts(readFileSync(path));
-    const [short, long] = [Math.min(facts.width, facts.height), Math.max(facts.width, facts.height)];
-    if (facts.alpha || short < 320 || long > 3840 || long > 2 * short) {
-      findings.push(`${path} is ${facts.width} by ${facts.height}${facts.alpha ? " with alpha" : ""}; Play takes sides of 320 to 3,840 pixels, at most twice as long as wide, without alpha.`);
-    }
-  }
-  if (forMove && screenshots.length < 2) {
-    findings.push(`The listing has ${screenshots.length} phone screenshots; Play shows testers a listing only with at least 2.`);
-  }
+  for (const locale of LISTING_LOCALES) findings.push(...screenshotFindings(listings, locale, forMove));
   return findings;
 }
 
@@ -201,6 +238,17 @@ export async function playToken(credentials: string, request: typeof fetch = fet
 
 export type PlayCall = (method: string, path: string, body?: unknown) => Promise<unknown>;
 
+/** Play's refusal of one call, with its HTTP status and the reason Play gave. */
+export class PlayRefusal extends Error {
+  readonly status: number;
+  readonly reason: string;
+  constructor(status: number, reason: string, what: string) {
+    super(`Play answered HTTP ${status} to ${what}${reason ? `: ${reason}` : ""}.`);
+    this.status = status;
+    this.reason = reason;
+  }
+}
+
 /** Calls under one app's Android Publisher API; Play's answer about what was asked fails the call. */
 export function playCaller(token: string, request: typeof fetch = fetch): PlayCall {
   return async (method, path, body) => {
@@ -219,7 +267,7 @@ export function playCaller(token: string, request: typeof fetch = fetch): PlayCa
           return "";
         }
       })();
-      throw new Error(`Play answered HTTP ${response.status} to ${method} ${path}${reason ? `: ${reason}` : ""}.`);
+      throw new PlayRefusal(response.status, reason, `${method} ${path}`);
     }
     return text ? JSON.parse(text) : null;
   };
@@ -251,13 +299,58 @@ export async function confirmInternal(call: PlayCall, versionCode: string): Prom
 }
 
 /**
+ * Every commit asks Play to refuse it while Google reviews earlier changes: without this, Play cancels that review
+ * and sends everything for review again (edits.commit, changesInReviewBehavior). The refusal leaves the review running.
+ */
+export const IN_REVIEW_BEHAVIOR = "ERROR_IF_IN_REVIEW";
+
+/**
+ * Where Gradle Play Publisher keeps the id of the edit it opened, from the repository root. android/app/build.gradle.kts
+ * sets play.commit false, so the plugin leaves that edit open here and `commit` commits it: the plugin's own commit
+ * cannot name changesInReviewBehavior (it sets only changesNotSentForReview, up to its 4.1.2).
+ */
+export const PUBLISHER_EDIT_FILE = `android/app/build/gpp/${ANDROID_PACKAGE}.txt`;
+
+/**
+ * Commits an open edit with IN_REVIEW_BEHAVIOR; a refused commit deletes the edit, so Play keeps nothing of it.
+ * `what` names the edit's change for the refusal's message.
+ */
+export async function commitEdit(call: PlayCall, editId: string, what: string): Promise<void> {
+  const commit = `/edits/${editId}:commit?changesInReviewBehavior=${IN_REVIEW_BEHAVIOR}`;
+  try {
+    try {
+      await call("POST", commit);
+    } catch (error) {
+      // Gradle Play Publisher's rule, kept from before its commit moved here: Play refuses to send some changes for
+      // review by itself and names this parameter, which leaves them for Send for review in Play Console.
+      if (!(error instanceof PlayRefusal && error.status === 400 && error.reason.includes("changesNotSentForReview"))) throw error;
+      await call("POST", `${commit}&changesNotSentForReview=true`);
+    }
+  } catch (error) {
+    await call("DELETE", `/edits/${editId}`).catch(() => undefined);
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(
+      `Play did not commit ${what}, and kept nothing of it. ${reason} The commit never cancels a review Google is running (${IN_REVIEW_BEHAVIOR}): if Google is reviewing earlier changes, start a new request once it decides.`,
+    );
+  }
+}
+
+/** The id of the edit Gradle Play Publisher left open, from its edit file. */
+export function openEdit(file: string): string {
+  const id = existsSync(file) ? readFileSync(file, "utf8").trim() : "";
+  if (!/^[\w-]+$/.test(id)) {
+    throw new Error(`Gradle Play Publisher left no open edit in ${file}, so nothing was committed; android/app/build.gradle.kts must set play.commit to false.`);
+  }
+  return id;
+}
+
+/**
  * Sends a build the internal track holds to the closed test or production, in one committed edit
  * that replaces the target track's releases with this one. Only a build testers already had moves.
  */
 export async function moveBuild(call: PlayCall, mode: "closed" | "production", versionCode: string, version: string): Promise<string> {
   const target = MOVE_TRACKS[mode];
   const edit = (await call("POST", "/edits", {})) as { id: string };
-  let committed = false;
   try {
     const internal = (await call("GET", `/edits/${edit.id}/tracks/internal`)) as Track;
     if (holds(internal, versionCode)?.status !== "completed") {
@@ -267,11 +360,11 @@ export async function moveBuild(call: PlayCall, mode: "closed" | "production", v
       track: target,
       releases: [{ name: version, versionCodes: [versionCode], status: "completed" }],
     });
-    await call("POST", `/edits/${edit.id}:commit`);
-    committed = true;
-  } finally {
-    if (!committed) await call("DELETE", `/edits/${edit.id}`).catch(() => undefined);
+  } catch (error) {
+    await call("DELETE", `/edits/${edit.id}`).catch(() => undefined);
+    throw error;
   }
+  await commitEdit(call, edit.id, `the move of version code ${versionCode} to the ${target} track`);
   return `Play's ${target} track now offers version code ${versionCode} (${version}); Play reviews it before people get it.`;
 }
 
@@ -297,6 +390,19 @@ async function main() {
     // tagRelease reads PHONE_VERSION; the Android tags keep their own prefix.
     return say(await tagRelease({ ...env, PHONE_VERSION: env.ANDROID_VERSION }, fetch, "android-v"));
   }
+  if (command === "commit") {
+    const what = { upload: "the upload", listing: "the listing" }[process.argv[3] ?? ""];
+    if (!what) throw new Error("Commit the upload or the listing.");
+    const file = resolve(PUBLISHER_EDIT_FILE);
+    const id = openEdit(file);
+    try {
+      await commitEdit(playCaller(await playToken(env.ANDROID_PUBLISHER_CREDENTIALS ?? "")), id, what);
+    } finally {
+      // The plugin reopens an edit its folder still names, so a later publish task opens a new one only without it.
+      rmSync(dirname(file), { recursive: true, force: true });
+    }
+    return say(`Play committed ${what} in edit ${id}.`);
+  }
   const versionCode = env.VERSION_CODE ?? "";
   if (!/^[1-9]\d*$/.test(versionCode)) throw new Error("Missing VERSION_CODE.");
   const call = playCaller(await playToken(env.ANDROID_PUBLISHER_CREDENTIALS ?? ""));
@@ -310,7 +416,7 @@ async function main() {
     if (mode !== "closed" && mode !== "production") throw new Error("Set MODE to closed or production.");
     return say(await moveBuild(call, mode, versionCode, releaseVersion(env.ANDROID_VERSION ?? "")));
   }
-  throw new Error("Use resolve, check-bundle, check-listing, internal, move or tag.");
+  throw new Error("Use resolve, check-bundle, check-listing, commit, internal, move or tag.");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

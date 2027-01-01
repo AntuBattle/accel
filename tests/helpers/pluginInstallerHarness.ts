@@ -3,8 +3,10 @@ import { join } from "node:path";
 import { CrewSupervisor } from "@core/orchestrator/crewSupervisor";
 import { type AppPaths, appPathsFor } from "@core/paths";
 import { agreedGrant } from "@core/personal/framedPanels";
+import { PanelPresses } from "@core/personal/panelPresses";
 import { PersonalExtensions } from "@core/personal/personalExtensions";
 import { PersonalStore } from "@core/personal/personalStore";
+import type { ListingIndex } from "@core/plugins/listingIndex";
 import { PluginInstaller } from "@core/plugins/pluginInstaller";
 import { PluginRecords } from "@core/plugins/pluginRecords";
 import type { PluginFetcher } from "@core/plugins/pluginSource";
@@ -53,7 +55,13 @@ export type InstallerHarness = {
  * aside path without granting or declining. Wired as services.ts wires them.
  */
 export async function harness(
-  options: { locks?: () => PolicyLocks; policy?: () => ManagedPolicy; fetch?: PluginFetcher } = {},
+  options: {
+    locks?: () => PolicyLocks;
+    policy?: () => ManagedPolicy;
+    fetch?: PluginFetcher;
+    listings?: ListingIndex;
+    gitAddress?: (address: string) => Promise<string>;
+  } = {},
 ): Promise<InstallerHarness> {
   const root = realpathSync(scratchDir("infinitary-plugin-install-"));
   const paths = appPathsFor(join(root, "user-data"));
@@ -73,6 +81,7 @@ export async function harness(
     () => true,
     options.locks,
     (computer) => records.blocked(computer),
+    { stopped: () => records.stopped(), view: (id) => records.view(id) },
   );
   const tasks = new TaskService({ db, strict: true });
   const events: FmEvent[] = [];
@@ -95,6 +104,7 @@ export async function harness(
     tasks: { get: (id) => tasks.get(id), onChange: (listener) => tasks.onChange(listener) },
     emit: () => {},
     watch: false,
+    presses: new PanelPresses(new SettingsStore(db)),
     installed: {
       dir: paths.pluginsDir,
       cacheRoot: paths.installedCacheDir,
@@ -128,6 +138,7 @@ export async function harness(
     broadcast: (event) => events.push(event),
     refresh: () => personal.refresh(),
     offPanel: (id) => personal.offPanel(id, "installed"),
+    forgetPresses: (which) => personal.forgetSlicePresses(which),
     hasOwnPanel: (id) => personal.hasOwnFolder(id),
     reservedIds: async () => [
       ...BUILTIN_SURFACES.map((surface) => surface.id),
@@ -142,6 +153,8 @@ export async function harness(
     panelsOn: () => personal.isEnabled,
     ...(options.policy ? { policy: options.policy } : {}),
     ...(options.fetch ? { fetch: options.fetch } : {}),
+    ...(options.listings ? { listings: options.listings } : {}),
+    ...(options.gitAddress ? { gitAddress: options.gitAddress } : {}),
   });
   supervisor.hostOps.setPluginConsent({
     add: (id) => void installer.add(id),

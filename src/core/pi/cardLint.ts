@@ -23,9 +23,11 @@ import {
   settleEffectOf,
 } from "@shared/cards";
 import { hasHook } from "@shared/codeNames";
+import { asksSecondRead } from "@shared/reviewAdvice";
 import type { Rigor } from "@shared/rigor";
 import { tradeoffProblem } from "@shared/tradeoffChart";
 import { ElementType, parseDocument } from "htmlparser2";
+import { seatTool, seatWords } from "../axi/appToolWords";
 import { languageCompletionHeadings } from "../prompts/captainLanguage";
 import type { EmittedCard } from "./cardTool";
 
@@ -134,9 +136,9 @@ const DECISION_ACTIONS_MAX = 3;
 
 function decisionActionsRefusal(all: EmittedCard["actions"]): string | undefined {
   // The host's Review carefully rides beside its merge and discard
-  // (INF-562), and its Critique beside a ready plan's choices (#426): each
-  // is the app's offer, never a choice the author counts.
-  const actions = all.filter((action) => !action.care && !action.critique);
+  // (INF-562), its Critique beside a ready plan's choices (#426) and its
+  // Advise beside a review finding's: each is the app's offer, never a choice the author counts.
+  const actions = all.filter((action) => !action.care && !asksSecondRead(action));
   const count = actions.length;
   if (count >= DECISION_ACTIONS_MIN && count <= DECISION_ACTIONS_MAX) return undefined;
   const given = `a decision gives ${DECISION_ACTIONS_MIN} or ${DECISION_ACTIONS_MAX} actions, and this one gives ${count} (${actions
@@ -211,7 +213,9 @@ function passwordFieldRefusal(body: string): string | undefined {
         return true;
       return walk(node.children ?? []);
     });
-  return walk(parseDocument(body).children as DomNode[]) ? PASSWORD_FIELD_REFUSAL : undefined;
+  return walk(parseDocument(body).children as DomNode[])
+    ? seatWords(PASSWORD_FIELD_REFUSAL)
+    : undefined;
 }
 
 /** A product fact: the usual card's figure column, a 560 px card less its
@@ -726,6 +730,57 @@ function anythingElseRefusal(body: string): string | undefined {
 }
 
 /**
+ * A product fact: the bridge draws a `figure[data-inf-compare]` as one Before
+ * and After picture only when it holds exactly two pictures and no
+ * recording (./frameCompareScript.ts in src/shared/plugins), so a marked
+ * figure of any other count would stay two loose pictures the author meant
+ * as one. Answers the first such figure's picture count, or undefined.
+ */
+function unpairedCompare(body: string): number | undefined {
+  const count = (nodes: DomNode[]): { pictures: number; other: boolean } => {
+    let pictures = 0;
+    let other = false;
+    for (const node of nodes) {
+      if (!ELEMENT_TYPES.has(node.type)) continue;
+      const element = node as DomNode & { attribs?: Record<string, string> };
+      const name = element.name?.toLowerCase() ?? "";
+      if (name === "figcaption") continue;
+      if (name === "img") pictures += 1;
+      if (
+        name === "video" ||
+        hasHook(element.attribs, "demo") ||
+        hasHook(element.attribs, "compare")
+      )
+        other = true;
+      const inner = count(node.children ?? []);
+      pictures += inner.pictures;
+      other ||= inner.other;
+    }
+    return { pictures, other };
+  };
+  const find = (nodes: DomNode[]): number | undefined => {
+    for (const node of nodes) {
+      if (!ELEMENT_TYPES.has(node.type)) continue;
+      const element = node as DomNode & { attribs?: Record<string, string> };
+      if (element.name?.toLowerCase() === "figure" && hasHook(element.attribs, "compare")) {
+        const inside = count(node.children ?? []);
+        if (inside.pictures !== 2 || inside.other) return inside.pictures;
+        continue;
+      }
+      const inner = find(node.children ?? []);
+      if (inner !== undefined) return inner;
+    }
+    return undefined;
+  };
+  return find(parseDocument(body, { decodeEntities: true }).children as unknown as DomNode[]);
+}
+
+export function unpairedCompareRefusal(pictures: number): string {
+  // i18n-exempt: a refusal served to the authoring model alone, which stays English
+  return `a <figure data-inf-compare> holds ${pictures} ${pictures === 1 ? "picture" : "pictures"}, a recording or another marked figure, so the app cannot draw it as one Before and After picture; put exactly two <img> in it, Before first and After second, and nothing else but a <figcaption>, or drop data-inf-compare.`;
+}
+
+/**
  * The shape rules both boundaries share (WI-11). Returns the corrective
  * refusal, or undefined when the card passes.
  */
@@ -784,6 +839,8 @@ export function lintCardShape(card: ShapedCard): string | undefined {
   // A product fact: no figure text under 11 px, in a preview too.
   const figureRefusal = figureTypeRefusal(card.body);
   if (figureRefusal) return figureRefusal;
+  const unpaired = unpairedCompare(card.body);
+  if (unpaired !== undefined) return unpairedCompareRefusal(unpaired);
   // A named control is a question on every card, whatever its shape
   // (INF-8777's approved plan): a preview keeps its own settings out of these
   // rules by leaving them unnamed and staging them with inf.stage, or by
@@ -855,7 +912,8 @@ export const NOTE_NAMES_TASK_REFUSAL =
 
 /** A typed fact: a related task must name a record. */
 export function unknownRelatedRefusal(ref: string): string {
-  return `unknown related task "${ref}"; use a task id or key from the about line, the context's crew or open cards, crew_status, or the tasks tool.`;
+  // i18n-exempt: served to the first mate in English
+  return `unknown related task "${ref}"; use a task id or key from the about line, the context's crew or open cards, ${seatTool("crew_status")}, or ${seatWords("the tasks tool")}.`;
 }
 
 /**
@@ -864,7 +922,7 @@ export function unknownRelatedRefusal(ref: string): string {
  * names the ways out instead of putting up buttons that cannot work.
  */
 export function closedTaskChoiceRefusal(taskId: string): string {
-  return `task ${taskId} is closed, so a choice on a card about it cannot be taken. Either file the follow-up with create_task, with basis ${taskId} so its report and answers carry over, and pass the new task_id; or emit this decision without task_id (it becomes its own decision task and the choice comes back to you), then name basis ${taskId} on the work the choice starts. A note with no actions may still carry the closed task's id.`;
+  return `task ${taskId} is closed, so a choice on a card about it cannot be taken. Either file the follow-up with ${seatTool("create_task")}, with basis ${taskId} so its report and answers carry over, and pass the new task_id; or emit this decision without task_id (it becomes its own decision task and the choice comes back to you), then name basis ${taskId} on the work the choice starts. A note with no actions may still carry the closed task's id.`;
 }
 
 /** A typed fact: the one structural settle check - a settle effect must know its task. */
@@ -892,7 +950,7 @@ export function settleNeedsTaskRefusal(
  * out are a legitimate Firstmate card, and by then the completion card exists.
  */
 export function crewmateOwesCompletionRefusal(taskId: string): string {
-  return `task ${taskId} still has its own crewmate, and a crewmate's merge card is the one merge decision for each of its pull requests: steer it with steer_crewmate to emit that card (or revise it), instead of carrying a merge effect yourself.`;
+  return `task ${taskId} still has its own crewmate, and a crewmate's merge card is the one merge decision for each of its pull requests: steer it with ${seatTool("steer_crewmate")} to emit that card (or revise it), instead of carrying a merge effect yourself.`;
 }
 
 /**
@@ -904,18 +962,27 @@ export function crewmateOwesCompletionRefusal(taskId: string): string {
  * question went to the first mate, not to the crewmate's card, and an answer
  * pushed into that card's thread went unseen twice on 2026-12-03 (INF-8950
  * finding 5). `typed` names the way through when the turn read such a
- * message, so the retry passes the one value that lets it through.
+ * message, so the retry passes the one value that lets it through. That way
+ * comes first: told last, after "write on that card", a first mate joined
+ * the two and wrote its answer on the crewmate's card with answering true,
+ * which a line there ignores, so the captain's thread got a stray comment
+ * (INF-16917).
  */
 export function steerNotAnswerRefusal(
   taskId: string,
   card: { id: string; title: string },
   typed = false,
 ): string {
-  const answer = typed
-    ? // i18n-exempt: a refusal served to the first mate model alone, which stays English
-      " When this card answers the message the captain typed to you, send it again with answering true instead."
-    : "";
-  return `task ${taskId} already has its crewmate's card "${card.title}" (${card.id}) on screen: write on that card instead of a second one beside it. Read it with tasks card, then emit_card with id ${card.id}: with its expected_revision to revise it, or with reply alone to answer in its thread. Steer the crewmate with steer_crewmate when the work is its to do.${answer}`;
+  // i18n-exempt: a refusal served to the first mate model alone, which stays English
+  const onScreen = `task ${taskId} already has its crewmate's card "${card.title}" (${card.id}) on screen`;
+  // i18n-exempt: a refusal served to the first mate model alone, which stays English
+  const steer = `Steer the crewmate with ${seatTool("steer_crewmate")} when the work is its to do.`;
+  if (typed) {
+    // i18n-exempt: a refusal served to the first mate model alone, which stays English
+    return `${onScreen}. When this card answers the message the captain typed to you, send it again with answering true: a line on that card does not answer that message. Otherwise write on that card instead of a second one beside it: read it with ${seatTool("tasks")} card, then ${seatTool("emit_card")} with id ${card.id}, with its expected_revision to revise it or with reply alone to write in its thread. ${steer}`;
+  }
+  // i18n-exempt: a refusal served to the first mate model alone, which stays English
+  return `${onScreen}: write on that card instead of a second one beside it. Read it with ${seatTool("tasks")} card, then ${seatTool("emit_card")} with id ${card.id}: with its expected_revision to revise it, or with reply alone to answer in its thread. ${steer}`;
 }
 
 /**
@@ -930,7 +997,8 @@ export function lintFirstmateCard(card: EmittedCard, context: CardLintContext): 
   // the first mate's own card and names no task, apart from a review relay
   // (INF-2714); its tasks ride `related`, each of which must name a record.
   if (card.taskId && context.taskExists && !context.taskExists(card.taskId)) {
-    return `unknown task_id "${card.taskId}"; use a task id from the about line, the context's crew or open cards, crew_status, or the tasks tool.`;
+    // i18n-exempt: served to the first mate in English
+    return `unknown task_id "${card.taskId}"; use a task id from the about line, the context's crew or open cards, ${seatTool("crew_status")}, or ${seatWords("the tasks tool")}.`;
   }
   if (
     card.actions.length === 0 &&
@@ -999,17 +1067,21 @@ export function lintFirstmateCard(card: EmittedCard, context: CardLintContext): 
 }
 
 type PictureDeclaration = {
-  /** Pictures under each completion heading (lowercase) and how many are tagged new. */
-  sections: Map<string, { pictures: number; fresh: number }>;
+  /**
+   * Pictures under each completion heading (lowercase), how many are tagged
+   * new, and how many marked Before and After pairs it holds, each of which
+   * shows its view's Before picture where it sits.
+   */
+  sections: Map<string, { pictures: number; fresh: number; pairs: number }>;
   /** A no-picture sentence with words in it. */
   noPictureSentence: boolean;
 };
 
 function readPictureDeclaration(body: string): PictureDeclaration {
   const document = parseDocument(body, { decodeEntities: true });
-  const sections = new Map<string, { pictures: number; fresh: number }>();
+  const sections = new Map<string, { pictures: number; fresh: number; pairs: number }>();
   let noPictureSentence = false;
-  let current: { pictures: number; fresh: number } | undefined;
+  let current: { pictures: number; fresh: number; pairs: number } | undefined;
   const walk = (nodes: DomNode[], fresh: boolean): void => {
     for (const node of nodes) {
       if (!ELEMENT_TYPES.has(node.type)) continue;
@@ -1019,12 +1091,13 @@ function readPictureDeclaration(body: string): PictureDeclaration {
       const attribs = element.attribs ?? {};
       if (HEADING_TAGS.has(name)) {
         const heading = textOf(node).replace(/\s+/g, " ").trim().toLowerCase();
-        current = sections.get(heading) ?? { pictures: 0, fresh: 0 };
+        current = sections.get(heading) ?? { pictures: 0, fresh: 0, pairs: 0 };
         sections.set(heading, current);
       }
       if (hasHook(attribs, "no-picture") && textOf(node).trim()) {
         noPictureSentence = true;
       }
+      if (name === "figure" && hasHook(attribs, "compare") && current) current.pairs += 1;
       const marked = fresh || hasHook(attribs, "new");
       if (name === "img" && current) {
         current.pictures += 1;
@@ -1039,7 +1112,7 @@ function readPictureDeclaration(body: string): PictureDeclaration {
 
 /** Consent: the one refusal for a merge card that shows no picture and states no reason. */
 export const COMPLETION_PICTURES_REFUSAL =
-  "the merge card shows no pictures: put at least one result picture under After and, for each existing view it changed, its picture under Before; mark a figure data-inf-new when the view is new, so it needs no Before picture; or, when a person sees nothing different, state why in one sentence in an element marked data-inf-no-picture.";
+  "the merge card shows no pictures: put at least one result picture under After and, for each existing view it changed, its picture under Before or its Before and After pictures together under After in one <figure data-inf-compare>; mark a figure data-inf-new when the view is new, so it needs no Before picture; or, when a person sees nothing different, state why in one sentence in an element marked data-inf-no-picture.";
 
 /**
  * A physical limit: the elements the New tag cannot be drawn on - the card
@@ -1138,7 +1211,7 @@ export function lintCrewmateCard(
   const before = section(COMPLETION_CARD_HEADINGS[2], inLanguage?.[2]);
   const after = section(COMPLETION_CARD_HEADINGS[3], inLanguage?.[3]);
   if (!after || after.pictures === 0) return COMPLETION_PICTURES_REFUSAL;
-  if (after.fresh < after.pictures && (before?.pictures ?? 0) === 0) {
+  if (after.fresh < after.pictures && (before?.pictures ?? 0) + after.pairs === 0) {
     return COMPLETION_PICTURES_REFUSAL;
   }
   return undefined;

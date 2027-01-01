@@ -18,7 +18,7 @@ win_cmdline=${INFINITARY_WIN_CMDLINE:-}
 unset INFINITARY_WIN_TOOL INFINITARY_WIN_DIR INFINITARY_WIN_SELF INFINITARY_WIN_CMDLINE
 
 case $tool in
-  accel-browser-axi | accel-card-axi | accel-change-axi | accel-feedback-axi | accel-files-axi | accel-forge-axi | accel-integrations-axi | accel-knowledge-axi | accel-load-axi | accel-panel-axi | accel-secrets-axi | accel-stops-axi | accel-task-axi) ;;
+  accel-browser-axi | accel-card-axi | accel-change-axi | accel-feedback-axi | accel-files-axi | accel-forge-axi | accel-integrations-axi | accel-knowledge-axi | accel-load-axi | accel-panel-axi | accel-secrets-axi | accel-share-axi | accel-stops-axi | accel-task-axi) ;;
   *)
     printf 'error: %s is not a Windows crew task command\ncode: REFUSED\n' "${tool:-unknown}" >&2
     exit 1

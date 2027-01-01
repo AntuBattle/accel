@@ -283,6 +283,52 @@ describe("the task channel and the accel-browser-axi launcher", () => {
     expect(browser.calls.filter((call) => call.op === "inspect")).toEqual([]);
   });
 
+  it("keeps the answer of each overlapping command that runs past the shell's limit and reads each back once", async () => {
+    // INF-18683: two commands of one tool that both ran past the limit kept
+    // one answer, so the first's was lost though it had printed running.
+    const channel = await openChannel();
+    const browser = standIn("Sign up");
+    const releases: (() => void)[] = [];
+    browser.act = vi.fn(
+      (input?: unknown) =>
+        new Promise<BrowserAnswer>((done) => {
+          const ref = JSON.stringify(input).includes("e3") ? "g1:e3" : "g1:e2";
+          releases.push(() => done(page("Sign up", `Clicked button [${ref}].`)));
+        }),
+    );
+    const granted = channel.grant("task-a", { browser });
+    // One start for both shells: each counts the same limit, so both reach
+    // the browser before either is kept.
+    const limit = { [SHELL_CAP_ENV]: "3000", [SHELL_STARTED_ENV]: String(Date.now()) };
+
+    const clicks = await Promise.all([
+      shell(granted, ["click", "@g1:e2"], limit),
+      shell(granted, ["click", "@g1:e3"], limit),
+    ]);
+    for (const click of clicks) {
+      expect(click.exitCode).toBe(0);
+      expect(decode(click.stdout)).toMatchObject({ running: "click" });
+    }
+    expect(browser.act).toHaveBeenCalledTimes(2);
+
+    for (const release of releases) release();
+    const first = await shell(granted, []);
+    const second = await shell(granted, []);
+    const readBack = [first, second].map((look) => {
+      expect(look.exitCode).toBe(0);
+      expect(look.stdout).toContain("earlier: Your earlier click finished");
+      return look.stdout.includes("[g1:e3]") ? "g1:e3" : "g1:e2";
+    });
+    expect(readBack.sort()).toEqual(["g1:e2", "g1:e3"]);
+
+    // Both read back, the next command runs afresh.
+    const fresh = await shell(granted, []);
+    expect(fresh.exitCode).toBe(0);
+    expect(fresh.stdout).not.toContain("earlier:");
+    expect(browser.calls.filter((call) => call.op === "inspect")).toHaveLength(1);
+    expect(browser.act).toHaveBeenCalledTimes(2);
+  });
+
   // Outside issue #743: a refusal kept while the captain held the browser must not answer after Return control.
   it("runs the next command afresh instead of serving a kept refusal over who held the browser", async () => {
     const channel = await openChannel();
@@ -431,6 +477,63 @@ describe("the task channel and the accel-browser-axi launcher", () => {
     }
   });
 
+  // INF-17304: a refused, reset or cut connection (curl's exits 7, 18, 52, 55 and 56) got a
+  // claim no whole answer, so it may ask again; a key file that went (exit 26) is a refusal,
+  // and no other command may repeat. INF-17308: a started run's receipt may ask again too, under
+  // its own code.
+  it("marks a lost connection recoverable only for native load claims and receipts", async () => {
+    const dir = scratchDir("infinitary-axi-transport-lost-");
+    const curl = join(dir, "curl");
+    // A reply cut off after its first words, as a claim the app had already admitted.
+    writeFileSync(
+      curl,
+      '#!/bin/sh\nprintf "0\\nstate: running\\n"\necho "curl: ($LOST) lost" >&2\nexit "$LOST"\n',
+      { mode: 0o700 },
+    );
+    const launcher = readFileSync(join(BIN_DIR, "accel-axi"), "utf8").replace(
+      "curl=/usr/bin/curl",
+      `curl='${curl.replaceAll("'", "'\"'\"'")}'`,
+    );
+    for (const name of ["accel-load-axi", "accel-browser-axi"])
+      writeFileSync(join(dir, name), launcher, { mode: 0o700 });
+    const channel = await openChannel();
+    const lost = { ...channel.grant("transport", { browser: standIn("Sign up") }), path: [dir] };
+    const claim = ["claim", "--pid", "1", "--processors", "2", "--memory-mib", "2048"];
+    const receipt = ["receipt", "--hold", "saved-hold", "--pid", "1", "--payload", "118"].concat([
+      "--started",
+      "utc:Tue Oct 27 11:03:36 2026",
+    ]);
+    const codesOf = async (operation: string[]) => {
+      const codes: Record<string, unknown> = {};
+      for (const exit of ["7", "18", "52", "55", "56", "26"]) {
+        const answer = await shell(lost, operation, { LOST: exit }, "accel-load-axi");
+        expect(answer.exitCode).toBe(1);
+        expect(answer.stdout).not.toContain("state: running");
+        codes[exit] = (decode(answer.stdout) as { code: unknown }).code;
+      }
+      return codes;
+    };
+    expect(await codesOf(receipt)).toEqual({
+      "7": "RECEIPT_UNREACHED",
+      "18": "RECEIPT_UNREACHED",
+      "52": "RECEIPT_UNREACHED",
+      "55": "RECEIPT_UNREACHED",
+      "56": "RECEIPT_UNREACHED",
+      "26": "NO_CHANNEL",
+    });
+    expect(await codesOf(claim)).toEqual({
+      "7": "CLAIM_UNREACHED",
+      "18": "CLAIM_UNREACHED",
+      "52": "CLAIM_UNREACHED",
+      "55": "CLAIM_UNREACHED",
+      "56": "CLAIM_UNREACHED",
+      "26": "NO_CHANNEL",
+    });
+    const click = await shell(lost, ["click", "@g1:e2"], { LOST: "56" });
+    expect(click.exitCode).toBe(1);
+    expect(decode(click.stdout)).toMatchObject({ code: "NO_CHANNEL" });
+  });
+
   // INF-8835: a command process per ask cost waiting runs about four processors.
   // The wrapper's claims, receipts and peak requests are answered by the app itself; its other
   // commands still run in a process of their own.
@@ -481,6 +584,7 @@ describe("the task channel and the accel-browser-axi launcher", () => {
             peakBytes: 3994 * 1024 ** 2,
             readings: 41,
             ended: true,
+            ...(peaks.length > 1 && { peakFootprint: true as const }),
           };
         },
       },
@@ -548,7 +652,12 @@ describe("the task channel and the accel-browser-axi launcher", () => {
     expect(peak.stdout).toBe(
       "peak memory 3994 MiB measured of 512 MiB declared (summed resident memory of the run's processes, highest of 41 readings, one every 2 seconds)\n",
     );
-    expect(peaks).toEqual([4242]);
+    // INF-17878's plan: a peak that counts graphics and compressed memory says so.
+    const heldPeak = await load(["peak", "--caller", "4243"]);
+    expect(heldPeak.stdout).toBe(
+      "peak memory 3994 MiB measured of 512 MiB declared (summed memory, graphics and compressed memory included, of the run's processes, highest of 41 readings, one every 2 seconds)\n",
+    );
+    expect(peaks).toEqual([4242, 4243]);
     expect(spawns).toBe(0);
     // The bare command, its help and anything else still run in a command process.
     const help = await load(["claim", "--help"]);
@@ -836,6 +945,69 @@ describe("the accel-files-axi command", () => {
     expect((await run(browserOnly, [])).stdout).toContain("code: NO_TOOL");
   });
 
+  // INF-19703's ask: "Once the app answers a write as saved ... that write is on disk".
+  it("answers only once the disk holds what the command saved, and says when it does not", async () => {
+    const disk = deferred<void>();
+    const onDisk = vi.fn(() => disk.promise);
+    const channel = await openChannel(undefined, undefined, onDisk);
+    const files = filesStandIn();
+    let answered = false;
+    const copying = run(channel.grant("task-a", { files }), ["get", "home:~/clips.csv"]).then(
+      (result) => {
+        answered = true;
+        return result;
+      },
+    );
+    await vi.waitFor(() => expect(onDisk).toHaveBeenCalledTimes(1), { timeout: 20_000 });
+    expect(files.calls).toEqual([["copy", "home:~/clips.csv"]]);
+    expect(answered).toBe(false);
+    disk.reject(new Error("The disk did not confirm the app's newest saves."));
+    const refused = await copying;
+    expect(refused.exitCode).toBe(1);
+    expect(decode(refused.stdout)).toMatchObject({ code: "REFUSED" });
+    expect(refused.stdout).toContain("The disk did not confirm the app's newest saves.");
+  });
+
+  // docs/architecture.md, "An answer waits for the disk": a refusal waits for none.
+  it("gives a command's own refusal at once, in its own words, whatever the disk does", async () => {
+    const onDisk = vi.fn(async () => {
+      throw new Error("The disk did not confirm the app's newest saves.");
+    });
+    const channel = await openChannel(undefined, undefined, onDisk);
+    const granted = channel.grant("task-a", { files: filesStandIn() });
+    const refused = await run(granted, ["get", "home:~/auth.json"]);
+    expect(refused.exitCode).toBe(1);
+    expect(refused.stdout).toContain("holds the app's own sign-ins or keys");
+    expect(onDisk).not.toHaveBeenCalled();
+  });
+
+  // INF-19703's ask, "without a freeze people would notice": in its staged power cuts, commands that
+  // started in their shell's last 650 ms were put by for the wait for the disk, 60 to 80 ms there,
+  // and the next command read that answer back instead of running.
+  it.each([
+    ["past the deadline", 2_350],
+    ["50 ms before the shell's limit", 2_950],
+  ])("answers a command that starts %s, wait for the disk included", async (_when, age) => {
+    const onDisk = vi.fn(() => new Promise<void>((done) => setTimeout(done, 80)));
+    const channel = await openChannel(undefined, undefined, onDisk);
+    const files = filesStandIn();
+    const granted = channel.grant("task-a", { files });
+    // The app's clock stands still, so the shell is as far along whatever this computer is doing.
+    const now = Date.now();
+    vi.useFakeTimers({ toFake: ["Date"], now });
+    try {
+      const late = await run(granted, ["get", "home:~/clips.csv"], {
+        [SHELL_CAP_ENV]: "3000",
+        [SHELL_STARTED_ENV]: String(now - age),
+      });
+      expect(late.exitCode).toBe(0);
+      expect(late.stdout).toContain("copied: /handover/0123456789abcdef-clips.csv");
+      expect(onDisk).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("keeps a copy that runs past the shell's limit for the next command, never copying it twice", async () => {
     const channel = await openChannel();
     let release: () => void = () => {};
@@ -905,7 +1077,7 @@ describe("the Secrets command's disposable operation proof", () => {
     expect(macChannel.grant("mac-task", {}).env[AXI_BASH_ENV]).toBeUndefined();
   });
 
-  it("runs all 22 bridged app-tool verbs through the real launchers, blocks forged keys, enforces exit codes, and parks slow verbs", async () => {
+  it("runs all 24 bridged app-tool verbs a launcher runs through the real launchers, blocks forged keys, enforces exit codes, and parks slow verbs", async () => {
     // Intent: INF-9584 part 1 (command-bridge) — every verb through the real launcher,
     // forged key reaches nothing, refusals exit 1, malformed calls exit 2, slow verbs park.
     const channel = await openChannel();
@@ -978,6 +1150,29 @@ describe("the Secrets command's disposable operation proof", () => {
         tool: "tasks",
         argv: ["--status", "open", "--limit", "5", "--no-side-effect"],
         expected: { status: "open", limit: 5, side_effect: false },
+      },
+      {
+        command: "accel-task-axi",
+        verb: "conversation",
+        tool: "conversation",
+        argv: ["--since", "7", "--limit", "20"],
+        expected: { since: "7", limit: 20 },
+      },
+      {
+        command: "accel-task-axi",
+        verb: "sql",
+        tool: "sql",
+        argv: [
+          "--query",
+          "SELECT project_key, COUNT(*) AS merged FROM v_tasks_v1 WHERE closed_at > ? GROUP BY project_key",
+          "--param",
+          "1797379200000",
+        ],
+        expected: {
+          query:
+            "SELECT project_key, COUNT(*) AS merged FROM v_tasks_v1 WHERE closed_at > ? GROUP BY project_key",
+          param: ["1797379200000"],
+        },
       },
       {
         command: "accel-card-axi",
@@ -1194,7 +1389,7 @@ describe("the Secrets command's disposable operation proof", () => {
       },
     ];
 
-    expect(cases).toHaveLength(22);
+    expect(cases).toHaveLength(24);
 
     for (const c of cases) {
       calls.length = 0;

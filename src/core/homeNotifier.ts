@@ -14,7 +14,8 @@ import type { RepoRegistry } from "./workspace/repoRegistry";
  * not front (P2), and each paired phone that asked through Infinitary's relay
  * once nobody is at a computer showing this first mate (docs/phone-push.md).
  * The card/feed split is the noise filter, so feed lines never notify, and
- * e2e windows stay hidden and unfocused.
+ * e2e windows stay hidden and unfocused. A paired browser that asked is sent
+ * the phones' moments, straight to its own push service.
  */
 export function startHomeNotifier({
   host,
@@ -22,10 +23,12 @@ export function startHomeNotifier({
   devices,
   relayUrl,
   remoteAccessSignal,
+  browsers,
   tasks,
   repos,
   cardStore,
   board,
+  homeName,
 }: {
   host: Pick<HostCapabilities, "notifications">;
   settings: Pick<SettingsStore, "getNotificationsEnabled">;
@@ -33,11 +36,15 @@ export function startHomeNotifier({
   /** A stand-in relay for development and end-to-end runs; absent, Infinitary's own. */
   relayUrl: string | undefined;
   remoteAccessSignal?: () => AbortSignal;
+  /** The paired browsers, sent to with no relay (docs/browser-door.md, "Notifications"). */
+  browsers?: Parameters<typeof cardNotifiers>[0]["browsers"];
   tasks: Pick<TaskService, "get">;
   repos: Pick<RepoRegistry, "get">;
   cardStore: Pick<CardStore, "messages">;
-  /** The task board as a phone reads it, for the widget's facts each push carries. */
-  board: () => TaskBoard;
+  /** The task board as a phone reads it, for the widget's facts each push carries; none before it is built. */
+  board: () => TaskBoard | undefined;
+  /** This computer's name as its devices show it, for the pushes of cards it wrote itself. */
+  homeName: () => string;
 }) {
   const someoneHere = new SomeoneHere();
   const notifier = cardNotifiers({
@@ -47,7 +54,9 @@ export function startHomeNotifier({
     phones: devices,
     relay: relayUrl ?? PHONE_PUSH_RELAY,
     ...(remoteAccessSignal ? { remoteAccessSignal } : {}),
+    ...(browsers ? { browsers } : {}),
     board,
+    homeName,
     // The words' typed facts (INF-5030's plan): the task's project, its title
     // when the card shows its saved change story, and an author's answer.
     facts: (card, kind) => {

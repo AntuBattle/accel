@@ -28,7 +28,7 @@ export type VoiceBackendsOptions = {
   /** Where Built-in runs on this computer (`speechPlace`). */
   place: () => Promise<RecognizerPlace>;
   /** Built-in in the voice helper (`createVoiceHelper`). */
-  builtin: RecognizerClient;
+  builtin: Pick<RecognizerClient, "warmUp" | "transcribe" | "release">;
   openVino?: OpenVinoEngine;
   /** The external endpoint's recognizer; a stand-in in tests. */
   external?: (backend: ExternalVoiceBackend) => StartRecognizer;
@@ -66,7 +66,15 @@ export class VoiceBackends {
       options.backend === "builtin" ? { kind: "builtin" } : this.options.backend();
     if (backend.kind === "builtin") {
       if ((await this.options.place()) !== "helper") return { kind: "in-window" };
-      return { kind: "text", text: await this.options.builtin.transcribe(audio) };
+      try {
+        return { kind: "text", text: await this.options.builtin.transcribe(audio) };
+      } catch (error) {
+        // A reason the window words itself crosses as a typed answer, since an
+        // invoke's rejection reaches the window as words alone.
+        if (error instanceof RecognizerError && error.failure)
+          return { kind: "recognizer-failure", failure: error.failure };
+        throw error;
+      }
     }
     const client = this.clientFor(backend);
     if (!client) return failed(backend.kind, "not-set-up");

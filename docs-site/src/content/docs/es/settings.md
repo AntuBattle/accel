@@ -1,21 +1,4 @@
 ---
-source:
-  start:
-    "fbd0ab74252b686a"
-  "#the-sections":
-    "acc8f324980df860"
-  "#general":
-    "6e59a6c9882e4288"
-  "#appearance":
-    "501de18110f14488"
-  "#fonts":
-    "1aabbfb466bd221d"
-  "#language":
-    "525df963d359e5a4"
-  "#sound":
-    "ce8c318fad843683"
-  "#runbooks":
-    "c087bb55ce4698c1"
 title: Configuración
 description: Lo que contiene cada sección de Configuración, con General y Apariencia explicadas aquí y un enlace para el resto.
 ---
@@ -35,8 +18,8 @@ Palabras como bandeja, tema o gasto encuentran el ajuste aunque su nombre no las
 <img class="picture-dark" src="/pictures/command-search-settings-dark.webp" alt="La búsqueda de comandos tras escribir inbox: un grupo Ajustes muestra Comando de Infinitary, con su sección, Integraciones, en la línea de abajo. Encima aparece un comando de la ventana cuyas palabras incluyen inbox." width="600" height="300" />
 <img class="picture-light" src="/pictures/command-search-settings-light.webp" alt="La búsqueda de comandos tras escribir inbox: un grupo Ajustes muestra Comando de Infinitary, con su sección, Integraciones, en la línea de abajo. Encima aparece un comando de la ventana cuyas palabras incluyen inbox." width="600" height="300" />
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Configuración abierta en General: las secciones a la izquierda, de General a Devices con Observe debajo, y las filas Start at login, Show in dock, notificaciones, Dictation, Your panels, Keep a closed task's working files, Purge task data y Reset Infinitary. Sobre las secciones está el campo Buscar un ajuste, y bajo la fila de notificaciones está la fila de acciones del equipo." width="1280" height="866" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="Configuración abierta en General: las secciones a la izquierda, de General a Devices con Observe debajo, y las filas Start at login, Show in dock, notificaciones, Dictation, Your panels, Keep a closed task's working files, Purge task data y Reset Infinitary. Sobre las secciones está el campo Buscar un ajuste, y bajo la fila de notificaciones está la fila de acciones del equipo." width="1280" height="866" />
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Configuración abierta en General: las secciones a la izquierda en tres grupos, de General a Observar, con el campo Buscar un ajuste encima, y al lado los ajustes de General en líneas cortas." width="1280" height="920" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="Configuración abierta en General: las secciones a la izquierda en tres grupos, de General a Observar, con el campo Buscar un ajuste encima, y al lado los ajustes de General en líneas cortas." width="1280" height="920" />
 
 ## Las secciones {#the-sections}
 
@@ -53,17 +36,26 @@ Palabras como bandeja, tema o gasto encuentran el ajuste aunque su nombre no las
 | **Automatización** | Indicaciones que se ejecutan según un horario o cuando pasa algo, y trabajos que siguen en marcha | [Automatización](/es/automation/) |
 | **Integraciones** | Tus inicios de sesión de GitHub, GitLab y Bitbucket, los servicios que conectas, como Google, y lo que cada uno puede hacer sin preguntarte | [Integraciones](/es/integrations/) |
 | **Secretos** | Valores que tu tripulación usa pero nunca ve, y los sitios en los que iniciaste sesión en el navegador de una tarea | [Secretos](/es/secrets/) |
-| **Dispositivos** | Tus otras computadoras y teléfonos, y cómo encuentran esta computadora | [Tus otras computadoras](/es/your-other-computers/), [iPhone y iPad](/es/iphone-and-ipad/) |
+| **Dispositivos** | Tus otras computadoras y teléfonos, y cómo encuentran la computadora donde vive tu primer oficial | [Tus otras computadoras](/es/your-other-computers/), [iPhone y iPad](/es/iphone-and-ipad/) |
+| **Comunidad** | Manuales y paneles que comparte la gente, y el proyecto en GitHub, Discord y X | [Abajo](#community) |
 
 En una computadora que controla a tu primer oficial desde otro lugar, Apariencia, Teclado y Paneles pertenecen a esa computadora, y las demás secciones a la computadora donde vive tu primer oficial.
 Consulta [Tus otras computadoras](/es/your-other-computers/).
 
 ## General {#general}
 
-- **Abrir al iniciar sesión** abre Infinitary cuando inicias sesión en tu computadora.
+- **Abrir al iniciar sesión** inicia a tu primer oficial cuando inicias sesión en la computadora donde vive.
 - **Mostrar en el Dock**, en una Mac, oculta el icono del Dock cuando está desactivado, mientras la ventana se queda.
 - **Avisarme cuando mi primer oficial me necesite** envía una notificación discreta para decisiones e informes mientras la ventana está en segundo plano.
   Solo cubre tus computadoras: los teléfonos y las tabletas siguen su propia configuración de notificaciones.
+  Las notas propias de Infinitary, como las novedades tras una actualización, nunca envían notificaciones en ningún dispositivo al llegar; la respuesta a lo que contestes debajo de una sí.
+- **Mostrar datos personales** está desactivado desde el principio, así que los correos, las direcciones de red y las claves se ven como barras grises, y puedes compartir, grabar o transmitir tu pantalla sin mostrarlos.
+  Apunta a una barra para ver qué oculta, y haz clic en ella, o pulsa Return sobre ella, para mostrarla; Esc la oculta de nuevo.
+  Las contraseñas y otros secretos en la pestaña **Tripulante** de una tarea y en sus informes guardados también son barras.
+  Cada uno espera su propio clic, incluso con el interruptor activado.
+  ⌥⌘S (Ctrl+Alt+S en Linux y Windows) activa o desactiva el interruptor.
+  Las imágenes se quedan como están, y nada de lo que leen tu primer oficial y tu tripulación cambia.
+  Las notificaciones y las peticiones de Touch ID, contraseña o Windows Hello dicen [correo oculto] y similares en su lugar.
 - **Hooks** ejecuta tus propios hooks de Claude Code antes y después de cada llamada de un tripulante y de cada comando que ejecuta tu primer oficial, igual con modelos de Claude, Pi y Antigravity.
   Al principio está desactivado; activado, muestra cada hook de tu configuración de usuario de Claude Code, de la configuración `.claude` de tus proyectos y los que agregas allí, con su comando exacto y los archivos que ejecuta.
   Ninguno se ejecuta hasta que presionas su **Activar**, y un hook puede detener una llamada o dar su resultado por fallido.
@@ -83,25 +75,29 @@ Consulta [Tus otras computadoras](/es/your-other-computers/).
   Una computadora con una versión anterior sigue borrando la carpeta temporal de una tarea al cerrarse, y deja sus demás archivos donde están hasta que termina el tiempo.
   Algunos archivos se van por su propia regla elijas lo que elijas: los archivos de Google a los 30 días, la copia de trabajo de una tarea al cerrarse y los archivos que Infinitary crea para sí mismo.
   Otros quedan fuera del alcance de Infinitary: los archivos propios de los programas de IA, los borradores que dejan en la carpeta temporal de tu computadora, lo que guardan los proveedores de IA, los registros en el host de tu proyecto y tus copias de seguridad.
+- **Copias antiguas de una mudanza** aparece cuando una computadora guarda lo que una mudanza de tu primer oficial apartó.
+  Cuando tu primer oficial se muda a otra computadora o toma el relevo del trabajo en una, lo que había allí antes se aparta, no se elimina, y puede ocupar mucho espacio.
+  Cada línea indica la computadora, la fecha y el espacio máximo que recuperas; puede ser menos, porque las copias en una Mac pueden compartir espacio.
+  Presiona **Eliminar** y luego **Eliminar para siempre**: también se pierde lo que solo está en esa copia, como una rama que nunca subiste.
+  Los archivos de trabajo que elegiste conservar se quedan, igual que los archivos de un trabajo en segundo plano que pediste mantener en marcha.
+  Una copia que la mudanza aún necesita no tiene **Eliminar** todavía, y una computadora fuera de alcance o con una versión anterior no aparece.
 - **Eliminar los datos de las tareas** quita todas las tareas, con su copia de trabajo, sus notas, sus tarjetas y sus archivos de trabajo conservados, y el conocimiento que registró tu tripulación.
   Tus proyectos, inicios de sesión y configuración se conservan.
   Presiona **Eliminar** y luego **Confirmar la eliminación**.
-- **Restablecer Infinitary** devuelve Infinitary en esta computadora al estado en que quedó al instalarlo.
-  Elimina todo lo que Infinitary guarda aquí, incluidas las tareas, los inicios de sesión, los Secretos, la configuración y los dispositivos vinculados, mientras que los proyectos en tus propias carpetas conservan todos sus archivos y commits.
+- **Restablecer Infinitary** devuelve Infinitary en la computadora que estás usando al estado en que quedó al instalarlo, y, en una computadora que controla a tu primer oficial, también la computadora donde vive tu primer oficial.
+  Elimina todo lo que Infinitary guarda allí, incluidas las tareas, los inicios de sesión, los Secretos, la configuración y los dispositivos vinculados, mientras que los proyectos en tus propias carpetas conservan todos sus archivos y commits.
   Presiona **Restablecer**, luego **Restablecer Infinitary**, y confirma que eres tú como te lo pida tu computadora.
   Consulta [Restablecer Infinitary](/es/update-and-remove/#reset-infinitary).
 - **Compartir** contiene el interruptor **Diagnósticos**, una línea sobre lo que nos dice la búsqueda de actualizaciones diga lo que diga ese interruptor, y **Lo que saldría de esta computadora**.
-  **Política de privacidad** abre nuestra política de privacidad, que está en inglés, en tu navegador; la Configuración del teléfono → **General** también la tiene.
+  **Política de privacidad** abre nuestra política de privacidad, que está en inglés, en tu navegador; la Configuración del teléfono → **Este teléfono** → **Acerca de** también la tiene.
   Consulta [Lo que sale de tu computadora](/es/what-leaves-your-computer/#diagnostics-the-one-switch-that-sends-to-us).
 - **Versión** nombra la versión que usas, y vuelve a abrir cada nota de versión que se te mostró.
   Debajo, Infinitary dice si estás al día, con un botón como **Buscar actualizaciones**.
+  En una computadora que controla a tu primer oficial, la zona de actualización empieza en cambio por la computadora donde vive tu primer oficial, y luego por cada computadora que sigue su versión.
   Consulta [Actualizar y quitar Infinitary](/es/update-and-remove/).
 
 En una computadora que administra tu organización, General también muestra **Establecido por tu organización**: lo que su directiva desactiva y de dónde viene cada ajuste.
 Nada ahí se puede cambiar en la app; consulta [Administrar Infinitary en tu organización](/es/manage-in-your-organization/).
-
-En una computadora que controla a tu primer oficial desde otro lugar, General también enumera **Inicios de sesión en sitios web**: los sitios en los que iniciaste sesión en el [navegador de una tarea](/es/the-crews-browser/#signed-in-sites) ahí.
-En la computadora donde vive tu primer oficial, están en **Sitios con sesión iniciada**, en **Secretos**.
 
 Puedes quitar un panel propio o añadido desde la lista sin volver a activar los paneles, incluso en modo seguro.
 Con **Tus paneles** desactivado, la lista aparece debajo del interruptor en **Ajustes → General**. Elige **Quitar** junto al panel y confirma.
@@ -113,16 +109,18 @@ Con **Tus paneles** desactivado, la lista aparece debajo del interruptor en **Aj
   Aun así puedes cambiar el tamaño de cada tarjeta.
 - **Mantener las tarjetas maximizadas** mantiene maximizada cada tarjeta después de que maximizas una, hasta que restauras una.
 - **Mostrar las vistas lado a lado en ventanas anchas** está activado de forma predeterminada y muestra la lista de tarjetas, la tarjeta y la conversación como columnas en una ventana ancha.
-- **Etiquetas de la tripulación** elige qué muestra la etiqueta de cada tripulante en la animación de la tripulación: **Modelo**, la opción predeterminada, **Clave de tarea**, **Título corto**, unas pocas palabras que nombran su tarea, o **Desactivado**.
+- **Etiquetas de la tripulación** elige qué muestra la etiqueta de cada tripulante en la animación de la tripulación: **Modelo**, **Clave de tarea**, **Título corto** (la opción predeterminada), unas pocas palabras que nombran su tarea, o **Desactivado**.
   Las etiquetas se muestran mientras una órbita tiene 12 tripulantes o menos, y al señalar a un tripulante se sigue abriendo su resumen.
-- **Agrupar la animación de la tripulación por proyecto** junta a los tripulantes de cada proyecto en la animación de la tripulación, sea cual sea la computadora que los ejecuta.
-  Viene desactivado y aparece mientras tengas dos proyectos o más.
-  También puedes cambiarlo desde la búsqueda de comandos o pedírselo a tu primer oficial.
+- **Agrupar la animación de la tripulación** sienta a la tripulación en su animación **Por computadora**, la opción predeterminada, **Por proyecto**, los tripulantes de cada proyecto juntos sea cual sea la computadora que los ejecuta, o **Sin agrupar**, todos los tripulantes alrededor de tu primer oficial.
+  Se ajusta solo en esta computadora, así que tus otras computadoras y teléfonos conservan su propia elección.
+  Aparece cuando tienes dos proyectos o más o una segunda computadora que ejecuta trabajo, y también puedes cambiarlo desde la búsqueda de comandos o pedírselo a tu primer oficial.
 - **Velo de la ventana**, en una Mac, define cuánto del color del tema cubre el fondo difuminado.
   40 % es el valor predeterminado, que mantiene el texto legible sobre un escritorio claro.
 - **Tema** es **Oscuro**, **Claro** o uno de trece temas con el nombre que les dio su autor, como **Dracula**, **Catppuccin Mocha** o **Rosé Pine Dawn**.
+  La fila muestra algunos; presiona **Mostrar los 15 temas** para ver los demás.
   Tu elección cambia al instante los colores de la ventana, sus tarjetas y sus paneles, y las flechas del teclado pasan de una opción a otra.
   Para tener un tema propio, descríbeselo a tu primer oficial, por ejemplo «una terminal verde antigua»: lo guarda en **Tuyos** y lo aplica al instante, e Infinitary mantiene cada color fácil de leer.
+  Un tema tuyo también puede cambiar el aspecto de Infinitary: pide esquinas rectas, líneas más marcadas, ningún resplandor, texto más blanco en las tarjetas o una barra de desplazamiento más ancha.
   **Describe el tuyo** empieza ese mensaje, y **Quitar** borra el tema tuyo que tienes puesto.
   Tus temas están en todas tus computadoras, así que **Quitar** lo saca de todas, y una computadora que lo tenía puesto vuelve a **Oscuro** o **Claro**.
 
@@ -141,7 +139,7 @@ Cada una ofrece la fuente propia de Infinitary, **Fuente de esta computadora**, 
 
 **Idioma** define las palabras que muestra Infinitary, y el idioma en el que te escriben tu primer oficial y tu tripulación.
 El inglés es el predeterminado.
-Los demás son chino simplificado, chino tradicional, japonés, coreano, español, francés, alemán, portugués como se escribe en Brasil, vietnamita, árabe y ruso, cada uno nombrado en su propio idioma.
+Los demás son chino simplificado, chino tradicional, japonés, coreano, español, francés, alemán, portugués como se escribe en Brasil, vietnamita, árabe, ruso, polaco y checo, cada uno nombrado en su propio idioma.
 Algunas partes de Infinitary todavía se muestran en inglés.
 
 ### Sonido {#sound}
@@ -177,3 +175,26 @@ Un manual es una guía escrita que tu primer oficial y tu tripulación siguen pa
 
 [Lo que puedes pedir](/es/what-you-can-ask-for/) muestra parte del trabajo que guían los manuales incluidos, como las lecciones y los proyectos pequeños por diversión.
 Consulta [Manuales](/es/runbooks/).
+
+## Comunidad {#community}
+
+Comunidad tiene cuatro pestañas y se abre en la última que usaste, hasta que cierras la ventana.
+
+- **Buscar** muestra los manuales y paneles que comparte la gente.
+  Se abre con los más recientes de cada tipo, y **Mostrar los…** abre la lista completa de manuales o de paneles.
+  Escribe en **Buscar un manual o panel** para buscar en las dos listas, con las mejores coincidencias primero.
+  Pulsa uno para abrir su página, que dice qué contiene según sus propios archivos: cuándo se usa un manual y quién lo usa, sus habilidades y todos sus archivos, o lo que un panel lee, usa y cambia.
+  La página también tiene sus versiones, su licencia, su repositorio, **Denunciar** y más de la misma persona; el botón para volver o Esc te devuelve a donde estabas en la lista.
+  **Agregar** abre la misma tarjeta que pedírselo a tu primer oficial, y no se agrega nada hasta que pulsas **Agregar** en ella.
+- **Agregados** muestra cada manual y panel que agregaste de otra parte, con **Quitar**, y con **Actualizar** cuando hay una versión más nueva en la lista.
+- **Míos** muestra cada manual y panel que creaste, y si cada uno está compartido.
+  **Compartir**, **Compartir versión nueva** y **Retirar** ponen a trabajar a un tripulante, y nada se hace público ni se retira antes de que pulses el botón de su tarjeta.
+- **GitHub, Discord y X** reúne los lugares donde se encuentran quienes usan Infinitary.
+
+Cada botón de esa última pestaña abre una página en tu navegador.
+
+- **Infinitary en GitHub** abre la página del proyecto, donde puedes darle la estrella tú.
+  Infinitary nunca da estrellas por ti.
+  Si iniciaste sesión en GitHub en Infinitary, le pregunta a GitHub, como máximo una vez al día, si le diste una estrella al proyecto, y lo dice aquí cuando sea así.
+- **Discord** abre una invitación al Discord del proyecto, para preguntas y lo que crea la gente.
+- **X** abre la cuenta del proyecto en X, para noticias y versiones nuevas.

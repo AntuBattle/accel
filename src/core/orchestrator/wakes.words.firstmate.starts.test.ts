@@ -69,6 +69,20 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
         '[fm-op] the program on task INF-2604 "Restructure the wakes file" finished after 29 parts. Its result, as declared: {"files":39,"over":0} Its branch is INF-2760\'s last commit: work that ships it names INF-2760 in branch_from.',
     },
     {
+      name: "finished with a question open",
+      wake: {
+        facts: {
+          kind: "program-ended",
+          task: TASK,
+          key: "INF-2604",
+          parts: 2,
+          questions: [{ cardId: "c1", title: "Cap the gauge too?", choices: ["Yes", "No"] }],
+        },
+      },
+      words:
+        '[fm-op] the program on task INF-2604 "Restructure the wakes file" finished after 2 parts. Its script returned no branch, so there is nothing to ship.\nThis takes down a question the captain had not answered: "Cap the gauge too?" (card c1; choices: "Yes", "No"). If it still matters, ask it again on a card.',
+    },
+    {
       name: "finished with nothing returned",
       wake: { facts: { kind: "program-ended", task: TASK, key: "INF-2604", parts: 2 } },
       words:
@@ -325,6 +339,52 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
       words:
         '[fm-op] queued task 479823ee "Restructure the wakes file" could not start: no account can run it',
     },
+    {
+      // A retry no change stands behind fails as its last start did (INF-13490).
+      name: "one the first mate started, still open, for the same reason again",
+      wake: {
+        facts: {
+          kind: "queued-start-failed",
+          task: TASK,
+          error: "The starting ref could not be bundled.",
+          asked: true,
+          open: true,
+          attempt: "b8a1c1c0-5f0e-4a55-9a3b-0a5a4b0f2f11",
+          again: true,
+        },
+      },
+      words:
+        '[fm-op] task 479823ee "Restructure the wakes file", which you started, could not start again, for the same reason as its last failed start: The starting ref could not be bundled. It is still open with nothing running, so spawn no replacement: change what stopped it before update_task start_now tries it again, or update_task drop removes it.',
+    },
+    {
+      name: "on the captain's Start, for the same reason again",
+      wake: {
+        facts: {
+          kind: "queued-start-failed",
+          task: TASK,
+          error: "no account can run it",
+          by: "captain",
+          attempt: "b8a1c1c0-5f0e-4a55-9a3b-0a5a4b0f2f11",
+          again: true,
+        },
+      },
+      words:
+        '[fm-op] the captain pressed Start on task 479823ee "Restructure the wakes file", and it could not start again, for the same reason as its last failed start: no account can run it',
+    },
+    {
+      name: "on its own wait, for the same reason again",
+      wake: {
+        facts: {
+          kind: "queued-start-failed",
+          task: TASK,
+          error: "no account can run it",
+          attempt: "b8a1c1c0-5f0e-4a55-9a3b-0a5a4b0f2f11",
+          again: true,
+        },
+      },
+      words:
+        '[fm-op] queued task 479823ee "Restructure the wakes file" could not start again, for the same reason as its last failed start: no account can run it',
+    },
   ],
   "captain-start": [
     {
@@ -339,7 +399,7 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
         },
       },
       words:
-        '[fm-op] the captain pressed Start on task 479823ee INF-2696 "Restructure the wakes file". It shows Starting and waits for you. Apply every standing direction that bears on it with update_task (delivery, care, model, runs_on; merging only when the merge decision use is off), passing direction with each direction\'s id, then update_task start_now. Never decline their Start; if no direction applies, just start_now.',
+        "[fm-op] the captain pressed Start on task 479823ee INF-2696 \"Restructure the wakes file\". It shows Starting and waits for you. Apply every standing direction that bears on it with update_task (delivery, care, model, runs_on; merging when the merge decision use is off, or while it is on only from a heard direction naming this task's kind, with direction_item), passing direction with each direction's id, then update_task start_now. Never decline their Start; if no direction applies, just start_now.",
     },
     {
       // The captain's choice on the plan chain's review: Start on a saved plan's build behaves as
@@ -363,7 +423,7 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
         facts: { kind: "captain-start", task: { ...TASK, key: "INF-2696" }, move: "queue", at: AT },
       },
       words:
-        '[fm-op] the captain queued task 479823ee INF-2696 "Restructure the wakes file". Apply every standing direction that bears on it with update_task (delivery, care, model, runs_on; merging only when the merge decision use is off), passing direction with each direction\'s id. Do not start it: the host starts it when its wait ends.',
+        "[fm-op] the captain queued task 479823ee INF-2696 \"Restructure the wakes file\". Apply every standing direction that bears on it with update_task (delivery, care, model, runs_on; merging when the merge decision use is off, or while it is on only from a heard direction naming this task's kind, with direction_item), passing direction with each direction's id. Do not start it: the host starts it when its wait ends.",
     },
   ],
   // The captain's "shouldn't queued starts still go through first mate?" (INF-9500's plan):
@@ -371,10 +431,10 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
   // direction about when such work starts.
   "ready-start": [
     {
-      name: "its one wording",
+      name: "asks for the go",
       wake: { facts: { kind: "ready-start", task: { ...TASK, key: "INF-2696" }, at: AT } },
       words:
-        '[fm-op] queued task 479823ee INF-2696 "Restructure the wakes file" is ready to start for the first time. It shows Starting and waits for you. Apply every standing direction that bears on it with update_task (delivery, care, model, runs_on; merging only when the merge decision use is off), passing direction with each direction\'s id, then update_task start_now. Hold it only when a direction says when such work starts: update_task start_policy on-request with that reason, or link it to the task it waits on. If no direction applies, just start_now; a turn that does neither starts it as it is.',
+        "[fm-op] queued task 479823ee INF-2696 \"Restructure the wakes file\" is ready to start for the first time. It shows Starting and waits for you. Apply every standing direction that bears on it with update_task (delivery, care, model, runs_on; merging when the merge decision use is off, or while it is on only from a heard direction naming this task's kind, with direction_item), passing direction with each direction's id, then update_task start_now. Hold it only when a direction says when such work starts: update_task start_policy on-request with that reason, or link it to the task it waits on. If no direction applies, just start_now; a turn that does neither starts it as it is.",
     },
   ],
   // INF-8452, the captain's "assigned to first mate": a start the first mate
@@ -462,6 +522,27 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
       words:
         "[fm-op] the captain filed an offer row from INF-2696's approval card as INF-2697, offer reproduce with choice later, kept for later: work on issue #7, https://github.com/octo/meter/issues/7, which the app read open where the project lives. That address is the app's own reading, never the reader's words; INF-2697's brief does not carry it. INF-2697's work came from a run of the automation \"Outside intake\" (rule 5f1c2b7e-intake). Follow that rule's prompt for it; if the prompt is not in your context whole, read it first with app_state read automation.rule, args {\"id\":\"5f1c2b7e-intake\"}.",
     },
+    {
+      // INF-13741: the From now on sentence names the offer whose standing
+      // answer was kept, as contract revision reader-offers.md words it.
+      name: "with From now on ticked",
+      wake: {
+        facts: {
+          kind: "build-row-filed",
+          task: { id: "b9299a73", key: "INF-2697" },
+          reader: { id: TASK.id, key: "INF-2696" },
+          issue: 7,
+          url: "https://github.com/octo/meter/issues/7",
+          offer: "plan",
+          choice: "later",
+          rule: { id: "5f1c2b7e-intake", name: "Outside intake" },
+          start: false,
+          kept: true,
+        },
+      },
+      words:
+        "[fm-op] the captain filed an offer row from INF-2696's approval card as INF-2697, offer plan with choice later, kept for later: work on issue #7, https://github.com/octo/meter/issues/7, which the app read open where the project lives. That address is the app's own reading, never the reader's words; INF-2697's brief does not carry it. INF-2697's work came from a run of the automation \"Outside intake\" (rule 5f1c2b7e-intake). Follow that rule's prompt for it; if the prompt is not in your context whole, read it first with app_state read automation.rule, args {\"id\":\"5f1c2b7e-intake\"}. The captain also ticked From now on, so the app kept that choice as the automation's standing answer for offer plan: later rows of that offer from its runs are filed with no card. To change or clear it, use app_change automation-edit standingStarts when the captain asks.",
+    },
   ],
   "event-watch-gone": [
     {
@@ -541,6 +622,42 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
         '[fm-op] INF-31 "Tidy the feed" has every part closed: INF-32 "Plan the tidy" (dropped/cancelled). That parent closes as dropped when this turn ends unless a part is filed under it. It records no goal. Compare that goal and every piece its plan named with its parts, and file each missing piece under it now, as an on-request part when it should wait for the captain.',
     },
   ],
+  "steps-moment-unsaid": [
+    {
+      // INF-14081's plan, part step-moment: an older computer's card is taken and the first mate told.
+      name: "an older computer's merge card steps with no moment",
+      wake: {
+        facts: {
+          kind: "steps-moment-unsaid",
+          task: {
+            id: "c41f0b2e",
+            key: "INF-7352",
+            title: "Add the provider's subscription sign-in",
+          },
+          card: "card-crew-c41f0b2e-1",
+          steps: ["tell-reporter", "post-forum"],
+        },
+      },
+      words:
+        "[fm-op] INF-7352 \"Add the provider's subscription sign-in\" runs on a computer with an older Accel that cannot say when a step can be done, so card card-crew-c41f0b2e-1's steps tell-reporter, post-forum were taken with no moment and each files at its merge with no other wait. Once each is filed, read its words and the person's standing directions: set update_task side_effect true with moment tag and an optional moment_tag where it should wait for a tag, with moment merge where the merge is enough, or a hold with on_event for an outside event. Ask the captain only where neither says.",
+    },
+  ],
+  "moments-unsaid": [
+    {
+      // INF-14081's plan, part step-moment: once after the update, work filed before it.
+      name: "steps, side-effect tasks and kept steps with no moment",
+      wake: {
+        facts: {
+          kind: "moments-unsaid",
+          steps: [{ id: "9a1c0e44", key: "INF-7360", title: "Tell the reporter the fix shipped" }],
+          tasks: [{ id: "5d2e8f10", key: "INF-7361", title: "Close the outside issue" }],
+          kept: ["INF-7352 post-forum"],
+        },
+      },
+      words:
+        '[fm-op] Accel now asks every task and step that acts outside the project after work to say when it can happen: the merge, a tag holding that work, or an outside event; leaving it out no longer means the merge for new ones. These were filed before and wait on a merge with no moment named - steps for the captain: INF-7360 "Tell the reporter the fix shipped"; side-effect tasks: INF-7361 "Close the outside issue"; steps kept for a merge or a plan\'s approval, filed when it goes through: INF-7352 post-forum. For each, read its words and the person\'s standing directions, then set its moment with update_task: side_effect true with moment merge, or with moment tag and an optional moment_tag, or a hold with on_event (a kept step once its merge or approval files it). Ask the captain only where neither says.',
+    },
+  ],
   "dead-gate": [
     {
       name: "its one wording",
@@ -574,14 +691,46 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
         '[fm-op] queued task b9299a73 INF-2697 "Tell issue #78 how it ended" waits on INF-2696 "Restructure the wakes file", which was dropped, so its wait can never end; the dead edge is blocks INF-2696 -> INF-2697. INF-2697 is a side-effect task: read the outside work items guide before you change its waits.',
     },
   ],
+  "captain-hold-ended": [
+    {
+      // INF-13309 finding 3: the captain's "Start INF-11509, keep INF-9708 waiting" held
+      // INF-9708 with no end; a hold behind a task now ends when that task closes.
+      name: "one task it waited on",
+      wake: {
+        facts: {
+          kind: "captain-hold-ended",
+          task: { id: "b9299a73", key: "INF-9708", title: "Move the AXI tools" },
+          behind: [{ id: "c41f0b2e", key: "INF-11509", title: "Rerun the gate", closed: "merged" }],
+        },
+      },
+      words:
+        '[fm-op] task INF-9708 "Move the AXI tools" waited on the captain\'s word behind INF-11509 "Rerun the gate" (merged), which has closed, so the app ended that hold. Ask the captain on a card naming INF-9708 in task_id whether to start it now, unless their words already said to start it once that work closed: then update_task start_now. If they say to keep it waiting, record that with update_task captain_stop true. Only the captain\'s words, or a card choice that says to keep it waiting, ask work to wait: a Not now or other declines choice with no words of theirs is no pause.',
+    },
+    {
+      name: "several tasks it waited on",
+      wake: {
+        facts: {
+          kind: "captain-hold-ended",
+          task: { id: "b9299a73", key: "INF-9708", title: "Move the AXI tools" },
+          behind: [
+            { id: "c41f0b2e", key: "INF-11509", title: "Rerun the gate", closed: "merged" },
+            { id: "d52a1c3f", key: "INF-11510", title: "Read the gate", closed: "answered" },
+          ],
+        },
+      },
+      words:
+        '[fm-op] task INF-9708 "Move the AXI tools" waited on the captain\'s word behind INF-11509 "Rerun the gate" (merged), INF-11510 "Read the gate" (answered), which have all closed, so the app ended that hold. Ask the captain on a card naming INF-9708 in task_id whether to start it now, unless their words already said to start it once that work closed: then update_task start_now. If they say to keep it waiting, record that with update_task captain_stop true. Only the captain\'s words, or a card choice that says to keep it waiting, ask work to wait: a Not now or other declines choice with no words of theirs is no pause.',
+    },
+  ],
   "nothing-merged": [
     {
       // INF-7198's plan, part 3: a side-effect task whose every wait closed with nothing merged.
-      name: "its one wording",
+      name: "a merge moment",
       wake: {
         facts: {
           kind: "nothing-merged",
           task: { id: "b9299a73", key: "INF-2697", title: "Tell issue #78 how it ended" },
+          moment: "merge",
           waits: [
             { id: "c1d2e3f4", key: "INF-2695", title: "Reproduce issue #78", closed: "answered" },
             { ...TASK, key: "INF-2696", closed: "done" },
@@ -589,7 +738,50 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
         },
       },
       words:
-        '[fm-op] queued side-effect task b9299a73 INF-2697 "Tell issue #78 how it ended" stays unstarted: every task it waits on closed with nothing merged (INF-2695 "Reproduce issue #78" (answered), INF-2696 "Restructure the wakes file" (done)), so nothing has shipped for its outside action to tell. Read its goal before asking the captain: it may already record their word on what the outside item hears.',
+        '[fm-op] queued side-effect task b9299a73 INF-2697 "Tell issue #78 how it ended" stays unstarted: every task it waits on closed with nothing merged (INF-2695 "Reproduce issue #78" (answered), INF-2696 "Restructure the wakes file" (done)), so nothing has shipped for its outside action to tell. Read its goal and the person\'s standing directions first: they may already record the captain\'s word on what the outside item hears. When another task now carries the work it tells of, link it with link_tasks blocks from that task to INF-2697, so it waits on that work. When its goal says the outside item hears anyway, start it with update_task start_now. When nothing is left to tell, drop it with update_task drop and a reason, with replaced_by naming the task that covers it when one does. Ask the captain on a card naming it in task_id only when neither its goal nor the directions say.',
+    },
+    {
+      // INF-15889's plan, part wait-owner: a tag-moment task with nothing merged refuses start_now.
+      name: "a tag moment",
+      wake: {
+        facts: {
+          kind: "nothing-merged",
+          task: { id: "b9299a73", key: "INF-2697", title: "Tell issue #78 how it ended" },
+          moment: "tag",
+          waits: [
+            { id: "c1d2e3f4", key: "INF-2695", title: "Reproduce issue #78", closed: "answered" },
+          ],
+        },
+      },
+      words:
+        '[fm-op] queued side-effect task b9299a73 INF-2697 "Tell issue #78 how it ended" stays unstarted: every task it waits on closed with nothing merged (INF-2695 "Reproduce issue #78" (answered)), so nothing has shipped for its outside action to tell. Read its goal and the person\'s standing directions first: they may already record the captain\'s word on what the outside item hears. When another task now carries the work it tells of, link it with link_tasks blocks from that task to INF-2697, so it waits on that work. Its moment is a tag, which work with nothing merged never reaches, so update_task start_now is refused. When nothing is left to tell, drop it with update_task drop and a reason, with replaced_by naming the task that covers it when one does. Ask the captain on a card naming it in task_id only when neither its goal nor the directions say.',
+    },
+  ],
+  "tag-projects": [
+    {
+      // INF-15656's audit, INF-14514: a tag-moment task whose waits merged in two projects sat unstarted, told nothing.
+      name: "its one wording",
+      wake: {
+        facts: {
+          kind: "tag-projects",
+          task: { id: "b9299a73", key: "INF-14514", title: "Announce the new runner image" },
+          projects: [
+            {
+              project: "infinitary",
+              merged: [
+                { id: "c1d2e3f4", key: "INF-14501", title: "Pin the runner's base image" },
+                { ...TASK, key: "INF-14502" },
+              ],
+            },
+            {
+              project: "infinitary-infra-2",
+              merged: [{ id: "d5e6f7a8", key: "INF-14510", title: "Build the runner image" }],
+            },
+          ],
+        },
+      },
+      words:
+        '[fm-op] queued side-effect task b9299a73 INF-14514 "Announce the new runner image" stays unstarted: its moment is a tag holding all the work it waits on, and that work merged in more than one project (INF-14501 "Pin the runner\'s base image", INF-14502 "Restructure the wakes file" in infinitary; INF-14510 "Build the runner image" in infinitary-infra-2), while a tag belongs to one project, so no tag will ever hold it all. Read its goal and the person\'s standing directions before asking the captain: when it tells of one project\'s release, remove its waits on the other projects\' work with link_tasks remove so that project\'s tag starts it; when the merges themselves are its moment, set moment merge with update_task, which starts it; otherwise drop it.',
     },
   ],
   "plan-unfiled": [

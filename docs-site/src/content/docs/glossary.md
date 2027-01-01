@@ -211,7 +211,7 @@ See [What you can ask for](/what-you-can-ask-for/#a-plan-before-building).
 
 ### Private sites
 
-Sites on your office, home or VPN network that you listed, so a task's browser may open them.
+Sites on your office, home or VPN network that you listed, so a task's browser and a link on a card may open them.
 Your first mate never adds one itself: it asks you on a card.
 See [The crew's browser](/the-crews-browser/#private-sites).
 
@@ -220,6 +220,12 @@ See [The crew's browser](/the-crews-browser/#private-sites).
 What your crew works on: one repository, or several that belong together.
 Every task belongs to a project.
 See [Projects](/projects/).
+
+### Project files
+
+The `.infinitary` folder at the top of a repository, with settings and automations everyone who works on it shares.
+Infinitary reads it from the default branch, and a new automation from it waits for you to turn it on.
+See [Project files](/project-files/).
 
 ### Pull request
 
@@ -316,7 +322,7 @@ See [Tasks and crewmates](/tasks-and-crewmates/).
 
 ### Task board
 
-A fuller view of your tasks: **Waiting on you** at the top, then the Backlog, Queued, Working and Waiting on other work columns.
+A fuller view of your tasks: **Waiting on you** at the top, then the Backlog, Queued and Working columns.
 Press **Open task board** in the Tasks header.
 See [Tasks and crewmates](/tasks-and-crewmates/#the-task-board).
 

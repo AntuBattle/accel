@@ -176,6 +176,34 @@ class PhoneSecretsTest {
     }
 
     /**
+     * INF-17632 ("the user should only need to grant permissions, never doing manual mechanical steps themselves"): a
+     * card that hands a kept secret to a connection for good has one Allow, which an enrolled phone signs as one use
+     * under a confirmation saying it is for every start; a phone not enrolled says where to set up. The row is as the
+     * computer sends a give's.
+     */
+    @Test fun aHandOverToAConnectionIsAllowedOnceForEveryStart() = runTest {
+        val give = JsonObject(row("7f3a").jsonObject + ("recipient" to JsonPrimitive("Notes")))
+        val home = Home(listOf(give), listOf(PhoneDecision.rowsFormat, PhoneDecision.taskFormat))
+        val keys = Keys()
+        val (secrets, key) = enrolled(home, keys)
+        val use = secrets.use(card)!!
+        val choice = secrets.choice("allow-give:4d1c", use)
+        assertEquals(PhoneSecrets.Choice.AllowGive, choice)
+        assertNull(choice.notice("Mac mini"))
+        assertEquals(PhoneSecrets.Outcome.Accepted, secrets.decide(choice, use, card, "allow-give:4d1c", emptyList()))
+        assertEquals(listOf(PhoneMessages.`secretsGiveConfirm`()), keys.reasons)
+        val sent = home.decided.single()
+        assertEquals("allow", sent["kind"].text)
+        assertEquals("7f3a", sent["request"].text)
+        val message = PhoneDecision.message(computer, key.device, 1, "7f3a", "digest-7f3a", "nonce-7f3a", 1792900300000L)
+        assertTrue(verifies(key.publicKey, message, sent["signature"].text!!))
+
+        val fresh = PhoneSecrets(Home(listOf(give)), "Pixel", Keys(), backgroundScope)
+        fresh.read()
+        assertEquals(PhoneSecrets.Choice.SetUpFirst, fresh.choice("allow-give:4d1c", fresh.use(card)!!))
+    }
+
+    /**
      * The captain's choice for a phone 320 dp wide, where a long sentence leaves the system's confirmation without its PIN
      * field: the confirmation names a program by its file name, and a recipient that is no path whole.
      */
@@ -224,11 +252,11 @@ class PhoneSecretsTest {
     }
 
     @Test fun onlyTheRequestedDecisionIsAccepted() {
-        assertEquals(PhoneSecrets.Outcome.Accepted, PhoneSecrets.Outcome.of("executing", allowing = true))
-        assertEquals(PhoneSecrets.Outcome.Accepted, PhoneSecrets.Outcome.of("denied", allowing = false))
-        assertEquals(PhoneSecrets.Outcome.StillWaiting, PhoneSecrets.Outcome.of("waiting", allowing = true))
-        assertEquals(PhoneSecrets.Outcome.Refused("This request was denied. Nothing was allowed."), PhoneSecrets.Outcome.of("denied", allowing = true))
-        assertTrue(PhoneSecrets.Outcome.of("executing", allowing = false) is PhoneSecrets.Outcome.Refused)
+        assertEquals(PhoneSecrets.Outcome.Accepted, PhoneSecrets.Outcome.of("executing", allowing = true, computer = "Studio Mac mini"))
+        assertEquals(PhoneSecrets.Outcome.Accepted, PhoneSecrets.Outcome.of("denied", allowing = false, computer = "Studio Mac mini"))
+        assertEquals(PhoneSecrets.Outcome.StillWaiting, PhoneSecrets.Outcome.of("waiting", allowing = true, computer = "Studio Mac mini"))
+        assertEquals(PhoneSecrets.Outcome.Refused("This request was denied. Nothing was allowed."), PhoneSecrets.Outcome.of("denied", allowing = true, computer = "Studio Mac mini"))
+        assertTrue(PhoneSecrets.Outcome.of("executing", allowing = false, computer = "Studio Mac mini") is PhoneSecrets.Outcome.Refused)
     }
 
     @Test fun anEnrolledPhoneSignsABringThatGivesAKeptKey() = runTest {

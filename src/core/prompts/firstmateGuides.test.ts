@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { createAppTools } from "../pi/appTools";
-import { FIRSTMATE_PROMPT_CORE } from "../pi/piResources";
+import { buildFirstmateSystemPrompt, FIRSTMATE_PROMPT_CORE } from "../pi/piResources";
 import { BUILTIN_RUNBOOK_ORDER, Runbooks } from "../runbooks/runbooks";
 import { openInMemoryDatabase } from "../storage/db";
 import { SettingsStore } from "../storage/settingsStore";
@@ -153,7 +153,38 @@ describe("every guide the first mate is told of, its read answers whole", () => 
     );
     expect(JSON.parse(await read("follow-ups")).value.text).toBe(FOLLOW_UPS_GUIDE);
     expect(FOLLOW_UPS_GUIDE).toMatch(
-      /^Search tasks first;.*Partial or unsure tasks stay with a verdict\.$/,
+      /^Crewmates file follow-ups at high or normal\..*Partial or unsure tasks stay with a verdict\.$/,
     );
+  });
+
+  // INF-16652's plan, part cards-take-asked-form: the first mate's cards carry
+  // anything a crewmate's can, and the passages FI3-566 kept out of every first
+  // mate request reach it through this read before such a card.
+  it("answers the composition guide with the crewmate's passages its prompt leaves out", async () => {
+    const text = JSON.parse(await appState(booksWith(new Set()))("composition")).value.text;
+    const prompt = buildFirstmateSystemPrompt();
+    for (const passage of [
+      "Any body may bring its own <style>, classes, <canvas> and an inline <script>, which may add behavior",
+      'A body may name a code library as <script src="path.js"></script>',
+      "Motion may start on arrival, a press or a drag, and may play once or loop",
+      "Answers, plans, decisions and notes may include demos.",
+      'Pictures in one <figure class="inf-pictures"> are a group',
+      // INF-16998's approved plan, scope "any marked pair": the first mate's picture cards mark a pair too.
+      "A view's Before and After pictures sit in one <figure data-inf-compare>",
+      "A playable preview is a decision body drawing the thing being chosen with its own controls.",
+      "A preview loads a font file only by path",
+    ]) {
+      expect(text, passage).toContain(passage);
+      expect(prompt, passage).not.toContain(passage);
+    }
+    // Where a first mate card's files and reads come from, since it has no working copy.
+    expect(text).toContain(
+      "named by its absolute path in the evidence folder of a task the card names in task_id or related",
+    );
+    expect(text).toContain("only through the reads and sql views emit_card declares");
+    // The demo and sound markup reaches a crewmate only in its evidence paragraph, which the first mate never reads.
+    expect(text).toContain('<figure data-inf-demo="path.mp4"><img src="poster.png"');
+    expect(text).toContain('<figure data-inf-sound="path.m4a">');
+    expect(text).toContain("write each value it fills as static markup too");
   });
 });

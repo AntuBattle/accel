@@ -3,7 +3,7 @@ import type { AttachmentRef } from "@shared/attachments";
 import { isClientIssueReason } from "@shared/claudeClient";
 import { preparedPublicationRemote } from "@shared/contributions";
 import { COMPUTER, HERE } from "@shared/deviceNames";
-import { said, saidLine } from "@shared/i18n/said";
+import { type Said, said, saidLine, saidPart } from "@shared/i18n/said";
 import { levelModel, levelModels, levelName } from "@shared/levelWords";
 import { placementNamedModelWait, UNCOMPARED_WAIT } from "@shared/placement";
 import type { TASK_CARD_VIA } from "@shared/provenance";
@@ -20,6 +20,7 @@ import {
 import { CUT_OFF_REFUSED, CUT_OFF_SIGNED_OUT } from "../accounts/credentialHealth";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { computerBehind } from "../connection/contractChanges";
+import { refuseUncontained } from "../environments/runtimeFacts";
 import { capWithOverflow, type MessageFile } from "../overflow";
 import { crewmateReaderDir } from "../paths";
 import { type PlacedCopy, PreparationUnknown } from "../placed/placedCopies";
@@ -31,6 +32,7 @@ import { isDowngrade } from "../routing/routingEngine";
 import { OpenReads } from "../session/openReads";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
+import { gateFacts, liveGate } from "../tasks/taskHolds";
 import { TaskService } from "../tasks/taskService";
 import { UNCONFIRMED_START_RETURNED } from "../tasks/taskStarts";
 import { featureBranchTip } from "../workspace/featureBranchRefs";
@@ -59,6 +61,9 @@ import { heldForPremium, PremiumUnasked, stopUnaskedPremium } from "./premiumHol
 import { heldForGo, keepAskedGo } from "./readyGo";
 import { ReasoningHolds } from "./reasoningHolds";
 import { RequestedStarts } from "./requestedStarts";
+import { readsVersion } from "./reviewCopy";
+import { RoomRetries } from "./roomRetries";
+import { sourceCommitHere } from "./sourceCommit";
 import { heldForSourceHome, SourceNotHome, stopForSourceHome } from "./sourceHomeHold";
 import { noModelHere, noModelThere, SpentStarts } from "./spentStarts";
 import { StartFailure, StartSettle, startFailureReason } from "./startSettle";
@@ -71,6 +76,7 @@ import {
   classifyShape,
   deliverableOf,
   mergeFromSources,
+  restartWork,
   withBasisVerdict,
   withDeliverable,
   workShape,
@@ -80,16 +86,13 @@ export { StartFailure, startFailureReason };
 
 /** The same waiting phrased at dispatch, once it cleared. */
 function gateClearedText(gate: TaskGate): string {
-  switch (gate.kind) {
-    case "quota-reset":
-      return gate.ref?.startsWith("bucket:")
-        ? `a ${gate.ref.slice(7)} model ${levelGateEnd(gate, "has allowance again")}`
-        : `${gate.ref}'s allowance is back`;
-    case "at-time":
-      return "its time arrived";
-    case "captain":
-      return "you said to";
-  }
+  const { allowance, continuation } = gateFacts(gate);
+  if (allowance)
+    return gate.ref?.startsWith("bucket:")
+      ? `a ${gate.ref.slice(7)} model ${levelGateEnd(gate, "has allowance again")}`
+      : `${gate.ref}'s allowance is back`;
+  if (continuation) return "its time arrived";
+  return "you said to";
 }
 
 /**
@@ -98,22 +101,29 @@ function gateClearedText(gate: TaskGate): string {
  * refresh of the default branch is said, never hidden - the task still
  * starts, from what this machine last saw.
  */
-function worktreeText(acquired: WorktreeAcquisition, where?: string, branch?: string): string {
-  const on = where ? ` on ${where}` : "";
+function worktreeSaid(acquired: WorktreeAcquisition, where?: string, branch?: string): Said {
   const copy =
     acquired.source === "pool"
-      ? `a warm working copy was reused${on}`
-      : `a new working copy was made${on}`;
+      ? where
+        ? saidPart("recordNoteCrewWarmCopyReusedOn", { computer: where })
+        : saidPart("recordNoteCrewWarmCopyReused")
+      : where
+        ? saidPart("recordNoteCrewNewCopyMadeOn", { computer: where })
+        : saidPart("recordNoteCrewNewCopyMade");
   const { base } = acquired;
   const prefix = branch ? `${taskRemoteName(branch)}/` : "";
   const ref = prefix && base.ref.startsWith(prefix) ? base.ref.slice(prefix.length) : base.ref;
   switch (base.fetch) {
     case "fetched":
-      return `${copy}, starting from the latest ${ref}`;
+      return said("recordNoteCrewCopyFromLatest", { copy, ref });
     case "failed":
-      return `${copy}; ${ref} could not be refreshed (${base.fetchError ?? "unknown error"}), so it starts from the last one this machine saw`;
+      return base.fetchError === undefined
+        ? said("recordNoteCrewCopyRefreshFailedUnknown", { copy, ref })
+        : said("recordNoteCrewCopyRefreshFailed", { copy, ref, error: base.fetchError });
     case "none":
-      return `${copy}, starting from ${ref === "HEAD" ? "the project's current commit" : ref}`;
+      return ref === "HEAD"
+        ? said("recordNoteCrewCopyFromCurrentCommit", { copy })
+        : said("recordNoteCrewCopyFrom", { copy, ref });
   }
 }
 
@@ -129,7 +139,7 @@ export function downgradeLine(
   served: RouteResult["bucket"],
   routed: Pick<RouteResult, "bucket" | "withheld" | "picturesUnread">,
 ): string {
-  const lead = `"${title}" is a ${levelName(routed.bucket)} task on ${levelModel(served)}`;
+  const lead = `"${title}" is ${routed.bucket === "premium" ? "an" : "a"} ${levelName(routed.bucket)} task on ${levelModel(served)}`;
   const withheld = routed.withheld;
   if (!withheld && routed.picturesUnread) {
     return `${lead}. None of your ${levelModels(routed.bucket)} can read the pictures it carries.`;
@@ -242,6 +252,7 @@ export class CrewStarts {
   private readonly settle: StartSettle;
   readonly reasoning: ReasoningHolds;
   readonly spent: SpentStarts;
+  private readonly rooms: RoomRetries;
   private readonly startsBehind: StartsBehind;
   private readonly requested: RequestedStarts;
 
@@ -249,6 +260,7 @@ export class CrewStarts {
     this.settle = new StartSettle(core, this.lostAt);
     this.reasoning = new ReasoningHolds(core);
     this.spent = new SpentStarts(core);
+    this.rooms = new RoomRetries(core);
     this.startsBehind = new StartsBehind(core, this.settle, this.spent, this);
     this.requested = new RequestedStarts(core, this.settle, this.captainStarts, this);
   }
@@ -282,9 +294,16 @@ export class CrewStarts {
   private async branchFromBase(
     record: TaskRecord | undefined,
     repoDir: string | undefined,
+    restartRef?: string,
   ): Promise<{ base?: DispatchBase; fromSource: boolean }> {
     if (!record) return { fromSource: false };
     const repo = async () => repoDir ?? (await this.core.options.workspace.ensureDefaultRepo());
+    // The saved commit already contains any work the original task branched from.
+    if (restartRef)
+      return {
+        base: await this.core.options.workspace.baseAt(await repo(), restartRef),
+        fromSource: false,
+      };
     // The last part of a feature starts where its pieces gathered, whatever else it names.
     const feature = await this.featureStart(record, repoDir);
     if (feature)
@@ -322,12 +341,21 @@ export class CrewStarts {
     if (!ref) return { fromSource: false };
     // A source closed with its work still on another computer waits for it, never fails.
     stopForSourceHome(this.core, record);
-    const source = branchFromSource(this.core.options.tasks, ref, record.repoId, record.id);
+    const at = await repo();
+    const named = branchFromSource(this.core.options.tasks, ref, record.repoId, record.id);
+    if ("refused" in named) throw new Error(named.refused);
+    const source = await sourceCommitHere(
+      this.core.options.tasks,
+      (taskId) => this.core.settling.closing.workspaceRetired(taskId),
+      at,
+      named,
+      record,
+    );
     if ("refused" in source) throw new Error(source.refused);
-    return {
-      base: await this.core.options.workspace.baseAt(await repo(), source.ref),
-      fromSource: true,
-    };
+    const base: DispatchBase = source.sha
+      ? { sha: source.sha, ref: source.ref, fetch: "none" }
+      : await this.core.options.workspace.baseAt(at, source.ref);
+    return { base, fromSource: true };
   }
 
   /**
@@ -408,7 +436,11 @@ export class CrewStarts {
             }),
           }),
       savedByAnother: (branch) =>
-        this.core.options.tasks.starts.branchSavedByAnother(record?.repoId ?? null, branch, taskId),
+        this.core.options.tasks.starts.branchSavedByAnother(
+          record?.repoId ?? null,
+          branch,
+          taskId,
+        ) !== undefined,
     };
   }
 
@@ -460,6 +492,7 @@ export class CrewStarts {
     const record = this.core.options.tasks.get(taskId);
     if (record && TaskService.isClosed(record))
       throw new Error("The task closed before it could start.");
+    const reads = readsVersion(record, this.core.options.tasks);
     const task: TaskRuntime = {
       id: taskId,
       title,
@@ -488,6 +521,8 @@ export class CrewStarts {
     const personal = live ? this.core.options.personal : undefined;
     const machine = this.core.facts.machineOf(taskId);
     const placed = machine !== LOCAL_MACHINE_ID;
+    // Before any order of the start reaches that computer (`TaskStarts.beginStay`).
+    this.core.options.tasks.starts.beginStay(taskId, record?.deviceId ?? null);
     // A folder repair (INF-549) works in its project's own folder, as the
     // personal workspace does, with none of that workspace's own rules.
     const inPlace = !live && !placed && this.core.facts.worksInPlace(taskId);
@@ -505,6 +540,7 @@ export class CrewStarts {
     let step: StartStep = "checks";
     // Whether the working copy begins at its branch_from source (the brief says so).
     let fromSource = false;
+    let restart: { id: string; ref: string } | undefined;
     const exact =
       !record?.branch && !live && !inPlace && !readerFolder ? record?.shape?.branch : undefined;
     const claim = exact && `${spec.repoId ?? ""}\0${exact}`;
@@ -542,6 +578,23 @@ export class CrewStarts {
       // and nothing is made there for it.
       if (placed && spec.routed && !spec.routed.choice)
         throw noModelThere(spec.routed, machine, this.core.options.machines?.placeOf(machine).who);
+      const runsIn = record
+        ? this.core.options.tasks.placement.settleRunsIn(
+            taskId,
+            spec.repoId ? this.core.options.repos.get(spec.repoId) : undefined,
+          )
+        : null;
+      if (runsIn)
+        await refuseUncontained(
+          runsIn,
+          spec.routed?.choice?.provider,
+          placed ? undefined : this.core.options.environments,
+        );
+      if (record && !live && !inPlace && !readerFolder && !reads) {
+        const work = restartWork(this.core.options.tasks, record);
+        if (work?.ref) restart = { id: work.task.id, ref: work.ref };
+        else if (work) stopForSourceHome(this.core, record);
+      }
       if (placed) {
         const machines = this.core.options.machines;
         if (!machines?.folders(machine, taskId))
@@ -561,16 +614,15 @@ export class CrewStarts {
           throw new Error(
             `${this.core.options.machines?.placeOf(machine).who ?? "That computer"} must be updated before it runs a task whose report carries a typed result.`,
           );
-        const builder = this.core.reviewBuilderOf(record);
-        const headSha = builder ? record?.delivery?.headSha : undefined;
         // A part starting at an earlier part's approval begins on the approved
         // commit in that part's own working copy, so both run on one computer.
-        const approved = record && !builder ? this.placedApprovedBase(record, machine) : undefined;
+        const approved =
+          record && !reads && !restart ? this.placedApprovedBase(record, machine) : undefined;
         // A task that branches from work kept here starts there all the
         // same: its brief carries that work across (INF-5142 part 5). One
         // whose source has nothing to branch from is refused as here. A
         // review's version or an approved base wins, as it does here.
-        fromSource = !!record?.shape?.branch_from && !(builder && headSha) && !approved;
+        fromSource = !restart && !!record?.shape?.branch_from && !reads && !approved;
         if (fromSource && record?.shape?.branch_from) {
           stopForSourceHome(this.core, record);
           const source = branchFromSource(
@@ -587,7 +639,7 @@ export class CrewStarts {
         }
         // A part that combines others starts there at the branch work goes
         // into, and its brief carries each listed part's work across.
-        if (record?.shape?.merge_from?.length && !(builder && headSha) && !approved) {
+        if (!restart && record?.shape?.merge_from?.length && !reads && !approved) {
           this.checkMergeSources(record);
           if (!machines.sourceRef)
             throw new Error(
@@ -606,13 +658,12 @@ export class CrewStarts {
           ));
         this.core.options.tasks.placement.beginPlacementPreparation(taskId);
         step = "working-copy";
-        const feature =
-          record && !(builder && headSha) ? await this.featureStart(record, repoDir) : undefined;
+        const feature = record && !reads ? await this.featureStart(record, repoDir) : undefined;
         elsewhere = await machines.prepare(
           machine,
           taskId,
           spec.repoId,
-          builder && headSha ? { task: builder.id, headSha } : approved,
+          reads ?? approved,
           branch,
           ...(feature ? [feature.branch] : []),
         );
@@ -658,11 +709,11 @@ export class CrewStarts {
             ),
           );
         }
-        const headSha = this.core.reviewBuilderOf(record) ? record?.delivery?.headSha : undefined;
+        const headSha = reads?.headSha;
         // A task that branches from another starts at that task's last commit (INF-799).
         const branchFrom = headSha
           ? { fromSource: false }
-          : await this.branchFromBase(record, repoDir);
+          : await this.branchFromBase(record, repoDir, restart?.ref);
         fromSource = branchFrom.fromSource;
         this.core.options.tasks.placement.beginPlacementPreparation(taskId);
         step = "working-copy";
@@ -764,6 +815,8 @@ export class CrewStarts {
         (model) => stopUnaskedPremium(this.core, taskId, model),
       );
       task.session = session;
+      // An effort named after the start read it waits for this first turn's end.
+      this.core.moves.efforts.opened(taskId, task);
       // Done can close the task while its session opens. Check before the
       // dispatch write, with no await between the check and the write.
       this.core.sessions.endIfLetGo(task);
@@ -800,7 +853,7 @@ export class CrewStarts {
         const where = elsewhere ? this.core.options.machines?.nameOf(machine) : undefined;
         this.core.options.tasks.note(
           taskId,
-          worktreeText(acquired, where, task.workspace?.branch ?? elsewhere?.branch),
+          worktreeSaid(acquired, where, task.workspace?.branch ?? elsewhere?.branch),
           {
             news: false,
             data: {
@@ -831,6 +884,7 @@ export class CrewStarts {
         spec.repoId,
         pictures.section,
         fromSource,
+        restart,
       );
       if (this.core.tasks.get(taskId) !== task)
         throw new Error("The task closed while its source work was being copied.");
@@ -890,11 +944,15 @@ export class CrewStarts {
         const automatic = record !== undefined && this.core.placement.automaticFor(record);
         if (refused && automatic) {
           this.core.options.automaticPlacement?.refusedThere(taskId, machine);
+          // Automatic leaves that computer out of this task's comparisons
+          // now, so its choice there goes too, even once preparation began:
+          // a commitment kept, ended or not, binds the next start to a
+          // computer it no longer compares, and the task never starts. A
+          // working copy made there goes by the leftover rule.
           if (record?.placement)
-            this.core.options.tasks.placement.releasePlacement(
+            this.core.options.tasks.placement.clearPlacement(
               taskId,
               record.placement.snapshot.orderId,
-              "ended",
             );
         }
         // A Start after Not now that met it still standing tries again, unasked so far.
@@ -1153,8 +1211,9 @@ export class CrewStarts {
    * delivery tools and so must not be told to ship.
    */
   private queuedBrief(record: TaskRecord, shape: WorkShape): string {
-    // A review keeps the host's brief at its assigned head, through a retry.
-    if (shape.escalation || this.core.reviewBuilderOf(record)) return record.prompt;
+    // A review, or the advice on its findings, keeps the host's brief at its
+    // assigned head, through a retry.
+    if (shape.escalation || readsVersion(record, this.core.options.tasks)) return record.prompt;
     // A folder repair is rendered again from its facts as they stand now: a
     // later refusal may have moved the version the folder must reach.
     const repo = record.repoId ? this.core.options.repos.get(record.repoId) : undefined;
@@ -1208,6 +1267,7 @@ export class CrewStarts {
       return await dispatch;
     } finally {
       if (this.dispatching.get(taskId) === dispatch) this.dispatching.delete(taskId);
+      this.core.options.automaticPlacement?.startRan(taskId);
       this.startsBehind.startRan(taskId);
     }
   }
@@ -1273,9 +1333,10 @@ export class CrewStarts {
       } else if (this.core.options.machines?.ready(lost.device, taskId) !== true) return;
     }
     const originalTitle = record.title;
-    const gate = record.gate;
+    const gate = liveGate(record);
     // A start the first mate asked for, which its answer already named.
     const asked = options.requested?.behind === true && options.requested.by !== "captain";
+    if (options.requested) this.settle.beginAttempt(taskId);
     const blockers = this.core.options.tasks.graph.blockers(taskId);
     try {
       await this.classifyQueued(record);
@@ -1328,7 +1389,7 @@ export class CrewStarts {
               repo,
               this.queuedBrief(record, shape),
               shape,
-              { ignoreAsk, images },
+              { ignoreAsk, images, captainStart: this.captainStarts.has(taskId) },
             )
           : undefined;
       const selected = choice && "computerId" in choice ? choice : undefined;
@@ -1388,7 +1449,12 @@ export class CrewStarts {
         // No computer serves the level it asked for: held on that level's
         // reset with one wake, as a This computer start is (P7 + R1).
         if (waiting?.held) {
-          this.reasoning.holdForReasoning(taskId, record.title, gate, waiting.held);
+          this.reasoning.holdForReasoning(
+            taskId,
+            record.title,
+            gateFacts(gate).allowance,
+            waiting.held,
+          );
           this.core.facts.broadcastCrewCounts();
         }
         // Only a sign-in where its project lives ends it: held on it and asked for (INF-9012).
@@ -1476,7 +1542,7 @@ export class CrewStarts {
         // instead of quietly starting lower (P7) - the commission-time
         // protection, applied at dispatch too. update_task start_now passes
         // ignoreAsk.
-        this.reasoning.holdForReasoning(taskId, record.title, gate, routed);
+        this.reasoning.holdForReasoning(taskId, record.title, gateFacts(gate).allowance, routed);
         this.core.facts.broadcastCrewCounts();
         return;
       }
@@ -1601,25 +1667,35 @@ export class CrewStarts {
       if (!this.spent.failed(taskId, caught))
         this.core.routeCrewEvent(
           taskId,
-          {
-            facts: {
-              kind: "queued-start-failed",
+          this.settle.failedWake(
+            {
               task: { id: taskId, title: record?.title ?? originalTitle },
               error: capWithOverflow(
                 options.requested?.behind ? startFailureReason(caught) : message,
                 "queue-start-failure",
               ),
-              ...(options.requested?.by === "captain" ? { by: "captain" as const } : {}),
-              ...(options.requested?.behind ? { asked: true as const } : {}),
-              ...(asked && current?.status === "open" ? { open: true as const } : {}),
+              ...(options.requested?.by === "captain" ? { by: "captain" } : {}),
+              ...(options.requested?.behind ? { asked: true } : {}),
+              ...(asked && current?.status === "open" ? { open: true } : {}),
             },
-          },
+            caught,
+          ),
           "agent",
         );
       this.core.facts.broadcastCrewCounts();
       return true;
     }
     this.core.facts.broadcastCrewCounts();
+  }
+
+  /**
+   * An allowance reading for a computer: failed starts that found no room
+   * there are weighed first (`RoomRetries`), so a task queued to start again
+   * is no longer one a spent allowance's group tells the first mate to start.
+   */
+  async allowanceRead(deviceId: string): Promise<void> {
+    await this.rooms.read(deviceId);
+    await this.spent.allowanceRead(deviceId);
   }
 
   /** update_task start_now and the captain's Start (`requestedStarts.ts`). */

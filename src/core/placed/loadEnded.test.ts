@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ResourceObservation } from "@shared/resources";
 import { afterEach, describe, expect, it } from "vitest";
+import { readLoadJournal } from "../../../tests/helpers/loadJournal";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { keptLoadRunOf } from "../tasks/keptLoadRuns";
 import { ComputerLoads } from "./computerLoads";
@@ -49,8 +50,11 @@ const large = { cpu: 6, memoryBytes: 4 * gib };
 const WALL = Date.parse("2026-11-04T05:41:00Z");
 
 const lines: LoadLine[] = [];
-afterEach(() => {
-  for (const line of lines.splice(0)) line.dispose();
+afterEach(async () => {
+  for (const line of lines.splice(0)) {
+    line.dispose();
+    await line.written();
+  }
 });
 
 function setup(pids: number[], folder = scratchDir("load-ended-")) {
@@ -143,6 +147,7 @@ describe("a run that ended", () => {
       },
     ]);
     // Nothing names how it ran: no command, arguments, environment or process.
+    await f.line.written();
     const saved = readFileSync(join(f.folder, ENDED_FILE), "utf8");
     for (const word of ["pid", "started", "command", "args", "env", "caller", "launch"])
       expect(saved).not.toContain(`"${word}"`);
@@ -224,6 +229,41 @@ describe("a run that ended", () => {
     expect(g.line.endedRuns()[0]).not.toHaveProperty("ranMs");
   });
 
+  // #1979: a restart forgets a running run's peak and readings, so a run whose group
+  // ended while the app was closed read `readings: 0`, as if nothing ever measured it.
+  // Its release entry, its record and the home's copy now say a restart cut the count.
+  it("says a restart cut a running run's count, and nothing for a run read from its start", async () => {
+    const f = setup([4302]);
+    const cut = await f.line.forTask("INF-2413").claim({ pid: 4302, demand: small });
+    f.pass(2_000);
+    f.pass(2_000);
+    f.line.dispose();
+    await f.line.written();
+    // The app restarts after the run's program ended: the new line reads its group gone.
+    const g = setup([4403], f.folder);
+    const fresh = await g.line.forTask("INF-2225").claim({ pid: 4403, demand: small });
+    expect(fresh.state).toBe("running");
+    g.pass(2_000);
+    g.pass(2_000);
+    g.end(4403);
+    g.pass();
+    const runs = g.line.endedRuns();
+    expect(runs).toMatchObject([
+      { id: cut.id, how: "released", readings: 0, countedSinceRestart: true },
+      { id: fresh.id, how: "released", readings: 2 },
+    ]);
+    expect(runs[1]).not.toHaveProperty("countedSinceRestart");
+    const releases = (await readLoadJournal(f.folder)).filter((entry) => entry.event === "release");
+    expect(releases).toMatchObject([
+      { hold: cut.id, readings: 0, countedSinceRestart: true },
+      { hold: fresh.id, readings: 2 },
+    ]);
+    expect(releases[1]).not.toHaveProperty("countedSinceRestart");
+    const [first] = runs;
+    if (!first) throw new Error("The cut run's record is missing");
+    expect(keptLoadRunOf(first, "mac-mini", WALL)).toMatchObject({ countedSinceRestart: true });
+  });
+
   it("keeps ended runs across a restart until the home names them kept, through the load order", async () => {
     const f = setup([4302]);
     const run = await f.line.forTask("INF-2413").claim({ pid: 4302, demand: small });
@@ -231,6 +271,7 @@ describe("a run that ended", () => {
     f.end(4302);
     f.pass();
     f.line.dispose();
+    await f.line.written();
     // The app restarts: a new line over the same folder answers the home's order.
     const { line, answer } = workLoadLine({ ...f.options, wallClock: () => WALL + 70_000 });
     lines.push(line);
@@ -242,6 +283,7 @@ describe("a run that ended", () => {
     ]);
     expect(answer([{ overrides: [], endedKept: [] }]).ended).toHaveLength(1);
     expect(answer([{ overrides: [], endedKept: [run.id as string] }]).ended).toEqual([]);
+    await line.written();
     expect(JSON.parse(readFileSync(join(f.folder, ENDED_FILE), "utf8"))).toEqual([]);
   });
 });
@@ -299,9 +341,9 @@ describe("the ended runs a line keeps for its home", () => {
 
   it("keeps the newest ENDED_KEPT_MAX for a home that never keeps them, and answers the oldest ENDED_PER_ANSWER", () => {
     const file = join(scratchDir("load-ended-bound-"), ENDED_FILE);
-    const list = new EndedRuns(file);
+    const list = new EndedRuns(file, (text) => writeFileSync(file, text));
     list.add(Array.from({ length: ENDED_KEPT_MAX + 5 }, (_, index) => ended(index)));
-    const answered = new EndedRuns(file).read(WALL);
+    const answered = new EndedRuns(file, () => {}).read(WALL);
     expect(answered).toHaveLength(ENDED_PER_ANSWER);
     // The five oldest dropped: the list starts at the sixth.
     expect(answered[0]?.id).toBe(ended(5).id);
@@ -309,7 +351,7 @@ describe("the ended runs a line keeps for its home", () => {
   });
 
   it("answers a clock set back as no time rather than less", () => {
-    const list = new EndedRuns(join(scratchDir("load-ended-clock-"), ENDED_FILE));
+    const list = new EndedRuns(join(scratchDir("load-ended-clock-"), ENDED_FILE), () => {});
     list.add([{ ...ended(0), joined: WALL + 5_000, admitted: WALL + 2_000, ended: WALL + 9_000 }]);
     expect(list.read(WALL)).toMatchObject([{ endedAgoMs: 0, waitedMs: 0, ranMs: 7_000 }]);
   });

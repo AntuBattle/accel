@@ -2,6 +2,8 @@ package com.getinfinitary.app
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,7 +18,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -26,14 +27,17 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.getinfinitary.kit.PhoneCard
+import com.getinfinitary.kit.PhoneCardLinks
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneSession
+import com.getinfinitary.kit.PhoneTheirs
 import com.getinfinitary.kit.flag
 import com.getinfinitary.kit.isNull
 import com.getinfinitary.kit.text
@@ -43,17 +47,24 @@ internal val CARD_BAR = 48.dp
 
 /**
  * INF-6136 on Android, the iPhone's `bar`: the one line of a card that stays in place on an upright phone, holding the
- * kind of card, its review and quick marks, its task's key and where the task runs, which shortens first, then the
- * minus, all centred on one line. The title, body, thread, reply and choices scroll beneath it.
+ * kind of card, its review and quick marks, its task's key and where the task runs, which shortens first, then a shared
+ * card's count and the card menu (`CardShareControls`), Report on a card a model wrote and the minus, all centred on one
+ * line. The title, body, thread, reply and choices scroll beneath it. `links` and `counts` are the computer's, given
+ * here only where the bar is drawn without one.
  */
 @Composable
-internal fun CardBar(session: PhoneSession, card: PhoneCard, enabled: Boolean, onPutAside: () -> Unit) {
+internal fun CardBar(
+    session: PhoneSession, card: PhoneCard, enabled: Boolean, onPutAside: () -> Unit,
+    links: PhoneCardLinks.View? = session.cardLinks.collectAsState().value,
+    counts: PhoneCardLinks.Counts? = session.cardLinkCounts.collectPart(card.id) { it[card.id] }.value,
+    /** The captain's full-screen cards: the pager's count, which the bar shows while the pager's pill has stepped aside. */
+    count: String? = null,
+) {
     val palette = LocalPalette.current
-    val board = session.taskBoard.collectAsState()
     val taskId = card.aboutTaskId
     // The computer sends a live card's task by its id; the key comes from the board, and only that key's own change
     // redraws the bar, never another task's move.
-    val key by remember(taskId) { derivedStateOf { taskId?.let { id -> board.value?.tasks?.firstOrNull { it.id == id }?.key } } }
+    val key by session.taskBoard.collectPart(taskId) { board -> taskId?.let { id -> board?.tasks?.firstOrNull { it.id == id }?.key } }
     Row(
         Modifier.fillMaxWidth().heightIn(min = CARD_BAR).padding(start = PhoneTheme.space4, end = PhoneTheme.space2),
         verticalAlignment = Alignment.CenterVertically,
@@ -70,16 +81,28 @@ internal fun CardBar(session: PhoneSession, card: PhoneCard, enabled: Boolean, o
                     modifier = Modifier.border(1.dp, palette.line, CircleShape).padding(horizontal = 6.dp, vertical = 2.dp).testTag("card-quick"),
                 )
             }
+            // The key of a task on the board opens its record, as the iPhone's does; a key the board does not hold reads as words.
+            val openTask = LocalCardOpeners.current?.task
             (key ?: card.value["taskKey"].text)?.let {
-                Text(it, style = PhoneFonts.mono, color = palette.secondary, maxLines = 1, modifier = Modifier.testTag("card-task-key"))
+                val opens = key != null && taskId != null && openTask != null
+                val hint = PhoneMessages.`phoneCardsTaskKeyHint`()
+                Text(it, style = PhoneFonts.mono, color = palette.secondary, maxLines = 1, modifier = Modifier
+                    .then(if (opens) Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClickLabel = hint) { openTask(taskId) }
+                        .wrapContentHeight() else Modifier)
+                    .testTag("card-task-key"))
             }
             card.value["place"].text?.let {
                 Text(
-                    it, style = PhoneFonts.mono, color = palette.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    it, style = PhoneFonts.mono.ownDirectionFromLeading(), color = palette.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false).testTag("card-place"),
                 )
             }
         }
+        if (count != null) Text(count, style = PhoneFonts.mono, color = palette.secondary, maxLines = 1,
+            modifier = Modifier.padding(horizontal = PhoneTheme.space2).testTag("card-head-count"))
+        CardShareControls(session, card, links, counts)
+        CardSizeButton()
+        CardReportButton(session, card)
         // The card's one leave control: it puts the card aside, waiting on its task's row, or hides a past card. A tap
         // the card's scroll or the row took still lands (`tapThroughScroll`).
         IconButton(
@@ -92,6 +115,21 @@ internal fun CardBar(session: PhoneSession, card: PhoneCard, enabled: Boolean, o
     }
 }
 
+/**
+ * INF-16705: someone else's pull request the card is about, named by its author, as the Mac's head names it. It leads
+ * the head's first line, under the bar, since a 320-wide bar's kind, key and controls leave it no width; it shortens in
+ * the middle, as the iPhone's does, so a long handle keeps "pull request".
+ */
+@Composable
+internal fun CardTheirsChip(theirs: PhoneTheirs, modifier: Modifier = Modifier) {
+    val palette = LocalPalette.current
+    Text(
+        theirs.label, style = PhoneFonts.micro, color = palette.secondary, maxLines = 1, overflow = TextOverflow.MiddleEllipsis,
+        modifier = modifier.border(1.dp, palette.line, CircleShape).padding(horizontal = 6.dp, vertical = 2.dp)
+            .semantics { contentDescription = "${theirs.label}. ${theirs.rest}" }.testTag("card-theirs"),
+    )
+}
+
 /** The kind of card in the Mac's chip: Past, Ended, Attention in the danger color, Note or Decision, as the iPhone's `kind`. */
 @Composable
 private fun CardKind(card: PhoneCard) {
@@ -100,7 +138,7 @@ private fun CardKind(card: PhoneCard) {
     val ended = !card.isPast && !card.value["ended"].isNull
     val words = when {
         card.isPast -> PhoneMessages.`cardPastMark`()
-        ended -> PhoneMessages.`phoneCardsKindEnded`()
+        ended -> PhoneMessages.`uiCardKindEnded`()
         attention -> PhoneMessages.`uiCardKindAttention`()
         card.actions.isEmpty() -> PhoneMessages.`uiCardKindNote`()
         else -> PhoneMessages.`uiCardKindDecision`()

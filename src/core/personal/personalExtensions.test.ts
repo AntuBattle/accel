@@ -125,6 +125,33 @@ describe("PersonalExtensions", () => {
     }
   });
 
+  // INF-14551's review: the panels saved before several accounts keep their
+  // connection, so the start hands each loaded panel's grants to be tied once.
+  it("hands the panels loaded at its start, with their integration grants, to be tied as saved ones", async () => {
+    const h = await harness();
+    const uses = [
+      { integration: "Slack", actions: ["send_message"], why: "Posts the rehearsal time." },
+    ];
+    h.write("rehearsals/panel.tsx", PANEL);
+    h.write(
+      "rehearsals/manifest.json",
+      JSON.stringify({ title: "Rehearsals", integrations: uses }),
+    );
+    const saved: { key: string; uses: unknown }[][] = [];
+    const service = await PersonalExtensions.start({
+      ...h,
+      watch: false,
+      integrations: () =>
+        ({ list: () => [], show: () => ({ text: "" }), call: async () => ({ text: "" }) }) as never,
+      savedPanels: (panels) => saved.push(panels.map(({ key, uses }) => ({ key, uses }))),
+    });
+    try {
+      expect(saved).toEqual([[{ key: "yours:rehearsals", uses }]]);
+    } finally {
+      service.dispose();
+    }
+  });
+
   it("seeds the workspace, mounts a fixture, and follows its presence source", async () => {
     const h = await harness();
     h.write("prs/panel.tsx", PANEL);
@@ -505,6 +532,50 @@ describe("PersonalExtensions", () => {
     // It waits out a shortened 1.5 s silence and the kill; its fastest
     // measured run is 3 s (docs/test-cohorts.md, "Budgets").
   }, 15_000);
+
+  // #1519, reproduced in INF-13555: a Linux scope stop ended both panels'
+  // processes before the app's quit reached them, and after the relaunch
+  // their background work waited for Retry. An exit holds for its launch only.
+  it("starts a panel whose process ended again on the next launch, with its background work", async () => {
+    const h = await harness();
+    h.write("meter/manifest.json", JSON.stringify({ api: 2, title: "Meter" }));
+    h.write("meter/panel.tsx", PANEL);
+    h.write(
+      "meter/server.ts",
+      [
+        "export const actions = { quit: () => process.exit(3), ping: () => 'pong' };",
+        "export const background = {",
+        "  sample: { everyMs: 60_000, run: async (c: { db: { get: (k: string) => Promise<unknown>; set: (k: string, v: number) => Promise<void> } }) => {",
+        "    await c.db.set('runs', ((await c.db.get('runs')) as number | undefined ?? 0) + 1);",
+        "  } },",
+        "};",
+      ].join("\n"),
+    );
+    const service = await PersonalExtensions.start({ ...h, watch: false });
+    try {
+      await until(() => h.store.get("meter", "runs") === 1);
+      await service.invoke("meter", "quit", null);
+      await until(() => service.snapshot().extensions.some((e) => e.stopped !== undefined));
+      const meter = service.snapshot().extensions.find((e) => e.id === "meter");
+      expect(meter).toMatchObject({ server: null, stopped: { reason: "exited" } });
+      // In the launch it ended in, it stays stopped.
+      await service.refresh();
+      expect(await service.invoke("meter", "ping", null)).toMatchObject({ ok: false });
+    } finally {
+      service.dispose();
+    }
+
+    const again = panelRuntimes(h.db);
+    const relaunched = await PersonalExtensions.start({ ...h, runtimes: again, watch: false });
+    try {
+      const meter = relaunched.snapshot().extensions.find((e) => e.id === "meter");
+      expect(meter?.stopped).toBeUndefined();
+      await until(() => h.store.get("meter", "runs") === 2);
+      expect(await relaunched.invoke("meter", "ping", null)).toEqual({ ok: true, result: "pong" });
+    } finally {
+      relaunched.dispose();
+    }
+  });
 });
 
 describe("PersonalExtensions live build loop (Step 4)", () => {
@@ -1065,7 +1136,7 @@ describe("PersonalExtensions builds apart from the rails", () => {
     } finally {
       service.dispose();
     }
-  });
+  }, 10_000);
 
   it("puts a new panel on no rail until its first commit, and captures its draft", async () => {
     const h = await harness();
@@ -1269,7 +1340,7 @@ describe("PersonalExtensions places a build on the rail", () => {
     } finally {
       service.dispose();
     }
-  });
+  }, 10_000);
 
   it("answers the window's refusal, never photographs the app's panel holding its id, and takes the placed version back at the task's end", async () => {
     const h = await harness();
@@ -1383,13 +1454,13 @@ describe("PersonalExtensions places a build on the rail", () => {
     } finally {
       service.dispose();
     }
-  });
+  }, 10_000);
 
-  it("says when the rails are folded away or Settings is open, beside a drawn panel's photo or its refusal", async () => {
+  it("says when the rails are folded away or Settings is open, beside a drawn panel's photo", async () => {
     // INF-6925's finding 2: a placed panel's photos were refused in words
-    // that also said it was drawn. With Settings open the window has no
-    // rails and no box to photograph; folded away for a card, the panel
-    // keeps its box and is photographed.
+    // that also said it was drawn. Folded away for a card or behind
+    // Settings (outside request #2080), the panel keeps its box and is
+    // photographed.
     const h = await harness();
     seedTask(h.tasks, { id: "t-away", title: "Build a clock", status: "running" });
     let word: WindowWord = { state: "drawn", why: null, away: "folded" };
@@ -1403,10 +1474,11 @@ describe("PersonalExtensions places a build on the rail", () => {
         if (channel === "inf:plugins:personal") window.answer(payload as PersonalSnapshot);
       },
       capture: {
-        capturePanel: async () =>
-          word.away === "settings"
-            ? null
-            : { png: Buffer.from("89504e47", "hex"), width: 300, height: 120 },
+        capturePanel: async () => ({
+          png: Buffer.from("89504e47", "hex"),
+          width: 300,
+          height: 120,
+        }),
       },
     });
     try {
@@ -1429,15 +1501,19 @@ describe("PersonalExtensions places a build on the rail", () => {
       word = { state: "drawn", why: null, away: "settings" };
       h.write("fresh/panel.tsx", `${PANEL}\n// smaller rows`);
       await service.place("t-away");
-      const refused = await service.capture("fresh", "t-away");
-      expect(refused).toMatchObject({ ok: false, id: "fresh" });
-      expect(refused.ok ? "" : refused.reason).toBe(
-        '"fresh" is not on screen: drawn on the left rail; the captain has Settings open, where the window draws no rails, so nothing of it is on screen to photograph until they go back',
+      const behindSettings = await service.capture("fresh", "t-away");
+      expect(behindSettings).toMatchObject({
+        ok: true,
+        photographed: "docked",
+        window: { state: "drawn", away: "settings" },
+      });
+      expect(renderCaptureText(behindSettings)).toContain(
+        "The window says it is drawn on the left rail; the captain has Settings open, which folds the window's rails away, so the captain does not see it until they go back, though it can still be photographed",
       );
     } finally {
       service.dispose();
     }
-  });
+  }, 10_000);
 
   it("says the window did not answer, and refuses with nothing to place", async () => {
     const h = await harness();

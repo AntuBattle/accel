@@ -70,6 +70,8 @@ describe("FirstmateAgent", () => {
       // already gave (src/core/session/answerPages.ts), never a file.
       "read_more",
       "record_knowledge",
+      // INF-14711: it says an answer on a live call and reads nothing.
+      "say_on_call",
       "settle_task",
       "spawn_crewmate",
       "steer_crewmate",
@@ -592,6 +594,60 @@ describe("FirstmateAgent", () => {
     expect(card.length).toBeLessThan(400);
   });
 
+  // INF-16816: a context keeps each open card's digest between reads, which
+  // a revision of the card's body must not leave behind.
+  it("reads a revised open card's new body into its line", async () => {
+    const card = crewCard("card-t58-1", "t58", "PR 58 is merged", "<p>Merged into main.</p>");
+    const { agent, supervisor } = setup({
+      seedTasks: [{ id: "t58", title: "Check if PR 58 merged", status: "idle" }],
+      seedCards: [card],
+    });
+    const line = () =>
+      decodeContext(agent.buildContextBlock()).open_cards?.find(
+        (entry) => entry.card_id === card.id,
+      )?.line;
+    expect(line()).toContain('"PR 58 is merged": Merged into main.');
+    supervisor.cards.put({ ...card, body: "<p>Reverted from main.</p>" });
+    expect(line()).toContain('"PR 58 is merged": Reverted from main.');
+  });
+
+  // INF-16969, the captain's pick on INF-16680's review: a card with its own
+  // style sheet stays in the open cards' lines, its sheet left out.
+  it("digests an open card with its own style sheet from its words alone", async () => {
+    const { agent } = setup({
+      seedTasks: [{ id: "t58", title: "Check if PR 58 merged", status: "idle" }],
+      seedCards: [
+        crewCard(
+          "card-t58-styled",
+          "t58",
+          "PR 58 is merged",
+          '<style>.inf-merged{display:grid;gap:8px}</style><div class="inf-merged"><p>Merged into main after CI went green.</p></div>',
+        ),
+      ],
+    });
+    const cards = decodeContext(agent.buildContextBlock()).open_cards ?? [];
+    expect(cards.find((entry) => entry.card_id === "card-t58-styled")?.line).toBe(
+      'open card card-t58-styled (note, from its crewmate) "PR 58 is merged": Merged into main after CI went green.',
+    );
+  });
+
+  // INF-15559: the first mate called a card on the captain's stack that the
+  // captain had put aside, since its open cards said nothing of where each was.
+  it("names the place of each open card the stack does not draw, and none for one it draws", async () => {
+    const shown = crewCard("card-t58-shown", "t58", "PR 58 is merged", "<p>Merged.</p>");
+    const aside = crewCard("card-t58-aside", "t58", "PR 58's notes", "<p>The notes.</p>");
+    const { agent, supervisor } = setup({
+      seedTasks: [{ id: "t58", title: "Check if PR 58 merged", status: "idle" }],
+      seedCards: [shown, aside],
+    });
+    supervisor.cards.setMinimized(aside.id, true);
+    const cards = decodeContext(agent.buildContextBlock()).open_cards ?? [];
+    expect(cards.find((entry) => entry.card_id === shown.id)).not.toHaveProperty("place");
+    expect(cards.find((entry) => entry.card_id === aside.id)?.place).toBe(
+      "aside: put aside by the captain, so it is off their stack until they bring it back or its author answers on it",
+    );
+  });
+
   it("thinks at medium for a captain turn and low for an operational drain (WI-13)", async () => {
     const { agent, db, session } = setup();
     await agent.converse("should we ship?");
@@ -1076,10 +1132,10 @@ describe("FirstmateAgent", () => {
     });
     const id = supervisor.addFirstmateCard({
       title: "The work is blocked",
-      body: "<p>Retry the work or use a premium model.</p>",
+      body: "<p>Retry the work or use an on demand model.</p>",
       actions: [
         { id: "retry", label: "Try again", default: true },
-        { id: "premium", label: "Try a premium model" },
+        { id: "premium", label: "Try an on demand model" },
       ],
     });
     new InboxStore(db).enqueueWake(
@@ -1098,7 +1154,7 @@ describe("FirstmateAgent", () => {
     await change.run({
       action: "notifications",
       value: { enabled: false },
-      evidence: 'The captain chose "Try a premium model".',
+      evidence: 'The captain chose "Try an on demand model".',
     });
     expect(
       calls.filter((call) => (call as unknown[])[0] === "inf:settings:notifications:set"),
@@ -1117,7 +1173,7 @@ describe("FirstmateAgent", () => {
           kind: "user",
           origin: "captain",
           body: expect.stringContaining(
-            `Try a premium model\nChoice on card "The work is blocked" (${id})`,
+            `Try an on demand model\nChoice on card "The work is blocked" (${id})`,
           ),
         }),
       ]),
@@ -1181,7 +1237,7 @@ describe("FirstmateAgent", () => {
       supervisor.addFirstmateCard({
         title: "The work is blocked",
         body: "<p>Try another model?</p>",
-        actions: [{ id: "premium", label: "Try a premium model", default: true }],
+        actions: [{ id: "premium", label: "Try an on demand model", default: true }],
       });
     const first = card();
     supervisor.cardActions.act(first, "premium");
@@ -1225,11 +1281,11 @@ describe("FirstmateAgent", () => {
     });
     const id = supervisor.addFirstmateCard({
       title: "Meter is blocked",
-      body: "<p>Use a premium model?</p>",
+      body: "<p>Use an on demand model?</p>",
       taskId: "attempt",
       actions: [
         { id: "retry", label: "Try again", default: true },
-        { id: "premium", label: "Try a premium model" },
+        { id: "premium", label: "Try an on demand model" },
       ],
     });
     supervisor.cardActions.act(id, "premium");
@@ -1246,7 +1302,7 @@ describe("FirstmateAgent", () => {
       ?.execute("s1", {
         title: "Fix the meter",
         goal: "The meter must work",
-        user_words: "Try a premium model",
+        user_words: "Try an on demand model",
         shape: { escalate_from: "attempt", premium_ask: true },
       });
     // Recorded at once, started behind the answer (INF-3060).
@@ -1329,14 +1385,14 @@ describe("FirstmateAgent", () => {
       title: "Meter is blocked",
       body: "<p>Try again with premium?</p>",
       taskId: "attempt",
-      actions: [{ id: "premium", label: "Try a premium model", default: true }],
+      actions: [{ id: "premium", label: "Try an on demand model", default: true }],
     });
     expect(supervisor.facts.crewStatus("attempt")[0]?.premiumRetryEligible).toBe(true);
     supervisor.cardActions.act(id, "premium", "frame");
     await tick();
     expect(session.thinkingLevels.at(-1)).toBe("low");
-    expect(session.prompts[0]).toContain('[fm-op] a script chose "Try a premium model"');
-    expect(agent.buildContextBlock()).not.toContain('chose "Try a premium model"');
+    expect(session.prompts[0]).toContain('[fm-op] a script chose "Try an on demand model"');
+    expect(agent.buildContextBlock()).not.toContain('chose "Try an on demand model"');
     const tools = piToolsOf(specs[0]?.tools ?? []) as unknown as Array<{
       name: string;
       execute: (
@@ -1349,7 +1405,7 @@ describe("FirstmateAgent", () => {
       ?.execute("s1", {
         title: "Fix the meter",
         goal: "The meter works",
-        user_words: "Try a premium model",
+        user_words: "Try an on demand model",
         shape: { escalate_from: "attempt", premium_ask: true },
       });
     expect(result?.content[0]?.text).toContain("Nothing was spawned");

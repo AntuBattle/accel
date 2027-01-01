@@ -23,13 +23,16 @@ import {
 } from "../storage/moveLock";
 import {
   agentProbe,
+  agentRunExit,
   type BackgroundContext,
+  bootUnit,
   moveInBackground,
   pauseNewerWork,
   readInstalled,
   retireStrays,
   serviceLabel,
   servicePlist,
+  serviceUnit,
   startInBackground,
   stopInBackground,
   writeInstalled,
@@ -269,6 +272,44 @@ describe("running in the background", () => {
   });
 });
 
+// #480 (INF-11789's plan, part 1): when the kernel's out-of-memory killer stopped one task
+// program, systemd's default policy stopped the whole user service, the app's run with it.
+describe("a Linux user service after the system stops one of its programs", () => {
+  it("keeps the run and the work service running", () => {
+    const serviceLines = (unit: string) =>
+      unit.split("[Service]\n")[1]?.split("\n\n")[0]?.split("\n") ?? [];
+    for (const unit of [
+      bootUnit({ launcher: LAUNCHER, env: {} }),
+      serviceUnit({ launcher: LAUNCHER, dataDir: "/d", env: {} }),
+    ]) {
+      expect(serviceLines(unit)).toContain("OOMPolicy=continue");
+    }
+  });
+});
+
+// INF-13276: launchd started a run its own agent started again ten seconds after every refusal
+// only a person clears, which the Linux unit spares (`RestartPreventExitStatus`).
+describe("the code a run its own agent started exits with", () => {
+  const asked = async () => ({ ok: true, output: "" });
+  const launchd = { launchctl: asked };
+  const systemd = { systemctl: asked, configHome: "/home/u/.config" };
+  const taskScheduler = { schtasks: asked, account: "u" };
+
+  it("ends a refused folder or a settings file to fix with 0 under launchd, which leaves a clean end", () => {
+    expect(agentRunExit(65, launchd)).toBe(0);
+    expect(agentRunExit(78, launchd)).toBe(0);
+  });
+
+  it("keeps every other end's code under launchd, so an update and a failure still start again", () => {
+    for (const code of [0, 1, 2, 75]) expect(agentRunExit(code, launchd)).toBe(code);
+  });
+
+  it("keeps the code where the service manager spares it itself or starts nothing again", () => {
+    for (const manager of [systemd, taskScheduler, null])
+      for (const code of [1, 65, 75, 78]) expect(agentRunExit(code, manager)).toBe(code);
+  });
+});
+
 /**
  * The Infinitary rename (FI3-1780 step 2): an agent kept under the other
  * app's label moves to this app's own in one step. The new one is set up and
@@ -296,6 +337,8 @@ describe("running in the background on Windows", () => {
       account: "DESKTOP-7Q2\\ada",
       schtasks: async (args) => {
         asked.push([...args]);
+        // The program the task starts takes the work folder, as the work's run does.
+        if (args[0] === "/Run") lockFolder(ctx.dataDir);
         return { ok: true, output: "SUCCESS" };
       },
     };

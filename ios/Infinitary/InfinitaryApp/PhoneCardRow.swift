@@ -163,8 +163,8 @@ struct PhoneCardRowSlot: Identifiable {
     /// A card beside the shown one is built only while the row moves; while it is still, its edge is a plain surface with
     /// its body loading behind it (INF-3460).
     var built = true
-    /// A revision builds the card's pane again to draw its new body (INF-2565), so its offer is part of who it is.
-    var id: String { "\(built ? "" : "edge:")\(card.id):\(card.offerID ?? card.body):\(card.isPast)" }
+    /// A revision builds the card's pane again to draw its new body (INF-2565), so what its face draws is part of who it is.
+    var id: String { "\(built ? "" : "edge:")\(card.id):\(card.faceID):\(card.isPast)" }
 }
 
 /// The edge of a card beside the shown one while the row is still: only its surface, which is all its 8 points show.
@@ -376,14 +376,16 @@ final class PhoneCardPan: UIPanGestureRecognizer {
 
 /// INF-3110: the body tells the app where its own sideways controls sit - a slider, a canvas or anything a script drags,
 /// and anything that scrolls sideways - so a swipe starting there stays the body's. The script runs in every frame of the
-/// card's page in a world of its own, which the body's scripts cannot see, and it reports only rectangles.
+/// card's page in a world of its own, which the body's scripts cannot see, and it reports only rectangles. Only the body's
+/// own frame reports: the reader keeps the latest report whole, and a frame nested inside the body measures in its own
+/// points, so its report, often empty, would replace the body's claims (INF-14701), as Android's `CLAIMS` already rules.
 @MainActor enum CardClaims {
     static let world = WKContentWorld.world(name: "card-claims")
     static let handler = "cardClaims"
 
     static let script = WKUserScript(source: """
     (() => {
-      if (window === window.top) return;
+      if (window === window.top || window.parent !== window.top) return;
       const pans = (value) => value !== "auto" && value !== "manipulation" && !value.includes("pan-x");
       const grabs = new Set(["grab", "grabbing", "move", "ew-resize", "col-resize", "e-resize", "w-resize"]);
       let queued = false, last = "";

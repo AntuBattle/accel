@@ -32,6 +32,7 @@ import SwiftUI
     var body: some Scene {
         WindowGroup {
             PhoneView(model: model)
+                .onAppear { PhoneHoldProbe.shared?.start { model.propose($0); model.join() } }
                 // This device's own Theme (PhoneAppearance), set on the window so every sheet and the keyboard follow it.
                 .background(PhoneWindowLook(look: appearance.look, ownThemes: appearance.ownThemes))
                 .environment(appearance)
@@ -51,12 +52,16 @@ import SwiftUI
                     if let themes, let pin = model.connection?.mac.pin { appearance.heard(themes, from: pin) }
                 }
                 .onChange(of: model.keptPins) { _, pins in if let pins { appearance.kept(pins) } }
+                // INF-14053: a device that has not chosen its own crew grouping starts from the computer's, once.
+                .onChange(of: model.connection?.crewGrouping, initial: true) { _, grouping in appearance.heardCrewGrouping(grouping) }
         }
         .commands {
             CommandGroup(after: .textEditing) {
                 Button(PhoneMessages.phoneAppHideKeyboard(), action: dismissPhoneKeyboard).keyboardShortcut("k", modifiers: [.command, .shift])
             }
             PhoneFilterCommands()
+            PhoneReportCommands()
+            PhoneShareCommands()
         }
     }
 }
@@ -68,6 +73,7 @@ import SwiftUI
 struct PhoneView: View {
     @Bindable var model: PhoneModel
     @State private var scanning = false
+    @State private var scanSeen: JoinText?
     @State private var pasting = false
     @State private var addressing = false
     @State private var linkText = ""
@@ -187,10 +193,12 @@ struct PhoneView: View {
             }) { item in
                 TailscaleSafariSheet(url: item.url)
             }
-            .sheet(isPresented: $scanning) {
+            .sheet(isPresented: $scanning, onDismiss: { scanSeen = nil }) {
                 NavigationStack {
                     CodeScanner(scanned: { value in scanning = false; model.propose(value) },
+                                seen: { scanSeen = $0 },
                                 failed: { words in scanning = false; model.problem = words })
+                        .overlay(alignment: .bottom) { ScanSeenLine(seen: scanSeen) }
                         .phoneTitle(PhoneMessages.phoneJoinScanTitle())
                         .toolbar { ToolbarItem(placement: .cancellationAction) { Button(PhoneMessages.phoneCommonCancel()) { scanning = false } } }
                 }
@@ -366,6 +374,7 @@ struct PhoneView: View {
 
     // INF-589 item 11: out of reach is said once, by the reach line under the bar; no strip repeats it.
     private func connected(_ session: ReadOnlySession) -> some View {
+        PhoneDraws.drew("app")
         // The sample hands no computer this phone's notifications, so every push site reads none for it.
         let pushes = session.isSample ? nil : model.pushes
         let tailscaleOffer: (@MainActor () -> Void)? = model.canOfferTailscaleForJoin ? { @MainActor in model.turnOnTailscaleForFailedJoin() } : nil
@@ -395,13 +404,23 @@ struct PhoneView: View {
             // INF-589 item 12: a soft tap when the computer comes back after it was lost.
             .sensoryFeedback(.phone, trigger: session.returns)
             .modifier(PhonePushAsk(pushes: pushes, computer: session.mac.name))
-            // INF-4794: a notification for a card that left the stage goes too, and one for a card seen anywhere.
-            .onChange(of: session.cards.filter { !session.hasSeen($0) }.map(\.id)) {
-                guard session.contact == "in-reach", let pushes else { return }
-                Task { await pushes.clear(stage: session.cards, seen: session.hasSeen, computer: session.mac.pin) }
-            }
+            .modifier(PhonePushClear(session: session, pushes: pushes))
     }
 
+}
+
+/// INF-4794: a notification for a card that left the stage goes too, and one for a card seen anywhere. A view of its own,
+/// so a card's arrival never runs the app's root again, whose fresh environment has every view under it checked again.
+private struct PhonePushClear: ViewModifier {
+    let session: ReadOnlySession
+    let pushes: PhonePushes?
+
+    func body(content: Content) -> some View {
+        content.onChange(of: session.cards.filter { !session.hasSeen($0) }.map(\.id)) {
+            guard session.contact == "in-reach", let pushes else { return }
+            Task { await pushes.clear(stage: session.cards, seen: session.hasSeen, computer: session.mac.pin) }
+        }
+    }
 }
 
 /// One showing of Settings, and where it was last asked to show; asking again keeps the showing and its id.

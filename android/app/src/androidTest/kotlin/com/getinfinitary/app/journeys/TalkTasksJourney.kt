@@ -1,17 +1,22 @@
 package com.getinfinitary.app.journeys
 
+import android.os.SystemClock
 import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.Window
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Direction
 import org.json.JSONObject
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * The `talk-tasks` part (scripts/android-test-plan.ts), what the iPhone's `testTasksAndSteer` checks: Tasks after a dark
  * and light relaunch pair; a group with no tasks does not show; a row's long press offers the Mac's moves, a move that
- * cannot run dim with the Mac's reason, and Drop task asks in the record's words before the Mac drops it; a row's Start
+ * cannot run dim with the Mac's reason, and Drop task asks in the record's words before the Mac drops it; a long press
+ * that goes down while the app's main thread is busy past the press's usual length still offers them; a row's Start
  * and the long press's Start each send the Mac's start with no ask, and a refusal says why; a start that could not begin
  * says so in the record's bar; Pin lists a row, an open one or a Done one, under Pinned above every group; the search
  * opens by its button and by Ctrl+Shift+F, keeps the groups, and shows the project's tag row, whose tag narrows the list
@@ -40,6 +45,7 @@ class TalkTasksJourney : TalkJourney() {
         val seeded = rowMoves()
         failedStartRecord(seeded)
         pinRow("phone-work")
+        movesThroughABusyMoment("phone-work")
         pinDoneRow(seeded.getString("done"))
         search()
         tagRowAndRecord()
@@ -145,6 +151,41 @@ class TalkTasksJourney : TalkJourney() {
         requireVisible(By.res("task-$id"), "Unpinned, the row lists under its state again")
     }
 
+    /**
+     * INF-16624: on run 51136300494 the tablet's stage drew frames of over 700 ms as a row's long press went down, the app
+     * read the press's lift before its long press timer ran and the row's moves never showed. The same order here: the
+     * app's main thread is busy for STALL_MS as the down arrives, and the moves still show.
+     */
+    private fun movesThroughABusyMoment(id: String) {
+        busyAsTheFingerGoesDown { openMoves(id) }
+        closeMoves()
+    }
+
+    /**
+     * Runs `press` with the app's main thread kept busy for STALL_MS when the first touch down reaches the activity's
+     * window, before the app reads it. Every touch on the window enters through its callback, so the stall sits there.
+     * A stall that starts only after the app read the down proves nothing: Android holds back the lift until the app has
+     * taken the moves sent before it, which it does at its next frame, after the long press timer has run.
+     */
+    private fun busyAsTheFingerGoesDown(press: () -> Unit) {
+        val window = requireNotNull(resumedActivity()) { "No resumed activity to keep busy" }.window
+        val original = window.callback
+        val downs = AtomicInteger()
+        val busy = object : Window.Callback by original {
+            override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+                if (event.actionMasked == MotionEvent.ACTION_DOWN && downs.getAndIncrement() == 0) SystemClock.sleep(STALL_MS)
+                return original.dispatchTouchEvent(event)
+            }
+        }
+        instrumentation.runOnMainSync { window.callback = busy }
+        try {
+            press()
+        } finally {
+            instrumentation.runOnMainSync { window.callback = original }
+        }
+        requireThat(downs.get() == 1, "The press went down ${downs.get()} times on the window kept busy")
+    }
+
     /** A Done row, which the Mac's board offers no menu for, keeps Open record and pins from its long press. */
     private fun pinDoneRow(id: String) {
         requireVisible(By.res("group-landed"), "Done, now that the fixture finished a task")
@@ -197,18 +238,18 @@ class TalkTasksJourney : TalkJourney() {
         requireVisible(By.res("tag-chip-all"), "The tag row shows once the project has tags")
         // A narrow screen holds the row's first chips only; the row scrolls to its end, where No tag is the last chip.
         runCatching { device.findObject(By.res("tag-row"))?.scroll(Direction.RIGHT, 4f) }
-        device.waitForIdle()
+        CardNodes.awaitSettled()
         fact("No tag ends the row") {
             val last = requireVisible(By.res("tag-chip-none"), "No tag").visibleBounds
             val after = device.findObjects(By.res(java.util.regex.Pattern.compile("tag-chip-.*"))).filter { it.visibleBounds.left > last.left }.map { wordsIn(it) }
             requireThat(after.isEmpty(), "Chips after No tag: $after")
         }
         runCatching { device.findObject(By.res("tag-row"))?.scroll(Direction.LEFT, 4f) }
-        device.waitForIdle()
+        CardNodes.awaitSettled()
         requireSoon("No bug chip") { tagChip("bug") != null }
-        tagChip("bug")!!.click()
+        tagChip("bug")!!.tapWhenStill()
         fact("bug leaves out the task tagged feature") { requireThat(waitForGone(By.res("task-phone-work")), "The task tagged feature stayed under bug") }
-        tagChip("feature")!!.click()
+        tagChip("feature")!!.tapWhenStill()
         requireVisible(By.res("task-phone-work"), "feature lists the task tagged feature")
         fact("The pressed chip reads as pressed") { requireSoon("feature does not read as pressed") { tagChip("feature")!!.isSelected } }
         fact("The tag row keeps its pressed tag through a change of appearance") {
@@ -224,14 +265,43 @@ class TalkTasksJourney : TalkJourney() {
         }
         type(By.res("tasks-search"), "harbour")
         tap(By.res("task-phone-work"))
-        // The Tags row sits below Goal and Project, past the record's first screen.
-        fun record() = device.findObject(By.res("task-record"))?.findObject(By.scrollable(true))
-        val tags = reveal(By.res("task-record-tags"), "The record shows a Tags row") { record() }
-        fact("The record names the task's tag") { requireThat(wordsIn(tags) == "feature", "The Tags row reads \"${wordsIn(tags)}\"") }
+        recordStandsStill()
+        // The Tags row sits below Goal and Project, past the record's first screen. The facts' scroller is found by its
+        // class: it reads as scrollable only while its facts overrun it, and the tabs above it are a HorizontalScrollView.
+        fun record() = device.findObject(By.res("task-record"))?.findObject(By.clazz("android.widget.ScrollView"))
+        fun tags() = reveal(By.res("task-record-tags"), "The record shows a Tags row") { record() }
+        tags()
+        fact("The record names the task's tag") {
+            // A read that lands after the find draws the facts again, so the row is found again where it then stands.
+            val words = withLatest("The record's Tags row", find = ::tags) { wordsIn(it) }
+            requireThat(words == "feature", "The Tags row reads \"$words\"")
+        }
         picture("task-record-tags")
         // The record's tabs sit above Goal, so the steps after this read them from the record's top again.
         runCatching { record()?.scroll(Direction.UP, 4f) }
-        device.waitForIdle()
+        CardNodes.awaitSettled()
+    }
+
+    /**
+     * Waits until the open record's tagged parts keep their places for [RECORD_STILL_MS]. The record opens on the board's
+     * row, then grows as its own read lands and as the search's keyboard closes under it, and UiAutomator's waitForIdle
+     * waits for neither (docs/testing.md, "The Android check on request"). Looking while it grew once found no scroller
+     * under the record and then waited, without scrolling, for a Tags row the read had pushed below the record's view.
+     * Only the tops of tagged parts count: the record draws its ages again each second.
+     */
+    private fun recordStandsStill() {
+        fun places() = device.findObject(By.res("task-record"))
+            ?.findObjects(By.res(java.util.regex.Pattern.compile("(task-)?record-.+")))?.map { it.resourceName to it.visibleBounds.top }
+        var last: List<Pair<String?, Int>>? = null
+        var since = SystemClock.uptimeMillis()
+        requireSoon("The record's facts never stood still", 4 * WAIT_MS) {
+            val now = runCatching { places() }.getOrNull()
+            if (now == null || now != last) {
+                last = now
+                since = SystemClock.uptimeMillis()
+            }
+            now != null && SystemClock.uptimeMillis() - since >= RECORD_STILL_MS
+        }
     }
 
     private fun startStopAndSteer(fixture: JSONObject) {
@@ -359,13 +429,20 @@ class TalkTasksJourney : TalkJourney() {
         fact(if (startsWide) "On its side, the unread notice opens its own card" else "Upright, the unread notice returns and opens its own card") {
             val notice = requireVisible(By.res("phone-notice"), "the unread notice")
             val noticed = wordsIn(notice)
-            notice.click()
+            notice.tapWhenStill()
             requireThat(waitForGone(By.res("phone-notice")), "The notice stayed after its tap")
-            val heading = wordsIn(requireVisible(By.res("card-title"), "the card the notice opens"))
-            requireThat(noticed.contains(heading), "The notice \"$noticed\" opened \"$heading\"")
+            // Home comes back on its row's first page and then turns to the card. While the row turns, the title of a page
+            // being left can be found and then go stale or name the wrong card; at rest the row holds one title, the card's.
+            var titles = emptyList<String>()
+            val opened = soon {
+                titles = device.findObjects(By.res("card-title")).mapNotNull { it.text?.takeIf(String::isNotEmpty) }
+                titles.size == 1 && noticed.contains(titles.single())
+            }
+            requireThat(opened, "The notice \"$noticed\" opened $titles")
         }
         tab("home")
         requireVisible(By.res("card-title"), "Home's card")
+        focusMessageBox()
         requireVisible(By.res("last-turn-you"), "Home's last turn")
     }
 
@@ -376,6 +453,14 @@ class TalkTasksJourney : TalkJourney() {
     }
 
     companion object {
+        /** Longer than the second between the record's own reads, so a hold spans one of them. */
+        private const val RECORD_STILL_MS = 1_500L
+        /**
+         * Past the row's 400 ms long press timeout and UiAutomator's fixed lift 600 ms after its down, which the failing
+         * run's busy emulator stretched to 880 ms, and short of the 5 s Android gives an app to take a touch before it
+         * reports the app as not responding.
+         */
+        private const val STALL_MS = 2_000L
         private const val REFUSAL = "This task changed on your computer. Look at it again."
     }
 }

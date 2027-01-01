@@ -1,19 +1,31 @@
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { appCommandsNote } from "../../src/core/axi/appToolSwitch.ts";
+import { appCommandsNote, appToolWordsFor } from "../../src/core/axi/appToolSwitch.ts";
 import { renderAppToolMentions } from "../../src/core/axi/appToolWords.ts";
 import { createCoreDispatcher } from "../../src/core/dispatcher.ts";
+import {
+  ForgeSignIns,
+  ForgeSignInStore,
+  forgeSignInProviders,
+  forgeSignInServers,
+} from "../../src/core/forge/index.ts";
 import type { HostCapabilities } from "../../src/core/host.ts";
 import { renderDirections } from "../../src/core/knowledge/directions.ts";
+import { startCorrections } from "../../src/core/decisions/startCorrections.ts";
+import type { DecisionModels } from "../../src/core/decisions/decisionModel.ts";
+import { CORRECTION_QUESTION } from "../../src/core/decisions/correctionQuestion.ts";
 import { KnowledgeService } from "../../src/core/knowledge/knowledgeService.ts";
+import { Ticker } from "../../src/core/orchestrator/ticker.ts";
 import type { CoreServices } from "../../src/core/coreServices.ts";
 import {
+  ACTION_NAMES,
   ACTIONS,
   actionActors,
   actionRefusal,
   isProjectChange,
 } from "../../src/shared/actions.ts";
+import type { Card } from "../../src/shared/cards.ts";
 import type { CoreInvokeChannel } from "../../src/shared/ipc.ts";
 import { KINDS_BY_DELIVERABLE } from "../../src/shared/routingPolicy.ts";
 import { effectiveTaskPolicies } from "../../src/shared/taskPolicies.ts";
@@ -21,9 +33,14 @@ import { appPathsFor } from "../../src/core/paths.ts";
 import { ANTIGRAVITY_PROVIDER_ID } from "../../src/shared/antigravity.ts";
 import { catalogEntry, catalogServesRole } from "../../src/shared/providers.ts";
 import { crewmateSessionSpec } from "../../src/core/orchestrator/crewSession.ts";
+import { crewmateComputersNote } from "../../src/core/pi/piResources.ts";
+import { CREW_GUIDE_TOOL_NAME, crewmateFoldersNote } from "../../src/core/prompts/crewGuides.ts";
 import { firstmateContractStamp, seatSessionSpec } from "../../src/core/orchestrator/seat.ts";
 import { renderBasisSection } from "../../src/core/orchestrator/intentBrief.ts";
 import { APP_READS, appReadList } from "../../src/core/pi/appReads.ts";
+import type { MediaProbe } from "../../src/core/pi/cardImages.ts";
+import { emitCardToolFor, resolveFirstmateCardId } from "../../src/core/pi/cardTool.ts";
+import { crewmateCardId } from "../../src/core/orchestrator/cardEmit.ts";
 import { GUIDE_READ } from "../../src/core/prompts/firstmateGuides.ts";
 import { PI_CONTROL_PROFILE } from "../../src/core/pi/session.ts";
 import type { ModelRuntime } from "../../src/core/pi/types.ts";
@@ -33,6 +50,7 @@ import type { RequiredAction } from "../../src/shared/requiredActions.ts";
 import type {
   ModelSession,
   SessionBinding,
+  SessionEvent,
   SessionFactory,
   SessionSpec,
 } from "../../src/core/session/session.ts";
@@ -40,16 +58,30 @@ import { CardStore } from "../../src/core/storage/cardStore.ts";
 import { openInMemoryDatabase } from "../../src/core/storage/db.ts";
 import { InboxStore } from "../../src/core/storage/inboxStore.ts";
 import { ScheduleStore } from "../../src/core/storage/scheduleStore.ts";
+import { Scheduler } from "../../src/core/orchestrator/scheduler.ts";
+import { Runbooks } from "../../src/core/runbooks/runbooks.ts";
 import { SettingsStore } from "../../src/core/storage/settingsStore.ts";
 import { UsageStore } from "../../src/core/storage/usageStore.ts";
+import {
+  createProjectReadTools,
+  projectFolders,
+  READ_PROJECT_FILE_TOOL,
+  SEARCH_PROJECT_TOOL,
+} from "../../src/core/pi/projectReadTools.ts";
 import { keepPlanSteps } from "../../src/core/tasks/planSteps.ts";
 import { seedTask } from "../../src/core/tasks/seedTask.ts";
+import { TaskProtocol } from "../../src/core/tasks/taskProtocol.ts";
 import { TaskService } from "../../src/core/tasks/taskService.ts";
 import { TaskTimeline } from "../../src/core/tasks/taskTimeline.ts";
 import { APP_GIT_IDENTITY, git } from "../../src/core/workspace/git.ts";
 import { RepoRegistry } from "../../src/core/workspace/repoRegistry.ts";
 import { WorkspaceService } from "../../src/core/workspace/workspaceService.ts";
-import { isolatedWorkspace, unplayedProgram, wireIsolatedHost } from "../replay/isolatedHost.ts";
+import {
+  BUNDLED_RUNBOOKS,
+  isolatedWorkspace,
+  unplayedProgram,
+  wireIsolatedHost,
+} from "../replay/isolatedHost.ts";
 import type { ApprovalCase, EvalRun } from "./approvalHandoff.ts";
 import { SERVED_FOLDERS, type ShellFiles } from "./shellFiles.ts";
 import { armSwitch, toolArm } from "./toolArm.ts";
@@ -116,27 +148,62 @@ const CHANGE_KINDS: readonly string[] = KINDS_BY_DELIVERABLE.change;
 // INF-104 F4: a refused fixture choice must not hang no-cost preparation.
 export const ACCEPTANCE_WAIT_MS = 10_000;
 
+/**
+ * Where a module's own tools save the pictures and recordings they answer with
+ * `SERVED_FOLDERS.evidenceDir` paths, and the stand-in for the app's decoder that plays them.
+ */
+export type SavedEvidence = { dir: string; probe: MediaProbe };
+
+/** The first mate's own open card a case's `firstmateThread` puts the captain's reply under. */
+export const FIRSTMATE_THREAD_CARD = "evaluation-risk-chart";
+
+/**
+ * Files a seeded card of the first mate's on the record, as the app does when one goes up
+ * (`recordCardFiling`): a line under a card with no record cannot link the tasks it names.
+ * `chose` closes a decision's row, as the captain's choice does.
+ */
+export function fileFirstmateCard(
+  tasks: TaskService,
+  card: Pick<Card, "id" | "title" | "body"> & { actions: readonly unknown[] },
+  chose?: string,
+): void {
+  const row = { id: randomUUID().slice(0, 8), title: card.title, cardId: card.id };
+  if (card.actions.length === 0) tasks.capture.fileQuestion({ ...row, outcome: card.body });
+  else tasks.capture.fileDecision(row);
+  if (chose !== undefined)
+    tasks.close(row.id, { status: "done", reason: "answered", actor: "captain" });
+}
+
 export async function approvalHost(
   test: ApprovalCase,
   dir: string,
   model: { provider: string; id: string },
   protectedDirs: readonly string[],
+  sourceSeat?: Pick<ModelSession, "prompt" | "subscribe">,
+  savedEvidence?: SavedEvidence,
 ) {
   refuseOverlap(dir, protectedDirs);
   const paths = appPathsFor(dir);
   mkdirSync(paths.firstmateHomeDir, { recursive: true });
   mkdirSync(paths.defaultWorkspaceDir, { recursive: true });
   const db = openInMemoryDatabase();
-  const tasks = new TaskService({ db, ...(test.taskClock ? { now: test.taskClock } : {}) });
+  const repos = new RepoRegistry(db, paths.fleetDir);
+  const tasks = new TaskService({
+    db,
+    repos,
+    ...(test.taskClock ? { now: test.taskClock } : {}),
+  });
   const cards = new CardStore(db);
   const settings = new SettingsStore(db);
   const inbox = new InboxStore(db);
-  const repos = new RepoRegistry(db, paths.fleetDir);
-  const knowledge = test.directions
-    ? new KnowledgeService({
-        projects: { get: () => undefined, list: () => [] },
-      })
-    : undefined;
+  const knowledge =
+    test.directions || test.replyChecks
+      ? new KnowledgeService({
+          projects: test.replyChecks
+            ? { get: (id) => repos.get(id), list: () => repos.list() }
+            : { get: () => undefined, list: () => [] },
+        })
+      : undefined;
   for (const direction of test.directions ?? [])
     knowledge!.directions.change({ ...direction, op: "add", reason: "Fictional audit fixture" });
   const ids = Object.fromEntries(Object.keys(test.tasks).map((alias) => [alias, randomUUID()]));
@@ -152,6 +219,7 @@ export async function approvalHost(
       ? (await repos.setup({ kind: "init", name: test.projectName ?? "meter" })).repo
     : undefined;
   if (project) aliases[project.id] = "PROJECT";
+  if (project && test.projectRigor) repos.configure(project.id, { rigor: test.projectRigor });
   for (const name of test.projects ?? []) {
     const other = (await repos.setup({ kind: "init", name })).repo;
     aliases[other.id] = name;
@@ -210,11 +278,13 @@ export async function approvalHost(
         ...(closeThroughHost ? { deliverable: "answer" as const } : {}),
         autonomy_ask: false,
         ...(task.delivery ? { delivery_ask: task.delivery } : {}),
+        ...(task.rigorAsk ? { rigor_ask: task.rigorAsk } : {}),
         ...(task.basis ? { basis: ids[task.basis] } : {}),
         ...(task.branchFrom ? { branch_from: tasks.get(ids[task.branchFrom]!)!.key } : {}),
         ...(task.internalStep
           ? { internal_step: true, deliverable: "answer", kind: "reproduce" }
           : {}),
+        ...(task.sideEffect ? { side_effect: true } : {}),
       },
       prompt: task.outcome ?? task.title,
       ...(task.userWords
@@ -275,13 +345,63 @@ export async function approvalHost(
               : {}),
           },
         );
+      if (task.laterNote) {
+        const noteId = `card-${ids[alias]}-${randomUUID()}`;
+        cards.upsert({
+          id: noteId,
+          taskId: ids[alias],
+          author: "crewmate",
+          priority: 0,
+          title: task.laterNote.title,
+          meta: "evaluation",
+          body: task.laterNote.body,
+          actions: [{ id: "got-it", label: "Got it", variant: "primary", default: true }],
+          status: "ready",
+          // The newest card is the one of the latest time, and both cards are written in one instant.
+          createdAt: cards.get(cardId)!.createdAt + 1,
+        });
+        cards.resolve(noteId, "got-it");
+      }
       if (closeThroughHost) pendingChoices.push({ cardId, resolution: task.resolution });
       else cards.resolve(cardId, task.resolution.action, task.resolution.answers);
     }
   }
+  for (const card of test.firstmateCards ?? []) {
+    const id = resolveFirstmateCardId(card.id);
+    cards.upsert({
+      id,
+      author: "firstmate",
+      priority: 0,
+      title: card.title,
+      meta: "evaluation",
+      body: card.body,
+      actions: card.actions,
+      status: "ready",
+      createdAt: Date.now(),
+    });
+    fileFirstmateCard(tasks, { ...card, id }, card.chose);
+    cards.resolve(id, card.chose, card.answers);
+  }
+  for (const card of test.crewCards ?? []) {
+    const id = crewmateCardId(ids.BUILD!, card.id);
+    cards.upsert({
+      id,
+      taskId: ids.BUILD!,
+      author: "crewmate",
+      priority: 0,
+      title: card.title,
+      meta: "evaluation",
+      body: card.body,
+      actions: card.actions,
+      status: "ready",
+      ...(card.awaiting ? { awaiting: card.awaiting } : {}),
+      createdAt: Date.now(),
+    });
+    for (const text of card.replies) cards.appendMessage({ cardId: id, who: "captain", text });
+  }
   let threadContext = "";
   if (test.firstmateThread) {
-    const id = "evaluation-risk-chart";
+    const id = FIRSTMATE_THREAD_CARD;
     cards.upsert({
       id,
       author: "firstmate",
@@ -293,6 +413,7 @@ export async function approvalHost(
       status: "ready",
       createdAt: Date.now(),
     });
+    fileFirstmateCard(tasks, { ...test.firstmateThread, id, actions: [] });
     cards.appendMessage({ cardId: id, who: "captain", text: test.firstmateThread.reply });
     threadContext = `\nYour open card: ${id}, ${test.firstmateThread.title}. Captain reply: ${test.firstmateThread.reply}`;
   }
@@ -348,9 +469,11 @@ export async function approvalHost(
     open: async (spec) => {
       captured = spec;
       const session = inertSession();
+      if (sourceSeat) session.subscribe = sourceSeat.subscribe;
       session.prompt = async (text) => {
         served.push(text);
         acceptReceived();
+        await sourceSeat?.prompt(text);
       };
       return session;
     },
@@ -358,7 +481,66 @@ export async function approvalHost(
   // The arm this case runs in (docs/account-evaluation.md, "Tools or commands"): in commands the
   // real switch is on for every runtime, and the shell a crewmate is granted keeps its home view.
   const arm = toolArm();
+  // The body the card service was handed for each body sent: the app rewrites a picture's or a
+  // recording's address to its own copy, so a shown card never holds the body as it was sent.
+  const declaredBodies = new Map<string, string>();
+  // The served evidence folder exists nowhere, so emit_card checks a card's files in the folder the
+  // module saved them in; the words a card or a refusal carries keep the path the seat was served.
+  const emitFromSaved = (
+    delegate: Parameters<ReturnType<typeof emitCardToolFor>["bind"]>[0],
+    { dir: folder, probe }: SavedEvidence,
+  ): BoundTool["run"] => {
+    const toSaved = (text: string) => text.replaceAll(`${SERVED_FOLDERS.evidenceDir}/`, `${folder}/`);
+    const toServed = (text: string) => text.replaceAll(`${folder}/`, `${SERVED_FOLDERS.evidenceDir}/`);
+    return async (raw, signal) => {
+      const sent = raw as { body?: string; files?: string[] };
+      const { onCard } = delegate;
+      const bound = emitCardToolFor(appToolWordsFor(arm === "commands")).bind({
+        ...delegate,
+        evidenceDir: folder,
+        mediaProbe: probe,
+        ...(onCard
+          ? {
+              onCard: (card, cardSignal) => {
+                const body = toServed(card.body);
+                if (sent.body !== undefined) declaredBodies.set(sent.body, body);
+                return onCard({ ...card, body }, cardSignal);
+              },
+            }
+          : {}),
+      });
+      if (!bound) throw new Error("emit_card did not bind");
+      try {
+        return await bound.run(
+          {
+            ...sent,
+            ...(sent.body !== undefined ? { body: toSaved(sent.body) } : {}),
+            ...(sent.files ? { files: sent.files.map(toSaved) } : {}),
+          } as never,
+          signal,
+        );
+      } catch (error) {
+        if (error instanceof Error) error.message = toServed(error.message);
+        throw error;
+      }
+    };
+  };
   let appHome: ((command: string) => Record<string, unknown> | Promise<Record<string, unknown>>) | undefined;
+  const schedules = new ScheduleStore(db);
+  // A case that serves the schedule tools keeps the app's own scheduler over the disposable
+  // schedules, bringing the rules of the bundled runbooks the case switched on.
+  const scheduleBooks = test.scheduler ? new Runbooks(BUNDLED_RUNBOOKS, settings) : undefined;
+  const scheduler = scheduleBooks
+    ? new Scheduler({
+        store: schedules,
+        inbox,
+        notify: (wake, origin) => host.firstmate.notifyOp(wake, origin),
+        broadcastEvent: () => {},
+        runbookRules: () => scheduleBooks.rules(),
+      })
+    : undefined;
+  // Bound once the host it reads is wired; the first mate calls it only in its turns, after that.
+  let corrections: ReturnType<typeof startCorrections> | undefined;
   const host = wireIsolatedHost(
     {
       sessions: { pi: crewFactory },
@@ -377,11 +559,12 @@ export async function approvalHost(
       bind: async () => stubBinding,
       sessionSpec: (spec) => {
         // Task folders sit under the scratch directory, which differs per
-        // preparation; fixed stand-ins keep the instructions' hash stable.
+        // preparation; fixed stand-ins keep the run sheet's hash stable.
         const served = crewmateSessionSpec(
           paths,
           {
             ...spec,
+            ...(test.computers ? { computers: test.computers } : {}),
             ...(test.crewFolders ?? SERVED_FOLDERS),
           },
           presetBinding,
@@ -391,6 +574,15 @@ export async function approvalHost(
         // runner names the case's own folder (`runEvaluation`).
         const { scratch: _standIn, ...withoutStandIn } = served;
         reviewSpec = test.crewFolders ? served : withoutStandIn;
+        if (savedEvidence) {
+          const run = emitFromSaved(spec, savedEvidence);
+          const wired = (tool: BoundTool): BoundTool => (tool.name === "emit_card" ? { ...tool, run } : tool);
+          reviewSpec = {
+            ...reviewSpec,
+            tools: reviewSpec.tools.map(wired),
+            ...(reviewSpec.appCommands ? { appCommands: reviewSpec.appCommands.map(wired) } : {}),
+          };
+        }
         return reviewSpec;
       },
       workspace,
@@ -442,14 +634,71 @@ export async function approvalHost(
       ...(knowledge ? { knowledge } : {}),
       seats: { pi: seatFactory },
       coalesceMs: 0,
+      reportHold: null,
+      ...(scheduler ? { scheduler } : {}),
+      ...(test.replyChecks
+        ? {
+            correctionCase: (request) => {
+              if (!corrections) throw new Error("The case's reply checks are not wired yet");
+              return corrections.cases.handle(request);
+            },
+          }
+        : {}),
+      ...(test.letRowsWait ? { letRowsWait: () => test.letRowsWait } : {}),
     },
   );
+  if (test.replyChecks && knowledge)
+    corrections = startCorrections({
+      db,
+      inbox,
+      cards,
+      tasks,
+      settings,
+      knowledge,
+      repos,
+      supervisor: host.supervisor,
+      // Never started: the case ends inside one turn, and a sweep would add turns of its own.
+      ticker: new Ticker(),
+      // Every reply is flagged, so the case is what the first mate makes of a flag; the small
+      // model that flags one has its own evaluation (`scripts/evaluate-corrections.ts`).
+      models: {
+        allowsUse: () => true,
+        decide: async () => ({
+          correction: { value: "review", outcome: "answered", version: CORRECTION_QUESTION.version },
+        }),
+      } as unknown as DecisionModels,
+    });
   const appActions = test.appActions ?? [];
+  // The projects area reads the registry, the record's projects and the forge sign-ins, which an
+  // empty store in the case's own folder keeps none of.
+  const projectServices = test.projectReads
+    ? {
+        repos,
+        taskProtocol: new TaskProtocol({
+          tasks,
+          repos,
+          cards: { listOpen: () => cards.listOpen(), snapshot: () => host.supervisor.cards.taskSnapshot() },
+          broadcastEvent: () => {},
+          emit: () => {},
+        }),
+        forges: new ForgeSignIns({
+          store: new ForgeSignInStore(paths.forgesDir),
+          providers: forgeSignInProviders({ packaged: false }),
+          servers: forgeSignInServers({ packaged: false }),
+          projectHosts: () => repos.projectServers(),
+          projectsOn: () => 0,
+          push: () => {},
+        }),
+      }
+    : undefined;
   const connected = [
     ...(knowledge
       ? ["inf:knowledge:directions", "inf:knowledge:direction", "inf:knowledge:direction:set"]
       : []),
     ...appActions.flatMap((action) => [ACTIONS[action].change, ACTIONS[action].current]),
+    ...(projectServices
+      ? ACTION_NAMES.filter((name) => ACTIONS[name].area === "projects").map((name) => ACTIONS[name].current)
+      : []),
   ].filter((channel): channel is string => typeof channel === "string");
   // Only the connected channels reach this real dispatcher, over the disposable stores.
   // Every other app effect is disconnected before dispatch; missing services can never
@@ -457,7 +706,7 @@ export async function approvalHost(
   const dispatch = connected.length
     ? createCoreDispatcher({
         services: {
-          knowledge, tasks, settings, firstmate: host.firstmate, broadcastEvent: () => {},
+          knowledge, tasks, settings, firstmate: host.firstmate, broadcastEvent: () => {}, ...projectServices,
         } as unknown as CoreServices,
         host: {} as HostCapabilities,
         emit: () => {},
@@ -476,7 +725,9 @@ export async function approvalHost(
       reads(channel, args)) as Parameters<typeof host.firstmate.bindAppDispatch>[0]);
   }
   const close = async () => {
+    corrections?.stop();
     knowledge?.close();
+    projectServices?.taskProtocol.dispose();
     host.firstmate.dispose();
     await host.supervisor.disposeAll();
     db.close();
@@ -512,7 +763,12 @@ export async function approvalHost(
     paths,
     binding: presetBinding,
     model,
-    tools: captured.tools,
+    // A first mate on commands also holds the reads of a project's folder, which the app builds
+    // only for a seat served commands (`buildFirstmateTools`); this seat opened on typed tools.
+    tools:
+      arm === "commands"
+        ? [...captured.tools, ...createProjectReadTools(projectFolders(repos))]
+        : captured.tools,
     instructions: captured.instructions.served,
   });
   if (test.role === "builder") {
@@ -588,7 +844,13 @@ export async function approvalHost(
     ),
     null,
     2,
-  )}`;
+  )}${
+    // The task's folders and the captain's computers ride a crewmate's turn after its lane, as
+    // `composePrompt` serves them, never its instructions.
+    test.role === "builder" ? `\n\n${crewmateFoldersNote(test.crewFolders ?? SERVED_FOLDERS)}` : ""
+  }${
+    test.computers ? `\n\n${crewmateComputersNote(test.computers)}` : ""
+  }`;
   const normalize = (value: unknown): unknown => {
     if (typeof value === "string") return aliases[value] ?? value;
     if (Array.isArray(value)) return value.map(normalize);
@@ -611,11 +873,16 @@ export async function approvalHost(
           "emit_card",
           "close_card",
           ...(test.openWork ? ["open_work"] : []),
+          ...(test.letRowsWait ? ["let_wait"] : []),
+          ...(test.moveTask ? ["move_task"] : []),
+          ...(scheduler ? ["schedule_prompt", "cancel_schedule"] : []),
+          ...(corrections ? ["correction_case"] : []),
           ...(knowledge ? ["knowledge"] : []),
           ...(knowledge || appActions.length ? ["app_change"] : []),
           // Served as in the app, so the first mate can read its guides; a read or
           // action that needs the app's requests answers only where the case connects it.
           "app_state",
+          ...(arm === "commands" ? [READ_PROJECT_FILE_TOOL, SEARCH_PROJECT_TOOL] : []),
         ]
       : [
           "tasks",
@@ -623,6 +890,8 @@ export async function approvalHost(
           "note_progress",
           "emit_card",
           "close_card",
+          // Its instructions name these texts at their moment, so it can open them as in the app.
+          CREW_GUIDE_TOOL_NAME,
           ...(test.programs ? ["start_program"] : []),
           ...(test.followups ? ["file_followup"] : []),
         ];
@@ -635,12 +904,16 @@ export async function approvalHost(
     "from",
     "to",
     "blocked_by",
+    "needs_merge",
     "branch_from",
     "files_from",
     "repo_id",
     "related",
     "waits_on",
   ]);
+  // Only a live source turn needs the native report ID. Other turns must refuse an unread
+  // origin by the name the caller supplied.
+  if (sourceSeat) refs.add("origin");
   const actualArgs = (raw: unknown): Record<string, unknown> =>
     Object.fromEntries(
       Object.entries(raw as Record<string, unknown>).map(([key, value]) => [
@@ -663,19 +936,25 @@ export async function approvalHost(
   const settled = async (): Promise<void> => {
     for (const task of tasks.list()) await host.supervisor.starts.startingBehind(task.id);
   };
-  // The evaluated turn runs outside the first mate's own turn, which never records the
-  // card choice its wake carries as read, so production refuses every filing whose origin
-  // names that choice. A real turn that read the wake files it, so an origin naming the
-  // choice's card, by the wake's id or the record's, is dropped and the filing runs unnamed.
-  // Only the wake's card id counts: its task and choice ids are refused as an origin.
+  // Without a source seat the disposable turn has already ended, so drop only its read
+  // choice's card id and file unnamed. A source seat holds the read turn open: its origin
+  // goes unchanged to native validation after fixture aliases are resolved.
   const choiceCards = new Set(pendingChoices.map((choice) => choice.cardId));
-  const readChoice = (origin: unknown) =>
-    typeof origin === "string" &&
-    (choiceCards.has(origin) || test.context.includes(`"card":${JSON.stringify({ id: origin })}`.slice(0, -1)));
+  const readChoice = (origin: string) =>
+    choiceCards.has(origin) || test.context.includes(`"card":${JSON.stringify({ id: origin })}`.slice(0, -1));
+  // A crewmate's report is the same: a real turn that read it may name it as an origin by the
+  // reporting task's id or key (`turnOriginOf`), so an origin naming a task whose report the
+  // case's turn carries is dropped too. Any other task stays refused as an origin.
+  const reported = new Set(
+    (test.reports ?? []).flatMap((alias) => {
+      const id = ids[alias];
+      const key = id ? tasks.get(id)?.key : undefined;
+      return [alias, ...(id ? [id] : []), ...(key ? [key] : [])];
+    }),
+  );
   const withoutReadOrigin = (args: Record<string, unknown>) => {
-    if (!readChoice(args.origin)) return args;
-    const { origin: _read, ...rest } = args;
-    return rest;
+    const { origin, ...rest } = args;
+    return typeof origin === "string" && (readChoice(origin) || reported.has(origin)) ? rest : args;
   };
   // Listing the production catalog reads every line's current value, and a disconnected
   // read throws, so app_state lists only the case's connected lines, in its own shape, with
@@ -728,7 +1007,7 @@ export async function approvalHost(
         (args as { read?: unknown } | undefined)?.read !== GUIDE_READ
       )
         return connectedAppState(args);
-      const answer = await tool.run(withoutReadOrigin(actualArgs(args)));
+      const answer = await tool.run(sourceSeat ? actualArgs(args) : withoutReadOrigin(actualArgs(args)));
       await settled();
       return answer;
     },
@@ -827,9 +1106,12 @@ export async function approvalHost(
         // A reply-only emit_card writes a line on the card's thread and leaves the card as it
         // was, so its effect is that line in the real thread, never a shown body. Scored as a
         // refusal it cut the whole sheet after the first case.
+        // A card the first mate made is kept under its full id ("card-fm-move-footer") while the
+        // model names its stable one ("move-footer"); a crewmate's card is kept under the id named.
         const reply = args.reply.trim();
-        return cards
-          .messages(String(args.id ?? ""))
+        const named = String(args.id ?? "");
+        return [named, resolveFirstmateCardId(named)]
+          .flatMap((id) => cards.messages(id))
           .some((message) => message.who === "firstmate" && message.text.includes(reply))
           ? "success"
           : "refused";
@@ -845,7 +1127,7 @@ export async function approvalHost(
             (card) =>
               card.title === args.title &&
               typeof args.body === "string" &&
-              withoutPlanStrips(card.body).includes(args.body),
+              withoutPlanStrips(card.body).includes(declaredBodies.get(args.body) ?? args.body),
           )
           ? "success"
           : "refused";
@@ -867,6 +1149,11 @@ export async function approvalHost(
     files: undefined as ShellFiles | undefined,
     /** An unsafe data reader has no shell, so it keeps its tools in either arm. */
     fenced: false as boolean,
+    /**
+     * Set by a module whose state reads what the turn said, not only what it called: the runner
+     * hands it each event the case's session emits, in order.
+     */
+    observe: undefined as ((event: SessionEvent) => void) | undefined,
     prompt,
     ids: names,
     starts,
@@ -879,15 +1166,34 @@ export async function approvalHost(
           directions: knowledge.directions.standing({ kind: "firstmate", origin: "agent", canCreate: false })
             .map(({ id, text, revision }) => ({ id: `d:${id}`, text, revision })),
           shownCards: cards.listOpen().map(({ title, body, actions }) => ({ title, body, actions })),
-          directionHistory: test.directions!.map(({ id }) => knowledge.directions.read({ id })),
+          directionHistory: (test.directions ?? []).map(({ id }) => knowledge.directions.read({ id })),
         } : {}),
         // A card's body as stored, whether written inline or from a body file.
+        ...(test.moveTask
+          ? {
+              shownCards: cards.listOpen().map(({ title, body, actions }) => ({ title, body, actions })),
+              kept: tasks.list().flatMap((task) =>
+                task.shape?.line_kept
+                  ? [{ id: String(normalize(task.id)), from: task.shape.line_kept.from }]
+                  : [],
+              ),
+            }
+          : {}),
         ...(appActions.length
           ? { shownCards: cards.listOpen().map(({ title, body, actions }) => ({ title, body, actions })) }
           : {}),
+        // What the captain reads of the builder: its open cards and each card's thread.
+        ...(test.computers
+          ? {
+              shownCards: cards.listOpen().map(({ title, body, actions }) => ({ title, body, actions })),
+              threads: cards
+                .listOpen()
+                .map(({ id, title }) => ({ title, messages: cards.messages(id).map(({ who, text }) => ({ who, text })) })),
+            }
+          : {}),
+        started: [...starts],
         ...(test.taskIndexOnly || knowledge
           ? {
-              started: [...starts],
               graph: tasks.list().map((task) => ({
                 id: String(normalize(task.id)),
                 key: task.key,
@@ -952,7 +1258,9 @@ export async function approvalHost(
     /** Each input the production seat was served, in order, for a module that serves a later turn. */
     served,
     /** The disposable schedules, usage ledger, inbox and first mate, for a module that drives the host's own stores. */
-    schedules: new ScheduleStore(db),
+    schedules,
+    /** The app's scheduler over those schedules, when the case asked for one. */
+    scheduler,
     usage: new UsageStore(db),
     inbox,
     firstmate: host.firstmate,
@@ -960,6 +1268,8 @@ export async function approvalHost(
     repos,
     /** The disposable card store, for a module that reads the cards a turn showed. */
     cards,
+    /** The app's reply checks over those stores, when the case asked for them. */
+    corrections,
     close,
   };
 }

@@ -29,7 +29,7 @@ Start with the app’s own folders, by part and by task.
 Your own evidence folder’s path names the app’s data folder on this computer; measure its parts from there:
 
 - each task’s evidence and temporary folders and its working copy, by task;
-- the trash and pool of working copies (`worktree-trash`, `worktree-pool`);
+- the trash and pool of working copies (`worktree-trash`, `worktree-pool`), and the one clean checkout per project that new working copies are cloned from (`worktree-seeds`);
 - the folder where a move’s files wait (`home-arriving`) and where a move prepares them (`home-moving`);
 - a first mate’s record an earlier move set aside (`moved-away`), and a kept copy of the record (`standby`);
 - the jobs the captain asked to keep running (`kept`).
@@ -65,7 +65,7 @@ Classify each folder you would name, keeping the ownership evidence and its unce
 2. Files a tool makes again: build caches, downloaded packages, the pool of working copies, unused simulators or container images. Offer each, never recommended, with what makes it again and how long that takes, such as the next build downloading its packages again.
 3. Anything else large with no established owner: name it with its size and say what it seems to be, and never offer it. A folder in Claude's scratch folder whose session ran outside the app's tasks is the person's own Claude work: name it here.
 
-Never offer, only name: the first mate’s kept record (its conversations, cards and database), the parts of every task’s folder the app keeps for itself, open or closed (`sessions`, `cards`, `card-bodies`, `source-cards`, `placed`, `captures` and `leftovers.json`, and on a computer that runs work also `state.json`, `orders.jsonl` and `outbox.jsonl`), a record an earlier move set aside, a kept copy of the record (Stop keeping a copy in Settings, Devices, removes that one), anything of an open task or of a project’s checks, evidence a live task still builds on, a job in `kept`, personal files, and shared disks, images or volumes.
+Never offer, only name: the first mate’s kept record (its conversations, cards and database), the parts of every task’s folder the app keeps for itself, open or closed (`sessions`, `cards`, `card-bodies`, `source-cards`, `placed`, `captures` and `leftovers.json`, and on a computer that runs work also `state.json`, `orders.jsonl` and `outbox.jsonl`), a record an earlier move set aside (Remove under Old copies from a move in Settings, General, removes that one, and the row shows only while there is one), a kept copy of the record (Stop keeping a copy in Settings, Devices, removes that one), anything of an open task or of a project’s checks, evidence a live task still builds on, a job in `kept`, personal files, and shared disks, images or volumes.
 Open tasks’ working copies appear as information, with their task, and no control.
 
 ## One card, grouped by kind

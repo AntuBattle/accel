@@ -1,12 +1,14 @@
 import { join } from "node:path";
 import type { KeptFilesKeep } from "@shared/keptFiles";
+import { removeStaging } from "../session/stagingFolders";
 import type { KeptWorkingFiles } from "./keptWorkingFiles";
 import { keptLeftoversNote } from "./keptWorkingFiles";
-import { APP_KEPT_PARTS, leftoverNames, removedWords, removeTaskLeftovers } from "./taskLeftovers";
+import { APP_KEPT_PARTS, leftoverNames, removedSaid, removeTaskLeftovers } from "./taskLeftovers";
 
 export { APP_KEPT_PARTS } from "./taskLeftovers";
 
-import type { AppPaths } from "../paths";
+import { type AppPaths, crewmateSessionsDir } from "../paths";
+import type { RetentionHold } from "../storage/retentionHolds";
 import type { TaskRetentionFields } from "../storage/taskRecords";
 import { TaskService } from "./taskService";
 
@@ -17,7 +19,8 @@ import { TaskService } from "./taskService";
  * `crewmates/<taskId>/` go, unless a live task still builds on it, was
  * filed from it, waits on it, carries its work on or retries it on a
  * stronger model, directly or through earlier tasks. The parts the app
- * keeps for itself stay.
+ * keeps for itself stay, but for its sessions' staged skills, which go then
+ * on every computer whatever the person chose to keep (#1997).
  */
 
 export const CLOSED_TASK_FILES_KEPT_MS = 7 * 24 * 60 * 60 * 1000;
@@ -25,7 +28,7 @@ export const CLOSED_TASK_FILES_KEPT_MS = 7 * 24 * 60 * 60 * 1000;
 type TasksReader = Pick<
   TaskService,
   | "get"
-  | "heldByLiveWork"
+  | "retentionHolds"
   | "listClosedRetentionFields"
   | "retentionFields"
   | "note"
@@ -39,6 +42,13 @@ export type ClosedTaskFilesOptions = {
   /** Deletes a folder already moved into the trash, below the UI (`WorkspaceService`). */
   deleteInBackground: (dir: string) => void;
   now: () => number;
+  /**
+   * Reads `tasks.retentionHolds` off the main thread, in the record
+   * process: the walk from every live task took 32 to 51 ms on a person's
+   * record of 25,000 tasks at each close (INF-18707). Without it, or when
+   * it fails, the pass reads them on its own thread.
+   */
+  holds?: (candidates: readonly string[]) => Promise<RetentionHold[]>;
   /**
    * A task on another computer: whether that computer is in reach now, and
    * the removal there. Only an acknowledged removal clears the task; one
@@ -87,7 +97,13 @@ export class ClosedTaskFiles {
   private again = false;
   private lastPassAt = Number.NEGATIVE_INFINITY;
   /** What the last pass found held by live work: due now if that work let go. */
-  private held = new Set<string>();
+  private readonly held = new Set<string>();
+  /** A witness is useful only until a write to its source. */
+  private readonly roots = new Set<string>();
+  private readonly edges = new Map<string, Set<string>>();
+  private holdsDirty = false;
+  /** Counts the writes that broke a witness, so a read they overtook keeps none of its own. */
+  private broken = 0;
   /** Tasks a pass found due but could not clear yet, tried again at the next. */
   private retry = new Set<string>();
   /**
@@ -112,7 +128,14 @@ export class ClosedTaskFiles {
    * writes on older closed rows (this class's notes among them) start none.
    */
   watch(): () => void {
-    return this.options.tasks.onChange(({ taskIds }) => {
+    return this.options.tasks.onChange(({ taskIds, removed, reset, republish }) => {
+      if (reset || removed.length) this.forgetHolds();
+      else if (!republish) {
+        for (const id of taskIds) {
+          if (this.roots.delete(id)) this.brokeWitness();
+          if (this.edges.delete(id)) this.brokeWitness();
+        }
+      }
       const closedSince = taskIds.some((id) => {
         const record = this.options.tasks.get(id);
         return (
@@ -121,7 +144,7 @@ export class ClosedTaskFiles {
           (record.closedAt ?? 0) >= this.lastPassAt
         );
       });
-      if (closedSince) void this.sweep();
+      if (closedSince) void this.requestPass();
     });
   }
 
@@ -130,6 +153,44 @@ export class ClosedTaskFiles {
    * running. Never throws; what cannot be removed now is tried again.
    */
   sweep(): Promise<void> {
+    this.forgetHolds();
+    return this.requestPass();
+  }
+
+  private forgetHolds(): void {
+    this.roots.clear();
+    this.edges.clear();
+    this.brokeWitness();
+  }
+
+  private brokeWitness(): void {
+    this.holdsDirty = true;
+    this.broken += 1;
+  }
+
+  private async readHolds(candidates: readonly string[]): Promise<RetentionHold[]> {
+    if (this.options.holds) {
+      try {
+        return await this.options.holds(candidates);
+      } catch (caught) {
+        console.warn("[tasks] the record process could not read what holds closed tasks:", caught);
+      }
+    }
+    return this.options.tasks.retentionHolds(candidates);
+  }
+
+  /** Discard unreachable cycles as well as direct holds a close broke. */
+  private lostWitnesses(): string[] {
+    if (!this.holdsDirty) return [];
+    const reached = new Set(this.roots);
+    for (const id of reached) {
+      for (const target of this.edges.get(id) ?? []) reached.add(target);
+    }
+    for (const id of this.edges.keys()) if (!reached.has(id)) this.edges.delete(id);
+    return [...this.held].filter((id) => !reached.has(id));
+  }
+
+  private requestPass(): Promise<void> {
     if (this.running) {
       this.again = true;
       return this.running;
@@ -159,22 +220,17 @@ export class ClosedTaskFiles {
   /**
    * The first pass reads every close a week old. A later one reads only
    * the closes that turned a week old since the last pass, and the tasks
-   * that pass left: held by live work then, not cleared yet, or waiting for
-   * a computer in reach now. A task comes due only by its close aging or
-   * its holder letting go, so that is every task that can have come due,
-   * read without the whole record.
+   * that pass left: held by live work then but not now, not cleared yet, or
+   * waiting for a computer in reach now. A task comes due only by its close
+   * aging or its holder letting go, so that is every task that can have
+   * come due, read without the whole record; a task still held is never
+   * due, so it is not read again (INF-15578 measured 3,202 such reads on
+   * each close).
    */
   private async pass(): Promise<void> {
     const now = this.options.now();
     const since = this.lastPassAt;
     const tasks = this.options.tasks;
-    // Every task live work builds on, including through closed
-    // intermediates: what it was filed from, what waits on it, its basis,
-    // and what carries its work on (a `replaced-by` link) or retries it on a
-    // stronger model (its `retry-of` reference, or the older `escalated`
-    // row), since the carrier reads its evidence in place (INF-3169). Read
-    // as ids in one statement, composing no record (INF-3032, INF-3641).
-    const held = tasks.heldByLiveWork();
     const aged = tasks.listClosedRetentionFields(
       since === Number.NEGATIVE_INFINITY ? null : since - CLOSED_TASK_FILES_KEPT_MS,
       now - CLOSED_TASK_FILES_KEPT_MS,
@@ -188,22 +244,55 @@ export class ClosedTaskFiles {
             this.options.placed.keepsThere?.(held.deviceId)),
       )
       .map(([id]) => id);
-    for (const id of freed) this.heldThere.delete(id);
-    const left = tasks.retentionFields([
-      ...new Set([...this.held, ...this.retry, ...back.flatMap(([, ids]) => [...ids]), ...freed]),
+    const candidates = new Set([
+      ...this.lostWitnesses(),
+      ...this.retry,
+      ...back.flatMap(([, ids]) => [...ids]),
+      ...freed,
     ]);
+    const agedIds = new Set(aged.map(({ id }) => id));
+    const checking = new Set([...candidates, ...agedIds]);
+    // A lost witness is never permission to delete. A second holder may
+    // have appeared since the previous pass without changing the first.
+    const broken = this.broken;
+    const paths = checking.size ? await this.readHolds([...checking]) : [];
+    const protectedIds = new Set(paths.map(({ id }) => id));
+    const left = tasks.retentionFields(
+      [...candidates].filter((id) => !protectedIds.has(id) && !agedIds.has(id)),
+    );
     // Only once read: a pass that failed before reads its window again.
     this.lastPassAt = now;
-    this.held = held;
+    for (const id of freed) this.heldThere.delete(id);
+    for (const { id, holder } of paths) {
+      if (holder === null) this.roots.add(id);
+      else {
+        let targets = this.edges.get(holder);
+        if (!targets) {
+          targets = new Set();
+          this.edges.set(holder, targets);
+        }
+        targets.add(id);
+      }
+    }
+    for (const id of checking) {
+      if (protectedIds.has(id)) this.held.add(id);
+      else this.held.delete(id);
+    }
+    // A write during the read may have broken a witness it just gave back.
+    if (this.broken === broken) this.holdsDirty = false;
+    else this.forgetHolds();
     this.retry = new Set();
     for (const [deviceId] of back) this.waiting.delete(deviceId);
     const read = new Set<string>();
     for (const record of [...aged, ...left]) {
       if (read.has(record.id)) continue;
       read.add(record.id);
-      if (!closedTaskFilesDue(record, held, now)) continue;
+      if (!closedTaskFilesDue(record, this.held, now)) continue;
       const key = `${record.id}@${record.closedAt}`;
       if (this.cleared.has(key)) continue;
+      // Not working files: they go whatever the Keep working files choice,
+      // and while the computer that ran the task is out of reach (#1997).
+      await removeStaging(crewmateSessionsDir(this.options.paths, record.id));
       const placed = this.options.placed;
       if (record.deviceId && placed && !placed.inReach(record.deviceId)) {
         this.wait(record.deviceId, record.id);
@@ -350,7 +439,7 @@ export class ClosedTaskFiles {
         )
     )
       return;
-    this.options.tasks.note(taskId, removedWords(names, bytes), {
+    this.options.tasks.note(taskId, removedSaid(names, bytes), {
       news: false,
       data: { removedFiles: names, bytes, ...placed },
     });

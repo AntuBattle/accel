@@ -1,3 +1,5 @@
+import { RISK_WHY_MAX } from "@shared/risk";
+import { SQL_AGENT_VIEWS } from "@shared/sql";
 import { decode } from "@toon-format/toon";
 import { describe, expect, it } from "vitest";
 import { crewmateToolsFor } from "../pi/crewmateTaskTools";
@@ -6,6 +8,7 @@ import {
   type AppToolConnection,
   appToolAxi,
   type BridgeToolSpec,
+  firstSentence,
   type JsonSchema,
 } from "./appToolCommands";
 import { APP_TOOL_COMMANDS, isBridgedAppTool } from "./appToolRegistry";
@@ -264,6 +267,16 @@ function expectGivesBack(schema: JsonSchema, read: Read, path: string): void {
     expect(read.rest.length > 0, `${path} other keys`).toBe(schema.additionalProperties === true);
     return;
   }
+  // A record of typed values, such as a plan event's filter, reads back as that type under any key.
+  const valueSchema = record(schema.additionalProperties);
+  if (schema.type === "object" && valueSchema?.type !== undefined) {
+    expect(read.kind, path).toBe("object");
+    if (read.kind !== "object") return;
+    expect([...read.fields.keys()], `${path} fields`).toEqual([]);
+    expect(read.rest.length, `${path} other keys`).toBe(1);
+    if (read.rest[0]) expectGivesBack(valueSchema as JsonSchema, read.rest[0], `${path}[key]`);
+    return;
+  }
   expect(read, path).toMatchObject({
     kind: "name",
     name: typeof schema.type === "string" ? schema.type : "any",
@@ -282,10 +295,12 @@ const VERBS = APP_TOOL_COMMANDS.flatMap((def) =>
 
 /** A field's flag as docs/axi-commands.md writes the rule: kebab case, from snake or camel case. */
 function flagOf(name: string): string {
-  return `--${name
+  const flag = `--${name
     .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
     .replace(/_/g, "-")
     .toLowerCase()}`;
+  // `--input` is a whole call's (docs/axi-commands.md), so use_integration's `input` is `--input-json`.
+  return flag === "--input" ? "--input-json" : flag;
 }
 
 const SCALARS = new Set(["string", "integer", "number", "boolean"]);
@@ -326,15 +341,15 @@ function isListType(type: string): boolean {
 
 describe("task command help gives back what each typed tool's schema gives", () => {
   /**
-   * Formal verification (bounded check): every flag of every one of the 22
+   * Formal verification (bounded check): every flag of every one of the 28
    * bridged tools, as a crewmate on commands is served them, at every depth,
    * in concise help and in `--full` help.
    * Rule: a verb's help gives back each of its schema's fields with its type,
    * whether it is required, each allowed value and each limit, required
    * flags first, and no field is left out (INF-11338).
    */
-  it("gives back every field, requirement, allowed value and limit of all 22 tools, concise and full", async () => {
-    expect(VERBS).toHaveLength(22);
+  it("gives back every field, requirement, allowed value and limit of all 28 tools, concise and full", async () => {
+    expect(VERBS).toHaveLength(28);
     let jsonFlags = 0;
     for (const { command, verb, spec } of VERBS) {
       for (const argv of [
@@ -398,6 +413,26 @@ describe("task command help gives back what each typed tool's schema gives", () 
       ])
         expect(story, `${verb} --story`).toContain(field);
     }
+  });
+
+  // Intent: outside issue #1521's fix: 73 stories in a week were refused for a risk reason past a
+  // length neither help stated.
+  it("states how long a story's risk reason may be in prepare's and merge-card's concise help", async () => {
+    for (const verb of ["prepare", "merge-card"]) {
+      const help = decode(await helpText("accel-change-axi", [verb, "--help"])) as {
+        fields?: { path: string; description: string }[];
+      };
+      expect(help.fields?.find((field) => field.path === "story.risk")?.description, verb).toBe(
+        `Each why: at most ${RISK_WHY_MAX} characters.`,
+      );
+    }
+  });
+
+  // Intent: outside issue #1521's fix: queries guessed table names, since only --full named the views.
+  it("names every view a query may read in sql's concise help", async () => {
+    const help = decode(await helpText("accel-task-axi", ["sql", "--help"])) as VerbHelp;
+    const query = rows(help).find((row) => row.flag === "--query")?.description ?? "";
+    expect(query.match(/v_\w+_v\d+/g)).toEqual([...SQL_AGENT_VIEWS]);
   });
 
   it("gives merge-card's story the same shape as prepare's story", async () => {
@@ -481,6 +516,35 @@ describe("task command help gives back what each typed tool's schema gives", () 
   });
 
   /**
+   * Intent: INF-15661. Concise help cut forge read's `--path` description at
+   * its `e.g.`, so the flag read "e.g." alone, and crew reads were refused for
+   * paths the example would have shown. An abbreviation's stop ends no
+   * sentence.
+   */
+  it("keeps the example a description opens with, as forge read's --path does", async () => {
+    const read = VERBS.find(
+      (entry) => entry.command === "accel-forge-axi" && entry.verb === "read",
+    );
+    const properties = read?.spec.parameters.properties as Record<string, { description?: string }>;
+    const concise = decode(await helpText("accel-forge-axi", ["read", "--help"])) as VerbHelp;
+    const path = rows(concise).find((row) => row.flag === "--path")?.description;
+    expect(path).toMatch(/^e\.g\. \/repos\/owner\/repo\//);
+    expect(path).toBe(properties.path?.description);
+  });
+
+  // Intent: INF-15661, for an abbreviation inside a description's first sentence.
+  it("ends no first sentence at the stop of e.g. or i.e. inside it", () => {
+    expect(
+      firstSentence(
+        'Delivery expectation refining the repository posture, e.g. "stack on top of PR 41". A posture override is delivery_ask, not this.',
+      ),
+    ).toBe('Delivery expectation refining the repository posture, e.g. "stack on top of PR 41".');
+    expect(firstSentence("The branch a change lands on, i.e. main. The project sets it.")).toBe(
+      "The branch a change lands on, i.e. main.",
+    );
+  });
+
+  /**
    * Intent: INF-13056's approved plan, part concise-help: two or three usage
    * examples built from the tool's schema, each a call the verb accepts.
    */
@@ -532,11 +596,11 @@ describe("task command help gives back what each typed tool's schema gives", () 
 
   /**
    * Intent: INF-13056's approved plan, part concise-help: concise help is a
-   * fraction of the text a session on tools reads for the same 22 tools. The
+   * fraction of the text a session on tools reads for the same 28 tools. The
    * plan's 0.4 rested on an estimate of the first sentences' length; the
    * first sentences these descriptions have make 0.6 the bound that holds.
    */
-  it("keeps the 22 verbs' concise help within 0.6 times the bridged tools' text", async () => {
+  it("keeps the 28 verbs' concise help within 0.6 times the bridged tools' text", async () => {
     const toolText = crewmateToolsFor("tools")
       .filter((tool) => isBridgedAppTool(tool.name))
       .reduce(

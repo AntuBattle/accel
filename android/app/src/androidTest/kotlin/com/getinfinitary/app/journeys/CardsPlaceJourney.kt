@@ -68,6 +68,10 @@ class CardsPlaceJourney : Journey() {
         facts.check("The jump goes to the first new line") {
             tap(By.res("thread-jump"))
             if (!CardNodes.waitUntil(WAIT_MS) { inThread(By.text(added)) != null }) fail("The jump did not reach the first new line\n${dump()}")
+            // The first new line is in view as soon as the move draws it; the jump leaves a frame or more later, once the
+            // thread reads the move at rest at its foot. The next fact reads the jump at once, so the move ends here first.
+            if (!CardNodes.waitUntil(WAIT_MS) { !exists(By.res("thread-jump")) })
+                fail("The jump's move never came to rest at the thread's foot\n${dump()}")
             picture("3-at-the-new-lines")
         }
 
@@ -78,7 +82,7 @@ class CardsPlaceJourney : Journey() {
         // so both reads are held: either one held alone lets the other draw it beside the thread's.
         home("hold-card-action", body = """{"channel":["inf:conversation:last-turn","inf:conversation:thread"]}""")
         val words = "Exchange 1: go ahead with Thursday."
-        facts.check("At the thread's foot a reply and its answer stay in view with no jump down") {
+        val exchanged = facts.check("At the thread's foot a reply and its answer stay in view with no jump down") {
             requireAbsent(By.res("thread-jump"), "The thread left its foot before the exchange")
             CardNodes.reveal(device) { CardNodes.bounds(instrumentation, "card-reply") }
             tap(By.res("card-reply"))
@@ -90,7 +94,18 @@ class CardsPlaceJourney : Journey() {
             if (!CardNodes.waitUntil(WAIT_MS) { inThread(By.text(answer)) != null }) fail("The answer is not in view\n${dump()}")
             requireAbsent(By.res("thread-jump"), "The answer was counted, not shown")
         }
+        // The held read comes only from the turn a sent reply starts. Without the exchange the home would wait out its
+        // budget and fail with "No card action arrived", hiding the fact that missed and the screen it missed on.
+        if (!exchanged) facts.requireAll()
         home("card-action-held")
+        // At rest beside the card's pager the box draws no last turn and never grows by it, and the reply's send dropped all
+        // focus. Focused before the release, the box grows by the last turn as the fact below means; Back puts the keyboard
+        // down and leaves the focus, so the card keeps the room it had while the reply was read.
+        focusMessageBox()
+        // The keyboard rises a moment after the focus; a Back read before it rises leaves it up over the card.
+        if (!CardNodes.waitUntil(WAIT_MS) { imeUp() }) fail("The keyboard never rose for the focused box\n${dump()}")
+        device.pressBack()
+        if (!CardNodes.waitUntil(WAIT_MS) { !imeUp() }) fail("Back left the keyboard up\n${dump()}")
         home("release-card-action")
         facts.check("The reply and answer stay in view as the message box grows by the last turn") {
             if (!CardNodes.waitUntil(20_000) { device.findObject(By.res("last-turn-reply"))?.text == answer })

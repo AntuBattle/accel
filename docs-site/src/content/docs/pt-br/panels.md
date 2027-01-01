@@ -1,23 +1,4 @@
 ---
-source:
-  start:
-    "36cb9da5d82b7fde"
-  "#the-apps-own-panels":
-    "34f3e368de2569f9"
-  "#arrange-your-panels":
-    "03bec221a1bf3117"
-  "#show-a-panel-only-in-some-projects":
-    "64037fac2732e70e"
-  "#remove-a-panel":
-    "2ff4bf3ec6a9225b"
-  "#use-the-keyboard":
-    "8f105bc859d03d84"
-  "#panels-your-first-mate-builds-for-you":
-    "ff78e25c6348225f"
-  "#files-a-panel-shows":
-    "6168c3b263e83377"
-  "#turn-your-panels-off":
-    "eb9704164cae1067"
 title: Painéis
 description: Os painéis ficam nos lados esquerdo e direito da janela e mostram suas tarefas, a atividade da sua tripulação e qualquer outra coisa que você peça ao seu imediato para criar.
 ---
@@ -75,7 +56,7 @@ O filtro de projeto no alto da janela a concentra em um projeto.
 Você pode escolher a quais projetos cada painel pertence, para que o filtro tire os outros painéis do caminho.
 
 1. Abra **Ajustes** e depois **Painéis**.
-2. Clique em **Projetos** na linha de um painel, ou pressione P na linha.
+2. Abra o menu **⋯** no fim da linha de um painel e escolha **Projetos**, ou pressione P na linha.
 3. Escolha **Projetos escolhidos** e marque os projetos do painel.
    Busque pelo nome ou pela chave de um projeto, ou use **Escolher todos os mostrados**.
 4. Clique em **Salvar**.
@@ -94,7 +75,7 @@ Você pode remover um painel que pediu, ou um que adicionou.
 - **Nas barras laterais.**
   Arraste o cabeçalho do painel até a caixa **Solte aqui para remover** que aparece acima da caixa de mensagem, e solte.
 - **Nos ajustes.**
-  Abra **Ajustes**, depois **Painéis**, e clique no botão de lixeira no fim da linha do painel.
+  Abra **Ajustes**, depois **Painéis**, e escolha **Remover** no menu **⋯** no fim da linha do painel.
 - **Com o teclado.**
   Pressione ⌫ na seta do cabeçalho do painel, ou na linha dele em **Ajustes**, **Painéis**.
 
@@ -118,6 +99,9 @@ Você pode pedir um painel só seu.
 Diga ao seu imediato o que ele deve mostrar, como “Crie um painel que mostre o tempo em Tóquio”.
 Um tripulante o cria com as próprias peças do app, então ele fica com a mesma cara do resto do Infinitary.
 
+Talvez alguém já tenha feito: veja os painéis que as pessoas compartilham em Ajustes → **Comunidade**, ou peça ao seu imediato para procurar por você.
+O cartão de um deles diz a conta do GitHub do autor e o que o painel lê, e nada é adicionado até você pressionar **Adicionar**.
+
 Depois que sua tripulação termina três tarefas, uma caixa vazia **Crie seu próprio painel** aparece no alto da barra lateral esquerda.
 Clique nela para começar o pedido na caixa de mensagem.
 Clique em **Ocultar** nela para tirá-la de vez.
@@ -132,6 +116,40 @@ Em um campo de uma linha, pressione Enter.
 Em uma caixa de várias linhas, Enter adiciona uma linha, e ⌘Enter (Ctrl+Enter no Linux e no Windows) envia.
 Se um painel feito antes não envia assim, peça ao seu imediato que o atualize.
 
+## Adicionar um painel da sua própria pasta {#add-a-panel-from-your-own-folder}
+
+Você pode adicionar um painel cujos arquivos estão em uma pasta no computador onde seu imediato trabalha, como um que você mesmo escreveu.
+A pasta contém os arquivos `manifest.json` e `panel.tsx` do painel.
+
+1. Peça ao seu imediato para adicionar o painel dessa pasta e informe o caminho completo da pasta, como `D:\panels\my-clock`.
+2. Leia o cartão.
+   Ele mostra a pasta inteira e o que o painel pode ler.
+3. Clique em **Adicionar**.
+
+Se o `manifest.json` não tem `name`, o painel fica como os que você pediu: nada vem depois do título.
+Se ele indica o autor, o nome do autor vem depois do título.
+Para que um painel adicionado assim fique como um dos seus, apague a linha `name`, adicione a pasta de novo e aceite no cartão que pergunta.
+
+O Infinitary guarda a própria cópia, então adicione a pasta de novo depois de mudar os arquivos dela.
+A nova versão entra sem cartão, a não ser que tenha mudado o que ela pede para ler ou fazer, ou que ela não indique mais o autor.
+
+## Atualizar ou remover o que você adicionou {#update-or-remove-what-you-added}
+
+Um painel que você adicionou aparece em **Adicionados**, em **Ajustes**, **Painéis**, e um manual que você adicionou tem a própria linha em **Ajustes**, **Manuais**.
+Cada linha diz o autor, de onde veio e a versão, com **Remover**.
+Se um painel da sua própria pasta não nomeia autor ou versão, a linha deixa isso de fora.
+
+O Infinitary verifica uma vez por dia se há versões mais novas do que você adicionou da lista pública.
+Quando há uma, Atividade diz isso uma vez, e a linha mostra **Atualizar**.
+Nada é atualizado até você pressionar ou pedir ao seu imediato.
+
+- A atualização de um manual mostra um cartão com cada arquivo alterado antes e depois, e **Atualizar** traz a versão nova.
+- A atualização de um painel entra na hora quando o que ele pode ler e fazer não muda, e, se não, pergunta antes em um cartão.
+
+Se algo que você adicionou for retirado como nocivo, sua cópia para, e um cartão diz por quê.
+Ela não faz nada até você escolher: **Remover** apaga a cópia com os dados salvos dela, e **Ativar de novo** volta a usar sua cópia, sem mudanças.
+Se o autor o retirar, ou se ele sumir do repositório do autor, a linha diz isso, e sua cópia continua funcionando.
+
 ## Arquivos que um painel mostra {#files-a-panel-shows}
 
 Um painel que você pediu pode mostrar um PDF, um vídeo, uma imagem ou um som, como um relatório que ele buscou para você.
@@ -140,11 +158,31 @@ Passe as páginas e dê zoom em um PDF com as setas e + ou -, reproduza um víde
 **Salvar** copia o arquivo para a sua pasta Downloads.
 O painel guarda sua própria cópia de cada arquivo, até 2 GB, e descarta as mais antigas primeiro.
 As cópias vão embora quando você remove o painel.
+Se o painel leu seu conteúdo do Google ou do X, cada cópia também vai embora 30 dias depois que o painel a guardou pela última vez, ou assim que você exclui esse conteúdo em Ajustes → **Integrações**.
 No seu iPhone ou iPad, o arquivo abre no visualizador do seu celular, como [os arquivos de um cartão](/pt-br/iphone-and-ipad/#open-a-cards-files).
+
+## O que um painel pode ler {#what-a-panel-can-read}
+
+Um painel lê só o que o cartão dele nomeou quando você o adicionou, como suas tarefas ou os tokens que cada tarefa usou.
+Um painel também pode ler seus cartões e o que você escolheu neles, suas respostas nos cartões, as conversas dos seus cartões e suas mensagens ao seu imediato.
+O cartão dele nomeia cada um desses antes de você escolher **Adicionar**, e uma versão mais nova que queira um deles pergunta de novo.
+Um painel nunca lê o texto completo de um cartão nem suas configurações.
+
+## Painéis dos seus projetos {#panels-from-your-projects}
+
+Um repositório pode trazer painéis próprios, na pasta `.infinitary/panels` dele (veja [Arquivos do projeto](/pt-br/project-files/#panels)).
+Um painel assim chega desativado.
+Abra **Ajustes**, depois **Painéis**, e encontre-o em **Dos seus projetos**, pelo projeto dele.
+Ative a chave dele e escolha **Adicionar** no cartão que diz o que ele lê e faz.
+A partir daí, ele aparece só no próprio projeto, com o nome do projeto no cabeçalho.
+
+Quando uma versão mais nova pede para ler ou fazer mais, a versão que você adicionou continua aparecendo e um pequeno ponto aparece ao lado do nome dele.
+Pressione o ponto e depois **Permitir** para ver o novo cartão; **Adicionar** mostra a versão mais nova.
+Remover o repositório do Infinitary leva os painéis dele embora junto com os dados salvos.
 
 ## Desativar seus painéis {#turn-your-panels-off}
 
-**Ajustes**, **Geral**, **Seus painéis** desativa de uma vez todos os painéis que seu imediato criou para você.
+**Ajustes**, **Geral**, **Seus painéis** desativa de uma vez todos os painéis que seu imediato criou para você, incluindo os painéis dos seus projetos.
 Os painéis do próprio app continuam.
 Ative a chave de novo para trazer seus painéis de volta.
 
@@ -155,9 +193,9 @@ Ative-os de novo quando estiver pronto.
 Se um dos seus painéis parar de funcionar, o painel avisa, e o resto da janela continua.
 
 Quando um dos seus painéis precisa de atenção, um pequeno ponto aparece ao lado do nome dele.
-O ponto aparece quando o trabalho do painel em segundo plano parou ou está pausado, quando ele espera seu OK para acessar um serviço, ou quando as leituras dele em segundo plano continuam falhando.
+O ponto aparece quando o trabalho do painel em segundo plano parou ou está pausado, quando ele espera seu OK para acessar um serviço, quando as leituras dele em segundo plano continuam falhando, ou quando uma versão mais nova do seu projeto pede mais.
 Deixe o ponteiro sobre o ponto, ou chegue até ele com Tab, para ver uma linha sobre ele.
-Pressione o ponto, ou pressione Enter, para abrir os detalhes, e use o botão que estiver lá: **Tentar de novo**, **Atualizar o painel**, **Perguntar de novo** ou **Perguntar ao imediato**.
+Pressione o ponto, ou pressione Enter, para abrir os detalhes, e use o botão que estiver lá: **Tentar de novo**, **Atualizar o painel**, **Permitir**, **Perguntar de novo** ou **Perguntar ao imediato**.
 Pressione Esc para fechar os detalhes.
 O app Infinitary no seu iPhone ou iPad mostra o mesmo ponto; toque nele para ler os detalhes.
 

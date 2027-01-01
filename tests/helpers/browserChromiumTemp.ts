@@ -24,7 +24,8 @@ import { join } from "node:path";
  * temporary files in the system's own folder whatever TMPDIR says.
  *
  * The run's global setup makes this folder and removes it once every browser
- * has closed, before the scan (./vitestGlobalSetup.ts).
+ * has closed, before the scan (./vitestGlobalSetup.ts; ../e2e/globalSetup.ts for
+ * the browsers a journey opens beside the app).
  */
 export const CHROMIUM_TEMP = "chromium-temp";
 
@@ -68,4 +69,21 @@ export function chromiumLaunchOptions<T extends object>(
       return chromiumTempEnv();
     },
   };
+}
+
+/**
+ * Launch options for a Chromium a browser command starts while the run's
+ * tests go on, such as the page guard's own (./pageGuardCopies.ts): those of
+ * `chromiumLaunchOptions`, with HOME at the same folder. A seeded home's boot
+ * points this process's HOME at the boot's throwaway home folder until the
+ * boot removes it (./browserFreshHome.ts), so a Chromium started meanwhile
+ * would take that folder as its home. On Linux Chromium writes its font cache
+ * under HOME as it starts (`.cache/fontconfig`), which makes the folder again
+ * when the boot removed it first: an entry the run's leftover scan names, with
+ * no program left holding it once the test closed that Chromium.
+ */
+export function commandChromiumOptions<T extends object>(
+  options: T,
+): T & { readonly env: Record<string, string> } {
+  return { ...options, env: { ...chromiumTempEnv(), HOME: join(tmpdir(), CHROMIUM_TEMP) } };
 }

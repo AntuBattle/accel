@@ -156,11 +156,12 @@ describe("the first mate reads and changes cards through its tools", () => {
       from: "firstmate",
       title: "The meter reads kWh",
       state: "open",
-      body: "<p>The meter reads kilowatt-hours.</p>",
-      messages: [],
+      body: "The meter reads kilowatt-hours.",
     });
-    expect(open).not.toHaveProperty("thread");
+    expect(open).not.toHaveProperty("messages");
     expect(open.waits_on).toEqual(expect.any(String));
+    const markup = { card: "card-fm-meter-plan", markup: true };
+    expect(await said(openWork, markup)).toBe("<p>The meter reads kilowatt-hours.</p>");
 
     await toolOf(tools, "close_card").run({ card_id: "card-fm-meter-plan", reason: "answered" });
     expect(JSON.parse(await said(openWork, { card: "card-fm-meter-plan" }))).toMatchObject({
@@ -168,8 +169,9 @@ describe("the first mate reads and changes cards through its tools", () => {
       state: "closed",
       from: "firstmate",
       title: "The meter reads kWh",
-      body: "<p>The meter reads kilowatt-hours.</p>",
+      body: "The meter reads kilowatt-hours.",
     });
+    expect(await said(openWork, markup)).toBe("<p>The meter reads kilowatt-hours.</p>");
 
     // A row the stack never loaded and nothing resolved: kept, with no ending.
     cardStore.upsert(savedNote("card-fm-unshown", "Never shown"));
@@ -181,7 +183,7 @@ describe("the first mate reads and changes cards through its tools", () => {
 
   // INF-10798: open_work served a card the stack held back as plain "open",
   // so the first mate pointed the captain to a card they could not see.
-  it("open_work names why the stack does not show a crewmate's card, on its index row and its read", async () => {
+  it("open_work names where a crewmate's card stands while the stack does not show it, on its index row and its read", async () => {
     const { tools, tasks, supervisor } = await firstmateSeat();
     seedTask(tasks, { id: "meter", title: "Fix the meter", status: "running" });
     const key = tasks.get("meter")?.key || "meter";
@@ -202,15 +204,20 @@ describe("the first mate reads and changes cards through its tools", () => {
     const row = (await said(openWork, { index: true }))
       .split("\n")
       .find((line) => line.includes(id));
-    expect(JSON.parse(row ?? "{}").off_stack).toContain(held);
+    expect(JSON.parse(row ?? "{}").place).toContain(held);
     expect(JSON.parse(await said(openWork, { card: id }))).toMatchObject({
       card_id: id,
       state: "open",
-      off_stack: expect.stringContaining(held),
+      place: expect.stringContaining(held),
     });
 
     supervisor.cards.closeOut({ kind: "crewmate", taskId: "meter" }, "report");
-    expect(JSON.parse(await said(openWork, { card: id }))).not.toHaveProperty("off_stack");
+    // A single card's read names its place on the stack too; the index leaves it out.
+    expect(JSON.parse(await said(openWork, { card: id })).place).toMatch(/^on_stack: /);
+    const shown = (await said(openWork, { index: true }))
+      .split("\n")
+      .find((line) => line.includes(id));
+    expect(JSON.parse(shown ?? "{}")).not.toHaveProperty("place");
   });
 
   it("update_task corrects a required action's words on its card under the same id", async () => {

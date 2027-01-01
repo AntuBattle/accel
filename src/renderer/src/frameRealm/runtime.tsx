@@ -23,6 +23,7 @@ import {
   framePanelProps,
   frameRail,
   frameView,
+  noteStrayLetters,
 } from "./panelProps";
 
 /**
@@ -59,6 +60,8 @@ export async function bootPanel(
 ): Promise<void> {
   const host = doc.getElementById(PANEL_ROOT_ID);
   if (!host) throw new Error("this panel document has no root");
+  // Before the module loads: a letter typed as a page born again takes focus is kept.
+  noteStrayLetters(doc);
   const root = createRoot(host);
   let Panel: unknown;
   let config: PanelDocumentConfig | null = null;
@@ -66,6 +69,9 @@ export async function bootPanel(
   let why = "its module has no default export to draw";
   try {
     config = readPanelConfig(doc);
+    // The window presses its page ahead of the first state it pushes, so the
+    // module's own first lines may start sound, however busy the window is.
+    if (config.sound) await firstState(bridge);
     Panel = ((await load(config.module)) as { default?: unknown } | null)?.default;
   } catch (error) {
     console.warn("panel module did not load:", error);
@@ -81,9 +87,9 @@ export async function bootPanel(
   // A mouse click on a control marked with one of its commands names that
   // command's key at the bottom of the window.
   followKeyClicks(doc, bridge);
-  // A card's page starts from the place the card kept, which rides the
-  // first view state the host pushes it.
-  if (config.card) await firstState(bridge);
+  // A page starts from the place its card or its panel kept, which rides
+  // the first view state the host pushes it as it is born.
+  await firstState(bridge);
   root.render(
     <FramePanel
       Panel={Panel as ComponentType<PanelProps>}
@@ -135,9 +141,13 @@ function FramePanel({
   const keysKey = JSON.stringify(frameKeys(state));
   const keys = useMemo(() => JSON.parse(keysKey) as PanelProps["keys"], [keysKey]);
   const collapsed = cardId === null && frameRail(state, bridge).collapsed;
+  // What the panel kept, as this page was born: a later keep is for the next page.
+  const [railKept] = useState(() =>
+    cardId === null ? frameRail(bridge.state, bridge).kept : null,
+  );
   const rail = useMemo(
-    () => (cardId === null ? frameRail({ collapsed }, bridge) : undefined),
-    [cardId, collapsed, bridge],
+    () => (cardId === null ? frameRail({ collapsed, kept: railKept }, bridge) : undefined),
+    [cardId, collapsed, railKept, bridge],
   );
   const onRail = cardId === null;
   return (

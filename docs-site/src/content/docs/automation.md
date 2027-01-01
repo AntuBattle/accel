@@ -33,7 +33,7 @@ Pick an automation to read or change it.
 5. Under **Tell your first mate**, write the prompt.
 6. Choose **Save draft** to keep it for later, or **Turn on…** to check it and turn it on.
 
-**Preview** shows the next three times it will run, and the prompt as your first mate will get it.
+**Preview** shows the next three times it will run, and the prompt as your first mate will get it. For an automation on **Its answer changes**, **Read it once** under **Preview** makes its read one time and shows the first 10 lines of the answer and how many there are; it saves nothing.
 Nothing is sent.
 
 ## When it runs
@@ -46,6 +46,13 @@ Nothing is sent.
 - **When something happens** runs each time something new happens, such as **A task closes**, **Work reaches a tag**, or an event from something you connected in Settings.
 
 **Work reaches a tag** happens once one of your project's tags holds all the merged work of the tasks you name, and it says which tag. You can give a tag name pattern, such as `^v[0-9]`, so only tags whose names match count. Infinitary looks every 5 minutes, and a tag made while the app was closed counts at its next look.
+
+**Its answer changes** watches a read from something you connected, such as a GitHub path, an MCP server's tool or a Google read, and runs only when its answer differs from the last look. Each run lists the lines that were added and how many went. **Tell when** picks any change or only new lines, and **After a run** waits 15 minutes before the next look or tells every change. Infinitary looks every minute on GitHub and GitLab and every 5 minutes on Bitbucket and Google, and waits as long as the service asks. A read that asks you first is read only once you turn the automation on.
+
+Under **When**, Infinitary says what an automation costs.
+Each run of **Repeats**, **Every day**, **On chosen days** or **Once** is one turn of your first mate, even when nothing changed: every 15 minutes is about 96 turns a day.
+An automation on **Its answer changes** looks at no cost to your plan, and only a change is a turn, at most 4 an hour with **Wait 15 minutes**.
+To hear about something sooner than every 15 minutes, watch its answer instead of repeating a check.
 
 A daily or weekly automation keeps the **Time zone** you pick, so it runs at the same time wherever your computer is.
 
@@ -62,6 +69,7 @@ When you choose **Turn on…**, the page shows what will happen before anything 
 - when it runs and in which time zone,
 - the project and the prompt exactly as your first mate gets it,
 - the next times it runs,
+- what it costs in your first mate's turns,
 - what it sends: the prompt and its schedule details go to your AI subscription and stay in your first mate's conversation, and nothing else gets new access,
 - what happens to a missed time.
 
@@ -82,18 +90,16 @@ A repeating automation your first mate makes on its own waits as a draft until y
 - **Delete**, then **Delete for good**, removes it with its history.
   The tasks and cards it led to stay.
 
+An automation a runbook brings, such as Heartbeat's, can be paused and resumed but not changed or deleted.
+It goes when you turn its runbook off in **Settings**, then **Runbooks**.
+
 ## Automations from a project's files
 
 A project can keep automations beside its code, in a `.infinitary` folder at the top of its repository.
 Each automation is two files in `.infinitary/rules`: a `.json` file with its name and when it runs, and a `.md` file with its prompt.
-Infinitary reads them from the project's default branch and lists them in **Settings → Automation**, with the file and the version they came from.
-
-- A new automation from a project's files starts as a draft and runs only once you turn it on.
-- To change its name, times or prompt, change its files on the default branch.
-  **Setup** shows them but does not edit them.
-- A change you merged yourself takes effect at once.
-  Any other change waits: the automation shows **Before**, **After** and **Apply**, and keeps running what you approved until you choose **Apply**.
-- A file Infinitary cannot use is named on the project's page in **Settings → Projects**, and the automation it declares keeps its last applied version.
+Infinitary reads them from the project's default branch and lists them here as drafts, which run only once you turn them on.
+To change one, change its files: a change Infinitary did not merge waits for **Apply** on the automation's page.
+See [Project files](/project-files/#automations) for an example, every schedule and its limits.
 
 ## When Infinitary is closed
 
@@ -141,7 +147,7 @@ They are advice, never instructions.
 
 ## Kept running
 
-Under the list, **Kept running** shows jobs a crewmate set up at your ask that keep running after their task closed.
+Under the list, **Kept running** shows jobs a crewmate set up at your ask that keep running after their task closed or moved to another computer.
 **Check** looks at whether a job still runs, and **Remove** takes it away.
 
 ## The Automation panel

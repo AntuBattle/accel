@@ -48,6 +48,22 @@ export class TaskRepetitionStore {
   constructor(private readonly db: AppDatabase) {}
 
   /**
+   * A stream's next completion is taken from `sequence`, never as an ordering
+   * gap, whatever was counted of it here. The home asks it for the first
+   * completion it takes after each start, whether or not any before it was
+   * lost (`Placed.resumeObservations`). A higher count stands, so a completion
+   * that comes again is not counted again.
+   */
+  resume(task: string, stream: string, sequence: number): void {
+    prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `INSERT INTO task_repetition_cursors VALUES (?, ?, ?)
+      ON CONFLICT (task_id, stream) DO UPDATE SET sequence = MAX(sequence, excluded.sequence)`,
+    ).run(task, stream, sequence - 1);
+  }
+
+  /**
    * Position, one operation, notice identity and inbox enqueue commit together.
    * The callback must queue through the existing inbox, on this database.
    * Throwing before commit leaves the work computer's fact unacknowledged.

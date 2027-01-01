@@ -7,8 +7,10 @@ import {
   phonePushRelayRequestSchema,
   phonePushWithdrawalSchema,
 } from "@shared/phonePush";
+import type { TaskBoard } from "@shared/tasks";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NOTICE_BODY_LIMIT } from "./notifications";
+import { signInAgainCard } from "./orchestrator/hostCards";
 import { GLANCE_TITLE_CUT } from "./phoneGlance";
 import {
   APPLE_PAYLOAD_LIMIT,
@@ -1218,5 +1220,102 @@ describe("the phone sender beside a window that has the focus", () => {
     const { arrive, pushed } = focusedNotifiers();
     arrive("card-while-focused");
     expect(pushed()).toEqual([]);
+  });
+});
+
+// INF-14374's approved plan, part 1: a phone is never the first mate's computer, so the push of
+// a card that computer wrote itself names it before it is sealed, as a window on another
+// computer names the card; a card someone else wrote keeps its words.
+describe("the push of a card the first mate's computer wrote itself", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("names that computer where its words say this computer, and only on its own cards", () => {
+    const relay = relayStandIn();
+    vi.stubGlobal("fetch", relay.fetch);
+    const phone = registration();
+    const notifier = cardNotifiers({
+      notifications: { supported: () => false, focused: () => false, show: () => {} },
+      someoneHere: new SomeoneHere(),
+      switchedOn: () => true,
+      phones: {
+        pushTargets: () => [{ deviceId: PHONE, registration: phone }],
+        forgetPush: () => {},
+        letterBoxes: () => [],
+        noteLetterRead: () => {},
+        takeLetter: () => "ignored",
+      },
+      relay: "https://push.getinfinitary.com/v1/push",
+      every: () => () => {},
+      homeName: () => "Mac mini",
+    });
+    notifier.observe([]);
+    const own = signInAgainCard(
+      "card-sign-in-codex",
+      { kind: "provider", id: "codex", name: "Codex" },
+      "MacBook Pro",
+    );
+    const crewmates = stageCard("card-crewmate", {
+      title: "Restart Accel on this computer",
+      body: "<p>Quit and reopen Accel on this computer.</p>",
+    });
+    notifier.observe([
+      { ...own, status: "ready", createdAt: 1_000_000, currentUpdateSeen: false },
+      crewmates,
+    ]);
+    const pushed = relay.posts.map((post) =>
+      openAsThePhone(phone.key, phonePushRelayRequestSchema.parse(JSON.parse(post.body)).sealed),
+    );
+    expect(pushed.map((card) => [card.cardId, card.body])).toEqual([
+      [
+        "card-sign-in-codex",
+        "Sign in to Codex on Mac mini\nYour first mate moved to Mac mini from MacBook Pro, which keeps its own sign-ins. Sign in to Codex on Mac mini so your first mate and crew can use it.",
+      ],
+      ["card-crewmate", "Restart Accel on this computer\nQuit and reopen Accel on this computer."],
+    ]);
+  });
+});
+
+// INF-17647's follow-up: a board the start has not built yet is not finished in one stretch for
+// a push; the push goes with its card's words, and the widget's facts ride the pushes after it.
+describe("the widget's facts before the first board is built", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("go without the facts and without a problem line, then carry them once the board is built", () => {
+    const relay = relayStandIn();
+    vi.stubGlobal("fetch", relay.fetch);
+    const phone = registration();
+    const problems: string[] = [];
+    const warn = vi.spyOn(console, "warn").mockImplementation((line: string) => {
+      problems.push(line);
+    });
+    let board: TaskBoard | undefined;
+    const notifier = cardNotifiers({
+      notifications: { supported: () => false, focused: () => false, show: () => {} },
+      someoneHere: new SomeoneHere(),
+      switchedOn: () => true,
+      phones: {
+        pushTargets: () => [{ deviceId: PHONE, registration: phone }],
+        forgetPush: () => {},
+        letterBoxes: () => [],
+        noteLetterRead: () => {},
+        takeLetter: () => "ignored",
+      },
+      relay: "https://push.getinfinitary.com/v1/push",
+      every: () => () => {},
+      board: () => board,
+    });
+    notifier.observe([]);
+    notifier.observe([stageCard("card-before-the-board")]);
+    board = { seq: 1, at: 1_000_000, projects: [], tasks: [], links: [] };
+    notifier.observe([stageCard("card-before-the-board"), stageCard("card-after-the-board")]);
+    warn.mockRestore();
+    const pushed = relay.posts.map((post) =>
+      openAsThePhone(phone.key, phonePushRelayRequestSchema.parse(JSON.parse(post.body)).sealed),
+    );
+    expect(pushed.map((card) => [card.cardId, card.glance?.open])).toEqual([
+      ["card-before-the-board", undefined],
+      ["card-after-the-board", 2],
+    ]);
+    expect(problems).toEqual([]);
   });
 });

@@ -1,27 +1,4 @@
 ---
-source:
-  start:
-    "92b4fe206b063c18"
-  "#what-your-first-mate-does":
-    "445bb8c333154838"
-  "#what-it-leaves-to-the-crew":
-    "06c7f343fceb85db"
-  "#talking-to-your-first-mate":
-    "112ae9108f936249"
-  "#take-back-a-message":
-    "582900af3a0f234f"
-  "#add-pictures-and-files":
-    "db34374a8b8bda8c"
-  "#talk-instead-of-typing":
-    "3adc744187b46873"
-  "#answer-it-on-a-card":
-    "677d2fa50dbf1d37"
-  "#the-whole-conversation":
-    "4b139bdd46dd4da0"
-  "#choosing-its-model":
-    "72df05391e84e110"
-  "#keep-its-computer-on":
-    "08c683de7b7b2fe4"
 title: Le second
 description: Qui est votre second, ce qu’il fait et ne fait pas, comment lui parler et comment choisir le modèle avec lequel il répond.
 ---
@@ -86,6 +63,13 @@ Les images partent avec votre message jusqu’à 25 Mo au total, 5 Mo chacune, e
 Le second voit les quatre premières images ; un équipier qu’il lance ou oriente depuis votre message les reçoit toutes.
 Pour les autres types de fichiers, comme un PDF ou un fichier texte de plus de 5 Mo, la zone ajoute une pastille de fichier (jusqu’à 25 Mo au total) et garde une copie avec votre message ; un équipier lancé ou orienté depuis le message reçoit cette copie sur l’ordinateur où il tourne. Sur l’ordinateur de votre second ou sur un autre ordinateur qui exécute le travail, un fichier de plus de 25 Mo jusqu’à 1 Go (ou qui dépasse le budget de 25 Mo) devient une pastille qui reste sur son ordinateur sans rien copier à l’envoi, et l’équipier le copie à la demande depuis son emplacement ; sur un ordinateur qui contrôle seulement votre second, il est refusé avec un avis indiquant la limite de 25 Mo.
 
+Avant l'envoi, chaque image attend dans la zone avec un aperçu, son nom et sa taille.
+Laissez le pointeur sur l'aperçu, ou atteignez-le avec Tab, pour voir l'image en plus grand juste au-dessus de la zone.
+Cliquez dessus ou appuyez sur Entrée pour l'ouvrir en grand : les flèches parcourent les autres images en attente, **Retirer du message** retire de votre message celle qui est affichée, et Échap la ferme.
+
+Un long texte collé ou un fichier texte en attente dans la zone s’ouvre aussi : cliquez sur son nom, ou atteignez-le avec Tab et appuyez sur Entrée, pour le lire en entier avant l’envoi.
+Son nombre de lignes et sa taille s’affichent en haut, avec **Retirer du message**, et Échap le ferme ; les autres fichiers, comme un PDF, ne s’ouvrent pas depuis la zone.
+
 ### Parler au lieu de taper {#talk-instead-of-typing}
 
 Appuyez sur la touche de dictée, ou maintenez-la, pour parler.
@@ -94,6 +78,74 @@ Sous Linux et Windows, la touche est Ctrl droite.
 Ce que vous dites est transformé en texte sur votre ordinateur, et vous pouvez le modifier avant de l’envoyer.
 Vous pouvez parler aussi longtemps qu'il le faut : toutes les deux minutes environ, les mots déjà dits entrent dans le message pendant qu'Infinitary continue d'écouter. Après 20 minutes, il arrête d'écouter, garde chaque mot et l'indique sous la zone du message ; l'appui que vous vouliez pour arrêter ne relance rien.
 Pour changer la touche, ou désactiver la dictée, utilisez **Dictée** dans [Réglages → Général](/fr/settings/#general).
+
+### Appeler votre second {#call-your-first-mate}
+
+Pendant un appel, vous parlez à voix haute avec votre second, et il vous répond à voix haute.
+Il sait quelle carte est devant vous et fait ce que vous demandez, comme pour un message tapé.
+Interrogez-le sur cette carte et il répond d’après ce qu’elle dit ; quand la partie qu’il entend ne le dit pas, par exemple ce que fera un bouton d’une longue carte, il consulte d’abord la carte et répond en quelques secondes, au lieu de dire qu’il ne sait pas.
+Lors d’un appel, il parcourt aussi vos cartes dès que vous le demandez : la carte suivante, précédente ou la prochaine nouvelle, une carte d’après son titre, faire défiler la carte devant vous, l’agrandir, son fil et les onglets d’une carte de tâche, et mettre la carte devant vous de côté ou ramener toutes les cartes.
+Il répond aussi pour toi à la carte au premier plan : il choisit des options, tape dans ses champs et sa zone de réponse, répond dans son fil et appuie sur un bouton en disant ses mots.
+Il n’appuie sur un bouton ou ne choisit une option que lorsque vous demandez exactement ce qu’il fait.
+Quand vous demandez quelque chose qu’aucun ne fait, par exemple une partie de ce que ferait un bouton, il met vos mots dans le fil de la carte, et votre second ou l’équipier à qui appartient la carte agit d’après eux, tels que vous les avez dits.
+Un bouton qui attend ton clic, comme une fusion, demande ton oui : ton second l'éclaire, te le relit et te demande si tu es sûr, et ne l'appuie que si tu dis oui juste après.
+Tout autre chose entre les deux, comme une autre carte qui passe au premier plan ou une carte qui change, éteint la lumière et n'appuie sur rien.
+Quelques boutons restent ton propre clic même alors : toujours autoriser ou rendre un oui permanent, une fusion qui contourne les règles de la branche, une étape que tu lances dans Terminal, garder ou apporter des secrets, et les boutons qui ouvrent les Réglages.
+Avec les modèles en direct de Gemini et Nova Sonic, qui ne marquent pas où commencent tes tours de parole, un bouton qui attend ton clic reste ton clic.
+Lors d’un appel depuis un téléphone, les boutons qui ouvrent les Réglages, vous passent le navigateur d’une tâche ou tranchent une demande de secrets attendent votre clic sur l’ordinateur.
+Une carte demandée d’après son titre passe devant où qu’elle soit, même si vous l’avez mise de côté ou qu’elle est affichée dans la carte d’une automatisation.
+Inutile de dire son titre exactement : désignez la carte avec vos propres mots, par sa tâche, la clé de sa tâche ou l’endroit où elle se trouve.
+Si vos mots correspondent à plusieurs cartes, il vous demande laquelle vous voulez, et si aucune ne correspond, il vous le dit et nomme la plus proche.
+Lors d’un appel depuis votre ordinateur, demandez à voir vos cartes en liste ou en pile, ou à afficher la conversation. Si les vues sont côte à côte, le clavier passe à la colonne demandée.
+Lors d’un appel depuis votre ordinateur, demandez aussi à voir une partie de la carte devant vous, comme un titre, une section repliée, une question ou une figure : cette partie vient en haut de la carte et se déplie si elle était repliée.
+Citez aussi des mots de cette partie, et votre second les met en évidence. Il ne déplace la carte que lorsque vous demandez à voir quelque chose, et demande quelle partie vous voulez quand deux correspondent.
+Cela marche avec tous les modèles de voix en direct sauf GPT-Live, qui ne fait que parler.
+
+Choisissez d’abord un modèle de voix en direct dans Réglages → **Intelligence** → **Voix en direct**.
+On y trouve chaque fournisseur par lequel Infinitary peut tenir un appel, que vous vous y soyez déjà connecté ou non :
+
+- **Grok** : Grok Voice, avec un abonnement Grok. Une clé API Grok ne l’inclut pas.
+- **Google** : les modèles en direct de Gemini, avec une clé Gemini que vous y ajoutez. Elle reste distincte de la clé Gemini des Décisions.
+- **OpenAI** : GPT-Live et GPT-Realtime, avec une [API personnalisée](/fr/subscriptions-and-quota/#custom-api) qui utilise votre clé OpenAI à `https://api.openai.com/v1`. Un abonnement Codex ne les inclut pas.
+- **Amazon Bedrock** : Nova 2.5 Sonic et Nova 2 Sonic, avec une connexion Amazon Bedrock qui utilise un profil AWS dans une région où Nova Sonic est proposé.
+- **OpenRouter** : Grok Voice via OpenRouter, avec une connexion OpenRouter.
+
+Chaque voix que vous pouvez choisir indique ce qu’elle sait faire pendant un appel et qui le paie.
+Un fournisseur que vous ne pouvez pas encore utiliser indique ce qu’il lui faut, pourquoi une connexion que vous avez déjà ne compte pas, et propose un bouton qui lance l’étape : une connexion dans Intelligence, la clé Gemini, ou le formulaire d’API personnalisée prérempli pour OpenAI.
+Ses voix apparaissent dès que cette étape est faite.
+Votre premier choix chez chaque fournisseur montre ce qui lui est envoyé et qui facture l’appel.
+Chaque choix passe ensuite un court appel de test, et le modèle n’est gardé que si cet appel fonctionne ; s’il n’est pas gardé, la ligne en dessous dit pourquoi.
+**Appels désactivés**, en haut de la liste, oublie ce choix.
+
+Sous la voix choisie, **Le son de la voix** règle le son des appels :
+
+- **Voix** : l’une des voix propres à ce modèle. La première est celle qu’utilisaient les appels jusqu’ici.
+- **Débit** : Plus lent, Standard ou Plus rapide.
+- **Attente avant de répondre** : Standard, ou Plus longue si vous marquez des pauses au milieu d’une idée.
+
+**Écouter**, à côté de **Voix**, fait entendre quelques secondes de cette voix au débit choisi.
+La première fois, chaque voix et chaque débit utilisent quelques secondes d’appel ; l’extrait est gardé sur l’ordinateur où vit votre second, donc le réécouter ne coûte rien.
+
+En Standard, les appels sonnent comme avant.
+Une voix qui n’a pas de réglage pour sa vitesse reçoit dans ses instructions la consigne de garder le débit, et une voix sans réglage pour son temps d’attente l’indique sous sa ligne.
+Un changement atteint un appel déjà en cours à sa prochaine pause, et vous pouvez aussi le demander à votre second, par exemple « parle un peu plus lentement pendant les appels à partir de maintenant ».
+Quand vous le demandez pendant un appel, Gemini 4 Live répond parfois qu’il va le faire et ne change rien ; pour cette voix, réglez **Débit** dans les Réglages ou écrivez la demande à votre second.
+Si un fournisseur refuse un réglage, l’appel continue en Standard et la ligne sous la voix indique quel réglage il a refusé.
+
+Pour appeler, appuyez sur l’icône de téléphone au bout de la zone de message vide, ou appuyez sur ⌥⌘C (Ctrl+Alt+C sous Linux et Windows).
+Pendant l’appel :
+
+- La zone de message gagne une ligne avec **Raccrocher**, le niveau de la voix, la durée de l’appel et **Couper le micro**, et vous pouvez toujours taper.
+- Appuyez brièvement sur la touche de dictée pour couper ou rétablir le micro ; micro coupé, maintenez-la pour parler.
+- Quand les Réglages ou une [carte agrandie](/fr/cards-and-decisions/#maximizing-a-card) couvrent la zone de message, la barre du haut garde la durée de l’appel, **Couper le micro** et **Raccrocher**.
+- Ce que vous avez dit et ce que votre second répond s’affichent au-dessus de la zone de message, et restent dans la conversation sous forme de texte ; le son n’est jamais gardé.
+
+Pour raccrocher, appuyez sur **Raccrocher** ou de nouveau sur ⌥⌘C ; Échap ne termine jamais un appel.
+Si un appel est coupé ou ne peut pas démarrer, une ligne sous la zone de message dit pourquoi, avec un bouton pour la suite.
+Appuyez sur **Ignorer** pour retirer la ligne.
+Avec **Afficher les cartes par-dessus les autres apps** activé dans Réglages → Clavier, vous pouvez aussi appeler depuis le champ de message sous les cartes, même par-dessus un jeu en plein écran. Cet appel se termine quand les cartes disparaissent. Un appel lancé depuis la fenêtre d’Infinitary continue, et une petite pastille en haut de l’écran l’affiche tant qu’une autre app est au premier plan. Pendant un appel, ⌃⇧M (Ctrl+Maj+M sous Windows) coupe et rétablit le micro depuis n’importe quelle app.
+Les apps iPhone, iPad et Android appellent votre second de la même façon, en passant par votre ordinateur ([iPhone et iPad](/fr/iphone-and-ipad/#talk-to-your-first-mate)).
+Ce qu’un appel envoie, et à qui, se trouve dans [Ce qui quitte votre ordinateur](/fr/what-leaves-your-computer/#calls-with-your-first-mate).
 
 ### Lui répondre sur une carte {#answer-it-on-a-card}
 
@@ -130,6 +182,8 @@ Votre second répond grâce à l’un de vos abonnements.
 Pour choisir le modèle, ouvrez Réglages → Intelligence et utilisez **Modèle du second**.
 **Auto (selon les abonnements)** laisse Infinitary choisir parmi ce que proposent vos abonnements.
 Un changement s’applique la prochaine fois que votre second est inactif.
+Passer d’un modèle à un autre de votre abonnement Claude, ou entre deux de vos autres abonnements comme Codex et GitHub Copilot, garde sa conversation.
+Passer de votre abonnement Claude à un autre commence une nouvelle conversation : votre second reçoit un court résumé de ses derniers tours, et Activité indique qu’il commence une nouvelle conversation.
 
 Si vous avez deux comptes chez le même fournisseur, la ligne indique **Modèle et compte du second**, et vous pouvez aussi choisir le compte.
 Le travail de votre équipage peut privilégier un autre compte : utilisez **Privilégier pour le travail de l’équipage** dans le menu de ce compte.

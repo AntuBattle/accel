@@ -11,6 +11,13 @@ An administrator's `disablePersonalResources` key turns the switch off and read-
 
 The shared reader `src/core/session/personalResources.ts` runs inside each backend on the computer that holds the session.
 On the home it reads the home folder of that macOS user; on a computer that runs work it reads the home's set kept there (below), never that computer's own home folder.
+On Windows that home folder is the profile (`%USERPROFILE%`),
+the folder Node's `os.homedir()` names and Claude Code keeps its own folder in,
+even when `HOME` names another folder,
+as Git for Windows,
+MSYS2 and Cygwin users often set it;
+a Claude coding session reads it from the environment it starts its client with (`claudePersonalHome`,
+`src/core/claude/claudeProjectResources.ts`).
 `~/AGENTS.md` and `~/.claude/CLAUDE.md` are read together, in that order, each under its own path; `~/.codex/AGENTS.md` is read only when neither of them is readable.
 An absent, unreadable, non-file or oversized file is left out, and a file that is a link to, or a copy of, one already read adds nothing.
 The maximum is 128 KiB per instruction file or SKILL.md.
@@ -61,6 +68,7 @@ Plugin files go only to a computer that lists the `personal-plugins` change (`sr
 On the computer, `PersonalCopy` (`src/core/helper/personalCopy.ts`) is the one writer over `personal/` in its work folder (`docs/helper.md`).
 It accepts only the three instruction files, files inside a skill folder, files inside a plugin's folder under `.claude/plugins/<plugin id>/` and a hook's kept copy under `.infinitary-hooks/<sha256>/<name>`, writes the set into a fresh folder, keeps it only when what it wrote has the fingerprint the home named, then points `current` at it with one rename and removes every other version that no open conversation reads.
 A conversation opened with the switch on reads the folder of the version kept as it opened, never `current`, and that folder stays until the conversation ends, so a skill script running from it keeps its files; the version's folder goes once its last conversation ends and a newer one is kept.
+Under the computer's own `disablePersonalResources`, it refuses the set and removes every version it kept (`docs/managed-policy.md`).
 The reader reads that folder in place of the home folder, its plugins from the set's plugin folder alone and never that computer's own Claude settings, so a computer out of reach keeps the version it last received, and one that has received none serves no personal file or skills.
 A conversation already open keeps what it opened with; the next one reads the newest kept version.
 
@@ -105,6 +113,7 @@ Both carry a SHA-256 of the instruction text and a digest of the selected skill 
 The skill digest describes the index read at attachment, not a copy or a snapshot of supporting files a skill may read later.
 Claude stages the files again at each attachment.
 A reopened Claude session whose personal digests or opt-in changed starts a fresh conversation through the existing renewal seam, preserving its previous record, because the client otherwise restores its old opening prompt.
+A read of the project's skill names that did not finish leaves the skill digest unknown, and an unknown one never counts as changed (`personalResourcesChanged`).
 A newly kept version on a computer that runs work counts as such a change, since its skills sit in that version's own folder.
 Its first prompt says why and points the crewmate at its task's record and earlier transcript, as every renewed crewmate's does (`docs/claude-client.md`).
 
@@ -115,6 +124,10 @@ Its first prompt says why and points the crewmate at its task's record and earli
 It also covers plugins in disposable homes with a version 2 install record and a stand-in settings reader: on, off, unset with each default, blocked by the organization, an update's new folder with an unchanged digest, a plugin folder under `~/.claude/skills` and name precedence (`tests/helpers/claudePluginHome.ts` lays a plugin out as claude-security is).
 The Pi coding resource tests and Claude boxed-client integration tests inspect actual provider requests and skill loading, with personal hooks, environment and MCP kept out.
 They also serve a turned-on plugin read through the real settings reader: Pi lists its skill by its bare name with its folder named, and the boxed Claude client lists `<plugin>:<skill>`, loads it with `${CLAUDE_PLUGIN_ROOT}` naming a script that exists, and runs none of the plugin's hooks or MCP servers.
+On a Windows PC whose `HOME` names another folder,
+the boxed Claude client is served the profile's instruction file,
+skill and plugin skill and none of `HOME`'s,
+and a reopened conversation resumes with them unchanged (`claudeProjectResources.integration.test.ts`).
 `tests/e2e/personal-resources.spec.ts` turns on the switch by keyboard, checks a crewmate's served prompt and verifies the saved choice across a restart.
 Placed-session tests hold the flag's production sender and receiver to the same contract.
 `personalCopy.test.ts` covers keeping, replacing and refusing a set on a computer, and a plugin's files kept under its id with its other parts left out and one fingerprint on both sides.

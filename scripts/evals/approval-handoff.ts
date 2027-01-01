@@ -76,9 +76,6 @@ try {
     undefined,
     undefined,
     undefined,
-    undefined,
-    undefined,
-    undefined,
     crewRunbookText(
       runbooks.crew({
         kind: "implement",

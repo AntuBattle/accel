@@ -1,4 +1,5 @@
 import { seedTask } from "@core/tasks/seedTask";
+import { HERE } from "@shared/deviceNames";
 import { dropConfirmLead } from "@shared/recordDrop";
 import { type RecordStartInput, recordStartOf } from "@shared/recordStart";
 import type { TaskService } from "../../src/core/tasks/taskService";
@@ -12,6 +13,7 @@ import {
   RETRY_SILENT_MARKER,
   SILENT_ANSWER_MARKER,
 } from "../e2e/mockProvider";
+import { EARLIER_WORD, EARLIER_WORK } from "./earlierWork";
 
 /** The board as the phone reads it: each row with the moves its record's rule allows. */
 type BoardRead = {
@@ -28,11 +30,13 @@ type BoardRead = {
  * Drop task question. Beside it a finished task under Done, which the Mac's board offers no menu for and its Tasks
  * panel row still pins and unpins at rest, so its long press must too. INF-6022 adds a Backlog task whose start could
  * not begin: the phone's record must say why in its bar in the Mac's record's words, its reading of that task as the
- * board carries it.
+ * board carries it. INF-14767: its reason, the start failure that found the starting ref missing
+ * (`PlacedCopies.sourceRef`), says this computer of the computer `home` names, and the phone names it there.
  */
 export async function seedRowMoves(
   tasks: TaskService,
   waitsOn: string,
+  home: string,
   board: () => Promise<BoardRead>,
 ) {
   const row = seedTask(tasks, {
@@ -54,16 +58,19 @@ export async function seedRowMoves(
     status: "queued",
     startPolicy: "on-request",
   });
-  tasks.starts.returnStart(failed.id, {
-    kind: "failed",
-    reason: "its working copy could not be made",
-  });
+  const missing = (on: string) =>
+    `Mac Studio cannot get ${done.key}'s work: its starting ref refs/infinitary/kept/525d77ca is missing on ${on}.`;
+  tasks.starts.returnStart(failed.id, { kind: "failed", reason: missing(HERE.this) });
   const read = (await board()).tasks;
   const startReason = read.find((task) => task.id === row.id)?.moves?.["start-task"]?.text;
   if (!startReason) throw new Error("The row's Start must say why it cannot run");
   const failedRead = read.find((task) => task.id === failed.id);
-  const startNotice = failedRead && recordStartOf(failedRead, Date.now()).notice;
-  if (!startNotice) throw new Error("The record must say why the start could not begin");
+  if (failedRead?.startNotice?.reason !== missing(HERE.this))
+    throw new Error("The board must carry why the start could not begin, as the Mac wrote it");
+  const startNotice = recordStartOf(
+    { ...failedRead, startNotice: { reason: missing(home) } },
+    Date.now(),
+  ).notice;
   return {
     id: row.id,
     key: row.key,
@@ -111,7 +118,7 @@ export function seedTalkFixture(tasks: TaskService, heroId: string) {
  * INF-6620 piece 5: the talk task's project gets three tags and the task carries feature, so the phone's Tasks search
  * shows the tag row and its record the Tags row.
  */
-export function seedTalkTags(tasks: TaskService, taskId: string) {
+function seedTalkTags(tasks: TaskService, taskId: string) {
   const projectId = tasks.get(taskId)?.projectId ?? "";
   const tags: [name: string, description: string][] = [
     ["bug", "Something that used to work and is broken now."],
@@ -122,4 +129,24 @@ export function seedTalkTags(tasks: TaskService, taskId: string) {
     tasks.changeProjectTags({ op: "add", projectId, name, description });
   tasks.replaceTags(taskId, { names: ["feature"] }, "captain");
   return { tags: tasks.tagsOf(taskId) };
+}
+
+/**
+ * INF-8383's plan, part 2: a dropped task whose report alone holds a word, so the phone's Tasks search lists it under
+ * Earlier with where the word matched. Dropped, because the search leaves work finished in the last seven days to the
+ * board. Answers its id, the word and its title.
+ */
+function seedEarlierReport(tasks: TaskService) {
+  const { id, title, words } = EARLIER_WORK.report;
+  seedTask(tasks, { id, title, status: "idle" });
+  tasks.turns.recordReport(id, { text: words, summary: "Compared the formats" });
+  tasks.close(id, { status: "dropped", reason: "cancelled", actor: "captain" });
+  return { id, title, word: EARLIER_WORD };
+}
+
+/** One control request of the talk-tasks part's Tasks search, or undefined for one it does not own. */
+export function talkTasksCommand(tasks: TaskService, command: string): unknown {
+  if (command === "POST tags-fixture") return seedTalkTags(tasks, "phone-work");
+  if (command === "POST earlier-report-fixture") return seedEarlierReport(tasks);
+  return undefined;
 }

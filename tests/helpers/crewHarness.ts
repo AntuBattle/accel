@@ -4,6 +4,7 @@
  * real one over real git, on request), with the helpers its tests share.
  * Each test file that drives a supervisor imports what it needs from here.
  */
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -92,12 +93,15 @@ export function answersPastBound(): { name: string; values: string[]; changed: b
  * backend's does, and the case ends the turn the way that backend would.
  */
 export type FakeCrewmate = FakeSession & {
+  /** What each prompt said, without the lines naming the task's folders, which `servedPrompts` keeps. */
   promptCalls: string[];
+  /** Each prompt whole, as the session was handed it. */
+  servedPrompts: string[];
   promptImageCalls: (Parameters<ModelSession["prompt"]>[1] | undefined)[];
   /** The order each prompt was handed with, which a read the case plays names. */
   promptOrders: (string | undefined)[];
   finishPrompt: () => void;
-  failPrompt: (message: string) => void;
+  failPrompt: (message: string | Error) => void;
   steer: Mock<ModelSession["steer"]>;
   dispose: Mock<ModelSession["dispose"]>;
 };
@@ -124,6 +128,13 @@ export function fakeQueuedSteerCrewmate(): FakeCrewmate {
   };
 }
 
+/**
+ * The lines a turn names its task's folders in (`crewmateFoldersNote`): every conversation's first
+ * turn carries them, and each later one until a turn is read, which a case seldom plays.
+ */
+export const FOLDER_LINES =
+  /\n\nYour evidence folder is .+\nYour temporary folder is .+\nYour card body folder is .+/;
+
 export function fakeCrewmate(options: FakeSessionOptions = {}): FakeCrewmate {
   const session = fakeSession({
     sessionId: "s1",
@@ -134,15 +145,18 @@ export function fakeCrewmate(options: FakeSessionOptions = {}): FakeCrewmate {
     ...options,
   });
   const promptCalls: string[] = [];
+  const servedPrompts: string[] = [];
   const promptImageCalls: (Parameters<ModelSession["prompt"]>[1] | undefined)[] = [];
   const promptOrders: (string | undefined)[] = [];
   const { prompt, steer, dispose } = session;
   return Object.assign(session, {
     promptCalls,
+    servedPrompts,
     promptImageCalls,
     promptOrders,
     prompt: (text: string, images?: Parameters<ModelSession["prompt"]>[1], order?: string) => {
-      promptCalls.push(text);
+      servedPrompts.push(text);
+      promptCalls.push(text.replace(FOLDER_LINES, ""));
       promptImageCalls.push(images);
       promptOrders.push(order);
       return prompt(text, images);
@@ -151,10 +165,32 @@ export function fakeCrewmate(options: FakeSessionOptions = {}): FakeCrewmate {
       session.aborts.push(failure);
     },
     finishPrompt: () => session.settle(),
-    failPrompt: (message: string) => session.rejectPrompt(message),
+    failPrompt: (message: string | Error) => session.rejectPrompt(message),
     steer: vi.fn(steer),
     dispose: vi.fn(dispose),
   });
+}
+
+/**
+ * An `open` that gives each recorded conversation back as itself, as Pi does while its file is
+ * there: a session of its own under the file it was asked for. A session that names another file
+ * reads as a conversation that could not be reopened, and its next turn says so. `prompts` is
+ * what every session it opened was handed, session by session in the order they opened.
+ */
+export function reopensRecorded(): {
+  open: (spec: SessionSpec) => Promise<ModelSession>;
+  prompts: () => string[];
+} {
+  const opened: FakeCrewmate[] = [];
+  return {
+    open: async (spec) => {
+      const resume = spec.shape.turns === "rolling" ? spec.shape.record.resume : undefined;
+      const crewmate = fakeCrewmate(resume ? { resume } : {});
+      opened.push(crewmate);
+      return crewmate;
+    },
+    prompts: () => opened.flatMap((crewmate) => crewmate.promptCalls),
+  };
 }
 
 /**
@@ -220,6 +256,17 @@ function crewJobEnds(
   });
 }
 
+/** The session reads the prompt it was last handed, naming its order, as Pi does once its conversation holds it. */
+export function readPrompt(crewmate: FakeCrewmate): void {
+  const text = crewmate.servedPrompts.at(-1) ?? "";
+  const order = crewmate.promptOrders.at(-1);
+  crewmate.emit({
+    type: "input_read",
+    textSha256: createHash("sha256").update(text).digest("hex"),
+    ...(order ? { order } : {}),
+  });
+}
+
 export function reboot(
   over: RebootOver,
   open: (spec: SessionSpec) => Promise<ModelSession>,
@@ -262,8 +309,6 @@ type RecordUsageInput = {
 export type SetupExtras = {
   /** The integrations a task reaches (docs/integrations.md); absent, none. */
   integrations?: import("@core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["integrations"];
-  /** The merge decision use, with its model and ledger stood in. */
-  mergeDecision?: import("../../src/core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["mergeDecision"];
   realRouter?: (
     db: ReturnType<typeof openInMemoryDatabase>,
   ) => import("@core/routing/router").Router;
@@ -275,8 +320,10 @@ export type SetupExtras = {
    * computers that run work on the list (docs/helper.md,
    * "Automatic starts"); nothing asks those computers anything here.
    */
-  automatic?: Pick<AutomaticPlacement, "choose">;
+  automatic?: Pick<AutomaticPlacement, "choose"> & Partial<Pick<AutomaticPlacement, "startRan">>;
   reasoningChoice?: import("@core/routing/router").Router["reasoningChoice"];
+  /** The level a session opens at for an asked one; absent, the stand-in router cannot say. */
+  servedReasoning?: import("@core/routing/router").Router["servedReasoning"];
   accounts?: AccountAttachment;
   routedModel?: { provider: string; id: string };
   routeResult?: import("@core/routing/router").RouteResult;
@@ -297,8 +344,9 @@ export type SetupExtras = {
   recordUsage?: (input: RecordUsageInput) => void;
   /**
    * The real usage ledger on the harness's own database: each turn's usage
-   * is recorded there as the home records it, and the quiet look reads it
-   * (`CrewSupervisorOptions.cacheReadings`). `at` stamps each row.
+   * is recorded there as the home records it, and the quiet look and the
+   * possible-repetition wake read it (`CrewSupervisorOptions.cacheReadings`,
+   * `latestUsage`). `at` stamps each row.
    */
   usageLedger?: { at: () => number };
   /** The cost limits, read off the harness's own database (docs/usage.md, "The cost limit"). */
@@ -307,11 +355,15 @@ export type SetupExtras = {
   ) => import("@core/orchestrator/costLimits").CostLimitFacts;
   /**
    * What the router evaluates for a move (INF-849): the model it would pick
-   * for the shape with `withoutProvider` left out. Absent, nothing serves.
+   * for the shape with `withoutProvider` left out, or among the models `only`
+   * admits. Absent, nothing serves.
    */
   movePick?: (
     shape: WorkShape,
-    options: { withoutProvider?: string; pool?: import("@core/routing/router").RoutingPool },
+    options: Pick<
+      import("@core/routing/router").PreparedRouteOptions,
+      "withoutProvider" | "only" | "pool"
+    >,
   ) => { provider: string; id: string } | undefined;
   noteCutOff?: (accountId: string, cutOff: import("@shared/authFailure").CutOff) => void;
   /** A model's Settings name (`ModelSlots.nameOf`). */
@@ -333,13 +385,23 @@ export type SetupExtras = {
   oldestRunningJob?: (
     taskId: string,
   ) => { jobId: string; command: string; startedAt: number } | undefined;
-  killJobs?: (taskId: string) => void;
+  killJobs?: (taskId: string, also?: { inLimit: true }) => void;
+  /** The purge's holds on folders kept across a quit, over the harness's own database. */
+  purgedFolders?: (
+    db: ReturnType<typeof openInMemoryDatabase>,
+  ) => NonNullable<CrewSupervisorOptions["purgedFolders"]>;
   /** The close's sweep of what a task left running (docs/leftover-programs.md). */
   leftovers?: CrewSupervisorOptions["leftovers"];
   /** The runner that times each part of a task's close (docs/freeze-recorder.md). */
   step?: CrewSupervisorOptions["step"];
   mergePullRequest?: CrewSupervisorOptions["mergePullRequest"];
   mergeReview?: CrewSupervisorOptions["mergeReview"];
+  /** The merge question at a merge offer (docs/decision-models.md, `merge`), its ledger on the harness's own database. */
+  mergeDecision?: (
+    db: ReturnType<typeof openInMemoryDatabase>,
+  ) => CrewSupervisorOptions["mergeDecision"];
+  /** Each computer's copies of task work, as the merge question reads committed file counts there. */
+  copiesOf?: CrewSupervisorOptions["copiesOf"];
   reviewGate?: CrewSupervisorOptions["reviewGate"];
   readPull?: CrewSupervisorOptions["readPull"];
   mergedStory?: CrewSupervisorOptions["mergedStory"];
@@ -371,6 +433,8 @@ export type SetupExtras = {
   summaryPoint?: CrewSupervisorOptions["summaryPoint"];
   /** Where the captain's input comes from (docs/devices.md, "Where the captain is"). */
   captainPlaces?: CrewSupervisorOptions["captainPlaces"];
+  /** The captain's time zone a crewmate's turns name; absent, as in most tests, they name none. */
+  captainTimeZone?: CrewSupervisorOptions["captainTimeZone"];
   /** The commit name a crewmate session's shell carries (`workspace/commitName.ts`). */
   commitName?: CrewSupervisorOptions["commitName"];
   /** A panel's held call was answered: the panel hears the choice (`HomeIntegrations`). */
@@ -385,6 +449,8 @@ export type SetupExtras = {
   readRunWatch?: CrewSupervisorOptions["readRunWatch"];
   readMainChecks?: CrewSupervisorOptions["readMainChecks"];
   knowledge?: (repos: RepoRegistry) => KnowledgeService;
+  /** The agents' query over the record's views (`sql`); absent, no crewmate holds it. */
+  agentSql?: CrewSupervisorOptions["agentSql"];
   /** The kind classifier (S3); absent keeps S2's every-shape-unclear behaviour. */
   classifier?: import("@core/routing/kindClassifier").KindClassifier;
   /**
@@ -399,6 +465,10 @@ export type SetupExtras = {
   browsers?: CrewSupervisorOptions["browsers"];
   /** The task channel; a stand-in that grants a key path when the app has browsers, or this one whenever given. */
   taskCommands?: CrewSupervisorOptions["taskCommands"];
+  /** Each computer's declared-run owner; absent, no crewmate's shell has the load command. */
+  load?: CrewSupervisorOptions["load"];
+  /** This computer's task containers; absent, it opens none. */
+  environments?: CrewSupervisorOptions["environments"];
   /** The host's one clock (the ticker's), for the task record, the inbox and the supervisor. */
   now?: () => number;
   /** An account's binding; absent, every account binds to a Pi runtime. */
@@ -487,6 +557,7 @@ export function catalogLessRouter(
       namedOfferings: (named: string) => namedAmong(models, named).map(offeringKey),
       namedSlots: (named: string) => namedAmong(models, named).flatMap((model) => slotsFor(model)),
       reasoningChoice: () => undefined,
+      persistentChoice: () => false,
       nameOf: () => undefined,
     } as unknown as import("@core/routing/modelSlots").ModelSlots,
   });
@@ -518,6 +589,10 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
       branch: `fm/task-${taskId}`,
       repoDir: paths.defaultWorkspaceDir,
     })),
+    // A move's rehearsal here refuses nothing, as the stand-in above makes every working copy it is asked for.
+    rehearseMovingWorktree: vi.fn(
+      async () => ({}) as import("@core/workspace/workspaceService").WorktreeRehearsal,
+    ),
     // The branch a computer that runs work is sent, as the stand-in above names it.
     taskBranchName: vi.fn(async (taskId: string) => `fm/task-${taskId}`),
     removeTaskWorktree: vi.fn(async () => {}),
@@ -535,15 +610,24 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     landTaskWork: vi.fn(async () => ({ mode: "fast-forward" as const, into: "main" })),
     taskWorkStatus: vi.fn(async () => ({ dirty: false, unlandedCommits: 0 })),
     ensureDefaultRepo: vi.fn(async () => paths.defaultWorkspaceDir),
+    baseAt: vi.fn(async (_repo: string, ref: string) => ({
+      sha: createHash("sha1").update(ref).digest("hex"),
+      ref,
+      fetch: "none" as const,
+    })),
     installDependencies: vi.fn(async () => ({ outcome: "skipped" as const })),
     listTaskBranches: vi.fn(async () => [] as { branch: string; taskId: string }[]),
     retireTaskBranch: vi.fn(async () => ({ outcome: "removed" as const })),
+    // A project past the size of a new one that holds no screen, so a runbook naming `files` stays out.
+    projectFileNames: vi.fn(async () => Array.from({ length: 11 }, (_, n) => `src/meter${n}.ts`)),
     branchHead: vi.fn(async () => null as string | null),
     reviewChangedFiles: vi.fn(async () => ["src/meter.ts", "tests/meter.test.ts"]),
     reviewChangeReading: vi.fn(async () => "a".repeat(64)),
     // A task that follows its project's branch has no own base to measure from.
     taskReviewBase: vi.fn(async () => undefined as string | undefined),
     filesTree: vi.fn(async () => null as string | null),
+    // No commit past the default branch, so none is another task's approved version.
+    commitsUnder: vi.fn(async () => [] as string[]),
     changeLines: vi.fn(
       async () => null as import("@core/workspace/workspaceService").ChangeLineCount | null,
     ),
@@ -602,6 +686,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     (extras.routedModel || extras.routeResult
       ? {
           reasoningChoice: extras.reasoningChoice ?? (() => undefined),
+          ...(extras.servedReasoning ? { servedReasoning: extras.servedReasoning } : {}),
           prepare: preparePolicyOnlyRoute,
           inOrder: orderPolicyOnlyRoute,
           decide: (
@@ -631,16 +716,17 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
           // and no model is placed at one.
           holdsAtALevel: () => true,
           slotsOf: () => [],
+          persistentChoice: () => false,
           // It keeps no routing record, so an account-less start records nothing.
           recordNamedAccountless: () => {},
           // A move's evaluation, never recorded until it is committed.
           preview: (
             _prompt: string,
             shape: WorkShape,
-            options: {
-              withoutProvider?: string;
-              pool?: import("@core/routing/router").RoutingPool;
-            },
+            options: Pick<
+              import("@core/routing/router").PreparedRouteOptions,
+              "withoutProvider" | "only" | "pool"
+            >,
           ) => {
             const choice = extras.movePick?.(shape, options);
             return {
@@ -691,18 +777,21 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     inbox,
     paths,
     ...(extras.knowledge ? { knowledge: extras.knowledge(repos) } : {}),
+    ...(extras.agentSql ? { agentSql: extras.agentSql } : {}),
     ...(extras.reviewerChooser ? { reviewerChooser: extras.reviewerChooser } : {}),
     ...(router ? { router: router as unknown as import("@core/routing/router").Router } : {}),
     ...(extras.automatic
       ? {
-          automaticPlacement: extras.automatic as AutomaticPlacement,
+          automaticPlacement: {
+            startRan: () => {},
+            ...extras.automatic,
+          } as unknown as AutomaticPlacement,
           // Automatic compares no computers of its own here; a crewmate's brief reads the list.
           machines: { computers: () => [] } as unknown as CrewMachines,
         }
       : {}),
     ...(extras.accounts ? { accounts: extras.accounts } : {}),
     ...(extras.integrations ? { integrations: extras.integrations } : {}),
-    ...(extras.mergeDecision ? { mergeDecision: extras.mergeDecision } : {}),
     ...(extras.accountlessServes ? { accountlessServes: extras.accountlessServes } : {}),
     ...(extras.accountlessModels ? { accountlessModels: extras.accountlessModels } : {}),
     ...(extras.machines ? { machines: extras.machines } : {}),
@@ -737,12 +826,16 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.restartingOf ? { restartingOf: extras.restartingOf } : {}),
     ...(extras.oldestRunningJob ? { oldestRunningJob: extras.oldestRunningJob } : {}),
     ...(extras.oldestLineJob ? { oldestLineJob: extras.oldestLineJob } : {}),
+    ...(extras.environments ? { environments: extras.environments } : {}),
     ...(extras.lineRun ? { lineRun: extras.lineRun } : {}),
     ...(extras.killJobs ? { killJobs: extras.killJobs } : {}),
+    ...(extras.purgedFolders ? { purgedFolders: extras.purgedFolders(db) } : {}),
     ...(extras.leftovers ? { leftovers: extras.leftovers } : {}),
     ...(extras.step ? { step: extras.step } : {}),
     ...(extras.mergePullRequest ? { mergePullRequest: extras.mergePullRequest } : {}),
     ...(extras.mergeReview ? { mergeReview: extras.mergeReview } : {}),
+    ...(extras.mergeDecision ? { mergeDecision: extras.mergeDecision(db) } : {}),
+    ...(extras.copiesOf ? { copiesOf: extras.copiesOf } : {}),
     ...(extras.reviewGate ? { reviewGate: extras.reviewGate } : {}),
     ...(extras.closePullRequest ? { closePullRequest: extras.closePullRequest } : {}),
     ...(extras.readPull ? { readPull: extras.readPull } : {}),
@@ -755,6 +848,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
       : {}),
     ...(extras.sendWriteAsk ? { sendWriteAsk: extras.sendWriteAsk } : {}),
     ...(extras.captainPlaces ? { captainPlaces: extras.captainPlaces } : {}),
+    ...(extras.captainTimeZone ? { captainTimeZone: extras.captainTimeZone } : {}),
     ...(extras.panelAskAnswered ? { panelAskAnswered: extras.panelAskAnswered } : {}),
     ...(extras.checkCi ? { checkCi: extras.checkCi } : {}),
     ...(extras.runbooks ? { runbooks: extras.runbooks } : {}),
@@ -774,6 +868,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.readMainChecks ? { readMainChecks: extras.readMainChecks } : {}),
     ...(extras.classifier ? { classifier: extras.classifier } : {}),
     ...(extras.browsers ? { browsers: extras.browsers } : {}),
+    ...(extras.load ? { load: extras.load } : {}),
     ...(extras.browsers || extras.taskCommands
       ? {
           taskCommands: extras.taskCommands ?? {
@@ -802,6 +897,9 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
       cardDrafts.prefill(cardId, lifecycle, answers);
     },
     emptyCardField: (cardId) => cardDrafts.replied(cardId),
+    keptCardDraft: (cardId) => cardDrafts.kept(cardId),
+    giveBackCardDraft: (cardId, lifecycle, draft) =>
+      void cardDrafts.giveBack(cardId, lifecycle, draft),
   });
   const hooks: FirstmateHooks = {
     notifyOp: (wake, origin, ref) => {
@@ -1078,10 +1176,11 @@ export function workComputer(
 function usageLedgerOptions(
   db: ReturnType<typeof openInMemoryDatabase>,
   at: () => number,
-): Pick<CrewSupervisorOptions, "recordUsage" | "cacheReadings"> {
+): Pick<CrewSupervisorOptions, "recordUsage" | "latestUsage" | "cacheReadings"> {
   const store = new UsageStore(db);
   return {
     recordUsage: (input) => void store.record({ ...input, at: at() }),
+    latestUsage: (taskId) => store.latestForTask(taskId),
     cacheReadings: (taskId, limit) => store.cacheReadings(taskId, limit),
   };
 }

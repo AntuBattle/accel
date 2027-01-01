@@ -8,23 +8,43 @@ import {
   AMBIENT_PAUSE,
   AMBIENT_STYLE,
   ANDROID_SYSTEM,
+  BROWSER_CALLER_UNREAD,
+  BROWSER_DOOR_FIREWALL,
+  BROWSER_DOOR_TAILNET,
   CARD_VIEW,
   COLOR_THEME,
+  COMPUTER_AWAKE,
   COMPUTER_RESTARTING,
   COMPUTER_TAILNET,
   COMPUTER_UPDATING,
+  COMPUTER_WORK_HOURS,
   CREW_GROUPING,
+  CREW_GROUPING_NONE,
+  CREW_GROUPING_NONE_UNREAD,
   CREW_LABELS,
   DEVICE_ADDS_BY_ADDRESS,
   DEVICE_SAVED_NAMES,
+  DISCORD_INTEGRATION,
+  DISCORD_UNREAD,
+  FORGE_ACCOUNT_ADDRESS,
+  FORGE_ACCOUNTS,
+  FORGE_ACCOUNTS_UNREAD,
   FORGE_COMMIT_IDENTITY,
+  GOOGLE_ACCOUNTS,
+  GOOGLE_ACCOUNTS_UNREAD,
   HOME_ADDED_ADDRESSES,
   INTEGRATION_RUNS_AT,
+  INTEGRATION_USE_ON,
+  INTEGRATION_USE_ON_FIELDS,
+  LOAD_SCHEDULER,
   MCP_COMMAND_EDIT,
+  MCP_OWN_APP_TOKEN_HOST,
   OWN_COLOR_THEMES,
   PACKAGE_INSTALL_ORDER,
+  PACKAGE_INSTALL_ORDER_FIELDS,
   PACKAGE_KEPT_COPY,
   PHONE_TAILSCALE,
+  PRIVATE_DETAILS_SHOWN,
   REMOTE_ALLOW_LIST,
   SETTINGS_CURRENT,
   SIDE_BY_SIDE_VIEWS,
@@ -32,11 +52,14 @@ import {
   SIZES_BELOW_100,
   SMALLER_SIZES,
   SYSTEM_PACKAGE_HELLO,
+  THEME_LOOKS,
+  THEME_LOOKS_UNREAD,
   UPDATE_LET_GO_CHANGE,
   USAGE_WRAPPED_CHOICES,
   USAGE_WRAPPED_OPENED,
   WORK_JOINS_HOME,
   WORK_UPDATE_SAVING,
+  X_INTEGRATION,
 } from "./cardCompatibility";
 import { listsChange } from "./contractChanges";
 import { DEVICE_ABILITIES_CHANGE } from "./controlOff";
@@ -106,6 +129,8 @@ export function unnumberedFor(hello: ViewHello, name: FoldedInto16): Unnumbered 
 export function unreadLook(hello: ViewHello): string[] {
   return [
     ...(listsChange(hello.changes, FORGE_COMMIT_IDENTITY) ? [] : ["commitIdentity"]),
+    ...(listsChange(hello.changes, FORGE_ACCOUNTS) ? [] : [FORGE_ACCOUNTS_UNREAD]),
+    ...(listsChange(hello.changes, FORGE_ACCOUNT_ADDRESS) ? [] : ["accountAddress"]),
     ...(viewHas(hello, "language-choice") ? [] : ["language"]),
     ...(viewHas(hello, "font-choice") ? [] : ["fonts"]),
     ...(listsChange(hello.changes, AMBIENT_MUSIC) ? [] : ["ambientMusic", "ambientVolume"]),
@@ -113,12 +138,15 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, AMBIENT_STYLE) ? [] : ["ambientStyle"]),
     ...(listsChange(hello.changes, AMBIENT_AWAY) ? [] : ["ambientPlaysWhenAway"]),
     ...(listsChange(hello.changes, CREW_GROUPING) ? [] : ["crewGrouping"]),
+    ...(listsChange(hello.changes, CREW_GROUPING_NONE) ? [] : [CREW_GROUPING_NONE_UNREAD]),
     ...(listsChange(hello.changes, CREW_LABELS) ? [] : ["crewLabels"]),
     ...(listsChange(hello.changes, CARD_VIEW) ? [] : ["cardView"]),
     ...(listsChange(hello.changes, SIDE_BY_SIDE_VIEWS) ? [] : ["sideBySideViews"]),
+    ...(listsChange(hello.changes, PRIVATE_DETAILS_SHOWN) ? [] : ["privateDetailsShown"]),
     ...(listsChange(hello.changes, SMALLER_SIZES) ? [] : [SIZES_BELOW_100]),
     ...(listsChange(hello.changes, COLOR_THEME) ? [] : ["colorTheme"]),
     ...(listsChange(hello.changes, OWN_COLOR_THEMES) ? [] : ["ownColorThemes"]),
+    ...(listsChange(hello.changes, THEME_LOOKS) ? [] : [THEME_LOOKS_UNREAD]),
     ...(listsChange(hello.changes, USAGE_WRAPPED_CHOICES) ? [] : ["usageWrapped"]),
     ...(listsChange(hello.changes, USAGE_WRAPPED_OPENED) ? [] : ["usageWrappedOpened"]),
     ...(listsChange(hello.changes, SETTINGS_CURRENT) ? [] : ["settings.current"]),
@@ -130,6 +158,8 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, DEVICE_ADDS_BY_ADDRESS) ? [] : ["addsByAddress"]),
     // The addresses a window gave a home, read as strictly.
     ...(listsChange(hello.changes, HOME_ADDED_ADDRESSES) ? [] : ["added"]),
+    // What the browser door's port found, read as strictly.
+    ...(listsChange(hello.changes, BROWSER_DOOR_FIREWALL) ? [] : ["browserFirewall"]),
     // A computer's work saved before its update, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, WORK_UPDATE_SAVING) ? [] : ["updateWork"]),
     // A computer's update its save's limit let go, which an older view's strict device list cannot read.
@@ -138,11 +168,19 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, COMPUTER_UPDATING) ? [] : ["updating"]),
     // A device's restart, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, COMPUTER_RESTARTING) ? [] : ["restarting"]),
+    // A computer's awake line, which an older view's strict device list and own names cannot read.
+    ...(listsChange(hello.changes, COMPUTER_AWAKE) ? [] : ["awake"]),
+    // A computer's scheduler switch, which an older view's strict device list and own names cannot read.
+    ...(listsChange(hello.changes, LOAD_SCHEDULER) ? [] : ["scheduler"]),
+    // A computer's work hours, which an older view's strict device list and own names cannot read.
+    ...(listsChange(hello.changes, COMPUTER_WORK_HOURS) ? [] : ["workHours"]),
     // A work service that could not join its home, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, WORK_JOINS_HOME) ? [] : ["joinFailed"]),
     // A device's own name under the one the person chose, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, DEVICE_SAVED_NAMES) ? [] : ["ownName"]),
     ...(listsChange(hello.changes, COMPUTER_TAILNET) ? [] : ["tailscaleCaller"]),
+    // The Tailscale device a browser is open from, which an older view's strict browsers list cannot read.
+    ...(listsChange(hello.changes, BROWSER_DOOR_TAILNET) ? [] : [BROWSER_CALLER_UNREAD]),
     // A phone's own Tailscale, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, PHONE_TAILSCALE) ? [] : ["phoneTailscale"]),
     ...(listsChange(hello.changes, PACKAGE_KEPT_COPY) ? [] : ["keepsOwnCopy"]),
@@ -150,13 +188,23 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, DEVICE_ABILITIES_CHANGE) ? [] : ["abilities"]),
     // A computer on its system package, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, SYSTEM_PACKAGE_HELLO) ? [] : ["systemPackage"]),
-    // A computer's package install order and its line, which an older view's strict device list cannot read.
-    ...(listsChange(hello.changes, PACKAGE_INSTALL_ORDER) ? [] : ["packageOrder", "packageLine"]),
+    // A computer's package install order, its line by hand and that line's Ubuntu guess, which an older view's strict device list cannot read.
+    ...(listsChange(hello.changes, PACKAGE_INSTALL_ORDER) ? [] : PACKAGE_INSTALL_ORDER_FIELDS),
     ...(listsChange(hello.changes, MCP_COMMAND_EDIT) ? [] : ["runsRevision"]),
     // Where an MCP server's row runs, which an older view's strict integrations view cannot read.
     ...(listsChange(hello.changes, INTEGRATION_RUNS_AT) ? [] : ["runsAt"]),
+    // A row's Use on and its other rows of one service, which an older view's strict integrations view cannot read.
+    ...(listsChange(hello.changes, INTEGRATION_USE_ON) ? [] : INTEGRATION_USE_ON_FIELDS),
+    // Further Google accounts, which an older view reads as one Google row.
+    ...(listsChange(hello.changes, GOOGLE_ACCOUNTS) ? [] : [GOOGLE_ACCOUNTS_UNREAD]),
     // A browser sign-in's attempt, which an older view's strict integrations view cannot read.
     ...(listsChange(hello.changes, SIGN_IN_ATTEMPTS) ? [] : ["signInAttempt"]),
+    // The host an own app's secret goes to, which an older view's strict integrations view cannot read.
+    ...(listsChange(hello.changes, MCP_OWN_APP_TOKEN_HOST) ? [] : ["signInTokenHost"]),
+    // X's credits line, which an older view's strict integrations view cannot read.
+    ...(listsChange(hello.changes, X_INTEGRATION) ? [] : ["outOfCredits"]),
+    // Discord's rows and chip, a kind an older view's strict integrations view cannot read.
+    ...(listsChange(hello.changes, DISCORD_INTEGRATION) ? [] : [DISCORD_UNREAD]),
     // An Android phone's system word, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, ANDROID_SYSTEM) ? [] : ["androidSystem"]),
     // A switch's policy reason, which an older view's strict device list cannot read.

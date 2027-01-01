@@ -5,7 +5,9 @@ import {
   type ServerApi,
   serverFactsAt,
 } from "@shared/forgeKinds";
+import { sentForgePath } from "@shared/liveValidation";
 import { ForgeError } from "./forge";
+import type { HostCallShare } from "./hostCalls";
 
 /**
  * The JSON gateway's contract (`docs/forge.md`, "The gateway"): what a
@@ -30,8 +32,6 @@ export const API_PER_PAGE_MAX = 100;
  * the cap, so no smaller page of it would fit.
  */
 export const API_OVERSIZE_HOLD_BYTES = API_PER_PAGE_MAX * API_RESPONSE_MAX_BYTES;
-/** Calls a task may make through the gateway in one run of the app. */
-export const API_CALLS_PER_TASK = 200;
 
 /** The kinds whose REST API the crew reaches through the app's sign-in: every change-request kind. */
 export type RawApiKind = ChangeRequestKind;
@@ -88,6 +88,18 @@ export type GithubWriteInput = {
    * one is never sent.
    */
   replaces?: string;
+  /**
+   * Why the write is needed, in the crewmate's words: a write the task keeps
+   * asks on the app's approval card, which shows it, and is refused without
+   * it (docs/forge.md, "A write that asks").
+   */
+  reason?: string;
+  /**
+   * Words the crewmate offers to keep as the project's direction: the
+   * approval card of a write a yes in words could pass then offers Yes, and
+   * make it standing (docs/forge.md, "A yes that still stands").
+   */
+  standing?: string;
 };
 
 /** A release file the gateway streams. The caller owns the stream until `upload` reads it. */
@@ -101,8 +113,13 @@ export type ReleaseUpload = {
 export type ForgeApiResponse = {
   status: number;
   requestId: string | null;
-  rateLimit: { remaining: number; resetAt: string | null } | null;
+  /** `limit` is the window's size, where the host says it. */
+  rateLimit: { remaining: number; resetAt: string | null; limit?: number } | null;
   retryAfterSeconds: number | null;
+  /** The host says under a fifth of its calls are left (Bitbucket Cloud's `X-RateLimit-NearLimit`, sent under 20%). */
+  nearLimit?: boolean;
+  /** How long the host asks a client to wait before reading again (GitHub's `x-poll-interval`). */
+  pollIntervalSeconds?: number | null;
   /** The raw `Link` header, for the next page. */
   link: string | null;
   body: string;
@@ -121,10 +138,19 @@ export interface ForgeApi {
   readonly defaultPerPage: number;
   /** The query key that names a page's size: `per_page`, or Bitbucket's `pagelen`. */
   readonly pageParam?: string;
+  /**
+   * Query keys that place a page at a cursor, beside which the host reads no
+   * page number: GitHub's `after`, which its issue listing's next link names
+   * with a `page` it ignores (`smallerPage`).
+   */
+  readonly cursorParams?: readonly string[];
   /** Parse and check a request; throws `ForgeError("refused")` naming the rule it broke. */
   route(method: string, raw: string, bodyBytes?: number): ApiRoute;
-  /** The next page's relative path from a `Link` header, only where `route` would take it. */
-  nextPath(link: string | null): string | null;
+  /**
+   * The next page's relative path from a `Link` header, only where `route`
+   * would take it. `from` is the path whose answer carried the header.
+   */
+  nextPath(link: string | null, from?: string): string | null;
   call(
     method: ApiReadMethod | ApiWriteMethod,
     path: string,
@@ -138,6 +164,8 @@ export interface ForgeApi {
   releaseUpload?(rawPath: string, filename: string): ApiRoute;
   /** Stream a release file to the route `releaseUpload` returned. */
   upload?(route: ApiRoute, file: ReleaseUpload): Promise<ForgeApiResponse>;
+  /** What the sign-in has left on this host, which the gateway asks before each call (`HostCalls`); set by the home's wiring. */
+  calls?: HostCallShare;
 }
 
 export type ApiRoute = {
@@ -156,7 +184,11 @@ export type ApiRoute = {
 const READS = new Set(["GET", "HEAD"]);
 const WRITES = new Set(["POST", "PATCH", "PUT", "DELETE"]);
 
-const RERUN = /^actions\/(?:runs\/\d+\/rerun(?:-failed-jobs)?|jobs\/\d+\/rerun)$/;
+/** A repository's path as the served words write it. */
+const REPOSITORY_PATH = "/repos/{owner}/{repo}";
+
+/** A workflow run or job run again, by its path under the project. */
+export const GITHUB_RERUN = /^actions\/(?:runs\/\d+\/rerun(?:-failed-jobs)?|jobs\/\d+\/rerun)$/;
 
 const SCOPE =
   "A read reaches whatever the sign-in may read through the REST API; a write to this task's own project goes at once, and any other waits on the captain's click.";
@@ -326,28 +358,42 @@ function listIn(
   return { items, withItems: (kept) => ({ ...answer, [key]: kept }) };
 }
 
-/** The same read at a smaller page that fits the cap, or why no smaller page would. */
-export type SmallerPage = { path: string; perPage: number } | { refused: string };
+/**
+ * The same read at a smaller page that fits the cap, or why no smaller page
+ * would. `skip` is how many items at the front of that page come before the
+ * asked place, for the reader to leave out (`fromPlace`).
+ */
+export type SmallerPage = { path: string; perPage: number; skip: number } | { refused: string };
 
 /**
- * The read `path` again at the largest `per_page` whose items fit the JSON
- * cap, at the same place in the list: the new size divides the items before
- * the asked page, and `page` moves to the same first item, so the host's own
- * next page continues from it. The answer's items are the answer when it is
- * a list, or the one list it holds (a run listing's `workflow_runs`, a
- * search's `items`, Bitbucket's `values`); their sizes in the held answer say
- * how many fit. A path with no page size asked for the host's
- * `defaultPerPage`; `pageParam` is the host's name for that size. `max` is
- * the bound the page must fit, the JSON cap unless a reader's answer has a
- * tighter one, measured in `answer.bytes`'s own unit.
+ * The read `path` again at the largest page size whose items fit the JSON
+ * cap, from the same place in the list. A page placed by its number reads
+ * the host's page at that size holding the asked place, and `skip` counts
+ * the items on it before that place, so the reader serves from the same
+ * item and the host's own next page follows on at the new size. A size that
+ * divided the items before the asked page would need no skip, but an offset
+ * such as 47 has no divisor near the fit, so the pages after it would fall
+ * to one item each (INF-16134). A page placed by a cursor in
+ * `paging.cursorParams` starts at that cursor whatever its page number, so
+ * only its size changes.
+ *
+ * `answer` holds what the read would serve: the page `path` names without
+ * its first `skip` items. Its items are the answer when it is a list, or the
+ * one list it holds (a run listing's `workflow_runs`, a search's `items`,
+ * Bitbucket's `values`); their sizes in the held answer say how many fit. A
+ * path with no page size asked for the host's `defaultPerPage`; `pageParam`
+ * is the host's name for that size. `max` is the bound the page must fit,
+ * the JSON cap unless a reader's answer has a tighter one, measured in
+ * `answer.bytes`'s own unit.
  */
 export function smallerPage(
   path: string,
   answer: OversizedAnswer,
-  defaultPerPage: number,
-  pageParam = "per_page",
+  paging: Pick<ForgeApi, "defaultPerPage" | "pageParam" | "cursorParams">,
   max = API_RESPONSE_MAX_BYTES,
+  skip = 0,
 ): SmallerPage {
+  const { defaultPerPage, pageParam = "per_page", cursorParams = [] } = paging;
   const limit = `${Math.floor(max / 1024)} KiB`;
   const [pathPart = "", query = ""] = path.split(/\?(.*)/s, 2);
   const params = new URLSearchParams(query);
@@ -378,9 +424,9 @@ export function smallerPage(
     return { refused: "It is one object, not a list, so a smaller page would not shrink it." };
   }
   const { items } = list;
-  if (items.length > perPage) {
+  if (items.length + skip > perPage) {
     return {
-      refused: `It holds ${items.length} items where a page holds ${perPage}, so ${pageParam} does not page it.`,
+      refused: `It holds ${items.length + skip} items where a page holds ${perPage}, so ${pageParam} does not page it.`,
     };
   }
   let fit = 0;
@@ -394,13 +440,60 @@ export function smallerPage(
       refused: `Its first item alone passes ${limit}, so even a page of one would not fit.`,
     };
   }
-  const before = (page - 1) * perPage;
-  let size = fit;
-  while (before % size !== 0) size -= 1;
-  const nextPage = before / size + 1;
-  params.set(pageParam, String(size));
+  params.set(pageParam, String(fit));
+  if (cursorParams.some((key) => params.has(key))) {
+    return { path: `${pathPart}?${params.toString()}`, perPage: fit, skip: 0 };
+  }
+  const before = (page - 1) * perPage + skip;
+  const nextPage = Math.floor(before / fit) + 1;
   if (askedPage !== null || nextPage > 1) params.set("page", String(nextPage));
-  return { path: `${pathPart}?${params.toString()}`, perPage: size };
+  return {
+    path: `${pathPart}?${params.toString()}`,
+    perPage: fit,
+    skip: before - (nextPage - 1) * fit,
+  };
+}
+
+/** `text`'s one list without its first `skip` items, and its compact form whole; null when it holds no one list. */
+function withoutFirst(text: string, skip: number): { from: string; whole: string } | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  const list = listIn(parsed);
+  if (!list) return null;
+  return {
+    from: JSON.stringify(list.withItems(list.items.slice(skip))),
+    whole: JSON.stringify(parsed),
+  };
+}
+
+/**
+ * A successful answer without the first `skip` items of its one list: a
+ * smaller page served from the asked place (`smallerPage`). A refusal, or an
+ * answer that holds no one list, stays as the host sent it.
+ */
+export function fromPlace(response: ForgeApiResponse, skip: number): ForgeApiResponse {
+  if (skip === 0 || response.status >= 300) return response;
+  const kept = withoutFirst(response.body, skip);
+  return kept ? { ...response, body: kept.from } : response;
+}
+
+/**
+ * An answer past the cap without the first `skip` items of its list
+ * (`fromPlace`), for `smallerPage` to measure from the asked place. Its bytes
+ * shrink with its compact form, so the held answer's own scale stays.
+ */
+export function heldFrom(answer: OversizedAnswer, skip: number): OversizedAnswer {
+  if (skip === 0 || answer.whole === null) return answer;
+  const kept = withoutFirst(answer.whole, skip);
+  if (!kept) return answer;
+  const bytes = Math.ceil(
+    (answer.bytes * Buffer.byteLength(kept.from)) / Buffer.byteLength(kept.whole),
+  );
+  return new OversizedAnswer(bytes, kept.from, answer.answer && fromPlace(answer.answer, skip));
 }
 
 /** A request past the checks every host's policy shares, for that policy to place. */
@@ -421,12 +514,13 @@ export type ApiShape = {
  * GitLab's paths: a segment may carry `%2F`, as its project and group ids
  * and file paths do, each piece it decodes to is held to the same rules as
  * a segment, and no segment may be empty, a trailing one included.
+ * `example` is a path the host's API takes, which the refusal of a URL names.
  */
 export function apiShapeOf(
   method: string,
-  raw: string,
+  given: string,
   bodyBytes: number,
-  rules: { encodedSlash: boolean; scope: string; pageParam?: string },
+  rules: { encodedSlash: boolean; scope: string; example: string; pageParam?: string },
 ): ApiShape {
   const pageParam = rules.pageParam ?? "per_page";
   const verb = method.toUpperCase();
@@ -434,9 +528,16 @@ export function apiShapeOf(
   if (!write && !READS.has(verb)) refuse(`${method} is not a method the gateway sends.`);
   if (bodyBytes > API_REQUEST_MAX_BYTES) refuse("The request body exceeds 256 KiB.");
   if (!write && bodyBytes > 0) refuse("A read carries no body.");
-  if (typeof raw !== "string" || !raw.startsWith("/")) {
-    refuse(`Give a relative path, never a URL or host. ${rules.scope}`);
+  if (typeof given !== "string" || given === "" || /^[a-z][a-z\d+.-]*:/i.test(given)) {
+    refuse(
+      `Give the path after the API's address, such as ${rules.example}, never a URL or host. ${rules.scope}`,
+    );
   }
+  // A path is read from the API's address, so it names the same place with or
+  // without its leading slash. Each host's policy rebuilds the path it sends
+  // from the segments after that slash, and a client sends its API base
+  // followed by that path, so the request stays on the API's host.
+  const raw = sentForgePath(given);
   // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are what this refuses
   if (/[\u0000- \u007f\\#]/.test(raw))
     refuse("The path holds a space, control character, backslash or fragment.");
@@ -480,6 +581,50 @@ export function apiShapeOf(
   return { method: verb as ApiRoute["method"], write, segments, query: params.toString() };
 }
 
+/** A path refused because its project's name is still a placeholder, so no host could take it. */
+export class PlaceholderPathError extends ForgeError {
+  constructor(message: string) {
+    super("refused", message);
+    this.name = "PlaceholderPathError";
+  }
+}
+
+/** A segment left as a placeholder; Bitbucket's `{uuid}` ids are never one, since they hold hyphens. */
+const PLACEHOLDER = /^\{[a-z_]+\}$/i;
+
+/**
+ * Whether a path names its project by the placeholders its host's served
+ * words write (`template`, such as `/repos/{owner}/{repo}`), which then
+ * stand for the task's own project. Crewmates copy paths from those words
+ * and from a project's documents and send them unfilled; read as another
+ * project, each one asked the captain to allow a write no host could take.
+ * A path that fills only part of the name, or has no project to stand for,
+ * is refused wherever it is routed.
+ */
+export function standsForOwnProject(
+  /** The path's raw segments that name its project, in the template's order. */
+  named: readonly string[],
+  template: string,
+  hasProject: boolean,
+): boolean {
+  const names = named.map((segment) => decodeURIComponent(segment));
+  // GitLab names a project by its whole path in one segment, so each part of a name is read apart.
+  const left = names.flatMap((name) => name.split("/")).filter((part) => PLACEHOLDER.test(part));
+  if (left.length === 0) return false;
+  const placeholders = template.match(/\{[^}]+\}/g) ?? [];
+  const whole = placeholders.every((part, at) => names[at]?.toLowerCase() === part.toLowerCase());
+  if (whole && hasProject) return true;
+  const passes = hasProject
+    ? // i18n-exempt: served to the crewmate in the gateway's answer
+      `Write the project's real name, or ${template} whole for this task's own project.`
+    : // i18n-exempt: served to the crewmate in the gateway's answer
+      "This call has no project of its own for it to stand for, so write the project's real name.";
+  throw new PlaceholderPathError(
+    // i18n-exempt: served to the crewmate in the gateway's answer
+    `The path leaves the placeholder ${left.join(" and ")} where a project's name goes. ${passes}`,
+  );
+}
+
 /**
  * The next page's relative path from a `Link` header, only when it stays on
  * the API origin - under the API's own path, such as `/api/v3` on a GitHub
@@ -520,19 +665,23 @@ export function parseApiRequest(
   } = apiShapeOf(method, raw, bodyBytes, {
     encodedSlash: false,
     scope: SCOPE,
+    example: "/repos/owner/repo/pulls/12",
   });
   const lead = segments[0]?.toLowerCase();
   if (lead === "graphql") refuse("GraphQL is not available: the gateway sends REST calls only.");
   const inRepos = lead === "repos";
   if (inRepos && (segments[1] === undefined || segments[2] === undefined)) {
-    refuse("A repository path is /repos/{owner}/{repo}/....");
+    refuse(`A repository path is ${REPOSITORY_PATH}/....`);
   }
   const [, owner = "", name = "", ...restSegments] = segments;
+  const placeholder =
+    inRepos && standsForOwnProject([owner, name], REPOSITORY_PATH, project !== null);
   const isProject =
-    inRepos &&
-    project !== null &&
-    owner.toLowerCase() === project.owner.toLowerCase() &&
-    name.toLowerCase() === project.name.toLowerCase();
+    placeholder ||
+    (inRepos &&
+      project !== null &&
+      owner.toLowerCase() === project.owner.toLowerCase() &&
+      name.toLowerCase() === project.name.toLowerCase());
   const rest = inRepos ? restSegments.join("/") : "";
   // Decode only to recognize a rerun for its check reading; project operations
   // are not filtered by endpoint names. Scope and transport checks are above.
@@ -546,15 +695,34 @@ export function parseApiRequest(
     write,
     path: `${base}${query ? `?${query}` : ""}`,
     rest,
-    rerun: isProject && write && verb === "POST" && RERUN.test(decoded.join("/")),
+    rerun: isProject && write && verb === "POST" && GITHUB_RERUN.test(decoded.join("/")),
     own: isProject,
   };
 }
 
+/**
+ * GitHub's next page, spelled on the project's own path when it continues a
+ * read of the project's own listing. GitHub names that page by the
+ * repository's number (`/repositories/{id}/...`), which `parseApiRequest`
+ * never routes as the project's own, so an unsafe data reader, which reads
+ * only its own project, would be refused the page it was handed. The link
+ * answers a read of the project's own path, so its number is the project's;
+ * it maps only when it names the same listing (`rest`), and every other
+ * link is handed back as GitHub gave it.
+ */
 export function nextPagePath(
   link: string | null,
   apiBase: string,
   project: ApiProject | null,
+  from?: string,
 ): string | null {
-  return nextPageOf(link, apiBase, (method, raw) => parseApiRequest(method, raw, project));
+  const next = nextPageOf(link, apiBase, (method, raw) => parseApiRequest(method, raw, project));
+  if (next === null || project === null || from === undefined) return next;
+  const byNumber = /^\/repositories\/\d+\/([^?]+)(\?.*)?$/.exec(next);
+  if (!byNumber) return next;
+  const [, rest = "", query = ""] = byNumber;
+  const asked = parseApiRequest("GET", from, project);
+  if (!asked.own || asked.rest !== rest) return next;
+  const own = `/repos/${encodeURIComponent(project.owner)}/${encodeURIComponent(project.name)}`;
+  return parseApiRequest("GET", `${own}/${rest}${query}`, project).path;
 }

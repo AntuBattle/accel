@@ -1,11 +1,13 @@
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import type { ChangeRecord } from "@shared/change";
+import { contributorDisclosureLine } from "@shared/contributorDisclosure";
 import { sameRequestLink } from "@shared/forge";
-import { changeRequestKind } from "@shared/forgeKinds";
+import type { HeldAccount } from "@shared/forgeAccounts";
+import { type ChangeRequestKind, changeRequestKind } from "@shared/forgeKinds";
 import { notSignedInText } from "@shared/forges";
 import { acceptedValidation } from "@shared/liveValidation";
-import { MERGE_REVIEW_CAP, type MergeReview } from "@shared/mergeReview";
+import { MERGE_REVIEW_CAP, type MergeReview, type PullAuthor } from "@shared/mergeReview";
 import type { PullReview } from "@shared/pullReview";
 import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repos";
 import type { CheckedOut, Unpushed } from "@shared/workCopies";
@@ -15,29 +17,57 @@ import {
   taskWorkBranch,
   type WorkingBranchProject,
 } from "@shared/workingBranch";
+import { seatTool } from "../axi/appToolWords";
 import type { Batches } from "../batches/batches";
 import { fixBase } from "../batches/combine";
 import { declarationOf, heldVersions } from "../batches/line";
 import {
   type Forge,
+  ForgeBranchMissing,
   type ForgeChange,
   ForgeError,
   type ForgePull,
   type ForgeRepo,
+  forkStoryForge,
   isForkReview,
 } from "../forge";
 import type { StepRunner } from "../freeze/passSteps";
+import { currentChange, openedByTask, storyNumberOf } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
-import { checkoutOf, git } from "../workspace/git";
+import { checkoutOf, git, REMOTE_TIMEOUT_MS } from "../workspace/git";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { WorkspaceService } from "../workspace/workspaceService";
 import type { ChangePresentations } from "./changePresentations";
-import type { LineageFacts, LineageQuestion } from "./mergeAuthorization";
+import { carriedReview, type LineageFacts, type LineageQuestion } from "./mergeAuthorization";
 import { publicationRepo, requestAtRepo, savedRequestAtRepo } from "./publicationRepo";
 import { reviewCoversHead, sameFilesOf } from "./reviewCarry";
+import type { TheirStories } from "./theirStory";
 import type { TypedWake } from "./wakes";
 import { mergesInOwnBatch } from "./workShape";
+
+/**
+ * Where the project's folder keeps the host's head of a contributor
+ * review's pull request, followed by its number (`reviewHeadHome`): outside
+ * `refs/heads`, so no branch listing or push shows it, and one per pull
+ * request, which the next fetch of it moves.
+ */
+const REQUEST_HEAD_REF = "refs/infinitary/request-head/";
+
+/**
+ * The ref each kind of host keeps in the project's own repository at a
+ * numbered change's newest version, which git fetches from there whichever
+ * repository the change comes from, a contributor's fork included; null
+ * where the host keeps none git can fetch. Only `reviewHeadHome` reads it,
+ * so it is this file's record keyed by kind (docs/forge.md, "What each kind
+ * of host owns").
+ */
+const REQUEST_HEAD_REFS: Readonly<Record<ChangeRequestKind, ((number: number) => string) | null>> =
+  {
+    github: (number) => `refs/pull/${number}/head`,
+    gitlab: (number) => `refs/merge-requests/${number}/head`,
+    bitbucket: null,
+  };
 
 /**
  * What every owner of a task's change shares (`./changeDelivery.ts`): the
@@ -52,6 +82,11 @@ export type ChangeDeliveryOptions = {
    * recorder (docs/freeze-recorder.md, "Work outside the pass"); absent, they only run.
    */
   step?: StepRunner;
+  /**
+   * Holds the board's push and the presentation refresh until the function it
+   * returns is called (`startHomeWorkPresentation`), for writes spread over turns.
+   */
+  holdUpdates?: () => () => void;
   prepareContribution?: (taskId: string) => Promise<string | undefined>;
   tasks: TaskService;
   repos: RepoRegistry;
@@ -60,7 +95,8 @@ export type ChangeDeliveryOptions = {
    * branch up to date first when it may be stale (`taskChangeReader`);
    * absent in tests, which read as last fetched.
    */
-  workspace?: Pick<WorkspaceService, "reviewChangeReading">;
+  workspace?: Pick<WorkspaceService, "reviewChangeReading"> &
+    Partial<Pick<WorkspaceService, "taskReviewBase">>;
   presentations?: ChangePresentations;
   /**
    * The line and open batch of projects whose approved changes combine in
@@ -74,6 +110,17 @@ export type ChangeDeliveryOptions = {
    * Read late, since the kept approval is built after the owners that use it.
    */
   guidanceChangedWork?: (taskId: string) => void;
+  /**
+   * Whether the decision model's merge question is on now, which decides who
+   * takes a new merge card after a repair changed the approved work
+   * (`changedWorkDecider`). Read late, since the crew is built after the owners
+   * that use it; absent, it reads as off.
+   */
+  mergeQuestionOn?: () => boolean;
+  /** The app's sign-ins on a host, which decide whether a pull request is someone else's (`pullIsTheirs`). */
+  forgeAccounts?: (host: string) => readonly HeldAccount[];
+  /** Keeps the story someone else's description holds; absent, none is read. */
+  theirStories?: Pick<TheirStories, "keep">;
   /** The forge for a task's repository (`createForgeResolver` in `src/core/forge/`). */
   forgeFor: (repo: ForgeRepo | undefined, fallbackDir?: string) => Forge;
   now?: () => number;
@@ -151,6 +198,8 @@ export type CheckedChange = {
   project?: string;
   /** The review the pull request read with these checks carried, when it carried one. */
   review?: PullReview;
+  /** The pull request read with these checks was open and conflicting at their version (#544). */
+  conflict?: true;
 };
 
 /** The managed project a located change is in, as `CheckedChange.project` names it. */
@@ -198,6 +247,31 @@ export class ChangeContext {
     return this.options.batches?.();
   }
 
+  /** A reviewed pull request at the version its kept approval covers now (`carriedReview`). */
+  carriedReview(taskId: string, review: MergeReview): MergeReview {
+    return carriedReview(this.options.tasks.get(taskId)?.delivery, review);
+  }
+
+  /**
+   * The forge a contributor review's story is read, published and merged
+   * through (`forkStoryForge`), held to the version `carriedReview` names. A
+   * story it republishes keeps the project's disclosure line (docs/forge.md,
+   * "Disclosing AI assistance").
+   */
+  contributorForge(
+    taskId: string,
+    forge: Forge,
+    review: MergeReview,
+    repo: RepoView | undefined,
+  ): Forge {
+    return forkStoryForge(
+      forge,
+      this.carriedReview(taskId, review),
+      taskId,
+      contributorDisclosureLine(repo),
+    );
+  }
+
   /**
    * A batched change's pushed branch as a change with no number, since it
    * takes no pull request of its own; null while nothing is pushed. Its
@@ -220,8 +294,7 @@ export class ChangeContext {
       const url = kept ?? (await forge.branchPage?.(branch, into).catch(() => null)) ?? null;
       return { branch, headSha, url };
     } catch (caught) {
-      // The host's refusal is its answer for a branch that is not there yet.
-      if (caught instanceof ForgeError && caught.failure === "refused") return null;
+      if (caught instanceof ForgeBranchMissing) return null;
       throw caught;
     }
   }
@@ -266,7 +339,8 @@ export class ChangeContext {
     on: "current" | "own" | "new-request" | { repoId?: string } = "current",
   ): { said: string; stop?: "identity" } | Located {
     const record = this.options.tasks.get(taskId.trim());
-    if (!record) return { said: `Unknown task "${taskId}". Use a task id from crew_status.` };
+    if (!record)
+      return { said: `Unknown task "${taskId}". Use a task id from ${seatTool("crew_status")}.` };
     if (!record.branch) {
       return {
         said: `Task ${record.id} has no branch yet (still queued); there is no PR to check.`,
@@ -332,7 +406,7 @@ export class ChangeContext {
       publication && feature?.part === "piece"
         ? { ...publication, workingBranch: feature.branch }
         : publication;
-    const ownHandle = this.options.tasks.changeFor(record.id)?.handle;
+    const ownHandle = this.options.tasks.changeHandleFor(record.id);
     const ownNumber = record.delivery?.checkTarget ? ownHandle?.number : record.delivery?.prNumber;
     const ownURL = record.delivery?.checkTarget ? ownHandle?.url : record.delivery?.prUrl;
     if (
@@ -401,22 +475,66 @@ export class ChangeContext {
    * review that named it. The review is kept either way.
    */
   select(record: TaskRecord, review: MergeReview, readURL?: string | null): void {
+    // The slot keeps only the newest MERGE_REVIEW_CAP reviews, so a pull
+    // request the task opened stays opened on each later review of it.
+    const named =
+      review.opened || !openedByTask(record, review.number, review.repoId ?? record.repoId)
+        ? review
+        : { ...review, opened: true as const };
     const kept = [
-      review,
+      named,
       ...(record.delivery?.mergeReviews ?? []).filter((item) => item.id !== review.id),
     ].slice(0, MERGE_REVIEW_CAP);
     const own = review.branch === record.branch && !isForkReview(review);
     this.options.tasks.delivery.recordPermissionRecords(record.id, {
       mergeReviews: kept,
-      ...(own ? {} : { checkTarget: review }),
+      ...(own ? {} : { checkTarget: named }),
     });
     if (own) this.options.tasks.delivery.selectOwnChange(record.id, { ...review, url: readURL });
+  }
+
+  /**
+   * The request the task names for `branch` (#354): the current change's where it is on that
+   * branch, else the one the branch's story went to, else the task's own saved one. A host may
+   * keep others open from the same branch, so a lookup for the task's change passes this.
+   */
+  namedRequest(record: TaskRecord, branch: string): { number: number } | undefined {
+    const current = currentChange(record.delivery, record.branch);
+    const target = record.delivery?.checkTarget;
+    const ledger = this.options.tasks.delivery.changePresentation(record.id, branch);
+    const number =
+      (current.branch === branch && !(target && isForkReview(target))
+        ? current.number
+        : undefined) ??
+      (ledger && storyNumberOf(ledger)) ??
+      (branch === record.branch
+        ? this.options.tasks.changeHandleFor(record.id)?.number
+        : undefined);
+    return number === undefined ? undefined : { number };
+  }
+
+  /**
+   * The open request of the task's change on `branch`: the one it names, else whichever is open
+   * there, as after the named one was closed and another took its place. Null once the named one
+   * merged and only a request onto another base is open: that is another change (#354), so its
+   * reader goes on to the merge.
+   */
+  async openRequest(forge: Forge, record: TaskRecord, branch: string): Promise<ForgeChange | null> {
+    const named = this.namedRequest(record, branch);
+    const open = await forge.changeFor(branch, named);
+    if (!open || !named || open.number === named.number) return open;
+    const target = record.delivery?.checkTarget;
+    const base = target?.number === named.number ? target.base : record.delivery?.prBase;
+    if (base === undefined || open.base === undefined || base === open.base || !forge.pull)
+      return open;
+    const pull = await forge.pull(named.number);
+    return pull.merged && pull.base !== open.base ? null : open;
   }
 
   /** Saved own requests may be read only in the destination held with that request. */
   savedOwnNumber(located: Located): number | undefined {
     const { record, repo } = located;
-    const handle = this.options.tasks.changeFor(record.id)?.handle;
+    const handle = this.options.tasks.changeHandleFor(record.id);
     const number = record.delivery?.checkTarget ? handle?.number : record.delivery?.prNumber;
     const url = record.delivery?.checkTarget ? handle?.url : record.delivery?.prUrl;
     return number !== undefined &&
@@ -436,6 +554,36 @@ export class ChangeContext {
   /** A placed task's branch, brought here before this Mac's git reads it. */
   async branchHome(record: { id: string; deviceId?: string | null }): Promise<void> {
     if (record.deviceId) await this.options.bringBranchHome?.(record.id);
+  }
+
+  /**
+   * A selected contributor review's version `head`, fetched into the
+   * project's folder `dir` from the host's own ref of its pull request's
+   * head when it is no commit there: the crew's update on the contributor's
+   * branch lives in their repository and, for a task on a computer that
+   * runs work, in that computer's working copy, so neither the task's branch
+   * nor `branchHome` brings it here (docs/forge.md, "A requested merge").
+   * Answers that host ref when its fetch failed, else undefined.
+   */
+  async reviewHeadHome(record: TaskRecord, dir: string, head: string): Promise<string | undefined> {
+    const review = record.delivery?.checkTarget;
+    if (!review || !isForkReview(review)) return undefined;
+    const ref = REQUEST_HEAD_REFS[review.kind]?.(review.number);
+    const id = head.trim();
+    if (!ref || !id) return undefined;
+    const here = await git(dir, ["cat-file", "-e", `${id}^{commit}`]).then(
+      () => true,
+      () => false,
+    );
+    if (here) return undefined;
+    return git(
+      dir,
+      ["fetch", "--quiet", "--no-tags", "origin", `+${ref}:${REQUEST_HEAD_REF}${review.number}`],
+      { env: { GIT_TERMINAL_PROMPT: "0" }, timeoutMs: REMOTE_TIMEOUT_MS },
+    ).then(
+      () => undefined,
+      () => ref,
+    );
   }
 
   /** The project's folder, where this Mac's git reads a task's branch. */
@@ -534,6 +682,25 @@ export class ChangeContext {
   }
 
   /**
+   * Where `commit` leaves the branch `into`, read from that branch's tip where
+   * the project lives now: `commit` itself when the branch holds it, undefined
+   * when they share no history. Throws when that cannot be read.
+   */
+  async forkPoint(
+    dir: string,
+    task: TaskRecord | undefined,
+    forge: Forge,
+    into: string,
+    commit: string,
+  ): Promise<string | undefined> {
+    return this.defaultRangeBase(dir, task, forge, commit, into).catch((caught: unknown) => {
+      // `git merge-base` ends with 1 for a commit that shares no history with the branch.
+      if ((caught as { code?: unknown }).code === 1) return undefined;
+      throw caught;
+    });
+  }
+
+  /**
    * Where a change's commit range starts: its merge base with the branch it
    * goes onto - the branch it names (`onto`), else the task's own, else the
    * project's working branch, else the host default. Read the name and tip
@@ -616,7 +783,19 @@ export class ChangeContext {
     const cached = await trackedTip(tracked);
     await assertOrigin();
     if (cached !== tip) {
-      await readOrigin(["fetch", "--quiet", "--no-tags", remote, `+refs/heads/${name}:${tracked}`]);
+      // Linked worktrees share `refs/remotes/origin/*`, and git refuses to move a
+      // ref that another fetch (a crewmate's own, or the app's) moved during this
+      // download. That other fetch having already brought the ref to the tip
+      // origin advertised is all this refresh needed.
+      await readOrigin([
+        "fetch",
+        "--quiet",
+        "--no-tags",
+        remote,
+        `+refs/heads/${name}:${tracked}`,
+      ]).catch(async (caught: unknown) => {
+        if ((await trackedTip(tracked)) !== tip) throw caught;
+      });
       await assertOrigin();
       if ((await trackedTip(tracked)) !== tip)
         throw new Error(
@@ -645,9 +824,15 @@ export function reviewOf(
     title?: string;
     headRepo?: string;
     headRepoId?: number;
+    author?: PullAuthor;
   },
   at: number,
-  more: Partial<Pick<MergeReview, "repoId" | "absentChecks" | "skips" | "batch">> = {},
+  more: Partial<
+    Pick<
+      MergeReview,
+      "repoId" | "absentChecks" | "skips" | "batch" | "opened" | "authorRecord" | "authorStory"
+    >
+  > = {},
 ): MergeReview {
   const { repoId, ...added } = more;
   return {
@@ -663,6 +848,7 @@ export function reviewOf(
     ...(pull.headRepoId !== undefined ? { headRepoId: pull.headRepoId } : {}),
     base: pull.base,
     branch: pull.branch,
+    ...(pull.author ? { author: pull.author } : {}),
     method: "squash",
     title: pull.title ?? "",
     ...added,

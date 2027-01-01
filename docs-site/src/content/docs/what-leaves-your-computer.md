@@ -33,11 +33,18 @@ Nothing else from your project goes with them.
 Turn **Image generation** off in Settings → **Intelligence** and nothing goes.
 See [Image generation](/subscriptions-and-quota/#image-generation).
 
+## Videos your crew makes
+
+When a crewmate makes a video, its prompt and the starting picture it names, if any, leave to xAI through your Grok subscription, and the video comes back.
+Nothing else from your project goes with them.
+Turn **Video generation** off in Settings → **Intelligence** and nothing goes.
+See [Video generation](/subscriptions-and-quota/#video-generation).
+
 ## Your projects go where they live
 
 A crewmate works in a working copy of your project on your computer.
 When a task is offered as a pull request, its branch is pushed to where your project lives, such as GitHub, GitLab or Bitbucket, and the pull request is opened there.
-A project kept on this computer only stays on this computer.
+A project kept only on the computer where your first mate lives stays there.
 
 When a crewmate prepares a working copy or does its task, it may fetch what your project needs, the way you would by hand.
 
@@ -46,6 +53,9 @@ When a crewmate prepares a working copy or does its task, it may fetch what your
 The computers and phones you add talk to the computer where your first mate lives.
 Settings → **Devices** says how they find it.
 **Over the internet** reads "Never. Infinitary does not open this computer to the internet."
+
+When you turn on notifications in a browser you paired, your computer sends each new card's title and first words to that browser's own push service, run by Google, Mozilla, Microsoft or Apple.
+They are end-to-end encrypted, so only that browser can read them: the service can tell one arrived, but never what it says.
 
 A sign-in you type for another computer goes to that computer once.
 The computer where your first mate lives keeps no copy.
@@ -59,7 +69,7 @@ See [Integrations](/integrations/).
 
 ## Decision models you turn on
 
-Settings → **Intelligence** → **Models** → **Decisions** can let a model you turn on yourself answer Infinitary's decision questions, such as Jev from TypeSafe or Gemini Decision 1 from Google.
+Settings → **Intelligence** → **Decisions** can let a model you turn on yourself answer Infinitary's decision questions, such as Jev from TypeSafe or Gemini Decision 1 from Google.
 Each is off until you paste your own key and accept its approval screen.
 A question can include task details, your replies, nearby conversation and code.
 It goes from your computer to the maker's service with your key: Jev to TypeSafe, and Gemini Decision 1 to Google's Gemini API at `generativelanguage.googleapis.com`.
@@ -74,7 +84,8 @@ Turn it off, or remove it, in the same place.
 
 If your Claude Code settings file or your shell sets up usage reporting for your company, as Claude Code's guide describes, Infinitary sends the usage of all work done here to the same place.
 Claude's work goes as the records Claude Code itself would send there.
-Every other model's work goes under the same names, with its model, provider, tokens, estimated cost, whether your first mate or a crewmate did it, the kind of work and your Claude Code sign-in's email, never your words, task titles or project names.
+Every other model's work goes under the same names, with its model, provider, reasoning level, tokens, estimated cost, whether your first mate or a crewmate did it, the kind of work, the `session.id` and `prompt.id` that group a turn's requests and your Claude Code sign-in's email, never your words, task titles or project names.
+A custom API's model goes under the **Provider name** in its **Name and price**, or else `anthropic` or `openai`, from the API protocol it speaks.
 Settings → **Usage** names where it goes.
 If that place keeps turning your crew's usage away, or cannot be reached, that line says so instead.
 A setup your company's administrator manages for the whole computer reaches Claude Code directly, as it always did, and Infinitary sends every other model's work there too, the same way.
@@ -92,7 +103,8 @@ Settings → **General** names that place under **Set by your organization**, an
 
 A reporting connection you add in Settings → **Intelligence** sends your crew's usage to the monitoring or tracing tool you name, such as Grafana, Datadog or Langfuse, once you save it.
 It sends the same records: timing, models, tokens and estimated cost, whether your first mate or a crewmate did the work and the kind of work, never task titles or project names.
-Each record also carries your Claude Code sign-in email, when this computer has one, so the tool can count your work per person.
+When **Which tool reads it** is **A tool that reads Claude Code’s own reports**, each request also carries its reasoning level and the `session.id` and `prompt.id` that group a turn's requests.
+Each record also carries your Claude Code sign-in email, when the computer where your first mate lives has one, so the tool can count your work per person.
 Your words go too only if you turn on **Send prompts and replies too**: the prompts your crew gets, its replies and what it gives its tools, with keys and passwords Infinitary recognizes hidden first.
 A company's reporting setup never gets your words.
 It sends every ten minutes, and once more when you quit.
@@ -105,8 +117,8 @@ On a computer your organization manages, its administrator can turn this off: th
 
 On a computer your organization manages, its administrator can serve the policy from an address of their own.
 Infinitary then asks that address for the policy when it starts and again as often as the administrator set, every hour unless they chose otherwise.
-The request carries the app's version and nothing about you, this computer or your work.
-Infinitary applies only a policy signed with a key the administrator set on this computer, and keeps the last one it applied so it still holds while the address cannot be reached.
+The request carries the app's version and nothing about you, the computer or your work.
+Infinitary applies only a policy signed with a key the administrator set on that computer, and keeps the last one it applied so it still holds while the address cannot be reached.
 Settings → **General** names the address under **Set by your organization**, with when it last answered.
 Administrators set it up as [Manage Infinitary in your organization](/manage-in-your-organization/#serve-the-policy-from-your-own-address) describes.
 
@@ -120,15 +132,45 @@ It downloads a new version only when you choose to update.
 You can also press **Check for updates** yourself.
 See [Update and remove Infinitary](/update-and-remove/).
 
+## Shared panels and runbooks
+
+Infinitary reads the public list of panels and runbooks people share, one file on GitHub, once a day, and again when you open **Community** in Settings or ask to add one.
+The request names the version of the list it already has, so an unchanged list is not sent again.
+It carries no account, no ID and no count, and nothing about you, your work or what you search for.
+GitHub sees the internet address it comes from, as any website does.
+When you open one in the list or ask to add it, its files come from its author's public repository on GitHub.
+
 ## Dictation
 
 Dictation turns your voice into words on your computer.
 The first time you use it, it asks before a one-time download of its speech model.
+Even when your first mate runs on another computer, the computer you speak into keeps the audio to itself.
+Each computer has its own dictation key, switch and speech model.
+
+## A card that uses your camera or microphone
+
+What a card sees or hears through a camera or microphone you allowed stays on that computer until you press something in the card.
+A press can send a little of it as part of your answer, such as a score, a movement or a moment of sound.
+It goes to your first mate or the crewmate who wrote the card, and so to the provider they think through.
+See [A card that uses your camera or microphone](/cards-and-decisions/#a-card-that-uses-your-camera-or-microphone).
+
+## Calls with your first mate
+
+A call sends your voice out as you speak.
+While a call you started is on, what you say, the title, words and choices of the card in front of you, the title, task title and task key of each of your open cards, and your first mate's spoken replies go to the live voice model you picked, with your own sign-in or key: to xAI for Grok Voice, Google for Gemini, OpenAI for GPT-Live and GPT-Realtime, Amazon for Nova Sonic, or OpenRouter, which passes them on to xAI.
+GPT-Live, which only talks, gets no list of your open cards.
+Picking a model also holds one short test call, which sends fixed words, not your voice.
+**Hear it** in the voice's settings also sends fixed words, not your voice, and only the first time for each voice and pace.
+Nothing goes until you accept that provider's approval screen in Settings → **Intelligence** → **Live voice**.
+A call from your phone or tablet sends your voice to your computer over the same connection as the rest of its work ([Your other computers and your phone](#your-other-computers-and-your-phone)), and your computer sends it on.
+Infinitary keeps the words heard and said as text on your computer, and never keeps the sound.
+On alpha builds, for a week it also keeps a note of each call's first 20 seconds, to find why a call opens cut off: how loud each tenth of a second was and when each side spoke, with how many words but never the words or the sound.
+A Gemini key stays on your computer in [Secrets](/secrets/), and Infinitary sends it only to Google, to list its live models and to open each call.
 
 ## Diagnostics, the one switch that sends to us
 
 Settings → **General** → **Sharing** has the **Diagnostics** switch.
-It is the only switch that sends anything to us; the one thing that reaches us without it is the update check's first-of-the-day and first-of-the-month note above, which **Sharing** also describes.
+It is the only switch that sends anything to us; without it, only the update check's first-of-the-day and first-of-the-month note above, which **Sharing** also describes and a report you send from your phone (below) reach us.
 It is on unless you turn it off, and nothing in the app depends on it.
 
 On your first launch, a notice under the message box says what it sends, with **Turn off** and **OK**.
@@ -164,6 +206,33 @@ Your click on **Submit feedback** publishes it, publicly, under your own GitHub 
 - Before your click, one thing goes to GitHub: a search for similar issues, whose words pass the same check.
 
 See [Get help](/get-help/#send-feedback-from-the-app).
+
+## A panel or runbook you share
+
+You start a share yourself: press **Share** on a panel or runbook you made, or ask your first mate.
+One card shows every file, the listing and the GitHub account, and your click on **Share it publicly** publishes them for anyone to read.
+
+- The files go to a public GitHub repository of yours, and a pull request lists them in Infinitary's public project.
+- Your GitHub account also gets a copy of that project, which GitHub needs for the pull request.
+- Infinitary stops a share that holds a key, a path to your home folder or a personal detail it knows, unless you say that detail is meant to be public.
+- Before your click, Infinitary only reads from GitHub: your account, your repository of that name and the listings already there.
+
+## A report you send from your phone
+
+On an iPhone, iPad or Android phone, **Report** tells Infinitary Labs that a model wrote something offensive or harmful.
+It sits in a card's top bar, and in the menu a long press on your first mate's reply opens.
+Before you press **Send report**, the sheet lists exactly what goes:
+
+- the reason you pick: offensive or hateful, sexual, violent or dangerous, or something else,
+- whether it was a card or a reply, and whether your first mate or a crewmate wrote it,
+- the kind of model that wrote it, such as Claude, or only that it was a custom connection,
+- your phone's kind and the app's version.
+
+The words themselves, your work, your names and the install ID never go.
+Your computer sends the report once, privately, under a random ID made for that report alone, whatever the **Diagnostics** switch says, since you chose to send it.
+On a computer your organization manages with Diagnostics turned off, nothing is sent, and the sheet says so.
+A sent report shows under what was sent in **What would leave this computer**.
+To tell us more, type `/feedback`.
 
 ## Secrets
 

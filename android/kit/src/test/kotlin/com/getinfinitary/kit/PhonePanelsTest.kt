@@ -95,6 +95,62 @@ class PhonePanelsTest {
         assertEquals(listOf("paused"), idle.statusSections.map { it.key })
     }
 
+    /**
+     * INF-14683 (done when: "iPhone and Android Panels tabs draw it with the project's name as owner"): a panel from a
+     * project's own folder names its project in the header, and a newer version asking for more puts a captain-toned
+     * "more" section after paused work, as the desktop's `panelStatusSections` does; an older computer sends neither field.
+     */
+    @Test fun aProjectPanelNamesItsProjectAndAsksForMore() {
+        val base = panel("deploys-1a2b3c4d", by = "Shop") as JsonObject
+        val entry = base + mapOf(
+            "project" to json(mapOf("id" to "proj-1", "name" to "Shop")),
+            "paused" to json(mapOf("api" to 1, "serves" to listOf(2), "asked" to false)),
+            "asksMore" to JsonPrimitive(true),
+        )
+        val decoded = PhonePanelList.decode(json(mapOf("extensions" to listOf(JsonObject(entry))))).single()
+        assertEquals("Shop", decoded.owner)
+        assertEquals(PhonePanel.Project("proj-1", "Shop"), decoded.project)
+        assertEquals(listOf("paused", "more"), decoded.statusSections.map { it.key })
+        assertEquals(listOf("idle", "captain"), decoded.statusSections.map { it.tone })
+        assertEquals("Shop", (decoded.statusSections[1] as PhonePanelStatus.More).project)
+        // A plugin's panel that says asksMore without a project draws no section: only a project panel can ask.
+        val plugin = PhonePanelList.decode(json(mapOf("extensions" to listOf(JsonObject(base + ("asksMore" to JsonPrimitive(true))))))).single()
+        assertTrue(plugin.statusSections.isEmpty())
+    }
+
+    /**
+     * The phone part of a panel's kept press (docs/live-prototype-security.md, "Sound"): a panel the captain has pressed in
+     * once may start sound on its later pages with no tap, as on the desktop, and the phone's own tap in a panel not
+     * pressed yet is sent to the computer as its press. The iPhone's `aPressedPanelPlaysUntappedAndAnUnpressedOneSendsItsTap`.
+     *
+     * Formal verification, exhaustive check over a bounded space. The rule, in one sentence: a page plays with no tap only
+     * for a panel of the captain's own or one added that the computer serves as pressed, never one of its cards on Home or
+     * one of the app's own panels, and a tap sends the press only for such a panel not pressed yet, on a computer that
+     * keeps presses. Every source (the captain's own, added, the app's own), with and without `pressed`, drawn as the
+     * panel or as one of its cards, on a computer that keeps presses and one that does not.
+     */
+    @Test fun aPressedPanelPlaysUntappedAndAnUnpressedOneSendsItsTap() {
+        val plays = setOf("personal pressed panel", "installed pressed panel")
+        val sends = setOf("personal unpressed panel keeps", "installed unpressed panel keeps")
+        var cases = 0
+        for (source in listOf("personal", "installed", PhoneAppPanelList.SOURCE)) for (pressed in listOf(false, true)) {
+            val entry = (panel("phone-tally") as JsonObject) + ("source" to JsonPrimitive(source)) +
+                (if (pressed) mapOf("pressed" to JsonPrimitive(true)) else emptyMap())
+            val decoded = PhonePanelList.decode(json(mapOf("extensions" to listOf(JsonObject(entry))))).single()
+            assertEquals(pressed, decoded.pressed)
+            for (card in listOf(false, true)) {
+                val drawn = "$source ${if (pressed) "pressed" else "unpressed"} ${if (card) "card" else "panel"}"
+                assertEquals(drawn, drawn in plays, decoded.playsUntapped(card))
+                for (kept in listOf(false, true)) {
+                    val asked = drawn + if (kept) " keeps" else ""
+                    assertEquals(asked, asked in sends, decoded.sendsPress(card, kept))
+                    cases += 1
+                }
+            }
+        }
+        assertEquals(24, cases)
+    }
+
     @Test fun aLibraryFileThatFailsItsPinIsRefused() {
         val good = "export const a = 1;".toByteArray()
         fun answer(pin: String) = json(mapOf("version" to "1.0.0", "files" to listOf(mapOf(

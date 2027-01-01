@@ -52,7 +52,7 @@ const MODELS=[
 const START_LEVELS={premium:["fable","astra"],high:["opus","sol"],medium:["sonnet","sol","grok"],low:["haiku","luna"]};
 const LEVELS=["premium","high","medium","low"];
 const HINT={premium:"Crew never picks this automatically; your first mate's Auto may fall back to it after high and medium.",high:"Plans, research, reproduction, and work without a verified basis",medium:"Building or fixing from a verified plan, spec, or reproduction",low:"Config, docs, cosmetic chores"};
-const EMPTY={premium:"Empty. Work that asks for premium waits until you add a model here or choose to run it lower.",high:"Empty. Hard tasks run on your models for normal tasks.",medium:"Empty. Normal tasks run on your models for hard tasks.",low:"Empty. Simple tasks run on your models for normal tasks."};
+const EMPTY={premium:"Empty. Work that asks for an on demand model waits until you add a model here or choose to run it lower.",high:"Empty. Hard tasks run on your models for normal tasks.",medium:"Empty. Normal tasks run on your models for hard tasks.",low:"Empty. Simple tasks run on your models for normal tasks."};
 const model=(id)=>MODELS.find(m=>m.id===id);
 // The provider is dropped where the label already starts with it: "Claude Opus 5.5", "Grok 4.7".
 const ModelName=({m})=><span style={{fontFamily:"var(--font-mono)",fontSize:"var(--text-sm)",whiteSpace:"nowrap"}}>
@@ -120,8 +120,8 @@ function FirstmateModelRow({accounts,chosen,onChoose}){
   const able=choices.filter(a=>a.enabled&&!a.signIn);
   const withAccount=able.length>=2;
   return <SettingRow title={withAccount?"First mate model and account":"First mate model"}
-    description={withAccount?`The model your first mate itself answers with, and the ${provider} account it answers on; crew work keeps its own preferred account. Auto tries your models for hard tasks, then normal, premium, then simple, across your subscriptions; a change applies at the next idle moment.`
-      :"The model your first mate itself answers with. Auto tries your models for hard tasks, then normal, premium, then simple, across your subscriptions; a change applies at the next idle moment."}
+    description={withAccount?`The model your first mate itself answers with, and the ${provider} account it answers on; crew work keeps its own preferred account. Auto tries your models for hard tasks, then normal, on demand, then simple, across your subscriptions; a change applies at the next idle moment.`
+      :"The model your first mate itself answers with. Auto tries your models for hard tasks, then normal, on demand, then simple, across your subscriptions; a change applies at the next idle moment."}
     control={<span style={{display:"flex",gap:8,flexShrink:0}}>
       {byName?<span><Input mono list="mock-unlisted-models" aria-label="First mate model by name" placeholder="Find a model by name" autoFocus value={name} style={{width:220,padding:"6px 10px",fontSize:"var(--text-xs)"}}
           onChange={(e)=>setName(e.target.value)}
@@ -207,7 +207,16 @@ function ModelsBoard({open,onToggle,levels,setLevels,onReset}){
           {pickingDecision?<select aria-label="Choose the model that answers decisions" style={{...select,flex:1}} value={decision??""} onChange={(e)=>{setDecision(e.target.value||null);setPickingDecision(false);}}>
             <option value="">Choose</option>{MODELS.filter(m=>placed.has(m.id)).map(m=><option key={m.id} value={m.id}>{m.label}</option>)}
           </select>:<span style={{fontFamily:"var(--font-mono)",fontSize:"var(--text-sm)",color:"var(--fg-2)",flex:1}}>{decision?model(decision).label:"auto · your cheapest slotted model"}</span>}
-          <RowMenu label="Decision model actions" size={24} items={[...(decision?[{id:"auto",label:"Use auto",onSelect:()=>setDecision(null)}]:[]),{id:"specific",label:"Use a specific model",onSelect:()=>setPickingDecision(v=>!v)}]}/>
+        </div>
+        {/* Every choice in the open, as components/core/SupportedChoices.prompt.md lays it out. */}
+        <div role="radiogroup" aria-label="Decisions" style={{display:"flex",flexDirection:"column",gap:2}}>
+          <Button variant="ghost" size="sm" role="radio" aria-checked={!decision} onClick={()=>{setDecision(null);setPickingDecision(false);}}>Auto · Your cheapest placed model answers</Button>
+          <Button variant="ghost" size="sm" role="radio" aria-checked={Boolean(decision)} onClick={()=>setPickingDecision(v=>!v)}>A specific model · Pick one of your placed models</Button>
+          <div style={{borderTop:"1px solid var(--line-1)",paddingTop:6,display:"flex",alignItems:"center",gap:10}}>
+            <span style={label}>OpenRouter</span><span style={{fontFamily:"var(--font-mono)",fontSize:"var(--text-xs)",color:"var(--fg-3)"}}>not connected</span>
+            <span style={{fontSize:"var(--text-xs)",color:"var(--fg-3)",flex:1}}>48 decision models · Needs a sign-in to OpenRouter</span>
+            <Button variant="secondary" size="sm">Connect OpenRouter</Button>
+          </div>
         </div>
       </div>
       <div><Button variant="ghost" size="sm" onClick={onReset}>Reset to starting levels</Button></div>

@@ -80,7 +80,7 @@ describe("CrewSupervisor", () => {
     };
     const waiting = supervisor.facts.crewStatus()[0];
     expect(waiting?.line).toBe("waiting 1h 16m in this computer's heavy-run line, 2 ahead");
-    expect(waiting?.times?.line).toEqual({ since: joined, computer: "this computer", ahead: 2 });
+    expect(waiting?.times?.line).toEqual({ since: joined, computer: "this computer" });
     // A later reading lags by a few seconds; the time it joined stays put.
     vi.setSystemTime(joined + 80 * 60_000 + 3_000);
     run = { ...run, ageMs: 80 * 60_000 };
@@ -190,7 +190,7 @@ describe("the task record (task-system P0)", () => {
     crewmate.emit({ type: "turn_end", taskId, usage: { input: 10, output: 2 } });
     crewmate.finishPrompt();
     await tick();
-    expect(supervisor.facts.crewStatus()[0]).toMatchObject({
+    expect(supervisor.facts.crewStatus(taskId)[0]).toMatchObject({
       taskId,
       key: "SCR-1",
       status: "idle",
@@ -207,7 +207,7 @@ describe("the task record (task-system P0)", () => {
       vi.fn(async () => crewmate),
       { tasks: rebooted },
     );
-    expect(fresh.facts.crewStatus()).toEqual([
+    expect(fresh.facts.crewStatus(taskId)).toEqual([
       expect.objectContaining({
         taskId,
         key: "SCR-1",

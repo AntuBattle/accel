@@ -1,4 +1,5 @@
 /** Shared model-free host wiring for replay and developer evaluations. */
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { CrewSupervisor } from "../../src/core/orchestrator/crewSupervisor.ts";
 import type { CrewSupervisorOptions } from "../../src/core/orchestrator/crewSupervisorOptions.ts";
@@ -13,7 +14,7 @@ import type { WorkspaceService } from "../../src/core/workspace/workspaceService
 import { REPO_ROOT } from "../moduleRunner.ts";
 
 /** The app bundle's runbooks folder, the root services.ts reads from the self-source location. */
-const BUNDLED_RUNBOOKS = join(REPO_ROOT, "resources", "runbooks");
+export const BUNDLED_RUNBOOKS = join(REPO_ROOT, "resources", "runbooks");
 
 export function isolatedWorkspace(paths: AppPaths, allowReplayMerge = false): WorkspaceService {
   return {
@@ -36,6 +37,32 @@ export function isolatedWorkspace(paths: AppPaths, allowReplayMerge = false): Wo
     ensureDefaultRepo: async () => paths.defaultWorkspaceDir,
     installDependencies: async () => ({ outcome: "skipped" as const }),
     listTaskBranches: async () => [] as { branch: string; taskId: string }[],
+    // A review of recorded work reads a version no git here holds: one fixed per branch, with
+    // nothing read from it, so a recorded review_of starts its review as the live host would.
+    branchHead: async (dir: string, branch: string) =>
+      createHash("sha1").update(`${dir}\0${branch}`).digest("hex"),
+    // A start from kept work (`branch_from`, a retried start) reads its version the same way.
+    baseAt: async (dir: string, ref: string) => ({
+      sha: createHash("sha1").update(`${dir}\0${ref}`).digest("hex"),
+      ref,
+      fetch: "none" as const,
+    }),
+    approvedBaseAt: async (_dir: string, head: string, branch: string) => ({
+      sha: head,
+      ref: branch,
+      fetch: "none" as const,
+    }),
+    // The stand-in project holds no commit, which a runbook naming `files` reads as a new project.
+    projectFileNames: async () => [],
+    taskReviewBase: async () => undefined,
+    builtOnAt: async () => undefined,
+    reviewChangedFiles: async () => null,
+    reviewChangeReading: async () => null,
+    filesTree: async () => null,
+    commitsUnder: async () => [],
+    changeLines: async () => null,
+    sinceRead: async () => null,
+    workingReviewBase: async () => "main",
   } as unknown as WorkspaceService;
 }
 

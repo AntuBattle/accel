@@ -82,15 +82,20 @@ export class SecretUsesElsewhere {
             request: found.request,
             state: found.state,
             ...exitOf(found),
+            ...(found.filesRemoved !== undefined ? { filesRemoved: found.filesRemoved } : {}),
             ...(found.reason ? { reason: found.reason } : {}),
+            ...(found.failure ? { failure: { ...found.failure } } : {}),
           }
         : null;
     switch (input.op) {
       case "check": {
         const check = owner
-          ? await owner.requests.checkElsewhere(context.computer, input.facts as RecipientFacts, {
-              task: context.task,
-            })
+          ? await owner.requests.checkElsewhere(
+              context.computer,
+              input.facts as RecipientFacts,
+              { task: context.task },
+              input.checkedAgain,
+            )
           : ({ problem: "unavailable" } as const);
         // Where no allow can be carried out, a run only the captain's card could
         // allow is refused before any card (`forOlderComputer` keeps it
@@ -115,6 +120,7 @@ export class SecretUsesElsewhere {
             id: input.id,
             reason: input.reason,
             facts: input.facts as RecipientFacts,
+            ...(input.checkedAgain ? { checkedAgain: [...input.checkedAgain] } : {}),
             computer: { ...context.computer },
             hand: (request, values, authorized, launched) =>
               this.handoffs.hand(request, values, authorized, launched),
@@ -135,16 +141,19 @@ export class SecretUsesElsewhere {
             undefined,
             this.host.revisable(owner, handed.request, context.task),
           );
-        // A run the task's allowance covers runs in place there, so the files
-        // beside its script load (docs/secrets.md, "Allow for this task").
+        // A run the task's allowance or the Always allowed setting covers runs
+        // in place there, so the files beside its script load (docs/secrets.md,
+        // "Allow for this task", "Always allowed").
         // Only a computer marked `inPlace` is covered by one, so an older
         // computer's strict schema never meets the field.
+        const described = owner.protected.describe(handed.request);
+        const bySetting = described?.evaluation.allowedBy === "setting";
         const covered =
-          context.computer.inPlace === true &&
-          owner.protected.describe(handed.request)?.allowance !== undefined;
+          context.computer.inPlace === true && (described?.allowance !== undefined || bySetting);
         return {
           receipt: receipt(owner.requests.status(handed.request) ?? handed),
           ...(covered ? { inPlace: true as const } : {}),
+          ...(bySetting ? { allowedBy: "setting" as const } : {}),
         };
       }
       case "status": {
@@ -188,7 +197,8 @@ export class SecretUsesElsewhere {
         return { state: "unavailable" };
       // The work route asks a cut-off call again under its own id: that call receives the same values.
       const given = this.handoffs.take(request, call);
-      if ("values" in given) return given;
+      if ("values" in given)
+        return owner.protected.startsInPlace(request) ? { ...given, inPlace: true } : given;
       if (given.none === "taken") return { state: "taken" };
       if (given.none === "changed") return { state: "invalidated" };
       const status = owner.requests.status(request);
@@ -248,4 +258,68 @@ export function forOlderComputer(answer: PlacedSecretUseAnswer): PlacedSecretUse
     return { receipt };
   }
   return answer;
+}
+
+/**
+ * The same answer for a computer whose build lists no
+ * `secret-first-run-in-place`: its strict schema has no word that the card's
+ * Allow for this task starts the run where it is, which it would not.
+ */
+export function withoutFirstInPlace(answer: PlacedSecretUseAnswer): PlacedSecretUseAnswer {
+  if (!("check" in answer) || !("firstInPlace" in answer.check)) return answer;
+  const { firstInPlace: _firstInPlace, ...check } = answer.check;
+  return { check };
+}
+
+/**
+ * The same answer for a computer whose build lists no `secret-run-files`: its
+ * strict schema has no count of removed files and no in-place pre-check.
+ */
+export function withoutRunFiles(answer: PlacedSecretUseAnswer): PlacedSecretUseAnswer {
+  if ("check" in answer && "decision" in answer.check)
+    return { check: { decision: answer.check.decision } };
+  if ("receipt" in answer && answer.receipt) {
+    const { filesRemoved: _filesRemoved, ...receipt } = answer.receipt;
+    return { ...answer, receipt };
+  }
+  return answer;
+}
+
+/**
+ * The same answer for a computer whose build lists `secret-always-allowed` but
+ * no `secret-task-any-program`: its strict schema reads only `setting`, so a
+ * run the task's allowance covers is a plain `allow` there.
+ */
+export function withoutTaskAllowedBy(answer: PlacedSecretUseAnswer): PlacedSecretUseAnswer {
+  if ("check" in answer && "allowedBy" in answer.check && answer.check.allowedBy === "task") {
+    const { allowedBy: _allowedBy, ...check } = answer.check;
+    return { check };
+  }
+  return answer;
+}
+
+/**
+ * The same answer for a computer whose build lists no `secret-always-allowed`:
+ * its strict schema has no word that the setting allowed the run.
+ */
+export function withoutAllowedBy(answer: PlacedSecretUseAnswer): PlacedSecretUseAnswer {
+  if ("check" in answer && "allowedBy" in answer.check) {
+    const { allowedBy: _allowedBy, ...check } = answer.check;
+    return { check };
+  }
+  if ("receipt" in answer && "allowedBy" in answer) {
+    const { allowedBy: _allowedBy, ...rest } = answer;
+    return rest;
+  }
+  return answer;
+}
+
+/**
+ * The same answer for a computer whose build lists no `secret-use-failure`:
+ * its strict schema has no typed reason for a failed run.
+ */
+export function withoutFailure(answer: PlacedSecretUseAnswer): PlacedSecretUseAnswer {
+  if (!("receipt" in answer) || !answer.receipt?.failure) return answer;
+  const { failure: _failure, ...receipt } = answer.receipt;
+  return { ...answer, receipt };
 }

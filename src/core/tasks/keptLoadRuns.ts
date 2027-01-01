@@ -1,17 +1,30 @@
 import { formatNumber } from "@shared/i18n/format";
-import { said, saidLine } from "@shared/i18n/said";
+import { type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
 import {
   LOAD_ENDINGS,
   type LoadEndedRun,
+  type LoadEnding,
   type LoadStop,
   loadDemandSchema,
   loadStopSchema,
+  peakFootprintSchema,
 } from "@shared/load";
+import type { LinePlace } from "@shared/placement";
+import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { z } from "zod";
 import type { TaskEvent } from "../storage/taskEventStore";
-import type { TaskWriter } from "./taskWriter";
+import { type TaskWriter, withShapeKey } from "./taskWriter";
 
 const wholeMs = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+
+/** How a run left its line, by the word its English line has always used. */
+const RUN_LEFT_HOW: Record<Exclude<LoadEnding, "stopped">, SaidPart> = {
+  released: saidPart("recordNoteTaskHeavyRunReleased"),
+  cancelled: saidPart("recordNoteTaskHeavyRunCancelled"),
+  left: saidPart("recordNoteTaskHeavyRunLeft"),
+  lapsed: saidPart("recordNoteTaskHeavyRunLapsed"),
+  refused: saidPart("recordNoteTaskHeavyRunRefused"),
+};
 
 /**
  * A run that left its line, as the home keeps it on its task: its times on
@@ -25,10 +38,15 @@ export const keptLoadRunSchema = z.object({
   demand: loadDemandSchema.optional(),
   stopped: loadStopSchema.optional(),
   peakBytes: wholeMs.optional(),
+  peakFootprint: peakFootprintSchema,
   readings: z.number().int().nonnegative(),
+  /** The app restarted while it ran (`LoadEndedRun.countedSinceRestart`). */
+  countedSinceRestart: z.literal(true).optional(),
   joined: wholeMs.optional(),
   admitted: wholeMs.optional(),
   ended: wholeMs,
+  /** It left waiting for its task's move and keeps its place (`LoadEndedRun.place`). */
+  place: z.object({ windowUsedMs: wholeMs.optional() }).optional(),
 });
 export type KeptLoadRun = z.infer<typeof keptLoadRunSchema>;
 
@@ -49,10 +67,13 @@ export function keptLoadRunOf(run: LoadEndedRun, computer: string | null, at: nu
     ...(run.demand ? { demand: run.demand } : {}),
     ...(run.stopped ? { stopped: run.stopped } : {}),
     ...(run.peakBytes === undefined ? {} : { peakBytes: run.peakBytes }),
+    ...(run.peakFootprint ? { peakFootprint: true } : {}),
     readings: run.readings,
+    ...(run.countedSinceRestart ? { countedSinceRestart: true } : {}),
     ...(joined !== undefined && joined >= 0 ? { joined } : {}),
     ...(admitted !== undefined && admitted >= 0 ? { admitted } : {}),
     ended,
+    ...(run.place ? { place: run.place } : {}),
   };
 }
 
@@ -92,6 +113,9 @@ function stopSaid(run: KeptLoadRun, stopped: LoadStop) {
  * Keeps each run on its task in one transaction, unless that task already
  * holds it. Answers the ids it kept, held already, or whose task this record
  * does not have, which the line that sent them may stop sending.
+ * A run that left waiting for its task's move keeps its place on its task
+ * (`WorkShape.line_places`), due at once where the task runs when its move
+ * already ended, and otherwise once the move ends (`MovedPlaces.moveEnded`).
  */
 export function keepLoadRuns(
   writer: TaskWriter,
@@ -106,15 +130,17 @@ export function keepLoadRuns(
       if (writer.events.latestAtForRef(taskId, "note", ref) !== undefined) continue;
       // A stop is the captain's to see, so its note is also its one Activity line.
       const stop = run.stopped ? stopSaid(run, run.stopped) : undefined;
+      const how = run.how === "stopped" ? "left" : run.how;
+      const line =
+        stop ?? saidLine(said("recordNoteTaskHeavyRunLeftLine", { how: RUN_LEFT_HOW[how] }));
       writer.addEvent({
         taskId,
         at: run.ended,
         actor: "host",
         kind: "note",
-        // i18n-exempt: the evidence line of a run that was not stopped, whose facts are in data; a stopped one is said in the person's language
-        text: stop?.text ?? `A heavy run left its line (${run.how}).`,
+        text: line.text,
         data: {
-          ...stop,
+          said: line.said,
           ...(stop ? { feedLine: true } : {}),
           heavyRun: run,
           news: false,
@@ -123,7 +149,38 @@ export function keepLoadRuns(
         ref,
         feed: stop !== undefined,
       });
+      // Only a run that declared its needs kept a place.
+      if (run.place && run.demand) keepPlace(writer, taskId, run, run.demand);
     }
   })();
   return settled;
+}
+
+/** Adds the place a run kept for its task's move to that open task (`keepLoadRuns`). */
+function keepPlace(
+  writer: TaskWriter,
+  taskId: string,
+  run: KeptLoadRun,
+  demand: LinePlace["demand"],
+): void {
+  const record = writer.store.get(taskId);
+  // A closed task continues nowhere, so its runs keep no place.
+  if (!record || (record.status !== "open" && record.status !== "active")) return;
+  const move = record.shape?.computer_move;
+  const crossing = move?.phase === "waiting" || move?.phase === "moving";
+  const place: LinePlace = {
+    id: run.id,
+    demand,
+    ...(run.joined === undefined ? {} : { joined: run.joined }),
+    ...(run.place?.windowUsedMs === undefined ? {} : { windowUsedMs: run.place.windowUsedMs }),
+    left: run.ended,
+    // Heard after its move ended: it goes back where the task runs now.
+    ...(crossing ? {} : { due: record.deviceId ?? RUNS_ON_THIS_MAC }),
+  };
+  writer.patch(taskId, {
+    shape: withShapeKey(record.shape, "line_places", [
+      ...(record.shape?.line_places ?? []).slice(-63),
+      place,
+    ]),
+  });
 }

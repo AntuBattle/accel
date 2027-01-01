@@ -19,6 +19,15 @@ public struct PhoneSignInPage: Sendable, Equatable {
     }
 }
 
+extension ReadOnlySession {
+    /// A page opens only as it is asked; an ending still ends the wait after a reconnect.
+    func hearSignIn(_ push: [String: Any], replayed: Bool) {
+        let channel = push["channel"] as? String
+        if channel == "inf:app:sign-in-page", !replayed, let page = PhoneSignInPage(push["payload"]) { onSignInPage?(page) }
+        if channel == "inf:app:sign-in-ended", let id = (push["payload"] as? [String: Any])?["id"] as? String { onSignInEnded?(id) }
+    }
+}
+
 /// What the waiting sign-in answered the browser: its status and its page.
 public struct PhoneSignInAnswer: Decodable, Sendable, Equatable {
     public let status: Int
@@ -40,7 +49,11 @@ public final class PhoneSignInReturnListener: @unchecked Sendable {
         self.listener = listener; self.handBack = handBack
     }
 
-    /// Listens on `port`, or answers nil when this device cannot: the port is taken, or the system refused.
+    /// The port it listens on, which only the listener knows when `start` was given 0.
+    var port: UInt16? { listener.port?.rawValue }
+
+    /// Listens on `port`, or on one the system chooses when it is 0. Answers nil when this device cannot: the port is
+    /// taken, or the system refused.
     public static func start(port: UInt16, host: String = "127.0.0.1", handBack: @escaping HandBack) async -> PhoneSignInReturnListener? {
         guard let endpointPort = NWEndpoint.Port(rawValue: port) else { return nil }
         let parameters = NWParameters.tcp

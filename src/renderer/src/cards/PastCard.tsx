@@ -16,6 +16,8 @@ import { RISK_CHART_GAP } from "../design/cards/riskRadar";
 import { ModelChip } from "../design/core/ModelChip";
 import { useCutWords } from "../design/core/overflowTitle";
 import { TaskPriorityMark } from "../design/core/TaskPriorityMark";
+import { PhoneRisk } from "../phone/PhoneRisk";
+import { usePhoneLayout } from "../phone/phoneLayout";
 import { NoteAnchor } from "./AnnotationControls";
 import { afterMergeParts } from "./afterMergeStrip";
 import { CardFiles } from "./CardFiles";
@@ -23,7 +25,7 @@ import { CardRefusedLink } from "./CardRefusedLink";
 import { MessageList } from "./CardThread";
 import { pastReadingPlaceId, useCardReadingPlace } from "./cardReadingPlace";
 import { useCardTask } from "./cardTask";
-import { footerGroups } from "./footerGroups";
+import { FOOTER_GROUP_ROW, footerGroups, withFooterEnd } from "./footerGroups";
 import { HtmlCardBody } from "./PrototypeBody";
 import { SentFileRow, SentPictureRow } from "./SentRows";
 import { KeyedText } from "./TaskKey";
@@ -119,6 +121,7 @@ export function PastCardColumn({
   size,
   maximized = false,
   surface = true,
+  threadBelow = false,
   onDrawn,
   onInteraction,
   onPicture,
@@ -131,6 +134,8 @@ export function PastCardColumn({
   /** The card is maximized, told to its body's document with its size. */
   maximized?: boolean;
   surface?: boolean;
+  /** The phone layout: its thread follows its body in the one scrolling column. */
+  threadBelow?: boolean;
   onDrawn?: () => void;
   onInteraction?: () => void;
   onPicture?: React.ComponentProps<typeof HtmlCardBody>["onPicture"];
@@ -163,7 +168,8 @@ export function PastCardColumn({
   // The risk chart the card showed, at the title's top right as it stood
   // (docs/card-authoring.md "The risk chart").
   const asideRef = useRef<HTMLDivElement>(null);
-  const risk = past.risk;
+  const phone = usePhoneLayout();
+  const risk = phone ? undefined : past.risk;
   const sentWords = anythingElseOf(past.answers);
   const carried = past.carried;
   const bodyRef = useCardReadingPlace(pastReadingPlaceId(past.id));
@@ -215,6 +221,11 @@ export function PastCardColumn({
           {writer && (
             <div style={{ padding: "var(--space-2) var(--space-4) 0" }}>
               <ModelChip label={writer} />
+            </div>
+          )}
+          {phone && past.risk && (
+            <div style={{ padding: "var(--space-2) var(--space-4) 0" }}>
+              <PhoneRisk risk={past.risk} />
             </div>
           )}
           <div
@@ -320,44 +331,45 @@ export function PastCardColumn({
       }
       actions={
         past.actions.length > 0
-          ? footerGroups(past.actions).map((group) => (
-              <div
-                key={group.key}
-                style={{ display: "flex", gap: "var(--space-2)", flexWrap: "nowrap", minWidth: 0 }}
-              >
-                {group.actions.map((action) => {
-                  const chosen = past.ending.how === "chose" && past.ending.actionId === action.id;
-                  return (
-                    <Button
-                      key={action.id}
-                      variant="secondary"
-                      disabled
-                      data-past-action={action.id}
-                      data-past-chosen={chosen ? "" : undefined}
-                      style={{
-                        minWidth: 0,
-                        maxWidth: "100%",
-                        flexShrink: 1,
-                        whiteSpace: "normal",
-                        overflowWrap: "anywhere",
-                        opacity: 1,
-                        color: chosen ? "var(--fg-1)" : "var(--fg-3)",
-                        borderColor: chosen ? "var(--accent)" : "var(--line-1)",
-                      }}
-                    >
-                      {chosen
-                        ? `✓ ${wordedCardText(action.label, past.body)}`
-                        : wordedCardText(action.label, past.body)}
-                    </Button>
-                  );
-                })}
-              </div>
-            ))
+          ? footerGroups(past.actions).map((group, index, all) => {
+              const buttons = group.actions.map((action) => {
+                const chosen = past.ending.how === "chose" && past.ending.actionId === action.id;
+                return (
+                  <Button
+                    key={action.id}
+                    variant="secondary"
+                    disabled
+                    data-past-action={action.id}
+                    data-past-chosen={chosen ? "" : undefined}
+                    style={{
+                      minWidth: 0,
+                      maxWidth: "100%",
+                      flexShrink: 1,
+                      whiteSpace: "normal",
+                      overflowWrap: "anywhere",
+                      opacity: 1,
+                      color: chosen ? "var(--fg-1)" : "var(--fg-3)",
+                      borderColor: chosen ? "var(--accent)" : "var(--line-1)",
+                    }}
+                  >
+                    {chosen
+                      ? `✓ ${wordedCardText(action.label, past.body, action.labelSaid)}`
+                      : wordedCardText(action.label, past.body, action.labelSaid)}
+                  </Button>
+                );
+              });
+              return (
+                <div key={group.key} style={FOOTER_GROUP_ROW}>
+                  {index === all.length - 1 ? withFooterEnd(buttons) : buttons}
+                </div>
+              );
+            })
           : undefined
       }
     >
       <div data-past-card={past.id}>
         <HtmlCardBody
+          linkCardId={past.id}
           body={past.body}
           {...afterMergeParts(past)}
           theme={theme}
@@ -386,6 +398,11 @@ export function PastCardColumn({
           onInteraction={onInteraction}
         />
       </div>
+      {threadBelow && (
+        <div data-card-thread-below="" data-past-thread="">
+          <MessageList messages={past.messages} />
+        </div>
+      )}
     </ResponseCard>
   );
 }

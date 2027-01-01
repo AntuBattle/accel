@@ -1,8 +1,23 @@
 import { type FeedLine, reportSummary, taskFeedKind } from "@shared/feed";
 import { formatNumber } from "@shared/i18n/format";
-import { englishOf, type Said, said, saidLine, saidPart, saidSchema } from "@shared/i18n/said";
+import {
+  englishOf,
+  type Said,
+  said,
+  saidLine,
+  saidNoted,
+  saidPart,
+  saidSchema,
+  wordSaid,
+} from "@shared/i18n/said";
 import { slotSchema } from "@shared/modelSlots";
-import { crewProblem, retriedProblemLine, typedFailureOf } from "@shared/plainProblem";
+import {
+  crewProblemSaid,
+  failureRetryOf,
+  retriedProblemLine,
+  typedFailureOf,
+  unretriedProblemSaid,
+} from "@shared/plainProblem";
 import { droppedSaid } from "../orchestrator/settleWords";
 import type { ActivityStore } from "../storage/activityStore";
 import type { TaskEvent } from "../storage/taskEventStore";
@@ -19,7 +34,7 @@ import type { TaskService } from "./taskService";
  * Firstmate's failed turn) still persist through `activity_events`; the
  * two are merged by time.
  *
- * Task lines carry only the update ("Started", "Reported: summary") and
+ * Task lines carry only the update ("Started", a report's own summary) and
  * the task key separately; both Activity and the update above the input
  * paint that key before the text. Long titles never crowd out the update.
  * Lines are derived from the record instead of a runtime event, so the feed
@@ -34,8 +49,8 @@ import type { TaskService } from "./taskService";
  */
 export const SETTLE_FOLD = "settle";
 
-/** A discarded task's own line: its close says it, with nothing more to add. */
-export const DISCARDED_LINE = englishOf(said("feedDiscarded"));
+/** The close and recovery guidance share one Activity line. */
+export const DISCARDED_LINE = englishOf(said("feedDiscardedSaved"));
 
 /** An answered task's own line when its close names no choice and no use. */
 export const ANSWERED_LINE = englishOf(said("feedAnswered"));
@@ -68,6 +83,17 @@ export function savedSaid(value: unknown): Said | undefined {
   return parsed.success ? parsed.data : undefined;
 }
 
+/**
+ * A note's line, opened with "Noted:" in the reader's language: worded from the
+ * fact its writer saved, or as it was written when it saved none or one this
+ * catalog cannot word, such as a message a later version added.
+ */
+function notedLine(note: Said | undefined, words: string): Said {
+  return note && wordSaid(note) !== undefined
+    ? saidNoted(note)
+    : said("feedNoted", { text: words });
+}
+
 /** The fold a timeline event's feed line belongs to, if any (`recentFeed`). */
 function foldOf(event: TaskEvent): string | undefined {
   const once = text(event.data?.feedOnce);
@@ -81,14 +107,6 @@ export type FeedSubject = Pick<TaskRecord, "key" | "assignee" | "delivery">;
 
 function text(value: unknown): string | undefined {
   return typeof value === "string" && value.trim() ? value : undefined;
-}
-
-/** The honest retry's outage a failure recorded (`recordTurnFailure`'s `retry`). */
-function retryOf(value: unknown): { failures: number; since: number; stuck?: boolean } | undefined {
-  if (!value || typeof value !== "object") return undefined;
-  const { failures, since, stuck } = value as Record<string, unknown>;
-  if (typeof failures !== "number" || typeof since !== "number") return undefined;
-  return { failures, since, ...(stuck === true ? { stuck: true } : {}) };
 }
 
 export function taskFeedLine(record: FeedSubject, event: TaskEvent): FeedLine | null {
@@ -116,18 +134,33 @@ export function taskFeedLine(record: FeedSubject, event: TaskEvent): FeedLine | 
       // feed says what it means (the vocabulary's error row). A turn that
       // failed on a task that lives on (recordTurnFailure marks it
       // non-fatal) reads differently from a task that failed for good.
-      const problem = crewProblem(text(data.error) ?? event.text, typedFailureOf(data));
-      const retry = retryOf(data.retry);
-      const line = retry
-        ? retriedProblemLine(problem, retry)
-        : saidPart(data.fatal === false ? "feedProblem" : "feedFailed", { problem });
+      const fatal = data.fatal !== false;
+      const error = text(data.error) ?? event.text;
+      const typed = typedFailureOf(data);
+      const retry = failureRetryOf(data.retry);
+      // Only the honest retry tries again, and its line says so; any other
+      // failure, fatal or not, in words no rule names says who hears it.
+      // Only a crewmate's turn or merge leaves its task alive after a failure,
+      // and a later return to the queue clears the assignee, never who heard it.
+      const problem = retry
+        ? crewProblemSaid(error, typed)
+        : unretriedProblemSaid(error, typed, !fatal || Boolean(record.assignee));
+      const words = typeof problem === "string" ? problem : englishOf(problem);
       // A custom connection's refused request keeps the server's own reason
       // beside its words (docs/custom-api.md, "P1: guarded transport"): the
       // line closes with it, so a person reads what the server objected to.
+      // A fact fills a blank one level deep, so the line it closes holds words.
       const reason = text(data.serverReason);
-      if (reason) fact = said("feedServerReason", { line, reason });
-      else if (typeof line === "string") written = line;
-      else fact = line;
+      if (retry) {
+        const line = retriedProblemLine(words, retry);
+        if (reason) fact = said("feedServerReason", { line, reason });
+        else written = line;
+      } else if (reason) {
+        const line = saidPart(fatal ? "feedFailed" : "feedProblem", { problem: words });
+        fact = said("feedServerReason", { line, reason });
+      } else {
+        fact = said(fatal ? "feedFailed" : "feedProblem", { problem });
+      }
       break;
     }
     case "landed":
@@ -156,6 +189,9 @@ export function taskFeedLine(record: FeedSubject, event: TaskEvent): FeedLine | 
       } else if (reason === "answered" && choice) {
         // The captain's own choice on the answer's card (INF-1845).
         fact = said("feedYouChose", { choice });
+      } else if (reason === "answered" && data.signedOff === true) {
+        // Its crewmate's sign-off under the captain's reply, never their click (INF-5563).
+        fact = said("feedSignedOff");
       } else if (
         reason === "answered" &&
         (typeof data.basisOf === "string" ||
@@ -169,7 +205,7 @@ export function taskFeedLine(record: FeedSubject, event: TaskEvent): FeedLine | 
       } else if (reason === "answered") {
         fact = said("feedAnswered");
       } else if (reason === "discarded") {
-        fact = said("feedDiscarded");
+        fact = said("feedDiscardedSaved");
       } else if (reason === "released") {
         fact = said("feedReleased");
       } else if (reason === "finished" && record.delivery?.mode === "in-place") {
@@ -211,7 +247,7 @@ export function taskFeedLine(record: FeedSubject, event: TaskEvent): FeedLine | 
       else if (text(data.servedModel) || data.feedLine === true) {
         fact = savedSaid(data.said);
         written = fact ? undefined : event.text;
-      } else fact = said("feedNoted", { text: event.text });
+      } else fact = notedLine(savedSaid(data.said), event.text);
       break;
     }
     // The delivery lines are authored from the facts the event carries, not

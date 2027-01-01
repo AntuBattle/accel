@@ -1,4 +1,5 @@
 import type { DeviceChip, DeviceSystem } from "./devices";
+import * as m from "./i18n/messages.generated.ts";
 import { type Said, saidPart } from "./i18n/said.ts";
 
 /**
@@ -24,13 +25,118 @@ export const HERE = {
 } as const;
 
 /**
+ * This computer in the language the process speaks, for a catalog message's
+ * blank: `this` mid-sentence in the form each language words its lines
+ * around (`placeThisComputer`, German's dative included), `This` leading a
+ * sentence as its subject. Read when said, so it follows a language change.
+ */
+export function hereWords(): { this: string; This: string } {
+  return { this: m.placeThisComputer(), This: m.placeThisComputerLead() };
+}
+
+/**
+ * How each catalog language writes this computer, so a sentence the
+ * catalog worded in any of them names a computer by `hereAs` (docs/i18n.md,
+ * "This computer by its name"). A bare form becomes the name; a pair gives
+ * what its form becomes around the name, where the language joins the word
+ * before it to this computer, such as Portuguese "neste" for "em este". Each
+ * form also matches with its first letter capitalized, which capitalizes
+ * what it becomes. A test reads the catalog to keep every language listed
+ * and each one's own `placeThisComputer` among its forms.
+ */
+// i18n-exempt: phrases matched in words the catalog already gave, never shown on their own
+export const HERE_IN: Readonly<Record<string, readonly (string | readonly [string, string])[]>> = {
+  en: [HERE.this],
+  de: ["diesem Computer", "dieser Computer", "diesen Computer", ["dieses Computers", "von {name}"]],
+  es: ["esta computadora", "este ordenador", "este equipo"],
+  fr: ["cet ordinateur"],
+  ja: ["このコンピューター", "このコンピュータ"],
+  ko: ["이 컴퓨터"],
+  "pt-BR": [
+    "este computador",
+    "esse computador",
+    ["neste computador", "em {name}"],
+    ["nesse computador", "em {name}"],
+    ["deste computador", "de {name}"],
+    ["desse computador", "de {name}"],
+  ],
+  ru: [
+    "этот компьютер",
+    "этом компьютере",
+    "этого компьютера",
+    "этому компьютеру",
+    "этим компьютером",
+  ],
+  vi: ["máy tính này"],
+  "zh-Hans": ["这台电脑", "此电脑"],
+  "zh-Hant": ["這台電腦", "此電腦"],
+  ar: ["هذا الحاسوب", "هذا الكمبيوتر"],
+  pl: [
+    ["ten komputer", "komputer {name}"],
+    ["tego komputera", "komputera {name}"],
+    ["temu komputerowi", "komputerowi {name}"],
+    ["tym komputerze", "komputerze {name}"],
+    ["tym komputerem", "komputerem {name}"],
+  ],
+  cs: [
+    ["tento počítač", "počítač {name}"],
+    ["tohoto počítače", "počítače {name}"],
+    ["tomuto počítači", "počítači {name}"],
+    ["tomto počítači", "počítači {name}"],
+    ["tímto počítačem", "počítačem {name}"],
+  ],
+};
+
+const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** Every form in `HERE_IN`, capitalized too, with what it becomes; the longest first, so a form inside another never wins. */
+const HERE_FORMS: ReadonlyMap<string, string> = new Map(
+  Object.values(HERE_IN)
+    .flat()
+    .flatMap((form): [string, string][] => {
+      const [said, around] = typeof form === "string" ? [form, "{name}"] : form;
+      return [
+        [said, around],
+        [capitalized(said), capitalized(around)],
+      ];
+    })
+    .sort(([a], [b]) => b.length - a.length),
+);
+
+const HERE_PATTERN = new RegExp(
+  [...HERE_FORMS.keys()].map((form) => form.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"),
+  "g",
+);
+
+/**
+ * A text with each this computer named, in any catalog language, and where
+ * each offset of the text moved to, for spans and marks that point into it.
+ */
+export function hereAt(
+  text: string,
+  name: string,
+): { text: string; at: (offset: number) => number } {
+  const moves: { end: number; by: number }[] = [];
+  const named = text.replace(HERE_PATTERN, (phrase, offset: number) => {
+    const around = (HERE_FORMS.get(phrase) ?? "{name}").replace(/\{name\}/i, () => name);
+    moves.push({ end: offset + phrase.length, by: around.length - phrase.length });
+    return around;
+  });
+  return {
+    text: named,
+    at: (offset) => moves.reduce((at, move) => (move.end <= offset ? at + move.by : at), offset),
+  };
+}
+
+/**
  * A sentence the first mate's computer says of itself as this computer,
  * shown on another computer that controls it: there it names that computer
- * by `name` instead (docs/view.md, "Settings on a view"). With no name, the
- * sentence is shown where it was written, and stays as it is.
+ * by `name` instead, in whichever catalog language worded it (docs/view.md,
+ * "Settings on a view"). With no name, the sentence is shown where it was
+ * written, and stays as it is.
  */
 export function hereAs(text: string, name: string | null): string {
-  return name === null ? text : text.replaceAll(HERE.This, name).replaceAll(HERE.this, name);
+  return name === null ? text : hereAt(text, name).text;
 }
 
 /**
@@ -115,8 +221,8 @@ export function anotherUserHere(platform: string): {
   reads: string;
   /** The same, as Firstmate's card says it of that user. */
   thatUserReads: string;
-  /** The same, as Settings -> Devices says it under its list. */
-  readsHere: string;
+  /** The same, as Settings -> Devices says it above its list, in the reader's language. */
+  readonly readsHere: string;
   makeUser: string;
 } {
   if (platform === "win32")
@@ -125,21 +231,26 @@ export function anotherUserHere(platform: string): {
         "Windows keeps your user folder from it, unless it is an administrator, who can open it.",
       thatUserReads:
         "Windows keeps your user folder from that user, unless it is an administrator, who can open it.",
-      readsHere: "Windows keeps your user folder from it, unless it is an administrator.",
+      get readsHere() {
+        return m.settingsDevicesUserReadsWindows();
+      },
       makeUser: "Make the user in Windows Settings first, and install Accel as that user.",
     };
   return platform === "darwin"
     ? {
         reads: `Like every user on ${HERE.this}, it can read files in your home folder, outside private folders such as Desktop and Documents.`,
         thatUserReads: `That user, like every user on ${HERE.this}, can read files in your home folder, outside private folders such as Desktop and Documents.`,
-        readsHere: "Like every user here, it can read files in your home folder.",
+        get readsHere() {
+          return m.settingsDevicesUserReadsMac();
+        },
         makeUser: "Make the user in System Settings first.",
       }
     : {
         reads: `Like every user on ${HERE.this}, it can read the files your home folder lets other users read.`,
         thatUserReads: `That user, like every user on ${HERE.this}, can read the files your home folder lets other users read.`,
-        readsHere:
-          "Like every user here, it can read the files your home folder lets other users read.",
+        get readsHere() {
+          return m.settingsDevicesUserReadsLinux();
+        },
         makeUser: "Make the user in your desktop's settings first.",
       };
 }

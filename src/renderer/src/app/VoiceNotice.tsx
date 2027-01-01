@@ -1,3 +1,4 @@
+import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { VoiceBackendFailure } from "@shared/voiceBackend";
 import { useEffect } from "react";
@@ -79,7 +80,7 @@ export function VoiceNotice({
             style={{
               flex: 1,
               height: 3,
-              borderRadius: 2,
+              borderRadius: "calc(2px * var(--corners, 1))",
               background: "var(--bg-3)",
               overflow: "hidden",
             }}
@@ -89,7 +90,7 @@ export function VoiceNotice({
                 height: "100%",
                 width: `${Math.round(notice.fraction * 100)}%`,
                 background: "var(--accent)",
-                borderRadius: 2,
+                borderRadius: "calc(2px * var(--corners, 1))",
                 transition: "width var(--dur-med) var(--ease-drift)",
               }}
             />
@@ -187,7 +188,10 @@ export function backendFailureWords(failure: VoiceBackendFailure): string {
     case "unreachable":
       return m.shellVoiceBackendUnreachable({ backend });
     case "refused":
-      return m.shellVoiceBackendRefused({ backend, status: String(failure.status ?? "") });
+      return m.shellVoiceBackendRefused({
+        backend,
+        status: failure.status === undefined ? "" : formatNumber(failure.status),
+      });
     case "bad-answer":
       return m.shellVoiceBackendBadAnswer({ backend });
     case "failed":

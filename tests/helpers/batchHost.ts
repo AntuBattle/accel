@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { BatchesOptions } from "../../src/core/batches/batches";
 import { type Combined, type CombineInput, LEFT_OUT_WORDS } from "../../src/core/batches/combine";
 import {
+  ForgeBranchMissing,
   type ForgeChange,
   type ForgeCheck,
   ForgeError,
@@ -48,10 +49,19 @@ export class BatchHostForge extends FakeForge {
   };
   /** The batch branch's version, as last pushed. */
   batchHead = "";
+  /** The default branch's newest commit. */
+  mainHead = BATCH_BASE;
+  /** Other tasks' pushed branches, by name, each at its newest commit. */
+  readonly branchTips = new Map<string, string>();
+  /** The host's words for failing each merge with a passing error, such as its server error. */
+  mergeFails?: string;
   readonly attachments = {
     destination: async () => METER_DESTINATION,
     upload: async () => {
       throw new Error("No upload expected");
+    },
+    download: async () => {
+      throw new Error("No download expected");
     },
   };
 
@@ -76,11 +86,10 @@ export class BatchHostForge extends FakeForge {
 
   async branchHead(branch: string): Promise<string> {
     this.calls.push(`branchHead ${branch}`);
-    if (!this.pushed)
-      throw new ForgeError(
-        "refused",
-        "The story's branch has not been confirmed on GitHub. Push the reviewed version first.",
-      );
+    if (branch === "main") return this.mainHead;
+    const tip = this.branchTips.get(branch);
+    if (tip) return tip;
+    if (!this.pushed) throw new ForgeBranchMissing("GitHub");
     return this.pushed;
   }
   private batchChange(): ForgeChange | null {
@@ -150,6 +159,7 @@ export class BatchHostForge extends FakeForge {
   }
   override async putIn(change: ForgeChange, headSha: string, way?: MergeWay) {
     this.calls.push(`putIn ${change.branch} ${headSha} ${way}`);
+    if (this.mergeFails) throw new ForgeError("transient", this.mergeFails);
     const mergedSha = commitId(`merge of ${headSha}`);
     Object.assign(this.batch as object, { state: "closed", merged: true, mergedSha });
     return { sha: mergedSha };
@@ -163,15 +173,86 @@ export class BatchHostForge extends FakeForge {
   }
 }
 
+/**
+ * The same host where the change's crewmate also opened a pull request of the change's own
+ * on its pushed branch, as passing open_change a base does: `ownBranch` is the task's
+ * branch, `ownNumber` the number GitHub gave that pull request, and its base the branch
+ * the opening named, a stacked change's being the branch of the change under it.
+ */
+export class OwnPullHost extends BatchHostForge {
+  own?: { title: string; body: string; base: string; state: "open" | "closed"; merged: boolean };
+
+  constructor(
+    pushed: string | null,
+    readonly ownBranch: string,
+    readonly ownNumber: number,
+  ) {
+    super(pushed);
+  }
+
+  private ownChange(): ForgeChange {
+    const own = this.own as NonNullable<OwnPullHost["own"]>;
+    return {
+      number: this.ownNumber,
+      url: `https://github.com/acme/meter/pull/${this.ownNumber}`,
+      branch: this.ownBranch,
+      headSha: this.pushed ?? "",
+      title: own.title,
+      body: own.body,
+      base: own.base,
+    };
+  }
+  override async changeFor(branch: string) {
+    if (branch !== this.ownBranch || this.own?.state !== "open") return super.changeFor(branch);
+    this.calls.push(`changeFor ${branch}`);
+    return this.ownChange();
+  }
+  override async openChange(input: { branch: string; title: string; body: string; base?: string }) {
+    if (input.branch !== this.ownBranch) return super.openChange(input);
+    this.calls.push(`openChange ${input.branch} ${input.title}`);
+    this.own = {
+      title: input.title,
+      body: input.body,
+      base: input.base ?? "main",
+      state: "open",
+      merged: false,
+    };
+    return this.ownChange();
+  }
+  override async pull(number: number): Promise<ForgePull> {
+    if (number !== this.ownNumber || !this.own) return super.pull(number);
+    this.calls.push(`pull ${number}`);
+    return {
+      number,
+      state: this.own.state,
+      merged: this.own.merged,
+      headSha: this.pushed ?? "",
+      base: this.own.base,
+      branch: this.ownBranch,
+      headRepo: "acme/meter",
+      title: this.own.title,
+      readiness: "computing",
+    };
+  }
+}
+
 /** The combine, the push and the read of merged commits, written to the stand-in host. */
 export function standInGit(
   forge: BatchHostForge,
   /** Tasks whose change no longer combines. */
   conflicting: ReadonlySet<string> = new Set(),
-): Required<Pick<BatchesOptions, "combine" | "push" | "landed" | "branchName" | "builtOnVersion">> {
+): Required<
+  Pick<
+    BatchesOptions,
+    "combine" | "push" | "landed" | "branchName" | "builtOnVersion" | "leftovers" | "unnamedBase"
+  >
+> {
   return {
     // No change here is rebuilt on an open batch's version.
     builtOnVersion: async () => undefined,
+    // Nor moved onto another task's version its record does not name; its real git is
+    // unnamedBase.bounded.test.ts.
+    unnamedBase: async () => undefined,
     combine: async (input: CombineInput): Promise<Combined> => {
       let head = BATCH_BASE;
       const members: BatchMember[] = [];
@@ -191,5 +272,7 @@ export function standInGit(
     },
     landed: async (input) => new Map(input.members.map((member) => [member.taskId, member.commit])),
     branchName: () => "infinitary-batch/3fa9c1d2",
+    // Its real git is leftovers.test.ts.
+    leftovers: async () => [],
   };
 }

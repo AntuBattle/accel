@@ -59,7 +59,19 @@ const WINDOW_LABELS: Record<string, string> = {
 };
 
 function windowLabel(windowId: string): string {
-  return WINDOW_LABELS[windowId] ?? windowId.replace(/_/g, " ");
+  const known = WINDOW_LABELS[windowId];
+  if (known) return known;
+  // A model group's weekly limit (`groupWindowId`, Antigravity) by the families it names.
+  const group = /^model:([a-z0-9+]+):7d$/.exec(windowId)?.[1];
+  if (group) return `${WINDOW_LABELS.seven_day} (${group.split("+").map(familyName).join(", ")})`;
+  return windowId.replace(/_/g, " ");
+}
+
+/** A family word as a name: "gemini" is Gemini, and a short one such as "gpt" is GPT. */
+function familyName(family: string): string {
+  return family.length <= 3
+    ? family.toUpperCase()
+    : `${family.charAt(0).toUpperCase()}${family.slice(1)}`;
 }
 
 /**
@@ -99,6 +111,24 @@ export class PushedQuotaStore {
         window.usingOverage === undefined ? null : window.usingOverage ? 1 : 0,
         window.at,
       );
+  }
+
+  /**
+   * Keeps a reading that names every window the account has, such as an
+   * Antigravity usage report: a window it no longer names is dropped, so a
+   * window an older reading kept under another id leaves the meter.
+   */
+  replace(accountId: string, windows: readonly PushedWindow[]): void {
+    const kept = new Set(windows.map((window) => window.windowId));
+    for (const windowId of this.readings.get(accountId)?.keys() ?? []) {
+      if (kept.has(windowId)) continue;
+      this.readings.get(accountId)?.delete(windowId);
+      // i18n-exempt: a statement, never shown
+      this.db
+        ?.prepare("DELETE FROM pushed_quota WHERE account_id = ? AND window_id = ?")
+        .run(accountId, windowId);
+    }
+    for (const window of windows) this.record(accountId, window);
   }
 
   forget(accountId: string): void {
@@ -169,6 +199,9 @@ export function pushedProviderViews(
       // eligible and the card says "no data" rather than inventing a meter.
       status: "ok",
       stale: readings.length > 0 ? stale : false,
+      ...(readings.length > 0
+        ? { measuredAt: Math.max(...readings.map((reading) => reading.at)) }
+        : {}),
       windows: readings
         .map((reading) =>
           buildWindow({
@@ -288,13 +321,17 @@ export function withRejectedReadings(
       now,
     }),
   );
-  const refused = new Set(zero.map((window) => window.id));
+  const refused = new Map(zero.map((window) => [window.id, window]));
   if (view.status === "ok") {
+    // A refused meter keeps its place, so the row's meters never trade places.
+    const windows = view.windows.map((window) => refused.get(window.id) ?? window);
+    const unsensed = zero.filter((window) => !view.windows.some(({ id }) => id === window.id));
     return {
       ...view,
-      windows: [...view.windows.filter((window) => !refused.has(window.id)), ...zero].sort((a, b) =>
-        a.id.localeCompare(b.id),
-      ),
+      windows:
+        unsensed.length === 0
+          ? windows
+          : [...windows, ...unsensed].sort((a, b) => a.id.localeCompare(b.id)),
     };
   }
   const { reason: _reason, detail: _detail, retryAfter: _retryAfter, ...rest } = view;

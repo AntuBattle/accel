@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type {
   GateAction,
   GatePass,
+  GateRecord,
   GateStep,
   GateVerdict,
   ReviewVerdict,
@@ -144,6 +145,11 @@ const REVIEW_WHY: Record<Exclude<ReviewVerdict, "allow">, string> = {
   failed: "the reviewer gave no answer in time, and a call it cannot review does not run",
 };
 
+/** Why the reviewer did not allow a call, in the words the crewmate reads. */
+export function reviewWhy(verdict: Exclude<ReviewVerdict, "allow">): string {
+  return REVIEW_WHY[verdict];
+}
+
 /** Why a call too long to review was stopped, in the words the crewmate reads. */
 // i18n-exempt: served to the crewmate's model, never shown
 const CUT_WHY = `its input is longer than the ${String(GATE_INPUT_MAX).replace(/\B(?=(\d{3})+$)/g, ",")} characters the reviewer reads, and a call it cannot read whole does not run`;
@@ -250,4 +256,16 @@ export function verdictOf(
 /** A step a timeline line records: every one but the pass and Full access, which decide nothing. */
 export function recordsStep(step: GateStep): boolean {
   return step !== "pass" && step !== "full" && step !== "runtime-review";
+}
+
+/** Whether the captain's yes can lift a stop: every stop but an administrator's refusal, a hard deny and a hook's stop. */
+export function liftableStop(
+  record: Pick<GateRecord, "run" | "step" | "review" | "hook">,
+): boolean {
+  return (
+    !record.run &&
+    record.step !== "admin" &&
+    record.review !== "hard-deny" &&
+    !(record.step === "hook" && record.hook?.answer !== "ask")
+  );
 }

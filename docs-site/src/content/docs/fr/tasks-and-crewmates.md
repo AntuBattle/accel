@@ -1,37 +1,4 @@
 ---
-source:
-  start:
-    "806201a37b5f0720"
-  "#where-a-task-stands":
-    "c2bcf12b98df140d"
-  "#the-mark-beside-each-task":
-    "ebf508fa38b04a21"
-  "#the-task-board":
-    "484c814e7051b1b0"
-  "#a-tasks-card":
-    "4364e2928c2d27d5"
-  "#a-task-split-into-parts":
-    "7f969e7b0a444851"
-  "#tags":
-    "6bed00f97966b8f6"
-  "#steering-a-crewmate":
-    "1d3f51a22bed8474"
-  "#rigor":
-    "ef3bd6c097ab587b"
-  "#when-a-new-review-runs":
-    "6a247cbcabfa7cff"
-  "#when-a-live-check-cannot-run":
-    "9eacaca65498afce"
-  "#which-model-reviews":
-    "aafa49e9940f1417"
-  "#switch-a-tasks-model":
-    "d0c2bc351801c401"
-  "#asking-before-merging":
-    "253f96cb080d6559"
-  "#a-step-that-waits-on-work":
-    "0b054ac81962355a"
-  "#closing-a-task":
-    "7c8ffc068dacebfc"
 title: Tâches et équipiers
 description: Ce qu’est une tâche, comment elle passe de la réserve à terminée, où la suivre et comment orienter l’équipier qui s’en charge.
 ---
@@ -46,8 +13,6 @@ Les preuves et autres fichiers de travail d’un équipier restent une semaine a
 Tâches, à droite de la fenêtre, classe vos tâches selon leur état :
 
 - **En attente de vous** : une carte de la tâche demande votre décision.
-- **En attente d’autres travaux** : une étape pour vous qui ne peut pas démarrer avant la fin d’autres tâches.
-  Elle passe sous **En attente de vous** dès que sa carte apparaît.
 - **En cours** : un équipier s’en occupe maintenant.
   Une tâche que seule une autre personne peut faire avancer, comme les mainteneurs d’un autre projet, apparaît en dernier sous **en attente d'autres personnes**, et une tâche que vous avez reportée jusqu’à votre signal apparaît sous **reporté par vous** ; aucune ne compte comme en cours.
   Une tâche que vous avez reportée quitte **reporté par vous** dès qu’elle se remet au travail d’elle-même.
@@ -59,9 +24,22 @@ Tâches, à droite de la fenêtre, classe vos tâches selon leur état :
 
 Une ligne peut ajouter un mot après son titre, comme « bloquée », « retenue », « vérifications » ou « n’a pas pu démarrer ».
 Une tâche qui n’a pas pu démarrer propose **Réessayer**.
+Sa ligne dit pourquoi.
+Si l’ordinateur où elle s’exécute n’avait aucun abonnement avec de la marge, elle redémarre d’elle-même dès qu’un abonnement y a de la marge.
+Une tâche que vous avez fait attendre derrière une autre revient à votre second, qui vous la soumet, dès que cette autre tâche est fermée.
 
 Cliquez sur une ligne pour ouvrir la tâche.
 Si une carte de la tâche vous attend, cette carte passe d’abord au premier plan.
+
+### Retrouver un travail antérieur {#find-earlier-work}
+
+Appuyez sur **Rechercher des tâches** dans l’en-tête de Tâches et tapez une clé ou quelques mots.
+Les groupes se limitent aux tâches dont la clé ou le titre contient ce que vous avez tapé.
+Sous **plus tôt**, vous retrouvez aussi le travail terminé ou écarté par des mots situés n’importe où dans sa fiche : son objectif, un rapport, une carte, vos réponses, vos messages et les réponses sur ses cartes.
+Une ligne sous le titre indique où se trouvaient les mots, par exemple « Dans un rapport », avec les mots qui les entourent.
+La recherche trouve des mots, pas des sens : « login » ne trouve donc pas « connexion ».
+Mettez des mots entre guillemets droits ("") pour les trouver côte à côte.
+**Rechercher des tâches** sur votre téléphone retrouve le même travail.
 
 ### La marque à côté de chaque tâche {#the-mark-beside-each-task}
 
@@ -72,13 +50,13 @@ Sa forme dit où en est la tâche, et sa couleur le confirme.
   Une tâche qu’un membre d’équipage a créée en travaillant sur une autre vous indique, quand vous vous arrêtez dessus ou sur sa tuile du tableau des tâches, si votre second l’a déjà examinée, puis pourquoi elle vous attend.
 - <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg> **En attente** : elle démarre d’elle-même dès qu’elle le peut.
 - <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><circle class="task-mark-track" cx="8" cy="8" r="5" fill="none" stroke-width="1.5"/><path class="task-mark-ring" d="M8 3a5 5 0 1 1-5 5" fill="none" stroke-width="1.5"/></svg> **Démarrage** : Infinitary prépare son équipier.
-- <svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="currentColor" stroke="currentColor" stroke-width="1.2"/></svg> **En cours** : un équipier y travaille maintenant.
-- <svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><circle class="task-mark-ring" cx="8" cy="8" r="6" fill="none" stroke-width="1.2" stroke-dasharray="2.6 2.1"/><circle cx="8" cy="8" r="3" fill="currentColor"/></svg> **En cours, sur un travail de fond** : quelque chose que son équipier a lancé, comme une longue compilation ou une série de tests, tourne encore.
-- <svg class="task-mark task-mark-calm" viewBox="0 0 16 16" aria-hidden="true"><circle class="task-mark-ring" cx="8" cy="8" r="6" fill="none" stroke-width="1.2" stroke-dasharray="2.6 2.1"/><circle cx="8" cy="8" r="3" fill="currentColor"/></svg> **En cours, en attente des vérifications** : son équipier attend la fin des vérifications sur son changement.
+- <svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="currentColor" stroke="currentColor" stroke-width="1.2"/></svg> **Au travail** : un équipier y travaille maintenant.
+- <svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><circle class="task-mark-ring" cx="8" cy="8" r="6" fill="none" stroke-width="1.2" stroke-dasharray="2.6 2.1"/><circle cx="8" cy="8" r="3" fill="currentColor"/></svg> **Au travail, sur un travail de fond** : quelque chose que son équipier a lancé, comme une longue compilation ou une série de tests, tourne encore.
+- <svg class="task-mark task-mark-calm" viewBox="0 0 16 16" aria-hidden="true"><circle class="task-mark-ring" cx="8" cy="8" r="6" fill="none" stroke-width="1.2" stroke-dasharray="2.6 2.1"/><circle cx="8" cy="8" r="3" fill="currentColor"/></svg> **Au travail, en attente des vérifications** : son équipier attend la fin des vérifications sur son changement.
   La ligne ajoute « vérifications ».
-- <svg class="task-mark task-mark-calm" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.441 3.085 A6 6 0 0 1 11.441 12.915 M4.559 12.915 A6 6 0 0 1 4.559 3.085" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="8" cy="8" r="3" fill="currentColor"/></svg> **En cours, en attente du lot** : son changement approuvé attend les vérifications du lot qu’il a rejoint.
+- <svg class="task-mark task-mark-calm" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.441 3.085 A6 6 0 0 1 11.441 12.915 M4.559 12.915 A6 6 0 0 1 4.559 3.085" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="8" cy="8" r="3" fill="currentColor"/></svg> **Au travail, en attente du lot** : son changement approuvé attend les vérifications du lot qu’il a rejoint.
   La ligne ajoute « groupe ».
-- <svg class="task-mark task-mark-ok" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="currentColor" stroke="currentColor" stroke-width="1.2"/></svg> **Inactive** : elle a démarré, mais son équipier ne travaille pas pour le moment, et son travail est gardé.
+- <svg class="task-mark task-mark-ok" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="currentColor" stroke="currentColor" stroke-width="1.2"/></svg> **Au repos** : elle a démarré, mais son équipier ne travaille pas pour le moment, et son travail est gardé.
   Quand elle attend une autre tâche, la ligne ajoute « en attente ».
 - <svg class="task-mark task-mark-lava" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="currentColor" stroke="currentColor" stroke-width="1.2"/></svg> **Interrompue** : le tour de son équipier s’est arrêté avant la fin.
   Dites-lui quoi faire ensuite.
@@ -110,13 +88,15 @@ Pour lire en toutes lettres l’état d’une tâche et sa raison, laissez le po
 ## Le tableau des tâches {#the-task-board}
 
 Pour une vue plus complète, appuyez sur **Ouvrir le tableau des tâches** dans l’en-tête de Tâches.
-Le tableau affiche En attente de vous en haut, puis quatre colonnes : Réserve, En attente, En cours et En attente d’autres travaux.
+Le tableau affiche En attente de vous en haut, puis trois colonnes : Réserve, En attente et En cours.
 
-<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="Le tableau des tâches : deux tâches en attente de vous en haut, puis les colonnes Réserve, En attente, En cours et En attente d'autres travaux." width="1118" height="629" />
-<img class="picture-light" src="/pictures/task-board-light.webp" alt="Le tableau des tâches : deux tâches en attente de vous en haut, puis les colonnes Réserve, En attente, En cours et En attente d'autres travaux." width="1118" height="629" />
+<img class="picture-dark" src="/pictures/task-board-dark.webp" alt="Le tableau des tâches : une rangée des étiquettes du projet, une tâche en attente de vous en haut, puis les colonnes Réserve, En attente et En cours." width="876" height="493" />
+<img class="picture-light" src="/pictures/task-board-light.webp" alt="Le tableau des tâches : une rangée des étiquettes du projet, une tâche en attente de vous en haut, puis les colonnes Réserve, En attente et En cours." width="876" height="493" />
 
 Ses vues listent aussi toute la réserve, Terminées · 7 j et le travail écarté cette semaine.
-Tapez une clé ou un titre dans **Rechercher une tâche** pour restreindre chaque colonne, y compris le travail terminé plus ancien.
+**Vos demandes** liste chacun de vos messages qui a lancé du travail sur le tableau, le plus récent d'abord, avec les tâches qu'il a lancées.
+Une tâche fusionnée dit si votre app l'a déjà, et les tâches terminées se replient en une ligne que vous pouvez ouvrir.
+Tapez des mots dans **Rechercher une tâche** pour restreindre chaque colonne par clé ou par titre ; **Résultats plus anciens** liste le travail terminé plus ancien qui contient ces mots n’importe où dans sa fiche.
 Quand votre projet a des étiquettes, le tableau en affiche une rangée, et appuyer sur l’une d’elles restreint le tableau à ses tâches ; voir [Étiquettes](#tags).
 
 Pour déplacer une tâche, faites glisser sa vignette vers une autre colonne, ou utilisez son menu ⋯ :
@@ -141,7 +121,7 @@ Ouvrez une tâche pour voir sa carte.
 Sous son titre se trouve une rangée d’onglets :
 
 - **Infos** : ce que vous avez demandé, où elle en est, ses étiquettes et comment elle est livrée.
-- **Chronologie** : où est passé le temps de la tâche, de sa création à sa clôture, ou jusqu’à maintenant. Chaque piste - Au travail, Vérifications, Revue, En attente de vous, En file d’attente, Fusion et Rien d’enregistré - montre ses périodes sur une même horloge et son total. Les pistes peuvent se chevaucher, donc leurs totaux peuvent dépasser l’ensemble. Passez d’une piste à l’autre avec les flèches haut et bas pour entendre le total de chacune et voir ses périodes. Quand une tâche se clôt, l’app garde son temps total et le total de chaque piste : vous pouvez demander au second où est passé le temps des tâches d’une semaine, ou le représenter dans un panneau à vous.
+- **Chronologie** : où est passé le temps de la tâche, de sa création à sa clôture, ou jusqu’à maintenant. Chaque piste - Au travail, Vérifications, Revue, En attente de vous, En attente d’autres travaux, En attente de Démarrer, En file d’attente, Fusion et Rien d’enregistré - montre ses périodes sur une même horloge et son total. Les attentes avant le démarrage disent pourquoi la tâche n’avait pas commencé : elle avait d’abord besoin d’autres travaux, personne n’avait encore demandé son démarrage, ou elle attendait son tour. Les pistes peuvent se chevaucher, donc leurs totaux peuvent dépasser l’ensemble. Passez d’une piste à l’autre avec les flèches haut et bas pour entendre le total de chacune et voir ses périodes. Quand une tâche se clôt, l’app garde son temps total et le total de chaque piste : vous pouvez demander au second où est passé le temps des tâches d’une semaine, ou le représenter dans un panneau à vous.
 - **Cartes** : les cartes que la tâche vous a montrées, avec leur nombre.
 - **Fichiers** : chaque fichier, image, enregistrement et extrait sonore des cartes de la tâche, chacun une seule fois, avec leur nombre. Enregistrez ou ouvrez les fichiers, enregistrez-les tous d’un coup, et ouvrez les images et les enregistrements dans la visionneuse d’images. Un fichier qui est un PDF, un enregistrement, une image ou un son a **Voir**, qui l’ouvre dans la visionneuse de l’app.
 - **Activité** : chaque ligne qu’a écrite la tâche, dans l’ordre.
@@ -215,6 +195,11 @@ Chaque projet a son propre Soin, dans Réglages → Projets.
 Pour une seule tâche, dites avec quel soin travailler quand vous la demandez, par exemple « sois minutieux avec celle-ci ».
 Sur une carte de fusion, **Revoir minutieusement** fait passer cette tâche à Minutieux.
 
+Une [consigne permanente](/fr/knowledge/) peut régler le Soin à partir du dessin du risque d’une carte de fusion, par exemple « un changement noté élevé en Sensibilité a droit à une revue minutieuse » ou « un changement noté faible partout peut passer en Par défaut ».
+L’équipier compare ses propres notes à vos consignes avant de publier, et votre second change le Soin de cette tâche en citant la consigne.
+Une consigne qui abaisse le Soin ne l’abaisse jamais sur une tâche où vous avez demandé ce Soin vous-même ou où une autre consigne l’a réglé.
+Une note que l’équipier a omise ne compte jamais comme faible, et sans une telle consigne le dessin ne change rien.
+
 ### Quand une nouvelle revue a lieu {#when-a-new-review-runs}
 
 En Minutieux, la revue indépendante et la preuve couvrent la version qu'elles ont lue.
@@ -229,6 +214,13 @@ Une réparation qui modifie le travail approuvé met fin à cette approbation ; 
 Chaque étape entre la revue et l’équipier se lit dans l’**Activité** de la tâche en une ligne, comme « Le tour de revue 2 sur 7551832 a trouvé 8 points à corriger ; l’app les a envoyés à l’équipier. », et les mots envoyés à l’équipier restent dans son onglet **Équipier**.
 Une ligne issue d’un tour de revue dit aussi la taille de la modification à cette version, comme « La modification à 7551832 compte +4 621 −0 lignes. », les fichiers que le projet marque comme générés étant comptés à part, pour que vous voyiez une modification grandir d’un tour à l’autre.
 Quand une modification dépasse largement son plan approuvé au fil des tours de revue, le relecteur, ou l’équipier si aucune revue n’est ouverte, cesse d’ajouter à la même conception et vous pose la question sur une carte : une étape plus petite qui fonctionne déjà, une conception plus simple qui garde chaque garantie, ou continuer tel quel. Votre réponse vaut jusqu’à ce que la modification dépasse ce que vous avez accepté.
+
+### Quand une vérification en direct demande votre accord {#when-a-live-check-needs-your-yes}
+
+Quand des vérifications de la preuve utilisent vos comptes, vos abonnements ou vos appareils, l’équipier demande votre accord sur une seule carte, avec une ligne par vérification : ce qu’elle fait, ce qu’elle utilise et ce que coûte une exécution.
+Toutes les lignes arrivent cochées, un clic les approuve donc toutes ; décochez celles que vous refusez.
+Votre accord couvre les exécutions ultérieures des vérifications laissées cochées, et toute autre vérification vous est demandée sur une nouvelle carte.
+La carte nomme aussi une vérification prévue qui demande encore votre accord et n’y figure pas.
 
 ### Quand une vérification en direct ne peut pas tourner {#when-a-live-check-cannot-run}
 
@@ -258,7 +250,7 @@ Une tâche déjà lancée peut passer à un autre modèle et continuer là où e
 Elle garde sa clé, sa branche, sa copie de travail, son historique et sa pull request ; seul le modèle qui fait le travail change.
 
 Dans l’onglet **Infos** de la tâche, appuyez sur la valeur de **Modèle**, ou lancez **Changer le modèle de la tâche** depuis la recherche de commandes.
-Le menu liste les quatre niveaux de **Difficulté** : Premium, Difficile, Normale et Simple.
+Le menu liste les quatre niveaux de **Difficulté** : À la demande, Difficile, Normale et Simple.
 Chaque niveau ouvre une liste à côté :
 
 - **Auto** nomme le modèle que l’app choisirait maintenant à ce niveau ; choisissez-le pour laisser l’app choisir.
@@ -281,12 +273,26 @@ Chaque étape reçoit une ligne dans l’**Activité** de la tâche.
 Changer n’est pas la même chose que demander un meilleur résultat.
 Une nouvelle tentative avec un modèle plus fort lance une nouvelle tâche qui poursuit le travail, avec sa propre clé ; un changement garde la même tâche.
 
+## Changer le raisonnement d’une tâche {#change-a-tasks-reasoning}
+
+Une tâche déjà commencée peut travailler à un autre niveau de raisonnement, comme **Faible** ou **Très élevé**, et continuer dans la même conversation sur le même modèle.
+Vous pouvez le demander à votre second, par exemple « Donne un raisonnement élevé à WEB-12 ».
+
+Un équipier au milieu d’un tour le termine d’abord : le dossier de la tâche indique « Le raisonnement passe à » le nouveau niveau « à la fin de ce tour », et il travaille au niveau actuel d’ici là.
+Pendant l’attente :
+
+- **Changer maintenant** arrête le tour, et l’équipier poursuit le travail au nouveau niveau.
+- **Garder**, suivi du niveau actuel, reste à ce niveau.
+
+Le changement est conservé si vous quittez l’app, et chaque étape reçoit une ligne dans l’**Activité** de la tâche.
+
 ## Demander avant de fusionner {#asking-before-merging}
 
 Chaque projet soit demande avant de fusionner, soit fusionne seul.
 L’interrupteur **Demander avant de fusionner** dans Réglages → Projets en décide.
 Quand il est activé, le travail terminé attend votre carte de fusion.
 Quand il est désactivé, le travail qui réussit les vérifications peut fusionner sans vous demander, et vous recevez ensuite une carte avec son récit.
+Désactivez **Afficher une note quand un travail fusionne seul**, juste en dessous, et cette carte n’arrive plus.
 Pour le changer pour une seule tâche, dites-le à votre second.
 
 ## Une étape qui attend du travail {#a-step-that-waits-on-work}
@@ -306,7 +312,9 @@ Infinitary n’ajoute à un changement fusionné aucun mot qui ferme un ticket, 
 La plupart des tâches se ferment d’elles-mêmes :
 
 - Fusionner son changement ferme la tâche.
-- **Abandonner** sur sa carte de fusion écarte le travail.
+- **Abandonner** sur sa carte de fusion demande confirmation avant de terminer la tâche sans fusion.
+  Votre travail reste enregistré.
+  Pour récupérer le travail enregistré, ouvrez la fiche de la tâche et choisissez **Redémarrer**. Une nouvelle tâche reprend le travail à partir de la version enregistrée.
 - **Terminé** sur une note qui répond à votre question la ferme comme traitée.
 
 Vous pouvez aussi en fermer une depuis sa carte :

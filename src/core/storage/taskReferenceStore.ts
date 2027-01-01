@@ -42,11 +42,22 @@ function fromRow(row: Row): TaskReference {
   };
 }
 
+export const REFERENCES_OF_TASKS =
+  "SELECT * FROM task_references WHERE task_id IN (SELECT value FROM json_each(?))";
+
 /** Only TaskService writes this table, through its relationship operations. */
 export class TaskReferenceStore {
   private present = false;
 
-  constructor(private readonly db: AppDatabase) {}
+  /**
+   * `shared` is each task's references as the current synchronous read has
+   * read them, or undefined outside one; a write hides it from its own reads
+   * and empties it when the write ends.
+   */
+  constructor(
+    private readonly db: AppDatabase,
+    private readonly shared: () => Map<string, TaskReference[]> | undefined = () => undefined,
+  ) {}
 
   /** Whether this database has the table yet; migration tests read an older schema. */
   private exists(): boolean {
@@ -89,19 +100,35 @@ export class TaskReferenceStore {
   /** A task's references, in `TASK_REFERENCE_KINDS` order. */
   list(taskId: string): TaskReference[] {
     if (!this.exists()) return [];
+    const shared = this.shared();
+    const known = shared?.get(taskId);
+    if (known) return [...known];
     const rows = prepared(this.db, "SELECT * FROM task_references WHERE task_id = ?").all(
       taskId,
     ) as Row[];
-    return rows.map(fromRow).sort(byKind);
+    const references = rows.map(fromRow).sort(byKind);
+    shared?.set(taskId, references);
+    return [...references];
+  }
+
+  /**
+   * Reads these tasks' references into the current synchronous read in one
+   * statement, where `list` finds them; outside such a read it reads nothing.
+   * A task's references are one per kind (the table's key), so the batch
+   * sorts each list as `list` does.
+   */
+  prime(taskIds: readonly string[]): void {
+    const shared = this.shared();
+    if (!shared) return;
+    const missing = taskIds.filter((id) => !shared.has(id));
+    const read = this.listFor(missing);
+    for (const id of missing) shared.set(id, read.get(id) ?? []);
   }
 
   listFor(taskIds: readonly string[]): Map<string, TaskReference[]> {
     const byTask = new Map<string, TaskReference[]>();
     if (taskIds.length === 0 || !this.exists()) return byTask;
-    const rows = prepared(
-      this.db,
-      "SELECT * FROM task_references WHERE task_id IN (SELECT value FROM json_each(?))",
-    ).all(JSON.stringify(taskIds)) as Row[];
+    const rows = prepared(this.db, REFERENCES_OF_TASKS).all(JSON.stringify(taskIds)) as Row[];
     for (const row of rows) {
       const list = byTask.get(row.task_id) ?? [];
       list.push(fromRow(row));

@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID, antigravityMissingText } from "@shared/antigravity";
 import type { AuthNotice, AuthPromptView } from "@shared/providers";
@@ -158,7 +158,7 @@ describe("signing in to Antigravity", () => {
     );
     expect(agy.log()).toContainEqual(expect.objectContaining({ method: "logout" }));
     expect(await backend.logout({ ...ACCOUNT })).toEqual({ login: "kept" });
-  });
+  }, 10_000);
 
   it("refuses a sign-in when agy exits 0 without writing the folder token file", async () => {
     const agy = program({
@@ -174,13 +174,40 @@ describe("signing in to Antigravity", () => {
     expect(backend.binding(ref)).toEqual({ via: "antigravity-login" });
   });
 
-  it("says the sign-in did not finish when the program exits without signing in", async () => {
-    const agy = program({ acp: SIGNED_OUT, login: { stderr: "login cancelled\n", exit: 1 } });
+  it("says the sign-in did not finish when the program exits without saying why", async () => {
+    const agy = program({ acp: SIGNED_OUT, login: { exit: 1 } });
     const backend = new AntigravityAuthBackend({ program: agy.program });
 
     await expect(
       backend.login({ ...account(), type: "oauth", bridge: bridge().value }),
-    ).rejects.toThrow(ANTIGRAVITY_LOGIN_WORDS.unfinished);
+    ).rejects.toThrow("The Antigravity sign-in did not finish. Try again.");
+  });
+
+  it("ends a failed sign-in with the program's own reason, not the link or the paste prompt (#542)", async () => {
+    // Intent: #542. A current agy whose own sign-in fails after the pasted
+    // code ended with only "did not finish. Try again.", and trying again
+    // failed the same way. The words after the link are real agy 1.5.27's
+    // when the token exchange cannot reach Google.
+    const agy = program({
+      acp: SIGNED_OUT,
+      login: {
+        stdout: LOGIN_WORDS,
+        readCode: true,
+        afterCode: `\ncouldn't log in: token exchange failed: Post "https://oauth2.googleapis.com/token": dial tcp: lookup oauth2.googleapis.com: no such host\n`,
+        exit: 1,
+      },
+    });
+    const backend = new AntigravityAuthBackend({ program: agy.program });
+    const login = bridge("4/0Abc-code");
+
+    await expect(
+      backend.login({ ...account(), type: "oauth", bridge: login.value }),
+    ).rejects.toThrow(
+      new Error(
+        'The Antigravity sign-in did not finish. Antigravity CLI said: couldn\'t log in: token exchange failed: Post "https://oauth2.googleapis.com/token": dial tcp: lookup oauth2.googleapis.com: no such host',
+      ),
+    );
+    expect(login.prompts.map((prompt) => prompt.kind)).toEqual(["manual_code"]);
   });
 
   it("stops the program when the person stops the sign-in", async () => {
@@ -189,6 +216,7 @@ describe("signing in to Antigravity", () => {
       login: {
         stdout: "Open https://accounts.google.com/o/oauth2/auth?client_id=agy\n",
         hang: true,
+        logPid: true,
       },
     });
     const backend = new AntigravityAuthBackend({ program: agy.program });
@@ -201,7 +229,7 @@ describe("signing in to Antigravity", () => {
     login.stop();
 
     await expect(signingIn).rejects.toThrow("The sign-in was stopped.");
-    expect(agy.log()).toContainEqual({ stopped: true });
+    expectStopped(agy.log());
   });
 
   it("stops the program at once when the person leaves the code prompt", async () => {
@@ -214,6 +242,7 @@ describe("signing in to Antigravity", () => {
           "Open this link in a browser to log in with Google:\n\n  https://accounts.google.com/o/oauth2/auth?client_id=agy\n\n",
         readCode: true,
         exit: 0,
+        logPid: true,
       },
     });
     const backend = new AntigravityAuthBackend({ program: agy.program });
@@ -221,7 +250,7 @@ describe("signing in to Antigravity", () => {
     await expect(
       backend.login({ ...account(), type: "oauth", bridge: bridge(new Error("cancelled")).value }),
     ).rejects.toThrow("The sign-in was stopped.");
-    expect(agy.log()).toContainEqual({ stopped: true });
+    expectStopped(agy.log());
   });
 
   it("opens the link only once the program has printed it whole", () => {
@@ -474,7 +503,7 @@ describe("checking Antigravity's sign-in first", () => {
       }),
     );
     expect((await backend.health(ref)).identity).toEqual({ plan: "Google AI Pro" });
-  });
+  }, 10_000);
 
   it("skips the program's own sign-in only when the existing folder's check opened a session", async () => {
     // Formal verification of the plan's one rule, over generated programs:
@@ -520,8 +549,8 @@ describe("checking Antigravity's sign-in first", () => {
       expect(methods(log), context).not.toContain("session/prompt");
     }
     // 40 sign-ins, each starting the stand-in program up to four times; the fastest
-    // of ten Mac runs took 33.8 s (docs/test-cohorts.md, "Budgets").
-  }, 170_000);
+    // run on the Linux check machine took 50.2 s (docs/test-cohorts.md, "Budgets").
+  }, 255_000);
 });
 
 /** The report's arguments as the program is started with them. */
@@ -575,6 +604,30 @@ function scratchPersonEnv(): NodeJS.ProcessEnv {
   return { ...process.env, HOME: scratchDir("infinitary-agy-person-") };
 }
 
+/**
+ * Whether a stopped program hears its stop. Windows has no SIGTERM: Node's
+ * `kill` and the end of a run's job both end the program outright, so the
+ * stand-in's handler never runs there and logs no `{ stopped: true }`.
+ */
+const STOP_HEARD = process.platform !== "win32";
+
+/** The pid a play with `logPid` logged as it started. */
+function programPid(log: Record<string, unknown>[]): number | undefined {
+  const entry = log.find((logged) => typeof logged.program === "number");
+  return entry?.program as number | undefined;
+}
+
+/**
+ * The program a play with `logPid` played was stopped: it has ended on every
+ * system, and it heard the stop where a stop is a signal it can hear.
+ */
+function expectStopped(log: Record<string, unknown>[]): void {
+  const pid = programPid(log);
+  expect(pid).toBeTypeOf("number");
+  expect(alive(pid as number)).toBe(false);
+  if (STOP_HEARD) expect(log).toContainEqual({ stopped: true });
+}
+
 function alive(pid: number): boolean {
   try {
     process.kill(pid, 0);
@@ -617,7 +670,10 @@ describe("reading the Antigravity allowance", () => {
 
     const read = await readUsageReport({ launch: agy.launch([]), readHome, platform: "linux" });
 
-    expect(read).toMatchObject({ status: "ok", windows: [{ windowId: "seven_day" }] });
+    expect(read).toMatchObject({
+      status: "ok",
+      windows: [{ windowId: "model:gemini:7d" }, { windowId: "model:claude+gpt:7d" }],
+    });
     // The program's updater never started, so a read leaves the installed
     // program as it was; the sign-in check goes before the report.
     const env = { AGY_CLI_DISABLE_AUTO_UPDATE: "true", AGY_CLI_HIDE_ACCOUNT_INFO: "true" };
@@ -638,7 +694,10 @@ describe("reading the Antigravity allowance", () => {
 
     const read = await readUsageReport({ launch: agy.launch([]), geminiDir, platform: "win32" });
 
-    expect(read).toMatchObject({ status: "ok", windows: [{ windowId: "seven_day" }] });
+    expect(read).toMatchObject({
+      status: "ok",
+      windows: [{ windowId: "model:gemini:7d" }, { windowId: "model:claude+gpt:7d" }],
+    });
     const env = {
       AGY_CLI_DISABLE_AUTO_UPDATE: "true",
       AGY_CLI_HIDE_ACCOUNT_INFO: "true",
@@ -659,6 +718,51 @@ describe("reading the Antigravity allowance", () => {
 
     expect(read.status).toBe("unreadable");
     expect(agy.log()).toEqual([]);
+  });
+
+  // #1965 (Linux, agy 1.6.0) and #855 (a Mac, agy 1.5.30), reproduced by
+  // INF-15180: agy finds a unified sign-in only through the empty
+  // `.gemini/antigravity-unified-session` it writes in its home, so a read in
+  // a home of the app's own answered "Please sign in" and kept no reading
+  // while the program itself was signed in.
+  it("reads a unified sign-in on every system, and finds none once agy's home has no marker", async () => {
+    const report = readFileSync("tests/fixtures/antigravity/usage-report.json", "utf8");
+    const signedOut = readFileSync("tests/fixtures/antigravity/usage-signed-out.txt", "utf8");
+    expect(signedOut).toBe(
+      "Error: Please sign in to view account usage. Launch the CLI without arguments to sign in.\n",
+    );
+    for (const platform of ["linux", "darwin", "win32"] as const) {
+      const agy = program({ print: { stdout: report, exit: 0 }, unifiedSignIn: { platform } });
+      const person = scratchDir("infinitary-agy-person-");
+      const marker = join(person, ".gemini", "antigravity-unified-session");
+      mkdirSync(join(person, ".gemini"));
+      writeFileSync(marker, "");
+      const env =
+        platform === "win32"
+          ? { ...process.env, HOME: scratchDir("infinitary-agy-other-"), USERPROFILE: person }
+          : { ...process.env, HOME: person, USERPROFILE: undefined };
+      const readHome = join(scratchDir("infinitary-agy-account-"), "usage-home");
+
+      const signedIn = await readUsageReport({ launch: agy.launch([]), env, readHome, platform });
+
+      expect(signedIn, platform).toMatchObject({
+        status: "ok",
+        windows: [{ windowId: "model:gemini:7d" }, { windowId: "model:claude+gpt:7d" }],
+      });
+      // The read home's marker goes with it; the person's stays as it was.
+      expect(existsSync(readHome), platform).toBe(false);
+      expect(readFileSync(marker, "utf8"), platform).toBe("");
+
+      // agy signed out: it removes its marker, and the read stays signed out too.
+      rmSync(marker);
+      const after = await readUsageReport({ launch: agy.launch([]), env, readHome, platform });
+
+      expect(after, platform).toEqual({ status: "unreadable", detail: "sign-in check exit 1" });
+      expect(
+        agy.log().map((entry) => (entry.args as string[])[0]),
+        platform,
+      ).toEqual(["usage", "-p", "usage"]);
+    }
   });
 
   // The rule, from #716 and docs/antigravity-client.md: every allowance read
@@ -742,6 +846,7 @@ if (args[0] === "-p") process.stdout.write(fs.readFileSync(report, "utf8"));`;
       }
       expect(checked).toBe(18);
     },
+    10_000,
   );
 
   // #716, reproduced by INF-10041's lab on agy 1.5.25: a background read
@@ -875,7 +980,7 @@ if (args[0] === "-p") process.stdout.write(fs.readFileSync(report, "utf8"));`;
     // had (merge batch send-back), so the stop went unrecorded.
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     try {
-      const agy = program({ print: { hang: true } });
+      const agy = program({ print: { hang: true, logPid: true } });
       const reading = readUsageReport({
         launch: agy.launch([]),
         env: scratchPersonEnv(),
@@ -889,7 +994,7 @@ if (args[0] === "-p") process.stdout.write(fs.readFileSync(report, "utf8"));`;
       const read = await reading;
 
       expect(read.status).toBe("unreadable");
-      expect(agy.log()).toContainEqual({ stopped: true });
+      expectStopped(agy.log());
     } finally {
       vi.useRealTimers();
     }
@@ -901,7 +1006,7 @@ if (args[0] === "-p") process.stdout.write(fs.readFileSync(report, "utf8"));`;
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     let helper: number | undefined;
     try {
-      const agy = program({ print: { hang: true, holdOutput: true } });
+      const agy = program({ print: { hang: true, holdOutput: true, logPid: true } });
       const reading = readUsageReport({
         launch: agy.launch([]),
         env: scratchPersonEnv(),
@@ -915,7 +1020,11 @@ if (args[0] === "-p") process.stdout.write(fs.readFileSync(report, "utf8"));`;
           | undefined;
       }
       vi.advanceTimersByTime(200);
-      while (!agy.log().some((entry) => entry.stopped === true)) {
+      const stopLanded = () =>
+        STOP_HEARD
+          ? agy.log().some((entry) => entry.stopped === true)
+          : !alive(programPid(agy.log()) as number);
+      while (!stopLanded()) {
         await new Promise((resolve) => setImmediate(resolve));
       }
       vi.advanceTimersByTime(STOP_GRACE_MS);

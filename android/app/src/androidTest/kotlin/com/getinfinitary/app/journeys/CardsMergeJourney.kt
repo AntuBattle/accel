@@ -1,7 +1,7 @@
 package com.getinfinitary.app.journeys
 
+import android.graphics.Point
 import android.graphics.Rect
-import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
@@ -20,15 +20,18 @@ import java.util.regex.Pattern
 /**
  * The `cards-merge` part (scripts/android-test-plan.ts), what the iPhone's `testMergeCard` checks: a press on a task
  * whose card waits shows that card on Home; a crewmate's revised merge card opens with its summary since the version
- * the captain saw, above the story, shows its task key, its thread on its back and its Merge, keeps typed words through Put aside,
- * which minimizes it on the computer, and sends the words with a choice; putting an answer aside never answers it,
- * while the record's Done and the note's own Done, shown at the tap, do; hiding a question's record never ends it and
- * Decline ends it as answered, shown at the tap; a held card is never a page until it is released, and a reply under it
+ * the captain saw, above the story, shows its task key, its thread on its back, its status line above its Merge, keeps typed words through Put aside,
+ * which minimizes it on the computer, and sends the words with a choice; it shows the steps only the person can take
+ * before the crew's, why only the person can, its risk sheet, its revised line and the writer of another task's line;
+ * putting an answer aside never answers it, while the record's Done and the note's own Done, shown at the tap, do; hiding a question's record never ends it and
+ * Decline ends it as answered, shown at the tap; an asked line folds and opens, and names the card a reply or a choice
+ * came from, opening it live or past; a held card is never a page until it is released, and a reply under it
  * keeps it on the stage; a card read elsewhere leaves this phone's place, and a card read here is marked seen on the
  * computer; the chevrons go round past either end; an ended card's Close takes it off the stack; a closed card gives way
  * to the card after it; and a thread read a dropped connection failed leaves no out-of-reach words once back in reach.
  *
  * Data: the disposable test home's merge card with its revision and thread, two answer notes, a first mate question,
+ * the asked card and the cards a reply and a choice came from,
  * a held card with its ready witness, the shared-seen pair, three and four first mate cards, and an ended card.
  * Completion: the computer records each choice, ending and seen mark the phone made, and the phone is back in reach
  * with changes on.
@@ -43,12 +46,120 @@ class CardsMergeJourney : Journey() {
         mergeCardFromItsRow()
         answerPutAsideThenDone()
         questionHiddenThenDeclined()
+        askedLine()
         onlyAReleasedCardIsAPage()
         seenElsewhereAndHere()
         chevronsGoRound()
         endedCardCloses()
         closedCardGivesWayToTheNext()
         threadReadAcrossDrop()
+        theirPullRequest()
+    }
+
+    /**
+     * INF-16705's approved plan, part 1, what the iPhone's `verifyTheirPullRequest` checks: the head of a merge card about
+     * a contributor's pull request names its author, GitHub's longest handle at 39 characters, on its first line under
+     * the bar, whose minus can still be pressed, its status line reads Review passed and Careful rigor, and Review carefully asks first since the author's own Careful record covers the version; Cancel
+     * brings the choices back and sends nothing.
+     * Part 2 of the plan: the story the author's own Infinitary wrote opens from its fold with the line saying the
+     * words are unchecked and the author's pictures from the computer's own copies.
+     */
+    private fun theirPullRequest() {
+        val fixture = home("their-card")
+        val title = fixture.getString("title")
+        val handle = fixture.getString("handle")
+        showCard(title)
+        cardTitle(title)
+        val page = pageOf(title)
+        val chip = requireVisible(inCard(page, "card-theirs"), "the chip naming whose pull request it is")
+        assertTrue("The chip names the author\n${dump()}", chip.contentDescription.startsWith("@$handle's pull request"))
+        val minus = requireVisible(inCard(page, "card-aside"), "the card's minus")
+        assertTrue("The chip sits under the bar, clear of its controls\n${dump()}", chip.visibleBounds.top >= minus.visibleBounds.bottom)
+        picture("their-pull-request-bar")
+        // The author's own Careful record fills the status line as a careful review of the captain's own would.
+        val line = statusLineAbove(page, "card-action-review-carefully")
+        // The Review cell reads out its rest words, which say the author's record passed review, in place of its two words.
+        val review = By.text(Pattern.compile("(?is).*\\breview passed\\b.*"))
+        assertTrue("The status line reads Review passed\n${dump()}", line.findObject(review) != null)
+        assertTrue("The status line reads Careful rigor\n${dump()}", line.findObject(By.textContains("Careful")) != null)
+        picture("their-pull-request-status-line")
+        val tall = requireVisible(By.res("card-action-review-carefully"), "Review carefully").visibleBounds.height()
+        tap(By.res("card-action-review-carefully"))
+        requireVisible(By.res("card-careful-cancel"), "the question's Cancel")
+        requireVisible(
+            By.text("@$handle's own Infinitary record says this version already passed a careful review. Review it carefully again anyway?"),
+            "the question naming the author's record",
+        )
+        // Both buttons are one line in the same style as the choice they follow, so a shorter one is cut off by the card.
+        val whole = CardNodes.waitUntil(WAIT_MS) {
+            listOf("card-careful-cancel", "card-careful-confirm").all { placeOf(By.res(it))?.let { place -> place.height() >= tall } == true }
+        }
+        assertTrue("The question opens with both of its buttons whole\n${dump()}", whole)
+        picture("their-pull-request-confirm")
+        tap(By.res("card-careful-cancel"))
+        requireVisible(By.res("card-action-review-carefully"), "the choices back after Cancel")
+        requireAbsent(By.res("card-careful-cancel"), "Cancel sends nothing and the question goes")
+        theirOwnStory(handle)
+        questionShortOfTheEnd(tall)
+    }
+
+    private fun theirOwnStory(handle: String) {
+        val story = By.textContains("@$handle's own story")
+        val theirs = By.textContains("The footer cut its last word on narrow windows")
+        reveal(story, "the fold holding the author's own story")
+        requireAbsent(theirs, "The author's story starts closed")
+        picture("their-own-story-closed")
+        tap(story)
+        reveal(theirs, "the author's Why")
+        requireVisible(By.textContains("The app has not checked them."), "the line saying the words are unchecked")
+        picture("their-own-story-open")
+        // The pair is drawn as one picture only once both of the computer's copies load.
+        val pair = {
+            CardNodes.read(instrumentation).firstOrNull { it.description.endsWith("Before and After") || it.text.endsWith("Before and After") }?.bounds
+        }
+        assertTrue("The author's pictures draw as one\n${dump()}", CardNodes.waitUntil(20_000) { pair() != null })
+        assertTrue("The author's pictures come into view\n${dump()}", CardNodes.reveal(device, pair) != null)
+        picture("their-own-story-pictures")
+    }
+
+    /**
+     * INF-16705's approved plan, part 1, Review carefully "should display a confirmation", which opens with its buttons
+     * in view wherever the captain stopped reading. Data: the home's `their-long-card`, longer than a phone's room.
+     * Reading it steps the top bar and the bottom row aside (docs/android/reading-nearly-full-screen.md); stopped just
+     * short of its end, with the row part way back in and the card's edge risen with it, the question's buttons must
+     * stand whole above the row.
+     */
+    private fun questionShortOfTheEnd(tall: Int) {
+        val title = home("their-long-card").getString("title")
+        showCard(title)
+        cardTitle(title)
+        waitForShownBodyRevealed(page = pageOf(title))
+        val careful = By.res("card-action-review-carefully")
+        val area = requireVisible(By.res("card-scroll"), "the long card's scroller").visibleBounds
+        fun read(by: Int) {
+            val from = area.centerY() + by / 2
+            device.swipe(arrayOf(Point(area.centerX(), from), Point(area.centerX(), from - by), Point(area.centerX(), from - by)), 60)
+            CardNodes.awaitSettled()
+        }
+        for (step in 0 until 40) {
+            if (placeOf(careful)?.let { it.height() >= tall } == true) break
+            read(dp(60))
+        }
+        // The row rides in over about 100 dp of the card's last scroll, so this stops it part way.
+        read(dp(48))
+        requireAbsent(By.res("settings-button"), "The top bar is still aside just short of the card's end")
+        picture("their-pull-request-short-of-the-end")
+        tap(careful)
+        val clear = CardNodes.waitUntil(WAIT_MS) {
+            val row = placeOf(By.res("message-box"))
+            row != null && listOf("card-careful-cancel", "card-careful-confirm").all {
+                placeOf(By.res(it))?.let { place -> place.height() >= tall && place.bottom <= row.top } == true
+            }
+        }
+        assertTrue("The question's buttons open whole above the bottom row\n${dump()}", clear)
+        picture("their-pull-request-short-of-the-end-confirm")
+        tap(By.res("card-careful-cancel"))
+        assertTrue("Cancel left the long card's question up\n${dump()}", waitForGone(By.res("card-careful-cancel")))
     }
 
     private fun mergeCardFromItsRow() {
@@ -81,15 +192,38 @@ class CardsMergeJourney : Journey() {
         assertTrue("The label sits over the summary\n${dump()}", labelTop < summaryTop)
         assertTrue("The summary comes before the story's Why\n${dump()}", summaryTop < whyTop)
         picture("merge-card-since-seen")
-        pressable(page, "card-action-merge", "Merge")
+        control(page, "card-action-merge", "Merge")
+        statusLineAbove(page, "card-action-merge")
         picture("merge-card")
+
+        // INF-3149, the person's steps before the crew's; INF-8391, both after the story, near the card's foot.
+        // The reason ends the person's box and the crew's box follows it, so with the reason in view both boxes show, if
+        // only in part on a small screen; each lead is then read on its own.
+        reveal(By.text("Why only you: The crew cannot reach the noticeboard inside the harbour office.").hasAncestor(By.res(page)),
+            "why only the person can take the step")
+        val required = requireVisible(inCard(page, "card-required-actions"), "the steps only the person can take")
+        val crew = requireVisible(inCard(page, "card-after-merge"), "the crew's steps")
+        assertTrue("The person's steps come first\n${dump()}", required.visibleBounds.top < crew.visibleBounds.top)
+        picture("merge-required-action-reason")
+        reveal(By.text(fixture.getString("requiredLead")).hasAncestor(By.res(page)), "the lead of the steps only the person can take")
+        reveal(By.text(fixture.getString("crewLead")).hasAncestor(By.res(page)), "the lead of the crew's steps")
+        // The risk: seven dots at the card's head that open each dimension's words and the crewmate's why.
+        CardNodes.toTop(device)
+        control(page, "card-risk", "the card's risk dots").tapWhenStill()
+        requireVisible(By.res("risk-blast").hasDescendant(By.textStartsWith(fixture.getString("blast"))), "the blast radius's words in the risk sheet")
+        picture("merge-risk")
+        tap(By.res("viewer-done"))
+        assertTrue("Done left the risk sheet up\n${dump()}", waitForGone(By.res("risk-sheet")))
+        reveal(inCard(page, "card-revised"), "the line saying when the card was revised")
 
         // The thread is on the card's back: the latest line at the face's foot turns the card over, and Card turns it
         // back to the face, which leaves the back undrawn.
-        reveal(inCard(page, "thread-cue"), "the thread's latest line on the card's face").click()
+        control(page, "thread-cue", "the thread's latest line on the card's face").tapWhenStill()
         requireVisible(By.res("card-back"), "the card's back")
         onTheBack(CREW_ANSWER, "the crewmate's answer on the thread")
         onTheBack(SURVEY_LINE, "the line another task's crewmate wrote on the thread")
+        // INF-2225: a line another task's crewmate wrote names its true writer in the Mac's words.
+        onTheBack(fixture.getString("threadContributor"), "the writer under the survey crewmate's line")
         picture("merge-thread")
         tap(By.res("thread-return"))
         assertTrue("Card left the card's back drawn\n${dump()}", waitForGone(By.res("card-back")))
@@ -106,8 +240,8 @@ class CardsMergeJourney : Journey() {
         reveal(inCard(page, "card-reply").text(words), "the typed words, kept through Put aside")
 
         val news = home("merge-news").getString("title")
-        pressable(page, "card-action-later", "Not yet").click()
-        assertTrue("Not yet left the card on Home\n${dump()}", waitForGone(By.res("card-title").text(title)))
+        control(page, "card-action-later", "Not yet").tapWhenStill()
+        assertTrue("Not yet left the card on Home\n${dump()}", leftHome(page))
         val past = homeUntil("card-state", "The computer recorded the choice", method = "GET") { !it.isNull("merge") }
             .getJSONObject("merge")
         assertEquals("The words in the reply went with the choice: $past", words,
@@ -163,9 +297,9 @@ class CardsMergeJourney : Journey() {
         val dones = device.findObjects(By.clickable(true).hasAncestor(By.res(nextPage))).count { label(it) == DONE }
         assertEquals("The note draws one Done\n${dump()}", 1, dones)
         home("hold-card-action", body = """{"channel":"inf:cards:note-done"}""")
-        reveal(inCard(nextPage, "note-done"), "the note's Done").click()
+        control(nextPage, "note-done", "the note's Done").tapWhenStill()
         home("card-action-held")
-        assertTrue("Done puts the answer away at the tap\n${dump()}", waitForGone(By.res("card-title").text(nextTitle)))
+        assertTrue("Done puts the answer away at the tap\n${dump()}", leftHome(nextPage))
         val pending = answerState(nextTaskId)
         assertEquals("The answer shown at the tap is not the computer's receipt: $pending", "active", pending.getString("status"))
         assertTrue("Its task still waits on you until the computer answers: $pending", pending.getBoolean("ready"))
@@ -212,6 +346,59 @@ class CardsMergeJourney : Journey() {
         tab("home")
     }
 
+    /**
+     * INF-1610: a card about the person's message names it under its title, and INF-1963: the bubble opens and folds on
+     * its own press. Issue #618: a card made from a reply or a choice names the card it came from, and a press on that
+     * line opens it, as a live card on the row or, once closed, as a past card.
+     */
+    private fun askedLine() {
+        val title = home("asked-card").getString("title")
+        pageTo(title)
+        val page = pageOf(title)
+        val line = reveal(inCard(page, "card-asked"), "the asked line under the card's title")
+        val label = requireVisible(inCard(page, "card-asked-label"), "who asked and when").text.orEmpty()
+        assertTrue(label, label.startsWith("You asked · "))
+        val folded = line.visibleBounds.height()
+        picture("card-asked-folded")
+        requireVisible(inCard(page, "card-asked-toggle"), "the folded bubble").tapWhenStill()
+        eventually("The bubble opens the whole message\n${dump()}") {
+            device.findObject(inCard(page, "card-asked"))?.takeIf { it.visibleBounds.height() > folded * 2 }
+        }
+        picture("card-asked-open")
+        requireVisible(inCard(page, "card-asked-toggle"), "the open bubble").tapWhenStill()
+        eventually("The bubble folds again\n${dump()}") {
+            device.findObject(inCard(page, "card-asked"))?.takeIf { kotlin.math.abs(it.visibleBounds.height() - folded) <= 2 }
+        }
+        putAside(page, title)
+
+        val origins = home("asked-origin-cards")
+        val replyTitle = origins.getString("replyTitle")
+        val openSource = origins.getString("openSourceTitle")
+        val choseTitle = origins.getString("choseTitle")
+        val closedSource = origins.getString("closedSourceTitle")
+        pageTo(replyTitle)
+        val replied = requireVisible(inCard(pageOf(replyTitle), "card-asked-label"), "the line naming the card replied on")
+        assertTrue(replied.text, replied.text.orEmpty().startsWith("You replied on “$openSource” · "))
+        picture("card-asked-replied")
+        replied.tapWhenStill()
+        cardTitle(openSource)
+        picture("card-asked-replied-opened-live")
+        putAside(pageOf(openSource), openSource)
+        pageTo(replyTitle)
+        putAside(pageOf(replyTitle), replyTitle)
+
+        pageTo(choseTitle)
+        val chose = requireVisible(inCard(pageOf(choseTitle), "card-asked-label"), "the line naming the card chosen on")
+        assertTrue(chose.text, chose.text.orEmpty().startsWith("You chose on “$closedSource” · "))
+        chose.tapWhenStill()
+        cardTitle(closedSource)
+        requireVisible(By.res("past-ending"), "the closed source card standing alone as a past card")
+        picture("card-asked-chose-opened-past")
+        tap(By.res("card-aside"))
+        cardTitle(choseTitle)
+        putAside(pageOf(choseTitle), choseTitle)
+    }
+
     private fun onlyAReleasedCardIsAPage() {
         val fixture = home("held-card-fixture")
         val held = fixture.getString("held")
@@ -240,8 +427,8 @@ class CardsMergeJourney : Journey() {
         home("release-held-card")
         seeText(HELD_WORDS, BODY_MS)
         val page = pageOf(held)
-        pressable(page, "card-action-keep", "Keep").click()
-        assertTrue("Keep left the card on Home\n${dump()}", waitForGone(By.res("card-title").text(held)))
+        control(page, "card-action-keep", "Keep").tapWhenStill()
+        assertTrue("Keep left the card on Home\n${dump()}", leftHome(page))
         homeUntil("readiness-state", "The home accepted the released card's choice", method = "GET") {
             it.optJSONObject("card")?.optJSONObject("ending")?.optString("actionId") == "keep"
         }
@@ -260,7 +447,7 @@ class CardsMergeJourney : Journey() {
         pageTo(target)
         val read = home("shared-seen-wait")
         assertTrue("The phone's reading reached the computer: $read", read.getJSONObject("card").getBoolean("currentUpdateSeen"))
-        settleOn(target, "2 of 2")
+        waitForRow(target) { place() == "2 of 2" }
         picture("shared-seen-phone-read")
     }
 
@@ -268,16 +455,16 @@ class CardsMergeJourney : Journey() {
         val titles = strings(home("pager-ring-fixture").getJSONArray("titles"))
         assertEquals("The ring holds three cards: $titles", 3, titles.size)
         pageTo(titles[0])
-        settleOn(titles[0], "1 of 3")
+        waitForRow(titles[0]) { place() == "1 of 3" }
         chevron(next = true)
-        settleOn(titles[1], "2 of 3")
+        waitForRow(titles[1]) { place() == "2 of 3" }
         chevron(next = true)
-        settleOn(titles[2], "3 of 3")
+        waitForRow(titles[2]) { place() == "3 of 3" }
         picture("pager-ring-last")
         chevron(next = true)
-        settleOn(titles[0], "1 of 3")
+        waitForRow(titles[0]) { place() == "1 of 3" }
         chevron(next = false)
-        settleOn(titles[2], "3 of 3")
+        waitForRow(titles[2]) { place() == "3 of 3" }
     }
 
     private fun endedCardCloses() {
@@ -290,8 +477,8 @@ class CardsMergeJourney : Journey() {
             label(reveal(inCard(page, "note-done"), "the ended card's Close")))
         requireAbsent(inCard(page, "card-action-build"), "An ended card keeps none of its choices")
         picture("ended-card")
-        reveal(inCard(page, "note-done"), "the ended card's Close").click()
-        assertTrue("Close left the ended card on Home\n${dump()}", waitForGone(By.res("card-title").text(title)))
+        control(page, "note-done", "the ended card's Close").tapWhenStill()
+        assertTrue("Close left the ended card on Home\n${dump()}", leftHome(page))
         homeUntil("ended-card-state", "Close took the ended card off the stack", body = JSONObject().put("id", id).toString()) {
             !it.optBoolean("ended", true) && !it.optBoolean("open", true)
         }
@@ -305,9 +492,10 @@ class CardsMergeJourney : Journey() {
             home("seen-wait", body = title)
         }
         pageTo(titles[1])
+        val closing = pageOf(titles[1])
         home("close-titled", body = titles[1])
-        assertTrue("The closed card stayed on Home\n${dump()}", waitForGone(By.res("card-title").text(titles[1])))
-        settleOn(titles[2], "2 of 3")
+        assertTrue("The closed card stayed on Home\n${dump()}", leftHome(closing))
+        waitForRow(titles[2]) { place() == "2 of 3" }
         picture("next-after-middle-close")
     }
 
@@ -369,13 +557,31 @@ class CardsMergeJourney : Journey() {
         repeat(MOST_PRESSES) {
             if (device.wait(Until.hasObject(shown), 1_500)) return
             if (!device.hasObject(By.res("card-title")) && CardNodes.toTop(device) && device.hasObject(shown)) return
-            runCatching { device.findObject(By.res("card-pager"))?.children?.lastOrNull { it.isClickable }?.click() }
-            device.waitForIdle()
+            runCatching { device.findObject(By.res("card-pager"))?.children?.lastOrNull { it.isClickable }?.tapWhenStill() }
+            CardNodes.awaitSettled()
         }
         if (!device.hasObject(shown)) throw AssertionError("The card titled $title never came to the stage\n${dump()}")
     }
 
     private fun inCard(page: String, tag: String): BySelector = By.res(tag).hasAncestor(By.res(page))
+
+    /**
+     * INF-1524 on Android, what the iPhone's `card-facts` check reads: the host's status line, which the body's page splits
+     * off a merge card, draws its words in the card's foot, above the choice `choice`. Compose's `card-facts` tag never
+     * reaches the WebView it holds, so the line is the card's lower WebView with words in it, below the body's.
+     */
+    private fun statusLineAbove(page: String, choice: String): UiObject2 {
+        val below = control(page, choice, "the choice under the status line")
+        val line = eventually("Never showed above the choices: the merge card's status line", WAIT_MS) {
+            runCatching {
+                device.findObjects(By.clazz("android.webkit.WebView").hasAncestor(By.res(page)))
+                    .filter { it.findObject(By.text(Pattern.compile(".*\\S.*"))) != null }
+                    .takeIf { it.size >= 2 }?.maxByOrNull { it.visibleBounds.top }
+            }.getOrNull()
+        }
+        assertTrue("The status line sits above the choices\n${dump()}", line.visibleBounds.bottom <= below.visibleBounds.top)
+        return line
+    }
 
     /**
      * Finds the line on the card's back, scrolling its thread up from the foot it opens at and then down: UiAutomator
@@ -395,22 +601,42 @@ class CardsMergeJourney : Journey() {
     }
 
     /**
-     * Finds what matches, scrolling the shown card down and then up until it shows: UiAutomator reads only what is on
-     * the screen. The swipe runs down the card's own edge, outside the body's WebView, whose range input moves to
-     * wherever a touch lands, and a scroll counts only when the words on the card moved.
+     * Finds what matches, scrolling the shown card down and then up until its middle, where a press lands, is on the card
+     * (`onCard`): UiAutomator reads only what is on the screen. The swipe runs down the card's own edge, outside the body's
+     * WebView, whose range input moves to wherever a touch lands, and a scroll counts only when the words on the card moved.
      */
     private fun reveal(selector: BySelector, why: String, timeout: Long = 2_000): UiObject2 {
-        waitFor(selector, timeout)?.let { return it }
+        waitFor(selector, timeout)
         for (direction in listOf(Direction.DOWN, Direction.UP)) {
             for (step in 0 until MOST_SCROLLS) {
-                device.findObject(selector)?.let { return it }
+                onCard(selector)?.let { return it }
                 if (!scrollCard(direction)) break
             }
         }
-        return requireVisible(selector, why, 2_000)
+        return eventually("Never showed inside the shown card: $why", 2_000) { onCard(selector) }
+    }
+
+    /**
+     * The match whose middle lies inside the shown card's scroller, or for a match outside the scroller, such as the
+     * minus on the bar that stays above it, inside the card's page. Compose widens a control's bounds to its minimum
+     * touch target past the scroller's clip, so a choice just under the card's foot reads as shown, a few pixels tall
+     * and wholly below the scroller; UiAutomator then leaves those bounds untrimmed, and a press at their middle lands on
+     * the pager under the card.
+     */
+    private fun onCard(selector: BySelector): UiObject2? = runCatching {
+        val scroller = shownColumn() ?: return null
+        val scrolled = scroller.findObjects(selector)
+        scrolled.firstOrNull { middleIn(it, scroller) }
+            ?: scroller.parent?.let { page -> page.findObjects(selector).firstOrNull { it !in scrolled && middleIn(it, page) } }
+    }.getOrNull()
+
+    private fun middleIn(node: UiObject2, area: UiObject2): Boolean {
+        val bounds = node.visibleBounds
+        return !bounds.isEmpty && area.visibleBounds.contains(bounds.centerX(), bounds.centerY())
     }
 
     private fun scrollCard(direction: Direction): Boolean {
+        if (!CardNodes.canScroll(instrumentation, forward = direction == Direction.DOWN)) return false
         val column = shownColumn() ?: return false
         val bounds = column.visibleBounds
         val before = shownWords(column)
@@ -418,7 +644,7 @@ class CardsMergeJourney : Journey() {
         val low = bounds.top + bounds.height() * 3 / 4
         val high = bounds.top + bounds.height() / 4
         if (direction == Direction.DOWN) device.swipe(x, low, x, high, 60) else device.swipe(x, high, x, low, 60)
-        device.waitForIdle()
+        CardNodes.awaitSettled()
         return shownWords(shownColumn() ?: return false) != before
     }
 
@@ -443,16 +669,22 @@ class CardsMergeJourney : Journey() {
 
     private fun dp(value: Int): Int = (value * instrumentation.targetContext.resources.displayMetrics.density).toInt()
 
-    /** The control on the shown card once it can be pressed: a choice waits while the card is busy or changes are off. */
-    private fun pressable(page: String, tag: String, what: String): UiObject2 {
-        reveal(inCard(page, tag), what)
-        return eventually("$what never became pressable") { device.findObject(inCard(page, tag).enabled(true)) }
+    private fun control(page: String, tag: String, what: String): UiObject2 {
+        waitForShownBodyRevealed(page = page)
+        val selector = inCard(page, tag).enabled(true)
+        return withLatest(what, find = { reveal(selector, what, WAIT_MS) }) { it.whenStill(pixels = true) }
     }
 
     private fun putAside(page: String, title: String) {
-        reveal(inCard(page, "card-aside"), "the minus on $title").click()
-        assertTrue("The minus left $title on Home\n${dump()}", waitForGone(By.res("card-title").text(title)))
+        reveal(inCard(page, "card-aside"), "the minus on $title").tapWhenStill()
+        assertTrue("The minus left $title on Home\n${dump()}", leftHome(page))
     }
+
+    /**
+     * Whether the card's page, `card-<id>`, left the row. The title is no witness: it scrolls with the card, so a card
+     * scrolled to its foot shows no title while it stays, and a press that missed would read as one that took.
+     */
+    private fun leftHome(page: String): Boolean = waitForGone(By.res(page))
 
     /** A control's words: Compose reports a button's words on the text drawn inside it, not on the button. */
     private fun label(control: UiObject2): String? =
@@ -461,7 +693,7 @@ class CardsMergeJourney : Journey() {
     /** The record from the task's row, through the long press's Open record, as the row's press shows its card. */
     private fun openRecord(taskId: String) {
         tab("tasks")
-        requireVisible(By.res("task-$taskId"), "the task's row").longClick()
+        requireVisible(By.res("task-$taskId"), "the task's row").holdWhenStill()
         tap(By.text(OPEN_RECORD))
         requireVisible(By.res("task-record-title"), "the task's record")
     }
@@ -512,37 +744,18 @@ class CardsMergeJourney : Journey() {
     private fun place(): String? =
         runCatching { device.findObject(By.res("card-pager"))?.findObject(By.text(Pattern.compile("\\d+ of \\d+")))?.text }.getOrNull()
 
-    private fun settleOn(title: String, at: String) {
-        eventually("The row never settled on $title at $at") { device.hasObject(By.res("card-title").text(title)) && place() == at }
-    }
-
     private fun chevron(next: Boolean) {
-        val chevrons = requireVisible(By.res("card-pager"), "the pager").children.filter { it.isClickable }
+        // The count between them opens the stack's menu, a press of its own.
+        val chevrons = requireVisible(By.res("card-pager"), "the pager").children.filter { it.isClickable && it.resourceName != "card-pager-count" }
         assertEquals("The pager has its two chevrons\n${dump()}", 2, chevrons.size)
-        (if (next) chevrons.last() else chevrons.first()).click()
+        (if (next) chevrons.last() else chevrons.first()).tapWhenStill()
     }
 
     /** Asks the home until its answer passes `check`, failing with the last answer. */
     private fun homeUntil(command: String, why: String, method: String = "POST", body: String? = null, check: (JSONObject) -> Boolean): JSONObject {
-        val deadline = SystemClock.uptimeMillis() + WAIT_MS
-        var said = home(command, method, body)
-        while (!check(said)) {
-            if (SystemClock.uptimeMillis() > deadline) throw AssertionError("$why: $said")
-            SystemClock.sleep(250)
-            said = home(command, method, body)
-        }
+        val said = CardNodes.observe(WAIT_MS, { home(command, method, body) }, until = check)
+        if (!check(said)) throw AssertionError("$why: $said")
         return said
-    }
-
-    /** Polls until `check` gives a value that is true or not null, failing with the screen's contents. */
-    private fun <T : Any> eventually(why: String, timeout: Long = WAIT_MS, check: () -> T?): T {
-        val deadline = SystemClock.uptimeMillis() + timeout
-        while (SystemClock.uptimeMillis() < deadline) {
-            val value = runCatching(check).getOrNull()
-            if (value != null && value != false) return value
-            SystemClock.sleep(250)
-        }
-        throw AssertionError("$why\n${dump()}")
     }
 
     private companion object {

@@ -1,6 +1,12 @@
 import { reviewerOverrideWords } from "@shared/holds";
 import { emptyValidation } from "@shared/liveValidation";
 import { describe, expect, it } from "vitest";
+import {
+  type AppToolWordsMode,
+  keepAppToolMentions,
+  renderKeptAppToolMentions,
+  withAppToolWords,
+} from "../axi/appToolWords";
 import { FLEET_STARTED_ANSWER_WORDS } from "./crewStartedWords";
 import {
   AFTER_MERGE_DELIVERY_RULE,
@@ -907,7 +913,7 @@ describe("the answer-shape section (contract v3.6, captain lock 2; Task B)", () 
     expect(section.startsWith("Answer shape: ")).toBe(true);
     expect(section).not.toContain("\n");
     expect(section).toContain("it lands as one card");
-    expect(section).toContain("opens with the answer in a sentence and then draws it");
+    expect(section).toContain("gives the answer in a sentence and then draws it");
     expect(section).toContain("a figure for each part of the explanation");
     // No recipe: what to draw is the explanation's business (contract v2.5).
     expect(section).not.toMatch(/bar chart|timeline|flow ?chart|diagram of/i);
@@ -944,9 +950,10 @@ describe("the answer-shape section (contract v3.6, captain lock 2; Task B)", () 
     expect(section).toContain("Your worktree is a laboratory");
     expect(section).toContain("commit nothing, push nothing, and open no pull request");
     expect(section).toContain("The card and your report are the only things that survive");
-    expect(section).toContain("When your findings warrant a concrete next move");
-    expect(section).toContain("one recommended default");
-    expect(section).toContain("pure fact, which stays a note");
+    // INF-16227: an answer that leaves the captain a step asks it; one that leaves none says the crew's next step.
+    expect(section).toContain("When your findings leave the captain a next step");
+    expect(section).toContain("one recommended default, each choice saying what follows");
+    expect(section).toContain("stays a note naming the crew's next step and its owner");
     // INF-4583 (INF-4573 direction A, part 3): a reply is the captain still
     // working on their problem, for every answer the captain asked for.
     expect(section).toContain(ANSWER_REPLY_WORDS);
@@ -1305,6 +1312,57 @@ describe("withoutOriginReadLine", () => {
 
   it("leaves a brief filed from another origin as it is", () => {
     expect(withoutOriginReadLine(filed, "PE-2")).toBe(filed);
+  });
+
+  // INF-10193: a brief keeps its line's tool for its reader, but one filed
+  // before that holds the line in its filer's words, whichever the mint's are.
+  const brief = (why = "Nothing else.") =>
+    keepAppToolMentions(() =>
+      renderFollowupBrief(
+        { goal: "g", why, filedBy: "crewmate 1", originTitle: "Clock", originKey: "PE-1" },
+        "direct-pr",
+      ),
+    );
+  const modes: AppToolWordsMode[] = ["tools", "commands"];
+
+  it("drops the line in either words, minted in either words", () => {
+    for (const filedIn of modes)
+      for (const mintedIn of modes) {
+        const served = renderKeptAppToolMentions(brief(), filedIn);
+        const minted = withAppToolWords(mintedIn, () => withoutOriginReadLine(served, "PE-1"));
+        const at = `filed in ${filedIn}, minted in ${mintedIn}`;
+        expect(minted, at).not.toContain("Read the origin's report");
+        expect(minted, at).toContain("Nothing else.\n\nDelivery: direct-pr");
+      }
+  });
+
+  it("names the read in its reader's words, and as before in tools", () => {
+    expect(renderKeptAppToolMentions(brief(), "tools")).toBe(
+      renderFollowupBrief(
+        {
+          goal: "g",
+          why: "Nothing else.",
+          filedBy: "crewmate 1",
+          originTitle: "Clock",
+          originKey: "PE-1",
+        },
+        "direct-pr",
+      ),
+    );
+    expect(renderKeptAppToolMentions(brief(), "commands")).toContain(
+      "Read the origin's report and card with the accel-task-axi tasks query (PE-1) before continuing.\n",
+    );
+  });
+
+  it("drops the host's own line, not the crewmate's quote of it in the other words", () => {
+    const quoted =
+      "I quoted it: Read the origin's report and card with the tasks query (PE-1) before continuing.\nNothing else.";
+    const once = withoutOriginReadLine(
+      renderKeptAppToolMentions(brief(quoted), "commands"),
+      "PE-1",
+    );
+    expect(once).toContain(quoted);
+    expect(once).not.toContain("accel-task-axi tasks query");
   });
 });
 

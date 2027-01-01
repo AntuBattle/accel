@@ -128,6 +128,23 @@ describe("a newer version of a placed model", () => {
     expect([at(OLD), at(NEW)]).toEqual([["high"], ["high"]]);
   });
 
+  // The upstream merge's finding: Persistent is saved beside the level, so the
+  // newer version read plain Max after either answer.
+  it.each(["replace", "keep_both"] as const)("keeps a Persistent level on %s", (choice) => {
+    const persistent = (row: AccountModels): AccountModels => ({
+      ...row,
+      models: row.models.map((model) => ({
+        ...model,
+        reasoningCapabilities: { levels: ["high", "max"], persistent: true },
+      })),
+    });
+    const { slots, read } = build([persistent(account(BEFORE))]);
+    slots.setReasoning(key(OLD), "high", "persistent");
+    read([persistent(account(AFTER))]);
+    slots.answerOffer(key(NEW), choice);
+    expect(slots.persistentChoice({ provider: P, id: NEW }, "high")).toBe(true);
+  });
+
   it("waits for the account's own read before asking", () => {
     const { slots, read } = build();
     expect(read([account(AFTER)], false)).toEqual([]);

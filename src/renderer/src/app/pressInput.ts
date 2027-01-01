@@ -10,8 +10,12 @@ import { installedBindings } from "../design/core/installedKeys";
  * whatever pressed it.
  */
 
-/** How a window command reached the shell: its key, heard by the main process, or a row of command search. */
-export type CommandVia = "key" | "command-search";
+/**
+ * How a window command reached the shell: its key, heard by the main
+ * process, a row of command search, or a call's voice (docs/live-voice.md,
+ * "Moving through the cards").
+ */
+export type CommandVia = "key" | "command-search" | "voice";
 
 /** The window command pressing a button right now, while its click runs. */
 let commanded: CardPressInput | null = null;
@@ -54,17 +58,28 @@ function installedKeysOf(command: AnyCommandId): string[] {
 export function pressForCommand(button: HTMLElement, command: AnyCommandId, via: CommandVia): void {
   const before = commanded;
   const keys = via === "key" ? installedKeysOf(command) : [];
-  commanded = {
-    kind: via,
-    command,
-    ...(keys.length > 0 ? { keys } : {}),
-  };
+  // The voice's moves (VOICE_MOVES) press no button, so a press record has no kind for it.
+  commanded =
+    via === "voice"
+      ? null
+      : {
+          kind: via,
+          command,
+          ...(keys.length > 0 ? { keys } : {}),
+        };
   try {
     button.click();
   } finally {
     commanded = before;
   }
 }
+
+/**
+ * Whether a window command's own key presses a button right now. The main
+ * process takes that key before the page sees it, so the page holds no
+ * activation for a press the person did make.
+ */
+export const keyPressesNow = (): boolean => commanded?.kind === "key";
 
 /**
  * What pressed `button`, from the click event that reached it: a window

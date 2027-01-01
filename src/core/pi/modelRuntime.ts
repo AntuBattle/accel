@@ -241,16 +241,18 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
 
 /**
  * Every offered Pi provider signed in with a key takes it from the account's
- * own store alone (`storedKeyOnly`). Amazon Bedrock is left out: its account
- * runtime registers its own sign-in (`bedrock.ts`), and no other runtime
- * serves it.
+ * own store alone (`storedKeyOnly`). Pi keeps its own registration of a
+ * provider that does not change, such as Codex in an installed app. Amazon
+ * Bedrock is left out: its account runtime registers its own sign-in and
+ * address (`bedrock.ts`), and no other runtime serves it.
  */
 function keepKeysInTheStore(runtime: ModelRuntime): void {
   for (const entry of PROVIDER_CATALOG) {
     if (entry.backend !== "pi" || entry.id === BEDROCK_PROVIDER_ID) continue;
     const stock = runtime.getProvider(entry.id);
-    if (!stock?.auth.apiKey) continue;
-    runtime.registerNativeProvider(storedKeyOnly(stock));
+    if (!stock) continue;
+    const served = storedKeyOnly(stock);
+    if (served !== stock) runtime.registerNativeProvider(served);
   }
 }
 

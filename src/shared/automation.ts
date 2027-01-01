@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { SERVED_LOCALE, servedNumber } from "./i18n/format.ts";
+import * as m from "./i18n/messages.generated.ts";
 import { fencedListReminder, fencedSpans } from "./outsideData";
 import { projectFileFaultSchema } from "./projectFiles";
 
@@ -171,6 +172,14 @@ export const automationRuleSchema = z.strictObject({
    */
   stopped: z.string().optional(),
   /**
+   * Why `stopped` is set: `connection` for a removed or replaced connection
+   * or a rule saved before rules kept one, which a save with `reconnect`
+   * picks again; `use-on` for a connection whose Use on keeps the rule's
+   * project out, which no save of the rule changes. Absent from a home older
+   * than the `integration-use-on` change, whose only stop is `connection`.
+   */
+  stoppedBy: z.enum(["connection", "use-on"]).optional(),
+  /**
    * A turned-on event rule whose every look failed for an hour
    * (docs/automation.md, "When every look fails"): when the first failed look
    * was, and what the newest answered, in the integration's own words. It
@@ -178,11 +187,27 @@ export const automationRuleSchema = z.strictObject({
    */
   failing: z.strictObject({ since: z.number(), reason: z.string() }).optional(),
   /**
-   * The runbook wake that brought the rule (docs/automation.md, "The
-   * heartbeat"): it comes and goes with that runbook's switch, and nobody
-   * edits or deletes it; Pause and Resume still work.
+   * Set on the Heartbeat runbook's rule alone, for a side older than the
+   * `automation-rule-runbook` change, which reads `runbook` in its place.
    */
   brought: z.literal("heartbeat").optional(),
+  /**
+   * The runbook the rule comes with (docs/automation.md, "Rules a runbook
+   * brings"), by the id it serves under and its name: it goes when that
+   * runbook stops serving. `brought`: the runbook's folder brings it, so
+   * nobody edits or deletes it; Pause and Resume still work. Otherwise the
+   * first mate tied a rule it made to the runbook. `builtin`: the runbook is
+   * the built-in itself, not a copy, so a side shows its name in the app's
+   * words as Settings, Runbooks does; `name` stays its manifest's English.
+   */
+  runbook: z
+    .strictObject({
+      id: z.string(),
+      name: z.string(),
+      brought: z.boolean(),
+      builtin: z.literal(true).optional(),
+    })
+    .optional(),
   /**
    * The project file that declares the rule (docs/project-files.md): its
    * repository by id and name, the rule's two files, and the default-branch
@@ -252,6 +277,11 @@ export const automationListSchema = z.discriminatedUnion("state", [
 ]);
 export type AutomationList = z.infer<typeof automationListSchema>;
 
+/**
+ * The reason an unreadable list carries, in English, since the first mate
+ * reads it too (`app_state`'s `automation.rule`). Settings words its own line
+ * in the person's language (`settingsAutomationUnreadable`).
+ */
 export const AUTOMATION_UNREADABLE = "Your automations cannot be read right now.";
 
 /**
@@ -347,16 +377,54 @@ export type AutomationPreviewOptions = z.infer<typeof automationPreviewOptionsSc
 export const automationPreviewSchema = z.strictObject({ dates: z.array(z.number()) });
 export type AutomationPreview = z.infer<typeof automationPreviewSchema>;
 
+/** The project a watch's Preview reads for, which the connection's Use on must name. */
+export const automationWatchPreviewOptionsSchema = z.strictObject({
+  projectId: z.string().min(1).optional(),
+});
+export type AutomationWatchPreviewOptions = z.infer<typeof automationWatchPreviewOptionsSchema>;
+/** A watch's read made once: its first lines, and how many lines the whole answer has. */
+export const automationWatchPreviewSchema = z.strictObject({
+  lines: z.array(z.string()),
+  total: z.number().int().nonnegative(),
+});
+export type AutomationWatchPreview = z.infer<typeof automationWatchPreviewSchema>;
+
 /**
  * Schedule details a saved prompt may hold, filled in when it runs (Insert
  * schedule detail in Settings → Automation): each is a fixed placeholder
- * replaced by a plain value, never an expression.
+ * replaced by a plain value, never an expression. Its label is worded in the
+ * person's language each time it is read; its token stays English, since the
+ * first mate reads it in the prompt.
  */
 export const SCHEDULE_DETAILS = [
-  { id: "time", label: "Scheduled time", token: "{{scheduled time}}" },
-  { id: "zone", label: "Time zone", token: "{{time zone}}" },
-  { id: "missed", label: "Missed runs", token: "{{missed runs}}" },
-  { id: "events", label: "Events", token: "{{events}}" },
+  {
+    id: "time",
+    get label() {
+      return m.settingsAutomationInsertScheduledTime();
+    },
+    token: "{{scheduled time}}",
+  },
+  {
+    id: "zone",
+    get label() {
+      return m.settingsAutomationInsertTimeZone();
+    },
+    token: "{{time zone}}",
+  },
+  {
+    id: "missed",
+    get label() {
+      return m.settingsAutomationInsertMissedRuns();
+    },
+    token: "{{missed runs}}",
+  },
+  {
+    id: "events",
+    get label() {
+      return m.settingsAutomationInsertEvents();
+    },
+    token: "{{events}}",
+  },
 ] as const;
 
 /** The details a rule of this kind fills: an event rule's events, a schedule's time. */

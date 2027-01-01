@@ -4,10 +4,12 @@ import {
   ALL_VERSIONS,
   appliedVersions,
   columnNames,
+  REVERSE_LEDGER_QUESTION,
   REVERSE_MIGRATION_66,
   REVERSE_MIGRATION_68,
   REVERSE_MIGRATION_102,
   REVERSE_QUIET_LOOK_FACTS,
+  REVERSE_USAGE_EFFORT,
   tmpUserData,
 } from "../../../tests/helpers/migrations";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -17,6 +19,8 @@ import { PushedQuotaStore } from "../quota/pushedQuota";
 import { TaskService } from "../tasks/taskService";
 import type { AppDatabase } from "./db";
 import { openDatabase, openInMemoryDatabase, PLUGIN_KIND_MIGRATION_VERSION } from "./db";
+import { migration as usageEffort } from "./migration-steps/usage-effort";
+import { MIGRATIONS } from "./migrations";
 import { SettingsStore } from "./settingsStore";
 import { UsageStore } from "./usageStore";
 import { dropViews } from "./views";
@@ -380,6 +384,80 @@ describe("migration 173 (the quiet look's ledger columns)", () => {
   });
 });
 
+// docs/saved-data-compatibility.md, "A decision question's ledger rows": null on every
+// earlier row, written by UsageStore.record, and dropping the column reverses it.
+describe("migration 181 (the decision question a ledger row answered)", () => {
+  it("adds the nullable column, keeps every earlier row null, records a question's row, and reverses", () => {
+    const dir = tmpUserData();
+    const before = openDatabase(dir, 180);
+    const columnsBefore = columnNames(before, "usage_events");
+    expect(columnsBefore).not.toContain("question");
+    before
+      .prepare(
+        "INSERT INTO usage_events (task_id, provider, model, input, output, cache_read, cache_write, at) VALUES ('t1', 'anthropic-claude', 'claude-opus-5-5', 6, 38, 41200, 30, 1)",
+      )
+      .run();
+    before.close();
+
+    const upgraded = openDatabase(dir);
+    expect(appliedVersions(upgraded)).toEqual(ALL_VERSIONS);
+    expect(upgraded.prepare("SELECT question FROM usage_events").get()).toEqual({
+      question: null,
+    });
+    new UsageStore(upgraded).record({
+      taskId: "t1",
+      model: { provider: "anthropic-claude", id: "claude-haiku-5-5" },
+      usage: { input: 3, output: 6, cacheRead: 735, cacheWrite: 5_018, cacheLifetime: "5m" },
+      question: "action-review",
+      at: 2_000,
+    });
+    expect(upgraded.prepare("SELECT question FROM usage_events WHERE at = 2000").get()).toEqual({
+      question: "action-review",
+    });
+    dropViews(upgraded);
+    upgraded.exec(REVERSE_LEDGER_QUESTION);
+    expect(columnNames(upgraded, "usage_events")).toEqual(columnsBefore);
+    expect(upgraded.prepare("SELECT COUNT(*) AS n FROM usage_events").get()).toEqual({ n: 2 });
+    upgraded.close();
+  });
+});
+
+// docs/saved-data/usage-effort.md: null on every earlier row,
+// written by UsageStore.record, and dropping the column reverses it.
+describe("the usage-effort migration (each request's reasoning level)", () => {
+  it("adds the nullable column, keeps an earlier row null, records a level, and reverses", () => {
+    const dir = tmpUserData();
+    const before = openDatabase(dir, MIGRATIONS.indexOf(usageEffort));
+    const columnsBefore = columnNames(before, "usage_events");
+    expect(columnsBefore).not.toContain("effort");
+    before
+      .prepare(
+        "INSERT INTO usage_events (task_id, provider, model, input, output, cache_read, cache_write, at) VALUES ('t1', 'fm-custom-0123456789abcdef', 'claude-opus-5-5', 6, 38, 41200, 30, 1)",
+      )
+      .run();
+    before.close();
+
+    const upgraded = openDatabase(dir);
+    expect(appliedVersions(upgraded)).toEqual(ALL_VERSIONS);
+    expect(upgraded.prepare("SELECT effort FROM usage_events").get()).toEqual({ effort: null });
+    const [written] = new UsageStore(upgraded).record({
+      taskId: "t1",
+      model: { provider: "fm-custom-0123456789abcdef", id: "claude-opus-5-5" },
+      usage: { input: 6, output: 12, cacheRead: 41_230, cacheWrite: 18, effort: "xhigh" },
+      at: 2,
+    });
+    expect(written?.effort).toBe("xhigh");
+    expect(upgraded.prepare("SELECT effort FROM usage_events WHERE at = 2").get()).toEqual({
+      effort: "xhigh",
+    });
+    dropViews(upgraded);
+    upgraded.exec(REVERSE_USAGE_EFFORT);
+    expect(columnNames(upgraded, "usage_events")).toEqual(columnsBefore);
+    expect(upgraded.prepare("SELECT COUNT(*) AS n FROM usage_events").get()).toEqual({ n: 2 });
+    upgraded.close();
+  });
+});
+
 describe("migration 66 (an honest usage ledger, the Usage tab)", () => {
   it("adds the nullable columns, keeps every earlier row unqualified, records a served row, and reverses", () => {
     const dir = tmpUserData();
@@ -585,6 +663,7 @@ it("INF-1610 leaves every older captain message unfollowed, follows a new one, k
     followed: true,
     answerCardId: "card-firstmate-taps",
   });
+  dropViews(reopened);
   reopened.exec(REVERSE_MIGRATION_102);
   expect(columnNames(reopened, "captain_asks")).toEqual(columns);
   expect(reopened.prepare("SELECT COUNT(*) AS n FROM captain_asks").get()).toEqual({ n: 2 });
@@ -645,6 +724,10 @@ it("INF-1482 keeps installed panels through the runbook-kind upgrade, restart an
   reopened.exec("ALTER TABLE plugins DROP COLUMN panels_json;");
   // So did the registry an npm item was packed from.
   reopened.exec("ALTER TABLE plugins DROP COLUMN registry;");
+  // And the listing a shared item was added by.
+  reopened.exec("ALTER TABLE plugins DROP COLUMN listing_json;");
+  // And what the list last said of it.
+  reopened.exec("ALTER TABLE plugins DROP COLUMN listing_state_json;");
   expect(columnNames(reopened, "plugins")).toEqual(columns);
   expect(reopened.prepare("SELECT * FROM plugins").all()).toEqual(before);
   reopened.close();

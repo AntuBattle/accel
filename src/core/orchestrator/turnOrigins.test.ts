@@ -64,6 +64,27 @@ describe("the origin a served wake offers", () => {
     });
   });
 
+  // Outside #1940: a choice acts at once though another card keeps its task open.
+  it("names the card whose choice reached the first mate while its task stays open", () => {
+    const chosen = {
+      kind: "answer-chosen",
+      handoff: {
+        version: 1,
+        event: "answer_task_chosen",
+        task: { id: "t1", key: "INF-2326", title: "Plan clearer card origins" },
+        card: { id: "card-10aa", title: "Plan for clearer card origins and card words" },
+        choice: { id: "approve", label: "Approve and build", effect: null },
+        still_asks: { id: "card-10bb", title: "Rename the old cards?" },
+      },
+    } as WakeFacts;
+    expect(turnOriginOf(row(chosen), keyOf)?.origin).toEqual({
+      kind: "chose",
+      cardId: "card-10aa",
+      card: "Plan for clearer card origins and card words",
+      choice: "Approve and build",
+    });
+  });
+
   // INF-3202: a report that names where the captain typed the words it
   // passes on offers them, with when he typed them; one that names none
   // offers its task alone, as before.
@@ -85,5 +106,37 @@ describe("the origin a served wake offers", () => {
     expect(
       turnOriginOf(row({ ...report, captainWords: words } as WakeFacts), keyed)?.origin,
     ).toEqual({ kind: "report", taskId: "t-3106", words });
+  });
+
+  // Outside issue #2108: origin refused the task that sent a reviewer's
+  // report or a requested response, though a typed report's task passes.
+  it("names the task that sent a reviewer's report or a requested response, or the run that leads to it", () => {
+    const keyed = (id: string) => ({ rv: "INF-21", t3: "INF-23" })[id];
+    const unstated = {
+      kind: "review-unstated",
+      task: { id: "rv", title: "Review Ship the docs" },
+      builder: { id: "t1", title: "Ship the docs" },
+      crewmate: "crewmate",
+      excerpt: "Standing by for the next head.",
+    } as unknown as WakeFacts;
+    expect(turnOriginOf(row(unstated), keyed)).toEqual({
+      origin: { kind: "report", taskId: "rv" },
+      refs: ["rv", "INF-21"],
+    });
+    const response = {
+      kind: "requested-response",
+      requestId: "rq-1",
+      responseId: "resp-1",
+      taskId: "t1",
+      contributorTask: "t3",
+      status: "answered",
+      question: "Which journey is slow?",
+      excerpt: "The sign-in journey.",
+    } as unknown as WakeFacts;
+    const run = { kind: "automation", ruleId: "r-sweep", name: "Backlog sweep", run: 7 } as const;
+    expect(turnOriginOf(row(response), keyed, (id) => (id === "t3" ? run : undefined))).toEqual({
+      origin: run,
+      refs: ["t3", "INF-23", "r-sweep", "r-sweep#7"],
+    });
   });
 });

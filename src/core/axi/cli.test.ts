@@ -179,6 +179,41 @@ describe("the isolated task AXI runtime", () => {
     }
   });
 
+  // INF-19186, "lose no rule": CREWMATE_STOPS_LINE sends a crewmate to `add --help` before it starts a
+  // program that outlives its command, so that help holds what the line no longer says.
+  it("says in stops command help when stops run, where files go and what to stop before waiting", async () => {
+    const tool = stopsAxi("1.0.0", async () => {
+      throw new Error("help must not connect");
+    });
+    for (const argv of [["--help"], ["add", "--help"]]) {
+      process.exitCode = 0;
+      let text = "";
+      await runTaskAxiCli(tool, argv, {
+        write: (chunk) => {
+          text += chunk;
+        },
+      });
+      expect(process.exitCode).toBe(0);
+      const parsed = decode(text) as {
+        description?: string;
+        commands?: { command: string; description: string }[];
+      };
+      const description =
+        argv[0] === "--help"
+          ? parsed.commands?.find((entry) => entry.command === "add")?.description
+          : parsed.description;
+      for (const sentence of [
+        "On task close, the app runs stops newest first, then ends programs still holding your working copy or temp folder.",
+        "Keep disks, PID files and logs in your temp folder where allowed.",
+        "Before waiting on the captain, stop what rework will not need, run its stop yourself and drop it with `accel-stops-axi drop <id>` (the bare command lists ids).",
+        "A browser server saved with `accel-browser-axi open <url> --start` needs no registered stop.",
+      ]) {
+        expect(description, `${argv.join(" ")} missing: ${sentence}`).toContain(sentence);
+      }
+    }
+    expect(CREWMATE_STOPS_LINE).toContain("Before you start it, read `accel-stops-axi add --help`");
+  });
+
   // INF-9559 piece E (captain approved): accel-secrets-axi help carries the
   // ask, place and --how details verbatim alongside its existing description, and CREWMATE_SECRETS_LINE points to it.
   it("carries the moved secrets ask, place and --how sentences verbatim in secrets command help", async () => {
@@ -220,6 +255,34 @@ describe("the isolated task AXI runtime", () => {
     }
   });
 
+  // INF-16143 finding 2 (captain chose to build it): a crewmate asked the captain to make a token
+  // it could make itself, so both the ask and the bring help send such a value to bring from a generator.
+  it("tells the crew in secrets ask and bring help to keep a value it can make with bring from a generator", async () => {
+    const tool = secretsAxi("1.0.0", async () => {
+      throw new Error("help must not connect");
+    });
+    for (const [command, sentence] of [
+      [
+        "ask",
+        "A value you can make yourself, such as a random token, is never asked of the captain: keep it with `bring` from a generator, such as `openssl rand -hex 32` read as value.",
+      ],
+      [
+        "bring",
+        "A value you can make yourself, such as a random token, comes this way too: run a generator, such as `openssl rand -hex 32` read as value, and never ask the captain to make one.",
+      ],
+    ] as const) {
+      process.exitCode = 0;
+      let text = "";
+      await runTaskAxiCli(tool, [command, "--help"], {
+        write: (chunk) => {
+          text += chunk;
+        },
+      });
+      expect(process.exitCode).toBe(0);
+      expect((decode(text) as { description?: string }).description).toContain(sentence);
+    }
+  });
+
   // The load command's top-level help holds how a declared run waits and what stays reserved, and
   // CREWMATE_LOAD_LINE names that help (docs/orchestrator-contract.md, "How a trim works"). It is the
   // top-level help because the launcher sends `run --help` to the native wrapper's usage.
@@ -251,6 +314,49 @@ describe("the isolated task AXI runtime", () => {
       "`accel-load-axi --help` says how a run waits and what stays reserved.",
     );
     expect(CREWMATE_LOAD_LINE).not.toContain("measured processor load");
+    // #2120's approved plan: a restart ends a waiting run's wrapper, and its place waits for it.
+    expect(CREWMATE_LOAD_LINE).toContain(
+      "An app restart ends a waiting run but keeps its place: run the same command with the same processors and memory again, and it rejoins where it was.",
+    );
+  });
+
+  // #2088: a background job's stop said whatever was left of it would be
+  // killed, though on Windows a nested run's programs ran on. It answers once
+  // it is done, naming by number each process it found that still runs.
+  it("names the processes a background job's stop found still running", async () => {
+    const tool = loadAxi("1.0.0", async () => ({
+      call: async () => ({
+        kind: "answer" as const,
+        answer: {
+          data: {
+            job: {
+              jobId: "30d411a0",
+              already: false,
+              groups: 2,
+              signal: "KILL",
+              found: 5,
+              left: [8424, 7812],
+            },
+          },
+        },
+      }),
+    }));
+    process.exitCode = 0;
+    let text = "";
+    await runTaskAxiCli(tool, ["cancel", "30d411a0"], {
+      write: (chunk) => {
+        text += chunk;
+      },
+    });
+    expect(process.exitCode).toBe(0);
+    expect(decode(text)).toEqual({
+      stopped: "30d411a0",
+      signal: "KILL",
+      groups: 2,
+      left: [8424, 7812],
+      result:
+        "Its process group and 1 more that programs it started lead, such as a heavy run in its own place, took a termination signal; what was left 5 seconds later was killed. 2 of the 5 processes it found still run, processes 8424, 7812. Its end reaches you once, as a job you stopped, which may wait until they end.",
+    });
   });
 
   // INF-10718 finding 6: crewmates ran `accel-stops-axi list` 51 times

@@ -87,7 +87,34 @@ describe("what a crewmate reports", () => {
     expect(h.followup({ ...flake, title: "Fix it again" })).toBe(
       `Already filed as ${filed.key} "${flake.title}" for tests/meter.test.ts. Name that key in your report; do not file another.`,
     );
+    // Asked high for one already kept at normal, the crewmate hears how to raise it.
+    const raise =
+      "It is not at high priority: if yours meets the test for high, ask with needs_firstmate to raise it.";
+    expect(h.followup({ ...flake, priority: "high" })).toContain(raise);
+    // One that holds its task up would have filed at high, so it hears the same.
+    expect(h.followup({ ...flake, blocksMe: true })).toContain(raise);
     expect(h.tasks.list()).toHaveLength(2);
+  });
+
+  // INF-17646's plan, part followup-priority: one that holds its own task up
+  // ranks high without being asked, and urgent when that task is urgent.
+  it("saves each follow-up at the priority its crewmate gave, and one that holds its task up at high or its task's urgent", async () => {
+    const h = await builder();
+    const file = (title: string, more: { priority?: "high" | "normal"; blocksMe?: boolean }) => {
+      const answer = h.followup({ title, goal: "It holds.", why: "It does not.", ...more });
+      return { answer, priority: h.tasks.list().find((row) => row.title === title)?.priority };
+    };
+    const plain = file("Tidy the export names", {});
+    expect(plain.priority).toBe(2);
+    expect(plain.answer).toContain("the first mate is not woken for it");
+    const high = file("Exports lose the last page", { priority: "high" });
+    expect(high.priority).toBe(1);
+    expect(high.answer).toContain("The first mate hears about it with your report");
+    expect(file("Repair the shared reader", { priority: "normal", blocksMe: true }).priority).toBe(
+      1,
+    );
+    h.tasks.updateFields(h.taskId, { priority: 0 }, "captain");
+    expect(file("Restore the build", { blocksMe: true }).priority).toBe(0);
   });
 
   it("refuses a response on a card line for a request that is unknown, cancelled, already answered, about another card or another message", async () => {
@@ -149,6 +176,55 @@ describe("what a crewmate reports", () => {
     // A request about no card is answered from any card line.
     line(again, "r6");
     expect(h.inbox.savedResponse("r6")).toMatchObject({ requestId: again });
+  });
+
+  it("names the line that already answers the captain's message when a card line's response would answer it again", async () => {
+    // A crewmate met the old refusal on an automation's run card: the first
+    // mate's line already answered the captain, and the refusal asked it to
+    // name in answers_message the message it had named.
+    const h = await builder();
+    const cardId = syncCardId(
+      h.card({
+        title: "Raise the threshold?",
+        body: "<p>Raise the meter's threshold to 8.</p><p>Decision 5 sets it.</p>",
+        actions: [
+          { id: "raise", label: "Raise it", default: true },
+          { id: "keep", label: "Keep it" },
+        ],
+      }) as string,
+    );
+    if (!cardId) throw new Error("the card did not go up");
+    h.supervisor.cardActions.replyToCard(cardId, "Why 8?");
+    await tick();
+    const captainLine = askedOn(h.supervisor, cardId);
+    if (captainLine === undefined) throw new Error("the captain's line is missing");
+    const first = h.supervisor.cards.replyAs(
+      { actor: "firstmate" },
+      { cardId, text: "8 is where the meter stops missing presses.", answersMessage: captainLine },
+    );
+    expect(first.answered).toBe(captainLine);
+    await h.supervisor.steer.steerCrewmate(h.taskId, "Say why 8 on the card.", "firstmate", {
+      response: { mode: "expected", card: { id: cardId, messageId: captainLine } },
+    });
+    const request = h.inbox.pendingResponses(h.taskId)[0];
+    if (!request) throw new Error("the steer asked for no response");
+    const response = { requestId: request.id, responseId: "why-8", status: "answered" as const };
+    const text = "8 is the press count the meter misses.";
+
+    const refusal = `request ${request.id} asks about the captain's message ${captainLine}, which message ${first.replyId} from your first mate already answers, so a line now is a comment and carries no answered response for it. Reply without response to add your line as a comment, and send this response in report's responses.`;
+    expect(h.reply({ cardId, text, answersMessage: captainLine, response })).toContain(refusal);
+    expect(h.reply({ cardId, text, response })).toContain(refusal);
+    expect(h.inbox.savedResponse("why-8")).toBeUndefined();
+    expect(h.cardStore.answerTo(cardId, captainLine)?.id).toBe(first.replyId);
+
+    // What the refusal names passes: the line as a comment, then the
+    // response in the report, while the first mate's line keeps the answer.
+    expect(h.reply({ cardId, text, answersMessage: captainLine })).toContain(
+      `added as a comment: your first mate had already answered the captain's message ${captainLine}`,
+    );
+    await h.report("Said why 8 on the card.", undefined, { responses: [response] });
+    expect(h.inbox.savedResponse("why-8")).toMatchObject({ requestId: request.id });
+    expect(h.cardStore.answerTo(cardId, captainLine)?.id).toBe(first.replyId);
   });
 
   it("keeps the validation plan of local-only work, whose Careful review comes before the local merge", async () => {

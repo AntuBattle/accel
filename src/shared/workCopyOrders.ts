@@ -1,17 +1,21 @@
 import { z } from "zod";
 import { changeFileStatSchema } from "./changeFileStat";
+import { saidPartSchema } from "./i18n/said";
 import {
   PROJECT_FILE_CHANGES_KEPT,
   PROJECT_FILE_SETTING_KEYS,
   projectFileChangeSchema,
   projectSettingChangeSchema,
 } from "./projectFiles";
+import { containerRuntimeSchema, runtimeFactSchema } from "./runsIn";
 import {
   bundledRefSchema,
   bundleSchema,
+  COMMITS_UNDER_READ,
   checkedOutSchema,
   dispatchBaseSchema,
   keptWorkSchema,
+  ownEarlierAtSchema,
   readableRefSchema,
   sinceReadSchema,
   unpushedSchema,
@@ -23,6 +27,7 @@ import {
   placedTaskIdSchema,
   workingCopyBaseSchema,
 } from "./workIdentity";
+import { staySchema } from "./workStay";
 
 /**
  * The most kept files one `inf:working-copy:check-files` order names; the
@@ -33,6 +38,13 @@ export const CHECKED_FILES_MAX_PER_ORDER = 64;
 /** A task's branch name, as git would take it; git itself refuses the rest when it makes the branch. */
 const taskBranchSchema = z.string().min(1).max(255);
 
+/**
+ * A project the home keeps on itself, with no origin another computer could
+ * clone, by its id: that computer keeps its history in a repository of its
+ * own named for it (`local-project-seed.md`).
+ */
+const localProjectSchema = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
+
 /** A file the home sent as a source file (`inf:session:source-file`), by its name there. */
 const sourceFileSchema = z.object({
   name: z
@@ -42,6 +54,14 @@ const sourceFileSchema = z.object({
   size: z.number().int().nonnegative(),
   sha256: z.string().regex(/^[0-9a-f]{64}$/),
 });
+
+/**
+ * What a move's rehearsal there refuses (`inf:working-copy:move-check`):
+ * the folder its working copy goes in, its branch, its project's
+ * repository, the disk space its work needs, or an earlier conversation of
+ * the task there that is closed and not removed yet.
+ */
+export const LANDING_REFUSED_THERE = ["path", "branch", "repository", "space", "closed"] as const;
 
 /**
  * The working-copy orders a home asks a computer that runs work, spread
@@ -62,6 +82,12 @@ export const workingCopyOrders = {
         .object({
           origin: z.string().min(1).max(4096),
           pushOrigin: z.string().min(1).max(4096).optional(),
+          /**
+           * The host's permanent number for the account the project uses
+           * (`forge-accounts`): that computer's git sends the project's
+           * requests with its own sign-in to that account alone.
+           */
+          account: z.string().min(1).max(100).optional(),
         })
         .optional(),
       /** Use another task's local repository at this commit, without cloning or fetching. */
@@ -69,8 +95,15 @@ export const workingCopyOrders = {
       /**
        * With no project: the commit of the home's default workspace the
        * working copy starts from, sent first (`inf:working-copy:seed`).
+       * With `local`: that project's commit, sent the same way.
        */
       seed: commitSchema.optional(),
+      /**
+       * A project the home keeps on itself, whose seed went into that
+       * project's own repository there (`local-project-seed.md`). An older
+       * computer never receives it.
+       */
+      local: localProjectSchema.optional(),
       /**
        * The task's branch as the home names it (docs/architecture.md, "A task's branch");
        * `fm/task-<task>` without one. The answer's `branch` is the one made.
@@ -81,10 +114,20 @@ export const workingCopyOrders = {
        * (`working-branch-prepare.md`). An older computer never receives it.
        */
       workingBranch: z.string().min(1).max(250).optional(),
+      /**
+       * The task's commands run in a container, so its working copy is a clone
+       * of its own (`project-runs-in.md`). An older computer never receives it.
+       */
+      runsIn: containerRuntimeSchema.optional(),
     }),
     response: z.union([
       z.object({ refused: z.literal("preparation-unknown") }),
-      z.object({ refused: z.literal("preparation-failed"), message: z.string().max(2000) }),
+      z.object({
+        refused: z.literal("preparation-failed"),
+        message: z.string().max(2000),
+        /** The runtime `runsIn` named is not ready there, which the home words with that computer's name. */
+        runtime: runtimeFactSchema.optional(),
+      }),
       z.object({
         dir: z.string(),
         branch: z.string(),
@@ -131,6 +174,14 @@ export const workingCopyOrders = {
       z.object({
         task: placedTaskIdSchema,
         sha: commitSchema,
+        /**
+         * A project the home keeps on itself, in place of its default
+         * workspace: the project's repository there takes the commit, and
+         * its `branch`, the one the bundle carries and a local merge lands
+         * in here, is set to it (`local-project-seed.md`). An older computer
+         * never receives it.
+         */
+        project: z.object({ local: localProjectSchema, branch: taskBranchSchema }).optional(),
         piece: z
           .object({
             size: z.number().int().positive(),
@@ -185,6 +236,32 @@ export const workingCopyOrders = {
          * computer never receives it.
          */
         since: commitSchema.optional(),
+        /**
+         * Approved versions the head may be built on: the line count alone
+         * leaves out those under it (`stacked-line-count.md`). They are among
+         * the last answer's `commitsUnder`, and for a computer that lists
+         * `replayed-line-count.md` also others of the project, which a rebase
+         * may have replayed under the head. Only a computer that answered
+         * `commitsUnder` receives it.
+         */
+        countFrom: z.array(commitSchema).max(COMMITS_UNDER_READ).optional(),
+        /**
+         * For each version of `countFrom` that merged, the commit its merge
+         * put on the branch it went into: work the head took in that way is
+         * counted as that branch has it (`replayed-line-count.md`). An older
+         * computer never receives it.
+         */
+        landed: z
+          .array(z.object({ version: commitSchema, merge: commitSchema }))
+          .max(COMMITS_UNDER_READ)
+          .optional(),
+        /**
+         * Each of `batchBases` that carried earlier versions of the change
+         * which did not merge there: the line count takes their files out of
+         * that version before counting from it, so they count as the change's
+         * own (`own-earlier-line-count.md`). An older computer never receives it.
+         */
+        ownEarlier: z.array(ownEarlierAtSchema).max(COMMITS_UNDER_READ).optional(),
         fileStats: z.literal(true).optional(),
       }),
     ]),
@@ -202,6 +279,12 @@ export const workingCopyOrders = {
       base: z.string().min(1).max(512).optional(),
       changedFiles: z.array(z.string()),
       fileStats: z.array(changeFileStatSchema).optional(),
+      /**
+       * The commits under `headSha` that the default branch does not hold,
+       * each before the ones it builds on: the home finds the approved
+       * versions among them. Absent from an older computer.
+       */
+      commitsUnder: z.array(commitSchema).max(COMMITS_UNDER_READ).optional(),
       /** Host-measured text lines at headSha; absent when unavailable or on an older computer. */
       changeLines: z
         .object({
@@ -296,6 +379,12 @@ export const workingCopyOrders = {
        * a computer on an older contract, and when no working copy is there.
        */
       origin: z.string().max(4096).nullable().optional(),
+      /**
+       * With `origin` null: the project the home keeps on itself whose
+       * repository there the copy is in (`local-project-seed.md`); absent for
+       * one of the computer's own local workspace, and from an older computer.
+       */
+      local: localProjectSchema.optional(),
       /** Its checkout; absent from a computer on an older contract, and when no copy is there. */
       checkedOut: checkedOutSchema.optional(),
       /**
@@ -463,6 +552,8 @@ export const workingCopyOrders = {
           z.object({
             origin: z.string().min(1).max(4096),
             pushOrigin: z.string().min(1).max(4096).optional(),
+            /** The account the project uses, as `inf:working-copy:prepare` names it. */
+            account: z.string().min(1).max(100).optional(),
           }),
           z.object({
             local: z.string().min(1).max(64),
@@ -477,10 +568,68 @@ export const workingCopyOrders = {
       pack: sourceFileSchema.optional(),
       /** The task's branch as the home names it, as `inf:working-copy:prepare` takes it. */
       branch: taskBranchSchema.optional(),
+      /** As `inf:working-copy:prepare` takes it. */
+      runsIn: containerRuntimeSchema.optional(),
     }),
     response: z.discriminatedUnion("outcome", [
       z.object({ outcome: z.literal("need"), have: z.array(commitSchema).max(64) }),
       z.object({ outcome: z.literal("ready"), dir: z.string(), branch: z.string() }),
+    ]),
+  },
+  /**
+   * A move's rehearsal (docs/helper.md, "A move's rehearsal"): the checks
+   * `inf:working-copy:move-in` runs to make the task's working copy here,
+   * run before the computer it leaves lets anything go, changing nothing.
+   * `takes` when none refuses; `refused` with its kind and words saying what
+   * lets the move pass; `unread` with the tip of a branch of the task's
+   * name here while `head` is not here or not named, for the home to read
+   * against the commits it holds.
+   */
+  "inf:working-copy:move-check": {
+    effect: "read",
+    request: z.tuple([
+      z.object({
+        task: placedTaskIdSchema,
+        /** As `inf:working-copy:move-in` names it; a project the home keeps by its id alone. */
+        project: z
+          .union([
+            z.object({
+              origin: z.string().min(1).max(4096),
+              pushOrigin: z.string().min(1).max(4096).optional(),
+            }),
+            z.object({ local: z.string().min(1).max(64) }),
+          ])
+          .optional(),
+        /** The commit the task's work leaves at, when the home knows it before packing. */
+        head: commitSchema.optional(),
+        branch: taskBranchSchema,
+        /** The disk space the task's work needs where its working copy goes, in bytes. */
+        needBytes: z.number().int().nonnegative(),
+        /**
+         * The copy this task left here when it moved off this computer out of
+         * reach is removed before the landing (`inf:working-copy:retire`, then
+         * `inf:session:remove`): its closed conversation, folder and branch are
+         * not read.
+         */
+        leftGoes: z.literal(true).optional(),
+        /**
+         * The stay the landing begins (docs/helper.md, "A task's stay"): what
+         * an earlier stay left here, such as its closed conversation, is that
+         * stay's to clear and refuses nothing.
+         */
+        stay: staySchema.optional(),
+      }),
+    ]),
+    response: z.discriminatedUnion("outcome", [
+      z.object({ outcome: z.literal("takes") }),
+      z.object({
+        outcome: z.literal("refused"),
+        kind: z.enum(LANDING_REFUSED_THERE),
+        text: z.string().min(1).max(2000),
+        /** The fact `text` was worded from, for the home's windows; absent for a raw error's words. */
+        said: saidPartSchema.optional(),
+      }),
+      z.object({ outcome: z.literal("unread"), branch: taskBranchSchema, tip: commitSchema }),
     ]),
   },
 } as const;

@@ -1,16 +1,15 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { userInfo } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join } from "node:path";
 import { type ElectronApplication, expect } from "@playwright/test";
 import { joinHome } from "../../src/core/helper/join";
 import { captainTurn, renderWake } from "../../src/core/orchestrator/wakes";
 import { catalogRefreshesSettled } from "../../src/core/pi/modelRuntime";
-import { forkChildProcess } from "../../src/core/sql/forkChildProcess";
-import { bundleAxiProcess } from "../helpers/axiProcessBundle";
 import { scratchDir } from "../helpers/scratchDirs";
 import type { ScriptedCall } from "../helpers/scriptedCalls";
 import { seedAccountAuth, seedAccountRegistry, seedAccountStore } from "./accountFixtures";
+import { computerTaskChannel } from "./computerTaskChannel";
 import { waitForFirstmateIdle } from "./crew";
 import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { type HelperRun, startHelper } from "./helperRun";
@@ -35,7 +34,6 @@ import { pressWindowKey, typeInto } from "./windowKeys";
 export const MINI = "Mac mini";
 const BUILDER = { name: "builder", uid: (process.getuid?.() ?? userInfo().uid) + 1000 };
 const GROK = starterFor("xai", "medium");
-const AXI_BIN_DIR = resolve("resources/axi-bin");
 
 const runs: HelperRun[] = [];
 const apps: LaunchedApp[] = [];
@@ -70,8 +68,12 @@ export function projectWithOrigin(files: Record<string, string> = {}): string {
   return website;
 }
 
-/** A Grok key, the crew's one account, in an app's data folder: its model answers at the stand-in. */
-function seedGrokKey(dir: string): void {
+/**
+ * A Grok key, the crew's one account, in an app's data folder: its model answers at the stand-in.
+ *
+ * @journey-area src/core/pi/accountVault.ts
+ */
+export function seedGrokKey(dir: string): void {
   seedAccountStore(dir, "xai", "acct_crew");
   seedAccountAuth(dir, "xai", "acct_crew", { xai: { type: "api_key", key: "disposable-key" } });
   seedAccountRegistry(dir, [
@@ -86,13 +88,33 @@ function seedGrokKey(dir: string): void {
   ]);
 }
 
-function grokModels(port: number): string {
+/** The stand-in's models, with Grok's crew model answering there too. */
+export function grokModels(port: number): string {
   const config = JSON.parse(mockModelsJson(port));
   config.providers.xai = {
     ...config.providers[MOCK_PROVIDER_ID],
     models: [{ id: GROK, name: "Mock Grok", input: ["text", "image"] }],
   };
   return JSON.stringify(config);
+}
+
+/**
+ * A quota reading that shows the stand-in's Grok model room, and the variable an app reads it by.
+ *
+ * @journey-area src/core/quota/
+ */
+export function seedGrokQuota(userDataDir: string): Record<string, string> {
+  const quota = join(userDataDir, "quota");
+  const generatedAt = new Date().toISOString();
+  seedQuotaFixture(
+    quota,
+    { generatedAt, providers: [] },
+    {
+      generatedAt,
+      models: [{ provider: "grok", id: GROK, label: "Mock Grok", effectivePercentRemaining: 80 }],
+    },
+  );
+  return { INFINITARY_QUOTA_FIXTURE_DIR: quota };
 }
 
 /**
@@ -105,21 +127,11 @@ export async function homeAndComputer(scenarios: Scenario[]) {
   process.env.PI_OFFLINE = "1";
   const userDataDir = scratchDir("infinitary-e2e-work-computer-secrets-home-");
   seedGrokKey(userDataDir);
-  const quota = join(userDataDir, "quota");
-  const generatedAt = new Date().toISOString();
-  seedQuotaFixture(
-    quota,
-    { generatedAt, providers: [] },
-    {
-      generatedAt,
-      models: [{ provider: "grok", id: GROK, label: "Mock Grok", effectivePercentRemaining: 80 }],
-    },
-  );
   const app = await launchSecrets({
     userDataDir,
     scenarios,
     modelsJson: grokModels,
-    env: { INFINITARY_QUOTA_FIXTURE_DIR: quota },
+    env: seedGrokQuota(userDataDir),
   });
   apps.push(app);
   const port = app.mockProvider?.port;
@@ -137,22 +149,12 @@ export async function homeAndComputer(scenarios: Scenario[]) {
     timeoutMs: 5_000,
   });
   if (!joined.ok) throw new Error(joined.reason);
-  // Its task channel, as the work mode opens it over the bundled command
-  // process, so its crewmate's shell reaches Secrets there; no page opens.
   const started = startHelper({
     dataDir,
     say: () => {},
     retryMs: [50],
     log: () => {},
-    browser: {
-      host: {
-        open: async () => {
-          throw new Error("No page opens on this computer here.");
-        },
-      },
-      spawner: forkChildProcess(await bundleAxiProcess()),
-      binDir: AXI_BIN_DIR,
-    },
+    browser: await computerTaskChannel(),
   });
   if (!started.ok) throw new Error(started.reason);
   runs.push(started.run);
@@ -165,7 +167,9 @@ export async function homeAndComputer(scenarios: Scenario[]) {
 /** The home's Secrets view, as Settings reads it. */
 export const secretsView = (app: ElectronApplication) =>
   app.evaluate(async () =>
-    (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.secrets.view(),
+    (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(({ services }) =>
+      services.secrets.view(),
+    ),
   );
 
 /** The captain's words, answered by a Firstmate turn that makes `calls`. */

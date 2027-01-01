@@ -12,7 +12,7 @@ import kotlin.math.max
 object PhoneRowMoves {
     /** The board's lane a task's tile sits in: its Tasks group, Dropped for dropped work, or an earlier search match. */
     enum class Lane(val raw: String) {
-        waiting("waiting"), waitingOnWork("waitingOnWork"), working("working"), queued("queued"), backlog("backlog"), landed("landed"), dropped("dropped"), earlier("earlier");
+        waiting("waiting"), working("working"), queued("queued"), backlog("backlog"), landed("landed"), dropped("dropped"), earlier("earlier");
 
         companion object {
             fun of(raw: String): Lane? = entries.firstOrNull { it.raw == raw }
@@ -21,7 +21,7 @@ object PhoneRowMoves {
 
     /** Where a move sends the task: a lane, or the Drop task tray. */
     enum class Target(val raw: String) {
-        waiting("waiting"), waitingOnWork("waitingOnWork"), working("working"), queued("queued"), backlog("backlog"), landed("landed"), drop("drop");
+        waiting("waiting"), working("working"), queued("queued"), backlog("backlog"), landed("landed"), drop("drop");
 
         companion object {
             fun of(raw: String): Target? = entries.firstOrNull { it.raw == raw }
@@ -98,13 +98,11 @@ object PhoneRowMoves {
         if (!movable(from)) return Move.refused(PhoneMessages.phoneRowMoveClosedStays())
         if (to.raw == from.raw) return Move.none(PhoneMessages.phoneRowMoveAlreadyHere())
         if (to == Target.waiting) return Move.refused(PhoneMessages.phoneRowMoveWaitingNeedsDecision())
-        if (to == Target.waitingOnWork) return Move.refused(PhoneMessages.phoneRowMoveWaitingOnWorkNotTarget())
         if (to == Target.drop) return dropMove(task)
         if (to == Target.landed) {
             completionCard(task)?.let { return Move.card(it, PhoneMessages.phoneRowMoveBringsMergeCard()) }
             return Move.refused(PhoneMessages.phoneRowMoveNoMergeCard())
         }
-        if (from == Lane.waitingOnWork) return Move.refused(PhoneMessages.phoneRowMoveWaitsOnWork())
         if (from == Lane.waiting) {
             return Move.refused(if (task.waitingCardId != null) PhoneMessages.phoneRowMoveAnswerCardFirst() else PhoneMessages.phoneRowMoveWaitsForYou())
         }
@@ -170,17 +168,17 @@ object PhoneRowMoves {
 
     /**
      * The record's own question for never-started work, from the effects its record lists (`dropAskOf`): the sentence,
-     * saying its open parts stay planned, and the review the host checks again, or that the record changed.
+     * naming the cards it takes down unanswered and saying its open parts stay planned, and the review the host checks again, or that the record changed.
      */
     sealed interface DropAsk {
         data class ask(val sentence: String, val review: Map<String, List<String>>) : DropAsk
         data class refused(val why: String) : DropAsk
     }
 
-    fun dropAsk(key: String, effects: PhoneTask.DropEffects?): DropAsk {
+    fun dropAsk(key: String, effects: PhoneTask.DropEffects?, questions: List<PhoneTask.OpenQuestion>? = null): DropAsk {
         if (effects == null) return DropAsk.refused(PhoneMessages.phoneRowMoveDropChanged(key = key))
         val sentence = listOfNotNull(
-            PhoneRecord.dropLead(key, started = false), PhoneRecord.dropParts(effects.parts),
+            PhoneRecord.dropLead(key, started = false), PhoneRecord.dropOpenCards(questions), PhoneRecord.dropParts(effects.parts),
             PhoneRecord.dropWaiting(effects.waiting.map { it.key }), PhoneRecord.dropUnderway(effects.underway.map { it.key }),
         ).joinToString(" ")
         return DropAsk.ask(sentence, mapOf(
@@ -189,6 +187,10 @@ object PhoneRowMoves {
             "underway" to effects.underway.map { it.key }.sorted(),
         ))
     }
+
+    /** The question for started work, naming the cards its stop takes down unanswered (`stopSentenceOf`). */
+    fun stopSentence(key: String, questions: List<PhoneTask.OpenQuestion>?): String =
+        listOfNotNull(PhoneRecord.dropLead(key, started = true), PhoneRecord.dropOpenCards(questions)).joinToString(" ")
 
     /**
      * The menu (`boardMenuOf`): Open record; Show the card while a decision waits; Continue on interrupted work not held;

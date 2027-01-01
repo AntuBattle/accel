@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "typed-words-hidden-either-apostrophe",
+      "reason": "Upstream's card links are left out of Accel, so nobody sees this change here."
+    }
+  ]
+}

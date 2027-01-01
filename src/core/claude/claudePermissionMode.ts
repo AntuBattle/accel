@@ -24,6 +24,24 @@ export type ClaudeModePolicy = {
    * hook Infinitary would run as well is left to the client, so it runs once.
    */
   clientHooks?: readonly string[];
+  /**
+   * `sandbox.enabled: true` with `sandbox.allowUnsandboxedCommands: false`:
+   * the policy requires every command to run in the client's sandbox with no
+   * way out, and the sandbox refuses a command's call to the task channel on
+   * 127.0.0.1, so a crewmate's commands reach the app only through its
+   * command tool (`crewCommandTool`, docs/axi-commands.md, "Under a sandbox
+   * policy"). Where the sandbox cannot start (no bubblewrap on Linux, an
+   * unsupported platform) and `sandbox.failIfUnavailable` is unset, its
+   * default, the client warns and runs commands unsandboxed: the shell then
+   * reaches the app too, and the tool is served alike.
+   */
+  sandboxesCommands?: true;
+  /**
+   * `env.CLAUDE_CODE_SHELL_PREFIX`: the client puts a tier's `env` over the
+   * one it was started with, so its commands go through the policy's program
+   * and never the app's, which is a container's only way in.
+   */
+  shellPrefix?: true;
 };
 
 /** One command hook as the managed tier and an organization's policy both name it. */
@@ -85,6 +103,19 @@ export type ClaudeRequestedMode = "bypassPermissions" | "auto" | "default";
 export type ClaudeModeRole = "crew" | "app-tools";
 
 /**
+ * The mode a client was asked for and why, the one it last reported, once
+ * it did, and whether the session moved it to auto mode itself
+ * (`bypassTurnedOff`, `claudeRollingSession.ts`).
+ */
+export type ClaudePermissionRead = {
+  requested: ClaudeRequestedMode;
+  role: ClaudeModeRole;
+  policy: ClaudeModePolicy;
+  reported?: string;
+  movedToAuto?: true;
+};
+
+/**
  * The keys from the effective managed tier (`resolveSettings` with no
  * filesystem source, so only the policy tier is merged). The client turns a
  * mode off only on the exact value `"disable"` (read from the 0.3.234 SDK's
@@ -95,11 +126,23 @@ export function claudeModePolicy(effective: Settings | undefined): ClaudeModePol
   const permissions = (
     settings.permissions && typeof settings.permissions === "object" ? settings.permissions : {}
   ) as Record<string, unknown>;
+  const sandbox = (
+    settings.sandbox && typeof settings.sandbox === "object" ? settings.sandbox : {}
+  ) as Record<string, unknown>;
+  const env = (settings.env && typeof settings.env === "object" ? settings.env : {}) as Record<
+    string,
+    unknown
+  >;
   return {
     bypassOff: permissions.disableBypassPermissionsMode === "disable",
     autoOff: permissions.disableAutoMode === "disable" || settings.disableAutoMode === "disable",
     managedRulesOnly: settings.allowManagedPermissionRulesOnly === true,
     clientHooks: managedHooks(settings),
+    // The client's own defaults: no sandbox, and unsandboxed commands allowed.
+    ...(sandbox.enabled === true && sandbox.allowUnsandboxedCommands === false
+      ? { sandboxesCommands: true as const }
+      : {}),
+    ...(env.CLAUDE_CODE_SHELL_PREFIX ? { shellPrefix: true as const } : {}),
   };
 }
 

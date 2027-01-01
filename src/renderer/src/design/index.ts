@@ -47,7 +47,9 @@ export {
 } from "@shared/nowPanel";
 export {
   DROP_TASK_LABEL,
+  DROP_WORDS,
   dropConfirmLead,
+  dropOpenCardsLine,
   dropPartsLine,
   dropReviewKeys,
   dropUnderwayLine,
@@ -58,6 +60,8 @@ export {
 // question in the task record's own sentences.
 export { feedRelativeAge } from "@shared/relativeAge";
 export { foldForSearch, matchesEveryWord, searchWords } from "@shared/searchText";
+// The line under a row a search found: where its words matched.
+export { taskMatchLine } from "@shared/taskMatch";
 // A task's pin (INF-3127): Pin and Unpin in the record's own words.
 export {
   PIN_LABEL,
@@ -86,6 +90,7 @@ export { closedPastWeek } from "@shared/tasks";
 export { taskWaitSummary, waitStopsOf } from "@shared/taskWaits";
 export { CARD_STACK_WIDTH, CardStack, type CardStackProps } from "./cards/CardStack";
 export { ResponseCard, type ResponseCardKind, type ResponseCardProps } from "./cards/ResponseCard";
+export { WaitingPictures, type WaitingPicturesProps } from "./cards/WaitingPictures";
 export { Badge, type BadgeProps, type BadgeTone } from "./core/Badge";
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./core/Button";
 export type { ImageAttachment } from "./core/ComposerField";

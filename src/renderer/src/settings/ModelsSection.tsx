@@ -1,25 +1,20 @@
 import type { CrewSpeed } from "@shared/crewSpeed";
 import type { DecisionModelId, DecisionsSettings, DecisionsView } from "@shared/decisions";
-import {
-  DECISION_MODEL_CATALOG,
-  decisionProviderName,
-  decisionProviderPick,
-  decisionProvidersOf,
-} from "@shared/decisions";
 import type { DecisionUseRequest } from "@shared/decisionUses";
 import * as m from "@shared/i18n/messages.generated";
-import { levelWord } from "@shared/levelWords";
-import { modelNames } from "@shared/modelDisplayName";
-import type { ModelSlotsView, ReasoningChoice, Slot } from "@shared/modelSlots";
+import { levelWordInSentence } from "@shared/levelWords";
+import type { ModelSlotsView, ReasoningPick, Slot } from "@shared/modelSlots";
 import { SLOTS } from "@shared/modelSlots";
 import type { RoutingSettings } from "@shared/quota";
 import { allowanceProviderOf, restoredPins, servedModelKey } from "@shared/quota";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../design";
 import { DecisionsGroup } from "./DecisionsGroup";
+import { LiveVoiceGroup } from "./LiveVoiceGroup";
 import { ModelLevels } from "./ModelLevels";
 import { MODELS_WORDS } from "./modelsWords";
-import { SettingError } from "./settingRows";
+import { SECTION_GAP, SettingError } from "./settingRows";
+import { useFocusThroughSave } from "./useFocusThroughSave";
 
 /**
  * "Which of my models may Firstmate use, and as what." Level-first: four
@@ -31,7 +26,7 @@ import { SettingError } from "./settingRows";
  * lineage), the only way into premium without a pin or an ask.
  *
  * Since the Instruments relayout the section is a disclosure: the header
- * line carries the whole story ("premium 2 · high 4 · 31 not in use · 1
+ * line carries the whole story ("on demand 2 · hard 4 · 31 not in use · 1
  * pinned ✱") and the board opens on demand, or from a row's "Model
  * slots".
  *
@@ -81,7 +76,13 @@ export function ModelsSection({
   onSetDecisionKey,
   onRemoveDecisionKey,
   onSetDecisionUse,
+  accountsKey,
+  decisionsError,
 }: {
+  /** The accounts as they stand, whose change has Live voice read its list again. */
+  accountsKey: string;
+  /** A refused decisions write's words, which the Decisions group draws beside its rows. */
+  decisionsError?: string | null;
   saving?: boolean;
   slots: ModelSlotsView | null;
   routing: RoutingSettings | null;
@@ -100,7 +101,7 @@ export function ModelsSection({
    */
   onSetSlotMembership: (key: string, slot: Slot, on: boolean) => Promise<boolean>;
   onSetSpeed?: (key: string, speed: CrewSpeed) => Promise<boolean>;
-  onSetReasoning?: (key: string, slot: Slot, value: ReasoningChoice | null) => Promise<boolean>;
+  onSetReasoning?: (key: string, slot: Slot, value: ReasoningPick | null) => Promise<boolean>;
   onResetSlots: () => void;
   /** The row, never a key. */
   onSetDecisions: (decisions: DecisionsSettings) => unknown;
@@ -113,7 +114,10 @@ export function ModelsSection({
   const models = slots?.models ?? [];
   const byName = slots?.byName ?? [];
   const [resetArmed, setResetArmed] = useState(false);
+  /** Read from Live voice's own view, so Decisions' Gemini row speaks of the key Live voice shows. */
+  const [liveVoiceGeminiKept, setLiveVoiceGeminiKept] = useState(false);
   const resetButton = useRef<HTMLButtonElement>(null);
+  const group = useFocusThroughSave(saving);
   useEffect(() => {
     if (!open || !focusAccountId) return;
     document.getElementById("fm-subs-models-panel")?.scrollIntoView({ block: "nearest" });
@@ -123,7 +127,17 @@ export function ModelsSection({
   const dormant = [
     ...new Map((routing?.dormantPins ?? []).map((pin) => [servedModelKey(pin), pin])).values(),
   ];
-  if (models.length === 0 && dormant.length === 0) return null;
+  const decisionsGeminiKept =
+    decisions?.natives.some((native) => native.id === "gemini" && native.keyStored) ?? false;
+  // Live voice lists every provider even with nothing to place on the board; Decisions is not
+  // drawn then, so its error shows beside Live voice.
+  if (models.length === 0 && dormant.length === 0)
+    return (
+      <>
+        <LiveVoiceGroup accountsKey={accountsKey} decisionsGeminiKept={decisionsGeminiKept} />
+        <SettingError error={decisionsError ?? null} surface="decisions" />
+      </>
+    );
 
   const restorePins = () => {
     if (!routing) return;
@@ -160,14 +174,13 @@ export function ModelsSection({
     ? MODELS_WORDS.startingLevelsSummary
     : [
         ...SLOTS.map((slot) =>
-          inLevel(slot) > 0 ? `${levelWord(slot).toLocaleLowerCase()} ${inLevel(slot)}` : "",
+          inLevel(slot) > 0 ? `${levelWordInSentence(slot)} ${inLevel(slot)}` : "",
         ),
         notInUse > 0 ? m.settingsModelsSummaryNotInUse({ count: String(notInUse) }) : "",
         alwaysUse.length
           ? m.settingsModelsSummaryAlwaysUse({ count: String(alwaysUse.length) })
           : "",
         newCount ? m.settingsModelsSummaryNew({ count: String(newCount) }) : "",
-        decisionsSummary(decisions, modelNames([...models, ...byName])),
       ]
         .filter(Boolean)
         .join(" · ");
@@ -203,6 +216,19 @@ export function ModelsSection({
         style={{ padding: "0 18px 12px" }}
       >
         <p>{m.settingsModelsAutomaticChoice()}</p>
+        {/* The board is disabled while a write is out, so it says why (INF-10279). */}
+        <p
+          role="status"
+          data-models-saving=""
+          style={{
+            margin: 0,
+            fontFamily: "var(--font-mono)",
+            fontSize: "var(--text-xs)",
+            color: "var(--fg-2)",
+          }}
+        >
+          {saving ? m.settingsModelsSaving() : null}
+        </p>
         {dormant.length > 0 && (
           <div data-dormant-pins="">
             <p>{m.settingsModelsDormantPins()}</p>
@@ -220,6 +246,10 @@ export function ModelsSection({
           </div>
         )}
         <SettingError error={routingError ?? null} surface="model-pins" />
+        {/* The Decisions section draws its own error, but only once both views are read: a failed read shows here instead. */}
+        {!(decisions && slots) && (
+          <SettingError error={decisionsError ?? null} surface="decisions" />
+        )}
       </div>
       {open && (
         <div
@@ -242,16 +272,6 @@ export function ModelsSection({
             onSetReasoning={onSetReasoning}
             onSetSpeed={onSetSpeed}
           />
-          {decisions && slots && (
-            <DecisionsGroup
-              decisions={decisions}
-              slots={slots}
-              onSetDecisions={onSetDecisions}
-              onSetDecisionKey={onSetDecisionKey}
-              onRemoveDecisionKey={onRemoveDecisionKey}
-              onSetDecisionUse={onSetDecisionUse}
-            />
-          )}
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             <Button
               ref={resetButton}
@@ -293,42 +313,38 @@ export function ModelsSection({
   );
   return (
     <fieldset
+      ref={group}
       disabled={saving}
       aria-busy={saving}
-      style={{ margin: 0, padding: 0, border: 0, minWidth: 0 }}
+      style={{
+        margin: 0,
+        padding: 0,
+        border: 0,
+        minWidth: 0,
+        display: "flex",
+        flexDirection: "column",
+        gap: SECTION_GAP,
+      }}
     >
       {board}
+      {decisions && slots && (
+        <DecisionsGroup
+          decisions={decisions}
+          slots={slots}
+          saving={saving}
+          error={decisionsError ?? null}
+          liveVoiceGeminiKept={liveVoiceGeminiKept}
+          onSetDecisions={onSetDecisions}
+          onSetDecisionKey={onSetDecisionKey}
+          onRemoveDecisionKey={onRemoveDecisionKey}
+          onSetDecisionUse={onSetDecisionUse}
+        />
+      )}
+      <LiveVoiceGroup
+        accountsKey={accountsKey}
+        onGeminiKept={setLiveVoiceGeminiKept}
+        decisionsGeminiKept={decisionsGeminiKept}
+      />
     </fieldset>
   );
-}
-
-/**
- * The header line's one extra token: which model answers decisions. It says
- * the model, never the state of a key; a pick that cannot answer says who
- * answers in its place.
- */
-function decisionsSummary(
-  decisions: DecisionsView | null,
-  nameOf: (offering: string) => string,
-): string {
-  if (!decisions) return "";
-  const answerer = decisions.settings.answerer;
-  if (answerer.kind === "native") {
-    const row = DECISION_MODEL_CATALOG.find((entry) => entry.id === answerer.id);
-    return m.settingsModelsSummaryDecisions({ model: row?.name ?? answerer.id });
-  }
-  const pick = decisionProviderPick(answerer);
-  if (pick)
-    return m.settingsModelsSummaryDecisions({
-      model:
-        decisionProvidersOf(decisions)
-          .find((entry) => entry.provider === pick.provider)
-          ?.models.find((model) => model.id === pick.model)?.name ??
-        decisionProviderName(pick.provider),
-    });
-  if (answerer.kind !== "adapted") return m.settingsModelsSummaryDecisionsAuto();
-  if (answerer.offering === "auto" || decisions.pinned === "fallback")
-    return m.settingsModelsSummaryDecisionsAuto();
-  if (decisions.pinned === "held") return m.settingsModelsSummaryDecisionsUnanswered();
-  return m.settingsModelsSummaryDecisions({ model: nameOf(answerer.offering) });
 }

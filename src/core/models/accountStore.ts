@@ -1,7 +1,7 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { settingFrom } from "@shared/envSettings";
-import { checksModelsFree, type ModelCheckResult } from "@shared/modelCheck";
-import { backendForProvider, CLAUDE_PROVIDER_ID } from "@shared/providers";
+import { checksModelsFree, type ModelCheck, type ModelCheckList } from "@shared/modelCheck";
+import { backendForProvider, CLAUDE_PROVIDER_ID, CODEX_PROVIDER_ID } from "@shared/providers";
 import {
   type AntigravityOffers,
   antigravityAvailableModels,
@@ -12,14 +12,19 @@ import {
   claudeOpeningRows,
 } from "../claude/claudeModelCatalog";
 import { claudeAvailableModels } from "../claude/claudeModels";
-import { sessionCount } from "../claude/claudeStoreLease";
 import type { AppPaths } from "../paths";
 import { AccountVault, type AccountVaultOptions } from "../pi/accountVault";
 import { PI_CATALOG_WINDOW_MS } from "../pi/modelRuntime";
 import { PiAccountBackend } from "../pi/piAccountBackend";
 import type { QuotaHttp } from "../quota/http";
 import { claudeListReader, claudeListResult, installedClaudeVersion } from "./clientLists";
-import { codexListReader, grokListReader, railVerdict } from "./piAccountLists";
+import {
+  CODEX_CHATGPT_UNSUPPORTED,
+  codexClientVersion,
+  codexListReader,
+  grokListReader,
+  railVerdict,
+} from "./piAccountLists";
 import {
   type CatalogAccount,
   type CatalogReadSettled,
@@ -47,12 +52,6 @@ export type AccountStoreOptions = Omit<
   /** Stands in for Claude's client and its version, for tests; production asks the installed one. */
   claudeList?: Pick<Parameters<typeof claudeListReader>[0], "read" | "clientVersion">;
   /**
-   * The account the first mate's client runs on here, and whether a turn of
-   * it runs: what a check may ask to let go (`holdSeat`). A computer that
-   * runs work has no first mate.
-   */
-  firstmateOnAccount?: () => { accountId: string; turnRunning: boolean } | undefined;
-  /**
    * The models this computer's Antigravity sessions found the program
    * offering (`AntigravityOffers`), handed in by the shared account build.
    */
@@ -70,6 +69,23 @@ export type AccountStoreOptions = Omit<
   rail: { protectedIds: (providerId: string) => readonly string[] } | "home";
   /** After every settled read, so the lists and the news can follow it. */
   onSettled?: (account: CatalogAccount) => void;
+  /**
+   * Check for new models' first stop (`AntigravityHome.checkModels`): an
+   * Antigravity account's list is what its program offers, so its check is
+   * the offer check, and every other account comes back to `read`, this
+   * store's model-list read. Absent: every account is read here.
+   */
+  routeCheck?: (
+    accountId: string,
+    read: (accountId: string) => Promise<ModelCheck>,
+  ) => Promise<ModelCheck>;
+  /**
+   * After a check's read, once the board's lists and news have taken it in:
+   * each model of the provider that carries the board's "new" mark, with its
+   * levels (`ModelSlots.newModels`). Absent where no board is kept, such as
+   * a computer that runs work.
+   */
+  newModels?: (providerId: string) => Promise<NonNullable<ModelCheckList["newModels"]>>;
   /** A failed read, once per account until its reason changes. */
   log?: (line: string) => void;
   /** A successful read, once per account until what it served changes. */
@@ -104,12 +120,11 @@ export type AccountStore = {
    * The catalog pass: a model a connected account's provider published
    * while the app stays open reaches its lists, with no restart. It asks
    * pi.dev again for every Pi account, then reads again each account's own
-   * list that narrows Pi's catalog (Codex, Grok). With `clientLists`, as on
-   * this Mac, it reads each Claude account's client list too; a computer
-   * that runs work keeps those on its own schedule. Resolves once all have
+   * list that narrows Pi's catalog (Codex, Grok), and each Claude account's
+   * client list, beside any work on that account. Resolves once all have
    * settled; never rejects.
    */
-  refreshCatalogs: (options?: { clientLists?: boolean }) => Promise<void>;
+  refreshCatalogs: () => Promise<void>;
   /**
    * One account's read now, as the catalog pass reads it: a Pi account's
    * catalog (inside Pi's own window) and then its own list, any other
@@ -132,15 +147,35 @@ export type AccountStore = {
    * `readAccount` starts, except that a Pi account's catalog is asked of
    * pi.dev even inside Pi's window, and failing it fails the check. Bedrock
    * and custom connections, and an account that is gone or paused, have
-   * nothing to check. Never rejects.
+   * nothing to check. A checked answer also says what the read found
+   * (`ModelCheck.list`): the program version that decides a Codex or Claude
+   * list, what a Pi account's catalog holds, and the models the board marks
+   * new. Never rejects.
    */
-  checkAccount: (accountId: string) => Promise<ModelCheckResult>;
+  checkAccount: (accountId: string) => Promise<ModelCheck>;
   /**
    * The read Settings opening starts (docs/model-lists.md): each enabled
    * account whose last try started `gapMs` or more ago, or never.
    */
   readStale: (gapMs: number) => Promise<void>;
 };
+
+/**
+ * A checked answer with the models the board marks new for its account's
+ * provider (`AccountStoreOptions.newModels`), on whichever computer the
+ * account is: a computer that runs work keeps no board, so the home adds
+ * them to its answer. Any other answer, or one with no board or provider
+ * to ask, is left as it is.
+ */
+export async function withNewModels(
+  check: ModelCheck,
+  providerId: string | undefined,
+  newModels: ((providerId: string) => Promise<ModelCheckList["newModels"]>) | undefined,
+): Promise<ModelCheck> {
+  if (check.outcome !== "checked" || !newModels || !providerId) return check;
+  const found = await newModels(providerId).catch(() => undefined);
+  return found ? { ...check, list: { ...check.list, newModels: found } } : check;
+}
 
 export function createAccountStore(
   paths: Pick<AppPaths, "accountsDir">,
@@ -150,11 +185,12 @@ export function createAccountStore(
     packaged,
     claudeConfigDir,
     claudeList,
-    firstmateOnAccount,
     antigravityOffers,
     http,
     rail,
     onSettled,
+    routeCheck,
+    newModels,
     log,
     info,
     ...vaultOptions
@@ -163,11 +199,6 @@ export function createAccountStore(
   // are the shipped catalog. Either way each keeps its name, so the Models
   // board names it before the first allowance read builds the catalog.
   let served: ServedModels | undefined;
-  // Claude accounts whose check found the store held: owed until a list of
-  // theirs lands, so a later read may ask the first mate's client to let go.
-  const owed = new Set<string>();
-  // Owed reads waiting for the first mate's turn to end.
-  const waiting = new Set<string>();
   // Held here too, so one account's catalog can be asked for alone.
   const pi = vaultOptions.pi ?? new PiAccountBackend();
   const vault = AccountVault.create(paths, {
@@ -175,15 +206,23 @@ export function createAccountStore(
     pi,
     modelsForAccount: ({ accountId, providerId }) => {
       const read = served?.read(accountId);
-      if (read)
-        return read.models.map((model) => ({
-          provider: providerId,
-          id: model.id,
-          ...(model.name ? { name: model.name } : {}),
-        }));
-      if (providerId === CLAUDE_PROVIDER_ID) return claudeAvailableModels();
-      if (providerId === ANTIGRAVITY_PROVIDER_ID) return antigravityAvailableModels();
-      return [];
+      const models: { provider: string; id: string; name?: string }[] = read
+        ? read.models.map((model) => ({
+            provider: providerId,
+            id: model.id,
+            ...(model.name ? { name: model.name } : {}),
+          }))
+        : providerId === CLAUDE_PROVIDER_ID
+          ? claudeAvailableModels()
+          : providerId === ANTIGRAVITY_PROVIDER_ID
+            ? antigravityAvailableModels()
+            : [];
+      if (providerId !== ANTIGRAVITY_PROVIDER_ID || !antigravityOffers) return models;
+      // Each model's own thinking menu, as the program last named it on this sign-in.
+      return models.map((model) => ({
+        ...model,
+        reasoningCapabilities: antigravityOffers.capabilities(accountId, model.id),
+      }));
     },
     ...(rail === "home"
       ? {}
@@ -203,61 +242,23 @@ export function createAccountStore(
     return value ? { url: value } : {};
   };
   const resolveAuth = (id: string) => vault.resolveForQuota(id);
-  const claudeFolder = (accountId: string): string => {
-    const binding = vault.binding(accountId);
-    return binding.via === "own-folder" ? binding.configDir : claudeConfigDir();
-  };
-  // The store's hold keeps the seat off it until release, and waits out a
-  // running turn (`FirstmateSeat.holdSeatFor`), so the read and the seat's
-  // client never both hold the single-use refresh token.
-  const readAfterTurn = async (accountId: string, seatAccountId: string): Promise<void> => {
-    if (waiting.has(accountId)) return;
-    waiting.add(accountId);
-    try {
-      const release = await vaultOptions.holdSeat?.(seatAccountId);
-      try {
-        await served?.refresh(accountId);
-      } finally {
-        release?.();
-      }
-    } finally {
-      waiting.delete(accountId);
-    }
-  };
-  const makeRoom = async (
-    { accountId }: CatalogAccount,
-    configDir: string,
-  ): Promise<(() => void) | undefined> => {
-    if (!owed.has(accountId)) return undefined;
-    const seat = firstmateOnAccount?.();
-    // Only the first mate's client gives way, and only when it alone holds the store.
-    if (!seat || claudeFolder(seat.accountId) !== configDir || sessionCount(configDir) !== 1)
-      return undefined;
-    if (!seat.turnRunning) return vaultOptions.holdSeat?.(seat.accountId);
-    void readAfterTurn(accountId, seat.accountId);
-    return undefined;
-  };
-  const readClaudeList = claudeListReader({
-    configDir: ({ accountId }) => claudeFolder(accountId),
-    makeRoom,
-    ...claudeList,
-  });
   served = new ServedModels({
     readers: {
-      [CLAUDE_PROVIDER_ID]: async (account) => {
-        const result = await readClaudeList(account);
-        // A read that ran, however it ended, answers an owed check.
-        if (result.status !== "deferred") owed.delete(account.accountId);
-        return result;
-      },
+      [CLAUDE_PROVIDER_ID]: claudeListReader({
+        configDir: ({ accountId }) => {
+          const binding = vault.binding(accountId);
+          return binding.via === "own-folder" ? binding.configDir : claudeConfigDir();
+        },
+        ...claudeList,
+      }),
       ...(antigravityOffers ? { [ANTIGRAVITY_PROVIDER_ID]: antigravityOffers.reader() } : {}),
-      "openai-codex": codexListReader({
+      [CODEX_PROVIDER_ID]: codexListReader({
         resolveAuth,
         http,
         offline,
         ...devEndpoint("CODEX_MODELS_URL"),
       }),
-      xai: grokListReader({ resolveAuth, http, offline, ...devEndpoint("GROK_MODELS_URL") }),
+      xai: grokListReader({ resolveAuth, http, offline }),
     },
     accounts: () =>
       vault
@@ -293,14 +294,12 @@ export function createAccountStore(
   // tries are the served reads' own (`ServedModels.lastTried`).
   const piTried = new Map<string, number>();
   const isPi = (providerId: string) => backendForProvider(providerId) === "pi";
-  const refreshCatalogs = async (passOptions?: { clientLists?: boolean }): Promise<void> => {
+  const refreshCatalogs = async (): Promise<void> => {
     const enabled = vault.list().filter((account) => account.enabled);
     for (const account of enabled) if (isPi(account.providerId)) piTried.set(account.id, now());
-    const clients = passOptions?.clientLists
-      ? enabled
-          .filter((account) => account.providerId === CLAUDE_PROVIDER_ID)
-          .map((account) => ownLists.refresh(account.id))
-      : [];
+    const clients = enabled
+      .filter((account) => account.providerId === CLAUDE_PROVIDER_ID)
+      .map((account) => ownLists.refresh(account.id));
     await Promise.all([
       vault.refreshPiCatalogs().then(() =>
         Promise.all(
@@ -334,6 +333,64 @@ export function createAccountStore(
     if (force && !landed) return "failed";
     return ownLists.reads(account.providerId) ? ownLists.refresh(accountId) : "ok";
   };
+  // What a checked Pi account's read found about a missing model: the
+  // version Codex's list was asked as, when the catalog was published, and,
+  // for Codex alone, each model its list offers that the catalog lacks.
+  // Only Codex's list is gated by the version asked as; xAI's list names
+  // every kind of model a key may use, pictures and video included, so a
+  // Grok account gets the date alone.
+  const checkedList = async (accountId: string, providerId: string): Promise<ModelCheckList> => {
+    const catalogAt = await vault.piCatalogDate(accountId).catch(() => undefined);
+    if (providerId !== CODEX_PROVIDER_ID) return catalogAt !== undefined ? { catalogAt } : {};
+    const read = ownLists.read(accountId);
+    const catalog = read ? new Set(vault.piCatalogIds(accountId) ?? []) : undefined;
+    const offered =
+      read && catalog && catalog.size > 0
+        ? read.models
+            .filter((model) => !model.hidden && !catalog.has(model.id))
+            .map((model) => ({ id: model.id, ...(model.name ? { name: model.name } : {}) }))
+        : undefined;
+    const failsWithChatGpt = offered?.filter((model) => CODEX_CHATGPT_UNSUPPORTED.has(model.id));
+    const cannotRun = offered?.filter((model) => !CODEX_CHATGPT_UNSUPPORTED.has(model.id));
+    return {
+      client: "codex",
+      clientVersion: codexClientVersion(),
+      ...(catalogAt !== undefined ? { catalogAt } : {}),
+      ...(cannotRun ? { cannotRun } : {}),
+      ...(failsWithChatGpt?.length ? { failsWithChatGpt } : {}),
+    };
+  };
+  // How this store's own read of one account ended, and what a Pi or Claude
+  // account's read found: the version of the program whose list it is, and
+  // for a Pi account what its catalog holds.
+  const readCheck = async (accountId: string): Promise<ModelCheck> => {
+    const account = vault.list().find((entry) => entry.id === accountId && entry.enabled);
+    if (!account || !checksModelsFree(account.providerId)) return { outcome: "none" };
+    const settled = await readAccount(accountId, true).catch(() => "failed" as const);
+    if (settled === "deferred") return { outcome: "busy" };
+    if (settled !== "failed") {
+      if (isPi(account.providerId))
+        return { outcome: "checked", list: await checkedList(accountId, account.providerId) };
+      const clientVersion =
+        account.providerId === CLAUDE_PROVIDER_ID
+          ? ownLists.read(accountId)?.clientVersion
+          : undefined;
+      return clientVersion
+        ? { outcome: "checked", list: { client: "claude-code", clientVersion } }
+        : { outcome: "checked" };
+    }
+    const why = ownLists.lastFailure(accountId);
+    return {
+      outcome:
+        why === "signed_out"
+          ? "signed-out"
+          : why === "timeout"
+            ? "timed-out"
+            : why === "no_client"
+              ? "missing"
+              : "failed",
+    };
+  };
   const noteClaudeSessionModels = async (
     accountId: string,
     rows: ClaudeModelRow[],
@@ -352,23 +409,15 @@ export function createAccountStore(
     if (result.status !== "ok") return;
     const askedId = opening.asked && canonicalClaudeModelId(opening.asked);
     const kept = held?.models.filter((model) => model.id === askedId) ?? [];
-    if (ownLists.offer(accountId, [...result.models, ...kept])) owed.delete(accountId);
+    ownLists.offer(accountId, [...result.models, ...kept], result.clientVersion);
   };
-  const checkAccount = async (accountId: string): Promise<ModelCheckResult> => {
-    const account = vault.list().find((entry) => entry.id === accountId && entry.enabled);
-    if (!account || !checksModelsFree(account.providerId)) return "none";
-    if (account.providerId === CLAUDE_PROVIDER_ID) owed.add(accountId);
-    const settled = await readAccount(accountId, true).catch(() => "failed" as const);
-    if (settled === "deferred") return waiting.has(accountId) ? "after-turn" : "busy";
-    if (settled !== "failed") return "checked";
-    const why = ownLists.lastFailure(accountId);
-    return why === "signed_out"
-      ? "signed-out"
-      : why === "timeout"
-        ? "timed-out"
-        : why === "no_client"
-          ? "missing"
-          : "failed";
+  // Every provider's checked answer ends the same way: the models the board
+  // marks new, read only after the news has taken the read in, so the
+  // answer names what the board shows.
+  const checkAccount = async (accountId: string): Promise<ModelCheck> => {
+    const check = await (routeCheck ? routeCheck(accountId, readCheck) : readCheck(accountId));
+    const providerId = vault.list().find((entry) => entry.id === accountId)?.providerId;
+    return withNewModels(check, providerId, newModels);
   };
   const readStale = async (gapMs: number): Promise<void> => {
     const at = now();

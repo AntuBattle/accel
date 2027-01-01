@@ -20,8 +20,11 @@ import { join } from "node:path";
 import { DECLINE_ACTION_ID } from "@shared/cardLeave";
 import { type CardDemo, LIVE_ATTACHMENT_LABEL_MAX, MERGE_NOT_NOW_ID } from "@shared/cards";
 import type { ChangePresentation } from "@shared/changePresentation";
+import { setCurrentLanguage } from "@shared/i18n/current";
+import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import type { LiveValidation } from "@shared/liveValidation";
 import { liveValidationSummary } from "@shared/liveValidationSummary";
+import type { MergeReview, MergeSkips } from "@shared/mergeReview";
 import { presentationValidation } from "@shared/presentationValidation";
 import { PROJECT_PAGE_RULE } from "@shared/projectPage";
 import { MERGE_NOT_NOW_WORDS, sendWriteWords, submitFeedbackWords } from "@shared/vocabulary";
@@ -40,7 +43,7 @@ import {
 } from "../../../tests/helpers/crewHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
-import { presentationCardBody } from "../forge";
+import { presentationCardBody, presentationContentHash, presentationMarkdown } from "../forge";
 import { EMIT_CARD_TOOL } from "../pi/cardTool";
 import { keepValidationEvidence, readKeptValidationEvidence } from "../pi/validationEvidence";
 import type { CrewMachines } from "../placed/crewMachines";
@@ -473,6 +476,62 @@ describe("a crewmate's write on a card", () => {
     expect(cards.shown(id)?.body).toBe("<p>The forest and the cave.</p>");
   });
 
+  // A follow-up from a review of the first mate's card reach: a write on
+  // another author's card dropped its reads, views and the first mate's
+  // files with no word. sharedCards.test.ts owns every case of the refusal;
+  // this one owns that both writers' own doors reach it.
+  it("refuses reads, views and a file on another writer's card from the crewmate's emit_card and the first mate's door, writing nothing", async () => {
+    const h = await crewmateOn();
+    const cards = h.supervisor.cards;
+    seedTask(h.tasks, { id: "author", title: "Count the open tasks", status: "idle" });
+    const id = cards.emitCrewmateCard(
+      "author",
+      {
+        title: "Tasks on the record, live",
+        body: "<p>Tasks: <b data-count>-</b></p>",
+        actions: [],
+        reads: ["tasks.board"],
+      },
+      "m",
+    );
+    cards.closeOut({ kind: "crewmate", taskId: "author" }, "idle");
+    const before = cards.cardRead(id);
+    const spec = h.specs.at(-1) as CrewmateSpec;
+    mkdirSync(spec.cwd, { recursive: true });
+    writeFileSync(join(spec.cwd, "check-run.log"), "run 1: 12 passed, 0 failed\n");
+
+    const crewmate = await h.emitCard.run({
+      id,
+      expected_revision: before?.revision,
+      title: "Tasks on the record, live",
+      body: "<p>Open tasks: <b data-count>-</b></p>",
+      actions: [],
+      reads: ["quota.snapshot"],
+      sql: ["v_tasks_v1"],
+      files: ["check-run.log"],
+    });
+    expect(crewmate.text).toContain(
+      `Nothing changed on card "Tasks on the record, live" (${id}): reads, sql, files belong to the card's own author; leave them out of a contribution. Its body may use the reads and views the card declares: tasks.board.`,
+    );
+    expect(cards.cardRead(id)).toEqual(before);
+
+    const firstmate = h.supervisor.contributeAsFirstmate({
+      id,
+      expectedRevision: before?.revision,
+      title: "Tasks on the record, live",
+      body: "<p>Open tasks: <b data-count>-</b></p>",
+      actions: [],
+      reads: ["quota.snapshot"],
+    });
+    expect(firstmate).toMatchObject({
+      effect: "refused",
+      refusal:
+        "reads belong to the card's own author; leave them out of a contribution. Its body may use the reads and views the card declares: tasks.board.",
+    });
+    expect(cards.cardRead(id)).toEqual(before);
+    expect(cards.get(id)?.reads).toEqual(["tasks.board"]);
+  });
+
   it("reads a card as it stands, and names an unknown id in words", async () => {
     const h = await crewmateOn();
     const id = h.supervisor.cards.addFirstmateCard({
@@ -557,6 +616,66 @@ describe("a crewmate's merge cards and refusals", () => {
       "Merge in the next batch",
     );
   });
+
+  // Intent: a merge past the branch rules whose sign-in is exempt from every
+  // rule set holding the branch skips no rule, only failed checks, so its
+  // button never says it skips the rules; one that skips a rule still does.
+  it("labels a merge past the rules by what its click skips: the rules, or only failed checks", async () => {
+    const cases: [MergeSkips, string][] = [
+      [
+        { rules: [], failedChecks: ["critical-path"], exempt: ["main"] },
+        "Merge with failed checks",
+      ],
+      [
+        { rules: [{ ruleset: "main", rule: "required checks" }], failedChecks: ["critical-path"] },
+        "Merge, skipping the rules",
+      ],
+    ];
+    for (const [skips, label] of cases) {
+      const h = await crewmateOn();
+      seedDelivery(h.tasks, h.taskId, { mergeReviews: [pastRulesReview(skips)] });
+      await h.emitCard.run(MERGE_REQUEST);
+      expect(h.own()[0]?.actions.find((action) => action.id === "merge")?.label).toBe(label);
+    }
+  });
+
+  // Intent (INF-14031): the button of a merge that skips the rules is worded
+  // in the reader's language, as the strip above it is.
+  it("labels a merge past the rules in the reader's language", async () => {
+    const h = await crewmateOn();
+    const rules = [{ ruleset: "main", rule: "required checks", type: "required_status_checks" }];
+    seedDelivery(h.tasks, h.taskId, {
+      mergeReviews: [pastRulesReview({ rules, failedChecks: ["critical-path"] })],
+    });
+    setCurrentLanguage("de");
+    try {
+      await h.emitCard.run(MERGE_REQUEST);
+    } finally {
+      setCurrentLanguage(SOURCE_LANGUAGE);
+    }
+    expect(h.own()[0]?.actions.find((action) => action.id === "merge")?.label).toBe(
+      "Zusammenführen, Regeln überspringen",
+    );
+  });
+
+  function pastRulesReview(skips: MergeSkips): MergeReview {
+    return {
+      id: "mr-1",
+      kind: "github",
+      host: "github.com",
+      owner: "o",
+      name: "r",
+      number: 23,
+      headSha: "4f2a9c1d7e3b8a6f5c0d2e9b1a7c4f3e8d6b2a10",
+      headRepo: "o/r",
+      base: "main",
+      branch: "release",
+      method: "squash",
+      title: "chore(main): release 0.4.0",
+      skips,
+      at: 1,
+    };
+  }
 
   it("keeps a refused completion card on a task that owes one, and nothing on a task that ships no change", async () => {
     const h = await crewmateOn();
@@ -922,19 +1041,55 @@ describe("a refused saved-story merge card", () => {
       // An earlier card's independent copy must survive this later refusal.
       const earlier = `${taskId}-${"c".repeat(32)}.mp4`;
       writeFileSync(join(dir, earlier), DEMO_RECORDING.bytes);
-      if (refusal !== "unpublished")
-        tasks.delivery.updateChangePresentation(taskId, () => ({
-          revisions: [],
-          receipts: [],
-          published: {
-            state: "confirmed",
-            revision: 1,
-            number: 1,
-            head: "5ca2d466ee21f9733827383f23df81f3874e0d10",
-            region: "story",
-            regionHash: createHash("sha256").update("story").digest("hex"),
+      if (refusal !== "unpublished") {
+        const head = "5ca2d466ee21f9733827383f23df81f3874e0d10";
+        const saved: ChangePresentation = {
+          version: 1,
+          taskId,
+          revision: 1,
+          destination: {
+            host: "github.com",
+            projectId: 1,
+            fullName: "octo/notes",
+            visibility: "private",
           },
+          title: "The story is ready",
+          base: head,
+          head,
+          why: ["The same story reaches everyone who reads the change."],
+          whatChanged: ["The change's story is shared as it was saved."],
+          before: ["Each reader saw another copy of the story."],
+          after: ["Every reader sees the saved story."],
+          views: [],
+          noPicture: "This shares a story, not a view.",
+          verification: ["The story test passed."],
+          risk: METER_RISK,
+          requiredActions: [],
+          unfinished: [],
+          projectText: "",
+          assets: [],
+          pictures: [],
+        };
+        // The merge card reads its version from the story's readiness, which
+        // needs the newest saved revision published and confirmed at that
+        // version (INF-14726).
+        const region = presentationMarkdown(saved, new Map(), "passed");
+        const published = {
+          state: "confirmed" as const,
+          revision: 1,
+          number: 1,
+          head,
+          region,
+          regionHash: createHash("sha256").update(region).digest("hex"),
+          contentHash: presentationContentHash(saved),
+        };
+        tasks.delivery.updateChangePresentation(taskId, () => ({
+          revisions: [saved],
+          receipts: [],
+          publication: published,
+          published,
         }));
+      }
       await expect(
         specs[0]?.onCard?.({
           title: "The story is ready",

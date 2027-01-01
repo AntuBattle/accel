@@ -5,9 +5,9 @@ import {
   isAuthFailureMessage,
 } from "./authFailure";
 import { CLAUDE_ACCESS_REFUSED_LINE, type ClaudeAccessSource } from "./claudeAccess";
-import { HERE } from "./deviceNames";
+import { type HoldKind, holdNamedIn } from "./holds";
 import { formatTime } from "./i18n/format";
-import { englishOf, type SaidPart, saidPart } from "./i18n/said.ts";
+import { englishOf, type Said, type SaidPart, said, saidPart } from "./i18n/said.ts";
 
 /**
  * What a failure means for the person, in the vocabulary's words (roadmap
@@ -28,7 +28,7 @@ import { englishOf, type SaidPart, saidPart } from "./i18n/said.ts";
  */
 
 /** A host the git and forge rules below could not reach, by address or by its answer. */
-const HOST_UNREACHED_LINE = "could not reach the project's host - try again";
+const HOST_UNREACHED_LINE = saidPart("settleProblemHostUnreached");
 
 /**
  * How a forge phrases a host's REST answer (`GitHub answered 409 to PUT
@@ -60,8 +60,20 @@ export function isMergeConflict(error: string | undefined): boolean {
   );
 }
 
+/**
+ * The app command a turn waited on when its time limit cut it, read from the
+ * line `turnTimeoutErrorMessage` (src/core/session/bounds.ts) words. Such a
+ * cut is the app's slowness, never the model running out of time.
+ */
+export function commandWaitedOn(error: string): string | undefined {
+  return /\bTurn timed out after \S+(?: minutes)? waiting on the app command (.+)$/.exec(
+    error,
+  )?.[1];
+}
+
 /** True when the provider error is the grok thinking-runaway class. */
 export function isRunawayProviderError(error: string): boolean {
+  if (commandWaitedOn(error) !== undefined) return false;
   return (
     /max_time_limit/i.test(error) ||
     /internal error during token generation/i.test(error) ||
@@ -88,10 +100,13 @@ type Rule = {
    * language, kept as a fact so a saved line is worded where it is shown
    * (docs/i18n.md, "Saved facts").
    */
-  line: string | SaidPart;
+  line: string | SaidPart | ((error: string) => SaidPart);
   /** The rule reads a cut-off class out of words; a typed failure never uses it. */
   readsClass?: true;
 };
+
+/** A rule whose line is always a catalog message. */
+type WordedRule = Rule & { line: SaidPart };
 
 /**
  * A typed failure: its cut-off class and, for a lost sign-in on Claude
@@ -105,6 +120,17 @@ export type TypedFailure = {
   refused?: { category?: string };
   /** A Claude Code policy left the client in neither permission bypass nor auto mode (docs/claude-client.md, "A policy that turns bypass off"). */
   bypassWithheld?: true;
+  /**
+   * The turn failed on the model's context limit (`turn_failed`'s
+   * `contextOverflow`): its crewmate goes on in a new conversation, whatever
+   * words the provider used.
+   */
+  contextOverflow?: true;
+  /**
+   * The system had no room to start the crewmate's client for now
+   * (`ClientStartShortage`): no model read its words, and the app tries again.
+   */
+  startShortage?: true;
 };
 
 const PROVIDER_REFUSED_LINE = "the provider refused the crewmate's request";
@@ -118,31 +144,31 @@ const ALLOWANCE_LINE = "your plan's allowance ran out - it comes back when it re
  * refusals the local put-in writes itself (`WorkspaceService.landTaskWork`).
  * Keyed on the exact texts those programs print, never on loose words.
  */
-const GIT_RULES: readonly Rule[] = [
+const GIT_RULES: readonly WordedRule[] = [
   // The app's own sign-in where projects live (git integration PR 1.2):
   // the forge seam's words for no sign-in, and a host's REST answers as the
   // REST forges phrase them (`GitHub answered <status> to <request>`).
   {
     test: (error) => /^Not signed in to [^()]+ \([a-z0-9.-]+\)/.test(error),
-    line: `the app is not signed in where the project lives - sign in under Settings, Projects, or keep the project on ${HERE.this}`,
+    line: saidPart("settleProblemNotSignedIn"),
   },
   {
     test: (error) => answered("401").test(error),
-    line: `the project's host did not accept the sign-in on ${HERE.this} - sign in again under Settings, Projects`,
+    line: saidPart("settleProblemSignInAgain"),
   },
   {
     test: (error) => answered("403").test(error),
-    line: "the project's host did not allow it - ask the project's owner for access",
+    line: saidPart("settleProblemHostRefused"),
   },
   {
     test: (error) => answered("404").test(error),
-    line: "the project could not be found where it lives",
+    line: saidPart("settleProblemProjectNotFound"),
   },
   {
     // The merge endpoint's refusal of a change that conflicts with newer
     // work: retrying cannot help, bringing the change up to date does.
     test: isMergeConflict,
-    line: "it conflicts with newer work in the project - its crewmate needs to bring it up to date",
+    line: saidPart("settleProblemConflict"),
   },
   {
     test: (error) =>
@@ -155,11 +181,11 @@ const GIT_RULES: readonly Rule[] = [
       /could not read (?:Username|Password) for '|Authentication failed for '|Permission denied \(publickey\)|gh auth login|HTTP 401: Bad credentials/.test(
         error,
       ),
-    line: `the project's host did not accept the sign-in on ${HERE.this}`,
+    line: saidPart("settleProblemSignInRefused"),
   },
   {
     test: (error) => /remote: Repository not found|Could not resolve to a Repository/.test(error),
-    line: "the project could not be found where it lives",
+    line: saidPart("settleProblemProjectNotFound"),
   },
   {
     test: (error) =>
@@ -170,15 +196,20 @@ const GIT_RULES: readonly Rule[] = [
   },
   {
     test: (error) => /^The repository has uncommitted changes/m.test(error),
-    line: "your project has edits that are not committed yet - commit or set them aside first",
+    line: saidPart("settleProblemUncommittedEdits"),
   },
   {
     test: (error) => /^The repository is on a detached HEAD/m.test(error),
-    line: "your project is not on a named branch - switch to one first",
+    line: saidPart("settleProblemDetachedHead"),
   },
   {
     test: (error) => /hit a conflict; resolve it manually/.test(error),
-    line: "could not bring it up to date - the work and your project changed the same place",
+    line: saidPart("settleProblemLocalConflict"),
+  },
+  {
+    test: (error) =>
+      /^Git could not merge \S+ into \S+, and nothing of the merge is left in .+: /m.test(error),
+    line: saidPart("settleProblemLocalMergeFailed"),
   },
   {
     test: (error) =>
@@ -186,6 +217,141 @@ const GIT_RULES: readonly Rule[] = [
     line: saidPart("settleBranchOpenElsewhere"),
   },
 ];
+
+/**
+ * The review refresh's own refusals (`WorkspaceService.createTaskWorktree`),
+ * keyed on the sentences it throws. Each ends the review's turn, which closes
+ * the task and tells the first mate (`CrewSessions.finish`), so none asks the
+ * person to try again.
+ */
+const REVIEW_COPY_RULES: readonly Rule[] = [
+  {
+    test: (error) => /The working copy has edits; nothing was replaced\./.test(error),
+    line: saidPart("feedReviewCopyHasEdits"),
+  },
+  {
+    test: (error) => /The working copy has other commits; nothing was replaced\./.test(error),
+    line: saidPart("feedReviewCopyHasCommits"),
+  },
+  {
+    test: (error) => /The task's branch holds another commit; nothing was replaced\./.test(error),
+    line: saidPart("feedReviewBranchHasCommit"),
+  },
+];
+
+/**
+ * The merge boundary's refusals of a merge the captain did not click
+ * (`SettleService`'s last look), in the words each opens with. A local merge
+ * throws the refusal from inside the land (`landTaskWork`), so it reaches the
+ * feed as a problem; a merge where the project lives answers it as its text.
+ * These rules name the hold for both, where the fallback would ask the person
+ * to try a merge that would be held again (#1408). The settle owners build
+ * each refusal from these, so the rule and the refusal cannot drift apart.
+ */
+// i18n-exempt: the refusal is served to the first mate and stays English; Activity reads the rules' catalog lines
+export const MERGE_HOLD_REFUSAL = {
+  captainWait: (reason: string) => `the crewmate is waiting on the captain: ${reason}`,
+  openQuestion: (title: string) => `the open question "${title}" needs an answer`,
+  storyNotReady: "the newest story is not ready at this version.",
+  commitAfterCard: "another commit came after the merge card.",
+  parked: "the task is parked on the captain",
+  allowance: "the task is waiting for your plan's allowance",
+  scheduled: "the task is waiting for its scheduled continuation",
+  reviewQuestions: "the review's open ",
+  closed: "the task closed",
+  settingsChanged: "its policies changed; recheck the current requirements before trying again",
+  destinationChanged: "the requested destination does not match its current delivery policy",
+  crewmateWorking: "its crewmate is still working",
+  crewmateWorkingWait: "the crewmate is still working; wait for its report or interrupt it first.",
+  offerChecking: "The current merge offer is being checked.",
+  /** After whose approval it was, such as "the captain's". */
+  approvalEnded: "merge approval ended",
+  otherVersion: "the pull request is not at the version the approval covers",
+  /** After the name of where the project lives. */
+  namesNoVersion: "merges whatever version the branch is at when it takes the merge",
+} as const;
+
+const opensWith =
+  (...openings: readonly string[]) =>
+  (error: string) =>
+    openings.some((opening) => error.startsWith(opening));
+
+const namesHold =
+  (...kinds: readonly HoldKind[]) =>
+  (error: string) => {
+    const kind = holdNamedIn(error);
+    return kind !== undefined && kinds.includes(kind);
+  };
+
+/** A refusal the boundary already words from the catalog, read back as its message. */
+const wordedBy = (line: SaidPart): WordedRule => ({
+  test: (error) => error.startsWith(englishOf(line)),
+  line,
+});
+
+/** The specific reasons come first; a refusal none of them opens is named by the hold its sentence ends with. */
+const MERGE_HOLD_RULES: readonly WordedRule[] = [
+  {
+    test: opensWith(MERGE_HOLD_REFUSAL.captainWait("")),
+    line: saidPart("settleHoldCrewmateWaiting"),
+  },
+  {
+    test: (error) => /^the open question "[\s\S]*" needs an answer\./.test(error),
+    line: saidPart("settleHoldOpenQuestion"),
+  },
+  {
+    test: opensWith(MERGE_HOLD_REFUSAL.commitAfterCard),
+    line: saidPart("settleHoldCommitAfterCard"),
+  },
+  { test: opensWith(MERGE_HOLD_REFUSAL.allowance), line: saidPart("settleHoldAllowance") },
+  { test: opensWith(MERGE_HOLD_REFUSAL.scheduled), line: saidPart("settleHoldScheduled") },
+  {
+    test: opensWith(MERGE_HOLD_REFUSAL.reviewQuestions),
+    line: saidPart("settleHoldReviewQuestions"),
+  },
+  {
+    test: (error) => error.replace(/\.$/, "") === MERGE_HOLD_REFUSAL.closed,
+    line: saidPart("settleHoldClosed"),
+  },
+  {
+    test: opensWith(MERGE_HOLD_REFUSAL.settingsChanged, MERGE_HOLD_REFUSAL.destinationChanged),
+    line: saidPart("settleHoldSettingsChanged"),
+  },
+  {
+    test: opensWith(MERGE_HOLD_REFUSAL.crewmateWorking, MERGE_HOLD_REFUSAL.crewmateWorkingWait),
+    line: saidPart("settleHoldCrewmateWorking"),
+  },
+  { test: opensWith(MERGE_HOLD_REFUSAL.offerChecking), line: saidPart("settleHoldOfferChecking") },
+  {
+    test: (error) => error.replace(/\.$/, "").endsWith(` ${MERGE_HOLD_REFUSAL.approvalEnded}`),
+    line: saidPart("settleHoldApprovalEnded"),
+  },
+  { test: opensWith(MERGE_HOLD_REFUSAL.otherVersion), line: saidPart("settleHoldMoved") },
+  {
+    test: (error) => error.includes(` ${MERGE_HOLD_REFUSAL.namesNoVersion}, `),
+    line: saidPart("settleHoldFromCard"),
+  },
+  // Why a kept approval no longer covers its task (`KeptApproval.authorizationIdentity`).
+  wordedBy(saidPart("recordNoteMergeWhyNoPullDelivery")),
+  wordedBy(saidPart("recordNoteMergeWhyOtherProject")),
+  wordedBy(saidPart("recordNoteMergeWhyPlaceChanged")),
+  wordedBy(saidPart("recordNoteMergeWhyPullNotTasks")),
+  wordedBy(saidPart("mergeDirectionStale")),
+  wordedBy(saidPart("settleProjectAddressChanged")),
+  { test: namesHold("decisions"), line: saidPart("settleHoldDecision") },
+  { test: namesHold("story"), line: saidPart("settleHoldStoryNotReady") },
+  { test: namesHold("asks-first"), line: saidPart("settleHoldAsksFirst") },
+  { test: namesHold("waits", "parts"), line: saidPart("keptOpenWorkUnnamed") },
+  { test: namesHold("checks"), line: saidPart("settleHoldChecksUnfinished") },
+  { test: namesHold("draft-review-only"), line: saidPart("draftOnlyMergeHold") },
+  { test: namesHold("nothing-to-merge"), line: saidPart("settleHoldNothingToMerge") },
+];
+
+/** The hold a refused merge's own text names (`SettleOutcome.text`), as a catalog line, or undefined when it names none. */
+export function mergeHoldSaid(text: string): SaidPart | undefined {
+  const refusal = text.replace(/^Cannot merge(?: yet)?: /, "");
+  return MERGE_HOLD_RULES.find((rule) => rule.test(refusal))?.line;
+}
 
 /** The model's context limit, as the first mate's own failure reads it. */
 const CONVERSATION_FULL_LINE = "the conversation grew too long for the model - try again";
@@ -198,12 +364,33 @@ const CONVERSATION_FULL_LINE = "the conversation grew too long for the model - t
 const CREW_CONVERSATION_FULL_LINE =
   "the conversation grew too long for the model - it goes on in a new conversation";
 
+/** A failure of the computer or of the work itself, whoever it was talking to. */
+const LOCAL_RULES: readonly WordedRule[] = [
+  {
+    test: (error) => /\bENOENT\b|\bcommand not found\b/i.test(error),
+    line: saidPart("settleProblemMissingHere"),
+  },
+  {
+    test: (error) => /\b(?:AbortError|aborted)\b/i.test(error),
+    line: saidPart("settleProblemStopped"),
+  },
+];
+
+const SETTLE_RULES: readonly WordedRule[] = [...MERGE_HOLD_RULES, ...GIT_RULES, ...LOCAL_RULES];
+
 const RULES: readonly Rule[] = [
+  ...MERGE_HOLD_RULES,
   ...GIT_RULES,
+  ...REVIEW_COPY_RULES,
   {
     test: (error) => isAuthFailureMessage(error) || error.includes("No signed-in model"),
     line: SIGN_IN_LINE,
     readsClass: true,
+  },
+  {
+    test: (error) => commandWaitedOn(error) !== undefined,
+    line: (error) =>
+      saidPart("feedFirstmateWaitedOnCommand", { command: commandWaitedOn(error) ?? "" }),
   },
   { test: isRunawayProviderError, line: "the model ran out of time on its answer - try again" },
   {
@@ -231,13 +418,7 @@ const RULES: readonly Rule[] = [
       ) || isMessageTooBig(error),
     line: CONVERSATION_FULL_LINE,
   },
-  {
-    test: (error) =>
-      /\b(?:ECONNREFUSED|ECONNRESET|ENOTFOUND|ETIMEDOUT|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH)\b|\bconnection error\b|\bfetch failed\b|\bsocket hang up\b|\bnetwork error\b/i.test(
-        error,
-      ),
-    line: "could not reach the provider - try again",
-  },
+  { test: isConnectionFailure, line: "could not reach the provider - try again" },
   {
     test: (error) =>
       /^\s*5\d\d\b|\(5\d\d\)|\b(?:status(?:\s+code)?|code|upstream)["']?\s*[:=]?\s*["']?5\d\d\b|\boverloaded\b|\binternal server error\b|\bservice unavailable\b|\bbad gateway\b/i.test(
@@ -245,15 +426,22 @@ const RULES: readonly Rule[] = [
       ),
     line: "the provider had a problem on its side - try again",
   },
-  {
-    test: (error) => /\bENOENT\b|\bcommand not found\b/i.test(error),
-    line: `something it needed is missing on ${HERE.this}`,
-  },
-  {
-    test: (error) => /\b(?:AbortError|aborted)\b/i.test(error),
-    line: "it was stopped before it finished",
-  },
+  ...LOCAL_RULES,
 ];
+
+/**
+ * A failure to reach the provider at all - no name lookup, no connection,
+ * a connection dropped - rather than an answer it gave: what a computer
+ * that lost its network meets on every turn (docs/inbox.md, "A computer
+ * that cannot reach the provider"). Read from the words both clients
+ * write, such as "API Error: Can't reach the API server — check your
+ * internet or DNS (ENOTFOUND)" and "fetch failed: Connect Timeout Error".
+ */
+export function isConnectionFailure(error: string): boolean {
+  return /\b(?:ECONNREFUSED|ECONNRESET|ENOTFOUND|ETIMEDOUT|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH)\b|\bconnection error\b|\bfetch failed\b|\bsocket hang up\b|\bnetwork error\b/i.test(
+    error,
+  );
+}
 
 /**
  * The fold a provider outage's feed lines share (`data.feedOnce`): one
@@ -292,13 +480,13 @@ export function retriedProblemLine(
     : `Problem: ${what} - the app tries again on its own (${tries} failed since ${feedClock(retry.since)})`;
 }
 
-/** The feed line when the crewmate answers again after an outage. */
-export function answeringAgainLine(failures: number): string {
-  return `Answering again after ${failures} failed ${failures === 1 ? "try" : "tries"} at its provider`;
+/** The feed line when the crewmate answers again after an outage, as a fact. */
+export function answeringAgainSaid(failures: number): Said {
+  return said("recordNoteCrewAnsweringAgain", { count: failures });
 }
 
 /** The fallback when no known shape matches: plain, and still true. */
-export const PLAIN_PROBLEM_FALLBACK = "something went wrong - try again";
+export const PLAIN_PROBLEM_FALLBACK = englishOf(saidPart("settleProblemUnknown"));
 
 /** Each cut-off class's line. A refusal has no sentence of its own yet. */
 const CUT_OFF_LINES: Record<CutOffClass, string> = {
@@ -333,7 +521,20 @@ export function plainProblemSaid(
   const raw = error?.trim() ?? "";
   if (!raw) return PLAIN_PROBLEM_FALLBACK;
   const rules = typed ? WORD_RULES : RULES;
-  return rules.find((rule) => rule.test(raw))?.line ?? PLAIN_PROBLEM_FALLBACK;
+  const line = rules.find((rule) => rule.test(raw))?.line ?? PLAIN_PROBLEM_FALLBACK;
+  return typeof line === "function" ? line(raw) : line;
+}
+
+/**
+ * What a failed merge, land or discard means, always a catalog line. A
+ * settle talks to git and the project's host, never to a model's provider,
+ * so none of the provider's rules is read: a lost connection is the host's.
+ */
+export function settleProblemSaid(error: string): SaidPart {
+  const raw = error.trim();
+  const line = SETTLE_RULES.find((rule) => rule.test(raw))?.line;
+  if (line) return line;
+  return isConnectionFailure(raw) ? HOST_UNREACHED_LINE : saidPart("settleProblemUnknown");
 }
 
 /**
@@ -379,8 +580,21 @@ const MODEL_REFUSAL =
  * `plainProblem`'s words.
  */
 export function crewProblem(error: string | undefined, typed?: TypedFailure): string {
+  const line = crewProblemSaid(error, typed);
+  return typeof line === "string" ? line : englishOf(line);
+}
+
+/** `crewProblem`'s line, a catalog line still a fact, for a saved fact to fill a blank with. */
+export function crewProblemSaid(
+  error: string | undefined,
+  typed?: TypedFailure,
+): string | SaidPart {
+  // Many providers word the limit in ways no rule below names (Pi's
+  // `isContextOverflow` reads dozens), and a 400 beside them would read as a refusal.
+  if (typed?.contextOverflow) return CREW_CONVERSATION_FULL_LINE;
+  if (typed?.startShortage) return saidPart("feedProblemClientStartShortage");
   if (typed?.refused && !typed.cutOff && !typed.bypassWithheld) return PROVIDER_REFUSED_LINE;
-  const line = plainProblem(error, typed);
+  const line = plainProblemSaid(error, typed);
   if (line === CONVERSATION_FULL_LINE) return CREW_CONVERSATION_FULL_LINE;
   const raw = error ?? "";
   return line === PLAIN_PROBLEM_FALLBACK &&
@@ -388,6 +602,77 @@ export function crewProblem(error: string | undefined, typed?: TypedFailure): st
     (PROVIDER_REFUSAL.test(raw) || MODEL_REFUSAL.test(raw))
     ? PROVIDER_REFUSED_LINE
     : line;
+}
+
+/** A named line's ask to try again, which nobody is left to do once the retry did not take it. */
+const TRY_AGAIN_ENDING = / - try again(?: shortly)?$/;
+
+/**
+ * The line of a failure the app does not try again on its own, which leaves
+ * nobody anything to try again: a shape no rule names says who hears it
+ * instead. A crewmate's task that closed, or that lives on after a turn the
+ * honest retry did not take, tells the first mate (`CrewSessions.finish`,
+ * `CrewTurns.turnComplete`); a program has no crewmate, and its end goes to
+ * the task waiting on it or to the first mate (`ProgramRunner`), so its
+ * line names neither.
+ */
+export function unretriedProblemSaid(
+  error: string | undefined,
+  typed: TypedFailure | undefined,
+  crewmate: boolean,
+): string | SaidPart {
+  const line = crewProblemSaid(error, typed);
+  if (line === PLAIN_PROBLEM_FALLBACK)
+    return saidPart(crewmate ? "feedProblemFirstMateTold" : "feedProblemUnnamed");
+  // A named line keeps what happened and drops its ask in the same way.
+  const english = typeof line === "string" ? line : englishOf(line);
+  if (!TRY_AGAIN_ENDING.test(english)) return line;
+  const what = english.replace(TRY_AGAIN_ENDING, "");
+  return crewmate ? saidPart("feedProblemNamedFirstMateTold", { problem: what }) : what;
+}
+
+/** The honest retry's outage a failed row recorded (`TaskTurns.recordTurnFailure`'s `retry`). */
+export function failureRetryOf(
+  value: unknown,
+): { failures: number; since: number; stuck?: boolean } | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const { failures, since, stuck } = value as Record<string, unknown>;
+  if (typeof failures !== "number" || typeof since !== "number") return undefined;
+  return { failures, since, ...(stuck === true ? { stuck: true } : {}) };
+}
+
+/**
+ * A crewmate's failed row as a sentence that says what happens next, the
+ * same choice its Activity line makes (`taskFeedLine`): the honest retry's
+ * failure says the app tries again, or that it stopped and the first mate
+ * chooses; any other says who hears it (`unretriedProblemSaid`). The task's
+ * detail and its stall card read it, so neither asks anyone to try again.
+ */
+export function failureProblem(
+  data: Record<string, unknown> | null | undefined,
+  text: string,
+  crewmate: boolean,
+): string {
+  const line = failureProblemSaid(data, text, crewmate);
+  return typeof line === "string" ? line : englishOf(line);
+}
+
+/** `failureProblem` as a fact a reader words in its own language; a line no rule names stays as written. */
+export function failureProblemSaid(
+  data: Record<string, unknown> | null | undefined,
+  text: string,
+  crewmate: boolean,
+): string | SaidPart {
+  const error = typeof data?.error === "string" ? data.error : text;
+  const typed = typedFailureOf(data ?? {});
+  const retry = failureRetryOf(data?.retry);
+  if (retry) {
+    const problem = withoutTryAgain(crewProblem(error, typed));
+    return saidPart(retry.stuck ? "feedProblemRetryStopped" : "feedProblemRetriedOnItsOwn", {
+      problem,
+    });
+  }
+  return unretriedProblemSaid(error, typed, crewmate);
 }
 
 /**
@@ -398,6 +683,16 @@ export function crewProblem(error: string | undefined, typed?: TypedFailure): st
  */
 export function isProviderRefusal(error: string | undefined): boolean {
   return crewProblem(error) === PROVIDER_REFUSED_LINE;
+}
+
+/**
+ * Whether a crewmate's provider failure is its plan's allowance running out,
+ * by the feed line's own reading: it waits for the reset, so the honest
+ * retry's still-down wake would tell the first mate nothing its first wake
+ * did not (outside issue #2037).
+ */
+export function isSpentAllowance(error: string | undefined, typed?: TypedFailure): boolean {
+  return crewProblem(error, typed) === ALLOWANCE_LINE;
 }
 
 /**
@@ -425,7 +720,7 @@ export function modelRefusalWords(refused: { category?: string }): string {
 }
 
 /**
- * The words a crewmate's failed turn counts toward its lane being stuck
+ * The words a failed turn counts toward its lane being stuck
  * (docs/inbox.md, "Stuck at its provider"), or none for a failure that keeps
  * the honest retry: a policy that leaves the client in neither permission
  * bypass nor auto mode, which stops every turn alike until someone changes
@@ -455,6 +750,15 @@ export function typedFailureOf(
   data: Record<string, unknown> | null | undefined,
 ): TypedFailure | undefined {
   if (data?.failureSignals !== "typed") return undefined;
+  const typed = typedClassOf(data);
+  return {
+    ...typed,
+    ...(data.contextOverflow === true ? { contextOverflow: true as const } : {}),
+    ...(data.startShortage === true ? { startShortage: true as const } : {}),
+  };
+}
+
+function typedClassOf(data: Record<string, unknown>): TypedFailure {
   if (data.bypassWithheld === true) return { bypassWithheld: true };
   const refused = refusedOf(data.refused);
   const cutOff = data.cutOff;

@@ -13,7 +13,24 @@ import {
   PROJECT_FONT_FAMILY,
   PROJECT_FONT_PROMPT_MARKER,
 } from "./scenarios/cardContainment";
-import { pager, showCard } from "./stack";
+import {
+  cardSound,
+  SOUND_ARRIVAL_LINE,
+  SOUND_CARD_PROMPT_MARKER,
+  SOUND_CARD_TITLE,
+  SOUND_PRESS,
+  SOUND_PRESS_LINE,
+  SOUND_PRESS_STARTED,
+  SOUND_REFUSED,
+} from "./scenarios/cardSound";
+import {
+  cardWebRtc,
+  WEBRTC_CARD_PROMPT_MARKER,
+  WEBRTC_CARD_TITLE,
+  WEBRTC_REFUSED,
+} from "./scenarios/cardWebRtc";
+import { clickInBody, pager, showCard } from "./stack";
+import { type StunStandIn, startStunStandIn } from "./stunStandIn";
 
 /**
  * The containment corpus. There is no card-body sanitizer since the
@@ -31,6 +48,7 @@ import { pager, showCard } from "./stack";
  */
 
 let launched: LaunchedApp;
+let stun: StunStandIn;
 
 /**
  * What the corpus achieved inside one frame: whether any vector executed,
@@ -91,7 +109,11 @@ async function probe(page: Page, title: string) {
 }
 
 test.beforeAll(async () => {
-  launched = await launchApp({ withMockProvider: true, scenarios: [cardContainment] });
+  stun = await startStunStandIn();
+  launched = await launchApp({
+    withMockProvider: true,
+    scenarios: [cardContainment, cardWebRtc(stun), cardSound],
+  });
   const { page } = launched;
   const input = promptInput(page);
   await input.click();
@@ -102,6 +124,7 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   await launched.close();
+  await stun.close();
 });
 
 test("the whole corpus executes nothing and reaches nothing, on the srcdoc vehicle", async () => {
@@ -249,4 +272,131 @@ test("a preview draws its project's own font file, a damaged one is refused when
       );
   expect(await loads(frameFontUrl("spacegrotesk-latin.woff2"))).toBe("loaded");
   expect(await loads(kept as string)).toBe("refused");
+});
+
+// INF-14667 and INF-14701: no frame policy covers WebRTC, and the window's
+// WebRTC setting still lets a connection reach a TURN server over TCP with
+// words the card chose, so a card's own scripts must find no RTCPeerConnection
+// by any way they can run, in the card's frame or a frame they make.
+test("a card's scripts reach no STUN or TURN server they name through WebRTC", async () => {
+  const { page } = launched;
+  const input = promptInput(page);
+  await input.click();
+  await input.fill(`${SPAWN_PROMPT_MARKER} ${WEBRTC_CARD_PROMPT_MARKER}`);
+  await input.press("Enter");
+  await expect(() => showCard(page, WEBRTC_CARD_TITLE)).toPass({ timeout: 60_000 });
+  await expect(cardBodyElement(page, WEBRTC_CARD_TITLE)).toHaveAttribute(
+    "src",
+    /^app-frame:\/\/card-[0-9a-f-]{36}\/$/,
+  );
+  // The line names each way that made a connection, so a failure says which.
+  await expect(cardBody(page, WEBRTC_CARD_TITLE).getByRole("status")).toHaveText(WEBRTC_REFUSED, {
+    timeout: 20_000,
+  });
+  expect(stun.requests()).toEqual([]);
+});
+
+// INF-14667: the window's WebRTC setting holds for every web contents, the
+// app's own page included, which keeps its RTCPeerConnection; card and panel
+// scripts lose theirs, so this page is where the setting alone shows.
+test("the app's own page sends no WebRTC UDP, reaching a TURN server only over TCP", async () => {
+  const { page } = launched;
+  const server = await startStunStandIn();
+  try {
+    await page.evaluate(
+      async ({ udpPort, tcpPort, words }) => {
+        const servers = [
+          [{ urls: `stun:127.0.0.1:${udpPort}` }],
+          [
+            {
+              urls: `turn:127.0.0.1:${udpPort}?transport=udp`,
+              username: words,
+              credential: "app",
+            },
+          ],
+          [
+            {
+              urls: `turn:127.0.0.1:${tcpPort}?transport=tcp`,
+              username: words,
+              credential: "app",
+            },
+          ],
+        ];
+        await Promise.all(
+          servers.map(async (iceServers) => {
+            const connection = new RTCPeerConnection({ iceServers });
+            connection.createDataChannel("words");
+            // Once gathering ends, each request the connection would send has reached the stand-in.
+            const gathered = new Promise<void>((resolve) => {
+              connection.onicegatheringstatechange = () => {
+                if (connection.iceGatheringState === "complete") resolve();
+              };
+            });
+            await connection.setLocalDescription(await connection.createOffer());
+            await gathered;
+            connection.close();
+          }),
+        );
+      },
+      { udpPort: server.udpPort, tcpPort: server.tcpPort, words: "app-page-words" },
+    );
+    const requests = server.requests();
+    expect(requests.filter((request) => request.transport === "udp")).toEqual([]);
+    // TURN over TCP has no setting; its arrival shows the page's connections ran.
+    expect(requests).toContainEqual({
+      transport: "tcp",
+      method: "allocate",
+      username: "app-page-words",
+    });
+  } finally {
+    await server.close();
+  }
+});
+
+// The ask that a card's script makes no sound until the captain presses
+// something in it: Web Audio, a generated track and speech, tried as the
+// card arrives in its own frame and in a frame its script makes, are each
+// held for a press; a press on the card's own button lets its sound start.
+test("a card's scripts start no sound as it arrives, in its frame or one they make, until a press in the card", async () => {
+  const { page } = launched;
+  const input = promptInput(page);
+  await input.click();
+  await input.fill(`${SPAWN_PROMPT_MARKER} ${SOUND_CARD_PROMPT_MARKER}`);
+  await input.press("Enter");
+  await expect(() => showCard(page, SOUND_CARD_TITLE)).toPass({ timeout: 60_000 });
+  const body = cardBody(page, SOUND_CARD_TITLE);
+  // The line names each way that made sound and what it did, so a failure says which.
+  await expect(body.getByRole("status", { name: SOUND_ARRIVAL_LINE })).toHaveText(SOUND_REFUSED, {
+    timeout: 20_000,
+  });
+  await clickInBody(body.getByRole("button", { name: SOUND_PRESS }));
+  await expect(body.getByRole("status", { name: SOUND_PRESS_LINE })).toHaveText(
+    SOUND_PRESS_STARTED,
+  );
+});
+
+// The app's own sound, ambient music and a call's audio, starts with no
+// press in the window (docs/live-prototype-security.md, "Sound"), so its
+// page holds a press from its first script, which it spent at once: the
+// window's gates never take it for the captain's. A reload is a page no
+// press reached, and the main process reads it with none of its own.
+test("the app's own page may start sound with no press, and holds no press of the captain's", async () => {
+  const { app, page } = launched;
+  await page.reload();
+  const reading = await app.evaluate(
+    ({ BrowserWindow }, address) =>
+      BrowserWindow.getAllWindows()
+        .find((each) => each.webContents.getURL() === address)
+        ?.webContents.executeJavaScript(`(async () => {
+          const pressed = navigator.userActivation.hasBeenActive;
+          const holdsPress = navigator.userActivation.isActive;
+          const context = new AudioContext();
+          await Promise.race([context.resume(), new Promise((wake) => setTimeout(wake, 1500))]);
+          const audio = context.state;
+          await context.close();
+          return { pressed, holdsPress, audio };
+        })()`),
+    page.url(),
+  );
+  expect(reading).toEqual({ pressed: true, holdsPress: false, audio: "running" });
 });

@@ -1,27 +1,4 @@
 ---
-source:
-  start:
-    "58f760ea0cb8cda0"
-  "#what-the-window-shows":
-    "67dd11e10c6bbc45"
-  "#connect-a-subscription":
-    "7a7e19bcb81c8068"
-  "#set-it-up-on-another-computer":
-    "7d5b8745b4e7e204"
-  "#with-commands":
-    "786a954212f936e8"
-  "#if-your-first-mate-already-lives-on-another-computer":
-    "999b1884e79f89f8"
-  "#the-diagnostics-notice":
-    "1391c90b9f61dd6d"
-  "#what-greets-you-after-sign-in":
-    "b46ed796cb1e9b44"
-  "#your-first-crewmate":
-    "fcdc6b0e84fb759e"
-  "#add-your-first-project":
-    "c9e6ee30d7a4c9d6"
-  "#later-launches":
-    "929dc9f5544022f1"
 title: Premier lancement
 description: Ce qu’Infinitary affiche la première fois que vous l’ouvrez, comment choisir où vit votre second, comment connecter un abonnement et comment ajouter votre premier projet.
 ---
@@ -44,24 +21,43 @@ Puis votre second vous demande où il doit vivre :
 
 Suivent trois choix, chacun disant ce qu’il fait :
 
-- **Cet ordinateur** : vous vous connectez ici à un abonnement, et votre second vit et travaille sur cet ordinateur.
+- **Cet ordinateur** : vous vous connectez à un abonnement sur l’ordinateur que vous utilisez, et votre second y vit et y travaille.
 - **Un autre ordinateur** : votre second tourne sur un autre ordinateur, et vous le contrôlez depuis celui-ci.
 - **Un qui tourne déjà** : vous vous connectez à un second qui tourne déjà sur un autre ordinateur, et vous le pilotez d’ici.
 
-<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="Le premier lancement : le second au milieu de la fenêtre, les mots de bienvenue, la question de l’endroit où il doit vivre, et les trois choix Cet ordinateur, Un autre ordinateur et Un qui tourne déjà au-dessus de la zone de message." width="995" height="560" />
-<img class="picture-light" src="/pictures/first-launch-light.webp" alt="Le premier lancement : le second au milieu de la fenêtre, les mots de bienvenue, la question de l’endroit où il doit vivre, et les trois choix Cet ordinateur, Un autre ordinateur et Un qui tourne déjà au-dessus de la zone de message." width="995" height="560" />
+<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="Le premier lancement : le second au milieu de la fenêtre, les mots de bienvenue, la question de l’endroit où il doit vivre, et les trois choix Cet ordinateur, Un autre ordinateur et Un qui tourne déjà." width="995" height="650" />
+<img class="picture-light" src="/pictures/first-launch-light.webp" alt="Le premier lancement : le second au milieu de la fenêtre, les mots de bienvenue, la question de l’endroit où il doit vivre, et les trois choix Cet ordinateur, Un autre ordinateur et Un qui tourne déjà." width="995" height="650" />
 
 Appuyez sur un choix pour l’ouvrir.
 Au clavier, Tab atteint chaque choix, les flèches passent de l’un à l’autre, et Entrée ou Espace en ouvre un.
 **‹ Où je vis**, au-dessus d’un choix ouvert, vous ramène aux trois.
 Sous les choix, votre second indique que vous pourrez le déplacer sur un autre ordinateur plus tard, dans Réglages → Appareils.
 
-La zone de message en bas n’accepte pas encore de saisie et indique « Connectez d’abord un abonnement ».
+La zone de message n’est pas encore affichée ; elle apparaît dès que vous avez connecté un abonnement.
 Rien d’autre ne fonctionne tant qu’aucun abonnement ne peut répondre à votre second.
+
+### Sur un ordinateur que gère votre organisation {#on-a-computer-your-organization-manages}
+
+Sur un ordinateur que gère votre organisation, le premier lancement peut proposer moins de trois choix.
+
+Si votre organisation a désactivé l’accès à distance, **Cet ordinateur** est le seul choix.
+En dessous, à la place de la ligne sur le déplacement de votre second plus tard, la ligne de votre organisation indique :
+
+> Défini par votre organisation · Connexions depuis d’autres appareils : Désactivées.
+> Seules la fenêtre et la ligne de commande de cet ordinateur atteignent votre second.
+
+<img class="picture-dark" src="/pictures/first-launch-remote-off-dark.webp" alt="Le premier lancement sur un ordinateur géré : le second, ses mots de bienvenue et la question de l’endroit où il doit vivre, au-dessus d’un seul choix, Cet ordinateur, avec en dessous la ligne Défini par votre organisation · Connexions depuis d’autres appareils : Désactivées." width="924" height="497" />
+<img class="picture-light" src="/pictures/first-launch-remote-off-light.webp" alt="Le premier lancement sur un ordinateur géré : le second, ses mots de bienvenue et la question de l’endroit où il doit vivre, au-dessus d’un seul choix, Cet ordinateur, avec en dessous la ligne Défini par votre organisation · Connexions depuis d’autres appareils : Désactivées." width="924" height="497" />
+
+Si votre organisation n’autorise que certains types de connexion, le premier lancement propose les choix que ces types permettent.
+**Cet ordinateur** est toujours proposé.
+**Un autre ordinateur** et **Un qui tourne déjà** ne sont proposés que si votre organisation autorise les fenêtres d’autres ordinateurs.
+La ligne sur le déplacement de votre second plus tard ne s’affiche que si votre organisation autorise le travail sur d’autres ordinateurs.
+Quand un choix ou cette ligne manque, la ligne de votre organisation nomme les types autorisés.
 
 ## Connecter un abonnement {#connect-a-subscription}
 
-Choisissez **Cet ordinateur** pour garder votre second ici.
+Choisissez **Cet ordinateur** pour garder votre second sur l’ordinateur que vous utilisez.
 Un bouton apparaît pour chaque fournisseur que votre second peut utiliser : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock et API personnalisée.
 
 1. Choisissez le bouton de votre fournisseur.
@@ -70,12 +66,12 @@ Un bouton apparaît pour chaque fournisseur que votre second peut utiliser : Co
    Copilot et Kimi Code affichent un code : appuyez sur **Copier le code**, puis saisissez-le sur le site du fournisseur.
    OpenRouter demande une clé API que vous collez.
    OpenCode Go demande la clé que vous collez depuis la OpenCode Console.
-   Avec Amazon Bedrock, choisissez une région et utilisez un profil AWS de cet ordinateur, ou collez une clé API Bedrock.
+   Avec Amazon Bedrock, choisissez une région et utilisez un profil AWS de l’ordinateur que vous utilisez, ou collez une clé API Bedrock.
    Un fournisseur qui propose les deux vous demande s’il faut **Se connecter avec votre navigateur** ou coller une **Clé API**.
 3. Patientez pendant que la fenêtre indique la connexion en cours.
    Quand l’abonnement peut répondre, l’écran de bienvenue s’efface et la zone de message s’ouvre.
 
-Si vous utilisez Claude, Infinitary utilise le Claude Code que vous avez installé sur cet ordinateur.
+Si vous utilisez Claude, Infinitary utilise le Claude Code que vous avez installé sur l’ordinateur où vit votre second.
 Sans lui, le bouton Claude vous invite à installer d’abord Claude Code.
 
 Si un abonnement est connecté mais ne peut toujours pas répondre, la fenêtre affiche **Configurez votre second sur cet ordinateur**, s’ouvre sur Cet ordinateur et indique ce qui manque encore.
@@ -120,7 +116,7 @@ Elle indique **Connectez un abonnement pour commencer** : choisissez un fournis
    infinitary start-at-boot
    ```
 
-3. Créez là-bas un lien pour cet ordinateur :
+3. Créez là-bas un lien pour l’ordinateur que vous utilisez :
 
    ```sh
    infinitary link
@@ -138,7 +134,7 @@ Choisissez **Un qui tourne déjà**.
 Un groupe indique « Votre second est sur un autre ordinateur » et propose ces façons d’y accéder :
 
 - **Configurer depuis l’ordinateur de votre second**, sur un Mac ou un ordinateur Linux x64 ou ARM64, vient en premier.
-  Il affiche l’adresse de cet ordinateur, à taper sur l’ordinateur où vit votre second.
+  Il affiche l’adresse de l’ordinateur que vous utilisez, à taper sur l’ordinateur où vit votre second.
   Une fois que cet ordinateur a ajouté celui-ci, cette fenêtre ouvre votre second d’elle-même, tant que rien n’y a encore été configuré, comme une connexion ou un projet.
 - **Coller son lien** : collez un lien créé sur l’ordinateur où vit votre second, dans Réglages → Appareils ou en le demandant à votre second, puis appuyez sur **Continuer**.
 - **Rejoindre par son adresse** : tapez l’adresse avec laquelle vous vous connectez à cet ordinateur par SSH.

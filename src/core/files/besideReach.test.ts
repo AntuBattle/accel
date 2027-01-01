@@ -50,7 +50,7 @@ const SIGN_INS_AND_KEYS = [
 
 const REPORT = "crewmates/t1/evidence/report.txt";
 
-describe("the files command where Accel and Infinitary are both installed", () => {
+describe("the files command with upstream's app installed beside this one", () => {
   it.each(["accel", "accel-dev"])(
     "copies no sign-in or key from any app's data folder while %s runs, and still copies a task's file",
     async (running) => {

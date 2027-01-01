@@ -142,6 +142,62 @@ struct PhonePanelsTests {
         #expect(idle.statusSections.map(\.key) == ["paused"])
     }
 
+    /// INF-14683 (done when: "iPhone and Android Panels tabs draw it with the project's name as owner"): a panel from a
+    /// project's own folder names its project in the header, and a newer version asking for more puts a captain-toned
+    /// "more" section after paused work, as the desktop's `panelStatusSections` does; an older computer sends neither field.
+    @Test func aProjectPanelNamesItsProjectAndAsksForMore() throws {
+        guard case .object(var entry) = try panel("deploys-1a2b3c4d", by: "Shop") else { Issue.record("no panel"); return }
+        entry["project"] = try PhoneJSON.read(["id": "proj-1", "name": "Shop"] as [String: Any])
+        entry["paused"] = try PhoneJSON.read(["api": 1, "serves": [2], "asked": false] as [String: Any])
+        entry["asksMore"] = .bool(true)
+        let decoded = try #require(PhonePanelList.decode(.object(["extensions": .array([.object(entry)])])).first)
+        #expect(decoded.owner == "Shop")
+        #expect(decoded.project == PhonePanel.Project(id: "proj-1", name: "Shop"))
+        #expect(decoded.statusSections.map(\.key) == ["paused", "more"])
+        #expect(decoded.statusSections.map(\.tone) == ["idle", "captain"])
+        guard case .more(let project) = decoded.statusSections[1] else { Issue.record("no more section"); return }
+        #expect(project == "Shop")
+        // A plugin's panel that says asksMore without a project draws no section: only a project panel can ask.
+        entry["project"] = nil
+        entry["paused"] = nil
+        let plugin = try #require(PhonePanelList.decode(.object(["extensions": .array([.object(entry)])])).first)
+        #expect(plugin.statusSections.isEmpty)
+    }
+
+    /// The phone part of a panel's kept press (docs/live-prototype-security.md, "Sound"): a panel the captain has pressed
+    /// in once may start sound on its later pages with no tap, as on the desktop, and the phone's own tap in a panel not
+    /// pressed yet is sent to the computer as its press.
+    ///
+    /// Formal verification, exhaustive check over a bounded space. The rule, in one sentence: a page plays with no tap
+    /// only for a panel of the captain's own or one added that the computer serves as pressed, never one of its cards on
+    /// Home or one of the app's own panels, and a tap sends the press only for such a panel not pressed yet, on a computer
+    /// that keeps presses. Every source (the captain's own, added, the app's own), with and without `pressed`, drawn as the
+    /// panel or as one of its cards, on a computer that keeps presses and one that does not.
+    @Test func aPressedPanelPlaysUntappedAndAnUnpressedOneSendsItsTap() throws {
+        let plays: Set<String> = ["personal pressed panel", "installed pressed panel"]
+        let sends: Set<String> = ["personal unpressed panel keeps", "installed unpressed panel keeps"]
+        var cases = 0
+        for source in ["personal", "installed", PhoneAppPanelList.source] {
+            for pressed in [false, true] {
+                guard case .object(var entry) = try panel("phone-tally") else { Issue.record("no panel"); return }
+                entry["source"] = .string(source)
+                if pressed { entry["pressed"] = .bool(true) }
+                let decoded = try #require(PhonePanelList.decode(.object(["extensions": .array([.object(entry)])])).first)
+                #expect(decoded.pressed == (pressed ? true : nil))
+                for card in [false, true] {
+                    let drawn = "\(source) \(pressed ? "pressed" : "unpressed") \(card ? "card" : "panel")"
+                    #expect(decoded.playsUntapped(card: card) == plays.contains(drawn), "\(drawn)")
+                    for kept in [false, true] {
+                        let asked = "\(drawn)\(kept ? " keeps" : "")"
+                        #expect(decoded.sendsPress(card: card, kept: kept) == sends.contains(asked), "\(asked)")
+                        cases += 1
+                    }
+                }
+            }
+        }
+        #expect(cases == 24)
+    }
+
     @Test func aLibraryFileThatFailsItsPinIsRefused() throws {
         let good = Data("export const a = 1;".utf8)
         let answer = { (pin: String) in PhoneJSON.object(["version": .string("1.0.0"), "files": .array([.object([

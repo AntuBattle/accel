@@ -33,6 +33,12 @@
       "launches": 1
     }
   },
+  "cards-copy": {
+    "iphone": {
+      "reads": 200,
+      "launches": 1
+    }
+  },
   "cards-form": {
     "iphone": {
       "reads": 614,
@@ -41,7 +47,7 @@
   },
   "cards-media": {
     "iphone": {
-      "reads": 1409,
+      "reads": 1643,
       "launches": 1
     }
   },
@@ -107,7 +113,7 @@
   },
   "cards-top-bar": {
     "iphone": {
-      "reads": 400,
+      "reads": 1000,
       "launches": 1
     }
   },
@@ -249,11 +255,11 @@
   },
   "settings-pages": {
     "iphone": {
-      "reads": 578,
+      "reads": 955,
       "launches": 1
     },
     "ipad": {
-      "reads": 573,
+      "reads": 892,
       "launches": 1
     }
   },
@@ -275,11 +281,11 @@
   },
   "talk-compose": {
     "iphone": {
-      "reads": 835,
+      "reads": 1587,
       "launches": 3
     },
     "ipad": {
-      "reads": 932,
+      "reads": 1974,
       "launches": 6
     }
   },
@@ -291,11 +297,11 @@
   },
   "talk-tasks": {
     "iphone": {
-      "reads": 409,
+      "reads": 579,
       "launches": 3
     },
     "ipad": {
-      "reads": 394,
+      "reads": 570,
       "launches": 3
     }
   },
@@ -367,12 +373,12 @@
   },
   "task-files": {
     "iphone": {
-      "reads": 378,
-      "launches": 1
+      "reads": 536,
+      "launches": 2
     },
     "ipad": {
-      "reads": 367,
-      "launches": 1
+      "reads": 512,
+      "launches": 2
     }
   },
   "task-updates-bottom": {
@@ -389,19 +395,19 @@
   },
   "task-updates-finish": {
     "iphone": {
-      "reads": 174,
+      "reads": 253,
       "launches": 1
     }
   },
   "task-updates-start": {
     "iphone": {
-      "reads": 134,
+      "reads": 258,
       "launches": 1
     }
   },
   "task-updates-finish-middle": {
     "iphone": {
-      "reads": 280,
+      "reads": 809,
       "launches": 1
     }
   },
@@ -419,7 +425,7 @@
   },
   "task-updates-finish-short": {
     "iphone": {
-      "reads": 105,
+      "reads": 426,
       "launches": 1
     }
   },
@@ -431,12 +437,32 @@
   },
   "cards-swipe": {
     "iphone": {
-      "reads": 633,
+      "reads": 968,
       "launches": 2
     },
     "ipad": {
-      "reads": 600,
+      "reads": 988,
       "launches": 2
+    }
+  },
+  "call": {
+    "iphone": {
+      "reads": 659,
+      "launches": 4
+    },
+    "ipad": {
+      "reads": 573,
+      "launches": 4
+    }
+  },
+  "big-home": {
+    "iphone": {
+      "reads": 159,
+      "launches": 1
+    },
+    "ipad": {
+      "reads": 161,
+      "launches": 1
     }
   }
 }

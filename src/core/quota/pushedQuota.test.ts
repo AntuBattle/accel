@@ -59,6 +59,30 @@ describe("PushedQuotaStore", () => {
     ]);
   });
 
+  // #982: an Antigravity usage report names every group's window, and the
+  // window an older build kept for the whole account ("seven_day") leaves.
+  it("drops a window a whole reading no longer names, across a restart", () => {
+    const db = openInMemoryDatabase();
+    const store = new PushedQuotaStore(db);
+    store.record("acct_a", { windowId: "seven_day", utilization: 0.4, at: NOW });
+    store.record("acct_b", { windowId: "seven_day", utilization: 0.4, at: NOW });
+    store.replace("acct_a", [
+      { windowId: "model:gemini:7d", utilization: 0.1, at: NOW + 60 },
+      { windowId: "model:claude+gpt:7d", utilization: 0.5, at: NOW + 60 },
+    ]);
+
+    const ids = (from: PushedQuotaStore, accountId: string) =>
+      from
+        .windowsFor(accountId)
+        .map((window) => window.windowId)
+        .sort();
+    expect(ids(new PushedQuotaStore(db), "acct_a")).toEqual([
+      "model:claude+gpt:7d",
+      "model:gemini:7d",
+    ]);
+    expect(ids(new PushedQuotaStore(db), "acct_b")).toEqual(["seven_day"]);
+  });
+
   it("never lets one account's reading colour a sibling's", () => {
     const store = new PushedQuotaStore(openInMemoryDatabase());
     store.record("acct_a", { windowId: "five_hour", utilization: 1, at: NOW });
@@ -111,6 +135,22 @@ describe("pushedProviderViews", () => {
     expect(row?.windows[0]?.percentRemaining).toBe(50);
   });
 
+  // Intent: the Plan usage panel's "as of" age for a pushed row is the
+  // reading's own age, not the age of the snapshot that carries it.
+  it("dates a row by its newest reading, and leaves a row with no reading undated", () => {
+    const readings = [
+      { windowId: "five_hour", utilization: 0.5, at: NOW - 47 * 60_000 },
+      { windowId: "seven_day", utilization: 0.2, at: NOW - 90 * 60_000 },
+    ];
+    const [read, unread] = pushedProviderViews(
+      accounts,
+      (id) => (id === "acct_a" ? readings : []),
+      NOW,
+    );
+    expect(read?.measuredAt).toBe(NOW - 47 * 60_000);
+    expect(unread?.measuredAt).toBeUndefined();
+  });
+
   it("clamps a window the plan has already blown through", () => {
     const [row] = pushedProviderViews(
       accounts,
@@ -119,6 +159,22 @@ describe("pushedProviderViews", () => {
     );
     expect(row?.windows[0]?.percentRemaining).toBe(0);
     expect(row?.windows[0]?.label).toBe("weekly");
+  });
+
+  // #982: one meter per Antigravity model group, named by the families it bounds.
+  it("names a model group's weekly window by the families it bounds", () => {
+    const [row] = pushedProviderViews(
+      accounts,
+      () => [
+        { windowId: "model:gemini:7d", utilization: 0, at: NOW },
+        { windowId: "model:claude+gpt:7d", utilization: 0, at: NOW },
+      ],
+      NOW,
+    );
+    expect(row?.windows.map((window) => window.label)).toEqual([
+      "weekly (Claude, GPT)",
+      "weekly (Gemini)",
+    ]);
   });
 
   it("names a window it has never seen before rather than dropping it", () => {
@@ -169,6 +225,22 @@ describe("withRejectedReadings", () => {
     expect(effectiveFromProvider(row, NOW).effectivePercentRemaining).toBe(0);
     // At the reset the vendor's word no longer stands: the sensor's reading does.
     expect(withRejectedReadings(sensed, [rejected], NOW + 3_600_000)).toBe(sensed);
+  });
+
+  // The approved plan for OpenCode Go's credits: a refusal changes what its
+  // row says of the balance, not where its meters sit.
+  it("keeps the meters in the order the sensor reads them", () => {
+    const go: QuotaProviderView = {
+      ...sensed,
+      provider: "opencode-go",
+      windows: [
+        { id: "five_hour", label: "session", percentRemaining: 88 },
+        { id: "weekly", label: "weekly", percentRemaining: 39 },
+        { id: "monthly", label: "monthly", percentRemaining: 0 },
+      ],
+    };
+    const row = withRejectedReadings(go, [{ ...rejected, windowId: "monthly" }], NOW);
+    expect(row.windows.map((window) => window.id)).toEqual(["five_hour", "weekly", "monthly"]);
   });
 
   it("carries the refusal alone on a row the sensor could not measure", () => {

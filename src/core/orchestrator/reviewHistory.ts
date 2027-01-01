@@ -1,4 +1,5 @@
 import { cardAnswerLines } from "@shared/cardAnswerLines";
+import { withdrawsAsk } from "@shared/cardLeave";
 import { type CardAnswer, choiceCarriedRecordSchema } from "@shared/cards";
 import { gapPermission, type LiveValidation } from "@shared/liveValidation";
 import { isHostAssessment } from "@shared/planCritique";
@@ -7,6 +8,7 @@ import { renderFinding } from "@shared/rigor";
 import { roundLinesWords } from "@shared/vocabulary";
 import { withoutFirstmateHint } from "../overflow";
 import { BRIEF_CARRIED_LEAD } from "../prompts/choiceCarried";
+import type { KeptKeyOf } from "../storage/keptLines";
 import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { carriedLines } from "./captainWakes";
@@ -40,6 +42,8 @@ export type ReviewHistoryEntry =
       carried?: string[];
       /** The key of the task the builder is built on, when the card is that task's. */
       basis?: string;
+      /** The key of a task built on the builder, when the card is that task's. */
+      builtOn?: string;
     }
   | { kind: "reply"; at: number; card: string; title?: string; words: string }
   | {
@@ -59,19 +63,43 @@ export type ReviewHistoryEntry =
 export type ReviewHistoryReader = {
   timeline(id: string): TaskEvent[];
   resolve(ref: string): TaskRecord | undefined;
-  graph: { children(id: string): TaskRecord[]; basisHolds(ref: string): boolean };
+  graph: {
+    children(id: string): TaskRecord[];
+    basisHolds(ref: string): boolean;
+    builtOn(id: string): TaskRecord[];
+  };
 };
 
-/** A card resolution that is not an answer: the captain put the card away without choosing. */
-const NOT_AN_ANSWER = new Set(["dismissed", "closed"]);
+/**
+ * The endings that were no answer before `card_resolved` carried `how`:
+ * `closed` an author's withdrawal or a duplicate flag, `dismissed` an old
+ * put-away. An event that carries `how` is read by it alone, since a
+ * declared choice may share either spelling (INF-1898).
+ */
+const NOT_AN_ANSWER_BEFORE_HOW = new Set(["dismissed", "closed"]);
 
 export function isCaptainAnswer(event: TaskEvent): boolean {
   const action = event.data?.action;
+  const how = event.data?.how;
+  if (event.kind !== "card_resolved" || event.actor !== "captain") return false;
+  if (typeof action !== "string") return false;
+  if (typeof how === "string") return !withdrawsAsk(how);
+  return !NOT_AN_ANSWER_BEFORE_HOW.has(action);
+}
+
+/**
+ * The captain's own word on a card: a choice on it, or a reply under it
+ * (words, answers or a picture), which only the captain's reply writes as
+ * a thread steer. A Review
+ * finding card the captain decides by a reply is settled by its reviewer,
+ * so that reply is the captain's answer.
+ */
+export function isCaptainWord(event: TaskEvent): boolean {
+  if (isCaptainAnswer(event)) return true;
   return (
-    event.kind === "card_resolved" &&
-    event.actor === "captain" &&
-    typeof action === "string" &&
-    !NOT_AN_ANSWER.has(action)
+    event.kind === "steered" &&
+    event.data?.via === "thread" &&
+    typeof event.data.cardId === "string"
   );
 }
 
@@ -164,6 +192,7 @@ export function reviewHistory(
     }
   }
   entries.push(...basisAnswers(reader, builder));
+  entries.push(...builtOnAnswers(reader, builder));
   entries.push(...permissionEntries(builder.delivery?.liveValidation));
   return entries
     .map((entry, index) => ({ entry, index }))
@@ -200,8 +229,8 @@ export function grownFromRecord(
     firstWithObject(
       id: string,
       kind: "review",
-      key: string,
-      textKey?: string,
+      key: KeptKeyOf<"review">,
+      textKey?: KeptKeyOf<"review">,
     ): TaskEvent | undefined;
   },
   builderId: string,
@@ -235,8 +264,33 @@ function basisAnswers(
   const ref = builder.shape?.basis;
   const basis = ref && reader.graph.basisHolds(ref) ? reader.resolve(ref) : undefined;
   if (!basis || basis.id === builder.id) return [];
-  const key = basis.key || basis.id;
-  const events = reader.timeline(basis.id);
+  return answersOn(reader, basis).map(({ on, ...entry }) => ({ ...entry, basis: on }));
+}
+
+/**
+ * The captain's answers on the cards of tasks built on the builder, such as
+ * an investigation of its failed proof. INF-16241's reviewer never read the
+ * captain's choice on INF-16668's card to judge its replay against runs
+ * without the change, which was the choice its proof review turned on.
+ */
+function builtOnAnswers(
+  reader: ReviewHistoryReader,
+  builder: Pick<TaskRecord, "id">,
+): ReviewHistoryEntry[] {
+  return reader.graph
+    .builtOn(builder.id)
+    .filter((task) => task.id !== builder.id)
+    .flatMap((task) =>
+      answersOn(reader, task).map(({ on, ...entry }) => ({ ...entry, builtOn: on })),
+    );
+}
+
+function answersOn(
+  reader: ReviewHistoryReader,
+  task: TaskRecord,
+): (Extract<ReviewHistoryEntry, { kind: "answer" }> & { on: string })[] {
+  const key = task.key || task.id;
+  const events = reader.timeline(task.id);
   const titles = new Map(
     events.flatMap((event) => {
       const title = event.kind === "card_raised" && /card "(.*)"/.exec(event.text)?.[1];
@@ -255,7 +309,7 @@ function basisAnswers(
         action: event.data?.action as string,
         answers: (event.data?.answers as CardAnswer[] | undefined) ?? [],
         carried: answerCarried(event),
-        basis: key,
+        on: key,
       },
     ];
   });
@@ -330,7 +384,7 @@ function historyLine(entry: ReviewHistoryEntry): string {
     case "answer":
       // i18n-exempt: served to the reviewer and the first mate, stays English
       return [
-        `- The captain chose ${JSON.stringify(entry.action)} on ${entry.basis ? `${entry.basis}'s card, the task this change is built on,` : "card"} ${JSON.stringify(entry.title)} (${entry.card})${entry.answers.length === 0 ? "." : ", answering:"}`,
+        `- The captain chose ${JSON.stringify(entry.action)} on ${entry.basis ? `${entry.basis}'s card, the task this change is built on,` : entry.builtOn ? `${entry.builtOn}'s card, a task built on this change,` : "card"} ${JSON.stringify(entry.title)} (${entry.card})${entry.answers.length === 0 ? "." : ", answering:"}`,
         ...cardAnswerLines(entry.answers).map((line) => `  ${line}`),
         ...(entry.carried?.length
           ? [`  ${BRIEF_CARRIED_LEAD}`, ...entry.carried.map((line) => `  ${line}`)]

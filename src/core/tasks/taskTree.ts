@@ -33,10 +33,7 @@ export function treeNodesOf(
         ...(view.shortTitle ? { shortTitle: view.shortTitle } : {}),
         status: view.status,
         closedReason: view.closedReason,
-        // The tree's group list is published and closed, so older views refuse a
-        // new member; a blocked step's mark is queued already, and every reader
-        // of this group only splits Later from Now.
-        group: group === "waitingOnWork" ? "queued" : group,
+        group,
         mark: reading.mark,
         word: partWordOf(view),
         ...(reading.reason ? { wait: reading.reason } : {}),

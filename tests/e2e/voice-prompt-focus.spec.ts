@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { STANDARD_PLACEHOLDER } from "@shared/firstRun";
+import * as m from "@shared/i18n/messages.generated";
 import { DICTATION_KEY, hintOnThisComputer, holdPastTheHold } from "./dictation";
 import { launchApp } from "./launch";
 import { latestServedTurn } from "./providerRequest";
@@ -16,7 +16,7 @@ test("a transcribed hold and a toggled recording both return focus to the end of
     await provideSpeech(page);
     const input = page.getByRole("textbox", { name: "Task prompt" });
     await expect(input).toBeEnabled();
-    await expect(page.getByPlaceholder(hintOnThisComputer(STANDARD_PLACEHOLDER))).toBeVisible();
+    await expect(page.getByPlaceholder(hintOnThisComputer(m.shellPromptVoice))).toBeVisible();
     // A held key stops on release. Type a prefix to prove insertion is appended.
     await input.fill("Please describe");
     await page.keyboard.down(DICTATION_KEY);
@@ -38,6 +38,8 @@ test("a transcribed hold and a toggled recording both return focus to the end of
     await expect(page.getByRole("button", { name: "Abandon" })).toBeVisible();
     await waitForSpeechCapture(page);
     await page.keyboard.down(DICTATION_KEY);
+    // The second press itself stops the recording, before its release.
+    await expect(page.getByRole("button", { name: "Abandon" })).toHaveCount(0);
     await page.keyboard.up(DICTATION_KEY);
     await expect(input).toHaveValue("Please describe an ocean of stars an ocean of stars ");
     await expect(input).toBeFocused();
@@ -47,6 +49,15 @@ test("a transcribed hold and a toggled recording both return focus to the end of
     await page.keyboard.press("Enter");
     await expect(input).toHaveValue("");
     await expect(input).toBeFocused();
+
+    // A hold after a toggled recording still stops on its release.
+    await page.keyboard.down(DICTATION_KEY);
+    await expect(page.getByRole("button", { name: "Abandon" })).toBeVisible();
+    await waitForSpeechCapture(page);
+    await holdPastTheHold(page);
+    await page.keyboard.up(DICTATION_KEY);
+    await expect(input).toHaveValue(`${TRANSCRIPT} `);
+    await input.fill("");
 
     // The recording UI's Submit control skips the draft and sends directly.
     await page.keyboard.down(DICTATION_KEY);

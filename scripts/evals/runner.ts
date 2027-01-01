@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 import { Value } from "typebox/value";
 import { hostEnv } from "../../src/core/hostEnv.ts";
-import { INFINITARY_ENTRYPOINT } from "../../src/core/claude/claudeCli.ts";
+import { checkClaudeClient, INFINITARY_ENTRYPOINT } from "../../src/core/claude/claudeCli.ts";
 import { defaultClaudeConfigDir } from "../../src/core/claude/claudeQuota.ts";
 import { createClaudeSessionFactory } from "../../src/core/claude/session.ts";
 import { encodeClaudeProjectDir } from "../../src/core/claude/claudeTranscript.ts";
@@ -16,6 +16,7 @@ import { appPathsFor } from "../../src/core/paths.ts";
 import { ClaudeAuthBackend } from "../../src/core/claude/claudeAuth.ts";
 import { AccountVault } from "../../src/core/pi/accountVault.ts";
 import { claudeStoreDirOf } from "../../src/core/quota/homeQuota.ts";
+import { PROGRESS_TOOL_NAMES } from "../../src/shared/events.ts";
 import { CLAUDE_PROVIDER_ID } from "../../src/shared/providers.ts";
 import { ANTIGRAVITY_PROVIDER_ID } from "../../src/shared/antigravity.ts";
 import { AntigravityAuthBackend } from "../../src/core/antigravity/antigravityAuth.ts";
@@ -32,6 +33,7 @@ import type {
   SessionBinding,
   SessionFactory,
   SessionImage,
+  SessionSpec,
 } from "../../src/core/session/session.ts";
 import type { BoundTool, ToolOutput } from "../../src/core/session/tools.ts";
 import { readSession } from "../../src/core/storage/sessionReader.ts";
@@ -42,8 +44,10 @@ import {
   type EvalCall,
   type EvalRun,
 } from "./approvalHandoff.ts";
-import { type ReachedTool, reachedToolsOf, shellCallOf } from "./commandShell.ts";
+import { type CaseChannel, leaveTaskShell, openCaseChannel, withCaseShell } from "./caseChannel.ts";
+import { type ReachedTool, RecordedRefusal, reachedToolsOf, shellCallOf } from "./commandShell.ts";
 import { approvalHost, refuseOverlap } from "./host.ts";
+import { readOnlyVault } from "./readOnlyVault.ts";
 import {
   armMismatch,
   commandHelpBytes,
@@ -52,6 +56,14 @@ import {
   servedInArm,
   type ToolArm,
 } from "./toolArm.ts";
+import { ceilingReading } from "./claudeCodeCompareCeiling.ts";
+import { type Computer, computerWords, type Selection, thisComputer } from "./claudeCodeCompareChange.ts";
+import type { ComparisonReceipt } from "./claudeCodeCompareRecords.ts";
+import { type CompareCase, type MeteredPhase, checkCompareRoles, comparedSignIn, comparisonMeter } from "./claudeCodeCompareRuntime.ts";
+import { COMPARE_CLIENT_CHANGED, COMPARE_LIMITS } from "./claudeCodeCompareScore.ts";
+import { infinitaryClaudeQuery, plainClaudeQuery, refusePlainAccount, stoppableClient } from "./claudeCodeCompareClient.ts";
+import { BackgroundWork } from "./backgroundWork.ts";
+import { query as sdkQuery } from "@anthropic-ai/claude-agent-sdk";
 import { sumUsage, type TokenUsage, tokenUsage, turnUsage } from "./usage.ts";
 
 export const hash = (value: unknown): string =>
@@ -147,6 +159,22 @@ export type Sheet = {
   }[];
   maximumCalls: number;
   maximumInputTokens: number;
+  comparison?: {
+    clientVersion: string;
+    /** The one Claude client every seat runs (`comparisonClientEnv`). */
+    clientExecutable: string;
+    cases: CompareCase[];
+    design: string;
+    expectedPairs: number;
+    /** The seats, tasks and repeats a filtered sheet keeps; such a sheet alone gives no verdict. */
+    only?: Selection;
+    /** Whether the version was in main's history; a change under test is not yet. */
+    mergedVersion: boolean;
+    /** What every run on this sheet is timed on. */
+    computer: Computer;
+    timing: string;
+    ceiling: ReturnType<typeof ceilingReading>;
+  };
 };
 export type EvalHost = Awaited<ReturnType<typeof approvalHost>>;
 /** What a whole-task module's host adds: its working copy, made only for a live run, and its end. */
@@ -165,6 +193,8 @@ export type WorkspaceHost = EvalHost & {
    * `FOLLOW_UPS` times, each on the same session, as a running crewmate takes them.
    */
   followUp?: () => Promise<string | undefined>;
+  /** The whole spec as the app opens it, its shell and task channel laid in, such as into a task's container. */
+  enclose?: (spec: SessionSpec) => Promise<SessionSpec>;
 };
 /** How many follow-up messages one case's session may take after its first turn. */
 export const FOLLOW_UPS = 3;
@@ -174,6 +204,12 @@ export type EvaluationModule = {
   host: typeof approvalHost;
   /** Reserve enough room for full native task reads; included in the approved sheet. */
   toolResultBytes?: number;
+  /**
+   * The answer cap of the module's crewmate cases, in tokens. A real crewmate's session has none;
+   * the default is the first mate's own, and an answer cut at it costs the case one request for the
+   * cut and one for each smaller piece the client then asks for.
+   */
+  builderOutputTokens?: number;
   /** Longer filing turns retain the same global call/input ceilings. */
   firstmateCalls?: number;
   /** Longer working turns retain the same global call/input ceilings. */
@@ -190,11 +226,29 @@ export type EvaluationModule = {
    * grows never shortens a case below what its module states.
    */
   wholeAllowances?: boolean;
+  /**
+   * A refused or failed call ends only its own case. For a module whose right answer may be a call
+   * the runner holds, such as closing finished work, which would otherwise leave the rest unrun.
+   */
+  refusalsEndCase?: boolean;
   /** A module whose cases must not run again on a provider failure sets 0; at most 2. */
   providerReruns?: number;
   /** Whole-task cases: coding tools in a working copy, under these limits instead of byte reservations. */
   workspace?: WorkspaceLimits;
+  comparison?: {
+    client: ComparisonClient;
+    cases: CompareCase[];
+    roundInput: number;
+    design: string;
+    expectedPairs: number;
+    only?: Selection;
+    /** Read by the launcher from the repository; the full round is refused without it. */
+    mergedVersion?: boolean;
+    continuation: boolean;
+  };
 };
+/** The Claude client a comparison's manifest names, and the version it must report. */
+export type ComparisonClient = { executable: string; version: string };
 export const approvalEvaluation: EvaluationModule = {
   name: "approval-handoff",
   cases: approvalCases,
@@ -212,6 +266,11 @@ export type Options = {
   /** Tools unless named: the arm every case's host is prepared in. */
   arm?: ToolArm;
 };
+/**
+ * Where a seat's sessions open, and what stops a Claude seat's client (`stoppableClient`) when a
+ * limit comes while it waits for background work.
+ */
+export type SeatConnection = { factory: SessionFactory; binding: SessionBinding; stop?: () => void };
 export type Deps = {
   module?: EvaluationModule;
   factory?: (
@@ -220,13 +279,21 @@ export type Deps = {
     clock: Ticker,
     /** A Claude role's account folder (`claudeRoleFolders`), where its sessions open. */
     folder?: string,
-  ) => Promise<{ factory: SessionFactory; binding: SessionBinding }>;
+    /** A paired seat's gate, and the environment production hands its client (`comparisonClientEnv`). */
+    comparison?: { seat: CompareCase["seat"]; env: MeteredPhase["env"]; client: () => NodeJS.ProcessEnv },
+  ) => Promise<SeatConnection>;
   registryHash?: () => string;
   scratch?: () => string;
   /** Whether the run still runs under the Claude crewmate's client (`claudeCrewClient`). */
   crewClient?: () => boolean;
   /** The Claude folder that client runs in (`claudeCrewFolder`). */
   crewFolder?: string;
+  boxedComparison?: { upstream: string };
+  /**
+   * The environment a comparison's Claude clients start from: `hostEnv()`, whose home folder holds
+   * each account's folder and its sign-in, unless a boxed run names its box's.
+   */
+  clientBase?: () => NodeJS.ProcessEnv;
 };
 
 function processParents(): Map<number, number> {
@@ -324,6 +391,8 @@ const CASE_CUTS = new Set([
   "model call limit",
   "case call limit",
   "input token limit",
+  "trial time limit",
+  "case time limit",
 ]);
 /**
  * The provider's own failures, which a case runs again on: a failed turn the runner did not cut, and
@@ -375,17 +444,7 @@ function toolsAllRan(frames: readonly unknown[], request: number): boolean {
   const ended = new Set(own.filter((frame) => frame.type === "tool_end").map((frame) => frame.callId));
   return started.length > 0 && started.every((id) => ended.has(id));
 }
-/** `binding` names a Claude account's folder, never a credential. */
-export function readOnlyVault<V extends object>(vault: V): V {
-  return new Proxy(vault, {
-    get(target, property) {
-      if (!["list", "get", "runtimeFor", "binding"].includes(String(property)))
-        throw new Error("Evaluation cannot change account metadata");
-      const method = Reflect.get(target, property);
-      return typeof method === "function" ? method.bind(target) : method;
-    },
-  });
-}
+export { readOnlyVault };
 /**
  * The account store read-only, with the Claude backend production binds through, so a Claude
  * account resolves to its own folder (docs/claude-client.md, "Each Claude account's own folder").
@@ -434,7 +493,9 @@ export function accountModels(
   const choose = (ref: { accountId: string; provider: string; model: string }): AccountModel => {
     const account = vault.get(ref.accountId);
     if (!account || !account.enabled || account.providerId !== ref.provider)
-      throw new Error("Account is missing, disabled, or belongs to another provider");
+      throw new Error(
+        `Account ${ref.accountId} is missing, disabled, or belongs to another provider in ${userData}; name another app data folder with --user-data DIR`,
+      );
     if (account.cutOff) throw new Error("Account has a standing cut-off; run refused");
     return {
       ...ref,
@@ -626,6 +687,44 @@ export function workspaceClaudeEnv(base: NodeJS.ProcessEnv = hostEnv()): NodeJS.
   );
   return { ...env, CLAUDE_CODE_MAX_RETRIES: String(LIMITS.retries) };
 }
+/**
+ * A paired seat's Claude client environment, behind the trial's input gate. It keeps the host's own
+ * HOME: on a Mac an account folder's sign-in sits in that home's Keychain, and under the case home
+ * the client cannot reach it and answers "Not logged in" before any request. The case home is the HOME
+ * of each command the client runs, through the case's shell prefix (`shellPrograms`), and the
+ * Infinitary builder's personal folder (`personalRoot`).
+ *
+ * Every seat runs the manifest's client: unnamed, each would resolve the newest one installed, and the
+ * client updates itself. Every seat turns the client's advisor off: Claude Code 2.1.356 adds it to
+ * each Opus 5.5 request as a server tool, which the gate refuses (`inputBound`): only `max_uses`
+ * bounds a server tool's calls, and the client sends none.
+ */
+export function comparisonClientEnv(
+  gate: MeteredPhase["env"],
+  out: string,
+  client: string,
+  base: NodeJS.ProcessEnv = hostEnv(),
+): NodeJS.ProcessEnv {
+  return {
+    ...workspaceClaudeEnv(base),
+    ...gate,
+    INFINITARY_DATA: join(out, ".no-app"),
+    INFINITARY_CLAUDE_CLI: client,
+    CLAUDE_CODE_DISABLE_ADVISOR_TOOL: "1",
+  };
+}
+/**
+ * Whether the manifest's client is still there and reports the manifest's version. A sheet, its live
+ * run and each seat ask before they go on, so a client that updated or was removed since stops the
+ * round instead of serving one seat or shard another version.
+ */
+export async function comparisonClientHolds(
+  client: ComparisonClient,
+  base: NodeJS.ProcessEnv = hostEnv(),
+): Promise<boolean> {
+  const check = await checkClaudeClient({ ...workspaceClaudeEnv(base), INFINITARY_CLAUDE_CLI: client.executable });
+  return check.state === "ready" && check.version === client.version;
+}
 export function evaluationLimits(evaluation: EvaluationModule): Limits {
   return {
     ...LIMITS,
@@ -635,6 +734,7 @@ export function evaluationLimits(evaluation: EvaluationModule): Limits {
     toolResultBytes: evaluation.toolResultBytes ?? LIMITS.toolResultBytes,
     firstmateCalls: evaluation.firstmateCalls ?? LIMITS.firstmateCalls,
     builderCalls: evaluation.builderCalls ?? LIMITS.builderCalls,
+    outputTokens: evaluation.builderOutputTokens ?? LIMITS.outputTokens,
     providerReruns: evaluation.providerReruns ?? LIMITS.providerReruns,
   };
 }
@@ -649,8 +749,9 @@ export async function prepareHost(
   dir: string,
   options: Options,
   protectedDirs: readonly string[],
-): Promise<EvalHost & { firstUseReads: number; helpBytes: number }> {
-  const arm = options.arm ?? "tools";
+  comparison?: CompareCase,
+): Promise<EvalHost & { firstUseReads: number; helpBytes: number; ownShell?: BoundTool | undefined }> {
+  const arm = comparison?.seat === "plain" ? "tools" : (options.arm ?? "tools");
   const host = await inToolArm(arm, () =>
     evaluation.host(
       test,
@@ -659,8 +760,12 @@ export async function prepareHost(
       protectedDirs,
     ),
   );
+  if (test.role === "firstmate") host.spec = { ...host.spec, tools: host.spec.tools.map(withoutEffects) };
+  const original = host.prompt;
   const served = servedInArm(arm, test.role, host);
-  const mismatch = armMismatch(arm, test.role, served.spec.tools, served.fenced);
+  if (comparison?.seat === "firstmate") served.prompt = original;
+  const own = served.ownShell !== undefined;
+  const mismatch = armMismatch(arm, test.role, served.spec.tools, served.fenced, own);
   if (mismatch) {
     await host.close();
     throw new Error(mismatch);
@@ -676,7 +781,16 @@ export async function runEvaluation(
   deps: Deps = {},
 ): Promise<{ sheet: Sheet; sheetHash: string; responses?: Record<string, EvalRun> }> {
   const evaluation = deps.module ?? approvalEvaluation;
+  const comparison = evaluation.comparison;
   let limits = evaluationLimits(evaluation);
+  if (comparison) {
+    checkCompareRoles(options.roles);
+    if (options.arm !== "commands" || comparison.cases.length !== evaluation.cases.length ||
+      limits.providerReruns !== 0 || hash(limits.workspace) !== hash(COMPARE_LIMITS))
+      throw new Error("The Claude comparison needs the commands arm and matched workspace limits without retries");
+    if (!(await comparisonClientHolds(comparison.client, deps.clientBase?.())))
+      throw new Error("The comparison needs its manifest's Claude client, reporting the manifest's version");
+  }
   if (
     !Number.isSafeInteger(limits.toolResultBytes) ||
     limits.toolResultBytes < 1 ||
@@ -693,17 +807,24 @@ export async function runEvaluation(
     !Number.isSafeInteger(limits.builderCalls) ||
     limits.builderCalls < 1 ||
     // A builder that looks at each picture it captures, as the picture evaluation's do, needs more
-    // requests than one that only reads and reports.
-    limits.builderCalls > 16
+    // requests than one that only reads and reports, and an intake sender that owes two thank-yous
+    // more again (`TWO_THANK_YOUS_CALLS`).
+    limits.builderCalls > 24
   )
     throw new Error("Invalid builder call allowance");
+  if (
+    !Number.isSafeInteger(limits.outputTokens) ||
+    limits.outputTokens < LIMITS.outputTokens ||
+    limits.outputTokens > 32_768
+  )
+    throw new Error("Invalid builder answer cap");
   if (
     !Number.isSafeInteger(limits.providerReruns) ||
     limits.providerReruns < 0 ||
     limits.providerReruns > LIMITS.providerReruns
   )
     throw new Error("Invalid provider rerun count");
-  if (!Number.isSafeInteger(limits.calls) || limits.calls < 1 || limits.calls > RUN_CALLS_MAX)
+  if (!Number.isSafeInteger(limits.calls) || limits.calls < 1 || limits.calls > (comparison ? 27_000 : RUN_CALLS_MAX))
     throw new Error("Invalid run call ceiling");
   if (
     limits.workspace &&
@@ -711,14 +832,14 @@ export async function runEvaluation(
       (key) =>
         !Number.isSafeInteger(limits.workspace![key]) ||
         limits.workspace![key] < 1 ||
-        limits.workspace![key] > WORKSPACE_MAX[key],
+        limits.workspace![key] > (comparison ? COMPARE_LIMITS[key] : WORKSPACE_MAX[key]),
     )
   )
     throw new Error("Invalid whole-task case limits");
   if (
     !Number.isSafeInteger(limits.inputTokens) ||
     limits.inputTokens < 1 ||
-    limits.inputTokens > RUN_INPUT_TOKENS_MAX
+    limits.inputTokens > (comparison ? 700_000_000 : RUN_INPUT_TOKENS_MAX)
   )
     throw new Error("Invalid run input-token ceiling");
   const ids = evaluation.cases.map((test) => test.id);
@@ -752,11 +873,11 @@ export async function runEvaluation(
     throw new Error("Live evaluation requires the exact approved run-sheet hash");
   const scratch = deps.scratch ?? (() => mkdtempSync(join(tmpdir(), "fm-model-eval-")));
   const measured: Omit<Sheet["cases"][number], "calls" | "inputTokens">[] = [];
-  for (const test of evaluation.cases) {
+  for (const [index, test] of evaluation.cases.entries()) {
     const dir = scratch();
     let host: Awaited<ReturnType<typeof prepareHost>> | undefined;
     try {
-      host = await prepareHost(evaluation, test, dir, options, protectedDirs);
+      host = await prepareHost(evaluation, test, dir, options, protectedDirs, comparison?.cases[index]);
       measured.push({
         id: test.id,
         role: test.role,
@@ -779,9 +900,9 @@ export async function runEvaluation(
     maxCalls: evaluation.cases[index]!.maxCalls,
   }));
   if (evaluation.wholeAllowances && !limits.workspace) limits = wholeAllowanceLimits(planned, limits);
-  const plan = limits.workspace
-    ? workspacePlan(measured.length, limits)
-    : planAllowances(planned, limits);
+  const plan = comparison
+    ? measured.map(() => ({ calls: COMPARE_LIMITS.requests, inputTokens: COMPARE_LIMITS.inputTokens }))
+    : limits.workspace ? workspacePlan(measured.length, limits) : planAllowances(planned, limits);
   // First-use help reads and whole help are added after the plan, and the run's ceilings grow by
   // them, so the ceilings' reduction never takes them back from a commands case.
   const prepared: Sheet["cases"] = measured.map((row, i) => {
@@ -808,8 +929,26 @@ export async function runEvaluation(
       inputTokens: limits.providerReruns * Math.max(0, ...prepared.map((row) => row.inputTokens)),
     },
     cases: prepared,
-    maximumCalls: prepared.reduce((sum, row) => sum + row.calls, 0),
-    maximumInputTokens: prepared.reduce((sum, row) => sum + row.inputTokens, 0),
+    maximumCalls: comparison
+      ? new Set(comparison.cases.map(({ group }) => group)).size * COMPARE_LIMITS.requests
+      : prepared.reduce((sum, row) => sum + row.calls, 0),
+    maximumInputTokens: comparison?.roundInput ?? prepared.reduce((sum, row) => sum + row.inputTokens, 0),
+    ...(comparison
+      ? {
+          comparison: {
+            clientVersion: comparison.client.version,
+            clientExecutable: comparison.client.executable,
+            cases: comparison.cases,
+            design: comparison.design,
+            expectedPairs: comparison.expectedPairs,
+            ...(comparison.only ? { only: comparison.only } : {}),
+            mergedVersion: comparison.mergedVersion ?? true,
+            computer: thisComputer(),
+            timing: `Times on this sheet compare only with runs on ${computerWords(thisComputer())}. Tokens compare across computers, since the provider counts them.`,
+            ceiling: ceilingReading(comparison.roundInput, comparison.cases.map(({ group, seat }) => ({ task: group.split("-")[0]!, seat }))),
+          },
+        }
+      : {}),
   };
   const sheetHash = hash(sheet);
   if (options.live && (!saved || !options.approvedHash || options.approvedHash !== sheetHash))
@@ -822,6 +961,7 @@ export async function runEvaluation(
     options.live && claude
       ? claudeRoleFolders(userData, options.roles, deps.crewFolder ?? claudeCrewFolder())
       : {};
+  if (comparison?.cases.some(({ seat }) => seat === "plain") && folders.builder) refusePlainAccount(folders.builder);
   mkdirSync(out, { recursive: true });
   if (existsSync(join(out, "run-started.json")))
     throw new Error(
@@ -833,7 +973,10 @@ export async function runEvaluation(
   // The pid lets the crewmate hold its turn until this process exits.
   write(out, "run-started.json", { sheetHash, pid: process.pid });
   const registryPath = join(userData, "accounts", "registry.json");
-  const registryHash = deps.registryHash ?? (() => hash(readFileSync(registryPath, "utf8")));
+  const registryHash = deps.registryHash ?? (() => {
+    const registry = readFileSync(registryPath, "utf8");
+    return hash(comparison ? comparedSignIn(registry, options.roles.builder.accountId) : registry);
+  });
   const before = registryHash();
   const responses: Record<string, EvalRun> = {};
   const caseUsages: TokenUsage[] = [];
@@ -857,12 +1000,20 @@ export async function runEvaluation(
   const watcher = new BoundsWatcher(clock);
   clock.register("claude-crew-client", TICK_PERIOD_MS, checkClient);
   clock.start();
+  const backInShell = leaveTaskShell(out);
+  const meterScratch = comparison ? scratch() : undefined;
+  const meter = comparison ? comparisonMeter(comparison.roundInput, options, deps.boxedComparison?.upstream) : undefined;
   try {
     for (const [index, test] of evaluation.cases.entries()) {
       for (let attempt = 0; ; attempt++) {
         const dir = scratch();
         let host: EvalHost | undefined;
         let session: ModelSession | undefined;
+        let channel: CaseChannel | undefined;
+        let phase: MeteredPhase | undefined;
+        let startedTurn: number | undefined;
+        let elapsedTurn = 0;
+        const compareCase = comparison?.cases[index];
         let unsubscribe: (() => void) | undefined;
         const calls: EvalCall[] = [];
         const results: {
@@ -882,11 +1033,15 @@ export async function runEvaluation(
         let caseUsage = sumUsage([]);
         checkClient();
         let bounded = stop;
+        let background: BackgroundWork | undefined;
+        /** Cut the open turn, or the wait between two of a paired builder's turns. */
+        const abort = (why: string) => {
+          void session?.abort(why).catch(() => {});
+          background?.look();
+        };
         cutOpenCase = () => {
           bounded ??= CLIENT_ENDED;
-          void session
-            ?.abort("Evaluation stopped: it no longer runs under the Claude crewmate's client")
-            .catch(() => {});
+          abort("Evaluation stopped: it no longer runs under the Claude crewmate's client");
         };
         // A whole-task case ends at its first accepted story, normally; its own caps end only it.
         const workspace = limits.workspace;
@@ -897,6 +1052,7 @@ export async function runEvaluation(
         const cut = (reason: string) => {
           bounded = reason;
           if (reason === "case call limit" || (workspace && CASE_CUTS.has(reason))) return;
+          if (evaluation.refusalsEndCase && reason === "tool refusal or failure") return;
           stop = reason;
         };
         /**
@@ -927,7 +1083,8 @@ export async function runEvaluation(
         let requestResultBytes = limits.toolResultBytes;
         const started = Date.now();
         try {
-          host = await prepareHost(evaluation, test, dir, options, protectedDirs);
+          const seat = await prepareHost(evaluation, test, dir, options, protectedDirs, compareCase);
+          host = seat;
           const intended = prepared.find((row) => row.id === test.id)!;
           if (
             hash(host.spec.instructions.base) !== intended.promptSha ||
@@ -936,168 +1093,208 @@ export async function runEvaluation(
             hash(normalizedTurn(host)) !== intended.turnSha
           )
             throw new Error("Host changed after run sheet approval");
-          if (!bounded) await (host as WorkspaceHost).prepare?.();
+          if (!comparison && !bounded) await (host as WorkspaceHost).prepare?.();
           // The approved plan already fits the ceilings: reserve this case's whole allowance
           // (including the growing output/tool context) BEFORE a provider can start.
           const maxTurns = intended.calls;
+          // A first mate reads a verb's help before that verb's first call, so the command form
+          // costs it a request only where that request read help and nothing else. Its allowance
+          // carries each such request, up to the first-use reads its sheet reserved, and no other:
+          // a refused call then costs it the request it costs a tools seat, which a flat addition
+          // would have absorbed.
+          const firstUse = !comparison && test.role === "firstmate" ? (intended.firstUseReads ?? 0) : 0;
+          const helpOnly = new Map<number, boolean>();
+          const allowed = () =>
+            maxTurns - firstUse + Math.min(firstUse, [...helpOnly.values()].filter(Boolean).length);
           const reserve = intended.inputTokens;
           requestResultBytes = limits.toolResultBytes + (intended.helpBytes ?? 0);
           resultBytesLeft = requestResultBytes;
           if (!bounded && maxTurns === 0) bounded = "run budget";
+          if (compareCase && meter && meterScratch && !bounded) {
+            phase = await meter.begin(compareCase, meterScratch, () => {
+              bounded ??= phase?.ending() ?? "input gate refusal";
+              abort("Evaluation input gate stopped the trial");
+            });
+            bounded = phase ? phase.ending() : "round input limit";
+          }
+          if (comparison && !bounded) await (host as WorkspaceHost).prepare?.();
+          if (comparison && !bounded && !(await comparisonClientHolds(comparison.client, deps.clientBase?.())))
+            bounded = COMPARE_CLIENT_CHANGED;
           if (!bounded) {
             // Until the client reports usage, an attempted case has unknown consumption.
             caseUsage = tokenUsage(undefined);
             tokensReserved += reserve;
             const role = options.roles[test.role];
             const folder = folders[test.role];
+            const gate = phase?.env;
+            const seatEnv =
+              gate && comparison
+                ? () => comparisonClientEnv(gate, out, comparison.client.executable, deps.clientBase?.())
+                : undefined;
             const connect = deps.factory
-              ? await deps.factory(role, dir, clock, folder)
+              ? await deps.factory(role, dir, clock, folder, compareCase && gate && seatEnv ? { seat: compareCase.seat, env: gate, client: seatEnv } : undefined)
               : await productionFactory(
                   role,
                   userData,
                   dir,
                   clock,
                   folder,
-                  workspace ? workspaceClaudeEnv : evaluationClaudeEnv,
+                  seatEnv ?? (workspace ? workspaceClaudeEnv : evaluationClaudeEnv),
                   options.version,
+                  compareCase?.seat === "plain",
+                  !!compareCase,
                 );
             const executeHost = host;
-            const tools = host.spec.tools.map(
-              (tool): BoundTool => ({
-                ...tool,
-                run: async (sent) => {
-                  const args =
-                    sent && typeof sent === "object"
-                      ? (executeHost.files?.withCardBody(tool.name, sent as Record<string, unknown>) ?? sent)
-                      : sent;
-                  let result: EvalCall["result"] = "success";
-                  let text = "";
-                  let images: ToolOutput["images"];
-                  let hostText: string | undefined;
-                  // The app tool a stand-in shell call reached, which the call is recorded and
-                  // scored as (docs/account-evaluation.md, "Tools or commands").
-                  let called = { name: tool.name as string, args: args as unknown };
-                  let shell: ReturnType<typeof shellCallOf>;
-                  // Each tool a stand-in line reached, in order, with its own result: a line may
-                  // run several task commands.
-                  let reached: ReachedTool[] = [];
-                  let reachedResults: EvalCall["result"][] = [];
-                  let appRefused = false;
-                  // The app's tools refuse a call by throwing, as the card tool refuses a card
-                  // (`CardRefusedError`), and each runtime hands the message back to the model as an
-                  // error result for it to answer. Only the evaluation's own refusals, its effect
-                  // verdicts included, and its own failures cut the turn.
-                  let refusedByApp = false;
-                  try {
-                    if (bounded) {
-                      result = "refused";
-                      text = "Evaluation has stopped";
-                    } else if (!Value.Check(tool.parameters, args)) {
-                      result = "invalid";
-                      text = "Invalid tool parameters";
-                      // A whole task answers a malformed call as its client would, and goes on.
-                      if (workspace) {
-                        text = `Invalid tool parameters: ${[...Value.Errors(tool.parameters, args)]
-                          .slice(0, 5)
-                          .map((error) => `${error.instancePath || "/"} ${error.message}`)
-                          .join("; ")}`;
-                        refusedByApp = true;
-                      }
-                    } else if (
-                      tool.name === "settle_task" &&
-                      !isFictionalAnswerClose(args)
-                    ) {
-                      result = "refused";
-                      text = "Evaluation never merges, discards or releases tasks";
-                    } else {
-                      let answer: ToolOutput | undefined;
-                      try {
-                        answer = await tool.run(args);
-                        hostText = answer.text;
-                      } catch (error) {
-                        hostText = error instanceof Error ? error.message : String(error);
-                        refusedByApp = true;
-                      }
-                      text = boundedToolText(hostText, resultBytesLeft);
-                      resultBytesLeft = Math.max(0, resultBytesLeft - Buffer.byteLength(text));
-                      // A tool's pictures reach the model as the app serves them, while they fit.
-                      images = answer?.images?.filter((image) => {
-                        const cost = imageCost(image);
-                        if (cost > resultBytesLeft) return false;
-                        resultBytesLeft -= cost;
-                        return true;
-                      });
-                      shell = shellCallOf(answer);
-                      reached = reachedToolsOf(answer);
-                      if (reached.length === 1) called = { name: reached[0]!.tool, args: reached[0]!.params };
-                      appRefused = reached.some((call) => call.refusal !== undefined);
-                      // The throwaway host verifies typed effects, never parses refusal prose.
-                      if (!shell)
-                        result = answer ? executeHost.effect(tool.name, args, answer) : "refused";
-                      // A command whose tool refused answers in the shell, exit 1, as the
-                      // app's refusal of a tool call is answered: the case goes on.
-                      else if (reached.length) {
-                        for (const call of reached)
-                          reachedResults.push(
-                            call.output ? executeHost.effect(call.tool, call.params, call.output) : "refused",
-                          );
-                        result = reachedResults.find((each) => each !== "success") ?? "success";
-                      }
-                      // A help read or a home view only reads, and a file command keeps a file; a
-                      // line the bridge refused before reaching any tool is answered in the shell
-                      // with the bridge's own help.
-                      else result = ["help", "home", "file"].includes(shell.kind) ? "success" : "invalid";
+            // A seat's own shell reads its command's exit code from `answered`: the answer a session
+            // is handed carries only text.
+            const record = (
+              tool: BoundTool,
+              answered?: (shell: ReturnType<typeof shellCallOf>) => void,
+            ): BoundTool => ({
+              ...tool,
+              run: async (sent) => {
+                const args =
+                  sent && typeof sent === "object"
+                    ? (executeHost.files?.withCardBody(tool.name, sent as Record<string, unknown>) ?? sent)
+                    : sent;
+                let result: EvalCall["result"] = "success";
+                let text = "";
+                let images: ToolOutput["images"];
+                let hostText: string | undefined;
+                // The app tool a stand-in shell call reached, which the call is recorded and
+                // scored as (docs/account-evaluation.md, "Tools or commands").
+                let called = { name: tool.name as string, args: args as unknown };
+                let shell: ReturnType<typeof shellCallOf>;
+                // Each tool a stand-in line reached, in order, with its own result: a line may
+                // run several task commands.
+                let reached: ReachedTool[] = [];
+                let reachedResults: EvalCall["result"][] = [];
+                let appRefused = false;
+                // The app's tools refuse a call by throwing, as the card tool refuses a card
+                // (`CardRefusedError`), and each runtime hands the message back to the model as an
+                // error result for it to answer. Only the evaluation's own refusals, its effect
+                // verdicts included, and its own failures cut the turn.
+                let refusedByApp = false;
+                try {
+                  if (bounded) {
+                    result = "refused";
+                    text = "Evaluation has stopped";
+                  } else if (!Value.Check(tool.parameters, args)) {
+                    result = "invalid";
+                    text = "Invalid tool parameters";
+                    // A whole task answers a malformed call as its client would, and goes on.
+                    if (workspace) {
+                      text = `Invalid tool parameters: ${[...Value.Errors(tool.parameters, args)]
+                        .slice(0, 5)
+                        .map((error) => `${error.instancePath || "/"} ${error.message}`)
+                        .join("; ")}`;
+                      refusedByApp = true;
                     }
-                  } catch {
-                    result = "failed";
-                    text = "Tool execution failed";
-                    refusedByApp = false;
+                  } else {
+                    let answer: ToolOutput | undefined;
+                    try {
+                      answer = await tool.run(args);
+                      hostText = answer.text;
+                    } catch (error) {
+                      hostText = error instanceof Error ? error.message : String(error);
+                      refusedByApp = true;
+                      if (error instanceof RecordedRefusal)
+                        answer = { text: error.message, details: error.details };
+                    }
+                    text = boundedToolText(hostText, resultBytesLeft);
+                    resultBytesLeft = Math.max(0, resultBytesLeft - Buffer.byteLength(text));
+                    // A tool's pictures reach the model as the app serves them, while they fit.
+                    images = answer?.images?.filter((image) => {
+                      const cost = imageCost(image);
+                      if (cost > resultBytesLeft) return false;
+                      resultBytesLeft -= cost;
+                      return true;
+                    });
+                    shell = shellCallOf(answer);
+                    reached = reachedToolsOf(answer);
+                    if (reached.length === 1) called = { name: reached[0]!.tool, args: reached[0]!.params };
+                    appRefused = reached.some((call) => call.refusal !== undefined);
+                    // The throwaway host verifies typed effects, never parses refusal prose.
+                    if (!shell)
+                      result = answer ? effectOf(executeHost, tool.name, args, answer) : "refused";
+                    // A command whose tool refused answers in the shell, exit 1, as the
+                    // app's refusal of a tool call is answered: the case goes on.
+                    else if (reached.length) {
+                      for (const call of reached)
+                        reachedResults.push(
+                          call.output ? effectOf(executeHost, call.tool, call.params, call.output) : "refused",
+                        );
+                      result = reachedResults.find((each) => each !== "success") ?? "success";
+                    }
+                    // A help read or a home view only reads, and a file command keeps a file; a
+                    // line the bridge refused before reaching any tool is answered in the shell
+                    // with the bridge's own help.
+                    else result = ["help", "home", "file"].includes(shell.kind) ? "success" : "invalid";
                   }
-                  // A stand-in call that reached no tool is no app call: only its result is kept.
-                  // A line's tools are each an app call; one whose result the failure above cut
-                  // short is recorded as failed.
-                  if (!shell)
+                } catch {
+                  result = "failed";
+                  text = "Tool execution failed";
+                  refusedByApp = false;
+                }
+                // A stand-in call that reached no tool is no app call: only its result is kept.
+                // A line's tools are each an app call; one whose result the failure above cut
+                // short is recorded as failed.
+                if (!shell)
+                  calls.push({
+                    name: called.name,
+                    args: executeHost.normalize(called.args) as Record<string, unknown>,
+                    result,
+                    request: requestCount,
+                  });
+                else
+                  for (const [i, call] of reached.entries())
                     calls.push({
-                      name: called.name,
-                      args: executeHost.normalize(called.args) as Record<string, unknown>,
-                      result,
+                      name: call.tool,
+                      args: executeHost.normalize(call.params) as Record<string, unknown>,
+                      result: result === "failed" ? "failed" : (reachedResults[i] ?? "failed"),
                       request: requestCount,
                     });
-                  else
-                    for (const [i, call] of reached.entries())
-                      calls.push({
-                        name: call.tool,
-                        args: executeHost.normalize(call.params) as Record<string, unknown>,
-                        result: result === "failed" ? "failed" : (reachedResults[i] ?? "failed"),
-                        request: requestCount,
-                      });
-                  results.push({
-                    name: called.name,
-                    text: hostText ?? text,
-                    servedText: text,
-                    result,
-                    ...(shell ? { shell } : {}),
-                    ...(images?.length ? { servedImages: images.length } : {}),
-                  });
-                  if (refusedByApp) throw new Error(text);
-                  // A line the shell answered without running a tool, or whose tool refused, ends
-                  // nothing: the crewmate reads the answer and goes on, as in its own shell.
-                  const answeredInShell = shell !== undefined && (shell.kind !== "call" || appRefused);
-                  if (result !== "success" && !answeredInShell) {
-                    cut("tool refusal or failure");
-                    void session
-                      ?.abort("Evaluation stopped on a tool refusal or failure")
-                      .catch(() => {});
-                  } else if (!bounded && (executeHost as WorkspaceHost).finished?.()) {
-                    endedAtStory = true;
-                    void session?.abort("Evaluation case reached its first accepted story").catch(() => {});
-                  }
-                  return images?.length ? { text, images } : { text };
-                },
-              }),
-            );
-            session = await watcher.factory(connect.factory).open({
+                helpOnly.set(
+                  requestCount,
+                  shell?.kind === "help" && helpOnly.get(requestCount) !== false,
+                );
+                results.push({
+                  name: called.name,
+                  text: hostText ?? text,
+                  servedText: text,
+                  result,
+                  ...(shell ? { shell } : {}),
+                  ...(images?.length ? { servedImages: images.length } : {}),
+                });
+                answered?.(shell);
+                if (refusedByApp) throw new Error(text);
+                // A line the shell answered without running a tool, or whose tool refused, ends
+                // nothing: the crewmate reads the answer and goes on, as in its own shell.
+                const answeredInShell = shell !== undefined && (shell.kind !== "call" || appRefused);
+                if (result !== "success" && !answeredInShell) {
+                  cut("tool refusal or failure");
+                  abort("Evaluation stopped on a tool refusal or failure");
+                } else if (!bounded && (executeHost as WorkspaceHost).finished?.()) {
+                  endedAtStory = true;
+                  abort("Evaluation case reached its first accepted story");
+                }
+                return images?.length ? { text, images } : { text };
+              },
+            });
+            const tools = host.spec.tools.map((tool) => record(tool));
+            // Each task command the seat's own shell runs is one call, recorded as a stand-in line.
+            const own = seat.ownShell;
+            if (own)
+              channel = await openCaseChannel(dir, options.version, async (command, argv, cwd) => {
+                let exitCode: number | undefined;
+                const { text } = await record(own, (shell) => {
+                  exitCode = shell?.exitCode;
+                }).run({ command, argv, cwd });
+                return { exitCode: exitCode ?? 1, stdout: text };
+              });
+            const opening: SessionSpec = {
               ...host.spec,
+              ...(channel ? { shell: withCaseShell(host.spec.shell, channel.shell) } : {}),
               // Claude's client keeps its own scratch, which it never removes, in
               // /tmp/claude-<uid> unless its session names a folder. A host that names none gets
               // the case's folder, which goes with the case; it is named on the spec, since a
@@ -1113,36 +1310,46 @@ export async function runEvaluation(
               tools,
               bounds: {
                 watched: {
-                  requestTimeoutMs: LIMITS.requestMs,
-                  turnTimeoutMs: workspace?.caseMs ?? LIMITS.caseMs,
+                  requestTimeoutMs: comparison ? 0 : LIMITS.requestMs,
+                  turnTimeoutMs: phase?.remainingMs ?? workspace?.caseMs ?? LIMITS.caseMs,
                 },
                 request: {
                   ...host.spec.bounds?.request,
-                  maxOutputTokens: LIMITS.outputTokens,
+                  ...(comparison && test.role === "builder"
+                    ? {}
+                    : { maxOutputTokens: test.role === "builder" ? limits.outputTokens : LIMITS.outputTokens }),
                   maxModelTurns: maxTurns,
                   retries: LIMITS.retries,
                 },
               },
-            });
+            };
+            session = await watcher
+              .factory(connect.factory)
+              .open((await (host as WorkspaceHost).enclose?.(opening)) ?? opening);
+            // A whole task waits for its builder's background work as a paired trial does.
+            if (comparison || workspace) background = new BackgroundWork(session);
+            const observe = host.observe;
             unsubscribe = session.subscribe((event) => {
+              background?.observe(event);
+              observe?.(event);
               if (event.type === "turn_end") turnUsages.push(turnUsage(event.usage));
               if (event.type === "request_started") {
                 requestsBegun++;
-                if (callsUsed >= ceilings.calls || requestCount >= maxTurns) {
+                if (callsUsed >= ceilings.calls || requestCount >= allowed()) {
                   // Pi's own cap aborts after its last allowed turn ends, so its next request can
                   // still begin: past the case's allowance, that is the case's call limit.
                   if (callsUsed >= ceilings.calls) {
                     stop = "model call limit";
                     cut("model call limit");
                   } else cut(workspace ? "model call limit" : "case call limit");
-                  void session?.abort("Evaluation model call limit reached").catch(() => {});
+                  abort("Evaluation model call limit reached");
                   return;
                 }
                 callsUsed++;
                 requestCount++;
                 resultBytesLeft = requestResultBytes;
                 checkClient();
-                if (workspace && session) void checkInput(session, workspace.inputTokens);
+                if (workspace && !comparison && session) void checkInput(session, workspace.inputTokens);
               }
               // A turn the runner cut itself reports the cut as its failure; keep the runner's reason.
               // A turn the client stopped at the case's allowance, once its last request's tools ran,
@@ -1165,12 +1372,28 @@ export async function runEvaluation(
                   "request_started",
                   "tool_start",
                   "tool_end",
-                ].includes(event.type)
+                ].includes(event.type) && (!comparison || !((event.type === "tool_start" || event.type === "tool_end") &&
+                  PROGRESS_TOOL_NAMES.some((name) => event.toolName === name)))
               )
                 frames.push({ ...event, request: requestCount, ...(workspace ? { at: Date.now() } : {}) });
             });
             const images = (host as WorkspaceHost).promptImages;
-            if (!clientEnded) await session.prompt(host.prompt, images?.length ? images : undefined);
+            if (!clientEnded) {
+              startedTurn = Date.now();
+              // The client's own turn clock stops between turns, so a whole task's limit spans its waits.
+              const timer = phase ? setTimeout(() => {
+                bounded ??= "trial time limit";
+                abort("Evaluation trial time limit reached");
+              }, phase.remainingMs) : workspace && !comparison ? setTimeout(() => {
+                if (!bounded && !endedAtStory) cut("case time limit");
+                abort("Evaluation case time limit reached");
+              }, workspace.caseMs) : undefined;
+              try {
+                await session.prompt(host.prompt, images?.length ? images : undefined);
+                // A client left with its work would take one more paid turn when that work ends.
+                if (await background?.finish(() => Boolean(bounded) || endedAtStory)) connect.stop?.();
+              } finally { if (timer !== undefined) clearTimeout(timer); }
+            }
             const followUp = (host as WorkspaceHost).followUp;
             for (let n = 0; followUp && n < FOLLOW_UPS && !bounded && !clientEnded && !endedAtStory; n++) {
               // A turn's usage arrives when it ends: a case already past its input cap takes no more.
@@ -1183,7 +1406,10 @@ export async function runEvaluation(
               followUps.push(next);
               await session.prompt(next);
             }
-            if (requestCount === 0) bounded = "no observed model request";
+            if (startedTurn !== undefined) elapsedTurn = Date.now() - startedTurn;
+            if (phase?.ending()) bounded = phase.ending();
+            if (comparison && phase && elapsedTurn >= phase.remainingMs) bounded = "trial time limit";
+            if (requestCount === 0 && (!comparison || !bounded)) bounded = "no observed model request";
             if (
               !endedAtStory &&
               requestCount >= maxTurns &&
@@ -1200,7 +1426,11 @@ export async function runEvaluation(
             session.dispose();
             await session.closed();
           }
-          if (bounded) cut(bounded);
+          if (
+            bounded &&
+            (!comparison || [CLIENT_ENDED, COMPARE_CLIENT_CHANGED, "round input limit"].includes(bounded))
+          )
+            cut(bounded);
           responses[test.id] = {
             endedNormally: !bounded,
             calls,
@@ -1267,6 +1497,18 @@ export async function runEvaluation(
             stop = bounded;
             responses[test.id]!.endedNormally = false;
           }
+          if (comparison && record && existsSync(record)) {
+            const receipts = readFileSync(record, "utf8").split("\n").flatMap<ComparisonReceipt>((line) => {
+              try {
+                const row = JSON.parse(line) as { type?: string; subtype?: string; timestamp?: string; message?: { id?: string; model?: string; content?: { type?: string; id?: string }[] } };
+                if (row.type === "assistant" && row.message?.id && row.message.model && !row.message.model.startsWith("<"))
+                  return [{ messageId: row.message.id, at: row.timestamp, tools: row.message.content?.filter(({ type }) => type === "tool_use").map(({ id }) => id) }];
+                if (row.type === "system" && row.subtype === "compact_boundary") return [{ summary: true, at: row.timestamp }];
+                return [];
+              } catch { return []; }
+            });
+            write(out, `${test.id}.receipts.json`, receipts);
+          }
           write(out, `${test.id}.json`, {
             backend: options.roles[test.role].backend,
             accountLabel: options.roles[test.role].accountLabel,
@@ -1288,8 +1530,9 @@ export async function runEvaluation(
             ending: bounded ? "bounded" : "normal",
             reason: bounded,
             ...(workspace ? { endedAtStory, inputSpent: spentInput ?? null } : {}),
+            ...(background ? { backgroundWaits: background.waits } : {}),
             requests: requestCount,
-            wallMs: Date.now() - started,
+            wallMs: comparison ? elapsedTurn : Date.now() - started,
           });
         } catch {
           stop = "infrastructure failure";
@@ -1317,7 +1560,7 @@ export async function runEvaluation(
             usageTotals: caseUsage,
             usageSource,
             requests: requestCount,
-            wallMs: Date.now() - started,
+            wallMs: comparison ? (startedTurn === undefined ? 0 : Date.now() - startedTurn) : Date.now() - started,
           });
         } finally {
           caseUsages.push(caseUsage);
@@ -1325,6 +1568,12 @@ export async function runEvaluation(
           unsubscribe?.();
           session?.dispose();
           await session?.closed();
+          await channel?.close();
+          if (phase) await phase.finish(
+            elapsedTurn || (startedTurn === undefined ? 0 : Date.now() - startedTurn),
+            join(out, test.id), responses[test.id]?.endedNormally === true &&
+              (compareCase?.seat !== "firstmate" || endedAtStory),
+          );
           if (workspace && host) {
             // The client's own transcript of the evaluated session, already copied into the case file.
             const folder = folders[test.role];
@@ -1355,7 +1604,11 @@ export async function runEvaluation(
       }
     }
   } finally {
-    clock.stop();
+    try { await meter?.close(); } finally {
+      if (meterScratch) rmSync(meterScratch, { recursive: true, force: true });
+      backInShell();
+      clock.stop();
+    }
     const after = registryHash();
     write(out, "registry-check.json", { before, after, unchanged: before === after });
 
@@ -1398,10 +1651,14 @@ export function claudeConnection(
   folder: string,
   clock: Ticker,
   env: () => NodeJS.ProcessEnv = evaluationClaudeEnv,
-): { factory: SessionFactory; binding: SessionBinding } {
+  plain = false,
+  comparison = false,
+): SeatConnection {
+  const seat = stoppableClient(plain ? plainClaudeQuery : comparison ? infinitaryClaudeQuery : sdkQuery);
   return {
-    factory: createClaudeSessionFactory({ configDir: folder, clock, env }),
+    factory: createClaudeSessionFactory({ configDir: folder, clock, env, query: seat.query, ...(comparison ? { log: () => {} } : {}) }),
     binding: { backend: "claude", accountId: role.accountId },
+    stop: seat.stop,
   };
 }
 
@@ -1449,14 +1706,16 @@ async function productionFactory(
   folder: string | undefined,
   env: () => NodeJS.ProcessEnv,
   version: string,
-): Promise<{ factory: SessionFactory; binding: SessionBinding }> {
+  plain = false,
+  comparison = false,
+): Promise<SeatConnection> {
   const vault = evaluationVault(userData);
   const account = vault.get(role.accountId);
   if (!account || !account.enabled || account.providerId !== role.provider || account.cutOff)
     throw new Error("Account no longer matches the approved run sheet");
   if (role.backend === "claude") {
     if (folder === undefined) throw new Error("A Claude role opens only in its account's folder");
-    return claudeConnection(role, folder, clock, env);
+    return claudeConnection(role, folder, clock, env, plain, comparison);
   }
   if (role.backend === "antigravity") {
     const binding = vault.binding(role.accountId);
@@ -1476,6 +1735,31 @@ async function productionFactory(
       accountId: role.accountId,
       runtime: await vault.runtimeFor(role.accountId),
     } as SessionBinding,
+  };
+}
+
+/** The refusal `withoutEffects` answers with, which a module's own effect check never reads. */
+const HELD_EFFECT = "evaluation";
+
+function effectOf(host: EvalHost, name: string, args: unknown, output: ToolOutput): NonNullable<EvalCall["result"]> {
+  return output.details?.refusal === HELD_EFFECT ? "refused" : host.effect(name, args, output);
+}
+
+/**
+ * `tool`, unless it is the first mate's settle, whose every mode but the fictional answer's close is
+ * answered without running. It wraps the typed tool, so a command that names it is held the same way.
+ */
+function withoutEffects(tool: BoundTool): BoundTool {
+  if (tool.name !== "settle_task") return tool;
+  return {
+    ...tool,
+    run: async (args, signal) =>
+      isFictionalAnswerClose(args)
+        ? tool.run(args, signal)
+        : {
+            text: "Evaluation never merges, discards or releases tasks",
+            details: { refusal: HELD_EFFECT },
+          },
   };
 }
 

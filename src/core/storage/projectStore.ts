@@ -6,6 +6,7 @@ import {
 } from "../tasks/projectKey";
 import type { AppDatabase } from "./db";
 import { ProjectTagStore } from "./projectTagStore";
+import { prepared } from "./statements";
 
 /**
  * Projects (task-system design section 8, captain decision D5, amended by
@@ -203,17 +204,30 @@ export class ProjectStore {
     return row ? fromRow(row) : this.get(repoProjectId(repoId));
   }
 
+  /** `forRepo` of each of these repositories, in one read for the registered ones. */
+  forRepos(repoIds: readonly string[]): Map<string, ProjectRecord | undefined> {
+    const byRepo = new Map<string, ProjectRecord | undefined>();
+    if (repoIds.length > 0 && this.hasMembership()) {
+      const rows = prepared(
+        this.db,
+        // i18n-exempt: SQL, never shown to a person
+        "SELECT r.id AS member_of, p.* FROM repos r JOIN projects p ON p.id = r.project_id WHERE r.id IN (SELECT value FROM json_each(?))",
+      ).all(JSON.stringify(repoIds)) as (Row & { member_of: string })[];
+      for (const row of rows) byRepo.set(row.member_of, fromRow(row));
+    }
+    for (const id of repoIds) if (!byRepo.has(id)) byRepo.set(id, this.forRepo(id));
+    return byRepo;
+  }
+
   /** A project's registered repositories, oldest first; none for Scratch or a removed project. */
   repositoriesOf(projectId: string): ProjectRepository[] {
-    if (!this.hasMembership())
-      return this.db
-        .prepare(
-          "SELECT r.id, r.name, r.kind FROM projects p JOIN repos r ON r.id = p.repo_id WHERE p.id = ?",
-        )
-        .all(projectId) as ProjectRepository[];
-    return this.db
-      .prepare("SELECT id, name, kind FROM repos WHERE project_id = ? ORDER BY added_at, id")
-      .all(projectId) as ProjectRepository[];
+    // Every board push asks this of every project, so its statement is compiled once.
+    return prepared(
+      this.db,
+      this.hasMembership()
+        ? "SELECT id, name, kind FROM repos WHERE project_id = ? ORDER BY added_at, id"
+        : "SELECT r.id, r.name, r.kind FROM projects p JOIN repos r ON r.id = p.repo_id WHERE p.id = ?",
+    ).all(projectId) as ProjectRepository[];
   }
 
   scratch(): ProjectRecord {
@@ -224,7 +238,8 @@ export class ProjectStore {
   }
 
   list(): ProjectRecord[] {
-    const rows = this.db.prepare("SELECT * FROM projects ORDER BY created_at, id").all() as Row[];
+    // Asked with every board push, so its statement is compiled once.
+    const rows = prepared(this.db, "SELECT * FROM projects ORDER BY created_at, id").all() as Row[];
     return rows.map(fromRow);
   }
 

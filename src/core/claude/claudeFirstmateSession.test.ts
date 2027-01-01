@@ -5,7 +5,7 @@ import type { SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
 import { SYSTEM_PROMPT_DYNAMIC_BOUNDARY } from "@anthropic-ai/claude-agent-sdk";
 import { CLAUDE_CLIENT_MISSING_TEXT } from "@shared/claudeClient";
 import { Type } from "typebox";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { CLAUDE_MCP_DEFAULT_OUTPUT_TOKENS } from "../../../tests/helpers/claudeMcpLimit";
 import { type ManualClock, manualClock } from "../../../tests/helpers/manualClock";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -585,7 +585,11 @@ describe("the Claude seat's attachment", () => {
     });
     const session = await s.factory(spec({ resume: { backend: "claude", sessionId: recorded } }));
     expect(session.sessionId).not.toBe(recorded);
-    expect(session.takeRenewal()).toEqual({ from: recorded, changed: ["prompt"] });
+    expect(session.takeRenewal()).toEqual({
+      from: recorded,
+      changed: ["prompt"],
+      parts: { tools: true },
+    });
     await session.prompt("hello");
     expect(s.harness().options.resume).toBeUndefined();
     expect(s.harness().options.sessionId).toBe(session.sessionId);
@@ -921,6 +925,50 @@ describe("the Claude seat's turns", () => {
         model: "Claude Sonnet 5.5",
         modelEffort: "medium",
       });
+    } finally {
+      session.dispose();
+    }
+  });
+
+  // Claude Code OTLP parity: a call's usage names the level the client ran it at, for the usage
+  // report; a subagent's own model may run at another level, so a call with its share names none.
+  it("names its client's level on a call of its own model, and none on one a subagent shared", async () => {
+    const s = seat({
+      onInput: (message, emit) => {
+        emit(say.running);
+        emit(say.ack(message));
+        emit({ ...say.messageStart, event: { type: "message_start", message: { model: MODEL } } });
+        const turn = s.harness().inputs.length;
+        const result = say.result("Aye.", { input: 10 * turn, output: 5 * turn });
+        if (turn === 2)
+          Object.assign(result.modelUsage, {
+            "claude-haiku-4-5": {
+              inputTokens: 4,
+              outputTokens: 2,
+              cacheReadInputTokens: 0,
+              cacheCreationInputTokens: 0,
+            },
+          });
+        emit(result);
+        emit(say.idle);
+      },
+    });
+    const session = await s.factory(spec());
+    const events = recorder(session);
+    try {
+      session.setThinkingLevel("high");
+      await session.prompt("Which project holds the plan?");
+      await session.prompt("Ask a helper to read it.");
+      expect(
+        events.flatMap((event) =>
+          event.type === "turn_end"
+            ? [[event.usage?.models?.map((part) => part.model), event.usage?.effort]]
+            : [],
+        ),
+      ).toEqual([
+        [[MODEL], "high"],
+        [[MODEL, "claude-haiku-4-5"], undefined],
+      ]);
     } finally {
       session.dispose();
     }
@@ -1278,6 +1326,45 @@ describe("the Claude seat's served record", () => {
     emit?.(say.idle);
     await second;
     expect(session.servedState?.()?.prompt?.prefix).toEqual(chainOf([root, a0, asked, a1]));
+    session.dispose();
+  });
+
+  it("closes a turn with its ids and no prefix when the copy's lines cannot be read, and has it once they can", async () => {
+    let asked: SDKUserMessage | undefined;
+    const s = seat({
+      onInput: (message, emit) => {
+        asked = message;
+        emit(say.running);
+        emit(say.ack(message));
+        emit(say.result("Aye."));
+        emit(say.idle);
+      },
+    });
+    const session = await s.factory(spec());
+    await session.prompt("hello");
+    const root = { type: "user", uuid: "root", parentUuid: null, message: { content: "old" } };
+    clientWrites(s, session.sessionId, [
+      root,
+      { type: "user", uuid: asked?.uuid as string, parentUuid: "root", message: {} },
+    ]);
+    const unreadable = vi.spyOn(SessionRecordStore.prototype, "json").mockImplementation(() => {
+      throw new Error("EMFILE: too many open files");
+    });
+    try {
+      expect(session.servedState?.()?.prompt).toMatchObject({
+        entryId: asked?.uuid,
+        parentEntryId: "root",
+        prefix: null,
+      });
+    } finally {
+      unreadable.mockRestore();
+    }
+    expect(session.servedState?.()?.prompt?.prefix).toEqual({
+      messageCount: 1,
+      sha256: createHash("sha256")
+        .update(JSON.stringify([root]))
+        .digest("hex"),
+    });
     session.dispose();
   });
 

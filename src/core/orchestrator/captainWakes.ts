@@ -1,6 +1,6 @@
 import { type CardNote, pointedAtLines } from "@shared/cardNotes";
 import { typedWords } from "@shared/servedFrame";
-import { type AppToolWordsMode, appTool } from "../axi/appToolWords";
+import { type AppToolWordsMode, appTool, seatTool } from "../axi/appToolWords";
 
 /**
  * The captain's own moves as a lane hears them: a card's choice, close or
@@ -14,7 +14,7 @@ import { type AppToolWordsMode, appTool } from "../axi/appToolWords";
 
 import { attachmentWords } from "@shared/attachments";
 import { cardAnswerLines, REPLY_SETTINGS_HEAD } from "@shared/cardAnswerLines";
-import { DECLINE_ACTION_ID, NOTE_GOT_IT_LABEL } from "@shared/cardLeave";
+import { ANSWER_DONE_LABEL, DECLINE_ACTION_ID, NOTE_GOT_IT_LABEL } from "@shared/cardLeave";
 import {
   type CardAnswer,
   type CardEffect,
@@ -24,11 +24,12 @@ import {
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import type { ProjectSetupOutcome, ProjectSetupRowOutcome } from "@shared/projectSetup";
 import { SAVED_SIGN_IN_FAILED_WORDS, UNKNOWN_OUTCOME_WORDS } from "@shared/taskBrowser";
-import type { Through } from "@shared/through";
+import type { MarkedThrough } from "@shared/through";
 import type { WriteAskOutcome } from "@shared/writeAsk";
 import { browserCommand } from "../browser/commandWords";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
-import { FROM_THE_COMMAND } from "../integrations/commandWords";
+import { fromWords } from "../integrations/commandWords";
+import type { MessageFile } from "../overflow";
 import { appCardThreadPreamble } from "../prompts/appCardThread";
 import { browserSlotFreeWords } from "../prompts/browserSlotFree";
 import {
@@ -45,8 +46,15 @@ import {
 } from "../prompts/choiceCarried";
 import { pageUnansweredWords } from "../prompts/pageUnanswered";
 import { morePicturesOnChoiceHint } from "./handedPictures";
+import type { CardStillAsking } from "./keepsOpen";
 import { readerSavedLine, withReaderDataReminder } from "./readerData";
 import type { KindWords, TypedWake, WakeFacts, WakeLane } from "./wakes";
+
+/**
+ * A captain's reply's files on their way to its task's hand-over folder: each kept copy, and the
+ * block that names them as `crewmateFiles` (messageHandover.ts) takes it.
+ */
+export type ReplyFilesCrossing = { block: string; files: MessageFile[] };
 
 export type CaptainFacts =
   | {
@@ -100,6 +108,20 @@ export type CaptainFacts =
       readerCard?: true;
     }
   | {
+      /**
+       * The captain chose on an answer task's card while another card on it
+       * still asks (outside #1940): the first mate acts on the choice at
+       * once and the task stays open for that card.
+       */
+      kind: "answer-chosen";
+      handoff: AnswerTaskChosenPayload;
+      /** As `answer-closed` carries them. */
+      carried?: ChoiceCarriedRecord;
+      readerCard?: true;
+      /** An unsafe data reader wrote the card that still asks, so its title is marked when served. */
+      readerAsking?: true;
+    }
+  | {
       /** The captain chose on a card with no effect: the choice returns to its author. */
       kind: "card-choice";
       to: WakeLane;
@@ -128,8 +150,8 @@ export type CaptainFacts =
        * had stopped, or it ended when the app quit.
        */
       browserGone?: "stopped" | "quit";
-      /** The choice came from the captain's own command, `accel-axi` (INF-3898 piece 2). */
-      through?: Through;
+      /** The choice came from the captain's own command, `accel-axi` (INF-3898 piece 2), or a call's voice. */
+      through?: MarkedThrough;
       /**
        * The app already carried out the choice - a merge, a discard, an app
        * card's own button - and its author hears nothing of what the card's
@@ -138,6 +160,12 @@ export type CaptainFacts =
        * ask, that crewmate is told instead (`Card.answeredBy`).
        */
       carriedOut?: true;
+      /**
+       * The answer task stays open for this card, which still asks: its
+       * crewmate goes on, and the first mate already has the choice
+       * (`answer-chosen`).
+       */
+      stillAsks?: CardStillAsking;
       /**
        * The captain's Decline on a card for a step only they can do dropped
        * that step's task (INF-7234), with the steps still waiting on it.
@@ -167,6 +195,8 @@ export type CaptainFacts =
       read?: true;
       /** The earlier card it repeats, when the captain closed it as a duplicate (INF-759). */
       duplicateOf?: { id: string; title: string };
+      /** Done on the task's saved answer, while another card keeps the task open. */
+      done?: { stillAsks: CardStillAsking };
     }
   | {
       /**
@@ -231,7 +261,7 @@ export type CaptainFacts =
     }
   | {
       /**
-       * The captain pressed Run in Terminal on a step's card and it did not
+       * The captain ran a command from a step's card and it did not
        * complete the step: the command exited non-zero, or its folder was not
        * ready, so nothing ran (docs/required-actions.md, "A step that runs in
        * your terminal"). The card is offered again, as It failed does.
@@ -242,7 +272,8 @@ export type CaptainFacts =
       /** The computer's name it ran on. */
       computer: string;
       exit?: number;
-      /** The end of its output, as the card's thread shows it. */
+      ssh?: true;
+      /** Only local terminals return the end of their output. */
       output?: string;
       refused?: string;
       /** What the folder was at, for a folder off the step's version. */
@@ -251,6 +282,13 @@ export type CaptainFacts =
   | {
       kind: "project-change";
       outcome: "applied" | "not-now" | "failed";
+      title: string;
+      reason?: string;
+    }
+  | {
+      /** The captain pressed a setting's own card (`SettingPressCards`), and how the change went. */
+      kind: "setting-change";
+      outcome: "applied" | "failed";
       title: string;
       reason?: string;
     }
@@ -272,6 +310,12 @@ export type CaptainFacts =
        * the record cite as theirs, so a file's content is never quoted as something they typed.
        */
       files?: string;
+      /**
+       * The files `files` still waits for while they cross into the task's hand-over folder, and
+       * the block that names them, kept until `files` carries them, so a launch after a quit
+       * copies them again (`CrewSteer.resumeCrossing`).
+       */
+      filesCrossing?: ReplyFilesCrossing;
       /** The computer or phone whose window they wrote from, as `card-choice` names it. */
       from?: string;
       /**
@@ -428,9 +472,15 @@ export const CARD_CLOSED_STEER_PREFIX = "The captain closed your card ";
 /** How the steer telling a crewmate the captain pressed Got it on its note begins (INF-2794). */
 export const NOTE_GOT_IT_STEER_PREFIX = `The captain pressed ${NOTE_GOT_IT_LABEL} on your note `;
 
-/** Whether a crewmate's served guidance is that steer: the replay finds it no recorded answer. */
+/** How the steer telling a crewmate the captain pressed Done on its answer, its task still open, begins. */
+// i18n-exempt: served to the crewmate, never shown to a person
+const ANSWER_DONE_STEER_PREFIX = `The captain pressed ${ANSWER_DONE_LABEL} on your answer `;
+
+/** Whether a crewmate's served guidance is one of those steers: the replay finds it no recorded answer. */
 export function isCardClosedSteer(text: string): boolean {
-  return text.startsWith(CARD_CLOSED_STEER_PREFIX) || text.startsWith(NOTE_GOT_IT_STEER_PREFIX);
+  return [CARD_CLOSED_STEER_PREFIX, NOTE_GOT_IT_STEER_PREFIX, ANSWER_DONE_STEER_PREFIX].some(
+    (prefix) => text.startsWith(prefix),
+  );
 }
 
 /**
@@ -486,6 +536,10 @@ export function threadSteerPreamble(mode?: AppToolWordsMode): string {
     // i18n-exempt: served to the crewmate, never shown to a person
     "The host refuses settles on a card only their click answers (a merge, settle, write or host action, browser hand-off, allows or validation_request); there its choices stay for their click, so answer in the thread without settles.",
     // i18n-exempt: served to the crewmate, never shown to a person
+    "When their words ask to see your card later, however put (in a couple of hours, tomorrow morning, once another task closes, when they say), answer naming answers_message with puts_off: that moment, in an action's until shape. The card leaves Waiting on you and the same card comes back then with its choices.",
+    // i18n-exempt: served to the crewmate, never shown to a person
+    "A check_back hides no card and the card waits on them while it is up, so never promise to raise it again yourself; the host refuses puts_off on another's card or the app's own step, so there answer in the thread and leave the card up.",
+    // i18n-exempt: served to the crewmate, never shown to a person
     "When their words ask to continue this same work on another model, named or described, report them verbatim with needs_firstmate naming this card's id and leave the card up: a model switch keeps the task's cards and their unsent picks.",
     `Putting the change in, discarding it, a fresh try after they reject the result, or unrelated work is not yours: close your card with ${appTool("close_card", mode)} and report the captain's words verbatim with needs_firstmate naming this card's id, so the first mate runs it.`,
     THIS_CARD_RELAY,
@@ -516,6 +570,15 @@ export type AnswerTaskClosedPayload = {
   settled?: { captain: string; crewmate: string };
 };
 
+/**
+ * The captain's choice on an answer task's card while another card on it
+ * still asks: the same handoff, with that card in place of the close.
+ */
+export type AnswerTaskChosenPayload = Omit<AnswerTaskClosedPayload, "event" | "close"> & {
+  event: "answer_task_chosen";
+  still_asks: CardStillAsking;
+};
+
 /** The setting an automatic choice was made under, and where it was set. */
 export type AutomaticChoiceMark = {
   setting: "choose";
@@ -528,6 +591,8 @@ export type AutomaticChoiceMark = {
  * carried (inline decisions, contract 4.22).
  */
 export type WakeChoice = {
+  /** The chrome press requested review, not a merge or proof the host accepted it. */
+  draftOnly?: true;
   id: string;
   label: string;
   value?: string;
@@ -670,17 +735,19 @@ function renderDeviceAdd(facts: Extract<WakeFacts, { kind: "device-add" }>): str
   return `[fm-op] the captain chose on your card to add the ${COMPUTER.one} at ${facts.address}, and it was not added. The app said: ${said} Tell the captain in full what happened and what it says to do, and offer the next step on one card: what those words say to try, or another way to add it.`;
 }
 
-/** How Run in Terminal ended without completing the step, as the first mate hears it once. */
+/** The SSH route returns a status, never evidence that the command was silent. */
 function renderTerminalStep(facts: Extract<WakeFacts, { kind: "terminal-step" }>): string {
-  const lead = `[fm-op] the captain pressed Run in Terminal on step "${facts.card.title}" (${facts.task.key}, card ${facts.card.id}) on ${facts.computer}`;
   // i18n-exempt: a wake served to the first mate, never shown to a person
-  const how =
-    facts.exit !== undefined
+  const lead = `[fm-op] the captain pressed ${facts.ssh ? "Run command over SSH" : "Run in Terminal"} on step "${facts.card.title}" (${facts.task.key}, card ${facts.card.id}) on ${facts.computer}`;
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  const how = facts.ssh
+    ? `, and the command exited with status ${facts.exit}. SSH output is not returned.`
+    : facts.exit !== undefined
       ? `, and the command exited with status ${facts.exit}.${facts.output ? "" : " It printed nothing."}`
       : `, and nothing ran: ${facts.refused === "folder-missing" ? "its folder is not on that computer" : facts.refused === "folder-version" ? `its folder is at ${facts.head || "an unreadable version"}, not the step's version` : "its folder has uncommitted edits"}.`;
   // i18n-exempt: a wake served to the first mate, never shown to a person
   const next = ` The step is offered again, as It failed is. Answer on that card: find out why, and correct the step or offer the captain what to do next.`;
-  if (facts.exit === undefined || !facts.output) return `${lead}${how}${next}`;
+  if (facts.ssh || facts.exit === undefined || !facts.output) return `${lead}${how}${next}`;
   // A fence longer than any run of backticks in the output keeps the output inside it.
   const fence = "`".repeat(
     Math.max(3, ...[...facts.output.matchAll(/`+/g)].map((run) => run[0].length + 1)),
@@ -712,7 +779,7 @@ function standingSendWords(sent: WriteAskOutcome): string {
 function standingText(facts: Extract<WakeFacts, { kind: "card-choice" }>): string {
   if (!facts.standing || !facts.card.id) return "";
   // i18n-exempt: served to the first mate
-  return ` The captain's click ${standingSendWords(facts.standing.sent)} and asked to make that yes standing for project ${facts.standing.project.name} (${facts.standing.project.id}), in the words the card showed: "${facts.standing.covers}". Keep them now as one of that project's directions: app_change direction, op add, scope ${facts.standing.project.id}, those words as text, from ${facts.card.id}. Revise a direction of that project that already says the same instead of adding a second.`;
+  return ` The captain's click ${standingSendWords(facts.standing.sent)} and asked to make that yes standing for project ${facts.standing.project.name} (${facts.standing.project.id}), in the words the card showed: "${facts.standing.covers}". Keep them now as one of that project's directions: ${seatTool("app_change")} direction, op add, scope ${facts.standing.project.id}, those words as text, from ${facts.card.id}. Revise a direction of that project that already says the same instead of adding a second.`;
 }
 
 /**
@@ -736,7 +803,14 @@ function renderAutomaticChoice(
   // i18n-exempt: served to the crewmate, never shown to a person
   const where = mark.source === "task" ? "this task's" : "its project's";
   // i18n-exempt: served to the crewmate, never shown to a person
-  return `Card "${facts.card.title}": the app chose "${facts.choice.label}" (${facts.choice.id}) automatically under ${where} Decision cards setting, with every recommended answer; the user did not pick it. A note tells the user what was chosen, and the user may reply to change course: carry on with this choice until they do.${answersText(facts.choice, "host")}`;
+  return `Card "${facts.card.title}": the app chose "${facts.choice.label}" (${facts.choice.id}) automatically under ${where} Decision cards setting, with every recommended answer; the user did not pick it. A note tells the user what was chosen, and the user may reply to change course: carry on with this choice until they do.${stillAsksText(facts)}${answersText(facts.choice, "host")}`;
+}
+
+/** Beside a choice on an answer task's card: who has it already, and the card that keeps the task open. */
+function stillAsksText(facts: Extract<WakeFacts, { kind: "card-choice" }>): string {
+  if (!facts.stillAsks) return "";
+  // i18n-exempt: served to the crewmate, never shown to a person
+  return ` The first mate has this choice and starts what it asks for. ${stillAsksWords(facts.stillAsks)}`;
 }
 
 function renderBrowserGone(facts: Extract<WakeFacts, { kind: "card-choice" }>): string {
@@ -823,7 +897,11 @@ function renderTakenBack(facts: Extract<WakeFacts, { kind: "taken-back" }>): str
 export const THREAD_BROWSER_HELD =
   "The captain has control of your browser and wrote this from beside its page, where your card stays docked. You cannot see the page or use the browser until they return control: answer from what you know, and revise the card under the same id when the steps or values on it should change.";
 
-export const THREAD_APP_CARD_PREAMBLE = appCardThreadPreamble(THIS_CARD_RELAY);
+export function threadAppCardPreamble(mode?: AppToolWordsMode): string {
+  return appCardThreadPreamble(THIS_CARD_RELAY, mode);
+}
+
+export const THREAD_APP_CARD_PREAMBLE = threadAppCardPreamble("tools");
 
 /**
  * What a thread reply's steer adds when the card had already ended: the
@@ -841,7 +919,7 @@ export const CAPTAIN_WORDS_HEAD = "The captain's words, verbatim:";
 
 export function threadReplyLead(facts: Extract<WakeFacts, { kind: "thread-reply" }>): string {
   return [
-    facts.appCard ? THREAD_APP_CARD_PREAMBLE : threadSteerPreamble(),
+    facts.appCard ? threadAppCardPreamble() : threadSteerPreamble(),
     ...(facts.browserHeld ? [THREAD_BROWSER_HELD] : []),
     ...(facts.ended ? [threadEndedCard(facts.card.messageId)] : []),
     `Card "${facts.card.title}" (${facts.card.id}).${facts.card.messageId !== undefined ? ` This is the captain's message ${facts.card.messageId}${facts.card.lifecycle ? ` in lifecycle ${facts.card.lifecycle}` : ""}; a line on this card answers it only when it names it in answers_message.` : ""}${fromText(facts.from, "wrote it")}`,
@@ -885,23 +963,46 @@ function renderAnswerMissing(facts: Extract<WakeFacts, { kind: "answer-missing" 
     : facts.filedOn
       ? ` It was filed on task ${facts.filedOn.id} "${facts.filedOn.title}".`
       : "";
+  // A message typed in the main input is answered only by the first mate's
+  // own card: a line on the crewmate's card is a comment that ends no
+  // question (INF-8644), so a retry that sent it there ended the message in
+  // its notice (#505).
+  const typedToFirstmate = facts.refusal === "crewmate-owns" && !facts.aboutCard;
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  const owner = facts.ownedBy ? `the crewmate's card ${facts.ownedBy}` : "the crewmate's card";
+  // i18n-exempt: a wake served to the first mate, never shown to a person
   const refused = facts.refusal
     ? facts.refusal === "crewmate-owns"
-      ? ` Your card was refused because ${facts.ownedBy ? `the crewmate's card ${facts.ownedBy}` : "the crewmate's card"} is already on screen for that work: write on it with emit_card and its id.`
+      ? typedToFirstmate
+        ? ` Your card was refused because ${owner} is already on screen for that work. They typed this to you, so a line on that card does not answer it: send your card again with ${seatTool("emit_card")} and answering true.`
+        : ` Your card was refused because ${owner} is already on screen for that work: write on it with ${seatTool("emit_card")} and its id.`
       : " Your card was refused."
     : "";
+  // A message typed outside any card has no thread line, so answers_message
+  // has nothing to name. Left unsaid, the first mate fills it with the
+  // message's open_asks id, unquoted, and the model client refuses the call
+  // as unreadable before any app tool or refusal sees it, on every try. The
+  // id is named with the field it belongs in, quoted as the string it is, so
+  // the two id-like fields are told apart; this turn has read the message, so
+  // ask_id accepts it.
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  const noNumber = facts.aboutCard
+    ? ""
+    : ` It was not a reply under a card, so it has no number for answers_message: leave answers_message out, and name the message with ask_id "${facts.askId}".`;
   if (facts.workEnded?.length) {
     const work = facts.workEnded.map((task) => `${task.id} "${task.title}"`).join(", ");
-    return `[fm-op] ${ANSWER_MISSING_ENDED_OPENING}: ${work}, so they have no answer yet. Their words, verbatim: "${facts.excerpt}".${about} Show them the answer the work found now with emit_card and answering true, from its record. If another task took the work over, link it as the replacement with link_tasks instead. Starting, steering, stopping or closing work and changing settings are refused this turn.`;
+    return `[fm-op] ${ANSWER_MISSING_ENDED_OPENING}: ${work}, so they have no answer yet. Their words, verbatim: "${facts.excerpt}".${about} Show them the answer the work found now with ${seatTool("emit_card")} and answering true, from its record.${noNumber} If another task took the work over, link it as the replacement with ${seatTool("link_tasks")} instead. Starting, steering, stopping or closing work and changing settings are refused this turn.`;
   }
   // Under a card, its thread is the one place for the answer (INF-5202):
   // a wake naming two places had the first mate answer in both. A refused
   // card already names where its answer goes.
   const answer =
     facts.aboutCard && !facts.refusal
-      ? ` Answer it once, in that card's thread: emit_card with id ${facts.aboutCard.id}, reply and answers_message ${facts.aboutCard.messageId ?? "naming their message"}. Change the card itself only when the answer changes what it says. A reaction may stand in only when the message asks for nothing.`
-      : " Show them the answer now with emit_card and answering true, or answer in the card's thread; a reaction may stand in only when the message asks for nothing.";
-  return `[fm-op] ${ANSWER_MISSING_OPENING}, so they have no answer yet. Their words, verbatim: "${facts.excerpt}".${about}${refused}${answer} Starting, steering, stopping or closing work and changing settings are refused this turn.`;
+      ? ` Answer it once, in that card's thread: ${seatTool("emit_card")} with id ${facts.aboutCard.id}, reply and answers_message ${facts.aboutCard.messageId ?? "naming their message"}. Change the card itself only when the answer changes what it says. A reaction may stand in only when the message asks for nothing.`
+      : typedToFirstmate
+        ? " A reaction may stand in only when the message asks for nothing."
+        : ` Show them the answer now with ${seatTool("emit_card")} and answering true, or answer in the card's thread; a reaction may stand in only when the message asks for nothing.`;
+  return `[fm-op] ${ANSWER_MISSING_OPENING}, so they have no answer yet. Their words, verbatim: "${facts.excerpt}".${about}${refused}${answer}${noNumber} Starting, steering, stopping or closing work and changing settings are refused this turn.`;
 }
 
 export const ANSWER_MISSING_ENDED_OPENING =
@@ -951,6 +1052,54 @@ function readerCardWords(cardId: string, reader: true | undefined): (words: stri
   return (words) => (reader ? readerSavedLine(`card:${cardId}`, words) : words);
 }
 
+// i18n-exempt: the card-choice wake instructs the model, not the person who pressed it.
+const DRAFT_CHOICE_WORDS =
+  "The captain requested review only, not a merge. Check the recorded outcome. Merging needs a separate decision.";
+
+/**
+ * A choice on an answer task's card as the first mate reads it, whether it
+ * closed the task or another card keeps the task open: the handoff, how to
+ * read the plan, and what went with the choice.
+ */
+function answerReceipt(
+  handoff: AnswerTaskClosedPayload | AnswerTaskChosenPayload,
+  sent: { carried?: ChoiceCarriedRecord; readerCard?: true },
+  open = "",
+): string {
+  const words = readerCardWords(handoff.card.id, sent.readerCard);
+  return withReaderDataReminder(
+    `[fm-op] ${JSON.stringify({
+      ...handoff,
+      card: { ...handoff.card, title: words(handoff.card.title) },
+      choice: { ...handoff.choice, label: words(handoff.choice.label) },
+      ...(handoff.settled
+        ? { settled: { ...handoff.settled, crewmate: words(handoff.settled.crewmate) } }
+        : {}),
+      read: { tool: "tasks", arguments: { key: handoff.task.key || handoff.task.id } },
+      ...(open ? { read_card: { tool: "open_work", arguments: { card: handoff.card.id } } } : {}),
+      next: `This receipt is not the plan. For any choice that files, starts or saves work, use read to recover the full report${open ? OWN_CARD_READ_WORDS : ","} closing offer and submitted answers before acting. Judge the choice by meaning, not its label: ${APPROVE_AND_BUILD}, ${START_THE_NEXT_STEP} and ${SAVE_AND_DEFER} are examples, not an allowlist. Routine acknowledgements and choices that abandon work (for example, ${ABANDON}) need no read. Follow HANDOFF and the plans guide: reuse an existing successor for authorized work, save deferred work unstarted, and keep design-only and later gates.${open}${handoff.automatic ? ` ${AUTOMATIC_ANSWER_WORDS}` : ""}`,
+    })}${carriedText(sent.carried, "firstmate")}`,
+  );
+}
+
+/** Where an open task's answered card is read: the task's own read gives the card answered last. */
+// i18n-exempt: a wake served to the first mate, never shown to a person
+const OWN_CARD_READ_WORDS = ", and read_card this card's";
+
+/** What the first mate does with a choice whose task another card keeps open. */
+// i18n-exempt: a wake served to the first mate, never shown to a person
+const ANSWER_CHOSEN_WORDS =
+  "Act on this choice now, and never close the task or the card in still_asks for it: the task stays open while that card asks the user. It closes by itself as answered only when the last card they answer is one of its crewmate's own answers. After any other last card, such as an app approval, your own question, a card its crewmate goes on from or a withdrawn card, close it as answered once nothing on it asks and its crewmate has finished.";
+
+/**
+ * What a crewmate reads of the card its answer task stays open for: a card
+ * the choice also settled would otherwise hold the task for nothing.
+ */
+export function stillAsksWords(card: CardStillAsking): string {
+  // i18n-exempt: served to the crewmate, never shown to a person
+  return `Your task stays open, since its card "${card.title}" (${card.id}) still asks the user. If this settled that question too, withdraw it with ${appTool("close_card")} when it is your card or draws your ask; otherwise leave it up. When nothing on this task asks the user any more, ${appTool("report")} with finished true.`;
+}
+
 export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
   "card-action-undone": (facts) => {
     const words = readerCardWords(facts.card.id, facts.readerCard);
@@ -968,27 +1117,14 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
   "validation-gaps-decided": (facts) =>
     // i18n-exempt: a wake served to the crewmate's model, never shown to a person
     `The captain answered your gap requests on the first mate's card ${facts.card}. Accepted without live proof: ${facts.accepted.join(", ") || "none"}. Still held: ${facts.held.join(", ") || "none"}. An accepted gap stays accepted on every later version until its check runs and fails or leaves the list of checks, so ask about it on no card again.`,
-  "answer-closed": (facts) => {
-    const words = readerCardWords(facts.handoff.card.id, facts.readerCard);
-    return withReaderDataReminder(
-      `[fm-op] ${JSON.stringify({
-        ...facts.handoff,
-        card: { ...facts.handoff.card, title: words(facts.handoff.card.title) },
-        choice: { ...facts.handoff.choice, label: words(facts.handoff.choice.label) },
-        ...(facts.handoff.settled
-          ? {
-              settled: {
-                ...facts.handoff.settled,
-                crewmate: words(facts.handoff.settled.crewmate),
-              },
-            }
-          : {}),
-        read: {
-          tool: "tasks",
-          arguments: { key: facts.handoff.task.key || facts.handoff.task.id },
-        },
-        next: `This receipt is not the plan. For any choice that files, starts or saves work, use read to recover the full report, closing offer and submitted answers before acting. Judge the choice by meaning, not its label: ${APPROVE_AND_BUILD}, ${START_THE_NEXT_STEP} and ${SAVE_AND_DEFER} are examples, not an allowlist. Routine acknowledgements and choices that abandon work (for example, ${ABANDON}) need no read. Follow HANDOFF and the plans guide: reuse an existing successor for authorized work, save deferred work unstarted, and keep design-only and later gates.${facts.handoff.automatic ? ` ${AUTOMATIC_ANSWER_WORDS}` : ""}`,
-      })}${carriedText(facts.carried, "firstmate")}`,
+  "answer-closed": (facts) => answerReceipt(facts.handoff, facts),
+  "answer-chosen": (facts) => {
+    const { still_asks: asking } = facts.handoff;
+    const words = readerCardWords(asking.id, facts.readerAsking);
+    return answerReceipt(
+      { ...facts.handoff, still_asks: { ...asking, title: words(asking.title) } },
+      facts,
+      ` ${ANSWER_CHOSEN_WORDS}`,
     );
   },
   "card-choice": (facts) => {
@@ -998,20 +1134,25 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
       const about = `card "${facts.card.title}"${facts.card.id ? ` (${facts.card.id})` : ""}${facts.card.taskId ? ` on task ${facts.card.taskId}` : ""}`;
       return facts.source === "frame"
         ? `[fm-op] a script chose "${facts.choice.label}" (${facts.choice.id}) on ${about}.${valueText(facts.choice)}${answersText(facts.choice, facts.source)}`
-        : `[user]\n${facts.choice.label}\nChoice on ${about}${facts.through ? `, ${FROM_THE_COMMAND}` : ""}.${declined}${declinedStepText(facts.declinedStep)}${facts.carriedOut ? ` ${CARRIED_OUT_WORDS}` : ""}${standingText(facts)}${valueText(facts.choice)}${answersText(facts.choice)}${carriedText(facts.choice.carried, "firstmate")}`;
+        : `[user]\n${facts.choice.label}\nChoice on ${about}${facts.through ? `, ${fromWords(facts.through)}` : ""}.${declined}${declinedStepText(facts.declinedStep)}${facts.carriedOut ? ` ${CARRIED_OUT_WORDS}` : ""}${standingText(facts)}${valueText(facts.choice)}${answersText(facts.choice)}${carriedText(facts.choice.carried, "firstmate")}`;
     }
     if (facts.browserGone) return renderBrowserGone(facts);
     if (facts.automatic) return renderAutomaticChoice(facts, facts.automatic);
-    return `Card "${facts.card.title}": ${facts.source === "frame" ? "a script" : "the user"} chose "${facts.choice.label}" (${facts.choice.id}).${fromText(facts.from, "chose it")}${declined}${facts.carriedOut ? ` ${CARRIED_OUT_ASKER_WORDS}` : ""}${valueText(facts.choice)}${answersText(facts.choice, facts.source)}${carriedText(facts.choice.carried)}`;
+    return `Card "${facts.card.title}": ${facts.source === "frame" ? "a script" : "the user"} chose "${facts.choice.label}" (${facts.choice.id}).${fromText(facts.from, "chose it")}${declined}${facts.choice.draftOnly ? ` ${DRAFT_CHOICE_WORDS}` : ""}${facts.carriedOut ? ` ${CARRIED_OUT_ASKER_WORDS}` : ""}${stillAsksText(facts)}${valueText(facts.choice)}${answersText(facts.choice, facts.source)}${carriedText(facts.choice.carried)}`;
   },
   "card-closed": (facts) =>
-    facts.duplicateOf
-      ? `${CARD_CLOSED_STEER_PREFIX}"${facts.card.title}" (${facts.card.id}) as a duplicate of "${facts.duplicateOf.title}" (${facts.duplicateOf.id}), without choosing.`
-      : facts.read
-        ? `${NOTE_GOT_IT_STEER_PREFIX}"${facts.card.title}" (${facts.card.id}). ${ordinaryNoteReadGuidance()}`
-        : `${CARD_CLOSED_STEER_PREFIX}"${facts.card.title}" (${facts.card.id}) without choosing.`,
+    facts.done
+      ? `${ANSWER_DONE_STEER_PREFIX}"${facts.card.title}" (${facts.card.id}). ${stillAsksWords(facts.done.stillAsks)}`
+      : facts.duplicateOf
+        ? `${CARD_CLOSED_STEER_PREFIX}"${facts.card.title}" (${facts.card.id}) as a duplicate of "${facts.duplicateOf.title}" (${facts.duplicateOf.id}), without choosing.`
+        : facts.read
+          ? `${NOTE_GOT_IT_STEER_PREFIX}"${facts.card.title}" (${facts.card.id}). ${ordinaryNoteReadGuidance()}`
+          : `${CARD_CLOSED_STEER_PREFIX}"${facts.card.title}" (${facts.card.id}) without choosing.`,
   "project-change": (facts) =>
     `The captain answered the app’s project change card “${facts.title}”: ${facts.outcome}.${facts.reason ? ` ${facts.reason}` : ""} Read the current project values before starting work. This is an outcome, not permission for another change.`,
+  "setting-change": (facts) =>
+    // i18n-exempt: a wake served to the first mate, never shown to a person
+    `[fm-op] the captain pressed the app's card "${facts.title}": ${facts.outcome === "applied" ? "the setting is changed" : "nothing changed, and the card is up again with what stands now"}.${facts.reason ? ` ${facts.reason}` : ""} This is an outcome, not permission for another change.`,
   "project-setup": (facts) => renderProjectSetup(facts),
   "forge-sign-in": (facts) =>
     // i18n-exempt: a wake served to the first mate, never shown to a person

@@ -3,8 +3,9 @@ import { existsSync } from "node:fs";
 import {
   type FolderNoticed,
   type FolderRefreshRefusal,
-  folderRefreshWords,
+  folderCausePart,
 } from "@shared/folderRefresh";
+import { englishOf, type Said, said, saidLine, saidPart } from "@shared/i18n/said";
 import type { RepoView } from "@shared/repos";
 import {
   type InPlaceFacts,
@@ -22,6 +23,7 @@ import { nearestFolderAbove } from "../workspace/workspaceService";
 import type { CardService } from "./cardService";
 import type { TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
+import { fetchFailureWords, statusFailureWords } from "./inPlaceBriefs";
 import {
   FOLDER_REPAIR_TITLE,
   PULL_REPAIR_TITLE,
@@ -89,12 +91,29 @@ export class InPlaceWork {
       ...(refusal.branch ? { branch: refusal.branch } : {}),
       ...(refusal.reach ? { reach: refusal.reach } : {}),
       ...(refusal.remote ? { remote: refusal.remote } : {}),
+      ...(refusal.fetch ? { fetch: refusal.fetch } : {}),
+      ...(refusal.status ? { status: refusal.status } : {}),
       ...(merged.key ? { after: merged.key } : {}),
     };
+    const key = merged.key || merged.id;
+    const why = folderCausePart(facts.cause);
+    const fetch = facts.fetch ? fetchFailureWords(facts.fetch) : undefined;
+    const status = facts.status ? statusFailureWords(facts.status) : undefined;
+    const reach =
+      facts.reach ??
+      (facts.branch !== undefined
+        ? saidPart("recordNoteMergeFolderReachOrigin", { branch: facts.branch })
+        : saidPart("recordNoteMergeFolderReachOriginMain"));
     return this.fileRepairFor(
       repo,
       facts,
-      `Another merge, ${merged.key || merged.id}, could not bring the folder up to date either: ${folderRefreshWords(facts.cause)}. The folder must now reach ${facts.reach ?? `origin's ${facts.branch ?? "the branch work goes into"}`}.`,
+      fetch !== undefined && status !== undefined
+        ? said("recordNoteMergeFolderAnotherMergeFetchStatus", { key, why, fetch, status, reach })
+        : fetch !== undefined
+          ? said("recordNoteMergeFolderAnotherMergeFetch", { key, why, fetch, reach })
+          : status !== undefined
+            ? said("recordNoteMergeFolderAnotherMergeStatus", { key, why, status, reach })
+            : said("recordNoteMergeFolderAnotherMerge", { key, why, reach }),
     );
   }
 
@@ -113,7 +132,7 @@ export class InPlaceWork {
       repair = this.fileRepairFor(
         repo,
         { cause: "missing", noticed, ...(by?.key ? { after: by.key } : {}) },
-        `The folder ${repo.path} is now missing: bring it back instead. Find out why it is missing, and clone it again into the same path only if it was deleted; otherwise ask the captain on a card.`,
+        said("recordNoteMergeFolderNowMissing", { path: repo.path }),
       );
     } catch (caught) {
       console.warn("[crew] the folder repair could not be filed:", caught);
@@ -159,7 +178,7 @@ export class InPlaceWork {
             ...(refusal.branch ? { branch: refusal.branch } : {}),
             ...(refusal.remote ? { remote: refusal.remote } : {}),
           },
-          `At the app's start the folder was still behind where the project lives: ${folderRefreshWords(refusal.cause)}.`,
+          said("recordNoteMergeFolderBehindAtStart", { why: folderCausePart(refusal.cause) }),
         );
       } catch (caught) {
         console.warn(`[crew] reading the folder of ${repo.name} at start:`, caught);
@@ -184,13 +203,14 @@ export class InPlaceWork {
 
   /**
    * Files a project's folder repair, or updates the one standing with the
-   * newer facts and tells its crewmate `update`. A folder found missing
-   * again while its repair already knows tells nobody anything new.
+   * newer facts and tells its crewmate `update`, in English, while its record
+   * saves the fact. A folder found missing again while its repair already
+   * knows tells nobody anything new.
    */
   private fileRepairFor(
     repo: RepoView,
     facts: InPlaceFacts,
-    update: string,
+    update: Said,
   ): { record: TaskRecord; filed: boolean } | undefined {
     const standing = [...this.options.tasks.listOpen(), ...this.options.tasks.listActive()].find(
       (row) => row.repoId === repo.id && isFolderRepair(row.shape?.in_place),
@@ -209,7 +229,7 @@ export class InPlaceWork {
       );
       this.options.tasks.note(standing.id, update, { news: true });
       if (this.host.runtime(standing.id)) {
-        void this.host.steer(standing.id, update).catch(() => {});
+        void this.host.steer(standing.id, englishOf(update)).catch(() => {});
       }
       const record = this.options.tasks.get(standing.id);
       return record ? { record, filed: false } : undefined;
@@ -360,22 +380,24 @@ export class InPlaceWork {
       if (this.host.cards.snapshot().some((card) => card.taskId === record.id)) continue;
       this.closingFolders.add(record.id);
       try {
-        const line = await this.inPlaceDone(facts, repo.path);
+        const line = await this.inPlaceDone(facts, repo);
         if (!line) continue;
         const now = this.options.tasks.get(record.id);
         if (!now || TaskService.isClosed(now)) continue;
         const after = this.host.runtime(record.id)?.turn.busy;
         if (after) continue;
-        this.options.tasks.note(record.id, line, {
+        this.options.tasks.note(record.id, line.text, {
           news: true,
           feed: true,
-          data: { feedLine: true },
+          data: { feedLine: true, ...(line.said ? { said: line.said } : {}) },
         });
         await this.host.settling.closing.closeTask(record.id, {
           status: "done",
           reason: "finished",
           actor: "host",
-          text: isPullRepair(facts) ? "the pull request is closed" : "the folder is up to date",
+          said: isPullRepair(facts)
+            ? said("recordClosedMergePullRequestClosed")
+            : said("recordClosedMergeFolderUpToDate"),
           feed: false,
         });
       } finally {
@@ -391,34 +413,67 @@ export class InPlaceWork {
    */
   private async inPlaceDone(
     facts: InPlaceFacts | InPlacePull,
-    folder: string,
-  ): Promise<string | undefined> {
+    repo: Pick<RepoView, "path" | "origin">,
+  ): Promise<{ text: string; said?: Said } | undefined> {
     if (isPullRepair(facts)) {
       const pull = await this.options
         .readPull?.(facts.after_id, facts.pull.number)
         .catch(() => undefined);
       if (pull?.state !== "closed") return undefined;
-      return `The pull request ${facts.pull.label} is ${pull.merged ? "merged" : "closed"} where the project lives.`;
+      const label = facts.pull.label;
+      return saidLine(
+        pull.merged
+          ? said("recordNoteMergePullRepairMerged", { label })
+          : said("recordNoteMergePullRepairClosed", { label }),
+      );
     }
+    const folder = repo.path;
     // A repair that never read the branch work goes into - the folder was missing,
     // or named none - reads it from the folder as it stands now (INF-572).
-    const branch =
+    let branch =
       facts.branch ??
       (typeof this.options.workspace.folderDefaultBranch === "function"
         ? await this.options.workspace.folderDefaultBranch(folder).catch(() => "")
         : "");
-    if (!branch) return undefined;
-    const current = await this.options.workspace
-      .folderCurrent(folder, branch, facts.reach)
-      .catch(() => false);
-    if (!current) return undefined;
-    if (facts.cause === "missing") {
-      return `The project's folder is back: clean, on ${branch} and level with origin's ${branch}.`;
+    // A project with no address has no origin to name that branch: its work
+    // merges into the branch its folder has checked out, where a merged close
+    // reads its commit, so a repair standing for such a project closes once
+    // that branch holds the merged version (#1854, #1978).
+    if (!branch && !repo.origin && typeof this.options.workspace.folderCheckedOut === "function") {
+      branch = await this.options.workspace.folderCheckedOut(folder).catch(() => "");
     }
-    return folderUpToDateLine(branch, facts.reach);
+    if (!branch) return undefined;
+    // Such a project has no remote branch to be level with either: with no
+    // merged version known, its folder is done once it is clean on its
+    // branch, as a missing folder that came back is, and its line names no
+    // origin (#1854, #1978).
+    const local = !repo.origin && !facts.reach;
+    const current = await (local
+      ? this.options.workspace.folderClean(folder, branch)
+      : this.options.workspace.folderCurrent(folder, branch, facts.reach)
+    ).catch(() => false);
+    if (!current) return undefined;
+    if (local) {
+      return saidLine(
+        said(facts.cause === "missing" ? "feedProjectFolderBack" : "feedProjectFolderUpToDate", {
+          branch,
+        }),
+      );
+    }
+    if (facts.cause === "missing" && repo.origin) {
+      return saidLine(said("recordNoteMergeFolderBackLevel", { branch }));
+    }
+    return saidLine(folderUpToDateSaid(branch, facts.reach));
   }
 }
 
 export function folderUpToDateLine(branch: string, reach: string | undefined | null): string {
-  return `The project's folder is up to date: clean, on ${branch} and at or past ${reach ? reach.slice(0, 7) : `origin's ${branch}`}.`;
+  return englishOf(folderUpToDateSaid(branch, reach));
+}
+
+/** `folderUpToDateLine` as the fact an in-place task's record saves, worded in the reader's language. */
+export function folderUpToDateSaid(branch: string, reach: string | undefined | null): Said {
+  return reach
+    ? said("recordNoteMergeFolderUpToDateAt", { branch, commit: reach.slice(0, 7) })
+    : said("recordNoteMergeFolderUpToDateOrigin", { branch });
 }

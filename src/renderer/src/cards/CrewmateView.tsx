@@ -16,6 +16,7 @@ import { taskFactsOf } from "@shared/taskFacts";
 import type { TaskDetail } from "@shared/tasks";
 import type React from "react";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { bringForwardHeld } from "../app/bringForwardHeld";
 import { ComposerNoticeView } from "../app/ComposerNotice";
 import { picturesRefusal, takesAnyFiles, takesPictureSets } from "../app/composer";
 import { useDictationField } from "../app/dictationField";
@@ -36,14 +37,16 @@ import {
   PendingFileChips,
   useFileDrop,
 } from "../design/core/FileControls";
+import { standsAtEnd } from "../design/core/windowedRows";
 import { AttachedFileChip, DictationMark, PastedTextChip } from "../design/voice/VoiceInput";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
 import "./crewmate.css";
 import { AnnotationPopover, NO_NOTES, QueuedNotes } from "./AnnotationControls";
 import { collapseIcon, openIcon } from "./CardThread";
 import { CrewmateLines, forgetCrewReads } from "./CrewmateLines";
-import { type CrewState, crewStateOf, liveWords, runningCalls } from "./crewmateState";
+import { type CrewState, crewStateOf, liveHidden, liveWords, runningCalls } from "./crewmateState";
 import { forgetMarked, markedPictureCount, markedPictures, pageQueue } from "./markedPictures";
+import { privateSitesNow } from "./privateSitesView";
 import { RecordPaneChrome } from "./RecordPaneChrome";
 import { ReplyPictureChips } from "./ReplyPictureChips";
 import { recordPillToneOf } from "./recordFooter";
@@ -82,8 +85,9 @@ const SURFACE: React.CSSProperties = {
 };
 
 /**
- * How close to its end the transcript must be read for it to keep following
- * new lines; a card's thread follows with the same slack.
+ * How far short of its end a scroll that did not move up may leave a reader
+ * who stood at the transcript's end and still follow new lines; a card's
+ * thread reads its foot within the same slack.
  */
 export const FOLLOW_SLACK_PX = 24;
 /** The prompt grows to this many lines, then scrolls inside. */
@@ -93,28 +97,31 @@ const NO_PASTES: PastedText[] = [];
 const NO_FILES: AttachedFile[] = [];
 const NO_IMAGES: ImageAttachment[] = [];
 
-/** One task's read, kept current by the app's read executor; null until it answers. */
+/**
+ * One task's read, kept current by the app's read executor: null until it
+ * answers, and how many times it failed since it last did.
+ */
 function useTaskRead<T>(
   name: "tasks.detail" | "tasks.crewmate" | "tasks.crewmate.live",
   taskId: string,
-): { value: T | null; failed: boolean } {
-  const [read, setRead] = useState<{ taskId: string; value: T | null; failed: boolean }>({
+): { value: T | null; failures: number } {
+  const [read, setRead] = useState<{ taskId: string; value: T | null; failures: number }>({
     taskId,
     value: null,
-    failed: false,
+    failures: 0,
   });
   useEffect(() => {
-    setRead({ taskId, value: null, failed: false });
+    setRead({ taskId, value: null, failures: 0 });
     return appReadExecutor().subscribe(
       name,
       { id: taskId },
       {
-        onValue: (value) => setRead({ taskId, value: value as T, failed: false }),
-        onError: () => setRead((now) => ({ ...now, failed: true })),
+        onValue: (value) => setRead({ taskId, value: value as T, failures: 0 }),
+        onError: () => setRead((now) => ({ ...now, failures: now.failures + 1 })),
       },
     );
   }, [name, taskId]);
-  return read.taskId === taskId ? read : { value: null, failed: false };
+  return read.taskId === taskId ? read : { value: null, failures: 0 };
 }
 
 /**
@@ -266,6 +273,7 @@ const Composer = memo(function Composer({
     useShellStore.setState((s) => ({ replyErrors: { ...s.replyErrors, [pageNotes]: why } }));
   const [focus, setFocus] = useState(false);
   const field = useRef<HTMLTextAreaElement | null>(null);
+  const boxRef = useRef<HTMLDivElement | null>(null);
   const text = draft.trim();
   const notes = useShellStore((s) => s.replyNotes[pageNotes] ?? NO_NOTES);
   const writing = useShellStore((s) =>
@@ -430,6 +438,7 @@ const Composer = memo(function Composer({
       )}
       {/* The whole box takes a drop: the pictures and files waiting in it, and its line. */}
       <div
+        ref={boxRef}
         className="fm-crew-box"
         data-file-drop={drop.over ? "over" : undefined}
         {...drop.handlers}
@@ -440,6 +449,8 @@ const Composer = memo(function Composer({
               <PastedTextChip
                 key={paste.id}
                 paste={paste}
+                field={field}
+                sending={sending}
                 // A file leaving with the line stays until it has left.
                 onRemove={() => {
                   if (!sending) useShellStore.getState().removeReplyPaste(pageNotes, paste.id);
@@ -460,6 +471,8 @@ const Composer = memo(function Composer({
               images={images}
               sending={sending}
               onRemove={(id) => useShellStore.getState().removeReplyImage(pageNotes, id)}
+              box={boxRef}
+              field={field}
             />
             {files && <PendingFileChips intake={files} />}
           </div>
@@ -590,8 +603,8 @@ export function CrewmateView({
   onDrawn?: () => void;
   dock?: BrowserDock;
 }) {
-  const { value: detail, failed: unreadable } = useTaskRead<TaskDetail>("tasks.detail", taskId);
-  const { value: transcript, failed: transcriptFailed } = useTaskRead<CrewTranscript>(
+  const { value: detail, failures } = useTaskRead<TaskDetail>("tasks.detail", taskId);
+  const { value: transcript, failures: transcriptFailures } = useTaskRead<CrewTranscript>(
     "tasks.crewmate",
     taskId,
   );
@@ -627,15 +640,15 @@ export function CrewmateView({
     if (!working) setStopping(false);
   }, [working]);
 
-  // The transcript follows its end while the captain reads at the end.
+  // The transcript follows its end while the captain reads at the end; their
+  // own scroll up, however short, leaves it (docs/renderer.md, "Long lists").
   const log = useRef<HTMLDivElement | null>(null);
   const footRoom = useFootRoom(surface, log);
   const atEnd = useRef(true);
   const readsAtEnd = useCallback(() => atEnd.current, []);
-  const onScroll = useCallback(() => {
+  const readEnd = useCallback((movedUp: boolean) => {
     const node = log.current;
-    if (!node) return;
-    atEnd.current = node.scrollHeight - node.scrollTop - node.clientHeight <= FOLLOW_SLACK_PX;
+    if (node) atEnd.current = standsAtEnd(node, movedUp, atEnd.current, FOLLOW_SLACK_PX);
   }, []);
   // biome-ignore lint/correctness/useExhaustiveDependencies: new lines and new words are the triggers.
   useLayoutEffect(() => {
@@ -663,12 +676,19 @@ export function CrewmateView({
       })
       .catch(() => setStopping(false));
   }, [taskId]);
-  const showCard = useCallback((cardId: string, open: boolean) => {
-    if (open) useShellStore.getState().focusCard(cardId);
-    else void window.infinitary.cards.showPast(cardId).catch(() => {});
-  }, []);
+  const awayCardId = detail?.awayCardId;
+  const showCard = useCallback(
+    (cardId: string, open: boolean) => {
+      // A card away for its critique or advice is open but off the stack: it comes forward now.
+      if (open && cardId === awayCardId) void bringForwardHeld(cardId);
+      else if (open) useShellStore.getState().focusCard(cardId);
+      else void window.infinitary.cards.showPast(cardId).catch(() => {});
+    },
+    [awayCardId],
+  );
   const openChange = useCallback((url: string) => {
-    if (isSafeCardHref(url)) void window.infinitary.app.openExternal(url).catch(() => {});
+    if (isSafeCardHref(url, privateSitesNow()))
+      void window.infinitary.app.openExternal(url).catch(() => {});
   }, []);
   const toggle = useCallback(
     (id: string) =>
@@ -711,7 +731,6 @@ export function CrewmateView({
       // biome-ignore lint/a11y/noNoninteractiveTabindex: the transcript scrolls by keys.
       tabIndex={0}
       data-crew-log=""
-      onScroll={onScroll}
     >
       {detail && transcript && lines.length > 0 ? (
         <CrewmateLines
@@ -721,7 +740,7 @@ export function CrewmateView({
           lines={lines}
           earlier={transcript.earlier}
           running={running}
-          live={words}
+          live={{ text: words, hidden: liveHidden(live) }}
           opened={opened}
           onStage={onStage}
           onToggle={toggle}
@@ -729,11 +748,12 @@ export function CrewmateView({
           onOpenChange={openChange}
           log={log}
           atEnd={readsAtEnd}
+          onScroll={readEnd}
         />
       ) : (
-        (transcript || transcriptFailed) && (
+        (transcript || transcriptFailures > 0) && (
           <div className="fm-crew-empty" data-crew-empty="">
-            {transcriptFailed ? WORDS.unreadable : WORDS.empty}
+            {transcriptFailures > 0 ? WORDS.unreadable : WORDS.empty}
           </div>
         )
       )}
@@ -795,7 +815,8 @@ export function CrewmateView({
       <RecordPaneChrome
         reading={facts?.status ?? null}
         pillTone={detail ? recordPillToneOf(detail) : "neutral"}
-        taskKey={detail ? detail.key : unreadable ? m.cardRecordUnreadable() : null}
+        failures={failures}
+        taskKey={detail?.key ?? null}
         title={facts?.title ?? ""}
         tabs={
           detail && (

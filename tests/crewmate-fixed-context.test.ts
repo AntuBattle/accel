@@ -12,6 +12,12 @@ import {
   FORGE_AXI_COMMAND,
   TASK_AXI_COMMAND,
 } from "../src/core/axi/appToolRegistry";
+import {
+  commandOnlyNote,
+  commandOnlyTools,
+  ruleSentence,
+  servedAsTools,
+} from "../src/core/axi/appToolSwitch";
 import { runTaskAxiCli } from "../src/core/axi/cli";
 import { claudeToolServer } from "../src/core/claude/claudeTaskTools";
 import { renderRigorSection } from "../src/core/orchestrator/intentBrief";
@@ -25,9 +31,12 @@ import {
   type CrewmateComputers,
   type CrewmateLanguage,
   type CrewmateProcedureFacts,
+  crewmateComputersNote,
+  crewmateTimeZoneNote,
 } from "../src/core/pi/piResources";
 import { piToolsOf } from "../src/core/pi/toolSpec";
 import { CLAUDE_TOOL_DESCRIPTION_CAP } from "../src/core/prompts/cardContract";
+import { crewmateFoldersNote } from "../src/core/prompts/crewGuides";
 import {
   type SelfSourceFacts,
   sourceContext,
@@ -36,6 +45,7 @@ import {
 import { bindTools } from "../src/core/session/tools";
 import {
   appToolCommandLines,
+  CREWMATE_COMMANDS,
   NON_BRIDGED_CREWMATE_TOOLS,
   renderCommandHelp,
   servedCommandHelp,
@@ -43,17 +53,18 @@ import {
 import { crewmateToolDelegate } from "./helpers/crewmateToolDelegate";
 import {
   CREWMATE_BUDGET,
+  CREWMATE_WINDOW_BUDGET,
   fixedTokens as countFixed,
   overLine,
   roomAtHardLine,
+  windowTokens,
 } from "./helpers/promptBudget";
 import { intentsWithoutSentence, type ProtectedIntent } from "./helpers/protectedSentences";
 
 /**
  * The fixed part of every crewmate request: the served prompt (including the
  * per-task notes built with realistic facts, INF-9559 piece F) and the tool
- * list, counted the way the first mate's gauge counts (`fixedTokens` in
- * tests/firstmate-fixed-context.test.ts, characters / 4). Nothing measured
+ * list, counted in real tokens (`fixedTokens` in tests/helpers/promptBudget.ts). Nothing measured
  * this side (INF-411 P3, INF-416 piece J). The client's own coding tools are
  * not the app's text.
  *
@@ -76,12 +87,20 @@ const KINDS: (CrewmateProcedureFacts | undefined)[] = [
   { delivery: "none", rigor: "none" },
 ];
 
-const tools = piToolsOf(bindTools(CREWMATE_TOOLS, crewmateToolDelegate()));
+// A session on tools holds its command-only tools in its shell, told by a note, never as typed
+// tools (`crewSession.ts`), so a reading counts the note and not their schemas (INF-17052).
+const boundTools = bindTools(CREWMATE_TOOLS, crewmateToolDelegate());
+const tools = piToolsOf(servedAsTools(boundTools));
+const shellNote = commandOnlyNote(commandOnlyTools(boundTools));
 const readerTools = piToolsOf(bindTools(NON_BRIDGED_CREWMATE_TOOLS, crewmateToolDelegate()));
 const commandHelp = servedCommandHelp();
 
+function servedPrompt(systemPrompt: string): string {
+  return shellNote ? `${systemPrompt}\n\n${shellNote}` : systemPrompt;
+}
+
 function fixedTokens(systemPrompt: string): number {
-  return countFixed({ systemPrompt, tools, commandHelp });
+  return countFixed({ systemPrompt: servedPrompt(systemPrompt), tools, commandHelp });
 }
 
 function label(
@@ -92,12 +111,12 @@ function label(
 }
 
 /** Realistic per-task facts for the crewmate notes counted in every reading (INF-9559 piece F). */
-const TASK_EVIDENCE_DIR =
-  "/Users/person/Library/Application Support/infinitary/work/tasks/12345678/evidence";
-const TASK_TEMP_DIR =
-  "/Users/person/Library/Application Support/infinitary/work/tasks/12345678/temp";
-const TASK_CARD_BODIES_DIR =
-  "/Users/person/Library/Application Support/infinitary/work/tasks/12345678/card-bodies";
+const TASK_DIR = "/Users/person/Library/Application Support/infinitary/work/tasks/12345678";
+const TASK_FOLDERS = {
+  evidenceDir: `${TASK_DIR}/evidence`,
+  tempDir: `${TASK_DIR}/temp`,
+  cardBodiesDir: `${TASK_DIR}/card-bodies`,
+};
 const TASK_TIME_ZONE = "America/Los_Angeles (UTC-08:00)";
 const TASK_LANGUAGE: CrewmateLanguage = { name: "English (en)" };
 const TASK_COMPUTERS: CrewmateComputers = {
@@ -115,18 +134,16 @@ const TASK_SOURCE: SelfSourceFacts = {
   availability: "available",
 };
 
+/** Its prompt, then what its first turn carries beside the brief: its folders, the computers paragraph and the time zone. */
 function promptFor(
   runtime: CrewmateBackend | undefined,
   kind: CrewmateProcedureFacts | undefined,
 ): string {
   return `${buildCrewmateSystemPrompt(
     runtime,
-    TASK_EVIDENCE_DIR,
-    TASK_CARD_BODIES_DIR,
-    TASK_TIME_ZONE,
+    true,
     true,
     kind,
-    TASK_TEMP_DIR,
     TASK_COMPUTERS,
     true,
     true,
@@ -134,7 +151,15 @@ function promptFor(
     "use",
     true,
     TASK_LANGUAGE,
-  )}\n${sourceContext(TASK_SOURCE, sourceIdentity(TASK_SOURCE))}`;
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    // It opens its guides, as every session but the few `crewGuides.test.ts` names does.
+    true,
+  )}\n${sourceContext(TASK_SOURCE, sourceIdentity(TASK_SOURCE))}\n\n${crewmateFoldersNote(TASK_FOLDERS)}\n\n${crewmateComputersNote(TASK_COMPUTERS)}\n\n${crewmateTimeZoneNote(TASK_TIME_ZONE)}`;
 }
 
 type Schema = { description?: string; properties?: Record<string, Schema> };
@@ -265,6 +290,49 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
     home: "prompt",
     says: "derive the pin from its source instead of typing it.",
   },
+  // INF-16327's trim, the captain's choice to keep the card rules rewrite inside the budget.
+  {
+    rule: "a note is never an unasked FYI",
+    home: "prompt",
+    says: "2. the captain cannot move forward without seeing that fact.",
+  },
+  {
+    rule: "an option that gets nothing the recommended one does not is left out",
+    home: "prompt",
+    says: "it gets something the others do not and gives something up",
+  },
+  // INF-17052's trim of fields a neighbouring served text already says.
+  {
+    rule: "a decision its captain's words settled loses its choices, and their message is its answer",
+    home: "prompt",
+    says: "its choices go and their message is its answer",
+  },
+  {
+    rule: "a stop names what says to pause or ask",
+    home: { command: TASK_AXI_COMMAND, verb: "report", flag: "--stop" },
+    says: "When the project's instructions, a check that asks for a person or the captain's words say to pause or ask",
+  },
+  {
+    rule: "a conflict repair's evidence compares the approved behavior",
+    home: { command: CHANGE_AXI_COMMAND, verb: "check", flag: "--conflict-repair" },
+    says: "Few lines or only conflicted files is not proof: compare behavior.",
+  },
+  {
+    rule: "captain guidance's evidence says why its impact is none or changed-work",
+    home: { command: CHANGE_AXI_COMMAND, verb: "check", flag: "--captain-guidance" },
+    says: "changed-work ends approval: do the work and show a new merge card. evidence says why.",
+  },
+  {
+    rule: "a filed test failure carries the failing test's path",
+    home: { command: TASK_AXI_COMMAND, verb: "followup" },
+    says: "For a test failure, pass test_failure true and test_path",
+  },
+  // The trim after prompt-budget run 51885403788: github_write points at the read's paths.
+  {
+    rule: "a write to your own project takes the read's path for each host",
+    home: { command: FORGE_AXI_COMMAND, verb: "read" },
+    says: "GitLab API after /api/v4: /projects/{id}/..., with id the number or URL-encoded path (group%2Fname). Bitbucket API after /2.0: /repositories/{workspace}/{repo_slug}/..., with page size pagelen. Bitbucket Data Center: the path after the server's address, /rest/api/latest/projects/{KEY}/repos/{slug}/...",
+  },
 ];
 
 async function textOf(
@@ -290,6 +358,14 @@ async function textOf(
  * served words it names, waits for the captain's approval.
  */
 const PROTECTED: { intent: ProtectedIntent; rule: string; home: Home; says: string }[] = [
+  // INF-14952 part C: "moving a task should not break continuity of anything. it should be
+  // almost not perceivable by the user".
+  {
+    intent: "what reaches the captain",
+    rule: "a move to another computer never reaches the captain from a crewmate",
+    home: "prompt",
+    says: "A move of this task to another computer is the app's own step: never mention it on a card, in a thread, or in a report's text or summary, which the captain reads as your outcome, and never ask anyone to clear or cancel it.",
+  },
   {
     intent: "consent",
     rule: "a check uses a named sign-in only through what holds it",
@@ -337,6 +413,19 @@ const PROTECTED: { intent: ProtectedIntent; rule: string; home: Home; says: stri
     rule: "the captain is left only what the fleet cannot do",
     home: "prompt",
     says: "Whatever reaches the captain - a question, option or step - leaves them only what the fleet cannot do: choose what they want, give consent the app holds for their click, sign in, enter a password, approval or signing material, or reach a device the fleet cannot.",
+  },
+  // INF-17631: "the user should only need to grant permissions, never doing manual mechanical steps themselves."
+  {
+    intent: "what reaches the captain",
+    rule: "a mechanical step is never handed to the captain, whose part is the permission",
+    home: "prompt",
+    says: "Never hand them a mechanical step, such as copying, pasting or retyping a value, walking through settings, or sending words already settled: their part is the permission.",
+  },
+  {
+    intent: "what reaches the captain",
+    rule: "a missing way is named as a gap and costs the captain only the smallest step",
+    home: "prompt",
+    says: "Where the app gives you no way to do it on their yes, name that gap in your report and ask only for the smallest step.",
   },
   {
     intent: "merges",
@@ -441,26 +530,46 @@ describe("the crewmate's fixed context (INF-416 piece J)", () => {
 
   it("counts the bridged command lines and stays under budget in command mode (INF-9584 part 4)", () => {
     const lines = appToolCommandLines();
-    expect(lines).toHaveLength(APP_TOOL_COMMANDS.length);
+    expect(lines).toHaveLength(CREWMATE_COMMANDS.length);
     const block = lines.join("\n");
-    for (const def of APP_TOOL_COMMANDS) {
+    for (const def of CREWMATE_COMMANDS) {
       expect(block).toContain(def.command);
     }
     const lineTokens = Math.ceil(block.length / 4);
     expect(lineTokens).toBeGreaterThan(0);
     // A verb marked described-whole carries its tool's description under its template, which
     // INF-13348's approved plan adds to the prompt (progress, 504 characters); the templates and
-    // command lines keep their own 600.
-    const described = APP_TOOL_COMMANDS.flatMap((def) =>
-      (def.verbs as readonly AppToolVerbDef[]).filter((verb) => verb.describedWhole),
-    ).map((verb) => CREWMATE_TOOLS.find((tool) => tool.name === verb.tool)?.description ?? "");
-    const describedTokens = Math.ceil(described.join("\n    ").length / 4);
-    expect(lineTokens).toBeLessThan(600 + describedTokens);
+    // command lines keep their own 720. INF-13677's approved plan, part
+    // `commands-words-less-output`, makes each placeholder its field's short rule, about 110
+    // tokens across all templates, and the captain raised the cap from 600 to keep it, since its
+    // screening round measured lower output and cost with the longer templates. INF-9709's
+    // approved plan, part `command-templates`, shows the flags sessions looked up after a help read
+    // and puts emit's two action rules under its template; the rules are the tool's own text,
+    // counted with the described descriptions, and the captain raised the templates' cap from 720
+    // to 900, since its screening round measured help reads per trial falling from 0.33 to 0.19 on
+    // Claude and from 0.52 to 0.40 on Codex with no case passing less often. INF-16650's approved
+    // plan, part `agent-sql`, adds the sql verb's line (12 tokens) beside the conversation verb,
+    // which left 2 tokens under 900, and the captain raised the cap to 920 to keep both whole.
+    // INF-17646's approved plan, part `followup-priority`, puts followup's test for high under its
+    // template, and the tool's sentence to search for an existing task first, since the prompt no
+    // longer says to report under its key: rules three and four, the tool's own text too.
+    const verbs = CREWMATE_COMMANDS.flatMap((def) => def.verbs as readonly AppToolVerbDef[]);
+    const toolOf = (verb: AppToolVerbDef) => CREWMATE_TOOLS.find((tool) => tool.name === verb.tool);
+    const described = verbs
+      .filter((verb) => verb.describedWhole)
+      .map((verb) => toolOf(verb)?.description ?? "");
+    const rules = verbs.flatMap((verb) => {
+      const tool = toolOf(verb);
+      return tool ? (verb.rulesUnder ?? []).flatMap((rule) => ruleSentence(tool, rule) ?? []) : [];
+    });
+    const describedTokens = Math.ceil([...described, ...rules].join("\n    ").length / 4);
+    expect(rules).toHaveLength(4);
+    expect(lineTokens).toBeLessThan(920 + describedTokens);
 
     const rows = RUNTIMES.flatMap((runtime) =>
       KINDS.map((kind) => {
         const systemPrompt = `${promptFor(runtime, kind)}\n${block}`;
-        const tokens = Math.ceil((systemPrompt.length + JSON.stringify(readerTools).length) / 4);
+        const tokens = countFixed({ systemPrompt, tools: readerTools });
         return { label: label(runtime, kind), tokens };
       }),
     );
@@ -505,9 +614,9 @@ describe("the crewmate's fixed context (INF-416 piece J)", () => {
   it("includes every per-task note in the counted prompt (INF-9559 piece F)", () => {
     const prompt = promptFor("claude", { delivery: "direct-pr", rigor: "standard" });
     for (const note of [
-      `Your evidence folder is ${TASK_EVIDENCE_DIR}`,
-      `Your temporary folder is ${TASK_TEMP_DIR}`,
-      `Your card body folder is ${TASK_CARD_BODIES_DIR}`,
+      `Your evidence folder is ${TASK_FOLDERS.evidenceDir}`,
+      `Your temporary folder is ${TASK_FOLDERS.tempDir}`,
+      `Your card body folder is ${TASK_FOLDERS.cardBodiesDir}`,
       `The captain's local time zone is ${TASK_TIME_ZONE}.`,
       `The captain's language is ${TASK_LANGUAGE.name}.`,
       "The captain's computers:",
@@ -630,7 +739,7 @@ describe("the crewmate's fixed context (INF-416 piece J)", () => {
         const fits = (tokens: number) =>
           localInputFits(
             {
-              systemPrompt,
+              systemPrompt: servedPrompt(systemPrompt),
               tools,
               messages: [{ role: "user", content: "x".repeat(tokens * 4), timestamp: 0 }],
             },
@@ -639,8 +748,11 @@ describe("the crewmate's fixed context (INF-416 piece J)", () => {
         // INF-2930: a prompt up to the hard line still leaves the
         // conversation the room that line leaves, less than the promised one
         // while an overrun waits for its trim.
-        expect(fits(roomAtHardLine(CREWMATE_BUDGET)), label(runtime, kind)).toBe(true);
-        const room = OLLAMA_MIN_CONTEXT - LOCAL_CONTEXT_RESERVE - fixedTokens(systemPrompt);
+        expect(fits(roomAtHardLine(CREWMATE_WINDOW_BUDGET)), label(runtime, kind)).toBe(true);
+        const room =
+          OLLAMA_MIN_CONTEXT -
+          LOCAL_CONTEXT_RESERVE -
+          windowTokens({ systemPrompt: servedPrompt(systemPrompt), tools });
         expect(fits(room), label(runtime, kind)).toBe(true);
         expect(fits(room + 1), label(runtime, kind)).toBe(false);
       }

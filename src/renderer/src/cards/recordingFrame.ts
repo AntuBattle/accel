@@ -1,3 +1,5 @@
+import { windowFrameText } from "@shared/browserFrames";
+
 /**
  * The frame of a card's recording at a moment (docs/card-threads.md, "Noting a moment"): the
  * window plays the recording in a player of its own, seeks to the moment, and draws the frame at
@@ -55,6 +57,6 @@ export function recordingFrame(src: string, atMs: number): Promise<RecordingFram
       },
       { once: true },
     );
-    video.src = src;
+    video.src = windowFrameText(src);
   });
 }

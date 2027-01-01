@@ -1,6 +1,7 @@
 import { realpathSync } from "node:fs";
 import { cp, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
+import * as m from "@shared/i18n/messages.generated";
 import { secretName } from "@shared/secretNames";
 import {
   decisionWords,
@@ -14,6 +15,7 @@ import {
 } from "@shared/secrets";
 import { describe, expect, it, vi } from "vitest";
 import { deferred } from "../../../tests/helpers/deferred";
+import { saveEarlierAllow } from "../../../tests/helpers/earlierDecision";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
   fixture,
@@ -22,6 +24,8 @@ import {
   TASK_TITLES,
   TOKEN,
 } from "../../../tests/helpers/settingsHome";
+import { asAView } from "../askedFromAView";
+import { PAIRED_SECRET_COPY } from "./fromAWindow";
 import { SHORT_READ_USES } from "./readAccess";
 import type { RecoveryFiles } from "./recoveryArchive";
 import { SECRET_REQUEST_LIFETIME_MS } from "./requests";
@@ -38,6 +42,42 @@ const SH = basename(realpathSync("/bin/sh"));
 // kept until the captain deletes it.
 // Native custody/authentication are explicit stand-ins; this proves controller
 // behavior, never a platform store or a person's live system confirmation.
+
+/**
+ * A Settings controller whose recovery backup is kept in memory and restored
+ * from there, and a calendar use by a task, approved once.
+ */
+function withBackups() {
+  const f = fixture();
+  let backup: RecoveryFiles | undefined;
+  const settings = f.make(true, {
+    chooseSave: async () => async (files) => {
+      backup = { archive: Buffer.from(files.archive), key: Buffer.from(files.key) };
+      return "saved";
+    },
+    chooseRestore: async () => {
+      if (!backup) throw new Error("No fixture backup.");
+      return { archive: Buffer.from(backup.archive), key: Buffer.from(backup.key) };
+    },
+  });
+  const use = async (id: string, task: string) => {
+    const asked = await settings.broker(
+      { id, reason: "Read my next planning meeting", broker: "calendar", input: {} },
+      task,
+    );
+    await f.click(SECRETS_WORDS.once, f.cards.at(-1), settings);
+    await settings.takeBrokerResult(asked.request);
+    return asked.request;
+  };
+  /** Use history as the controller lists it: request, when asked, and whether recovered. */
+  const listed = async () =>
+    (await settings.view()).history.map(({ request, requestedAt, recoveredFrom }) => [
+      request,
+      requestedAt,
+      !!recoveredFrom,
+    ]);
+  return { f, settings, use, listed };
+}
 
 describe("trusted Secrets settings", () => {
   it("a delayed refresh cannot bring deleted history back into the current view", async () => {
@@ -165,6 +205,49 @@ describe("trusted Secrets settings", () => {
     expect((await settings.view()).entries).toHaveLength(1);
   });
 
+  // docs/secrets.md, "Asking in place": each window has its own open question,
+  // and a pass from before a restore does nothing.
+  it("a restore drops the question a window on another computer had open", async () => {
+    const { f, settings } = withBackups();
+    const fromAir = <T>(work: () => T): T => asAView(work, { view: "paired-macbook-air" });
+    await settings.put(INPUT);
+    await settings.action({ kind: "backup-recovery" });
+    const open = (await fromAir(() => settings.action({ kind: "forget", ref: INPUT.ref })))
+      .question;
+    expect(open?.confirm.label).toBe(SECRET_QUESTION_WORDS.forget);
+    await settings.action({ kind: "restore-recovery" });
+    expect((await fromAir(() => settings.view())).question).toBeNull();
+    const late = await fromAir(() => f.answer(SECRET_QUESTION_WORDS.forget, open, settings));
+    // A pass left live would run on the replaced home and say the secret was not forgotten.
+    expect(late.message).toBeNull();
+    expect(late.entries.map((entry) => entry.ref)).toEqual([INPUT.ref]);
+  });
+
+  // docs/secrets.md, "Asking to keep a secret": a waiting ask comes back with
+  // new passes, and a restore changes only what its card says of a replaced secret.
+  it("a waiting ask to keep a secret stays up through a restore, drawn again with a new pass", async () => {
+    const { f, settings } = withBackups();
+    await settings.put(INPUT);
+    await settings.action({ kind: "backup-recovery" });
+    await settings.askToKeep("task-a", {
+      id: "checkout",
+      reason: "Charge the test card in the checkout tests",
+      secrets: [{ name: "Stripe test key", place: "Test" }],
+    });
+    const asked = f.cards.at(-1);
+    if (!asked) throw new Error("The ask raised no card.");
+    await settings.action({ kind: "restore-recovery" });
+    await vi.waitFor(() => expect(f.cards.at(-1)).not.toBe(asked));
+    const again = f.cards.at(-1);
+    expect(again?.id).toBe(asked.id);
+    expect(f.withdrawn).not.toContain(asked.id);
+    expect(again?.actions.map((action) => action.label)).toEqual(
+      asked.actions.map((action) => action.label),
+    );
+    const passes = new Set(asked.actions.map((action) => action.id));
+    expect(again?.actions.some((action) => passes.has(action.id))).toBe(false);
+  });
+
   it("cancelled file selection changes neither entries nor native authority", async () => {
     const f = fixture();
     const settings = f.make(true, {
@@ -180,6 +263,25 @@ describe("trusted Secrets settings", () => {
     expect(cancelled.message).toBe(SECRETS_RECOVERY_WORDS.cancelled);
     expect(cancelled.entries).toEqual(original.entries);
     expect(cancelled.home).toBe(original.home);
+  });
+
+  // Outside issue #2132: beside a command the pickers are the window's, so with no window,
+  // or one from before it could show them, Settings says so rather than "No recovery files selected".
+  it("says to open the window when no picker could open, and changes nothing", async () => {
+    const f = fixture();
+    const settings = f.make(true, {
+      chooseSave: async () => "no-window",
+      chooseRestore: async () => "old-window",
+    });
+    await settings.put(INPUT);
+    const original = await settings.view();
+    expect((await settings.action({ kind: "backup-recovery" })).message).toBe(
+      m.secretsRecoveryNoWindow(),
+    );
+    const restore = await settings.action({ kind: "restore-recovery" });
+    expect(restore.message).toBe(m.secretsRecoveryOldWindow());
+    expect(restore.entries).toEqual(original.entries);
+    expect(restore.home).toBe(original.home);
   });
 
   it("Start over turns a removed data folder's leftover custody into an empty list the captain can add to", async () => {
@@ -612,6 +714,44 @@ describe("trusted Secrets settings", () => {
     ).toBe("waiting");
   });
 
+  // docs/secrets.md, "Asking in place": one question is open at a time in each
+  // window, and starting another drops it and its passes. Here the first
+  // question goes up while the second action still reads the list.
+  it("a question another one replaced answers nothing, even when both actions were on their way at once", async () => {
+    const f = fixture();
+    await f.settings.put(INPUT);
+    await f.settings.put({ ...INPUT, ref: "deploy", label: "Deploy key" });
+    const owner = await f.owner();
+    const read = owner.metadata.bind(owner);
+    const listed = deferred<void>();
+    const reading = vi.spyOn(owner, "metadata").mockImplementationOnce(async () => {
+      await listed.promise;
+      return read();
+    });
+    const slower = f.settings.action({ kind: "forget", ref: "deploy" });
+    await vi.waitFor(() => expect(reading).toHaveBeenCalledOnce());
+    const replaced = (await f.settings.action({ kind: "forget", ref: INPUT.ref })).question;
+    expect(replaced?.about).toEqual({ kind: "forget", ref: INPUT.ref });
+    listed.resolve();
+    const open = (await slower).question;
+    expect(open?.about).toEqual({ kind: "forget", ref: "deploy" });
+    const after = await f.answer(SECRET_QUESTION_WORDS.forget, replaced);
+    expect(after.entries.map((entry) => entry.ref).sort()).toEqual([INPUT.ref, "deploy"]);
+    expect(after.question).toEqual(open);
+  });
+
+  // docs/secrets.md, "Asking in place": the controller spends the pass once and
+  // runs that answer; one that breaks off must not read as done.
+  it("an answer that breaks off says its storage could not be opened and leaves the secret", async () => {
+    const f = fixture();
+    await f.settings.put(INPUT);
+    vi.spyOn(await f.owner(), "forgetSecret").mockRejectedValueOnce(new Error("Broke off."));
+    await f.settings.action({ kind: "forget", ref: INPUT.ref });
+    const after = await f.answer(SECRET_QUESTION_WORDS.forget);
+    expect(after.message).toBe(SECRETS_WORDS.unavailable);
+    expect(after.entries.map((entry) => entry.ref)).toEqual([INPUT.ref]);
+  });
+
   it("a Forget offer cannot delete a different entry that reused its displayed version", async () => {
     // INF-1109's trusted deletion must keep the exact entry the person reviewed.
     const f = fixture();
@@ -693,6 +833,56 @@ describe("trusted Secrets settings", () => {
     expect((await f.settings.view()).uses[0]?.state).toBe("completed");
   });
 
+  // docs/secrets.md, "Saved decisions": only a use card an earlier run left on
+  // the stack comes down as Secrets starts, since its passes ended with that run.
+  it("taking down an earlier run's use cards leaves one this run raised, whose buttons still work", async () => {
+    const f = fixture();
+    await f.settings.put(INPUT);
+    const receipt = await f.request("raised-by-this-run");
+    const earlier = "card-secrets-use-raised-by-an-earlier-run";
+    f.settings.endEarlierCards([`card-secrets-use-${receipt.request}`, earlier]);
+    expect(f.withdrawn).toEqual([earlier]);
+    await f.click(SECRETS_WORDS.once);
+    expect(f.sent).toEqual([`Bearer ${TOKEN}`]);
+  });
+
+  // docs/secrets.md, "Trusted controller": Review request brings forward the
+  // card of a use that still waits; one that ended has no card to bring.
+  it("Review request raises no card for a use that no longer waits", async () => {
+    const f = fixture();
+    await f.settings.put(INPUT);
+    const receipt = await f.request("review-after-cancel");
+    await f.settings.action({ kind: "cancel-use", request: receipt.request });
+    const raised = f.cards.length;
+    const view = await f.settings.action({ kind: "review-use", request: receipt.request });
+    expect(view.offeredCard).toBeNull();
+    expect(f.cards).toHaveLength(raised);
+  });
+
+  // docs/secrets.md, "Remote decisions": an Allow pressed in a window on another
+  // computer is signed there with that computer's own key and never reaches the
+  // home as a press; its Not now needs no key.
+  it("a press from a window on another computer allows nothing and spends nothing, and its Not now refuses", async () => {
+    const f = fixture();
+    const fromAir = <T>(work: () => T): T => asAView(work, { view: "paired-macbook-air" });
+    await f.settings.put(INPUT);
+    const allowed = await f.request("pressed-elsewhere", "task-a");
+    const first = f.cards.at(-1);
+    await fromAir(() => f.click(SECRETS_WORDS.once, first));
+    expect(f.confirms()).toBe(0);
+    expect(f.sent).toEqual([]);
+    await f.click(SECRETS_WORDS.once, first);
+    expect(f.confirms()).toBe(1);
+    expect(f.sent).toEqual([`Bearer ${TOKEN}`]);
+    const refused = await f.request("refused-elsewhere", "task-a");
+    await fromAir(() => f.click(SECRETS_WORDS.deny, f.cards.at(-1)));
+    expect(f.ended.map(({ receipt }) => [receipt.request, receipt.state])).toEqual([
+      [allowed.request, "completed"],
+      [refused.request, "denied"],
+    ]);
+    expect(f.confirms()).toBe(1);
+  });
+
   // INF-6265 piece 1: the use card for a task's ask names that task and is
   // answered by its crewmate; a use with no task has no one to answer it.
   it("heads a task's use card with the task, for its crewmate to answer, and a taskless one as before", async () => {
@@ -727,7 +917,8 @@ describe("trusted Secrets settings", () => {
     try {
       expect(f.confirms()).toBe(1);
       const count = f.cards.length;
-      expect((await review()).offeredCard).toBeNull();
+      // While a press is answered its card stays up with only Not now, so Review brings it forward.
+      expect((await review()).offeredCard).toBe(first.id);
       expect(f.cards).toHaveLength(count);
     } finally {
       confirmation.resolve(false);
@@ -804,6 +995,28 @@ describe("trusted Secrets settings", () => {
     expect(b.state).toBe("waiting");
   });
 
+  // docs/secrets.md, "A waiting ask": a new ask revises the same task's row only
+  // for the same program, and a service's use is no program run.
+  it("a task's program run leaves the same task's waiting service use as it was", async () => {
+    const f = fixture();
+    await f.settings.put(INPUT);
+    const service = await f.request("planning-read", "task-a");
+    const run = await f.settings.commandFor({ task: "task-a" }).inject({
+      id: "planning-check",
+      reason: "Check the approved planning key",
+      cwd: await realpath(f.dir),
+      argv: ["/bin/sh", "-c", "exit 0"],
+      env: { SERVICE_TOKEN: INPUT.ref },
+    });
+    expect(run.state).toBe("waiting");
+    expect(f.withdrawn).toEqual([]);
+    expect(f.ended).toEqual([]);
+    expect(f.cards.map((card) => card.id)).toEqual([
+      `card-secrets-use-${service.request}`,
+      `card-secrets-use-${run.request}`,
+    ]);
+  });
+
   it("keeps bounded access visible and ends it without a new confirmation", async () => {
     const f = fixture();
     await f.settings.put(INPUT);
@@ -850,7 +1063,7 @@ describe("trusted Secrets settings", () => {
     await b.cancel(second.request);
   });
 
-  it("names the task that last asked for each secret, across a restart", async () => {
+  it("names the task that last used each secret, across a restart", async () => {
     // INF-1690 piece 1 (the captain's direction B): each row on the Secrets
     // page says which task used the secret and when.
     const f = fixture();
@@ -858,41 +1071,166 @@ describe("trusted Secrets settings", () => {
     expect((await f.settings.view()).entries[0]).toMatchObject({ lastRequest: null });
     expect((await f.settings.view()).entries[0]).not.toHaveProperty("lastTask");
     const cwd = await realpath(f.dir);
-    const asked = await f.settings.commandFor({ task: "task-a" }).inject({
-      id: "planning-check",
-      reason: "Check the approved planning key",
-      cwd,
-      argv: ["/bin/sh", "-c", "exit 0"],
-      env: { SERVICE_TOKEN: "calendar" },
-    });
+    const script = join(cwd, "check-planning.sh");
+    await writeFile(script, 'test -n "$SERVICE_TOKEN"\n');
+    const check = async (task: string) => {
+      const asked = await f.settings.commandFor({ task }).inject({
+        id: `planning-check-${task}`,
+        reason: "Check the approved planning key",
+        cwd,
+        argv: ["/bin/sh", script],
+        env: { SERVICE_TOKEN: "calendar" },
+      });
+      expect(asked.state).toBe("waiting");
+      await f.click(SECRETS_WORDS.once);
+      await vi.waitFor(async () =>
+        expect(
+          (await f.settings.view()).uses.find((one) => one.request === asked.request)?.state,
+        ).toBe("completed"),
+      );
+    };
+    const brokered = async (id: string, task?: string) => {
+      const asked = await f.request(id, task);
+      await f.click(SECRETS_WORDS.once);
+      await f.settings.takeBrokerResult(asked.request);
+    };
+    await check("task-a");
     expect((await f.settings.view()).entries[0]).toMatchObject({
       lastRequest: 1000,
       lastTask: TASK_TITLES["task-a"],
     });
     // The history keeps the asking task, so a reopened home still names it.
     expect((await f.make().view()).entries[0]?.lastTask).toBe(TASK_TITLES["task-a"]);
-    await f.settings.commandFor({ task: "task-a" }).cancel(asked.request);
     f.advance(1000);
-    await f.request("brokered-for-b", "task-b");
+    await brokered("brokered-for-b", "task-b");
     expect((await f.settings.view()).entries[0]).toMatchObject({
       lastRequest: 2000,
       lastTask: TASK_TITLES["task-b"],
     });
-    // A request no task made, or one by a task the home no longer knows, names only when.
+    // A use no task made, or one by a task the home no longer knows, names only when.
     f.advance(1000);
-    await f.request("brokered-without-task");
+    await brokered("brokered-without-task");
     expect((await f.settings.view()).entries[0]).toMatchObject({ lastRequest: 3000 });
     expect((await f.settings.view()).entries[0]).not.toHaveProperty("lastTask");
     f.advance(1000);
-    await f.settings.commandFor({ task: "task-gone" }).inject({
-      id: "planning-check",
-      reason: "Check the approved planning key",
-      cwd,
-      argv: ["/bin/sh", "-c", "exit 0"],
-      env: { SERVICE_TOKEN: "calendar" },
-    });
+    await check("task-gone");
     expect((await f.settings.view()).entries[0]).toMatchObject({ lastRequest: 4000 });
     expect((await f.settings.view()).entries[0]).not.toHaveProperty("lastTask");
+  });
+
+  it("says a secret was used only by a use that ran: a request refused, cancelled or waiting leaves the row as it was", async () => {
+    // INF-13473's finding on a Windows PC: a task asked, Not now was pressed
+    // and nothing ran, yet the row read "Used today by" that task. The row
+    // names the newest use that gave the secret out; Use history keeps every
+    // request with how it ended (docs/secrets.md, "Trusted controller").
+    const f = fixture();
+    await f.settings.put(INPUT);
+    const row = async () => (await f.settings.view()).entries[0];
+
+    const refused = await f.request("planning-refused", "task-a");
+    expect((await row())?.lastRequest).toBeNull();
+    await f.click(SECRETS_WORDS.deny);
+    expect(await row()).toMatchObject({ lastRequest: null });
+    expect(await row()).not.toHaveProperty("lastTask");
+
+    f.advance(1000);
+    const ran = await f.request("planning-ran", "task-b");
+    await f.click(SECRETS_WORDS.once);
+    await f.settings.takeBrokerResult(ran.request);
+    expect(await row()).toMatchObject({ lastRequest: 2000, lastTask: TASK_TITLES["task-b"] });
+
+    f.advance(1000);
+    const refusedLater = await f.request("planning-refused-later", "task-a");
+    await f.click(SECRETS_WORDS.deny);
+    f.advance(1000);
+    const cwd = await realpath(f.dir);
+    const script = join(cwd, "check-planning.sh");
+    await writeFile(script, 'test -n "$SERVICE_TOKEN"\n');
+    const command = f.settings.commandFor({ task: "task-a" });
+    const cancelled = await command.inject({
+      id: "planning-cancelled",
+      reason: "Check the approved planning key",
+      cwd,
+      argv: ["/bin/sh", script],
+      env: { SERVICE_TOKEN: "calendar" },
+    });
+    expect(await row()).toMatchObject({ lastRequest: 2000, lastTask: TASK_TITLES["task-b"] });
+    await command.cancel(cancelled.request);
+    expect(await row()).toMatchObject({ lastRequest: 2000, lastTask: TASK_TITLES["task-b"] });
+    // A reopened home reads the same use; a service's use names no task there.
+    expect((await f.make().view()).entries[0]).toMatchObject({ lastRequest: 2000 });
+
+    expect(
+      (await f.settings.view()).history.map(({ request, state }) => ({ request, state })),
+    ).toEqual([
+      { request: refused.request, state: "denied" },
+      { request: ran.request, state: "completed" },
+      { request: refusedLater.request, state: "denied" },
+      { request: cancelled.request, state: "cancelled" },
+    ]);
+  });
+
+  it("after a restore on the same computer, lists each use once, newest last, and the row names the newest", async () => {
+    // INF-14396: a backup carries this home's history, and a restore here
+    // keeps the local journal and each secret's reference. The row read the
+    // last listed use, and history listed the backup's copies after the live
+    // ones, so a use that ran after the restore lost to an older recovered
+    // copy (docs/secrets.md, "Trusted controller").
+    // INF-14407: Use history listed each earlier use twice, the recovered
+    // copy last, which the page shows first; it lists each use once, by the
+    // request it was asked under, in date order (docs/secrets.md, "History").
+    const { f, settings, use, listed } = withBackups();
+    const row = async () => (await settings.view()).entries[0];
+    await settings.put(INPUT);
+    const earlier = await use("planning-before-backup", "task-a");
+    expect(await row()).toMatchObject({ lastRequest: 1000, lastTask: TASK_TITLES["task-a"] });
+    expect((await settings.action({ kind: "backup-recovery" })).message).toBe(
+      SECRETS_RECOVERY_WORDS.save.saved,
+    );
+    f.advance(1000);
+    expect((await settings.action({ kind: "restore-recovery" })).message).toBe(
+      SECRETS_RECOVERY_WORDS.restore.restored,
+    );
+    // The backup's copy is the use this home's journal holds: listed once, as this home's own.
+    expect(await listed()).toEqual([[earlier, 1000, false]]);
+    expect(await row()).toMatchObject({ lastRequest: 1000, lastTask: TASK_TITLES["task-a"] });
+
+    f.advance(1000);
+    const later = await use("planning-after-restore", "task-b");
+    expect(await row()).toMatchObject({ lastRequest: 3000, lastTask: TASK_TITLES["task-b"] });
+    expect(await listed()).toEqual([
+      [earlier, 1000, false],
+      [later, 3000, false],
+    ]);
+  });
+
+  it("after a restore of a backup whose uses this home deleted, lists the recovered use among its own by date", async () => {
+    // INF-14407: history listed recovered uses after this home's own
+    // whatever their dates, so the page showed an older recovered use above
+    // a newer one. A recovered use the home no longer holds stays, labeled
+    // recovered, in date order (docs/secrets.md, "History").
+    const { f, settings, use, listed } = withBackups();
+    await settings.put(INPUT);
+    const earlier = await use("planning-before-backup", "task-a");
+    expect((await settings.action({ kind: "backup-recovery" })).message).toBe(
+      SECRETS_RECOVERY_WORDS.save.saved,
+    );
+    await f.answer(
+      SECRET_QUESTION_WORDS.deleteHistory,
+      (await settings.action({ kind: "delete-history" })).question,
+      settings,
+    );
+    expect(await listed()).toEqual([]);
+    f.advance(1000);
+    expect((await settings.action({ kind: "restore-recovery" })).message).toBe(
+      SECRETS_RECOVERY_WORDS.restore.restored,
+    );
+    f.advance(1000);
+    const later = await use("planning-after-restore", "task-b");
+    expect(await listed()).toEqual([
+      [expect.stringMatching(new RegExp(`^recovered:.+:${earlier}$`)), 1000, true],
+      [later, 3000, false],
+    ]);
   });
 
   it("delivers one terminal receipt to each waiting requester, never the broker's value or result", async () => {
@@ -930,6 +1268,8 @@ describe("trusted Secrets settings", () => {
     await f.click(SECRETS_WORDS.once, offer);
     expect(f.confirms()).toBe(0);
     expect(f.sent).toEqual([]);
+    // A pass left live would answer that the request is gone; the late press leaves the line as the save left it.
+    expect((await f.settings.view()).message).toBe(SECRETS_WORDS.saved);
   });
 
   it("clears a refused confirmation notice when the reoffered card completes the use", async () => {
@@ -946,6 +1286,52 @@ describe("trusted Secrets settings", () => {
     expect(view.uses[0]?.state).toBe("completed");
     expect(view.message).toBeNull();
     expect(view.offeredCard).toBeNull();
+  });
+
+  // docs/secrets.md, "Saved decisions": Only this time is drawn last, where the
+  // footer draws a card's one default answer.
+  it("a use card's one default answer is Only this time", async () => {
+    const f = fixture();
+    await f.settings.put(INPUT);
+    await f.request("default-answer");
+    const defaults = f.cards.at(-1)?.actions.filter((action) => action.default);
+    expect(defaults?.map((action) => action.label)).toEqual([SECRETS_WORDS.once]);
+  });
+
+  // docs/secrets.md, "A waiting ask": a window reads which use a card is from the
+  // approvals' `card` field, so it must hear of a use once its card is up.
+  it("tells the windows of a waiting use after its card is drawn", async () => {
+    const f = fixture();
+    await f.settings.put(INPUT);
+    await f.request("told-with-its-card");
+    expect(f.cards).toHaveLength(1);
+    expect(f.toldOfCards()).toBe(1);
+  });
+
+  // docs/secrets.md, "From a window on another computer": a window reads the
+  // page again when it hears of a change, and every window shows the status.
+  it("tells the windows once a question is answered, Keep included", async () => {
+    const f = fixture();
+    await f.settings.put(INPUT);
+    await f.settings.action({ kind: "forget", ref: INPUT.ref });
+    const changes = f.changes();
+    await f.answer(SECRET_QUESTION_WORDS.keepSecret);
+    expect(f.changes()).toBeGreaterThan(changes);
+  });
+
+  // docs/secrets.md, "Trusted controller": a failed or unavailable
+  // confirmation's status stays the body's first line.
+  it("a one-use card comes back after a refused confirmation with a line that says so", async () => {
+    const f = fixture();
+    await f.settings.put(INPUT);
+    await f.request("refused-confirmation");
+    const first = f.cards.at(-1);
+    expect(first?.body).not.toContain(SECRET_APPROVAL_CARD_WORDS.unconfirmed);
+    f.confirmation(false);
+    await f.click(SECRETS_WORDS.once);
+    const again = f.cards.at(-1);
+    expect(again?.id).toBe(first?.id);
+    expect(again?.body).toContain(SECRET_APPROVAL_CARD_WORDS.unconfirmed);
   });
 
   // Intent: INF-1690's accepted plan, "Only from the approval card": Settings
@@ -998,7 +1384,13 @@ describe("trusted Secrets settings", () => {
   }
   const STAGING = SECRET_APPROVAL_CARD_WORDS.titleProgram(["Website deployment"], SH);
 
-  it("Always allow runs the shown use now and saves it, under one confirmation", async () => {
+  // Intent: INF-15946's plan, part 1, from the captain's ask for "a setting
+  // that makes a secret never ask the user for approval (always allow for any
+  // usage from within infinitary)": the card's Always allow runs the shown use
+  // and sets its secret to Always allowed under the card's one confirmation,
+  // saving no exact-run decision, so any later run uses it with no card until
+  // it is switched off on its row; decisions saved before keep their Remove.
+  it("Always allow runs the shown use now and sets its secret to Always allowed, under one confirmation", async () => {
     const f = fixture();
     const { run, cwd } = await deployRun(f);
     const first = await run("deploy-1", ["--staging"]);
@@ -1021,6 +1413,7 @@ describe("trusted Secrets settings", () => {
       "ghost",
     ]);
     expect(card?.body).toContain(SECRET_APPROVAL_CARD_WORDS.reason("Deploy the site"));
+    expect(card?.body).toContain(SECRET_APPROVAL_CARD_WORDS.always);
     // The checked program's own path (the captain's review answer), not the request's word.
     const run1 = `${await realpath("/bin/sh")} deploy.sh --staging`;
     expect(card?.body).toContain(run1);
@@ -1036,25 +1429,53 @@ describe("trusted Secrets settings", () => {
     );
     const view = await f.settings.view();
     expect(view.message).toBe(SECRET_APPROVAL_CARD_WORDS.allowed);
-    expect(view.rules).toMatchObject([{ effect: "allow", secret: "website-staging", note: run1 }]);
+    expect(view.rules).toEqual([]);
+    expect(view.alwaysAllowed).toEqual(["website-staging"]);
 
-    // The same run never asks again; a different one still does.
+    // The same run and a different one both run with no card and no confirmation.
     const cards = f.cards.length;
-    const again = await run("deploy-2", ["--staging"]);
-    await vi.waitFor(async () =>
-      expect(
-        (await f.settings.view()).uses.find((one) => one.request === again.request)?.state,
-      ).toBe("completed"),
-    );
+    for (const [id, args] of [
+      ["deploy-2", ["--staging"]],
+      ["deploy-3", ["--production"]],
+    ] as const) {
+      const again = await run(id, [...args]);
+      await vi.waitFor(async () =>
+        expect(
+          (await f.settings.view()).uses.find((one) => one.request === again.request)?.state,
+        ).toBe("completed"),
+      );
+      expect((await f.settings.view()).history.at(-1)).toMatchObject({
+        request: again.request,
+        bySetting: true,
+      });
+    }
     expect(f.cards).toHaveLength(cards);
     expect(f.confirms()).toBe(before + 1);
-    expect((await run("deploy-3", ["--production"])).state).toBe("waiting");
 
-    // The page removes it with Remove; its question says what it removes, in the page's sentence,
-    // naming the run the approval card showed.
+    // Switching it off asks on its row first; Keep changes nothing, and the answer confirms.
+    const name = secretName(view.entries, "website-staging");
+    const asked = (await f.settings.action({ kind: "always-off", ref: "website-staging" }))
+      .question;
+    expect(asked?.about).toEqual({ kind: "always", ref: "website-staging" });
+    expect(asked?.title).toBe(m.settingsSecretsAlwaysOffTitle({ name }));
+    expect(asked?.keep.label).toBe(m.settingsSecretsAlwaysOffKeep());
+    await f.answer(m.settingsSecretsAlwaysOffKeep());
+    expect((await f.settings.view()).alwaysAllowed).toEqual(["website-staging"]);
+    expect(f.confirms()).toBe(before + 1);
+    await f.settings.action({ kind: "always-off", ref: "website-staging" });
+    const off = await f.answer(m.settingsSecretsAlwaysOffAnswer());
+    expect(f.confirms()).toBe(before + 2);
+    expect(off.alwaysAllowed ?? []).toEqual([]);
+    expect(off.message).toBe(m.settingsSecretsAlwaysOffSaved({ name }));
+    const asks = await run("deploy-4", ["--staging"]);
+    expect(asks.state).toBe("waiting");
+
+    // A decision an earlier build saved for this run keeps its Remove; its
+    // question says what it removes, in the page's sentence, naming the run.
+    await saveEarlierAllow(await f.owner(), asks.request, run1);
     const shown = await f.settings.view();
     const saved = shown.rules[0];
-    if (!saved) throw new Error("Always allow saved no decision");
+    if (!saved) throw new Error("No earlier decision saved");
     const removing = (await f.settings.action({ kind: "save-rules", rules: [] })).question;
     expect(removing?.about).toEqual({ kind: "rule", rule: saved.id });
     expect(removing?.title).toBe(SAVED_DECISION_WORDS.removeTitle);
@@ -1064,12 +1485,13 @@ describe("trusted Secrets settings", () => {
     expect(removing?.lines[0]).toContain(`to ${run1}.`);
     await f.answer(SAVED_DECISION_WORDS.removeConfirm);
     expect((await f.settings.view()).rules).toEqual([]);
-    expect((await run("deploy-4", ["--staging"])).state).toBe("waiting");
+    expect((await run("deploy-5", ["--staging"])).state).toBe("waiting");
   });
 
   // Review of INF-1690 piece 2: the decision was saved only after the run ended,
-  // by when its confirmation could have expired. A run that outlasts it keeps the decision.
-  it("Always allow saves the decision once the run starts, however long the run takes", async () => {
+  // by when its confirmation could have expired. A run that outlasts it keeps
+  // the setting (INF-15946's plan, part 1: Always allow sets it).
+  it("Always allow sets the secret once the run starts, however long the run takes", async () => {
     const f = fixture();
     const { cwd } = await deployRun(f);
     const release = join(cwd, "release");
@@ -1088,13 +1510,7 @@ describe("trusted Secrets settings", () => {
       const running = await f.settings.view();
       expect(running.uses.find((one) => one.request === long.request)?.state).toBe("executing");
       expect(running.message).toBe(SECRET_APPROVAL_CARD_WORDS.allowed);
-      expect(running.rules).toMatchObject([
-        {
-          effect: "allow",
-          secret: "website-staging",
-          note: `${await realpath("/bin/sh")} long.sh`,
-        },
-      ]);
+      expect(running.alwaysAllowed).toEqual(["website-staging"]);
       f.advance(SECRET_REQUEST_LIFETIME_MS * 2);
       await writeFile(release, "");
       await vi.waitFor(async () =>
@@ -1102,13 +1518,13 @@ describe("trusted Secrets settings", () => {
           (await f.settings.view()).uses.find((one) => one.request === long.request)?.state,
         ).toBe("completed"),
       );
-      expect((await f.settings.view()).rules).toHaveLength(1);
+      expect((await f.settings.view()).alwaysAllowed).toEqual(["website-staging"]);
     } finally {
       await writeFile(release, "");
     }
   });
 
-  it("Always allow saves nothing and runs nothing when confirmation fails", async () => {
+  it("Always allow sets nothing and runs nothing when confirmation fails", async () => {
     const f = fixture();
     const { run } = await deployRun(f);
     const first = await run("deploy-1", ["--staging"]);
@@ -1117,6 +1533,7 @@ describe("trusted Secrets settings", () => {
     const view = await f.settings.view();
     expect(view.uses.find((one) => one.request === first.request)?.state).toBe("waiting");
     expect(view.rules).toEqual([]);
+    expect(view.alwaysAllowed ?? []).toEqual([]);
     // The same card comes back, saying nothing was accepted.
     expect(f.cards.at(-1)?.title).toBe(STAGING);
   });
@@ -1190,6 +1607,163 @@ describe("trusted Secrets settings", () => {
     expect(view.message).toBe(SECRETS_WORDS.unavailable);
     f.custody.state = "open";
     expect((await f.settings.view()).availability).toBe("available");
+  });
+
+  // Intent: outside request #1637 - Secrets opened while the store was locked,
+  // as after a restart with automatic login, reads its secrets once the store
+  // is unlocked elsewhere, with no Unlock, window start or Secrets change between.
+  it("reads a store that opened locked again once it is unlocked elsewhere", async () => {
+    const f = fixture();
+    await f.settings.put(INPUT);
+    f.custody.state = "locked";
+    const restarted = f.make();
+    expect((await restarted.view()).availability).toBe("locked");
+    expect((await restarted.view()).availability).toBe("locked");
+    f.custody.state = "open";
+    const view = await restarted.view();
+    expect(view.availability).toBe("available");
+    expect(view.entries.map((entry) => entry.label)).toEqual([INPUT.label]);
+  });
+
+  // Intent: outside request #1637, from the review of its fix: on a computer
+  // with no screen whose keyring is unlocked over SSH after a restart, the
+  // crew's commands, an app service's uses and the other Secrets readers read
+  // the store again once it is unlocked elsewhere, with no Settings read
+  // between. Each reader is the first to open the restarted controller's
+  // store, so no other reader's opening stands in for its own.
+  describe("a reader that opened a locked store reads it again once it is unlocked elsewhere", () => {
+    /** A real script's run that reads the kept secret, and the kept secret's row. */
+    async function work(f: ReturnType<typeof fixture>) {
+      const cwd = await realpath(f.dir);
+      const script = join(cwd, "check-planning.sh");
+      await writeFile(script, 'test -n "$SERVICE_TOKEN"\n');
+      const [kept] = (await f.settings.view()).entries;
+      if (!kept) throw new Error("Secrets kept no secret.");
+      return {
+        f,
+        run: { cwd, argv: ["/bin/sh", script], env: { SERVICE_TOKEN: INPUT.ref } },
+        row: { ref: kept.ref, version: kept.version, revision: kept.revision },
+      };
+    }
+    type Work = Awaited<ReturnType<typeof work>>;
+    type Reading = (settings: SecretsSettings, w: Work) => Promise<void>;
+    const crew = (settings: SecretsSettings) => settings.commandFor({ task: "task-a" });
+    const use = (id: string) => ({
+      id,
+      reason: "Read my next planning meeting",
+      broker: "calendar",
+      input: {},
+    });
+    const fromAMac = (settings: SecretsSettings, w: Work) =>
+      asAView(() => settings.pairedCopy(w.row), {
+        view: "paired-mac",
+        changes: [PAIRED_SECRET_COPY],
+      });
+    const READERS: [string, { locked: Reading; unlocked: Reading }][] = [
+      [
+        "the crew's list",
+        {
+          locked: async (s) => expect(await crew(s).list()).toEqual([]),
+          unlocked: async (s) =>
+            expect((await crew(s).list()).map((one) => one.label)).toEqual([INPUT.label]),
+        },
+      ],
+      [
+        "the crew's check",
+        {
+          locked: async (s, w) =>
+            expect(await crew(s).check(w.run)).toEqual({ problem: "unavailable" }),
+          unlocked: async (s, w) =>
+            expect(await crew(s).check(w.run)).toMatchObject({ decision: "ask" }),
+        },
+      ],
+      [
+        "the crew's inject",
+        {
+          locked: async (s, w) =>
+            expect(
+              (await crew(s).inject({ ...w.run, id: "before", reason: "Check the planning key" }))
+                .state,
+            ).toBe("unavailable"),
+          unlocked: async (s, w) =>
+            expect(
+              (await crew(s).inject({ ...w.run, id: "after", reason: "Check the planning key" }))
+                .state,
+            ).toBe("waiting"),
+        },
+      ],
+      [
+        "an app service's broker",
+        {
+          locked: async (s) => expect((await s.broker(use("before"))).state).toBe("unavailable"),
+          unlocked: async (s) => expect((await s.broker(use("after"))).state).toBe("waiting"),
+        },
+      ],
+      [
+        "an app service's use",
+        {
+          locked: async (s) =>
+            expect(await s.use(use("before"))).toEqual({ state: "unavailable", why: "locked" }),
+          unlocked: async (s, w) => {
+            const raised = w.f.cards.length;
+            const using = s.use(use("after"));
+            await vi.waitFor(() => expect(w.f.cards).toHaveLength(raised + 1));
+            await w.f.click(SECRETS_WORDS.once, w.f.cards.at(-1), s);
+            expect(await using).toMatchObject({ state: "completed" });
+          },
+        },
+      ],
+      [
+        "a rehearsal of a run",
+        {
+          locked: async (s, w) => expect(await s.rehearse(w.run)).toBeNull(),
+          unlocked: async (s, w) =>
+            expect(await s.rehearse(w.run)).toMatchObject({ effect: "ask" }),
+        },
+      ],
+      [
+        "exporting the history",
+        {
+          locked: async (s) => expect(await s.exportHistory()).toBeUndefined(),
+          unlocked: async (s) => expect(await s.exportHistory()).toBeTypeOf("string"),
+        },
+      ],
+      [
+        "a paired Mac's copy",
+        {
+          locked: async (s, w) => expect(await fromAMac(s, w)).toEqual({ state: "unavailable" }),
+          // An open store refuses a copy to a Mac it holds no approving key for.
+          unlocked: async (s, w) => expect(await fromAMac(s, w)).toEqual({ state: "refused" }),
+        },
+      ],
+    ];
+    it.each(READERS)("%s", async (_name, reader) => {
+      const f = fixture();
+      await f.settings.put(INPUT);
+      const w = await work(f);
+      f.custody.state = "locked";
+      const restarted = f.make();
+      await reader.locked(restarted, w);
+      f.custody.state = "open";
+      await reader.unlocked(restarted, w);
+    });
+  });
+
+  // INF-17628: a connection told "locked, or a key is no longer there" when
+  // neither was so. An app service's use says which: a secret no longer kept
+  // reads as gone, never as a lock.
+  it("says an app service's use found its secret gone, apart from a lock", async () => {
+    const f = fixture();
+    await f.settings.put(INPUT);
+    await (await f.owner()).forgetSecret(INPUT.ref);
+    expect(
+      await f.settings.use({
+        id: "after-forget",
+        reason: "Read my next planning meeting",
+        broker: "calendar",
+        input: {},
+      }),
+    ).toEqual({ state: "unavailable", why: "gone" });
   });
 
   it("leaves history until an explicit delete and makes old approval cards inert after restart", async () => {

@@ -17,18 +17,23 @@ import { mkdir, readFile, realpath, rm, stat, writeFile } from "node:fs/promises
 import { basename, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
+import { Script } from "node:vm";
 import { namesAppPart } from "@shared/appParts";
 import {
+  CARD_BINARY_TYPE,
   CARD_DATA_TYPE,
   CARD_MEDIA_TYPES,
   CARD_SOUND_TYPES,
   CARD_TYPEFACE_TYPES,
   type CardDemoKind,
+  type CardLibraryKind,
   type CardPictureExtension,
   type CardSoundKind,
   type CardTypefaceExtension,
   cardDataFileName,
   cardDataUrl,
+  cardLibraryFileName,
+  cardLibraryUrl,
   cardMediaFileName,
   cardMediaUrl,
   cardPictureFileName,
@@ -37,11 +42,16 @@ import {
   cardTypefaceUrl,
   FIRSTMATE_PICTURE_OWNER,
   isPictureTaskId,
+  MAX_CARD_LIBRARY_BYTES,
+  MAX_CARD_PICTURE_BYTES,
 } from "@shared/cardPictures";
 import type { CardDemo, CardPicture } from "@shared/cards";
 import { hasHook, hasHookClass, hookAttributes, hookValue } from "@shared/codeNames";
+import { scriptKind } from "@shared/plugins/frameBodyGuard";
+import { guardScript } from "@shared/plugins/frameWebRtc";
 import { readReplayText } from "@shared/replayData";
 import { Parser } from "htmlparser2";
+import { isProtectedFile, type ProtectedPlaces } from "../files/fileReach";
 import { readFont } from "../fontFormat";
 import { isGif, MAX_GIF_DEMO_BYTES, readDemoGif } from "../gifFormat";
 import { type PictureFormat, type PictureSize, readPicture } from "../pictureFormat";
@@ -110,6 +120,18 @@ import { fontFaceUrls } from "./fontFaces";
  * the frame scheme serves it and a frame loads nothing by it: the body's own
  * script asks the bridge for the text (`inf.data`). One named by a URL is
  * left as written.
+ *
+ * A card's own code library and binary files (docs/card-authoring.md "Code
+ * and binary files by reference") are markup too: a classic `<script
+ * src="<path>">` names a JavaScript file, and a `<script
+ * type="application/octet-stream" src="<path>">` a binary file such as an
+ * engine or a model. The host checks each is within
+ * `MAX_CARD_LIBRARY_BYTES`, and that a library is UTF-8 text that compiles
+ * as a classic script, which it never runs; copies each beside the pictures
+ * under a name its own bytes give it; and rewrites only that `src`. The page
+ * runs a library's kept text by its own hash, and reads a binary file's
+ * bytes through the bridge (`inf.bytes`). One named by a URL is left as
+ * written, and loads nothing.
  */
 
 export const MAX_PICTURE_BYTES = 8 * 1024 * 1024;
@@ -122,8 +144,6 @@ export const MAX_DEMO_BYTES = 16 * 1024 * 1024;
  * so it counts toward no card total.
  */
 export const MAX_CARD_BODY_DEMO_BYTES = 1024 * 1024 * 1024;
-/** The cap on what goes home with a card: its pictures and recordings, by total size, with no count cap; a card body's kept recording counts toward none. */
-export const MAX_CARD_PICTURE_BYTES = 64 * 1024 * 1024;
 
 /** The attribute that makes a figure a demo, naming its recording. */
 export const DEMO_ATTRIBUTE = "data-inf-demo";
@@ -151,7 +171,16 @@ export const DEMO_UNPLAYED_WORDS = "did not play back";
 
 /** What the probe decoded: the size Chromium shows (0 × 0 for a sound clip) and how long it plays. */
 export type MediaProbeResult =
-  | { ok: true; width: number; height: number; durationMs: number }
+  | {
+      ok: true;
+      width: number;
+      height: number;
+      durationMs: number;
+      /** The recording's middle frame as a JPEG `data:` URL, when a poster was asked for. */
+      poster?: string;
+      /** The start, middle and end pictures as base64 JPEG, when `stills` asked for them. */
+      stills?: string[];
+    }
   | { ok: false; reason: string };
 
 /**
@@ -163,6 +192,10 @@ export type MediaProbeResult =
 export type MediaProbe = (
   recording: {
     contentType: (typeof CARD_MEDIA_TYPES)["mp4" | CardSoundKind];
+    /** Also answer a frame, for a recording that came with no poster of its own. */
+    poster?: true;
+    /** Also answer the pictures it decoded, which a crewmate's new clip shows (docs/video-generation.md). */
+    stills?: true;
   } & ({ bytes: Buffer } | { file: string; size: number }),
 ) => Promise<MediaProbeResult>;
 
@@ -230,6 +263,8 @@ export type CardPictureRoot = {
    * a card names a file before its shell has run.
    */
   firstmate?: true;
+  /** Closed places on this computer (`protectedPlaces`): no library or binary file is copied from one. */
+  protectedPlaces?: ProtectedPlaces;
   /** The host's decoder for demo recordings; absent, a card that names one is refused. */
   probe?: MediaProbe;
   /** The host's font loader for project fonts; absent, a card that names one is refused. */
@@ -246,6 +281,7 @@ export function cardPictureRoot(spec: {
   cwd?: string;
   picturesDir?: string;
   evidenceDir?: string;
+  protectedPlaces?: ProtectedPlaces;
   mediaProbe?: MediaProbe;
   typefaceProbe?: TypefaceProbe;
 }): CardPictureRoot | undefined {
@@ -255,6 +291,7 @@ export function cardPictureRoot(spec: {
         dir: spec.picturesDir,
         taskId: spec.taskId,
         ...(spec.evidenceDir ? { evidenceDir: spec.evidenceDir } : {}),
+        ...(spec.protectedPlaces ? { protectedPlaces: spec.protectedPlaces } : {}),
         ...(spec.mediaProbe ? { probe: spec.mediaProbe } : {}),
         ...(spec.typefaceProbe ? { typefaceProbe: spec.typefaceProbe } : {}),
       }
@@ -262,9 +299,9 @@ export function cardPictureRoot(spec: {
 }
 
 /**
- * The root the first mate's cards name files from: its own evidence folder
- * and every task's on the home, by absolute path; no working copy, so a
- * relative path is refused. Its kept copies live under `FIRSTMATE_PICTURE_OWNER`.
+ * The first mate's own root: its evidence folder and every task's on the home,
+ * by absolute path; it has no working copy, so a relative path is refused. Its
+ * kept copies live under `FIRSTMATE_PICTURE_OWNER`.
  */
 export function firstmateCardPictureRoot(spec: {
   /** `userData/firstmate/evidence`. */
@@ -287,6 +324,43 @@ export function firstmateCardPictureRoot(spec: {
     ...(spec.typefaceProbe ? { typefaceProbe: spec.typefaceProbe } : {}),
   };
 }
+
+/**
+ * Where the first mate's cards name files from (docs/live-prototype-security.md,
+ * "Who may declare"): the evidence folder of each task the card names in
+ * `task_id` or `related`, by absolute path alone, since the first mate has no
+ * working copy. A file's copy is kept and minted under the task whose folder
+ * holds it, as that task's crewmate's would be.
+ */
+export type FirstmateCardFolders = {
+  /** Each task the card names, in the order it names them. */
+  tasks: FirstmateCardTask[];
+  /**
+   * Closed places on this computer (`protectedPlaces`): a card file that
+   * reaches one, a hard link in a named evidence folder included, is refused
+   * as a crewmate's is.
+   */
+  protectedPlaces?: ProtectedPlaces;
+  probe?: MediaProbe;
+  typefaceProbe?: TypefaceProbe;
+  /** The first mate's own root (`firstmateCardPictureRoot`), for a path no named task holds. */
+  own?: CardPictureRoot;
+};
+
+export type FirstmateCardTask = {
+  taskId: string;
+  /** The name the card gave it, for the refusal's words. */
+  ref: string;
+  /**
+   * `crewmates/<taskId>/evidence` on the computer that keeps the task's
+   * files, when known: here, or on `elsewhere`, where no file is read.
+   */
+  evidenceDir?: string;
+  /** `crewmates/<taskId>/cards` here, where the copies go. */
+  dir: string;
+  /** The computer its files are kept on, when that is not this one. */
+  elsewhere?: string;
+};
 
 export type VerifiedCardBody = { body: string; pictures: CardPicture[] };
 
@@ -351,10 +425,18 @@ type Found = {
   styles: { start: number; end: number }[];
   /** Each `<script type="application/json">` that names its data by `src`. */
   data: FoundTag[];
+  /** Each `<script src>` a browser would run, a library when it names a path. */
+  code: FoundTag[];
+  /** Each `<script type="application/octet-stream">` that names a binary file by `src`. */
+  binary: FoundTag[];
 };
 
 function isDataScript(attribs: Record<string, string>): boolean {
   return (attribs.type ?? "").trim().toLowerCase() === CARD_DATA_TYPE;
+}
+
+function isBinaryScript(attribs: Record<string, string>): boolean {
+  return (attribs.type ?? "").trim().toLowerCase() === CARD_BINARY_TYPE;
 }
 
 /** Every `<img>` in the body, in order, each tagged with its group, and every demo figure. */
@@ -369,6 +451,8 @@ function findImages(body: string): Found {
     soundInside: false,
     styles: [],
     data: [],
+    code: [],
+    binary: [],
   };
   // Open figures, innermost last: whether each is a group, where it starts, its demo, and whether it is a sound clip.
   const figures: { group: boolean; start: number; demo?: FoundDemo; sound?: boolean }[] = [];
@@ -387,12 +471,19 @@ function findImages(body: string): Found {
           return;
         }
         if (name === "script") {
-          if (isDataScript(attribs) && attribs.src !== undefined)
-            found.data.push({
-              start: parser.startIndex,
-              end: parser.endIndex + 1,
-              attribs: Object.entries(attribs),
-            });
+          if (attribs.src === undefined) return;
+          const into = isDataScript(attribs)
+            ? found.data
+            : isBinaryScript(attribs)
+              ? found.binary
+              : scriptKind(attribs)
+                ? found.code
+                : undefined;
+          into?.push({
+            start: parser.startIndex,
+            end: parser.endIndex + 1,
+            attribs: Object.entries(attribs),
+          });
           return;
         }
         const isDemo = hasHook(attribs, "demo");
@@ -481,6 +572,156 @@ function inTaskEvidence(taskFolders: string, file: string): boolean {
   return isPictureTaskId(task ?? "") && folder === "evidence" && rest.length > 0;
 }
 
+/** The task a file's copy is kept and minted under: its id and its `cards` folder. */
+type CopyOwner = { taskId: string; dir: string };
+
+/**
+ * Where one card may name its files from: `contain` answers the real file a
+ * path names or refuses it, and `ownerOf` the task that file's copy goes
+ * under. A crewmate's card has one owner, its own task; a first mate's has
+ * the task whose evidence folder holds the file.
+ */
+export type Homes = {
+  contain(src: string, what: string): Promise<string>;
+  ownerOf(file: string): CopyOwner;
+};
+
+function crewmateHomes(homes: PictureHomes, owner: CopyOwner): Homes {
+  return { contain: (src, what) => containedFile(src, homes, what), ownerOf: () => owner };
+}
+
+/** A task the first mate's card names, its evidence folder resolved through every symlink. */
+export type ResolvedTask = FirstmateCardTask & { realEvidence?: string };
+
+export async function resolvedTasks(
+  folders: Pick<FirstmateCardFolders, "tasks">,
+): Promise<ResolvedTask[]> {
+  return Promise.all(
+    folders.tasks.map(async (task) => {
+      if (task.elsewhere !== undefined || !task.evidenceDir) return task;
+      // A missing evidence folder just means there is nothing to name from it.
+      const real = await realpath(task.evidenceDir).catch(() => undefined);
+      return real ? { ...task, realEvidence: real } : task;
+    }),
+  );
+}
+
+/** The words a first mate card's refusal says of a path outside every folder it may name. */
+// i18n-exempt: a refusal served only to the model that emits the card
+export const OUTSIDE_CARD_FOLDERS = "is outside every folder this card may name";
+
+/** The sentence naming where a first mate card may name files from. */
+function acceptedFolders(tasks: readonly ResolvedTask[]): string {
+  const here = tasks.filter((task) => task.elsewhere === undefined && task.evidenceDir);
+  // i18n-exempt: refusal words served only to the model that emits the card
+  return here.length > 0
+    ? `A first mate card names a file only by its absolute path in the evidence folder of a task it names in task_id or related: ${here.map((task) => `${task.ref} (${task.evidenceDir})`).join(", ")}.`
+    : // i18n-exempt: refusal words served only to the model that emits the card
+      "A first mate card names a file only by its absolute path in the evidence folder of a task it names in task_id or related, and this card names none on this computer.";
+}
+
+/**
+ * The real file a first mate card's path names, held to the evidence folder
+ * of a task the card names on this computer, through every symlink, and
+ * that task. Any other path is refused in words naming the folders it
+ * accepts; a path of a task whose crewmate runs on another computer is
+ * refused with the way out, since its files are not here.
+ */
+export async function firstmateEvidenceFile(
+  src: string,
+  tasks: readonly ResolvedTask[],
+  what: string,
+): Promise<{ file: string; owner: ResolvedTask }> {
+  const elsewhere = tasks.find(
+    (task) =>
+      task.elsewhere !== undefined &&
+      task.evidenceDir !== undefined &&
+      isInside(task.evidenceDir, resolve(src)),
+  );
+  if (elsewhere)
+    throw new Error(
+      // i18n-exempt: a refusal served only to the model that emits the card
+      `${what}: ${src} is kept on ${elsewhere.elsewhere}, where ${elsewhere.ref}'s crewmate runs; ask that task's crewmate to show it on its own card.`,
+    );
+  if (!isAbsolute(src))
+    // i18n-exempt: a refusal served only to the model that emits the card
+    throw new Error(`${what}: ${src} is not an absolute path. ${acceptedFolders(tasks)}`);
+  const file = await realpath(src).catch(() => undefined);
+  const owner =
+    file === undefined
+      ? undefined
+      : tasks.find((task) => task.realEvidence !== undefined && isInside(task.realEvidence, file));
+  if (file !== undefined && owner) return { file, owner };
+  const away = tasks.filter((task) => task.elsewhere !== undefined);
+  const wayOut = away.length
+    ? // i18n-exempt: refusal words served only to the model that emits the card
+      ` ${away.map((task) => task.ref).join(", ")} runs on another computer, where its files are kept: ask that task's crewmate to show them on its own card.`
+    : "";
+  throw new Error(
+    // i18n-exempt: a refusal served only to the model that emits the card
+    `${what}: ${file === undefined ? `file not found: ${src}` : `${src} ${OUTSIDE_CARD_FOLDERS}`}. ${acceptedFolders(tasks)}${wayOut}`,
+  );
+}
+
+/** A root's homes resolved through every symlink: its working copy and evidence folders. */
+async function pictureHomes(root: CardPictureRoot): Promise<PictureHomes> {
+  if (root.firstmate) await mkdir(root.worktree, { recursive: true });
+  const worktree = await realpath(root.worktree);
+  // A missing evidence folder just means there is nothing to name from it.
+  const evidence = root.evidenceDir
+    ? await realpath(root.evidenceDir).catch(() => undefined)
+    : undefined;
+  const taskFolders = root.taskFoldersDir
+    ? await realpath(root.taskFoldersDir).catch(() => undefined)
+    : undefined;
+  return {
+    worktree,
+    ...(evidence ? { evidence } : {}),
+    ...(taskFolders ? { taskFolders } : {}),
+    ...(root.firstmate ? { firstmate: true as const } : {}),
+  };
+}
+
+async function ownHomes(root: CardPictureRoot): Promise<Homes> {
+  return crewmateHomes(await pictureHomes(root), { taskId: root.taskId, dir: root.dir });
+}
+
+/**
+ * A first mate card's homes. A file in a named task's evidence folder is kept
+ * under that task; one only the first mate's own root reaches is kept under
+ * the first mate. A path neither holds gets the named folders' refusal.
+ */
+export async function firstmateHomes(
+  folders: Pick<FirstmateCardFolders, "tasks" | "own">,
+): Promise<Homes> {
+  const tasks = await resolvedTasks(folders);
+  const own = folders.own
+    ? { homes: await pictureHomes(folders.own), owner: folders.own }
+    : undefined;
+  const owners = new Map<string, CopyOwner>();
+  return {
+    contain: async (src, what) => {
+      try {
+        const { file, owner } = await firstmateEvidenceFile(src, tasks, what);
+        owners.set(file, { taskId: owner.taskId, dir: owner.dir });
+        return file;
+      } catch (refusal) {
+        const file = own
+          ? await containedFile(src, own.homes, what).catch(() => undefined)
+          : undefined;
+        if (!own || !file) throw refusal;
+        owners.set(file, { taskId: own.owner.taskId, dir: own.owner.dir });
+        return file;
+      }
+    },
+    ownerOf: (file) => {
+      const owner = owners.get(file);
+      if (!owner) throw new Error(`Card refused: ${file} was never checked.`);
+      return owner;
+    },
+  };
+}
+
 /**
  * The real file a path names, held to its home: a relative path inside the
  * working copy, an absolute one inside the evidence folder, through every
@@ -519,16 +760,11 @@ export async function containedFile(
   return file;
 }
 
-async function verifyPicture(src: string, alt: string, homes: PictureHomes): Promise<Verified> {
-  if (isAbsolute(src) && !homes.evidence && !homes.firstmate) {
-    throw new Error(
-      "Card picture refused: src must be a path relative to the task's working copy.",
-    );
-  }
+async function verifyPicture(src: string, alt: string, homes: Homes): Promise<Verified> {
   if (!alt.trim()) {
     throw new Error(`Card picture refused: ${src} needs alt text saying what it proves.`);
   }
-  const file = await containedFile(src, homes, "Card picture refused");
+  const file = await homes.contain(src, "Card picture refused");
   const info = await stat(file);
   if (!info.isFile() || info.size > MAX_PICTURE_BYTES) {
     throw new Error(
@@ -584,12 +820,12 @@ export function probeAgrees(
 async function verifyDemo(
   src: string,
   poster: Sized,
-  homes: PictureHomes,
+  homes: Homes,
   probe: MediaProbe | undefined,
   recordings: RecordingKind,
 ): Promise<VerifiedDemo> {
   const what = "Card demo refused";
-  const file = await containedFile(src, homes, what);
+  const file = await homes.contain(src, what);
   const info = await stat(file);
   const streams = recordings === "card";
   const cap = streams ? MAX_CARD_BODY_DEMO_BYTES : MAX_DEMO_BYTES;
@@ -696,10 +932,10 @@ const SOUND_REFUSED = "Card sound refused";
  */
 async function verifySound(
   src: string,
-  homes: PictureHomes,
+  homes: Homes,
   probe: MediaProbe | undefined,
 ): Promise<VerifiedSound> {
-  const file = await containedFile(src, homes, SOUND_REFUSED);
+  const file = await homes.contain(src, SOUND_REFUSED);
   const tooLarge = () =>
     new Error(
       `${SOUND_REFUSED}: ${src} must be a regular file no larger than ${MAX_SOUND_CLIP_BYTES / 1024 / 1024}MB; split it, or encode it at a lower bitrate.`,
@@ -839,6 +1075,84 @@ async function readDataFile(src: string, file: string): Promise<VerifiedData> {
   return { src, file, bytes };
 }
 
+/** A code library or binary file, read once: its real file, the bytes its copy holds and its kind. */
+type VerifiedLibrary = { file: string; bytes: Buffer; kind: CardLibraryKind };
+
+// i18n-exempt: refusal words served only to the model that emits the card
+const CODE_REFUSED = "Card code refused";
+// i18n-exempt: refusal words served only to the model that emits the card
+const BINARY_REFUSED = "Card binary file refused";
+
+/** Which refusal words a library's kind takes. */
+const LIBRARY_REFUSED: Record<CardLibraryKind, string> = { js: CODE_REFUSED, bin: BINARY_REFUSED };
+
+/** The advice every refusal of a library's form ends with. */
+// i18n-exempt: refusal words served only to the model that emits the card
+const BUNDLE_ADVICE =
+  "bundle it into one classic script file, such as with esbuild --bundle --format=iife, and name that file.";
+
+/**
+ * One library or binary file, checked as its own file: a contained regular
+ * file outside every closed place, within `MAX_CARD_LIBRARY_BYTES` and not
+ * empty. A library's bytes are its text without a byte order mark, which a
+ * script set as text would not skip, and it compiles as the page will run
+ * it, guard included, so one that never could run is refused here in words
+ * instead of failing in front of the reader. The bytes read here are the
+ * ones counted and copied.
+ */
+async function readLibrary(
+  src: string,
+  file: string,
+  kind: CardLibraryKind,
+  places: ProtectedPlaces | undefined,
+): Promise<VerifiedLibrary> {
+  const what = LIBRARY_REFUSED[kind];
+  const tooLarge = () =>
+    new Error(
+      `${what}: ${src} must be a regular file no larger than ${MAX_CARD_LIBRARY_BYTES / 1024 / 1024}MB; ${kind === "js" ? "leave out the parts the card does not use" : "use a smaller build or split it in two"}.`,
+    );
+  if (places && (await isProtectedFile(file, places)))
+    throw new Error(`${what}: ${src} is in a place no card may copy from.`);
+  const info = await stat(file);
+  if (!info.isFile() || info.size > MAX_CARD_LIBRARY_BYTES) throw tooLarge();
+  const bytes = await readFile(file);
+  if (bytes.length > MAX_CARD_LIBRARY_BYTES) throw tooLarge();
+  if (bytes.length === 0) throw new Error(`${what}: ${src} is empty.`);
+  if (kind === "bin") return { file, bytes, kind };
+  let text: string;
+  try {
+    text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    throw new Error(`${what}: ${src} is not UTF-8 text.`);
+  }
+  try {
+    new Script(guardScript("classic", text), { filename: basename(src) });
+  } catch (error) {
+    throw new Error(
+      `${what}: ${src} does not compile as a classic script (${error instanceof Error ? error.message : String(error)}); ${BUNDLE_ADVICE}`,
+    );
+  }
+  return { file, bytes: Buffer.from(text, "utf8"), kind };
+}
+
+/**
+ * Refuses the ways of writing a library's tag that could not mean what they
+ * say: a module, whose imports nothing could load, and `async` or `defer`,
+ * since a library always runs in its place, before the scripts after it.
+ */
+function refuseLoadedOtherwise(tag: FoundTag, src: string): void {
+  const attribs = Object.fromEntries(tag.attribs);
+  if (scriptKind(attribs) === "module")
+    throw new Error(
+      `${CODE_REFUSED}: ${src} is named by a module script, and a card's page loads no module; ${BUNDLE_ADVICE}`,
+    );
+  const late = ["async", "defer"].find((name) => Object.hasOwn(attribs, name));
+  if (late)
+    throw new Error(
+      `${CODE_REFUSED}: leave ${late} off the script that names ${src}; a card's library runs in its place, before the scripts after it.`,
+    );
+}
+
 /**
  * Keeps `bytes` at `file`, a name drawn from those bytes: a file there that
  * already holds exactly them is left alone, and anything else is replaced
@@ -915,7 +1229,7 @@ export function restoreKeptCopy(
 }
 
 /**
- * The name a font's or a data file's copy is kept under: the task, then 32
+ * The name a font's, a data file's or a library's copy is kept under: the task, then 32
  * hex of the bytes' own SHA-256, as `keepPictureFile` names a picture - so
  * the same file keeps one name in every version of a card, and a revision
  * that leaves it alone leaves its markup alone too.
@@ -980,10 +1294,10 @@ function rewrittenTag(image: FoundImage, src: string, size: Sized): string {
 
 /**
  * Verify, copy and rewrite every picture, demo recording and project font a
- * card body names. `root` is absent where there is no folder to name a file
- * from: a body there may still carry `data:` pictures, and one that names a
- * path is refused. The first mate's root names its evidence folders by
- * absolute path.
+ * card body names. `root` is a crewmate's working copy and evidence folder,
+ * or the first mate's `FirstmateCardFolders`; absent where no folder is
+ * known, a body may still carry `data:` pictures, and one that names a path
+ * is refused.
  *
  * Every file is verified before any is copied, so a refused card leaves
  * nothing behind; each copy is written from the bytes that were verified, so
@@ -991,7 +1305,7 @@ function rewrittenTag(image: FoundImage, src: string, size: Sized): string {
  */
 export async function verifyCardImages(
   body: string,
-  root: CardPictureRoot | undefined,
+  root: CardPictureRoot | FirstmateCardFolders | undefined,
   /** A staging caller owns each newly minted picture/recording, including a failed write. */
   onCopy?: (file: string) => void,
   /** A card body's recordings may run long and large; a change story's keep 30 s and 16 MB. */
@@ -1067,8 +1381,20 @@ export async function verifyCardImages(
   const data = found.data
     .map((tag) => ({ tag, src: attribute(tag, "src")?.trim() ?? "" }))
     .filter(({ src }) => src !== "" && !isUrl(src));
-  if (named.length === 0 && fonts.length === 0 && data.length === 0 && sounds.length === 0)
+  const libraries = (["js", "bin"] as const).flatMap((kind) =>
+    (kind === "js" ? found.code : found.binary)
+      .map((tag) => ({ tag, kind, src: attribute(tag, "src")?.trim() ?? "" }))
+      .filter(({ src }) => src !== "" && !isUrl(src)),
+  );
+  if (
+    named.length === 0 &&
+    fonts.length === 0 &&
+    data.length === 0 &&
+    sounds.length === 0 &&
+    libraries.length === 0
+  )
     return { body, pictures: [] };
+  for (const { tag, kind, src } of libraries) if (kind === "js") refuseLoadedOtherwise(tag, src);
   if (!root) {
     throw new Error(
       sounds.length > 0
@@ -1077,10 +1403,16 @@ export async function verifyCardImages(
           ? "Card picture refused: there is no working copy here to name a picture from; draw the figure in the body instead."
           : fonts.length > 0
             ? "Card font refused: there is no working copy here to name a font file from; draw the body in the app's own typefaces."
-            : `${DATA_REFUSED}: there is no working copy here to name a data file from; put the data in the body instead.`,
+            : data.length > 0
+              ? `${DATA_REFUSED}: there is no working copy here to name a data file from; put the data in the body instead.`
+              : `${LIBRARY_REFUSED[(libraries[0] as { kind: CardLibraryKind }).kind]}: there is no working copy here to name a file from; write the card's own code in the body instead.`,
     );
   }
-  if (!isPictureTaskId(root.taskId)) {
+  if (
+    "tasks" in root
+      ? root.tasks.some((task) => !isPictureTaskId(task.taskId))
+      : !isPictureTaskId(root.taskId)
+  ) {
     throw new Error(
       sounds.length > 0
         ? `${SOUND_REFUSED}: this task cannot keep sound clips.`
@@ -1088,28 +1420,16 @@ export async function verifyCardImages(
           ? "Card picture refused: this task cannot keep pictures."
           : fonts.length > 0
             ? "Card font refused: this task cannot keep font files."
-            : `${DATA_REFUSED}: this task cannot keep data files.`,
+            : data.length > 0
+              ? `${DATA_REFUSED}: this task cannot keep data files.`
+              : `${LIBRARY_REFUSED[(libraries[0] as { kind: CardLibraryKind }).kind]}: this task cannot keep files.`,
     );
   }
 
-  if (root.firstmate) await mkdir(root.worktree, { recursive: true });
-  const worktree = await realpath(root.worktree);
-  // A missing evidence folder just means there is nothing to name from it.
-  const evidence = root.evidenceDir
-    ? await realpath(root.evidenceDir).catch(() => undefined)
-    : undefined;
-  const taskFolders = root.taskFoldersDir
-    ? await realpath(root.taskFoldersDir).catch(() => undefined)
-    : undefined;
-  const homes: PictureHomes = {
-    worktree,
-    ...(evidence ? { evidence } : {}),
-    ...(taskFolders ? { taskFolders } : {}),
-    ...(root.firstmate ? { firstmate: true as const } : {}),
-  };
+  const homes = "tasks" in root ? await firstmateHomes(root) : await ownHomes(root);
   const tooMuch = () =>
     new Error(
-      `Card picture refused: a card's pictures, recordings, sound clips, fonts and data files may total at most ${MAX_CARD_PICTURE_BYTES / 1024 / 1024}MB; show fewer or smaller ones.`,
+      `Card picture refused: a card's pictures, recordings, sound clips, fonts, data files, code and binary files may total at most ${MAX_CARD_PICTURE_BYTES / 1024 / 1024}MB; show fewer or smaller ones.`,
     );
   const verified = new Map<number, Verified>();
   let total = 0;
@@ -1142,7 +1462,7 @@ export async function verifyCardImages(
   const clipFiles = new Map<string, VerifiedSound>();
   for (const { src } of sounds) {
     if (clips.has(src)) continue;
-    const file = await containedFile(src, homes, SOUND_REFUSED);
+    const file = await homes.contain(src, SOUND_REFUSED);
     let clip = clipFiles.get(file);
     if (!clip) {
       clip = await verifySound(src, homes, root.probe);
@@ -1158,7 +1478,7 @@ export async function verifyCardImages(
   const files = new Map<string, VerifiedTypeface>();
   for (const { src } of fonts) {
     if (typefaces.has(src)) continue;
-    const file = await containedFile(src, homes, TYPEFACE_REFUSED);
+    const file = await homes.contain(src, TYPEFACE_REFUSED);
     let typeface = files.get(file);
     if (!typeface) {
       typeface = await readTypeface(src, file);
@@ -1174,7 +1494,7 @@ export async function verifyCardImages(
   const dataByFile = new Map<string, VerifiedData>();
   for (const { src } of data) {
     if (dataFiles.has(src)) continue;
-    const file = await containedFile(src, homes, DATA_REFUSED);
+    const file = await homes.contain(src, DATA_REFUSED);
     let read = dataByFile.get(file);
     if (!read) {
       read = await readDataFile(src, file);
@@ -1194,9 +1514,34 @@ export async function verifyCardImages(
       }
     }
   }
+  // Each library once per kind, however many scripts name it and however its path is spelled.
+  const libraryFiles = new Map<string, VerifiedLibrary>();
+  const libraryKey = (kind: CardLibraryKind, name: string) => `${kind}:${name}`;
+  const librarySources = new Map<string, VerifiedLibrary>();
+  for (const { src, kind } of libraries) {
+    if (librarySources.has(libraryKey(kind, src))) continue;
+    const file = await homes.contain(src, LIBRARY_REFUSED[kind]);
+    let read = libraryFiles.get(libraryKey(kind, file));
+    if (!read) {
+      read = await readLibrary(src, file, kind, root.protectedPlaces);
+      libraryFiles.set(libraryKey(kind, file), read);
+      total += read.bytes.length;
+      if (total > MAX_CARD_PICTURE_BYTES) throw tooMuch();
+    }
+    librarySources.set(libraryKey(kind, src), read);
+  }
 
-  await mkdir(root.dir, { recursive: true });
-  const mint = () => `${root.taskId}-${randomBytes(16).toString("hex")}`;
+  const made = new Set<string>();
+  // Each copy goes under the task its file came from, in that task's own folder.
+  const place = async (file: string): Promise<CopyOwner> => {
+    const owner = homes.ownerOf(file);
+    if (!made.has(owner.dir)) {
+      await mkdir(owner.dir, { recursive: true });
+      made.add(owner.dir);
+    }
+    return owner;
+  };
+  const mint = (owner: CopyOwner) => `${owner.taskId}-${randomBytes(16).toString("hex")}`;
   // One copy per file, however many times the body names it.
   const copies = new Map<string, string>();
   const recordingCopies = new Map<string, CardDemo>();
@@ -1208,8 +1553,9 @@ export async function verifyCardImages(
     const clip = clips.get(src) as VerifiedSound;
     let url = clipCopies.get(clip.file);
     if (!url) {
-      const id = mint();
-      const file = join(root.dir, cardMediaFileName(id, clip.kind));
+      const owner = await place(clip.file);
+      const id = mint(owner);
+      const file = join(owner.dir, cardMediaFileName(id, clip.kind));
       onCopy?.(file);
       await writeFile(file, clip.bytes);
       url = cardMediaUrl(id, clip.kind);
@@ -1225,9 +1571,10 @@ export async function verifyCardImages(
     const recording = verifiedDemos.get(poster) as VerifiedDemo;
     let copy = recordingCopies.get(recording.file);
     if (!copy) {
-      const id = mint();
+      const owner = await place(recording.file);
+      const id = mint(owner);
       const { kind } = recording.read;
-      const file = join(root.dir, cardMediaFileName(id, kind));
+      const file = join(owner.dir, cardMediaFileName(id, kind));
       onCopy?.(file);
       let sha256: string;
       if (recording.bytes) {
@@ -1263,8 +1610,9 @@ export async function verifyCardImages(
     const picture = verified.get(index) as Verified;
     let id = copies.get(picture.file);
     if (!id) {
-      id = mint();
-      const file = join(root.dir, cardPictureFileName(id, picture.format.extension));
+      const owner = await place(picture.file);
+      id = mint(owner);
+      const file = join(owner.dir, cardPictureFileName(id, picture.format.extension));
       onCopy?.(file);
       await writeFile(file, picture.bytes);
       copies.set(picture.file, id);
@@ -1295,8 +1643,9 @@ export async function verifyCardImages(
     const typeface = typefaces.get(font.src) as VerifiedTypeface;
     let url = typefaceCopies.get(typeface.file);
     if (!url) {
-      const id = contentId(root.taskId, typeface.bytes);
-      keepContentFile(join(root.dir, cardTypefaceFileName(id, typeface.kind)), typeface.bytes);
+      const owner = await place(typeface.file);
+      const id = contentId(owner.taskId, typeface.bytes);
+      keepContentFile(join(owner.dir, cardTypefaceFileName(id, typeface.kind)), typeface.bytes);
       url = cardTypefaceUrl(id, typeface.kind);
       typefaceCopies.set(typeface.file, url);
     }
@@ -1307,10 +1656,28 @@ export async function verifyCardImages(
     const read = dataFiles.get(src) as VerifiedData;
     let url = dataCopies.get(read.file);
     if (!url) {
-      const id = contentId(root.taskId, read.bytes);
-      keepContentFile(join(root.dir, cardDataFileName(id)), read.bytes);
+      const owner = await place(read.file);
+      const id = contentId(owner.taskId, read.bytes);
+      keepContentFile(join(owner.dir, cardDataFileName(id)), read.bytes);
       url = cardDataUrl(id);
       dataCopies.set(read.file, url);
+    }
+    edits.push({
+      start: tag.start,
+      end: tag.end,
+      text: rewrittenStartTag("script", tag, new Map([["src", url]])),
+    });
+  }
+  const libraryCopies = new Map<VerifiedLibrary, string>();
+  for (const { tag, src, kind } of libraries) {
+    const read = librarySources.get(libraryKey(kind, src)) as VerifiedLibrary;
+    let url = libraryCopies.get(read);
+    if (!url) {
+      const owner = await place(read.file);
+      const id = contentId(owner.taskId, read.bytes);
+      keepContentFile(join(owner.dir, cardLibraryFileName(id, kind)), read.bytes);
+      url = cardLibraryUrl(id, kind);
+      libraryCopies.set(read, url);
     }
     edits.push({
       start: tag.start,

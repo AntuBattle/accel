@@ -56,6 +56,25 @@ export const PASSED = " · Batch passed (";
 const FAILED = ["failure", "timed_out"];
 
 /**
+ * The step a Mac lane (verify.yml) and a Linux journey group
+ * (source-journeys.yml) confirm their own failed test files in. The job stays
+ * failed whatever the step answers, so the step is the only record of it.
+ */
+export const JOB_CONFIRM_STEPS = [
+  "Confirm the failed test files, three rounds",
+  "Confirm the failed journey files, three rounds",
+];
+
+/**
+ * What `job`'s own confirm answered: `passed`, `failed` for any other end of a
+ * step that ran, or null when the job ran none.
+ */
+export function ownConfirm(job) {
+  const step = job.steps?.find(({ name, conclusion }) => JOB_CONFIRM_STEPS.includes(name) && conclusion !== "skipped");
+  return step ? (step.conclusion === "success" ? "passed" : "failed") : null;
+}
+
+/**
  * What one reading of the run's jobs says of the code checks: `failed`,
  * `passed` (ended any other way), `running` (queued or in progress, or not
  * created yet while another job still runs), or `absent` when no job but
@@ -110,10 +129,13 @@ export function confirmedAgain(log) {
   return [];
 }
 
-/** The failed confirm jobs of one reading. */
+/** The failed jobs of one reading whose confirm failed: confirm jobs, and jobs that confirm their own files. */
 export const failedConfirms = (jobs) =>
   jobs.filter(
-    (job) => job.name.includes(CONFIRM) && job.status === "completed" && FAILED.includes(job.conclusion),
+    (job) =>
+      job.status === "completed" &&
+      FAILED.includes(job.conclusion) &&
+      (job.name.includes(CONFIRM) || ownConfirm(job) === "failed"),
   );
 
 /**
@@ -155,6 +177,10 @@ const WINDOWS_CHECKS = [
 function windowsEnded(jobs) {
   if (jobs.some((job) => job.name.endsWith(" · Windows installer") && skipped(job))) return true;
   const windows = jobs.filter((job) => job.name.includes(" · Windows installer / "));
+  // The Windows-only tests run beside the build (windows.yml's tests), so a
+  // stop can still need to cancel them whatever the build and checks did.
+  const tests = windows.find((job) => job.name.endsWith(" · Run the Windows-only tests"));
+  if (tests && !completed(tests)) return false;
   const build = windows.find((job) => job.name.endsWith(" · Build the Windows installer"));
   if (build && completed(build) && (FAILED.includes(build.conclusion) || build.conclusion === "cancelled")) return true;
   // A successful build is not the end: its checks may not be listed yet, and
@@ -163,12 +189,23 @@ function windowsEnded(jobs) {
   return WINDOWS_CHECKS.every((name) => windows.some((job) => job.name.endsWith(name) && completed(job)));
 }
 
+/**
+ * Whether a Mac lane still running can yet be stopped by another lane's own
+ * confirm: a Mac lane or a Linux journey group, each of which confirms its
+ * failed files in its own job.
+ */
+function lanesCanStop(jobs) {
+  const mac = (job) => MAC_LANE.test(lastPart(job.name));
+  const running = jobs.filter((job) => !completed(job) && (mac(job) || callers(job.name).includes("Linux journeys")));
+  return running.length > 1 && running.some(mac);
+}
+
 /** The later confirm waits for the sweep, but can still stop Windows. */
 function batchState(jobs, read) {
   const checks = codeChecksState(jobs);
   if (checks === "passed" && failedConfirms(jobs).every((job) => read.has(job.id))) {
     if (confirmMatrixEnded(jobs.filter(isLater))) return "ended";
-    if (windowsEnded(jobs) && confirmMatrixEnded(jobs.filter(isGroupConfirm))) return "ended";
+    if (windowsEnded(jobs) && !lanesCanStop(jobs) && confirmMatrixEnded(jobs.filter(isGroupConfirm))) return "ended";
   }
   const fallback = runState(jobs);
   // This sweep has a final batch job even if it skips. Two quiet readings
@@ -256,8 +293,19 @@ export const STOP_CUT = " · Stop the cut (";
  */
 export const UPLOAD = [" · Upload every download", " · Preview uploads; upload nothing"];
 
-const watched = (job) =>
-  !job.name.endsWith(WATCH) && !job.name.includes(STOP_CUT) && !UPLOAD.some((end) => job.name.endsWith(end));
+/**
+ * How the name of a release's last job ends, which fails a release whose
+ * publication did not pass though no job failed (release.yml's
+ * `published`). It waits for every other job, the watch included, so its
+ * failure is never the watch's to stop; a reading that lists it ends the
+ * watch, as the upload's does.
+ */
+export const NOTHING_PUBLISHED = " · Fail a release that skipped its publication";
+
+const ends = (job) =>
+  UPLOAD.some((end) => job.name.endsWith(end)) || job.name.endsWith(NOTHING_PUBLISHED);
+
+const watched = (job) => !job.name.endsWith(WATCH) && !job.name.includes(STOP_CUT) && !ends(job);
 
 /**
  * How the names of the cut's jobs that no stop enters end, beside the watch,
@@ -279,9 +327,9 @@ export const CUT_UNSTOPPED = [
 
 /**
  * The cut's failed jobs in one reading, the first to end first, by their
- * last name part: every job of the run but the watch, its stops and the
- * upload whose conclusion is a failure or a timeout. A cancelled or skipped
- * job is no failure of its own.
+ * last name part: every job of the run but the watch, its stops, the
+ * upload and the release's last job whose conclusion is a failure or a
+ * timeout. A cancelled or skipped job is no failure of its own.
  */
 export function cutFailures(jobs) {
   return jobs
@@ -292,12 +340,12 @@ export function cutFailures(jobs) {
 
 /**
  * Whether one reading of a cut shows every job before the upload ended:
- * `ended` once the upload job is listed, `quiet` while every listed job but
- * the watch and its stops ended and a job that waits on them may still be
- * created, `running` otherwise.
+ * `ended` once the upload job or the release's last job is listed, `quiet`
+ * while every listed job but the watch and its stops ended and a job that
+ * waits on them may still be created, `running` otherwise.
  */
 export function cutState(jobs) {
-  if (jobs.some((job) => UPLOAD.some((end) => job.name.endsWith(end)))) return "ended";
+  if (jobs.some(ends)) return "ended";
   return jobs.filter(watched).every((job) => job.status === "completed") ? "quiet" : "running";
 }
 

@@ -23,7 +23,8 @@ export const KEPT_CLOSED = 256;
  *
  * The copy is only as current as the drops it hears, so there is one per
  * connection (`of`): every `TaskWriter` on it drops each task its committed
- * change names, building a `TaskService` drops everything
+ * change names, a write of a stay's state drops its task
+ * (`TaskExecutionStore.setStayState`), building a `TaskService` drops everything
  * (`TaskStore.interruptLeftRunning`), and `current()` drops everything once
  * another connection has committed
  * (SQLite's `PRAGMA data_version`, which moves only for another connection's
@@ -47,8 +48,19 @@ export class KeptTaskRecords {
   /** Insertion order is read order: a hit moves its record to the end. */
   private readonly closed = new Map<string, TaskRecord>();
   private version: number | undefined;
+  private drops = 0;
 
   constructor(private readonly db: AppDatabase) {}
+
+  /**
+   * Moves with every drop, so a reader that keeps something derived from
+   * the records between reads - a list of the tasks in some status - keeps
+   * it only while this stands where it was: every write that could move a
+   * task in or out of such a list drops that task first.
+   */
+  stamp(): number {
+    return this.drops;
+  }
 
   /**
    * Whether the copy may serve and keep records now: outside any
@@ -101,12 +113,14 @@ export class KeptTaskRecords {
 
   forget(ids: Iterable<string>): void {
     for (const id of ids) {
+      this.drops += 1;
       this.live.delete(id);
       this.closed.delete(id);
     }
   }
 
   forgetAll(): void {
+    this.drops += 1;
     this.live.clear();
     this.closed.clear();
   }

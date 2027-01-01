@@ -1,17 +1,21 @@
 import type { CutOffClass } from "@shared/authFailure";
 import type { InvokeRequest, InvokeResponse } from "@shared/ipc";
+import type { LeftoversReport } from "@shared/leftoverPrograms";
 import type { BrowserRuleValues } from "@shared/managedPolicy";
 import type { ComputerSignIns, signInPlace } from "@shared/signIns";
 import type { placedTaskFolders, WorkingCopyBase, WorkOrderResponse } from "@shared/work";
-import type { CheckedOut, Unpushed } from "@shared/workCopies";
+import type { CheckedOut, OwnEarlierAt, Unpushed } from "@shared/workCopies";
 import { type ContractChangeName, contractChange } from "../connection/contractChanges";
 import type { JobExit } from "../jobs/jobManager";
 import type { SaveThere } from "../orchestrator/crewUpdates";
 import type { ServedPool } from "../routing/computerPool";
 import type { PersonalVersion } from "../session/personalSet";
 import type { ModelSession, SessionFactories } from "../session/session";
+import type { LandingCheck } from "../workspace/landingRehearsal";
+import type { ApprovedVersion } from "../workspace/stackedBase";
 import type { DependencyInstall } from "../workspace/workspaceService";
 import type { PlacedCopy } from "./placedCopies";
+import type { MoveCheckInput } from "./placedRehearsal";
 
 /**
  * What the crew and the home's other parts read of the computers that run
@@ -100,7 +104,11 @@ export type PlacedHost = {
    * is open.
    */
   adopt(taskId: string): Promise<void>;
-  /** These tasks' computer is in reach and caught up: their lanes go on, and a waiting start may start. */
+  /**
+   * These tasks' computer is in reach and caught up: their lanes go on, a
+   * waiting start may start, and a move to or off it that waited goes on.
+   * The list is empty when only such a move waited.
+   */
   caughtUp(taskIds: readonly string[]): void;
   /**
    * The task's conversation opened here, or its reopen there at a turn's
@@ -134,6 +142,13 @@ export type PlacedHost = {
    * read from the record as for a crewmate of this Mac (`CrewToolHooks.appCommandHome`).
    */
   taskCommandFacts?(taskId: string, command: string): Record<string, unknown>;
+  /** The review verdict the task's crewmate knew at its newest report (`TaskRuntime.explicitHeard`). */
+  reportHeard?(taskId: string): number | undefined;
+  /**
+   * A report kept before this Mac restarted was taken again: it keeps the verdict its crewmate
+   * knew when it made it, never the one it knows at the replay (docs/report-sort.md).
+   */
+  reportReplayed?(taskId: string, heard: number | undefined): void;
   /**
    * The model a conversation that opens on `machine` again - after that
    * computer restarted, or a turn ended that an open found running there -
@@ -194,6 +209,19 @@ export type PlacedHost = {
    * of reach"): the task's crewmate is told where, once.
    */
   awayCopyKept?(taskId: string): void;
+  /**
+   * The close of a still-open task's conversation on a computer it left
+   * did something there - ran its stops, ended programs, kept a job
+   * running (`PlacedCloses.closeThere`): its crewmate is told what, once
+   * per close order.
+   */
+  leftComputer?(taskId: string, deviceId: string, report: LeftoversReport, order: string): void;
+  /**
+   * Decides the jobs a closed task left running on computers it moved off
+   * (`LeftoverPrograms.decideKept`), once a close order there answered after
+   * the task closed recorded them.
+   */
+  decideKept?(taskId: string): unknown;
   /**
    * A closed task's work there is saved home and its working copy there is
    * gone (`PlacedCopies.retire`): a task waiting to branch from it can start.
@@ -295,7 +323,10 @@ export type CrewMachines = {
    * false while it is not connected (`ComputerBehindError`).
    */
   listsChange?(machine: string, change: ContractChangeName): boolean;
-  /** Individually correlated responses, saved immediately at home. */
+  /**
+   * Individually correlated responses, saved immediately at home; true while the computer is
+   * out of reach, whose turns wait for any update it needs once it is back.
+   */
   takesResponses?(machine: string): boolean;
   /**
    * Whether the computer's crewmates read a shared-card write's typed result
@@ -371,7 +402,18 @@ export type CrewMachines = {
     freshReading?: boolean,
     /** The version a reviewer conversation last read: the answer names the commits and paths since. */
     since?: string,
+    /** Approved versions the change may be built on, for the line count alone (`findsReplays`). */
+    countFrom?: readonly ApprovedVersion[],
+    /** Batch versions' own earlier versions of the change, for the line count alone. */
+    ownEarlier?: readonly OwnEarlierAt[],
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">>;
+  /**
+   * Whether the computer finds approved versions a rebase replayed under a
+   * change (`replayed-line-count.md`), so `revision`'s `countFrom` may name
+   * versions beyond a last answer's `commitsUnder`; false while the home
+   * cannot tell.
+   */
+  findsReplays?(machine: string): boolean;
   /**
    * Whether the computer takes a task with no project (`speaksSeed`); absent
    * where the home cannot tell.
@@ -461,16 +503,27 @@ export type CrewMachines = {
     attempt: string,
     input: { repoId: string | null; head: string; branch: string; pack: string },
   ): Promise<PlacedCopy>;
+  /**
+   * A move's rehearsal there (`PlacedCopies.rehearseMoveIn`): what making
+   * the task's working copy there would refuse, changing nothing. Undefined
+   * for a computer on a build that cannot answer it.
+   */
+  rehearseMoveIn?(
+    machine: string,
+    taskId: string,
+    input: MoveCheckInput,
+  ): Promise<LandingCheck> | undefined;
   /** Removes the copy a move off that computer left there while it was out of reach (`PlacedCopies.removeAwayCopy`). */
   removeAwayCopy?(machine: string, taskId: string): Promise<void>;
-  /** Removes a working copy a move left there (`PlacedCopies.retireMoved`). */
-  retireMoved?(machine: string, taskId: string): Promise<void>;
+  /** Removes a working copy a move left there (`PlacedCopies.retireMoved`); `stay` names the move on each try. */
+  retireMoved?(machine: string, taskId: string, stay: number): Promise<void>;
   /**
-   * A moved task's conversation starts over where it runs now: what this Mac
-   * kept of its conversation on the computer it left - the newest event, the
-   * callbacks answered - is set aside, so the new one's numbers start fresh.
+   * Refuses a move's commit while the task's conversation on the computer
+   * it leaves is still held here. Nothing is set aside: the commit begins
+   * the task's next stay, and what this Mac kept of the one before is set
+   * aside at its next read (`loadPlaced`, docs/helper.md "A task's stay").
    */
-  forgetExecution?(taskId: string): void;
+  heldForMove?(taskId: string): void;
   /**
    * A closed task's working copy there retired now, for a close that waits
    * on it (`PlacedSessions.retireClosedCopy`); `discard` is the person's own.
@@ -560,9 +613,11 @@ export type CrewMachines = {
   servingAccount(session: ModelSession): string | undefined;
   /**
    * The same account for a task, keyed as the cut-off contract names an
-   * account (`<account>@<computer>`, never one of this Mac's ids): from its
-   * open conversation, else the computer's roster. Undefined when it names
-   * none, or nothing has said yet.
+   * account (`<account>@<computer>`, never one of this Mac's ids), as that
+   * computer last said it: from its open conversation; else, while its
+   * roster is read, the one a conversation this Mac let go since that read
+   * was bound to, else that roster's row, read once at each contact's start.
+   * Undefined when it names none, or nothing has said yet.
    */
   accountOf(machine: string, taskId: string): string | undefined;
   /**
@@ -582,7 +637,10 @@ export type CrewMachines = {
    * `accountOf` keyed (docs/quota.md, "A hold on one model"), until its
    * reset; undefined for none, and for a key of this Mac's own.
    */
-  modelHeldOf?(account: string, model: string): { since: number; resetsAt: number } | undefined;
+  modelHeldOf?(
+    account: string,
+    model: string,
+  ): { since: number; resetsAt: number; limit?: string } | undefined;
   /**
    * Whether that computer has said anything of its sign-ins since this Mac
    * started, so a cut-off on the account is known to stand or to be over;
@@ -639,7 +697,11 @@ export type PlacedBrowserSink = {
     fact: InvokeRequest<"inf:work:browser">[0]["fact"],
     unstarted?: true,
   ) => void;
-  heardFrame: (task: string, frame: InvokeRequest<"inf:work:browser-frame">[0]["frame"]) => void;
+  heardFrame: (
+    task: string,
+    frame: InvokeRequest<"inf:work:browser-frame">[0]["frame"],
+    paced?: true,
+  ) => void;
   heardEvent: (
     deviceId: string,
     task: string,

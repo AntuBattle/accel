@@ -16,6 +16,37 @@ export const TASK_COMMAND_NAME = /^(accel|infinitary|fm)-[a-z][a-z0-9-]*-axi$/;
  */
 export const CREW_SHELL_PROGRAM = "infinitary-crew-shell";
 
+/**
+ * The search path a Claude crewmate's session hands its client, which the
+ * crew shell program puts back ahead of each command on a Mac or Linux
+ * (docs/claude-client.md, "A crewmate's shell"): the person's start-up files,
+ * which may set another `PATH`, leave this name alone.
+ */
+export const CREW_SHELL_PATH_ENV = "INFINITARY_CREW_SHELL_PATH";
+/** Names the program that runs each command in the task's container (`TaskShell.enter`). */
+export const CREW_ENTER_ENV = "INFINITARY_CREW_ENTER";
+
+/**
+ * The one tool that carries a line of the app's commands where no shell can
+ * reach the app: the first mate's (`seatCommands.ts`), and a crewmate's
+ * (`crewCommandTool.ts`) when it is a Claude crewmate under a Claude Code
+ * policy that requires its sandbox for every command, an unsafe data reader,
+ * or one whose computer has no task channel.
+ */
+export const APP_COMMAND_TOOL_NAME = "app_command";
+
+/**
+ * The variables a task's shell carries (`resources/axi-bin/accel-axi`
+ * and its Windows `.cmd` launchers read them). They live here, not in
+ * `channel.ts`, because a Claude crewmate's command tool reads them and the
+ * Claude session imports that tool: `channel.ts` loads the Pi SDK, which a
+ * Claude-only process such as the kind scorer must never load.
+ */
+export const AXI_ADDRESS_ENV = "INFINITARY_AXI_ADDRESS";
+export const AXI_KEY_ENV = "INFINITARY_AXI_KEY";
+export const AXI_VERSION_ENV = "INFINITARY_AXI_VERSION";
+export const AXI_BASH_ENV = "INFINITARY_AXI_BASH";
+
 export function ownTaskCommand(name: string): string {
   const older = /^(?:fm|infinitary)-(?=(?:[a-z][a-z0-9-]*-)?axi$)/.exec(name);
   return older ? `accel-${name.slice(older[0].length)}` : name;

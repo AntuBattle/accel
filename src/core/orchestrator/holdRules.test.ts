@@ -12,6 +12,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { endTurn, fakeCrewTimersEachTest } from "../../../tests/helpers/crewHarness";
 import { freshDatabase } from "../../../tests/helpers/database";
+import { firstmateUpdateTask } from "../../../tests/helpers/firstmateUpdateTask";
 import {
   idleLadderHarness,
   idleWakes,
@@ -19,41 +20,30 @@ import {
   settle,
 } from "../../../tests/helpers/idleLadderHarness";
 import { tmpUserData } from "../../../tests/helpers/migrations";
-import { createTaskTools } from "../pi/taskTools";
-import { piToolsOf } from "../pi/toolSpec";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { IntegrationSettingsStore, IntegrationsService, standInIntegration } from "../integrations";
 import { openDatabase, RELEASE_WAITS_TO_TAGS_VERSION } from "../storage/db";
 import { ScheduleStore } from "../storage/scheduleStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
-import type { CrewSupervisor } from "./crewSupervisor";
-import { type FirstmateTaskToolsHost, firstmateTaskTools } from "./firstmateTaskTools";
 import { Scheduler } from "./scheduler";
-import { lookOnClose, TASK_CLOSED_EVENT, TASK_EVENTS_ID, withTaskEvents } from "./taskEvents";
+import {
+  integrationEvents,
+  lookOnClose,
+  TASK_CLOSED_EVENT,
+  TASK_EVENTS_ID,
+  withTaskEvents,
+} from "./taskEvents";
 
 fakeCrewTimersEachTest();
-
-function firstmateUpdateTask(harness: { supervisor: CrewSupervisor; tasks: TaskService }) {
-  const delegate = firstmateTaskTools({
-    options: { supervisor: harness.supervisor, tasks: harness.tasks },
-    turn: { replyFacts: {}, origin: "captain-turn" },
-    asks: { attach: () => {} },
-    noteDelivery: () => {},
-  } as unknown as FirstmateTaskToolsHost);
-  const tool = piToolsOf(createTaskTools(delegate)).find(
-    (entry) => entry.name === "update_task",
-  ) as unknown as {
-    execute(id: string, params: unknown): Promise<{ content: { text: string }[] }>;
-  };
-  return async (params: unknown) => (await tool.execute("hold", params)).content[0]?.text;
-}
 
 describe("a hold an event ends sooner (INF-5145 part 2)", () => {
   const { clock, hostClock, stopped } = idleLadderHarness();
   const reason = "the Windows run installing the alpha";
 
   /** A stopped crewmate, the run it waits on as another task, and Automation bound as at home. */
-  async function heldOnEvent() {
+  async function heldOnEvent(integrations?: IntegrationsService) {
     const harness = await stopped();
     const { supervisor, tasks } = harness;
     const run = seedTask(tasks, {
@@ -67,7 +57,7 @@ describe("a hold an event ends sooner (INF-5145 part 2)", () => {
       notify,
       broadcastEvent: () => {},
       now: hostClock,
-      events: withTaskEvents(tasks),
+      events: withTaskEvents(tasks, integrations && integrationEvents(integrations)),
       endHold: (taskId, ruleId, events) => supervisor.holdRules.ran(taskId, ruleId, events),
     });
     supervisor.holdRules.bindRules(scheduler);
@@ -211,6 +201,47 @@ describe("a hold an event ends sooner (INF-5145 part 2)", () => {
     expect(
       await h.update({ task: h.taskId, hold: { until: at, reason, on_event: h.onEvent } }),
     ).toContain("is in the backlog");
+    expect(h.scheduler.rules()).toEqual([]);
+    expect(h.tasks.get(h.taskId)?.gate).toBeNull();
+  });
+
+  it("a hold on a connection whose Use on leaves the task's project out is refused naming the setting", async () => {
+    // INF-14501's approved plan, part 4: work with no project reaches only connections on All projects.
+    const root = scratchDir("fm-hold-use-on-");
+    const integrations = new IntegrationsService({
+      bindings: [standInIntegration({ dir: root })],
+      store: new IntegrationSettingsStore(`${root}/integrations`),
+      projectOf: () => null,
+    });
+    const id = integrations.view().integrations[0]?.id as string;
+    integrations.configure(id, { useOn: ["acme-api"] });
+    const h = await heldOnEvent(integrations);
+    expect(
+      await h.update({
+        task: h.taskId,
+        hold: {
+          until: new Date(h.until).toISOString(),
+          reason,
+          on_event: { integration: "Stand-in", event: "item_arrived" },
+        },
+      }),
+    ).toContain(
+      "Stand-in's Use on lists only some projects, so a rule that listens to it needs one of them as its project.",
+    );
+    // Unstarted side-effect work waits on an event by its own path, with no time.
+    const launch = seedTask(h.tasks, {
+      id: "announce-launch",
+      title: "Announce the launch",
+      status: "queued",
+      shape: { kind: "chore", side_effect: true },
+    });
+    expect(
+      await h.update({
+        task: launch.id,
+        hold: { reason, on_event: { integration: "Stand-in", event: "item_arrived" } },
+      }),
+    ).toContain("Stand-in's Use on lists only some projects");
+    expect(h.tasks.get(launch.id)?.gate).toBeNull();
     expect(h.scheduler.rules()).toEqual([]);
     expect(h.tasks.get(h.taskId)?.gate).toBeNull();
   });
