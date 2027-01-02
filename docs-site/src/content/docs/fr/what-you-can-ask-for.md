@@ -43,16 +43,21 @@ Une carte qui recommande un changement ou le déconseille dit à côté de sa re
 Demandez un prototype ou une maquette, et la carte contient un aperçu que vous pouvez essayer et ajuster avant que rien ne soit construit.
 Pour comparer, demandez plusieurs prototypes côte à côte, et nommez le modèle de chacun si vous le souhaitez : « Montre-moi deux versions de la page d’inscription, une de Claude et une de Codex. »
 Toute carte peut prendre la forme que vous demandez : demandez à votre second ou à un équipier une carte qui bouge, réagit à vos clics ou suit l’apparence que vous décrivez, et il construit toute la carte ainsi.
-Votre second planifie aussi d’abord de lui-même quand une demande n’est pas claire ou touche plusieurs écrans.
+Votre second planifie aussi d’abord de lui-même lorsqu’une demande est floue ou qu’une apparence, une formulation ou un mouvement reste à choisir.
 
 ## Une grande fonctionnalité {#a-big-feature}
 
-Demandez quelque chose qui exige plus d’une fusion, par exemple « ajoute une connexion avec consentement au suivi », et votre second ouvre une tâche pour la fonctionnalité.
-Un équipier vous interroge sur une seule carte, une série de questions à la fois, chacune avec sa réponse recommandée. Il cherche lui-même les faits.
-Appuyez sur **Send answers** pour envoyer un tour ; la carte reste et affiche le suivant dès qu’il est prêt. Choisissez **Stop and write the spec** à tout moment.
-La carte suivante est la spécification. **Accept and merge** l’enregistre dans votre dépôt, fusionne ce fichier et crée les tâches dans l’ordre affiché. **Keep for later** n’écrit rien dans votre dépôt.
+Certaines demandes passent par plus d’étapes avant tout code : une nouveauté qui demande plus d’une pull request, ou plus de 5 fichiers de code ou 1 000 lignes, et tout changement d’une règle métier ou d’un choix d’architecture, aussi petit soit-il.
+Pour une telle demande, par exemple « ajoute une connexion avec consentement au suivi », votre second ouvre une tâche pour la fonctionnalité, et un équipier la planifie.
+
+1. Il lit votre projet et apporte une **carte de fonctionnalité** : ce que vous avez demandé, le but final, ce qui existe et ce qui manque, les avertissements et tout ce que votre demande contredit, avec la source. Choisissez **Approve and start the interview**, **Enregistrer et reporter** ou **Abandon**.
+2. Il vous interroge, une carte par sujet, chaque question avec sa réponse recommandée. Il cherche les faits lui-même. Appuyez sur **Send answers** pour envoyer une série, ou sur **Stop and write the spec** à tout moment. L’entretien suit la skill publique grill-with-docs de Matt Pocock, relue à chaque fois.
+3. Il apporte la **spécification** : le problème, la solution, ce qu’on pourra faire, son apparence, sa construction et ses tests, et ce qui reste ouvert. Répondez pour la modifier. **Approve the spec** passe à la suite.
+4. Il apporte le **plan** : les parties, leur ordre et celles qui reçoivent une revue attentive. Seul **Approuver et construire** lance le code.
+
+La spécification est ensuite enregistrée dans votre dépôt. Les parties rejoignent une branche de la fonctionnalité sans vous demander, une dernière tâche vérifie l’ensemble, et votre branche principale ne change que lorsque vous la fusionnez.
 Le panneau **Fonctionnalités** liste chaque fonctionnalité et son avancement : **Entretien**, **Spécification prête**, **Construction** n sur m, **Construite** ou **Gardée pour plus tard**, et signale celles qui vous attendent. Appuyez sur l’une d’elles pour lire sa spécification à côté de ses tâches.
-Dites « interroge-moi » pour commencer ainsi quelle que soit la demande, ou « construis-le directement » pour l’éviter.
+Dites « interroge-moi » pour commencer ainsi n’importe quelle demande, ou « construis-le directement » pour sauter ces étapes. Les projets pour le plaisir, les leçons et votre espace de travail personnel ne les utilisent jamais.
 
 ## Une recherche {#research}
 

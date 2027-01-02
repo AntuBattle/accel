@@ -1,4 +1,4 @@
-This skill is adapted from the grilling, domain-modeling, to-spec, to-tickets and wayfinder
+This skill's spec outline and slicing of the work are adapted from the to-spec and to-tickets
 skills in https://github.com/mattpocock/skills, used under this license:
 
 MIT License

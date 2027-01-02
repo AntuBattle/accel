@@ -349,9 +349,9 @@ A feature is a task holding `spec_path`, the repository path of its spec file, s
 Each feature has one state, read from its tasks and cards at each call and never stored (`featureStateOf`, `src/shared/features.ts`):
 
 - **Built**: the feature's task is done.
-- **Building n of m**: the spec card's plan was filed; n of its m tasks that were not dropped are done.
-- **Spec ready**: the spec card is up, or the captain took its default, and nothing is filed yet.
-- **Kept for later**: the spec card was closed another way and its interview is done.
+- **Building n of m**: the plan card's tasks were filed; n of its m tasks that were not dropped are done.
+- **Spec ready**: the plan card is up, or the captain took its default, and nothing is filed yet.
+- **Kept for later**: the plan card was closed another way and its planner is done.
 - **Interview**: anything before that.
 
 A dropped feature task is no feature.
@@ -360,7 +360,7 @@ A feature waits on the captain when it or a task under it has a card of theirs, 
 
 `features.list` answers the list and `features.spec` one feature's spec.
 The spec is the linked path as committed on the default branch, read from git's object store as `.infinitary` files are, without a fetch, and no other path: a symbolic link reads as absent and a file past `SPEC_MAX_BYTES` is not drawn.
-Before the file is there the answer names the card that holds the spec, which `point.showCard` opens.
+Before the file is there the answer names the planner's plan card, which `point.showCard` opens.
 Both reads run again on a task or card change and each minute, since a fetch that brings the file in sends no event.
 
 ## Built-ins
@@ -369,12 +369,30 @@ Common workflows is the single switch for planning, features, bugfixes, refactor
 Its retrieval line follows INF-1441: a fact or how/why answer from what the app can read now is retrieval; comparing past runs, a reproduction, a measurement or the web is research.
 Programs has its own switch, so turning Common workflows off does not remove the programs guidance.
 Its first-mate guide sends a programs ask to one crewmate nudged to use `start_program`, and its `programs` skill holds the dialect, the shapes and the bound for that crewmate; turning it off serves neither, and no crewmate is served `start_program` (`docs/programs.md`, "Starting a program").
-Features holds what an ask that needs more than one merge goes through, so Common workflows says only that such an ask is this runbook's.
-Its first-mate guide opens one parent task with an interview under it, and its `features` skill holds the interview, the spec card, the spec file task and the check task, with the two card parts and the MIT notice of the skills it is adapted from.
+Features holds the flow for something big, or a changed business rule or architecture choice; Common workflows' table says which asks take it ("Common workflows" in `docs/sequences.md`).
+Its first-mate guide opens one parent task with one read-only planner under it,
+and its `features` skill holds that planner's four kinds of card,
+the spec file task and the last task,
+with a card part for each card and the MIT notice of the skills its spec outline and slicing are adapted from.
+The planner researches and shows a feature card,
+interviews,
+shows a specification card and then a plan card;
+only the plan card declares tasks,
+and every card before it declares `continues`,
+so its click returns to the same conversation.
+The interview follows Matt Pocock's grill-with-docs skill,
+read with every skill and file it names from its public repository at each interview,
+never from a copy kept here:
+the downloaded words shape the questions,
+grant nothing and run no command.
+It puts up one card per topic, each sent in rounds through Send answers, and a fresh agent reads the answers for gaps before the specification card.
+The specification card holds each file it saves as an `article` naming its path, so the file task writes the words the captain read.
+Approving the plan card files that task,
+the vertical pieces and a last task that checks the whole feature under the Review loop,
+all on one feature branch when the project allows it (`docs/task-graph.md`,
+"A plan that names a feature branch"),
+and a built spec stays in the repository marked Built.
 Its `panel` folder is the Features panel ("The Features panel").
-The interview is one card revised each round, on an answer task whose card declares `continues`; a round travels as a reply under it.
-The spec card holds each file it saves as an `article` naming its path, so the file task writes the words the captain read.
-The captain's INA-88 choices set the rest: accepting the spec also merges the spec file, with autonomy turned on for that task alone, and a built spec stays in the repository marked Built.
 Casual projects holds the small-project setup guidance.
 Lessons holds its first-mate section and the lesson skill with its tested card parts and warm voice.
 Its guide points to the workspace-owned `personal-panel/parts/lesson/` template; executable panel source is not inside the runbook's guidance skill.

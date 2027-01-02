@@ -2580,7 +2580,7 @@
   "settingsRunbookComputerCleanupName": "Nettoyage de l’ordinateur",
   "settingsRunbookDeliveryDescription": "Comment les équipiers jugent les vérifications, les réparations et si un changement est prêt à fusionner.",
   "settingsRunbookDeliveryName": "Jugement de livraison",
-  "settingsRunbookFeaturesDescription": "Les grandes demandes commencent par un entretien, puis viennent une spécification à approuver et les tâches nécessaires.",
+  "settingsRunbookFeaturesDescription": "Les grandes fonctionnalités passent par une recherche, un entretien, une spécification et un plan que vous approuvez avant tout code.",
   "settingsRunbookFeaturesName": "Fonctionnalités",
   "settingsRunbookFeaturesPanel": "Fonctionnalités",
   "settingsRunbookFeedbackDescription": "Transforme /feedback en un ticket pour l’auteur d’Accel, que vous relisez avant sa publication.",

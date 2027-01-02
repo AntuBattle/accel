@@ -43,16 +43,21 @@ Una tarjeta que recomienda a favor o en contra de un cambio dice junto a su reco
 Pide un prototipo o una maqueta, y la tarjeta contiene una vista previa que puedes probar y ajustar antes de que se construya nada.
 Para comparar, pide varios prototipos uno al lado del otro y, si quieres, nombra el modelo de cada uno: «Muéstrame dos versiones de la página de registro, una de Claude y otra de Codex».
 Cualquier tarjeta puede tomar la forma que pidas: pide a tu primer oficial o a un tripulante una tarjeta que se mueva, responda a tus clics o siga el aspecto que describas, y construirá toda la tarjeta así.
-Tu primer oficial también planea primero por su cuenta cuando un pedido no está claro o toca varias pantallas.
+Tu primer oficial también planifica primero por su cuenta cuando un encargo no está claro o hay que elegir un aspecto, un texto o un movimiento.
 
 ## Una función grande {#a-big-feature}
 
-Pide algo que necesite más de una fusión, como «añade un inicio de sesión con consentimiento de rastreo», y tu primer oficial abre una tarea para la función.
-Un tripulante te entrevista en una sola tarjeta, una ronda de preguntas cada vez, cada una con su respuesta recomendada. Los datos los busca por su cuenta.
-Pulsa **Send answers** para enviar una ronda; la tarjeta se queda y muestra la siguiente cuando está lista. Elige **Stop and write the spec** cuando quieras.
-La siguiente tarjeta es la especificación. **Accept and merge** la guarda en tu repositorio, fusiona ese archivo y crea las tareas en el orden que muestra la tarjeta. **Keep for later** no escribe nada en tu repositorio.
+Algunos encargos requieren más pasos antes del código: algo nuevo que necesite más de una pull request, o más de 5 archivos de código o 1000 líneas, y cualquier cambio en una regla de negocio o una decisión de arquitectura, por pequeño que sea.
+Para un encargo así, como «añade inicio de sesión con consentimiento de seguimiento», tu primer oficial abre una tarea para la función, y un tripulante la planifica.
+
+1. Lee tu proyecto y trae una **tarjeta de la función**: lo que pediste, el objetivo final, lo que existe y lo que falta, las advertencias y todo aquello con lo que tu encargo choca, con su fuente. Elige **Approve and start the interview**, **Guardar y aplazar** o **Abandon**.
+2. Te entrevista, una tarjeta por tema, cada pregunta con su respuesta recomendada. Los hechos los busca por su cuenta. Pulsa **Send answers** para enviar una ronda, o **Stop and write the spec** en cualquier momento. La entrevista sigue la skill pública grill-with-docs de Matt Pocock, leída de nuevo cada vez.
+3. Trae la **especificación**: el problema, la solución, lo que se podrá hacer con ella, cómo se ve, cómo se construye y se prueba, y lo que queda abierto. Responde para cambiarla. **Approve the spec** pasa al siguiente paso.
+4. Trae el **plan**: las partes, su orden y cuáles reciben una revisión cuidadosa. Solo **Aprobar y construir** empieza el código.
+
+Después la especificación se guarda en tu repositorio. Las partes se unen a una rama de la función sin preguntar, una última tarea comprueba la función entera y tu rama principal solo cambia cuando la fusionas.
 El panel **Funciones** muestra cada función y en qué punto está: **Entrevista**, **Especificación lista**, **Construyendo** n de m, **Construida** o **Guardada para después**, y marca las que te esperan. Pulsa una para leer su especificación junto a sus tareas.
-Di «entrevístame» para empezar así con cualquier encargo, o «constrúyelo sin más» para saltártelo.
+Di «entrevístame» para empezar así con cualquier encargo, o «simplemente constrúyelo» para saltarlo. Los proyectos por diversión, las lecciones y tu espacio de trabajo personal nunca usan estos pasos.
 
 ## Investigación {#research}
 

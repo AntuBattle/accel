@@ -69,7 +69,7 @@ describe("Common workflows replaces the workspace's second guide", () => {
     await seedPersonalWorkspace({ dir, skillsSourceDir: process.cwd() });
     expect(existsSync(join(dir, SEQUENCES_SKILL_RELATIVE_PATH))).toBe(false);
     const served = runbookGuidesRead(books());
-    expect(served).toContain("one place the change touches, no rule, state transition");
+    expect(served).toContain("any change to a business rule or architecture choice, at any size");
     expect(served).toContain("shape.skipped_plan_because");
     expect(served).not.toContain("clear and small");
     expect(await git(dir, ["log", "--format=%s"])).toBe("seed the personal workspace");

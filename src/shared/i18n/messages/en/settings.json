@@ -2524,7 +2524,7 @@
   "settingsRunbookComputerCleanupName": "Computer cleanup",
   "settingsRunbookDeliveryDescription": "How crewmates judge checks, repairs and readiness to merge.",
   "settingsRunbookDeliveryName": "Delivery judgment",
-  "settingsRunbookFeaturesDescription": "Big asks start with an interview, then a spec you approve and the tasks it needs.",
+  "settingsRunbookFeaturesDescription": "Big features get research, an interview, a spec and a plan you approve before any code.",
   "settingsRunbookFeaturesName": "Features",
   "settingsRunbookFeaturesPanel": "Features",
   "settingsRunbookFeedbackDescription": "Turns /feedback into an issue for Accel's maker that you review before it is published.",

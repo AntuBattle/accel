@@ -34,7 +34,7 @@ A casual project is made for fun or for yourself: the ask names who it is for or
 When the ask does not say, the first mate treats it as casual and writes the reason in the setup card's work text; the captain's submitted settings govern the work afterward.
 For a casual web project it proposes local-only delivery, automatic merging, quick care and plain HTML, CSS and JavaScript opening from index.html without installation or a server.
 A serious project names a framework, engine or build step, hosting or a store, a sign-in or a database, a team or a customer, or a release or a launch, and gets asks-first, standard care and a plan first.
-Plan skipping stays governed by the existing skip rule, and the full project line reaches the crewmate as a constraint.
+Whether work needs a plan first follows the Common workflows table of ways, and the full project line reaches the crewmate as a constraint.
 A casual web project's crewmate play-tests and photographs it in its task browser through a local server, then puts up a note beside its merge card with that picture and `browser_button` Open with `browser_page` index.html, and never waits on that note (`docs/task-browser.md`, "A page from the project").
 
 Each step is one of the task kinds the classifier already speaks (plan, retrieval, research, reproduce, implement, fix), so the document's line for a step, the kind the host records and the tier it routes to agree.
@@ -51,14 +51,32 @@ Its switch is Common workflows in Settings → Intelligence, also changed throug
 Programs, casual projects and lessons have separate switches.
 The workspace no longer seeds a second copy as a skill.
 The seed carries five sequences: ideation, feature, bugfix, refactor and explainer.
-Across them it holds these rules: ask the captain only what nothing else can answer; the plan step asks its questions in rounds and records a spec the next step can check; a fix finds its cause from evidence before it changes anything; a refactor adds guardrails first and leaves no compatibility layer; a change step's Risk line names the fact the change is safe because of; steps that need nothing from each other run at once; and an idea that needs more than one merge is the Features runbook's (`docs/runbooks.md`).
+Across them it holds these rules:
+ask the captain only what nothing else can answer;
+the plan step asks its questions in rounds and records a spec the next step can check;
+a fix finds its cause from evidence before it changes anything;
+a refactor adds guardrails first and leaves no compatibility layer;
+a change step's Risk line names the fact the change is safe because of;
+steps that need nothing from each other run at once;
+and something big,
+or a changed business rule or architecture choice,
+takes the Features runbook's flow (`docs/runbooks.md`).
 The plan step splits a build into pieces only when each is a distinct outcome with a safe stopping point and a benefit it can name; that split rule lives in the one packaged plan line the feature sequence relays whole.
 The feature sequence's `pieces` line makes each piece its own implement step under the same parent, grounded on the plan and blocked by exactly the pieces it needs, never by printed order.
 The preamble gives an ask of more than one step a parent, left on request, with the next step filed on request in the same turn, and an ask of one step none.
-`HANDOFF` (`docs/card-authoring.md`, "The handoff") governs building immediately on an authorized chosen basis; the preamble says to skip the plan only when one nameable place changes, no rule, state transition or meaning changes, and the outcome can be checked by looking.
+`HANDOFF` (`docs/card-authoring.md`, "The handoff") governs building immediately on an authorized chosen basis.
+One table in the preamble gives an ask one of three ways to a change.
+The Features flow takes something new that needs more than one pull request,
+or one over 5 hand-written code files or 1,000 lines,
+any change to a business rule or architecture choice at any size,
+and "interview me";
+with that runbook off,
+such an ask takes one plan card.
+One plan card takes a look, wording or movement to choose, and an ask that is not yet clear.
+Everything else goes straight to a task.
 The direct build declares `shape.skipped_plan_because`, which the host stores on the task and shows in the feed without judging it.
 The record shows the declared reason beside the captain's words.
-Symptom-only asks, wording or look choices, trust, click or setting meaning, motion and several screens plan first; in doubt plan.
+"Just build it" goes straight to a task, casual projects, lessons and personal workspace work never take the Features flow, and a symptom without a reproduction is reproduced first.
 The plan is a crewmate task, not a first mate card.
 The plan line asks for the plan its crewmate would build, stated as a plan, and names no count of directions (INF-4798): its questions are only the decisions where the captain gives something up whichever answer they choose, each option saying what it gets and what it costs.
 An answer that gets nothing the plan does not already give is one folded line saying why it was ruled out, and a decision the code, the captain's words or the project's rules settle is the planner's to make and say.

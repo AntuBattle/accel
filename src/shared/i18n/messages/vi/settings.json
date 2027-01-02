@@ -2468,7 +2468,7 @@
   "settingsRunbookComputerCleanupName": "Dọn dẹp máy tính",
   "settingsRunbookDeliveryDescription": "Cách thủy thủ đoàn đánh giá các kiểm tra, việc sửa chữa và mức độ sẵn sàng để gộp.",
   "settingsRunbookDeliveryName": "Đánh giá bàn giao",
-  "settingsRunbookFeaturesDescription": "Yêu cầu lớn bắt đầu bằng một buổi phỏng vấn, rồi đến bản đặc tả bạn duyệt và các tác vụ cần làm.",
+  "settingsRunbookFeaturesDescription": "Tính năng lớn được nghiên cứu, phỏng vấn, viết đặc tả và lập kế hoạch để bạn duyệt trước khi viết mã.",
   "settingsRunbookFeaturesName": "Tính năng",
   "settingsRunbookFeaturesPanel": "Tính năng",
   "settingsRunbookFeedbackDescription": "Chuyển /feedback thành một issue gửi tới người tạo ra Accel để bạn rà soát trước khi đăng.",

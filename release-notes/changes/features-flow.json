@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "id": "features-flow",
+      "kind": "improvement",
+      "area": "tasks",
+      "title": "Features are researched, interviewed, specified and planned",
+      "body": "Something new over one pull request, 5 code files or 1,000 lines, and any change to a business rule or architecture, now gets a feature card, interview cards by topic, a spec and a plan. Smaller work goes straight to a task, or one plan card when a look or wording needs choosing.",
+      "noPicture": "The cards are written for each feature, so there is no one screen to show.",
+      "docsSite": [
+        "what-you-can-ask-for",
+        "runbooks"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

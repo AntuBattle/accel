@@ -355,7 +355,7 @@ describe("runbooks over existing prompt and skill doors", () => {
     reopened.set("pull-comments", false);
     expect(reopened.wakes()).toEqual(new Set());
   });
-  it("serves the operation line, and Casual projects names where its skip rule lives rather than a place", () => {
+  it("serves the operation line, and Casual projects names where its planning rule lives rather than a place", () => {
     // Intent: INF-1865. The move into runbooks dropped the operation line docs/sequences.md
     // ("Operations") describes, and Casual projects, served first, pointed to a skip rule "above".
     const { books } = fixture();
@@ -364,10 +364,12 @@ describe("runbooks over existing prompt and skill doors", () => {
     expect(workflows).toContain(
       "An effect, not code, is an operation: declare operation. Code chores remain changes.",
     );
-    expect(workflows).toContain("Skip the plan only when");
+    expect(workflows).toContain("Three ways lead from an ask to a change.");
     const start = served.indexOf("# Casual projects");
     const casual = served.slice(start, served.indexOf("\n# ", start)).replace(/\s+/g, " ");
-    expect(casual).toContain("Plan skipping follows the Common workflows skip rule.");
+    expect(casual).toContain(
+      "Whether work needs a plan first follows the Common workflows table of ways.",
+    );
     expect(casual).not.toMatch(/\b(above|below)\b/);
   });
   it("copies editable guidance off, replaces the built-in on request and keeps both across restart", () => {

@@ -43,16 +43,21 @@ Thẻ đề xuất nên hay không nên làm một thay đổi sẽ nói ngay c�
 Hãy yêu cầu một bản mẫu hoặc một bản phác thảo, và thẻ sẽ chứa một bản xem trước mà bạn có thể thử và điều chỉnh trước khi bất cứ thứ gì được xây dựng.
 Để so sánh, hãy yêu cầu nhiều bản mẫu đặt cạnh nhau, và nêu tên mô hình cho từng bản nếu bạn muốn: “Cho tôi xem hai cách làm trang đăng ký, một từ Claude và một từ Codex.”
 Mọi thẻ đều có thể mang hình thức bạn yêu cầu: hãy nhờ thuyền phó hoặc một thủy thủ làm thẻ biết chuyển động, phản hồi khi bạn nhấp hoặc theo giao diện bạn mô tả, và cả thẻ sẽ được dựng như vậy.
-Thuyền phó cũng tự lên kế hoạch trước tiên khi một yêu cầu chưa rõ ràng hoặc chạm đến nhiều màn hình.
+Thuyền phó cũng tự lên kế hoạch trước tiên khi một yêu cầu chưa rõ ràng, hoặc khi cần chọn kiểu hiển thị, câu chữ hay chuyển động.
 
 ## Một tính năng lớn {#a-big-feature}
 
-Hãy yêu cầu một việc cần nhiều hơn một lần hợp nhất, chẳng hạn “thêm đăng nhập có xin đồng ý theo dõi”, và thuyền phó mở một tác vụ cho tính năng đó.
-Một thủy thủ phỏng vấn bạn trên một thẻ, mỗi lần một lượt câu hỏi, câu nào cũng có câu trả lời gợi ý. Thủy thủ tự tra cứu các sự kiện.
-Nhấn **Send answers** để gửi một lượt; thẻ vẫn ở lại và hiện lượt tiếp theo khi đã sẵn sàng. Chọn **Stop and write the spec** bất cứ lúc nào.
-Thẻ tiếp theo là bản đặc tả. **Accept and merge** lưu nó vào kho mã, hợp nhất tệp đó và tạo các tác vụ theo thứ tự trên thẻ. **Keep for later** không ghi gì vào kho mã.
+Một số yêu cầu đi qua nhiều bước hơn trước khi viết mã: điều mới cần hơn một pull request, hoặc hơn 5 tệp mã hay 1.000 dòng, và mọi thay đổi đối với quy tắc nghiệp vụ hoặc lựa chọn kiến trúc, dù nhỏ đến đâu.
+Với yêu cầu như vậy, chẳng hạn “thêm đăng nhập có xin đồng ý theo dõi”, thuyền phó mở một tác vụ cho tính năng, và một thủy thủ lập kế hoạch.
+
+1. Thủy thủ đọc dự án của bạn và mang đến **thẻ tính năng**: bạn đã yêu cầu gì, mục tiêu cuối cùng, cái gì đã có và còn thiếu, các cảnh báo, và mọi điều mà yêu cầu của bạn mâu thuẫn, kèm nguồn. Chọn **Approve and start the interview**, **Lưu và để sau** hoặc **Abandon**.
+2. Thủy thủ phỏng vấn bạn, mỗi chủ đề một thẻ, câu nào cũng có câu trả lời gợi ý. Thủy thủ tự tra cứu các sự kiện. Nhấn **Send answers** để gửi một lượt, hoặc **Stop and write the spec** bất cứ lúc nào. Cuộc phỏng vấn theo skill công khai grill-with-docs của Matt Pocock, được đọc lại mỗi lần.
+3. Thủy thủ mang đến **bản đặc tả**: vấn đề, giải pháp, người dùng làm được gì, trông ra sao, được xây dựng và kiểm thử thế nào, và còn gì chưa quyết. Trả lời để sửa. **Approve the spec** để đi tiếp.
+4. Thủy thủ mang đến **kế hoạch**: các phần, thứ tự và phần nào được rà soát kỹ. Chỉ **Duyệt và xây dựng** mới bắt đầu viết mã.
+
+Sau đó bản đặc tả được lưu vào kho mã của bạn. Các phần gộp vào một nhánh của tính năng mà không hỏi, tác vụ cuối kiểm tra cả tính năng, và nhánh chính chỉ thay đổi khi bạn hợp nhất.
 Bảng **Tính năng** liệt kê từng tính năng và tiến độ của nó: **Phỏng vấn**, **Bản đặc tả đã sẵn sàng**, **Đang xây dựng** n/m, **Đã xây dựng** hoặc **Để dành sau**, và đánh dấu những tính năng đang chờ bạn. Nhấn vào một tính năng để đọc bản đặc tả bên cạnh các tác vụ của nó.
-Nói “phỏng vấn tôi” để bắt đầu theo cách này với bất kỳ yêu cầu nào, hoặc “cứ làm luôn” để bỏ qua.
+Nói “phỏng vấn tôi” để bắt đầu theo cách này với bất kỳ yêu cầu nào, hoặc “cứ làm luôn” để bỏ qua. Dự án làm cho vui, bài học và không gian làm việc cá nhân không bao giờ dùng các bước này.
 
 ## Nghiên cứu {#research}
 

@@ -41,7 +41,7 @@ Seven start off until you turn them on: **Batched pull requests**, **Pull reques
 **Computer cleanup** starts off only on a new install: if you used Infinitary before, it keeps the setting you had.
 
 - **Common workflows**: how your first mate approaches planning, building, fixing and research.
-- **Features**: big asks start with an interview, then a spec you approve and the tasks it needs.
+- **Features**: big features get research, an interview, a spec and a plan you approve before any code.
   See [What you can ask for](/what-you-can-ask-for/#a-big-feature).
 - **Delivery judgment**: how crewmates judge checks, repairs and when a change is ready to merge, for work that goes through a pull request.
 - **Testing rules**: what to test when a crewmate plans or changes a project.

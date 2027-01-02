@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { planPartsSchema } from "@shared/planParts";
 import { expect, it } from "vitest";
 import { lintCrewmateCard } from "../pi/cardLint";
+import { featureShape } from "../tasks/featureBranch";
 
 const part = (name: string) =>
   readFileSync(
@@ -9,34 +11,56 @@ const part = (name: string) =>
     "utf8",
   );
 
-// The approved Features plan: the runbook holds card parts for the interview and
-// spec cards, each question carrying a recommended answer and an own-words
-// field. A crewmate copies a part and replaces its examples, so a part the card
-// checks refuse would leave the interview with no card to show.
-it("the interview part is a card a crewmate's question card goes through", () => {
-  expect(
-    lintCrewmateCard({
-      title: "Login with tracking consent: round 2",
-      body: part("interview.html"),
-      actions: [
-        { id: "send", label: "Send answers", default: true, sendsAnswers: true },
-        { id: "stop", label: "Stop and write the spec" },
-        { id: "abandon", label: "Abandon", declines: true },
-      ],
-    }),
-  ).toBeUndefined();
+// The approved Features plan (INA-108): the feature runbook holds a card part for
+// each of its four cards. A crewmate copies a part and replaces its examples, so
+// a part the card checks refuse would leave that step with no card to show.
+it.each([
+  [
+    "feature.html",
+    "Order again: what it takes",
+    [
+      { id: "approve", label: "Approve and start the interview", default: true },
+      { id: "later", label: "Save and defer" },
+      { id: "abandon", label: "Abandon", declines: true as const },
+    ],
+  ],
+  [
+    "interview.html",
+    "Order again, sold-out items: round 2",
+    [
+      { id: "send", label: "Send answers", default: true, sendsAnswers: true as const },
+      { id: "stop", label: "Stop and write the spec" },
+      { id: "abandon", label: "Abandon", declines: true as const },
+    ],
+  ],
+  [
+    "spec.html",
+    "Order again: the spec",
+    [
+      { id: "approve", label: "Approve the spec", default: true },
+      { id: "later", label: "Save and defer" },
+      { id: "abandon", label: "Abandon", declines: true as const },
+    ],
+  ],
+  [
+    "plan.html",
+    "Order again: the plan",
+    [
+      { id: "build", label: "Approve and build", default: true },
+      { id: "later", label: "Save and defer" },
+      { id: "abandon", label: "Abandon", declines: true as const },
+    ],
+  ],
+])("the %s part is a card the card checks pass", (name, title, actions) => {
+  expect(lintCrewmateCard({ title, body: part(name), actions })).toBeUndefined();
 });
 
-it("the spec part is a card a crewmate's plan card goes through", () => {
-  expect(
-    lintCrewmateCard({
-      title: "Login with tracking consent: the spec",
-      body: part("spec.html"),
-      actions: [
-        { id: "accept", label: "Accept and merge", default: true },
-        { id: "later", label: "Keep for later" },
-        { id: "abandon", label: "Abandon", declines: true },
-      ],
-    }),
-  ).toBeUndefined();
+// INA-108: a feature's pieces ride one branch, ending on the task that checks the
+// whole feature, so the parts a planner copies must be ones start_plan can file so.
+it("the plan parts make a feature branch that ends on the whole check", () => {
+  const parts = planPartsSchema.parse(JSON.parse(part("plan.json")));
+  expect(featureShape(parts, () => "shop")).toEqual({
+    last: "whole",
+    pieces: new Set(["spec", "build-basket", "build-sold-out"]),
+  });
 });
