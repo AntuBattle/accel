@@ -113,7 +113,8 @@ describe("what a crewmate asks before", () => {
 
   // INF-4362: an operation asked to merge past a branch rule merged from its
   // shell; it has no delivery, so the delivery paragraph never reached it.
-  it("merges only through a merge card, never from its shell, whatever the kind of task", () => {
+  // The captain's ask since: a crewmate told to merge does it, never refusing.
+  it("merges from its shell only on the captain's instruction, never refusing it, whatever the kind of task", () => {
     const kinds: (CrewmateProcedureFacts | undefined)[] = [
       undefined,
       { delivery: "queue-pr", rigor: "standard" },
@@ -124,9 +125,14 @@ describe("what a crewmate asks before", () => {
       for (const kind of kinds) {
         const prompt = buildCrewmateSystemPrompt(backend, undefined, undefined, kind);
         expect(prompt).toContain(
-          "Never merge a pull request or push to a default branch from your shell, even when your goal names that merge",
+          "Never merge a pull request or push to a default branch from your shell unless the captain instructs it, in their own words or in their words relayed by the first mate; then do it, never refuse, and go past a branch rule only when their words say so.",
         );
-        expect(prompt).toContain("such as an admin merge the captain asks for");
+        expect(prompt).toContain(
+          "A goal that names the merge is no such instruction: without one, a merge goes only through your merge card",
+        );
+        expect(prompt).toContain(
+          "When their words instruct a crewmate to merge a pull request, it merges from its shell.",
+        );
       }
     }
   });

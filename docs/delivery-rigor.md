@@ -299,7 +299,11 @@ The captain’s own words naming an effect, never a goal standing in for them, a
 Its own project’s forge writes go at once, while outside-project writes still ask, and it has no prepare/open/check change tools.
 An operation has no delivery, autonomy or care policy, and no merge card; its factual outcome note stays until the captain closes it.
 An operation the crew started itself (`internal_step`) puts no outcome note up: its brief sends what took effect and its evidence to the first mate in the report, with a card only for what only the captain can give and a note only for a fact they should see (`FLEET_STARTED_OPERATION_WORDS` in `src/core/orchestrator/crewStartedWords.ts`, worded in where the brief enters the inbox as the answer and change briefs are).
-So a merge is never an operation's effect, past the branch rules included: the first mate is told so where it declares the constraint, and the crewmate is told never to merge from its shell (`docs/forge.md`, "A merge past the branch rules").
+So a merge is never an operation's effect,
+past the branch rules included:
+the first mate is told so where it declares the constraint,
+and the crewmate is told never to merge from its shell unless the captain instructs it (`docs/forge.md`,
+"A merge past the branch rules").
 Once its crewmate is idle and has reported, the first mate declares verification with `settle_task` done, why `finished`, and `evidence`.
 The existing settle owner records `done/finished` and the evidence, checks outstanding work and decisions, and retires any scratch working copy through its existing owner; the project folder stays untouched.
 Merge and land are refused; dismissal of a note is never proof of the effect.

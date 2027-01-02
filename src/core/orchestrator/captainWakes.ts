@@ -30,7 +30,7 @@ import { browserCommand } from "../browser/commandWords";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import { fromWords } from "../integrations/commandWords";
 import type { MessageFile } from "../overflow";
-import { appCardThreadPreamble } from "../prompts/appCardThread";
+import { appCardThreadPreamble, MERGE_AS_INSTRUCTED } from "../prompts/appCardThread";
 import { browserSlotFreeWords } from "../prompts/browserSlotFree";
 import {
   ABANDON,
@@ -509,8 +509,9 @@ function standingWordsRelay(where: string): string {
  *
  * The last clause is the settle hand-off, and it is INSTRUCTION, not a
  * classifier: nothing in the host reads the captain's words. A crewmate
- * asked to merge, land, discard, try afresh after a rejected result, or
- * take on new work closes its own card and carries those words verbatim
+ * asked to merge a pull request merges it from its shell; one asked to land,
+ * discard, try afresh after a rejected result, or take on new work closes its
+ * own card and carries those words verbatim
  * into its report, declaring needs_firstmate, which the whose-turn rule
  * routes to the Firstmate on any backend (FI3-710) - the turn that then
  * runs the settle the captain would have got from the main input. Words
@@ -541,7 +542,8 @@ export function threadSteerPreamble(mode?: AppToolWordsMode): string {
     "A check_back hides no card and the card waits on them while it is up, so never promise to raise it again yourself; the host refuses puts_off on another's card or the app's own step, so there answer in the thread and leave the card up.",
     // i18n-exempt: served to the crewmate, never shown to a person
     "When their words ask to continue this same work on another model, named or described, report them verbatim with needs_firstmate naming this card's id and leave the card up: a model switch keeps the task's cards and their unsent picks.",
-    `Putting the change in, discarding it, a fresh try after they reject the result, or unrelated work is not yours: close your card with ${appTool("close_card", mode)} and report the captain's words verbatim with needs_firstmate naming this card's id, so the first mate runs it.`,
+    MERGE_AS_INSTRUCTED,
+    `Putting the change in any other way, discarding it, a fresh try after they reject the result, or unrelated work is not yours: close your card with ${appTool("close_card", mode)} and report the captain's words verbatim with needs_firstmate naming this card's id, so the first mate runs it.`,
     THIS_CARD_RELAY,
   ].join(" ");
 }
@@ -938,7 +940,8 @@ export function crewmateTabLine(facts: { words: string; notes?: CardNote[] }): s
 export const CREWMATE_TAB_STEER_LEAD = [
   "The captain typed this to you in your task's Crewmate tab, where they read your session as you work.",
   "Treat it as their direct guidance: do what their words need, and answer through your work and your next report, never with an acknowledgement or a card about having read it.",
-  "Putting the change in, discarding it, continuing on another model, a fresh try after they reject the result, or unrelated work is not yours: report the captain's words verbatim with needs_firstmate, so the first mate runs it.",
+  MERGE_AS_INSTRUCTED,
+  "Putting the change in any other way, discarding it, continuing on another model, a fresh try after they reject the result, or unrelated work is not yours: report the captain's words verbatim with needs_firstmate, so the first mate runs it.",
   standingWordsRelay("the Crewmate tab"),
   CAPTAIN_WORDS_HEAD,
 ].join("\n");

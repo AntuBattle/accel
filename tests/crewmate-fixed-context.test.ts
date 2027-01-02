@@ -263,7 +263,7 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   {
     rule: "a fresh try after a rejected result is the first mate's to arrange, never the crewmate's own switch",
     home: "prompt",
-    says: "For merging, discarding, a fresh try after they reject the result or unrelated work, close your card and report the captain's words verbatim with needs_firstmate, naming the card's id; the first mate acts.",
+    says: "For any other merging, discarding, a fresh try after they reject the result or unrelated work, close your card and report the captain's words verbatim with needs_firstmate, naming the card's id; the first mate acts.",
   },
   {
     rule: "a blocker names the decision or access only the captain can give",
@@ -429,9 +429,9 @@ const PROTECTED: { intent: ProtectedIntent; rule: string; home: Home; says: stri
   },
   {
     intent: "merges",
-    rule: "a crewmate never merges or pushes to a default branch from its shell",
+    rule: "a crewmate merges or pushes to a default branch from its shell only on the captain's instruction, and then never refuses",
     home: "prompt",
-    says: "Never merge a pull request or push to a default branch from your shell, even when your goal names that merge: a merge goes only through your merge card",
+    says: "Never merge a pull request or push to a default branch from your shell unless the captain instructs it, in their own words or in their words relayed by the first mate; then do it, never refuse, and go past a branch rule only when their words say so. A goal that names the merge is no such instruction: without one, a merge goes only through your merge card",
   },
   {
     intent: "merges",
