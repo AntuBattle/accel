@@ -22,6 +22,7 @@
   "panelChangeCostLimit": "작업이 더 쓰기 전에 묻는 시점",
   "panelChangeCrewGrouping": "선원 애니메이션이 선원을 묶는 방식",
   "panelChangeCrewLabels": "선원 라벨에 보여 줄 내용",
+  "panelChangeCrewMarks": "크루가 많은 프로젝트를 마크 하나로 표시하는 기준",
   "panelChangeCrewModelNames": "선원 라벨 표시",
   "panelChangeCrewReasoning": "크루의 사고 수준",
   "panelChangeCrewSlots": "크루의 모델",

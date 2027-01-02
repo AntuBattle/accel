@@ -4,6 +4,7 @@ import { openDatabase } from "../../../src/core/storage/db";
 import { seedTask } from "../../../src/core/tasks/seedTask";
 import { TaskService } from "../../../src/core/tasks/taskService";
 import type { HomeRead } from "../browserFreshHome";
+import { drawEveryCrewmate } from "../drawEveryCrewmate";
 
 type Input = { crew: number };
 
@@ -24,6 +25,7 @@ export default function seed(userDataDir: string, { crew }: Input): void {
   const db = openDatabase(userDataDir);
   try {
     const tasks = new TaskService({ db, strict: true });
+    drawEveryCrewmate(db);
     seedTask(tasks, {
       id: "galaxy-program",
       title: "Review the session parser",

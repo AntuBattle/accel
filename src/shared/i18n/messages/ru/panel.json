@@ -22,6 +22,7 @@
   "panelChangeCostLimit": "Когда задача спрашивает, прежде чем потратить больше",
   "panelChangeCrewGrouping": "Как анимация группирует экипаж",
   "panelChangeCrewLabels": "Что показывают подписи экипажа",
+  "panelChangeCrewMarks": "Когда людный проект показывается одной меткой",
   "panelChangeCrewModelNames": "Показывать подписи экипажа",
   "panelChangeCrewReasoning": "Глубина рассуждений экипажа",
   "panelChangeCrewSlots": "Модели экипажа",

@@ -112,6 +112,11 @@ Không có gì ở đó có thể thay đổi trong ứng dụng; xem [Quản l�
 - **Nhóm hình động thủy thủ đoàn** xếp thủy thủ đoàn trong hoạt ảnh **Theo máy tính**, mặc định, **Theo dự án**, thủy thủ đoàn của mỗi dự án ngồi cùng nhau dù máy tính nào đang chạy họ, hoặc **Không nhóm**, mọi thành viên ngồi quanh thuyền phó.
   Nó chỉ áp dụng trên máy tính này, nên các máy tính và điện thoại khác của bạn giữ lựa chọn riêng.
   Nó hiện khi bạn có từ hai dự án trở lên hoặc một máy tính thứ hai chạy công việc, và tìm kiếm lệnh cùng thuyền phó cũng có thể đổi nó.
+- **Hiện dự án đông thành một dấu** thay các thủy thủ của một dự án trong hoạt ảnh thủy thủ đoàn bằng một dấu đứng yên khi dự án có nhiều hơn con số bạn chọn, mặc định là 5.
+  Dấu hiện tên dự án và số thủy thủ đang làm việc, đang rảnh; nhấn vào đó để tập trung vào dự án và mở Tác vụ, nhấn lần nữa để hiện mọi dự án.
+  **Mọi dự án** biến tất cả thành dấu, còn **Tắt** vẽ từng thủy thủ.
+  Khi còn dự án nào hiện thành dấu, thuyền phó đứng yên cho đến khi làm việc, lắng nghe hoặc trả lời, nhờ đó một cửa sổ đông đúc nhẹ hơn nhiều cho máy tính của bạn.
+  Chỉ đặt trên máy tính này, và thuyền phó cũng có thể đổi giúp bạn.
 - **Lớp phủ cửa sổ**, trên máy Mac, đặt mức màu chủ đề phủ lên nền mờ.
   Mặc định là 40%, giúp chữ vẫn dễ đọc trên một màn hình nền sáng.
 - **Chủ đề** là **Tối**, **Sáng**, hoặc một trong mười ba chủ đề mang tên người tạo, chẳng hạn **Dracula**, **Catppuccin Mocha** hoặc **Rosé Pine Dawn**.

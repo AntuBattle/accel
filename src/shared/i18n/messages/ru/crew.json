@@ -12,6 +12,21 @@
   "crewPreviousProjects": "Предыдущие проекты",
   "crewProgramsAndParts": "Программы и их части",
   "crewProjectGroups": "Группы проектов",
+  "crewProjectMarkWords": {
+    "plural": "count",
+    "one": "{name}: экипаж {count}, работают {working}, простаивают {idle}",
+    "few": "{name}: экипаж {count}, работают {working}, простаивают {idle}",
+    "many": "{name}: экипаж {count}, работают {working}, простаивают {idle}",
+    "other": "{name}: экипаж {count}, работают {working}, простаивают {idle}"
+  },
+  "crewProjectMarks": "Проекты в виде меток",
+  "crewProjectMarksMore": {
+    "plural": "count",
+    "one": "+ {count} проект",
+    "few": "+ {count} проектов",
+    "many": "+ {count} проектов",
+    "other": "+ {count} проектов"
+  },
   "crewStateIdle": "Свободен",
   "crewStateWorking": "Работает",
   "crewSummaryAnotherTask": "другой задачи",

@@ -12,6 +12,19 @@
   "crewPreviousProjects": "Projetos anteriores",
   "crewProgramsAndParts": "Programas e suas partes",
   "crewProjectGroups": "Grupos de projetos",
+  "crewProjectMarkWords": {
+    "plural": "count",
+    "one": "{name}: {count} tripulante, {working} trabalhando, {idle} ocioso",
+    "many": "{name}: {count} tripulantes, {working} trabalhando, {idle} ociosos",
+    "other": "{name}: {count} tripulantes, {working} trabalhando, {idle} ociosos"
+  },
+  "crewProjectMarks": "Projetos como marcas",
+  "crewProjectMarksMore": {
+    "plural": "count",
+    "one": "+ {count} projeto",
+    "many": "+ {count} projetos",
+    "other": "+ {count} projetos"
+  },
   "crewStateIdle": "Ocioso",
   "crewStateWorking": "Trabalhando",
   "crewSummaryAnotherTask": "outra tarefa",

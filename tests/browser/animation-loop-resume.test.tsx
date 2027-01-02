@@ -63,3 +63,36 @@ test("a loop's frame is resumed only after it stood unseen, never after a new re
     usePresence.setState({ away: false });
   }
 });
+
+// INA-113: marks and a resting first mate are stills, not slower loops, so a
+// frame that says it rests is the last one until a step wakes the loop.
+test("a loop whose frame rests draws no further frame until a step wakes it", async () => {
+  let drawn = 0;
+  let rest = true;
+  let step = () => {};
+  function Resting() {
+    step = useAnimationLoop(() => {
+      drawn++;
+      return rest ? "rest" : undefined;
+    }, 0);
+    return null;
+  }
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  try {
+    flushSync(() => root.render(<Resting />));
+    await frames(10);
+    expect(drawn, "frames drawn by a resting loop").toBe(1);
+    step();
+    await frames(10);
+    expect(drawn, "frames drawn after one step").toBe(2);
+    rest = false;
+    step();
+    await frames(10);
+    expect(drawn, "frames once the loop runs again").toBeGreaterThan(4);
+  } finally {
+    flushSync(() => root.unmount());
+    host.remove();
+  }
+});

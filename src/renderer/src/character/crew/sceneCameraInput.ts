@@ -168,7 +168,9 @@ export function followSceneBrowsing(input: {
     if (!document.documentElement.hasAttribute("data-crew-browsing")) return;
     const target = e.target;
     if (!(target instanceof HTMLElement) || !input.wrap()?.contains(target)) stopBrowsing();
-    else if (target !== input.wrap()) input.reveal(target);
+    // A mark stands beside the camera's room: panning to it would move the marks with it.
+    else if (target !== input.wrap() && !target.hasAttribute("data-crew-project-mark"))
+      input.reveal(target);
   };
   const browseKey = (e: KeyboardEvent) => {
     if (!document.documentElement.hasAttribute("data-crew-browsing")) return;
@@ -180,7 +182,9 @@ export function followSceneBrowsing(input: {
       const targets = [
         ...(input
           .wrap()
-          ?.querySelectorAll<HTMLElement>("[data-crew-model-name], [data-crew-mark]") ?? []),
+          ?.querySelectorAll<HTMLElement>(
+            "[data-crew-model-name], [data-crew-mark], [data-crew-project-mark]",
+          ) ?? []),
       ].filter((target) => target.tabIndex >= 0 && target.getClientRects().length > 0);
       const index = targets.indexOf(document.activeElement as HTMLElement);
       const next =

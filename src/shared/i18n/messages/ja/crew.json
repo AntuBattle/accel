@@ -12,6 +12,15 @@
   "crewPreviousProjects": "前のプロジェクト",
   "crewProgramsAndParts": "プログラムとそのパート",
   "crewProjectGroups": "プロジェクトのグループ",
+  "crewProjectMarkWords": {
+    "plural": "count",
+    "other": "{name}: クルー{count}人、作業中{working}、待機{idle}"
+  },
+  "crewProjectMarks": "マークで表示するプロジェクト",
+  "crewProjectMarksMore": {
+    "plural": "count",
+    "other": "+ {count}件のプロジェクト"
+  },
   "crewStateIdle": "待機中",
   "crewStateWorking": "作業中",
   "crewSummaryAnotherTask": "別のタスク",

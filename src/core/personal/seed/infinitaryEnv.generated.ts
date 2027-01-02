@@ -1697,6 +1697,7 @@ declare module "@infinitary/contracts" {
     | "cost-limit"
     | "crew-grouping"
     | "crew-labels"
+    | "crew-marks"
     | "crew-model-names"
     | "crew-reasoning"
     | "crew-slots"

@@ -162,6 +162,7 @@ export const PANEL_CHANGES = {
   "crew-model-names": true,
   "crew-labels": true,
   "crew-grouping": true,
+  "crew-marks": true,
   "side-by-side-views": true,
   "card-view": true,
   "ambient-music": true,

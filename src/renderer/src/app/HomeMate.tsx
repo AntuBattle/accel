@@ -1,19 +1,22 @@
+import { type CrewMarks, crewMarksOf, markedCrewOf } from "@shared/crewMarks";
 import { HERE } from "@shared/deviceNames";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { useAnyCallOn } from "../call/callController";
 import { setCharacterBehindCards } from "../character/behindCards";
 import { CrewOrbit } from "../character/crew/CrewOrbit";
+import { CrewProjectMarks, crewWingsOf } from "../character/crew/CrewProjectMarks";
 import { builtInProject } from "../character/crew/crewGroups";
 import { crewOrbit } from "../character/crew/crewSignal";
 import type { SummaryRoom } from "../character/crew/hover";
-import { useBoardProjects, useCrewBoard } from "../character/crew/useCrewBoard";
+import { useBoardProjects, useBoardTasks, useCrewBoard } from "../character/crew/useCrewBoard";
 import { requestStageClearedFidget } from "../character/emoteSignal";
 import { Firstmate } from "../character/Firstmate";
 import { motionToken } from "../design/motion";
 import { useStageCovered } from "../phone/phoneStore";
 import { RAIL_CONTENTS_SELECTOR } from "../plugins/railRoom";
+import { railStore } from "../plugins/railStore";
 import { useCardUp } from "./LastTurn";
-import { useProjectFocus } from "./projectFocus";
+import { heldProjectFocus, projectFocus, useProjectFocus } from "./projectFocus";
 import { STAGE_LIFT_EASE, STAGE_TOP } from "./stage/entryView";
 import { cardPresses, clearedByPress } from "./stageCleared";
 import { useShellStore } from "./store";
@@ -97,6 +100,16 @@ export const useListening = () => {
 /** The keystroke count, read by the character's own frame: typing never renders the stage. */
 const readKick = () => useShellStore.getState().kick;
 
+/** A mark's press: its project's tasks alone, and a second press shows every project again. */
+function pickMark(projectId: string): void {
+  if (heldProjectFocus() === projectId) {
+    projectFocus.pick(null);
+    return;
+  }
+  projectFocus.pick(projectId);
+  railStore.reveal("now");
+}
+
 /**
  * Character, window-centred, painted behind the rails and cards, with its
  * crew in orbit around it; the mounted frame fades to hidden under cards.
@@ -147,7 +160,7 @@ export const HomeMate = memo(function HomeMate() {
   const { names, facts } = useCrewBoard(crewLabels);
   // The project in light (docs/project-focus.md): the pill a pointer or the
   // keyboard rests on in the open row, else the focus; All projects lights all.
-  const { focus, rest } = useProjectFocus();
+  const { pills, focus, rest } = useProjectFocus();
   const litProject = rest !== null ? (rest === "all" ? null : rest) : focus;
   const crewFocus = useMemo(
     () => ({
@@ -185,6 +198,20 @@ export const HomeMate = memo(function HomeMate() {
       if (fact?.task.projectId) projectOf.set(taskId, fact.task.projectId);
     orbit.setProjectOf(projectOf);
   }, [orbit, facts]);
+  // Projects past the limit are one mark each; their crew leave the stage
+  // before the paint that would draw them (docs/crew-orbits.md, "A project as
+  // one mark"). Keyed by what the marks show, so the board's other news redraws none.
+  const crewMarkLimit = useShellStore((s) => s.crewMarkLimit);
+  const board = useBoardTasks();
+  const marksKey = JSON.stringify(crewMarksOf(pills?.projects ?? [], board, crewMarkLimit));
+  const marks = useMemo<CrewMarks>(() => JSON.parse(marksKey), [marksKey]);
+  const marked = useMemo(() => markedCrewOf(marks), [marks]);
+  useLayoutEffect(() => orbit.setStowed(marked), [orbit, marked]);
+  const marking = marks.marks.length > 0;
+  const shownNames = useMemo(
+    () => names && Object.fromEntries(Object.entries(names).filter(([id]) => !marked.has(id))),
+    [names, marked],
+  );
   const openRecord = useShellStore((s) => s.openRecord);
   const theme = useShellStore((s) => s.theme);
   // Naming the colors for someone new (docs/first-launch.md): only once the
@@ -239,7 +266,7 @@ export const HomeMate = memo(function HomeMate() {
       >
         <CrewOrbit
           model={orbit}
-          names={names}
+          names={shownNames}
           labelsInMono={crewLabels === "key"}
           facts={facts}
           onOpen={openRecord}
@@ -249,6 +276,23 @@ export const HomeMate = memo(function HomeMate() {
           theme={theme}
           teach={teach}
           focus={crewFocus}
+          rests={marking}
+          wings={
+            marking
+              ? {
+                  ...crewWingsOf(marks),
+                  children: (
+                    <CrewProjectMarks
+                      marks={marks}
+                      focus={focus}
+                      interactive={!showCards}
+                      onPick={pickMark}
+                      onMore={projectFocus.askOpen}
+                    />
+                  ),
+                }
+              : undefined
+          }
         >
           <Firstmate
             listening={listening}
@@ -256,6 +300,7 @@ export const HomeMate = memo(function HomeMate() {
             folding={firstmateFolding}
             foldStarts={firstmateFoldStarts}
             hidden={showCards}
+            rests={marking}
             size={300}
             kick={readKick}
             submitSignal={submitted}

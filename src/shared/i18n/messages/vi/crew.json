@@ -12,6 +12,15 @@
   "crewPreviousProjects": "Các dự án trước",
   "crewProgramsAndParts": "Các chương trình và các phần của chúng",
   "crewProjectGroups": "Các nhóm dự án",
+  "crewProjectMarkWords": {
+    "plural": "count",
+    "other": "{name}: {count} thủy thủ, {working} đang làm, {idle} đang nghỉ"
+  },
+  "crewProjectMarks": "Dự án dạng dấu",
+  "crewProjectMarksMore": {
+    "plural": "count",
+    "other": "+ {count} dự án"
+  },
   "crewStateIdle": "Đang nghỉ",
   "crewStateWorking": "Đang làm",
   "crewSummaryAnotherTask": "một tác vụ khác",

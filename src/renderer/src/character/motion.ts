@@ -67,7 +67,9 @@ export function releaseCanvas(canvas: HTMLCanvasElement): void {
  * the first frame after the loop stood unseen. The returned `step` asks for
  * one `frame(now, false, false)` soon, only while the loop is stopped
  * because nothing can be seen: such a frame keeps something other than the
- * picture current, such as a label. The loop steps once whenever it finds
+ * picture current, such as a label. A frame that returns "rest" has drawn a
+ * picture that will not change: the loop schedules no more until `step` or
+ * `resetKey` wakes it. The loop steps once whenever it finds
  * itself unseen, which is where a figure gives back its canvas's pixels
  * (`releaseCanvas`) or, while `figuresGiveBack` does not hold, draws once on
  * a canvas that holds no picture, so it is never blank when shown. The
@@ -75,7 +77,7 @@ export function releaseCanvas(canvas: HTMLCanvasElement): void {
  * it.
  */
 export function useAnimationLoop(
-  frame: (now: number, paint: boolean, resumed: boolean) => void,
+  frame: (now: number, paint: boolean, resumed: boolean) => unknown,
   resetKey: unknown,
   options: AnimationLoopOptions = {},
 ): () => void {
@@ -88,10 +90,16 @@ export function useAnimationLoop(
     stepQueued: false,
     stood: false,
     drawn: false,
+    /** Starts a loop its own frame put to rest; null while it is not resting. */
+    wake: null as (() => void) | null,
   });
 
   const step = useCallback(() => {
     const state = loop.current;
+    if (state.wake) {
+      state.wake();
+      return;
+    }
     if (state.running || state.stepQueued) return;
     state.stepQueued = true;
     // Several facts changing together are one step.
@@ -115,7 +123,14 @@ export function useAnimationLoop(
       const resumed = state.stood;
       state.stood = false;
       state.drawn = true;
-      frameRef.current(now, true, resumed);
+      if (frameRef.current(now, true, resumed) === "rest") {
+        stop();
+        state.wake = () => {
+          drawBeat.ask();
+          start();
+        };
+        return;
+      }
       if (state.running && !prefersReducedMotion()) {
         raf = requestAnimationFrame(tick);
       }
@@ -123,6 +138,7 @@ export function useAnimationLoop(
 
     const start = () => {
       if (state.running) return;
+      state.wake = null;
       state.running = true;
       // A first or a resumed frame has no current picture to wait on. A
       // restart for a new resetKey has one and stays on the beat: the crew's
@@ -133,6 +149,7 @@ export function useAnimationLoop(
 
     const stop = () => {
       state.running = false;
+      state.wake = null;
       cancelAnimationFrame(raf);
     };
 

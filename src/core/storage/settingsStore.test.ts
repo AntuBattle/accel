@@ -165,6 +165,27 @@ describe("SettingsStore preferences", () => {
     expect(readRow("crew-grouping")).toBeUndefined();
   });
 
+  // INA-113: the limit past which a project is one mark defaults to 5 and can
+  // be changed; like the grouping it has its own row, which an older build's
+  // stricter look never meets.
+  it("keeps a changed project mark limit in its own row, and drops the row for the default of 5", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const readRow = (key: string) =>
+      db.prepare("SELECT value FROM settings WHERE key = ?").get(key);
+    for (const crewMarkLimit of [0, 12, "off"] as const) {
+      settings.setAppearance({ theme: "dark", crewMarkLimit });
+      settings.setAppearance({ theme: "light", washStrength: 30 });
+      expect(new SettingsStore(db).getAppearance().crewMarkLimit).toBe(crewMarkLimit);
+      expect(String((readRow("appearance") as { value: string }).value)).not.toContain(
+        "crewMarkLimit",
+      );
+    }
+    settings.setAppearance({ theme: "dark", crewMarkLimit: 5 });
+    expect(readRow("crew-mark-limit")).toBeUndefined();
+    expect(new SettingsStore(db).getAppearance().crewMarkLimit).toBeUndefined();
+  });
+
   // INF-10197's approved plan: "Show views side by side on wide windows" is
   // on by default and its off is kept in its own row, which an older build's
   // stricter look never meets; a later write of the look keeps the choice.

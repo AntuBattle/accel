@@ -4,6 +4,7 @@ import { CardStore } from "../../../src/core/storage/cardStore";
 import { openDatabase } from "../../../src/core/storage/db";
 import { seedTask } from "../../../src/core/tasks/seedTask";
 import { TaskService } from "../../../src/core/tasks/taskService";
+import { drawEveryCrewmate } from "../drawEveryCrewmate";
 
 /**
  * A large fleet as a person reported it: `crew` idle work tasks, the first
@@ -16,6 +17,7 @@ export default function seed(userDataDir: string, { crew, waiting }: Input): voi
   const db = openDatabase(userDataDir);
   try {
     const tasks = new TaskService({ db, strict: true });
+    drawEveryCrewmate(db);
     const cards = new CardStore(db);
     for (let i = 0; i < crew; i++) {
       const worktreeDir = join(userDataDir, "crew", String(i));

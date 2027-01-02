@@ -3,12 +3,14 @@ import { join } from "node:path";
 import { openDatabase } from "../../../src/core/storage/db";
 import { seedTask } from "../../../src/core/tasks/seedTask";
 import { TaskService } from "../../../src/core/tasks/taskService";
+import { drawEveryCrewmate } from "../drawEveryCrewmate";
 
 /** `crew` idle crewmates on this computer, each with the workspace boot expects of a real one. */
 export default function seed(userDataDir: string, { crew }: { crew: number }): void {
   const db = openDatabase(userDataDir);
   try {
     const tasks = new TaskService({ db, strict: true });
+    drawEveryCrewmate(db);
     for (let i = 0; i < crew; i++) {
       const worktreeDir = join(userDataDir, "crew", String(i));
       mkdirSync(worktreeDir, { recursive: true });

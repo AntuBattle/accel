@@ -12,6 +12,21 @@
   "crewPreviousProjects": "Předchozí projekty",
   "crewProgramsAndParts": "Programy a jejich části",
   "crewProjectGroups": "Skupiny projektů",
+  "crewProjectMarkWords": {
+    "plural": "count",
+    "one": "{name}: posádka {count}, pracuje {working}, nečinní {idle}",
+    "few": "{name}: posádka {count}, pracuje {working}, nečinní {idle}",
+    "many": "{name}: posádka {count}, pracuje {working}, nečinní {idle}",
+    "other": "{name}: posádka {count}, pracuje {working}, nečinní {idle}"
+  },
+  "crewProjectMarks": "Projekty jako značky",
+  "crewProjectMarksMore": {
+    "plural": "count",
+    "one": "+ {count} projekt",
+    "few": "+ {count} projektů",
+    "many": "+ {count} projektů",
+    "other": "+ {count} projektů"
+  },
   "crewStateIdle": "Nečinný",
   "crewStateWorking": "Pracuje",
   "crewSummaryAnotherTask": "jiný úkol",

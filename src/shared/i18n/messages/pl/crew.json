@@ -12,6 +12,21 @@
   "crewPreviousProjects": "Poprzednie projekty",
   "crewProgramsAndParts": "Programy i ich części",
   "crewProjectGroups": "Grupy projektów",
+  "crewProjectMarkWords": {
+    "plural": "count",
+    "one": "{name}: załoga {count}, pracuje {working}, bezczynni {idle}",
+    "few": "{name}: załoga {count}, pracuje {working}, bezczynni {idle}",
+    "many": "{name}: załoga {count}, pracuje {working}, bezczynni {idle}",
+    "other": "{name}: załoga {count}, pracuje {working}, bezczynni {idle}"
+  },
+  "crewProjectMarks": "Projekty jako znaczniki",
+  "crewProjectMarksMore": {
+    "plural": "count",
+    "one": "+ {count} projekt",
+    "few": "+ {count} projektów",
+    "many": "+ {count} projektów",
+    "other": "+ {count} projektów"
+  },
   "crewStateIdle": "Bezczynny",
   "crewStateWorking": "Pracuje",
   "crewSummaryAnotherTask": "inne zadanie",

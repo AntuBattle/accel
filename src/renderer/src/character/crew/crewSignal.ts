@@ -35,7 +35,7 @@ export function crewOrbit(): ComputerOrbits {
 /** How many crewmates are working now, on every computer: the ambient music's crew level. */
 export function workingCrew(): number {
   const orbit = crewOrbit();
-  return orbit.present().filter((id) => orbit.statusOf(id) === "working").length;
+  return orbit.held().filter((id) => orbit.statusOf(id) === "working").length;
 }
 
 export function crewStatusOf(activity: TaskView["activity"]): CrewStatus {
@@ -182,7 +182,7 @@ export function reconcileCrew(
   const seen = seenActive(model);
   const listed = new Set(board.tasks.filter(inOrbit).map((task) => task.id));
   for (const id of listed) seen.set(id, Math.max(seen.get(id) ?? board.seq, board.seq));
-  for (const id of model.present()) {
+  for (const id of model.held()) {
     if (listed.has(id)) continue;
     const since = seen.get(id);
     if (since !== undefined && since > board.seq) continue;

@@ -17,6 +17,7 @@ import {
   type Appearance,
   appearanceSchema,
   crewLabelsOf,
+  crewMarkLimitSchema,
   DEFAULT_CREW_LABELS,
   joinSize,
   type Layout,
@@ -139,6 +140,12 @@ const CREW_GROUPING_FILE = "crew-grouping.json";
 const crewGroupingFileSchema = z.strictObject({
   version: z.literal(1),
   grouping: z.literal("none"),
+});
+/** The limit past which a project is one mark, beside the look for the same reason. */
+const CREW_MARKS_FILE = "crew-mark-limit.json";
+const crewMarksFileSchema = z.strictObject({
+  version: z.literal(1),
+  limit: crewMarkLimitSchema,
 });
 /** The person's own color themes, beside the look for the same reason (docs/themes.md, "Your own themes"). */
 const OWN_THEMES_FILE = "own-color-themes.json";
@@ -532,9 +539,13 @@ export class JoinedHome {
       rmSync(join(this.dir, COLOR_THEME_FILE), { force: true });
       rmSync(join(this.dir, SMALLER_SIZE_FILE), { force: true });
       rmSync(join(this.dir, PANEL_PROJECTS_FILE), { force: true });
-      rmSync(join(this.dir, CREW_LABELS_FILE), { force: true });
-      rmSync(join(this.dir, CREW_LABELS_MOVED_FILE), { force: true });
-      rmSync(join(this.dir, CREW_GROUPING_FILE), { force: true });
+      for (const file of [
+        CREW_LABELS_FILE,
+        CREW_LABELS_MOVED_FILE,
+        CREW_GROUPING_FILE,
+        CREW_MARKS_FILE,
+      ])
+        rmSync(join(this.dir, file), { force: true });
     }
     this.noteLeft(note, unfinished, deviceId);
   }
@@ -668,6 +679,7 @@ export class JoinedHome {
       const saved = this.washMoved(read);
       const colorTheme = this.colorTheme(saved.theme);
       const ownColorThemes = this.ownThemes();
+      const crewMarkLimit = this.saved(CREW_MARKS_FILE, crewMarksFileSchema)?.limit;
       const size = joinSize(saved.size, this.smallerSize());
       const crewLabels = this.labelsMoved(saved, this.crewLabels());
       const notGrouped = (saved.crewGrouping ?? "computer") === "computer" && this.notGrouped();
@@ -676,6 +688,7 @@ export class JoinedHome {
         ...(size === undefined ? {} : { size }),
         ...(crewLabels === null ? {} : { crewLabels }),
         ...(notGrouped ? { crewGrouping: "none" as const } : {}),
+        ...(crewMarkLimit === undefined ? {} : { crewMarkLimit }),
         ...(colorTheme === null ? {} : { colorTheme }),
         ...(ownColorThemes.length === 0 ? {} : { ownColorThemes }),
       };
@@ -691,6 +704,7 @@ export class JoinedHome {
       ownColorThemes,
       crewLabels: _crewLabels,
       crewGrouping,
+      crewMarkLimit,
       size: chosenSize,
       ...rest
     } = look.appearance;
@@ -708,6 +722,9 @@ export class JoinedHome {
       this.write(CREW_LABELS_MOVED_FILE, { version: 1 });
     if (crewGrouping === "none") this.write(CREW_GROUPING_FILE, { version: 1, grouping: "none" });
     else rmSync(join(this.dir, CREW_GROUPING_FILE), { force: true });
+    // A look without it keeps the saved one: no look asks for none.
+    if (crewMarkLimit !== undefined)
+      this.write(CREW_MARKS_FILE, { version: 1, limit: crewMarkLimit });
     if (labels === "key" || labels === "short")
       this.write(CREW_LABELS_FILE, { version: 1, labels });
     else rmSync(join(this.dir, CREW_LABELS_FILE), { force: true });

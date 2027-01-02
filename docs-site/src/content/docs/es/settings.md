@@ -114,6 +114,11 @@ Con **Tus paneles** desactivado, la lista aparece debajo del interruptor en **Aj
 - **Agrupar la animación de la tripulación** sienta a la tripulación en su animación **Por computadora**, la opción predeterminada, **Por proyecto**, los tripulantes de cada proyecto juntos sea cual sea la computadora que los ejecuta, o **Sin agrupar**, todos los tripulantes alrededor de tu primer oficial.
   Se ajusta solo en esta computadora, así que tus otras computadoras y teléfonos conservan su propia elección.
   Aparece cuando tienes dos proyectos o más o una segunda computadora que ejecuta trabajo, y también puedes cambiarlo desde la búsqueda de comandos o pedírselo a tu primer oficial.
+- **Mostrar los proyectos concurridos como una marca** sustituye a los tripulantes de un proyecto en la animación de la tripulación por una marca fija cuando tiene más que el número que elijas, 5 de forma predeterminada.
+  La marca muestra el nombre del proyecto y cuántos tripulantes trabajan y cuántos están inactivos; púlsala para enfocar ese proyecto y abrir Tareas, y púlsala otra vez para mostrar todos los proyectos.
+  **Todos los proyectos** los convierte todos en marcas y **Desactivado** dibuja a cada tripulante.
+  Mientras algún proyecto sea una marca, tu primer oficial se queda quieto hasta que trabaja, escucha o responde, lo que hace que una ventana concurrida pese mucho menos en tu computadora.
+  Se ajusta solo en esta computadora, y tu primer oficial también puede cambiarlo.
 - **Velo de la ventana**, en una Mac, define cuánto del color del tema cubre el fondo difuminado.
   40 % es el valor predeterminado, que mantiene el texto legible sobre un escritorio claro.
 - **Tema** es **Oscuro**, **Claro** o uno de trece temas con el nombre que les dio su autor, como **Dracula**, **Catppuccin Mocha** o **Rosé Pine Dawn**.

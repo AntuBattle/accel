@@ -419,6 +419,29 @@ describe("FirstmateMachine last-card fidget (the captain's ask: close the last c
   });
 });
 
+// INA-113: while a project is a mark the first mate rests on a still frame and
+// moves only while it works, listens, speaks or reacts.
+describe("FirstmateMachine while the first mate rests", () => {
+  const resting = { listening: false, busy: false, resting: true };
+  const off = { listening: false, busy: false };
+
+  it("starts no idle fidget while resting; the next counts 9-16 s from when resting ends", () => {
+    const m = machine(() => 0);
+    m.setInputs(resting, 0);
+    expect(m.update(60_000).state).toBe("idle");
+    m.setInputs(off, 60_000);
+    expect(m.update(60_000 + 8_999).state).toBe("idle");
+    expect(m.update(60_000 + 9_000).state).toBe("fidget");
+  });
+
+  it("still reacts while resting: a stage-cleared fidget plays", () => {
+    const m = machine();
+    m.setInputs(resting, 0);
+    m.stageCleared(100);
+    expect(m.update(100).state).toBe("fidget");
+  });
+});
+
 describe("FirstmateMachine review aids", () => {
   it("fires a named fidget variant on request and remembers it as the last pick", () => {
     const m = machine(() => 0);

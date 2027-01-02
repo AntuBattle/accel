@@ -57,6 +57,12 @@ export type FirstmateProps = {
   foldStarts?: number;
   /** Cards cover the character: its idle fidgets wait until they leave. */
   hidden?: boolean;
+  /**
+   * Rest on a still frame while there is nothing to show: it moves again
+   * while it works, listens or answers (docs/crew-orbits.md, "A project as
+   * one mark").
+   */
+  rests?: boolean;
   /** Canvas size in px. Null state is 280-320; docked is 56-72. */
   size?: number;
   /** 0-1 live voice level; the listening rings stand still, so it draws nothing today. */
@@ -86,6 +92,17 @@ type DrawnFrame = {
   kick: number;
 };
 
+/** How long after its last change or reaction the first mate's picture has stopped changing. */
+const SETTLE_MS = 2500;
+
+/** Whether nothing the first mate draws is still playing out. */
+function settled(sim: Sim, snap: MachineSnapshot, now: number): boolean {
+  if (snap.state !== "idle" || snap.busy || snap.folding || snap.phase < SETTLE_MS) return false;
+  const last = Math.max(sim.noticeAt, sim.sendoffAt, sim.receiveAt, sim.flickerAt);
+  // A blink half shut would stay half shut.
+  return now - last >= SETTLE_MS && sim.lid < 0.05;
+}
+
 export function Firstmate({
   listening = false,
   busy = false,
@@ -94,6 +111,7 @@ export function Firstmate({
   foldStarts = 0,
   hidden = false,
   size = 280,
+  rests = false,
   level = 0,
   kick = 0,
   submitSignal = 0,
@@ -114,6 +132,8 @@ export function Firstmate({
   foldingRef.current = folding;
   const hiddenRef = useRef(hidden);
   hiddenRef.current = hidden;
+  const restsRef = useRef(rests);
+  restsRef.current = rests;
   const foldStartsRef = useRef(foldStarts);
   foldStartsRef.current = foldStarts;
   const levelRef = useRef(level);
@@ -137,17 +157,6 @@ export function Firstmate({
   const colorsDrawn = useThemeColorsDrawn();
   const shownColors = `${theme ?? ""}:${colorsDrawn}`;
   const lastTheme = useRef(shownColors);
-
-  useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    // A tap on the character fidgets when idle; the listening rings stand still, so any other tap draws nothing new.
-    const onPointerDown = () => {
-      machineRef.current?.tap(stageNow());
-    };
-    canvas.addEventListener("pointerdown", onPointerDown);
-    return () => canvas.removeEventListener("pointerdown", onPointerDown);
-  }, []);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -226,6 +235,7 @@ export function Firstmate({
           crystalActive: crystalActiveRef.current,
           folding: foldingRef.current,
           hidden: hiddenRef.current,
+          resting: restsRef.current,
         },
         now,
       );
@@ -315,10 +325,32 @@ export function Firstmate({
         pointerSetupRef.current,
       );
       pictureRef.current = true;
+      // Still only once the last clip and its light have played out, so the
+      // frame that stays is the idle one.
+      if (
+        paint &&
+        restsRef.current &&
+        !prefersReducedMotion() &&
+        !listeningRef.current &&
+        settled(simRef.current, snap, now)
+      )
+        return "rest";
     },
     size,
     { followsCards: true },
   );
+
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    // A tap on the character fidgets when idle; the listening rings stand still, so any other tap draws nothing new.
+    const onPointerDown = () => {
+      machineRef.current?.tap(stageNow());
+      step();
+    };
+    canvas.addEventListener("pointerdown", onPointerDown);
+    return () => canvas.removeEventListener("pointerdown", onPointerDown);
+  }, [step]);
 
   // While the loop is stopped, each input and each request on the
   // character's channel steps it once, so its state and label stay current.
@@ -332,6 +364,7 @@ export function Firstmate({
     foldStarts,
     hidden,
     submitSignal,
+    rests,
   ]);
   useEffect(() => {
     const off = onCharacterRequest(step);
@@ -377,10 +410,13 @@ export function Firstmate({
     const sim = simRef.current;
     if (!sim) return;
     sim.lastRead = 0;
-    if (!prefersReducedMotion()) return;
+    if (!prefersReducedMotion()) {
+      step();
+      return;
+    }
     const raf = redrawStill();
     return () => cancelAnimationFrame(raf);
-  }, [shownColors, redrawStill]);
+  }, [shownColors, redrawStill, step]);
 
   // A size change (the window's zoom) or a move to another display changes
   // the pixel ratio but not the size prop. The moving loop refits on its next
@@ -388,7 +424,10 @@ export function Firstmate({
   useEffect(() => {
     let raf = 0;
     const unwatch = onPixelRatioChange(() => {
-      if (!prefersReducedMotion()) return;
+      if (!prefersReducedMotion()) {
+        step();
+        return;
+      }
       cancelAnimationFrame(raf);
       raf = redrawStill();
     });
@@ -396,7 +435,7 @@ export function Firstmate({
       unwatch();
       cancelAnimationFrame(raf);
     };
-  }, [redrawStill]);
+  }, [redrawStill, step]);
 
   return (
     <canvas

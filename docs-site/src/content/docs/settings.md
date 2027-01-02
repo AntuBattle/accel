@@ -112,6 +112,11 @@ Nothing there can be changed in the app; see [Manage Infinitary in your organiza
 - **Group crew animation** seats the crew in the crew animation **By computer**, the default, **By project**, each project's crew together whichever computer runs them, or with **No grouping**, every crewmate around your first mate.
   It is set on this computer only, so your other computers and phones keep their own choice.
   It shows once you have two projects or more or a second computer that runs work, and command search and your first mate can change it too.
+- **Show busy projects as one mark** replaces a project's crewmates in the crew animation with one still mark once it has more of them than the number you pick, 5 by default.
+  The mark shows the project's name and how many crewmates are working and idle; press it to focus that project and open Tasks, and press it again to show every project.
+  **Every project** marks them all and **Off** draws every crewmate.
+  While any project is a mark, your first mate holds still until it works, listens or answers, which makes a busy window much lighter on your computer.
+  It is set on this computer only, and your first mate can change it too.
 - **Window wash**, on a Mac, sets how much of the theme color covers the blurred background.
   40% is the default, which keeps words readable over a bright desktop.
 - **Theme** is **Dark**, **Light**, or one of thirteen themes under their makers' names, such as **Dracula**, **Catppuccin Mocha** or **Rosé Pine Dawn**.

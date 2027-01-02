@@ -125,6 +125,28 @@ export const FRAME_SCENE_OFFSET_CSS = (() => {
   return `clamp(min(${lo}, ${middle}), 0px, max(${hi}, ${middle}))`;
 })();
 
+/**
+ * The column a side's project marks stand in (./CrewProjectMarks.tsx): its
+ * width, its gap from the scene, and the least the scene reaches on that
+ * side, so a mark never stands on the first mate.
+ */
+export const CREW_WING = { widthPx: 188, gapPx: 8, floorPx: 200 } as const;
+
+/** Which sides of the scene hold a column of marks. */
+export type CrewWings = { left: boolean; right: boolean };
+
+/** The room a side leaves the scene: a rail's, and that side's column of marks. */
+export function roomSideCss(rail: string, wing: boolean): string {
+  return wing ? `calc(var(${rail}) + ${CREW_WING.widthPx + CREW_WING.gapPx}px)` : `var(${rail})`;
+}
+
+export function wingedReach(reach: SceneReach, wings: CrewWings | undefined): SceneReach {
+  return {
+    left: wings?.left ? Math.max(reach.left, CREW_WING.floorPx) : reach.left,
+    right: wings?.right ? Math.max(reach.right, CREW_WING.floorPx) : reach.right,
+  };
+}
+
 /** The home formation's square, and the window height it keeps for the activity line and input. */
 export const CREW_FIT = { extentPx: 560, reservePx: 224 } as const;
 

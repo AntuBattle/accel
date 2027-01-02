@@ -368,6 +368,31 @@ the rest light,
 No grouping's single unnamed ring beside an away computer's group,
 and a seeded check of No grouping's rule over generated rosters on the real stage.
 
+## A project as one mark
+
+Settings → Appearance's **Show busy projects as one mark** sets a limit: a project with more crewmates than it is drawn as one still mark in place of them.
+The limit is 5 by default; **Every project** (0) marks every project with crew, and **Off** draws every crewmate.
+A project at or under the limit keeps its crewmates as drawn elsewhere on this page.
+Only this computer's windows read the choice; the iPhone, iPad and Android apps draw every crewmate.
+
+`crewMarksOf` (`src/shared/crewMarks.ts`) is the rule:
+a crewmate is an active work task,
+projects come in the project pill's order with its working and idle counts,
+and past eight marks the rest share one that reads **+ N projects** and opens the top bar's project row.
+Every crewmate is either drawn on its own or counted in exactly one mark.
+`ComputerOrbits.setStowed` takes the marked crew off every orbit at once,
+whatever computer or group holds them,
+keeping each one's state so it returns already seated when its project comes back under the limit.
+A program whose running parts are all behind a mark leaves the stage with them.
+
+A mark shows the project's name, its crewmate count, and its working and idle counts with the pill's own dots.
+A press, or Enter on a focused mark, focuses the project (`docs/project-focus.md`) and opens Tasks; a second shows all projects.
+The marks stand in a column each side of the scene, the first on the right, just past the scene's reach, and the scene fits the room the columns leave (`CREW_WING`, `character/crew/sceneFrame.ts`).
+They redraw only when a count, a name, the focus or the window changes, and nothing on them moves.
+
+While any project is a mark, the first mate rests on a still frame, with no idle fidgets, and draws again while it works, listens, speaks or reacts.
+The crew's loop stops the same way while marks leave nobody on the stage (`useAnimationLoop`'s `"rest"`, `character/motion.ts`).
+
 ## Visible seats
 
 On desktop, iPhone and iPad, each main orbit spaces only the occupants drawn on it (INF-1375, approved A: keep small circles and close the gaps).

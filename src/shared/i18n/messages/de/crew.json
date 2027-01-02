@@ -12,6 +12,17 @@
   "crewPreviousProjects": "Vorherige Projekte",
   "crewProgramsAndParts": "Programme und ihre Teile",
   "crewProjectGroups": "Projektgruppen",
+  "crewProjectMarkWords": {
+    "plural": "count",
+    "one": "{name}: {count} Crewmitglied, {working} arbeiten, {idle} untätig",
+    "other": "{name}: {count} Crewmitglieder, {working} arbeiten, {idle} untätig"
+  },
+  "crewProjectMarks": "Projekte als Marken",
+  "crewProjectMarksMore": {
+    "plural": "count",
+    "one": "+ {count} Projekt",
+    "other": "+ {count} Projekte"
+  },
   "crewStateIdle": "Frei",
   "crewStateWorking": "Arbeitet",
   "crewSummaryAnotherTask": "eine andere Aufgabe",

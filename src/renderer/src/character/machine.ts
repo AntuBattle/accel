@@ -163,6 +163,8 @@ export type MachineInputs = {
   folding?: boolean;
   /** Cards cover the first mate: idle fidgets wait, and a card coming up drops a held stage-cleared fidget. */
   hidden?: boolean;
+  /** The first mate rests on a still frame between the moments it moves for: no idle fidgets. */
+  resting?: boolean;
 };
 
 export class FirstmateMachine {
@@ -180,6 +182,7 @@ export class FirstmateMachine {
   /** When the idle fidget delay counts from: entering idle, or the cards leaving. */
   private fidgetFrom: number;
   private hidden = false;
+  private resting = false;
   /** The captain's press cleared the stage while another emote played: the fidget it plays next. */
   private pendingClearFidget = false;
   private submitGraceUntil = 0;
@@ -248,6 +251,9 @@ export class FirstmateMachine {
     if (hidden && !this.hidden) this.pendingClearFidget = false;
     if (!hidden && this.hidden) this.fidgetFrom = now;
     this.hidden = hidden;
+    const resting = inputs.resting ?? false;
+    if (!resting && this.resting) this.fidgetFrom = now;
+    this.resting = resting;
     if (inputs.listening) this.pendingClearFidget = false;
 
     if (inputs.listening) {
@@ -396,7 +402,12 @@ export class FirstmateMachine {
         this.requestEmote("fidget", now);
       }
     }
-    if (this.state === "idle" && !this.hidden && now - this.fidgetFrom >= this.fidgetAt) {
+    if (
+      this.state === "idle" &&
+      !this.hidden &&
+      !this.resting &&
+      now - this.fidgetFrom >= this.fidgetAt
+    ) {
       this.requestEmote("fidget", now);
     }
     const emoteT = isEmote(this.state)

@@ -114,6 +114,11 @@ Com **Seus painéis** desativado, a lista aparece abaixo do interruptor em **Aju
 - **Agrupar a animação da tripulação** posiciona a tripulação na animação **Por computador**, o padrão, **Por projeto**, os tripulantes de cada projeto juntos seja qual for o computador que os executa, ou **Sem agrupar**, todos os tripulantes ao redor do seu imediato.
   Vale só neste computador, então seus outros computadores e celulares mantêm a própria escolha.
   Aparece quando você tem dois projetos ou mais ou um segundo computador que executa trabalho, e a busca de comandos e o seu imediato também podem alterá-lo.
+- **Mostrar projetos cheios como uma marca** troca os tripulantes de um projeto na animação da tripulação por uma marca parada quando ele tem mais que o número escolhido, 5 por padrão.
+  A marca mostra o nome do projeto e quantos tripulantes estão trabalhando e ociosos; pressione-a para focar o projeto e abrir Tarefas, e pressione de novo para mostrar todos os projetos.
+  **Todos os projetos** transforma todos em marcas e **Desativado** desenha cada tripulante.
+  Enquanto algum projeto for uma marca, seu imediato fica parado até trabalhar, ouvir ou responder, o que deixa uma janela cheia bem mais leve para o computador.
+  Definido só neste computador, e seu imediato também pode mudar.
 - **Véu da janela**, no Mac, define quanto da cor do tema cobre o fundo desfocado.
   40% é o padrão, o que mantém o texto legível sobre uma área de trabalho clara.
 - **Tema** é **Escuro**, **Claro** ou um de treze temas com o nome que o autor deu, como **Dracula**, **Catppuccin Mocha** ou **Rosé Pine Dawn**.

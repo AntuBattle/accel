@@ -136433,6 +136433,19 @@
               "none"
             ]
           },
+          "crewMarkLimit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "off"
+              },
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              }
+            ]
+          },
           "cardView": {
             "type": "string",
             "enum": [
@@ -149682,6 +149695,19 @@
                   "none"
                 ]
               },
+              "crewMarkLimit": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "off"
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 999
+                  }
+                ]
+              },
               "cardView": {
                 "type": "string",
                 "enum": [
@@ -151734,6 +151760,19 @@
               "computer",
               "project",
               "none"
+            ]
+          },
+          "crewMarkLimit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "off"
+              },
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              }
             ]
           },
           "cardView": {
@@ -154443,6 +154482,19 @@
                   "computer",
                   "project",
                   "none"
+                ]
+              },
+              "crewMarkLimit": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "off"
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 999
+                  }
                 ]
               },
               "cardView": {
@@ -180075,6 +180127,7 @@
                       "crew-model-names",
                       "crew-labels",
                       "crew-grouping",
+                      "crew-marks",
                       "side-by-side-views",
                       "card-view",
                       "ambient-music",
@@ -180794,6 +180847,7 @@
                       "crew-model-names",
                       "crew-labels",
                       "crew-grouping",
+                      "crew-marks",
                       "side-by-side-views",
                       "card-view",
                       "ambient-music",
@@ -181731,6 +181785,7 @@
                       "crew-model-names",
                       "crew-labels",
                       "crew-grouping",
+                      "crew-marks",
                       "side-by-side-views",
                       "card-view",
                       "ambient-music",
@@ -218853,6 +218908,7 @@
                       "crew-model-names",
                       "crew-labels",
                       "crew-grouping",
+                      "crew-marks",
                       "side-by-side-views",
                       "card-view",
                       "ambient-music",
@@ -219572,6 +219628,7 @@
                       "crew-model-names",
                       "crew-labels",
                       "crew-grouping",
+                      "crew-marks",
                       "side-by-side-views",
                       "card-view",
                       "ambient-music",
@@ -220369,6 +220426,7 @@
                       "crew-model-names",
                       "crew-labels",
                       "crew-grouping",
+                      "crew-marks",
                       "side-by-side-views",
                       "card-view",
                       "ambient-music",
@@ -220848,6 +220906,19 @@
                   "computer",
                   "project",
                   "none"
+                ]
+              },
+              "crewMarkLimit": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "off"
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 999
+                  }
                 ]
               },
               "cardView": {

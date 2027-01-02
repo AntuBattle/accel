@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ActionLine } from "./actions";
+import { formatNumber } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated";
 import { said, saidPart } from "./i18n/said";
 import { choosableLanguages } from "./i18n/start";
@@ -11,6 +12,7 @@ import {
   crewGroupingSchema,
   crewLabelsOf,
   crewLabelsSchema,
+  crewMarkLimitSchema,
   DEFAULT_CREW_LABELS,
   defaultCardSizeSchema,
   uiSizeSchema,
@@ -20,6 +22,7 @@ import {
   cardViewValue,
   crewGroupingValue,
   crewLabelsValue,
+  crewMarksValue,
   crewModelNamesValue,
   sideBySideValue,
   sizeValue,
@@ -168,6 +171,22 @@ export const appearanceLines = {
         : v.grouping === "none"
           ? m.settingsAppearanceCrewNotGrouped()
           : m.settingsAppearanceCrewGroupedByComputer(),
+  },
+  "crew-marks": {
+    fields: ["crewMarkLimit"],
+    area: "appearance",
+    tier: "asked",
+    change: "inf:settings:appearance:set",
+    current: "inf:settings:appearance:get",
+    value: z.strictObject({ limit: crewMarkLimitSchema }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: 'How many crewmates a project may have on the center animation before one still mark stands in for them, when asked: a number from 0 to 999 (5 by default), where 0 makes every project a mark, or "off" to draw every crewmate. It changes only what this computer draws, never tasks or where work runs.',
+    toRequest: (v, current) => [{ ...(current as Appearance), crewMarkLimit: v.limit }],
+    readValue: crewMarksValue,
+    done: (v) =>
+      v.limit === "off"
+        ? m.settingsAppearanceCrewMarksDoneOff()
+        : m.settingsAppearanceCrewMarksDone({ limit: formatNumber(v.limit as number) }),
   },
   "ambient-away": {
     fields: ["ambientPlaysWhenAway"],

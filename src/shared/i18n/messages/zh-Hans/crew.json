@@ -12,6 +12,15 @@
   "crewPreviousProjects": "上一组项目",
   "crewProgramsAndParts": "程序及其组成部分",
   "crewProjectGroups": "项目分组",
+  "crewProjectMarkWords": {
+    "plural": "count",
+    "other": "{name}：{count} 名船员，{working} 名工作中，{idle} 名空闲"
+  },
+  "crewProjectMarks": "以标记显示的项目",
+  "crewProjectMarksMore": {
+    "plural": "count",
+    "other": "+ {count} 个项目"
+  },
   "crewStateIdle": "空闲",
   "crewStateWorking": "工作中",
   "crewSummaryAnotherTask": "另一个任务",

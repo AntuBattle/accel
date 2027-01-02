@@ -1,0 +1,90 @@
+/* One column of project marks each side of the scene (docs/crew-orbits.md,
+   "A project as one mark"): just past the scene's reach at its scale, so a
+   mark never stands on a crewmate, and nothing here moves by itself. */
+.fm-crew-project-marks {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  pointer-events: none;
+}
+.fm-crew-project-marks[data-side="right"] {
+  /* physical: the scene's right reach */
+  left: calc(50% + var(--crew-reach-right) * var(--crew-fit-scale) + var(--crew-wing-gap));
+}
+.fm-crew-project-marks[data-side="left"] {
+  /* physical: the scene's left reach */
+  right: calc(50% + var(--crew-reach-left) * var(--crew-fit-scale) + var(--crew-wing-gap));
+}
+.fm-crew-project-mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 10px;
+  border: 1px solid var(--line-1);
+  border-radius: var(--radius-m);
+  background: var(--bg-2);
+  color: var(--fg-1);
+  text-align: start;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.fm-crew-project-mark:hover {
+  background: var(--bg-3);
+}
+.fm-crew-project-mark[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+.fm-crew-project-mark[data-dimmed] {
+  opacity: 0.55;
+}
+.fm-crew-project-mark-count {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid var(--ok);
+  border-radius: 50%;
+  font: 500 var(--text-sm) / 1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.fm-crew-project-mark[data-working] .fm-crew-project-mark-count {
+  border-color: var(--warn);
+}
+.fm-crew-project-mark-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.fm-crew-project-mark-name {
+  overflow: hidden;
+  font: 500 var(--text-sm) / var(--leading-body) var(--font-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fm-crew-project-mark-states {
+  display: flex;
+  gap: 10px;
+  font: 400 var(--text-xs) / var(--leading-body) var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-2);
+}
+.fm-crew-project-mark-states > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.fm-crew-project-mark-more {
+  justify-content: center;
+  color: var(--fg-2);
+  font: 500 var(--text-sm) / var(--leading-body) var(--font-ui);
+}

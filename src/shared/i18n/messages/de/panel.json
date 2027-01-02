@@ -22,6 +22,7 @@
   "panelChangeCostLimit": "Wann eine Aufgabe fragt, bevor sie mehr ausgibt",
   "panelChangeCrewGrouping": "Wie die Crew-Animation die Crew gruppiert",
   "panelChangeCrewLabels": "Was die Crew-Beschriftungen zeigen",
+  "panelChangeCrewMarks": "Wann ein volles Projekt als eine Marke erscheint",
   "panelChangeCrewModelNames": "Crew-Beschriftungen anzeigen",
   "panelChangeCrewReasoning": "Wie gründlich die Crew nachdenkt",
   "panelChangeCrewSlots": "Modelle der Crew",
