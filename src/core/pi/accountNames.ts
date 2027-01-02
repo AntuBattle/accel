@@ -1,4 +1,5 @@
 import { ACCOUNT_LABEL_MAX, type AccountView } from "@shared/accounts";
+import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { cutText } from "@shared/textCut";
@@ -35,7 +36,7 @@ export function sameName(a: string, b: string): boolean {
 
 /** "Account 2": what a Claude account is called until it is named. */
 export function placeName(place: number): string {
-  return m.accountsPanelPlace({ number: String(place + 1) });
+  return m.accountsPanelPlace({ number: formatNumber(place + 1) });
 }
 
 /**
