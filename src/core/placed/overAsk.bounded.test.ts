@@ -13,13 +13,16 @@ import {
 } from "./overAsk";
 import { OverAskNotice } from "./overAskNotice";
 import { type ProcessReading, processesFromPs } from "./processResources";
+import { RunMemoryWarnings } from "./runMemoryWarnings";
 
 // INF-17878's approved plan, with the captain's answers "Twice its ask" and "Memory, graphics
-// and processors". Rule: a crewmate is told of its run exactly when the run held twice the
-// memory it asked for, or 2, 4 or 8 times that, for a whole minute of readings, or averaged
-// that many processors over five minutes; at most once a level, across restarts, only the
-// highest of several at once, never inside twice its ask; and telling never signals, pauses
-// or re-queues the run (docs/heavy-runs.md, "A run past its ask").
+// and processors". Rule: a run is told exactly when it held twice the memory it asked for, or
+// 2, 4 or 8 times that, for a whole minute of readings, or averaged that many processors over
+// five minutes; at most once a level, across restarts, only the highest of several at once,
+// never inside twice its ask; and telling never signals, pauses or re-queues the run
+// (docs/heavy-runs.md, "A run past its ask"). Memory is told to the first mate and processors
+// to the crewmate; both owners hear every reading here, as in the app, so a level both told
+// would show twice.
 // Bounded checks: every order of six stretches of memory readings, every order of seven
 // one-minute processor readings, and on the real line every order of four stretches; a
 // stretch is four readings ten seconds apart of one kind below, a restart or a stretch of
@@ -70,38 +73,63 @@ function home(demand: LoadDemand) {
   const kept = new Set<string>();
   const told: string[] = [];
   let readings = 0;
-  const start = () =>
-    new OverAskNotice({
+  let sending = false;
+  const tell = (once: string | undefined) => {
+    if (once) kept.add(once);
+    told.push(`${once?.slice(once.lastIndexOf(":") + 1)} at reading ${readings}`);
+  };
+  const start = () => ({
+    processors: new OverAskNotice({
       open: () => true,
       woken: (_task, once) => kept.has(once),
-      steer: (_task, wake) => {
-        if (wake.once) kept.add(wake.once);
-        told.push(`${wake.facts.use.times} at reading ${readings}`);
+      steer: (_task, wake) => tell(wake.once),
+    }),
+    memory: new RunMemoryWarnings({
+      openTask: () => "INA-1",
+      computerName: () => "Mac mini",
+      wakeNames: (prefix) => [...kept].filter((once) => once.startsWith(prefix)),
+      wokenAt: () => undefined,
+      steeredSince: () => true,
+      notify: (wake) => {
+        tell(wake.once);
+        return true;
       },
-    });
+      takeBack: () => {},
+      crewTold: (_task, once) => kept.has(once),
+      move: async () => {
+        sending = true;
+        return undefined;
+      },
+      steer: (_task, wake) => tell(wake.once),
+      activity: () => {},
+    }),
+  });
   let notice = start();
   return {
     told,
     restart: () => {
       notice = start();
     },
-    hear: (over: LoadOverAsk | undefined) => {
+    hear: async (over: LoadOverAsk | undefined) => {
       readings += 1;
-      notice.observe(
-        view({
-          status: "fresh",
-          runs: [
-            {
-              id: run,
-              taskId: "voice",
-              demand,
-              state: "running",
-              ahead: 0,
-              ...(over ? { overAsk: over } : {}),
-            },
-          ],
-        }),
-      );
+      const heard = view({
+        status: "fresh",
+        runs: [
+          {
+            id: run,
+            taskId: "voice",
+            demand,
+            state: "running",
+            ahead: 0,
+            ...(over ? { overAsk: over } : {}),
+          },
+        ],
+      });
+      notice.processors.observe(heard);
+      notice.memory.observe(heard);
+      // A memory warning is sent after the crewmate's waiting command moved.
+      if (sending) await new Promise((resolve) => setImmediate(resolve));
+      sending = false;
     },
   };
 }
@@ -121,14 +149,14 @@ function ruled() {
 }
 
 /** Collects the first few orders whose wakes are not the rule's, so a break names itself. */
-function differences<T>(
+async function differences<T>(
   all: T[][],
-  told: (order: T[]) => string[],
+  told: (order: T[]) => Promise<string[]>,
   rule: (order: T[]) => string[],
 ) {
   const wrong: { order: T[]; told: string[]; rule: string[] }[] = [];
   for (const order of all) {
-    const got = told(order);
+    const got = await told(order);
     const want = rule(order);
     if (got.join() !== want.join() && wrong.length < 3)
       wrong.push({ order, told: got, rule: want });
@@ -175,7 +203,7 @@ describe("a run over its memory ask", () => {
     return by.told;
   };
 
-  const heard = (order: readonly Kind[]): string[] => {
+  const heard = async (order: readonly Kind[]): Promise<string[]> => {
     const at = home(demand);
     let clock = 0;
     let stretch: MemoryStretch | undefined;
@@ -188,15 +216,15 @@ describe("a run over its memory ask", () => {
       clock += STEP;
       const size = one === "missing" ? undefined : { residentBytes: GIB, heldBytes: one };
       stretch = nextMemoryStretch(stretch, demand, size, clock);
-      at.hear(overAsk(demand, stretch, undefined));
+      await at.hear(overAsk(demand, stretch, undefined));
     }
     return at.told;
   };
 
-  it("tells its crewmate exactly when the rule says, over all 46,656 orders", () => {
+  it("tells its first mate exactly when the rule says, over all 46,656 orders", async () => {
     const all = orders(kinds, 6);
     expect(all).toHaveLength(46_656);
-    expect(differences(all, heard, rule)).toEqual([]);
+    expect(await differences(all, heard, rule)).toEqual([]);
   });
 
   it("counts no time across a gap longer than a reading stays fresh, such as a sleep", () => {
@@ -230,7 +258,7 @@ describe("a run over its memory ask", () => {
       const at = home(demand);
       for (const one of readings(order)) {
         line.read(one === "missing" || one === "restart" ? undefined : one, STEP);
-        at.hear(line.now()?.overAsk);
+        await at.hear(line.now()?.overAsk);
       }
       const now = line.now();
       const told = at.told;
@@ -269,12 +297,12 @@ describe("a run over its processor ask", () => {
     return by.told;
   };
 
-  const heard = (order: readonly Kind[]): string[] => {
+  const heard = async (order: readonly Kind[]): Promise<string[]> => {
     const at = home(demand);
     let cpuMs = 7_000;
     const rows = (): ProcessReading[] => [{ ...program(GIB), cpuMs }];
     let window: ProcessorWindow | undefined = nextProcessorWindow(undefined, rows(), 0);
-    order.forEach((kind, index) => {
+    for (const [index, kind] of order.entries()) {
       cpuMs += (kind in BUSY ? BUSY[kind as keyof typeof BUSY] : 3) * MINUTE;
       const clock = (index + 1) * MINUTE;
       if (kind === "restart") {
@@ -282,15 +310,15 @@ describe("a run over its processor ask", () => {
         at.restart();
       }
       window = nextProcessorWindow(window, kind === "missing" ? [] : rows(), clock);
-      at.hear(overAsk(demand, undefined, window));
-    });
+      await at.hear(overAsk(demand, undefined, window));
+    }
     return at.told;
   };
 
-  it("tells its crewmate exactly when the rule says, over all 78,125 orders", () => {
+  it("tells its crewmate exactly when the rule says, over all 78,125 orders", async () => {
     const all = orders(kinds, 7);
     expect(all).toHaveLength(78_125);
-    expect(differences(all, heard, rule)).toEqual([]);
+    expect(await differences(all, heard, rule)).toEqual([]);
   });
 
   it("needs at least 2 more processors than a small ask, not only twice it", () => {

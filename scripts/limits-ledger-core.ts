@@ -1120,10 +1120,9 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/core/placed/loadStop.ts": {
     // The approved heavy-run plan sets a run's limit at its declaration plus 3 GB.
-    RUN_LIMIT_BYTES: {
-      rests: "consent",
-      way: "the person is warned, naming what the run used and declared, and may stop it; declare more or fix the leak and run it again",
-    },
+    RUN_LIMIT_BYTES: record(
+      "the first mate and the run's crewmate are told what the run used and declared, and nothing is stopped; verify in smaller parts, or declare more and run it again",
+    ),
   },
   "src/core/runbooks/parts/replay.ts": {
     BAR_HEIGHT_CAP: physical("none needed: it only sizes a timeline's drawing; a shorter list draws taller rows"),
