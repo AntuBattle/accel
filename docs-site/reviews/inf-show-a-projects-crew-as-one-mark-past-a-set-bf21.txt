@@ -1,0 +1,11 @@
+reviewed ar/settings.md #appearance read=ae48f9392577bc7b lines=ce9cf05b,d355db9a,6f66ae44,7bc0f21d,208d5cc2
+reviewed de/settings.md #appearance read=ae48f9392577bc7b lines=ce9cf05b,d355db9a,6f66ae44,7bc0f21d,208d5cc2
+reviewed es/settings.md #appearance read=ae48f9392577bc7b lines=ce9cf05b,d355db9a,6f66ae44,7bc0f21d,208d5cc2
+reviewed fr/settings.md #appearance read=ae48f9392577bc7b lines=ce9cf05b,d355db9a,6f66ae44,7bc0f21d,208d5cc2
+reviewed ja/settings.md #appearance read=ae48f9392577bc7b lines=ce9cf05b,d355db9a,6f66ae44,7bc0f21d,208d5cc2
+reviewed ko/settings.md #appearance read=ae48f9392577bc7b lines=ce9cf05b,d355db9a,6f66ae44,7bc0f21d,208d5cc2
+reviewed pt-br/settings.md #appearance read=ae48f9392577bc7b lines=ce9cf05b,d355db9a,6f66ae44,7bc0f21d,208d5cc2
+reviewed ru/settings.md #appearance read=ae48f9392577bc7b lines=ce9cf05b,d355db9a,6f66ae44,7bc0f21d,208d5cc2
+reviewed vi/settings.md #appearance read=ae48f9392577bc7b lines=ce9cf05b,d355db9a,6f66ae44,7bc0f21d,208d5cc2
+reviewed zh-hans/settings.md #appearance read=ae48f9392577bc7b lines=ce9cf05b,d355db9a,6f66ae44,7bc0f21d,208d5cc2
+reviewed zh-hant/settings.md #appearance read=ae48f9392577bc7b lines=ce9cf05b,d355db9a,6f66ae44,7bc0f21d,208d5cc2

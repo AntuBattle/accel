@@ -114,6 +114,11 @@ Wenn **Deine Panels** ausgeschaltet ist, steht die Liste unter dem Schalter in *
 - **Crew-Animation gruppieren** setzt die Crew in der Crew-Animation **Nach Computer**, so ist es voreingestellt, **Nach Projekt**, jedes Projekt mit seiner Crew zusammen, egal welcher Computer sie ausführt, oder mit **Keine Gruppen** jedes Crewmitglied um deinen ersten Offizier.
   Es gilt nur auf diesem Computer, deine anderen Computer und Telefone behalten ihre eigene Wahl.
   Es erscheint, sobald du zwei oder mehr Projekte oder einen zweiten Computer hast, der Arbeit ausführt, und auch die Befehlssuche und dein erster Offizier können es ändern.
+- **Volle Projekte als eine Marke zeigen** ersetzt die Crewmitglieder eines Projekts in der Crew-Animation durch eine ruhende Marke, sobald es mehr davon hat als die gewählte Zahl, standardmäßig 5.
+  Die Marke zeigt den Projektnamen und wie viele Crewmitglieder arbeiten und warten; drücke sie, um das Projekt zu fokussieren und Aufgaben zu öffnen, und drücke sie erneut, um alle Projekte zu zeigen.
+  **Jedes Projekt** macht aus allen Marken, **Aus** zeichnet jedes Crewmitglied.
+  Solange ein Projekt als Marke erscheint, hält dein erster Offizier still, bis er arbeitet, zuhört oder antwortet, was ein volles Fenster für deinen Computer viel leichter macht.
+  Gilt nur auf diesem Computer, und dein erster Offizier kann es auch ändern.
 - **Fenstertönung** legt auf einem Mac fest, wie viel von der Farbe des Designs den unscharfen Hintergrund bedeckt.
   40 % ist die Standardeinstellung, damit Text auch über einem hellen Schreibtisch lesbar bleibt.
 - **Design** ist **Dunkel**, **Hell** oder eines von dreizehn Designs unter den Namen ihrer Macher, etwa **Dracula**, **Catppuccin Mocha** oder **Rosé Pine Dawn**.

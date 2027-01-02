@@ -1,10 +1,10 @@
+import type { CrewMarkLimit } from "@shared/crewMarks";
 import { currentLanguage } from "@shared/i18n/current";
 import { formatNumber } from "@shared/i18n/format";
 import { ownLanguageName, SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import { loadLanguage } from "@shared/i18n/load";
 import * as m from "@shared/i18n/messages.generated";
 import { choosableLanguages, FOLLOWS_COMPUTER } from "@shared/i18n/start";
-import type { CrewMarkLimit } from "@shared/crewMarks";
 import { ambientStyleIn, UI_SIZES, type UiSize } from "@shared/preferences";
 import { useEffect, useRef, useState } from "react";
 import { usePresence } from "../ambient/presence";

@@ -142,8 +142,8 @@ const crewGroupingFileSchema = z.strictObject({
   grouping: z.literal("none"),
 });
 /** The limit past which a project is one mark, beside the look for the same reason. */
-const CREW_MARK_LIMIT_FILE = "crew-mark-limit.json";
-const crewMarkLimitFileSchema = z.strictObject({
+const CREW_MARKS_FILE = "crew-mark-limit.json";
+const crewMarksFileSchema = z.strictObject({
   version: z.literal(1),
   limit: crewMarkLimitSchema,
 });
@@ -539,10 +539,13 @@ export class JoinedHome {
       rmSync(join(this.dir, COLOR_THEME_FILE), { force: true });
       rmSync(join(this.dir, SMALLER_SIZE_FILE), { force: true });
       rmSync(join(this.dir, PANEL_PROJECTS_FILE), { force: true });
-      rmSync(join(this.dir, CREW_LABELS_FILE), { force: true });
-      rmSync(join(this.dir, CREW_LABELS_MOVED_FILE), { force: true });
-      rmSync(join(this.dir, CREW_GROUPING_FILE), { force: true });
-      rmSync(join(this.dir, CREW_MARK_LIMIT_FILE), { force: true });
+      for (const file of [
+        CREW_LABELS_FILE,
+        CREW_LABELS_MOVED_FILE,
+        CREW_GROUPING_FILE,
+        CREW_MARKS_FILE,
+      ])
+        rmSync(join(this.dir, file), { force: true });
     }
     this.noteLeft(note, unfinished, deviceId);
   }
@@ -676,7 +679,7 @@ export class JoinedHome {
       const saved = this.washMoved(read);
       const colorTheme = this.colorTheme(saved.theme);
       const ownColorThemes = this.ownThemes();
-      const crewMarkLimit = this.saved(CREW_MARK_LIMIT_FILE, crewMarkLimitFileSchema)?.limit;
+      const crewMarkLimit = this.saved(CREW_MARKS_FILE, crewMarksFileSchema)?.limit;
       const size = joinSize(saved.size, this.smallerSize());
       const crewLabels = this.labelsMoved(saved, this.crewLabels());
       const notGrouped = (saved.crewGrouping ?? "computer") === "computer" && this.notGrouped();
@@ -719,8 +722,9 @@ export class JoinedHome {
       this.write(CREW_LABELS_MOVED_FILE, { version: 1 });
     if (crewGrouping === "none") this.write(CREW_GROUPING_FILE, { version: 1, grouping: "none" });
     else rmSync(join(this.dir, CREW_GROUPING_FILE), { force: true });
-    if (crewMarkLimit === undefined) rmSync(join(this.dir, CREW_MARK_LIMIT_FILE), { force: true });
-    else this.write(CREW_MARK_LIMIT_FILE, { version: 1, limit: crewMarkLimit });
+    // A look without it keeps the saved one: no look asks for none.
+    if (crewMarkLimit !== undefined)
+      this.write(CREW_MARKS_FILE, { version: 1, limit: crewMarkLimit });
     if (labels === "key" || labels === "short")
       this.write(CREW_LABELS_FILE, { version: 1, labels });
     else rmSync(join(this.dir, CREW_LABELS_FILE), { force: true });

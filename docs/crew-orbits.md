@@ -375,9 +375,14 @@ The limit is 5 by default; **Every project** (0) marks every project with crew, 
 A project at or under the limit keeps its crewmates as drawn elsewhere on this page.
 Only this computer's windows read the choice; the iPhone, iPad and Android apps draw every crewmate.
 
-`crewMarksOf` (`src/shared/crewMarks.ts`) is the rule: a crewmate is an active work task, projects come in the project pill's order with its working and idle counts, and past eight marks the rest share one that reads **+ N projects** and opens the top bar's project row.
+`crewMarksOf` (`src/shared/crewMarks.ts`) is the rule:
+a crewmate is an active work task,
+projects come in the project pill's order with its working and idle counts,
+and past eight marks the rest share one that reads **+ N projects** and opens the top bar's project row.
 Every crewmate is either drawn on its own or counted in exactly one mark.
-`ComputerOrbits.setStowed` takes the marked crew off every orbit at once, whatever computer or group holds them, keeping each one's state so it returns already seated when its project comes back under the limit.
+`ComputerOrbits.setStowed` takes the marked crew off every orbit at once,
+whatever computer or group holds them,
+keeping each one's state so it returns already seated when its project comes back under the limit.
 A program whose running parts are all behind a mark leaves the stage with them.
 
 A mark shows the project's name, its crewmate count, and its working and idle counts with the pill's own dots.

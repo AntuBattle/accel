@@ -57,7 +57,9 @@ export const CrewProjectMarks = memo(function CrewProjectMarks({
       >
         <span className="fm-crew-project-mark-count">{formatNumber(count)}</span>
         <span className="fm-crew-project-mark-text">
-          <span className="fm-crew-project-mark-name" data-crew-project-mark-name>{mark.name}</span>
+          <span className="fm-crew-project-mark-name" data-crew-project-mark-name>
+            {mark.name}
+          </span>
           <span className="fm-crew-project-mark-states">
             {mark.working > 0 && (
               <span>

@@ -168,6 +168,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     PANEL_PROJECTS_MAX: record(
       "a longer list is refused in words naming the bound; All projects covers every project",
     ),
+    // The approved crew view plan: a project past 5 crewmates shows as one mark.
+    DEFAULT_CREW_MARK_LIMIT: {
+      rests: "consent",
+      way: "a project with more crewmates shows as one mark; the person picks another number or Off in Settings, Appearance, or asks the first mate",
+    },
   },
   "src/shared/zodRefusal.ts": {
     MAX_ENUM_LISTED: physical(

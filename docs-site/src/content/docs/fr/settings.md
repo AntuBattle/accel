@@ -114,6 +114,11 @@ Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur
 - **Grouper l’animation de l’équipage** place l’équipage dans l’animation **Par ordinateur**, le réglage par défaut, **Par projet**, les équipiers de chaque projet ensemble quel que soit l’ordinateur qui les exécute, ou **Sans groupes**, tous les équipiers autour de votre second.
   Il ne vaut que pour cet ordinateur, et vos autres ordinateurs et téléphones gardent leur propre choix.
   Il apparaît dès que vous avez au moins deux projets ou un deuxième ordinateur qui exécute du travail, et la recherche de commandes et votre second peuvent aussi le changer.
+- **Afficher les projets chargés en une marque** remplace les équipiers d’un projet dans l’animation de l’équipage par une marque immobile dès qu’il en compte plus que le nombre choisi, 5 par défaut.
+  La marque montre le nom du projet et combien d’équipiers travaillent ou sont inactifs ; appuyez dessus pour cibler ce projet et ouvrir Tâches, et appuyez de nouveau pour afficher tous les projets.
+  **Chaque projet** les marque tous et **Désactivé** dessine chaque équipier.
+  Tant qu’un projet est une marque, votre second reste immobile jusqu’à ce qu’il travaille, écoute ou réponde, ce qui allège beaucoup une fenêtre chargée pour votre ordinateur.
+  Réglé sur cet ordinateur seulement, et votre second peut aussi le changer.
 - **Voile de la fenêtre**, sur un Mac, règle la part de la couleur du thème qui recouvre l’arrière-plan flouté.
   40 % est la valeur par défaut, qui garde le texte lisible sur un bureau clair.
 - **Thème** est **Sombre**, **Clair** ou l’un de treize thèmes sous le nom que leur a donné leur auteur, comme **Dracula**, **Catppuccin Mocha** ou **Rosé Pine Dawn**.
