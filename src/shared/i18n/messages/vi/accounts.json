@@ -408,6 +408,8 @@
   "accountsMacAsks": "macOS trên {computer} hỏi Accel có được đọc {place} cho {program} không.",
   "accountsMacAsksAny": "macOS trên {computer} xin một quyền cho {program}.",
   "accountsMacPromptFailed": "Kiểm tra yêu cầu trên {computer} rồi thử lại.",
+  "accountsNameEmpty": "Tên tài khoản không được để trống.",
+  "accountsNameTaken": "Một tài khoản khác đã có tên {name}.",
   "accountsOpenScreenSharing": "Mở Chia sẻ màn hình",
   "accountsPanelPlace": "Tài khoản {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go không tìm thấy gói Go nào đang hoạt động cho khóa này.",

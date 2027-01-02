@@ -27,6 +27,7 @@ export const RENDERER_SUITES = [
  * host's own load or window focus remain in the desktop lane (docs/testing.md).
  */
 export const APPLICATION_SUITES = [
+  "account-names.spec.ts",
   // INF-1258: recent journeys with private fixtures; full Mac/Linux qualification.
   "copilot-sign-in.spec.ts",
   "crew-board-delta.spec.ts",

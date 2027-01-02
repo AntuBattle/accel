@@ -217,7 +217,7 @@ function makeServices(deviceSignIns: DeviceSignIns, homeAccounts = [MINI_ACCOUNT
         forges,
         vault: vault as never,
         homeQuota: {
-          quota: { latest: () => undefined },
+          quota: { latest: () => undefined, restamp: () => {} },
           setKeepGoingOnCredits: () => {},
           setAllowanceReader: async () => {},
           checkReader: async () => ({ ok: true, windows: [] }),

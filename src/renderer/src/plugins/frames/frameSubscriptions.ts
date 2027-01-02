@@ -147,14 +147,17 @@ export class FrameSubscriptions {
 
   /**
    * The frame's declaration changed from `before` to `after`: each
-   * subscription whose read it no longer names, or a `sql` read whose views
-   * changed, ends at once, and the frame's `onError` hears why while it
+   * subscription whose read it no longer names, a `sql` read whose views
+   * changed, or a `quota.snapshot` read whose account ids were granted or
+   * withdrawn, ends at once, and the frame's `onError` hears why while it
    * keeps what it drew.
    */
   redeclared(before: FrameReadDeclaration, after: FrameReadDeclaration): void {
     const viewsMoved = viewsOf(after.grant) !== viewsOf(before.grant);
+    const idsMoved = after.grant?.accountIds !== before.grant?.accountIds;
     for (const [sub, read] of this.named) {
-      if (after.reads.includes(read) && !(read === "sql" && viewsMoved)) continue;
+      const moved = (read === "sql" && viewsMoved) || (read === "quota.snapshot" && idsMoved);
+      if (after.reads.includes(read) && !moved) continue;
       this.live.get(sub)?.();
       this.live.delete(sub);
       this.named.delete(sub);

@@ -11,13 +11,13 @@ import {
   savedResetsNow,
 } from "@shared/quota";
 import type React from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SpendLine } from "../accounts/AccountSpend";
 import { rowSaysMonth } from "../accounts/accountSpendWords";
 import { menuItemForUseOn, type UseOnOffer, UseOnPanel, UseOnTag } from "../accounts/UseOnPanel";
 import { PrivateText } from "../app/PrivateText";
 import type { RowMenuItem } from "../design";
-import { Button, Input, QuotaMicroMeter, RowMenu, StatusDot } from "../design";
+import { Button, IconButton, Input, QuotaMicroMeter, RowMenu, StatusDot } from "../design";
 import { useOverflowTitle } from "../design/core/overflowTitle";
 import { useRestLabel } from "../design/core/restLabel";
 import { useHereAs } from "../devices/useFirstMatePlace";
@@ -33,6 +33,30 @@ import type { ModelCheckLine } from "./modelChecks";
 import { OneActiveStop } from "./OneActiveStop";
 import { type OneActiveSeat, oneActiveCaption, railUnder, saysNotActive } from "./oneActiveGroup";
 import { CREDITS_SITE, CREW_PREFERRED_MARK, SUBSCRIPTIONS_WORDS } from "./subscriptionsWords";
+
+/** An older computer cannot name a Claude account: its vault writes the email back over a label. */
+function canName(account: AccountView): boolean {
+  return account.providerId !== CLAUDE_PROVIDER_ID || account.shownName !== undefined;
+}
+
+function PencilGlyph() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+      <path d="m15 5 4 4" />
+    </svg>
+  );
+}
 
 /**
  * A mark beside an account's name (✱, firstmate) whose meaning is not
@@ -198,15 +222,14 @@ export function accountSettingItems(
       onSelect: () => on.onSetEnabled(!account.enabled),
       ...dim,
     },
-    rename:
-      account.providerId === CLAUDE_PROVIDER_ID
-        ? null
-        : {
-            id: "rename",
-            label: m.settingsSubscriptionsMenuRename(),
-            onSelect: on.onStartRename,
-            ...dim,
-          },
+    rename: canName(account)
+      ? {
+          id: "rename",
+          label: m.settingsSubscriptionsMenuRename(),
+          onSelect: on.onStartRename,
+          ...dim,
+        }
+      : null,
   };
 }
 
@@ -374,12 +397,23 @@ export function AccountRow({
    */
   onArmSwitch?: () => void;
 }) {
-  const [renameValue, setRenameValue] = useState(account.label);
+  const editedName =
+    account.providerId === CLAUDE_PROVIDER_ID ? (account.chosenName ?? "") : account.label;
+  const [renameValue, setRenameValue] = useState(editedName);
   const [resetArmed, setResetArmed] = useState(false);
   const [useOnOpen, setUseOnOpen] = useState(false);
   useEffect(() => {
-    if (renaming) setRenameValue(account.label);
-  }, [renaming, account.label]);
+    if (renaming) setRenameValue(editedName);
+  }, [renaming, editedName]);
+  // The field replaces the pencil, so focus goes back to it when the field closes.
+  // Another row's field opening closes this one too, and keeps the focus it took.
+  const pencil = useRef<HTMLButtonElement>(null);
+  const wasRenaming = useRef(renaming);
+  useEffect(() => {
+    if (wasRenaming.current && !renaming && document.activeElement === document.body)
+      pencil.current?.focus();
+    wasRenaming.current = renaming;
+  }, [renaming]);
   const here = useHereAs();
   const readerOpen = useReaderSheet((state) => state.open === account.id);
   const readerDraft = useReaderSheet((state) =>
@@ -542,7 +576,10 @@ export function AccountRow({
                 <Input
                   value={renameValue}
                   onChange={(event) => setRenameValue(event.target.value)}
-                  placeholder={m.settingsSubscriptionsRenamePlaceholder()}
+                  placeholder={
+                    editedName ? m.settingsSubscriptionsRenamePlaceholder() : account.label
+                  }
+                  aria-label={m.settingsSubscriptionsRenamePlaceholder()}
                   maxLength={ACCOUNT_LABEL_MAX}
                   autoFocus
                   style={{ width: 140 }}
@@ -561,6 +598,22 @@ export function AccountRow({
                     <span className="fm-subs-prov-inline">{providerName} · </span>
                     <PrivateText text={account.label} />
                   </span>
+                  <IconButton
+                    ref={pencil}
+                    tone="quiet"
+                    size={22}
+                    data-rename-account=""
+                    off={!canName(account) || off.settings !== undefined}
+                    label={
+                      canName(account)
+                        ? (off.settings ??
+                          m.settingsSubscriptionsRenameAccount({ name: account.label }))
+                        : m.settingsSubscriptionsRenameNeedsUpdate()
+                    }
+                    onClick={onStartRename}
+                  >
+                    <PencilGlyph />
+                  </IconButton>
                   {/* A one-at-a-time provider's account in use shows by its lit stop, in a group. */}
                   {account.pinned && !isOneActiveProvider(account.providerId) && (
                     <AccountMark

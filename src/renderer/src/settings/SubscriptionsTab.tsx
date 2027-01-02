@@ -10,7 +10,7 @@ import type {
   RoutingSettings,
 } from "@shared/quota";
 import type React from "react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CustomApiAccountsSection } from "../accounts/CustomApiConnections";
 import {
   addWithAccountUseQuestion,
@@ -31,7 +31,7 @@ import { Button, Switch } from "../design";
 import { type AccountActions, AccountGroup, LABEL_STYLE } from "./AccountGroup";
 import { openReaderSheet, useReaderSheet } from "./AllowanceReaderSheet";
 import { HOME_GROUP } from "./accountArrival";
-import { clockOf, computerTabWhy, groupRowView, rowView } from "./accountRows";
+import { asSettingsShows, clockOf, computerTabWhy, groupRowView, rowView } from "./accountRows";
 import { CostLimitRow } from "./CostLimitRow";
 import { ComputerAccountGroups } from "./DeviceSignIns";
 import { DECISIONS_ITEM } from "./decisionsLanding";
@@ -266,7 +266,8 @@ export function SubscriptionsTab() {
   const [providers, setProviders] = useState<ProviderView[]>([]);
   // The list is the saved state an account's edit returns to when refused.
   const accountsSave = useSettingSave(() => window.infinitary.accounts.list());
-  const accounts = accountsSave.value ?? NO_ACCOUNTS;
+  const saved = accountsSave.value ?? NO_ACCOUNTS;
+  const accounts = useMemo(() => saved.map(asSettingsShows), [saved]);
   const [snapshot, setSnapshot] = useState<QuotaSnapshotView | null>(null);
   // A snapshot read applies only when no snapshot was pushed while it was out: that push is newer.
   const snapshotPushes = useRef(0);

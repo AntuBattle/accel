@@ -438,6 +438,8 @@
   "accountsMacAsks": "يسأل macOS على {computer} هل يمكن لتطبيق Accel قراءة {place} من أجل {program}.",
   "accountsMacAsksAny": "يطلب macOS على {computer} إذنًا من أجل {program}.",
   "accountsMacPromptFailed": "راجع الطلب على {computer} وحاول مجددًا.",
+  "accountsNameEmpty": "لا يمكن أن يكون اسم الحساب فارغًا.",
+  "accountsNameTaken": "هناك حساب آخر يحمل الاسم {name} بالفعل.",
   "accountsOpenScreenSharing": "فتح مشاركة الشاشة",
   "accountsPanelPlace": "الحساب {number}",
   "accountsQuotaOpenCodeGoNoPlan": "لم يجد OpenCode Go خطة Go نشطة لهذا المفتاح.",

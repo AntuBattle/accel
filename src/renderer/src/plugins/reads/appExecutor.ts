@@ -308,7 +308,8 @@ export function firstmateReadApi(): ReadApi {
       // stops a panel from computing its own RAM used.
       if (name === "computers.resources")
         return panelComputerResources(value as ComputerResourcesView);
-      if (name === "quota.snapshot") return panelQuotaSnapshot(value as QuotaSnapshotView | null);
+      if (name === "quota.snapshot")
+        return panelQuotaSnapshot(value as QuotaSnapshotView | null, grant?.accountIds);
       return value;
     },
     onPresentation: (listener) =>

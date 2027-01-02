@@ -1,0 +1,11 @@
+reviewed ar/subscriptions-and-quota.md #name-your-accounts read=b0b3363d7d75d2b1 lines=7238dc1f,5e9d29bd,44c9d14b,fdce9a1a,fcd0645e,f4c165ae,0ba84682
+reviewed de/subscriptions-and-quota.md #name-your-accounts read=b0b3363d7d75d2b1 lines=7238dc1f,5e9d29bd,44c9d14b,fdce9a1a,fcd0645e,f4c165ae,0ba84682
+reviewed es/subscriptions-and-quota.md #name-your-accounts read=b0b3363d7d75d2b1 lines=7238dc1f,5e9d29bd,44c9d14b,fdce9a1a,fcd0645e,f4c165ae,0ba84682
+reviewed fr/subscriptions-and-quota.md #name-your-accounts read=b0b3363d7d75d2b1 lines=7238dc1f,5e9d29bd,44c9d14b,fdce9a1a,fcd0645e,f4c165ae,0ba84682
+reviewed ja/subscriptions-and-quota.md #name-your-accounts read=b0b3363d7d75d2b1 lines=7238dc1f,5e9d29bd,44c9d14b,fdce9a1a,fcd0645e,f4c165ae,0ba84682
+reviewed ko/subscriptions-and-quota.md #name-your-accounts read=b0b3363d7d75d2b1 lines=7238dc1f,5e9d29bd,44c9d14b,fdce9a1a,fcd0645e,f4c165ae,0ba84682
+reviewed pt-br/subscriptions-and-quota.md #name-your-accounts read=b0b3363d7d75d2b1 lines=7238dc1f,5e9d29bd,44c9d14b,fdce9a1a,fcd0645e,f4c165ae,0ba84682
+reviewed ru/subscriptions-and-quota.md #name-your-accounts read=b0b3363d7d75d2b1 lines=7238dc1f,5e9d29bd,44c9d14b,fdce9a1a,fcd0645e,f4c165ae,0ba84682
+reviewed vi/subscriptions-and-quota.md #name-your-accounts read=b0b3363d7d75d2b1 lines=7238dc1f,5e9d29bd,44c9d14b,fdce9a1a,fcd0645e,f4c165ae,0ba84682
+reviewed zh-hans/subscriptions-and-quota.md #name-your-accounts read=b0b3363d7d75d2b1 lines=7238dc1f,5e9d29bd,44c9d14b,fdce9a1a,fcd0645e,f4c165ae,0ba84682
+reviewed zh-hant/subscriptions-and-quota.md #name-your-accounts read=b0b3363d7d75d2b1 lines=7238dc1f,5e9d29bd,44c9d14b,fdce9a1a,fcd0645e,f4c165ae,0ba84682

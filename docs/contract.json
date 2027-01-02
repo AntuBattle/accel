@@ -35648,6 +35648,12 @@
                           "label": {
                             "type": "string"
                           },
+                          "shownName": {
+                            "type": "string"
+                          },
+                          "chosenName": {
+                            "type": "string"
+                          },
                           "enabled": {
                             "type": "boolean"
                           },
@@ -68093,6 +68099,12 @@
             "label": {
               "type": "string"
             },
+            "shownName": {
+              "type": "string"
+            },
+            "chosenName": {
+              "type": "string"
+            },
             "enabled": {
               "type": "boolean"
             },
@@ -68323,6 +68335,12 @@
                 ]
               },
               "label": {
+                "type": "string"
+              },
+              "shownName": {
+                "type": "string"
+              },
+              "chosenName": {
                 "type": "string"
               },
               "enabled": {
@@ -68562,6 +68580,12 @@
               "label": {
                 "type": "string"
               },
+              "shownName": {
+                "type": "string"
+              },
+              "chosenName": {
+                "type": "string"
+              },
               "enabled": {
                 "type": "boolean"
               },
@@ -68792,7 +68816,6 @@
           },
           {
             "type": "string",
-            "minLength": 1,
             "maxLength": 64
           },
           {
@@ -204227,6 +204250,12 @@
                     "label": {
                       "type": "string"
                     },
+                    "shownName": {
+                      "type": "string"
+                    },
+                    "chosenName": {
+                      "type": "string"
+                    },
                     "enabled": {
                       "type": "boolean"
                     },
@@ -228379,6 +228408,12 @@
                           "label": {
                             "type": "string"
                           },
+                          "shownName": {
+                            "type": "string"
+                          },
+                          "chosenName": {
+                            "type": "string"
+                          },
                           "enabled": {
                             "type": "boolean"
                           },
@@ -231531,6 +231566,12 @@
                             ]
                           },
                           "label": {
+                            "type": "string"
+                          },
+                          "shownName": {
+                            "type": "string"
+                          },
+                          "chosenName": {
                             "type": "string"
                           },
                           "enabled": {
@@ -238081,6 +238122,12 @@
                   "label": {
                     "type": "string"
                   },
+                  "shownName": {
+                    "type": "string"
+                  },
+                  "chosenName": {
+                    "type": "string"
+                  },
                   "enabled": {
                     "type": "boolean"
                   },
@@ -244471,7 +244518,6 @@
                 },
                 "label": {
                   "type": "string",
-                  "minLength": 1,
                   "maxLength": 64
                 }
               },

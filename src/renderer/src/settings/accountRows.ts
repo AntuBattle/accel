@@ -523,3 +523,11 @@ export function offersKeepGoing(account: AccountView): boolean {
   const provider = allowanceProviderOf(account.providerId);
   return provider !== undefined && CREDITS_SWITCH_PROVIDERS.includes(provider);
 }
+
+/**
+ * An account as Settings names it: by `shownName`, where a row's cards and
+ * records use `label`. An older computer's account has only the label.
+ */
+export function asSettingsShows(account: AccountView): AccountView {
+  return { ...account, label: account.shownName ?? account.label };
+}

@@ -26,11 +26,14 @@ Wenn du hier ein weiteres Konto anmeldest, fragt dessen neue Zeile einmal, wofü
 
 Jedes Konto hat eine Bezeichnung, damit du ein privates von einem Arbeitskonto unterscheiden kannst.
 Nennt die Anmeldung das Konto nicht, öffnet sich ein Namensfeld, in das du einen Namen tippen kannst.
-Um ihn später zu ändern, öffne das Menü des Kontos und wähl **Umbenennen**.
+Um ihn später zu ändern, drück den Stift neben dem Namen, oder öffne das Menü des Kontos und wähl **Umbenennen**.
+Ein Panel, das Konten umbenennen darf, hat denselben Stift, und beide ändern denselben Namen.
 
 Ein Claude-Konto ist anders.
 Jedes meldet sich über die eigene Anmeldung von Claude Code in deinem Browser an, in einem eigenen Claude-Code-Ordner in deinem Benutzerordner neben dem von Claude Code, daher kannst du mehrere hinzufügen.
-Seine Zeile zeigt, wer angemeldet ist und mit welchem Tarif, und es hat kein **Umbenennen**.
+Bis du es benennst, erscheint ein Claude-Konto als **Konto 1**, **Konto 2** und so weiter, und ein leerer Name bringt das zurück.
+Der Name bleibt bei der E-Mail-Adresse, unter der du ihn vergeben hast: Meldest du das Konto mit einer anderen an, zeigt es wieder seine Nummer.
+Seine Zeile zeigt, wer angemeldet ist und mit welchem Tarif.
 Seine Zeile sagt auch, welche Anmeldung es nutzt: eine nur für Infinitary oder die Claude-Anmeldung deines Terminals.
 Die Limits eines Abonnements gehen von normaler Nutzung durch eine Person aus.
 Jedes muss dein eigenes Claude-Abo sein, und dasselbe Claude-Konto lässt sich nicht zweimal hinzufügen.

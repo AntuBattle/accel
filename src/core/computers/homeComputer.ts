@@ -73,7 +73,7 @@ export type HomeComputerOptions = {
   forges: HomeForges;
   vault: AccountVault;
   homeQuota: {
-    quota: { latest: () => QuotaSnapshotView | undefined };
+    quota: { latest: () => QuotaSnapshotView | undefined; restamp: () => void };
     setKeepGoingOnCredits: (accountId: string, on: boolean) => void;
     /** Saves or removes an allowance reader here and reads the allowance with it now. */
     setAllowanceReader: (accountId: string, command: string | null) => Promise<void>;
@@ -287,6 +287,8 @@ async function setHere(options: HomeComputerOptions, change: AccountChange): Pro
   switch (change.kind) {
     case "rename":
       vault.rename(change.accountId, change.label);
+      // Panels, cards and Settings read the name off the last quota reading.
+      options.homeQuota.quota.restamp();
       modelsChanged(upkeep);
       return;
     case "set-enabled": {

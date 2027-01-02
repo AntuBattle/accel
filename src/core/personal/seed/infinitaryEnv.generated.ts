@@ -170,10 +170,15 @@ declare module "@infinitary/contracts" {
     label: string;
     /**
      * The account's name here: the one the captain gave it, or for a Claude
-     * account its place among the Claude accounts ("Account 2"), never a
-     * sign-in email. Absent when the reading names no account: show \`label\`.
+     * account they have not named its place among the Claude accounts
+     * ("Account 2"), never a sign-in email. Absent when the reading names no account: show \`label\`.
      */
     accountLabel?: string;
+    /**
+     * The id \`settings.change("account-rename", ...)\` takes, handed only to a
+     * panel whose manifest names that action. Never shown.
+     */
+    accountId?: string;
     plan?: string;
     /**
      * What the sensor established: \`ok\` a real reading; \`auth_required\` the

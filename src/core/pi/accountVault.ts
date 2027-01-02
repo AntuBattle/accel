@@ -61,6 +61,7 @@ import {
   servesModels,
 } from "../accounts/credentialHealth";
 import type { AppPaths } from "../paths";
+import { AccountNames } from "./accountNames";
 import type { AccountCutOff, AccountRecord, HoldSeen, QuotaWait } from "./accountRecord";
 import { AccountVaultCustom } from "./accountVaultCustom";
 import type { AccountVaultOptions } from "./accountVaultOptions";
@@ -172,6 +173,10 @@ export class AccountVault {
   /** The registry file is there but could not be read (`mayHoldAccounts`). */
   private registryUnread = false;
   private readonly customConnections: AccountVaultCustom;
+  readonly names = new AccountNames(
+    () => this.registry.accounts,
+    (accountId) => this.identitySync(accountId),
+  );
 
   private constructor(
     private readonly paths: Pick<AppPaths, "accountsDir">,
@@ -227,7 +232,7 @@ export class AccountVault {
     const accounts = providerId
       ? this.liveAccounts().filter((account) => account.providerId === providerId)
       : this.liveAccounts();
-    return accounts.map((account) => ({ ...account }));
+    return this.names.records(accounts);
   }
 
   /**
@@ -236,7 +241,7 @@ export class AccountVault {
    */
   get(accountId: string): AccountRecord | undefined {
     const account = this.liveAccounts().find((entry) => entry.id === accountId);
-    return account ? { ...account } : undefined;
+    return account && this.names.records([account])[0];
   }
 
   bedrockProfileUnavailable(accountId: string): boolean {
@@ -277,7 +282,7 @@ export class AccountVault {
     // Read after the status, so the row says what stands as it is sent.
     const cutOff = this.cutOff(account.id);
     const modelHolds = this.modelHolds.standing(account.id);
-    return {
+    return this.names.view({
       id: account.id,
       providerId: account.providerId,
       kind: account.kind,
@@ -305,7 +310,7 @@ export class AccountVault {
           }
         : {}),
       ...(modelHolds.length > 0 ? { modelHolds } : {}),
-    };
+    });
   }
 
   /**
@@ -1191,7 +1196,7 @@ export class AccountVault {
       }
       rows.push({
         accountId: account.id,
-        accountLabel: account.label,
+        accountLabel: this.names.records([account])[0]?.label ?? account.label,
         providerId: account.providerId,
         models,
       });
@@ -1274,10 +1279,7 @@ export class AccountVault {
   }
 
   rename(accountId: string, label: string): void {
-    const trimmed = label.trim();
-    if (!trimmed) throw new Error("An account label cannot be empty.");
-    const account = this.requireRegistryAccount(accountId);
-    account.label = cutText(trimmed, 64);
+    this.names.rename(this.requireRegistryAccount(accountId), label);
     this.saveRegistry();
   }
 

@@ -71,8 +71,8 @@ own money.
   it with "unavailable".
 - **Never render an internal account id.** The provider's name and
   `accountLabel` are what a person recognises: the name the captain gave the
-  account, or for a Claude account its place among the Claude accounts
-  ("Account 2"). The app never hands a panel a sign-in email.
+  account, or for a Claude account they have not named its place among the
+  Claude accounts ("Account 2"). The app never hands a panel a sign-in email.
 - **"Ahead" is the warning.** Pace follows the app's vocabulary: `ahead` means
   burning faster than the reset clock (conserve); `behind` is calm. Do not
   invert it, and do not turn it into a percentage.
@@ -84,6 +84,27 @@ when there is more than one account, the account's own label ("Codex ·
 Personal", "Claude · Account 2") - two rows both reading "Codex" tell the
 captain nothing.
 
-A panel is not the Subscriptions tab: no plan details, no model lists, no
-actions. If the captain wants to act on quota, he says so and the first mate
-opens the tab.
+A panel is not the Subscriptions tab: no plan details, no model lists, and no
+actions but naming an account. If the captain wants to act on quota, he says so
+and the first mate opens the tab.
+
+## Naming an account
+
+To let the captain rename accounts where they read them, add the action to the
+manifest and draw each account's name with `AccountName`:
+
+```json
+{ "title": "Quota", "reads": ["quota.snapshot"], "actions": ["account-rename"] }
+```
+
+```tsx
+<AccountName
+  name={provider.accountLabel ?? provider.label}
+  accountId={provider.accountId}
+  settings={settings}
+/>
+```
+
+The part draws the name, its pencil and its field, saves the name Settings
+shows, and says why a name was refused. Without the action a row has no
+`accountId` and the part draws the name alone. Never render the id.

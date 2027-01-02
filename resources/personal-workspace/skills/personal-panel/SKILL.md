@@ -204,7 +204,9 @@ and answer `false` (a move answers why). Merge and discard are never moves.
 With `"actions": ["theme", "window-size"]` in `manifest.json` it gets
 `settings.change(action, value)`, which changes one of those settings the way the first
 mate's `app_change` does, with the same value (`PanelChangeSetting` lists the settings a panel
-may name). It counts only while the captain's own click or key is in the panel, as a move
+may name).
+An account's name is changed with the `AccountName` part (the `quota` skill).
+A change counts only while the captain's own click or key is in the panel, as a move
 does, and answers `{ ok: true }` or `{ ok: false, text }` in the app's words; the feed names
 the panel. In another computer's window a setting that lives with the first mate changes
 there, a window's own look, layout or update changes that computer's own window, and one

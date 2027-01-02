@@ -349,6 +349,7 @@ const ROW_CHANGES: {
   createdAt: { to: 1798050000000, signIn: true },
   login: { to: "77aa88bb99cc00dd", signIn: true },
   label: { to: "Renamed subscription", signIn: false },
+  name: { to: { text: "Work", email: "work@example.com" }, signIn: false },
   lastConnectedAt: { to: 1798050000000, signIn: false },
   lastSelectedAt: { to: 1798050000000, signIn: false },
   cutOff: { to: SPENT, signIn: false },
@@ -427,7 +428,7 @@ it("reads the same sign-in until the compared account's own sign-in changes", ()
         check([...picked, changes[next]!], next + 1);
   };
   check([], 0);
-  expect(combinations).toBe(1 + 44 + 946 + 13244);
+  expect(combinations).toBe(1 + 46 + 1035 + 15180);
 });
 
 // Claude Code 2.1.346 loads each of these from any folder above the working copy (the AGENTS.md ones

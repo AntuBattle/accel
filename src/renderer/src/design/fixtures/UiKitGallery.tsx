@@ -1,4 +1,5 @@
 import {
+  AccountName,
   Badge,
   BucketBadge,
   Button,
@@ -209,6 +210,13 @@ export function UiKitGallery() {
           text="Continues as FM3K-12"
           taskOf={(key) => (key === "FM3K-12" ? "task-12" : undefined)}
           point={NO_POINT}
+        />
+      </Item>
+      <Item name="AccountName">
+        <AccountName
+          name="Account 1"
+          accountId="acct_00c4d5e6"
+          settings={{ change: () => new Promise<never>(() => {}) }}
         />
       </Item>
       <Item name="Disclosure">

@@ -26,11 +26,14 @@ When you sign in to another account here, its new row asks once where to use it.
 
 Each account has a label, so you can tell a personal account from a work one.
 When the sign-in does not name the account, a name box opens so you can type one.
-To change it later, open the account's menu and choose **Rename**.
+To change it later, press the pencil beside the name, or open the account's menu and choose **Rename**.
+A panel that may rename accounts has the same pencil, and both change the one name.
 
 A Claude account is different.
 Each one signs in through Claude Code's own sign-in in your browser, into a Claude Code folder of its own in your home folder, beside Claude Code's own, so you can add more than one.
-Its row shows who is signed in and their plan, and it has no **Rename**.
+Until you name it, a Claude account shows as **Account 1**, **Account 2** and so on, and an empty name brings that back.
+The name stays with the email you gave it under: sign the account in to another email and it shows its number again.
+Its row shows who is signed in and their plan.
 Its row also says which login it uses: one signed in for Infinitary only, or the Claude sign-in your terminal uses.
 A subscription's limits assume ordinary use by one person.
 Each must be your own Claude subscription, and the same Claude account cannot be added twice.

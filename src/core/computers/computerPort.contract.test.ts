@@ -198,7 +198,7 @@ async function homeWorld(prefix: string) {
     },
     vault,
     homeQuota: {
-      quota: { latest: () => reading.latest ?? undefined },
+      quota: { latest: () => reading.latest ?? undefined, restamp: () => {} },
       refusedForLimit: () => reading.refused,
       setKeepGoingOnCredits: (accountId, on) => vault.setKeepGoingOnCredits(accountId, on),
       setAllowanceReader: async (accountId, command) =>

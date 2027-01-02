@@ -279,16 +279,21 @@ function useChanges(content: FramedPanelContent): readonly string[] {
 function useGrants(content: FramedPanelContent) {
   const readsKey = content.reads.join(",");
   const viewsKey = content.sql.join(",");
-  return useMemo(
-    () => ({
+  const accountIds = content.actions?.includes("account-rename") ?? false;
+  return useMemo(() => {
+    const shaped = frameReads(
+      readsKey ? readsKey.split(",") : [],
+      viewsKey ? viewsKey.split(",") : [],
+    );
+    return {
       config: {
         reads: readsKey ? (readsKey.split(",") as PanelFrameConfig["reads"]) : [],
         sql: viewsKey ? (viewsKey.split(",") as PanelFrameConfig["sql"]) : [],
       },
-      ...frameReads(readsKey ? readsKey.split(",") : [], viewsKey ? viewsKey.split(",") : []),
-    }),
-    [readsKey, viewsKey],
-  );
+      reads: shaped.reads,
+      grant: { ...shaped.grant, ...(accountIds ? { accountIds: true as const } : {}) },
+    };
+  }, [readsKey, viewsKey, accountIds]);
 }
 
 /**

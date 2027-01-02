@@ -26,11 +26,14 @@ Cuando inicias sesión con otra cuenta aquí, su nueva fila pregunta una vez dó
 
 Cada cuenta tiene una etiqueta, para que puedas distinguir una cuenta personal de una de trabajo.
 Cuando el inicio de sesión no nombra la cuenta, se abre un cuadro de nombre para que escribas uno.
-Para cambiarlo más adelante, abre el menú de la cuenta y elige **Cambiar nombre**.
+Para cambiarlo más adelante, pulsa el lápiz junto al nombre, o abre el menú de la cuenta y elige **Cambiar nombre**.
+Un panel que puede cambiar el nombre de las cuentas tiene el mismo lápiz, y los dos cambian el mismo nombre.
 
 Una cuenta de Claude es distinta.
 Cada una inicia sesión con el propio inicio de sesión de Claude Code en tu navegador, en una carpeta de Claude Code propia dentro de tu carpeta de inicio, junto a la de Claude Code, así que puedes añadir más de una.
-Su fila muestra quién tiene la sesión iniciada y con qué plan, y no tiene **Cambiar nombre**.
+Hasta que le pongas nombre, una cuenta de Claude aparece como **Cuenta 1**, **Cuenta 2**, etcétera, y un nombre vacío lo recupera.
+El nombre se queda con el correo con el que lo pusiste: si la cuenta inicia sesión con otro correo, vuelve a mostrar su número.
+Su fila muestra quién tiene la sesión iniciada y con qué plan.
 Su fila también dice qué inicio de sesión usa: uno solo para Infinitary o el inicio de sesión de Claude de tu terminal.
 Los límites de una suscripción suponen un uso normal por una sola persona.
 Cada una debe ser tu propia suscripción de Claude, y no se puede añadir dos veces la misma cuenta de Claude.

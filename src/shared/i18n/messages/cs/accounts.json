@@ -426,6 +426,8 @@
   "accountsMacAsks": "macOS se na počítači {computer} ptá, zda smí Accel pro program {program} číst: {place}.",
   "accountsMacAsksAny": "macOS na počítači {computer} žádá o oprávnění pro program {program}.",
   "accountsMacPromptFailed": "Zkontrolujte dotaz na počítači {computer} a zkuste to znovu.",
+  "accountsNameEmpty": "Název účtu nemůže být prázdný.",
+  "accountsNameTaken": "Název {name} už má jiný účet.",
   "accountsOpenScreenSharing": "Otevřít Sdílení obrazovky",
   "accountsPanelPlace": "Účet {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go pro tento klíč nenašel žádný aktivní tarif Go.",

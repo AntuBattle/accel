@@ -26,11 +26,14 @@ Khi bạn đăng nhập vào một tài khoản khác ở đây, hàng mới c�
 
 Mỗi tài khoản có một nhãn tên, để bạn phân biệt tài khoản cá nhân với tài khoản công việc.
 Khi đăng nhập không cho biết tên tài khoản, một ô nhập tên sẽ mở để bạn gõ tên.
-Để đổi tên sau này, mở menu của tài khoản và chọn **Đổi tên**.
+Để đổi tên sau này, nhấn cây bút chì cạnh tên, hoặc mở menu của tài khoản và chọn **Đổi tên**.
+Bảng được phép đổi tên tài khoản cũng có cây bút chì đó, và cả hai đổi cùng một tên.
 
 Tài khoản Claude thì khác.
 Mỗi tài khoản đăng nhập qua trang đăng nhập riêng của Claude Code trong trình duyệt của bạn, vào một thư mục Claude Code riêng trong thư mục chính của bạn, bên cạnh thư mục của chính Claude Code, nên bạn có thể thêm nhiều tài khoản.
-Hàng của tài khoản cho biết ai đang đăng nhập và gói của họ, và không có **Đổi tên**.
+Trước khi bạn đặt tên, tài khoản Claude hiển thị là **Tài khoản 1**, **Tài khoản 2**, v.v., và để trống tên sẽ trở lại như vậy.
+Tên đi theo địa chỉ email lúc bạn đặt: nếu tài khoản đăng nhập bằng email khác, nó lại hiển thị số.
+Hàng của tài khoản cho biết ai đang đăng nhập và gói của họ.
 Hàng đó cũng cho biết tài khoản dùng đăng nhập nào: một đăng nhập chỉ dành cho Infinitary, hay đăng nhập Claude mà terminal của bạn sử dụng.
 Giới hạn của một gói đăng ký được tính cho mức sử dụng thông thường của một người.
 Mỗi tài khoản phải là gói đăng ký Claude của chính bạn, và cùng một tài khoản Claude không thể được thêm hai lần.

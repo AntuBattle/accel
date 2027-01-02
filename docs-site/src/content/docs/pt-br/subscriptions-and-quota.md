@@ -26,11 +26,14 @@ Ao entrar com outra conta aqui, a nova linha pergunta uma vez onde usá-la. Mant
 
 Cada conta tem um rótulo, para você distinguir uma conta pessoal de uma de trabalho.
 Quando o login não diz o nome da conta, abre-se uma caixa para você digitar um.
-Para mudá-lo depois, abra o menu da conta e escolha **Renomear**.
+Para mudá-lo depois, pressione o lápis ao lado do nome, ou abra o menu da conta e escolha **Renomear**.
+Um painel que pode renomear contas tem o mesmo lápis, e os dois mudam o mesmo nome.
 
 Uma conta do Claude é diferente.
 Cada uma entra pelo próprio login do Claude Code no seu navegador, em uma pasta do Claude Code só dela na sua pasta pessoal, ao lado da pasta do Claude Code, então você pode adicionar mais de uma.
-A linha dela mostra quem está com login feito e o plano, e ela não tem **Renomear**.
+Até você dar um nome, uma conta do Claude aparece como **Conta 1**, **Conta 2** e assim por diante, e um nome vazio volta a isso.
+O nome fica com o e-mail com que você o deu: se a conta entrar com outro e-mail, ela mostra o número de novo.
+A linha dela mostra quem está com login feito e o plano.
 A linha também diz qual login ela usa: um só para o Infinitary ou o login do Claude do seu terminal.
 Os limites de uma assinatura pressupõem o uso comum por uma pessoa.
 Cada uma precisa ser sua própria assinatura do Claude, e a mesma conta do Claude não pode ser adicionada duas vezes.

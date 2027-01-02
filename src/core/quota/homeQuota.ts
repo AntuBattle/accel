@@ -440,10 +440,12 @@ export function startHomeQuota(options: {
     stamp: (snapshot) => {
       const claude = vault.list(CLAUDE_PROVIDER_ID);
       // A fresh reading carries no names, so the last stamp's are the earlier ones.
+      const names = vault.names.shown();
       signInNames = panelSignInNames(
         claude.map((account) => ({
-          label: account.label,
-          identity: vault.identitySync(account.id),
+          // The email the vault keeps, which a chosen name stands in for.
+          ...vault.names.signIns(account.id),
+          shownName: names.get(account.id)?.shown,
         })),
         (options.computers?.() ?? [])
           .flatMap((computer) => computer.signIns.now()?.accounts ?? [])
@@ -451,10 +453,7 @@ export function startHomeQuota(options: {
         snapshot.panelSignInNames ?? signInNames,
       );
       return {
-        ...stampPanelAccountLabels(
-          stampSnapshot(snapshot, vault),
-          claude.map((account) => account.id),
-        ),
+        ...stampPanelAccountLabels(stampSnapshot(snapshot, vault), names),
         spend: usage.monthlySpend(Date.now()),
         panelSignInNames: signInNames,
       };

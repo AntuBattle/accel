@@ -587,13 +587,15 @@ test.describe("the real quota sensor, end to end", () => {
       }),
     );
     await regionShot(row, test.info().outputPath("claude-current-identity.png"));
-    // The captain chose current identity instead of a name the next read would replace.
-    const actions = row.getByRole("button", { name: "alex.two@example.com actions" });
+    // Unnamed, the account goes by its place, and Rename is where it gets a name.
+    const actions = row.getByRole("button", {
+      name: `${m.accountsPanelPlace({ number: "1" })} actions`,
+    });
     await focusOn(actions);
     await pressKey(actions, "Enter");
     const menu = app.page.getByRole("menu");
     await expect(menu).toBeVisible();
-    await expect(menu.getByRole("menuitem", { name: "Rename", exact: true })).toHaveCount(0);
+    await expect(menu.getByRole("menuitem", { name: "Rename", exact: true })).toBeVisible();
     const pause = menu.getByRole("menuitemcheckbox", { name: m.settingsMenuPaused(), exact: true });
     await expect(pause).toBeVisible();
     await regionShot(menu, test.info().outputPath("claude-menu-current-identity.png"));
