@@ -20,6 +20,7 @@ import {
   type WorkShape,
 } from "../../src/shared/routingPolicy";
 import type { PlanItem } from "../../src/shared/taskPlan";
+import { drawEveryCrewmate } from "../helpers/drawEveryCrewmate";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedDelivery } from "../helpers/taskDelivery";
 import { seedAccountAuth, seedAccountRegistry, seedAccountStore } from "./accountFixtures";
@@ -153,6 +154,7 @@ export async function crewRoster(count: number, options: CrewRosterOptions = {})
   writeFileSync(join(quotaDir, "models.json"), JSON.stringify({ generatedAt, models }));
   const db = openDatabase(userDataDir);
   const tasks = new TaskService({ db, strict: true });
+  drawEveryCrewmate(db);
   /** The reasoning each routed crewmate's dispatch recorded, by task id. */
   const openings: Record<string, Reasoning> = {};
   const decisions = new DecisionStore(db);

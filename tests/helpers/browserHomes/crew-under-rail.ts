@@ -4,6 +4,7 @@ import { openDatabase } from "../../../src/core/storage/db";
 import { seedTask } from "../../../src/core/tasks/seedTask";
 import { TaskService } from "../../../src/core/tasks/taskService";
 import type { HomeRead } from "../browserFreshHome";
+import { drawEveryCrewmate } from "../drawEveryCrewmate";
 
 /** The two paired work computers' ids, as the test's device list names them. */
 type Input = { peers: [string, string] };
@@ -41,6 +42,7 @@ export default function seed(userDataDir: string, { peers }: Input): void {
   const db = openDatabase(userDataDir);
   try {
     const tasks = new TaskService({ db, strict: true });
+    drawEveryCrewmate(db);
     CREW_ON.forEach((crew, computer) => {
       const deviceId = computer === 0 ? undefined : peers[computer - 1];
       for (let i = 0; i < crew; i++) {

@@ -8,6 +8,7 @@ import { openDatabase } from "../../src/core/storage/db";
 import { seedTask, type TaskSeed } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
 import { type DeviceGrant, parsePairingLink } from "../../src/shared/devices";
+import { drawEveryCrewmate } from "../helpers/drawEveryCrewmate";
 import { scratchDir } from "../helpers/scratchDirs";
 /**
  * `counts[m]` idle crewmates on computer `m` (0 is this Mac), as
@@ -60,6 +61,7 @@ export function clusterFixture(
   pairing.dispose();
   const db = openDatabase(dir);
   const tasks = new TaskService({ db, strict: true });
+  drawEveryCrewmate(db);
   counts.forEach((count, m) => {
     for (let i = 0; i < count; i++) {
       const worktreeDir = join(dir, "crew", `${m}-${i}`);
