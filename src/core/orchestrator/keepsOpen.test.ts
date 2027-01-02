@@ -13,6 +13,7 @@ import { firstmateUpdateTask } from "../../../tests/helpers/firstmateUpdateTask"
 import { GUARD, plannerWithPlanCard } from "../../../tests/helpers/planCards";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
+import { splitPlanDeclaration } from "../tasks/planChain";
 import { seedTask } from "../tasks/seedTask";
 import { seedProject } from "../workspace/seedProject";
 import { renderWake } from "./wakes";
@@ -317,10 +318,13 @@ describe("a builder briefed from a task whose cards were answered one by one", (
   });
 
   it("hands over the plan they approved, never an earlier one marked continues whose parts were offered", async () => {
-    const h = await plannerWithPlanCard({
-      parts: [GUARD],
-      required_actions: [],
-      continues: true,
+    const h = await plannerWithPlanCard({ continues: true });
+    // A continuing card that declares parts is refused now, but a record saved before that
+    // refusal still holds them, kept by this same writer.
+    h.tasks.delivery.declareRequiredActions(h.taskId, {
+      cardId: h.plan.id,
+      offerId: h.plan.offerId as string,
+      ...splitPlanDeclaration([GUARD], []),
     });
     h.supervisor.cardActions.act(h.plan.id, "defer", "chrome", { answers: [] });
     await settle();

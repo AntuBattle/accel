@@ -71,7 +71,7 @@ describe("the shell a live evaluation starts from", { timeout: 30_000 }, () => {
           expect([way, printed]).toEqual([
             way,
             expect.stringMatching(
-              /this shell has no channel to an Infinitary task[\s\S]*Infinitary is not open/,
+              /this shell has no channel to an Accel task[\s\S]*Accel is not open/,
             ),
           ]);
           expect([way, env]).toEqual([way, started]);

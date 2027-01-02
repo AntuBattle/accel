@@ -359,6 +359,7 @@ describe("the pushes both apps hand a panel's page for its reads", () => {
     "knowledge.findings": { scope: "personal" },
     "knowledge.direction": { id: "d-1" },
     "settings.current": { names: ["ambient-music"] },
+    "features.spec": { id: "harbour" },
     sql: { sql: "select 1" },
   };
   const board = { seq: 1, at: 1, tasks: [], projects: [], links: [] };

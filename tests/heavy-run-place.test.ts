@@ -79,10 +79,10 @@ const reading: ResourceObservation = {
 };
 // A run alone in the line waits until its ask fits the available memory less a
 // tenth of what is installed. These cases are about what an admitted run holds,
-// and ask up to 8 GiB, more than the recording had available.
+// and ask up to 15 GiB, more than the recording had available.
 const roomy: ResourceObservation = {
   ...reading,
-  memory: { ...reading.memory, availableBytes: 16 * 1024 ** 3 },
+  memory: { ...reading.memory, availableBytes: 20 * 1024 ** 3 },
 };
 const execFileAsync = promisify(execFile);
 const module = pathToFileURL(join(repoRoot, "scripts", "heavy-run-place.ts")).href;
@@ -1008,7 +1008,7 @@ console.log("ran with", selection.length);
         Number(execFileSync("ps", ["-o", "rss=", "-p", String(pid)], { encoding: "utf8" })) / 1024;
       expect(rssMib).toBeLessThan(sizingMib / 2);
       // Admitted, the run starts again inside its hold with the same program and declaration.
-      line.observe(reading, null);
+      line.observe(roomy, null);
       expect(await run.exited).toBe(0);
       await expect.poll(runs).toEqual([]);
       expect(run.output()).toContain(`ran with ${sizingMib * 1024 ** 2}`);
@@ -1259,7 +1259,7 @@ const pidsOf = (output: string) =>
 describe("a self-placed run's place in this computer's load line", () => {
   it("a cancel stops the runner and the programs under it before the line lets the place go", async () => {
     const { line, shell, runs, groupExists } = await computerLine();
-    line.observe(reading, null);
+    line.observe(roomy, null);
     const env = shell("repeats");
     const run = start(process.execPath, ["--input-type=module", "-e", selfPlacedRun()], env);
     try {
@@ -1293,7 +1293,7 @@ describe("a self-placed run's place in this computer's load line", () => {
 
   it("a run that lets its place go itself goes on", async () => {
     const { line, shell, runs } = await computerLine();
-    line.observe(reading, null);
+    line.observe(roomy, null);
     const run = start(
       process.execPath,
       [

@@ -77,7 +77,7 @@ describe("a window whose command is slow to come up", () => {
     await at.shell.start();
     await expect
       .poll(() => noticeOf(at.shell), { timeout: 5_000 })
-      .toEqual({ state: "stopped", ending: "crashed", byWindow: true });
+      .toEqual({ state: "stopped", ending: "crashed", byWindow: true, background: "other" });
   });
 
   it("keeps saying stopped for a starter that cannot say", async () => {
@@ -92,6 +92,6 @@ describe("a window whose command is slow to come up", () => {
     await at.shell.start();
     await expect
       .poll(() => noticeOf(at.shell), { timeout: 5_000 })
-      .toEqual({ state: "stopped", ending: "crashed", byWindow: true });
+      .toEqual({ state: "stopped", ending: "crashed", byWindow: true, background: "other" });
   });
 });

@@ -9,7 +9,7 @@
   border: 1px solid var(--accent);
   background: var(--accent-dim);
   color: var(--fg-1);
-  font: 500 var(--text-sm) / 1 var(--font-ui);
+  font: 500 var(--text-sm) / 1.5 var(--font-ui);
   cursor: pointer;
   white-space: nowrap;
   transition:

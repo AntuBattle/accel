@@ -73,7 +73,9 @@ literals, template text, JSX text and regex patterns under `src/` and the
 tests' subfolders, never in code names, comments, "Infinitary Labs", a path
 segment or a hyphenated name. It skips the phone checks' helpers
 (`tests/helpers/phone*`): they find the iPhone app in the simulator's logs by
-its process name, which is still Infinitary. The catalog
+its process name, which is still Infinitary. In the launchers
+(`resources/axi-bin/`) it renames what they print, which the app reads back by
+Accel's words, and leaves their comments. The catalog
 (`src/shared/i18n/messages/`) is renamed in its JSON, except `phone.json`.
 `node accel/rebrand.ts --check` exits 1 naming each file still to rename.
 
