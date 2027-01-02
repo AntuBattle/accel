@@ -122,6 +122,18 @@ describe("a crew grouping sent to a view or phone that may not know No grouping"
   });
 });
 
+// INA-113: a view whose strict look predates the project mark limit is handed
+// the look without it; one that lists `crew-marks` reads it.
+it("hands the project mark limit only to a view that lists the change", () => {
+  const older = { protocolVersion: "16.0.0", system: "linux", changes: [] };
+  const newer = { ...older, changes: ["crew-marks"] };
+  const look = { theme: "dark", crewMarkLimit: 3 };
+  expect(lookFor("inf:settings:appearance:get", look, unreadLook(older))).toEqual({
+    theme: "dark",
+  });
+  expect(lookFor("inf:settings:appearance:get", look, unreadLook(newer))).toEqual(look);
+});
+
 it("answers and pushes an android phone as ios to a connected view that does not list android-system", async () => {
   const pixel: DeviceView = {
     id: "pixel",

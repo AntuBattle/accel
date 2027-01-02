@@ -49,14 +49,17 @@ import { crewRush } from "./rush";
 import { type Camera, type CameraFrame, keepCameraPoint, sameRoom } from "./sceneCamera";
 import {
   CREW_FIT,
+  type CrewWings,
   FRAME_SCENE_OFFSET_CSS,
   frameScene,
   frameSceneScaleCss,
   roomKeyOf,
+  roomSideCss,
   sceneGlide,
   sceneHeightFit,
   sceneHeightFitCss,
   sceneReach,
+  wingedReach,
 } from "./sceneFrame";
 import { publishFormation, publishStagePlay } from "./stageReadings";
 import {
@@ -141,6 +144,10 @@ export type CrewOrbitProps = {
    * of other projects dim, their names with them. Absent lights everyone.
    */
   focus?: FocusLightInput;
+  /** The marks that stand for projects' crew, in the columns beside the scene. */
+  wings?: CrewWings & { children: React.ReactNode };
+  /** Stop drawing while nobody is on the stage to move (a still, not a slower loop). */
+  rests?: boolean;
 };
 
 const NO_FOCUS: FocusLightInput = { project: null, projectOf: () => undefined };
@@ -173,6 +180,8 @@ export function CrewOrbit({
   theme,
   teach = null,
   focus,
+  wings,
+  rests = false,
 }: CrewOrbitProps) {
   // A command bumps the version: the loop restarts on it, so a reduced-motion
   // still repaints the new roster.
@@ -642,6 +651,10 @@ export function CrewOrbit({
       ),
     [focus, shown, leaving, byProject, model],
   );
+  const wingsRef = useRef(wings);
+  wingsRef.current = wings;
+  const restsRef = useRef(rests);
+  restsRef.current = rests;
   const focusRef = useRef(lit);
   focusRef.current = lit;
   const lightRef = useRef<{ state: FocusLightState; at: number; duration: number | null }>({
@@ -749,7 +762,7 @@ export function CrewOrbit({
       const wrapNow = wrapRef.current;
       if (wrapNow) {
         if (!warp || !wrapNow.hasAttribute("data-crew-reach-glides")) {
-          const reach = sceneReach(frame);
+          const reach = wingedReach(sceneReach(frame), wingsRef.current);
           writeStyle(wrapNow, "--crew-reach-left", `${reach.left}px`);
           writeStyle(wrapNow, "--crew-reach-right", `${reach.right}px`);
         }
@@ -915,7 +928,8 @@ export function CrewOrbit({
         frame.packets.length === 0 &&
         frame.programs.length === 0 &&
         !warp;
-      if (empty && !paintedRef.current) return;
+      if (empty && !paintedRef.current)
+        return restsRef.current && !reducedMotion ? "rest" : undefined;
       paintedRef.current = !empty;
       if (
         !empty &&
@@ -940,7 +954,7 @@ export function CrewOrbit({
         meteors,
       );
     },
-    `${extent}:${version}:${viewportWidth}:${viewportHeight}:${roomKey}:${nameKey}:${shownColors}:${lit.project ?? ""}`,
+    `${extent}:${version}:${viewportWidth}:${viewportHeight}:${roomKey}:${nameKey}:${shownColors}:${lit.project ?? ""}:${wings?.left}:${wings?.right}:${rests}`,
     { followsCards: true },
   );
   // While the loop is stopped, each change to the crew steps it once, so the
@@ -1044,8 +1058,8 @@ export function CrewOrbit({
           // The room the open panels leave, gliding as a rail opens or folds
           // (./scene.css), and the fit and slide that read it; the loop
           // writes the scene's reach and, with several computers, its fit.
-          "--crew-room-left": "var(--crew-stage-rail-left)",
-          "--crew-room-right": "var(--crew-stage-rail-right)",
+          "--crew-room-left": roomSideCss("--crew-stage-rail-left", wings?.left === true),
+          "--crew-room-right": roomSideCss("--crew-stage-rail-right", wings?.right === true),
           "--crew-reach-left": "0px",
           "--crew-reach-right": "0px",
           "--crew-rest-scale": frameSceneScaleCss(sceneHeightFitCss(undefined, extent)),
@@ -1218,6 +1232,7 @@ export function CrewOrbit({
           </div>
         </div>
       </div>
+      {wings?.children}
       {computers && computers.pages > 1 && (
         <ComputerPages
           computers={computers}

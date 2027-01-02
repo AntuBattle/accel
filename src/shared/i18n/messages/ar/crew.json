@@ -12,6 +12,25 @@
   "crewPreviousProjects": "المشاريع السابقة",
   "crewProgramsAndParts": "البرامج وأجزاؤها",
   "crewProjectGroups": "مجموعات المشاريع",
+  "crewProjectMarkWords": {
+    "plural": "count",
+    "zero": "{name}: عدد الطاقم {count}، يعمل {working}، خامل {idle}",
+    "one": "{name}: عدد الطاقم {count}، يعمل {working}، خامل {idle}",
+    "two": "{name}: عدد الطاقم {count}، يعمل {working}، خامل {idle}",
+    "few": "{name}: عدد الطاقم {count}، يعمل {working}، خامل {idle}",
+    "many": "{name}: عدد الطاقم {count}، يعمل {working}، خامل {idle}",
+    "other": "{name}: عدد الطاقم {count}، يعمل {working}، خامل {idle}"
+  },
+  "crewProjectMarks": "المشاريع كعلامات",
+  "crewProjectMarksMore": {
+    "plural": "count",
+    "zero": "+ {count} من المشاريع",
+    "one": "+ مشروع {count}",
+    "two": "+ {count} من المشاريع",
+    "few": "+ {count} من المشاريع",
+    "many": "+ {count} من المشاريع",
+    "other": "+ {count} من المشاريع"
+  },
   "crewStateIdle": "خامل",
   "crewStateWorking": "يعمل",
   "crewSummaryAnotherTask": "مهمة أخرى",

@@ -7,6 +7,7 @@ import {
   crewLabelsOf,
   DEFAULT_AMBIENT_VOLUME,
   DEFAULT_APPEARANCE,
+  DEFAULT_CREW_MARK_LIMIT,
   type ShellPreferences,
   type UiSize,
 } from "./preferences";
@@ -57,6 +58,9 @@ export const crewModelNamesValue = (c: unknown) => ({
   visible: crewLabelsOf(look(c)) !== "off",
 });
 export const crewLabelsValue = (c: unknown) => ({ label: crewLabelsOf(look(c)) });
+export const crewMarksValue = (c: unknown) => ({
+  limit: look(c).crewMarkLimit ?? DEFAULT_CREW_MARK_LIMIT,
+});
 export const crewGroupingValue = (c: unknown) => ({
   grouping: look(c).crewGrouping ?? ("computer" as const),
 });

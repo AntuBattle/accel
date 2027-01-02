@@ -12,6 +12,15 @@
   "crewPreviousProjects": "上一組專案",
   "crewProgramsAndParts": "程序及其部分",
   "crewProjectGroups": "專案分組",
+  "crewProjectMarkWords": {
+    "plural": "count",
+    "other": "{name}：{count} 名船員，{working} 名工作中，{idle} 名閒置"
+  },
+  "crewProjectMarks": "以標記顯示的專案",
+  "crewProjectMarksMore": {
+    "plural": "count",
+    "other": "+ {count} 個專案"
+  },
   "crewStateIdle": "閒置",
   "crewStateWorking": "工作中",
   "crewSummaryAnotherTask": "另一項任務",

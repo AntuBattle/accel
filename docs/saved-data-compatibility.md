@@ -653,6 +653,14 @@ as after an update,
 takes the computer's choice once,
 and a value a later version saved that this one does not know reads as nothing saved.
 
+## The project mark limit
+
+The limit past which a project is one mark (`docs/crew-orbits.md`, "A project as one mark") is the `crew-mark-limit` settings row on the computer where the first mate lives,
+written only while it differs from the default of 5,
+so a profile with nothing chosen needs no migration and an older build never reads it.
+The appearance it hands a view carries `crewMarkLimit` only for a view whose hello lists the `crew-marks` change.
+A computer that controls the first mate from elsewhere keeps its own in `crew-mark-limit.json` beside `appearance.json`, which an older version leaves alone.
+
 ## What crew labels show
 
 What crew labels show (`docs/crew-orbits.md`, "Crew labels") is the `crew-labels` settings row, written only while it is Task key or Short title; Model and Off stay the look's `showCrewModelNames`, true or false, which every older build reads.

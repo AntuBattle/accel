@@ -146,6 +146,8 @@ export type CrewLabels = z.infer<typeof crewLabelsSchema>;
  * (docs/saved-data-compatibility.md, "What crew labels show").
  */
 export const DEFAULT_CREW_LABELS = "short" satisfies CrewLabels;
+export const crewMarkLimitSchema = z.union([z.literal("off"), z.number().int().min(0).max(999)]);
+export const DEFAULT_CREW_MARK_LIMIT = 5;
 
 /**
  * The crew labels a look shows. `showCrewModelNames` false is Off whatever
@@ -223,6 +225,13 @@ export const appearanceSchema = z.strictObject({
    * computer and phone keeps its own.
    */
   crewGrouping: crewGroupingSchema.optional(),
+  /**
+   * How many crewmates a project may have on the stage before one still mark
+   * stands in for them (docs/crew-orbits.md, "A project as one mark"): 0 marks
+   * every project, "off" none. Missing means 5. The core keeps it in a row of
+   * its own, so an older build never meets it.
+   */
+  crewMarkLimit: crewMarkLimitSchema.optional(),
   /**
    * How the main stage shows the cards that wait (docs/renderer.md, "The
    * list view"): the stack, or a list of one row per card. Missing means

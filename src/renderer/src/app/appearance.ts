@@ -1,5 +1,6 @@
 import type { SavedOwnStyle } from "@shared/ambientOwn";
 import { themeOf } from "@shared/colorThemes";
+import type { CrewMarkLimit } from "@shared/crewMarks";
 import type { FontChoices, FontSlot } from "@shared/fonts";
 import type { SavedOwnTheme } from "@shared/ownColorThemes";
 import type { OwnListRemoval } from "@shared/ownList";
@@ -13,6 +14,7 @@ import {
   DEFAULT_AMBIENT_VOLUME,
   DEFAULT_APPEARANCE,
   DEFAULT_CREW_LABELS,
+  DEFAULT_CREW_MARK_LIMIT,
   type DefaultCardSize,
   type Theme,
   type UiSize,
@@ -64,6 +66,7 @@ export type AppearanceSlice = {
   crewLabels: CrewLabels;
   /** How the crew animation groups the crew (docs/crew-orbits.md, "Grouping the crew"). */
   crewGrouping: CrewGrouping;
+  crewMarkLimit: CrewMarkLimit;
   /** Whether the main stage shows the stack or the list of its cards (docs/renderer.md, "The list view"). */
   cardView: CardView;
   /** Whether a wide window shows the views side by side as columns (docs/renderer.md, "Side-by-side views"). */
@@ -125,6 +128,7 @@ export type AppearanceSlice = {
   setWashStrength: (strength: number) => void;
   setCrewLabels: (labels: CrewLabels) => void;
   setCrewGrouping: (grouping: CrewGrouping) => void;
+  setCrewMarkLimit: (limit: CrewMarkLimit) => void;
   setCardView: (view: CardView) => void;
   setSideBySideViews: (on: boolean) => void;
   setPrivateDetailsShown: (shown: boolean) => void;
@@ -154,6 +158,7 @@ function lookOf(s: ShellState, appearance: Appearance, stackOnly: boolean): Part
     washStrength: appearance.washStrength ?? DEFAULT_APPEARANCE.washStrength ?? 0,
     crewLabels: crewLabelsOf(appearance),
     crewGrouping: appearance.crewGrouping ?? "computer",
+    crewMarkLimit: appearance.crewMarkLimit ?? DEFAULT_CREW_MARK_LIMIT,
     // The card overlay always shows the stack, one card alone, whatever view
     // the window keeps (docs/card-overlay.md). A save starts from the look on
     // disk, never from these, so the overlay leaves the window's look as it is.
@@ -284,6 +289,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         showCrewModelNames: s.crewLabels !== "off",
         crewLabels: s.crewLabels,
         crewGrouping: s.crewGrouping,
+        crewMarkLimit: s.crewMarkLimit,
         cardView: s.cardView,
         sideBySideViews: s.sideBySideViews,
         ...(s.privateDetailsShown ? { privateDetailsShown: true } : {}),
@@ -315,6 +321,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     washStrength: DEFAULT_APPEARANCE.washStrength ?? 0,
     crewLabels: DEFAULT_CREW_LABELS,
     crewGrouping: "computer",
+    crewMarkLimit: DEFAULT_CREW_MARK_LIMIT,
     cardView: "stack",
     sideBySideViews: true,
     privateDetailsShown: false,
@@ -393,6 +400,10 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     setCrewGrouping: (crewGrouping) => {
       set({ crewGrouping });
       saveAppearance("crewGrouping", { crewGrouping });
+    },
+    setCrewMarkLimit: (crewMarkLimit) => {
+      set({ crewMarkLimit });
+      saveAppearance("crewMarkLimit", { crewMarkLimit });
     },
     setCardView: (cardView) => {
       set(switchCardView(get(), cardView));

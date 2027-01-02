@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "crew-project-marks",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Busy projects can show as one still mark",
+      "body": "When a project has more than 5 crewmates, the crew animation now shows one still mark with its name and working and idle counts in place of them, and your first mate rests until it has something to do. Press a mark to see that project's tasks. Change the number, or turn it off, in Settings → Appearance.",
+      "picture": {
+        "dark": "crew-project-marks-dark.webp",
+        "light": "crew-project-marks-light.webp",
+        "alt": "The first mate at rest with one mark on each side, each naming a project with its crewmate, working and idle counts"
+      },
+      "docsSite": ["settings"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -381,6 +381,17 @@ export class CrewOrbit {
     return this.roster().map((c) => c.id);
   }
 
+  /** Every crewmate the model keeps, drawn or not: the board's roster is reconciled against these. */
+  held(): string[] {
+    return this.present();
+  }
+
+  /** On its way out, or due to leave once the spark still flying to it lands. */
+  closing(id: string): boolean {
+    const c = this.crew.get(id);
+    return c?.phase === "leaving" || c?.leaveAfter !== undefined;
+  }
+
   private removeCrew(id: string): void {
     this.crew.delete(id);
     this.fleet.forget(id);

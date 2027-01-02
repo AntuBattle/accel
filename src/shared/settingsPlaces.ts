@@ -245,6 +245,12 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
   },
   {
     section: "appearance",
+    item: "crew-marks",
+    title: m.settingsAppearanceCrewMarks,
+    words: m.settingsPlaceWordsCrewMarks,
+  },
+  {
+    section: "appearance",
     item: "window-wash",
     title: m.settingsAppearanceWash,
     drawnOn: "material",

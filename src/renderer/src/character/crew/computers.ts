@@ -87,6 +87,7 @@ export type ComputerCluster = {
 };
 /** Where a cluster is headed, and its springs that carry it there. */
 type Seat = { x: Spring; y: Spring; radius: number };
+type Stowed = { status: CrewStatus; wait: CrewWait; tier: Slot | undefined };
 type LocalOrbit = {
   model: CrewOrbit;
   time: number;
@@ -115,6 +116,10 @@ export class ComputerOrbits extends CrewOrbit {
   /** The crew the board has named a project for while grouping by project (`groupOf`). */
   private named = new Set<string>();
   private tiers = new Map<string, Slot | undefined>();
+  /** The crew a project's mark stands for (`setStowed`), on the stage yet or not. */
+  private stowing: ReadonlySet<string> = new Set();
+  /** What each of them is doing, kept off every orbit so it can take its place again. */
+  private stowed = new Map<string, Stowed>();
   private reviewEdges = new Map<string, string>();
   private waits: readonly CrewedWait[] = [];
   /** The board's programs, and the computers each is drawn on. */
@@ -165,6 +170,41 @@ export class ComputerOrbits extends CrewOrbit {
     this.projectIds.set(id, projectId);
     this.shareProjects();
     if (this.grouping && this.present().includes(id)) this.regroup();
+  }
+  /**
+   * Keep these crewmates off the stage, where a project's mark counts them
+   * instead (../../../../shared/crewMarks.ts). They leave every orbit at once,
+   * with no departure, and one no longer named takes its place again already
+   * settled, with no send-off.
+   */
+  setStowed(ids: ReadonlySet<string>): void {
+    if (ids.size === this.stowing.size && [...ids].every((id) => this.stowing.has(id))) return;
+    this.stowing = new Set(ids);
+    for (const [id, kept] of this.stowed) {
+      if (ids.has(id)) continue;
+      this.stowed.delete(id);
+      this.spawn(id, kept.status, this.clock, true, kept.tier, kept.wait);
+    }
+    for (const id of this.present()) if (ids.has(id)) this.stow(id);
+    this.regroup();
+  }
+  private stow(id: string): void {
+    const owner = this.owners.get(id);
+    const local = owner === undefined ? undefined : this.locals.get(owner);
+    const status = local ? local.model.statusOf(id) : super.statusOf(id);
+    const wait = (local ? local.model.waitOf(id) : super.waitOf(id)) ?? null;
+    // One already on its way out has no later close to clear its record.
+    const closing = local ? local.model.closing(id) : super.closing(id);
+    if (local) {
+      local.model.discard(id);
+      delete local.frozen;
+      delete local.lastFrame;
+    } else super.discard(id);
+    this.owners.delete(id);
+    if (status && !closing) this.stowed.set(id, { status, wait, tier: this.tiers.get(id) });
+  }
+  override held(): string[] {
+    return [...this.present(), ...this.stowed.keys()];
   }
   /** Each crewmate's project for the crew web, at home and in every cluster. */
   override setProjectOf(projects: ReadonlyMap<string, string>): void {
@@ -218,6 +258,8 @@ export class ComputerOrbits extends CrewOrbit {
     return super.has(id) || Array.from(this.locals.values()).some((local) => local.model.has(id));
   }
   override statusOf(id: string): CrewStatus | undefined {
+    const kept = this.stowed.get(id);
+    if (kept) return kept.status;
     return this.isHome(id)
       ? super.statusOf(id)
       : this.locals.get(this.groupOf(id))?.model.statusOf(id);
@@ -596,12 +638,16 @@ export class ComputerOrbits extends CrewOrbit {
     const byComputer = new Map<string, Program[]>();
     const placed = new Map<string, readonly string[]>();
     for (const program of this.programList) {
-      const running = program.parts.filter((part) => part.state === "live");
+      if (this.stowing.has(program.id)) continue;
+      const drawn = program.parts.filter((part) => !this.stowing.has(part.id));
+      const running = drawn.filter((part) => part.state === "live");
+      // One whose running parts are all behind a mark leaves the stage with them.
+      if (running.length === 0 && drawn.length < program.parts.length) continue;
       const live = [...new Set(running.map((part) => this.groupOf(part.id)))];
       const at = live.length > 0 ? live : (this.programAt.get(program.id) ?? [HOME_COMPUTER]);
       placed.set(program.id, at);
       for (const computer of at) {
-        const parts = program.parts.filter(
+        const parts = drawn.filter(
           (part) => part.state !== "live" || this.groupOf(part.id) === computer,
         );
         const list = byComputer.get(computer) ?? [];
@@ -635,6 +681,10 @@ export class ComputerOrbits extends CrewOrbit {
     tier?: Slot,
     wait: CrewWait = null,
   ): void {
+    if (this.stowing.has(id)) {
+      if (!this.stowed.has(id)) this.stowed.set(id, { status, wait, tier });
+      return;
+    }
     // One leaving counts as new: it arrives anew (CrewOrbit.spawn).
     const existed = this.present().includes(id);
     const computer = this.groupOf(id);
@@ -652,6 +702,12 @@ export class ComputerOrbits extends CrewOrbit {
     local.model.spawn(id, status, local.time, settled, tier, wait);
   }
   override setStatus(id: string, status: CrewStatus): void {
+    const kept = this.stowed.get(id);
+    if (kept) {
+      kept.status = status;
+      return;
+    }
+    if (this.stowing.has(id)) return;
     if (this.isHome(id)) super.setStatus(id, status);
     else this.local(this.groupOf(id)).model.setStatus(id, status);
   }
@@ -670,11 +726,20 @@ export class ComputerOrbits extends CrewOrbit {
     for (const local of this.locals.values()) local.model.setPinned(this.pinnedIds);
   }
   override setWait(id: string, wait: CrewWait): void {
+    const kept = this.stowed.get(id);
+    if (kept) {
+      kept.wait = wait;
+      return;
+    }
+    if (this.stowing.has(id)) return;
     if (this.isHome(id)) super.setWait(id, wait);
     else this.local(this.groupOf(id)).model.setWait(id, wait);
   }
   override setTier(id: string, tier: Slot | undefined): void {
     this.tiers.set(id, tier);
+    const kept = this.stowed.get(id);
+    if (kept) kept.tier = tier;
+    if (this.stowing.has(id)) return;
     if (this.isHome(id)) super.setTier(id, tier);
     else this.local(this.groupOf(id)).model.setTier(id, tier);
   }
@@ -685,6 +750,7 @@ export class ComputerOrbits extends CrewOrbit {
     for (const local of this.locals.values()) local.model.setReview(reviewer, builder);
   }
   override signal(id: string, direction: PacketDirection, now: number): void {
+    if (this.stowing.has(id)) return;
     if (this.isHome(id)) {
       super.signal(id, direction, now);
       return;
@@ -693,6 +759,7 @@ export class ComputerOrbits extends CrewOrbit {
     this.local(computer).model.signal(id, direction, this.localTime(computer));
   }
   override nudge(id: string, now: number): void {
+    if (this.stowing.has(id)) return;
     if (this.isHome(id)) {
       super.nudge(id, now);
       return;
@@ -701,6 +768,7 @@ export class ComputerOrbits extends CrewOrbit {
     this.local(computer).model.nudge(id, this.localTime(computer));
   }
   override flicker(id: string, strength: number, now: number): void {
+    if (this.stowing.has(id)) return;
     if (this.isHome(id)) {
       super.flicker(id, strength, now);
       return;
@@ -709,6 +777,7 @@ export class ComputerOrbits extends CrewOrbit {
     this.local(computer).model.flicker(id, strength, this.localTime(computer));
   }
   override leave(id: string, mode: LeaveMode, now: number): void {
+    if (this.stowed.delete(id)) return;
     if (this.isHome(id)) {
       super.leave(id, mode, now);
       return;

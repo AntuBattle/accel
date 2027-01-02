@@ -70,9 +70,11 @@ import {
   ambientVolumeSchema,
   appearanceSchema,
   crewLabelsOf,
+  crewMarkLimitSchema,
   DEFAULT_AMBIENT_VOLUME,
   DEFAULT_APPEARANCE,
   DEFAULT_CREW_LABELS,
+  DEFAULT_CREW_MARK_LIMIT,
   DEFAULT_LAYOUT,
   DEFAULT_PERSONAL_PANELS,
   foldAmbientPause,
@@ -296,6 +298,12 @@ function crewLabelsRow(saved: unknown): { crewLabels?: "key" | "short" } {
 /** The `crew-grouping` row's choice, by project or none; anything else reads as by computer. */
 function crewGroupingRow(saved: unknown): { crewGrouping?: "project" | "none" } {
   return saved === "project" || saved === "none" ? { crewGrouping: saved } : {};
+}
+
+/** The `crew-mark-limit` row's limit; anything else reads as the default. */
+function crewMarkLimitRow(saved: unknown): Pick<Appearance, "crewMarkLimit"> {
+  const parsed = crewMarkLimitSchema.safeParse(saved);
+  return parsed.success ? { crewMarkLimit: parsed.data } : {};
 }
 
 /** Says the look's crew labels had their one move to Short title (`SettingsStore.getAppearance`). */
@@ -744,6 +752,7 @@ export class SettingsStore {
       ...(ambient.data?.on && this.get("ambient-paused") === true ? { ambientPaused: true } : {}),
       ...(this.get("ambient-away-plays") === true ? { ambientPlaysWhenAway: true } : {}),
       ...crewGroupingRow(this.get("crew-grouping")),
+      ...crewMarkLimitRow(this.get("crew-mark-limit")),
       ...labels,
       ...(this.get("card-view") === "list" ? { cardView: "list" as const } : {}),
       ...(this.get("side-by-side-views") === false ? { sideBySideViews: false } : {}),
@@ -776,7 +785,9 @@ export class SettingsStore {
    * (`ambient-music`), and a look without them keeps the saved ones; its
    * style goes to `ambient-style` the same way. Keep playing while away is
    * `ambient-away-plays`, kept only while on, and grouping the crew by
-   * project or not at all is `crew-grouping`, kept only while chosen; an
+   * project or not at all is `crew-grouping`, kept only while chosen; the
+   * limit past which a project is one mark is `crew-mark-limit`, kept only
+   * while not the default; an
    * older build reads anything but project there as by computer. Crew labels showing
    * a task's key or short title are `crew-labels`, kept only while chosen,
    * and the look keeps `showCrewModelNames` false for Off and true for every
@@ -818,6 +829,7 @@ export class SettingsStore {
       colorTheme,
       ownColorThemes: _ownThemes,
       crewGrouping,
+      crewMarkLimit,
       crewLabels: _crewLabels,
       cardView,
       sideBySideViews,
@@ -852,6 +864,9 @@ export class SettingsStore {
     if (crewGrouping === "project" || crewGrouping === "none")
       this.set("crew-grouping", crewGrouping);
     else this.remove("crew-grouping");
+    if (crewMarkLimit === undefined || crewMarkLimit === DEFAULT_CREW_MARK_LIMIT)
+      this.remove("crew-mark-limit");
+    else this.set("crew-mark-limit", crewMarkLimit);
     if (labels === "key" || labels === "short") this.set("crew-labels", labels);
     else this.remove("crew-labels");
     if (cardView === "list") this.set("card-view", "list");

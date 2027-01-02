@@ -693,6 +693,21 @@
         ]
       },
       {
+        "platform": "linux",
+        "on": [
+          "ar-XB home/crew-project-marks",
+          "en-XA home/crew-project-marks",
+          "pl home/crew-project-marks"
+        ],
+        "issues": [
+          "data-character-frame horizontal overflow",
+          "data-crew-scene horizontal overflow",
+          "data-gate-title vertical overflow",
+          "data-pf-count vertical overflow",
+          "span vertical overflow"
+        ]
+      },
+      {
         "on": [
           "ar-XB home/crew-under-rail",
           "pl home/crew-under-rail"

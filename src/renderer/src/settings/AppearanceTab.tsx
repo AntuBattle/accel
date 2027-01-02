@@ -4,6 +4,7 @@ import { ownLanguageName, SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import { loadLanguage } from "@shared/i18n/load";
 import * as m from "@shared/i18n/messages.generated";
 import { choosableLanguages, FOLLOWS_COMPUTER } from "@shared/i18n/start";
+import type { CrewMarkLimit } from "@shared/crewMarks";
 import { ambientStyleIn, UI_SIZES, type UiSize } from "@shared/preferences";
 import { useEffect, useRef, useState } from "react";
 import { usePresence } from "../ambient/presence";
@@ -40,6 +41,15 @@ const STEP_KEYS = new Set(["ArrowUp", "ArrowDown", "Home", "End", "PageUp", "Pag
  * view the choice sets only this window's words, since the crew follows the
  * first mate's computer.
  */
+const CREW_MARK_CHOICES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 40, 50];
+
+/** A limit the first mate set between two choices stays listed, so the row never shows another. */
+function crewMarkChoices(limit: CrewMarkLimit): number[] {
+  return limit === "off" || CREW_MARK_CHOICES.includes(limit)
+    ? CREW_MARK_CHOICES
+    : [...CREW_MARK_CHOICES, limit].sort((a, b) => a - b);
+}
+
 export function LanguageRow({ computer, view }: { computer: string; view: boolean }) {
   const language = useShellStore((s) => s.language);
   const setLanguage = useShellStore((s) => s.setLanguage);
@@ -168,6 +178,8 @@ export function AppearanceTab() {
   const crewGrouping = useShellStore((s) => s.crewGrouping);
   const setCrewGrouping = useShellStore((s) => s.setCrewGrouping);
   const groupingShown = useCrewGroupingShown();
+  const crewMarkLimit = useShellStore((s) => s.crewMarkLimit);
+  const setCrewMarkLimit = useShellStore((s) => s.setCrewMarkLimit);
   // On a Mac controlling another, its look is its own (docs/view.md).
   const thisMac = useShellStore((s) => s.thisMac);
   // A refused choice is told beside its own control, over the saved look.
@@ -307,6 +319,31 @@ export function AppearanceTab() {
             }
           />
         )}
+        <SettingRow
+          id="crew-marks"
+          error={errorFor("crewMarkLimit")}
+          title={m.settingsAppearanceCrewMarks()}
+          description={m.settingsAppearanceCrewMarksDescription()}
+          control={
+            <select
+              aria-label={m.settingsAppearanceCrewMarks()}
+              value={String(crewMarkLimit)}
+              onChange={(e) =>
+                setCrewMarkLimit(e.target.value === "off" ? "off" : Number(e.target.value))
+              }
+              style={{ ...FIRSTMATE_SELECT_STYLE, fontFamily: "var(--font-ui)" }}
+            >
+              <option value="off">{m.settingsAppearanceCrewMarksOff()}</option>
+              {crewMarkChoices(crewMarkLimit).map((limit) => (
+                <option key={limit} value={limit}>
+                  {limit === 0
+                    ? m.settingsAppearanceCrewMarksAll()
+                    : m.settingsAppearanceCrewMarksOver({ count: limit })}
+                </option>
+              ))}
+            </select>
+          }
+        />
         {/* Only a window over the system's material has a wash (docs/translucent-window.md);
             it takes the theme's color (docs/themes.md), so it sits just above the tiles. */}
         {desktop.material && (

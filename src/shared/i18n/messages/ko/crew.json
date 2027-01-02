@@ -12,6 +12,15 @@
   "crewPreviousProjects": "이전 프로젝트",
   "crewProgramsAndParts": "프로그램과 그 부분",
   "crewProjectGroups": "프로젝트 그룹",
+  "crewProjectMarkWords": {
+    "plural": "count",
+    "other": "{name}: 크루 {count}명, 작업 중 {working}, 대기 {idle}"
+  },
+  "crewProjectMarks": "마크로 표시된 프로젝트",
+  "crewProjectMarksMore": {
+    "plural": "count",
+    "other": "+ 프로젝트 {count}개"
+  },
   "crewStateIdle": "대기",
   "crewStateWorking": "작업 중",
   "crewSummaryAnotherTask": "다른 작업",
