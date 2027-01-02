@@ -419,6 +419,7 @@
       },
       {
         "on": [
+          "ar-XB home/animation-loop-beat",
           "ar-XB home/board-wait-dot",
           "ar-XB home/card-action-feedback-accounts",
           "ar-XB home/card-overlay-message-alone",
@@ -432,7 +433,9 @@
           "ar-XB home/record-move-words",
           "ar-XB home/record-read-again",
           "ar-XB home/top-bar-pill-room",
+          "en-XA home/animation-loop-beat",
           "en-XA home/first-launch-remote-off",
+          "pl home/animation-loop-beat",
           "pl home/board-wait-dot",
           "pl home/card-action-feedback-accounts",
           "pl home/card-overlay-message-alone",
@@ -448,12 +451,6 @@
           "pl home/top-bar-pill-room"
         ],
         "issues": [
-          "data-character-frame horizontal overflow",
-          "data-character-frame vertical overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-crew-scene vertical overflow",
           "data-gate-title vertical overflow",
           "span vertical overflow"
         ]
@@ -683,26 +680,7 @@
           "pl home/task-browser-hide-page"
         ],
         "issues": [
-          "data-character-frame horizontal overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
           "data-gate-title vertical overflow",
-          "span vertical overflow"
-        ]
-      },
-      {
-        "on": [
-          "ar-XB home/crew-galaxy-hover",
-          "pl home/crew-remote-away"
-        ],
-        "issues": [
-          "data-character-frame horizontal overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-gate-title vertical overflow",
-          "fm-crew-model-names horizontal overflow",
           "span vertical overflow"
         ]
       },
@@ -712,11 +690,7 @@
           "pl home/crew-summary-tags"
         ],
         "issues": [
-          "data-character-frame horizontal overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
           "data-crew-model-name horizontal overflow",
-          "data-crew-scene horizontal overflow",
           "data-gate-title vertical overflow",
           "span vertical overflow"
         ]
@@ -729,7 +703,6 @@
         "issues": [
           "data-character-frame horizontal overflow",
           "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
           "data-crew-model-name horizontal overflow",
           "data-crew-model-name horizontal overflow",
           "data-crew-model-name horizontal overflow",
@@ -747,10 +720,6 @@
           "pl home/fact-labels"
         ],
         "issues": [
-          "data-character-frame horizontal overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
           "data-gate-title vertical overflow",
           "span vertical overflow"
         ]
@@ -761,12 +730,6 @@
           "pl home/first-launch"
         ],
         "issues": [
-          "data-character-frame horizontal overflow",
-          "data-character-frame vertical overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-crew-scene vertical overflow",
           "data-gate-title vertical overflow",
           "data-last-turn horizontal overflow",
           "data-last-turn vertical overflow",
@@ -783,12 +746,6 @@
           "pl home/last-turn-whole-words"
         ],
         "issues": [
-          "data-character-frame horizontal overflow",
-          "data-character-frame vertical overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-crew-scene vertical overflow",
           "data-gate-title vertical overflow",
           "data-last-turn horizontal overflow",
           "data-last-turn vertical overflow",
@@ -809,10 +766,6 @@
           "pl home/project-focus-tail-language"
         ],
         "issues": [
-          "data-character-frame horizontal overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
           "data-gate-title vertical overflow",
           "data-pf-count vertical overflow",
           "data-pf-count vertical overflow",
@@ -827,12 +780,6 @@
           "pl home/quiet-messages-light"
         ],
         "issues": [
-          "data-character-frame horizontal overflow",
-          "data-character-frame vertical overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-crew-scene vertical overflow",
           "data-gate-title vertical overflow",
           "data-last-turn horizontal overflow",
           "data-last-turn vertical overflow",
@@ -877,12 +824,6 @@
           "pl home/usage-cost-filters"
         ],
         "issues": [
-          "data-character-frame horizontal overflow",
-          "data-character-frame vertical overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-crew-scene vertical overflow",
           "data-gate-title vertical overflow",
           "span vertical overflow",
           "span vertical overflow",
@@ -962,12 +903,6 @@
         ],
         "issues": [
           "b text: OpenRouter",
-          "data-character-frame horizontal overflow",
-          "data-character-frame vertical overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-crew-scene vertical overflow",
           "data-gate-title vertical overflow",
           "fm-connect-chip-note text: install Claude Code first",
           "span text: Amazon Bedrock",
@@ -1320,12 +1255,6 @@
           "en-XA home/top-bar-pill-room"
         ],
         "issues": [
-          "data-character-frame horizontal overflow",
-          "data-character-frame vertical overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-crew-scene vertical overflow",
           "data-gate-title vertical overflow",
           "span vertical overflow"
         ]
@@ -1429,10 +1358,6 @@
           "en-XA home/task-browser-hide-page"
         ],
         "issues": [
-          "data-character-frame horizontal overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
           "data-gate-title vertical overflow",
           "span vertical overflow"
         ]
@@ -1444,7 +1369,6 @@
         "issues": [
           "data-character-frame horizontal overflow",
           "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
           "data-crew-scene horizontal overflow",
           "data-gate-title vertical overflow",
           "fm-crew-model-names horizontal overflow",
@@ -1458,11 +1382,7 @@
           "en-XA home/crew-summary-tags"
         ],
         "issues": [
-          "data-character-frame horizontal overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
           "data-crew-model-name horizontal overflow",
-          "data-crew-scene horizontal overflow",
           "data-gate-title vertical overflow",
           "span vertical overflow"
         ]
@@ -1474,7 +1394,6 @@
         "issues": [
           "data-character-frame horizontal overflow",
           "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
           "data-crew-model-name horizontal overflow",
           "data-crew-model-name horizontal overflow",
           "data-crew-model-name horizontal overflow",
@@ -1494,10 +1413,6 @@
           "en-XA home/fact-labels"
         ],
         "issues": [
-          "data-character-frame horizontal overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
           "data-gate-title vertical overflow",
           "span vertical overflow"
         ]
@@ -1507,12 +1422,6 @@
           "en-XA home/first-launch"
         ],
         "issues": [
-          "data-character-frame horizontal overflow",
-          "data-character-frame vertical overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-crew-scene vertical overflow",
           "data-gate-title vertical overflow",
           "data-last-turn horizontal overflow",
           "data-last-turn vertical overflow",
@@ -1528,12 +1437,6 @@
           "en-XA home/last-turn-whole-words"
         ],
         "issues": [
-          "data-character-frame horizontal overflow",
-          "data-character-frame vertical overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-crew-scene vertical overflow",
           "data-gate-title vertical overflow",
           "data-last-turn horizontal overflow",
           "data-last-turn vertical overflow",
@@ -1576,10 +1479,6 @@
           "en-XA home/project-focus-tail-language"
         ],
         "issues": [
-          "data-character-frame horizontal overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
           "data-gate-title vertical overflow",
           "data-pf-count vertical overflow",
           "data-pf-count vertical overflow",
@@ -1592,12 +1491,6 @@
           "en-XA home/quiet-messages-light"
         ],
         "issues": [
-          "data-character-frame horizontal overflow",
-          "data-character-frame vertical overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-crew-scene vertical overflow",
           "data-gate-title vertical overflow",
           "data-last-turn horizontal overflow",
           "data-last-turn vertical overflow",
@@ -1718,12 +1611,6 @@
           "en-XA home/usage-cost-filters"
         ],
         "issues": [
-          "data-character-frame horizontal overflow",
-          "data-character-frame vertical overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-crew-scene vertical overflow",
           "data-gate-title vertical overflow",
           "span text: Create your own panel",
           "span text: Tell your first mate what this should show",
@@ -1834,6 +1721,30 @@
         ],
         "issues": [
           "data-card-files-count-line horizontal overflow"
+        ]
+      },
+      {
+        "on": [
+          "ar-XB home/crew-galaxy-hover"
+        ],
+        "issues": [
+          "data-crew-formation horizontal overflow",
+          "data-gate-title vertical overflow",
+          "fm-crew-model-names horizontal overflow",
+          "span vertical overflow"
+        ]
+      },
+      {
+        "on": [
+          "pl home/crew-remote-away"
+        ],
+        "issues": [
+          "data-character-frame horizontal overflow",
+          "data-crew-formation horizontal overflow",
+          "data-crew-scene horizontal overflow",
+          "data-gate-title vertical overflow",
+          "fm-crew-model-names horizontal overflow",
+          "span vertical overflow"
         ]
       }
     ],

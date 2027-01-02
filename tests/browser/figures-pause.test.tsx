@@ -62,14 +62,17 @@ function pageFrames(count: number): Promise<void> {
 }
 
 /**
- * Both figures drew on most of the next 30 frames the window runs, half a
- * second at 60 frames a second. The window is counted in frames, not time: a
- * loaded machine runs fewer frames a second, and a figure that can be seen
- * draws on each one it runs.
+ * Both figures drew on most of the 60 frames a second they are due, over a
+ * window that holds 30 of them at any display rate: at least 30 page frames,
+ * since a loaded machine runs fewer than 60 a second and a figure draws on
+ * each, and at least half a second, since a faster display runs frames
+ * between the due ones.
  */
 async function bothDraw(when: string): Promise<void> {
   const from = { ...frames };
+  const start = performance.now();
   await pageFrames(30);
+  while (performance.now() - start < 500) await pageFrames(1);
   expect(frames.firstmate - from.firstmate, `first mate's frames ${when}`).toBeGreaterThan(15);
   expect(frames.crew - from.crew, `crew's frames ${when}`).toBeGreaterThan(15);
 }
@@ -154,7 +157,7 @@ test("the figures draw while they can be seen and run no frames while the page i
   await firstmateIdle();
   nearCrew();
 
-  // Section: shown, both loops draw on the frames the window gives them.
+  // Section: shown, both loops draw.
   await bothDraw("while shown");
 
   // Section: the page hidden, as Chromium reads a minimized, hidden or covered window.

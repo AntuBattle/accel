@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { usePresence } from "../ambient/presence";
 import { characterBehindCards, onCharacterBehindCardsChange } from "./behindCards";
+import { drawBeat } from "./drawBeat";
 import { onReducedMotionChange, prefersReducedMotion } from "./reducedMotion";
 
 export type AnimationLoopOptions = {
@@ -47,10 +48,10 @@ export function figuresGiveBack(followsCards: boolean): boolean {
 
 /**
  * Gives back a canvas's pixels while `figuresGiveBack` holds: the crew's two
- * layers are each about the size of the window, and their pictures would
- * otherwise stay in the page and the GPU process unseen. Its first frame
- * seen sizes the canvas again and draws whole; that frame is an animation
- * frame, which runs before the page paints, so the canvas never shows blank.
+ * layers are as large as what they draw, and their pictures would otherwise
+ * stay in the page and the GPU process unseen. Its first frame seen sizes the
+ * canvas again and draws whole; that frame is an animation frame, which runs
+ * before the page paints, so the canvas never shows blank.
  */
 export function releaseCanvas(canvas: HTMLCanvasElement): void {
   if (canvas.width !== 0) canvas.width = 0;
@@ -59,7 +60,9 @@ export function releaseCanvas(canvas: HTMLCanvasElement): void {
 
 /**
  * Drives a canvas animation loop that runs only while its drawing can be
- * seen, and collapses to a single static frame under prefers-reduced-motion.
+ * seen, at most 60 times a second on one beat with every other loop
+ * (./drawBeat.ts), and collapses to a single static frame under
+ * prefers-reduced-motion.
  * Each running frame calls `frame(now, true, resumed)`, `resumed` true on
  * the first frame after the loop stood unseen. The returned `step` asks for
  * one `frame(now, false, false)` soon, only while the loop is stopped
@@ -79,7 +82,13 @@ export function useAnimationLoop(
   const frameRef = useRef(frame);
   frameRef.current = frame;
   const followsCards = options.followsCards ?? false;
-  const loop = useRef({ running: false, mounted: false, stepQueued: false, stood: false });
+  const loop = useRef({
+    running: false,
+    mounted: false,
+    stepQueued: false,
+    stood: false,
+    drawn: false,
+  });
 
   const step = useCallback(() => {
     const state = loop.current;
@@ -99,8 +108,13 @@ export function useAnimationLoop(
     let raf = 0;
 
     const tick = (now: number) => {
+      if (!drawBeat.draws(now)) {
+        raf = requestAnimationFrame(tick);
+        return;
+      }
       const resumed = state.stood;
       state.stood = false;
+      state.drawn = true;
       frameRef.current(now, true, resumed);
       if (state.running && !prefersReducedMotion()) {
         raf = requestAnimationFrame(tick);
@@ -110,6 +124,10 @@ export function useAnimationLoop(
     const start = () => {
       if (state.running) return;
       state.running = true;
+      // A first or a resumed frame has no current picture to wait on. A
+      // restart for a new resetKey has one and stays on the beat: the crew's
+      // loop restarts on every crew change.
+      if (state.stood || !state.drawn) drawBeat.ask();
       raf = requestAnimationFrame(tick);
     };
 
