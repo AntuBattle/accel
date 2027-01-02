@@ -8,7 +8,6 @@ import {
   type StopHold,
   stopUnits,
   unitKey,
-  unitNamed,
 } from "./loadStop";
 import type { ProcessReading } from "./processResources";
 
@@ -53,7 +52,6 @@ const reading = (
   holds,
   crew,
   leaving: new Set(),
-  stopping: new Set(),
 });
 
 describe("a run over what it asked for", () => {
@@ -133,12 +131,12 @@ describe("a computer short of memory", () => {
     const [unit] = rules.read(reading(2000, rows, [], 1))?.units ?? [];
     expect(unit).toMatchObject({ askedBytes: 0, over: false });
     const key = unitKey(unit as NonNullable<typeof unit>);
-    expect(unitNamed(stopUnits(rows, [], crew), key)).toBeDefined();
+    expect(stopUnits(rows, [], crew).map(unitKey)).toContain(key);
     // The shell and the command ended and their numbers were taken again.
     const reborn = rows.map((each) =>
       each.pid >= 400 ? { ...each, started: "born-later" } : each,
     );
-    expect(unitNamed(stopUnits(reborn, [], crew), key)).toBeUndefined();
+    expect(stopUnits(reborn, [], crew).map(unitKey)).not.toContain(key);
   });
 });
 

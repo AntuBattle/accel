@@ -165,7 +165,6 @@ describe("the limits over successive readings", () => {
         holds: [RUN, OTHER],
         crew,
         leaving: new Set(),
-        stopping: new Set(),
       });
       return { at, kind, crossing };
     });

@@ -1,4 +1,3 @@
-import type { LoadStopReason } from "@shared/load";
 import { RESOURCE_MAX_AGE_MS, type ResourceMemory } from "@shared/resources";
 import { awaitsLinux, memoryUsedBytes } from "./memoryUsed";
 import type { ProcessReading } from "./processResources";
@@ -6,7 +5,7 @@ import type { ProcessReading } from "./processResources";
 /**
  * When a memory limit is crossed, and by what (docs/heavy-runs.md, "A memory
  * warning"). Pure: it reads one process table and answers what the warning
- * names. Nothing is signalled unless the person chooses to stop one of its runs.
+ * names. A warning signals nothing.
  */
 
 const GIB = 1024 ** 3;
@@ -24,25 +23,16 @@ export const CONFIRM_SPAN_MS = 1_500;
 export const GROWTH_SPAN_MS = 60_000;
 /**
  * A command that never joined the line counts only from this size: a shell or a
- * waiting wrapper asked for nothing either, and stopping it would free nothing.
+ * waiting wrapper asked for nothing either, and holds nothing worth naming.
  */
 export const UNDECLARED_MIN_BYTES = 256 * 1024 ** 2;
 /** The first mate's processes are not a crew task's. */
 const FIRSTMATE = "firstmate";
 
-/** The journal's words for why the person stopped a run. */
-export const STOP_JOURNAL_WHY: Record<LoadStopReason, string> = {
-  // i18n-exempt: a journal line for reading later, never shown in the window
-  "over-ask":
-    "the person stopped it: its processes used more than the run limit over what it declared",
-  // i18n-exempt: a journal line for reading later, never shown in the window
-  "memory-short": "the person stopped it: the computer's memory ran short",
-};
-
 /** Who on this computer started what (`processRoots`), and the app's own process. */
 export type CrewProcesses = {
   roots: ReadonlyMap<number, string>;
-  /** Agent sessions and page servers: never signalled, though what they start may be. */
+  /** Agent sessions and page servers: never counted as a run, though what they start may be. */
   protected: ReadonlySet<number>;
   self: number;
 };
@@ -63,10 +53,10 @@ export type StopHold = {
   admitted?: number;
 };
 
-/** A process group to signal, with the identities that prove it is the one that was read. */
+/** A process group, with the identities that prove it is the one that was read. */
 export type StopGroup = { group: number; members: { pid: number; started: string }[] };
 
-/** One thing that may be stopped: a declared run, or a crew command that never joined the line. */
+/** One thing a warning may name: a declared run, or a crew command that never joined the line. */
 export type StopUnit = {
   taskId: string;
   hold?: string;
@@ -76,9 +66,6 @@ export type StopUnit = {
   born: number;
   groups: StopGroup[];
 };
-
-/** A stop the person chose, with the limit the unit was past. */
-export type StopDecision = { why: LoadStopReason; unit: StopUnit };
 
 /**
  * Installed memory less what is used, undefined without a figure. A Mac at
@@ -121,7 +108,7 @@ export function runMembers(
   return proven ? new Set(keys) : undefined;
 }
 
-/** The groups no signal may reach: any holding the app, a parent of it, or a protected root. */
+/** The groups that are never a crew run: any holding the app, a parent of it, or a protected root. */
 function forbiddenGroups(
   rows: readonly ProcessReading[],
   byPid: ReadonlyMap<number, ProcessReading>,
@@ -181,7 +168,7 @@ export function stopUnits(
     if (group) group.push(row);
     else members.set(row.group, [row]);
   }
-  // Each group that may be signalled, with the one task every member belongs to.
+  // Each group that may be named, with the one task every member belongs to.
   const owners = new Map<number, string>();
   for (const [group, all] of members) {
     if (forbidden.has(group)) continue;
@@ -239,7 +226,7 @@ export function stopUnits(
 }
 
 /**
- * What a stop names a unit by: its run's id, or the identity of one of its
+ * What a warning names a unit by: its run's id, or the identity of one of its
  * programs, which a later program that takes the number does not have.
  */
 export function unitKey(unit: StopUnit): string {
@@ -249,16 +236,6 @@ export function unitKey(unit: StopUnit): string {
   return `${leader?.pid}:${leader?.started}`;
 }
 
-export function unitNamed(units: readonly StopUnit[], key: string): StopUnit | undefined {
-  return units.find(
-    (unit) =>
-      unit.hold === key ||
-      unit.groups.some(({ members }) =>
-        members.some((member) => `${member.pid}:${member.started}` === key),
-      ),
-  );
-}
-
 export type LimitReading = {
   /** When its table was read, on the line's monotonic clock. */
   at: number;
@@ -266,10 +243,8 @@ export type LimitReading = {
   rows: readonly ProcessReading[];
   holds: readonly StopHold[];
   crew: CrewProcesses;
-  /** Holds already being stopped or cancelled. */
+  /** Holds already being cancelled. */
   leaving: ReadonlySet<string>;
-  /** Groups already being stopped. */
-  stopping: ReadonlySet<number>;
 };
 
 /** What is past a limit: the crew's units, those over their declaration first. */
@@ -303,9 +278,7 @@ export class LimitRules {
       return undefined;
     }
     const units = stopUnits(reading.rows, holds, reading.crew).filter(
-      (unit) =>
-        !(unit.hold !== undefined && reading.leaving.has(unit.hold)) &&
-        !unit.groups.some(({ group }) => reading.stopping.has(group)),
+      (unit) => !(unit.hold !== undefined && reading.leaving.has(unit.hold)),
     );
     const grown = new Map<string, { grownBytes: number; grownMs: number }>();
     for (const unit of units) {

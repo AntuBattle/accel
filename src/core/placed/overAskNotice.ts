@@ -5,7 +5,7 @@ import { OVER_ASK_TIMES } from "./overAsk";
 
 const ONCE_PREFIX = "heavy-run-over-ask:";
 
-/** What a run is over, one resource to a wake. */
+/** What a run is over, one resource to a wake. Memory only in a wake saved before the memory warning. */
 export type OverAskUse =
   | ({ resource: "memory" } & NonNullable<LoadOverAsk["memory"]>)
   | ({ resource: "processors" } & NonNullable<LoadOverAsk["processors"]>);
@@ -22,14 +22,16 @@ export type OverAskFacts = {
 };
 
 /**
- * Tells a task's crewmate that its running heavy run is far over its ask, once
- * for each level of each resource (`overAsk`). A run that passed several levels
- * hears only the highest, and the lower ones never after it. It needs no
+ * Tells a task's crewmate that its running heavy run is far over the processors
+ * it asked for, once for each level (`overAsk`). A run that passed several
+ * levels hears only the highest, and the lower ones never after it. Memory goes
+ * through the memory warning instead (`RunMemoryWarnings`), which the first
+ * mate hears. It needs no
  * waiting run, no memory pressure and no scheduler, and only informs: nothing
  * here stops, pauses or re-queues a run (INF-1621).
  */
 export class OverAskNotice {
-  /** The highest level told of each run and resource, by the once-name less its level. */
+  /** The highest level told of each run, by the once-name less its level. */
   private readonly told = new Map<string, number>();
 
   constructor(
@@ -47,28 +49,24 @@ export class OverAskNotice {
       if (load?.status !== "fresh") continue;
       for (const run of load.runs) {
         if (run.state !== "running" || !run.overAsk) continue;
-        const { memory, processors } = run.overAsk;
-        const uses: OverAskUse[] = [
-          ...(memory ? [{ resource: "memory" as const, ...memory }] : []),
-          ...(processors ? [{ resource: "processors" as const, ...processors }] : []),
-        ];
-        for (const use of uses) {
-          const name = `${ONCE_PREFIX}${computerId ?? "home"}:${run.id}:${use.resource}:`;
-          if ((this.told.get(name) ?? 0) >= use.times || !this.options.open(run.taskId)) continue;
-          this.told.set(name, use.times);
-          const heard = OVER_ASK_TIMES.some(
-            (times) => times >= use.times && this.options.woken(run.taskId, `${name}${times}`),
-          );
-          if (heard) continue;
-          const facts: OverAskFacts = {
-            kind: "heavy-run-over-ask",
-            label,
-            hold: run.id,
-            demand: run.demand,
-            use,
-          };
-          this.options.steer(run.taskId, { facts, once: `${name}${use.times}` });
-        }
+        const { processors } = run.overAsk;
+        if (!processors) continue;
+        const use: OverAskUse = { resource: "processors", ...processors };
+        const name = `${ONCE_PREFIX}${computerId ?? "home"}:${run.id}:${use.resource}:`;
+        if ((this.told.get(name) ?? 0) >= use.times || !this.options.open(run.taskId)) continue;
+        this.told.set(name, use.times);
+        const heard = OVER_ASK_TIMES.some(
+          (times) => times >= use.times && this.options.woken(run.taskId, `${name}${times}`),
+        );
+        if (heard) continue;
+        const facts: OverAskFacts = {
+          kind: "heavy-run-over-ask",
+          label,
+          hold: run.id,
+          demand: run.demand,
+          use,
+        };
+        this.options.steer(run.taskId, { facts, once: `${name}${use.times}` });
       }
     }
   }

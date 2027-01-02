@@ -1,16 +1,9 @@
-import {
-  LOAD_COMMAND,
-  type LoadRun,
-  type LoadSnapshot,
-  type LoadStop,
-  loadDemandSchema,
-} from "@shared/load";
+import { LOAD_COMMAND, type LoadRun, type LoadSnapshot, loadDemandSchema } from "@shared/load";
 import { RESOURCE_REFRESH_MS } from "@shared/resources";
 import { encode } from "@toon-format/toon";
 import { AxiError } from "axi-sdk-js";
 import type { JobStop } from "../jobs/jobManager";
 import type { LoadCancel, LoadClaim, LoadGroup, LoadPeak, LoadReceipt } from "../placed/loadLine";
-import { RUN_LIMIT_BYTES } from "../placed/loadStop";
 import type { TaskAxiCli } from "./cli";
 import type { ChannelReply, IntegrationChannelAnswer } from "./protocol";
 
@@ -148,23 +141,7 @@ export function peakLine(peak: LoadPeak): string {
   const line = peak.ended
     ? measured
     : `${measured}; processes its program left still run in its group, so its peak may still rise and the run stays in this computer's line until they end; ${LOAD_COMMAND} cancel ${peak.id} stops them`;
-  return peak.stopped ? `${line}\n${stoppedLine(peak.stopped, peak.demand.memoryBytes)}` : line;
-}
-
-/** That the person stopped a run, why it had been warned about, and what to do before running it again. */
-function stoppedLine({ why, usedBytes }: LoadStop, declaredBytes: number): string {
-  // i18n-exempt: part of a line the crewmate's shell reads, served to a model in English
-  const used = `its processes used ${Math.ceil(usedBytes / MIB)} MiB`;
-  // i18n-exempt: part of a line the crewmate's shell reads, served to a model in English
-  const declared = `${Math.ceil(declaredBytes / MIB)} MiB declared`;
-  const cause =
-    why === "over-ask"
-      ? // i18n-exempt: a line the crewmate's shell reads, served to a model in English
-        `${used}, more than ${RUN_LIMIT_BYTES / MIB} MiB over the ${declared}`
-      : // i18n-exempt: a line the crewmate's shell reads, served to a model in English
-        `this computer's memory ran short while ${used} of ${declared}`;
-  // i18n-exempt: a line the crewmate's shell reads, served to a model in English
-  return `stopped: the person stopped this run from a memory warning; ${cause}. Before running it again, declare more memory or fix what leaks.`;
+  return line;
 }
 
 /**
@@ -183,7 +160,7 @@ export function loadAxi(
     name: LOAD_COMMAND,
     // i18n-exempt: command help served to a model in English
     description:
-      "This task's declared heavy runs, in this computer's line. When a run's processes use 3072 MiB more than it declared, or the computer's memory runs short, the person is warned and may choose to stop a run; the line never stops or pauses running work on its own. A running program takes processors after the person's own programs, so it can take longer while they are busy. cancel stops only one of this task's own runs.",
+      "This task's declared heavy runs, in this computer's line. When a run's processes use 3072 MiB more than it declared, or the computer's memory runs short, you are told; verify in smaller parts that use less memory, or say on a card what cannot be verified. The line never stops or pauses running work on its own. A running program takes processors after the person's own programs, so it can take longer while they are busy. cancel stops only one of this task's own runs.",
     version,
     connect,
     // i18n-exempt: served to the crew in English

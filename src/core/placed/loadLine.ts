@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import {
@@ -9,9 +8,7 @@ import {
   type LoadPlace,
   type LoadRun,
   type LoadSnapshot,
-  type LoadStop,
   type LoadStopped,
-  type LoadStopReason,
   type LoadWarning,
   loadOrders,
   loadPriority,
@@ -77,11 +74,10 @@ import {
   LoadRunCalls,
   PEAK_WAIT_MS,
   type RunPeak,
-  STOPPED_WHY,
   shownTheTasks,
 } from "./loadRunCalls";
 import { LoadSaves } from "./loadSaves";
-import { type CrewProcesses, STOP_JOURNAL_WHY, stopUnits, unitNamed } from "./loadStop";
+import { type CrewProcesses, stopUnits } from "./loadStop";
 import { LoadStoreFailure, messageOf, refusalOf, STOP_WORDS, stopCauseOf } from "./loadStopped";
 import { awaitsLinux, memoryUsedBytes } from "./memoryUsed";
 import { type ProcessReading, readProcesses, readProgramNames } from "./processResources";
@@ -302,7 +298,6 @@ export class LoadLine {
     unread: (taskId, why) => this.journal({ event: "warning", taskId, why }),
     changed: () => this.options.changed?.(),
   });
-  private readonly stopping = new Map<string, { stopped: LoadStop; groups: number[] }>();
   /**
    * When each hold's wrapper last asked, on this host lifetime's clock. Its group was alive
    * then, so a process table whose reading began earlier proves nothing about its end: the
@@ -483,10 +478,6 @@ export class LoadLine {
       peaks: this.peaks,
       verified: this.verified,
       leftRuns: () => this.leftRuns,
-      stopHolds: () => this.warnings.holds(),
-      crew: () => this.warnings.crew(),
-      stopping: this.stopping,
-      stopStarted: (taskId, held, stopped) => this.stopStarted(taskId, held, stopped),
     });
     this.claims = new LoadClaims({
       options,
@@ -735,7 +726,7 @@ export class LoadLine {
         });
       }
       const read = this.observation();
-      this.warnings.pass(processes, this.latest?.at, read, this.cancelling, this.stopping);
+      this.warnings.pass(processes, this.latest?.at, read, this.cancelling);
       this.admit();
       this.settle();
     } catch (error) {
@@ -749,39 +740,6 @@ export class LoadLine {
   /** What is past a memory limit on the latest readings, for the person's warning. */
   warning(): LoadWarning | undefined {
     return this.warnings.current();
-  }
-
-  /**
-   * Stops the one run or command the person chose from a warning. It is named by
-   * what proves its identity, so one that has ended stops nothing.
-   */
-  async stopWarned(key: string, why: LoadStopReason): Promise<void> {
-    this.check();
-    const rows = await (this.options.processes ?? readProcesses)();
-    this.check();
-    if (rows === null) return;
-    const unit = unitNamed(stopUnits(rows, this.warnings.holds(), this.warnings.crew()), key);
-    if (!unit) return;
-    await this.runCalls.stop({ why, unit });
-  }
-
-  /**
-   * A run's ending is kept when it leaves the line (`commit`). A command that
-   * never joined has no hold to leave, so its ending is kept here.
-   */
-  private stopStarted(taskId: string, held: Held | undefined, stopped: LoadStop): void {
-    this.journal({
-      event: "stop",
-      taskId,
-      ...(held ? { hold: held.id, demand: held.demand, ...this.runCalls.peakFields(held) } : {}),
-      residentBytes: stopped.usedBytes,
-      why: STOP_JOURNAL_WHY[stopped.why],
-    });
-    if (held) return;
-    this.unkept.add([
-      { id: randomUUID(), taskId, how: "stopped", stopped, readings: 0, ended: this.wallNow() },
-    ]);
-    this.options.changed?.();
   }
 
   /**
@@ -1463,14 +1421,9 @@ export class LoadLine {
       // Read before the bookkeeping below forgets why it left. Only a granted
       // hold's wrapper was told to start; an admission none collected never ran.
       const ran = held.state === "running" && this.granted.has(held.id);
-      const stopped = this.cancelling.has(held.id)
-        ? undefined
-        : this.stopping.get(held.id)?.stopped;
       const how: LoadEnding = this.cancelling.has(held.id)
         ? "cancelled"
-        : stopped
-          ? "stopped"
-          : (ending ?? (this.uncollected.has(held.id) ? "lapsed" : ran ? "released" : "left"));
+        : (ending ?? (this.uncollected.has(held.id) ? "lapsed" : ran ? "released" : "left"));
       this.roots.get(held.id)?.();
       this.roots.delete(held.id);
       this.verified.delete(held.id);
@@ -1489,7 +1442,7 @@ export class LoadLine {
       }
       // Whichever pass sees a cancelled run's group end first releases it, and
       // the cancel then finds nothing left to release: the reason stays the cancel.
-      const reason = this.cancelling.has(held.id) ? CANCELLED_WHY : stopped ? STOPPED_WHY : why;
+      const reason = this.cancelling.has(held.id) ? CANCELLED_WHY : why;
       const peak = this.peakOf(held);
       this.peaks.delete(held.id);
       this.restoredRunning.delete(held.id);
@@ -1503,7 +1456,6 @@ export class LoadLine {
           ...(peak.peakBytes === undefined ? {} : { peakBytes: peak.peakBytes }),
           ...(peak.peakFootprint ? { peakFootprint: true } : {}),
           ended: true,
-          ...(stopped ? { stopped } : {}),
           ...(this.cancelling.get(held.id) ? { cancelled: true as const } : {}),
           ...(held.caller ? { caller: held.caller } : {}),
           until: now + ENDED_KEPT_MS,
@@ -1517,7 +1469,7 @@ export class LoadLine {
         why: held.state === "waiting" ? `it left the line: ${reason}` : reason,
       });
       if (ending === null) continue;
-      const record = lineEndedOf(held, how, ran, peak, this.wallNow(), stopped);
+      const record = lineEndedOf(held, how, ran, peak, this.wallNow());
       if (moving?.has(held.id)) {
         const used = this.front.windowUsed(held);
         record.place = used === undefined ? {} : { windowUsedMs: Math.round(used) };
@@ -1780,8 +1732,6 @@ export function workLoadLine(
       // home sends none and gets none, so they wait for a home that keeps them
       // instead of riding every two-second answer to it.
       if (request.endedKept) line.endedKept(request.endedKept);
-      // A run that cannot be stopped now stays in the warning, which asks the person again.
-      for (const { key, why } of request.stop ?? []) void line.stopWarned(key, why).catch(() => {});
       // After the moving list: a place comes only once its task's move ended.
       const placed = request.places ? line.takePlaces(request.places) : undefined;
       line.reconsider();

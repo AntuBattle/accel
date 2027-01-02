@@ -3,14 +3,12 @@ import { join } from "node:path";
 import type { ResourceObservation } from "@shared/resources";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { peakLine } from "../axi/loadCommands";
 import { JOURNAL_FILE, type LoadJournalEntry, LoadLine, workLoadLine } from "./loadLine";
 import type { ProcessReading } from "./processResources";
 
-// The captain: "a warning and not an automatic kill", stopping a run "only on
-// the captain's click", and for a lone run "Wait until its memory fits". The
-// line's own part: it names what is past a limit, stops only what it is told
-// to, and records how that run ended.
+// The captain: "a warning and not an automatic kill", to "stop asking me if tasks
+// should be stopped" (INA-120), and for a lone run "Wait until its memory fits".
+// The line's own part: it names what is past a limit and signals nothing.
 const GIB = 1024 ** 3;
 const MIB = 1024 ** 2;
 const sample = (totalGib: number, availableGib: number): ResourceObservation => ({
@@ -76,7 +74,7 @@ function setup() {
 }
 
 describe("a run past its ask plus 3 GiB", () => {
-  it("is warned about and left running, and stops only when the person chooses it", async () => {
+  it("is warned about and left running", async () => {
     const f = setup();
     f.world.rows.push(row(401, 400, 401), row(402, 401, 401));
     f.read(31, 20);
@@ -102,17 +100,7 @@ describe("a run past its ask plus 3 GiB", () => {
       others: [],
     });
     expect(f.signals).toEqual([]);
-    await f.line.stopWarned(f.line.warning()?.runs[0]?.key as string, "over-ask");
-    expect(f.signals).toEqual([[401, "SIGTERM"]]);
-    expect(f.line.endedRuns()).toMatchObject([
-      { how: "stopped", stopped: { why: "over-ask", usedBytes: used }, peakBytes: used },
-    ]);
-    const peak = await f.line.forTask("task-a").peak(400);
-    expect(peakLine(peak)).toContain(
-      "the person stopped this run from a memory warning; its processes used 4097 MiB, more than 3072 MiB over the 200 MiB declared.",
-    );
-    await f.line.written();
-    expect(f.journal().filter((entry) => entry.event === "stop")).toHaveLength(1);
+    expect(f.line.endedRuns()).toEqual([]);
   });
 });
 
@@ -131,14 +119,6 @@ describe("a computer short of memory", () => {
     });
     expect(warning?.runs[0]).not.toHaveProperty("declaredBytes");
     expect(f.signals).toEqual([]);
-
-    await f.line.stopWarned(warning?.runs[0]?.key as string, "memory-short");
-    expect(f.world.rows.map((each) => each.pid)).toEqual([100, 500]);
-    // A command that never joined the line has no run to end, so its ending is kept alone.
-    expect(f.line.endedRuns()).toMatchObject([
-      { taskId: "task-a", how: "stopped", stopped: { why: "memory-short" }, readings: 0 },
-    ]);
-    expect(f.line.endedRuns()[0]).not.toHaveProperty("demand");
   });
 
   it("drops the warning once memory is free", async () => {
@@ -152,26 +132,25 @@ describe("a computer short of memory", () => {
   });
 });
 
-// The plan: the identity is checked before a signal.
+// INA-120: each run is told once, so a program that took the number is another run.
 describe("a process number reborn after the warning", () => {
-  it("is not signalled", async () => {
+  it("is warned about under its own key", async () => {
     const f = setup();
     // The task's shell shares Accel's group, so its command is named by itself.
     f.world.rows = [row(100, 1, 100), row(400, 100, 100), row(403, 400, 403, 5 * GIB)];
     f.read(31, 1);
     f.read(31, 1);
     await vi.waitFor(() => expect(f.line.warning()).toBeDefined());
-    const key = f.line.warning()?.runs[0]?.key as string;
+    expect(f.line.warning()?.runs[0]?.key).toBe("403:born-403");
     f.world.rows[2] = { ...row(403, 400, 403, 5 * GIB), started: "born-later" };
-    await f.line.stopWarned(key, "memory-short");
-    expect(f.signals).toEqual([]);
-    expect(f.line.endedRuns()).toEqual([]);
+    f.read(31, 1);
+    await vi.waitFor(() => expect(f.line.warning()?.runs[0]?.key).toBe("403:born-later"));
   });
 });
 
-// A work computer's line is read and told what to stop through its home's order.
+// A work computer's line is read through its home's order.
 describe("a work computer's answer to the load order", () => {
-  it("carries the warning, and stops the run a later order names", async () => {
+  it("carries the warning and signals nothing", async () => {
     const world = { rows: [row(100, 1, 100), row(400, 100, 400), row(403, 400, 403, 5 * GIB)] };
     const signals: number[] = [];
     const clock = { now: 0 };
@@ -194,10 +173,8 @@ describe("a work computer's answer to the load order", () => {
     }
     const order = { overrides: [] };
     await vi.waitFor(() => expect(answer([order]).warning).toBeDefined());
-    const key = answer([order]).warning?.runs[0]?.key as string;
+    expect(answer([order]).warning?.runs).toMatchObject([{ taskId: "task-a" }]);
     expect(signals).toEqual([]);
-    answer([{ ...order, stop: [{ key, why: "memory-short" }] }]);
-    await vi.waitFor(() => expect(signals).toContain(403));
   });
 });
 

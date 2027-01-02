@@ -93,7 +93,6 @@ import { PiAuthService } from "./pi/piAuth";
 import { containerAppsOf } from "./placed/containerApps";
 import { startHomeAutomaticPlacement } from "./placed/homeAutomaticPlacement";
 import { startHomeComputerWatches } from "./placed/homeComputerWatches";
-import { startHomeMemoryWarnings } from "./placed/homeMemoryWarnings";
 import { servePlacedToCrew } from "./placed/homePlacedCrew";
 import { startHomePlacedSessions } from "./placed/homePlacedSessions";
 import type { PlacedBrowsers } from "./placed/placedBrowsers";
@@ -1331,7 +1330,6 @@ async function buildServices(
     recordUsage,
     standIns,
   });
-  startHomeMemoryWarnings({ homeName, supervisor, tasks, homeDevices });
   sayOnCall = (askId, words) => calls.say(askId, words);
   draftChanged = () => calls.cardsChanged();
   homeDevices.cardAdds.attach((wake) => firstmate.notifyOp(wake, "agent"));

@@ -376,7 +376,7 @@ export const loadWarningSchema = z.object({
   /** The crew's runs and commands, those over their declaration first, then the largest. */
   runs: z.array(
     z.object({
-      /** What a stop names: the run's id, or a program's number and start outside the line. */
+      /** What tells one run from another: its id, or a program's number and start outside the line. */
       key: z.string().min(1),
       taskId: z.string().min(1),
       /** Its largest program's name; empty when it could not be read. */
@@ -432,8 +432,8 @@ export const LOAD_ORDER = "inf:computer:load";
  * arrival order; an older home sends none, so every task there reads as normal.
  * Each answer also carries the runs that left that line since the home last
  * kept them, and the next order names the ones the home kept (`load-ended-runs.md`).
- * An answer carries that line's memory warning while a limit is crossed, and an
- * order the runs the person asked to stop (`load-memory-warning.md`).
+ * An answer carries that line's memory warning while a limit is crossed
+ * (`load-memory-warning.md`).
  * The order carries the places of runs that left a line for their task's move
  * and continue here, and the answer names the ones this line holds
  * (`load-moved-places.md`).
@@ -457,7 +457,7 @@ export const loadOrders = {
          * (`load-ended-runs.md`), which it then stops answering.
          */
         endedKept: z.array(z.string().uuid()).optional(),
-        /** The runs from that computer's warning that the person chose to stop. */
+        /** Retired: a home from before sends the runs its person chose to stop, and none is. */
         stop: z
           .array(z.object({ key: z.string().min(1), why: z.enum(LOAD_STOP_REASONS) }))
           .optional(),

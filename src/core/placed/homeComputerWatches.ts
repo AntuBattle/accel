@@ -1,4 +1,5 @@
 import type { FmEvent } from "@shared/events";
+import * as m from "@shared/i18n/messages.generated";
 import type { HomeDevices } from "../devices/homeDevices";
 import { startHomeFreezeRecorder } from "../freeze/homeRecorder";
 import type { PassSteps } from "../freeze/passSteps";
@@ -14,6 +15,7 @@ import type { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import { attachComputerNotices } from "./computerNotices";
 import { startHomeFseventsd } from "./homeFseventsd";
+import { withdrawEarlierCards } from "./runMemoryWarnings";
 import type { WorkDevices } from "./workDevices";
 
 type FileEvents = Parameters<typeof startHomeFseventsd>[0];
@@ -73,6 +75,9 @@ export function startHomeComputerWatches({
     standIns,
     homeDevices,
   });
+  withdrawEarlierCards([...supervisor.cards.values()], (id) =>
+    supervisor.cards.hostCards.withdrawHostCard(id, "memory-warning-ended"),
+  );
   attachComputerNotices(homeDevices, {
     tasks,
     moves: supervisor.moves,
@@ -83,6 +88,15 @@ export function startHomeComputerWatches({
     steer: (taskId, wake) => supervisor.steer.heavyRunQuiet(taskId, wake),
     steerProgram: (taskId, wake) => supervisor.steer.programEvent(taskId, wake),
     steerOverAsk: (taskId, wake) => supervisor.steer.heavyRunOverAsk(taskId, wake),
+    memory: {
+      steer: (taskId, wake) => supervisor.steer.memoryWarning(taskId, wake),
+      moveWaiting: (taskId) => supervisor.steer.moveWaiting(taskId),
+      computerName: (computerId) =>
+        computerId === null
+          ? homeName() || m.placeThisComputer()
+          : (homeDevices.pairing.list().find((device) => device.id === computerId)?.name ??
+            computerId),
+    },
     inbox,
     observeDaemon: observeFseventsd,
     workPosture: (record) => supervisor.postures.workPosture(record),

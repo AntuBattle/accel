@@ -35,6 +35,7 @@ import { type CaptainConnection, captainAxi } from "../axi/captainCommands";
 import { parseAxiArguments } from "../axi/cli";
 import type { IntegrationAskTaken } from "../integrations";
 import { KnowledgeService } from "../knowledge/knowledgeService";
+import { withdrawEarlierCards } from "../placed/runMemoryWarnings";
 import { CARRIED_OUT_ASKER_WORDS } from "../prompts/choiceCarried";
 import { seedProject } from "../workspace/seedProject";
 import { THREAD_APP_CARD_PREAMBLE } from "./captainWakes";
@@ -172,19 +173,25 @@ describe("a click on a card, as CardActions takes it", () => {
     expect(closing.crewmate.promptCalls).toHaveLength(before);
   });
 
-  // A memory warning is redrawn as runs come and go, and a press stops only the run it named.
-  it("answers a press for a run a memory warning no longer offers as a changed card", () => {
+  // INA-120: nobody is asked to stop a run, so a card an earlier version left is taken down.
+  it("takes down an earlier version's memory warning card and no other warning", () => {
     const h = setup(fakeCrewmate());
-    h.supervisor.cards.hostCards.raiseHostCard({
-      id: "memory-limit:home:1:1",
-      title: "Memory warning on Work Mac",
-      meta: "Accel",
-      body: "<p>6 GB</p>",
-      actions: [{ id: "keep", label: "Keep running", default: true }],
-    });
-    expect(() => h.supervisor.cardActions.act("memory-limit:home:1:1", "stop-gone")).toThrow(
-      "This action changed",
+    for (const id of ["memory-limit:home:1:1", "memory-warning:home:1"])
+      h.supervisor.cards.hostCards.raiseHostCard({
+        id,
+        title: "Memory warning on Work Mac",
+        meta: "Accel",
+        body: "<p>6 GB</p>",
+        actions: [{ id: "keep", label: "Keep running", default: true }],
+      });
+    withdrawEarlierCards([...h.supervisor.cards.values()], (id) =>
+      h.supervisor.cards.hostCards.withdrawHostCard(id, "memory-warning-ended"),
     );
+    expect(
+      [...h.supervisor.cards.values()]
+        .map((card) => card.id)
+        .filter((id) => id.startsWith("memory")),
+    ).toEqual(["memory-warning:home:1"]);
   });
 
   it("refuses a choice the card never offered, a frame's oversized value and a frame's click on an effect", async () => {

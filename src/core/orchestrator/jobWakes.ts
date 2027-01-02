@@ -22,6 +22,7 @@ import { ASK_TIMES, overMemoryBytes } from "../placed/overAsk";
 import type { OverAskFacts } from "../placed/overAskNotice";
 import type { QuestionEndedFacts } from "../placed/privacyWaitNotices";
 import type { QuietRunFacts } from "../placed/quietRun";
+import type { RunMemoryFacts } from "../placed/runMemoryWarnings";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
 import { shellOutputAnswer } from "./shellOutputFence";
 import type { KindWords, TypedWake, WakeFacts, WakeLane, WakeTask } from "./wakes";
@@ -42,6 +43,8 @@ export type JobFacts =
    * someone uses (INF-17878); nothing stopped it.
    */
   | GraphicsRunFacts
+  /** The crewmate's run passed a memory limit; nothing stopped it (`RunMemoryWarnings`). */
+  | ({ kind: "run-memory" } & RunMemoryFacts)
   /**
    * The kernel held the crewmate's programs at the crew's memory ceiling, or
    * stopped one of them, on a Linux computer (#480); the app stopped nothing.
@@ -486,6 +489,7 @@ export const JOB_WORDS: KindWords<JobFacts> = {
   "heavy-run-quiet": (facts) => renderQuietRun(facts),
   "heavy-run-over-ask": (facts) => renderOverAsk(facts),
   "heavy-run-graphics": (facts) => renderGraphicsRun(facts),
+  "run-memory": (facts) => runMemoryWords(facts),
   "crew-memory": (facts) => renderCrewMemory(facts),
   "capture-stopped": (facts) => renderCaptureStop(facts),
   "question-ended": (facts) => renderQuestionEnded(facts),
@@ -564,6 +568,54 @@ function renderOverAsk(facts: OverAskFacts): string {
         `has used ${use.used.toFixed(1)} processors on average over the last ${formatDurationShort(use.overMs)}. You declared ${demand.cpu}. That is at least ${ASK_TIMES * use.times} times your ask, so other work there slows. If the run was not meant to spread this far, such as more workers than you planned, ${stop}. If the work needs this many`;
   // i18n-exempt: a wake served to the crewmate, never shown to a person
   return `Your heavy run ${facts.hold} on ${facts.label} ${words}, leave it running and declare that next time. Say which in your next report. The app stopped nothing.${movedWords(facts)}`;
+}
+
+/**
+ * A run past a memory limit as its crewmate hears it, whether its first mate
+ * relays these words or the app sends them itself.
+ */
+export function runMemoryWords(facts: RunMemoryFacts): string {
+  const { usedBytes, declaredBytes, grownBytes, grownMs, availableBytes } = facts;
+  const subject =
+    facts.hold !== undefined
+      ? // i18n-exempt: a wake served to the crewmate, never shown to a person
+        `Your run ${facts.hold} on ${facts.label}`
+      : // i18n-exempt: a wake served to the crewmate, never shown to a person
+        `Your program${facts.program ? ` ${facts.program}` : ""} on ${facts.label}`;
+  const past =
+    declaredBytes !== undefined && usedBytes > declaredBytes
+      ? // i18n-exempt: a wake served to the crewmate, never shown to a person
+        `, ${servedSize(usedBytes - declaredBytes)} more than you asked for`
+      : "";
+  const growing =
+    grownBytes !== undefined && grownMs !== undefined && grownBytes > 0 && grownMs >= 1000;
+  const growth = growing
+    ? // i18n-exempt: a wake served to the crewmate, never shown to a person
+      `, up ${servedSize(grownBytes)} in ${Math.round(grownMs / 1000)} seconds`
+    : "";
+  const room =
+    availableBytes === undefined
+      ? ""
+      : // i18n-exempt: a wake served to the crewmate, never shown to a person
+        ` ${servedSize(availableBytes)} is free${growing ? `, about ${Math.round((availableBytes / grownBytes) * (grownMs / 1000))} seconds at this growth` : ""}.`;
+  // i18n-exempt: a wake served to the crewmate, never shown to a person
+  const end =
+    facts.hold !== undefined
+      ? `cancel it now with \`${LOAD_COMMAND} cancel ${facts.hold}\``
+      : "end that program now";
+  // i18n-exempt: a wake served to the crewmate, never shown to a person
+  const way = facts.short
+    ? `This computer is short of memory: ${end}.`
+    : `If free memory will not last until it ends, ${end}. Otherwise let it finish.`;
+  // i18n-exempt: a wake served to the crewmate, never shown to a person
+  return `${subject} uses too much memory and can slow this computer: ${servedSize(usedBytes)}${past}${growth}.${room} Accel stopped nothing. ${way} Then verify in smaller parts, one after another, with fewer workers, each asking for its measured peak. If no smaller part can verify the change, put up one card: what is unverified, what you tried, and the ways to go on. Do not ask whether to stop the run. Say which you did in your next report.${movedWords(facts)}`;
+}
+
+/** A memory size as a served wake says it. */
+export function servedSize(bytes: number): string {
+  return bytes >= 1024 ** 3
+    ? `${Number((bytes / 1024 ** 3).toFixed(1))} GB`
+    : `${Math.round(bytes / 1024 ** 2)} MB`;
 }
 
 /** Said when the app moved the command its crewmate waited on, to reach it (`moveWaitingCommands`). */

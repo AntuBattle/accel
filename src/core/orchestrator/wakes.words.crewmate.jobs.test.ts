@@ -261,6 +261,55 @@ const CASES: WordsCases<CrewmateJobWakeKind> = {
         "Your heavy run 32bfca7f-d888-459c-89b7-fe6e0e183810 on Mac mini has used 8.0 processors on average over the last 5m. You declared 2. That is at least 4 times your ask, so other work there slows. If the run was not meant to spread this far, such as more workers than you planned, stop it with `accel-load-axi cancel 32bfca7f-d888-459c-89b7-fe6e0e183810` and start it again with a limit of its own. If the work needs this many, leave it running and declare that next time. Say which in your next report. The app stopped nothing.",
     },
   ],
+  // INA-120, the captain: "the agent responsible for the task should understand that the
+  // process is using too much memory and it's slowing down the computer".
+  "run-memory": [
+    {
+      name: "a declared run past its ask with memory to spare",
+      wake: {
+        facts: {
+          kind: "run-memory",
+          computerId: null,
+          label: "the Linux PC",
+          taskId: "479823ee",
+          taskKey: "INA-91",
+          once: "run-memory:home:6c885cbb-4212-4df1-9232-9efb813d614d:1",
+          hold: "6c885cbb-4212-4df1-9232-9efb813d614d",
+          program: "node",
+          usedBytes: 6 * 1024 ** 3,
+          declaredBytes: 2 * 1024 ** 3,
+          grownBytes: 1024 ** 3,
+          grownMs: 10_000,
+          availableBytes: 5.6 * 1024 ** 3,
+          totalBytes: 31 * 1024 ** 3,
+          short: false,
+        },
+      },
+      words:
+        "Your run 6c885cbb-4212-4df1-9232-9efb813d614d on the Linux PC uses too much memory and can slow this computer: 6 GB, 4 GB more than you asked for, up 1 GB in 10 seconds. 5.6 GB is free, about 56 seconds at this growth. Accel stopped nothing. If free memory will not last until it ends, cancel it now with `accel-load-axi cancel 6c885cbb-4212-4df1-9232-9efb813d614d`. Otherwise let it finish. Then verify in smaller parts, one after another, with fewer workers, each asking for its measured peak. If no smaller part can verify the change, put up one card: what is unverified, what you tried, and the ways to go on. Do not ask whether to stop the run. Say which you did in your next report.",
+    },
+    {
+      name: "a command outside the line on a short computer, its wait moved",
+      wake: {
+        facts: {
+          kind: "run-memory",
+          computerId: "mini",
+          label: "Mini",
+          taskId: "479823ee",
+          taskKey: "INA-91",
+          once: "run-memory:mini:4401:short",
+          program: "gradle",
+          usedBytes: 5 * 1024 ** 3,
+          availableBytes: 512 * 1024 ** 2,
+          totalBytes: 16 * 1024 ** 3,
+          short: true,
+          moved: true,
+        },
+      },
+      words:
+        "Your program gradle on Mini uses too much memory and can slow this computer: 5 GB. 512 MB is free. Accel stopped nothing. This computer is short of memory: end that program now. Then verify in smaller parts, one after another, with fewer workers, each asking for its measured peak. If no smaller part can verify the change, put up one card: what is unverified, what you tried, and the ways to go on. Do not ask whether to stop the run. Say which you did in your next report. To reach you now, the app moved the command you were waiting on to the background: it keeps running, and your client tells you when it ends.",
+    },
+  ],
   // INF-17878's approved plan, "What the crewmate reads": the voice run that kept its Mac's
   // chip 97% busy (SCR-3109).
   "heavy-run-graphics": [

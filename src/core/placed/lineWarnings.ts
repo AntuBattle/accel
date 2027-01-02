@@ -83,7 +83,6 @@ export class LineWarnings {
     at: number | undefined,
     current: { value: { memory: ResourceMemory } } | null | undefined,
     cancelling: ReadonlyMap<string, unknown>,
-    stopping: ReadonlyMap<string, { groups: number[] }>,
   ): void {
     // An unreadable table keeps what was followed: a survivor's identity still proves its group.
     if (rows)
@@ -105,8 +104,7 @@ export class LineWarnings {
       rows,
       holds: this.holds(),
       crew: this.crew(),
-      leaving: new Set([...cancelling.keys(), ...stopping.keys()]),
-      stopping: new Set([...stopping.values()].flatMap(({ groups }) => groups)),
+      leaving: new Set(cancelling.keys()),
     };
     const crossing = this.rules.read(reading);
     if (!crossing) {
