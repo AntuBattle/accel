@@ -339,7 +339,7 @@ describe("what each arm serves", () => {
   it("puts the attempt driver's arm on the environment the switch reads", () => {
     const env: NodeJS.ProcessEnv = { FM3000_APP_TOOL_COMMANDS: "all" };
     applyToolArm("tools", env);
-    expect(env).toEqual({ INFINITARY_APP_TOOL_COMMANDS: "none" });
+    expect(env).toEqual({ ACCEL_APP_TOOL_COMMANDS: "none" });
     applyToolArm("commands", env);
     expect(env).toEqual({ ACCEL_APP_TOOL_COMMANDS: "all" });
     expect(armSwitch("commands")("claude")).toBe(true);

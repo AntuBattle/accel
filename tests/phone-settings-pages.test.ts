@@ -400,7 +400,7 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
     // The links need no computer: they stand with nothing read, whatever is between the phone and the list.
     for (const [reach, says] of [
       ["away", `${HOME} is out of reach. What people share shows once it is back.`],
-      ["older", `Update Infinitary on ${HOME} to see what people share.`],
+      ["older", `Update Accel on ${HOME} to see what people share.`],
       ["sample", undefined],
     ] as const) {
       const bare = community({ view: null, reach });
