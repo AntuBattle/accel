@@ -270,7 +270,7 @@ describe("the plan-to-build handoff reaches every agent that acts on it", () => 
       ["firstmate", "planner"],
     );
     reaches(
-      ["a reply is not a closing choice and does not authorize merging"],
+      ["a reply is not a closing choice and authorizes merging only when its words instruct it"],
       ["firstmate", "planner", "builder"],
     );
   });

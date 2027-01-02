@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "crewmate-merges-when-told",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "A crewmate merges a pull request when you tell it to",
+      "body": "Say “merge it” under a crewmate's card or in its Crewmate tab, or have your first mate pass your words on, and the crewmate merges the pull request itself instead of sending you to a button. Until you say so, it still never merges on its own.",
+      "noPicture": "No view changes: only what a crewmate does when you ask it to merge.",
+      "noDocsSite": "No docs site page says what a crewmate does with a merge asked for in words.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
