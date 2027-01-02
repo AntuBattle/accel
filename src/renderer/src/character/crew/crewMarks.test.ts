@@ -15,7 +15,7 @@ const PROJECTS = ["a", "b"].map((id) => ({
   key: id.toUpperCase(),
   name: `Project ${id}`,
   archived: false,
-  repo: { kind: "clone" as const },
+  repo: { name: id, delivery: "direct-pr" as const, autonomy: false },
 }));
 const LIMITS: CrewMarkLimit[] = ["off", 0, 1, 2, 3, 4];
 
