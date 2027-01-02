@@ -2,6 +2,7 @@ import type { CaptainAllowance } from "@shared/captainAllowances";
 import { STANDING_WORDS_FROM } from "@shared/holds";
 import {
   acceptedGap,
+  acceptedValidation,
   carriedWrite,
   changedShownCheck,
   checkApproval,
@@ -13,6 +14,7 @@ import {
   type LiveValidation,
   latestValidationRun,
   plannedGapProblem,
+  type SameFiles,
   sameCheckReach,
   sameForgeWrite,
   sameScenario,
@@ -187,6 +189,8 @@ export function recordValidation(
     allowances?: readonly (ValidationAllowance & Pick<CaptainAllowance, "words">)[];
     /** The task's project and branch now, which a publication approval is tied to. */
     publication?: BranchPublication;
+    /** The task's same-files rule, which the host's own "is proof still owed" reads. */
+    sameFiles?: SameFiles;
   },
 ): LiveValidation {
   const state = structuredClone(previous ?? emptyValidation());
@@ -321,27 +325,54 @@ export function recordValidation(
         fail("Only effects assigned to this review may be cleared.");
       if (input.coverage === "complete" && input.omitted.length)
         fail("An omitted required scenario is incomplete coverage.");
+      const marked = (input.findings ?? []).filter((finding) => finding.smallFix);
+      // An ask-user finding is the captain's question and an info finding is
+      // never sent to the builder, so neither can be a fix left to make.
+      if (marked.some(({ action, severity }) => action !== "auto-fix" || severity === "info"))
+        // i18n-exempt: served only to the reviewer crewmate as its report tool's refusal
+        fail("smallFix marks only an auto-fix finding of severity error or warning.");
+      const review = {
+        ...input,
+        reviewer: context.reviewer,
+        at: context.at,
+        scenarioRevision: assigned.scenarioRevision,
+        stateRevision: assigned.stateRevision ?? 0,
+      };
+      // A marked fix rides only a pass the host answers with a request for
+      // live proof, whose read then checks it. Where this review leaves no
+      // proof to read, nothing would, so the finding holds the code. Judged
+      // as if the code passed: judged by the submitted code, a final read's
+      // lone small fix would be refused both as clear and as findings.
+      const ride =
+        state.scenarioRevision > 0 &&
+        !acceptedValidation(
+          { ...state, reviews: [...state.reviews, { ...review, code: "clear" }] },
+          input.head,
+          context.sameFiles,
+        ).ready;
       // The typed record is the verdict (INF-1875), so it cannot contradict
       // itself: a finding that blocks is not clear code, and code findings
       // rest on at least one finding.
-      if (input.code === "clear" && findingsBlock(input.findings ?? []))
-        fail("Code clear contradicts a finding that blocks; report code findings.");
-      if (input.code === "findings" && !findingsBlock(input.findings ?? []))
+      const blocks = findingsBlock(input.findings ?? [], ride);
+      if (input.code === "clear" && blocks)
         fail(
-          "Code findings needs a finding that blocks (error, warning or ask-user); report code clear and keep the notes as findings.",
+          marked.length && !ride
+            ? // i18n-exempt: served only to the reviewer crewmate as its report tool's refusal
+              "Code clear contradicts a finding that blocks; report code findings. A small fix holds the code here, since no live-proof read is left to check it."
+            : // i18n-exempt: served only to the reviewer crewmate as its report tool's refusal
+              "Code clear contradicts a finding that blocks; report code findings.",
+        );
+      if (input.code === "findings" && !blocks)
+        fail(
+          // i18n-exempt: served only to the reviewer crewmate as its report tool's refusal
+          "Code findings needs a finding that blocks (error, warning or ask-user, other than a small fix while live proof is still to be read); report code clear and keep the notes as findings.",
         );
       const judged = state.runs.find((run) => run.revision === input.revision);
       if (judged) {
         const problem = reviewVerdictProblem(state, judged, input.verdict);
         if (problem) fail(problem);
       }
-      state.reviews.push({
-        ...input,
-        reviewer: context.reviewer,
-        at: context.at,
-        scenarioRevision: assigned.scenarioRevision,
-        stateRevision: assigned.stateRevision ?? 0,
-      });
+      state.reviews.push(review);
       break;
     }
     case "request": {

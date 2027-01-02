@@ -1082,6 +1082,9 @@ export class Reviews {
       // The assignment records the pass so that turn reads only proof or the repair's difference.
       if (this.proofOwed(this.options.tasks.get(builder.id), sha)) {
         this.options.tasks.delivery.recordChangeEvidence(task.id, { passedHead: sha });
+        // A clear review holds no auto-fix above info but its marked small
+        // fixes (`recordValidation`), which go with the proof request.
+        const small = fixFindings(typed.findings).map(renderFinding);
         await this.deliverToBuilder(builder, {
           facts: {
             kind: "review-handoff",
@@ -1089,6 +1092,7 @@ export class Reviews {
             head: sha,
             stage: "proof",
             ...(lines ? { lines } : {}),
+            ...(small.length > 0 ? { findings: small } : {}),
             excerpt,
             round: this.roundsOf(builder),
           },

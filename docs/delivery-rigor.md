@@ -11,7 +11,7 @@ Careful's guidance orders the review before the pull request, on the builder's b
 A verdict-less reviewer report records nothing.
 Info-only findings derive a pass.
 Declined findings converge through the review history the app writes into the reviewer's assignment and each later handoff ("The review history").
-Validation is agent-driven, once at the final version ("What Default asks"); no configured command is mandated in the pipeline.
+Validation is agent-driven, with the full checks at set moments ("When the full checks run"); no configured command is mandated in the pipeline.
 The reviewer is a crewmate, never an external pipeline.
 Autonomy on is consent to merge at any risk: there is no risk-high captain card.
 Every new hold, cap, constant or served sentence answers which of the four kinds in `docs/principles.md` ("Build the agent's reach, never its verdicts", 2026-10-19) it is - a typed fact the host holds, consent for an effect, a physical limit of the process, or otherwise a verdict that goes to the agent - and since that is a judgment, its author and its reviewer ask it, never a lint.
@@ -101,7 +101,7 @@ The host adds no pull request check that repeats a timing test;
 a project's own rule may move them to one,
 as this project's `ci.yml` does for unit test files (`docs/testing.md`,
 "This project's rulings on tests").
-The crewmate runs the tests that cover its change once, at its final version, and the project's own CI runs the wide suite; where a project has none, the crewmate runs its gate once.
+When the crewmate runs the project's whole set of checks is its care's to say ("When the full checks run").
 The passage is the one copy of its words.
 It is a default, not a mandate: its last sentence lets the project's own rule on tests win, read from the instructions the crewmate already treats as its gate ("Why instruction first").
 A test file, helper or stand-in a change edits is brought to the six words in the same pull request; a bad pattern is removed by deriving a pin from its source or moving a stand-in to its owner, never deleting on sight.
@@ -117,7 +117,7 @@ The brief's `tests-required` constraint asks for tests of the task's stated inte
 | Care | Stored | What its guidance asks | Default for |
 |---|---|---|---|
 | **Quick** | `quick` | green checks; the five headings are welcome, nothing more is required (`resources/runbooks/care/quick.json`) | only when asked for: the captain's words (`rigor_ask`) or a repository configured `quick` |
-| **Default** | `standard` | the pre-PR procedure, one check of the final version, the evidence contract and the test-quality rule (`resources/runbooks/care/default.json`) | every project, explicitly set as its standing value |
+| **Default** | `standard` | the pre-PR procedure, the full checks on the final version, the evidence contract and the test-quality rule (`resources/runbooks/care/default.json`) | every project, explicitly set as its standing value |
 | **Careful** | `reviewed` | Default, then the careful-change skill: an independent review of the committed code, then live proof run once and read by a reviewer, before the push, the pull request and the merge card, with routine findings, proof and pass handoffs delivered by the host (`resources/runbooks/care/careful.json` and its `skills/careful-change`) | only when asked for: the captain's words (`rigor_ask`) or a repository configured `reviewed` |
 
 The middle care is **Default** (stored `standard`), not "checked" (captain's call): it is what a careful engineer does by default, not an extra step layered on.
@@ -125,20 +125,30 @@ The host knows the three names as a typed fact on the record: it selects guidanc
 Three host rules still read the name as a fact: a Quick task is exempt from the merge card's picture check, the delivery judgment is served only to pull request delivery (direct-pr or queue-pr), and a Careful builder's report wakes the first mate while its committed work has no review open and no pass covering it (`docs/report-sort.md`, row 0e).
 The review and live proof Careful's guidance orders are recorded when they happen, and the host reads those records only to attest a pull request (`docs/forge.md`, "No-mistakes' attestation") and to show them beside the checks.
 
+### When the full checks run
+
+The full checks are everything a project requires before a push,
+such as its whole gate and the repeated runs of edited tests;
+where its instructions name no gate,
+they are the tests that cover the change,
+end-to-end tests of a changed surface included,
+and the format and lint checks already installed.
+The final version is the committed version that would be merged.
+A focused test is the test of the one thing a fix changed.
+Default runs the full checks on the final version, on this computer before the push, and the project's CI runs after it where there is one (`docs/specs/review-and-build-loop.md`).
+Careful runs them at two moments: before the first review is asked for, and on the final version after the last review, never between; each fix gets its focused test.
+A full check that fails on the final version is fixed and all of them run again on the fixed version.
+A passing run is repeated only when the code changed since, as a rebase that brings in overlapping changes does.
+A project's own instructions on when checks run win.
+The host records no check results and refuses no run: this is guidance.
+
 ### What Default asks
 
 The Default section (`resources/runbooks/care/default.json`) is the procedure's one text, and `src/core/pi/piResources.crewmate.test.ts` pins where it is served.
 Before opening or updating a pull request it has the crewmate bring its branch up to date and resolve overlap itself,
 read the whole diff once against the user's words and its self-brief and revert or name every change the words did not ask for,
 update every document the change makes stale,
-and check the change once,
-at its final version (INF-16001's approved plan,
-piece 1):
-the tests that cover it,
-end-to-end tests of a changed surface included,
-and the format and lint checks already installed.
-The project's own CI runs the wide suite, and where a project has none the crewmate runs its gate once.
-A passing check runs again only when the code changed since, as a rebase that brings in overlapping changes does.
+and run the full checks on its final version ("When the full checks run").
 An ask no test covers gets a test, or one check by hand where a test cannot.
 The crewmate saves no transcripts or logs: its story quotes the results that show the ask is met.
 A changed screen,
@@ -917,8 +927,20 @@ The host never infers a stop from a wait on the captain and keeps no round count
    Once the change has grown since its first reviewed round, it also weighs the whole change's size and what it builds against the approved plan ("When a change outgrows its plan" below).
    It also judges whether the documents are current: a document the change makes stale and leaves unchanged is a finding, and its pass stands as the change's documentation check, which no-mistakes' attestation counts (`docs/forge.md`, "No-mistakes' attestation").
    It is read-only by instruction - change nothing, commit nothing, push nothing, run no tests: the builder's Verified section and the builder's evidence folder (named in the brief) are the test record; evidence is never committed.
-   Missing evidence in that record is a finding, except a check the project requires before a push, such as its gate or the repeated rounds of edited tests, which holds the push and never the code (INF-11899's plan, part c): the builder runs it beside the review, a code round clears the code without its result and names it once in a report line opening "Owed before the push:" (`PUSH_CONDITION_OWED`), and the round whose pass hands the change to its delivery confirms it passed at that exact head, a missing, running, failed or earlier-version result being an error finding to fix (`PUSH_CONDITION_CONFIRM`).
-   That round is the one the host ends the review on: a round with no scenario recorded, as after Review carefully on work already built, or one whose verdict accepts the recorded run for its head; a round that leaves proof to run again, as when the difference since a run reaches a scenario, names the check owed, and the proof read after it confirms (`pushConditionLine`).
+   Missing evidence in that record is a finding,
+   except a full check ("When the full checks run"):
+   the assignment's full checks line asks for their results only at the final read and names none as owed before it.
+   A final read is a round that can accept the builder's recorded run for its head (`fullChecksLine`); there a full check missing, running, failed or passed at an earlier version is an error finding.
+   A change with no live proof planned has no final read, and the builder's guidance alone has it run them before delivering.
+   A finding may carry the reviewer's small-fix mark (`smallFix`): a fix to a comment, a document, a test or a piece of evidence that changes nothing the project does.
+   The app never judges which findings are small.
+   While live proof is still to be read,
+   a marked finding does not hold the code:
+   the pass's proof request lists every marked fix for the builder to make together,
+   and the final read's assignment lists them,
+   an unmade one sending the change back (`smallFixesOf`).
+   A fault still returns the change.
+   A review with no live proof planned, and a read that accepts the proof, keep sending small fixes back, and a finding recorded without the mark blocks as before.
    Its shape is `kind: review`, established by the host (`kind_source: host:review`, never the classifier) and routed like research (high); its title is `Review: <builder title>`, its parent the BUILDER itself - the one stored review-to-builder join since the `review_of` fold (captain-approved 2026-09-19; `review_of` survives only as the spawn ask) - and no `blocks` edge onto the builder (INF-1876): the host holds nothing on a review, and whether a merge waits for the verdict is the care runbook's guidance.
    The `host:*` kind_source makes the review delivery machinery: it never counts in the children-open close gate, its parent is fixed, and every builder close in any direction retires a live review with it (superseded, silent) as the builder's record closes, beside the builder's own folder cleanup, so a reviewer never outlives its builder.
 4. **The verdict is the typed review record** (INF-1875).
@@ -1927,7 +1949,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   the way the project says and with a rebase where nothing says,
   read its diff against the user's words,
   update stale docs,
-  check the change once at its final version ("What Default asks"),
+  run the full checks on its final version ("When the full checks run"),
   and report and write its PR body under five headings in order - Intent,
   What changed,
   Verified,
@@ -1965,7 +1987,11 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 Careful change work uses the builder to gather proof, with first-mate coordination when needed, and its existing independent review as the judge of coverage and proof (captain's accepted INF-125 plan, implemented by INF-100).
 The code is reviewed first and the proof runs once, after the code passes, as no-mistakes runs its Test step after its review (captain's INF-2672 direction A): code rounds judge the code and the scenario list and record no proof, each fix runs one focused check of what it changed, and one proof read judges the run before the push.
-A check the project requires before a push runs beside those rounds rather than after them: the builder starts it at each version it commits and states its result at the exact head in the report before the push, and the read that accepts the proof confirms it, as "The review" above says.
+The project's full checks run before the first review and on the final version after the last one,
+never beside those rounds ("When the full checks run"):
+the builder states each result at the exact head,
+and the read that accepts the proof confirms it,
+as "The review" above says.
 Quick, Default, answer-only and personal-workspace work keep their existing rules.
 A change keeps its validation records and validation questions at every care and every delivery, local-only included, so a raise to Careful mid-task keeps them; the host holds nothing on them, and Careful's guidance is what reads them (captain's INF-994 direction A; INF-1876).
 The careful-change skill (`resources/runbooks/care/skills/careful-change/SKILL.md`) carries the contract to both model families, on this computer or a work computer, staged as a runbook skill.

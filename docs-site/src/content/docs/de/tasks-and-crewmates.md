@@ -188,7 +188,7 @@ Sorgfalt bestimmt, wie gründlich Arbeit überprüft wird, bevor sie dich erreic
 Es gibt drei Stufen:
 
 - **Schnell**: Die Überprüfungen sind erfolgreich, und wenig mehr.
-- **Standard**: Das Crewmitglied zeigt die Änderung in Aktion, mit Bildern, und führt die Tests aus, auf die es ankommt.
+- **Standard**: Das Crewmitglied zeigt die Änderung in Aktion, mit Bildern, und lässt die Prüfungen deines Projekts auf der endgültigen Version laufen, bevor es sie pusht.
 - **Sorgfältig**: Standard, dann ein unabhängiges Review und ein Nachweis, dass die Änderung funktioniert, vor der Karte zum Zusammenführen.
 
 Jedes Projekt hat seine eigene Sorgfalt, in Einstellungen → Projekte.
@@ -205,7 +205,8 @@ Eine Bewertung, die das Crewmitglied ausgelassen hat, zählt nie als niedrig, un
 Bei „Sorgfältig“ gelten das unabhängige Review und der Nachweis für die Version, die sie gelesen haben.
 Ein späterer Push behält beides, wenn seine Dateien gleich sind, etwa ein Push, der Commits nur umformuliert, umsortiert oder zusammenfasst.
 Die Angabe **Review** der Aufgabe lautet dann „gleiche Dateien wie diese Version“.
-Prüfungen, die dein Projekt vor einem Push verlangt, etwa wiederholte Testläufe, laufen neben dem Review, statt es aufzuhalten: Der Prüfer gibt den Code frei, während sie laufen, und das letzte Review vor dem Push bestätigt, dass sie bei dieser Version bestanden haben.
+Prüfungen, die dein Projekt vor einem Push verlangt, etwa die ganze Testsuite und wiederholte Testläufe, laufen bei „Sorgfältig“ zu zwei Zeitpunkten: vor dem ersten Review und auf der endgültigen Version nach dem letzten. Jede Korrektur dazwischen bekommt nur ihren eigenen gezielten Test. Bei „Standard“ laufen sie einmal, auf der endgültigen Version. Die eigenen Anweisungen deines Projekts dazu, wann Prüfungen laufen, haben Vorrang.
+Eine kleine Korrektur an einem Kommentar, einem Dokument, einem Test oder einem Nachweis, die nichts an dem ändert, was dein Projekt tut, kostet keine weitere Code-Review-Runde mehr, solange der Nachweis noch zu lesen ist: Das Crewmitglied erledigt sie zusammen mit dem Nachweis, und das letzte Review bestätigt sie.
 Ein Push, der die Aufgabe auf den Stand ihres Hauptzweigs bringt, behält das Code-Review, wenn sich die Änderung selbst gleich liest, und der Prüfer beurteilt, ob der Nachweis noch gilt.
 Ein Push, der die Änderung auf anderen freigegebenen Änderungen neu aufbaut, die mit ihr zusammengeführt werden, behält das Code-Review genauso: Es zählen nur die eigenen Zeilen der Änderung, und Dateien, die das Projekt als generiert markiert, bleiben außen vor.
 Bevor du den Merge freigibst, kann ein Push, der die Arbeit ändert, ein Review der Änderungen und neue Nachweise für betroffene Szenarien erfordern.

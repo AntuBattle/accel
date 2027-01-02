@@ -1143,7 +1143,7 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
       // The wake refs the builder - the next move is on it, and the review's
       // own lane was purged with its close.
       expect(ops.filter((line) => line.includes("passed at 0123456"))).toEqual([]);
-      expect(received(builder)).toContain("The review passed. Follow your brief's delivery");
+      expect(received(builder)).toContain("Follow your brief's delivery for the reviewed version");
       // The crew list names the version the pass read (INF-3141).
       expect(supervisor.facts.crewStatus(builderId)[0]?.review).toBe("review passed at 0123456");
       expect(tasks.graph.blockersHoldingClose(builderId)).toEqual([]);

@@ -9,6 +9,7 @@ import {
   fakeCrewmate,
   fakeCrewTimersEachTest,
   intentOf,
+  readPrompt,
   reportTurn,
   reviewTurn,
   setup,
@@ -131,7 +132,7 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
       });
       const reviewKey = tasks.get(reviewId)?.key;
       expect(received(builder)).toContain("F1 error src/meter.test.ts:12 racy - auto-fix");
-      expect(received(builder)).toContain("The review passed. Follow your brief's delivery");
+      expect(received(builder)).toContain("Follow your brief's delivery for the reviewed version");
       expect(ops.slice(before)).toEqual([
         `[fm-op] crewmate 2 reported on review task ${reviewId} "Review: Fix the meter test" - the review of task ${builderId} "Fix the meter test" - with no typed review record, so no verdict was recorded: Standing by for the new head, nothing to say yet. ${REVIEWER_IDLE_NEXT}`,
         `[fm-op] crewmate 2 reported on review task ${reviewId} "Review: Fix the meter test" - the review of task ${builderId} "Fix the meter test" - with verdict blocked: no access to the branch\n${renderReviewHistory([{ kind: "round", at: 0, review: reviewKey ?? "", verdict: "findings", head: HEAD, findings: ["F1 error src/meter.test.ts:12 racy - auto-fix"] }])}\n Its card on the captain's screen: card-${reviewId}-1 (note) "A finding to look at". ${reviewFindingsNext()}`,
@@ -165,7 +166,111 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
         risk: { level: "low", why: "small." },
       });
       expect(ops.slice(b2)).toEqual([]);
-      expect(received(builder)).toContain("The review passed. Follow your brief's delivery");
+      expect(received(builder)).toContain("Follow your brief's delivery for the reviewed version");
+    } finally {
+      repo.dispose();
+    }
+  });
+
+  // docs/specs/review-and-build-loop.md: a fault returns the change with no request for the live
+  // proof, even beside small fixes; a pass with only small fixes sends them to the builder with
+  // that request and lists them in the final read's assignment.
+  it("sends small fixes with the proof request and lists them for the final read", async () => {
+    const repo = gitRepo();
+    try {
+      const builder = fakeCrewmate();
+      const reviewer = fakeCrewmate();
+      const env = setup(builder, { crewmates: [reviewer] });
+      const { supervisor, tasks, repos, workspace, specs } = env;
+      const { repo: view } = await repos.setup({ kind: "adopt", path: repo.dir, name: repo.name });
+      repos.configure(view.id, { delivery: "direct-pr" });
+      const { taskId: builderId } = await supervisor.intake.commission({
+        title: "Fix the meter test",
+        intent: intentOf("fix it"),
+        repoId: view.id,
+        shape: { rigor_ask: "reviewed" },
+      });
+      await tick();
+      vi.mocked(workspace.branchHead).mockResolvedValue(HEAD);
+      await specs[0]!.onReport!("Planned the proof.", undefined, {
+        validation: {
+          kind: "plan",
+          previousRevision: 0,
+          reason: "The meter test's own runs prove the fix.",
+          scenarios: [
+            {
+              id: "meter-runs",
+              source: "The user's words: fix it",
+              importance: "required",
+              action: "Run the meter test ten times.",
+              expected: "The meter test passes ten runs in a row.",
+              adverse: "A slow queue flush.",
+              environment: "The project's own test runner.",
+              signal: "Ten passing runs in the kept transcript.",
+              boundary: "The meter test.",
+              observedBy: "The meter test",
+            },
+          ],
+        },
+      });
+      await reportTurn(builder, builderId, BUILDER_REPORT);
+      const { taskId: reviewId } = await supervisor.intake.commission({
+        title: "Review",
+        intent: intentOf("fix it"),
+        shape: { review_of: builderId },
+      });
+      await tick();
+      // Each assignment is read, so every later one is a handoff of what changed since.
+      readPrompt(reviewer);
+      const small = (id: string, text: string) => ({
+        id,
+        severity: "warning" as const,
+        text,
+        action: "auto-fix" as const,
+        smallFix: true,
+      });
+      const proofLater = {
+        coverage: "missing" as const,
+        coverageReason: "Proof runs after the code passes.",
+        verdict: "inconclusive" as const,
+        reason: "Proof runs after the code passes.",
+      };
+      await reviewTurn({ tasks, specs }, reviewer, 1, reviewId, "The test is racy.", {
+        code: "findings",
+        findings: [RACY, small("S0", "a comment names the removed timer")],
+        risk: { level: "medium", why: "one line moves." },
+        ...proofLater,
+      });
+      expect(received(builder)).toContain("Auto-fix findings:\n- F1 error");
+      expect(received(builder)).toContain("S0 warning a comment names the removed timer");
+      expect(received(builder)).not.toContain("The code passed");
+
+      vi.mocked(workspace.branchHead).mockResolvedValue(HEAD.replace("0123", "4567"));
+      await reportTurn(builder, builderId, "Intent: fix. Fixed the race and the comment.");
+      await tick();
+      readPrompt(reviewer);
+      await reviewTurn({ tasks, specs }, reviewer, 1, reviewId, "Two small things left.", {
+        code: "clear",
+        findings: [
+          small("S1", "the test's name says ignored"),
+          small("S2", "the page still says one run"),
+        ],
+        risk: { level: "low", why: "small." },
+        ...proofLater,
+      });
+      expect(received(builder)).toContain(
+        "Small fixes to make:\n- S1 warning the test's name says ignored - auto-fix, small fix\n- S2 warning the page still says one run - auto-fix, small fix\n",
+      );
+      expect(received(builder)).toContain("The code passed.");
+
+      vi.mocked(workspace.branchHead).mockResolvedValue(HEAD.replace("0123", "89ab"));
+      await reportTurn(builder, builderId, "Intent: fix. Made both small fixes.");
+      await tick();
+      const finalRead = reviewer.promptCalls.at(-1) ?? "";
+      expect(finalRead).toContain("Left out as unchanged since your last read");
+      expect(finalRead).toContain(
+        "Small fixes an earlier review passed the code with, for the final read to check:\n- S1 warning the test's name says ignored - auto-fix, small fix\n- S2 warning the page still says one run - auto-fix, small fix\nConfirm each was made at your assigned head.",
+      );
     } finally {
       repo.dispose();
     }
@@ -283,7 +388,7 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
         });
         expect(ops.slice(before)).toEqual([]);
         expect(tasks.get(reviewId)?.status).toBe("active");
-        expect(received(builder)).toContain("Run live proof once after this code review");
+        expect(received(builder)).toContain("Run the full checks and the live proof once on it");
         // F2/F3: an unchanged prose blocker takes the normal sort, and a retained
         // idle reader cannot hide a stopped builder from the one-clock ladder.
         const blocker = "The proof is blocked: the disposable launcher cannot start yet.";
@@ -323,7 +428,9 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
           code: "clear",
         });
         expect(ops.slice(b2)).toEqual([]);
-        expect(received(builder)).toContain("The review passed. Follow your brief's delivery");
+        expect(received(builder)).toContain(
+          "Follow your brief's delivery for the reviewed version",
+        );
       } finally {
         repo.dispose();
       }
@@ -487,7 +594,9 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
           expect.stringContaining("Choose whether the new requirement belongs in this change"),
         ]);
         expect(tasks.get(reviewId)?.status).toBe("active");
-        expect(received(builder)).not.toContain("The review passed. Follow your brief's delivery");
+        expect(received(builder)).not.toContain(
+          "Follow your brief's delivery for the reviewed version",
+        );
       } finally {
         repo.dispose();
       }

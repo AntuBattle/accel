@@ -188,7 +188,7 @@ O cuidado é o quanto o trabalho é verificado antes de chegar até você.
 Ele tem três níveis:
 
 - **Rápido**: as verificações passam, e pouco mais.
-- **Padrão**: o tripulante mostra a mudança funcionando, com imagens, e roda os testes que importam.
+- **Padrão**: o tripulante mostra a mudança funcionando, com imagens, e roda as verificações do seu projeto na versão final antes de enviá-la.
 - **Cuidadoso**: o Padrão e, depois, uma revisão independente e a prova de que a mudança funciona, antes do cartão de mesclagem.
 
 Cada projeto tem o próprio Cuidado, em Ajustes → Projetos.
@@ -205,7 +205,8 @@ Uma avaliação que o tripulante deixou de fora nunca conta como baixa, e sem um
 No Cuidadoso, a revisão independente e a prova cobrem a versão que leram.
 Um envio posterior mantém as duas quando os arquivos são os mesmos, como um envio que só reescreve, reordena ou junta commits.
 O dado **Revisão** da tarefa mostra então “mesmos arquivos desta versão”.
-As verificações que seu projeto exige antes de um envio, como repetir os testes, rodam ao lado da revisão em vez de segurá-la: quem revisa aprova o código enquanto elas rodam, e a última revisão antes do envio confirma que passaram naquela versão.
+As verificações que seu projeto exige antes de um envio, como a suíte de testes inteira e as repetições, no Cuidadoso rodam em dois momentos: antes da primeira revisão e na versão final depois da última. Cada correção no meio recebe só o próprio teste específico. No Padrão elas rodam uma vez, na versão final. As instruções do seu projeto sobre quando as verificações rodam prevalecem.
+Uma pequena correção em um comentário, documento, teste ou evidência que não muda nada do que seu projeto faz não custa mais outra rodada de revisão de código quando a prova ainda vai ser lida: o tripulante a faz junto com a prova, e a última revisão a confirma.
 Um envio que atualiza a tarefa com o ramo principal mantém a revisão do código quando a mudança em si é lida da mesma forma, e quem revisa julga se a prova ainda vale.
 Um envio que refaz a mudança sobre outras mudanças aprovadas que entram junto com ela mantém a revisão do código do mesmo jeito: só contam as linhas da própria mudança, e ficam de fora os arquivos que o projeto marca como gerados.
 Antes de aprovar a mesclagem, um envio que muda o trabalho pode exigir uma revisão das diferenças e novas provas dos cenários afetados.

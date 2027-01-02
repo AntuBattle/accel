@@ -294,8 +294,9 @@ describe("the default rule on tests (FI3-1756, the captain's approved plan)", ()
       "A test whose own code your change adds or edits is never a suspected flake",
       "run each test your change adds or edits once against code it should reject",
       "Then one pass at the final version is enough, except for a test whose result depends on timing, such as waits, clocks, animation or work that races: run only that test here, ten times in a row, or three times on each device for a device test, with no retries, and report the passes.",
-      // INF-16001's approved plan, piece 1: the wide suite is the project's CI's.
-      "Run the tests that cover your change once, at its final version; the project's own CI runs the wide suite. Where a project has none, run its gate once",
+      // docs/specs/review-and-build-loop.md: the repeat runs belong to the full checks.
+      "Run the tests that cover your change at its final version, and the full checks when your rigor level's guidance says.",
+      "Those repeated runs are part of the full checks and run when they do.",
     ]) {
       expect(CREWMATE_TEST_DEFAULT, rule).toContain(rule);
     }
@@ -619,10 +620,11 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
       "bring it up to date with the default branch and resolve any overlap yourself",
     );
     expect(prompt).not.toContain("run the repository's full gate");
-    // INF-16001's approved plan, piece 1: one check at the final version, no
-    // saved transcripts, and pictures only for a changed screen.
+    // docs/specs/review-and-build-loop.md: Default runs the full checks once, on the final
+    // version. INF-16001's approved plan, piece 1: no saved transcripts, and pictures only for a
+    // changed screen.
     expect(prompt).toContain(
-      "check the change once, at its final version: run the tests that cover it, end-to-end tests of a changed surface included, and the format and lint checks already installed. The project's own CI runs the wide suite; where a project has none, run its gate once. Repeat a passing check only when the code changed since, as a rebase that brings in overlapping changes does. If no test covers the ask, write or improve one; where a test cannot, check it by hand once. Save no transcripts or logs: your story quotes the results that show the ask is met.",
+      "run the full checks on its final version, the one that would be merged, on this computer before the push: everything the project requires before a push, such as its gate and the repeated runs of edited tests, and, where its instructions name no gate, the tests that cover the change, end-to-end tests of a changed surface included, with the format and lint checks already installed. Push once they pass; where the project has CI, it then runs too. Until the final version, each fix gets its focused test. At Default they run once; Careful also runs them before its first review, as its skill says. When a full check fails on the final version, fix it and run all of them again on the fixed version. Repeat a passing run only when the code changed since, as a rebase that brings in overlapping changes does. A project's own instructions on when checks run win. If no test covers the ask, write or improve one; where a test cannot, check it by hand once. Save no transcripts or logs: your story quotes the results that show the ask is met.",
     );
     expect(prompt).toContain(
       "A changed screen, never terminal or test output, gets Before and After pictures, kept in your task's evidence folder, never in the working copy or a commit. A picture the repository's own instructions keep with the change, such as a release note's hero picture, is part of the change, not evidence: commit it where they say. Show image artifacts on the merge card by their path in the evidence folder.",

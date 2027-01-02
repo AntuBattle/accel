@@ -186963,6 +186963,9 @@
                                     "ask-user",
                                     "no-op"
                                   ]
+                                },
+                                "smallFix": {
+                                  "type": "boolean"
                                 }
                               },
                               "required": [

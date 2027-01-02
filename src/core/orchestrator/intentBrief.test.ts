@@ -437,7 +437,7 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
       "An ask-user finding's text may run past one sentence: it says what the code does now, lists every way forward with a rough size in your own words (what the code does now is sized as no further change), gives each way's level under each heading where the ways differ, and names the way you recommend with one reason and what it gives up, or says you recommend none; an approval names only its yes and its no.",
     );
     expect(brief).toContain(
-      "An error, a warning or an ask-user finding blocks; info findings never block, so they ride a clear review",
+      "An error, a warning or an ask-user finding blocks, a marked small fix apart; info findings never block, so they ride a clear review",
     );
     expect(brief).not.toContain("verdict: pass|findings|blocked");
     // INF-125 convergence, carried by the app since INF-993: the decided
@@ -568,11 +568,9 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
     expect(afterPass).not.toContain(outgrownPlanRules());
   });
 
-  // INF-11899's plan, part c: a check the project requires before a push, such as the
-  // repeated rounds of edited tests, holds the push, never the code. A code round clears
-  // the code while it runs and names it owed; the read that hands the change to its
-  // delivery confirms it passed at that exact head, and a missing pass there is a finding.
-  describe("a check the project requires before a push", () => {
+  // docs/specs/review-and-build-loop.md: the reviewer's assignment asks for full check results
+  // only at the final read and names none as owed before it.
+  describe("the full checks line", () => {
     const intent = { goal: "g", userWords: "make the meter test stop flaking" };
     const earlier = "fedcba9876543210fedcba9876543210fedcba98";
     const run = {
@@ -591,75 +589,86 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
     };
     const proven = { ...emptyValidation(), scenarioRevision: 1, runs: [run] };
 
-    const owed =
-      "it is never a finding and never holds code clearance; name each such check once, in one line of your report text opening with Owed before the push:";
+    const notAsked = "ask for no full check result and name none as missing or owed";
     const confirm =
       "A check whose result there is missing, still running, failed or from another version is a finding that blocks: severity error, action auto-fix";
 
-    // A planned round with no run yet passes only to a proof run, whose read confirms the check.
-    it("is named owed, never a finding, in a code round before any proof run", () => {
-      const rounds = [
-        renderReviewBrief(intent, "direct-pr", {
+    it("asks for no result in a code round before any proof run", () => {
+      for (const passedHead of [undefined, earlier]) {
+        const brief = renderReviewBrief(intent, "direct-pr", {
           ...facts,
+          passedHead,
           validation: { ...emptyValidation(), scenarioRevision: 1 },
-        }),
-        renderReviewBrief(intent, "direct-pr", {
-          ...facts,
-          passedHead: earlier,
-          validation: { ...emptyValidation(), scenarioRevision: 1 },
-        }),
-      ];
-      for (const brief of rounds) {
-        expect(brief).toContain(owed);
+        });
+        expect(brief).toContain(`This round is not the final read: ${notAsked}`);
         expect(brief).not.toContain(confirm);
+        expect(brief).not.toContain("Owed before the push");
         expect(brief).toContain(
-          "report missing evidence as a finding instead of running anything yourself, except a check the project requires before a push, which the push condition below governs.",
+          "report missing evidence as a finding instead of running anything yourself, except a full check, which the full checks line below governs.",
         );
       }
     });
 
-    // With no scenario recorded the host ships the change on a code pass, as after Review
-    // carefully on work already built, so that round is the read before the push.
-    it("is confirmed by a round with no live proof planned, whose pass ships the change", () => {
+    it("asks for no result where no live proof is planned, since there is no final read", () => {
       for (const validation of [undefined, emptyValidation()]) {
         const brief = renderReviewBrief(intent, "direct-pr", { ...facts, validation });
-        expect(brief).toContain(
-          "No live proof is planned, so a pass in this round hands the change to its delivery",
-        );
-        expect(brief).toContain(confirm);
-        expect(brief).not.toContain(owed);
+        expect(brief).toContain(`this review has no final read: ${notAsked}`);
+        expect(brief).not.toContain(confirm);
       }
     });
 
-    // A recorded run ships the change only when the verdict accepts it for this head; a
-    // difference that reaches a scenario sends a new proof run, whose read confirms instead.
-    it("is confirmed when the verdict accepts a recorded run, and owed when proof runs again", () => {
-      const rounds = [
-        renderReviewBrief(intent, "direct-pr", { ...facts, validation: proven }),
-        renderReviewBrief(intent, "direct-pr", {
+    it("asks for every result when the verdict accepts a recorded run, and none when proof runs again", () => {
+      for (const passedHead of [undefined, facts.headSha, earlier]) {
+        const brief = renderReviewBrief(intent, "direct-pr", {
           ...facts,
-          passedHead: facts.headSha,
+          passedHead,
           validation: proven,
-        }),
-        renderReviewBrief(intent, "direct-pr", {
-          ...facts,
-          passedHead: earlier,
-          validation: proven,
-        }),
-      ];
-      for (const brief of rounds) {
+        });
         expect(brief).toContain(
-          "A pass whose live-proof verdict accepts the recorded run for your assigned head hands the change to its delivery; then confirm",
+          "A pass whose live-proof verdict accepts the recorded run for your assigned head is the final read: confirm",
         );
         expect(brief).toContain(confirm);
         expect(brief).toContain(
-          "When your verdict leaves proof to run again at this head, as when the difference since that run reaches a scenario, the proof read there confirms the check, so instead judge the code on the code",
+          `When your verdict leaves proof to run again at this head, as when the difference since that run reaches a scenario, this round is not the final read: ${notAsked}`,
         );
-        expect(brief).toContain(owed);
       }
-      expect(rounds[1]).toContain(
-        "keep code clear unless the proof shows a defect in the code or the push condition below makes a check's missing pass a finding.",
+    });
+
+    // The spec: small fixes ride a passing code review and are listed in the final read's assignment.
+    it("lists the small fixes an earlier review passed the code with, and none a fault came with", () => {
+      const stale = {
+        id: "stale-comment",
+        severity: "warning" as const,
+        text: "The comment still names the timer.",
+        action: "auto-fix" as const,
+        smallFix: true,
+      };
+      const review = {
+        kind: "review" as const,
+        head: earlier,
+        revision: 1,
+        scenarioRevision: 1,
+        reviewer: "reviewer",
+        deviceId: null,
+        at: 50,
+        coverage: "missing" as const,
+        coverageReason: "Proof runs after the code passes.",
+        effects: [],
+        omitted: [],
+        verdict: "inconclusive" as const,
+        reason: "Proof runs after the code passes.",
+      };
+      const withReview = (code: "clear" | "findings") =>
+        renderReviewBrief(intent, "direct-pr", {
+          ...facts,
+          validation: { ...proven, reviews: [{ ...review, code, findings: [stale] }] },
+        });
+      const passed = withReview("clear");
+      expect(passed).toContain("Small fixes an earlier review passed the code with");
+      expect(passed).toContain(
+        "- stale-comment warning The comment still names the timer. - auto-fix, small fix",
       );
+      expect(withReview("findings")).not.toContain("Small fixes an earlier review passed");
     });
   });
 

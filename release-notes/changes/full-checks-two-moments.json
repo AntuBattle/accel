@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "full-checks-two-moments",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "Careful changes run your project's full checks less often",
+      "body": "At Careful, a crewmate now runs your project's full checks before the first review and on the final version after the last one, with a focused test for each fix in between. At Default they run once, on the final version, before the push. A small fix to a comment, document, test or piece of proof no longer costs another code review round when proof is still to be read. Your project's own instructions about when checks run still win.",
+      "noPicture": "The change is in when crewmates run checks and what a reviewer is asked to do; no screen looks different.",
+      "docsSite": ["tasks-and-crewmates"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

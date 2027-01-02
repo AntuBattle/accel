@@ -224,6 +224,12 @@ export const reviewFindingSchema = z.object({
   line: z.number().int().min(1).optional(),
   text: z.string().trim().min(1).max(4000),
   action: findingActionSchema,
+  /**
+   * The reviewer's mark on a fix to be made without holding the code; absent
+   * on findings recorded before it existed. Who judges what is small is the
+   * reviewer alone.
+   */
+  smallFix: z.boolean().optional(),
 });
 export type ReviewFinding = z.infer<typeof reviewFindingSchema>;
 
@@ -234,23 +240,28 @@ export function renderFinding(finding: ReviewFinding): string {
       ? finding.file
       : `${finding.file}:${finding.line}`
     : undefined;
-  return `${[finding.id, finding.severity, where, finding.text].filter(Boolean).join(" ")} - ${finding.action}`;
+  // i18n-exempt: part of the finding line served to agents, stays English
+  return `${[finding.id, finding.severity, where, finding.text].filter(Boolean).join(" ")} - ${finding.action}${finding.smallFix ? ", small fix" : ""}`;
 }
 
 /**
  * Whether a set of findings holds the merge (the no-mistakes blocking
  * rule, captain-approved 2026-09-19): an error or warning severity blocks,
  * and so does an ask-user action at any severity - the captain has a
- * question to answer. Info findings with no ask never block.
+ * question to answer. Info findings with no ask never block. A marked small
+ * fix holds nothing only when its caller says a later round will read it
+ * (`smallFixesRide`): otherwise it blocks as it did before the mark.
  */
 export function findingsBlock(
-  findings: readonly Pick<ReviewFinding, "severity" | "action">[],
+  findings: readonly Pick<ReviewFinding, "severity" | "action" | "smallFix">[],
+  smallFixesRide = false,
 ): boolean {
   return findings.some(
     (finding) =>
-      finding.severity === "error" ||
-      finding.severity === "warning" ||
-      finding.action === "ask-user",
+      !(smallFixesRide && finding.smallFix) &&
+      (finding.severity === "error" ||
+        finding.severity === "warning" ||
+        finding.action === "ask-user"),
   );
 }
 

@@ -93,7 +93,8 @@ const LEFT_OUT_WORDS: Partial<Record<ReviewBriefPartKey, string>> = {
   changeSections: "what to also check for the files the change touches",
   honor: "how to honor the captain's decisions",
   validationRules: "the live-validation rules",
-  pushCondition: "the push condition",
+  fullChecks: "the full checks line",
+  smallFixes: "the small fixes to check",
   evidence: "the builder's evidence folder",
   captainCard: "the merge card the captain read",
   steps: "the steps handed to the captain",
@@ -152,7 +153,7 @@ export function renderReviewHandoff(input: {
       // i18n-exempt: served to the reviewer crewmate in its handoff, stays English
       `Your verdict is the typed review record on ${appTool("report")}.validation with kind review, head ${facts.headSha} and revision ${validationRevision(facts.validation)}, as your assignment's verdict rules say.`,
     );
-  for (const key of ["honor", "allowed", "validationRules", "pushCondition"] as const)
+  for (const key of ["honor", "allowed", "validationRules", "fullChecks", "smallFixes"] as const)
     if (changed(key)) lines.push("", ...part(key));
   if (changed("history")) lines.push("", ...historyChangeLines(facts, read, part("history")));
   if (changed("validation"))

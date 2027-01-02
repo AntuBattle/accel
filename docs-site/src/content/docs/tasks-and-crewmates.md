@@ -188,7 +188,7 @@ Rigor is how thoroughly work is checked before it reaches you.
 It has three levels:
 
 - **Quick**: the checks pass, and little more.
-- **Default**: the crewmate shows the change working, with pictures, and runs the tests that matter.
+- **Default**: the crewmate shows the change working, with pictures, and runs your project's checks on the final version before pushing it.
 - **Careful**: Default, then an independent review and proof that the change works, before the merge card.
 
 Each project has its own Rigor, in Settings → Projects.
@@ -205,7 +205,8 @@ A rating the crewmate left out never counts as low, and with no such direction t
 At Careful, the independent review and the proof cover the version they read.
 A later push keeps both when its files are the same, such as a push that only rewords, reorders or squashes commits.
 The task's **Review** fact then reads "same files as this version".
-Checks your project requires before a push, such as repeated test runs, run beside the review instead of holding it: the reviewer clears the code while they run, and the last review before the push confirms they passed at that version.
+Checks your project requires before a push, such as its whole test suite and repeated test runs, run at two moments at Careful: before the first review, and on the final version after the last one. Each fix in between gets only its own focused test. At Default they run once, on the final version. Your project's own instructions about when checks run win.
+A small fix to a comment, document, test or piece of proof that changes nothing your project does no longer costs another code review round when proof is still to be read: the crewmate makes it with the proof, and the last review confirms it.
 A push that brings the task up to date with its main branch keeps the code review when the change itself reads the same, and the reviewer judges whether the proof still holds.
 A push that rebuilds the change on other approved changes merging with it keeps the code review the same way: only the change's own lines count, and files the project marks as generated are left out.
 Before you approve the merge, a push that changes the work can need a review of the difference and fresh proof for the affected scenarios.

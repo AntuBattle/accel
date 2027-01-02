@@ -188,7 +188,7 @@ El cuidado es la minuciosidad con que se comprueba el trabajo antes de que te ll
 Tiene tres niveles:
 
 - **Rápido**: las comprobaciones se superan, y poco más.
-- **Predeterminado**: el tripulante muestra el cambio funcionando, con imágenes, y ejecuta las pruebas que importan.
+- **Predeterminado**: el tripulante muestra el cambio funcionando, con imágenes, y ejecuta las comprobaciones de tu proyecto en la versión final antes de enviarla.
 - **Cuidadoso**: lo Predeterminado, y luego una revisión independiente y la prueba de que el cambio funciona, antes de la tarjeta de fusión.
 
 Cada proyecto tiene su propio Cuidado, en Configuración → Proyectos.
@@ -205,7 +205,8 @@ Una calificación que el tripulante omitió nunca cuenta como baja, y sin una di
 En Cuidadoso, la revisión independiente y la prueba cubren la versión que leyeron.
 Un envío posterior conserva las dos cuando sus archivos son los mismos, como un envío que solo cambia el texto de los commits, los reordena o los combina.
 El dato **Revisión** de la tarea dice entonces «mismos archivos que esta versión».
-Las comprobaciones que tu proyecto exige antes de un envío, como repetir las pruebas, corren junto a la revisión en vez de detenerla: quien revisa aprueba el código mientras corren, y la última revisión antes del envío confirma que pasaron en esa versión.
+Las comprobaciones que tu proyecto exige antes de un envío, como toda su batería de pruebas y las repeticiones, en Cuidadoso corren en dos momentos: antes de la primera revisión y en la versión final después de la última. Cada corrección intermedia solo recibe su propia prueba específica. En Predeterminado corren una vez, en la versión final. Las instrucciones propias de tu proyecto sobre cuándo corren las comprobaciones tienen prioridad.
+Una corrección pequeña en un comentario, documento, prueba o evidencia que no cambia nada de lo que hace tu proyecto ya no cuesta otra ronda de revisión de código cuando todavía falta leer la prueba: el tripulante la hace junto con la prueba y la última revisión la confirma.
 Un envío que pone la tarea al día con su rama principal conserva la revisión del código cuando el cambio en sí se lee igual, y quien revisa juzga si la prueba sigue valiendo.
 Un envío que reconstruye el cambio sobre otros cambios aprobados que se fusionan con él conserva la revisión del código de la misma forma: solo cuentan las líneas propias del cambio, y quedan fuera los archivos que el proyecto marca como generados.
 Antes de aprobar la fusión, un envío que cambie el trabajo puede necesitar una revisión de las diferencias y nuevas pruebas de los casos afectados.
