@@ -22,6 +22,7 @@
   "panelChangeCostLimit": "Quand une tâche demande avant de dépenser plus",
   "panelChangeCrewGrouping": "Comment l’animation groupe l’équipage",
   "panelChangeCrewLabels": "Ce qu’affichent les étiquettes de l’équipage",
+  "panelChangeCrewMarks": "Quand un projet chargé s’affiche en une marque",
   "panelChangeCrewModelNames": "Afficher les étiquettes de l’équipage",
   "panelChangeCrewReasoning": "La réflexion de l’équipage",
   "panelChangeCrewSlots": "Les modèles de l’équipage",

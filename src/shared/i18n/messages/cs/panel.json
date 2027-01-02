@@ -22,6 +22,7 @@
   "panelChangeCostLimit": "Kdy se úkol zeptá, než utratí víc",
   "panelChangeCrewGrouping": "Jak animace posádky seskupuje posádku",
   "panelChangeCrewLabels": "Co ukazují popisky posádky",
+  "panelChangeCrewMarks": "Kdy se vytížený projekt zobrazí jako jedna značka",
   "panelChangeCrewModelNames": "Zobrazovat popisky posádky",
   "panelChangeCrewReasoning": "Jak usilovně posádka uvažuje",
   "panelChangeCrewSlots": "Modely posádky",

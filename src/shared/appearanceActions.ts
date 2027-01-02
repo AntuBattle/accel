@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ActionLine } from "./actions";
+import { formatNumber } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated";
 import { said, saidPart } from "./i18n/said";
 import { choosableLanguages } from "./i18n/start";
@@ -185,7 +186,7 @@ export const appearanceLines = {
     done: (v) =>
       v.limit === "off"
         ? m.settingsAppearanceCrewMarksDoneOff()
-        : m.settingsAppearanceCrewMarksDone({ limit: String(v.limit) }),
+        : m.settingsAppearanceCrewMarksDone({ limit: formatNumber(v.limit as number) }),
   },
   "ambient-away": {
     fields: ["ambientPlaysWhenAway"],

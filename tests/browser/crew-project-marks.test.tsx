@@ -27,14 +27,16 @@ const marked = () =>
 const crewNames = () => document.querySelectorAll("[data-crew-model-name]").length;
 
 test("a project past the limit is one mark that focuses it from a click or the keyboard", async () => {
+  const marksAlone = [
+    { name: "aurora", crew: 9 },
+    { name: "harbor", crew: 6 },
+  ];
+  // The language sweep reads the first home a story asks for. This one draws
+  // marks alone: a label on a crewmate drawn on its own overflows or not with
+  // where its orbit stands at the read.
+  await seededHome({ projects: marksAlone });
   const home = subscribed(
-    await seededHome({
-      projects: [
-        { name: "aurora", crew: 9 },
-        { name: "harbor", crew: 6 },
-        { name: "beacon", crew: 5 },
-      ],
-    }),
+    await seededHome({ projects: [...marksAlone, { name: "beacon", crew: 5 }] }),
   );
   const bridge = fakeBridge(home);
   await page.viewport(1440, 900);

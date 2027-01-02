@@ -22,6 +22,7 @@
   "panelChangeCostLimit": "When a task asks before it spends more",
   "panelChangeCrewGrouping": "How the crew animation groups the crew",
   "panelChangeCrewLabels": "What the crew labels show",
+  "panelChangeCrewMarks": "When a busy project shows as one mark",
   "panelChangeCrewModelNames": "Show the crew labels",
   "panelChangeCrewReasoning": "How hard the crew thinks",
   "panelChangeCrewSlots": "The crew's models",

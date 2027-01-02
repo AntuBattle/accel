@@ -22,6 +22,7 @@
   "panelChangeCostLimit": "Cuándo una tarea pregunta antes de gastar más",
   "panelChangeCrewGrouping": "Cómo agrupa la animación a la tripulación",
   "panelChangeCrewLabels": "Qué muestran las etiquetas de la tripulación",
+  "panelChangeCrewMarks": "Cuándo un proyecto concurrido se muestra como una marca",
   "panelChangeCrewModelNames": "Mostrar las etiquetas de la tripulación",
   "panelChangeCrewReasoning": "Cuánto piensa la tripulación",
   "panelChangeCrewSlots": "Los modelos de la tripulación",

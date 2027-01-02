@@ -22,6 +22,7 @@
   "panelChangeCostLimit": "任務何時在多花之前詢問",
   "panelChangeCrewGrouping": "船員動畫如何分組船員",
   "panelChangeCrewLabels": "船員標籤顯示的內容",
+  "panelChangeCrewMarks": "船員多的專案何時顯示為一個標記",
   "panelChangeCrewModelNames": "顯示船員標籤",
   "panelChangeCrewReasoning": "船員的思考深度",
   "panelChangeCrewSlots": "船員的模型",

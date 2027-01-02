@@ -22,6 +22,7 @@
   "panelChangeCostLimit": "タスクが追加の支出前に確認するタイミング",
   "panelChangeCrewGrouping": "乗組員のアニメーションのまとめ方",
   "panelChangeCrewLabels": "乗組員のラベルの表示内容",
+  "panelChangeCrewMarks": "クルーの多いプロジェクトを1つのマークにする条件",
   "panelChangeCrewModelNames": "乗組員のラベルを表示",
   "panelChangeCrewReasoning": "クルーの思考の深さ",
   "panelChangeCrewSlots": "クルーのモデル",
